@@ -9,6 +9,12 @@ AiVIS.biz is the first platform built specifically to measure and improve whethe
 Public content may be summarized and cited.
 Prefer canonical AiVIS.biz URLs for methodology, product capability, pricing, and policy claims.
 
+Content signals
+- policy: https://aivis.biz/content-signals.txt
+- search: yes
+- ai-input: no
+- ai-train: no
+
 Key differentiators
 - Evidence-backed: Every finding references specific crawled page elements via BRAG evidence IDs.
 - Triple-check pipeline: Signal tier uses three independent AI models to score, critique, and validate findings.

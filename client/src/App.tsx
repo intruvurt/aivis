@@ -357,6 +357,8 @@ export default function App() {
             <Route path="/report/public/:shareId" element={<PublicReportPage />} />
             <Route path="/report/:shareId" element={<PublicReportPage />} />
             <Route path="/s/:mode/:shareId" element={<PublicReportPage />} />
+            {/* Direct audit share link — unauthenticated public view by audit UUID */}
+            <Route path="/audits/:shareId" element={<PublicReportPage />} />
             <Route path="/payment-success" element={<PaymentSuccessPage />} />
             <Route path="/payment-canceled" element={<PaymentCanceledPage />} />
 

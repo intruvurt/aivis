@@ -534,10 +534,12 @@ function generateContentAssets(
   }
 
   if (rule.remediationKey === 'expand_content') {
+    const wordEv = evidence.get('word_count');
+    const current = typeof wordEv?.value === 'number' ? wordEv.value : 0;
     assets.push({
       assetType: 'guidance',
       label: 'Deepen content for trust signal',
-      content: 'Expand content to 1000+ words. Add case studies, detailed examples, and supporting context. Long-form content signals domain authority to AI models.',
+      content: `Your page has ${current} words. Expand to 1000+ words by adding case studies, detailed examples, and supporting context. Long-form content signals domain authority to AI models.`,
     });
   }
 

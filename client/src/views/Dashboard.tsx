@@ -467,7 +467,7 @@ export default function Dashboard() {
                 const id = audit._id || audit.id || '';
                 const color = audit.url ? domainColor(audit.url) : DOMAIN_COLORS[0];
                 const host = audit.url ? domainLabel(audit.url) : '-';
-                const reportUrl = id ? `${window.location.origin}/app/audits/${id}` : '';
+                const reportUrl = id ? `${window.location.origin}/audits/${id}` : '';
                 const score = audit.overallScore;
 
                 return (

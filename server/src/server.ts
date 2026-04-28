@@ -16167,6 +16167,7 @@ app.post("/api/internal/worker/publish-page", express.json({ limit: "64kb" }), a
     return res.status(400).json({ error: "scanId, userId, url required" });
   }
   try {
+    const pool = getPool();
     // Persist each remediation page to citation_tests table
     const pages = Array.isArray(remediationPages) ? remediationPages : [];
     for (const page of pages.slice(0, 20)) {
@@ -16196,6 +16197,7 @@ app.post("/api/internal/worker/brand-mention", express.json({ limit: "16kb" }), 
     return res.status(400).json({ error: "scanId, userId required" });
   }
   try {
+    const pool = getPool();
     await pool.query(
       `INSERT INTO brand_mentions (scan_id, entity_name, source_url, detected_at)
        VALUES ($1, $2, $3, NOW())

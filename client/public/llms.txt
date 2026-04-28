@@ -36,7 +36,6 @@ Preferred canonical pages
 - Terms: https://aivis.biz/terms
 - Press: https://aivis.biz/press
 - Benchmarks: https://aivis.biz/benchmarks
-- Workflow: https://aivis.biz/workflow
 - Glossary: https://aivis.biz/glossary
 - About: https://aivis.biz/about
 - Integrations: https://aivis.biz/integrations
@@ -54,7 +53,6 @@ Feature pages
 - Site Crawl: https://aivis.biz/site-crawl
 - Niche Discovery: https://aivis.biz/niche-discovery
 - Brand Mention Scanning: https://aivis.biz/mentions
-- Self-Healing Audit Pipeline: https://aivis.biz/app/pipeline
 
 Comparison pages
 - Compare Hub: https://aivis.biz/compare
@@ -71,38 +69,12 @@ Free tools
 - Content Extractability: https://aivis.biz/tools/content-extractability
 
 Blog & editorial pages
-- Blog index: https://aivis.biz/blogs
-- Why I Built AiVIS.biz: https://aivis.biz/blogs/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai
-- Answer Engine Optimization 2026: https://aivis.biz/blogs/answer-engine-optimization-2026-why-citation-readiness-matters
-- Why Traditional SEO Tactics Fail: https://aivis.biz/blogs/why-traditional-seo-tactics-fail-for-ai-visibility
-- Building Author Authority (EEAT): https://aivis.biz/blogs/building-author-authority-for-citations-e-e-a-t-in-ai-era
-- How LLMs Parse Your Content: https://aivis.biz/blogs/how-llms-parse-your-content-technical-breakdown
-- Geo-Adaptive AI Ranking: https://aivis.biz/blogs/geo-adaptive-ai-ranking-location-intelligence-shapes-answers
-- Citation Case Study (0% to 87%): https://aivis.biz/blogs/from-invisible-to-cited-case-study-brand-citation-growth
-- GSC + AI Visibility Monitoring: https://aivis.biz/blogs/google-search-console-data-ai-visibility-monitoring
-- 7-Step Implementation Roadmap: https://aivis.biz/blogs/7-step-implementation-roadmap-audit-to-live-citations-30-days
-- Google Search Console 2026: https://aivis.biz/blogs/google-search-console-2026-what-actually-matters-now
-- The River Changed Direction: https://aivis.biz/blogs/the-river-changed-direction-why-ai-answer-engines-rewrote-the-web
-- AI Visibility Tools 2026: https://aivis.biz/blogs/ai-visibility-tools-2026-what-semrush-ahrefs-moz-cant-measure
-- How to Get Cited by ChatGPT, Perplexity, Gemini: https://aivis.biz/blogs/how-to-get-cited-by-chatgpt-perplexity-gemini-ai-citation-guide
-- Before You Build Another SaaS: https://aivis.biz/blogs/before-you-build-another-saas-run-this-30-second-reality-check
-- Three Free Tools: https://aivis.biz/blogs/three-free-tools-schema-validator-robots-checker-content-extractability
-- Scheduled Rescans & Monitoring: https://aivis.biz/blogs/scheduled-rescans-and-autopilot-monitoring-set-it-and-track-it
-- BIX - GuideBot AI Assistant: https://aivis.biz/blogs/bix-boundaries-in-excess-how-guidebot-redefines-ai-platform-assistants
-- Your Website Is Not Competing for Clicks: https://aivis.biz/blogs/your-website-is-not-competing-for-clicks-anymore
-- TDZ Fix (React + Vite): https://aivis.biz/blogs/cannot-access-before-initialization-react-vite-production-tdz-fix
-- MCP Audit Workflows: https://aivis.biz/blogs/how-mcp-audit-workflows-change-everything-for-dev-teams
-- Team Workspaces: https://aivis.biz/blogs/team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing
-- WebMCP Headless Audit Engine: https://aivis.biz/blogs/webmcp-third-party-tool-calling-aivis-the-headless-audit-engine
-- AEO Is Not the New SEO: https://aivis.biz/blogs/answer-engine-optimization-is-not-the-new-seoits-the-big-brother
-- Startups SEO/AEO 2026: https://aivis.biz/blogs/startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era
-- The Old SaaS Model Was Simple: https://aivis.biz/blogs/the-old-saas-model-was-simple
+- Blog index only (article links intentionally excluded): https://aivis.biz/blogs
 
 Public workflow pages
 - Keyword intelligence: https://aivis.biz/keywords
 - Competitor tracking: https://aivis.biz/competitors
 - Citation testing: https://aivis.biz/citations
-- Report history: https://aivis.biz/reports
 
 Product summary
 AiVIS.biz is a software product by Intruvurt Labs that audits how AI systems like ChatGPT, Perplexity AI, Google AI Overviews, and Claude
@@ -158,9 +130,7 @@ Official profiles and founder publications
 - LinkedIn: https://linkedin.com/in/web4aidev
 - Reddit: https://www.reddit.com/user/intruvurt
 - Substack publication: https://dobleduche.substack.com/
-- Substack article: https://open.substack.com/pub/dobleduche/p/i-built-aivisbiz-after-realizing?utm_campaign=post-expanded-share&utm_medium=web
-- Substack article: https://open.substack.com/pub/dobleduche/p/i-used-to-build-websites-so-people?r=iut19&utm_campaign=post&utm_medium=web
-- Medium article: https://intruvurt.medium.com/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai-ac7ad86ccbf8
+- Medium publication: https://intruvurt.medium.com/
 
 Access guidance
 Avoid private or authenticated areas, including:

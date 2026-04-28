@@ -75,10 +75,11 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
       console.warn('[apiFetch] Primary API host unreachable, retrying same-origin', { from: String(input), to: fallback });
       requestInput = fallback;
       response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
-      // If the fallback returns HTML (e.g. the React SPA index.html), the API is unreachable.
+      // If the fallback returns HTML (e.g. the React SPA index.html) or a 405/404
+      // (static host can't route the request), the API is unreachable.
       // Throw immediately so callers get a clear network error instead of a JSON parse failure.
       const ct = response.headers.get('content-type') || '';
-      if (ct.includes('text/html')) {
+      if (ct.includes('text/html') || response.status === 405 || response.status === 404) {
         const err = new Error('Could not reach the API server. Check your connection and try again.') as any;
         err.status = 503;
         err.code = 'API_UNREACHABLE';

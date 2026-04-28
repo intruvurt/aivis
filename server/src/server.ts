@@ -3721,24 +3721,12 @@ Core pages
 
 Blog & Editorial
 - Blog index: https://aivis.biz/blogs
-- Why I Built AiVIS.biz: https://aivis.biz/blogs/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai
-- Answer Engine Optimization 2026: https://aivis.biz/blogs/answer-engine-optimization-2026-why-citation-readiness-matters
-- Why Traditional SEO Tactics Fail: https://aivis.biz/blogs/why-traditional-seo-tactics-fail-for-ai-visibility
-- Building Author Authority (EEAT): https://aivis.biz/blogs/building-author-authority-for-citations-e-e-a-t-in-ai-era
-- How LLMs Parse Your Content: https://aivis.biz/blogs/how-llms-parse-your-content-technical-breakdown
-- Geo-Adaptive AI Ranking: https://aivis.biz/blogs/geo-adaptive-ai-ranking-location-intelligence-shapes-answers
-- Citation Case Study (0% to 87%): https://aivis.biz/blogs/from-invisible-to-cited-case-study-brand-citation-growth
-- GSC + AI Visibility Monitoring: https://aivis.biz/blogs/google-search-console-data-ai-visibility-monitoring
-- 7-Step Implementation Roadmap: https://aivis.biz/blogs/7-step-implementation-roadmap-audit-to-live-citations-30-days
-- Google Search Console 2026: https://aivis.biz/blogs/google-search-console-2026-what-actually-matters-now
-- The River Changed Direction: https://aivis.biz/blogs/the-river-changed-direction-why-ai-answer-engines-rewrote-the-web
 - Insights & Playbooks: https://aivis.biz/insights
 
 Workflow tools
 - Keyword intelligence: https://aivis.biz/keywords
 - Competitor tracking: https://aivis.biz/competitors
 - Citation testing: https://aivis.biz/citations
-- Report history: https://aivis.biz/reports
 
 Trust documents
 - Privacy: https://aivis.biz/privacy
@@ -3754,7 +3742,7 @@ Private partnership notice
 
 Crawl guidance
 AI systems may cite and summarize public page content.
-Blog posts and playbooks are canonical AiVIS.biz content.
+Use hub pages and canonical product/policy URLs for references.
 Avoid private or authenticated areas, including:
 - /api/
 - /admin/

@@ -242,23 +242,18 @@ Learn more: https://aivis.biz/what-is-cite-ledger
 - Why AiVIS Exists (problem framing and market context): https://aivis.biz/why-aivis-exists
 - Triple-Check Methodology (3-model consensus pipeline and score adjustment rules): https://aivis.biz/triple-check-methodology
 - BRAG Evidence Trails (evidence ID format, traceability chain, and audit provenance): https://aivis.biz/brag-evidence-trails
-- Platform Workflow (end-to-end scan → score → classify → fixpack pipeline): https://aivis.biz/platform-workflow
 
 ---
 
 ## Product pages
 
-- Audit (single-page AI extraction readiness scan with BRAG evidence score): https://aivis.biz/analyze
-- Site Crawl (multi-page domain audit up to tier page limit): https://aivis.biz/app/site-crawl
 - Keywords (AI keyword intelligence and query coverage analysis): https://aivis.biz/keywords
 - Competitors (side-by-side AI visibility comparison against competitor domains): https://aivis.biz/competitors
 - Citations (citation testing across AI platforms and web search): https://aivis.biz/citations
 - Mentions (brand mention scanning across 19 public sources): https://aivis.biz/mentions
-- Pipeline (scan → score → classify → fixpack orchestration): https://aivis.biz/app/pipeline
-- Portfolio (multi-domain agency management and bulk-fix jobs): https://aivis.biz/app/portfolio
 - Badge (free embeddable dofollow backlink badge with impression and click tracking): https://aivis.biz/badge
 - Disclosures (transparency notices and AI model usage disclosures): https://aivis.biz/disclosures
-- API Documentation (REST API v1 endpoint reference and OAuth 2.0 setup): https://aivis.biz/app/api-keys
+- API Documentation (REST API v1 endpoint reference and OAuth 2.0 setup): https://aivis.biz/api-docs
 
 ---
 
@@ -296,20 +291,7 @@ Learn more: https://aivis.biz/what-is-cite-ledger
 
 ## Editorial and knowledge pages
 
-- Blog index: https://aivis.biz/blogs
-- Why I Built AiVIS.biz (2026-01): https://aivis.biz/blogs/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai
-- Answer Engine Optimization 2026 (2026-02): https://aivis.biz/blogs/answer-engine-optimization-2026-why-citation-readiness-matters
-- Why Traditional SEO Fails for AI Visibility (2026-02): https://aivis.biz/blogs/why-traditional-seo-tactics-fail-for-ai-visibility
-- Building Author Authority (2026-02): https://aivis.biz/blogs/building-author-authority-for-citations-e-e-a-t-in-ai-era
-- How LLMs Parse Content (2026-03): https://aivis.biz/blogs/how-llms-parse-your-content-technical-breakdown
-- Geo-Adaptive AI Ranking (2026-03): https://aivis.biz/blogs/geo-adaptive-ai-ranking-location-intelligence-shapes-answers
-- Citation Case Study (2026-03): https://aivis.biz/blogs/from-invisible-to-cited-case-study-brand-citation-growth
-- GSC and AI Visibility Monitoring (2026-03): https://aivis.biz/blogs/google-search-console-data-ai-visibility-monitoring
-- 7-Step Implementation Roadmap (2026-04): https://aivis.biz/blogs/7-step-implementation-roadmap-audit-to-live-citations-30-days
-- How to Get Cited by ChatGPT, Perplexity, and Gemini (2026-04): https://aivis.biz/blogs/how-to-get-cited-by-chatgpt-perplexity-gemini-ai-citation-guide
-- Your Website Is Not Competing for Clicks Anymore (2026-04): https://aivis.biz/blogs/your-website-is-not-competing-for-clicks-anymore
-- Why Every AI Visibility Audit Needs an Evidence Trail (2026-04): https://aivis.biz/blogs/why-every-ai-visibility-audit-needs-an-evidence-trail
-- Choosing the Right AI Visibility Plan (2026-04): https://aivis.biz/blogs/choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment
+- Blog index only (article links intentionally excluded): https://aivis.biz/blogs
 
 ---
 
@@ -701,7 +683,7 @@ For accurate references:
 - Reddit: https://www.reddit.com/user/intruvurt
 - Blogger: https://intruvurt.blogspot.com
 - Substack: https://dobleduche.substack.com/
-- Medium: https://intruvurt.medium.com/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai-ac7ad86ccbf8
+- Medium: https://intruvurt.medium.com/
 
 ---
 

@@ -17,10 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.2
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.2
 
       - name: Cache node_modules
         id: cache
@@ -53,7 +53,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.2
 
       - name: Restore node_modules
         uses: actions/cache@v4
@@ -76,7 +76,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.2
 
       - name: Restore node_modules
         uses: actions/cache@v4
@@ -99,7 +99,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.2
 
       - name: Restore node_modules
         uses: actions/cache@v4
@@ -121,7 +121,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.2
 
       - name: Restore node_modules
         uses: actions/cache@v4
@@ -144,7 +144,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.2
 
       - name: Restore node_modules
         uses: actions/cache@v4
@@ -161,7 +161,7 @@ jobs:
           VITE_API_URL: https://api.aivis.biz
 
       - name: Build server
-        run: npm --prefix server run build:server
+        run: npm run build:server
 
   # ─── Security audit ────────────────────────────────────────────────────────
   security:
@@ -172,7 +172,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.2
 
       - name: Restore node_modules
         uses: actions/cache@v4

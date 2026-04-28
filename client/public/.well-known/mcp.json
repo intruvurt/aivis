@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "name": "aivis",
-  "display_name": "AiVIS.biz — evidence-backed AI visibility audits",
+  "name": "AiVIS",
+  "display_name": "AiVIS.biz - Cite Ledger | AI Visibility Audits & Remediation",
   "description": "Audit, measure, and improve how AI answer engines see your website. Tools for visibility scoring, citation testing, competitor comparison, and remediation planning.",
   "url": "https://api.aivis.biz/api/mcp",
   "transport": "http",

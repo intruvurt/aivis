@@ -14,7 +14,7 @@ import path from "path";
  */
 
 const RETRIEVAL_SPINE = {
-  core: "AI visibility, entity resolution, and citation behavior in generative answer engines",
+  core: "AI search visibility, entity resolution and citation behavior in generative answer engines",
   concepts: [
     "AI visibility",
     "entity resolution",
@@ -107,7 +107,8 @@ function generateSchema(route, type, config) {
           ...pageBase,
           "@type": "BlogPosting",
           headline: "AI Visibility Insights",
-          articleSection: "AI visibility and entity resolution analysis",
+          articleSection:
+            "AI search visibility for entity resolution analyses, citation behavior and generative answer engines.",
         },
       ];
       break;

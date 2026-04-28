@@ -1,5 +1,5 @@
 import Redis from "ioredis";
-import { pool } from "./db"; // confirm import,  change if needed
+import { pool } from "../server/db";
 
 const redis = new Redis("redis://redis:6379");
 

@@ -108,7 +108,7 @@ async function probe(query: string, env: Env): Promise<string | null> {
         "Content-Type": "application/json",
         Authorization: `Bearer ${env.OPEN_ROUTER_API_KEY}`,
         "HTTP-Referer": "https://aivis.biz",
-        "X-Title": "AiVIS Visibility Worker"
+        "X-Title": "AiVIS Interpretation Worker"
       },
       body: JSON.stringify({
         model,
@@ -350,7 +350,7 @@ export default {
       requireEnv(env);
       ctx.waitUntil(runCycle(env));
     } catch (err) {
-      console.error("visibility-worker scheduled run skipped", err);
+      console.error("interpretation-worker scheduled run skipped", err);
     }
   }
 };

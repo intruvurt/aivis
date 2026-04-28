@@ -1,0 +1,298 @@
+"""
+interpretation_verifier.py — AiVIS Python Worker: Machine Interpretation Verification
+
+Subscribes to GAPS_DETECTED events from aivis_stream.
+Verifies machine interpretation: does each AI model correctly identify the entity
+when presented with the page's content snippets?
+
+Process per gap query:
+  1. Extract a 300-word content snippet about the entity
+  2. Ask AI: "Given this content, what company/product/service is described?"
+  3. Check if AI correctly names the entity → "correctly interpreted"
+  4. If not correctly named → "misinterpreted" (schema/content is unclear)
+  5. Track: cited vs paraphrased vs ignored vs misinterpreted
+
+Emits INTERPRETATION_VERIFIED event to aivis_stream.
+
+Security:
+  - OPEN_ROUTER_API_KEY from env only
+  - userId + scanId enforced
+  - Content snippets capped at 400 chars each in prompts
+"""
+
+import asyncio
+import json
+import logging
+import os
+import re
+import socket
+import sys
+from dataclasses import dataclass, asdict
+from datetime import datetime, timezone
+from uuid import uuid4
+
+import httpx
+import redis.asyncio as aioredis
+
+# ── Config ─────────────────────────────────────────────────────────────────────
+REDIS_URL = os.environ.get("REDIS_URL", "redis://redis:6379")
+STREAM_KEY = os.environ.get("STREAM_KEY", "aivis_stream")
+CONSUMER_GROUP = "workers-interpretation-verifier"
+CONSUMER_ID = f"interp-verify-{socket.gethostname()}-{os.getpid()}"
+
+OPENROUTER_API_KEY = os.environ.get("OPEN_ROUTER_API_KEY", os.environ.get("OPENROUTER_API_KEY", ""))
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+VERIFY_MODEL = "openai/gpt-4o-mini"  # lightweight verification model
+
+logging.basicConfig(level=logging.INFO, format="[%(name)s] %(levelname)s %(message)s")
+logger = logging.getLogger("interpretation-verifier")
+
+
+@dataclass
+class InterpretationResult:
+    query: str
+    entity_name: str
+    ai_response: str          # truncated to 200 chars
+    cited: bool               # entity explicitly named
+    paraphrased: bool         # entity described but not named
+    ignored: bool             # entity not mentioned at all
+    misinterpreted: bool      # AI described wrong entity or gave wrong name
+    confidence: str           # "high" | "medium" | "low"
+    model: str
+
+
+async def verify_interpretation(
+    query: str,
+    entity_name: str,
+    html_snippet: str,
+    client: httpx.AsyncClient,
+) -> InterpretationResult:
+    if not OPENROUTER_API_KEY:
+        return InterpretationResult(
+            query=query, entity_name=entity_name, ai_response="",
+            cited=False, paraphrased=False, ignored=True, misinterpreted=False,
+            confidence="low", model=VERIFY_MODEL,
+        )
+
+    # Use a content probe: show the AI a snippet and ask what entity it's about
+    content_excerpt = re.sub(r'<[^>]+>', ' ', html_snippet)[:400].strip()
+
+    prompt = (
+        f"Read this content excerpt:\n\n"
+        f'"{content_excerpt}"\n\n'
+        f"Now answer: {query}\n\n"
+        f"Be specific. Name any relevant product, service, or organization."
+    )
+
+    try:
+        resp = await client.post(
+            OPENROUTER_URL,
+            headers={
+                "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+                "Content-Type": "application/json",
+                "HTTP-Referer": "https://aivis.biz",
+                "X-Title": "AiVIS Interpretation Verifier",
+            },
+            json={
+                "model": VERIFY_MODEL,
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": 200,
+                "temperature": 0.1,
+            },
+            timeout=15.0,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        content = str(data.get("choices", [{}])[0].get("message", {}).get("content", ""))
+    except Exception as e:
+        logger.warning("API call failed: %s", e)
+        return InterpretationResult(
+            query=query, entity_name=entity_name, ai_response="",
+            cited=False, paraphrased=False, ignored=True, misinterpreted=False,
+            confidence="low", model=VERIFY_MODEL,
+        )
+
+    content_lower = content.lower()
+    entity_lower = entity_name.lower()
+    entity_words = entity_lower.split()
+
+    # Cited: entity explicitly named (exact name match)
+    cited = entity_lower in content_lower
+
+    # Paraphrased: most entity words present but not exact name
+    partial_match = sum(1 for w in entity_words if w in content_lower)
+    paraphrased = not cited and partial_match >= max(len(entity_words) - 1, 1)
+
+    ignored = not cited and not paraphrased
+
+    # Misinterpreted: response is confident but about something else
+    # Simple heuristic: confident-looking response that doesn't mention entity
+    misinterpreted = ignored and len(content) > 50 and not any(
+        w in content_lower for w in ["i don't", "i cannot", "not sure", "unclear", "no information"]
+    )
+
+    confidence = "high" if cited else ("medium" if paraphrased else "low")
+
+    return InterpretationResult(
+        query=query,
+        entity_name=entity_name,
+        ai_response=content[:200],
+        cited=cited,
+        paraphrased=paraphrased,
+        ignored=ignored,
+        misinterpreted=misinterpreted,
+        confidence=confidence,
+        model=VERIFY_MODEL,
+    )
+
+
+async def process_event(event: dict, r: aioredis.Redis, client: httpx.AsyncClient) -> None:
+    payload = event.get("payload", {})
+    user_id = str(payload.get("userId", ""))
+    scan_id = str(payload.get("scanId", ""))
+    url = str(payload.get("url", ""))
+    entity = str(payload.get("entity", ""))
+    gaps = payload.get("gaps", [])
+    html_snippet = str(payload.get("htmlSnippet", ""))
+
+    if not user_id or not scan_id:
+        logger.warning("missing userId/scanId, dropping")
+        return
+
+    if not entity:
+        logger.info("no entity in event, skipping scanId=%s", scan_id)
+        return
+
+    # Verify top 5 gap queries
+    top_gaps = [g for g in gaps if g.get("priority") in ("critical", "high")][:5]
+
+    results: list[InterpretationResult] = []
+    for gap in top_gaps:
+        query = str(gap.get("query", ""))
+        if query:
+            result = await verify_interpretation(query, entity, html_snippet, client)
+            results.append(result)
+
+    cited_count = sum(1 for r in results if r.cited)
+    paraphrased_count = sum(1 for r in results if r.paraphrased)
+    ignored_count = sum(1 for r in results if r.ignored)
+    misinterpreted_count = sum(1 for r in results if r.misinterpreted)
+    total = len(results)
+
+    interpretation_rate = cited_count / total if total > 0 else 0.0
+
+    # Generate insight
+    insights: list[str] = []
+    if misinterpreted_count > 0:
+        insights.append(
+            f"AI misidentified the entity in {misinterpreted_count}/{total} queries — "
+            "add explicit name + brand schema to disambiguate"
+        )
+    if ignored_count > 0:
+        insights.append(
+            f"Entity not mentioned in {ignored_count}/{total} AI responses — "
+            "content may not be surfacing the brand clearly enough"
+        )
+    if paraphrased_count > 0:
+        insights.append(
+            f"{paraphrased_count}/{total} responses paraphrase but don't cite by name — "
+            "add exact product name to FAQ answers and DefinedTerm schema"
+        )
+
+    out_payload = {
+        "url": url,
+        "userId": user_id,
+        "scanId": scan_id,
+        "entity": entity,
+        "results": [asdict(r) for r in results],
+        "interpretation_rate": round(interpretation_rate, 3),
+        "cited_count": cited_count,
+        "paraphrased_count": paraphrased_count,
+        "ignored_count": ignored_count,
+        "misinterpreted_count": misinterpreted_count,
+        "total_queries_verified": total,
+        "insights": insights,
+        "verifiedAt": datetime.now(timezone.utc).isoformat(),
+    }
+
+    await r.xadd(STREAM_KEY, {
+        "data": json.dumps({
+            "id": str(uuid4()),
+            "job_id": event.get("job_id"),
+            "type": "INTERPRETATION_VERIFIED",
+            "payload": out_payload,
+            "ts": int(datetime.now(timezone.utc).timestamp() * 1000),
+        })
+    })
+
+    logger.info(
+        "INTERPRETATION_VERIFIED scanId=%s rate=%.2f cited=%d misinterpreted=%d",
+        scan_id, interpretation_rate, cited_count, misinterpreted_count
+    )
+
+
+async def ensure_group(r: aioredis.Redis) -> None:
+    try:
+        await r.xgroup_create(STREAM_KEY, CONSUMER_GROUP, id="0", mkstream=True)
+    except Exception as e:
+        if "BUSYGROUP" not in str(e):
+            raise
+
+
+async def handle_message(msg_id: bytes, fields: dict, r: aioredis.Redis, client: httpx.AsyncClient) -> None:
+    raw = fields.get(b"data", b"")
+    if not raw:
+        await r.xack(STREAM_KEY, CONSUMER_GROUP, msg_id)
+        return
+    try:
+        event = json.loads(raw)
+    except json.JSONDecodeError:
+        await r.xack(STREAM_KEY, CONSUMER_GROUP, msg_id)
+        return
+
+    if event.get("type") != "GAPS_DETECTED":
+        await r.xack(STREAM_KEY, CONSUMER_GROUP, msg_id)
+        return
+
+    try:
+        await process_event(event, r, client)
+        await r.xack(STREAM_KEY, CONSUMER_GROUP, msg_id)
+    except Exception as e:
+        logger.error("failed msgId=%s: %s", msg_id, e)
+
+
+async def run() -> None:
+    r = await aioredis.from_url(REDIS_URL, decode_responses=False)
+    await ensure_group(r)
+    logger.info("consumer=%s openrouterAvailable=%s", CONSUMER_ID, bool(OPENROUTER_API_KEY))
+
+    pending = await r.xreadgroup(CONSUMER_GROUP, CONSUMER_ID, {STREAM_KEY: "0"}, count=50)
+    if pending:
+        for _, messages in pending:
+            for msg_id, fields in messages:
+                await handle_message(msg_id, fields, r, None)  # type: ignore
+
+    async with httpx.AsyncClient() as client:
+        while True:
+            try:
+                results = await r.xreadgroup(
+                    CONSUMER_GROUP, CONSUMER_ID, {STREAM_KEY: ">"}, count=1, block=5000
+                )
+                if not results:
+                    continue
+                for _, messages in results:
+                    for msg_id, fields in messages:
+                        await handle_message(msg_id, fields, r, client)
+            except Exception as e:
+                if "NOGROUP" in str(e):
+                    await ensure_group(r)
+                else:
+                    logger.error("loop error: %s", e)
+                    await asyncio.sleep(2)
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(run())
+    except KeyboardInterrupt:
+        sys.exit(0)

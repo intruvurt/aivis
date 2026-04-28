@@ -83,6 +83,153 @@ services:
       REDIS_URL: ${REDIS_URL?REDIS_URL is required}
       JWT_SECRET: ${JWT_SECRET?JWT_SECRET is required}
 
+  # ── Stream Workers ─────────────────────────────────────────────────────────
+  worker_scan:
+    build:
+      context: .
+      dockerfile: workers/scan-worker/Dockerfile
+    container_name: aivis_worker_scan
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      REDIS_URL: redis://redis:6379
+      CF_ACCOUNT_ID: ${CF_ACCOUNT_ID:-}
+      CF_API_TOKEN: ${CF_API_TOKEN:-}
+      SERP_API_KEY: ${SERP_API_KEY:-}
+
+  worker_entity:
+    build:
+      context: .
+      dockerfile: workers/entity-worker/Dockerfile
+    container_name: aivis_worker_entity
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      REDIS_URL: redis://redis:6379
+      GOOGLE_KG_API_KEY: ${GOOGLE_KG_API_KEY:-}
+
+  worker_gap:
+    build:
+      context: .
+      dockerfile: workers/gap-worker/Dockerfile
+    container_name: aivis_worker_gap
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      REDIS_URL: redis://redis:6379
+      OPEN_ROUTER_API_KEY: ${OPEN_ROUTER_API_KEY:-}
+
+  worker_page:
+    build:
+      context: .
+      dockerfile: workers/page-worker/Dockerfile
+    container_name: aivis_worker_page
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      REDIS_URL: redis://redis:6379
+      OPEN_ROUTER_API_KEY: ${OPEN_ROUTER_API_KEY:-}
+
+  worker_publish:
+    build:
+      context: .
+      dockerfile: workers/publish-worker/Dockerfile
+    container_name: aivis_worker_publish
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+      app:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      REDIS_URL: redis://redis:6379
+      SERVER_API_URL: http://app:3000
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET?INTERNAL_API_SECRET is required}
+      CF_ACCOUNT_ID: ${CF_ACCOUNT_ID:-}
+      CF_API_TOKEN: ${CF_API_TOKEN:-}
+
+  worker_feedback:
+    build:
+      context: .
+      dockerfile: workers/feedback-loop-worker/Dockerfile
+    container_name: aivis_worker_feedback
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      REDIS_URL: redis://redis:6379
+      POSTHOG_API_KEY: ${POSTHOG_API_KEY:-}
+      POSTHOG_API_ENDPOINT: ${POSTHOG_API_ENDPOINT:-https://us.i.posthog.com}
+
+  # ── Python Stream Workers ───────────────────────────────────────────────────
+  worker_citation_readiness:
+    build:
+      context: python
+      dockerfile: Dockerfile
+    container_name: aivis_worker_citation_readiness
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_URL: redis://redis:6379
+      WORKER: citation_readiness_worker
+
+  worker_authority_density:
+    build:
+      context: python
+      dockerfile: Dockerfile
+    container_name: aivis_worker_authority_density
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_URL: redis://redis:6379
+      WORKER: authority_density_worker
+
+  worker_interpretation_verifier:
+    build:
+      context: python
+      dockerfile: Dockerfile
+    container_name: aivis_worker_interpretation_verifier
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_URL: redis://redis:6379
+      WORKER: interpretation_verifier
+      OPEN_ROUTER_API_KEY: ${OPEN_ROUTER_API_KEY:-}
+
+  worker_query_builder:
+    build:
+      context: python
+      dockerfile: Dockerfile
+    container_name: aivis_worker_query_builder
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_URL: redis://redis:6379
+      WORKER: query_builder
+
   postgres:
     image: postgres:16-alpine
     container_name: aivis_postgres

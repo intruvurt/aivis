@@ -75,7 +75,7 @@ export function isGeekflareAvailable(): boolean {
 function getKey(): string {
   return (
     process.env.GEEKFLARE_API_KEY?.trim() ||
-    process.env.GEEKFLARE_KEY?.trim() ||
+    process.env.GF_API_KEY?.trim() ||
     ''
   );
 }

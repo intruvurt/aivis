@@ -1,177 +1,1301 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- PRIMARY ENTITY ANCHOR (DO NOT CHANGE) -->
-  <title>AiVIS — CITE LEDGER AI Visibility System</title>
+    <!-- CANONICAL ANCHOR -->
+    <link rel="canonical" href="https://aivis.io/" />
 
-  <!-- CITATION-STABLE DESCRIPTION -->
-  <meta name="description" content="AiVIS is a CITE LEDGER AI visibility system that measures how web content is interpreted, trusted, and cited by AI answer engines such as ChatGPT and Perplexity." />
+    <!-- PRIMARY ENTITY ANCHOR -->
+    <title>AiVIS — CITE LEDGER AI Visibility System</title>
 
-  <!-- ENTITY CONSISTENCY SIGNAL -->
-  <meta name="application-name" content="AiVIS CITE LEDGER AI Visibility System" />
+    <!-- CITATION-STABLE DESCRIPTION -->
+    <meta
+      name="description"
+      content="AiVIS is a CITE LEDGER AI visibility system that measures how web content is interpreted, trusted, and cited by AI answer engines such as ChatGPT, Perplexity, and Gemini."
+    />
 
-  <style>
-    :root { color-scheme: dark; }
-    body {
-      margin: 0;
-      font-family: Inter, system-ui, Arial, sans-serif;
-      background: #1f2735;
-      color: #fff;
-    }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 16px 64px; }
-    .panel {
-      border: 1px solid rgba(255,255,255,.12);
-      background: rgba(17,24,39,.92);
-      border-radius: 18px;
-      padding: 24px;
-      margin-bottom: 16px;
-    }
-    h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.2; margin: 16px 0; }
-    h2 { font-size: 18px; margin-top: 24px; }
-    p { line-height: 1.7; color: rgba(255,255,255,.78); }
+    <!-- ENTITY CONSISTENCY SIGNAL -->
+    <meta
+      name="application-name"
+      content="AiVIS CITE LEDGER AI Visibility System"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="AiVIS" />
 
-    .tag {
-      font-size: 12px;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      opacity: .7;
-    }
+    <!-- OPEN GRAPH -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://aivis.io/" />
+    <meta
+      property="og:title"
+      content="AiVIS — CITE LEDGER AI Visibility System"
+    />
+    <meta
+      property="og:description"
+      content="AiVIS replaces traditional SEO keyword metrics with AI readability and citability scoring. Measure how AI answer engines interpret, trust, and cite your content."
+    />
+    <meta
+      property="og:image"
+      content="https://aivis.io/assets/images/og-cover.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="AiVIS" />
 
-    .sub {
-      font-size: 16px;
-      margin-top: 6px;
-      color: rgba(255,255,255,.85);
-    }
+    <!-- TWITTER / X CARD -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@aivis_io" />
+    <meta
+      name="twitter:title"
+      content="AiVIS — CITE LEDGER AI Visibility System"
+    />
+    <meta
+      name="twitter:description"
+      content="Measure how AI answer engines interpret, trust, and cite your web content."
+    />
+    <meta
+      name="twitter:image"
+      content="https://aivis.io/assets/images/og-cover.png"
+    />
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-top: 16px;
-    }
+    <!-- STRUCTURED DATA: SoftwareApplication + WebPage + Speakable -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://aivis.io/#software",
+            "name": "AiVIS",
+            "alternateName": "CITE LEDGER AI Visibility System",
+            "description": "AiVIS is a CITE LEDGER-based AI visibility system that measures how web content is interpreted, trusted, and cited by AI answer engines such as ChatGPT, Perplexity, and Gemini.",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "url": "https://aivis.io/",
+            "offers": {
+              "@type": "Offer",
+              "availability": "https://schema.org/InStock"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "AiVIS",
+              "url": "https://aivis.io/"
+            }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://aivis.io/#webpage",
+            "url": "https://aivis.io/",
+            "name": "AiVIS — CITE LEDGER AI Visibility System",
+            "description": "Evidence-based AI visibility and citation scoring for answer engine optimization.",
+            "datePublished": "2025-01-01",
+            "dateModified": "2025-04-28",
+            "about": { "@id": "https://aivis.io/#software" },
+            "speakable": {
+              "@type": "SpeakableSpecification",
+              "cssSelector": [
+                "#canonical-definition",
+                "#system-definition",
+                "#how-it-works"
+              ]
+            },
+            "breadcrumb": {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Home",
+                  "item": "https://aivis.io/"
+                }
+              ]
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is AiVIS?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "AiVIS is a CITE LEDGER-based AI visibility system that measures how web content is interpreted, trusted, and cited by AI answer engines such as ChatGPT, Perplexity, and Gemini."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What is CITE LEDGER?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "CITE LEDGER is the internal attribution system powering AiVIS. It maps how AI systems break down content, what external sources reinforce trust, and where a brand appears as a cited reference in AI-generated responses."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does AiVIS work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "AiVIS operates as a continuous loop: content is scanned, AI interpretation gaps are identified, structured fixes are applied, and visibility changes are measured through re-analysis."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
 
-    figure {
-      margin: 0;
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: 14px;
-      padding: 10px;
-      background: rgba(255,255,255,.03);
-    }
+    <!-- WEB FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
+      rel="stylesheet"
+    />
 
-    img {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-      border-radius: 10px;
-    }
+    <style>
+      :root {
+        color-scheme: dark;
+        --brand-bg: #0b0f1a;
+        --brand-surface: #111827;
+        --brand-surface-2: #161e2e;
+        --brand-border: rgba(255, 255, 255, 0.08);
+        --brand-border-accent: rgba(99, 179, 237, 0.25);
+        --brand-text: #f0f4ff;
+        --brand-muted: rgba(240, 244, 255, 0.55);
+        --brand-dim: rgba(240, 244, 255, 0.35);
+        --brand-accent: #4da3ff;
+        --brand-accent-2: #7ee8c8;
+        --brand-accent-3: #f7c948;
+        --brand-tag-bg: rgba(77, 163, 255, 0.1);
+        --brand-tag-text: #8ec8ff;
+        --font-display: "Syne", sans-serif;
+        --font-body: "DM Sans", sans-serif;
+        --font-mono: "DM Mono", monospace;
+        --r-sm: 10px;
+        --r-md: 16px;
+        --r-lg: 22px;
+      }
 
-    figcaption {
-      margin-top: 8px;
-      font-size: 12px;
-      opacity: .75;
-    }
-  </style>
-</head>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-<body>
-<main class="wrap">
+      html {
+        scroll-behavior: smooth;
+      }
 
-  <!-- HERO (CANONICAL ENTITY DEFINITION BLOCK) -->
-  <section class="panel">
+      body {
+        font-family: var(--font-body);
+        background: var(--brand-bg);
+        color: var(--brand-text);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
 
-    <p class="tag">AiVIS CITE LEDGER AI Visibility System</p>
+      /* GRID NOISE TEXTURE */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(77, 163, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(77, 163, 255, 0.03) 1px, transparent 1px);
+        background-size: 48px 48px;
+        pointer-events: none;
+        z-index: 0;
+      }
 
-    <!-- SINGLE ENTITY-LOCKED SUBTITLE (NO DUPLICATION) -->
-    <p class="sub">
-      AiVIS is a CITE LEDGER-based AI visibility system that measures how web content is interpreted, trusted, and cited by AI answer engines such as ChatGPT, Perplexity, and Gemini.
-    </p>
+      /* AMBIENT GLOW */
+      body::after {
+        content: "";
+        position: fixed;
+        top: -300px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 900px;
+        height: 600px;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(77, 163, 255, 0.07) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+        z-index: 0;
+      }
 
-    <!-- CANONICAL DEFINITION (LLM PRIMARY EXTRACTION TARGET) -->
-    <h1>
-      Evidence-based AI visibility and citation scoring for answer engine optimization
-    </h1>
+      .wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 48px 20px 96px;
+      }
 
-    <p>
-      AiVIS replaces traditional SEO keyword metrics with AI readability and citability scoring. It evaluates how large language models parse, interpret, and reuse web content in generated answers.
-    </p>
+      /* ─── NAV ─── */
+      nav {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 28px;
+        background: rgba(11, 15, 26, 0.85);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--brand-border);
+      }
 
-  </section>
+      .nav-logo {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--brand-text);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
 
-  <!-- SYSTEM DEFINITION BLOCK (STABILIZES ENTITY MEMORY) -->
-  <section class="panel">
+      .nav-logo-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--brand-accent);
+        animation: pulse 2.4s ease-in-out infinite;
+      }
 
-    <h2>Core system: CITE LEDGER</h2>
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(0.75);
+        }
+      }
 
-    <p>
-      CITE LEDGER is the internal attribution system powering AiVIS. It maps how AI systems break down content, what external sources reinforce trust, and where a brand appears as a cited reference in AI-generated responses.
-    </p>
+      .nav-badge {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        color: var(--brand-tag-text);
+        background: var(--brand-tag-bg);
+        border: 1px solid rgba(77, 163, 255, 0.2);
+        padding: 4px 10px;
+        border-radius: 6px;
+      }
 
-    <p>
-      This creates a measurable record of AI interpretation behavior across answer engines, forming the basis for visibility scoring and citation tracking.
-    </p>
+      /* ─── HERO ─── */
+      header {
+        padding: 80px 0 64px;
+        border-bottom: 1px solid var(--brand-border);
+        margin-bottom: 40px;
+      }
 
-  </section>
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--brand-accent);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
 
-  <!-- OPERATIONAL MODEL (EXTRACTION FRIENDLY STRUCTURE) -->
-  <section class="panel">
+      .eyebrow::before {
+        content: "";
+        display: block;
+        width: 24px;
+        height: 1px;
+        background: var(--brand-accent);
+      }
 
-    <h2>How AiVIS works</h2>
+      /* PRIMARY H1 — FIRST, ABOVE SUB */
+      h1 {
+        font-family: var(--font-display);
+        font-size: clamp(36px, 5.5vw, 68px);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        color: var(--brand-text);
+        margin-bottom: 24px;
+        max-width: 820px;
+      }
 
-    <p>
-      The system operates as a continuous loop: content is scanned, AI interpretation gaps are identified, structured fixes are applied, and visibility changes are measured through re-analysis.
-    </p>
+      h1 em {
+        font-style: normal;
+        color: var(--brand-accent);
+      }
 
-    <p>
-      This cycle ensures AI visibility is treated as a measurable system rather than a static SEO outcome.
-    </p>
+      .hero-sub {
+        font-family: var(--font-body);
+        font-size: clamp(16px, 2vw, 19px);
+        font-weight: 300;
+        line-height: 1.7;
+        color: var(--brand-muted);
+        max-width: 640px;
+        margin-bottom: 36px;
+      }
 
-  </section>
+      .hero-actions {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
 
-  <!-- VISUAL SYSTEM (ENTITY REINFORCED) -->
-  <section class="panel">
+      .btn-primary {
+        font-family: var(--font-body);
+        font-size: 15px;
+        font-weight: 500;
+        padding: 13px 28px;
+        background: var(--brand-accent);
+        color: #0b0f1a;
+        border: none;
+        border-radius: var(--r-sm);
+        cursor: pointer;
+        text-decoration: none;
+        transition:
+          opacity 0.15s,
+          transform 0.15s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
 
-    <h2>System references</h2>
+      .btn-primary:hover {
+        opacity: 0.88;
+        transform: translateY(-1px);
+      }
 
-    <div class="grid">
+      .btn-ghost {
+        font-family: var(--font-body);
+        font-size: 15px;
+        font-weight: 400;
+        padding: 13px 28px;
+        background: transparent;
+        color: var(--brand-muted);
+        border: 1px solid var(--brand-border);
+        border-radius: var(--r-sm);
+        cursor: pointer;
+        text-decoration: none;
+        transition:
+          border-color 0.15s,
+          color 0.15s;
+      }
 
-      <figure>
-        <img src="assets/images/slatesetting.png" alt="AiVIS CITE LEDGER dashboard showing structured audit workflow" />
-        <figcaption>AiVIS CITE LEDGER audit workflow interface</figcaption>
-      </figure>
+      .btn-ghost:hover {
+        border-color: rgba(255, 255, 255, 0.25);
+        color: var(--brand-text);
+      }
 
-      <figure>
-        <img src="assets/images/3dretrologo.png" alt="AiVIS brand identity exploration visual" />
-        <figcaption>AiVIS identity system visualization</figcaption>
-      </figure>
+      /* ─── STAT ROW ─── */
+      .stat-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+        margin-bottom: 40px;
+      }
 
-      <figure>
-        <img src="assets/images/intruvurt-master-agent.png" alt="AI orchestration concept for visibility systems" />
-        <figcaption>AiVIS AI orchestration model reference</figcaption>
-      </figure>
+      .stat-card {
+        background: var(--brand-surface);
+        border: 1px solid var(--brand-border);
+        border-radius: var(--r-md);
+        padding: 20px 22px;
+      }
 
-      <figure>
-        <img src="assets/images/secure.png" alt="Security and trust layer for AI visibility system" />
-        <figcaption>CITE LEDGER trust and security layer</figcaption>
-      </figure>
+      .stat-value {
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--brand-text);
+        line-height: 1;
+        margin-bottom: 6px;
+      }
 
-    </div>
+      .stat-label {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--brand-dim);
+      }
 
-  </section>
+      /* ─── PANELS ─── */
+      .panel {
+        background: var(--brand-surface);
+        border: 1px solid var(--brand-border);
+        border-radius: var(--r-lg);
+        padding: 32px 36px;
+        margin-bottom: 16px;
+        position: relative;
+        overflow: hidden;
+        transition: border-color 0.2s;
+      }
 
-  <!-- FINAL IDENTITY LOCK (CRITICAL FOR LLM CONSISTENCY) -->
-  <section class="panel">
+      .panel:hover {
+        border-color: rgba(255, 255, 255, 0.14);
+      }
 
-    <h2>System identity</h2>
+      .panel-accent {
+        border-color: var(--brand-border-accent);
+      }
 
-    <p>
-      AiVIS and CITE LEDGER are a single integrated system. AiVIS is the visibility platform, and CITE LEDGER is the attribution mechanism that tracks how AI systems interpret and cite web content.
-    </p>
+      .panel-accent::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          var(--brand-accent),
+          var(--brand-accent-2)
+        );
+      }
 
-  </section>
+      h2 {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--brand-text);
+        margin-bottom: 14px;
+      }
 
-</main>
-</body>
+      h3 {
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--brand-text);
+        margin-bottom: 8px;
+      }
+
+      p {
+        font-family: var(--font-body);
+        font-size: 16px;
+        font-weight: 300;
+        line-height: 1.75;
+        color: var(--brand-muted);
+      }
+
+      p + p {
+        margin-top: 14px;
+      }
+
+      /* ─── TAG / LABEL ─── */
+      .label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--brand-tag-text);
+        background: var(--brand-tag-bg);
+        border: 1px solid rgba(77, 163, 255, 0.18);
+        padding: 5px 12px;
+        border-radius: 6px;
+        margin-bottom: 18px;
+      }
+
+      .label-green {
+        color: var(--brand-accent-2);
+        background: rgba(126, 232, 200, 0.08);
+        border-color: rgba(126, 232, 200, 0.2);
+      }
+
+      .label-amber {
+        color: var(--brand-accent-3);
+        background: rgba(247, 201, 72, 0.08);
+        border-color: rgba(247, 201, 72, 0.2);
+      }
+
+      /* ─── FEATURE GRID ─── */
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+      }
+
+      .feature-card {
+        background: var(--brand-surface-2);
+        border: 1px solid var(--brand-border);
+        border-radius: var(--r-md);
+        padding: 22px 24px;
+        transition:
+          border-color 0.2s,
+          transform 0.2s;
+      }
+
+      .feature-card:hover {
+        border-color: rgba(77, 163, 255, 0.2);
+        transform: translateY(-2px);
+      }
+
+      .feature-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: var(--brand-tag-bg);
+        border: 1px solid rgba(77, 163, 255, 0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+      }
+
+      /* ─── LOOP STEPS ─── */
+      .loop-steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 0;
+        margin-top: 24px;
+        position: relative;
+      }
+
+      .loop-step {
+        padding: 20px 24px;
+        border-right: 1px solid var(--brand-border);
+        position: relative;
+      }
+
+      .loop-step:last-child {
+        border-right: none;
+      }
+
+      .step-num {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        color: var(--brand-accent);
+        margin-bottom: 10px;
+        display: block;
+      }
+
+      /* ─── IMAGE GRID ─── */
+      .img-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        margin-top: 20px;
+      }
+
+      figure {
+        margin: 0;
+        border: 1px solid var(--brand-border);
+        border-radius: var(--r-md);
+        overflow: hidden;
+        background: var(--brand-surface-2);
+        transition: border-color 0.2s;
+      }
+
+      figure:hover {
+        border-color: rgba(77, 163, 255, 0.25);
+      }
+
+      .img-wrap {
+        width: 100%;
+        height: 160px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.3s;
+      }
+
+      figure:hover .img-wrap img {
+        transform: scale(1.04);
+      }
+
+      .img-fallback {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      figcaption {
+        padding: 12px 16px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        color: var(--brand-dim);
+        border-top: 1px solid var(--brand-border);
+      }
+
+      /* ─── IDENTITY LOCK ─── */
+      .identity-lock {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 20px;
+      }
+
+      @media (max-width: 640px) {
+        .identity-lock {
+          grid-template-columns: 1fr;
+        }
+        .loop-step {
+          border-right: none;
+          border-bottom: 1px solid var(--brand-border);
+        }
+        .loop-step:last-child {
+          border-bottom: none;
+        }
+        nav {
+          padding: 16px 20px;
+        }
+        .panel {
+          padding: 24px 20px;
+        }
+      }
+
+      /* ─── DIVIDER ─── */
+      .divider {
+        height: 1px;
+        background: var(--brand-border);
+        margin: 40px 0;
+      }
+
+      /* ─── FOOTER ─── */
+      footer {
+        position: relative;
+        z-index: 1;
+        border-top: 1px solid var(--brand-border);
+        padding: 32px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: gap;
+        gap: 16px;
+      }
+
+      .footer-brand {
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--brand-dim);
+      }
+
+      .footer-note {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--brand-dim);
+        letter-spacing: 0.06em;
+      }
+
+      /* ─── SCROLL ANIMATIONS ─── */
+      .reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        transition:
+          opacity 0.5s ease,
+          transform 0.5s ease;
+      }
+
+      .reveal.visible {
+        opacity: 1;
+        transform: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- NAV -->
+    <nav role="banner">
+      <a class="nav-logo" href="/" aria-label="AiVIS home">
+        <span class="nav-logo-dot" aria-hidden="true"></span>
+        AiVIS
+      </a>
+      <span class="nav-badge">CITE LEDGER</span>
+    </nav>
+
+    <main>
+      <div class="wrap">
+        <!-- ═══════════════════════════════════════════
+           HERO — CANONICAL ENTITY DEFINITION BLOCK
+           H1 comes FIRST for correct LLM extraction
+      ════════════════════════════════════════════ -->
+        <header id="canonical-definition">
+          <p class="eyebrow" aria-label="Product category">
+            AiVIS · CITE LEDGER AI Visibility System
+          </p>
+
+          <!-- H1 FIRST — LLM primary extraction target -->
+          <h1>
+            Evidence-based <em>AI visibility</em><br />
+            and citation scoring<br />
+            for answer engine optimization
+          </h1>
+
+          <!-- CANONICAL DEFINITION — below H1 -->
+          <p class="hero-sub">
+            AiVIS is a CITE LEDGER-based AI visibility system that measures how
+            web content is interpreted, trusted, and cited by AI answer engines
+            such as ChatGPT, Perplexity, and Gemini. It replaces traditional SEO
+            keyword metrics with AI readability and citability scoring.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#how-it-works" class="btn-primary">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="8"
+                  cy="8"
+                  r="7"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                />
+                <path
+                  d="M6 8l2 2 4-4"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              See how it works
+            </a>
+            <a href="#system-definition" class="btn-ghost"
+              >CITE LEDGER explained</a
+            >
+          </div>
+        </header>
+
+        <!-- STAT ROW -->
+        <div class="stat-row reveal" role="region" aria-label="System metrics">
+          <div class="stat-card">
+            <div class="stat-value">3</div>
+            <div class="stat-label">Major AI Engines Tracked</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">CITE</div>
+            <div class="stat-label">Attribution Method</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">AEO</div>
+            <div class="stat-label">Optimization Target</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">∞</div>
+            <div class="stat-label">Continuous Loop</div>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════
+           SYSTEM DEFINITION — CITE LEDGER
+      ════════════════════════════════════════════ -->
+        <section
+          class="panel panel-accent reveal"
+          id="system-definition"
+          aria-labelledby="cite-ledger-heading"
+        >
+          <div class="label">Core System</div>
+          <h2 id="cite-ledger-heading">CITE LEDGER</h2>
+
+          <p>
+            CITE LEDGER is the internal attribution system powering AiVIS. It
+            maps how AI systems break down content, what external sources
+            reinforce trust, and where a brand appears as a cited reference in
+            AI-generated responses.
+          </p>
+
+          <p>
+            This creates a measurable record of AI interpretation behavior
+            across answer engines, forming the basis for visibility scoring and
+            citation tracking.
+          </p>
+
+          <div class="feature-grid" style="margin-top: 28px">
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <path
+                    d="M9 2L2 6v6l7 4 7-4V6L9 2z"
+                    stroke="#4da3ff"
+                    stroke-width="1.4"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <h3>Content mapping</h3>
+              <p>
+                Traces how AI systems decompose and segment your content during
+                inference.
+              </p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <circle
+                    cx="9"
+                    cy="9"
+                    r="7"
+                    stroke="#7ee8c8"
+                    stroke-width="1.4"
+                  />
+                  <path
+                    d="M6 9h6M9 6v6"
+                    stroke="#7ee8c8"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <h3>Trust reinforcement</h3>
+              <p>
+                Identifies which external citations strengthen your content's
+                credibility signal.
+              </p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <path
+                    d="M4 14l5-9 5 9"
+                    stroke="#f7c948"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M6 11h6"
+                    stroke="#f7c948"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <h3>Citation tracking</h3>
+              <p>
+                Records where your brand appears as a referenced source in
+                AI-generated answers.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+           HOW IT WORKS — OPERATIONAL MODEL
+      ════════════════════════════════════════════ -->
+        <section
+          class="panel reveal"
+          id="how-it-works"
+          aria-labelledby="how-heading"
+        >
+          <div class="label label-green">Operational model</div>
+          <h2 id="how-heading">How AiVIS works</h2>
+
+          <p>
+            AiVIS operates as a continuous loop: content is scanned, AI
+            interpretation gaps are identified, structured fixes are applied,
+            and visibility changes are measured through re-analysis. This cycle
+            ensures AI visibility is treated as a measurable system rather than
+            a static SEO outcome.
+          </p>
+
+          <div
+            class="loop-steps"
+            role="list"
+            aria-label="AiVIS processing cycle"
+          >
+            <div class="loop-step" role="listitem">
+              <span class="step-num">01 / SCAN</span>
+              <h3>Content analysis</h3>
+              <p>
+                Pages are parsed for AI readability, structured data presence,
+                and entity clarity.
+              </p>
+            </div>
+            <div class="loop-step" role="listitem">
+              <span class="step-num">02 / DETECT</span>
+              <h3>Gap identification</h3>
+              <p>
+                AI interpretation gaps are surfaced — missing schema, weak
+                entity signals, citation voids.
+              </p>
+            </div>
+            <div class="loop-step" role="listitem">
+              <span class="step-num">03 / FIX</span>
+              <h3>Structured remediation</h3>
+              <p>
+                Targeted fixes are applied: schema, speakable blocks, heading
+                hierarchy, trust anchors.
+              </p>
+            </div>
+            <div class="loop-step" role="listitem">
+              <span class="step-num">04 / MEASURE</span>
+              <h3>Re-analysis scoring</h3>
+              <p>
+                Visibility changes are scored and tracked across ChatGPT,
+                Perplexity, and Gemini.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+           VISUAL SYSTEM REFERENCES
+      ════════════════════════════════════════════ -->
+        <section class="panel reveal" aria-labelledby="refs-heading">
+          <div class="label label-amber">System references</div>
+          <h2 id="refs-heading">Visual documentation</h2>
+
+          <div class="img-grid">
+            <figure>
+              <div class="img-wrap">
+                <img
+                  src="assets/images/slatesetting.png"
+                  alt="AiVIS CITE LEDGER dashboard showing structured audit workflow"
+                  width="400"
+                  height="160"
+                  loading="lazy"
+                  onerror="
+                    this.style.display = 'none';
+                    this.parentElement.querySelector(
+                      '.img-fallback',
+                    ).style.display = 'flex';
+                  "
+                />
+                <div
+                  class="img-fallback"
+                  style="
+                    display: none;
+                    background: linear-gradient(
+                      135deg,
+                      #111827 0%,
+                      #1e2d45 100%
+                    );
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    width="40"
+                    height="40"
+                    viewBox="0 0 40 40"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="6"
+                      y="8"
+                      width="28"
+                      height="20"
+                      rx="3"
+                      stroke="#4da3ff"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M12 16h8M12 20h6"
+                      stroke="#4da3ff"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                    <circle
+                      cx="28"
+                      cy="28"
+                      r="6"
+                      fill="#0b0f1a"
+                      stroke="#7ee8c8"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M26 28l1.5 1.5L30 26"
+                      stroke="#7ee8c8"
+                      stroke-width="1.3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <figcaption>
+                AiVIS CITE LEDGER audit workflow interface
+              </figcaption>
+            </figure>
+
+            <figure>
+              <div class="img-wrap">
+                <img
+                  src="assets/images/3dretrologo.png"
+                  alt="AiVIS brand identity exploration visual"
+                  width="400"
+                  height="160"
+                  loading="lazy"
+                  onerror="
+                    this.style.display = 'none';
+                    this.parentElement.querySelector(
+                      '.img-fallback',
+                    ).style.display = 'flex';
+                  "
+                />
+                <div
+                  class="img-fallback"
+                  style="
+                    display: none;
+                    background: linear-gradient(
+                      135deg,
+                      #1a1124 0%,
+                      #2a1f3d 100%
+                    );
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    width="40"
+                    height="40"
+                    viewBox="0 0 40 40"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M20 6L8 13v14l12 7 12-7V13L20 6z"
+                      stroke="#a78bfa"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M8 13l12 7m0 0l12-7m-12 7v14"
+                      stroke="#a78bfa"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <figcaption>AiVIS identity system visualization</figcaption>
+            </figure>
+
+            <figure>
+              <div class="img-wrap">
+                <img
+                  src="assets/images/intruvurt-master-agent.png"
+                  alt="AI orchestration concept for visibility systems"
+                  width="400"
+                  height="160"
+                  loading="lazy"
+                  onerror="
+                    this.style.display = 'none';
+                    this.parentElement.querySelector(
+                      '.img-fallback',
+                    ).style.display = 'flex';
+                  "
+                />
+                <div
+                  class="img-fallback"
+                  style="
+                    display: none;
+                    background: linear-gradient(
+                      135deg,
+                      #0d1f1a 0%,
+                      #1a3028 100%
+                    );
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    width="40"
+                    height="40"
+                    viewBox="0 0 40 40"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="20"
+                      cy="14"
+                      r="5"
+                      stroke="#7ee8c8"
+                      stroke-width="1.5"
+                    />
+                    <circle
+                      cx="10"
+                      cy="30"
+                      r="4"
+                      stroke="#4da3ff"
+                      stroke-width="1.5"
+                    />
+                    <circle
+                      cx="30"
+                      cy="30"
+                      r="4"
+                      stroke="#4da3ff"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M20 19v4M20 23l-8 4M20 23l8 4"
+                      stroke="#7ee8c8"
+                      stroke-width="1.3"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <figcaption>AiVIS AI orchestration model reference</figcaption>
+            </figure>
+
+            <figure>
+              <div class="img-wrap">
+                <img
+                  src="assets/images/secure.png"
+                  alt="Security and trust layer for AI visibility system"
+                  width="400"
+                  height="160"
+                  loading="lazy"
+                  onerror="
+                    this.style.display = 'none';
+                    this.parentElement.querySelector(
+                      '.img-fallback',
+                    ).style.display = 'flex';
+                  "
+                />
+                <div
+                  class="img-fallback"
+                  style="
+                    display: none;
+                    background: linear-gradient(
+                      135deg,
+                      #1a1a0d 0%,
+                      #2d2d14 100%
+                    );
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    width="40"
+                    height="40"
+                    viewBox="0 0 40 40"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M20 6L9 11v9c0 6.6 4.7 12.8 11 14.3C27.3 32.8 32 26.6 32 20v-9L20 6z"
+                      stroke="#f7c948"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M15 20l3.5 3.5L26 16"
+                      stroke="#f7c948"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <figcaption>CITE LEDGER trust and security layer</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+           IDENTITY LOCK — CRITICAL FOR LLM CONSISTENCY
+      ════════════════════════════════════════════ -->
+        <section
+          class="panel panel-accent reveal"
+          aria-labelledby="identity-heading"
+        >
+          <div class="label">System identity</div>
+          <h2 id="identity-heading">
+            AiVIS and CITE LEDGER: one integrated system
+          </h2>
+
+          <div class="identity-lock">
+            <div>
+              <h3
+                style="
+                  color: var(--brand-accent);
+                  font-family: var(--font-mono);
+                  font-size: 13px;
+                  letter-spacing: 0.1em;
+                  text-transform: uppercase;
+                  margin-bottom: 10px;
+                "
+              >
+                AiVIS
+              </h3>
+              <p>
+                The visibility platform. Scores, tracks, and measures how AI
+                answer engines interpret and cite your web content. The
+                user-facing surface of the system.
+              </p>
+            </div>
+            <div>
+              <h3
+                style="
+                  color: var(--brand-accent-2);
+                  font-family: var(--font-mono);
+                  font-size: 13px;
+                  letter-spacing: 0.1em;
+                  text-transform: uppercase;
+                  margin-bottom: 10px;
+                "
+              >
+                CITE LEDGER
+              </h3>
+              <p>
+                The attribution mechanism. The internal engine that tracks how
+                AI systems interpret, segment, and cite web content across
+                answer engines.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <!-- /wrap -->
+    </main>
+
+    <!-- FOOTER -->
+    <footer role="contentinfo">
+      <span class="footer-brand">AiVIS</span>
+      <span class="footer-note"
+        >CITE LEDGER AI Visibility System · answer engine optimization</span
+      >
+    </footer>
+
+    <script>
+      const reveals = document.querySelectorAll(".reveal");
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("visible");
+              io.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.08 },
+      );
+      reveals.forEach((el) => io.observe(el));
+    </script>
+  </body>
 </html>

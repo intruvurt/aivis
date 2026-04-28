@@ -4,6 +4,6 @@
   "ignore": ["node_modules", "dist", "src/**/*.test.ts", "src/**/*.spec.ts"],
   "exec": "tsx src/server.ts",
   "env": {
-    "NODE_ENV": "development"
+    "NODE_ENV": "production"
   }
 }

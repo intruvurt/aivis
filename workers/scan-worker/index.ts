@@ -32,7 +32,6 @@ const CF_ACCOUNT_ID =
 const CF_API_TOKEN =
   process.env.CF_BROWSER_RUN_API_TOKEN ||
   process.env.CF_BROWSER_RUN_TOKEN ||
-  process.env.CF_API_TOKEN ||
   "";
 const SERP_API_KEY = process.env.SERP_API_KEY || process.env.SERPAPI_KEY || "";
 const RATE_LIMIT_WINDOW_MS = 30_000;

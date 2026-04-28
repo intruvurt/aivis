@@ -41,6 +41,7 @@ import { runCitationEvolutionEngine } from '../services/citationEvolutionEngine.
 import { getLatestCloudflareSignal, deriveAiTrustScore, listCloudflareSignalHistory } from '../services/cloudflareMetricsService.js';
 import { fetchGeekflareEnrichment, isGeekflareAvailable } from '../services/geekflareService.js';
 import { fetchBrowserWorkerCitableSignals } from '../services/browserWorkerClient.js';
+import { uiTierFromCanonical } from '../../../shared/types.js';
 
 /** Safe JSON.parse with fallback — prevents one corrupted record from crashing entire response */
 function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
@@ -3328,7 +3329,10 @@ export async function getCitationIntelligenceOverviewHandler(req: Request, res: 
     const cloudflareTrust = latestSignal ? deriveAiTrustScore(latestSignal) : null;
     const cloudflareHistory = await listCloudflareSignalHistory(url, null, 6).catch(() => []);
 
-    const geekflare = isGeekflareAvailable()
+    const normalizedUserTier = uiTierFromCanonical(String((user as any)?.tier || 'observer') as any);
+    const allowGeekflareSignalLayer = normalizedUserTier === 'observer' || normalizedUserTier === 'starter';
+
+    const geekflare = allowGeekflareSignalLayer && isGeekflareAvailable()
       ? await fetchGeekflareEnrichment(url).catch(() => ({}))
       : {};
 

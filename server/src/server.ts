@@ -4486,7 +4486,8 @@ app.post(
 
       let scraped: Awaited<ReturnType<typeof scrapeWebsite>>;
       try {
-        scraped = await scrapeWebsite(targetUrl);
+        const onpageTier = uiTierFromCanonical((req as any)?.user?.tier || "observer");
+        scraped = await scrapeWebsite(targetUrl, { tier: onpageTier });
       } catch (scrapeErr: any) {
         return res.status(502).json({
           success: false,
@@ -9864,7 +9865,7 @@ app.post(
       // Scrape the page (reuses the full scraper with its SSRF protection)
       let scrapeResult;
       try {
-        scrapeResult = await scrapeWebsite(targetUrl);
+        scrapeResult = await scrapeWebsite(targetUrl, { tier: "observer" });
       } catch (scrapeErr: any) {
         console.error("[Preview] Scrape failed:", scrapeErr?.message);
         return res.status(422).json({
@@ -10410,7 +10411,9 @@ app.post(
       let scrapeWarning: string | null = null;
 
       try {
-        scraped = await scrapeWebsite(targetUrl);
+        scraped = await scrapeWebsite(targetUrl, {
+          tier: normalizedRequestTier as CanonicalTier,
+        });
         // Ledger: crawl complete
         fireLedgerEvent(ledger.crawlComplete({
           url: targetUrl,
@@ -16625,12 +16628,12 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       }
 
       const targetUrl = normalized.url;
-      const sd = await scrapeWebsite(targetUrl);
-      if (!sd) return null;
       const user = await getUserById(userId);
       if (!user) return null;
 
       const tier = (user.tier || "observer") as CanonicalTier;
+      const sd = await scrapeWebsite(targetUrl, { tier });
+      if (!sd) return null;
       const providers =
         tier === "signal" || tier === "scorefix"
           ? PROVIDERS.slice(0, 3)

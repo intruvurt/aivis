@@ -126,7 +126,7 @@ export async function intelligenceAnalyzeHandler(
 
     console.log(`[${requestId}] Scraping ${targetUrl}...`);
 
-    const scraped = await scrapeWebsite(targetUrl);
+    const scraped = await scrapeWebsite(targetUrl, { tier });
 
     if (!scraped?.data?.html) {
       res.status(400).json({

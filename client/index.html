@@ -153,8 +153,6 @@
 
     <!-- performance hints -->
 
-    <!-- Preload the boot-shell logo: first LCP-visible image before React mounts -->
-    <link rel="preload" as="image" href="/aivis-logo.png" fetchpriority="high" />
     <!-- Preconnect to font/analytics origins before parser reaches them -->
     <link rel="preconnect" href="https://www.google.com" crossorigin />
     <link rel="dns-prefetch" href="https://www.google.com" />
@@ -1060,9 +1058,9 @@
           </p>
           <h3 style="font-size: 18px; margin: 16px 0 8px">Prompt library structure</h3>
           <p style="color: #94a3b8; line-height: 1.6">
-            Keep a stable prompt library grouped by direct brand, comparison, "best" queries,
-            how-to prompts, problem-solving prompts, and category research prompts. Stability in the
-            prompt set is required to detect true citation decay and true improvement.
+            Keep a stable prompt library grouped by direct brand, comparison, "best" queries, how-to
+            prompts, problem-solving prompts, and category research prompts. Stability in the prompt
+            set is required to detect true citation decay and true improvement.
           </p>
           <h3 style="font-size: 18px; margin: 16px 0 8px">Three diagnostic views</h3>
           <p style="color: #94a3b8; line-height: 1.6">
@@ -1082,15 +1080,15 @@
           <p style="color: #94a3b8; line-height: 1.6">
             Target prompts where a competitor is consistently cited and you are absent. Match the
             exact intent, answer first, add quotable definitions and concise comparisons, cover
-            adjacent sub-questions the competitor missed, strengthen schema and entity identity,
-            and refresh the page frequently enough to avoid citation decay.
+            adjacent sub-questions the competitor missed, strengthen schema and entity identity, and
+            refresh the page frequently enough to avoid citation decay.
           </p>
           <h3 style="font-size: 18px; margin: 16px 0 8px">Weekly operating cadence</h3>
           <p style="color: #94a3b8; line-height: 1.6">
             Re-run the same prompt set, export citation winners and losers, flag pages that dropped
             share of voice, diagnose loss cause (structure, freshness, authority, or source
-            quality), rewrite and republish, then retest and compare lift. This creates a
-            defensible evidence trail for citation recovery and competitor displacement.
+            quality), rewrite and republish, then retest and compare lift. This creates a defensible
+            evidence trail for citation recovery and competitor displacement.
           </p>
 
           <h2 style="font-size: 22px; margin: 28px 0 10px">Real-world score improvement example</h2>
@@ -1111,8 +1109,8 @@
           </h2>
           <h3 style="font-size: 18px; margin: 16px 0 8px">What is AiVIS.biz</h3>
           <p style="color: #94a3b8; line-height: 1.6">
-            AiVIS.biz is an evidence-backed AI answer audit and remediation system that measures
-            how AI models interpret, trust, and cite web content.
+            AiVIS.biz is an evidence-backed AI answer audit and remediation system that measures how
+            AI models interpret, trust, and cite web content.
           </p>
           <h3 style="font-size: 18px; margin: 16px 0 8px">What is AI visibility</h3>
           <p style="color: #94a3b8; line-height: 1.6">
@@ -1390,8 +1388,10 @@
 
         function isRecoverableRuntimeError(message) {
           return (
-            message.indexOf("Cannot read properties of undefined (reading 'createContext')") !== -1 ||
-            message.indexOf('Cannot read properties of undefined (reading "createContext")') !== -1 ||
+            message.indexOf("Cannot read properties of undefined (reading 'createContext')") !==
+              -1 ||
+            message.indexOf('Cannot read properties of undefined (reading "createContext")') !==
+              -1 ||
             message.indexOf('ChunkLoadError') !== -1 ||
             message.indexOf('Failed to fetch dynamically imported module') !== -1 ||
             message.indexOf('Loading chunk') !== -1 ||

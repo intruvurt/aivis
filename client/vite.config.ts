@@ -113,8 +113,10 @@ export default defineConfig(({ mode }) => ({
 
           if (!id.includes("node_modules")) return;
 
-          if (id.includes("/react/") || id.includes("/scheduler/")) return "react-core";
-          if (id.includes("/react-dom")) return "react-dom";
+          // Keep React internals in one shared vendor path to avoid stale split-chunk mismatches.
+          if (id.includes("/react/") || id.includes("/react-dom") || id.includes("/scheduler/")) {
+            return "vendor";
+          }
           if (id.includes("/react-router")) return "router";
           if (id.includes("framer-motion")) return "motion";
           if (id.includes("recharts")) return "recharts";

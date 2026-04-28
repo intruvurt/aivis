@@ -3,7 +3,7 @@
  *
  * Uses the CF Browser Run /content Quick Action endpoint to render
  * JavaScript-heavy pages remotely. Falls back gracefully when
- * CF_ACCOUNT_ID or CF_API_TOKEN are missing.
+ * account ID or Browser Run token are missing.
  *
  * Docs: https://developers.cloudflare.com/browser-run/quick-actions/content-endpoint/
  */
@@ -17,8 +17,6 @@ const CF_BROWSER_RUN_API_TOKEN =
     process.env.CF_BROWSER_RUN_API_TOKEN
     || process.env.CF_BROWSER_RUN_TOKEN
     || process.env.BROWSER_RUN_KEY
-    || process.env.CF_API_TOKEN
-    || process.env.CF_API_KEY
     || '';
 
 const CF_CONTENT_URL = CF_BROWSER_RUN_ACCOUNT_ID

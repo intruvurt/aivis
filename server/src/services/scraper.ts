@@ -7,7 +7,29 @@ import { randomUUID } from 'crypto';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { isCfBrowserRunAvailable, cfFetchContent } from './cfBrowserRun.js';
 import { scrapeGeekflare, isGeekflareAvailable } from './geekflareService.js';
-import type { ScrapeMethod, BragScrapeInfo, BragPipelineStep } from '../../../shared/types.js';
+import type { CanonicalTier, ScrapeMethod, BragScrapeInfo, BragPipelineStep } from '../../../shared/types.js';
+
+type RemoteScrapeProvider = 'geekflare' | 'cloudflare';
+
+export interface ScrapeWebsiteOptions {
+  tier?: CanonicalTier | string;
+}
+
+function pickRemoteScrapeProvider(tier?: CanonicalTier | string): RemoteScrapeProvider {
+  const normalized = String(tier || '').trim().toLowerCase();
+  if (normalized === 'observer' || normalized === 'starter') {
+    return 'geekflare';
+  }
+  if (
+    normalized === 'alignment' ||
+    normalized === 'signal' ||
+    normalized === 'agency' ||
+    normalized === 'scorefix'
+  ) {
+    return 'cloudflare';
+  }
+  return 'cloudflare';
+}
 
 /* ── capture-size caps (bytes of text kept per field) ────────────────── */
 const MAX_HTML_CAPTURE_CHARS = 250_000;
@@ -845,10 +867,11 @@ async function fetchFallback(url: string, timeoutMs: number): Promise<ScrapeResu
   }
 }
 
-export async function scrapeWebsite(inputUrl: string): Promise<ScrapeResult> {
+export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOptions): Promise<ScrapeResult> {
   const startTime = Date.now();
   const bragId = randomUUID();
   const pipelineSteps: BragPipelineStep[] = [];
+  const remoteProvider = pickRemoteScrapeProvider(opts?.tier);
 
   /** Attach BRAG metadata to any result before returning */
   function attachBrag(result: ScrapeResult, method: ScrapeMethod): ScrapeResult {
@@ -1234,107 +1257,119 @@ export async function scrapeWebsite(inputUrl: string): Promise<ScrapeResult> {
       note: (error?.message || String(error)).slice(0, 120),
     });
 
-    // ─── Step 2.5: Geekflare JS scrape (cloud scraper fallback) ───────
-    const elapsed25Check = Date.now() - startTime;
-    const remaining25 = SCRAPE_BUDGET_MS - elapsed25Check;
-    if (remaining25 > 3000 && isGeekflareAvailable()) {
+    // ─── Step 2.5/3: Tier-selected remote fallback (no duplicate providers) ───
+    const elapsedRemoteCheck = Date.now() - startTime;
+    const remainingRemote = SCRAPE_BUDGET_MS - elapsedRemoteCheck;
+
+    if (remoteProvider === 'geekflare') {
       const step25Start = Date.now();
-      try {
-        const gfResult = await scrapeGeekflare(parsedUrl.href, 'markdown-llm');
-        const gfContent = gfResult?.content || '';
-        const gfWc = gfContent.split(/\s+/).filter((w: string) => w.length > 0).length;
+      if (remainingRemote > 3000 && isGeekflareAvailable()) {
+        try {
+          const gfResult = await scrapeGeekflare(parsedUrl.href, 'markdown-llm');
+          const gfContent = gfResult?.content || '';
+          const gfWc = gfContent.split(/\s+/).filter((w: string) => w.length > 0).length;
 
-        pipelineSteps.push({
-          method: 'geekflare_scrape', attempted: true, success: gfWc >= 50,
-          duration_ms: Date.now() - step25Start, word_count: gfWc,
-        });
+          pipelineSteps.push({
+            method: 'geekflare_scrape', attempted: true, success: gfWc >= 50,
+            duration_ms: Date.now() - step25Start, word_count: gfWc,
+          });
 
-        if (gfWc >= 50) {
-          console.log(`[Scraper]  Geekflare JS scrape succeeded in ${Date.now() - step25Start}ms (${gfWc} words)`);
-          const pageLoadMs = Date.now() - startTime;
-          return attachBrag({
-            url: parsedUrl.href,
-            data: {
-              title: gfResult?.title || '',
-              body: gfContent.substring(0, MAX_BODY_CAPTURE_CHARS),
-              html: '',
-              wordCount: gfWc,
-              pageLoadMs,
-              ...(gfResult?.description ? { meta: { description: gfResult.description } } : {}),
-            } as ScrapeResult['data'],
-          }, 'geekflare_scrape');
+          if (gfWc >= 50) {
+            console.log(`[Scraper]  Geekflare JS scrape succeeded in ${Date.now() - step25Start}ms (${gfWc} words)`);
+            const pageLoadMs = Date.now() - startTime;
+            return attachBrag({
+              url: parsedUrl.href,
+              data: {
+                title: gfResult?.title || '',
+                body: gfContent.substring(0, MAX_BODY_CAPTURE_CHARS),
+                html: '',
+                wordCount: gfWc,
+                pageLoadMs,
+                ...(gfResult?.description ? { meta: { description: gfResult.description } } : {}),
+              } as ScrapeResult['data'],
+            }, 'geekflare_scrape');
+          }
+          console.log(`[Scraper] Geekflare JS scrape returned thin content (${gfWc} words)`);
+        } catch (gfErr: any) {
+          pipelineSteps.push({
+            method: 'geekflare_scrape', attempted: true, success: false,
+            duration_ms: Date.now() - step25Start, word_count: 0,
+            note: (gfErr?.message || String(gfErr)).slice(0, 120),
+          });
+          console.log(`[Scraper] Geekflare JS scrape failed (${gfErr?.message})`);
         }
-        console.log(`[Scraper] Geekflare JS scrape returned thin content (${gfWc} words)`);
-      } catch (gfErr: any) {
+      } else {
         pipelineSteps.push({
-          method: 'geekflare_scrape', attempted: true, success: false,
-          duration_ms: Date.now() - (Date.now() - (SCRAPE_BUDGET_MS - remaining25)), word_count: 0,
-          note: (gfErr?.message || String(gfErr)).slice(0, 120),
+          method: 'geekflare_scrape', attempted: false, success: false,
+          duration_ms: 0, word_count: 0,
+          note: remainingRemote <= 3000 ? 'budget_exhausted' : 'not_configured',
         });
-        console.log(`[Scraper] Geekflare JS scrape failed (${gfErr?.message})`);
       }
-    } else {
-      pipelineSteps.push({
-        method: 'geekflare_scrape', attempted: false, success: false,
-        duration_ms: 0, word_count: 0,
-        note: remaining25 <= 3000 ? 'budget_exhausted' : 'not_configured',
-      });
-    }
 
-    // ─── Step 3: CF Browser Run fallback (cloud browser) ──────────────
-    const elapsed3Check = Date.now() - startTime;
-    const remaining3 = SCRAPE_BUDGET_MS - elapsed3Check;
-    if (remaining3 > 3000 && isCfBrowserRunAvailable()) {
-      const step3Start = Date.now();
-      try {
-        const cfTimeout = Math.min(10_000, remaining3 - 500);
-        const { html: cfHtml, browserMs } = await cfFetchContent(parsedUrl.href, cfTimeout);
-        // Minimal parse of the CF-rendered HTML
-        const titleMatch = cfHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-        const cfTitle = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : '';
-        const bodyText = cfHtml
-          .replace(/<script[\s\S]*?<\/script>/gi, '')
-          .replace(/<style[\s\S]*?<\/style>/gi, '')
-          .replace(/<[^>]+>/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim()
-          .substring(0, MAX_BODY_CAPTURE_CHARS);
-        const cfWc = bodyText.split(/\s+/).filter((w: string) => w.length > 0).length;
-
-        pipelineSteps.push({
-          method: 'cf_browser_run', attempted: true, success: cfWc >= 50,
-          duration_ms: Date.now() - step3Start, word_count: cfWc,
-          note: `browserMs=${browserMs}`,
-        });
-
-        if (cfWc >= 50) {
-          console.log(`[Scraper]  CF Browser Run succeeded in ${Date.now() - step3Start}ms (${cfWc} words, browserMs=${browserMs})`);
-          const pageLoadMs = Date.now() - startTime;
-          return attachBrag({
-            url: parsedUrl.href,
-            data: {
-              title: cfTitle,
-              body: bodyText,
-              html: cfHtml.substring(0, MAX_HTML_CAPTURE_CHARS),
-              wordCount: cfWc,
-              pageLoadMs,
-            } as ScrapeResult['data'],
-          }, 'cf_browser_run');
-        }
-        console.log(`[Scraper] CF Browser Run returned thin content (${cfWc} words)`);
-      } catch (cfErr: any) {
-        pipelineSteps.push({
-          method: 'cf_browser_run', attempted: true, success: false,
-          duration_ms: Date.now() - step3Start, word_count: 0,
-          note: (cfErr?.message || String(cfErr)).slice(0, 120),
-        });
-        console.log(`[Scraper] CF Browser Run failed (${cfErr.message})`);
-      }
-    } else {
       pipelineSteps.push({
         method: 'cf_browser_run', attempted: false, success: false,
         duration_ms: 0, word_count: 0,
-        note: remaining3 <= 3000 ? 'budget_exhausted' : 'not_configured',
+        note: 'tier_prefers_geekflare',
+      });
+    } else {
+      const step3Start = Date.now();
+      if (remainingRemote > 3000 && isCfBrowserRunAvailable()) {
+        try {
+          const cfTimeout = Math.min(10_000, remainingRemote - 500);
+          const { html: cfHtml, browserMs } = await cfFetchContent(parsedUrl.href, cfTimeout);
+          // Minimal parse of the CF-rendered HTML
+          const titleMatch = cfHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+          const cfTitle = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : '';
+          const bodyText = cfHtml
+            .replace(/<script[\s\S]*?<\/script>/gi, '')
+            .replace(/<style[\s\S]*?<\/style>/gi, '')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .substring(0, MAX_BODY_CAPTURE_CHARS);
+          const cfWc = bodyText.split(/\s+/).filter((w: string) => w.length > 0).length;
+
+          pipelineSteps.push({
+            method: 'cf_browser_run', attempted: true, success: cfWc >= 50,
+            duration_ms: Date.now() - step3Start, word_count: cfWc,
+            note: `browserMs=${browserMs}`,
+          });
+
+          if (cfWc >= 50) {
+            console.log(`[Scraper]  CF Browser Run succeeded in ${Date.now() - step3Start}ms (${cfWc} words, browserMs=${browserMs})`);
+            const pageLoadMs = Date.now() - startTime;
+            return attachBrag({
+              url: parsedUrl.href,
+              data: {
+                title: cfTitle,
+                body: bodyText,
+                html: cfHtml.substring(0, MAX_HTML_CAPTURE_CHARS),
+                wordCount: cfWc,
+                pageLoadMs,
+              } as ScrapeResult['data'],
+            }, 'cf_browser_run');
+          }
+          console.log(`[Scraper] CF Browser Run returned thin content (${cfWc} words)`);
+        } catch (cfErr: any) {
+          pipelineSteps.push({
+            method: 'cf_browser_run', attempted: true, success: false,
+            duration_ms: Date.now() - step3Start, word_count: 0,
+            note: (cfErr?.message || String(cfErr)).slice(0, 120),
+          });
+          console.log(`[Scraper] CF Browser Run failed (${cfErr.message})`);
+        }
+      } else {
+        pipelineSteps.push({
+          method: 'cf_browser_run', attempted: false, success: false,
+          duration_ms: 0, word_count: 0,
+          note: remainingRemote <= 3000 ? 'budget_exhausted' : 'not_configured',
+        });
+      }
+
+      pipelineSteps.push({
+        method: 'geekflare_scrape', attempted: false, success: false,
+        duration_ms: 0, word_count: 0,
+        note: 'tier_prefers_cloudflare',
       });
     }
 

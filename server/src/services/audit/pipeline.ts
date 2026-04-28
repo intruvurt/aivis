@@ -42,6 +42,7 @@ export async function runAuditPipeline(
 ): Promise<RunAuditPipelineOutput> {
   const modules = await orchestrateAudit({ scrapeResult: input.scrapeResult });
   const report = composeAuditReport(modules, input.tier);
+  const isObserverStarterTier = input.tier === 'observer' || input.tier === 'starter';
 
   let deterministic: DeterministicResult | null = null;
   const shouldRunDeterministic = input.includeDeterministic !== false;
@@ -66,7 +67,7 @@ export async function runAuditPipeline(
       (process.env.GOOGLE_KG_KEY || process.env.GOOGLE_KG_API_KEY) && brand
         ? searchKnowledgeGraph(brand, { limit: 3 })
         : Promise.resolve(null),
-      isGeekflareAvailable() && targetUrl
+      isObserverStarterTier && isGeekflareAvailable() && targetUrl
         ? fetchGeekflareEnrichment(targetUrl)
         : Promise.resolve(null),
     ]);

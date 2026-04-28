@@ -109,7 +109,14 @@ export default defineConfig(({ mode }) => ({
           if (id.includes("/src/views/AnalyzePage") || id.includes("/src/views/AnalyzeCognitionView")) {
             return "route-analyze";
           }
+          // Co-locate cognition components with their tightly-coupled lib/store modules
+          // to break the route-analyze → replayEngine → feature-cognition circular TDZ.
           if (id.includes("/src/components/cognition/")) return "feature-cognition";
+          if (
+            id.includes("/src/lib/replayEngine") ||
+            id.includes("/src/lib/graphEventBus") ||
+            id.includes("/src/stores/replayStore")
+          ) return "feature-cognition";
 
           if (!id.includes("node_modules")) return;
 

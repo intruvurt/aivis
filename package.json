@@ -26,6 +26,8 @@
     "web": "npm --prefix client run dev",
     "worker": "npm --prefix server run worker",
     "worker:dev": "npm --prefix server run worker:dev",
+    "deploy:cf:visibility-worker": "npm --prefix workers/visibility-worker run deploy",
+    "deploy:cf:browser-worker": "npm --prefix workers/browser-worker run deploy",
     "queue:replay": "node ./tools/replay-queue.mjs",
     "queue:inspect": "node ./tools/inspect-queue.mjs",
     "smoke:features": "node ./tools/verify-feature-status-smoke.mjs",

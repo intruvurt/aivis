@@ -16146,6 +16146,70 @@ if (existsSync(clientDist)) {
   );
 }
 
+// ── Internal Worker API ───────────────────────────────────────────────────────
+// These routes are called by stream workers via X-Worker-Secret header.
+// Never exposed to the public — no authRequired middleware.
+const INTERNAL_API_SECRET = process.env.INTERNAL_API_SECRET ?? "";
+
+function requireWorkerSecret(req: Request, res: Response): boolean {
+  const provided = req.headers["x-worker-secret"];
+  if (!INTERNAL_API_SECRET || !provided || provided !== INTERNAL_API_SECRET) {
+    res.status(403).json({ error: "Forbidden" });
+    return false;
+  }
+  return true;
+}
+
+app.post("/api/internal/worker/publish-page", express.json({ limit: "64kb" }), async (req: Request, res: Response) => {
+  if (!requireWorkerSecret(req, res)) return;
+  const { scanId, userId, url, remediationPages } = req.body ?? {};
+  if (!scanId || !userId || !url) {
+    return res.status(400).json({ error: "scanId, userId, url required" });
+  }
+  try {
+    // Persist each remediation page to citation_tests table
+    const pages = Array.isArray(remediationPages) ? remediationPages : [];
+    for (const page of pages.slice(0, 20)) {
+      await pool.query(
+        `INSERT INTO citation_tests (scan_id, query, source, result, created_at)
+         VALUES ($1, $2, $3, $4, NOW())
+         ON CONFLICT DO NOTHING`,
+        [
+          scanId,
+          String(page.query ?? "").slice(0, 500),
+          "worker:publish",
+          JSON.stringify({ url, schema: page.schema, faqCount: page.faqCount }),
+        ]
+      );
+    }
+    return res.json({ success: true, stored: pages.length });
+  } catch (e: any) {
+    console.error("[worker/publish-page] DB write failed:", e?.message);
+    return res.status(500).json({ error: "DB write failed" });
+  }
+});
+
+app.post("/api/internal/worker/brand-mention", express.json({ limit: "16kb" }), async (req: Request, res: Response) => {
+  if (!requireWorkerSecret(req, res)) return;
+  const { scanId, userId, url, entityName } = req.body ?? {};
+  if (!scanId || !userId) {
+    return res.status(400).json({ error: "scanId, userId required" });
+  }
+  try {
+    await pool.query(
+      `INSERT INTO brand_mentions (scan_id, entity_name, source_url, detected_at)
+       VALUES ($1, $2, $3, NOW())
+       ON CONFLICT DO NOTHING`,
+      [scanId, String(entityName ?? "").slice(0, 200), String(url ?? "").slice(0, 500)]
+    );
+    return res.json({ success: true });
+  } catch (e: any) {
+    // brand_mentions table may not exist yet — degrade gracefully
+    console.warn("[worker/brand-mention] write skipped:", e?.message);
+    return res.json({ success: true, skipped: true });
+  }
+});
+
 // SPA fallback - serves HTML with CSP nonce injected into <script> tags
 app.use((req, res) => {
   if (req.path.startsWith("/api/") || req.path.startsWith("/licenses")) {

@@ -842,6 +842,9 @@ const AnalyzePage: React.FC = () => {
         if (response.status === 503) {
           throw new Error('Service temporarily unavailable. Please try again shortly.');
         }
+        if (response.status === 502 || response.status === 405) {
+          throw new Error('API server is currently unavailable. Please try again in a moment.');
+        }
 
         throw new Error(
           errorData?.error || `Analysis failed with status ${response.status}. Please try again.`
@@ -902,6 +905,7 @@ const AnalyzePage: React.FC = () => {
       }
 
       if (
+        err?.code === 'API_UNREACHABLE' ||
         err?.message?.toLowerCase().includes('failed to fetch') ||
         err?.message?.toLowerCase().includes('networkerror')
       ) {

@@ -2,6 +2,12 @@
 # lastUpdated: 2026-04-27
 # ai-use: inference-only
 # ai-training: disallow
+# content-signals: https://aivis.biz/content-signals.txt
+
+# content-signals-state:
+# search: yes
+# ai-input: no
+# ai-train: no
 
 > AiVIS.biz is an evidence-backed AI answer audit and remediation system.  
 > It measures how AI models interpret, trust, and cite web content,  

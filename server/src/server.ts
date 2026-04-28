@@ -9718,6 +9718,63 @@ app.get(
   },
 );
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Public audit by UUID — unauthenticated, used by share links (/audits/:id)
+// ─────────────────────────────────────────────────────────────────────────────
+app.get(
+  "/api/public/audits/id/:auditId",
+  ipRateLimit({ maxRequests: 30, windowMs: 60_000 }),
+  async (req: Request, res: Response) => {
+    try {
+      const auditId = String((req.params as any).auditId || "").trim();
+      const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      if (!auditId || !uuidRe.test(auditId)) {
+        return res.status(400).json({ error: "Invalid audit ID" });
+      }
+
+      const pool = getPool();
+      const { rows } = await pool.query(
+        `SELECT a.id, a.url, a.visibility_score, a.result, a.created_at, COALESCE(u.tier, 'observer') AS owner_tier
+         FROM audits a
+         JOIN users u ON u.id = a.user_id
+         WHERE a.id = $1
+         LIMIT 1`,
+        [auditId],
+      );
+
+      const audit = rows[0];
+      if (!audit) return res.status(404).json({ error: "Report not found" });
+
+      const shared = buildPublicSharedResult(
+        audit.result,
+        audit.owner_tier || "observer",
+      );
+      const ownerCanonical = uiTierFromCanonical(
+        (audit.owner_tier || "observer") as CanonicalTier | LegacyTier,
+      );
+
+      res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
+      return res.json({
+        id: audit.id,
+        url: audit.url,
+        visibility_score: audit.visibility_score,
+        created_at: audit.created_at,
+        result: shared.result,
+        is_public_share: true,
+        redacted: shared.redacted,
+        redaction_note: shared.redaction_note,
+        analysis_tier: ownerCanonical,
+        analysis_tier_display: getTierDisplayName(
+          (audit.owner_tier || "observer") as CanonicalTier | LegacyTier,
+        ),
+      });
+    } catch (err: any) {
+      console.error("[Audits] Public audit-by-id fetch error:", err);
+      return res.status(500).json({ error: "Failed to fetch public report" });
+    }
+  },
+);
+
 app.get(
   "/api/public/audits/:token",
   ipRateLimit({ maxRequests: 20, windowMs: 60_000 }),

@@ -778,7 +778,7 @@ const RULES: RuleDef[] = [
   {
     id: 'CT01',
     family: 'content',
-    title: 'Minimum word count (300+)',
+    title: 'Word count below 300 — insufficient content',
     description: 'Content must have at least 300 words for meaningful AI extraction.',
     severity: 'high',
     hardBlocker: false,
@@ -891,7 +891,7 @@ const RULES: RuleDef[] = [
   {
     id: 'T02',
     family: 'trust',
-    title: 'Content depth (1000+ words)',
+    title: 'Content depth below 1000 words — low authority signal',
     description: 'Long-form content signals authority to AI platforms.',
     severity: 'medium',
     hardBlocker: false,

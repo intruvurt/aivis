@@ -1384,7 +1384,7 @@ export default function ScanResultScreen({
   const handleShare = async () => {
     const resolvedId = auditId || result.audit_id;
     const shareUrl = resolvedId
-      ? `${window.location.origin}/app/audits/${resolvedId}`
+      ? `${window.location.origin}/audits/${resolvedId}`
       : window.location.href;
     let ok = false;
     if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {

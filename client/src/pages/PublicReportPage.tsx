@@ -128,7 +128,13 @@ export default function PublicReportPage() {
         setLoading(true);
         setError(null);
 
-        const tokenPath = `/api/public/audits/${encodeURIComponent(shareId)}`;
+        // UUID-pattern IDs (from /audits/:id share links) use the by-id endpoint;
+        // opaque tokens (JWT share links) use the token endpoint.
+        const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        const isDirectId = uuidRe.test(shareId);
+        const tokenPath = isDirectId
+          ? `/api/public/audits/id/${encodeURIComponent(shareId)}`
+          : `/api/public/audits/${encodeURIComponent(shareId)}`;
         const candidates = [
           tokenPath,
           `${API_URL}${tokenPath}`,

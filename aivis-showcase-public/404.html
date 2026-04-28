@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://aivis.io/404" />
+    <title>404 — Orbital Link Severed · AiVIS</title>
+    <meta
+      name="description"
+      content="The coordinates you requested have drifted beyond our citation ledger. Return to the AiVIS visibility engine."
+    />
+    <meta name="robots" content="noindex, follow" />
+
+    <!-- STRUCTURED DATA -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": "https://aivis.io/404",
+        "url": "https://aivis.io/404",
+        "name": "404 — Orbital Link Severed · AiVIS",
+        "description": "Page not found. Return to the AiVIS AI visibility engine.",
+        "isPartOf": { "@id": "https://aivis.io/#website" }
+      }
+    </script>
+
+    <!-- WEB FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        color-scheme: dark;
+        --brand-bg: #0b0f1a;
+        --brand-surface: #111827;
+        --brand-surface-2: #161e2e;
+        --brand-border: rgba(255, 255, 255, 0.08);
+        --brand-border-accent: rgba(99, 179, 237, 0.25);
+        --brand-text: #f0f4ff;
+        --brand-muted: rgba(240, 244, 255, 0.55);
+        --brand-dim: rgba(240, 244, 255, 0.35);
+        --brand-accent: #4da3ff;
+        --brand-accent-2: #7ee8c8;
+        --brand-accent-3: #f7c948;
+        --font-display: "Syne", sans-serif;
+        --font-body: "DM Sans", sans-serif;
+        --font-mono: "DM Mono", monospace;
+        --r-sm: 10px;
+        --r-md: 16px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: var(--font-body);
+        background: var(--brand-bg);
+        color: var(--brand-text);
+        min-height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+
+      /* ── GRID BACKGROUND ────────────────────────────────────── */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(77, 163, 255, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(77, 163, 255, 0.04) 1px, transparent 1px);
+        background-size: 48px 48px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ── RADIAL GLOW ────────────────────────────────────────── */
+      .glow-radial {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 60% 45% at 50% 50%,
+          rgba(77, 163, 255, 0.07) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ── ORBIT RING ─────────────────────────────────────────── */
+      .orbit-ring {
+        position: fixed;
+        width: min(520px, 90vw);
+        height: min(520px, 90vw);
+        border-radius: 50%;
+        border: 1px solid rgba(77, 163, 255, 0.12);
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 0;
+        animation: orbit-pulse 6s ease-in-out infinite;
+      }
+
+      .orbit-ring::after {
+        content: "";
+        position: absolute;
+        width: min(700px, 120vw);
+        height: min(700px, 120vw);
+        border-radius: 50%;
+        border: 1px dashed rgba(126, 232, 200, 0.07);
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      /* Orbiting dot */
+      .orbit-dot {
+        position: fixed;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--brand-accent);
+        box-shadow: 0 0 12px 3px rgba(77, 163, 255, 0.5);
+        top: 50%;
+        left: 50%;
+        transform-origin: 0 0;
+        z-index: 0;
+        animation: orbit-rotate 8s linear infinite;
+        /* offset to edge of ring */
+        margin-left: min(257px, 44vw);
+        margin-top: -3px;
+      }
+
+      @keyframes orbit-rotate {
+        from {
+          transform: rotate(0deg) translateX(0);
+        }
+        to {
+          transform: rotate(360deg) translateX(0);
+        }
+      }
+
+      /* Orbit dot wrapper so rotation origin is ring centre */
+      .orbit-dot-wrap {
+        position: fixed;
+        width: 0;
+        height: 0;
+        top: 50%;
+        left: 50%;
+        z-index: 0;
+        animation: orbit-rotate 8s linear infinite;
+      }
+
+      .orbit-dot-wrap .dot {
+        position: absolute;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--brand-accent);
+        box-shadow: 0 0 14px 4px rgba(77, 163, 255, 0.55);
+        top: min(-260px, -43vw);
+        left: -3px;
+      }
+
+      @keyframes orbit-pulse {
+        0%,
+        100% {
+          border-color: rgba(77, 163, 255, 0.12);
+        }
+        50% {
+          border-color: rgba(77, 163, 255, 0.22);
+        }
+      }
+
+      /* ── MAIN CONTENT ───────────────────────────────────────── */
+      .container {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        max-width: 560px;
+        padding: 0 24px;
+      }
+
+      /* LEDGER TAG */
+      .ledger-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--brand-accent);
+        background: rgba(77, 163, 255, 0.08);
+        border: 1px solid rgba(77, 163, 255, 0.22);
+        border-radius: 4px;
+        padding: 5px 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-bottom: 28px;
+      }
+
+      .ledger-tag .dot-live {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--brand-accent-3);
+        animation: blink 1.4s ease-in-out infinite;
+        flex-shrink: 0;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.25;
+        }
+      }
+
+      /* 404 numeral */
+      .error-code {
+        font-family: var(--font-display);
+        font-size: clamp(7rem, 20vw, 11rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -4px;
+        background: linear-gradient(
+          135deg,
+          var(--brand-accent) 0%,
+          var(--brand-accent-2) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        opacity: 0.85;
+        margin-bottom: 4px;
+      }
+
+      .divider-line {
+        width: 48px;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--brand-accent),
+          transparent
+        );
+        margin: 0 auto 20px;
+      }
+
+      /* headline */
+      .headline {
+        font-family: var(--font-display);
+        font-size: clamp(1.1rem, 3vw, 1.4rem);
+        font-weight: 600;
+        color: var(--brand-text);
+        letter-spacing: 0.04em;
+        margin-bottom: 14px;
+      }
+
+      /* description */
+      .description {
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        line-height: 1.7;
+        color: var(--brand-muted);
+        margin-bottom: 40px;
+      }
+
+      /* CTA row */
+      .cta-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 26px;
+        border-radius: var(--r-sm);
+        background: var(--brand-accent);
+        color: #050d1a;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        transition:
+          background 0.2s,
+          box-shadow 0.2s,
+          transform 0.15s;
+        border: none;
+      }
+
+      .btn-primary:hover {
+        background: #72bbff;
+        box-shadow: 0 0 22px rgba(77, 163, 255, 0.45);
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 24px;
+        border-radius: var(--r-sm);
+        border: 1px solid var(--brand-border-accent);
+        color: var(--brand-accent);
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        background: transparent;
+        transition:
+          border-color 0.2s,
+          background 0.2s,
+          transform 0.15s;
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--brand-accent);
+        background: rgba(77, 163, 255, 0.08);
+        transform: translateY(-1px);
+      }
+
+      /* status strip */
+      .status-strip {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--brand-dim);
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+        z-index: 1;
+      }
+
+      .status-strip .sep {
+        opacity: 0.3;
+      }
+
+      /* reduced-motion safety */
+      @media (prefers-reduced-motion: reduce) {
+        .orbit-dot-wrap,
+        .orbit-ring,
+        .ledger-tag .dot-live {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glow-radial" aria-hidden="true"></div>
+    <div class="orbit-ring" aria-hidden="true"></div>
+    <div class="orbit-dot-wrap" aria-hidden="true"><div class="dot"></div></div>
+
+    <main class="container" role="main">
+      <div class="ledger-tag">
+        <span class="dot-live"></span>
+        CITE LEDGER · SIGNAL NOT FOUND
+      </div>
+
+      <p class="error-code" aria-label="Error 404">404</p>
+      <div class="divider-line"></div>
+
+      <h1 class="headline">Orbital Link Severed</h1>
+      <p class="description">
+        The coordinates you requested have drifted beyond the citation ledger.
+        Our AI sensors cannot locate this data packet in the visibility
+        registry.
+      </p>
+
+      <nav class="cta-row" aria-label="Recovery navigation">
+        <a href="/" class="btn-primary">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M8 1L1 8l7 7M1 8h14"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Re-establish Connection
+        </a>
+        <a href="https://app.aivis.io" class="btn-secondary">
+          Open Visibility Engine
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 12L12 4M12 4H6M12 4v6"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+      </nav>
+    </main>
+
+    <div class="status-strip" aria-hidden="true">
+      <span>AIVIS.IO</span>
+      <span class="sep">·</span>
+      <span>HTTP 404</span>
+      <span class="sep">·</span>
+      <span>LEDGER_STATE: MISSING</span>
+    </div>
+  </body>
+</html>

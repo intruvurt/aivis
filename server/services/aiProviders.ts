@@ -74,8 +74,8 @@ export async function callAIProvider({
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://intruvurt.space',
-        'X-Title': 'Intruvurt',
+        'HTTP-Referer': 'https://aivis.biz',
+        'X-Title': 'AiVIS',
       },
       body: JSON.stringify({
         model,
@@ -89,7 +89,17 @@ export async function callAIProvider({
       throw new Error(`OpenRouter error: ${res.status} - ${err}`);
     }
     const data = await res.json();
-    const content = data?.choices?.[0]?.message?.content;
+    // OpenRouter may return HTTP 200 with an error envelope
+    if (data?.error) {
+      const errMsg = typeof data.error === 'string' ? data.error : data.error?.message || JSON.stringify(data.error);
+      throw new Error(`OpenRouter error: ${errMsg}`);
+    }
+    const choice = data?.choices?.[0];
+    const finishReason = choice?.finish_reason;
+    if (finishReason === null) {
+      throw new Error(`OpenRouter: generation interrupted (finish_reason=null) for model ${model}`);
+    }
+    const content = choice?.message?.content;
     if (typeof content === 'string' && content.trim()) {
       return content;
     }

@@ -12,6 +12,7 @@ This layer handles only compute: parsing → chunking → embedding → extracti
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import os
 import re
@@ -31,6 +32,13 @@ OPENAI_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_EMBEDDING_MODEL = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
 EMBEDDING_DIM = 768  # matches schema (text-embedding-3-small supports truncation)
+
+# OpenRouter — used for all LLM inference calls (matching the rest of the stack).
+# Embeddings remain on direct OpenAI because OpenRouter does not proxy embeddings.
+OPENROUTER_KEY = os.getenv("OPEN_ROUTER_API_KEY", os.getenv("OPENROUTER_API_KEY", ""))
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+# Model for claim validation. Use OpenRouter namespaced format, e.g. "openai/gpt-4o-mini".
+OPENROUTER_VALIDATION_MODEL = os.getenv("OPENROUTER_VALIDATION_MODEL", "openai/gpt-4o-mini")
 
 CHUNK_SIZE_WORDS = 120
 CHUNK_OVERLAP_WORDS = 20
@@ -77,6 +85,8 @@ class ExtractedClaim(BaseModel):
     chunk_index: int
     extraction_method: str
     prompt_hash: str
+    validated: bool = False          # True if confirmed by LLM validation pass
+    subject_inferred: bool = False   # True if subject type didn't match predicate's preferred type
 
 
 class IngestionChunk(BaseModel):
@@ -192,14 +202,69 @@ _ENTITY_TYPE_MAP = {
 }
 
 _PREDICATE_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
-    # (predicate, confidence, pattern)
-    ("foundedYear", "founded in", re.compile(r"founded(?:\s+in)?\s+(\d{4})", re.IGNORECASE)),
-    ("headquarters", "based in", re.compile(r"(?:based|headquartered|located)\s+in\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)", re.IGNORECASE)),
-    ("type", "is a", re.compile(r"\bais?\b.*?\b(platform|tool|engine|system|service|startup|company|framework|api)\b", re.IGNORECASE)),
-    ("founderName", "founded by", re.compile(r"founded by\s+([A-Z][a-z]+ [A-Z][a-z]+)", re.IGNORECASE)),
-    ("ceoName", "ceo is", re.compile(r"(?:ceo|chief executive)[:\s]+([A-Z][a-z]+ [A-Z][a-z]+)", re.IGNORECASE)),
-    ("employeeCount", "employees", re.compile(r"(\d[\d,]+)\s+employees", re.IGNORECASE)),
+    # (predicate, description, pattern)
+    # Note: patterns ordered roughly by specificity (most specific first)
+    ("foundedYear",   "founded in",   re.compile(r"founded(?:\s+in)?\s+(\d{4})", re.IGNORECASE)),
+    ("founderName",   "founded by",   re.compile(r"founded by\s+([A-Z][a-z]+ [A-Z][a-z]+)", re.IGNORECASE)),
+    ("ceoName",       "ceo is",       re.compile(r"(?:ceo|chief executive)[:\s]+([A-Z][a-z]+ [A-Z][a-z]+)", re.IGNORECASE)),
+    ("headquarters",  "based in",     re.compile(r"(?:based|headquartered|located)\s+in\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)", re.IGNORECASE)),
+    ("employeeCount", "employees",    re.compile(r"(\d[\d,]+)\s+employees", re.IGNORECASE)),
+    # Broad catch-all — kept last; lowest base confidence
+    ("type",          "is a",         re.compile(r"\bis\b.*?\b(platform|tool|engine|system|service|startup|company|framework|api)\b", re.IGNORECASE)),
 ]
+
+# ---------------------------------------------------------------------------
+# Predicate metadata: subject-type affinity + base confidence
+# ---------------------------------------------------------------------------
+
+# Predicates where the subject of the triple should be an ORG entity.
+# For founderName/ceoName the *object* is the person; the org is still the subject.
+_ORG_SUBJECT_PREDICATES: frozenset[str] = frozenset({
+    "foundedYear", "headquarters", "type", "founderName",
+    "ceoName", "employeeCount", "primaryProduct",
+})
+
+# Per-predicate base confidence reflecting pattern specificity.
+# Lower = broader pattern = higher false-positive risk.
+_PREDICATE_BASE_CONFIDENCE: dict[str, float] = {
+    "foundedYear":   0.82,  # very specific: numeric year after "founded in"
+    "founderName":   0.80,  # specific: "founded by Firstname Lastname"
+    "ceoName":       0.78,  # specific: "CEO: Firstname Lastname"
+    "headquarters":  0.72,  # somewhat specific: based/headquartered in City
+    "employeeCount": 0.70,  # numeric: N,NNN employees
+    "type":          0.50,  # broad: catches many false positives
+}
+_DEFAULT_BASE_CONFIDENCE = 0.55  # fallback for predicates not in the dict
+
+
+def _select_subject_for_predicate(
+    predicate: str,
+    chunk_entities: list[ExtractedEntity],
+) -> tuple[str, bool]:
+    """
+    Return (subject_name, subject_inferred).
+
+    subject_inferred=True means we could not find an entity of the preferred
+    type and fell back to the first available entity — the triple's subject
+    assignment is uncertain.
+
+    Returns ("unknown", True) only when the chunk has no entities at all;
+    callers should skip the claim in that case.
+    """
+    if not chunk_entities:
+        return "unknown", True
+
+    if predicate in _ORG_SUBJECT_PREDICATES:
+        # Prefer the first org-type entity as subject
+        for ent in chunk_entities:
+            if ent.type == "org":
+                return ent.name, False
+        # No org found — use first entity of any type, flag as inferred
+        return chunk_entities[0].name, True
+
+    # For predicates not in the ORG set use first entity (still flagged as inferred
+    # because we have no strong prior for what type the subject should be)
+    return chunk_entities[0].name, True
 
 
 def _extract_entities_from_chunk(
@@ -275,12 +340,18 @@ def _extract_claims_from_chunk(
     entities: list[ExtractedEntity],
     model_name: str,
 ) -> list[ExtractedClaim]:
-    """Extract SPO claims from a chunk using regex patterns."""
-    claims: list[ExtractedClaim] = []
+    """
+    Extract candidate SPO claims from a chunk using regex patterns.
 
-    # Use the first entity in this chunk as the subject (best heuristic without LLM)
+    Subject selection is predicate-aware: predicates with ORG semantics
+    (foundedYear, headquarters, ceoName, …) prefer the first org-type entity
+    in the chunk rather than blindly using the first entity of any type.
+
+    Returned claims are *candidates* — call _validate_claims_with_llm() to
+    confirm/reject each triple before writing to the knowledge graph.
+    """
+    claims: list[ExtractedClaim] = []
     chunk_entities = [e for e in entities if e.source_chunk_index == chunk_index]
-    subject_name = chunk_entities[0].name if chunk_entities else "unknown"
 
     for predicate, _desc, pattern in _PREDICATE_PATTERNS:
         match = pattern.search(chunk)
@@ -290,6 +361,16 @@ def _extract_claims_from_chunk(
         if not object_value:
             continue
 
+        subject_name, subject_inferred = _select_subject_for_predicate(predicate, chunk_entities)
+        # Skip claims with no plausible subject — persisting them would corrupt the graph
+        if subject_name == "unknown":
+            logger.debug(
+                "[graph_ingest] Skipping claim %s→%s: no entities in chunk %d",
+                predicate, object_value, chunk_index,
+            )
+            continue
+
+        base_confidence = _PREDICATE_BASE_CONFIDENCE.get(predicate, _DEFAULT_BASE_CONFIDENCE)
         prompt_input = f"{predicate}:{chunk[:200]}"
         prompt_hash = hashlib.sha256(prompt_input.encode()).hexdigest()[:16]
 
@@ -298,15 +379,155 @@ def _extract_claims_from_chunk(
                 subject_name=subject_name,
                 predicate=predicate,
                 object_value=object_value,
-                confidence=0.65,  # regex-extracted claims get moderate confidence
+                confidence=base_confidence,
                 source_url=source_url,
                 chunk_index=chunk_index,
-                extraction_method="regex-pattern",
+                extraction_method="regex-candidate",
                 prompt_hash=prompt_hash,
+                validated=False,
+                subject_inferred=subject_inferred,
             )
         )
 
     return claims
+
+
+async def _validate_claims_with_llm(
+    claims: list[ExtractedClaim],
+    url: str,
+    chunks: list[IngestionChunk],
+) -> list[ExtractedClaim]:
+    """
+    Validate regex-extracted SPO claims using an LLM.
+
+    Sends a single batched prompt containing each candidate triple and its
+    source chunk text. The LLM confirms or rejects each triple.
+
+    - Accepted: confidence updated to LLM value; extraction_method → "regex+llm-validated".
+    - Rejected: claim dropped from results.
+    - LLM unavailable / error: claims retained at base_confidence × 0.60,
+      extraction_method → "regex-unvalidated". These are below the legacy
+      0.65 threshold, signalling lower trust to downstream consumers.
+    """
+    if not claims:
+        return claims
+
+    def _downgrade(c: ExtractedClaim) -> ExtractedClaim:
+        return c.model_copy(update={
+            "confidence": round(c.confidence * 0.60, 4),
+            "extraction_method": "regex-unvalidated",
+            "validated": False,
+        })
+
+    if not OPENROUTER_KEY:
+        return [_downgrade(c) for c in claims]
+
+    chunk_text_map: dict[int, str] = {c.index: c.text for c in chunks}
+
+    claim_items = [
+        {
+            "index": i,
+            "subject": c.subject_name,
+            "predicate": c.predicate,
+            "object": c.object_value,
+            "context": chunk_text_map.get(c.chunk_index, "")[:300],
+        }
+        for i, c in enumerate(claims)
+    ]
+
+    system_prompt = (
+        "You are a fact-extraction validator for a knowledge graph pipeline. "
+        "For each item, assess whether the chunk context actually supports the "
+        "subject → predicate → object triple. "
+        "Reply with a JSON object only: {\"results\": [{\"index\": <int>, "
+        "\"accept\": <bool>, \"confidence\": <0.0-1.0>}, ...]}. "
+        "Be conservative: reject if the triple is ambiguous, misattributed, or not clearly stated."
+    )
+    user_prompt = "Validate these triples:\n" + json.dumps(claim_items, ensure_ascii=False)
+
+    try:
+        async with httpx.AsyncClient(timeout=20) as client:
+            resp = await client.post(
+                OPENROUTER_URL,
+                headers={
+                    "Authorization": f"Bearer {OPENROUTER_KEY}",
+                    "Content-Type": "application/json",
+                    "HTTP-Referer": "https://aivis.biz",
+                    "X-Title": "AiVIS Graph Ingest",
+                },
+                json={
+                    "model": OPENROUTER_VALIDATION_MODEL,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user",   "content": user_prompt},
+                    ],
+                    "temperature": 0,
+                    "max_tokens": 512,
+                    "response_format": {"type": "json_object"},
+                },
+            )
+
+        if resp.status_code != 200:
+            logger.warning(
+                "[graph_ingest] OpenRouter validation HTTP %s for %s — keeping claims at reduced confidence",
+                resp.status_code, url,
+            )
+            return [_downgrade(c) for c in claims]
+
+        # Check for OpenRouter-level error envelope (can arrive with HTTP 200)
+        body = resp.json()
+        if body.get("error"):
+            err_msg = body["error"] if isinstance(body["error"], str) else body["error"].get("message", json.dumps(body["error"]))
+            raise ValueError(f"OpenRouter error envelope: {err_msg}")
+        choice = body["choices"][0]
+        if choice.get("finish_reason") is None:
+            raise ValueError("OpenRouter: generation interrupted (finish_reason=null)")
+        content = choice["message"]["content"]
+        parsed = json.loads(content)
+        # Unwrap common envelope shapes: {"results": [...]} or bare [...]
+        if isinstance(parsed, dict):
+            parsed = parsed.get("results", parsed.get("validations", []))
+        if not isinstance(parsed, list):
+            raise ValueError(f"unexpected LLM response shape: {type(parsed)}")
+
+        accept_map: dict[int, dict] = {
+            int(item["index"]): item
+            for item in parsed
+            if isinstance(item, dict) and "index" in item
+        }
+
+        validated: list[ExtractedClaim] = []
+        for i, claim in enumerate(claims):
+            decision = accept_map.get(i)
+            if decision is None:
+                # No decision returned — keep at reduced confidence
+                validated.append(_downgrade(claim))
+                continue
+            if not decision.get("accept", False):
+                logger.debug(
+                    "[graph_ingest] LLM rejected triple: %s → %s → %s",
+                    claim.subject_name, claim.predicate, claim.object_value,
+                )
+                continue
+            llm_conf = decision.get("confidence")
+            final_conf = float(llm_conf) if isinstance(llm_conf, (int, float)) else claim.confidence
+            validated.append(claim.model_copy(update={
+                "confidence": round(max(0.0, min(1.0, final_conf)), 4),
+                "extraction_method": "regex+llm-validated",
+                "validated": True,
+            }))
+
+        logger.info(
+            "[graph_ingest] OpenRouter validation: %d/%d claims accepted for %s",
+            len(validated), len(claims), url,
+        )
+        return validated
+
+    except Exception as exc:
+        logger.warning(
+            "[graph_ingest] OpenRouter validation failed (%s) — keeping claims at reduced confidence", exc,
+        )
+        return [_downgrade(c) for c in claims]
 
 
 # ---------------------------------------------------------------------------
@@ -344,7 +565,7 @@ async def handle_ingest(req: IngestRequest) -> IngestResponse:
                 seen_names.add(key)
                 all_entities.append(ent)
 
-    # 5. Claim extraction per chunk
+    # 5. Claim extraction per chunk (regex candidates only)
     all_claims: list[ExtractedClaim] = []
     for chunk in chunks:
         all_claims.extend(
@@ -356,6 +577,12 @@ async def handle_ingest(req: IngestRequest) -> IngestResponse:
                 req.model_name,
             )
         )
+
+    # 6. LLM validation — confirm/reject each regex-extracted candidate triple.
+    # Accepted claims get extraction_method="regex+llm-validated" and updated confidence.
+    # Rejected claims are dropped. If LLM is unavailable, all claims are retained
+    # at reduced confidence (base × 0.60) with extraction_method="regex-unvalidated".
+    all_claims = await _validate_claims_with_llm(all_claims, req.url, chunks)
 
     model_used = (
         OPENAI_EMBEDDING_MODEL if OPENAI_KEY else "hash-fallback"

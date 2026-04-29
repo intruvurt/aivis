@@ -39,13 +39,9 @@ function headersFor(provider: Provider): Record<string, string> {
     return {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
-      // optional attribution headers
-      ...(process.env.OPEN_ROUTER_SITE_URL
-        ? { "HTTP-Referer": process.env.OPEN_ROUTER_SITE_URL }
-        : {}),
-      ...(process.env.OPEN_ROUTER_APP_NAME
-        ? { "X-Title": process.env.OPEN_ROUTER_APP_NAME }
-        : {}),
+      // Required OpenRouter attribution headers (https://openrouter.ai/docs)
+      "HTTP-Referer": process.env.OPEN_ROUTER_SITE_URL || "https://aivis.biz",
+      "X-Title": process.env.OPEN_ROUTER_APP_NAME || "AiVIS",
     };
   }
 
@@ -152,7 +148,16 @@ export async function chatCompletion(
       }
 
       const data: any = await res.json();
-      const content = data?.choices?.[0]?.message?.content;
+      // OpenRouter may return HTTP 200 with an error envelope
+      if (data?.error) {
+        const errMsg = typeof data.error === 'string' ? data.error : data.error?.message || JSON.stringify(data.error);
+        throw new Error(`LLM error: ${errMsg}`);
+      }
+      const choice = data?.choices?.[0];
+      if (choice?.finish_reason === null) {
+        throw new Error('LLM generation interrupted (finish_reason=null)');
+      }
+      const content = choice?.message?.content;
       if (!content) {
         throw new Error("LLM returned empty content");
       }

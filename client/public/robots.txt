@@ -401,11 +401,36 @@ Disallow: /gsc
 Disallow: /analytics
 Disallow: /reports
 
-Crawl-delay: 1
-
 # Sub-sitemaps (for large-scale URL discovery):
 Sitemap: https://aivis.biz/sitemap-index.xml
 Sitemap: https://aivis.biz/sitemap-core.xml
 Sitemap: https://aivis.biz/sitemap-blogs.xml
 Sitemap: https://aivis.biz/sitemap-keywords.xml
 Sitemap: https://aivis.biz/sitemap-entities.xml
+
+# AI crawlers — allow full access
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# Crawl-delay only for bots that respect it (Googlebot ignores this directive)
+User-agent: Yandex
+Crawl-delay: 2
+
+User-agent: Bingbot
+Crawl-delay: 2
+

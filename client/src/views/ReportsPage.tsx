@@ -2062,6 +2062,7 @@ export default function ReportsPage() {
             url: report.url,
             analyzedAt: report.createdAt,
             auditId: report.auditId,
+            entityName: report.name,
             expiration_days: shareExpiryDays,
           }),
         });
@@ -2120,7 +2121,7 @@ export default function ReportsPage() {
           ),
       });
       const expiryLabel = formatShareExpiryLabel(payload.expires_at);
-      toast.success(`Public link ready. ${expiryLabel}`);
+      toast.success(`Public snapshot link ready. ${expiryLabel} Added to the public audit feed.`);
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : 'Could not generate secure public snapshot link.';
@@ -2164,6 +2165,7 @@ export default function ReportsPage() {
               url: report.url,
               analyzedAt: report.createdAt,
               auditId: report.auditId,
+              entityName: report.name,
               expiration_days: share.open
                 ? (share.expirationDays ?? shareExpiryDays)
                 : shareExpiryDays,
@@ -2192,7 +2194,7 @@ export default function ReportsPage() {
       // Non-fatal: fall back to existing link
     }
 
-    const message = `${report.url} scored ${report.score}/100 on the CITE LEDGER. Evidence-linked breakdown of how ChatGPT and Perplexity interpret this site.`;
+    const message = `${report.name} (${report.url}) scored ${report.score}/100 on CITE LEDGER. Public snapshot includes benchmark context and evidence-linked citation state.`;
     const copyPayload = `${message}\n${freshLink}`;
     try {
       const didCopy = await writeClipboardWithFallback(copyPayload);
@@ -2221,7 +2223,7 @@ export default function ReportsPage() {
     if (!navShare) return;
 
     try {
-      const message = `${share.report.url} scored ${share.report.score}/100 on the CITE LEDGER. Evidence-linked breakdown of how ChatGPT and Perplexity interpret this site.`;
+      const message = `${share.report.name} (${share.report.url}) scored ${share.report.score}/100 on CITE LEDGER. Public snapshot includes benchmark context and evidence-linked citation state.`;
       await navShare({
         title: `CITE LEDGER Report: ${share.report.name}`,
         text: message,
@@ -2407,9 +2409,16 @@ export default function ReportsPage() {
 
             <div className="mt-4 space-y-3">
               <p className="text-xs text-white/55">
-                Share this link to open a view-only snapshot of this historical report.
+                Share this short public link to open a view-only audit snapshot with citation
+                evidence and benchmark framing.
               </p>
               <p className="text-xs text-white/60">{formatShareExpiryLabel(share.expiresAt)}</p>
+              <p className="text-xs text-white/55">
+                Public feed formats (RSS, knowledge nodes, dataset JSON):
+                <a href="/share/audits" className="ml-1 text-emerald-300 hover:text-emerald-200">
+                  /share/audits
+                </a>
+              </p>
               {share.redacted && (
                 <p className="text-xs text-amber-300/90">
                   Public view link is redacted on Observer to reduce signup friction while keeping

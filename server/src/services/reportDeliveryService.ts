@@ -377,7 +377,15 @@ export async function dispatchAuditReportDeliveries(args: {
   if (!enabledTargets.length) return;
 
   const shareLink = enabledTargets.some((target) => target.include_share_link)
-    ? (await createOrRefreshPublicReportLink({ auditId, userId, workspaceId, targetUrl: url })).publicUrl
+    ? (
+        await createOrRefreshPublicReportLink({
+          auditId,
+          userId,
+          workspaceId,
+          targetUrl: url,
+          entityName: String(result?.name || '').trim() || undefined,
+        })
+      ).publicUrl
     : null;
   const wantsBrandedPdf = enabledTargets.some((target) => target.include_pdf && target.branded);
   const wantsPlainPdf = enabledTargets.some((target) => target.include_pdf && !target.branded);

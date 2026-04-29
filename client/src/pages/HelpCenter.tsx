@@ -52,6 +52,7 @@ import type {
 } from '@shared/types';
 import { useSupportTickets, type MotionState } from '../hooks/useSupportTickets';
 import { useAuthStore } from '../stores/authStore';
+import { useTranslation } from 'react-i18next';
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Help Center data
@@ -759,6 +760,212 @@ const CATEGORIES: HelpCategory[] = [
   },
 ];
 
+const HELP_UI_COPY = {
+  en: {
+    title: 'Help Center',
+    navKnowledge: 'Knowledge Base',
+    navGuides: 'Learning Guides',
+    navTickets: 'My Tickets',
+    newTicket: 'New Ticket',
+    searchPlaceholder: 'Search articles, topics, features...',
+    noResultsPrefix: 'No articles match',
+    clearSearch: 'Clear search',
+    ctaTitle: "Can't find what you need?",
+    ctaBody:
+      'Submit a support ticket and our team will respond within 24 hours. Or chat with AiVIS.biz Guide for instant help.',
+    submitTicket: 'Submit a Ticket',
+    signInSubmit: 'Sign in to Submit Tickets',
+    emailSupport: 'Email Support',
+  },
+  es: {
+    title: 'Centro de Ayuda',
+    navKnowledge: 'Base de Conocimiento',
+    navGuides: 'Guias de Aprendizaje',
+    navTickets: 'Mis Tickets',
+    newTicket: 'Nuevo Ticket',
+    searchPlaceholder: 'Buscar articulos, temas y funciones...',
+    noResultsPrefix: 'No hay articulos que coincidan con',
+    clearSearch: 'Limpiar busqueda',
+    ctaTitle: 'No encuentras lo que necesitas?',
+    ctaBody:
+      'Envia un ticket de soporte y nuestro equipo respondera en menos de 24 horas. O conversa con AiVIS.biz Guide para ayuda inmediata.',
+    submitTicket: 'Enviar Ticket',
+    signInSubmit: 'Inicia sesion para enviar tickets',
+    emailSupport: 'Soporte por email',
+  },
+  de: {
+    title: 'Hilfezentrum',
+    navKnowledge: 'Wissensdatenbank',
+    navGuides: 'Lernleitfaeden',
+    navTickets: 'Meine Tickets',
+    newTicket: 'Neues Ticket',
+    searchPlaceholder: 'Artikel, Themen und Funktionen durchsuchen...',
+    noResultsPrefix: 'Keine Artikel gefunden fuer',
+    clearSearch: 'Suche loeschen',
+    ctaTitle: 'Nicht gefunden, was du brauchst?',
+    ctaBody:
+      'Sende ein Support-Ticket und unser Team antwortet innerhalb von 24 Stunden. Oder nutze den AiVIS.biz Guide fuer Soforthilfe.',
+    submitTicket: 'Ticket senden',
+    signInSubmit: 'Anmelden, um Tickets zu senden',
+    emailSupport: 'Support per E-Mail',
+  },
+  uk: {
+    title: 'Центр допомоги',
+    navKnowledge: 'База знань',
+    navGuides: 'Навчальні гайди',
+    navTickets: 'Мої тікети',
+    newTicket: 'Новий тікет',
+    searchPlaceholder: 'Пошук статей, тем і функцій...',
+    noResultsPrefix: 'Немає статей за запитом',
+    clearSearch: 'Очистити пошук',
+    ctaTitle: 'Не знайшли потрібне?',
+    ctaBody:
+      'Створіть тікет підтримки, і команда відповість протягом 24 годин. Або скористайтеся AiVIS.biz Guide для швидкої допомоги.',
+    submitTicket: 'Створити тікет',
+    signInSubmit: 'Увійдіть, щоб створювати тікети',
+    emailSupport: 'Підтримка email',
+  },
+} as const;
+
+const CATEGORY_LABELS: Record<
+  string,
+  Record<'es' | 'de' | 'uk', { label: string; description: string }>
+> = {
+  'getting-started': {
+    es: {
+      label: 'Primeros Pasos',
+      description: 'Primeros pasos: cuentas, auditorias y puntuaciones.',
+    },
+    de: { label: 'Erste Schritte', description: 'Erste Schritte: Konten, Audits und Scores.' },
+    uk: { label: 'Початок роботи', description: 'Перші кроки: акаунти, аудити та оцінки.' },
+  },
+  analysis: {
+    es: {
+      label: 'Analisis y Puntuaciones',
+      description: 'Como funcionan las auditorias y como interpretar resultados.',
+    },
+    de: {
+      label: 'Analyse und Scores',
+      description: 'Wie Audits funktionieren und wie Ergebnisse zu lesen sind.',
+    },
+    uk: { label: 'Аналіз і оцінки', description: 'Як працюють аудити та як читати результати.' },
+  },
+  bra: {
+    es: {
+      label: 'Verificador BRA Authority',
+      description: 'Escaneo de reputacion y autoridad en plataformas clave.',
+    },
+    de: {
+      label: 'BRA Authority Checker',
+      description: 'Reputations- und Autoritaetspruefung auf wichtigen Plattformen.',
+    },
+    uk: {
+      label: 'Перевірка BRA Authority',
+      description: 'Перевірка репутації та авторитетності на ключових платформах.',
+    },
+  },
+  features: {
+    es: {
+      label: 'Funciones de Plataforma',
+      description: 'Competidores, citas, ingenieria inversa, keywords y reportes.',
+    },
+    de: {
+      label: 'Plattformfunktionen',
+      description: 'Wettbewerber, Zitate, Reverse Engineering, Keywords und Reports.',
+    },
+    uk: {
+      label: 'Функції платформи',
+      description: 'Конкуренти, цитування, reverse engineering, ключові слова та звіти.',
+    },
+  },
+  billing: {
+    es: { label: 'Planes y Facturacion', description: 'Precios, upgrades, cancelaciones y pagos.' },
+    de: {
+      label: 'Plaene und Abrechnung',
+      description: 'Preise, Upgrades, Kuendigungen und Zahlung.',
+    },
+    uk: { label: 'Плани й білінг', description: 'Ціни, апгрейди, скасування та оплати.' },
+  },
+  security: {
+    es: {
+      label: 'Privacidad y Seguridad',
+      description: 'Manejo de datos, GDPR e informacion de seguridad.',
+    },
+    de: {
+      label: 'Datenschutz und Sicherheit',
+      description: 'Datenverarbeitung, DSGVO und Sicherheitsinformationen.',
+    },
+    uk: {
+      label: 'Приватність і безпека',
+      description: 'Обробка даних, GDPR і інформація про безпеку.',
+    },
+  },
+  'aeo-content': {
+    es: {
+      label: 'AEO y Estrategia de Contenido',
+      description: 'Fundamentos de AEO y formatos de contenido extraibles.',
+    },
+    de: {
+      label: 'AEO und Content-Strategie',
+      description: 'AEO-Grundlagen und extrahierbare Content-Formate.',
+    },
+    uk: {
+      label: 'AEO та контент-стратегія',
+      description: 'Основи AEO та формати контенту, придатні до екстракції.',
+    },
+  },
+  'schema-structured-data': {
+    es: {
+      label: 'Schema y Datos Estructurados',
+      description: 'Tipos JSON-LD, validacion e implementacion.',
+    },
+    de: {
+      label: 'Schema und strukturierte Daten',
+      description: 'JSON-LD-Typen, Validierung und Implementierung.',
+    },
+    uk: {
+      label: 'Schema та структуровані дані',
+      description: 'JSON-LD типи, валідація та впровадження.',
+    },
+  },
+  'score-improvement': {
+    es: {
+      label: 'Como mejorar tu puntuacion',
+      description: 'Pasos practicos para subir tu score de visibilidad.',
+    },
+    de: {
+      label: 'So verbesserst du deinen Score',
+      description: 'Praktische Schritte zur Steigerung des Sichtbarkeits-Scores.',
+    },
+    uk: {
+      label: 'Як покращити оцінку',
+      description: 'Практичні кроки для підвищення вашого score видимості.',
+    },
+  },
+  'citation-brand': {
+    es: {
+      label: 'Pruebas de Citas y Visibilidad de Marca',
+      description: 'Menciones, falsos positivos y estrategia de citacion.',
+    },
+    de: {
+      label: 'Zitationstests und Marken-Sichtbarkeit',
+      description: 'Erwaehnungsraten, False Positives und Zitierstrategie.',
+    },
+    uk: {
+      label: 'Тести цитування та видимість бренду',
+      description: 'Згадки, false positive і стратегія цитування.',
+    },
+  },
+};
+
+function normalizeLocale(raw?: string): 'en' | 'es' | 'de' | 'uk' {
+  const normalized = String(raw || 'en').toLowerCase();
+  if (normalized.startsWith('es')) return 'es';
+  if (normalized.startsWith('de')) return 'de';
+  if (normalized.startsWith('uk') || normalized.startsWith('ua')) return 'uk';
+  return 'en';
+}
+
 const QUICK_LINKS = [
   { label: 'Command Center', to: '/app/scan', icon: BarChart3 },
   { label: 'Run Scan', to: '/app/scan', icon: Zap },
@@ -868,6 +1075,10 @@ const HELP_FAQ_ITEMS = CATEGORIES.flatMap((cat) =>
 );
 
 export default function HelpCenter() {
+  const { i18n } = useTranslation();
+  const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
+  const uiCopy = HELP_UI_COPY[locale];
+
   usePageMeta({
     title: 'Help Center | AiVIS.biz — AI Answer Audit System',
     description:
@@ -1043,17 +1254,29 @@ export default function HelpCenter() {
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
-    if (!q) return CATEGORIES;
-    return CATEGORIES.map((cat) => ({
-      ...cat,
-      articles: cat.articles.filter(
-        (a) =>
-          a.q.toLowerCase().includes(q) ||
-          a.a.toLowerCase().includes(q) ||
-          a.tags.some((t) => t.includes(q))
-      ),
-    })).filter((cat) => cat.articles.length > 0);
-  }, [search]);
+    const translatedCategories = CATEGORIES.map((cat) => {
+      if (locale === 'en') return cat;
+      const overrides = CATEGORY_LABELS[cat.id]?.[locale as 'es' | 'de' | 'uk'];
+      if (!overrides) return cat;
+      return {
+        ...cat,
+        label: overrides.label,
+        description: overrides.description,
+      };
+    });
+    if (!q) return translatedCategories;
+    return translatedCategories
+      .map((cat) => ({
+        ...cat,
+        articles: cat.articles.filter(
+          (a) =>
+            a.q.toLowerCase().includes(q) ||
+            a.a.toLowerCase().includes(q) ||
+            a.tags.some((t) => t.includes(q))
+        ),
+      }))
+      .filter((cat) => cat.articles.length > 0);
+  }, [search, locale]);
 
   const totalArticles = CATEGORIES.reduce((n, c) => n + c.articles.length, 0);
   const openTicketCount = tickets.filter(
@@ -1078,7 +1301,7 @@ export default function HelpCenter() {
               <div>
                 <h1 className="text-lg font-semibold text-white flex items-center gap-2">
                   <HelpCircle className="w-4.5 h-4.5 text-cyan-400" />
-                  Help Center
+                  {uiCopy.title}
                 </h1>
                 <p className="text-xs text-white/40 leading-tight mt-0.5">
                   {totalArticles} articles &middot; {CATEGORIES.length} topics
@@ -1092,7 +1315,7 @@ export default function HelpCenter() {
                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-500/15 border border-cyan-400/25 text-cyan-300 text-sm font-medium hover:bg-cyan-500/25 transition-all"
               >
                 <Plus className="w-3.5 h-3.5" />
-                New Ticket
+                {uiCopy.newTicket}
               </button>
             )}
           </div>
@@ -1103,13 +1326,13 @@ export default function HelpCenter() {
               active={activeTab === 'knowledge'}
               onClick={() => setActiveTab('knowledge')}
               icon={BookOpen}
-              label="Knowledge Base"
+              label={uiCopy.navKnowledge}
             />
             <TabButton
               active={activeTab === 'guides'}
               onClick={() => setActiveTab('guides')}
               icon={Target}
-              label="Learning Guides"
+              label={uiCopy.navGuides}
             />
             <TabButton
               active={activeTab === 'tickets' || activeTab === 'ticket-detail'}
@@ -1118,7 +1341,7 @@ export default function HelpCenter() {
                 setActiveTicket(null);
               }}
               icon={Ticket}
-              label="My Tickets"
+              label={uiCopy.navTickets}
               badge={openTicketCount > 0 ? openTicketCount : undefined}
               requiresAuth={!isLoggedIn}
             />
@@ -1126,7 +1349,7 @@ export default function HelpCenter() {
               <TabButton
                 active
                 icon={Plus}
-                label="New Ticket"
+                label={uiCopy.newTicket}
                 onClick={() => {
                   setActiveTab('tickets');
                   setActiveTicket(null);
@@ -1166,7 +1389,7 @@ export default function HelpCenter() {
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-white/40" />
                   <input
                     type="text"
-                    placeholder="Search articles, topics, features..."
+                    placeholder={uiCopy.searchPlaceholder}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-cyan-400/30 focus:border-cyan-400/30 transition-all"
@@ -1175,6 +1398,8 @@ export default function HelpCenter() {
                     <button
                       onClick={() => setSearch('')}
                       className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-white/10 transition-colors"
+                      aria-label="Clear search"
+                      title="Clear search"
                     >
                       <X className="w-3.5 h-3.5 text-white/40" />
                     </button>
@@ -1207,12 +1432,14 @@ export default function HelpCenter() {
               {filtered.length === 0 ? (
                 <div className="text-center py-20">
                   <Search className="w-8 h-8 text-white/20 mx-auto mb-3" />
-                  <p className="text-white/50 text-sm">No articles match &ldquo;{search}&rdquo;</p>
+                  <p className="text-white/50 text-sm">
+                    {uiCopy.noResultsPrefix} &ldquo;{search}&rdquo;
+                  </p>
                   <button
                     onClick={() => setSearch('')}
                     className="text-xs text-cyan-400/70 hover:text-cyan-400 mt-2 transition-colors"
                   >
-                    Clear search
+                    {uiCopy.clearSearch}
                   </button>
                 </div>
               ) : (
@@ -1311,13 +1538,8 @@ export default function HelpCenter() {
                     <MessageSquare className="w-5 h-5 text-cyan-400" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-base font-semibold text-white">
-                      Can&apos;t find what you need?
-                    </h3>
-                    <p className="text-sm text-white/50 mt-1">
-                      Submit a support ticket and our team will respond within 24 hours. Or chat
-                      with AiVIS.biz Guide for instant help.
-                    </p>
+                    <h3 className="text-base font-semibold text-white">{uiCopy.ctaTitle}</h3>
+                    <p className="text-sm text-white/50 mt-1">{uiCopy.ctaBody}</p>
                     <div className="flex flex-wrap gap-3 mt-4">
                       {isLoggedIn ? (
                         <button
@@ -1325,14 +1547,14 @@ export default function HelpCenter() {
                           className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-400/25 text-cyan-300 text-sm font-medium hover:bg-cyan-500/25 transition-all"
                         >
                           <Ticket className="w-4 h-4" />
-                          Submit a Ticket
+                          {uiCopy.submitTicket}
                         </button>
                       ) : (
                         <Link
                           to="/auth?mode=signin"
                           className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-400/25 text-cyan-300 text-sm font-medium hover:bg-cyan-500/25 transition-all"
                         >
-                          Sign in to Submit Tickets
+                          {uiCopy.signInSubmit}
                           <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
                       )}
@@ -1341,7 +1563,7 @@ export default function HelpCenter() {
                         className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 text-sm font-medium hover:text-white hover:bg-white/8 transition-all"
                       >
                         <Mail className="w-4 h-4" />
-                        Email Support
+                        {uiCopy.emailSupport}
                       </a>
                     </div>
                   </div>
@@ -2937,6 +3159,8 @@ export default function HelpCenter() {
                       <button
                         onClick={clearError}
                         className="ml-auto text-red-400/60 hover:text-red-400"
+                        aria-label="Dismiss error"
+                        title="Dismiss error"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -3175,6 +3399,8 @@ export default function HelpCenter() {
                         setActiveTicket(null);
                       }}
                       className="p-2 rounded-lg hover:bg-white/5 transition-colors"
+                      aria-label="Close ticket detail"
+                      title="Close ticket detail"
                     >
                       <X className="w-4 h-4 text-white/40" />
                     </button>

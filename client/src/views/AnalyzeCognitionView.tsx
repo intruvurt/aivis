@@ -105,7 +105,7 @@ function isValidUrl(input: string): boolean {
 // ── Idle screen ───────────────────────────────────────────────────────────────
 
 interface IdleProps {
-  onSubmit: (url: string) => void;
+  onSubmit: (input: { kind: 'url'; url: string } | { kind: 'upload'; files: File[] }) => void;
   error: string | null;
   /** Whether to show a link back to the main dashboard */
   showBack?: boolean;
@@ -113,6 +113,8 @@ interface IdleProps {
 
 function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
   const [value, setValue] = useState('');
+  const [mode, setMode] = useState<'url' | 'upload'>('url');
+  const [files, setFiles] = useState<File[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -123,9 +125,15 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === 'upload') {
+      if (!files.length) return;
+      onSubmit({ kind: 'upload', files });
+      return;
+    }
+
     const trimmed = value.trim();
     if (!trimmed || !isValidUrl(trimmed)) return;
-    onSubmit(trimmed);
+    onSubmit({ kind: 'url', url: trimmed });
   };
 
   return (
@@ -166,34 +174,74 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
           cognition map · v2
         </div>
 
+        <div className="inline-flex rounded-md border border-white/15 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setMode('url')}
+            className={`px-3 py-1 text-[10px] font-mono tracking-wide ${mode === 'url' ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white/85'}`}
+          >
+            URL
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('upload')}
+            className={`px-3 py-1 text-[10px] font-mono tracking-wide ${mode === 'upload' ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white/85'}`}
+          >
+            UPLOAD
+          </button>
+        </div>
+
         {/* Input */}
         <form onSubmit={handleSubmit} className="w-full flex flex-col items-center gap-3">
-          <label className="sr-only" htmlFor="cog-url-input">
-            URL to analyze
-          </label>
-          <div className="relative w-full">
-            <input
-              id="cog-url-input"
-              ref={inputRef}
-              type="text"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              placeholder="paste url"
-              autoComplete="off"
-              spellCheck={false}
-              className="w-full bg-transparent border-0 border-b text-white text-2xl font-mono text-center py-3 px-2 outline-none placeholder-white/40 transition-colors"
-              style={{ borderBottomColor: 'rgba(255,255,255,0.12)' }}
-              onFocus={(e) => (e.currentTarget.style.borderBottomColor = 'rgba(255,255,255,0.35)')}
-              onBlur={(e) => (e.currentTarget.style.borderBottomColor = 'rgba(255,255,255,0.12)')}
-            />
-          </div>
+          {mode === 'url' ? (
+            <>
+              <label className="sr-only" htmlFor="cog-url-input">
+                URL to analyze
+              </label>
+              <div className="relative w-full">
+                <input
+                  id="cog-url-input"
+                  ref={inputRef}
+                  type="text"
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  placeholder="paste url"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="w-full bg-transparent border-0 border-b text-white text-2xl font-mono text-center py-3 px-2 outline-none placeholder-white/40 transition-colors"
+                  style={{ borderBottomColor: 'rgba(255,255,255,0.12)' }}
+                  onFocus={(e) =>
+                    (e.currentTarget.style.borderBottomColor = 'rgba(255,255,255,0.35)')
+                  }
+                  onBlur={(e) =>
+                    (e.currentTarget.style.borderBottomColor = 'rgba(255,255,255,0.12)')
+                  }
+                />
+              </div>
+            </>
+          ) : (
+            <div className="w-full rounded-md border border-white/20 bg-white/5 p-4 text-center">
+              <input
+                type="file"
+                multiple
+                accept=".txt,.md,.markdown,.html,.htm,.pdf,.docx,.png,.jpg,.jpeg,.webp,.tif,.tiff,.bmp,.js,.jsx,.mjs,.cjs,.ts,.tsx,.py,.php,.css,.json"
+                onChange={(e) => setFiles(Array.from(e.target.files || []))}
+                aria-label="Upload documents or source files for analysis"
+                title="Upload documents or source files for analysis"
+                className="w-full text-xs text-white/70 file:mr-3 file:rounded file:border-0 file:bg-white/15 file:px-3 file:py-1.5 file:text-white"
+              />
+              <p className="mt-2 text-[10px] font-mono text-white/55">
+                Upload docs or source files to run OCR/parse-backed audit flow.
+              </p>
+            </div>
+          )}
 
           <button
             type="submit"
-            disabled={!value.trim() || !isValidUrl(value)}
+            disabled={mode === 'url' ? !value.trim() || !isValidUrl(value) : files.length === 0}
             className="mt-2 text-[12px] font-mono text-white/70 hover:text-white disabled:text-white/25 disabled:cursor-not-allowed border border-white/25 hover:border-white/45 disabled:border-white/10 px-5 py-1.5 transition-all duration-150"
           >
-            [ analyze ]
+            {mode === 'url' ? '[ analyze ]' : '[ upload + analyze ]'}
           </button>
         </form>
 
@@ -1171,7 +1219,7 @@ export interface AnalyzeCognitionViewProps {
   /** Error message if scan failed */
   error: string | null;
   /** Called when user submits a URL in the idle input */
-  onSubmit: (url: string) => void;
+  onSubmit: (input: { kind: 'url'; url: string } | { kind: 'upload'; files: File[] }) => void;
   /** Called when the user clicks "new scan" — parent should clear its result state */
   onReset?: () => void;
   /** Optional replay exit action (e.g. switch back to results tab) */

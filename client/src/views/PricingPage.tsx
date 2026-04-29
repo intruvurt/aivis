@@ -845,7 +845,7 @@ function PricingPageSkeleton() {
 }
 
 export default function PricingPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { user, token, isAuthenticated, logout } = useAuthStore();
@@ -861,6 +861,51 @@ export default function PricingPage() {
   const [searchParams] = useSearchParams();
   const [totalAudits, setTotalAudits] = useState<number | null>(null);
   const [avgScore, setAvgScore] = useState<number | null>(null);
+
+  const locale = String(i18n.resolvedLanguage || i18n.language || 'en').toLowerCase();
+  const copy = locale.startsWith('es')
+    ? {
+        platformBadge: 'AiVIS - Plataforma de inteligencia de visibilidad IA',
+        heroTitle: 'Tiers de citacion para respuestas extraibles',
+        heroBody:
+          'Cada tier aumenta la profundidad con la que puedes detectar, diagnosticar, verificar y remediar brechas de citacion con evidencia trazable.',
+        quickAnswer: 'Respuesta rapida',
+        designedTitle: 'Disenado para extraccion de citas, no para metricas vanidosas',
+        compareTitle: 'Compara planes de un vistazo',
+        pricingQuestions: 'Preguntas sobre precios',
+      }
+    : locale.startsWith('de')
+      ? {
+          platformBadge: 'AiVIS - KI-Sichtbarkeits-Intelligence-Plattform',
+          heroTitle: 'Zitationsstufen fuer extrahierbare Antworten',
+          heroBody:
+            'Jede Stufe erhoeht die Tiefe, mit der du Zitationsluecken erkennen, diagnostizieren, verifizieren und beheben kannst.',
+          quickAnswer: 'Kurzantwort',
+          designedTitle: 'Fuer Zitations-Extraktion gebaut, nicht fuer Vanity-Metriken',
+          compareTitle: 'Plaene im Schnellvergleich',
+          pricingQuestions: 'Preisfragen',
+        }
+      : locale.startsWith('uk') || locale.startsWith('ua')
+        ? {
+            platformBadge: 'AiVIS - платформа AI Visibility Intelligence',
+            heroTitle: 'Рівні цитування для витягуваних відповідей',
+            heroBody:
+              'Кожен рівень поглиблює здатність виявляти, діагностувати, перевіряти та усувати прогалини цитування з трасованими доказами.',
+            quickAnswer: 'Швидка відповідь',
+            designedTitle: 'Створено для extraction цитувань, а не vanity-метрик',
+            compareTitle: 'Порівняння планів одним поглядом',
+            pricingQuestions: 'Питання щодо цін',
+          }
+        : {
+            platformBadge: 'AiVIS - AI Visibility Intelligence Platform',
+            heroTitle: 'Citation tiers built for extractable answers',
+            heroBody:
+              'Each tier increases how deeply you can detect, diagnose, verify, and remediate citation gaps with evidence you can trace.',
+            quickAnswer: 'Quick answer',
+            designedTitle: 'Designed for citation extraction, not vanity metrics',
+            compareTitle: 'Compare plans at a glance',
+            pricingQuestions: 'Pricing questions',
+          };
 
   useEffect(() => {
     apiFetch('/api/public/benchmarks')
@@ -1251,16 +1296,15 @@ export default function PricingPage() {
         <div id="overview" className="section-anchor text-center mb-20">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-charcoal-light border border-white/10 rounded-full text-sm text-white/70 mb-8">
             <Sparkles className="w-4 h-4" />
-            AiVIS - AI Visibility Intelligence Platform
+            {copy.platformBadge}
           </div>
 
           <div className="lonely-text">
             <h1 className="text-5xl md:text-7xl brand-title-lg mb-6 leading-tight tracking-tight">
-              Citation tiers built for extractable answers
+              {copy.heroTitle}
             </h1>
             <p className="text-xl text-white/65 max-w-2xl mx-auto leading-relaxed">
-              Each tier increases how deeply you can detect, diagnose, verify, and remediate
-              citation gaps with evidence you can trace.
+              {copy.heroBody}
             </p>
 
             <div className="mt-10 flex flex-wrap justify-center gap-2 text-[11px] text-white/65">
@@ -1279,7 +1323,7 @@ export default function PricingPage() {
           </div>
 
           <div className="mt-8 max-w-3xl mx-auto rounded-2xl border border-cyan-400/20 bg-cyan-500/[0.08] p-5 text-left">
-            <h2 className="text-lg font-semibold text-white mb-2">Quick answer</h2>
+            <h2 className="text-lg font-semibold text-white mb-2">{copy.quickAnswer}</h2>
             <p className="text-sm text-white/75 leading-relaxed">
               If you need proof of whether AI can cite your pages, start with Observer. If you need
               structured remediation and repeatable improvement loops, use Starter or Alignment. If
@@ -1317,7 +1361,7 @@ export default function PricingPage() {
 
         <div className="text-center mb-10 rounded-2xl border border-white/8 bg-charcoal-light/40 p-7">
           <h2 className="text-3xl font-bold text-white mb-4 tracking-tight">
-            Designed for citation extraction, not vanity metrics
+            {copy.designedTitle}
           </h2>
           <p className="text-white/60 max-w-3xl mx-auto text-[15px] leading-relaxed">
             AiVIS measures whether AI systems can pull a usable answer from your content, attribute
@@ -1500,7 +1544,7 @@ export default function PricingPage() {
         {/* ── Quick comparison table ──────────────────────── */}
         <div className="mt-16 mb-12 rounded-2xl border border-white/10 bg-charcoal-light/60 overflow-hidden">
           <div className="p-6 border-b border-white/8">
-            <h2 className="text-lg font-semibold text-white">Compare plans at a glance</h2>
+            <h2 className="text-lg font-semibold text-white">{copy.compareTitle}</h2>
             <p className="text-xs text-white/45 mt-1">
               Key capabilities by tier - check marks show included features
             </p>
@@ -1737,7 +1781,7 @@ export default function PricingPage() {
           id="pricing-faq"
           className="section-anchor mt-12 rounded-2xl border border-white/10 bg-charcoal-light p-6 shadow-sm surface-structured-muted"
         >
-          <h2 className="text-xl brand-title mb-5">Pricing questions</h2>
+          <h2 className="text-xl brand-title mb-5">{copy.pricingQuestions}</h2>
           <dl className="space-y-4">
             {PRICING_FAQ_ITEMS.map((item) => (
               <div

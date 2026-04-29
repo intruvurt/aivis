@@ -20,6 +20,7 @@ import {
   buildWebPageSchema,
 } from '../lib/seoSchema';
 import PublicPageFrame from '../components/PublicPageFrame';
+import { useTranslation } from 'react-i18next';
 
 type MethodSpec = {
   method: 'GET' | 'POST' | 'DELETE';
@@ -550,6 +551,175 @@ const interfaces: InterfaceSpec[] = [
   },
 ];
 
+const API_DOCS_COPY = {
+  en: {
+    title: 'API Documentation',
+    subtitle:
+      'MDN-style reference for AiVIS.biz REST, OAuth, MCP, GitHub App, and compliance surfaces',
+    h1: 'AiVIS.biz API',
+    intro:
+      'The AiVIS.biz API audits whether a site is machine-readable, structurally extractable, and citation-ready inside AI-generated answers. This reference documents the public REST API, delegated OAuth flow, agent-facing MCP interfaces, GitHub App lifecycle, and compliance endpoints.',
+    conceptsTitle: 'AiVIS.biz API concepts and usage',
+    interfacesTitle: 'Interfaces',
+    authTitle: 'Authentication',
+  },
+  es: {
+    title: 'Documentación de API',
+    subtitle:
+      'Referencia estilo MDN para las superficies REST, OAuth, MCP, GitHub App y cumplimiento de AiVIS.biz',
+    h1: 'API de AiVIS.biz',
+    intro:
+      'La API de AiVIS.biz audita si un sitio es legible por máquinas, estructuralmente extraíble y apto para citas en respuestas generadas por IA. Esta referencia documenta la API REST pública, el flujo OAuth delegado, las interfaces MCP para agentes, el ciclo de vida de GitHub App y los endpoints de cumplimiento.',
+    conceptsTitle: 'Conceptos y uso de la API de AiVIS.biz',
+    interfacesTitle: 'Interfaces',
+    authTitle: 'Autenticación',
+  },
+  de: {
+    title: 'API-Dokumentation',
+    subtitle:
+      'MDN-Referenz fuer die REST-, OAuth-, MCP-, GitHub-App- und Compliance-Schnittstellen von AiVIS.biz',
+    h1: 'AiVIS.biz API',
+    intro:
+      'Die AiVIS.biz API prueft, ob eine Website maschinenlesbar, strukturell extrahierbar und fuer Zitate in KI-generierten Antworten geeignet ist. Diese Referenz dokumentiert die oeffentliche REST-API, den delegierten OAuth-Flow, agentenfaehige MCP-Schnittstellen, den GitHub-App-Lebenszyklus und Compliance-Endpunkte.',
+    conceptsTitle: 'AiVIS.biz API-Konzepte und Nutzung',
+    interfacesTitle: 'Schnittstellen',
+    authTitle: 'Authentifizierung',
+  },
+  uk: {
+    title: 'API документація',
+    subtitle:
+      'Довідник у стилі MDN для REST, OAuth, MCP, GitHub App та compliance-поверхонь AiVIS.biz',
+    h1: 'API AiVIS.biz',
+    intro:
+      'API AiVIS.biz перевіряє, чи сайт є машиночитним, структурно придатним до витягування та готовим до цитування в AI-відповідях. У цьому довіднику описано публічний REST API, делегований OAuth-потік, MCP-інтерфейси для агентів, життєвий цикл GitHub App і compliance-ендпойнти.',
+    conceptsTitle: 'Концепти та використання API AiVIS.biz',
+    interfacesTitle: 'Інтерфейси',
+    authTitle: 'Автентифікація',
+  },
+} as const;
+
+const INTERFACE_COPY = {
+  es: {
+    'rest-overview': {
+      title: 'API REST Externa',
+      description:
+        'La API REST externa de AiVIS.biz expone recursos de auditoria, analitica, evidencia, competidores, uso y validacion de pagina para integraciones por workspace.',
+      usage:
+        'Usa esta superficie cuando necesites registros paginados, respuestas vinculadas a evidencia o trabajos de integracion programados.',
+    },
+    'oauth-interface': {
+      title: 'API OAuth 2.0',
+      description:
+        'La interfaz OAuth implementa Authorization Code para acceso delegado con scopes sin compartir claves API.',
+      usage:
+        'Usala cuando una app de terceros necesite acceso en nombre de un usuario o workspace con permisos.',
+    },
+    'mcp-interface': {
+      title: 'API MCP y WebMCP',
+      description:
+        'Las interfaces MCP exponen auditoria y analitica de AiVIS a agentes de IA por endpoints HTTP tipo JSON-RPC.',
+      usage:
+        'Usa MCP para descubrimiento de herramientas por agentes y WebMCP para integraciones orientadas a navegador.',
+    },
+    'github-interface': {
+      title: 'API de GitHub App',
+      description:
+        'Gestiona instalacion, callback, inspeccion de repositorios y webhooks para flujos Auto Score Fix.',
+      usage:
+        'Usa esta superficie para instalaciones de GitHub App por repositorio sin usar tokens personales de larga duracion.',
+    },
+    'compliance-interface': {
+      title: 'API de Compliance',
+      description:
+        'Expone metadatos de politicas publicas y registros de consentimiento autenticados por sesion.',
+      usage:
+        'Usa esta superficie para consultar politicas publicas y sincronizar estado de consentimiento.',
+    },
+  },
+  de: {
+    'rest-overview': {
+      title: 'Externe REST-API',
+      description:
+        'Die externe REST-API von AiVIS.biz stellt Audit-, Analyse-, Evidenz-, Wettbewerbs-, Nutzungs- und Seitenvalidierungsressourcen bereit.',
+      usage:
+        'Nutze diese Schnittstelle fuer paginierte Datensaetze, evidenzgebundene Antworten und geplante Integrationsjobs.',
+    },
+    'oauth-interface': {
+      title: 'OAuth-2.0-API',
+      description:
+        'Die OAuth-Schnittstelle nutzt den Authorization-Code-Flow fuer delegierten Zugriff mit Scopes ohne API-Key-Weitergabe.',
+      usage:
+        'Nutze diese Schnittstelle, wenn Drittanbieter-Apps Zugriff im Namen eines Nutzers oder Workspace benoetigen.',
+    },
+    'mcp-interface': {
+      title: 'MCP- und WebMCP-API',
+      description:
+        'MCP-Schnittstellen stellen Audit- und Analysefunktionen fuer KI-Agenten ueber JSON-RPC-aehnliche HTTP-Endpunkte bereit.',
+      usage:
+        'Nutze MCP fuer agentennative Tool-Erkennung und WebMCP fuer browserorientierte Agent-Integrationen.',
+    },
+    'github-interface': {
+      title: 'GitHub-App-API',
+      description:
+        'Verwaltet Installationsstatus, Callback-Handling, Repository-Inspektion und Webhook-Ingestion fuer Auto-Score-Fix-Workflows.',
+      usage:
+        'Nutze diese Schnittstelle fuer repositorybasierte GitHub-App-Installationen statt langlebiger Personal Access Tokens.',
+    },
+    'compliance-interface': {
+      title: 'Compliance-API',
+      description:
+        'Stellt oeffentliche Richtlinienmetadaten und sitzungsauthentifizierte Einwilligungsdaten bereit.',
+      usage:
+        'Nutze diese Schnittstelle fuer Policy-Abfragen und die Synchronisierung des Einwilligungsstatus.',
+    },
+  },
+  uk: {
+    'rest-overview': {
+      title: 'Зовнішній REST API',
+      description:
+        'Зовнішній REST API AiVIS.biz надає ресурси аудиту, аналітики, доказів, конкурентів, використання та валідації сторінок.',
+      usage:
+        'Використовуйте цей інтерфейс для пагінованих записів, evidence-first відповідей і планових інтеграційних задач.',
+    },
+    'oauth-interface': {
+      title: 'OAuth 2.0 API',
+      description:
+        'OAuth-інтерфейс реалізує Authorization Code для делегованого доступу зі scope без передачі API-ключів.',
+      usage:
+        'Використовуйте його, коли сторонній застосунок має отримати доступ від імені користувача або workspace.',
+    },
+    'mcp-interface': {
+      title: 'MCP та WebMCP API',
+      description:
+        'Інтерфейси MCP відкривають можливості аудиту й аналітики AiVIS для AI-агентів через HTTP-ендпойнти у стилі JSON-RPC.',
+      usage:
+        'Використовуйте MCP для агентного discovery/invoke, а WebMCP для браузерно-орієнтованих інтеграцій.',
+    },
+    'github-interface': {
+      title: 'GitHub App API',
+      description:
+        'Керує встановленням, callback, переглядом репозиторіїв і webhooks для Auto Score Fix workflow.',
+      usage:
+        'Використовуйте цей інтерфейс для встановлення GitHub App на рівні репозиторію замість довгоживучих персональних токенів.',
+    },
+    'compliance-interface': {
+      title: 'Compliance API',
+      description:
+        'Надає публічні policy-метадані та consent-записи, доступні через сесійну автентифікацію.',
+      usage:
+        'Використовуйте цей інтерфейс для публічних policy-даних та синхронізації статусів consent.',
+    },
+  },
+} as const;
+
+function normalizeLocale(raw?: string): 'en' | 'es' | 'de' | 'uk' {
+  const normalized = String(raw || 'en').toLowerCase();
+  if (normalized.startsWith('es')) return 'es';
+  if (normalized.startsWith('de')) return 'de';
+  if (normalized.startsWith('uk') || normalized.startsWith('ua')) return 'uk';
+  return 'en';
+}
+
 const commonErrors = [
   {
     code: '401 INVALID_API_KEY',
@@ -717,6 +887,21 @@ function InterfaceSection({ section }: { section: InterfaceSpec }) {
 }
 
 export default function ApiDocsPage() {
+  const { i18n } = useTranslation();
+  const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
+  const copy = API_DOCS_COPY[locale];
+  const localizedInterfaces = interfaces.map((section) => {
+    if (locale === 'en') return section;
+    const override = INTERFACE_COPY[locale]?.[section.id as keyof (typeof INTERFACE_COPY)['es']];
+    if (!override) return section;
+    return {
+      ...section,
+      title: override.title,
+      description: override.description,
+      usage: override.usage,
+    };
+  });
+
   usePageMeta({
     title: 'API Docs | MDN-Style Developer Reference',
     description:
@@ -747,8 +932,8 @@ export default function ApiDocsPage() {
   return (
     <PublicPageFrame
       icon={Code2}
-      title="API Documentation"
-      subtitle="MDN-style reference for AiVIS.biz REST, OAuth, MCP, GitHub App, and compliance surfaces"
+      title={copy.title}
+      subtitle={copy.subtitle}
       maxWidthClass="max-w-6xl"
     >
       <section className="space-y-6">
@@ -768,18 +953,13 @@ export default function ApiDocsPage() {
             </Badge>
           </div>
 
-          <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight">AiVIS.biz API</h1>
-          <p className="mt-3 max-w-3xl text-white/78 leading-relaxed">
-            The AiVIS.biz API audits whether a site is machine-readable, structurally extractable,
-            and citation-ready inside AI-generated answers. This reference documents the public REST
-            API, delegated OAuth flow, agent-facing MCP interfaces, GitHub App lifecycle, and
-            compliance endpoints.
-          </p>
+          <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight">{copy.h1}</h1>
+          <p className="mt-3 max-w-3xl text-white/78 leading-relaxed">{copy.intro}</p>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
           <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
-            <h2 className="text-xl font-semibold text-white">AiVIS.biz API concepts and usage</h2>
+            <h2 className="text-xl font-semibold text-white">{copy.conceptsTitle}</h2>
             <div className="mt-4 space-y-3 text-sm text-white/72 leading-relaxed">
               <p>
                 The external API is resource-oriented and evidence-first. Audits, analytics, usage,
@@ -801,9 +981,9 @@ export default function ApiDocsPage() {
           </article>
 
           <aside className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
-            <h2 className="text-xl font-semibold text-white">Interfaces</h2>
+            <h2 className="text-xl font-semibold text-white">{copy.interfacesTitle}</h2>
             <ul className="mt-4 space-y-3 text-sm">
-              {interfaces.map((section) => {
+              {localizedInterfaces.map((section) => {
                 const Icon = section.icon;
                 return (
                   <li key={section.id}>
@@ -827,7 +1007,7 @@ export default function ApiDocsPage() {
         </div>
 
         <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
-          <h2 className="text-xl font-semibold text-white">Authentication</h2>
+          <h2 className="text-xl font-semibold text-white">{copy.authTitle}</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {[
               {
@@ -885,7 +1065,7 @@ export default function ApiDocsPage() {
           </div>
         </article>
 
-        {interfaces.map((section) => (
+        {localizedInterfaces.map((section) => (
           <InterfaceSection key={section.id} section={section} />
         ))}
 

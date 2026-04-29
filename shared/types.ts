@@ -374,7 +374,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
   },
   agency: {
     scansPerMonth: PRICING.agency.limits.scans, pagesPerScan: 200, competitors: PRICING.agency.limits.competitors, cacheDays: 90,
-    hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: true,
+    hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: false,
     hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
     hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: true,
     hasAlertIntegrations: true, hasAutomationWorkflows: true, hasPriorityQueue: true,
@@ -389,7 +389,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
   },
   scorefix: {
     scansPerMonth: PRICING.scorefix.limits.scans, pagesPerScan: 220, competitors: PRICING.scorefix.limits.competitors, cacheDays: 90,
-    hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: false,
+    hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: true,
     hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
     hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: true,
     hasAlertIntegrations: true, hasAutomationWorkflows: true, hasPriorityQueue: true,

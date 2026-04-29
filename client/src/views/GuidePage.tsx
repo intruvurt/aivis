@@ -24,6 +24,7 @@ import { useLiveFindings } from '../hooks/useLiveFindings';
 import GuideScanFlow from '../components/guide/GuideScanFlow';
 import GuideExecutionChecklist from '../components/guide/GuideExecutionChecklist';
 import type { GuideChecklistItem, GuideFlowStage } from '../components/guide/guideTypes';
+import { useTranslation } from 'react-i18next';
 
 const GUIDE_SECTIONS = [
   { id: 'system-definition', label: 'What This Is' },
@@ -380,13 +381,178 @@ const PLATFORM_MONETIZATION_LEVERS = [
   'ScoreFix operation lanes: advisory, assisted, autonomous, each with distinct SLAs and margins',
 ];
 
+const GUIDE_COPY = {
+  en: {
+    pageTitle: 'Guide',
+    fullTitle: 'AiVIS.biz Guide - AI Visibility Execution Playbook',
+    pageDescription:
+      'Practical tutorial for running AI visibility audits, interpreting results, applying fixes, and proving measurable improvements.',
+    navTitle: 'Guide Navigation',
+    readFirst: 'Read this first',
+    systemTitle: 'What this system actually is',
+    executionGuide: 'Execution Guide',
+    heroTitle: 'AI Visibility Guide: no fluff, just execution',
+    heroBody:
+      'This page is your operator manual for AiVIS.biz. It focuses on what to do, in what order, and what evidence to keep so visibility improvements are real and repeatable.',
+  },
+  es: {
+    pageTitle: 'Guia',
+    fullTitle: 'Guia de AiVIS.biz - Manual de ejecucion de visibilidad IA',
+    pageDescription:
+      'Tutorial practico para ejecutar auditorias de visibilidad IA, interpretar resultados, aplicar correcciones y demostrar mejoras medibles.',
+    navTitle: 'Navegacion de la guia',
+    readFirst: 'Leer primero',
+    systemTitle: 'Que es realmente este sistema',
+    executionGuide: 'Guia de ejecucion',
+    heroTitle: 'Guia de visibilidad IA: ejecucion sin relleno',
+    heroBody:
+      'Esta pagina es tu manual operativo de AiVIS.biz. Se centra en que hacer, en que orden y que evidencia conservar para que las mejoras sean reales y repetibles.',
+  },
+  de: {
+    pageTitle: 'Leitfaden',
+    fullTitle: 'AiVIS.biz Leitfaden - Ausfuehrungs-Playbook fuer KI-Sichtbarkeit',
+    pageDescription:
+      'Praxisleitfaden fuer KI-Sichtbarkeits-Audits, Ergebnisinterpretation, Umsetzung von Fixes und den Nachweis messbarer Verbesserungen.',
+    navTitle: 'Leitfaden-Navigation',
+    readFirst: 'Zuerst lesen',
+    systemTitle: 'Was dieses System tatsaechlich ist',
+    executionGuide: 'Ausfuehrungsleitfaden',
+    heroTitle: 'KI-Sichtbarkeitsleitfaden: klare Ausfuehrung',
+    heroBody:
+      'Diese Seite ist dein Operator-Handbuch fuer AiVIS.biz. Sie konzentriert sich auf die Reihenfolge der Schritte und die Evidenz, die fuer reproduzierbare Verbesserungen noetig ist.',
+  },
+  uk: {
+    pageTitle: 'Гайд',
+    fullTitle: 'Гайд AiVIS.biz - Playbook виконання AI Visibility',
+    pageDescription:
+      'Практичний гайд з аудитів AI-видимості, інтерпретації результатів, впровадження виправлень та доведення вимірюваних покращень.',
+    navTitle: 'Навігація гайдом',
+    readFirst: 'Прочитайте спочатку',
+    systemTitle: 'Що це за система насправді',
+    executionGuide: 'Гайд з виконання',
+    heroTitle: 'Гайд з AI Visibility: без води, лише виконання',
+    heroBody:
+      'Ця сторінка - ваш операторський мануал по AiVIS.biz. Вона зосереджена на порядку дій і доказах, які потрібні для реальних та повторюваних покращень.',
+  },
+} as const;
+
+const GUIDE_SECTION_LABELS = {
+  es: {
+    'system-definition': 'Que es esto',
+    'start-here': 'Comienza aqui',
+    'execution-checklist': 'Checklist',
+    'baseline-setup': 'Configuracion base',
+    'run-first-audit': 'Primera auditoria',
+    'read-results-correctly': 'Leer resultados',
+    'execute-fixes': 'Ejecutar fixes',
+    'retest-and-prove': 'Retest y prueba',
+  },
+  de: {
+    'system-definition': 'Was das ist',
+    'start-here': 'Hier starten',
+    'execution-checklist': 'Checkliste',
+    'baseline-setup': 'Baseline-Setup',
+    'run-first-audit': 'Erstes Audit',
+    'read-results-correctly': 'Ergebnisse lesen',
+    'execute-fixes': 'Fixes umsetzen',
+    'retest-and-prove': 'Erneut testen',
+  },
+  uk: {
+    'system-definition': 'Що це',
+    'start-here': 'Почніть тут',
+    'execution-checklist': 'Чекліст',
+    'baseline-setup': 'Базове налаштування',
+    'run-first-audit': 'Перший аудит',
+    'read-results-correctly': 'Читання результатів',
+    'execute-fixes': 'Виконання виправлень',
+    'retest-and-prove': 'Повторний тест і доказ',
+  },
+} as const;
+
+const GUIDE_DEEP_COPY = {
+  en: {
+    systemBody:
+      'AiVIS is a citation intelligence engine. It measures whether AI systems - ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews - are currently capable of finding, extracting, and citing your content when generating answers.',
+    systemNot: 'This system is NOT',
+    systemIs: 'This system IS',
+    outputIs: 'The output is',
+    baselineTitle: '1) Baseline setup before you touch content',
+    firstAuditTitle: '2) Run your first audit the right way',
+    readResultsTitle: '3) Read results like an operator, not a spectator',
+    executeFixesTitle: '4) Execute fixes in impact order',
+    retestTitle: '5) Retest and prove the change',
+    doThis: 'Do this',
+    avoidThis: 'Avoid this',
+  },
+  es: {
+    systemBody:
+      'AiVIS es un motor de inteligencia de citaciones. Mide si los sistemas de IA - ChatGPT, Perplexity, Gemini, Claude y Google AI Overviews - pueden encontrar, extraer y citar tu contenido al generar respuestas.',
+    systemNot: 'Este sistema NO es',
+    systemIs: 'Este sistema SI es',
+    outputIs: 'La salida incluye',
+    baselineTitle: '1) Configuracion base antes de tocar contenido',
+    firstAuditTitle: '2) Ejecuta tu primera auditoria correctamente',
+    readResultsTitle: '3) Lee resultados como operador, no como espectador',
+    executeFixesTitle: '4) Ejecuta correcciones por orden de impacto',
+    retestTitle: '5) Reprueba y demuestra el cambio',
+    doThis: 'Haz esto',
+    avoidThis: 'Evita esto',
+  },
+  de: {
+    systemBody:
+      'AiVIS ist eine Engine fuer Zitationsintelligenz. Sie misst, ob KI-Systeme - ChatGPT, Perplexity, Gemini, Claude und Google AI Overviews - deine Inhalte beim Antworten finden, extrahieren und zitieren koennen.',
+    systemNot: 'Dieses System ist NICHT',
+    systemIs: 'Dieses System ist',
+    outputIs: 'Die Ausgabe enthaelt',
+    baselineTitle: '1) Baseline einrichten, bevor du Inhalte aenderst',
+    firstAuditTitle: '2) Fuehre dein erstes Audit korrekt aus',
+    readResultsTitle: '3) Lies Ergebnisse wie ein Operator',
+    executeFixesTitle: '4) Setze Fixes nach Impact-Reihenfolge um',
+    retestTitle: '5) Erneut testen und Veraenderung belegen',
+    doThis: 'So gehst du vor',
+    avoidThis: 'Das vermeiden',
+  },
+  uk: {
+    systemBody:
+      'AiVIS - це рушій інтелекту цитувань. Він вимірює, чи можуть AI-системи (ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews) знаходити, витягувати й цитувати ваш контент у відповідях.',
+    systemNot: 'Ця система НЕ є',
+    systemIs: 'Ця система є',
+    outputIs: 'Результат містить',
+    baselineTitle: '1) Базове налаштування перед змінами контенту',
+    firstAuditTitle: '2) Проведіть перший аудит правильно',
+    readResultsTitle: '3) Читайте результати як оператор',
+    executeFixesTitle: '4) Виконуйте виправлення за пріоритетом впливу',
+    retestTitle: '5) Повторно перевірте і доведіть зміну',
+    doThis: 'Зробіть так',
+    avoidThis: 'Уникайте цього',
+  },
+} as const;
+
+function normalizeLocale(raw?: string): 'en' | 'es' | 'de' | 'uk' {
+  const normalized = String(raw || 'en').toLowerCase();
+  if (normalized.startsWith('es')) return 'es';
+  if (normalized.startsWith('de')) return 'de';
+  if (normalized.startsWith('uk') || normalized.startsWith('ua')) return 'uk';
+  return 'en';
+}
+
 export default function GuidePage() {
+  const { i18n } = useTranslation();
+  const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
+  const copy = GUIDE_COPY[locale];
+  const deepCopy = GUIDE_DEEP_COPY[locale];
+  const sectionLabelOverrides = locale === 'en' ? null : GUIDE_SECTION_LABELS[locale];
+  const guideSections = GUIDE_SECTIONS.map((section) => ({
+    ...section,
+    label:
+      sectionLabelOverrides?.[section.id as keyof typeof sectionLabelOverrides] || section.label,
+  }));
+
   const { findings, loading: findingsLoading } = useLiveFindings();
   usePageMeta({
-    title: 'Guide',
-    fullTitle: 'AiVIS.biz Guide - AI Visibility Execution Playbook',
-    description:
-      'Practical tutorial for running AI visibility audits, interpreting results, applying fixes, and proving measurable improvements.',
+    title: copy.pageTitle,
+    fullTitle: copy.fullTitle,
+    description: copy.pageDescription,
     path: '/guide',
     structuredData: [
       {
@@ -415,9 +581,9 @@ export default function GuidePage() {
       <div className="w-full xl:pl-64">
         <aside className="fixed left-8 top-28 hidden w-52 space-y-2 xl:block">
           <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-white/35">
-            Guide Navigation
+            {copy.navTitle}
           </p>
-          {GUIDE_SECTIONS.map((section) => (
+          {guideSections.map((section) => (
             <a
               key={section.id}
               href={`#${section.id}`}
@@ -437,19 +603,16 @@ export default function GuidePage() {
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/20 bg-orange-500/10 px-3 py-1 text-[11px] uppercase tracking-wide text-orange-300 mb-4">
             <Target className="h-3.5 w-3.5" />
-            Read this first
+            {copy.readFirst}
           </div>
-          <h2 className="text-2xl brand-title">What this system actually is</h2>
+          <h2 className="text-2xl brand-title">{copy.systemTitle}</h2>
           <p className="mt-3 text-sm leading-7 text-white/75 max-w-3xl">
-            AiVIS is a <strong className="text-white">citation intelligence engine</strong>. It
-            measures whether AI systems — ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews —
-            are currently capable of finding, extracting, and citing your content when generating
-            answers.
+            {deepCopy.systemBody}
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
               <div className="text-[10px] font-bold uppercase tracking-widest text-rose-400 mb-2">
-                This system is NOT
+                {deepCopy.systemNot}
               </div>
               <ul className="space-y-1.5 text-xs text-white/65 list-disc pl-3">
                 <li>An SEO or keyword ranking tool</li>
@@ -460,7 +623,7 @@ export default function GuidePage() {
             </div>
             <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
               <div className="text-[10px] font-bold uppercase tracking-widest text-emerald-400 mb-2">
-                This system IS
+                {deepCopy.systemIs}
               </div>
               <ul className="space-y-1.5 text-xs text-white/65 list-disc pl-3">
                 <li>A citation presence detector</li>
@@ -471,7 +634,7 @@ export default function GuidePage() {
             </div>
             <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
               <div className="text-[10px] font-bold uppercase tracking-widest text-emerald-400 mb-2">
-                The output is
+                {deepCopy.outputIs}
               </div>
               <ul className="space-y-1.5 text-xs text-white/65 list-disc pl-3">
                 <li>Your citation state map</li>
@@ -590,15 +753,10 @@ export default function GuidePage() {
           </div>
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-charcoal-deep px-3 py-1 text-[11px] uppercase tracking-wide text-white/70">
             <FlaskConical className="h-3.5 w-3.5 text-orange-300" />
-            Execution Guide
+            {copy.executionGuide}
           </div>
-          <h1 className="mt-4 text-3xl brand-title sm:text-4xl">
-            AI Visibility Guide: no fluff, just execution
-          </h1>
-          <p className="mt-3 max-w-4xl text-sm leading-7 text-white/70">
-            This page is your operator manual for AiVIS.biz. It focuses on what to do, in what
-            order, and what evidence to keep so visibility improvements are real and repeatable.
-          </p>
+          <h1 className="mt-4 text-3xl brand-title sm:text-4xl">{copy.heroTitle}</h1>
+          <p className="mt-3 max-w-4xl text-sm leading-7 text-white/70">{copy.heroBody}</p>
           <div className="mt-5 rounded-xl border border-white/10 bg-charcoal-deep/40 overflow-hidden">
             <img
               src="/scan-data.png"
@@ -629,7 +787,7 @@ export default function GuidePage() {
           id="baseline-setup"
           className="section-anchor section-accent-emerald mb-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
         >
-          <h2 className="text-xl brand-title">1) Baseline setup before you touch content</h2>
+          <h2 className="text-xl brand-title">{deepCopy.baselineTitle}</h2>
           <ul className="mt-4 space-y-2 text-sm text-white/75 list-disc pl-5">
             <li>
               Choose one target URL with business value (service page, product page, or conversion
@@ -665,10 +823,10 @@ export default function GuidePage() {
           id="run-first-audit"
           className="section-anchor section-accent-amber mb-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
         >
-          <h2 className="text-xl brand-title">2) Run your first audit the right way</h2>
+          <h2 className="text-xl brand-title">{deepCopy.firstAuditTitle}</h2>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
-              <h3 className="text-sm brand-title-muted">Do this</h3>
+              <h3 className="text-sm brand-title-muted">{deepCopy.doThis}</h3>
               <ul className="mt-2 space-y-2 text-xs text-white/70 list-disc pl-4">
                 <li>Run one baseline scan and save the report immediately.</li>
                 <li>Capture top 3 blockers from Priority Actions, not every low-impact item.</li>
@@ -679,7 +837,7 @@ export default function GuidePage() {
               </ul>
             </div>
             <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
-              <h3 className="text-sm brand-title-muted">Avoid this</h3>
+              <h3 className="text-sm brand-title-muted">{deepCopy.avoidThis}</h3>
               <ul className="mt-2 space-y-2 text-xs text-white/70 list-disc pl-4">
                 <li>Changing URL target and expecting meaningful trend comparison.</li>
                 <li>
@@ -695,7 +853,7 @@ export default function GuidePage() {
           id="read-results-correctly"
           className="section-anchor section-accent-emerald mb-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
         >
-          <h2 className="text-xl brand-title">3) Read results like an operator, not a spectator</h2>
+          <h2 className="text-xl brand-title">{deepCopy.readResultsTitle}</h2>
           <div className="mt-4 overflow-x-auto rounded-xl border border-white/10">
             <table className="min-w-full text-left text-xs text-white/75">
               <thead className="bg-charcoal-deep text-white/65 uppercase tracking-wide">
@@ -740,7 +898,7 @@ export default function GuidePage() {
           id="execute-fixes"
           className="section-anchor section-accent-orange mb-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
         >
-          <h2 className="text-xl brand-title">4) Execute fixes in impact order</h2>
+          <h2 className="text-xl brand-title">{deepCopy.executeFixesTitle}</h2>
           <div className="mt-4 grid gap-3 lg:grid-cols-3">
             {[
               {
@@ -813,7 +971,7 @@ export default function GuidePage() {
           id="retest-and-prove"
           className="section-anchor section-accent-amber mb-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
         >
-          <h2 className="text-xl brand-title">5) Retest and prove the change</h2>
+          <h2 className="text-xl brand-title">{deepCopy.retestTitle}</h2>
           <ol className="mt-4 space-y-2 text-sm text-white/75 list-decimal pl-5">
             <li>Re-run the exact same URL after shipping fixes.</li>
             <li>Compare score and category-grade movement, not score only.</li>

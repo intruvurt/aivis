@@ -1796,6 +1796,195 @@ app.get("/api/feed.xml", async (req, res) => {
   }
 });
 
+function xmlEscape(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function inferEntityLabelFromAudit(auditRow: any): string {
+  const result = auditRow?.result && typeof auditRow.result === "object" ? auditRow.result : {};
+  const candidates = [
+    result?.name,
+    result?.entity,
+    result?.entityName,
+    result?.brand,
+    result?.brandName,
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate === "string" && candidate.trim().length > 0) {
+      return candidate.trim();
+    }
+  }
+  try {
+    const hostname = new URL(String(auditRow?.url || "")).hostname.replace(/^www\./i, "");
+    return hostname || "Unknown entity";
+  } catch {
+    return "Unknown entity";
+  }
+}
+
+type PublicShareFeedItem = {
+  auditId: string;
+  entity: string;
+  url: string;
+  shareUrl: string;
+  score: number;
+  createdAt: string;
+  benchmarkDelta: number;
+  benchmarkBand: "leader" | "above_average" | "baseline" | "at_risk";
+  caseStudyTag: "benchmark_win" | "improving_signal" | "needs_remediation";
+};
+
+async function buildPublicAuditShareFeed(limit: number): Promise<{
+  generatedAt: string;
+  averageScore: number;
+  items: PublicShareFeedItem[];
+}> {
+  const pool = getPool();
+  const safeLimit = Math.max(1, Math.min(limit, 250));
+  const origin = FRONTEND_URL;
+  const { rows } = await pool.query(
+    `SELECT
+       a.id::text AS audit_id,
+       a.url,
+       COALESCE(a.visibility_score, 0)::float8 AS score,
+       a.created_at,
+       a.result,
+       pr.slug
+     FROM public_report_links pr
+     INNER JOIN audits a ON a.id = pr.audit_id
+     WHERE pr.is_active = TRUE
+       AND COALESCE(a.visibility_score, 0) > 0
+     ORDER BY a.created_at DESC
+     LIMIT $1`,
+    [safeLimit],
+  );
+
+  const generatedAt = new Date().toISOString();
+  const avgScore =
+    rows.length > 0
+      ? rows.reduce((sum: number, row: any) => sum + Number(row.score || 0), 0) / rows.length
+      : 0;
+
+  const items: PublicShareFeedItem[] = rows.map((row: any) => {
+    const score = Number(row.score || 0);
+    const benchmarkDelta = Number((score - avgScore).toFixed(2));
+    const benchmarkBand: PublicShareFeedItem["benchmarkBand"] =
+      score >= 80 ? "leader" : score >= 65 ? "above_average" : score >= 45 ? "baseline" : "at_risk";
+    const caseStudyTag: PublicShareFeedItem["caseStudyTag"] =
+      score >= 70 ? "benchmark_win" : score >= 50 ? "improving_signal" : "needs_remediation";
+    return {
+      auditId: String(row.audit_id),
+      entity: inferEntityLabelFromAudit(row),
+      url: String(row.url || ""),
+      shareUrl: `${origin}/s/observe/${String(row.slug || "")}`,
+      score,
+      createdAt: new Date(row.created_at).toISOString(),
+      benchmarkDelta,
+      benchmarkBand,
+      caseStudyTag,
+    };
+  });
+
+  return {
+    generatedAt,
+    averageScore: Number(avgScore.toFixed(2)),
+    items,
+  };
+}
+
+app.get("/api/public/audit-share-feed", async (req, res) => {
+  try {
+    const format = String(req.query.format || "knowledge").toLowerCase();
+    const limit = Number.parseInt(String(req.query.limit || "50"), 10);
+    const feed = await buildPublicAuditShareFeed(Number.isFinite(limit) ? limit : 50);
+    const origin = FRONTEND_URL;
+    const rssUrl = `${origin}/api/public/audit-share-feed?format=rss`;
+    const knowledgeUrl = `${origin}/api/public/audit-share-feed?format=knowledge`;
+    const datasetUrl = `${origin}/api/public/audit-share-feed?format=dataset`;
+
+    if (format === "rss") {
+      const itemsXml = feed.items
+        .map(
+          (item) => `\n      <item>\n        <title>${xmlEscape(`${item.entity} - visibility score ${item.score}`)}</title>\n        <link>${xmlEscape(item.shareUrl)}</link>\n        <guid isPermaLink="false">${xmlEscape(`audit:${item.auditId}`)}</guid>\n        <description>${xmlEscape(`${item.entity} | benchmark: ${item.benchmarkBand} | case-study: ${item.caseStudyTag}`)}</description>\n        <pubDate>${new Date(item.createdAt).toUTCString()}</pubDate>\n      </item>`,
+        )
+        .join("");
+
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>AiVIS Public Audit Share Feed</title>\n    <link>${xmlEscape(`${origin}/share/audits`)}</link>\n    <description>Successful public audit snapshots with benchmark-ready metadata.</description>\n    <language>en-us</language>\n    <lastBuildDate>${new Date(feed.generatedAt).toUTCString()}</lastBuildDate>${itemsXml}\n  </channel>\n</rss>`;
+
+      res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
+      res.setHeader("Cache-Control", "public, max-age=300");
+      return res.send(xml);
+    }
+
+    if (format === "dataset") {
+      return res.json({
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        name: "AiVIS Public Audit Share Dataset",
+        description:
+          "Successful, publicly shared audit snapshots with evidence-linked benchmark context.",
+        dateModified: feed.generatedAt,
+        url: `${origin}/share/audits`,
+        distribution: [
+          {
+            "@type": "DataDownload",
+            name: "RSS feed",
+            encodingFormat: "application/rss+xml",
+            contentUrl: rssUrl,
+          },
+          {
+            "@type": "DataDownload",
+            name: "Knowledge node JSON",
+            encodingFormat: "application/json",
+            contentUrl: knowledgeUrl,
+          },
+        ],
+        hasPart: feed.items.map((item) => ({
+          "@type": "CreativeWork",
+          identifier: `audit:${item.auditId}`,
+          name: `${item.entity} public audit snapshot`,
+          url: item.shareUrl,
+          dateCreated: item.createdAt,
+          about: item.url,
+          keywords: [item.benchmarkBand, item.caseStudyTag, "ai-visibility"],
+        })),
+      });
+    }
+
+    return res.json({
+      kind: "knowledge_nodes",
+      generated_at: feed.generatedAt,
+      average_score: feed.averageScore,
+      count: feed.items.length,
+      sources: {
+        rss: rssUrl,
+        knowledge: knowledgeUrl,
+        dataset: datasetUrl,
+      },
+      nodes: feed.items.map((item) => ({
+        id: `audit:${item.auditId}`,
+        node_type: "AuditCaseStudyBenchmark",
+        entity: item.entity,
+        audited_url: item.url,
+        share_url: item.shareUrl,
+        visibility_score: item.score,
+        benchmark_delta: item.benchmarkDelta,
+        benchmark_band: item.benchmarkBand,
+        case_study_tag: item.caseStudyTag,
+        created_at: item.createdAt,
+      })),
+    });
+  } catch (err) {
+    console.error("[PublicAuditShareFeed] Failed to build feed", err);
+    return res.status(500).json({ error: "Public audit share feed unavailable" });
+  }
+});
+
 app.use("/api", queryScanRoutes);
 app.use("/api/competitors", competitorRoutes);
 app.use("/api/citations", citationRoutes);
@@ -10019,10 +10208,12 @@ app.post(
         url: rawUrl,
         analyzedAt,
         auditId,
+        entityName,
       } = (req.body || {}) as {
         url?: string;
         analyzedAt?: string;
         auditId?: string;
+        entityName?: string;
       };
 
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
@@ -10187,6 +10378,7 @@ app.post(
         workspaceId: workspaceId || null,
         targetUrl: rawUrl.trim(),
         scanOrdinal,
+        entityName: String(entityName || '').trim() || undefined,
       });
 
       fireMeasurementEvent("share_link_created", req, {
@@ -10212,6 +10404,8 @@ app.post(
         scan_count_for_target: matchingTargetAudits.length,
         scan_label: scanLabel,
         target_key: targetKey,
+        share_message:
+          'Public snapshot ready. This short, entity-specific link opens a view-only report with evidence context and benchmark framing.',
         share_link_expiration_days: 0,
         permanent: true,
         public_view: {

@@ -1,5 +1,6 @@
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import AppSidebar from './AppSidebar';
 import AppTopBar from './AppTopBar';
 import Footer from './Footer';
@@ -102,12 +103,29 @@ export default function AppShell() {
           Skip to content
         </a>
 
+        <div className="lg:hidden">
+          <div
+            className={`aurora-overlay ${sidebarOpen ? 'is-open' : ''}`}
+            onClick={close}
+            aria-hidden="true"
+          />
+          <AppSidebar isOpen={sidebarOpen} onClose={close} />
+        </div>
+
         <header className="sticky top-0 z-[60] border-b border-[color:var(--border)] bg-[rgba(8,12,10,0.92)] backdrop-blur-md">
           <div className="mx-auto flex h-14 w-full max-w-[1400px] items-center justify-between px-4 sm:px-6">
-            <div className="flex items-center gap-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <button
+                type="button"
+                className="aurora-menu-btn"
+                onClick={() => setSidebarOpen(true)}
+                aria-label="Open navigation menu"
+              >
+                <Menu className="w-4 h-4" />
+              </button>
               <Link
                 to="/app/scan"
-                className="text-[11px] font-semibold tracking-[0.14em] text-[#22ff6e] uppercase"
+                className="truncate text-[11px] font-semibold tracking-[0.14em] text-[#22ff6e] uppercase"
               >
                 {surfaceLabel}
               </Link>
@@ -146,7 +164,7 @@ export default function AppShell() {
             <div className="flex items-center gap-1.5">
               <Link
                 to="/app/help"
-                className="rounded-full border border-[color:var(--border)] px-2.5 py-1 text-[11px] tracking-[0.04em] text-[color:var(--text-dim)] uppercase transition hover:border-[#2d4038] hover:text-[color:var(--text)]"
+                className="hidden rounded-full border border-[color:var(--border)] px-2.5 py-1 text-[11px] tracking-[0.04em] text-[color:var(--text-dim)] uppercase transition hover:border-[#2d4038] hover:text-[color:var(--text)] sm:inline-flex"
               >
                 Help
               </Link>

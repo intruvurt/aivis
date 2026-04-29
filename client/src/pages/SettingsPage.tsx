@@ -1346,8 +1346,17 @@ const SettingsPage: React.FC = () => {
 
               {/* Theme picker */}
               <div className="mb-6">
-                <label className="block text-sm font-medium text-white/80 mb-3">Theme</label>
-                <div className="grid grid-cols-3 gap-3">
+                <label
+                  id="theme-picker-label"
+                  className="block text-sm font-medium text-white/80 mb-3"
+                >
+                  Theme
+                </label>
+                <div
+                  className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+                  role="radiogroup"
+                  aria-labelledby="theme-picker-label"
+                >
                   {(
                     [
                       {
@@ -1370,10 +1379,14 @@ const SettingsPage: React.FC = () => {
                     return (
                       <button
                         key={t.value}
+                        type="button"
                         onClick={() => {
                           s.setTheme(t.value);
                           notifySaved();
                         }}
+                        role="radio"
+                        aria-checked={active}
+                        aria-label={`${t.label} theme`}
                         className={`relative flex flex-col items-center gap-2 p-5 rounded-xl border-2 transition-all duration-200 ${
                           active
                             ? 'border-white/12 bg-gradient-to-b from-white/28 to-white/15 ring-1 ring-white/35/30 shadow-md shadow-white/20'

@@ -10,7 +10,7 @@ import ScanFlowBanner from './ScanFlowBanner';
 import RouteGuideBar from './RouteGuideBar';
 import { getRouteGuide } from '../config/routeIntelligence';
 import { useAuthStore } from '../stores/authStore';
-import { useTheme } from '../stores/settingsStore';
+import { useResolvedTheme } from '../hooks/useResolvedTheme';
 
 const GuideBot = React.lazy(() => import('./GuideBot'));
 
@@ -67,8 +67,7 @@ export default function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const close = useCallback(() => setSidebarOpen(false), []);
   const user = useAuthStore((s) => s.user);
-  const theme = useTheme();
-  const appTheme = theme === 'system' ? 'dark' : theme;
+  const appTheme = useResolvedTheme();
 
   // Close sidebar on every route change (handles back/forward navigation on mobile)
   const location = useLocation();

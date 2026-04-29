@@ -19,6 +19,8 @@ function applySettingsToDOM(state: ReturnType<typeof useSettingsStore.getState>)
   const effective = state.theme === 'system' ? getSystemTheme() : state.theme;
   root.classList.remove('light', 'dark');
   root.classList.add(effective);
+  root.setAttribute('data-theme', effective);
+  root.style.colorScheme = effective;
 
   // --- Font size ---
   root.classList.remove('text-sm', 'text-base', 'text-lg');
@@ -65,6 +67,8 @@ export function useInitializeSettings() {
         const effective = mql.matches ? 'dark' : 'light';
         document.documentElement.classList.remove('light', 'dark');
         document.documentElement.classList.add(effective);
+        document.documentElement.setAttribute('data-theme', effective);
+        document.documentElement.style.colorScheme = effective;
       }
     };
     mql.addEventListener('change', handler);
@@ -127,14 +131,18 @@ export function applySettingsEagerly() {
 
       // Theme
       const theme = parsed.theme || 'dark';
+      root.classList.remove('light', 'dark');
       if (theme === 'dark') {
         root.classList.add('dark');
       } else if (theme === 'light') {
-        root.classList.remove('dark');
+        root.classList.add('light');
       } else {
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        root.classList.toggle('dark', prefersDark);
+        root.classList.add(prefersDark ? 'dark' : 'light');
       }
+      const effective = root.classList.contains('dark') ? 'dark' : 'light';
+      root.setAttribute('data-theme', effective);
+      root.style.colorScheme = effective;
 
       // Font size
       root.classList.remove('text-sm', 'text-base', 'text-lg');
@@ -154,10 +162,16 @@ export function applySettingsEagerly() {
       }
     } else {
       // No settings at all → default to dark
+      document.documentElement.classList.remove('light', 'dark');
       document.documentElement.classList.add('dark');
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.style.colorScheme = 'dark';
     }
   } catch {
     // Fallback: default to dark
+    document.documentElement.classList.remove('light', 'dark');
     document.documentElement.classList.add('dark');
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.documentElement.style.colorScheme = 'dark';
   }
 }

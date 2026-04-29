@@ -1089,6 +1089,8 @@ export interface AnalysisResponse {
    * Populated as a side-effect of the answer_presence pipeline run.
    */
   citation_divergence?: CitationDivergenceSignal;
+  /** NIST AI RMF Trustworthiness Profile (tier >= alignment only) */
+  nist_rmf_profile?: NistRmfProfile;
 }
 
 export function isValidAnalysisResponse(obj: unknown): obj is AnalysisResponse {
@@ -1849,6 +1851,64 @@ export interface AnswerPresenceResult {
   authority_alignment_score: number;
   /** 0-100: composite presence score derived from evidence */
   answer_presence_score: number;
+}
+
+/* ── NIST AI RMF Trustworthiness Profile ────────────────────────────────── */
+
+/**
+ * NIST AI Risk Management Framework (AI RMF 1.0) Pillar.
+ * Aligns AiVIS citation evidence with NIST governance framework.
+ */
+export type NistRmfPillar = 'transparency' | 'interpretability' | 'reliability';
+
+/**
+ * Single NIST RMF finding linked to evidence.
+ * Each finding maps to a specific metric computed from BragValidation,
+ * AnswerPresence, or CitationDivergence.
+ */
+export interface NistRmfFinding {
+  /** Which NIST pillar this finding aligns to */
+  pillar: NistRmfPillar;
+  /** Metric name (e.g., 'citation_coverage', 'entity_clarity', 'authority_alignment') */
+  metric_name: string;
+  /** 0-100 score for this metric */
+  score: number;
+  /** Link back to evidence source for auditability */
+  evidence_source: 'brag_validation' | 'answer_presence' | 'citation_divergence' | 'combined';
+  /** Unique identifier of the evidence item (for deep-linking) */
+  evidence_id?: string;
+  /** Human-readable interpretation of the score */
+  description: string;
+  /** Recommended action if score is below threshold (null if no action needed) */
+  remediation_action?: string;
+}
+
+/**
+ * Complete NIST AI RMF Trustworthiness Profile.
+ * Computed post-audit by aggregating evidence from:
+ *  - BragValidationResult (schema/structure validation)
+ *  - AnswerPresenceResult (citation metrics)
+ *  - CitationDivergenceSignal (on/off-page alignment)
+ *
+ * Only returned for tier >= 'alignment' due to governance reporting overhead.
+ */
+export interface NistRmfProfile {
+  /** NIST RMF Pillar 1: Transparency (Citation Fidelity) — 0-100 */
+  transparency_score: number;
+  /** NIST RMF Pillar 2: Interpretability (Entity Consistency) — 0-100 */
+  interpretability_score: number;
+  /** NIST RMF Pillar 3: Reliability (Claim Verification) — 0-100 */
+  reliability_score: number;
+  /** Composite trustworthiness score: average of three pillars — 0-100 */
+  composite_trustworthiness_score: number;
+  /** Detailed findings per pillar (sorted by score, descending) */
+  findings: NistRmfFinding[];
+  /** Tier at which this profile was computed (for validation) */
+  tier_eligible: 'alignment' | 'signal' | 'agency' | 'scorefix';
+  /** ISO 8601 timestamp when profile was computed */
+  assessment_date: string;
+  /** NIST AI RMF version reference (e.g., "1.0") */
+  nist_rmf_version: string;
 }
 
 export const SCRAPE_METHOD_LABELS: Readonly<Record<ScrapeMethod, string>> = {

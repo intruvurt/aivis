@@ -334,6 +334,7 @@ import {
   computeOcrCoverage,
 } from "./services/ocrService.js";
 import type { OcrPageResult } from "./services/ocrService.js";
+import { computeNistRmfProfile } from "./utils/nistRmfComputation.js";
 
 installConsoleRedaction();
 
@@ -1071,6 +1072,8 @@ function stripObserverResult(result: any): any {
     recommendation_evidence_summary: undefined,
     llm_readability: undefined,
     contradiction_report: undefined,
+    // DEFENSIVE: NIST RMF profile is alignment+ tier only
+    nist_rmf_profile: undefined,
     upgrade_cta: {
       message:
         "Unlock full implementation fixes, all recommendations, competitor tracking, and advanced tools.",
@@ -1125,6 +1128,8 @@ function stripStarterResult(result: any): any {
     strict_rubric: undefined,
     recommendation_evidence_summary: undefined,
     contradiction_report: undefined,
+    // DEFENSIVE: NIST RMF profile is alignment+ tier only
+    nist_rmf_profile: undefined,
   };
 }
 
@@ -2069,7 +2074,8 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
          result->'recommendation_evidence_summary' AS recommendation_evidence_summary,
          result->'analysis_integrity' AS analysis_integrity,
          result->'brag_validation'    AS brag_validation,
-         result->'citation_divergence' AS citation_divergence
+         result->'citation_divergence' AS citation_divergence,
+         result->'nist_rmf_profile' AS nist_rmf_profile
        FROM audits
        WHERE user_id = $1
          AND ($2::int IS NULL OR created_at >= NOW() - ($2::int * INTERVAL '1 day'))
@@ -2818,6 +2824,115 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
           : 0,
     };
 
+    // ── NIST RMF trustworthiness metrics ────────────────────────────
+    const nistTransparencyScores: number[] = [];
+    const nistInterpretabilityScores: number[] = [];
+    const nistReliabilityScores: number[] = [];
+    const nistCompositeScores: number[] = [];
+    const nistTrendBuckets = new Map<
+      string,
+      {
+        transparency: number[];
+        interpretability: number[];
+        reliability: number[];
+        composite: number[];
+      }
+    >();
+    const remediationCounts = new Map<string, number>();
+    let auditsWithNistProfile = 0;
+    let lowTrustAudits = 0;
+
+    for (const a of latestPerUrlAudits) {
+      const nistProfile = a.nist_rmf_profile;
+      if (!nistProfile || typeof nistProfile !== "object") continue;
+
+      const transparency = Number(
+        (nistProfile as Record<string, unknown>).transparency_score,
+      );
+      const interpretability = Number(
+        (nistProfile as Record<string, unknown>).interpretability_score,
+      );
+      const reliability = Number(
+        (nistProfile as Record<string, unknown>).reliability_score,
+      );
+      const composite = Number(
+        (nistProfile as Record<string, unknown>).composite_trustworthiness_score,
+      );
+
+      if (
+        !Number.isFinite(transparency) ||
+        !Number.isFinite(interpretability) ||
+        !Number.isFinite(reliability) ||
+        !Number.isFinite(composite)
+      ) {
+        continue;
+      }
+
+      auditsWithNistProfile += 1;
+      nistTransparencyScores.push(transparency);
+      nistInterpretabilityScores.push(interpretability);
+      nistReliabilityScores.push(reliability);
+      nistCompositeScores.push(composite);
+      if (composite < 60) lowTrustAudits += 1;
+
+      const trendDate = new Date(a.created_at).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      });
+      const bucket = nistTrendBuckets.get(trendDate) || {
+        transparency: [],
+        interpretability: [],
+        reliability: [],
+        composite: [],
+      };
+      bucket.transparency.push(transparency);
+      bucket.interpretability.push(interpretability);
+      bucket.reliability.push(reliability);
+      bucket.composite.push(composite);
+      nistTrendBuckets.set(trendDate, bucket);
+
+      const findings = (nistProfile as Record<string, unknown>).findings;
+      if (Array.isArray(findings)) {
+        for (const finding of findings) {
+          if (!finding || typeof finding !== "object") continue;
+          const action = String(
+            (finding as Record<string, unknown>).remediation_action || "",
+          ).trim();
+          if (!action) continue;
+          remediationCounts.set(action, (remediationCounts.get(action) || 0) + 1);
+        }
+      }
+    }
+
+    const averageOrZero = (values: number[]) =>
+      values.length > 0
+        ? Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10
+        : 0;
+
+    const nistTrend = Array.from(nistTrendBuckets.entries())
+      .map(([date, values]) => ({
+        date,
+        transparency: averageOrZero(values.transparency),
+        interpretability: averageOrZero(values.interpretability),
+        reliability: averageOrZero(values.reliability),
+        composite: averageOrZero(values.composite),
+      }))
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+    const nistRmfInsights = {
+      audits_with_nist_profile: auditsWithNistProfile,
+      avg_transparency_score: averageOrZero(nistTransparencyScores),
+      avg_interpretability_score: averageOrZero(nistInterpretabilityScores),
+      avg_reliability_score: averageOrZero(nistReliabilityScores),
+      avg_composite_score: averageOrZero(nistCompositeScores),
+      low_trust_audits: lowTrustAudits,
+      trend: nistTrend,
+      top_remediations: Array.from(remediationCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 12)
+        .map(([action, count]) => ({ action, count })),
+    };
+
     // ── Score stability / volatility per domain ──────────────────────
     const domainScoreSeries: Record<string, number[]> = {};
     for (const a of audits) {
@@ -2898,6 +3013,7 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
         content_and_tech: contentAndTechInsights,
         citation_and_evidence_insights: citationAndEvidenceInsights,
         score_volatility: volatilityEntries,
+        nist_rmf_insights: nistRmfInsights,
         range_days: days,
         range_key: range,
       },
@@ -4949,6 +5065,392 @@ function collectSeoIssueLabels(
   }
   return issues;
 }
+
+type SiteCrawlDiscoveryMethod = "sitemap" | "navigation" | "hybrid";
+
+type SiteCrawlPageResult = {
+  url: string;
+  depth: number;
+  status: "ok" | "error";
+  title?: string;
+  canonical_url?: string;
+  word_count?: number;
+  links_discovered: number;
+  scrape_method?: string;
+  visibility_score: number;
+  nist_rmf_profile?: Record<string, unknown> | null;
+  nist_profile_source?: "audit_cache" | "none";
+  issues: string[];
+  error?: string;
+};
+
+const SITE_CRAWL_BUDGETS: Record<
+  CanonicalTier,
+  { maxPages: number; maxDepth: number; budgetMs: number; parallelism: number }
+> = {
+  observer: { maxPages: 1, maxDepth: 1, budgetMs: 12_000, parallelism: 1 },
+  starter: { maxPages: 2, maxDepth: 1, budgetMs: 18_000, parallelism: 1 },
+  alignment: { maxPages: 5, maxDepth: 2, budgetMs: 30_000, parallelism: 2 },
+  signal: { maxPages: 10, maxDepth: 2, budgetMs: 45_000, parallelism: 2 },
+  agency: { maxPages: 25, maxDepth: 3, budgetMs: 75_000, parallelism: 4 },
+  scorefix: { maxPages: 10, maxDepth: 2, budgetMs: 45_000, parallelism: 2 },
+};
+
+function computeVisibilityFromDiagnostics(
+  diagnostics: ReturnType<typeof computeSeoDiagnostics>,
+): number {
+  let pass = 0;
+  let warn = 0;
+  let fail = 0;
+
+  Object.values(diagnostics || {}).forEach((check: any) => {
+    if (check?.status === "pass") pass += 1;
+    else if (check?.status === "warn") warn += 1;
+    else if (check?.status === "fail") fail += 1;
+  });
+
+  const total = pass + warn + fail;
+  if (total <= 0) return 0;
+
+  const raw = ((pass * 1 + warn * 0.5) / total) * 100;
+  return Math.max(0, Math.min(100, Math.round(raw)));
+}
+
+app.post(
+  "/api/analyze/site-crawl",
+  authRequired,
+  workspaceRequired,
+  requireWorkspacePermission("audit:run"),
+  heavyActionLimiter,
+  usageGate,
+  async (req: Request, res: Response) => {
+    const startedAtMs = Date.now();
+
+    try {
+      const user = req.user as any;
+      const userId = String(user?.id || "").trim();
+      if (!userId) {
+        return res.status(401).json({
+          success: false,
+          error: "Authentication required",
+          code: "NO_USER",
+        });
+      }
+
+      const canonicalTier = uiTierFromCanonical(
+        (user?.tier || "observer") as CanonicalTier | LegacyTier,
+      ) as CanonicalTier;
+      const tierBudget = SITE_CRAWL_BUDGETS[canonicalTier] || SITE_CRAWL_BUDGETS.observer;
+
+      const {
+        url: rawUrl,
+        maxPages: rawMaxPages,
+        maxDepth: rawMaxDepth,
+        discoveryMethod: rawDiscoveryMethod,
+      } = (req.body || {}) as {
+        url?: string;
+        maxPages?: number;
+        maxDepth?: number;
+        discoveryMethod?: SiteCrawlDiscoveryMethod;
+      };
+
+      const { valid, url: rootUrl, error } = validateUrl(rawUrl || "");
+      if (!valid || !rootUrl) {
+        return res.status(400).json({
+          success: false,
+          error: error || "Invalid URL",
+          code: "INVALID_URL",
+        });
+      }
+
+      const discoveryMethod: SiteCrawlDiscoveryMethod =
+        rawDiscoveryMethod === "sitemap" ||
+        rawDiscoveryMethod === "navigation" ||
+        rawDiscoveryMethod === "hybrid"
+          ? rawDiscoveryMethod
+          : "hybrid";
+
+      const maxPages = Math.max(
+        1,
+        Math.min(tierBudget.maxPages, Number(rawMaxPages || tierBudget.maxPages)),
+      );
+      const maxDepth = Math.max(
+        1,
+        Math.min(tierBudget.maxDepth, Number(rawMaxDepth || tierBudget.maxDepth)),
+      );
+
+      const deadlineMs = startedAtMs + tierBudget.budgetMs;
+      const rootHost = new URL(rootUrl).hostname;
+      const visited = new Set<string>();
+      const queued = new Set<string>();
+      const pages: SiteCrawlPageResult[] = [];
+      const edgeSet = new Set<string>();
+
+      const queue: Array<{ url: string; depth: number }> = [
+        { url: normalizeCrawlUrl(rootUrl), depth: 0 },
+      ];
+      queued.add(normalizeCrawlUrl(rootUrl));
+
+      const pool = getPool();
+
+      const normalizeComparableUrl = (value: string): string =>
+        value
+          .trim()
+          .toLowerCase()
+          .replace(/^https?:\/\/(www\.)?/, "")
+          .replace(/\/+$/, "");
+
+      const fetchLatestAuditForUrl = async (targetUrl: string) => {
+        const normalized = normalizeComparableUrl(targetUrl);
+        const { rows } = await pool.query(
+          `SELECT
+             id,
+             visibility_score,
+             created_at,
+             result->'nist_rmf_profile' AS nist_rmf_profile
+           FROM audits
+           WHERE user_id = $1
+             AND lower(regexp_replace(regexp_replace(url, '^https?://(www\\.)?', ''), '/+$', '')) = $2
+           ORDER BY created_at DESC
+           LIMIT 1`,
+          [userId, normalized],
+        );
+        return rows[0] || null;
+      };
+
+      const rootScrape = await scrapeWebsite(rootUrl, { tier: canonicalTier });
+      const rootLinks = extractSameHostLinks(rootScrape.data.html || "", rootUrl, rootHost);
+      const rootSitemapUrls = (rootScrape.data.sitemap?.sitemapUrls || [])
+        .map((u) => {
+          try {
+            const resolved = new URL(u, rootUrl);
+            if (!resolved.hostname || resolved.hostname !== rootHost) return "";
+            return normalizeCrawlUrl(resolved.toString());
+          } catch {
+            return "";
+          }
+        })
+        .filter((u): u is string => !!u);
+
+      const discoveredSeedUrls = new Set<string>();
+      if (discoveryMethod === "sitemap" || discoveryMethod === "hybrid") {
+        for (const candidate of rootSitemapUrls) discoveredSeedUrls.add(candidate);
+      }
+      if (discoveryMethod === "navigation" || discoveryMethod === "hybrid") {
+        for (const candidate of rootLinks) discoveredSeedUrls.add(candidate);
+      }
+
+      for (const candidate of discoveredSeedUrls) {
+        if (queue.length >= maxPages) break;
+        if (visited.has(candidate) || queued.has(candidate)) continue;
+        queue.push({ url: candidate, depth: 1 });
+        queued.add(candidate);
+      }
+
+      const processPage = async (current: { url: string; depth: number }) => {
+        const defaultDiagnostics = computeSeoDiagnostics(
+          {},
+          { json_ld_count: 0 },
+          { https_enabled: current.url.startsWith("https"), has_canonical: false },
+          "url",
+        );
+
+        try {
+          const scraped = await scrapeWebsite(current.url, { tier: canonicalTier });
+          const sd = scraped.data;
+          const schemaMarkup = extractSchemaSignalsFromHtml(sd.html || "");
+          const technicalSignals = {
+            response_time_ms: 0,
+            https_enabled: current.url.startsWith("https"),
+            has_canonical: !!sd.canonical,
+          };
+          const diagnostics = computeSeoDiagnostics(sd, schemaMarkup, technicalSignals, "url");
+          const issues = collectSeoIssueLabels(diagnostics);
+          const links = extractSameHostLinks(sd.html || "", current.url, rootHost);
+
+          const latestAudit = await fetchLatestAuditForUrl(current.url);
+          const visibilityScore = Number(latestAudit?.visibility_score);
+          const fallbackVisibilityScore = computeVisibilityFromDiagnostics(diagnostics);
+
+          return {
+            page: {
+              url: current.url,
+              depth: current.depth,
+              status: "ok" as const,
+              title: (sd.title || "").trim() || undefined,
+              canonical_url: sd.canonical || undefined,
+              word_count: Number(sd.wordCount || 0),
+              links_discovered: links.length,
+              scrape_method: scraped.scrapeMethod,
+              visibility_score: Number.isFinite(visibilityScore)
+                ? visibilityScore
+                : fallbackVisibilityScore,
+              nist_rmf_profile:
+                latestAudit?.nist_rmf_profile && typeof latestAudit.nist_rmf_profile === "object"
+                  ? (latestAudit.nist_rmf_profile as Record<string, unknown>)
+                  : null,
+              nist_profile_source:
+                latestAudit?.nist_rmf_profile && typeof latestAudit.nist_rmf_profile === "object"
+                  ? ("audit_cache" as const)
+                  : ("none" as const),
+              issues,
+            },
+            links,
+          };
+        } catch (crawlErr: any) {
+          return {
+            page: {
+              url: current.url,
+              depth: current.depth,
+              status: "error" as const,
+              links_discovered: 0,
+              visibility_score: computeVisibilityFromDiagnostics(defaultDiagnostics),
+              nist_rmf_profile: null,
+              nist_profile_source: "none" as const,
+              issues: ["crawl_error:fail"],
+              error: crawlErr?.message || "Failed to crawl page",
+            },
+            links: [] as string[],
+          };
+        }
+      };
+
+      while (
+        queue.length > 0 &&
+        pages.length < maxPages &&
+        Date.now() < deadlineMs
+      ) {
+        const available = Math.min(
+          tierBudget.parallelism,
+          maxPages - pages.length,
+          queue.length,
+        );
+        const batch = queue.splice(0, available);
+
+        const results = await Promise.all(batch.map((entry) => processPage(entry)));
+
+        for (let i = 0; i < batch.length; i += 1) {
+          const current = batch[i];
+          const { page, links } = results[i];
+
+          visited.add(current.url);
+          pages.push(page);
+
+          for (const target of links) {
+            edgeSet.add(`${current.url}||${target}`);
+            if (
+              current.depth < maxDepth &&
+              pages.length + queue.length < maxPages &&
+              !visited.has(target) &&
+              !queued.has(target)
+            ) {
+              queued.add(target);
+              queue.push({ url: target, depth: current.depth + 1 });
+            }
+          }
+        }
+      }
+
+      const crawledUrlSet = new Set(pages.map((page) => page.url));
+      const edges = Array.from(edgeSet)
+        .map((raw) => {
+          const [source, target] = raw.split("||");
+          return { source, target };
+        })
+        .filter(({ source, target }) => crawledUrlSet.has(source) && crawledUrlSet.has(target));
+
+      const nistProfiles = pages
+        .map((page) => page.nist_rmf_profile)
+        .filter((profile): profile is Record<string, unknown> => !!profile && typeof profile === "object");
+
+      const averageField = (field: string): number => {
+        const values = nistProfiles
+          .map((profile) => Number(profile[field]))
+          .filter((value) => Number.isFinite(value));
+        if (values.length === 0) return 0;
+        return Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10;
+      };
+
+      const visibilityScores = pages
+        .map((page) => Number(page.visibility_score))
+        .filter((value) => Number.isFinite(value));
+      const avgVisibility = visibilityScores.length
+        ? Math.round(visibilityScores.reduce((sum, value) => sum + value, 0) / visibilityScores.length)
+        : 0;
+
+      const lowPages = pages
+        .filter((page) => page.visibility_score < 60)
+        .slice(0, 10)
+        .map((page) => page.url);
+
+      const topRemediations = new Map<string, number>();
+      for (const profile of nistProfiles) {
+        const findings = profile.findings;
+        if (!Array.isArray(findings)) continue;
+        for (const finding of findings) {
+          if (!finding || typeof finding !== "object") continue;
+          const action = String((finding as Record<string, unknown>).remediation_action || "").trim();
+          if (!action) continue;
+          topRemediations.set(action, (topRemediations.get(action) || 0) + 1);
+        }
+      }
+
+      const elapsedMs = Date.now() - startedAtMs;
+
+      return res.json({
+        success: true,
+        data: {
+          discovery: {
+            method_used: discoveryMethod,
+            total_urls_discovered: discoveredSeedUrls.size + 1,
+            urls_analyzed: pages.length,
+            urls_queued: Math.max(0, queue.length),
+            discovery_time_ms: Math.min(elapsedMs, 3_000),
+          },
+          budget: {
+            tier: canonicalTier,
+            max_pages: maxPages,
+            max_depth: maxDepth,
+            processing_budget_ms: tierBudget.budgetMs,
+            parallelism: tierBudget.parallelism,
+            elapsed_ms: elapsedMs,
+            timed_out: Date.now() >= deadlineMs,
+          },
+          pages,
+          aggregate: {
+            avg_visibility: avgVisibility,
+            avg_transparency: averageField("transparency_score"),
+            avg_interpretability: averageField("interpretability_score"),
+            avg_reliability: averageField("reliability_score"),
+            avg_composite_trustworthiness: averageField("composite_trustworthiness_score"),
+            critical_pages: lowPages,
+            top_remediations: Array.from(topRemediations.entries())
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 8)
+              .map(([action, count]) => ({ action, count })),
+          },
+          navigation_graph: {
+            root: normalizeCrawlUrl(rootUrl),
+            nodes: pages.map((page) => ({
+              id: page.url,
+              label: page.title || page.url,
+              depth: page.depth,
+            })),
+            edges,
+            depth: Math.max(0, ...pages.map((page) => page.depth)),
+          },
+        },
+      });
+    } catch (err: any) {
+      console.error("[/api/analyze/site-crawl]", err?.message || err);
+      return res.status(500).json({
+        success: false,
+        error: "Failed to run site crawl analysis",
+        code: "SITE_CRAWL_FAILED",
+      });
+    }
+  },
+);
 
 app.post(
   "/api/seo/crawl",
@@ -10446,12 +10948,17 @@ app.post(
             cachedWithIntegrity as any,
             getTextSummaryDepth(normalizedRequestTier as CanonicalTier),
           );
+          const cachedNistProfile = computeNistRmfProfile(
+            cachedWithIntegrity as Record<string, any>,
+            normalizedRequestTier as CanonicalTier,
+          );
           const cachedPayload = {
             ...cachedWithIntegrity,
             cached: true,
             processing_time_ms: Date.now() - startTime,
             request_id: requestId,
             ...(cachedAuditId ? { audit_id: cachedAuditId } : {}),
+            ...(cachedNistProfile ? { nist_rmf_profile: cachedNistProfile } : {}),
             text_summary: cachedTextSummary,
           };
           return res.json(
@@ -11420,6 +11927,17 @@ app.post(
             thinResult as any,
             getTextSummaryDepth(normalizedRequestTier as CanonicalTier),
           ),
+          ...(computeNistRmfProfile(
+            thinResult as Record<string, any>,
+            normalizedRequestTier as CanonicalTier,
+          )
+            ? {
+              nist_rmf_profile: computeNistRmfProfile(
+                thinResult as Record<string, any>,
+                normalizedRequestTier as CanonicalTier,
+              ),
+            }
+            : {}),
         };
         return res.json(
           applyTierResultStripping(thinPayload, normalizedRequestTier),
@@ -12597,6 +13115,17 @@ For each recommendation:
             partial as any,
             getTextSummaryDepth(normalizedRequestTier as CanonicalTier),
           ),
+          ...(computeNistRmfProfile(
+            partial as Record<string, any>,
+            normalizedRequestTier as CanonicalTier,
+          )
+            ? {
+              nist_rmf_profile: computeNistRmfProfile(
+                partial as Record<string, any>,
+                normalizedRequestTier as CanonicalTier,
+              ),
+            }
+            : {}),
         };
         return res.json(
           applyTierResultStripping(partialPayload, normalizedRequestTier),
@@ -13432,6 +13961,12 @@ For each recommendation:
       );
       const textSummary = generateTextSummary(result as any, textSummaryDepth);
 
+      // ── NIST AI RMF Trustworthiness Profile (tier >= alignment) ──────────────
+      const nistRmfProfile = computeNistRmfProfile(
+        result as Record<string, any>,
+        normalizedRequestTier as CanonicalTier,
+      );
+
       const fullPayload = {
         ...result,
         request_id: requestId,
@@ -13439,6 +13974,7 @@ For each recommendation:
         ...(!dbAuditId ? { _persist_warning: "audit_not_saved" } : {}),
         ...(competitorHint ? { competitor_hint: competitorHint } : {}),
         ...(platformBenchmark ? { platform_benchmark: platformBenchmark } : {}),
+        ...(nistRmfProfile ? { nist_rmf_profile: nistRmfProfile } : {}),
         text_summary: textSummary,
       };
       const responsePayload = applyTierResultStripping(
@@ -14680,7 +15216,15 @@ Return ONLY valid JSON:
         result as any,
         getTextSummaryDepth(observerCheckTier),
       );
-      const uploadPayload = { ...result, text_summary: uploadTextSummary };
+      const uploadNistProfile = computeNistRmfProfile(
+        result as Record<string, any>,
+        observerCheckTier,
+      );
+      const uploadPayload = {
+        ...result,
+        ...(uploadNistProfile ? { nist_rmf_profile: uploadNistProfile } : {}),
+        text_summary: uploadTextSummary,
+      };
       res.json(applyTierResultStripping(uploadPayload, observerCheckTier));
 
       try {

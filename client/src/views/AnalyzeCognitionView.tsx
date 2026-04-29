@@ -21,6 +21,7 @@ import ScanStageTimeline, {
   type ScanStage,
 } from '../components/cognition/ScanStageTimeline';
 import StageDeepView from '../components/cognition/StageDeepView';
+import { NistRmfProfileCard } from '../components/NistRmfProfileCard';
 import { EntityGraph } from '../components/cognition/EntityGraph';
 import {
   buildCognitionData,
@@ -1055,6 +1056,19 @@ function CognitionOverlay({
           stable nodes hidden
         </div>
       )}
+
+      {result?.nist_rmf_profile && (
+        <div
+          className="absolute left-3 top-16 w-[420px] max-h-[48vh] overflow-auto rounded-md border p-3"
+          style={{
+            background: 'rgba(2,8,23,0.85)',
+            borderColor: 'rgba(255,255,255,0.14)',
+            zIndex: 12,
+          }}
+        >
+          <NistRmfProfileCard profile={result.nist_rmf_profile} compact showFindings={false} />
+        </div>
+      )}
     </div>
   );
 
@@ -1117,17 +1131,26 @@ function CognitionOverlay({
           />
         }
         stagePanel={
-          <StageDeepView
-            stage={selectedStage}
-            result={result}
-            graphConflicts={conflicts}
-            timelineScanId={timelineScanId}
-            timelineEvents={timelineEvents}
-            scanStep={scanStep}
-            scanning={scanning}
-            replayCursorSeq={cursorSeq}
-            replayMaxSeq={maxSeq}
-          />
+          <div className="flex h-full min-h-0 flex-col gap-3">
+            <div className="min-h-0 flex-1">
+              <StageDeepView
+                stage={selectedStage}
+                result={result}
+                graphConflicts={conflicts}
+                timelineScanId={timelineScanId}
+                timelineEvents={timelineEvents}
+                scanStep={scanStep}
+                scanning={scanning}
+                replayCursorSeq={cursorSeq}
+                replayMaxSeq={maxSeq}
+              />
+            </div>
+            {result?.nist_rmf_profile && (
+              <div className="max-h-[42vh] overflow-auto rounded-xl border border-white/10 bg-black/25 p-3">
+                <NistRmfProfileCard profile={result.nist_rmf_profile} showFindings />
+              </div>
+            )}
+          </div>
         }
       />
     </motion.div>

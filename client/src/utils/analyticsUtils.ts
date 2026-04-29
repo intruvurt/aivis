@@ -118,6 +118,22 @@ export interface AnalyticsData {
     offPageDominantPct: number;
   };
   scoreVolatility: { domain: string; audits: number; stddev: number; label: string }[];
+  nistRmf: {
+    auditsWithNistProfile: number;
+    avgTransparencyScore: number;
+    avgInterpretabilityScore: number;
+    avgReliabilityScore: number;
+    avgCompositeScore: number;
+    lowTrustAudits: number;
+    trend: Array<{
+      date: string;
+      transparency: number;
+      interpretability: number;
+      reliability: number;
+      composite: number;
+    }>;
+    topRemediations: Array<{ action: string; count: number }>;
+  };
 }
 
 export interface PlatformTimeframeMetric {
@@ -190,6 +206,16 @@ export const EMPTY_ANALYTICS_DATA: AnalyticsData = {
     offPageDominantPct: 0,
   },
   scoreVolatility: [],
+  nistRmf: {
+    auditsWithNistProfile: 0,
+    avgTransparencyScore: 0,
+    avgInterpretabilityScore: 0,
+    avgReliabilityScore: 0,
+    avgCompositeScore: 0,
+    lowTrustAudits: 0,
+    trend: [],
+    topRemediations: [],
+  },
 };
 
 export const EMPTY_PLATFORM_METRICS: PlatformMetricsData = {
@@ -333,6 +359,43 @@ export function mapAnalyticsApiResponse(json: unknown): AnalyticsData {
     contentAndTech: mapContentAndTech(data.content_and_tech),
     citationAndEvidence: mapCitationAndEvidence(data.citation_and_evidence_insights),
     scoreVolatility: mapScoreVolatility(data.score_volatility),
+    nistRmf: mapNistRmfInsights(data.nist_rmf_insights),
+  };
+}
+
+function mapNistRmfInsights(input: unknown): AnalyticsData['nistRmf'] {
+  if (!input || typeof input !== 'object') {
+    return {
+      auditsWithNistProfile: 0,
+      avgTransparencyScore: 0,
+      avgInterpretabilityScore: 0,
+      avgReliabilityScore: 0,
+      avgCompositeScore: 0,
+      lowTrustAudits: 0,
+      trend: [],
+      topRemediations: [],
+    };
+  }
+
+  const d = input as Record<string, unknown>;
+  return {
+    auditsWithNistProfile: safeNumber(d.audits_with_nist_profile, 0),
+    avgTransparencyScore: safeNumber(d.avg_transparency_score, 0),
+    avgInterpretabilityScore: safeNumber(d.avg_interpretability_score, 0),
+    avgReliabilityScore: safeNumber(d.avg_reliability_score, 0),
+    avgCompositeScore: safeNumber(d.avg_composite_score, 0),
+    lowTrustAudits: safeNumber(d.low_trust_audits, 0),
+    trend: (Array.isArray(d.trend) ? d.trend : []).map((item: any) => ({
+      date: String(item?.date || ''),
+      transparency: safeNumber(item?.transparency, 0),
+      interpretability: safeNumber(item?.interpretability, 0),
+      reliability: safeNumber(item?.reliability, 0),
+      composite: safeNumber(item?.composite, 0),
+    })),
+    topRemediations: (Array.isArray(d.top_remediations) ? d.top_remediations : []).map((item: any) => ({
+      action: String(item?.action || ''),
+      count: safeNumber(item?.count, 0),
+    })),
   };
 }
 

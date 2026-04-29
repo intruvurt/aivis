@@ -83,7 +83,7 @@ type RangeKey = '7d' | '30d' | '90d' | 'all';
 type PlatformRangeKey = PlatformTimeframeMetric['key'];
 type TrendMetric = 'avgScore' | 'count';
 type DomainSort = 'count' | 'latest' | 'avg';
-type MainTab = 'overview' | 'trends' | 'domains' | 'seo' | 'insights';
+type MainTab = 'overview' | 'trends' | 'domains' | 'seo' | 'insights' | 'nist';
 
 type ComplianceStatusPayload = {
   organization?: {
@@ -1189,6 +1189,7 @@ export default function AnalyticsPage() {
   const TABS: Array<{ key: MainTab; label: string; icon: React.ElementType }> = [
     { key: 'overview', label: 'Overview', icon: Activity },
     { key: 'trends', label: 'Trends', icon: TrendingUp },
+    { key: 'nist', label: 'NIST', icon: Shield },
     { key: 'domains', label: 'Domains', icon: Globe },
     { key: 'seo', label: 'SEO Health', icon: Target },
     { key: 'insights', label: 'Insights', icon: Zap },
@@ -1208,6 +1209,8 @@ export default function AnalyticsPage() {
       volume: point.count,
     }));
   }, [data.recentTrend]);
+
+  const hasNistData = data.nistRmf.auditsWithNistProfile > 0;
 
   /* ── render ────────────────────────────────────────────────────────────── */
   return (
@@ -2316,6 +2319,176 @@ export default function AnalyticsPage() {
                       text="Platform averages benchmark your baseline authority per engine to guide channel-specific improvements."
                     />
                   </div>
+                )}
+              </div>
+            )}
+
+            {/* ══════════════════ NIST TAB ══════════════════════════════════ */}
+            {activeTab === 'nist' && (
+              <div className="space-y-6">
+                <SectionTitle
+                  title="NIST AI RMF Trustworthiness"
+                  tone="indigo"
+                  sub="Transparency, interpretability, and reliability movement across audits"
+                />
+
+                {!hasNistData && (
+                  <div
+                    className="rounded-2xl p-6"
+                    style={{
+                      background: 'rgba(10,14,28,0.75)',
+                      border: '1px solid rgba(129,140,248,0.20)',
+                    }}
+                  >
+                    <p className="text-white/70 text-sm">
+                      No NIST trustworthiness profiles found yet. NIST profiles are generated for
+                      Alignment+ audits.
+                    </p>
+                  </div>
+                )}
+
+                {hasNistData && (
+                  <>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                      <StatCard
+                        icon={Shield}
+                        label="Audits With NIST"
+                        value={data.nistRmf.auditsWithNistProfile}
+                        accent={P.indigo}
+                      />
+                      <StatCard
+                        icon={Gauge}
+                        label="Composite"
+                        value={`${data.nistRmf.avgCompositeScore.toFixed(1)}%`}
+                        accent={P.cyan}
+                      />
+                      <StatCard
+                        icon={Lightbulb}
+                        label="Transparency"
+                        value={`${data.nistRmf.avgTransparencyScore.toFixed(1)}%`}
+                        accent={P.amber}
+                      />
+                      <StatCard
+                        icon={Brain}
+                        label="Interpretability"
+                        value={`${data.nistRmf.avgInterpretabilityScore.toFixed(1)}%`}
+                        accent={P.orange}
+                      />
+                      <StatCard
+                        icon={CheckCircle2}
+                        label="Reliability"
+                        value={`${data.nistRmf.avgReliabilityScore.toFixed(1)}%`}
+                        accent={P.emerald}
+                      />
+                      <StatCard
+                        icon={ShieldAlert}
+                        label="Low Trust Audits"
+                        value={data.nistRmf.lowTrustAudits}
+                        accent={P.rose}
+                      />
+                    </div>
+
+                    <div
+                      className="rounded-2xl p-6"
+                      style={{
+                        background: 'rgba(10,14,28,0.75)',
+                        border: '1px solid rgba(129,140,248,0.20)',
+                      }}
+                    >
+                      <h2 className="text-base brand-title-muted flex items-center gap-2 mb-5">
+                        <Shield className="w-5 h-5 text-indigo-300" /> NIST Pillar Trends
+                      </h2>
+                      <ResponsiveContainer width="100%" height={320}>
+                        <ComposedChart data={data.nistRmf.trend}>
+                          <CartesianGrid strokeDasharray="3 3" stroke={P.lineStroke} />
+                          <XAxis
+                            dataKey="date"
+                            tick={{ fill: P.tick, fontSize: 12 }}
+                            axisLine={false}
+                            tickLine={false}
+                          />
+                          <YAxis
+                            domain={[0, 100]}
+                            tick={{ fill: P.tick, fontSize: 12 }}
+                            axisLine={false}
+                            tickLine={false}
+                          />
+                          <Tooltip content={<ChartTooltip />} />
+                          <Legend
+                            wrapperStyle={{ color: 'rgba(255,255,255,0.70)', fontSize: 12 }}
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="composite"
+                            stroke={P.cyan}
+                            strokeWidth={3}
+                            dot={false}
+                            name="Composite"
+                            connectNulls
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="transparency"
+                            stroke={P.amber}
+                            strokeWidth={2.2}
+                            dot={false}
+                            name="Transparency"
+                            connectNulls
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="interpretability"
+                            stroke={P.orange}
+                            strokeWidth={2.2}
+                            dot={false}
+                            name="Interpretability"
+                            connectNulls
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="reliability"
+                            stroke={P.emerald}
+                            strokeWidth={2.2}
+                            dot={false}
+                            name="Reliability"
+                            connectNulls
+                          />
+                        </ComposedChart>
+                      </ResponsiveContainer>
+                      <ChartExplainer
+                        tone="indigo"
+                        text="Use pillar trends to validate governance improvements: transparency tracks citation evidence quality, interpretability tracks entity consistency, and reliability tracks verification confidence."
+                      />
+                    </div>
+
+                    {data.nistRmf.topRemediations.length > 0 && (
+                      <div
+                        className="rounded-2xl p-6"
+                        style={{
+                          background: 'rgba(10,14,28,0.75)',
+                          border: '1px solid rgba(52,211,153,0.18)',
+                        }}
+                      >
+                        <h2 className="text-base brand-title-muted flex items-center gap-2 mb-4">
+                          <Lightbulb className="w-5 h-5 text-emerald-300" /> Top NIST Remediation
+                          Patterns
+                        </h2>
+                        <div className="space-y-2">
+                          {data.nistRmf.topRemediations.slice(0, 8).map((item, idx) => (
+                            <div
+                              key={`${item.action}-${idx}`}
+                              className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                            >
+                              <p className="text-sm text-white/80">{item.action}</p>
+                              <span className="rounded-full bg-indigo-500/15 border border-indigo-400/35 px-2 py-1 text-xs text-indigo-200">
+                                {item.count}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             )}

@@ -824,6 +824,7 @@ export default function AuthPage() {
                       style={globalFieldStyle}
                     />
                   </div>
+                  </div>
                 </div>
 
                 <div>

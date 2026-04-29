@@ -27,6 +27,25 @@ const PREFIX: Record<string, { label: string; color: string }> = {
   scoring: { label: '[score]', color: 'text-amber-400' },
 };
 
+const STAGE_DETAIL: Record<ScanStage, string> = {
+  ingesting: 'Fetching live page and validating URL safety. ',
+  chunking: 'Parsing content blocks and structural sections. ',
+  embedding: 'Extracting evidence keys and cite candidates. ',
+  entity_resolving: 'Resolving brand and entity references across sections. ',
+  edge_building: 'Linking entities, evidence, and citation graph paths. ',
+  scoring: 'Computing mismatch and visibility outcomes from evidence.',
+};
+
+function formatTimelineMessage(entry: {
+  stage: ScanStage;
+  sourceType?: string;
+  progress?: number;
+}): string {
+  const progress = typeof entry.progress === 'number' ? `${Math.round(entry.progress * 100)}%` : '';
+  const source = entry.sourceType ? ` ${entry.sourceType.toLowerCase()}` : '';
+  return `${PREFIX[entry.stage]?.label ?? '[event]'} ${entry.stage}${source} ${progress}`.trim();
+}
+
 export function ScanningView({ stage, url }: Props) {
   const { state } = useScan();
   const citeCount = state.phase === 'SCANNING' ? state.cites.length : 0;
@@ -165,6 +184,13 @@ export function ScanningView({ stage, url }: Props) {
               </div>
             </div>
 
+            <div className="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5 text-left">
+              <p className="text-[10px] text-white/40 uppercase tracking-widest mb-1">
+                current step
+              </p>
+              <p className="text-[11px] text-white/75 leading-relaxed">{STAGE_DETAIL[stage]}</p>
+            </div>
+
             {timeline.length > 0 && (
               <div className="space-y-1 pt-1">
                 {timeline.map((entry, index) => (
@@ -172,10 +198,7 @@ export function ScanningView({ stage, url }: Props) {
                     key={`${entry.timestamp}:${index}`}
                     className="text-[11px] text-white/45 truncate"
                   >
-                    {PREFIX[entry.stage]?.label ?? '[event]'} {entry.stage}{' '}
-                    {typeof entry.progress === 'number'
-                      ? `${Math.round(entry.progress * 100)}%`
-                      : ''}
+                    {formatTimelineMessage(entry)}
                   </div>
                 ))}
               </div>

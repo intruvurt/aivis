@@ -53,7 +53,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
         confirmMethods: [],
         fallbackMethods: ['http_fetch'],
         allowThinHttpFallback: true,
-        httpTimeoutMs: 3500,
+        httpTimeoutMs: 8000,
       };
     case 'starter':
       return {
@@ -61,7 +61,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
         confirmMethods: [],
         fallbackMethods: [],
         allowThinHttpFallback: false,
-        httpTimeoutMs: 3000,
+        httpTimeoutMs: 7000,
       };
     case 'alignment':
       return {
@@ -86,7 +86,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
         confirmMethods: [],
         fallbackMethods: [],
         allowThinHttpFallback: false,
-        httpTimeoutMs: 2800,
+        httpTimeoutMs: 6000,
       };
     default:
       return {
@@ -94,7 +94,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
         confirmMethods: [],
         fallbackMethods: ['http_fetch'],
         allowThinHttpFallback: true,
-        httpTimeoutMs: 3500,
+        httpTimeoutMs: 8000,
       };
   }
 }
@@ -1099,7 +1099,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
   console.log(`[Scraper] Starting scrape: ${parsedUrl.href} (brag=${bragId.slice(0, 8)})`);
 
   // Budget tuned to keep /api/analyze under proxy limits (raised for 3-method pipeline).
-  const SCRAPE_BUDGET_MS = Number(process.env.SCRAPE_BUDGET_MS || 18_000);
+  const SCRAPE_BUDGET_MS = Number(process.env.SCRAPE_BUDGET_MS || 28_000);
   const attemptedMethods = new Set<ScrapeMethod>();
   const candidates: ScrapeCandidate[] = [];
   let thinHttpResult: ScrapeResult | null = null;

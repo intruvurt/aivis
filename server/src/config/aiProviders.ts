@@ -441,7 +441,12 @@ export const openrouterPrompt = async (
     if (!cleaned) {
       throw new Error('Model returned only reasoning tokens (empty content after stripping <think> block). Try a non-reasoning model.');
     }
-    console.log(`[OpenRouter] Returning cleaned content: length=${cleaned.length} | starts_with_brace=${cleaned.startsWith('{')} | first 200 chars: ${cleaned.substring(0, 200)}`);
+    const preview = cleaned
+      .replace(/[\r\n\t]+/g, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim()
+      .substring(0, 200);
+    console.log(`[OpenRouter] Returning cleaned content: length=${cleaned.length} | starts_with_brace=${cleaned.startsWith('{')} | first 200 chars: ${preview}`);
     return cleaned;
   } catch (error: any) {
     // With responseType: 'text', error.response?.data is a raw string (not parsed)

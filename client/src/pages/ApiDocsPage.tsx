@@ -1,6 +1,18 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, KeyRound, Code2, AlertTriangle, Activity, Globe, Lock, Cpu } from 'lucide-react';
+import {
+  BookOpen,
+  Braces,
+  Code2,
+  Cpu,
+  FileJson,
+  Globe,
+  KeyRound,
+  Lock,
+  Network,
+  ShieldCheck,
+  Waypoints,
+} from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import {
   buildBreadcrumbSchema,
@@ -9,26 +21,721 @@ import {
 } from '../lib/seoSchema';
 import PublicPageFrame from '../components/PublicPageFrame';
 
+type MethodSpec = {
+  method: 'GET' | 'POST' | 'DELETE';
+  path: string;
+  summary: string;
+  auth: string;
+  parameters?: Array<{ name: string; type: string; description: string; required?: boolean }>;
+  body?: Array<{ name: string; type: string; description: string; required?: boolean }>;
+  returns: string;
+  errors?: string[];
+};
+
+type InterfaceSpec = {
+  id: string;
+  title: string;
+  icon: React.ElementType;
+  description: string;
+  usage: string;
+  methods: MethodSpec[];
+};
+
+const interfaces: InterfaceSpec[] = [
+  {
+    id: 'rest-overview',
+    title: 'External REST API',
+    icon: Braces,
+    description:
+      'The AiVIS.biz external REST API exposes audit, analytics, evidence, competitor, usage, and page validation resources for workspace-scoped integrations.',
+    usage:
+      'Use this surface when you need paginated records, evidence-linked responses, or scheduled integration jobs that pull data into internal reporting systems.',
+    methods: [
+      {
+        method: 'GET',
+        path: '/api/v1/openapi.json',
+        summary: 'Returns the machine-readable OpenAPI 3.0.3 document for the v1 API.',
+        auth: 'None',
+        returns:
+          'An OpenAPI document containing tags, schemas, security schemes, and route definitions.',
+      },
+      {
+        method: 'GET',
+        path: '/api/v1/audits',
+        summary: 'Lists audits with pagination metadata.',
+        auth: 'Bearer avis_* API key with read:audits',
+        parameters: [
+          {
+            name: 'limit',
+            type: 'integer',
+            description: 'Results per page. Range: 1 to 100. Default: 25.',
+          },
+          { name: 'offset', type: 'integer', description: 'Pagination offset. Default: 0.' },
+        ],
+        returns:
+          'A paginated collection of audit summaries with id, url, visibility_score, and created_at.',
+        errors: ['401 INVALID_API_KEY', '403 INSUFFICIENT_SCOPE', '429 RATE_LIMITED'],
+      },
+      {
+        method: 'GET',
+        path: '/api/v1/audits/{id}',
+        summary: 'Returns the full audit payload for a single audit.',
+        auth: 'Bearer avis_* API key with read:audits',
+        parameters: [
+          { name: 'id', type: 'uuid', description: 'The audit identifier.', required: true },
+        ],
+        returns:
+          'An audit record with result, recommendations, content analysis, technical signals, and platform-level visibility outputs.',
+        errors: ['401 INVALID_API_KEY', '403 INSUFFICIENT_SCOPE', '404 Not found'],
+      },
+      {
+        method: 'GET',
+        path: '/api/v1/analytics',
+        summary: 'Returns score history grouped by URL and period summary data.',
+        auth: 'Bearer avis_* API key with read:analytics',
+        parameters: [
+          {
+            name: 'days',
+            type: 'integer',
+            description: 'Lookback window in days. Range: 1 to 365. Default: 90.',
+          },
+        ],
+        returns:
+          'Analytics data containing time-series scores, summary aggregates, and platform averages.',
+        errors: ['401 INVALID_API_KEY', '403 INSUFFICIENT_SCOPE'],
+      },
+      {
+        method: 'GET',
+        path: '/api/v1/competitors',
+        summary: 'Lists competitor tracking records visible to the current workspace.',
+        auth: 'Bearer avis_* API key with read:audits',
+        returns: 'A collection of competitor records with nickname, latest score, and timestamps.',
+        errors: ['401 INVALID_API_KEY', '403 INSUFFICIENT_SCOPE'],
+      },
+      {
+        method: 'GET',
+        path: '/api/v1/evidence/{auditId}',
+        summary: 'Returns the evidence manifest and recommendation-linked evidence for one audit.',
+        auth: 'Bearer avis_* API key with read:audits',
+        parameters: [
+          { name: 'auditId', type: 'uuid', description: 'The audit identifier.', required: true },
+        ],
+        returns:
+          'An evidence payload suitable for evidence-first reporting or downstream traceability.',
+        errors: ['401 INVALID_API_KEY', '404 Not found'],
+      },
+      {
+        method: 'GET',
+        path: '/api/v1/usage',
+        summary: 'Returns current-month metered API usage for the authenticated workspace.',
+        auth: 'Bearer avis_* API key',
+        returns: 'A usage snapshot for the current billing period.',
+        errors: ['401 INVALID_API_KEY'],
+      },
+      {
+        method: 'POST',
+        path: '/api/v1/page-validation',
+        summary: 'Runs and stores a technical page validation check for one public URL.',
+        auth: 'Bearer avis_* API key with read:audits',
+        body: [
+          { name: 'url', type: 'uri', description: 'The public URL to validate.', required: true },
+        ],
+        returns: 'A stored page validation record.',
+        errors: ['400 Invalid or private URL', '401 INVALID_API_KEY'],
+      },
+      {
+        method: 'GET',
+        path: '/api/v1/page-validation/{id}',
+        summary: 'Returns a stored page validation record by ID.',
+        auth: 'Bearer avis_* API key with read:audits',
+        parameters: [
+          {
+            name: 'id',
+            type: 'uuid',
+            description: 'The validation record identifier.',
+            required: true,
+          },
+        ],
+        returns: 'A previously stored validation result.',
+        errors: ['404 Not found'],
+      },
+    ],
+  },
+  {
+    id: 'oauth-interface',
+    title: 'OAuth 2.0 API',
+    icon: Lock,
+    description:
+      'The OAuth interface implements the Authorization Code grant so third-party applications can obtain scoped access tokens without sharing API keys.',
+    usage:
+      'Use this surface when a third-party application needs delegated access on behalf of a Signal-or-higher user or workspace.',
+    methods: [
+      {
+        method: 'POST',
+        path: '/api/oauth/clients',
+        summary: 'Registers a new OAuth client application.',
+        auth: 'Authenticated session, Signal or higher',
+        body: [
+          {
+            name: 'name',
+            type: 'string',
+            description: 'Client display name. Range: 2 to 120 characters.',
+            required: true,
+          },
+          {
+            name: 'redirect_uris',
+            type: 'string[]',
+            description: 'One to five HTTPS redirect URIs, or localhost for development.',
+            required: true,
+          },
+          {
+            name: 'scopes',
+            type: 'string[]',
+            description: 'Requested scopes from read:audits, read:analytics, write:audits.',
+          },
+        ],
+        returns: 'The newly created client plus a one-time client_secret value.',
+        errors: ['400 Invalid client metadata', '403 Signal tier required'],
+      },
+      {
+        method: 'GET',
+        path: '/api/oauth/clients',
+        summary: 'Lists enabled OAuth clients owned by the current user.',
+        auth: 'Authenticated session',
+        returns: 'A collection of registered OAuth clients with scopes and redirect URIs.',
+      },
+      {
+        method: 'DELETE',
+        path: '/api/oauth/clients/{id}',
+        summary: 'Disables one OAuth client.',
+        auth: 'Authenticated session',
+        parameters: [
+          { name: 'id', type: 'uuid', description: 'The client identifier.', required: true },
+        ],
+        returns: 'A success flag when the client is disabled.',
+        errors: ['404 Client not found'],
+      },
+      {
+        method: 'GET',
+        path: '/api/oauth/authorize',
+        summary: 'Validates the authorization request and returns consent metadata.',
+        auth: 'Authenticated session',
+        parameters: [
+          {
+            name: 'client_id',
+            type: 'string',
+            description: 'OAuth client identifier.',
+            required: true,
+          },
+          {
+            name: 'redirect_uri',
+            type: 'uri',
+            description: 'One registered redirect URI.',
+            required: true,
+          },
+          { name: 'response_type', type: 'string', description: 'Must be code.', required: true },
+          { name: 'scope', type: 'string', description: 'Space-delimited scope list.' },
+          {
+            name: 'state',
+            type: 'string',
+            description: 'Opaque caller state forwarded back to the client.',
+          },
+        ],
+        returns: 'Consent metadata used by the frontend to render approval UI.',
+        errors: ['400 Invalid client_id, redirect_uri, or response_type'],
+      },
+      {
+        method: 'POST',
+        path: '/api/oauth/authorize',
+        summary: 'Approves or denies the authorization request.',
+        auth: 'Authenticated session, Signal or higher',
+        body: [
+          {
+            name: 'client_id',
+            type: 'string',
+            description: 'OAuth client identifier.',
+            required: true,
+          },
+          {
+            name: 'redirect_uri',
+            type: 'uri',
+            description: 'A registered redirect URI.',
+            required: true,
+          },
+          { name: 'scopes', type: 'string[]', description: 'The scopes to grant.' },
+          { name: 'state', type: 'string', description: 'Opaque caller state.' },
+          {
+            name: 'approved',
+            type: 'boolean',
+            description: 'Whether the user approved the request.',
+            required: true,
+          },
+        ],
+        returns: 'A redirect URL containing either code + state or an access_denied error.',
+        errors: ['400 redirect_uri mismatch', '403 Signal tier required'],
+      },
+      {
+        method: 'POST',
+        path: '/api/oauth/token',
+        summary: 'Exchanges an authorization code for an access token.',
+        auth: 'Client credentials in request body',
+        body: [
+          {
+            name: 'grant_type',
+            type: 'string',
+            description: 'Must be authorization_code.',
+            required: true,
+          },
+          {
+            name: 'code',
+            type: 'string',
+            description: 'One-time authorization code.',
+            required: true,
+          },
+          {
+            name: 'redirect_uri',
+            type: 'uri',
+            description: 'The same redirect URI used during authorization.',
+            required: true,
+          },
+          {
+            name: 'client_id',
+            type: 'string',
+            description: 'OAuth client identifier.',
+            required: true,
+          },
+          {
+            name: 'client_secret',
+            type: 'string',
+            description: 'OAuth client secret.',
+            required: true,
+          },
+        ],
+        returns: 'An avist_* access token with a one-hour TTL.',
+        errors: [
+          '400 unsupported_grant_type',
+          '400 invalid_request',
+          '401 Invalid client credentials or code',
+        ],
+      },
+      {
+        method: 'POST',
+        path: '/api/oauth/revoke',
+        summary: 'Revokes an OAuth access token.',
+        auth: 'Public endpoint with token + client credentials',
+        body: [
+          {
+            name: 'token',
+            type: 'string',
+            description: 'The avist_* token to revoke.',
+            required: true,
+          },
+          {
+            name: 'client_id',
+            type: 'string',
+            description: 'OAuth client identifier.',
+            required: true,
+          },
+          {
+            name: 'client_secret',
+            type: 'string',
+            description: 'OAuth client secret.',
+            required: true,
+          },
+        ],
+        returns: 'A success response when the token is revoked or already inactive.',
+      },
+    ],
+  },
+  {
+    id: 'mcp-interface',
+    title: 'MCP and WebMCP API',
+    icon: Cpu,
+    description:
+      'The MCP interfaces expose AiVIS audit and analytics capabilities to AI agents over JSON-RPC style HTTP endpoints, with support for API keys, OAuth tokens, and session JWTs.',
+    usage:
+      'Use MCP for agent-native tool discovery and invocation. Use WebMCP for browser-oriented agent integrations with explicit tool endpoints.',
+    methods: [
+      {
+        method: 'GET',
+        path: '/api/mcp',
+        summary: 'Returns MCP server metadata and capabilities.',
+        auth: 'Bearer avis_* API key, avist_* OAuth token, or session JWT',
+        returns: 'Server metadata, capability flags, and integration hints.',
+        errors: ['401 Missing or invalid token', '403 Starter tier required'],
+      },
+      {
+        method: 'GET',
+        path: '/api/mcp/tools',
+        summary: 'Lists MCP tools visible to the current principal and tier.',
+        auth: 'Bearer avis_* API key, avist_* OAuth token, or session JWT',
+        returns: 'A tool list with input schemas, required scopes, and tier gates.',
+      },
+      {
+        method: 'POST',
+        path: '/api/mcp/call',
+        summary: 'Executes one MCP tool call.',
+        auth: 'Bearer avis_* API key, avist_* OAuth token, or session JWT',
+        body: [
+          { name: 'name', type: 'string', description: 'The MCP tool name.', required: true },
+          {
+            name: 'arguments',
+            type: 'object',
+            description: 'Tool-specific argument object.',
+            required: true,
+          },
+        ],
+        returns: 'Tool output or a queued audit reference, depending on the tool.',
+        errors: [
+          '401 Invalid token',
+          '403 Tool scope or tier denied',
+          '429 Failed-auth rate limit',
+        ],
+      },
+      {
+        method: 'GET',
+        path: '/.well-known/mcp.json',
+        summary: 'Publishes unauthenticated discovery metadata for the MCP endpoint.',
+        auth: 'None',
+        returns: 'A manifest containing the MCP URL and discovery endpoints.',
+      },
+      {
+        method: 'GET',
+        path: '/.well-known/webmcp.json',
+        summary: 'Publishes unauthenticated discovery metadata for WebMCP.',
+        auth: 'None',
+        returns: 'A manifest pointing to /api/webmcp, /api/webmcp/tools, and manifest endpoints.',
+      },
+      {
+        method: 'GET',
+        path: '/api/webmcp/tools',
+        summary: 'Lists browser-friendly tool definitions.',
+        auth: 'Bearer avis_* API key, avist_* OAuth token, or session JWT',
+        returns: 'WebMCP tool metadata keyed by tool name.',
+      },
+      {
+        method: 'POST',
+        path: '/api/webmcp/tools/{toolName}',
+        summary: 'Invokes one WebMCP tool.',
+        auth: 'Bearer avis_* API key, avist_* OAuth token, or session JWT',
+        parameters: [
+          {
+            name: 'toolName',
+            type: 'string',
+            description: 'The WebMCP tool to execute.',
+            required: true,
+          },
+        ],
+        returns: 'The invoked tool result, including async status endpoints for queued audits.',
+      },
+    ],
+  },
+  {
+    id: 'github-interface',
+    title: 'GitHub App API',
+    icon: Network,
+    description:
+      'The GitHub App interface manages installation state, callback handling, repository inspection, and webhook ingestion for Auto Score Fix pull request workflows.',
+    usage:
+      'Use this surface to connect a repository-scoped GitHub App installation instead of storing long-lived personal access tokens.',
+    methods: [
+      {
+        method: 'POST',
+        path: '/api/github-app/webhook',
+        summary: 'Receives installation lifecycle and merged pull request events from GitHub.',
+        auth: 'GitHub HMAC signature in x-hub-signature-256',
+        returns: 'A webhook acknowledgement if the payload signature is valid.',
+        errors: ['401 Missing or invalid signature', '400 Invalid JSON payload'],
+      },
+      {
+        method: 'GET',
+        path: '/api/github-app/callback',
+        summary:
+          'Finalizes the installation flow after GitHub redirects the browser back to AiVIS.',
+        auth: 'Signed state parameter',
+        parameters: [
+          {
+            name: 'installation_id',
+            type: 'number',
+            description: 'GitHub installation identifier.',
+            required: true,
+          },
+          { name: 'setup_action', type: 'string', description: 'Install or update action.' },
+          {
+            name: 'state',
+            type: 'string',
+            description: 'Signed state tying the install to a user or workspace.',
+            required: true,
+          },
+        ],
+        returns:
+          'A browser redirect to the Score Fix UI with installation status query parameters.',
+      },
+      {
+        method: 'GET',
+        path: '/api/github-app/status',
+        summary:
+          'Returns whether the GitHub App is configured and installed for the current user or workspace.',
+        auth: 'Authenticated session + workspace context',
+        returns: 'App metadata plus installation status for the current workspace.',
+      },
+      {
+        method: 'GET',
+        path: '/api/github-app/install-url',
+        summary: 'Returns the signed installation URL used to start the GitHub App install flow.',
+        auth: 'Authenticated session + workspace context',
+        returns: 'A signed GitHub installation URL.',
+      },
+      {
+        method: 'GET',
+        path: '/api/github-app/repos',
+        summary: 'Lists repositories visible to the current installation.',
+        auth: 'Authenticated session + workspace context',
+        returns: 'Repository metadata from the installation token.',
+      },
+      {
+        method: 'GET',
+        path: '/api/github-app/branches',
+        summary: 'Lists branches for one installed repository.',
+        auth: 'Authenticated session + workspace context',
+        parameters: [
+          {
+            name: 'repo',
+            type: 'string',
+            description: 'The repository full name, for example owner/name.',
+            required: true,
+          },
+        ],
+        returns: 'Branch metadata from the installation token.',
+      },
+    ],
+  },
+  {
+    id: 'compliance-interface',
+    title: 'Compliance API',
+    icon: ShieldCheck,
+    description:
+      'The compliance interface exposes public policy metadata and session-authenticated consent records.',
+    usage:
+      'Use this surface when you need public disclosure data or to synchronize consent state inside the signed-in product.',
+    methods: [
+      {
+        method: 'GET',
+        path: '/api/compliance/policy',
+        summary: 'Returns consumer policy and disclaimer metadata.',
+        auth: 'None',
+        returns: 'Policy metadata suitable for public display or legal surface checks.',
+      },
+      {
+        method: 'GET',
+        path: '/api/compliance/consent',
+        summary: 'Returns consent records for the signed-in account or workspace.',
+        auth: 'Authenticated session',
+        returns: 'Consent records visible to the current session.',
+        errors: ['401 Session authentication required'],
+      },
+      {
+        method: 'POST',
+        path: '/api/compliance/consent',
+        summary: 'Creates or updates one consent status record.',
+        auth: 'Authenticated session',
+        body: [
+          { name: 'consent_type', type: 'string', description: 'The consent category to update.' },
+          { name: 'granted', type: 'boolean', description: 'Whether consent is granted.' },
+        ],
+        returns: 'The updated consent status.',
+        errors: ['401 Session authentication required'],
+      },
+    ],
+  },
+];
+
+const commonErrors = [
+  {
+    code: '401 INVALID_API_KEY',
+    detail:
+      'The API key is missing, invalid, disabled, revoked, expired, or not allowed for the current tier.',
+  },
+  {
+    code: '403 INSUFFICIENT_SCOPE',
+    detail:
+      'The current API key or token is valid but does not include the scope required by the requested operation.',
+  },
+  {
+    code: '403 Tier gate',
+    detail:
+      'The principal is authenticated, but the current tier does not include the requested surface such as OAuth registration or specific MCP tools.',
+  },
+  {
+    code: '404 Not found',
+    detail:
+      'The requested audit, validation record, or installation-scoped resource is missing or outside the caller workspace boundary.',
+  },
+  {
+    code: '429 RATE_LIMITED',
+    detail:
+      'The API or failed-auth limiter has throttled the caller to preserve production stability.',
+  },
+];
+
+function Badge({
+  children,
+  tone = 'emerald',
+}: {
+  children: React.ReactNode;
+  tone?: 'emerald' | 'cyan' | 'amber' | 'violet';
+}) {
+  const toneClass = {
+    emerald: 'border-emerald-300/40 bg-emerald-500/12 text-emerald-200',
+    cyan: 'border-cyan-300/40 bg-cyan-500/12 text-cyan-200',
+    amber: 'border-amber-300/40 bg-amber-500/12 text-amber-100',
+    violet: 'border-violet-300/40 bg-violet-500/12 text-violet-200',
+  }[tone];
+
+  return (
+    <span
+      className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-semibold tracking-[0.08em] uppercase ${toneClass}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function MethodBlock({ spec }: { spec: MethodSpec }) {
+  return (
+    <article className="rounded-xl border border-white/12 bg-charcoal-light/30 p-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="inline-flex items-center rounded-md bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-200">
+          {spec.method}
+        </span>
+        <code className="text-sm text-white/90 break-all">{spec.path}</code>
+      </div>
+
+      <p className="mt-3 text-sm text-white/80 leading-relaxed">
+        <strong>{`${spec.path} ${spec.method === 'GET' ? 'endpoint' : 'operation'}`}</strong>{' '}
+        {spec.summary}
+      </p>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div>
+          <h4 className="text-sm font-semibold text-white">Authentication</h4>
+          <p className="mt-1 text-sm text-white/70 leading-relaxed">{spec.auth}</p>
+        </div>
+        <div>
+          <h4 className="text-sm font-semibold text-white">Return value</h4>
+          <p className="mt-1 text-sm text-white/70 leading-relaxed">{spec.returns}</p>
+        </div>
+      </div>
+
+      {spec.parameters && spec.parameters.length > 0 && (
+        <div className="mt-4">
+          <h4 className="text-sm font-semibold text-white">Parameters</h4>
+          <dl className="mt-2 space-y-2">
+            {spec.parameters.map((parameter) => (
+              <div
+                key={parameter.name}
+                className="rounded-lg border border-white/8 bg-charcoal/70 p-3"
+              >
+                <dt className="text-sm font-medium text-white">
+                  <code>{parameter.name}</code>{' '}
+                  <span className="text-white/45">{parameter.type}</span>
+                  {parameter.required && (
+                    <span className="ml-2 text-[10px] uppercase tracking-wide text-amber-200">
+                      required
+                    </span>
+                  )}
+                </dt>
+                <dd className="mt-1 text-sm text-white/65 leading-relaxed">
+                  {parameter.description}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+
+      {spec.body && spec.body.length > 0 && (
+        <div className="mt-4">
+          <h4 className="text-sm font-semibold text-white">Request body</h4>
+          <dl className="mt-2 space-y-2">
+            {spec.body.map((field) => (
+              <div key={field.name} className="rounded-lg border border-white/8 bg-charcoal/70 p-3">
+                <dt className="text-sm font-medium text-white">
+                  <code>{field.name}</code> <span className="text-white/45">{field.type}</span>
+                  {field.required && (
+                    <span className="ml-2 text-[10px] uppercase tracking-wide text-amber-200">
+                      required
+                    </span>
+                  )}
+                </dt>
+                <dd className="mt-1 text-sm text-white/65 leading-relaxed">{field.description}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+
+      {spec.errors && spec.errors.length > 0 && (
+        <div className="mt-4">
+          <h4 className="text-sm font-semibold text-white">Exceptions and error responses</h4>
+          <ul className="mt-2 space-y-1.5 text-sm text-white/65">
+            {spec.errors.map((error) => (
+              <li key={error}>• {error}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </article>
+  );
+}
+
+function InterfaceSection({ section }: { section: InterfaceSpec }) {
+  const Icon = section.icon;
+
+  return (
+    <section id={section.id} className="scroll-mt-24">
+      <div className="rounded-2xl border border-white/12 bg-charcoal-light/40 p-6 sm:p-7">
+        <div className="flex items-start gap-3">
+          <div className="rounded-xl border border-white/12 bg-charcoal/80 p-3 text-cyan-200">
+            <Icon className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-2xl font-bold tracking-tight text-white">{section.title}</h2>
+            <p className="mt-2 text-sm text-white/75 leading-relaxed">{section.description}</p>
+            <p className="mt-2 text-sm text-white/62 leading-relaxed">{section.usage}</p>
+          </div>
+        </div>
+
+        <div className="mt-6 space-y-4">
+          {section.methods.map((method) => (
+            <MethodBlock key={`${method.method}:${method.path}`} spec={method} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function ApiDocsPage() {
   usePageMeta({
-    title: 'API Docs | Auth, Endpoints, Timeline + Trust',
+    title: 'API Docs | MDN-Style Developer Reference',
     description:
-      'Developer docs for AiVIS.biz API: quickstart, API key auth, endpoint reference, scopes, timeline/trust outputs, and integration examples.',
+      'MDN-style reference documentation for the AiVIS.biz API: overview, auth models, resource interfaces, method details, return values, errors, and agent discovery endpoints.',
     path: '/api-docs',
     structuredData: [
       buildTechArticleSchema({
         title: 'AiVIS.biz API Documentation',
         description:
-          'Developer docs for AiVIS.biz REST API: quickstart, API key authentication, endpoint reference, scopes, error codes, and integration examples.',
+          'MDN-style reference documentation for the AiVIS.biz API including overview, interfaces, methods, parameters, return values, and error semantics.',
         path: '/api-docs',
         proficiencyLevel: 'Expert',
-        dependencies: 'AiVIS.biz API key · Alignment+ plan',
+        dependencies: 'AiVIS.biz account · API key or OAuth token · Workspace access',
       }),
       buildWebPageSchema({
         path: '/api-docs',
-        name: 'AiVIS.biz API Docs | Developer Reference',
+        name: 'AiVIS.biz API Documentation',
         description:
-          'Complete reference documentation for the AiVIS.biz AI visibility auditing API.',
+          'Structured reference documentation for the AiVIS.biz external API, OAuth, MCP, GitHub App, and compliance endpoints.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -37,395 +744,231 @@ export default function ApiDocsPage() {
     ],
   });
 
-  const sections = [
-    {
-      icon: BookOpen,
-      title: 'Quickstart',
-      points: [
-        'Create an API key from your account feature settings.',
-        'Call /api/v1/audits with Bearer avis_* key.',
-        'Use /api/v1/usage to monitor metered API requests.',
-        'Map outputs into your Scan -> Observe -> Diagnose -> Fix workflow.',
-      ],
-    },
-    {
-      icon: KeyRound,
-      title: 'Authentication',
-      points: [
-        'External API uses API key auth: Authorization: Bearer avis_xxx.',
-        'Session-auth routes under /api/features manage API keys.',
-        'API keys are workspace-bound and can be disabled or revoked.',
-      ],
-    },
-    {
-      icon: Code2,
-      title: 'Endpoint Surface',
-      points: [
-        'v1 endpoints include audits, analytics, competitors, evidence, usage, and page validation.',
-        'Scopes: read:audits and read:analytics.',
-        'Designed for integrations, reporting pipelines, sync jobs, and validation tooling.',
-      ],
-    },
-    {
-      icon: AlertTriangle,
-      title: 'Troubleshooting',
-      points: [
-        '401 INVALID_API_KEY for missing/invalid/disabled/expired keys.',
-        '403 INSUFFICIENT_SCOPE when key lacks required scope.',
-        'Tier access and workspace isolation are enforced server-side on every key validation.',
-        'Per-key request throttling is active to protect production API stability.',
-      ],
-    },
-  ];
-
-  const endpoints = [
-    {
-      method: 'GET',
-      path: '/api/v1/audits',
-      scope: 'read:audits',
-      note: 'List audits with pagination',
-    },
-    {
-      method: 'GET',
-      path: '/api/v1/audits/:id',
-      scope: 'read:audits',
-      note: 'Get full audit payload',
-    },
-    {
-      method: 'GET',
-      path: '/api/v1/analytics',
-      scope: 'read:analytics',
-      note: 'Get score history grouped by URL',
-    },
-    {
-      method: 'GET',
-      path: '/api/v1/competitors',
-      scope: 'read:audits',
-      note: 'Get competitor tracking records',
-    },
-    {
-      method: 'GET',
-      path: '/api/v1/evidence/:auditId',
-      scope: 'read:audits',
-      note: 'Get evidence-focused audit view',
-    },
-    {
-      method: 'GET',
-      path: '/api/v1/usage',
-      scope: 'read:audits',
-      note: 'Get current-month metered API usage',
-    },
-    {
-      method: 'POST',
-      path: '/api/v1/page-validation',
-      scope: 'read:audits',
-      note: 'Run and store technical page validation',
-    },
-    {
-      method: 'GET',
-      path: '/api/v1/page-validation/:id',
-      scope: 'read:audits',
-      note: 'Fetch stored page validation record',
-    },
-    {
-      method: 'GET',
-      path: '/api/compliance/policy',
-      scope: 'public',
-      note: 'Consumer policy and disclaimer metadata',
-    },
-    {
-      method: 'GET',
-      path: '/api/compliance/consent',
-      scope: 'session auth',
-      note: 'List consent records for account/workspace',
-    },
-    {
-      method: 'POST',
-      path: '/api/compliance/consent',
-      scope: 'session auth',
-      note: 'Create or update consent status',
-    },
-  ];
-
   return (
     <PublicPageFrame
       icon={Code2}
       title="API Documentation"
-      subtitle="Auth, endpoints, scopes, and trust/timeline-aware integration for the AiVIS.biz REST API"
+      subtitle="MDN-style reference for AiVIS.biz REST, OAuth, MCP, GitHub App, and compliance surfaces"
       maxWidthClass="max-w-6xl"
     >
-      <section>
+      <section className="space-y-6">
         <div className="rounded-2xl border border-white/12 bg-charcoal-light/40 p-6 sm:p-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-emerald-300/40 bg-emerald-500/12 text-emerald-200 text-xs font-semibold tracking-[0.08em] uppercase">
-            <Activity className="w-3.5 h-3.5" />
-            Developer API
+          <div className="flex flex-wrap items-center gap-3">
+            <Badge tone="emerald">
+              <BookOpen className="w-3.5 h-3.5" />
+              MDN-style reference
+            </Badge>
+            <Badge tone="cyan">
+              <FileJson className="w-3.5 h-3.5" />
+              OpenAPI-backed
+            </Badge>
+            <Badge tone="violet">
+              <KeyRound className="w-3.5 h-3.5" />
+              Multi-auth
+            </Badge>
           </div>
-          <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight">
-            AiVIS.biz API Documentation
-          </h1>
-          <p className="mt-3 text-white/75 max-w-3xl leading-relaxed">
-            Everything needed to integrate with the real AiVIS.biz API: quickstart, API key auth,
-            scopes, timeline-aware evidence flows, trust-state outputs, and production safe error
-            handling.
+
+          <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight">AiVIS.biz API</h1>
+          <p className="mt-3 max-w-3xl text-white/78 leading-relaxed">
+            The AiVIS.biz API audits whether a site is machine-readable, structurally extractable,
+            and citation-ready inside AI-generated answers. This reference documents the public REST
+            API, delegated OAuth flow, agent-facing MCP interfaces, GitHub App lifecycle, and
+            compliance endpoints.
           </p>
-
-          <div className="mt-6 flex flex-wrap gap-3">
-            <span className="inline-flex items-center px-4 py-2 rounded-lg border border-emerald-300/45 bg-emerald-500/18 text-white font-medium">
-              Production ready Reference
-            </span>
-            <Link
-              to="/pricing#signal"
-              className="inline-flex items-center px-4 py-2 rounded-lg border border-white/15 bg-charcoal-light/65 text-white/90 font-medium hover:text-white hover:border-white/25 transition-colors"
-            >
-              View Tier Access
-            </Link>
-          </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          {[
-            { label: 'Workspace-scoped API keys', value: 'Live', tone: 'cyan' },
-            { label: 'Webhook dispatch', value: 'Enabled', tone: 'violet' },
-            { label: 'Usage metering', value: 'Tracked', tone: 'emerald' },
-            { label: 'Evidence-first payloads', value: 'Native', tone: 'amber' },
-          ].map((item) => (
-            <div
-              key={item.label}
-              className="rounded-xl border border-white/12 bg-charcoal-light/35 p-4"
-            >
-              <p className="text-[10px] uppercase tracking-wide text-white/50">{item.label}</p>
-              <p className="mt-2 text-2xl font-black text-white">{item.value}</p>
+        <div className="grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
+          <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
+            <h2 className="text-xl font-semibold text-white">AiVIS.biz API concepts and usage</h2>
+            <div className="mt-4 space-y-3 text-sm text-white/72 leading-relaxed">
+              <p>
+                The external API is resource-oriented and evidence-first. Audits, analytics, usage,
+                and validation records are returned in stable JSON envelopes so downstream systems
+                can store results without inventing visibility claims.
+              </p>
+              <p>
+                Authentication differs by surface. The external REST API uses workspace-scoped
+                <code className="mx-1">avis_*</code> Bearer API keys. OAuth returns delegated
+                <code className="mx-1">avist_*</code> access tokens. MCP and WebMCP accept both, and
+                also accept the in-product session JWT for the first-party console.
+              </p>
+              <p>
+                Tier enforcement remains server-authoritative. Signal is required for OAuth client
+                registration, Starter is the baseline for MCP access, and higher-risk operations are
+                further gated per tool or route.
+              </p>
             </div>
-          ))}
+          </article>
+
+          <aside className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
+            <h2 className="text-xl font-semibold text-white">Interfaces</h2>
+            <ul className="mt-4 space-y-3 text-sm">
+              {interfaces.map((section) => {
+                const Icon = section.icon;
+                return (
+                  <li key={section.id}>
+                    <a
+                      href={`#${section.id}`}
+                      className="flex items-start gap-3 rounded-xl border border-white/8 bg-charcoal/60 px-4 py-3 text-white/80 hover:text-white hover:border-white/18 transition-colors"
+                    >
+                      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+                      <span>
+                        <span className="block font-medium text-white">{section.title}</span>
+                        <span className="block mt-0.5 text-xs text-white/55 line-clamp-2">
+                          {section.description}
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </aside>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-          {sections.map((section) => {
-            const Icon = section.icon;
-            return (
-              <article
-                key={section.title}
-                className="rounded-xl border border-white/12 bg-charcoal-light/35 p-5"
-              >
-                <div className="flex items-center gap-2 text-white">
-                  <Icon className="w-4 h-4" />
-                  <h2 className="text-lg font-semibold">{section.title}</h2>
-                </div>
-                <ul className="mt-3 space-y-2 text-sm text-white/75 leading-relaxed">
-                  {section.points.map((point) => (
-                    <li key={point}>• {point}</li>
-                  ))}
-                </ul>
-              </article>
-            );
-          })}
-        </div>
-
-        <div className="mt-6 rounded-xl border border-amber-300/30 bg-amber-500/10 p-4 text-sm text-amber-100/95">
-          Paid tier reality: Alignment is paid but does not include external API key access. Signal
-          and Score Fix include API access.
-        </div>
-
-        <div className="mt-6 rounded-xl border border-white/12 bg-charcoal-light/35 p-5">
-          <h2 className="text-lg font-semibold">Elite-level API capabilities</h2>
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
+        <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
+          <h2 className="text-xl font-semibold text-white">Authentication</h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
             {[
-              'Workspace-bound API keys with scope enforcement',
-              'Webhook delivery for audit and rescan completion events',
-              'Usage and metering visibility for production integrations',
-              'Evidence-linked audit payloads for downstream reporting systems',
-              'Tier-gated access enforced server-side on every request',
-              'Technical validation and audit endpoints designed for automation workflows',
-            ].map((capability) => (
+              {
+                title: 'API key',
+                detail:
+                  'Use Authorization: Bearer avis_* for the external REST API and MCP interfaces. Keys are workspace-bound and scope-limited.',
+              },
+              {
+                title: 'OAuth access token',
+                detail:
+                  'Use Authorization: Bearer avist_* for delegated app access and agent integrations that should not hold a raw API key.',
+              },
+              {
+                title: 'Session authentication',
+                detail:
+                  'Use the signed-in browser session for consent routes, OAuth client management, GitHub App status, and first-party consoles.',
+              },
+            ].map((item) => (
               <div
-                key={capability}
-                className="rounded-xl border border-white/10 bg-charcoal px-4 py-3 text-sm text-white/78"
+                key={item.title}
+                className="rounded-xl border border-white/10 bg-charcoal/70 p-4"
               >
-                {capability}
+                <h3 className="text-sm font-semibold text-white">{item.title}</h3>
+                <p className="mt-2 text-sm text-white/65 leading-relaxed">{item.detail}</p>
               </div>
             ))}
           </div>
-        </div>
+        </article>
 
-        <div className="mt-6 rounded-xl border border-white/12 bg-charcoal-light/35 p-5">
-          <h2 className="text-lg font-semibold">Endpoint Reference (v1)</h2>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-white/70 border-b border-white/10">
-                  <th className="py-2 pr-3">Method</th>
-                  <th className="py-2 pr-3">Path</th>
-                  <th className="py-2 pr-3">Scope</th>
-                  <th className="py-2">Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {endpoints.map((endpoint) => (
-                  <tr
-                    key={endpoint.path}
-                    className="border-b border-white/5 text-white/85 align-top"
-                  >
-                    <td className="py-2 pr-3 text-emerald-200 font-medium">{endpoint.method}</td>
-                    <td className="py-2 pr-3 font-mono text-xs">{endpoint.path}</td>
-                    <td className="py-2 pr-3 text-white/75">{endpoint.scope}</td>
-                    <td className="py-2 text-white/75">{endpoint.note}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-white/12 bg-charcoal-light/35 p-5">
-            <h3 className="text-base font-semibold">Quickstart cURL</h3>
-            <pre className="mt-3 p-3 rounded-lg bg-charcoal border border-white/10 text-xs text-white/85 overflow-x-auto">
-              {`curl "https://api.aivis.biz/api/v1/audits?limit=25" \\
-  -H "Authorization: Bearer avis_xxxxxxxxxxxxxxxxx"`}
-            </pre>
-          </div>
-          <div className="rounded-xl border border-white/12 bg-charcoal-light/35 p-5">
-            <h3 className="text-base font-semibold">Common Errors</h3>
-            <ul className="mt-3 space-y-2 text-sm text-white/75">
-              <li>
-                • 401 INVALID_API_KEY: key missing, invalid, disabled, expired, or not entitled by
-                tier
-              </li>
-              <li>• 403 INSUFFICIENT_SCOPE: key exists but lacks required operation scope</li>
-              <li>• 404 Audit/Page not found: audit ID is outside your workspace scope</li>
-              <li>
-                • 409 Truth-state mismatch: timeline/event references are outside workspace scope
-              </li>
-              <li>
-                • 400 Validation failed: unsupported, invalid, private, or localhost URL passed to
-                page validation
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {/* ── Integration Discovery ────────────────────────────────── */}
-        <div className="mt-10 mb-2">
-          <h2 className="text-2xl font-bold tracking-tight">Integration Discovery</h2>
-          <p className="mt-1 text-sm text-white/60">
-            Three ways for third-party tools and AI agents to find and connect with AiVIS.biz
-            automatically.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* OpenAPI */}
-          <div className="rounded-xl border border-cyan-400/25 bg-charcoal-light/35 p-5">
-            <div className="flex items-center gap-2 text-cyan-300">
-              <Globe className="w-4 h-4" />
-              <h3 className="text-base font-semibold">OpenAPI 3.0 Spec</h3>
+        <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
+          <h2 className="text-xl font-semibold text-white">Examples</h2>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <div className="rounded-xl border border-white/10 bg-charcoal/70 p-4">
+              <h3 className="text-sm font-semibold text-white">List audits</h3>
+              <pre className="mt-3 overflow-x-auto rounded-lg border border-white/8 bg-charcoal px-3 py-3 text-xs text-white/85">
+                {`curl "https://api.aivis.biz/api/v1/audits?limit=25&offset=0" \\
+  -H "Authorization: Bearer avis_your_api_key"`}
+              </pre>
             </div>
-            <p className="mt-2 text-sm text-white/70 leading-relaxed">
-              Machine-readable API definition at a single public URL. Import into Postman, generate
-              SDKs, or feed directly to documentation engines.
-            </p>
-            <pre className="mt-3 p-3 rounded-lg bg-charcoal border border-white/10 text-xs text-white/85 overflow-x-auto">
-              {`GET /api/v1/openapi.json`}
-            </pre>
-            <ul className="mt-3 space-y-1.5 text-xs text-white/60">
-              <li>• Public - no auth required</li>
-              <li>• Full request/response schemas for all v1 endpoints</li>
-              <li>• Security scheme documents Bearer avis_* auth</li>
-              <li>• Cache-friendly with 1-hour max-age</li>
-            </ul>
-          </div>
-
-          {/* OAuth 2.0 */}
-          <div className="rounded-xl border border-violet-400/25 bg-charcoal-light/35 p-5">
-            <div className="flex items-center gap-2 text-violet-300">
-              <Lock className="w-4 h-4" />
-              <h3 className="text-base font-semibold">OAuth 2.0</h3>
-            </div>
-            <p className="mt-2 text-sm text-white/70 leading-relaxed">
-              Authorization Code flow lets third-party apps request user consent and receive scoped
-              access tokens - no API key sharing required.
-            </p>
-            <pre className="mt-3 p-3 rounded-lg bg-charcoal border border-white/10 text-xs text-white/85 overflow-x-auto">
-              {`POST /api/oauth/clients      # Register app
-GET  /api/oauth/authorize    # User consent
-POST /api/oauth/token        # Code → token
-POST /api/oauth/revoke       # Revoke token`}
-            </pre>
-            <ul className="mt-3 space-y-1.5 text-xs text-white/60">
-              <li>• Scopes: read:audits, read:analytics</li>
-              <li>• Access tokens prefixed avist_* (1 hour TTL)</li>
-              <li>• HTTPS redirect URIs required (localhost for dev)</li>
-              <li>• Client registration from your account settings</li>
-            </ul>
-          </div>
-
-          <div className="rounded-xl border border-emerald-400/25 bg-charcoal-light/35 p-5">
-            <div className="flex items-center gap-2 text-emerald-300">
-              <Lock className="w-4 h-4" />
-              <h3 className="text-base font-semibold">GitHub App</h3>
-            </div>
-            <p className="mt-2 text-sm text-white/70 leading-relaxed">
-              AiVIS.biz Auto Score Fix PR installs as a GitHub App so remediation PRs can be created
-              with repo-scoped permissions instead of long-lived personal access tokens.
-            </p>
-            <pre className="mt-3 p-3 rounded-lg bg-charcoal border border-white/10 text-xs text-white/85 overflow-x-auto">
-              {`GET /api/github-app/status       # Installation + permission metadata
-GET /api/github-app/install-url  # Signed install flow URL
-GET /api/github-app/repos        # Accessible repositories
-GET /api/github-app/branches     # Repository branches`}
-            </pre>
-            <ul className="mt-3 space-y-1.5 text-xs text-white/60">
-              <li>• Permissions: Contents write, Pull requests write, Metadata read</li>
-              <li>• Signed callback ties installation to the current workspace</li>
-              <li>• Installation tokens are short-lived and minted server-side</li>
-              <li>• Repo access can be restricted by GitHub installation settings</li>
-            </ul>
-          </div>
-
-          {/* MCP */}
-          <div className="rounded-xl border border-amber-400/25 bg-charcoal-light/35 p-5">
-            <div className="flex items-center gap-2 text-amber-300">
-              <Cpu className="w-4 h-4" />
-              <h3 className="text-base font-semibold">MCP Server</h3>
-            </div>
-            <p className="mt-2 text-sm text-white/70 leading-relaxed">
-              Model Context Protocol endpoint for AI agents. Agents discover and call AiVIS.biz
-              tools natively - audit, analytics, evidence, and validation.
-            </p>
-            <pre className="mt-3 p-3 rounded-lg bg-charcoal border border-white/10 text-xs text-white/85 overflow-x-auto">
-              {`GET  /api/mcp            # Server info
-GET  /api/mcp/tools      # List tools
-POST /api/mcp/call       # Execute tool`}
-            </pre>
-            <ul className="mt-3 space-y-1.5 text-xs text-white/60">
-              <li>• 7 tools: audits, analytics, evidence, validation, competitors, usage</li>
-              <li>• Auth: Bearer avis_* or avist_* tokens accepted</li>
-              <li>• JSON-RPC style call with tool name + arguments</li>
-              <li>• Scope-gated per tool, workspace-isolated</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* MCP Agent Config Example */}
-        <div className="mt-4 rounded-xl border border-white/12 bg-charcoal-light/35 p-5">
-          <h3 className="text-base font-semibold">AI Agent Configuration Example</h3>
-          <pre className="mt-3 p-3 rounded-lg bg-charcoal border border-white/10 text-xs text-white/85 overflow-x-auto">
-            {`{
+            <div className="rounded-xl border border-white/10 bg-charcoal/70 p-4">
+              <h3 className="text-sm font-semibold text-white">MCP server configuration</h3>
+              <pre className="mt-3 overflow-x-auto rounded-lg border border-white/8 bg-charcoal px-3 py-3 text-xs text-white/85">
+                {`{
   "mcpServers": {
     "aivis": {
       "url": "https://api.aivis.biz/api/mcp",
       "headers": {
-        "Authorization": "Bearer avis_your_api_key_here"
+        "Authorization": "Bearer avis_your_api_key"
       }
     }
   }
 }`}
-          </pre>
-          <p className="mt-2 text-xs text-white/50">
-            Add this to your AI agent's MCP config. The agent will auto-discover available tools via
-            /api/mcp/tools.
-          </p>
-        </div>
+              </pre>
+            </div>
+          </div>
+        </article>
+
+        {interfaces.map((section) => (
+          <InterfaceSection key={section.id} section={section} />
+        ))}
+
+        <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
+          <h2 className="text-xl font-semibold text-white">Common error responses</h2>
+          <dl className="mt-4 space-y-3">
+            {commonErrors.map((error) => (
+              <div
+                key={error.code}
+                className="rounded-xl border border-white/10 bg-charcoal/70 p-4"
+              >
+                <dt className="text-sm font-semibold text-white">{error.code}</dt>
+                <dd className="mt-1 text-sm text-white/65 leading-relaxed">{error.detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+
+        <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
+          <h2 className="text-xl font-semibold text-white">Specifications and discovery</h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {[
+              {
+                icon: FileJson,
+                title: 'OpenAPI document',
+                text: '/api/v1/openapi.json publishes the machine-readable REST schema.',
+              },
+              {
+                icon: Waypoints,
+                title: 'MCP discovery',
+                text: '/.well-known/mcp.json publishes MCP discovery metadata.',
+              },
+              {
+                icon: Globe,
+                title: 'WebMCP discovery',
+                text: '/.well-known/webmcp.json publishes browser-native tool discovery metadata.',
+              },
+              {
+                icon: Lock,
+                title: 'OAuth flow',
+                text: 'Authorization Code grant with one-hour avist_* access tokens.',
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="rounded-xl border border-white/10 bg-charcoal/70 p-4"
+                >
+                  <Icon className="h-4 w-4 text-cyan-300" />
+                  <h3 className="mt-3 text-sm font-semibold text-white">{item.title}</h3>
+                  <p className="mt-2 text-sm text-white/65 leading-relaxed">{item.text}</p>
+                </div>
+              );
+            })}
+          </div>
+        </article>
+
+        <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
+          <h2 className="text-xl font-semibold text-white">See also</h2>
+          <div className="mt-4 flex flex-wrap gap-3 text-sm">
+            <Link
+              to="/pricing#signal"
+              className="rounded-lg border border-white/12 bg-charcoal/70 px-4 py-2 text-white/80 hover:text-white hover:border-white/22 transition-colors"
+            >
+              Pricing and tier access
+            </Link>
+            <Link
+              to="/help"
+              className="rounded-lg border border-white/12 bg-charcoal/70 px-4 py-2 text-white/80 hover:text-white hover:border-white/22 transition-colors"
+            >
+              Help center
+            </Link>
+            <a
+              href="https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Howto/Write_an_api_reference"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg border border-white/12 bg-charcoal/70 px-4 py-2 text-white/80 hover:text-white hover:border-white/22 transition-colors"
+            >
+              MDN API reference guideline
+            </a>
+          </div>
+        </article>
       </section>
     </PublicPageFrame>
   );

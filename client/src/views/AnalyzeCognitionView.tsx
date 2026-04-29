@@ -902,7 +902,7 @@ function CognitionOverlay({
       {/* Current issue panel */}
       {result && issueNode && (
         <div
-          className="absolute bottom-3 right-3 w-[360px] rounded-md border p-3 font-mono"
+          className="absolute bottom-3 right-3 w-[min(360px,calc(100vw-1.5rem))] max-h-[46vh] overflow-auto rounded-md border p-3 font-mono"
           style={{
             background: 'rgba(2,8,23,0.82)',
             borderColor: 'rgba(255,255,255,0.14)',
@@ -1059,7 +1059,7 @@ function CognitionOverlay({
 
       {result?.nist_rmf_profile && (
         <div
-          className="absolute left-3 top-16 w-[420px] max-h-[48vh] overflow-auto rounded-md border p-3"
+          className="absolute left-3 top-16 w-[min(420px,calc(100vw-1.5rem))] max-h-[48vh] overflow-auto rounded-md border p-3"
           style={{
             background: 'rgba(2,8,23,0.85)',
             borderColor: 'rgba(255,255,255,0.14)',

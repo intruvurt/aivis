@@ -2633,7 +2633,7 @@ export default function ReportsPage() {
                     </p>
                   </div>
 
-                  <div className="grid gap-3 sm:grid-cols-3 lg:min-w-[20rem]">
+                  <div className="grid w-full gap-3 sm:grid-cols-3 lg:w-[20rem]">
                     <div className="rounded-xl border border-white/10 bg-charcoal-deep p-3">
                       <p className="text-[10px] uppercase tracking-wide text-white/45">
                         Queued packs
@@ -3038,7 +3038,7 @@ export default function ReportsPage() {
                     </p>
                   </div>
 
-                  <div className="grid gap-3 sm:grid-cols-2 lg:min-w-[26rem]">
+                  <div className="grid w-full gap-3 sm:grid-cols-2 lg:w-[26rem]">
                     <label className="flex flex-col gap-2 text-xs text-white/60">
                       Target URL
                       <select

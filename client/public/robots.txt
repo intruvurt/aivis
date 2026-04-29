@@ -1,6 +1,6 @@
 # AiVIS.biz — AI Visibility Audit | CITE LEDGER
 # https://aivis.biz
-# Auto-generated 2026-04-29 — 354 public routes
+# Auto-generated 2026-04-29 — 355 public routes
 
 User-agent: *
 Allow: /
@@ -120,6 +120,7 @@ Allow: /semantic-consistency-audit-for-content-creators
 Allow: /semantic-consistency-audit-for-ecommerce
 Allow: /semantic-consistency-audit-for-saas-companies
 Allow: /server-headers
+Allow: /share/audits
 Allow: /signal-tier
 Allow: /signals
 Allow: /site-crawl

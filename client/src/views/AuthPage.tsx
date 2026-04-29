@@ -562,8 +562,7 @@ export default function AuthPage() {
                     'auth.subtitleSignUp',
                     'Submit a URL. The pipeline builds your evidence record.'
                   )}
-                {mode === 'reset' &&
-                  t('auth.subtitleReset', "We'll send you reset instructions")}
+                {mode === 'reset' && t('auth.subtitleReset', "We'll send you reset instructions")}
               </p>
             </div>
 
@@ -660,7 +659,11 @@ export default function AuthPage() {
                 </div>
 
                 <button type="submit" disabled={isLoading} className={primaryButtonClass}>
-                  {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : t('auth.signIn', 'Sign In')}
+                  {isLoading ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    t('auth.signIn', 'Sign In')
+                  )}
                 </button>
 
                 <button type="button" onClick={startGoogleOAuth} className={socialButtonClass}>
@@ -820,7 +823,7 @@ export default function AuthPage() {
                       className={`${vividFieldClass} pl-11 pr-4 py-3`}
                       style={globalFieldStyle}
                     />
-                      {t('auth.referralCode', 'Referral Code (Optional)')}
+                  </div>
                 </div>
 
                 <div>
@@ -899,11 +902,11 @@ export default function AuthPage() {
                 </div>
 
                 <button type="submit" disabled={isLoading} className={primaryButtonClass}>
-                      {isLoading ? (
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                      ) : (
-                        t('auth.createAccount', 'Create Account')
-                      )}
+                  {isLoading ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    t('auth.createAccount', 'Create Account')
+                  )}
                 </button>
 
                 <button type="button" onClick={startGoogleOAuth} className={socialButtonClass}>

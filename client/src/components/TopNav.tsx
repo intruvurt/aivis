@@ -41,7 +41,7 @@ import { getDisplayAvatarUrl, getIdentityInitials } from '../utils/userIdentity'
 const LOGO_URL = '/aivis-logo.png';
 const LOCKED_FEATURE_IMAGE_URL = '/feature-locked.png';
 
-type ToolTier = 'observer' | 'alignment' | 'signal' | 'scorefix';
+type ToolTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'scorefix';
 type ToolLink = {
   to: string;
   label: string;
@@ -200,7 +200,7 @@ const AI_TOOL_GROUPS: ToolGroup[] = [
         label: 'MCP Console',
         icon: Cpu,
         desc: 'AI agent tool server',
-        minTier: 'alignment',
+        minTier: 'starter',
         color: 'text-[#c8ffd8]',
       },
       {

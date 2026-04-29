@@ -92,16 +92,18 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
     if (!result.ok) {
       recordAuthFailure(clientIp);
       const isTierBlocked = result.reason === 'tier_blocked';
-      return res.status(isTierBlocked ? 403 : 401).json({ error: isTierBlocked ? 'MCP Server requires Alignment or higher plan.' : 'Invalid API key', code: result.reason });
+      return res.status(isTierBlocked ? 403 : 401).json({ error: isTierBlocked ? 'MCP Server requires Starter or higher plan.' : 'Invalid API key', code: result.reason });
     }
-    // Alignment+ gate - MCP tooling is an Alignment-tier capability (matches WebMCP)
+    // Starter+ gate for baseline MCP access. Per-tool tier gates are enforced per call.
     const { rows: tierRows } = await pool.query(`SELECT tier FROM users WHERE id = $1`, [result.userId]);
-    if (!meetsMinimumTier((tierRows[0]?.tier || 'observer') as CanonicalTier | LegacyTier, 'alignment')) {
-      return res.status(403).json({ error: 'MCP Server requires Alignment or higher plan.' });
+    const resolvedTier = uiTierFromCanonical((tierRows[0]?.tier || 'observer') as CanonicalTier | LegacyTier);
+    if (!meetsMinimumTier(resolvedTier, MCP_BASE_TIER)) {
+      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan.' });
     }
     (req as any).mcpUserId = result.userId;
     (req as any).mcpWorkspaceId = result.workspaceId;
     (req as any).mcpScopes = result.scopes;
+    (req as any).mcpTier = resolvedTier;
     return next();
   }
 
@@ -120,13 +122,15 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
     const { rows: userRows } = await pool.query(
       `SELECT tier FROM users WHERE id = $1`, [rows[0].user_id]
     );
-    if (!meetsMinimumTier((userRows[0]?.tier || 'observer') as CanonicalTier | LegacyTier, 'alignment')) {
-      return res.status(403).json({ error: 'MCP Server requires Alignment or higher plan.' });
+    const resolvedTier = uiTierFromCanonical((userRows[0]?.tier || 'observer') as CanonicalTier | LegacyTier);
+    if (!meetsMinimumTier(resolvedTier, MCP_BASE_TIER)) {
+      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan.' });
     }
 
     const scopes: string[] = typeof rows[0].scopes === 'string' ? JSON.parse(rows[0].scopes) : rows[0].scopes;
     (req as any).mcpUserId = rows[0].user_id;
     (req as any).mcpScopes = scopes;
+    (req as any).mcpTier = resolvedTier;
 
     // Look up default workspace for OAuth user (auto-create if missing)
     const { rows: wsRows } = await pool.query(
@@ -153,11 +157,13 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
       return res.status(401).json({ error: 'User not found for JWT' });
     }
     const effectiveTier = await enforceEffectiveTier(user);
-    if (!meetsMinimumTier((effectiveTier || 'observer') as CanonicalTier | LegacyTier, 'alignment')) {
-      return res.status(403).json({ error: 'MCP Server requires Alignment or higher plan.' });
+    const resolvedTier = uiTierFromCanonical((effectiveTier || 'observer') as CanonicalTier | LegacyTier);
+    if (!meetsMinimumTier(resolvedTier, MCP_BASE_TIER)) {
+      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan.' });
     }
     (req as any).mcpUserId = user.id;
     (req as any).mcpScopes = ['read:audits', 'write:audits', 'read:analytics', 'read:competitors'];
+    (req as any).mcpTier = resolvedTier;
     const { rows: wsRows } = await pool.query(
       `SELECT w.id FROM workspaces w
        JOIN workspace_members wm ON wm.workspace_id = w.id
@@ -186,6 +192,29 @@ interface MCPTool {
   description: string;
   inputSchema: Record<string, unknown>;
   requiredScope: string;
+}
+
+const MCP_BASE_TIER: CanonicalTier = 'starter';
+
+const TOOL_MIN_TIERS: Record<string, CanonicalTier> = {
+  run_audit: 'starter',
+  list_audits: 'alignment',
+  get_audit: 'alignment',
+  get_analytics: 'alignment',
+  get_evidence: 'alignment',
+  get_usage: 'alignment',
+  run_citation_test: 'signal',
+  list_competitors: 'signal',
+  validate_queries_evidence: 'signal',
+  run_page_validation: 'scorefix',
+};
+
+function getToolMinTier(toolName: string): CanonicalTier {
+  return TOOL_MIN_TIERS[toolName] || 'signal';
+}
+
+function canAccessTool(toolName: string, tier: CanonicalTier): boolean {
+  return meetsMinimumTier(tier, getToolMinTier(toolName));
 }
 
 const TOOLS: MCPTool[] = [
@@ -644,9 +673,15 @@ router.get('/', (_req: Request, res: Response) => {
 
 router.get('/tools', (_req: Request, res: Response) => {
   const scopes: string[] = ((_req as any).mcpScopes) || [];
-  const available = TOOLS.filter((t) => scopes.includes(t.requiredScope));
+  const tier: CanonicalTier = ((_req as any).mcpTier || 'observer') as CanonicalTier;
+  const available = TOOLS.filter(
+    (t) => scopes.includes(t.requiredScope) && canAccessTool(t.name, tier),
+  );
   res.json({
-    tools: available.map(({ requiredScope, ...t }) => t),
+    tools: available.map(({ requiredScope, ...t }) => ({
+      ...t,
+      min_tier: getToolMinTier(t.name),
+    })),
   });
 });
 
@@ -665,6 +700,15 @@ router.post('/call', async (req: Request, res: Response) => {
     const scopes: string[] = ((req as any).mcpScopes) || [];
     if (!scopes.includes(tool.requiredScope)) {
       return res.status(403).json({ error: `Missing scope: ${tool.requiredScope}` });
+    }
+
+    const tier: CanonicalTier = ((req as any).mcpTier || 'observer') as CanonicalTier;
+    const requiredTier = getToolMinTier(tool.name);
+    if (!canAccessTool(tool.name, tier)) {
+      return res.status(403).json({
+        error: `This tool requires ${requiredTier} tier or higher.`,
+        requiredTier,
+      });
     }
 
     const executor = executors[name];

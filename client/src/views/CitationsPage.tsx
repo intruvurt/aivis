@@ -188,15 +188,39 @@ export default function CitationsPage() {
   }, [isAuthenticated, navigate]);
 
   const userTier = (user?.tier as any) || 'observer';
-  const hasAccess = meetsMinimumTier(userTier, 'alignment');
+  const hasAccess = meetsMinimumTier(userTier, 'starter');
   const hasSignal = meetsMinimumTier(userTier, 'signal');
 
   /* URL input state - defaults to latest audited URL if available */
   const defaultUrl = latestResult?.url || '';
   const [urlInput, setUrlInput] = useState(defaultUrl);
   const [activeUrl, setActiveUrl] = useState(defaultUrl);
+  const [brandSeed, setBrandSeed] = useState('');
   const [activeTab, setActiveTab] = useState<CitationTab>('engine');
   const engineRef = useRef<HTMLDivElement>(null);
+
+  const activeHost = React.useMemo(() => {
+    if (!activeUrl) return '';
+    try {
+      return new URL(activeUrl).hostname.replace(/^www\./i, '');
+    } catch {
+      return '';
+    }
+  }, [activeUrl]);
+
+  const brandOrHost = (brandSeed.trim() || activeHost || 'your brand').trim();
+
+  const suggestedQueries = React.useMemo(
+    () => [
+      `${brandOrHost} alternatives for teams`,
+      `best tools like ${brandOrHost}`,
+      `${brandOrHost} pricing and features`,
+      `is ${brandOrHost} reliable for enterprises`,
+      `${brandOrHost} vs competitors comparison`,
+      `who should use ${brandOrHost}`,
+    ],
+    [brandOrHost]
+  );
 
   const handleUrlSubmit = useCallback(
     (e?: React.FormEvent) => {
@@ -222,7 +246,7 @@ export default function CitationsPage() {
   }, [defaultUrl, activeUrl]);
 
   const TABS: { id: CitationTab; label: string; icon: React.ElementType; minTier: string }[] = [
-    { id: 'engine', label: 'Citation Engine', icon: Zap, minTier: 'alignment' },
+    { id: 'engine', label: 'Citation Engine', icon: Zap, minTier: 'starter' },
     { id: 'intelligence', label: 'Intelligence', icon: BarChart3, minTier: 'alignment' },
     { id: 'entity', label: 'Entity Fingerprint', icon: Fingerprint, minTier: 'alignment' },
     { id: 'automation', label: 'Automation & Agency', icon: Users, minTier: 'signal' },
@@ -356,7 +380,7 @@ export default function CitationsPage() {
             <UpgradeWall
               feature="Citation & Authority Testing"
               description="Test whether AI platforms cite your brand and track mention quality across ChatGPT, Perplexity, and Claude."
-              requiredTier="alignment"
+              requiredTier="starter"
               icon={<Quote className="w-12 h-12 text-white/80" />}
               featurePreview={[
                 'Live query testing across ChatGPT, Perplexity, Claude, and Gemini',
@@ -392,7 +416,7 @@ export default function CitationsPage() {
                     {tab.label}
                     {locked && (
                       <span className="text-[9px] uppercase tracking-wider text-white/25 ml-1">
-                        Signal+
+                        {String(tab.minTier)}+
                       </span>
                     )}
                   </button>
@@ -415,6 +439,38 @@ export default function CitationsPage() {
               >
                 Change
               </button>
+            </div>
+
+            <div className="mt-3 rounded-xl border border-white/8 bg-charcoal-deep/60 p-4">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+                <div className="flex-1">
+                  <label className="text-xs uppercase tracking-wide text-white/45">
+                    Brand query seed
+                  </label>
+                  <input
+                    type="text"
+                    value={brandSeed}
+                    onChange={(e) => setBrandSeed(e.target.value)}
+                    placeholder={activeHost || 'Your brand name'}
+                    className="mt-1 w-full rounded-lg border border-white/12 bg-charcoal px-3 py-2 text-sm text-white placeholder:text-white/35"
+                  />
+                </div>
+                <div className="text-[11px] text-white/45 lg:max-w-sm">
+                  Query packs are generated from URL structure and this brand seed so citations are
+                  verified against realistic buyer prompts.
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {suggestedQueries.map((query) => (
+                  <span
+                    key={query}
+                    className="rounded-full border border-white/12 bg-charcoal px-3 py-1 text-[11px] text-white/75"
+                    title={query}
+                  >
+                    {query}
+                  </span>
+                ))}
+              </div>
             </div>
 
             {/* ── Tab: Citation Engine ──────────────────────────────────── */}

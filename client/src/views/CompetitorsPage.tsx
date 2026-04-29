@@ -6,7 +6,7 @@ import CompetitorManager from '../components/CompetitorManager';
 import CompetitorComparison from '../components/CompetitorComparison';
 import UpgradeWall from '../components/UpgradeWall';
 import { meetsMinimumTier } from '@shared/types';
-import { ArrowRight, ChevronDown, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronDown, Globe, Sparkles } from 'lucide-react';
 import { CompetitorRadarIcon } from '../components/icons';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { API_URL } from '../config';

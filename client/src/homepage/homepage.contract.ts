@@ -68,7 +68,7 @@ export const SCORE_RANGE = { min: 0, max: 100 } as const;
 
 export const META = {
     title: 'AI Visibility Audit & Citation Tracking | AiVIS',
-    description: `${CITE_LEDGER_DEFINITION} ${BRAG.expansion} powers AiVIS audits for ChatGPT, Perplexity, Google AI Overviews, and Claude. Enter a URL and get a real score backed by on-page evidence, not assumptions.`,
+    description: `AiVIS is an evidence-backed AI visibility engine that audits whether answer systems can read, trust, and cite your website. ${CITE_LEDGER_DEFINITION} ${BRAG.expansion} powers audits for ChatGPT, Perplexity, Google AI Overviews, and Claude.`,
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim — enforced at build time.
     keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis`,
     author: BRAND.name,
@@ -115,7 +115,7 @@ export const HERO = {
         'Score your citation readiness with traceable proof.',
     ] as const,
     subHeadline:
-        'AiVIS audits the structural signals AI answer engines rely on to decide what gets cited and what gets ignored.',
+        'AiVIS is an evidence-backed AI visibility engine that audits what answer engines can cite from your website.',
     description:
         'Every score is tied to CITE LEDGER evidence and BRAG identifiers from your live page.',
     ctaText: 'Run your free audit',

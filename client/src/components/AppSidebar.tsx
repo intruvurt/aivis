@@ -107,6 +107,11 @@ function NavSection({
             key={item.to}
             to={locked ? '#' : item.to}
             end={item.to === '/app'}
+            title={
+              locked
+                ? `${t(item.labelKey)} (requires ${item.minTier ? formatTierGateLabel(item.minTier) : 'higher tier'})`
+                : t(item.labelKey)
+            }
             onClick={(e) => {
               if (locked) {
                 e.preventDefault();

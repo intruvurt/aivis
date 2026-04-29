@@ -43,6 +43,26 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
   const displayName = getDisplayName(user);
   const initials = getIdentityInitials(user);
   const resolvedTheme = useResolvedTheme();
+  const [themeAnnouncement, setThemeAnnouncement] = useState('');
+  const lastThemeRef = useRef<'light' | 'dark'>(resolvedTheme);
+
+  useEffect(() => {
+    if (lastThemeRef.current !== resolvedTheme) {
+      setThemeAnnouncement(resolvedTheme === 'dark' ? 'Dark theme enabled' : 'Light theme enabled');
+      lastThemeRef.current = resolvedTheme;
+    }
+  }, [resolvedTheme]);
+
+  const isLightTheme = resolvedTheme === 'light';
+  const iconButtonClass = isLightTheme
+    ? 'p-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-200/70 transition-colors'
+    : 'p-2 rounded-xl text-[color:var(--text-muted)] hover:text-[color:var(--text)] hover:bg-[rgba(17,24,20,0.92)] transition-colors';
+  const logoutButtonClass = isLightTheme
+    ? 'p-2 rounded-xl text-slate-600 hover:text-red-700 hover:bg-slate-200/70 transition-colors'
+    : 'p-2 rounded-xl text-[color:var(--text-muted)] hover:text-[#ff8a7a] hover:bg-[rgba(17,24,20,0.92)] transition-colors';
+  const userButtonClass = isLightTheme
+    ? 'flex items-center gap-2 p-1.5 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-200/70 transition-colors'
+    : 'flex items-center gap-2 p-1.5 rounded-xl text-[color:var(--text-dim)] hover:text-[color:var(--text)] hover:bg-[rgba(17,24,20,0.92)] transition-colors';
 
   // ─── audits for global search ────────────────────────────────────
   const [audits, setAudits] = useState<
@@ -139,6 +159,10 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
       role="banner"
       aria-label="App toolbar"
     >
+      <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {themeAnnouncement}
+      </span>
+
       {/* Left - hamburger (mobile) + search */}
       <div className="flex items-center gap-3 min-w-0 flex-1">
         {/* Mobile menu button */}
@@ -243,10 +267,10 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
         <button
           type="button"
           onClick={toggleTheme}
-          className="p-2 rounded-xl text-[color:var(--text-muted)] hover:text-[color:var(--text)] hover:bg-[rgba(17,24,20,0.92)] transition-colors"
+          className={iconButtonClass}
           title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-pressed={resolvedTheme === 'dark'}
+          aria-pressed={resolvedTheme === 'dark' ? 'true' : 'false'}
         >
           {resolvedTheme === 'dark' ? (
             <Sun className="w-4 h-4" aria-hidden="true" />
@@ -258,7 +282,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
         {/* Documentation */}
         <Link
           to="/app/api-docs"
-          className="p-2 rounded-xl text-[color:var(--text-muted)] hover:text-[color:var(--text)] hover:bg-[rgba(17,24,20,0.92)] transition-colors"
+          className={iconButtonClass}
           title={t('topbar.documentation', 'Documentation')}
           aria-label={t('topbar.documentation', 'Documentation')}
         >
@@ -268,7 +292,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
         {/* Notifications */}
         <Link
           to="/app/notifications"
-          className="relative p-2 rounded-xl text-[color:var(--text-muted)] hover:text-[color:var(--text)] hover:bg-[rgba(17,24,20,0.92)] transition-colors"
+          className={`relative ${iconButtonClass}`}
           aria-label={
             unreadCount > 0
               ? t('topbar.notificationsUnread', 'Notifications ({{count}} unread)', {
@@ -289,8 +313,9 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
         {/* User */}
         <Link
           to="/app/settings"
-          className="flex items-center gap-2 p-1.5 rounded-xl text-[color:var(--text-dim)] hover:text-[color:var(--text)] hover:bg-[rgba(17,24,20,0.92)] transition-colors"
+          className={userButtonClass}
           aria-label={t('settings.title', 'User settings')}
+          title={t('settings.title', 'User settings')}
         >
           <div className="w-8 h-8 rounded-xl bg-[rgba(17,24,20,0.96)] border border-[color:var(--border)] flex items-center justify-center text-[11px] font-bold text-[color:var(--text)]">
             {avatarUrl ? (
@@ -314,7 +339,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
             logout();
             navigate('/');
           }}
-          className="p-2 rounded-xl text-[color:var(--text-muted)] hover:text-[#ff8a7a] hover:bg-[rgba(17,24,20,0.92)] transition-colors"
+          className={logoutButtonClass}
           title={t('topbar.signOut', 'Sign out')}
           aria-label={t('topbar.signOut', 'Sign out')}
         >

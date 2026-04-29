@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useRef, useCallback, useEffect, useId } from 'react';
 import { useSwipeGesture } from '../hooks/useSwipeGesture';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
@@ -165,6 +165,14 @@ const sections = [
 
 type SectionId = (typeof sections)[number]['id'];
 
+const SECTION_TOOLTIPS: Record<SectionId, string> = {
+  profile: 'Identity, avatar, timezone, and account details',
+  usage: 'Plan limits, milestones, and operational usage data',
+  appearance: 'Theme, fonts, and visual interface preferences',
+  privacy: 'Data retention, exports, and consent controls',
+  advanced: 'Operator tools, integrations, and power-user actions',
+};
+
 const MAX_PROFILE_IMAGE_BYTES = 400 * 1024;
 
 /* ================================================================== */
@@ -206,6 +214,7 @@ const SettingsPage: React.FC = () => {
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
   const [analyticsConsent, setAnalyticsConsent] = useState<boolean>(hasConsent());
+  const themePickerLabelId = useId();
   const [clearAvatar, setClearAvatar] = useState(false);
   const [clearOrgLogo, setClearOrgLogo] = useState(false);
 
@@ -761,7 +770,11 @@ const SettingsPage: React.FC = () => {
                 return (
                   <button
                     key={section.id}
+                    type="button"
                     onClick={() => setActiveSection(section.id)}
+                    title={SECTION_TOOLTIPS[section.id]}
+                    aria-current={active ? 'page' : undefined}
+                    aria-label={`${section.label}. ${SECTION_TOOLTIPS[section.id]}`}
                     className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-200 text-left text-sm ${
                       active
                         ? 'border border-orange-300/30 bg-orange-400/10 text-white font-semibold'
@@ -779,12 +792,14 @@ const SettingsPage: React.FC = () => {
             <div className="mt-5 space-y-1 border-t border-white/10 pt-5">
               <Link
                 to="/app/profile"
+                title="Profile Home: account identity and profile settings"
                 className="w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm text-white/70 transition-colors hover:bg-white/[0.04] hover:text-white"
               >
                 <User className="w-4 h-4" /> Profile Home
               </Link>
               <Link
                 to="/app/billing"
+                title="Billing: plan, payment methods, and invoices"
                 className="w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm text-white/70 transition-colors hover:bg-white/[0.04] hover:text-white"
               >
                 <CreditCard className="w-4 h-4" /> Billing
@@ -1347,7 +1362,7 @@ const SettingsPage: React.FC = () => {
               {/* Theme picker */}
               <div className="mb-6">
                 <label
-                  id="theme-picker-label"
+                  id={themePickerLabelId}
                   className="block text-sm font-medium text-white/80 mb-3"
                 >
                   Theme
@@ -1355,7 +1370,7 @@ const SettingsPage: React.FC = () => {
                 <div
                   className="grid grid-cols-1 sm:grid-cols-3 gap-3"
                   role="radiogroup"
-                  aria-labelledby="theme-picker-label"
+                  aria-labelledby={themePickerLabelId}
                 >
                   {(
                     [
@@ -1376,17 +1391,53 @@ const SettingsPage: React.FC = () => {
                   ).map((t) => {
                     const Icon = t.icon;
                     const active = s.theme === t.value;
+                    const themeOrder = ['light', 'dark', 'system'] as const;
+                    const currentIndex = themeOrder.indexOf(t.value);
+
+                    const selectThemeAtIndex = (nextIndex: number) => {
+                      const wrapped = (nextIndex + themeOrder.length) % themeOrder.length;
+                      const nextTheme = themeOrder[wrapped];
+                      s.setTheme(nextTheme);
+                      notifySaved();
+                      const target = document.querySelector<HTMLButtonElement>(
+                        `[data-theme-option="${nextTheme}"]`
+                      );
+                      target?.focus();
+                    };
+
                     return (
                       <button
                         key={t.value}
                         type="button"
+                        data-theme-option={t.value}
                         onClick={() => {
                           s.setTheme(t.value);
                           notifySaved();
                         }}
+                        onKeyDown={(event) => {
+                          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+                            event.preventDefault();
+                            selectThemeAtIndex(currentIndex + 1);
+                          } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+                            event.preventDefault();
+                            selectThemeAtIndex(currentIndex - 1);
+                          } else if (event.key === 'Home') {
+                            event.preventDefault();
+                            selectThemeAtIndex(0);
+                          } else if (event.key === 'End') {
+                            event.preventDefault();
+                            selectThemeAtIndex(themeOrder.length - 1);
+                          }
+                        }}
                         role="radio"
-                        aria-checked={active}
+                        aria-checked={active ? 'true' : 'false'}
                         aria-label={`${t.label} theme`}
+                        tabIndex={active ? 0 : -1}
+                        title={
+                          t.value === 'system'
+                            ? 'Match your operating system appearance preference'
+                            : `Use ${t.label.toLowerCase()} mode`
+                        }
                         className={`relative flex flex-col items-center gap-2 p-5 rounded-xl border-2 transition-all duration-200 ${
                           active
                             ? 'border-white/12 bg-gradient-to-b from-white/28 to-white/15 ring-1 ring-white/35/30 shadow-md shadow-white/20'

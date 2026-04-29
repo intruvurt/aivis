@@ -2278,7 +2278,7 @@ export default function ReportsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-full overflow-x-clip space-y-6">
       {/* Page heading + controls */}
       <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
@@ -2925,8 +2925,8 @@ export default function ReportsPage() {
                           Strict rubric gate delta
                         </p>
                       </div>
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-xs">
+                      <div className="max-w-full overflow-x-auto">
+                        <table className="min-w-[640px] w-full text-xs">
                           <thead>
                             <tr className="border-b border-white/5">
                               <th className="text-left px-4 py-3 text-white/40 font-medium">

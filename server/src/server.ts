@@ -409,7 +409,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
         );
         res.setHeader(
           "Access-Control-Allow-Headers",
-          "Content-Type, Authorization, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma",
+          "Content-Type, Authorization, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma",
         );
         res.setHeader("Access-Control-Max-Age", "86400");
         return res.status(204).end();
@@ -1635,6 +1635,7 @@ app.use(
     allowedHeaders: [
       "Content-Type",
       "Authorization",
+      "X-Admin-Key",
       "X-Requested-With",
       "X-Request-Id",
       "X-Workspace-Id",
@@ -1664,7 +1665,7 @@ app.options("/api/auth/(.*)", (req, res) => {
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma",
+      "Content-Type, Authorization, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma",
     );
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
     res.setHeader("Access-Control-Max-Age", "86400");

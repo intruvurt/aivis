@@ -1,8 +1,10 @@
 import { defineConfig } from "cypress";
 
+const baseUrl = process.env.CYPRESS_BASE_URL || "http://127.0.0.1:4173";
+
 export default defineConfig({
   e2e: {
-    baseUrl: "https://aivis.biz",
+    baseUrl,
     supportFile: "cypress/support/e2e.ts", // or false
     specPattern: "cypress/e2e/**/*.cy.ts",
     setupNodeEvents(on, config) {

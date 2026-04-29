@@ -574,7 +574,7 @@ export default function AuthPage() {
           <div
             className={`rounded-3xl p-8 ${
               isLightTheme
-                ? 'border border-slate-300/70 bg-[linear-gradient(165deg,rgba(24,24,27,0.94),rgba(15,23,42,0.94))] shadow-[0_20px_44px_rgba(15,23,42,0.16)]'
+                ? 'border border-slate-300/70 bg-[linear-gradient(165deg,rgba(255,255,255,0.98),rgba(248,250,252,0.96))] shadow-[0_20px_44px_rgba(15,23,42,0.12)]'
                 : 'border border-white/[0.10] bg-[linear-gradient(165deg,rgba(28,18,18,0.96),rgba(18,12,12,0.98))] shadow-[0_30px_70px_rgba(0,0,0,0.42)]'
             }`}
           >
@@ -599,16 +599,16 @@ export default function AuthPage() {
             </div>
 
             {error && (
-              <div className="mb-4 p-3 rounded-lg card-charcoal flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-white/80 flex-shrink-0" />
-                <p className="text-white/80 text-sm">{error}</p>
+              <div className={`mb-4 p-3 rounded-lg flex items-center gap-2 ${isLightTheme ? 'bg-red-50 border border-red-200' : 'card-charcoal'}`}>
+                <AlertCircle className={`w-4 h-4 flex-shrink-0 ${isLightTheme ? 'text-red-600' : 'text-white/80'}`} />
+                <p className={`text-sm ${isLightTheme ? 'text-red-800' : 'text-white/80'}`}>{error}</p>
               </div>
             )}
             {success && (
-              <div className="mb-4 p-3 rounded-lg card-charcoal/30">
+              <div className={`mb-4 p-3 rounded-lg ${isLightTheme ? 'bg-emerald-50' : 'card-charcoal/30'}`}>
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-white/80 flex-shrink-0" />
-                  <p className="text-white/80 text-sm">{success}</p>
+                  <CheckCircle className={`w-4 h-4 flex-shrink-0 ${isLightTheme ? 'text-emerald-600' : 'text-white/80'}`} />
+                  <p className={`text-sm ${isLightTheme ? 'text-emerald-800' : 'text-white/80'}`}>{success}</p>
                 </div>
 
                 {showResend && email && (
@@ -616,7 +616,7 @@ export default function AuthPage() {
                     type="button"
                     onClick={handleResendVerification}
                     disabled={resendLoading || resendCooldown > 0}
-                    className="mt-2 ml-6 text-xs text-white/75 hover:text-white disabled:text-white/35 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5"
+                    className={`mt-2 ml-6 text-xs flex items-center gap-1.5 transition-colors disabled:cursor-not-allowed ${isLightTheme ? 'text-emerald-700 hover:text-emerald-800 disabled:text-emerald-400' : 'text-white/75 hover:text-white disabled:text-white/35'}`}
                   >
                     {resendLoading ? (
                       <Loader2 className="w-3 h-3 animate-spin" />
@@ -860,8 +860,8 @@ export default function AuthPage() {
                   />
                 </div>
 
-                <div className="space-y-3 rounded-xl border border-white/10 bg-charcoal-light/60 p-4">
-                  <label className="flex items-start gap-3 text-sm text-black/85">
+                <div className={`space-y-3 rounded-xl border p-4 ${isLightTheme ? 'border-slate-300/70 bg-slate-100/40' : 'border-white/10 bg-charcoal-light/60'}`}>
+                  <label className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-800' : 'text-black/85'}`}>
                     <input
                       name="termsAccepted"
                       type="checkbox"
@@ -872,13 +872,13 @@ export default function AuthPage() {
                     />
                     <span>
                       I agree to the{' '}
-                      <Link to="/terms" className="underline underline-offset-2 text-white">
+                      <Link to="/terms" className={`underline underline-offset-2 ${isLightTheme ? 'text-emerald-700 hover:text-emerald-800' : 'text-white'}`}>
                         Terms of Service
                       </Link>
                       .
                     </span>
                   </label>
-                  <label className="flex items-start gap-3 text-sm text-black/85">
+                  <label className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-800' : 'text-black/85'}`}>
                     <input
                       name="privacyAccepted"
                       type="checkbox"
@@ -889,13 +889,13 @@ export default function AuthPage() {
                     />
                     <span>
                       I agree to the{' '}
-                      <Link to="/privacy" className="underline underline-offset-2 text-white">
+                      <Link to="/privacy" className={`underline underline-offset-2 ${isLightTheme ? 'text-emerald-700 hover:text-emerald-800' : 'text-white'}`}>
                         Privacy Policy
                       </Link>
                       .
                     </span>
                   </label>
-                  <label className="flex items-start gap-3 text-sm text-black/75">
+                  <label className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-700' : 'text-black/75'}`}>
                     <input
                       name="marketingOptIn"
                       type="checkbox"
@@ -991,7 +991,7 @@ export default function AuthPage() {
               </form>
             )}
 
-            <div className="mt-6 pt-6 border-t border-white/10/70">
+            <div className={`mt-6 pt-6 border-t ${isLightTheme ? 'border-slate-300/70' : 'border-white/10/70'}`}>
               {mode === 'signin' && (
                 <div className="space-y-3 text-center">
                   <button
@@ -1000,7 +1000,7 @@ export default function AuthPage() {
                       setError(null);
                       setSuccess(null);
                     }}
-                    className="inline-flex min-h-10 items-center justify-center rounded-full border border-white/10 bg-charcoal-light/35 px-4 py-2.5 text-sm text-white/70 transition-colors hover:text-white"
+                    className={`inline-flex min-h-10 items-center justify-center rounded-full border px-4 py-2.5 text-sm transition-colors ${isLightTheme ? 'border-slate-300 bg-slate-100 text-slate-700 hover:text-slate-900' : 'border-white/10 bg-charcoal-light/35 text-white/70 hover:text-white'}`}
                     type="button"
                   >
                     {t('auth.noAccount', "Don't have an account?")}{' '}
@@ -1013,7 +1013,7 @@ export default function AuthPage() {
                       setError(null);
                       setSuccess(null);
                     }}
-                    className="inline-flex min-h-10 items-center justify-center rounded-full border border-white/10 bg-charcoal-light/35 px-4 py-2.5 text-sm text-white/75 transition-colors hover:text-[rgba(255,255,255,0.28)]"
+                    className={`inline-flex min-h-10 items-center justify-center rounded-full border px-4 py-2.5 text-sm transition-colors ${isLightTheme ? 'border-slate-300 bg-slate-100 text-slate-600 hover:text-slate-800' : 'border-white/10 bg-charcoal-light/35 text-white/75 hover:text-[rgba(255,255,255,0.28)]'}`}
                     type="button"
                   >
                     {t('auth.forgotPassword', 'Forgot password?')}
@@ -1026,7 +1026,7 @@ export default function AuthPage() {
                         type="button"
                         onClick={handleResendVerification}
                         disabled={resendLoading || resendCooldown > 0}
-                        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-white/10 bg-charcoal-light/35 px-4 py-2.5 text-sm text-white/75 transition-colors hover:text-[rgba(255,255,255,0.28)] disabled:cursor-not-allowed disabled:text-white/75"
+                        className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border px-4 py-2.5 text-sm transition-colors disabled:cursor-not-allowed ${isLightTheme ? 'border-slate-300 bg-slate-100 text-slate-600 hover:text-slate-800 disabled:text-slate-400' : 'border-white/10 bg-charcoal-light/35 text-white/75 hover:text-[rgba(255,255,255,0.28)] disabled:text-white/75'}`}
                       >
                         {resendLoading ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1049,7 +1049,7 @@ export default function AuthPage() {
                     setError(null);
                     setSuccess(null);
                   }}
-                  className="w-full text-center text-white/70 hover:text-white text-sm transition-colors"
+                  className={`w-full text-center text-sm transition-colors ${isLightTheme ? 'text-slate-600 hover:text-slate-900' : 'text-white/70 hover:text-white'}`}
                   type="button"
                 >
                   {t('auth.haveAccount', 'Already have an account?')}{' '}
@@ -1064,7 +1064,7 @@ export default function AuthPage() {
                     setError(null);
                     setSuccess(null);
                   }}
-                  className="w-full text-center text-white/70 hover:text-white text-sm transition-colors"
+                  className={`w-full text-center text-sm transition-colors ${isLightTheme ? 'text-slate-600 hover:text-slate-900' : 'text-white/70 hover:text-white'}`}
                   type="button"
                 >
                   {t('auth.backTo', 'Back to')}{' '}

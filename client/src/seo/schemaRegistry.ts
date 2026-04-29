@@ -18,6 +18,12 @@
  * - LLM crawlers see stable entity hierarchy per-page
  */
 
+import {
+  ORGANIZATION_ID,
+  SOFTWARE_APPLICATION_ID,
+  WEBSITE_ID,
+} from '../lib/seoSchema';
+
 export const BASE_URL = 'https://aivis.biz';
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -25,10 +31,10 @@ export const BASE_URL = 'https://aivis.biz';
 // ─────────────────────────────────────────────────────────────────────────
 
 const SHARED_IDS = {
-  org: 'https://aivis.biz/#org',
+  org: ORGANIZATION_ID,
   founder: 'https://aivis.biz/#founder',
-  website: 'https://aivis.biz/#website',
-  app: 'https://aivis.biz/#app',
+  website: WEBSITE_ID,
+  app: SOFTWARE_APPLICATION_ID,
   method: 'https://aivis.biz/#method',
   terms: 'https://aivis.biz/#terms',
   dataset: 'https://aivis.biz/#dataset',

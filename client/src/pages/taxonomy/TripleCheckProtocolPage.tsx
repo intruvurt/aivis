@@ -1,28 +1,27 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { CheckSquare, ArrowRight, Database, Shield, Eye } from "lucide-react";
-import { usePageMeta } from "../../hooks/usePageMeta";
-import PublicPageFrame from "../../components/PublicPageFrame";
-import { buildWebPageSchema, buildBreadcrumbSchema } from "../../lib/seoSchema";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { CheckSquare, ArrowRight, Database, Shield, Eye } from 'lucide-react';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import PublicPageFrame from '../../components/PublicPageFrame';
+import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function TripleCheckProtocolPage() {
   usePageMeta({
-    title: "Triple-Check Protocol — Multi-Model Verification",
+    title: 'Triple-Check Protocol — Multi-Model Verification',
     description:
-      "The Triple-Check Protocol runs three independent AI models in sequence: deep analysis, peer critique, and validation gate. No evidence means no score.",
-    path: "/methodology/triple-check-protocol",
+      'The Triple-Check Protocol runs three independent AI models in sequence: deep analysis, peer critique, and validation gate. No evidence means no score.',
+    path: '/methodology/triple-check-protocol',
     structuredData: [
       buildWebPageSchema({
-        name: "Triple-Check Protocol — Multi-Model Verification",
+        name: 'Triple-Check Protocol — Multi-Model Verification',
         description:
           "The Triple-Check Protocol runs three independent AI models in sequence to ensure no single model's bias determines the audit outcome.",
-        path: "/methodology/triple-check-protocol",
+        path: '/methodology/triple-check-protocol',
       }),
       buildBreadcrumbSchema([
-        { name: "Home", path: "/" },
-        { name: "About AiVIS", path: "/about-aivis" },
-        { name: "Methodology", path: "/methodology" },
-        { name: "Triple-Check Protocol", path: "/methodology/triple-check-protocol" },
+        { name: 'Home', path: '/' },
+        { name: 'Methodology', path: '/methodology' },
+        { name: 'Triple-Check Protocol', path: '/methodology/triple-check-protocol' },
       ]),
     ],
   });
@@ -30,36 +29,36 @@ export default function TripleCheckProtocolPage() {
   const stages = [
     {
       num: 1,
-      title: "Deep Analysis",
-      model: "Primary model (GPT-5 Mini for Signal tier)",
-      color: "text-blue-400",
-      borderColor: "border-blue-500/20",
-      bgColor: "bg-blue-500/[0.03]",
+      title: 'Deep Analysis',
+      model: 'Primary model (GPT-5 Mini for Signal tier)',
+      color: 'text-blue-400',
+      borderColor: 'border-blue-500/20',
+      bgColor: 'bg-blue-500/[0.03]',
       description:
-        "The primary model performs a full structural extraction and scoring pass. It evaluates content depth, schema markup, AI readability, technical SEO, and authority signals. Output is a complete analysis with 8–12 evidence-backed recommendations.",
-      output: "Full analysis JSON with scores, recommendations, and BRAG IDs.",
+        'The primary model performs a full structural extraction and scoring pass. It evaluates content depth, schema markup, AI readability, technical SEO, and authority signals. Output is a complete analysis with 8–12 evidence-backed recommendations.',
+      output: 'Full analysis JSON with scores, recommendations, and BRAG IDs.',
     },
     {
       num: 2,
-      title: "Peer Critique",
-      model: "Secondary model (Claude Sonnet for Signal tier)",
-      color: "text-orange-400",
-      borderColor: "border-orange-500/20",
-      bgColor: "bg-orange-500/[0.03]",
+      title: 'Peer Critique',
+      model: 'Secondary model (Claude Sonnet for Signal tier)',
+      color: 'text-orange-400',
+      borderColor: 'border-orange-500/20',
+      bgColor: 'bg-orange-500/[0.03]',
       description:
-        "A second, independent model reviews the primary analysis. It may adjust the overall score by −15 to +10 points and add supplementary recommendations. The critique operates on the primary output — it does not re-scrape the page.",
-      output: "Score adjustment (−15 to +10), extra recommendations, critique rationale.",
+        'A second, independent model reviews the primary analysis. It may adjust the overall score by −15 to +10 points and add supplementary recommendations. The critique operates on the primary output — it does not re-scrape the page.',
+      output: 'Score adjustment (−15 to +10), extra recommendations, critique rationale.',
     },
     {
       num: 3,
-      title: "Validation Gate",
-      model: "Tertiary model (Grok for Signal tier)",
-      color: "text-green-400",
-      borderColor: "border-green-500/20",
-      bgColor: "bg-green-500/[0.03]",
+      title: 'Validation Gate',
+      model: 'Tertiary model (Grok for Signal tier)',
+      color: 'text-green-400',
+      borderColor: 'border-green-500/20',
+      bgColor: 'bg-green-500/[0.03]',
       description:
         "A third model acts as the final arbiter. It confirms or overrides the adjusted score from the peer critique. If the validation gate disagrees, its score takes precedence. This prevents any single model's bias from determining the final output.",
-      output: "Final confirmed score and override flag.",
+      output: 'Final confirmed score and override flag.',
     },
   ];
 
@@ -107,9 +106,10 @@ export default function TripleCheckProtocolPage() {
       <section className="mb-10">
         <h2 className="text-xl font-bold text-white mb-4">Tier Availability</h2>
         <p className="text-slate-300 text-sm leading-relaxed">
-          The full Triple-Check Protocol (all three stages) is exclusive to the Signal tier. Observer
-          and Starter tiers use a single-model pass. Alignment uses a single-model pass with
-          enhanced prompts. All tiers record findings in the Cite Ledger regardless of model count.
+          The full Triple-Check Protocol (all three stages) is exclusive to the Signal tier.
+          Observer and Starter tiers use a single-model pass. Alignment uses a single-model pass
+          with enhanced prompts. All tiers record findings in the Cite Ledger regardless of model
+          count.
         </p>
       </section>
 
@@ -121,7 +121,9 @@ export default function TripleCheckProtocolPage() {
         >
           <Database className="w-5 h-5 text-cyan-400" />
           <div>
-            <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">Cite Ledger</div>
+            <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">
+              Cite Ledger
+            </div>
             <div className="text-xs text-slate-500">How evidence is recorded</div>
           </div>
           <ArrowRight className="w-4 h-4 text-slate-600 ml-auto" />
@@ -132,7 +134,9 @@ export default function TripleCheckProtocolPage() {
         >
           <Shield className="w-5 h-5 text-orange-400" />
           <div>
-            <div className="text-sm font-semibold text-white group-hover:text-orange-300 transition-colors">BRAG Evidence Trails</div>
+            <div className="text-sm font-semibold text-white group-hover:text-orange-300 transition-colors">
+              BRAG Evidence Trails
+            </div>
             <div className="text-xs text-slate-500">How findings are identified</div>
           </div>
           <ArrowRight className="w-4 h-4 text-slate-600 ml-auto" />

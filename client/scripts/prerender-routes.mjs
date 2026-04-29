@@ -199,15 +199,45 @@ if (!fs.existsSync(indexPath)) {
 const baseHtml = fs.readFileSync(indexPath, 'utf8');
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
+function loadPublicFooterLinkConfig() {
+  const footerLinksPath = path.resolve(process.cwd(), 'src', 'data', 'publicFooterLinks.json');
+  const fallback = {
+    prerenderLinks: [
+      { label: 'Privacy Policy', to: 'https://aivis.biz/privacy' },
+      { label: 'Terms of Service', to: 'https://aivis.biz/terms' },
+      { label: 'About', to: 'https://aivis.biz/about' },
+      { label: 'Disclosures', to: 'https://aivis.biz/disclosures' },
+    ],
+  };
+
+  try {
+    if (!fs.existsSync(footerLinksPath)) return fallback;
+    const raw = fs.readFileSync(footerLinksPath, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed.prerenderLinks) || parsed.prerenderLinks.length === 0) {
+      return fallback;
+    }
+    return parsed;
+  } catch (err) {
+    console.warn('[prerender] Warning: failed to load publicFooterLinks.json:', err.message);
+    return fallback;
+  }
+}
+
+const publicFooterLinkConfig = loadPublicFooterLinkConfig();
+const prerenderFooterLinksHtml = publicFooterLinkConfig.prerenderLinks
+  .map(
+    (link, index) =>
+      `<a href="${link.to}" style="color:#1d4ed8;${index < publicFooterLinkConfig.prerenderLinks.length - 1 ? 'margin-right:16px;' : ''}">${link.label}</a>`
+  )
+  .join('\n\t\t');
+
 // ── Prerendered footer for all pages — satisfies Google OAuth branding requirements ──
 const PRERENDER_FOOTER = `<footer style="max-width:840px;margin:32px auto 0;padding:24px 20px;border-top:1px solid rgba(0,0,0,0.10);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#6b7280;font-size:13px;line-height:1.6;">
 	<p style="margin:0 0 8px;font-weight:600;color:#111827;">AiVIS — AI Visibility Audit | Evidence-Backed by CITE LEDGER</p>
 	<p style="margin:0 0 12px;">AiVIS.biz is an AI visibility and citation readiness platform that audits how AI answer engines — ChatGPT, Perplexity, Google AI Overviews, and Claude — read, interpret, and cite your website. Every finding is tied to verifiable on-page evidence through BRAG (Based-Retrieval-Auditable-Grading) evidence identifiers.</p>
 	<nav style="margin:0 0 12px;" aria-label="Footer links">
-		<a href="https://aivis.biz/privacy" style="color:#1d4ed8;margin-right:16px;">Privacy Policy</a>
-		<a href="https://aivis.biz/terms" style="color:#1d4ed8;margin-right:16px;">Terms of Service</a>
-		<a href="https://aivis.biz/about" style="color:#1d4ed8;margin-right:16px;">About</a>
-		<a href="https://aivis.biz/disclosures" style="color:#1d4ed8;margin-right:16px;">Disclosures</a>
+		${prerenderFooterLinksHtml}
 		<a href="mailto:support@aivis.biz" style="color:#1d4ed8;">Contact</a>
 	</nav>
 	<p style="margin:0;font-size:11px;color:#9ca3af;">&copy; ${new Date().getFullYear()} AiVIS.biz. All rights reserved.</p>
@@ -3661,7 +3691,92 @@ function validateCiteLedgerPresence(html, routePath) {
   };
 }
 
-const PRERENDER_SKIP = new Set(['/mcp', '/referrals', '/team', '/gsc', '/analytics', '/reports']);
+const PRERENDER_SKIP = new Set([
+  '/mcp',
+  '/referrals',
+  '/team',
+  '/gsc',
+  '/analytics',
+  '/reports',
+  '/auth',
+  '/evidence',
+  '/keywords',
+  '/competitors',
+  '/citations',
+]);
+
+function titleFromPath(pathname) {
+  const cleaned = pathname.replace(/^\//, '').replace(/\//g, ' ').replace(/-/g, ' ').trim();
+  if (!cleaned) return 'AiVIS.biz | AI Visibility Audit';
+  return `${cleaned.replace(/\b\w/g, (c) => c.toUpperCase())} | AiVIS.biz`;
+}
+
+function descriptionFromPath(pathname) {
+  const cleaned = pathname.replace(/^\//, '').replace(/\//g, ' ').replace(/-/g, ' ').trim();
+  if (!cleaned) {
+    return 'Evidence-backed AI visibility and citation readiness audits for answer engines.';
+  }
+  return `AiVIS.biz page for ${cleaned}. Evidence-backed AI visibility and citation readiness guidance.`;
+}
+
+function loadStaticPublicPathsFromApp() {
+  const appPath = path.resolve(process.cwd(), 'src', 'App.tsx');
+  if (!fs.existsSync(appPath)) return [];
+
+  const text = fs.readFileSync(appPath, 'utf8');
+  const matches = [...text.matchAll(/path=\"(\/[^\"]*)\"/g)].map((m) => m[1]);
+  const unique = [...new Set(matches)];
+
+  const blockedExact = new Set([
+    '/auth',
+    '/dashboard',
+    '/analytics',
+    '/evidence',
+    '/keywords',
+    '/competitors',
+    '/citations',
+    '/reports',
+    '/mcp',
+    '/gsc',
+    '/tools',
+    '/login',
+    '/register',
+    '/reset-auth',
+    '/reset-password',
+    '/verify-email',
+  ]);
+
+  return unique.filter((p) => {
+    if (!p || p.includes(':') || p.includes('*')) return false;
+    if (p.startsWith('/app')) return false;
+    if (blockedExact.has(p)) return false;
+    if (p.startsWith('/invite/')) return false;
+    if (p.startsWith('/audit/') || p.startsWith('/audits/')) return false;
+    if (p.startsWith('/report/') || p.startsWith('/reports/')) return false;
+    if (p.startsWith('/s/')) return false;
+    if (p.startsWith('/entity/')) return false;
+    return true;
+  });
+}
+
+const existingRoutePaths = new Set(routes.map((r) => r.path));
+const appPublicPaths = loadStaticPublicPathsFromApp();
+const supplementalRoutes = appPublicPaths.filter((p) => !existingRoutePaths.has(p));
+
+for (const path of supplementalRoutes) {
+  routes.push({
+    path,
+    title: titleFromPath(path),
+    description: descriptionFromPath(path),
+  });
+}
+
+if (supplementalRoutes.length > 0) {
+  console.log(
+    `[prerender] auto-added ${supplementalRoutes.length} missing static public route(s) from App.tsx into prerender sitemap list`
+  );
+}
+
 const htmlByRoute = new Map(); // For canonical dedup check
 let validationErrors = [];
 
@@ -3721,7 +3836,19 @@ console.log(
 // ── Sitemap auto-generation ────────────────────────────────────────────────
 // Generates sitemap.xml from the routes array so it is always in sync with
 // prerendered pages. Skips authenticated app-only routes.
-const SITEMAP_SKIP = new Set(['/mcp', '/referrals', '/team', '/gsc', '/analytics', '/reports']);
+const SITEMAP_SKIP = new Set([
+  '/mcp',
+  '/referrals',
+  '/team',
+  '/gsc',
+  '/analytics',
+  '/reports',
+  '/auth',
+  '/evidence',
+  '/keywords',
+  '/competitors',
+  '/citations',
+]);
 
 function sitemapMeta(p) {
   if (p === '/') return { priority: '1.0', changefreq: 'daily' };

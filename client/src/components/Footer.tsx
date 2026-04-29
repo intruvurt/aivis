@@ -2,41 +2,20 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Lock, Shield, ExternalLink, Mail, Globe, Zap } from 'lucide-react';
 import { CloudflareBadge } from './CloudflareBadge';
+import footerLinksData from '../data/publicFooterLinks.json';
 
-const linkGroups = [
-  {
-    title: 'Platform',
-    links: [
-      { label: 'Run Audit', to: '/' },
-      { label: 'Pricing', to: '/pricing' },
-      { label: 'Methodology', to: '/methodology' },
-      { label: 'Integrations', to: '/integrations' },
-      { label: 'API Docs', to: '/api-docs' },
-      { label: 'DoFollow Backlink', to: '/badge' },
-    ],
-  },
-  {
-    title: 'Resources',
-    links: [
-      { label: 'Insights', to: '/insights' },
-      { label: 'Blog', to: '/blogs' },
-      { label: 'Guide', to: '/guide' },
-      { label: 'FAQ', to: '/faq' },
-      { label: 'Help Center', to: '/help' },
-      { label: 'Substack', to: 'https://dobleduche.substack.com/', external: true },
-    ],
-  },
-  {
-    title: 'Company',
-    links: [
-      { label: 'About', to: '/about' },
-      { label: 'Press', to: '/press' },
-      { label: 'Privacy', to: '/privacy' },
-      { label: 'Terms', to: '/terms' },
-      { label: 'Disclosures', to: '/disclosures' },
-    ],
-  },
-] as const;
+type FooterLink = {
+  label: string;
+  to: string;
+  external?: boolean;
+};
+
+type FooterLinkGroup = {
+  title: string;
+  links: FooterLink[];
+};
+
+const linkGroups = footerLinksData.groups as FooterLinkGroup[];
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();

@@ -1,0 +1,53 @@
+{
+  "groups": [
+    {
+      "title": "Platform",
+      "links": [
+        { "label": "Run Audit", "to": "/" },
+        { "label": "Pricing", "to": "/pricing" },
+        { "label": "Methodology", "to": "/methodology" },
+        { "label": "Integrations", "to": "/integrations" },
+        { "label": "API Docs", "to": "/api-docs" },
+        { "label": "DoFollow Backlink", "to": "/badge" }
+      ]
+    },
+    {
+      "title": "Resources",
+      "links": [
+        { "label": "Insights", "to": "/insights" },
+        { "label": "Blog", "to": "/blogs" },
+        { "label": "Guide", "to": "/guide" },
+        { "label": "FAQ", "to": "/faq" },
+        { "label": "Help Center", "to": "/help" },
+        { "label": "Substack", "to": "https://dobleduche.substack.com/", "external": true }
+      ]
+    },
+    {
+      "title": "Foundations",
+      "links": [
+        { "label": "About AiVIS", "to": "/about-aivis" },
+        { "label": "What Is AiVIS", "to": "/what-is-aivis" },
+        { "label": "Why AiVIS Exists", "to": "/why-aivis-exists" },
+        { "label": "Observer Tier", "to": "/observer-tier" },
+        { "label": "Starter Tier", "to": "/starter-tier" }
+      ]
+    },
+    {
+      "title": "Company",
+      "links": [
+        { "label": "About", "to": "/about" },
+        { "label": "Press", "to": "/press" },
+        { "label": "Privacy", "to": "/privacy" },
+        { "label": "Terms", "to": "/terms" },
+        { "label": "Disclosures", "to": "/disclosures" }
+      ]
+    }
+  ],
+  "prerenderLinks": [
+    { "label": "Privacy Policy", "to": "https://aivis.biz/privacy" },
+    { "label": "Terms of Service", "to": "https://aivis.biz/terms" },
+    { "label": "About AiVIS", "to": "https://aivis.biz/about-aivis" },
+    { "label": "Methodology", "to": "https://aivis.biz/methodology" },
+    { "label": "Disclosures", "to": "https://aivis.biz/disclosures" }
+  ]
+}

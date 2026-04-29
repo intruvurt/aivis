@@ -1609,12 +1609,13 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
   if (profile.allowThinHttpFallback && thinHttpResult) {
     const pageLoadMs = Date.now() - startTime;
+    const thinResult = thinHttpResult as ScrapeResult;
     console.warn(`[Scraper] Falling back to thin HTTP evidence for ${tier}`);
     appendStepNote('http_fetch', 'thin_http_fallback');
     return attachBrag({
-      ...thinHttpResult,
+      url: thinResult.url,
       data: {
-        ...thinHttpResult.data,
+        ...thinResult.data,
         pageLoadMs,
       },
     }, 'http_fetch');

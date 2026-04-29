@@ -272,6 +272,92 @@ function normalizeReportUrl(input: string | null | undefined): string {
   return trimmed.match(/^https?:\/\//i) ? trimmed : `https://${trimmed}`;
 }
 
+function isPlaceholderAuditUrl(input: string | null | undefined): boolean {
+  const normalized = normalizeReportUrl(input);
+  if (!normalized) return true;
+
+  const isPlaceholderHost = (host: string): boolean => {
+    const clean = host.toLowerCase().replace(/\.+$/, '');
+    return clean === 'example' || clean === 'localhost' || /(^|\.)example\.[a-z]{2,}$/.test(clean);
+  };
+
+  try {
+    const host = new URL(normalized).hostname.toLowerCase();
+    return isPlaceholderHost(host);
+  } catch {
+    const raw = String(input || '')
+      .trim()
+      .toLowerCase();
+    return raw === 'example' || /^www\./.test(raw) || /(^|\.)example\.[a-z]{2,}$/.test(raw);
+  }
+}
+
+function getReportEntityContext(report: Pick<Report, 'name' | 'url' | 'score' | 'createdAt'>): {
+  entity: string;
+  host: string;
+  band: string;
+  action: string;
+  analyzedOn: string;
+} {
+  const host = (() => {
+    try {
+      return new URL(normalizeReportUrl(report.url)).hostname;
+    } catch {
+      return report.url;
+    }
+  })();
+
+  const entity = report.name.replace(/\s+analysis$/i, '').trim() || host;
+  const score = Number(report.score || 0);
+  const band =
+    score >= 75 ? 'strong' : score >= 50 ? 'moderate' : score >= 25 ? 'weak' : 'critical';
+  const action =
+    score >= 75
+      ? 'maintain current structure and monitor drift weekly'
+      : score >= 50
+        ? 'prioritize citation blockers and tighten entity/schema consistency'
+        : 'run remediation first before distribution';
+
+  return {
+    entity,
+    host,
+    band,
+    action,
+    analyzedOn: `${formatDate(report.createdAt)} ${formatTime(report.createdAt)}`,
+  };
+}
+
+function buildAuditShareMessage(
+  report: Pick<Report, 'name' | 'url' | 'score' | 'createdAt'>
+): string {
+  const context = getReportEntityContext(report);
+  return [
+    `Audit context for ${context.entity} (${context.host})`,
+    `Visibility score: ${report.score}/100 (${context.band})`,
+    `Analyzed: ${context.analyzedOn}`,
+    `Recommended next step: ${context.action}.`,
+  ].join('\n');
+}
+
+function attachEntityShareContext(
+  shareLink: string,
+  report: Pick<Report, 'name' | 'url' | 'score'>
+): string {
+  if (!shareLink) return shareLink;
+  try {
+    const parsed = new URL(shareLink);
+    const context = getReportEntityContext({
+      ...report,
+      createdAt: new Date().toISOString(),
+    } as Pick<Report, 'name' | 'url' | 'score' | 'createdAt'>);
+    parsed.searchParams.set('entity', context.entity.toLowerCase().replace(/\s+/g, '-'));
+    parsed.searchParams.set('host', context.host);
+    return parsed.toString();
+  } catch {
+    return shareLink;
+  }
+}
+
 function buildReportTargetKey(input: string | null | undefined): string {
   if (!input) return '';
   const raw = input.trim();
@@ -678,7 +764,7 @@ export default function ReportsPage() {
 
   const localReports: Report[] = useMemo(() => {
     return history
-      .filter((entry) => entry?.url)
+      .filter((entry) => entry?.url && !isPlaceholderAuditUrl(entry.url))
       .map((entry, idx) => {
         const domain = (() => {
           try {
@@ -724,7 +810,7 @@ export default function ReportsPage() {
 
   const remoteReports: Report[] = useMemo(() => {
     return apiAudits
-      .filter((audit) => audit?.url)
+      .filter((audit) => audit?.url && !isPlaceholderAuditUrl(audit.url))
       .map((audit, idx) => {
         const domain = (() => {
           try {
@@ -2124,7 +2210,10 @@ export default function ReportsPage() {
         throw new Error(lastError);
       }
 
-      const shareLink = resolvePublicShareUrl(payload.share_path, payload.token);
+      const shareLink = attachEntityShareContext(
+        resolvePublicShareUrl(payload.share_path, payload.token),
+        report
+      );
 
       setShare({
         open: true,
@@ -2202,7 +2291,10 @@ export default function ReportsPage() {
         }
 
         if (freshPayload) {
-          freshLink = resolvePublicShareUrl(freshPayload.share_path, freshPayload.token);
+          freshLink = attachEntityShareContext(
+            resolvePublicShareUrl(freshPayload.share_path, freshPayload.token),
+            report
+          );
           freshExpiresAt = freshPayload.expires_at;
           setShare((s) =>
             s.open
@@ -2215,7 +2307,7 @@ export default function ReportsPage() {
       // Non-fatal: fall back to existing link
     }
 
-    const message = `${report.name} (${report.url}) scored ${report.score}/100 on CITE LEDGER. Public snapshot includes benchmark context and evidence-linked citation state.`;
+    const message = buildAuditShareMessage(report);
     const copyPayload = `${message}\n${freshLink}`;
     try {
       const didCopy = await writeClipboardWithFallback(copyPayload);
@@ -2244,7 +2336,7 @@ export default function ReportsPage() {
     if (!navShare) return;
 
     try {
-      const message = `${share.report.name} (${share.report.url}) scored ${share.report.score}/100 on CITE LEDGER. Public snapshot includes benchmark context and evidence-linked citation state.`;
+      const message = buildAuditShareMessage(share.report);
       await navShare({
         title: `CITE LEDGER Report: ${share.report.name}`,
         text: message,
@@ -2275,7 +2367,10 @@ export default function ReportsPage() {
       if (response.ok) {
         const data = await response.json().catch(() => null);
         if (data?.share_path || data?.token) {
-          shareUrl = resolvePublicShareUrl(data.share_path, data.token);
+          shareUrl = attachEntityShareContext(
+            resolvePublicShareUrl(data.share_path, data.token),
+            report
+          );
         }
       }
     } catch {

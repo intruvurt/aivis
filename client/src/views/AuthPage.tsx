@@ -73,7 +73,7 @@ function unwrapPayload(raw: any) {
 }
 
 async function fetchJsonWithTimeout(
-  input: RequestInfo | URL,
+  input: string,
   init: RequestInit,
   timeoutMs = 20000
 ) {
@@ -849,7 +849,7 @@ export default function AuthPage() {
                     name="referralCode"
                     type="text"
                     value={referralCode}
-                    onChange={(e) =/>
+                    onChange={(e) =>
                       setReferralCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
                     }
                     placeholder="ABC12345"

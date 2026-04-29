@@ -1066,6 +1066,69 @@ const LEARNING_GUIDES: LearningGuide[] = [
   },
 ];
 
+const HELP_GUIDE_COPY = {
+  en: {
+    guidesTitle: 'Self-Learning Guides',
+    guidesSubtitle:
+      'Plain-English tutorials on how search and AI visibility actually work. No jargon, no fluff.',
+    startLearning: 'Start learning',
+    comingSoon: 'Coming soon',
+    seoTitle: 'SEO for Normal People',
+    seoSubtitle: 'What actually matters if you want a page to rank',
+    seoIntro1:
+      'SEO is not magic. It is not tricking Google. It is making a page so clear, useful, and easy to trust that search engines feel safe showing it to people.',
+    seoIntro2:
+      'If you want to succeed with almost any page, you do not need to learn everything. You need to learn the few things that move a page from invisible to useful to trusted.',
+    fiveJobsHeading: 'Think of SEO as five simple jobs',
+    stepGuideHeading: 'The step-by-step guide',
+  },
+  es: {
+    guidesTitle: 'Guias de autoaprendizaje',
+    guidesSubtitle:
+      'Tutoriales en lenguaje claro sobre como funcionan la busqueda y la visibilidad en IA. Sin jerga, sin relleno.',
+    startLearning: 'Comenzar',
+    comingSoon: 'Proximamente',
+    seoTitle: 'SEO para gente normal',
+    seoSubtitle: 'Lo que realmente importa para posicionar una pagina',
+    seoIntro1:
+      'El SEO no es magia. No se trata de enganar a Google. Se trata de hacer una pagina tan clara, util y confiable que los motores de busqueda se sientan seguros al mostrarla.',
+    seoIntro2:
+      'Para mejorar casi cualquier pagina no necesitas aprenderlo todo. Necesitas dominar los pocos elementos que la mueven de invisible a util y confiable.',
+    fiveJobsHeading: 'Piensa el SEO como cinco tareas simples',
+    stepGuideHeading: 'Guia paso a paso',
+  },
+  de: {
+    guidesTitle: 'Selbstlern-Leitfaeden',
+    guidesSubtitle:
+      'Klar formulierte Tutorials dazu, wie Suche und KI-Sichtbarkeit wirklich funktionieren. Kein Jargon, kein Fuelltext.',
+    startLearning: 'Jetzt lernen',
+    comingSoon: 'Kommt bald',
+    seoTitle: 'SEO fuer normale Menschen',
+    seoSubtitle: 'Was wirklich zaehlt, wenn eine Seite ranken soll',
+    seoIntro1:
+      'SEO ist keine Magie und kein Trick gegen Google. Es geht darum, eine Seite so klar, nuetzlich und vertrauenswuerdig zu machen, dass Suchmaschinen sie gern anzeigen.',
+    seoIntro2:
+      'Um mit fast jeder Seite erfolgreich zu sein, musst du nicht alles lernen. Entscheidend sind die wenigen Dinge, die eine Seite von unsichtbar zu nuetzlich und vertrauenswuerdig bringen.',
+    fiveJobsHeading: 'Denke SEO als fünf einfache Aufgaben',
+    stepGuideHeading: 'Schritt-fuer-Schritt-Anleitung',
+  },
+  uk: {
+    guidesTitle: 'Гайди для самонавчання',
+    guidesSubtitle:
+      'Прості туторіали про те, як насправді працюють пошук і AI-видимість. Без жаргону і води.',
+    startLearning: 'Почати навчання',
+    comingSoon: 'Скоро',
+    seoTitle: 'SEO для звичайних людей',
+    seoSubtitle: 'Що справді важливо, якщо ви хочете, щоб сторінка ранжувалась',
+    seoIntro1:
+      'SEO - це не магія і не спроба обдурити Google. Це про те, щоб зробити сторінку настільки зрозумілою, корисною й надійною, щоб пошукові системи охоче її показували.',
+    seoIntro2:
+      'Щоб покращити майже будь-яку сторінку, не потрібно знати все. Потрібно опанувати кілька речей, які переводять сторінку зі стану невидимості у корисність і довіру.',
+    fiveJobsHeading: 'Думайте про SEO як про пʼять простих задач',
+    stepGuideHeading: 'Покроковий гайд',
+  },
+} as const;
+
 /* ────────────────────────────────────────────────────────────────────────────
  * Component
  * ──────────────────────────────────────────────────────────────────────────── */
@@ -1078,6 +1141,7 @@ export default function HelpCenter() {
   const { i18n } = useTranslation();
   const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
   const uiCopy = HELP_UI_COPY[locale];
+  const guideCopy = HELP_GUIDE_COPY[locale];
 
   usePageMeta({
     title: 'Help Center | AiVIS.biz — AI Answer Audit System',
@@ -1583,11 +1647,8 @@ export default function HelpCenter() {
               className="space-y-6"
             >
               <div className="max-w-2xl">
-                <h2 className="text-lg font-semibold text-white">Self-Learning Guides</h2>
-                <p className="text-sm text-white/50 mt-1">
-                  Plain-English tutorials on how search and AI visibility actually work. No jargon,
-                  no fluff.
-                </p>
+                <h2 className="text-lg font-semibold text-white">{guideCopy.guidesTitle}</h2>
+                <p className="text-sm text-white/50 mt-1">{guideCopy.guidesSubtitle}</p>
               </div>
 
               <div className="grid sm:grid-cols-3 gap-4">
@@ -1614,11 +1675,11 @@ export default function HelpCenter() {
                       <p className="text-xs text-white/40 mt-1">{guide.subtitle}</p>
                       {guide.available ? (
                         <span className="inline-flex items-center gap-1 mt-4 text-xs text-cyan-400/70 group-hover:text-cyan-400 transition-colors">
-                          Start learning <ArrowRight className="w-3 h-3" />
+                          {guideCopy.startLearning} <ArrowRight className="w-3 h-3" />
                         </span>
                       ) : (
                         <span className="inline-block mt-4 text-[10px] text-white/30 bg-white/5 px-2 py-0.5 rounded-full">
-                          Coming soon
+                          {guideCopy.comingSoon}
                         </span>
                       )}
                     </button>
@@ -1651,10 +1712,8 @@ export default function HelpCenter() {
                   {/* Modal header */}
                   <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-[#1e2536] border-b border-white/8 rounded-t-2xl">
                     <div>
-                      <h2 className="text-lg font-bold text-white">SEO for Normal People</h2>
-                      <p className="text-xs text-white/40 mt-0.5">
-                        What actually matters if you want a page to rank
-                      </p>
+                      <h2 className="text-lg font-bold text-white">{guideCopy.seoTitle}</h2>
+                      <p className="text-xs text-white/40 mt-0.5">{guideCopy.seoSubtitle}</p>
                     </div>
                     <button
                       type="button"
@@ -1670,22 +1729,14 @@ export default function HelpCenter() {
                   <div className="px-6 py-6 space-y-8 text-white/75 text-sm leading-relaxed max-h-[80vh] overflow-y-auto">
                     {/* Intro */}
                     <div className="space-y-3">
-                      <p>
-                        SEO is not magic. It is not tricking Google. It is making a page so clear,
-                        useful, and easy to trust that search engines feel safe showing it to
-                        people.
-                      </p>
-                      <p>
-                        If you want to succeed with almost any page, you do not need to learn
-                        everything. You need to learn the few things that move a page from invisible
-                        to useful to trusted.
-                      </p>
+                      <p>{guideCopy.seoIntro1}</p>
+                      <p>{guideCopy.seoIntro2}</p>
                     </div>
 
                     {/* The five jobs */}
                     <div className="space-y-4">
                       <h3 className="text-base font-semibold text-white">
-                        Think of SEO as five simple jobs
+                        {guideCopy.fiveJobsHeading}
                       </h3>
                       <div className="space-y-4">
                         <GuideBlock number={1} heading="Make sure the page deserves to exist">
@@ -1726,7 +1777,9 @@ export default function HelpCenter() {
 
                     {/* The 12-step guide */}
                     <div className="space-y-6">
-                      <h3 className="text-base font-semibold text-white">The step-by-step guide</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        {guideCopy.stepGuideHeading}
+                      </h3>
 
                       <GuideStep num={1} title="Pick one goal for the page">
                         <p>Every page needs one main job. Not five. One.</p>

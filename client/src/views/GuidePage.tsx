@@ -606,9 +606,7 @@ export default function GuidePage() {
             {copy.readFirst}
           </div>
           <h2 className="text-2xl brand-title">{copy.systemTitle}</h2>
-          <p className="mt-3 text-sm leading-7 text-white/75 max-w-3xl">
-            {deepCopy.systemBody}
-          </p>
+          <p className="mt-3 text-sm leading-7 text-white/75 max-w-3xl">{deepCopy.systemBody}</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
               <div className="text-[10px] font-bold uppercase tracking-widest text-rose-400 mb-2">

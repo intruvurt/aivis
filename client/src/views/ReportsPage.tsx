@@ -2560,7 +2560,7 @@ export default function ReportsPage() {
             </section>
 
             {/* Agency Stat Cards */}
-            <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
               <div className="card-charcoal agency-stat-emerald rounded-xl p-4">
                 <p className="text-xs font-semibold text-emerald-300/80 uppercase tracking-wide mb-2">
                   Total Audits

@@ -841,14 +841,13 @@ const Landing = () => {
                     AiVIS.biz: Know If AI Can Actually Cite Your Website
                   </h1>
                   <p className="text-sm sm:text-base text-white/70 max-w-2xl mx-auto leading-relaxed mb-2">
-                    You invested in your site, your product, and your content. But when someone asks
-                    ChatGPT or Perplexity a question your page should answer, your brand still
-                    disappears from the response.
+                    AiVIS is an evidence-backed AI visibility engine that audits whether answer
+                    engines can read, trust, and cite your website, then maps uncited gaps to a
+                    corrective action path.
                   </p>
                   <p className="text-sm sm:text-base text-white/55 max-w-2xl mx-auto leading-relaxed mb-8">
-                    AiVIS audits the structural signals answer engines use to extract, trust, and
-                    cite content. CITE LEDGER ties each score to evidence on your live page, with
-                    BRAG identifiers for traceable fixes.
+                    CITE LEDGER ties each score to evidence on your live page, with BRAG identifiers
+                    for traceable fixes and reproducible remediation loops.
                   </p>
                   <div className="mb-8">
                     <AuditTraceStream />
@@ -952,11 +951,16 @@ const Landing = () => {
                     {HERO_QUICK_ANSWERS.map((item) => (
                       <article
                         key={item.q}
-                        className="rounded-xl border border-white/10 bg-black/20 p-3 sm:p-4"
+                        className="rounded-xl border border-cyan-200/20 bg-gradient-to-br from-[#0f1724] to-[#0b1220] p-3 sm:p-4 shadow-[0_0_0_1px_rgba(56,189,248,0.08)]"
                       >
-                        <h3 className="text-sm sm:text-base font-semibold text-white">{item.q}</h3>
+                        <div className="inline-flex items-center rounded-full border border-cyan-300/30 bg-cyan-300/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-cyan-200/90">
+                          Direct answer
+                        </div>
+                        <h3 className="mt-2 text-sm sm:text-base font-semibold text-white">
+                          {item.q}
+                        </h3>
                         <p
-                          className="mt-1.5 text-xs sm:text-sm leading-6 text-white/70"
+                          className="mt-1.5 text-xs sm:text-sm leading-6 text-white/80"
                           data-speakable
                         >
                           {item.a}

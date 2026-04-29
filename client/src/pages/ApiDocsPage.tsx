@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   BookOpen,
@@ -20,6 +21,7 @@ import {
   buildWebPageSchema,
 } from '../lib/seoSchema';
 import PublicPageFrame from '../components/PublicPageFrame';
+import SubtlePagination from '../components/SubtlePagination';
 import { useTranslation } from 'react-i18next';
 
 type MethodSpec = {
@@ -887,6 +889,7 @@ function InterfaceSection({ section }: { section: InterfaceSpec }) {
 }
 
 export default function ApiDocsPage() {
+  const [interfacePage, setInterfacePage] = useState(1);
   const { i18n } = useTranslation();
   const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
   const copy = API_DOCS_COPY[locale];
@@ -901,6 +904,24 @@ export default function ApiDocsPage() {
       usage: override.usage,
     };
   });
+
+  const INTERFACES_PER_PAGE = 2;
+  const interfaceTotalPages = Math.max(
+    1,
+    Math.ceil(localizedInterfaces.length / INTERFACES_PER_PAGE)
+  );
+  const pagedInterfaces = useMemo(() => {
+    const start = (interfacePage - 1) * INTERFACES_PER_PAGE;
+    return localizedInterfaces.slice(start, start + INTERFACES_PER_PAGE);
+  }, [localizedInterfaces, interfacePage]);
+
+  useEffect(() => {
+    setInterfacePage(1);
+  }, [locale]);
+
+  useEffect(() => {
+    setInterfacePage((previous) => Math.min(previous, interfaceTotalPages));
+  }, [interfaceTotalPages]);
 
   usePageMeta({
     title: 'API Docs | MDN-Style Developer Reference',
@@ -1065,9 +1086,34 @@ export default function ApiDocsPage() {
           </div>
         </article>
 
-        {localizedInterfaces.map((section) => (
-          <InterfaceSection key={section.id} section={section} />
-        ))}
+        <SubtlePagination
+          page={interfacePage}
+          totalPages={interfaceTotalPages}
+          onPageChange={setInterfacePage}
+          itemLabel="API interface sections"
+        />
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`interfaces-page-${interfacePage}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="space-y-6"
+          >
+            {pagedInterfaces.map((section) => (
+              <InterfaceSection key={section.id} section={section} />
+            ))}
+          </motion.div>
+        </AnimatePresence>
+
+        <SubtlePagination
+          page={interfacePage}
+          totalPages={interfaceTotalPages}
+          onPageChange={setInterfacePage}
+          itemLabel="API interface sections"
+        />
 
         <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
           <h2 className="text-xl font-semibold text-white">Common error responses</h2>

@@ -53,6 +53,7 @@ import type {
 import { useSupportTickets, type MotionState } from '../hooks/useSupportTickets';
 import { useAuthStore } from '../stores/authStore';
 import { useTranslation } from 'react-i18next';
+import SubtlePagination from '../components/SubtlePagination';
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Help Center data
@@ -1232,6 +1233,8 @@ export default function HelpCenter() {
 
   // Learning guide modal state
   const [openGuide, setOpenGuide] = useState<GuideId | null>(null);
+  const [knowledgePage, setKnowledgePage] = useState(1);
+  const [ticketPage, setTicketPage] = useState(1);
 
   const {
     tickets,
@@ -1374,6 +1377,37 @@ export default function HelpCenter() {
     return tickets.filter((ticket) => getTicketEscalationType(ticket) === escalationFilter);
   }, [tickets, escalationFilter]);
 
+  const KNOWLEDGE_PAGE_SIZE = 4;
+  const TICKET_PAGE_SIZE = 8;
+
+  const knowledgeTotalPages = Math.max(1, Math.ceil(filtered.length / KNOWLEDGE_PAGE_SIZE));
+  const pagedKnowledge = useMemo(() => {
+    const start = (knowledgePage - 1) * KNOWLEDGE_PAGE_SIZE;
+    return filtered.slice(start, start + KNOWLEDGE_PAGE_SIZE);
+  }, [filtered, knowledgePage]);
+
+  const ticketTotalPages = Math.max(1, Math.ceil(filteredTickets.length / TICKET_PAGE_SIZE));
+  const pagedTickets = useMemo(() => {
+    const start = (ticketPage - 1) * TICKET_PAGE_SIZE;
+    return filteredTickets.slice(start, start + TICKET_PAGE_SIZE);
+  }, [filteredTickets, ticketPage]);
+
+  useEffect(() => {
+    setKnowledgePage(1);
+  }, [search, locale]);
+
+  useEffect(() => {
+    setTicketPage(1);
+  }, [escalationFilter, ticketFilter]);
+
+  useEffect(() => {
+    setKnowledgePage((previous) => Math.min(previous, knowledgeTotalPages));
+  }, [knowledgeTotalPages]);
+
+  useEffect(() => {
+    setTicketPage((previous) => Math.min(previous, ticketTotalPages));
+  }, [ticketTotalPages]);
+
   const sensitiveEscalationCount = useMemo(
     () =>
       tickets.filter((ticket) => getTicketEscalationType(ticket) === 'sensitive_snippet_exposure')
@@ -1419,7 +1453,7 @@ export default function HelpCenter() {
           </div>
 
           {/* Tab navigation */}
-          <div className="flex items-center gap-1 -mb-px">
+          <div className="-mb-px flex items-center gap-1 overflow-x-auto pb-1">
             <TabButton
               active={activeTab === 'knowledge'}
               onClick={() => setActiveTab('knowledge')}
@@ -1542,7 +1576,14 @@ export default function HelpCenter() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {filtered.map((cat) => {
+                  <SubtlePagination
+                    page={knowledgePage}
+                    totalPages={knowledgeTotalPages}
+                    onPageChange={setKnowledgePage}
+                    itemLabel="knowledge categories"
+                  />
+
+                  {pagedKnowledge.map((cat) => {
                     const Icon = cat.icon;
                     const isExpanded = search.length > 0 || expandedCats.has(cat.id);
                     return (
@@ -1626,6 +1667,13 @@ export default function HelpCenter() {
                       </section>
                     );
                   })}
+
+                  <SubtlePagination
+                    page={knowledgePage}
+                    totalPages={knowledgeTotalPages}
+                    onPageChange={setKnowledgePage}
+                    itemLabel="knowledge categories"
+                  />
                 </div>
               )}
 
@@ -3158,7 +3206,14 @@ export default function HelpCenter() {
                     </div>
                   ) : (
                     <motion.div layout className="space-y-2">
-                      {filteredTickets.map((ticket) => {
+                      <SubtlePagination
+                        page={ticketPage}
+                        totalPages={ticketTotalPages}
+                        onPageChange={setTicketPage}
+                        itemLabel="support tickets"
+                      />
+
+                      {pagedTickets.map((ticket) => {
                         const statusMeta =
                           STATUS_META[ticket.status as SupportTicketStatus] || STATUS_META.open;
                         const priorityMeta = PRIORITY_META[ticket.priority] || PRIORITY_META.normal;
@@ -3222,6 +3277,13 @@ export default function HelpCenter() {
                           </motion.button>
                         );
                       })}
+
+                      <SubtlePagination
+                        page={ticketPage}
+                        totalPages={ticketTotalPages}
+                        onPageChange={setTicketPage}
+                        itemLabel="support tickets"
+                      />
                     </motion.div>
                   )}
 
@@ -3680,7 +3742,7 @@ function TabButton({
       type="button"
       onClick={onClick}
       disabled={requiresAuth}
-      className={`flex items-center gap-1.5 px-4 py-3 text-sm font-medium border-b-2 transition-all ${
+      className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-4 py-3 text-sm font-medium border-b-2 transition-all ${
         active
           ? 'border-cyan-400 text-cyan-300'
           : 'border-transparent text-white/40 hover:text-white/60 hover:border-white/10'

@@ -1,5 +1,6 @@
 // client/src/views/ReportsPage.tsx
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Spinner from '../components/Spinner';
@@ -36,6 +37,7 @@ import { useAuthStore } from '../stores/authStore';
 import { useAnalysisStore } from '../stores/analysisStore';
 import UpgradeWall from '../components/UpgradeWall';
 import FeatureInstruction, { ButtonTooltip, InfoTip } from '../components/FeatureInstruction';
+import SubtlePagination from '../components/SubtlePagination';
 import { API_URL, PUBLIC_APP_ORIGIN } from '../config';
 import apiFetch from '../utils/api';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -538,6 +540,7 @@ export default function ReportsPage() {
   const [scoreRange, setScoreRange] = useState<'all' | 'critical' | 'low' | 'medium' | 'high'>(
     'all'
   );
+  const [reportPage, setReportPage] = useState(1);
   const [consolidateByUrl, setConsolidateByUrl] = useState(false);
   const [share, setShare] = useState<ShareState>({ open: false });
   const [shareExpiryDays] = useState<number>(30);
@@ -1375,6 +1378,24 @@ export default function ReportsPage() {
       return report.timestamp <= timelineCursorReport.timestamp;
     });
   }, [displayedReports, activeTimelineTarget, timelineCursorReport]);
+
+  const REPORTS_PER_PAGE = 8;
+  const reportTotalPages = Math.max(
+    1,
+    Math.ceil(cursorScopedDisplayedReports.length / REPORTS_PER_PAGE)
+  );
+  const pagedReports = useMemo(() => {
+    const start = (reportPage - 1) * REPORTS_PER_PAGE;
+    return cursorScopedDisplayedReports.slice(start, start + REPORTS_PER_PAGE);
+  }, [cursorScopedDisplayedReports, reportPage]);
+
+  useEffect(() => {
+    setReportPage(1);
+  }, [filter, searchQuery, sortBy, scoreRange, consolidateByUrl, timelineCursor]);
+
+  useEffect(() => {
+    setReportPage((previous) => Math.min(previous, reportTotalPages));
+  }, [reportTotalPages]);
 
   const compareTargets = useMemo(() => {
     const grouped = new Map<string, Report[]>();
@@ -3131,227 +3152,255 @@ export default function ReportsPage() {
 
             {/* Reports List */}
             <div className="min-w-0 space-y-3">
-              {cursorScopedDisplayedReports.map((report) => (
-                <div
-                  key={report.id}
-                  id={report.auditId ? `report-${report.auditId}` : undefined}
-                  className={`card-charcoal min-w-0 rounded-2xl p-4 sm:p-5 transition-all ${report.status === 'completed' ? getScoreAccentClass(report.score) : 'border-l-[3px] border-l-white/10'}`}
-                >
-                  <div className="flex min-w-0 flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-                    {/* Left: Identity and meta */}
-                    <div className="flex min-w-0 items-start gap-3">
-                      {/* Score ring */}
-                      {report.status === 'completed' && (
-                        <div
-                          className={`flex-shrink-0 w-14 h-14 rounded-xl flex flex-col items-center justify-center ${getScoreChipClass(report.score)}`}
-                        >
-                          <span className="text-xl leading-none font-extrabold">
-                            {report.score}
-                          </span>
-                          <span className="text-[9px] font-semibold uppercase tracking-wide opacity-80 mt-0.5">
-                            {getScoreLabel(report.score)}
-                          </span>
-                        </div>
-                      )}
-                      {report.status === 'processing' && (
-                        <div className="flex-shrink-0 w-14 h-14 rounded-xl bg-charcoal-light flex items-center justify-center">
-                          <Spinner className="w-5 h-5" />
-                        </div>
-                      )}
+              <SubtlePagination
+                page={reportPage}
+                totalPages={reportTotalPages}
+                onPageChange={setReportPage}
+                itemLabel="reports"
+              />
 
-                      <div className="min-w-0 flex-1">
-                        <div className="flex min-w-0 flex-wrap items-center gap-2">
-                          <h3 className="font-semibold text-white text-sm">{report.name}</h3>
-                          {getStatusIcon(report.status)}
-                          {consolidatedMetaByReportId[report.id]?.scanCount > 1 && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-900/30 border border-amber-500/30 text-amber-300">
-                              {consolidatedMetaByReportId[report.id].scanCount} scans
+              <motion.div
+                key={`reports-page-${reportPage}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+                className="space-y-3"
+              >
+                {pagedReports.map((report) => (
+                  <div
+                    key={report.id}
+                    id={report.auditId ? `report-${report.auditId}` : undefined}
+                    className={`card-charcoal min-w-0 rounded-2xl p-4 sm:p-5 transition-all ${report.status === 'completed' ? getScoreAccentClass(report.score) : 'border-l-[3px] border-l-white/10'}`}
+                  >
+                    <div className="flex min-w-0 flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+                      {/* Left: Identity and meta */}
+                      <div className="flex min-w-0 items-start gap-3">
+                        {/* Score ring */}
+                        {report.status === 'completed' && (
+                          <div
+                            className={`flex-shrink-0 w-14 h-14 rounded-xl flex flex-col items-center justify-center ${getScoreChipClass(report.score)}`}
+                          >
+                            <span className="text-xl leading-none font-extrabold">
+                              {report.score}
                             </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-emerald-300/75 break-all mt-0.5">{report.url}</p>
-                        {report.summary && (
-                          <p className="mt-1.5 text-xs leading-5 text-white/55 max-w-2xl line-clamp-2">
-                            {report.summary}
-                          </p>
+                            <span className="text-[9px] font-semibold uppercase tracking-wide opacity-80 mt-0.5">
+                              {getScoreLabel(report.score)}
+                            </span>
+                          </div>
                         )}
-                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-white/50">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3" />
-                            {formatDate(report.createdAt)}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {formatTime(report.createdAt)}
-                          </span>
-                          <span className="px-1.5 py-0.5 rounded bg-charcoal-solid text-white/50 uppercase text-[9px] tracking-wide">
-                            {report.type}
-                          </span>
-                          {report.seoSummary && (
-                            <span className="flex items-center gap-1.5">
-                              <span
-                                title="Evidence Criteria Passed"
-                                className="px-1.5 py-0.5 rounded bg-emerald-900/30 border border-emerald-500/30 text-emerald-300"
-                              >
-                                ✓ {report.seoSummary.pass}
+                        {report.status === 'processing' && (
+                          <div className="flex-shrink-0 w-14 h-14 rounded-xl bg-charcoal-light flex items-center justify-center">
+                            <Spinner className="w-5 h-5" />
+                          </div>
+                        )}
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <h3 className="font-semibold text-white text-sm">{report.name}</h3>
+                            {getStatusIcon(report.status)}
+                            {consolidatedMetaByReportId[report.id]?.scanCount > 1 && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-900/30 border border-amber-500/30 text-amber-300">
+                                {consolidatedMetaByReportId[report.id].scanCount} scans
                               </span>
-                              <span
-                                title="Improvement Opportunities"
-                                className="px-1.5 py-0.5 rounded bg-amber-900/30 border border-amber-500/30 text-amber-300"
-                              >
-                                ⚠ {report.seoSummary.warn}
-                              </span>
-                              <span
-                                title="Blocking Issues"
-                                className="px-1.5 py-0.5 rounded bg-red-900/30 border border-red-500/30 text-red-300"
-                              >
-                                ✗ {report.seoSummary.fail}
-                              </span>
-                              <InfoTip text="Evidence Criteria Passed · Improvement Opportunities · Blocking Issues — signals that affect AI citation readiness." />
-                            </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-emerald-300/75 break-all mt-0.5">
+                            {report.url}
+                          </p>
+                          {report.summary && (
+                            <p className="mt-1.5 text-xs leading-5 text-white/55 max-w-2xl line-clamp-2">
+                              {report.summary}
+                            </p>
                           )}
+                          <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-white/50">
+                            <span className="flex items-center gap-1">
+                              <Calendar className="w-3 h-3" />
+                              {formatDate(report.createdAt)}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {formatTime(report.createdAt)}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded bg-charcoal-solid text-white/50 uppercase text-[9px] tracking-wide">
+                              {report.type}
+                            </span>
+                            {report.seoSummary && (
+                              <span className="flex items-center gap-1.5">
+                                <span
+                                  title="Evidence Criteria Passed"
+                                  className="px-1.5 py-0.5 rounded bg-emerald-900/30 border border-emerald-500/30 text-emerald-300"
+                                >
+                                  ✓ {report.seoSummary.pass}
+                                </span>
+                                <span
+                                  title="Improvement Opportunities"
+                                  className="px-1.5 py-0.5 rounded bg-amber-900/30 border border-amber-500/30 text-amber-300"
+                                >
+                                  ⚠ {report.seoSummary.warn}
+                                </span>
+                                <span
+                                  title="Blocking Issues"
+                                  className="px-1.5 py-0.5 rounded bg-red-900/30 border border-red-500/30 text-red-300"
+                                >
+                                  ✗ {report.seoSummary.fail}
+                                </span>
+                                <InfoTip text="Evidence Criteria Passed · Improvement Opportunities · Blocking Issues — signals that affect AI citation readiness." />
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Right: Action strip */}
-                    <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap xl:ml-4">
-                      {/* Primary: Re-analyze */}
-                      <ButtonTooltip tip="Run a fresh audit on this URL with the latest AI models">
-                        <button
-                          onClick={() => void startDirectReaudit(report)}
-                          className="inline-flex items-center gap-1.5 rounded-lg btn-cta-primary px-3 py-1.5 text-xs font-bold"
-                          title="Re-analyze this URL"
-                          type="button"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          Re-analyze
-                        </button>
-                      </ButtonTooltip>
+                      {/* Right: Action strip */}
+                      <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap xl:ml-4">
+                        {/* Primary: Re-analyze */}
+                        <ButtonTooltip tip="Run a fresh audit on this URL with the latest AI models">
+                          <button
+                            onClick={() => void startDirectReaudit(report)}
+                            className="inline-flex items-center gap-1.5 rounded-lg btn-cta-primary px-3 py-1.5 text-xs font-bold"
+                            title="Re-analyze this URL"
+                            type="button"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            Re-analyze
+                          </button>
+                        </ButtonTooltip>
 
-                      {/* Score Fix for low scores */}
-                      {report.status === 'completed' && report.score < 75 && (
-                        <ButtonTooltip tip="Get an AI-generated fix plan to raise this score above 75">
+                        {/* Score Fix for low scores */}
+                        {report.status === 'completed' && report.score < 75 && (
+                          <ButtonTooltip tip="Get an AI-generated fix plan to raise this score above 75">
+                            <button
+                              onClick={() =>
+                                navigate(
+                                  `/app/score-fix?source=reports&report=${encodeURIComponent(report.auditId || report.id)}&url=${encodeURIComponent(report.url)}`
+                                )
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-lg btn-cta-secondary px-3 py-1.5 text-xs font-semibold"
+                              title="Open Score Fix remediation"
+                              type="button"
+                            >
+                              <Wand2 className="w-3.5 h-3.5" />
+                              Fix Score
+                            </button>
+                          </ButtonTooltip>
+                        )}
+
+                        {/* Compare */}
+                        <ButtonTooltip tip="Compare this URL side-by-side with competitors">
                           <button
                             onClick={() =>
-                              navigate(
-                                `/app/score-fix?source=reports&report=${encodeURIComponent(report.auditId || report.id)}&url=${encodeURIComponent(report.url)}`
-                              )
+                              navigate(`/compare?url=${encodeURIComponent(report.url)}`)
                             }
-                            className="inline-flex items-center gap-1.5 rounded-lg btn-cta-secondary px-3 py-1.5 text-xs font-semibold"
-                            title="Open Score Fix remediation"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-charcoal px-3 py-1.5 text-xs text-white/70 hover:text-white transition-colors"
+                            title="Open competitor comparison"
                             type="button"
                           >
-                            <Wand2 className="w-3.5 h-3.5" />
-                            Fix Score
+                            <TrendingUp className="w-3.5 h-3.5" />
+                            Compare
                           </button>
                         </ButtonTooltip>
-                      )}
 
-                      {/* Compare */}
-                      <ButtonTooltip tip="Compare this URL side-by-side with competitors">
-                        <button
-                          onClick={() => navigate(`/compare?url=${encodeURIComponent(report.url)}`)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-charcoal px-3 py-1.5 text-xs text-white/70 hover:text-white transition-colors"
-                          title="Open competitor comparison"
-                          type="button"
-                        >
-                          <TrendingUp className="w-3.5 h-3.5" />
-                          Compare
-                        </button>
-                      </ButtonTooltip>
-
-                      {/* Icon actions */}
-                      <div className="flex items-center gap-1.5 ml-1">
-                        <ButtonTooltip tip="Download raw audit data as JSON" position="bottom">
-                          <button
-                            onClick={() => handleDownload(report)}
-                            disabled={report.status !== 'completed' || downloadingId === report.id}
-                            className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-white/80 disabled:opacity-30 disabled:cursor-not-allowed"
-                            title="Download JSON"
-                            type="button"
+                        {/* Icon actions */}
+                        <div className="flex items-center gap-1.5 ml-1">
+                          <ButtonTooltip tip="Download raw audit data as JSON" position="bottom">
+                            <button
+                              onClick={() => handleDownload(report)}
+                              disabled={
+                                report.status !== 'completed' || downloadingId === report.id
+                              }
+                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-white/80 disabled:opacity-30 disabled:cursor-not-allowed"
+                              title="Download JSON"
+                              type="button"
+                            >
+                              {downloadingId === report.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <Download className="w-4 h-4" />
+                              )}
+                            </button>
+                          </ButtonTooltip>
+                          <ButtonTooltip
+                            tip="Export a branded PDF report for stakeholders"
+                            position="bottom"
                           >
-                            {downloadingId === report.id ? (
-                              <Loader2 className="w-4 h-4 animate-spin" />
-                            ) : (
-                              <Download className="w-4 h-4" />
-                            )}
-                          </button>
-                        </ButtonTooltip>
-                        <ButtonTooltip
-                          tip="Export a branded PDF report for stakeholders"
-                          position="bottom"
-                        >
-                          <button
-                            onClick={() => void handlePdfExport(report)}
-                            disabled={
-                              report.status !== 'completed' ||
-                              !report.auditId ||
-                              pdfExportingId === report.id
-                            }
-                            className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-orange-300/80 disabled:opacity-30 disabled:cursor-not-allowed"
-                            title="Export PDF"
-                            type="button"
+                            <button
+                              onClick={() => void handlePdfExport(report)}
+                              disabled={
+                                report.status !== 'completed' ||
+                                !report.auditId ||
+                                pdfExportingId === report.id
+                              }
+                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-orange-300/80 disabled:opacity-30 disabled:cursor-not-allowed"
+                              title="Export PDF"
+                              type="button"
+                            >
+                              {pdfExportingId === report.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <FileText className="w-4 h-4" />
+                              )}
+                            </button>
+                          </ButtonTooltip>
+                          <ButtonTooltip
+                            tip="Generate a shareable public link for this audit"
+                            position="bottom"
                           >
-                            {pdfExportingId === report.id ? (
-                              <Loader2 className="w-4 h-4 animate-spin" />
-                            ) : (
-                              <FileText className="w-4 h-4" />
-                            )}
-                          </button>
-                        </ButtonTooltip>
-                        <ButtonTooltip
-                          tip="Generate a shareable public link for this audit"
-                          position="bottom"
-                        >
-                          <button
-                            onClick={() => handleShare(report)}
-                            disabled={report.status !== 'completed' || sharingId === report.id}
-                            className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-emerald-300/80 disabled:opacity-30 disabled:cursor-not-allowed"
-                            title="Share public link"
-                            type="button"
+                            <button
+                              onClick={() => handleShare(report)}
+                              disabled={report.status !== 'completed' || sharingId === report.id}
+                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-emerald-300/80 disabled:opacity-30 disabled:cursor-not-allowed"
+                              title="Share public link"
+                              type="button"
+                            >
+                              {sharingId === report.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <Share2 className="w-4 h-4" />
+                              )}
+                            </button>
+                          </ButtonTooltip>
+                          <ButtonTooltip
+                            tip="Copy a text summary of key findings to your clipboard"
+                            position="bottom"
                           >
-                            {sharingId === report.id ? (
-                              <Loader2 className="w-4 h-4 animate-spin" />
-                            ) : (
-                              <Share2 className="w-4 h-4" />
-                            )}
-                          </button>
-                        </ButtonTooltip>
-                        <ButtonTooltip
-                          tip="Copy a text summary of key findings to your clipboard"
-                          position="bottom"
-                        >
-                          <button
-                            onClick={() => copyExecutiveSummary(report)}
-                            disabled={report.status !== 'completed'}
-                            className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-amber-300/80 disabled:opacity-30 disabled:cursor-not-allowed"
-                            title="Copy executive summary"
-                            type="button"
-                          >
-                            <Copy className="w-4 h-4" />
-                          </button>
-                        </ButtonTooltip>
-                        <ButtonTooltip tip="Permanently remove this report" position="bottom">
-                          <button
-                            onClick={() => void deleteReport(report)}
-                            disabled={deletingId === report.id}
-                            className="p-1.5 rounded-lg bg-charcoal hover:bg-red-900/20 transition-colors text-white/35 hover:text-red-300/80 disabled:opacity-30 disabled:cursor-not-allowed"
-                            title="Delete"
-                            type="button"
-                          >
-                            {deletingId === report.id ? (
-                              <Loader2 className="w-4 h-4 animate-spin" />
-                            ) : (
-                              <Trash2 className="w-4 h-4" />
-                            )}
-                          </button>
-                        </ButtonTooltip>
+                            <button
+                              onClick={() => copyExecutiveSummary(report)}
+                              disabled={report.status !== 'completed'}
+                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-amber-300/80 disabled:opacity-30 disabled:cursor-not-allowed"
+                              title="Copy executive summary"
+                              type="button"
+                            >
+                              <Copy className="w-4 h-4" />
+                            </button>
+                          </ButtonTooltip>
+                          <ButtonTooltip tip="Permanently remove this report" position="bottom">
+                            <button
+                              onClick={() => void deleteReport(report)}
+                              disabled={deletingId === report.id}
+                              className="p-1.5 rounded-lg bg-charcoal hover:bg-red-900/20 transition-colors text-white/35 hover:text-red-300/80 disabled:opacity-30 disabled:cursor-not-allowed"
+                              title="Delete"
+                              type="button"
+                            >
+                              {deletingId === report.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <Trash2 className="w-4 h-4" />
+                              )}
+                            </button>
+                          </ButtonTooltip>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </motion.div>
+
+              <SubtlePagination
+                page={reportPage}
+                totalPages={reportTotalPages}
+                onPageChange={setReportPage}
+                itemLabel="reports"
+              />
 
               {cursorScopedDisplayedReports.length === 0 && (
                 <div className="text-center py-16">

@@ -562,7 +562,9 @@ export default function AuthPage() {
               height={36}
               className="h-9 w-9 shrink-0 rounded-lg object-contain"
             />
-            <span className={`text-xl font-bold tracking-tight ${isLightTheme ? 'text-slate-900' : 'text-white'}`}>
+            <span
+              className={`text-xl font-bold tracking-tight ${isLightTheme ? 'text-slate-900' : 'text-white'}`}
+            >
               AiVIS.biz
             </span>
           </div>
@@ -577,7 +579,9 @@ export default function AuthPage() {
             }`}
           >
             <div className="text-center mb-6">
-              <h1 className={`text-2xl font-bold mb-2 ${isLightTheme ? 'text-slate-900' : 'text-white'}`}>
+              <h1
+                className={`text-2xl font-bold mb-2 ${isLightTheme ? 'text-slate-900' : 'text-white'}`}
+              >
                 {mode === 'signin' && t('auth.titleSignIn', 'Access Evidence History')}
                 {mode === 'signup' && t('auth.titleSignUp', 'Start Your Evidence Record')}
                 {mode === 'reset' && t('auth.titleReset', 'Reset Password')}
@@ -727,16 +731,16 @@ export default function AuthPage() {
             {mode === 'signup' && (
               <form onSubmit={handleSignUp} className="space-y-4">
                 <div>
-                  <label
-                    htmlFor="signup-name"
-                    className="block text-sm font-medium text-black/85 mb-2"
-                  >
-                    {t('auth.name', 'Name')}
                   <label htmlFor="signup-name" className={fieldLabelClass}>
+                    {t('auth.name', 'Name')}
+                  </label>
+                  <div className="relative">
+                    <User className={fieldIconClass} />
+                    <input
                       id="signup-name"
                       name="name"
                       type="text"
-                    <User className={fieldIconClass} />
+                      value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Your name (optional)"
                       autoComplete="name"
@@ -747,16 +751,16 @@ export default function AuthPage() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="signup-email"
-                    className="block text-sm font-medium text-black/85 mb-2"
-                  >
-                    {t('auth.email', 'Email')}
                   <label htmlFor="signup-email" className={fieldLabelClass}>
+                    {t('auth.email', 'Email')}
+                  </label>
+                  <div className="relative">
+                    <Mail className={fieldIconClass} />
+                    <input
                       id="signup-email"
                       name="email"
                       type="email"
-                    <Mail className={fieldIconClass} />
+                      value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       placeholder="you@example.com"
@@ -768,16 +772,16 @@ export default function AuthPage() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="signup-password"
-                    className="block text-sm font-medium text-black/85 mb-2"
-                  >
-                    {t('auth.password', 'Password')}
                   <label htmlFor="signup-password" className={fieldLabelClass}>
+                    {t('auth.password', 'Password')}
+                  </label>
+                  <div className="relative">
+                    <Lock className={fieldIconClass} />
+                    <input
                       id="signup-password"
                       name="password"
                       type={showPassword ? 'text' : 'password'}
-                    <Lock className={fieldIconClass} />
+                      value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
                       placeholder="Min 10 characters"
@@ -816,16 +820,16 @@ export default function AuthPage() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="signup-confirm-password"
-                    className="block text-sm font-medium text-black/85 mb-2"
-                  >
-                    {t('auth.confirmPassword', 'Confirm Password')}
                   <label htmlFor="signup-confirm-password" className={fieldLabelClass}>
+                    {t('auth.confirmPassword', 'Confirm Password')}
+                  </label>
+                  <div className="relative">
+                    <Lock className={fieldIconClass} />
+                    <input
                       id="signup-confirm-password"
                       name="confirmPassword"
                       type={showPassword ? 'text' : 'password'}
-                    <Lock className={fieldIconClass} />
+                      value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required
                       placeholder="••••••••••"
@@ -837,25 +841,23 @@ export default function AuthPage() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="signup-referral-code"
-                    className="block text-sm font-medium text-black/85 mb-2"
-                  >
-                    Referral Code (optional)
                   <label htmlFor="signup-referral-code" className={fieldLabelClass}>
-                      name="referralCode"
-                      type="text"
-                      value={referralCode}
-                      onChange={(e) =>
-                        setReferralCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
-                      }
-                      placeholder="ABC12345"
-                      autoComplete="off"
-                      className={`${vividFieldClass} px-4 py-3`}
-                      style={globalFieldStyle}
-                      maxLength={24}
-                    />
-                  </div>
+                    Referral Code (optional)
+                  </label>
+                  <input
+                    id="signup-referral-code"
+                    name="referralCode"
+                    type="text"
+                    value={referralCode}
+                    onChange={(e) =/>
+                      setReferralCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+                    }
+                    placeholder="ABC12345"
+                    autoComplete="off"
+                    className={`${vividFieldClass} px-4 py-3`}
+                    style={globalFieldStyle}
+                    maxLength={24}
+                  />
                 </div>
 
                 <div className="space-y-3 rounded-xl border border-white/10 bg-charcoal-light/60 p-4">
@@ -1073,7 +1075,9 @@ export default function AuthPage() {
           </div>
         </div>
 
-        <p className={`text-center text-xs mt-6 ${isLightTheme ? 'text-slate-600' : 'text-white/75'}`}>
+        <p
+          className={`text-center text-xs mt-6 ${isLightTheme ? 'text-slate-600' : 'text-white/75'}`}
+        >
           {t('auth.byContinuing', 'By continuing, you agree to our')}{' '}
           <Link
             to="/terms"

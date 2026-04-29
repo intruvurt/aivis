@@ -366,9 +366,9 @@ export const AuditTraceStream: React.FC = () => {
   return (
     <div className="w-full max-w-2xl mx-auto text-left">
       <header className="mb-5 pb-4 border-b border-white/10">
-        <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2 tracking-tight">
+        <h2 className="text-3xl sm:text-4xl font-bold text-white mb-2 tracking-tight">
           Audit trace stream
-        </h1>
+        </h2>
         <p className="text-sm text-white/60">
           Immutable execution log. Each event is timestamped, bound to an execution ID, and rendered
           as recorded system output.

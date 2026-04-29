@@ -3528,6 +3528,52 @@ export async function runMigrations(): Promise<void> {
       _q(
         `ALTER TABLE audit_fixpacks ADD COLUMN IF NOT EXISTS audit_run_id UUID`,
       );
+
+      // ── Legacy SSFR width reconciliation ──
+      // Some deployed databases still have varchar(20)-sized columns from older
+      // bootstrap DDL. Current SSFR payloads can exceed that (for example,
+      // rule_id like "signal_heading_hierarchy"), causing background writes to fail.
+      _q(`
+        DO $$
+        DECLARE
+          v_data_type text;
+          v_char_max integer;
+        BEGIN
+          -- audit_rule_results.rule_id must accept full deterministic rule ids.
+          SELECT data_type, character_maximum_length
+          INTO v_data_type, v_char_max
+          FROM information_schema.columns
+          WHERE table_name = 'audit_rule_results'
+            AND column_name = 'rule_id';
+
+          IF v_data_type = 'character varying' AND COALESCE(v_char_max, 0) < 80 THEN
+            ALTER TABLE audit_rule_results ALTER COLUMN rule_id TYPE TEXT;
+          END IF;
+
+          -- audit_evidence.source is now free-form source labels.
+          SELECT data_type, character_maximum_length
+          INTO v_data_type, v_char_max
+          FROM information_schema.columns
+          WHERE table_name = 'audit_evidence'
+            AND column_name = 'source';
+
+          IF v_data_type = 'character varying' AND COALESCE(v_char_max, 0) < 64 THEN
+            ALTER TABLE audit_evidence ALTER COLUMN source TYPE TEXT;
+          END IF;
+
+          -- audit_fixpacks.type should be at least 30 chars to match current values.
+          SELECT data_type, character_maximum_length
+          INTO v_data_type, v_char_max
+          FROM information_schema.columns
+          WHERE table_name = 'audit_fixpacks'
+            AND column_name = 'type';
+
+          IF v_data_type = 'character varying' AND COALESCE(v_char_max, 0) < 30 THEN
+            ALTER TABLE audit_fixpacks ALTER COLUMN type TYPE VARCHAR(30);
+          END IF;
+        END $$;
+      `);
+
       // Seed personal organization/workspace for existing users (idempotent)
       _q(`
       INSERT INTO organizations (name, slug, owner_user_id, is_personal)

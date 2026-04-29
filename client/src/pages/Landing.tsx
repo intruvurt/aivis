@@ -159,7 +159,7 @@ const HERO_QUICK_ANSWERS = [
   },
   {
     q: 'Why can a readable page still be uncited?',
-    a: 'Answer engines can parse prose but still skip citations when structure is weak. Missing hierarchy clarity, thin answer blocks, or inconsistent entity framing lowers citation confidence.',
+    a: 'Answer engines can parse prose but still skip citations when structure is weak. Multiple top headings, weak answer blocks, or inconsistent entity framing reduce citation confidence.',
   },
   {
     q: 'How is each score explainable?',
@@ -169,6 +169,13 @@ const HERO_QUICK_ANSWERS = [
     q: 'What is the fastest remediation loop?',
     a: 'Keep the target URL fixed, ship one structural fix, re-audit the same URL, then compare score movement to confirm attributable lift.',
   },
+] as const;
+
+const AUTHORITY_CHECKPOINTS = [
+  'Single canonical page narrative with one primary H1 and ordered section headings.',
+  'Answer-first paragraphs that can be extracted as standalone responses without missing context.',
+  'Method language that maps every score movement to citation state evidence or corrective action.',
+  'External trust references to schema and model-provider documentation used by content teams.',
 ] as const;
 
 const DEFAULT_MISMATCH_DATA: MismatchData = {
@@ -1182,6 +1189,19 @@ const Landing = () => {
                   <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4" data-speakable>
                     Sources and trust references
                   </h2>
+                  <p className="text-xs sm:text-sm uppercase tracking-[0.14em] text-cyan-300/80 mb-2">
+                    Authority checkpoints
+                  </p>
+                  <ul className="space-y-2 mb-5">
+                    {AUTHORITY_CHECKPOINTS.map((item) => (
+                      <li
+                        key={item}
+                        className="text-sm text-white/75 rounded border border-white/10 bg-black/20 px-3 py-2"
+                      >
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
                   <p className="text-sm sm:text-base text-white/70 leading-relaxed mb-4">
                     AiVIS is built to produce citation state outputs and corrective action paths. We
                     recommend validating structured data and extraction assumptions against primary

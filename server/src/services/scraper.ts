@@ -9,26 +9,94 @@ import { isCfBrowserRunAvailable, cfFetchContent } from './cfBrowserRun.js';
 import { scrapeGeekflare, isGeekflareAvailable } from './geekflareService.js';
 import type { CanonicalTier, ScrapeMethod, BragScrapeInfo, BragPipelineStep } from '../../../shared/types.js';
 
-type RemoteScrapeProvider = 'geekflare' | 'cloudflare';
-
 export interface ScrapeWebsiteOptions {
   tier?: CanonicalTier | string;
 }
 
-function pickRemoteScrapeProvider(tier?: CanonicalTier | string): RemoteScrapeProvider {
+type ScrapeExecutionTier = CanonicalTier | 'agency';
+
+type ScrapeTierProfile = {
+  primaryMethods: ScrapeMethod[];
+  confirmMethods: ScrapeMethod[];
+  fallbackMethods: ScrapeMethod[];
+  allowThinHttpFallback: boolean;
+  httpTimeoutMs: number;
+};
+
+type ScrapeCandidate = {
+  method: ScrapeMethod;
+  result: ScrapeResult;
+  score: number;
+};
+
+function normalizeScrapeTier(tier?: CanonicalTier | string): ScrapeExecutionTier {
   const normalized = String(tier || '').trim().toLowerCase();
-  if (normalized === 'observer' || normalized === 'starter') {
-    return 'geekflare';
-  }
   if (
+    normalized === 'observer' ||
+    normalized === 'starter' ||
     normalized === 'alignment' ||
     normalized === 'signal' ||
     normalized === 'agency' ||
     normalized === 'scorefix'
   ) {
-    return 'cloudflare';
+    return normalized as ScrapeExecutionTier;
   }
-  return 'cloudflare';
+  return 'observer';
+}
+
+function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile {
+  const normalized = normalizeScrapeTier(tier);
+  switch (normalized) {
+    case 'observer':
+      return {
+        primaryMethods: ['python_nlp'],
+        confirmMethods: [],
+        fallbackMethods: ['http_fetch'],
+        allowThinHttpFallback: true,
+        httpTimeoutMs: 3500,
+      };
+    case 'starter':
+      return {
+        primaryMethods: ['python_nlp', 'http_fetch'],
+        confirmMethods: [],
+        fallbackMethods: [],
+        allowThinHttpFallback: false,
+        httpTimeoutMs: 3000,
+      };
+    case 'alignment':
+      return {
+        primaryMethods: ['geekflare_scrape', 'python_nlp'],
+        confirmMethods: [],
+        fallbackMethods: [],
+        allowThinHttpFallback: false,
+        httpTimeoutMs: 0,
+      };
+    case 'scorefix':
+      return {
+        primaryMethods: ['cf_browser_run', 'geekflare_scrape', 'python_nlp'],
+        confirmMethods: [],
+        fallbackMethods: [],
+        allowThinHttpFallback: false,
+        httpTimeoutMs: 0,
+      };
+    case 'agency':
+    case 'signal':
+      return {
+        primaryMethods: ['cf_browser_run', 'geekflare_scrape', 'python_nlp', 'http_fetch'],
+        confirmMethods: [],
+        fallbackMethods: [],
+        allowThinHttpFallback: false,
+        httpTimeoutMs: 2800,
+      };
+    default:
+      return {
+        primaryMethods: ['python_nlp'],
+        confirmMethods: [],
+        fallbackMethods: ['http_fetch'],
+        allowThinHttpFallback: true,
+        httpTimeoutMs: 3500,
+      };
+  }
 }
 
 /* ── capture-size caps (bytes of text kept per field) ────────────────── */
@@ -867,11 +935,143 @@ async function fetchFallback(url: string, timeoutMs: number): Promise<ScrapeResu
   }
 }
 
+function normalizeComparableText(input?: string): string {
+  return String(input || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+}
+
+function isScrapeResultUsable(result: ScrapeResult | null | undefined): boolean {
+  if (!result?.data) return false;
+  const wordCount = result.data.wordCount || 0;
+  const hasTitle = Boolean(normalizeComparableText(result.data.title));
+  const hasHeadings =
+    (result.data.headings?.h1?.length || 0) > 0 ||
+    (result.data.headings?.h2?.length || 0) > 0;
+  const hasStructuredEvidence = (result.data.structuredData?.jsonLdCount || 0) > 0;
+  return wordCount >= 50 && (hasTitle || hasHeadings || hasStructuredEvidence);
+}
+
+function getMethodTierBonus(method: ScrapeMethod, tier: ScrapeExecutionTier): number {
+  switch (tier) {
+    case 'observer':
+      return method === 'python_nlp' ? 40 : method === 'http_fetch' ? 8 : 0;
+    case 'starter':
+      return method === 'python_nlp' ? 42 : method === 'http_fetch' ? 12 : 0;
+    case 'alignment':
+      return method === 'geekflare_scrape' ? 38 : method === 'python_nlp' ? 34 : 0;
+    case 'signal':
+    case 'agency':
+      return method === 'cf_browser_run'
+        ? 46
+        : method === 'geekflare_scrape'
+          ? 32
+          : method === 'python_nlp'
+            ? 28
+            : 10;
+    case 'scorefix':
+      return method === 'cf_browser_run'
+        ? 52
+        : method === 'geekflare_scrape'
+          ? 34
+          : method === 'python_nlp'
+            ? 30
+            : -100;
+    default:
+      return 0;
+  }
+}
+
+function scoreScrapeCandidate(
+  method: ScrapeMethod,
+  result: ScrapeResult,
+  tier: ScrapeExecutionTier,
+): number {
+  const wordCount = Math.min(result.data.wordCount || 0, 1200);
+  const jsonLdCount = Math.min(result.data.structuredData?.jsonLdCount || 0, 8);
+  const uniqueTypes = Math.min(result.data.structuredData?.uniqueTypes?.length || 0, 6);
+  const hasFaq =
+    Boolean(result.data.structuredData?.hasFAQ) ||
+    Boolean(result.data.questionH2Count && result.data.questionH2Count > 0);
+  const hasCanonical = Boolean(normalizeComparableText(result.data.canonical));
+  const hasTitle = Boolean(normalizeComparableText(result.data.title));
+  const hasHeadings =
+    (result.data.headings?.h1?.length || 0) > 0 ||
+    (result.data.headings?.h2?.length || 0) > 0;
+  const hasLlms = Boolean(result.data.llmsTxt?.present);
+  const hasSitemap = Boolean(result.data.sitemap?.present);
+
+  return (
+    getMethodTierBonus(method, tier) +
+    wordCount / 12 +
+    jsonLdCount * 10 +
+    uniqueTypes * 6 +
+    (hasFaq ? 10 : 0) +
+    (hasCanonical ? 8 : 0) +
+    (hasTitle ? 6 : 0) +
+    (hasHeadings ? 6 : 0) +
+    (hasLlms ? 3 : 0) +
+    (hasSitemap ? 3 : 0)
+  );
+}
+
+function buildCrossReferenceNote(selected: ScrapeCandidate, others: ScrapeCandidate[]): string {
+  if (others.length === 0) return 'selected_best';
+
+  const selectedTitle = normalizeComparableText(selected.result.data.title);
+  const selectedCanonical = normalizeComparableText(selected.result.data.canonical);
+  const selectedH1 = normalizeComparableText(selected.result.data.headings?.h1?.[0]);
+  const selectedFaq = Boolean(selected.result.data.structuredData?.hasFAQ || selected.result.data.questionH2Count);
+  const selectedJsonLd = (selected.result.data.structuredData?.jsonLdCount || 0) > 0;
+
+  let crossReferenced = 0;
+  const matchedSignals = new Set<string>();
+
+  for (const other of others) {
+    const otherTitle = normalizeComparableText(other.result.data.title);
+    const otherCanonical = normalizeComparableText(other.result.data.canonical);
+    const otherH1 = normalizeComparableText(other.result.data.headings?.h1?.[0]);
+    const otherFaq = Boolean(other.result.data.structuredData?.hasFAQ || other.result.data.questionH2Count);
+    const otherJsonLd = (other.result.data.structuredData?.jsonLdCount || 0) > 0;
+
+    const localMatches: string[] = [];
+    if (selectedTitle && selectedTitle === otherTitle) localMatches.push('title');
+    if (selectedCanonical && selectedCanonical === otherCanonical) localMatches.push('canonical');
+    if (selectedH1 && selectedH1 === otherH1) localMatches.push('h1');
+    if (selectedFaq && otherFaq) localMatches.push('faq');
+    if (selectedJsonLd && otherJsonLd) localMatches.push('jsonld');
+
+    if (localMatches.length > 0) {
+      crossReferenced += 1;
+      localMatches.forEach((signal) => matchedSignals.add(signal));
+    }
+  }
+
+  const signals = Array.from(matchedSignals).sort().join(',') || 'none';
+  return `selected_best;xref=${crossReferenced}/${others.length};signals=${signals}`;
+}
+
+function chooseBestScrapeCandidate(
+  candidates: ScrapeCandidate[],
+  tier: ScrapeExecutionTier,
+): ScrapeCandidate | null {
+  if (candidates.length === 0) return null;
+  return [...candidates].sort((left, right) => {
+    if (right.score !== left.score) return right.score - left.score;
+    const rightMethodBonus = getMethodTierBonus(right.method, tier);
+    const leftMethodBonus = getMethodTierBonus(left.method, tier);
+    if (rightMethodBonus !== leftMethodBonus) return rightMethodBonus - leftMethodBonus;
+    return (right.result.data.wordCount || 0) - (left.result.data.wordCount || 0);
+  })[0];
+}
+
 export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOptions): Promise<ScrapeResult> {
   const startTime = Date.now();
   const bragId = randomUUID();
   const pipelineSteps: BragPipelineStep[] = [];
-  const remoteProvider = pickRemoteScrapeProvider(opts?.tier);
+  const tier = normalizeScrapeTier(opts?.tier);
+  const profile = getScrapeTierProfile(tier);
 
   /** Attach BRAG metadata to any result before returning */
   function attachBrag(result: ScrapeResult, method: ScrapeMethod): ScrapeResult {
@@ -900,272 +1100,29 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
   // Budget tuned to keep /api/analyze under proxy limits (raised for 3-method pipeline).
   const SCRAPE_BUDGET_MS = Number(process.env.SCRAPE_BUDGET_MS || 18_000);
+  const attemptedMethods = new Set<ScrapeMethod>();
+  const candidates: ScrapeCandidate[] = [];
+  let thinHttpResult: ScrapeResult | null = null;
 
-  // ─── Step 1: HTTP fetch (fast, static sites) ───────────────────────
-  let fetchResult: ScrapeResult | null = null;
-  const step1Start = Date.now();
-  try {
-    const httpTimeout = Math.min(8000, Math.max(3000, Math.floor(SCRAPE_BUDGET_MS * 0.4)));
-    const result = await fetchFallback(parsedUrl.href, httpTimeout);
-
-    const wc = result.data.wordCount || 0;
-    const hasHeadings =
-      (result.data.headings?.h1?.length || 0) > 0 || (result.data.headings?.h2?.length || 0) > 0;
-
-    pipelineSteps.push({
-      method: 'http_fetch', attempted: true, success: wc >= 50,
-      duration_ms: Date.now() - step1Start, word_count: wc,
-    });
-
-    if (wc >= 50 && (result.data.title || hasHeadings)) {
-      const pageLoadMs = Date.now() - startTime;
-      console.log(
-        `[Scraper]  HTTP fetch succeeded in ${pageLoadMs}ms (${wc} words, title="${result.data.title}")`
-      );
-      return attachBrag({
-        ...result,
-        data: { ...result.data, pageLoadMs },
-      }, 'http_fetch');
+  const appendStepNote = (method: ScrapeMethod, note: string) => {
+    for (let i = pipelineSteps.length - 1; i >= 0; i -= 1) {
+      if (pipelineSteps[i].method !== method) continue;
+      const existing = pipelineSteps[i].note ? `${pipelineSteps[i].note}; ` : '';
+      pipelineSteps[i] = { ...pipelineSteps[i], note: `${existing}${note}` };
+      break;
     }
+  };
 
-    fetchResult = result;
-    console.log(`[Scraper] HTTP fetch returned thin content (${wc} words) — escalating`);
-  } catch (fetchErr: any) {
-    pipelineSteps.push({
-      method: 'http_fetch', attempted: true, success: false,
-      duration_ms: Date.now() - step1Start, word_count: 0,
-      note: fetchErr.message?.slice(0, 120),
+  const pushCandidate = (method: ScrapeMethod, result: ScrapeResult) => {
+    if (!isScrapeResultUsable(result)) return;
+    candidates.push({
+      method,
+      result,
+      score: scoreScrapeCandidate(method, result, tier),
     });
-    console.log(`[Scraper] HTTP fetch failed (${fetchErr.message}) — escalating`);
-  }
+  };
 
-  // ─── Budget check before Step 2 ────────────────────────────────────
-  const elapsed2Check = Date.now() - startTime;
-  const remaining2Check = SCRAPE_BUDGET_MS - elapsed2Check;
-  if (remaining2Check <= 4500) {
-    if (fetchResult) {
-      const pageLoadMs = Date.now() - startTime;
-      console.warn(`[Scraper] No budget for Puppeteer, using thin HTTP fetch (${fetchResult.data.wordCount || 0} words)`);
-      return attachBrag({
-        ...fetchResult,
-        data: { ...fetchResult.data, pageLoadMs },
-      }, 'http_fetch');
-    }
-    throw new Error(`Scrape budget exhausted (${elapsed2Check}ms elapsed, budget=${SCRAPE_BUDGET_MS}ms)`);
-  }
-
-  // ─── Step 2: Puppeteer render (bounded) ─────────────────────────────
-  const step2Start = Date.now();
-  const puppeteerBudgetMs = Math.min(10_000, remaining2Check - 500);
-  let page: Page | null = null;
-
-  try {
-    const browser = await getBrowser();
-    page = await withTimeout(browser.newPage(), 1500, 'Puppeteer newPage');
-
-    await page.evaluateOnNewDocument(() => {
-      Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
-    });
-
-    await page.evaluateOnNewDocument(() => {
-      try {
-        (window as any).__aivis_lcp = 0;
-        const po = new PerformanceObserver((list) => {
-          try {
-            for (const entry of list.getEntries()) {
-              if (entry && (entry as any).entryType === 'largest-contentful-paint') {
-                const v = (entry as any).renderTime || (entry as any).startTime || 0;
-                (window as any).__aivis_lcp = Math.max((window as any).__aivis_lcp || 0, v);
-              }
-            }
-          } catch { }
-        });
-        po.observe({ type: 'largest-contentful-paint', buffered: true } as any);
-      } catch { }
-    });
-
-    await page.setUserAgent(
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
-    );
-    await page.setViewport({ width: 1920, height: 1080 });
-
-    await page.setDefaultNavigationTimeout(puppeteerBudgetMs);
-    await page.setDefaultTimeout(puppeteerBudgetMs);
-
-    await withTimeout(
-      page.goto(parsedUrl.href, { waitUntil: 'domcontentloaded', timeout: puppeteerBudgetMs }),
-      puppeteerBudgetMs + 250,
-      'Puppeteer goto'
-    );
-
-    // Quick settle for static sites
-    await new Promise((r) => setTimeout(r, 350));
-
-    // Content-aware wait: poll for body text in case the site is SPA / JS-rendered.
-    // If body is still thin after initial settle, keep checking up to ~2.5s more.
-    const THIN_WORD_THRESHOLD = 30;
-    const POLL_INTERVAL_MS = 300;
-    const MAX_EXTRA_WAIT_MS = Math.min(2500, puppeteerBudgetMs - 1500);
-    if (MAX_EXTRA_WAIT_MS > 0) {
-      let waited = 0;
-      while (waited < MAX_EXTRA_WAIT_MS) {
-        const wc = await page.evaluate(() => {
-          const clone = document.body?.cloneNode(true) as HTMLElement;
-          if (!clone) return 0;
-          clone.querySelectorAll('script, style, noscript').forEach((el) => el.remove());
-          const text = (clone.innerText || clone.textContent || '').trim();
-          return text.split(/\s+/).filter((w: string) => w.length > 0).length;
-        }).catch(() => 0);
-        if (wc >= THIN_WORD_THRESHOLD) break;
-        await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
-        waited += POLL_INTERVAL_MS;
-      }
-    }
-
-    const data = (await withTimeout(
-      page.evaluate(() => {
-        const title = document.title || '';
-        const description = document.querySelector('meta[name="description"]')?.getAttribute('content') || '';
-        const keywords = document.querySelector('meta[name="keywords"]')?.getAttribute('content') || '';
-        const ogTitle = document.querySelector('meta[property="og:title"]')?.getAttribute('content') || '';
-        const ogDescription = document.querySelector('meta[property="og:description"]')?.getAttribute('content') || '';
-        const ogImage = document.querySelector('meta[property="og:image"]')?.getAttribute('content') || '';
-        const twitterCard = document.querySelector('meta[name="twitter:card"]')?.getAttribute('content') || '';
-        const twitterTitle = document.querySelector('meta[name="twitter:title"]')?.getAttribute('content') || '';
-        const twitterDescription = document.querySelector('meta[name="twitter:description"]')?.getAttribute('content') || '';
-        const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '';
-
-        const bodyClone = document.body.cloneNode(true) as HTMLElement;
-        bodyClone.querySelectorAll('script, style, noscript').forEach((el) => el.remove());
-        const body = (bodyClone.innerText || bodyClone.textContent || '').substring(0, 15000);
-
-        const h1 = Array.from(document.querySelectorAll('h1'))
-          .map((el) => el.textContent?.trim() || '')
-          .slice(0, 10);
-        const h2 = Array.from(document.querySelectorAll('h2'))
-          .map((el) => el.textContent?.trim() || '')
-          .slice(0, 20);
-        const h3 = Array.from(document.querySelectorAll('h3'))
-          .map((el) => el.textContent?.trim() || '')
-          .slice(0, 30);
-
-        const allLinks = Array.from(document.querySelectorAll('a[href]'));
-        const currentHost = window.location.hostname;
-        let internal = 0;
-        let external = 0;
-        const internalAnchors: Array<{ href: string; text: string; context: 'nav' | 'content' | 'footer' | 'header' | 'sidebar' }> = [];
-        const genericAnchors = /^(click here|here|read more|learn more|link|more|this|go|see more|view|details)$/i;
-
-        allLinks.forEach((link) => {
-          const href = link.getAttribute('href') || '';
-          const anchorText = (link.textContent || '').trim();
-          if (href.startsWith('/') || href.includes(currentHost)) {
-            internal++;
-            if (internalAnchors.length < 50) {
-              // Classify context by nearest semantic parent
-              let context: 'nav' | 'content' | 'footer' | 'header' | 'sidebar' = 'content';
-              const closest = link.closest('nav, footer, header, aside, [role="navigation"], [role="banner"], [role="contentinfo"], [role="complementary"]');
-              if (closest) {
-                const tag = closest.tagName.toLowerCase();
-                const role = closest.getAttribute('role') || '';
-                if (tag === 'nav' || role === 'navigation') context = 'nav';
-                else if (tag === 'footer' || role === 'contentinfo') context = 'footer';
-                else if (tag === 'header' || role === 'banner') context = 'header';
-                else if (tag === 'aside' || role === 'complementary') context = 'sidebar';
-              }
-              internalAnchors.push({ href, text: anchorText.slice(0, 120), context });
-            }
-          } else if (href.startsWith('http')) external++;
-        });
-
-        const descriptiveCount = internalAnchors.filter((a: any) => a.text.length > 2 && !genericAnchors.test(a.text)).length;
-        const descriptiveAnchorRatio = internalAnchors.length > 0 ? descriptiveCount / internalAnchors.length : 0;
-
-        const allImages = Array.from(document.querySelectorAll('img'));
-        const images = allImages.length;
-        const imagesWithAlt = allImages.filter((img) => {
-          const alt = img.getAttribute('alt');
-          return alt !== null && alt.trim().length > 0;
-        }).length;
-
-        // Extract image src + alt for OCR processing (first 15 meaningful images)
-        const imageDetails = allImages
-          .map((img) => ({
-            src: img.getAttribute('src') || img.getAttribute('data-src') || '',
-            alt: (img.getAttribute('alt') || '').trim(),
-          }))
-          .filter((img) => img.src.length > 0)
-          .slice(0, 15);
-        const wordCount = body.split(/\s+/).filter((w) => w.length > 0).length;
-        const html = document.documentElement.outerHTML.substring(0, 100000);
-        const ld = Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
-          .map((s) => (s.textContent || '').substring(0, 80_000))
-          .filter(Boolean)
-          .slice(0, 15);
-
-        // Extract lang attribute
-        const lang = document.documentElement.getAttribute('lang') || undefined;
-
-        // Extract hreflang alternate links
-        const hreflangEls = Array.from(document.querySelectorAll('link[rel="alternate"][hreflang]'));
-        const hreflang = hreflangEls.map((el) => el.getAttribute('hreflang') || '').filter(Boolean);
-
-        return {
-          title,
-          body,
-          html,
-          ldJson: ld,
-          meta: { description, keywords, ogTitle, ogDescription, ogImage, twitterCard, twitterTitle, twitterDescription },
-          headings: { h1, h2, h3 },
-          canonical,
-          links: { internal, external, internalAnchors, descriptiveAnchorRatio },
-          images,
-          imagesWithAlt,
-          imageDetails,
-          wordCount,
-          lang,
-          hreflang: hreflang.length > 0 ? hreflang : undefined,
-
-          robots: { fetched: false },
-
-          structuredData: {
-            jsonLdCount: 0,
-            types: {},
-            uniqueTypes: [],
-            hasLocalBusiness: false,
-            hasFAQ: false,
-            hasService: false,
-            raw: [],
-          },
-
-          questionH2Count: 0,
-          questionH2s: [],
-          hasTldr: false,
-          tldrText: undefined,
-          tldrPosition: 'none' as const,
-        };
-      }),
-      puppeteerBudgetMs,
-      'Puppeteer evaluate'
-    )) as unknown as EvalData;
-
-    try {
-      const lcpMs = await withTimeout(page.evaluate(() => (window as any).__aivis_lcp || 0), 800, 'LCP eval');
-      data.lcpMs = typeof lcpMs === 'number' ? Math.round(lcpMs) : 0;
-    } catch { }
-
-    // Close page early
-    try {
-      await withTimeout(page.close(), 800, 'Puppeteer close');
-    } catch { }
-    page = null;
-
-    try {
-      if (Array.isArray(data.ldJson) && data.ldJson.length > 0) data.structuredData = parseJsonLdStrings(data.ldJson);
-    } catch (e: any) {
-      console.warn('[Scraper] JSON-LD parse error', e?.message || e);
-    }
-
+  const enrichParsedData = async (data: ScrapeResult['data']) => {
     try {
       const [robotsResult, llmsResult, sitemapResult] = await Promise.all([
         fetchRobotsForOrigin(parsedUrl.origin),
@@ -1176,7 +1133,6 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       data.llmsTxt = llmsResult;
       data.sitemap = sitemapResult;
 
-      // Compute per-crawler access from robots data
       if (robotsResult.fetched && robotsResult.rules) {
         const crawlers = ['GPTBot', 'ChatGPT-User', 'ClaudeBot', 'Anthropic-ai', 'Google-Extended', 'PerplexityBot', 'Applebot-Extended', 'Amazonbot', 'CCBot', 'Bytespider', 'FacebookBot', 'Meta-ExternalAgent', 'Cohere-ai', 'YouBot', 'BingPreview', 'bingbot', 'AdIdxBot', 'MicrosoftPreview', 'BingVideoPreview', 'OAI-SearchBot', 'DuckAssistBot', 'PhindBot'];
         const access: Record<string, boolean> = {};
@@ -1185,212 +1141,486 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         }
         data.aiCrawlerAccess = access;
       }
-    } catch { }
+    } catch {
+      // Non-fatal enrichment.
+    }
+  };
+
+  const runHttpFetch = async (phase: 'confirm' | 'fallback'): Promise<void> => {
+    attemptedMethods.add('http_fetch');
+    const remaining = SCRAPE_BUDGET_MS - (Date.now() - startTime);
+    if (profile.httpTimeoutMs <= 0) {
+      pipelineSteps.push({
+        method: 'http_fetch', attempted: false, success: false, duration_ms: 0, word_count: 0,
+        note: 'disabled_for_tier',
+      });
+      return;
+    }
+    if (remaining <= 1500) {
+      pipelineSteps.push({
+        method: 'http_fetch', attempted: false, success: false, duration_ms: 0, word_count: 0,
+        note: 'budget_exhausted',
+      });
+      return;
+    }
+
+    const stepStart = Date.now();
+    try {
+      const timeoutMs = Math.min(profile.httpTimeoutMs, Math.max(1500, remaining - 250));
+      const result = await fetchFallback(parsedUrl.href, timeoutMs);
+      thinHttpResult = result;
+      const wordCount = result.data.wordCount || 0;
+      const usable = isScrapeResultUsable(result);
+      pipelineSteps.push({
+        method: 'http_fetch', attempted: true, success: usable,
+        duration_ms: Date.now() - stepStart, word_count: wordCount,
+        note: phase === 'confirm' ? 'cross_ref_requested' : undefined,
+      });
+
+      if (usable) {
+        console.log(`[Scraper] HTTP fetch ${phase} produced ${wordCount} words`);
+        pushCandidate('http_fetch', result);
+      } else {
+        console.log(`[Scraper] HTTP fetch ${phase} stayed thin (${wordCount} words)`);
+      }
+    } catch (error: any) {
+      pipelineSteps.push({
+        method: 'http_fetch', attempted: true, success: false,
+        duration_ms: Date.now() - stepStart, word_count: 0,
+        note: (error?.message || String(error)).slice(0, 120),
+      });
+      console.log(`[Scraper] HTTP fetch ${phase} failed (${error?.message || error})`);
+    }
+  };
+
+  const runPuppeteerScrape = async (): Promise<void> => {
+    attemptedMethods.add('python_nlp');
+    const remaining = SCRAPE_BUDGET_MS - (Date.now() - startTime);
+    if (remaining <= 4500) {
+      pipelineSteps.push({
+        method: 'python_nlp', attempted: false, success: false, duration_ms: 0, word_count: 0,
+        note: 'budget_exhausted',
+      });
+      return;
+    }
+
+    const stepStart = Date.now();
+    const puppeteerBudgetMs = Math.min(10_000, remaining - 500);
+    let page: Page | null = null;
 
     try {
-      const h2s: string[] = data.headings?.h2 || [];
-      const questionRe = /\?|^(who|what|when|where|why|how|is|are|does|do|can|should|which)\b/i;
-      const questionH2s = h2s.filter((t) => questionRe.test(t));
-      data.questionH2Count = questionH2s.length;
-      data.questionH2s = questionH2s;
+      const browser = await getBrowser();
+      page = await withTimeout(browser.newPage(), 1500, 'Puppeteer newPage');
 
-      const tldrText = (() => {
-        if (!data.body) return null;
-        const b = data.body as string;
-        const markerRe = /\btl;dr\b|\bsummary[:-]|\bin short\b|\bto summarize\b|\bkey takeaways\b/i;
-        const markerMatch = b.match(markerRe);
-        if (markerMatch) {
-          const idx = markerMatch.index || 0;
-          const slice = b.substring(idx, idx + 400);
-          const end = slice.search(/\n\s*\n/);
-          const txt = end >= 0 ? slice.substring(0, end) : slice.substring(0, 200);
-          return txt.trim();
+      await page.evaluateOnNewDocument(() => {
+        Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+      });
+
+      await page.evaluateOnNewDocument(() => {
+        try {
+          (window as any).__aivis_lcp = 0;
+          const po = new PerformanceObserver((list) => {
+            try {
+              for (const entry of list.getEntries()) {
+                if (entry && (entry as any).entryType === 'largest-contentful-paint') {
+                  const v = (entry as any).renderTime || (entry as any).startTime || 0;
+                  (window as any).__aivis_lcp = Math.max((window as any).__aivis_lcp || 0, v);
+                }
+              }
+            } catch { }
+          });
+          po.observe({ type: 'largest-contentful-paint', buffered: true } as any);
+        } catch { }
+      });
+
+      await page.setUserAgent(
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
+      );
+      await page.setViewport({ width: 1920, height: 1080 });
+      await page.setDefaultNavigationTimeout(puppeteerBudgetMs);
+      await page.setDefaultTimeout(puppeteerBudgetMs);
+
+      await withTimeout(
+        page.goto(parsedUrl.href, { waitUntil: 'domcontentloaded', timeout: puppeteerBudgetMs }),
+        puppeteerBudgetMs + 250,
+        'Puppeteer goto'
+      );
+
+      await new Promise((resolve) => setTimeout(resolve, 350));
+
+      const THIN_WORD_THRESHOLD = 30;
+      const POLL_INTERVAL_MS = 300;
+      const MAX_EXTRA_WAIT_MS = Math.min(2500, puppeteerBudgetMs - 1500);
+      if (MAX_EXTRA_WAIT_MS > 0) {
+        let waited = 0;
+        while (waited < MAX_EXTRA_WAIT_MS) {
+          const wc = await page.evaluate(() => {
+            const clone = document.body?.cloneNode(true) as HTMLElement;
+            if (!clone) return 0;
+            clone.querySelectorAll('script, style, noscript').forEach((el) => el.remove());
+            const text = (clone.innerText || clone.textContent || '').trim();
+            return text.split(/\s+/).filter((w: string) => w.length > 0).length;
+          }).catch(() => 0);
+          if (wc >= THIN_WORD_THRESHOLD) break;
+          await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+          waited += POLL_INTERVAL_MS;
         }
-        const firstPara = (b.split(/\n\s*\n/)[0] || b.substring(0, 400)).trim();
-        const words = firstPara.split(/\s+/).filter(Boolean);
-        if (words.length > 5 && words.length <= 40) return firstPara;
-        return null;
-      })();
+      }
 
-      data.hasTldr = !!tldrText;
-      data.tldrText = tldrText || undefined;
-      data.tldrPosition = tldrText ? 'top' : 'none';
-    } catch { }
+      const data = (await withTimeout(
+        page.evaluate(() => {
+          const title = document.title || '';
+          const description = document.querySelector('meta[name="description"]')?.getAttribute('content') || '';
+          const keywords = document.querySelector('meta[name="keywords"]')?.getAttribute('content') || '';
+          const ogTitle = document.querySelector('meta[property="og:title"]')?.getAttribute('content') || '';
+          const ogDescription = document.querySelector('meta[property="og:description"]')?.getAttribute('content') || '';
+          const ogImage = document.querySelector('meta[property="og:image"]')?.getAttribute('content') || '';
+          const twitterCard = document.querySelector('meta[name="twitter:card"]')?.getAttribute('content') || '';
+          const twitterTitle = document.querySelector('meta[name="twitter:title"]')?.getAttribute('content') || '';
+          const twitterDescription = document.querySelector('meta[name="twitter:description"]')?.getAttribute('content') || '';
+          const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '';
 
-    console.log(`[Scraper]  Puppeteer scraped in ${Date.now() - startTime}ms`);
+          const bodyClone = document.body.cloneNode(true) as HTMLElement;
+          bodyClone.querySelectorAll('script, style, noscript').forEach((el) => el.remove());
+          const body = (bodyClone.innerText || bodyClone.textContent || '').substring(0, 15000);
 
-    const puppeteerWc = data.wordCount || (data.body as string || '').split(/\s+/).filter(Boolean).length;
-    pipelineSteps.push({
-      method: 'python_nlp', attempted: true, success: puppeteerWc >= 50,
-      duration_ms: Date.now() - step2Start, word_count: puppeteerWc,
-    });
+          const h1 = Array.from(document.querySelectorAll('h1')).map((el) => el.textContent?.trim() || '').slice(0, 10);
+          const h2 = Array.from(document.querySelectorAll('h2')).map((el) => el.textContent?.trim() || '').slice(0, 20);
+          const h3 = Array.from(document.querySelectorAll('h3')).map((el) => el.textContent?.trim() || '').slice(0, 30);
 
-    // ── OCR: extract text from page images (non-blocking, best-effort) ──
-    let ocrData: import('./ocrService.js').OcrPageResult | undefined;
-    if (data.imageDetails && data.imageDetails.length > 0) {
+          const allLinks = Array.from(document.querySelectorAll('a[href]'));
+          const currentHost = window.location.hostname;
+          let internal = 0;
+          let external = 0;
+          const internalAnchors: Array<{ href: string; text: string; context: 'nav' | 'content' | 'footer' | 'header' | 'sidebar' }> = [];
+          const genericAnchors = /^(click here|here|read more|learn more|link|more|this|go|see more|view|details)$/i;
+
+          allLinks.forEach((link) => {
+            const href = link.getAttribute('href') || '';
+            const anchorText = (link.textContent || '').trim();
+            if (href.startsWith('/') || href.includes(currentHost)) {
+              internal++;
+              if (internalAnchors.length < 50) {
+                let context: 'nav' | 'content' | 'footer' | 'header' | 'sidebar' = 'content';
+                const closest = link.closest('nav, footer, header, aside, [role="navigation"], [role="banner"], [role="contentinfo"], [role="complementary"]');
+                if (closest) {
+                  const tag = closest.tagName.toLowerCase();
+                  const role = closest.getAttribute('role') || '';
+                  if (tag === 'nav' || role === 'navigation') context = 'nav';
+                  else if (tag === 'footer' || role === 'contentinfo') context = 'footer';
+                  else if (tag === 'header' || role === 'banner') context = 'header';
+                  else if (tag === 'aside' || role === 'complementary') context = 'sidebar';
+                }
+                internalAnchors.push({ href, text: anchorText.slice(0, 120), context });
+              }
+            } else if (href.startsWith('http')) {
+              external++;
+            }
+          });
+
+          const descriptiveCount = internalAnchors.filter((anchor) => anchor.text.length > 2 && !genericAnchors.test(anchor.text)).length;
+          const descriptiveAnchorRatio = internalAnchors.length > 0 ? descriptiveCount / internalAnchors.length : 0;
+
+          const allImages = Array.from(document.querySelectorAll('img'));
+          const images = allImages.length;
+          const imagesWithAlt = allImages.filter((img) => {
+            const alt = img.getAttribute('alt');
+            return alt !== null && alt.trim().length > 0;
+          }).length;
+          const imageDetails = allImages
+            .map((img) => ({
+              src: img.getAttribute('src') || img.getAttribute('data-src') || '',
+              alt: (img.getAttribute('alt') || '').trim(),
+            }))
+            .filter((img) => img.src.length > 0)
+            .slice(0, 15);
+          const wordCount = body.split(/\s+/).filter((w) => w.length > 0).length;
+          const html = document.documentElement.outerHTML.substring(0, 100000);
+          const ld = Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
+            .map((s) => (s.textContent || '').substring(0, 80_000))
+            .filter(Boolean)
+            .slice(0, 15);
+          const lang = document.documentElement.getAttribute('lang') || undefined;
+          const hreflangEls = Array.from(document.querySelectorAll('link[rel="alternate"][hreflang]'));
+          const hreflang = hreflangEls.map((el) => el.getAttribute('hreflang') || '').filter(Boolean);
+
+          return {
+            title,
+            body,
+            html,
+            ldJson: ld,
+            meta: { description, keywords, ogTitle, ogDescription, ogImage, twitterCard, twitterTitle, twitterDescription },
+            headings: { h1, h2, h3 },
+            canonical,
+            links: { internal, external, internalAnchors, descriptiveAnchorRatio },
+            images,
+            imagesWithAlt,
+            imageDetails,
+            wordCount,
+            lang,
+            hreflang: hreflang.length > 0 ? hreflang : undefined,
+            robots: { fetched: false },
+            structuredData: {
+              jsonLdCount: 0,
+              types: {},
+              uniqueTypes: [],
+              hasLocalBusiness: false,
+              hasFAQ: false,
+              hasService: false,
+              raw: [],
+            },
+            questionH2Count: 0,
+            questionH2s: [],
+            hasTldr: false,
+            tldrText: undefined,
+            tldrPosition: 'none' as const,
+          };
+        }),
+        puppeteerBudgetMs,
+        'Puppeteer evaluate'
+      )) as unknown as EvalData;
+
       try {
-        const { ocrPageImages } = await import('./ocrService.js');
-        ocrData = await ocrPageImages(data.imageDetails, parsedUrl.href);
-        if (ocrData.images.length > 0) {
-          console.log(`[Scraper]  OCR: ${ocrData.images.length}/${data.imageDetails.length} images yielded text (${ocrData.totalOcrWords} words, ${ocrData.processingTimeMs}ms)`);
+        const lcpMs = await withTimeout(page.evaluate(() => (window as any).__aivis_lcp || 0), 800, 'LCP eval');
+        data.lcpMs = typeof lcpMs === 'number' ? Math.round(lcpMs) : 0;
+      } catch { }
+
+      try {
+        if (Array.isArray(data.ldJson) && data.ldJson.length > 0) {
+          data.structuredData = parseJsonLdStrings(data.ldJson);
         }
-      } catch (ocrErr: any) {
-        console.warn(`[Scraper] OCR failed (non-fatal):`, ocrErr?.message);
+      } catch (error: any) {
+        console.warn('[Scraper] JSON-LD parse error', error?.message || error);
       }
-    }
 
-    const { ldJson: _ldJson, ...rest } = data;
-    const pageLoadMs = Date.now() - startTime;
-    return attachBrag({
-      url: parsedUrl.href,
-      data: {
-        ...(rest as unknown as ScrapeResult['data']),
-        pageLoadMs,
-        ...(ocrData ? { ocrData } : {}),
-      },
-    }, 'python_nlp');
-  } catch (error: any) {
-    console.error('[Scraper] Puppeteer error:', error?.message || error);
-    pipelineSteps.push({
-      method: 'python_nlp', attempted: true, success: false,
-      duration_ms: Date.now() - step2Start, word_count: 0,
-      note: (error?.message || String(error)).slice(0, 120),
-    });
+      try {
+        const h2s: string[] = data.headings?.h2 || [];
+        const questionRe = /\?|^(who|what|when|where|why|how|is|are|does|do|can|should|which)\b/i;
+        const questionH2s = h2s.filter((text) => questionRe.test(text));
+        data.questionH2Count = questionH2s.length;
+        data.questionH2s = questionH2s;
 
-    // ─── Step 2.5/3: Tier-selected remote fallback (no duplicate providers) ───
-    const elapsedRemoteCheck = Date.now() - startTime;
-    const remainingRemote = SCRAPE_BUDGET_MS - elapsedRemoteCheck;
+        const body = data.body as string;
+        const markerRe = /\btl;dr\b|\bsummary[:-]|\bin short\b|\bto summarize\b|\bkey takeaways\b/i;
+        const markerMatch = body?.match(markerRe);
+        if (body && markerMatch) {
+          const idx = markerMatch.index || 0;
+          const slice = body.substring(idx, idx + 400);
+          const end = slice.search(/\n\s*\n/);
+          const tldrText = (end >= 0 ? slice.substring(0, end) : slice.substring(0, 200)).trim();
+          data.hasTldr = Boolean(tldrText);
+          data.tldrText = tldrText || undefined;
+          data.tldrPosition = tldrText ? 'top' : 'none';
+        }
+      } catch { }
 
-    if (remoteProvider === 'geekflare') {
-      const step25Start = Date.now();
-      if (remainingRemote > 3000 && isGeekflareAvailable()) {
+      await enrichParsedData(data as unknown as ScrapeResult['data']);
+
+      let ocrData: import('./ocrService.js').OcrPageResult | undefined;
+      if (data.imageDetails && data.imageDetails.length > 0) {
         try {
-          const gfResult = await scrapeGeekflare(parsedUrl.href, 'markdown-llm');
-          const gfContent = gfResult?.content || '';
-          const gfWc = gfContent.split(/\s+/).filter((w: string) => w.length > 0).length;
-
-          pipelineSteps.push({
-            method: 'geekflare_scrape', attempted: true, success: gfWc >= 50,
-            duration_ms: Date.now() - step25Start, word_count: gfWc,
-          });
-
-          if (gfWc >= 50) {
-            console.log(`[Scraper]  Geekflare JS scrape succeeded in ${Date.now() - step25Start}ms (${gfWc} words)`);
-            const pageLoadMs = Date.now() - startTime;
-            return attachBrag({
-              url: parsedUrl.href,
-              data: {
-                title: gfResult?.title || '',
-                body: gfContent.substring(0, MAX_BODY_CAPTURE_CHARS),
-                html: '',
-                wordCount: gfWc,
-                pageLoadMs,
-                ...(gfResult?.description ? { meta: { description: gfResult.description } } : {}),
-              } as ScrapeResult['data'],
-            }, 'geekflare_scrape');
+          const { ocrPageImages } = await import('./ocrService.js');
+          ocrData = await ocrPageImages(data.imageDetails, parsedUrl.href);
+          if (ocrData.images.length > 0) {
+            console.log(`[Scraper]  OCR: ${ocrData.images.length}/${data.imageDetails.length} images yielded text (${ocrData.totalOcrWords} words, ${ocrData.processingTimeMs}ms)`);
           }
-          console.log(`[Scraper] Geekflare JS scrape returned thin content (${gfWc} words)`);
-        } catch (gfErr: any) {
-          pipelineSteps.push({
-            method: 'geekflare_scrape', attempted: true, success: false,
-            duration_ms: Date.now() - step25Start, word_count: 0,
-            note: (gfErr?.message || String(gfErr)).slice(0, 120),
-          });
-          console.log(`[Scraper] Geekflare JS scrape failed (${gfErr?.message})`);
+        } catch (ocrErr: any) {
+          console.warn('[Scraper] OCR failed (non-fatal):', ocrErr?.message);
         }
-      } else {
-        pipelineSteps.push({
-          method: 'geekflare_scrape', attempted: false, success: false,
-          duration_ms: 0, word_count: 0,
-          note: remainingRemote <= 3000 ? 'budget_exhausted' : 'not_configured',
-        });
       }
 
+      const { ldJson: _ldJson, ...rest } = data;
+      const result: ScrapeResult = {
+        url: parsedUrl.href,
+        data: {
+          ...(rest as unknown as ScrapeResult['data']),
+          ...(ocrData ? { ocrData } : {}),
+        },
+      };
+      const wordCount = result.data.wordCount || 0;
+      const usable = isScrapeResultUsable(result);
       pipelineSteps.push({
-        method: 'cf_browser_run', attempted: false, success: false,
-        duration_ms: 0, word_count: 0,
-        note: 'tier_prefers_geekflare',
+        method: 'python_nlp', attempted: true, success: usable,
+        duration_ms: Date.now() - stepStart, word_count: wordCount,
+        note: 'render_html_schema_parse',
       });
-    } else {
-      const step3Start = Date.now();
-      if (remainingRemote > 3000 && isCfBrowserRunAvailable()) {
+      if (usable) {
+        console.log(`[Scraper] Puppeteer scraped ${wordCount} words`);
+        pushCandidate('python_nlp', result);
+      }
+    } catch (error: any) {
+      console.error('[Scraper] Puppeteer error:', error?.message || error);
+      pipelineSteps.push({
+        method: 'python_nlp', attempted: true, success: false,
+        duration_ms: Date.now() - stepStart, word_count: 0,
+        note: (error?.message || String(error)).slice(0, 120),
+      });
+    } finally {
+      if (page) {
         try {
-          const cfTimeout = Math.min(10_000, remainingRemote - 500);
-          const { html: cfHtml, browserMs } = await cfFetchContent(parsedUrl.href, cfTimeout);
-          // Minimal parse of the CF-rendered HTML
-          const titleMatch = cfHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-          const cfTitle = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : '';
-          const bodyText = cfHtml
-            .replace(/<script[\s\S]*?<\/script>/gi, '')
-            .replace(/<style[\s\S]*?<\/style>/gi, '')
-            .replace(/<[^>]+>/g, ' ')
-            .replace(/\s+/g, ' ')
-            .trim()
-            .substring(0, MAX_BODY_CAPTURE_CHARS);
-          const cfWc = bodyText.split(/\s+/).filter((w: string) => w.length > 0).length;
-
-          pipelineSteps.push({
-            method: 'cf_browser_run', attempted: true, success: cfWc >= 50,
-            duration_ms: Date.now() - step3Start, word_count: cfWc,
-            note: `browserMs=${browserMs}`,
-          });
-
-          if (cfWc >= 50) {
-            console.log(`[Scraper]  CF Browser Run succeeded in ${Date.now() - step3Start}ms (${cfWc} words, browserMs=${browserMs})`);
-            const pageLoadMs = Date.now() - startTime;
-            return attachBrag({
-              url: parsedUrl.href,
-              data: {
-                title: cfTitle,
-                body: bodyText,
-                html: cfHtml.substring(0, MAX_HTML_CAPTURE_CHARS),
-                wordCount: cfWc,
-                pageLoadMs,
-              } as ScrapeResult['data'],
-            }, 'cf_browser_run');
-          }
-          console.log(`[Scraper] CF Browser Run returned thin content (${cfWc} words)`);
-        } catch (cfErr: any) {
-          pipelineSteps.push({
-            method: 'cf_browser_run', attempted: true, success: false,
-            duration_ms: Date.now() - step3Start, word_count: 0,
-            note: (cfErr?.message || String(cfErr)).slice(0, 120),
-          });
-          console.log(`[Scraper] CF Browser Run failed (${cfErr.message})`);
-        }
-      } else {
-        pipelineSteps.push({
-          method: 'cf_browser_run', attempted: false, success: false,
-          duration_ms: 0, word_count: 0,
-          note: remainingRemote <= 3000 ? 'budget_exhausted' : 'not_configured',
-        });
+          await withTimeout(page.close(), 800, 'Puppeteer close');
+        } catch { }
       }
+    }
+  };
 
+  const runGeekflareScrape = async (): Promise<void> => {
+    attemptedMethods.add('geekflare_scrape');
+    const remaining = SCRAPE_BUDGET_MS - (Date.now() - startTime);
+    if (remaining <= 3000 || !isGeekflareAvailable()) {
       pipelineSteps.push({
-        method: 'geekflare_scrape', attempted: false, success: false,
-        duration_ms: 0, word_count: 0,
-        note: 'tier_prefers_cloudflare',
+        method: 'geekflare_scrape', attempted: false, success: false, duration_ms: 0, word_count: 0,
+        note: remaining <= 3000 ? 'budget_exhausted' : 'not_configured',
       });
+      return;
     }
 
-    // ─── Final fallback: return thin HTTP fetch or error ──────────────
-    if (fetchResult) {
-      const pageLoadMs = Date.now() - startTime;
-      console.log(`[Scraper] Falling back to thin HTTP fetch result (${fetchResult.data.wordCount || 0} words)`);
-      return attachBrag({
-        ...fetchResult,
-        data: { ...fetchResult.data, pageLoadMs },
-      }, 'http_fetch');
+    const stepStart = Date.now();
+    try {
+      const gfResult = await scrapeGeekflare(parsedUrl.href, 'markdown-llm');
+      const body = (gfResult?.content || '').substring(0, MAX_BODY_CAPTURE_CHARS);
+      const wordCount = body.split(/\s+/).filter((word: string) => word.length > 0).length;
+      const result: ScrapeResult = {
+        url: parsedUrl.href,
+        data: {
+          title: gfResult?.title || '',
+          body,
+          html: '',
+          wordCount,
+          ...(gfResult?.description ? { meta: { description: gfResult.description } } : {}),
+        } as ScrapeResult['data'],
+      };
+      const usable = isScrapeResultUsable(result);
+      pipelineSteps.push({
+        method: 'geekflare_scrape', attempted: true, success: usable,
+        duration_ms: Date.now() - stepStart, word_count: wordCount,
+        note: 'markdown_llm',
+      });
+      if (usable) {
+        console.log(`[Scraper] Geekflare produced ${wordCount} words`);
+        pushCandidate('geekflare_scrape', result);
+      }
+    } catch (error: any) {
+      pipelineSteps.push({
+        method: 'geekflare_scrape', attempted: true, success: false,
+        duration_ms: Date.now() - stepStart, word_count: 0,
+        note: (error?.message || String(error)).slice(0, 120),
+      });
+      console.log(`[Scraper] Geekflare failed (${error?.message || error})`);
+    }
+  };
+
+  const runCfBrowserRun = async (): Promise<void> => {
+    attemptedMethods.add('cf_browser_run');
+    const remaining = SCRAPE_BUDGET_MS - (Date.now() - startTime);
+    if (remaining <= 3000 || !isCfBrowserRunAvailable()) {
+      pipelineSteps.push({
+        method: 'cf_browser_run', attempted: false, success: false, duration_ms: 0, word_count: 0,
+        note: remaining <= 3000 ? 'budget_exhausted' : 'not_configured',
+      });
+      return;
     }
 
-    throw new Error(`Failed to scrape website: ${error?.message || String(error)}`);
-  } finally {
-    // Ensure page is always closed to prevent Puppeteer page leaks
-    if (page) {
-      try { await page.close(); } catch { }
-      page = null;
+    const stepStart = Date.now();
+    try {
+      const cfTimeout = Math.min(10_000, remaining - 500);
+      const { html: cfHtml, browserMs } = await cfFetchContent(parsedUrl.href, cfTimeout);
+      const parsed = parseHtml(cfHtml, parsedUrl.href);
+      parsed.html = cfHtml.substring(0, MAX_HTML_CAPTURE_CHARS);
+      await enrichParsedData(parsed);
+      const result: ScrapeResult = {
+        url: parsedUrl.href,
+        data: parsed,
+      };
+      const wordCount = result.data.wordCount || 0;
+      const usable = isScrapeResultUsable(result);
+      pipelineSteps.push({
+        method: 'cf_browser_run', attempted: true, success: usable,
+        duration_ms: Date.now() - stepStart, word_count: wordCount,
+        note: `browserMs=${browserMs};render_html_schema_parse`,
+      });
+      if (usable) {
+        console.log(`[Scraper] CF Browser Run produced ${wordCount} words`);
+        pushCandidate('cf_browser_run', result);
+      }
+    } catch (error: any) {
+      pipelineSteps.push({
+        method: 'cf_browser_run', attempted: true, success: false,
+        duration_ms: Date.now() - stepStart, word_count: 0,
+        note: (error?.message || String(error)).slice(0, 120),
+      });
+      console.log(`[Scraper] CF Browser Run failed (${error?.message || error})`);
+    }
+  };
+
+  const attemptMethod = async (method: ScrapeMethod, phase: 'primary' | 'confirm' | 'fallback') => {
+    if (attemptedMethods.has(method)) return;
+    if (method === 'python_nlp') {
+      await runPuppeteerScrape();
+      return;
+    }
+    if (method === 'geekflare_scrape') {
+      await runGeekflareScrape();
+      return;
+    }
+    if (method === 'cf_browser_run') {
+      await runCfBrowserRun();
+      return;
+    }
+    if (method === 'http_fetch') {
+      await runHttpFetch(phase === 'confirm' ? 'confirm' : 'fallback');
+    }
+  };
+
+  for (const method of profile.primaryMethods) {
+    await attemptMethod(method, 'primary');
+  }
+
+  if (candidates.length > 0 && profile.confirmMethods.length > 0) {
+    for (const method of profile.confirmMethods) {
+      await attemptMethod(method, 'confirm');
     }
   }
+
+  if (candidates.length === 0) {
+    for (const method of profile.fallbackMethods) {
+      await attemptMethod(method, 'fallback');
+    }
+  }
+
+  const bestCandidate = chooseBestScrapeCandidate(candidates, tier);
+  if (bestCandidate) {
+    const corroborating = candidates.filter((candidate) => candidate !== bestCandidate);
+    if (corroborating.length > 0) {
+      appendStepNote(bestCandidate.method, buildCrossReferenceNote(bestCandidate, corroborating));
+    } else {
+      appendStepNote(bestCandidate.method, 'selected_best');
+    }
+
+    const pageLoadMs = Date.now() - startTime;
+    return attachBrag({
+      ...bestCandidate.result,
+      data: {
+        ...bestCandidate.result.data,
+        pageLoadMs,
+      },
+    }, bestCandidate.method);
+  }
+
+  if (profile.allowThinHttpFallback && thinHttpResult) {
+    const pageLoadMs = Date.now() - startTime;
+    console.warn(`[Scraper] Falling back to thin HTTP evidence for ${tier}`);
+    appendStepNote('http_fetch', 'thin_http_fallback');
+    return attachBrag({
+      ...thinHttpResult,
+      data: {
+        ...thinHttpResult.data,
+        pageLoadMs,
+      },
+    }, 'http_fetch');
+  }
+
+  throw new Error(`Failed to scrape website for tier ${tier}`);
 }
 
 process.on('SIGTERM', closeBrowser);

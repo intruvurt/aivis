@@ -14,6 +14,7 @@ import {
   Zap,
   BarChart3,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../stores/authStore';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
@@ -91,6 +92,7 @@ async function fetchJsonWithTimeout(
 }
 
 export default function AuthPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialMode = (searchParams.get('mode') as AuthMode) || 'signup';
@@ -170,10 +172,12 @@ export default function AuthPage() {
   }, [mode, referralCode, searchParams, acceptedTerms, acceptedPrivacy]);
   const globalFieldStyle: React.CSSProperties = {
     WebkitTextFillColor: '#ffffff',
+    WebkitBoxShadow: '0 0 0px 1000px rgba(20,16,18,0.96) inset',
+    caretColor: '#ffffff',
     transition: 'background-color 9999s ease-in-out 0s',
   };
   const vividFieldClass =
-    'field-vivid w-full border border-white/12 rounded-xl text-white placeholder-white/45 focus:outline-none focus:border-[#ff7a45]/60 focus:ring-1 focus:ring-[#ff9a64]/45 transition-all';
+    'field-vivid w-full border border-white/12 rounded-xl bg-[rgba(20,16,18,0.96)] text-white placeholder-white/45 focus:outline-none focus:border-[#ff7a45]/60 focus:ring-1 focus:ring-[#ff9a64]/45 transition-all';
   const primaryButtonClass =
     'w-full py-3 px-4 bg-gradient-to-r from-[#f54e5e] via-[#ff7a45] to-[#ffb347] text-white font-semibold rounded-full hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 shadow-[0_14px_34px_rgba(245,78,94,0.28)]';
   const socialButtonClass =
@@ -546,14 +550,20 @@ export default function AuthPage() {
           <div className="rounded-3xl border border-white/[0.10] bg-[linear-gradient(165deg,rgba(28,18,18,0.96),rgba(18,12,12,0.98))] p-8 shadow-[0_30px_70px_rgba(0,0,0,0.42)]">
             <div className="text-center mb-6">
               <h1 className="text-2xl font-bold text-white mb-2">
-                {mode === 'signin' && 'Access Evidence History'}
-                {mode === 'signup' && 'Start Your Evidence Record'}
-                {mode === 'reset' && 'Reset Password'}
+                {mode === 'signin' && t('auth.titleSignIn', 'Access Evidence History')}
+                {mode === 'signup' && t('auth.titleSignUp', 'Start Your Evidence Record')}
+                {mode === 'reset' && t('auth.titleReset', 'Reset Password')}
               </h1>
               <p className="text-white/72 text-sm">
-                {mode === 'signin' && 'Sign in to resume your citation ledger session'}
-                {mode === 'signup' && 'Submit a URL. The pipeline builds your evidence record.'}
-                {mode === 'reset' && "We'll send you reset instructions"}
+                {mode === 'signin' &&
+                  t('auth.subtitleSignIn', 'Sign in to resume your citation ledger session')}
+                {mode === 'signup' &&
+                  t(
+                    'auth.subtitleSignUp',
+                    'Submit a URL. The pipeline builds your evidence record.'
+                  )}
+                {mode === 'reset' &&
+                  t('auth.subtitleReset', "We'll send you reset instructions")}
               </p>
             </div>
 
@@ -584,7 +594,7 @@ export default function AuthPage() {
                     )}
                     {resendCooldown > 0
                       ? `Resend available in ${resendCooldown}s`
-                      : "Didn't get the email? Resend verification"}
+                      : t('auth.resendInline', "Didn't get the email? Resend verification")}
                   </button>
                 )}
               </div>
@@ -597,7 +607,7 @@ export default function AuthPage() {
                     htmlFor="signin-email"
                     className="block text-sm font-medium text-white/85 mb-2"
                   >
-                    Email
+                    {t('auth.email', 'Email')}
                   </label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
@@ -621,7 +631,7 @@ export default function AuthPage() {
                     htmlFor="signin-password"
                     className="block text-sm font-medium text-white/85 mb-2"
                   >
-                    Password
+                    {t('auth.password', 'Password')}
                   </label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
@@ -650,7 +660,7 @@ export default function AuthPage() {
                 </div>
 
                 <button type="submit" disabled={isLoading} className={primaryButtonClass}>
-                  {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Sign In'}
+                  {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : t('auth.signIn', 'Sign In')}
                 </button>
 
                 <button type="button" onClick={startGoogleOAuth} className={socialButtonClass}>
@@ -672,7 +682,7 @@ export default function AuthPage() {
                       d="M12 4.77c1.76 0 3.34.61 4.58 1.79l3.43-3.43C17.96 1.2 15.24 0 12 0A12 12 0 0 0 1.27 6.61L5.3 9.72C6.24 6.88 8.88 4.77 12 4.77z"
                     />
                   </svg>
-                  Continue with Google
+                  {t('auth.continueGoogle', 'Continue with Google')}
                 </button>
 
                 <button type="button" onClick={startGithubOAuth} className={socialButtonClass}>
@@ -684,7 +694,7 @@ export default function AuthPage() {
                   >
                     <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58 0-.28-.01-1.04-.01-2.04-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.09 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.3 3.5 1c.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02.005 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z" />
                   </svg>
-                  Continue with GitHub
+                  {t('auth.continueGithub', 'Continue with GitHub')}
                 </button>
               </form>
             )}
@@ -696,7 +706,7 @@ export default function AuthPage() {
                     htmlFor="signup-name"
                     className="block text-sm font-medium text-white/85 mb-2"
                   >
-                    Name
+                    {t('auth.name', 'Name')}
                   </label>
                   <div className="relative">
                     <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
@@ -719,7 +729,7 @@ export default function AuthPage() {
                     htmlFor="signup-email"
                     className="block text-sm font-medium text-white/85 mb-2"
                   >
-                    Email
+                    {t('auth.email', 'Email')}
                   </label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
@@ -743,7 +753,7 @@ export default function AuthPage() {
                     htmlFor="signup-password"
                     className="block text-sm font-medium text-white/85 mb-2"
                   >
-                    Password
+                    {t('auth.password', 'Password')}
                   </label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
@@ -794,7 +804,7 @@ export default function AuthPage() {
                     htmlFor="signup-confirm-password"
                     className="block text-sm font-medium text-white/85 mb-2"
                   >
-                    Confirm Password
+                    {t('auth.confirmPassword', 'Confirm Password')}
                   </label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
@@ -810,7 +820,7 @@ export default function AuthPage() {
                       className={`${vividFieldClass} pl-11 pr-4 py-3`}
                       style={globalFieldStyle}
                     />
-                  </div>
+                      {t('auth.referralCode', 'Referral Code (Optional)')}
                 </div>
 
                 <div>
@@ -889,7 +899,11 @@ export default function AuthPage() {
                 </div>
 
                 <button type="submit" disabled={isLoading} className={primaryButtonClass}>
-                  {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Create Account'}
+                      {isLoading ? (
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                      ) : (
+                        t('auth.createAccount', 'Create Account')
+                      )}
                 </button>
 
                 <button type="button" onClick={startGoogleOAuth} className={socialButtonClass}>
@@ -911,7 +925,7 @@ export default function AuthPage() {
                       d="M12 4.77c1.76 0 3.34.61 4.58 1.79l3.43-3.43C17.96 1.2 15.24 0 12 0A12 12 0 0 0 1.27 6.61L5.3 9.72C6.24 6.88 8.88 4.77 12 4.77z"
                     />
                   </svg>
-                  Continue with Google
+                  {t('auth.continueGoogle', 'Continue with Google')}
                 </button>
 
                 <button type="button" onClick={startGithubOAuth} className={socialButtonClass}>
@@ -923,7 +937,7 @@ export default function AuthPage() {
                   >
                     <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58 0-.28-.01-1.04-.01-2.04-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.09 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.3 3.5 1c.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02.005 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z" />
                   </svg>
-                  Continue with GitHub
+                  {t('auth.continueGithub', 'Continue with GitHub')}
                 </button>
               </form>
             )}
@@ -935,7 +949,7 @@ export default function AuthPage() {
                     htmlFor="reset-email"
                     className="block text-sm font-medium text-white/85 mb-2"
                   >
-                    Email
+                    {t('auth.email', 'Email')}
                   </label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
@@ -959,7 +973,11 @@ export default function AuthPage() {
                   disabled={isLoading}
                   className="w-full py-3 px-4 bg-gradient-to-r from-[rgba(255,255,255,0.28)] to-[rgba(255,255,255,0.22)] text-white font-semibold rounded-full hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
                 >
-                  {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Send Reset Link'}
+                  {isLoading ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    t('auth.sendResetLink', 'Send Reset Link')
+                  )}
                 </button>
               </form>
             )}
@@ -976,7 +994,8 @@ export default function AuthPage() {
                     className="inline-flex min-h-10 items-center justify-center rounded-full border border-white/10 bg-charcoal-light/35 px-4 py-2.5 text-sm text-white/70 transition-colors hover:text-white"
                     type="button"
                   >
-                    Don't have an account? <span className="font-semibold">Sign Up</span>
+                    {t('auth.noAccount', "Don't have an account?")}{' '}
+                    <span className="font-semibold">{t('auth.signUp', 'Sign Up')}</span>
                   </button>
                   <br />
                   <button
@@ -988,7 +1007,7 @@ export default function AuthPage() {
                     className="inline-flex min-h-10 items-center justify-center rounded-full border border-white/10 bg-charcoal-light/35 px-4 py-2.5 text-sm text-white/75 transition-colors hover:text-[rgba(255,255,255,0.28)]"
                     type="button"
                   >
-                    Forgot password?
+                    {t('auth.forgotPassword', 'Forgot password?')}
                   </button>
 
                   {email && (
@@ -1007,7 +1026,7 @@ export default function AuthPage() {
                         )}
                         {resendCooldown > 0
                           ? `Resend in ${resendCooldown}s`
-                          : 'Resend verification email'}
+                          : t('auth.resendVerification', 'Resend verification email')}
                       </button>
                     </>
                   )}
@@ -1024,7 +1043,8 @@ export default function AuthPage() {
                   className="w-full text-center text-white/70 hover:text-white text-sm transition-colors"
                   type="button"
                 >
-                  Already have an account? <span className="font-semibold">Sign In</span>
+                  {t('auth.haveAccount', 'Already have an account?')}{' '}
+                  <span className="font-semibold">{t('auth.signIn', 'Sign In')}</span>
                 </button>
               )}
 
@@ -1038,7 +1058,8 @@ export default function AuthPage() {
                   className="w-full text-center text-white/70 hover:text-white text-sm transition-colors"
                   type="button"
                 >
-                  Back to <span className="font-semibold">Sign In</span>
+                  {t('auth.backTo', 'Back to')}{' '}
+                  <span className="font-semibold">{t('auth.signIn', 'Sign In')}</span>
                 </button>
               )}
             </div>
@@ -1046,19 +1067,19 @@ export default function AuthPage() {
         </div>
 
         <p className="text-center text-white/75 text-xs mt-6">
-          By continuing, you agree to our{' '}
+          {t('auth.byContinuing', 'By continuing, you agree to our')}{' '}
           <Link
             to="/terms"
             className="text-[#22ff6e]/80 hover:text-[#dfffe9] underline underline-offset-2"
           >
-            Terms of Service
+            {t('auth.terms', 'Terms of Service')}
           </Link>{' '}
-          and{' '}
+          {t('auth.and', 'and')}{' '}
           <Link
             to="/privacy"
             className="text-[#22ff6e]/80 hover:text-[#dfffe9] underline underline-offset-2"
           >
-            Privacy Policy
+            {t('auth.privacy', 'Privacy Policy')}
           </Link>
         </p>
 

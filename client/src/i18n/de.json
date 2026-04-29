@@ -13,6 +13,7 @@
     "signUp": "Registrieren",
     "signOut": "Abmelden",
     "logIn": "Einloggen",
+    "checkAiPresence": "KI-Präsenz prüfen",
     "getStarted": "Loslegen",
     "free": "KOSTENLOS",
     "settings": "Einstellungen",
@@ -23,6 +24,53 @@
     "signedOutSubtitle": "Die meisten KI-Sichtbarkeitstools enden beim Dashboard. AiVIS.biz diagnostiziert, warum KI Ihre Website überspringt, verfolgt es bis zu spezifischen Seitenfehlern und liefert den Fix - bis zum Pull Request.",
     "cta": "Audit starten",
     "ctaSecondary": "Methodik ansehen"
+  },
+  "landing": {
+    "hero": {
+      "directAnswer": "AiVIS ist eine evidenzbasierte KI-Sichtbarkeits-Engine, die prüft, ob Antwortsysteme Ihre Website lesen, vertrauen und zitieren können, und unzitierte Lücken in konkrete Korrekturpfade überführt.",
+      "support": "CITE LEDGER verknüpft jeden Score mit Evidenz auf Ihrer Live-Seite, inklusive BRAG-IDs für nachvollziehbare und reproduzierbare Verbesserungen."
+    },
+    "quickAnswers": {
+      "heading": "Schnelle Antworten, die Antwortmaschinen extrahieren können",
+      "badge": "Direkte Antwort",
+      "q1": "Was misst AiVIS?",
+      "a1": "AiVIS bewertet die Zitierbereitschaft auf einer Skala von 0 bis 100 über sieben gewichtete Kategorien: Schema, Inhaltstiefe, technisches Vertrauen, Metadaten, KI-Lesbarkeit, Überschriftenstruktur und Sicherheitssignale.",
+      "q2": "Warum kann eine lesbare Seite trotzdem unzitiert bleiben?",
+      "a2": "Antwortmaschinen können Text lesen, aber Zitate auslassen, wenn die Struktur schwach ist. Mehrere Hauptüberschriften, schwache Antwortblöcke oder inkonsistente Entitätsdarstellung verringern das Zitiervertrauen.",
+      "q3": "Wie ist jeder Score nachvollziehbar?",
+      "a3": "AiVIS verknüpft Befunde mit CITE-LEDGER-Evidenz, damit jede Diagnose einem Zitierstatus oder Korrekturpfad zugeordnet ist.",
+      "q4": "Was ist der schnellste Verbesserungszyklus?",
+      "a4": "Behalten Sie dieselbe URL bei, liefern Sie eine strukturelle Korrektur, auditieren Sie erneut und vergleichen Sie die Score-Veränderung für eindeutig zuordenbaren Lift."
+    }
+  },
+  "auth": {
+    "titleSignIn": "Evidenzverlauf aufrufen",
+    "titleSignUp": "Ihren Evidenzdatensatz starten",
+    "titleReset": "Passwort zurücksetzen",
+    "subtitleSignIn": "Melden Sie sich an, um Ihre Zitier-Ledger-Sitzung fortzusetzen",
+    "subtitleSignUp": "Senden Sie eine URL. Die Pipeline erstellt Ihren Evidenzdatensatz.",
+    "subtitleReset": "Wir senden Ihnen Anweisungen zum Zurücksetzen",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "name": "Name",
+    "confirmPassword": "Passwort bestätigen",
+    "referralCode": "Referral-Code (optional)",
+    "signIn": "Anmelden",
+    "signUp": "Registrieren",
+    "createAccount": "Konto erstellen",
+    "sendResetLink": "Reset-Link senden",
+    "continueGoogle": "Mit Google fortfahren",
+    "continueGithub": "Mit GitHub fortfahren",
+    "forgotPassword": "Passwort vergessen?",
+    "resendVerification": "Verifizierungs-E-Mail erneut senden",
+    "resendInline": "Keine E-Mail erhalten? Verifizierung erneut senden",
+    "noAccount": "Noch kein Konto?",
+    "haveAccount": "Bereits ein Konto?",
+    "backTo": "Zurück zu",
+    "byContinuing": "Mit dem Fortfahren stimmen Sie unseren",
+    "terms": "Nutzungsbedingungen",
+    "and": "und",
+    "privacy": "Datenschutzrichtlinie"
   },
   "topbar": {
     "searchAudits": "Audits suchen...",

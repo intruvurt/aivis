@@ -7,8 +7,17 @@ export default function LanguageSwitcher() {
   const { i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const normalizedLanguage = (i18n.resolvedLanguage || i18n.language || 'en').toLowerCase();
+  const normalizedCode = normalizedLanguage.split('-')[0];
 
-  const currentLang = SUPPORTED_LANGUAGES.find((l) => l.code === i18n.language) ?? SUPPORTED_LANGUAGES[0];
+  const currentLang =
+    SUPPORTED_LANGUAGES.find((l) => l.code === normalizedLanguage) ||
+    SUPPORTED_LANGUAGES.find((l) => l.code === normalizedCode) ||
+    SUPPORTED_LANGUAGES[0];
+
+  useEffect(() => {
+    document.documentElement.lang = currentLang.code;
+  }, [currentLang.code]);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -27,7 +36,9 @@ export default function LanguageSwitcher() {
         title="Change language"
       >
         <Globe className="w-3.5 h-3.5" />
-        <span className="hidden sm:inline uppercase tracking-wide font-medium">{currentLang.code}</span>
+        <span className="hidden sm:inline uppercase tracking-wide font-medium">
+          {currentLang.code}
+        </span>
       </button>
 
       {open && (
@@ -41,12 +52,12 @@ export default function LanguageSwitcher() {
                 setOpen(false);
               }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-white/5 transition ${
-                i18n.language === lang.code ? 'bg-cyan-500/10 text-cyan-300' : 'text-white/70'
+                normalizedCode === lang.code ? 'bg-cyan-500/10 text-cyan-300' : 'text-white/70'
               }`}
             >
               <span className="text-base">{lang.flag}</span>
               <span>{lang.label}</span>
-              {i18n.language === lang.code && (
+              {normalizedCode === lang.code && (
                 <span className="ml-auto text-cyan-400 text-xs">&#10003;</span>
               )}
             </button>

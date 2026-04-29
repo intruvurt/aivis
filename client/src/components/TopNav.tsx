@@ -39,7 +39,8 @@ import LanguageSwitcher from './LanguageSwitcher';
 import { CompetitorRadarIcon, AnswerDecompilerIcon } from './icons';
 import { useTranslation } from 'react-i18next';
 import { getDisplayAvatarUrl, getIdentityInitials } from '../utils/userIdentity';
-import { useSettingsStore, useTheme } from '../stores/settingsStore';
+import { useSettingsStore } from '../stores/settingsStore';
+import { useResolvedTheme } from '../hooks/useResolvedTheme';
 
 const LOGO_URL = '/aivis-logo.png';
 const LOCKED_FEATURE_IMAGE_URL = '/feature-locked.png';
@@ -338,8 +339,8 @@ export default function TopNav() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const theme = useTheme();
   const setTheme = useSettingsStore((s) => s.setTheme);
+  const resolvedTheme = useResolvedTheme();
   const { user, token, isAuthenticated, logout } = useAuthStore();
   const { status: featureStatus } = useFeatureStatus();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -476,7 +477,6 @@ export default function TopNav() {
 
   const navActiveClass = `${tierTheme.navActive}`;
   const navInactiveClass = `text-[color:var(--text-dim)] ${tierTheme.navHover}`;
-  const resolvedTheme = theme === 'system' ? 'light' : theme;
   const menuPanelClass = `bg-[rgba(13,18,16,0.98)] border ${tierTheme.menuBorder} rounded-xl shadow-2xl shadow-black/25 overflow-hidden`;
   const dropdownScrollClass =
     'max-h-[min(70vh,calc(100vh-5.5rem))] overflow-y-auto overscroll-contain';
@@ -1147,7 +1147,7 @@ export default function TopNav() {
                 to="/auth?mode=signup"
                 className="text-sm px-4 py-2 rounded-2xl bg-orange-400 text-slate-950 font-semibold hover:bg-orange-300 transition"
               >
-                Check AI Presence
+                {t('nav.checkAiPresence', 'Check AI Presence')}
               </Link>
             </>
           )}

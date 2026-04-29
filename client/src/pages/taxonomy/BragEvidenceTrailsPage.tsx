@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   BarChart3,
@@ -15,11 +15,7 @@ import { BRAG_ACRONYM, BRAG_EXPANSION, BRAG_TRAIL_LABEL } from '@shared/types';
 import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function BragEvidenceTrailsPage() {
-  const location = useLocation();
-  const canonicalPath =
-    location.pathname === '/brag-methodology'
-      ? '/brag-methodology'
-      : '/methodology/brag-evidence-trails';
+  const canonicalPath = '/methodology/brag-evidence-trails';
 
   usePageMeta({
     title: `${BRAG_ACRONYM} Methodology | Based Retrieval Auditable Grading`,

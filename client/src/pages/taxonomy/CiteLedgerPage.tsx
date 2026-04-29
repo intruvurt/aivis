@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
   Database,
@@ -16,9 +16,7 @@ import { BRAG_ACRONYM } from '@shared/types';
 import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function CiteLedgerPage() {
-  const location = useLocation();
-  const canonicalPath =
-    location.pathname === '/cite-ledger' ? '/cite-ledger' : '/methodology/cite-ledger';
+  const canonicalPath = '/methodology/cite-ledger';
 
   usePageMeta({
     title: 'What Is AiVIS CITE LEDGER? | Citation Readiness Framework',

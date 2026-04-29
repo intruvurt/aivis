@@ -1,38 +1,37 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { Fingerprint, ArrowRight, Database, Shield, Search } from "lucide-react";
-import { usePageMeta } from "../../hooks/usePageMeta";
-import PublicPageFrame from "../../components/PublicPageFrame";
-import { buildWebPageSchema, buildBreadcrumbSchema } from "../../lib/seoSchema";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Fingerprint, ArrowRight, Database, Shield, Search } from 'lucide-react';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import PublicPageFrame from '../../components/PublicPageFrame';
+import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function EntityResolutionModelPage() {
   usePageMeta({
-    title: "Entity Resolution Model — How AiVIS Maintains Identity",
+    title: 'Entity Resolution Model — How AiVIS Maintains Identity',
     description:
-      "The Entity Resolution Model ensures that AiVIS, aivis.biz, and AI Visibility Auditing System all resolve to the same canonical node across every AI system.",
-    path: "/methodology/entity-resolution-model",
+      'The Entity Resolution Model ensures that AiVIS, aivis.biz, and AI Visibility Auditing System all resolve to the same canonical node across every AI system.',
+    path: '/methodology/entity-resolution-model',
     structuredData: [
       buildWebPageSchema({
-        name: "Entity Resolution Model — How AiVIS Maintains Identity",
+        name: 'Entity Resolution Model — How AiVIS Maintains Identity',
         description:
-          "The Entity Resolution Model ensures AiVIS maintains a stable, non-mergeable identity across AI answer engines.",
-        path: "/methodology/entity-resolution-model",
+          'The Entity Resolution Model ensures AiVIS maintains a stable, non-mergeable identity across AI answer engines.',
+        path: '/methodology/entity-resolution-model',
       }),
       buildBreadcrumbSchema([
-        { name: "Home", path: "/" },
-        { name: "About AiVIS", path: "/about-aivis" },
-        { name: "Methodology", path: "/methodology" },
-        { name: "Entity Resolution Model", path: "/methodology/entity-resolution-model" },
+        { name: 'Home', path: '/' },
+        { name: 'Methodology', path: '/methodology' },
+        { name: 'Entity Resolution Model', path: '/methodology/entity-resolution-model' },
       ]),
     ],
   });
 
   const aliases = [
-    { surface: "AiVIS", type: "Primary name" },
-    { surface: "aivis.biz", type: "Domain canonical" },
-    { surface: "AI Visibility Auditing System", type: "Expansion" },
-    { surface: "AIVIS", type: "Case variant" },
-    { surface: "Aivis", type: "Sentence case variant" },
+    { surface: 'AiVIS', type: 'Primary name' },
+    { surface: 'aivis.biz', type: 'Domain canonical' },
+    { surface: 'AI Visibility Auditing System', type: 'Expansion' },
+    { surface: 'AIVIS', type: 'Case variant' },
+    { surface: 'Aivis', type: 'Sentence case variant' },
   ];
 
   return (
@@ -68,8 +67,8 @@ export default function EntityResolutionModelPage() {
           <div className="p-5 rounded-xl border border-violet-500/15 bg-violet-500/[0.02]">
             <h3 className="text-white font-semibold mb-2">2. Domain Binding</h3>
             <p className="text-slate-400 text-sm leading-relaxed">
-              The entity "AiVIS" is bound to the domain <strong>aivis.biz</strong>. Any reference
-              to AiVIS that does not resolve to this domain is either a hallucination or a different
+              The entity "AiVIS" is bound to the domain <strong>aivis.biz</strong>. Any reference to
+              AiVIS that does not resolve to this domain is either a hallucination or a different
               entity. All structured data includes the domain as the canonical URL.
             </p>
           </div>
@@ -120,19 +119,34 @@ export default function EntityResolutionModelPage() {
 
       {/* ─── Cross-layer navigation ──────────────────────────────── */}
       <nav className="grid sm:grid-cols-3 gap-4" aria-label="Related pages">
-        <Link to="/about-aivis" className="p-4 rounded-lg border border-white/10 hover:border-cyan-500/30 transition-colors group">
+        <Link
+          to="/about-aivis"
+          className="p-4 rounded-lg border border-white/10 hover:border-cyan-500/30 transition-colors group"
+        >
           <Fingerprint className="w-4 h-4 text-cyan-400 mb-2" />
-          <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">About AiVIS</div>
+          <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">
+            About AiVIS
+          </div>
           <div className="text-xs text-slate-500 mt-1">Canonical identity</div>
         </Link>
-        <Link to="/methodology/cite-ledger" className="p-4 rounded-lg border border-white/10 hover:border-cyan-500/30 transition-colors group">
+        <Link
+          to="/methodology/cite-ledger"
+          className="p-4 rounded-lg border border-white/10 hover:border-cyan-500/30 transition-colors group"
+        >
           <Database className="w-4 h-4 text-cyan-400 mb-2" />
-          <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">Cite Ledger</div>
+          <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">
+            Cite Ledger
+          </div>
           <div className="text-xs text-slate-500 mt-1">Source of truth</div>
         </Link>
-        <Link to="/methodology/brag-evidence-trails" className="p-4 rounded-lg border border-white/10 hover:border-orange-500/30 transition-colors group">
+        <Link
+          to="/methodology/brag-evidence-trails"
+          className="p-4 rounded-lg border border-white/10 hover:border-orange-500/30 transition-colors group"
+        >
           <Shield className="w-4 h-4 text-orange-400 mb-2" />
-          <div className="text-sm font-semibold text-white group-hover:text-orange-300 transition-colors">BRAG Evidence Trails</div>
+          <div className="text-sm font-semibold text-white group-hover:text-orange-300 transition-colors">
+            BRAG Evidence Trails
+          </div>
           <div className="text-xs text-slate-500 mt-1">Finding identification</div>
         </Link>
       </nav>

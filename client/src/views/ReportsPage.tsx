@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } 
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Spinner from '../components/Spinner';
+import AnalyzeCognitionView from './AnalyzeCognitionView';
 import {
   FileText,
   Download,
@@ -25,9 +26,11 @@ import {
   TrendingUp,
   Wand2,
   ChevronRight,
+  Cpu,
+  Sparkles,
 } from 'lucide-react';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
-import type { AnalysisResponse } from '@shared/types';
+import type { AnalysisResponse, ScanEvent } from '@shared/types';
 
 import { useAuthStore } from '../stores/authStore';
 import { useAnalysisStore } from '../stores/analysisStore';
@@ -42,6 +45,7 @@ import {
   getScoreAccentClass,
   getScoreLabel,
 } from '../utils/scoreUtils';
+import { normalizePublicUrlInput } from '../utils/targetKey';
 
 interface Report {
   id: string;
@@ -66,6 +70,41 @@ interface ApiAudit {
   seo_diagnostics?: Record<string, { status?: 'pass' | 'warn' | 'fail' }>;
   created_at: string;
 }
+
+type ProgressState = {
+  requestId: string | null;
+  step: string;
+  percent: number;
+};
+
+type ProgressEventPayload = {
+  step?: string;
+  stage?: string;
+  percent?: number;
+  progress?: number;
+};
+
+type TimelineEvent = {
+  id: string;
+  seq: number;
+  timestamp: number;
+  event: ScanEvent;
+};
+
+type TimelineResponse = {
+  success: boolean;
+  scanId: string;
+  count: number;
+  events: TimelineEvent[];
+};
+
+type ApiFetchOptions = Parameters<typeof apiFetch>[1];
+
+type ReauditNarrative = {
+  eyebrow: string;
+  detail: string[];
+  quote: string;
+};
 
 interface FixpackQueueItem {
   reportId: string;
@@ -285,6 +324,193 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, '&#039;');
 }
 
+const normalizeUrl = normalizePublicUrlInput;
+
+function validateUrl(input: string): boolean {
+  try {
+    const normalized = normalizeUrl(input);
+    const urlObj = new URL(normalized);
+    const host = urlObj.hostname.toLowerCase();
+
+    if (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '0.0.0.0' ||
+      /^10\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+    ) {
+      return false;
+    }
+
+    return !!host && host.replace(/\.+$/, '').length > 0;
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeResponseJson<T>(response: Response): Promise<T> {
+  return response.text().then((text) => {
+    if (!text) throw new Error('Empty response from server. Please try again.');
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      throw new Error('Invalid response from server. Please try again.');
+    }
+  });
+}
+
+function getReauditNarrative(step: string, url: string): ReauditNarrative {
+  const hostname = (() => {
+    try {
+      return new URL(normalizeUrl(url)).hostname;
+    } catch {
+      return url;
+    }
+  })();
+
+  const normalized = (step || 'starting').toLowerCase();
+
+  if (normalized.includes('dns')) {
+    return {
+      eyebrow: 'Target resolution',
+      detail: [
+        `Resolving canonical host for ${hostname}.`,
+        'Establishing the crawl target and request lineage.',
+        'Preparing the evidence envelope for a fresh citation-readiness pass.',
+      ],
+      quote:
+        'Machine note: the robots are checking the address before they judge the architecture.',
+    };
+  }
+  if (normalized.includes('crawl') || normalized.includes('fetch')) {
+    return {
+      eyebrow: 'Rendered page capture',
+      detail: [
+        'Fetching live HTML, metadata, and visible copy exactly as the page serves it.',
+        'Capturing extraction surfaces that answer engines can actually observe.',
+        'Separating render truth from marketing self-belief.',
+      ],
+      quote:
+        'If the page only makes sense to humans after three coffees, the crawler files a complaint.',
+    };
+  }
+  if (normalized.includes('extract')) {
+    return {
+      eyebrow: 'Evidence extraction',
+      detail: [
+        'Parsing headings, claims, structured fragments, and trust-bearing copy.',
+        'Linking findings to machine-readable evidence so the verdict stays auditable.',
+        'Measuring whether the page reads like proof or like vibes in a blazer.',
+      ],
+      quote:
+        'Citation eligibility begins when the answer engine can point to something more concrete than “trust us”.',
+    };
+  }
+  if (normalized.includes('schema')) {
+    return {
+      eyebrow: 'Entity and schema verification',
+      detail: [
+        'Checking JSON-LD depth, entity coherence, and schema-to-copy alignment.',
+        'Looking for contradictions between visible claims and machine markup.',
+        'Estimating whether AI retrieval can resolve who you are without improvising.',
+      ],
+      quote: 'When schema and copy disagree, the model treats both like suspicious witnesses.',
+    };
+  }
+  if (normalized.includes('technical')) {
+    return {
+      eyebrow: 'Technical trust scoring',
+      detail: [
+        'Reviewing canonical signals, crawl accessibility, and answer-engine legibility.',
+        'Inspecting transport and structural trust markers that influence citation confidence.',
+        'Quantifying whether the page is dependable enough to quote back in an answer.',
+      ],
+      quote: 'AI search loves confidence, but only when the infrastructure earned it.',
+    };
+  }
+  if (normalized.includes('security')) {
+    return {
+      eyebrow: 'Risk and integrity pass',
+      detail: [
+        'Scanning for trust-eroding signals that weaken answer-engine willingness to cite.',
+        'Checking whether delivery conditions undermine credibility or reliability.',
+        'Adding integrity context to the final visibility verdict.',
+      ],
+      quote: 'Nothing says “do not cite me” quite like a page that looks structurally haunted.',
+    };
+  }
+  if (normalized.includes('ai1')) {
+    return {
+      eyebrow: 'Primary model reasoning',
+      detail: [
+        'Running the first-pass interpretability and citation-readiness evaluation.',
+        'Scoring whether the page can survive summarization without losing meaning.',
+        'Testing if your proof surfaces are extractable enough to enter the answer layer.',
+      ],
+      quote:
+        'This is the moment the model decides whether your page is evidence or decorative confidence.',
+    };
+  }
+  if (normalized.includes('ai2')) {
+    return {
+      eyebrow: 'Peer critique and contradiction hunt',
+      detail: [
+        'Running a second reasoning pass to challenge weak assumptions.',
+        'Searching for missed blockers, unstable claims, and overconfident conclusions.',
+        'Tightening score confidence before anything reaches the report ledger.',
+      ],
+      quote:
+        'A second model is asking, “sure, but can we prove that without embarrassing ourselves?”',
+    };
+  }
+  if (normalized.includes('ai3')) {
+    return {
+      eyebrow: 'Validation gate',
+      detail: [
+        'Reconciling evidence-backed claims with citation and visibility thresholds.',
+        'Finalizing whether blockers are real, downgraded, or merely suspicious.',
+        'Locking the result so the report reflects traceable truth instead of narrative drift.',
+      ],
+      quote: 'Validation is where optimistic copy meets a very unimpressed ledger.',
+    };
+  }
+  if (normalized.includes('compile') || normalized.includes('final')) {
+    return {
+      eyebrow: 'Report assembly',
+      detail: [
+        'Compiling category scores, evidence-backed blockers, and remediation order.',
+        'Preparing the live report view with citation and extractability context.',
+        'Packaging the delta-ready result so you can verify whether fixes moved the needle.',
+      ],
+      quote:
+        'The scorecard is being welded together so no one can accuse it of being dashboard theater.',
+    };
+  }
+  if (normalized.includes('complete')) {
+    return {
+      eyebrow: 'Fresh audit ready',
+      detail: [
+        'The re-audit is complete and the latest evidence is now available.',
+        'Historical reports have been refreshed so you can compare movement immediately.',
+        'Use the result view below or close the overlay to inspect the updated report list.',
+      ],
+      quote:
+        'If the score moved, it moved because the page changed or the evidence did. That is the whole point.',
+    };
+  }
+
+  return {
+    eyebrow: 'Preparing re-audit',
+    detail: [
+      'Initializing the direct re-audit runner from Reports.',
+      'Opening the live progress stream and timeline feed.',
+      'Keeping the user in context while the audit engine works.',
+    ],
+    quote: 'No detour to the input screen. The reports page already knows what should be audited.',
+  };
+}
+
 export default function ReportsPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -297,7 +523,7 @@ export default function ReportsPage() {
   usePageMeta({
     title: 'Reports',
     description:
-      'View, download, and share your CITE LEDGER audit reports. Access your full analysis history.',
+      'View, compare, and share AI interpretability and citation readiness reports backed by CITE LEDGER evidence.',
     path: '/reports',
   });
 
@@ -329,6 +555,21 @@ export default function ReportsPage() {
   const [compareTargetKey, setCompareTargetKey] = useState('');
   const [baselineReportId, setBaselineReportId] = useState('');
   const [comparisonReportId, setComparisonReportId] = useState('');
+  const [reauditTarget, setReauditTarget] = useState<Report | null>(null);
+  const [reauditLoading, setReauditLoading] = useState(false);
+  const [reauditResult, setReauditResult] = useState<AnalysisResponse | null>(null);
+  const [reauditError, setReauditError] = useState<string | null>(null);
+  const [reauditProgress, setReauditProgress] = useState<ProgressState>({
+    requestId: null,
+    step: 'idle',
+    percent: 0,
+  });
+  const [reauditProgressPercent, setReauditProgressPercent] = useState(0);
+  const [reauditTimelineEvents, setReauditTimelineEvents] = useState<TimelineEvent[]>([]);
+  const reauditAbortControllerRef = useRef<AbortController | null>(null);
+  const reauditProgressSourceRef = useRef<EventSource | null>(null);
+  const reauditLatestTimelineSeqRef = useRef<number>(-1);
+  const reauditSseAliveRef = useRef(false);
 
   // Auth guard
   useEffect(() => {
@@ -391,6 +632,46 @@ export default function ReportsPage() {
       cancelled = true;
     };
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (!reauditLoading) {
+      setReauditProgressPercent(reauditProgress.percent);
+      return;
+    }
+
+    let rafId = 0;
+    let current = reauditProgressPercent;
+    const target = Math.max(0, Math.min(100, reauditProgress.percent));
+
+    const animate = () => {
+      const delta = target - current;
+      if (Math.abs(delta) < 0.2) {
+        setReauditProgressPercent(target);
+        return;
+      }
+      current += delta * 0.18;
+      setReauditProgressPercent(current);
+      rafId = window.requestAnimationFrame(animate);
+    };
+
+    rafId = window.requestAnimationFrame(animate);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [reauditLoading, reauditProgress.percent, reauditProgressPercent]);
+
+  useEffect(() => {
+    return () => {
+      try {
+        reauditAbortControllerRef.current?.abort();
+      } catch {
+        // no-op
+      }
+      try {
+        reauditProgressSourceRef.current?.close();
+      } catch {
+        // no-op
+      }
+    };
+  }, []);
 
   const localReports: Report[] = useMemo(() => {
     return history
@@ -662,6 +943,391 @@ export default function ReportsPage() {
       return (a.score || 0) - (b.score || 0);
     });
   }, [reports, filter, searchQuery, sortBy, scoreRange]);
+
+  const refreshRemoteAudits = useCallback(async () => {
+    try {
+      const response = await apiFetch(`${API_URL}/api/audits?limit=100`);
+      if (!response.ok) {
+        setAuditsAccessDenied(response.status === 403);
+        return;
+      }
+
+      const payload = (await response.json().catch(() => null)) as {
+        audits?: ApiAudit[];
+        total?: number;
+      } | null;
+      const audits = Array.isArray(payload?.audits) ? payload!.audits : [];
+
+      setAuditsAccessDenied(false);
+      setApiAudits(audits);
+      setApiAuditsTotal(
+        Number.isFinite(Number(payload?.total)) ? Number(payload?.total) : audits.length
+      );
+    } catch {
+      setAuditsAccessDenied(false);
+      setApiAudits([]);
+      setApiAuditsTotal(null);
+    }
+  }, []);
+
+  function closeReauditProgressStream() {
+    try {
+      reauditProgressSourceRef.current?.close();
+    } catch {
+      // no-op
+    }
+    reauditProgressSourceRef.current = null;
+  }
+
+  function openReauditProgressStream(requestId: string) {
+    closeReauditProgressStream();
+
+    const sseUrl = `${API_URL}/api/audit/progress/${encodeURIComponent(requestId)}`;
+    const source = new EventSource(sseUrl, { withCredentials: true });
+    reauditProgressSourceRef.current = source;
+
+    source.onmessage = (evt) => {
+      try {
+        const data = JSON.parse(evt.data) as ProgressEventPayload;
+        const nextStep = data.step || data.stage;
+        const nextPercent = typeof data.percent === 'number' ? data.percent : data.progress;
+        if (typeof nextStep === 'string' && typeof nextPercent === 'number') {
+          reauditSseAliveRef.current = true;
+          setReauditProgress({
+            requestId,
+            step: nextStep,
+            percent: Math.max(0, Math.min(100, Math.round(nextPercent))),
+          });
+        }
+      } catch {
+        // ignore malformed progress events
+      }
+    };
+
+    source.onerror = () => {
+      closeReauditProgressStream();
+      setReauditProgress((prev) =>
+        prev.step === 'complete' ? prev : { ...prev, step: 'processing' }
+      );
+    };
+  }
+
+  async function fetchWithRetry(
+    requestUrl: string,
+    options: ApiFetchOptions,
+    retries = 0
+  ): Promise<Response> {
+    for (let i = 0; i <= retries; i += 1) {
+      try {
+        const response = await apiFetch(requestUrl, options);
+        if (response.status === 429 && i < retries) {
+          await new Promise<void>((resolve, reject) => {
+            const timer = window.setTimeout(resolve, 1500 * (i + 1));
+            const signal = (options as { signal?: AbortSignal } | undefined)?.signal;
+            if (!signal) return;
+
+            const onAbort = () => {
+              window.clearTimeout(timer);
+              reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+            };
+
+            if (signal.aborted) {
+              onAbort();
+              return;
+            }
+
+            signal.addEventListener('abort', onAbort, { once: true });
+          });
+          continue;
+        }
+
+        return response;
+      } catch (err: unknown) {
+        if ((err as { name?: string } | undefined)?.name === 'AbortError') throw err;
+        if (i === retries) throw err;
+
+        await new Promise<void>((resolve, reject) => {
+          const timer = window.setTimeout(resolve, 1500 * (i + 1));
+          const signal = (options as { signal?: AbortSignal } | undefined)?.signal;
+          if (!signal) return;
+
+          const onAbort = () => {
+            window.clearTimeout(timer);
+            reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+          };
+
+          if (signal.aborted) {
+            onAbort();
+            return;
+          }
+
+          signal.addEventListener('abort', onAbort, { once: true });
+        });
+      }
+    }
+
+    throw new Error('Max retries exceeded');
+  }
+
+  const resetReauditOverlay = useCallback(() => {
+    try {
+      reauditAbortControllerRef.current?.abort();
+    } catch {
+      // no-op
+    }
+    closeReauditProgressStream();
+    reauditSseAliveRef.current = false;
+    reauditLatestTimelineSeqRef.current = -1;
+    setReauditTarget(null);
+    setReauditLoading(false);
+    setReauditResult(null);
+    setReauditError(null);
+    setReauditTimelineEvents([]);
+    setReauditProgress({ requestId: null, step: 'idle', percent: 0 });
+    setReauditProgressPercent(0);
+  }, []);
+
+  const startDirectReaudit = useCallback(
+    async (report: Report) => {
+      const trimmedUrl = report.url.trim();
+      if (!trimmedUrl || !validateUrl(trimmedUrl)) {
+        toast.error('This report does not have a valid public URL to re-audit.');
+        return;
+      }
+
+      if (reauditAbortControllerRef.current) reauditAbortControllerRef.current.abort();
+      reauditAbortControllerRef.current = new AbortController();
+      const abortSignal = reauditAbortControllerRef.current.signal;
+      const HARD_TIMEOUT_MS = 300_000;
+      const timeoutId = window.setTimeout(() => {
+        reauditAbortControllerRef.current?.abort();
+      }, HARD_TIMEOUT_MS);
+
+      try {
+        const normalizedUrl = normalizeUrl(trimmedUrl);
+        setReauditTarget(report);
+        setReauditLoading(true);
+        setReauditResult(null);
+        setReauditError(null);
+        setReauditTimelineEvents([]);
+        reauditLatestTimelineSeqRef.current = -1;
+        reauditSseAliveRef.current = false;
+
+        const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        setReauditProgress({ requestId, step: 'starting', percent: 0 });
+        openReauditProgressStream(requestId);
+
+        const response = await fetchWithRetry(
+          `${API_URL}/api/analyze`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({ url: normalizedUrl, forceRefresh: true, requestId }),
+            timeoutMs: HARD_TIMEOUT_MS,
+            signal: abortSignal,
+          },
+          0
+        );
+
+        if (response.status === 401) {
+          closeReauditProgressStream();
+          logout();
+          navigate('/auth?mode=signin');
+          return;
+        }
+
+        if (!response.ok) {
+          closeReauditProgressStream();
+          const errorData = await sanitizeResponseJson<Record<string, unknown>>(response).catch(
+            () => ({})
+          );
+          const code = String(errorData.code || '');
+          const message = String(errorData.error || '');
+
+          if (code === 'USAGE_LIMIT_REACHED') {
+            throw new Error(message || 'Usage limit reached for your current tier.');
+          }
+          if (code === 'INVALID_URL') {
+            throw new Error(message || 'Invalid URL format');
+          }
+          if (code === 'SCRAPE_FAILED') {
+            throw new Error(message || 'Unable to access website. Check the URL and try again.');
+          }
+          if (code === 'TIMEOUT_ERROR') {
+            throw new Error(message || 'Website took too long to respond. Please try again.');
+          }
+          if (response.status === 429) {
+            throw new Error(message || 'Rate limit exceeded. Please wait a moment and try again.');
+          }
+          if (response.status >= 500) {
+            throw new Error(message || 'Server error occurred. Please try again in a moment.');
+          }
+
+          throw new Error(
+            message || `Analysis failed with status ${response.status}. Please try again.`
+          );
+        }
+
+        const data = await sanitizeResponseJson<AnalysisResponse>(response);
+        setReauditResult(data);
+        setReauditProgress((prev) => ({ ...prev, step: 'complete', percent: 100 }));
+        setReauditError(null);
+        await refreshRemoteAudits();
+
+        if (data.audit_id) {
+          scrolledToHighlightRef.current = false;
+          const nextParams = new URLSearchParams(searchParams);
+          nextParams.set('audit', data.audit_id);
+          setSearchParams(nextParams, { replace: true });
+        }
+
+        toast.success('Fresh audit complete. The reports list has been updated.');
+      } catch (err: unknown) {
+        closeReauditProgressStream();
+        const message =
+          (err as { name?: string; message?: string } | undefined)?.name === 'AbortError'
+            ? 'Re-audit timed out. The page may be slow or the models are busy. Try again.'
+            : (err as { message?: string } | undefined)?.message ||
+              'Re-audit failed. Please try again.';
+        setReauditError(message);
+        toast.error(message);
+      } finally {
+        window.clearTimeout(timeoutId);
+        closeReauditProgressStream();
+        setReauditLoading(false);
+      }
+    },
+    [logout, navigate, refreshRemoteAudits, searchParams, setSearchParams]
+  );
+
+  useEffect(() => {
+    const scanId = reauditResult?.timeline_scan_id || reauditProgress.requestId;
+    if (!scanId) return;
+    if (!reauditLoading && !reauditResult) return;
+
+    let cancelled = false;
+
+    const syncTimeline = async () => {
+      try {
+        const response = await apiFetch(
+          `${API_URL}/api/analyze/timeline/${encodeURIComponent(scanId)}?limit=300`
+        );
+        if (!response.ok) return;
+
+        const payload = await sanitizeResponseJson<TimelineResponse>(response);
+        if (cancelled || !Array.isArray(payload.events)) return;
+
+        setReauditTimelineEvents((prev) => {
+          const prevLastSeq = prev[prev.length - 1]?.seq ?? -1;
+          const nextLastSeq = payload.events[payload.events.length - 1]?.seq ?? -1;
+          if (prev.length === payload.events.length && prevLastSeq === nextLastSeq) {
+            return prev;
+          }
+          return payload.events;
+        });
+
+        const latestStageEvent = [...payload.events]
+          .reverse()
+          .find((entry) => entry.event.type === 'PIPELINE_STAGE');
+        const latestSeq = payload.events[payload.events.length - 1]?.seq ?? -1;
+        if (latestSeq > reauditLatestTimelineSeqRef.current) {
+          reauditLatestTimelineSeqRef.current = latestSeq;
+        }
+
+        if (reauditLoading && latestStageEvent?.event.type === 'PIPELINE_STAGE') {
+          const stage = latestStageEvent.event.stage;
+          const stageToProgress: Record<string, { step: string; percent: number }> = {
+            ingesting: { step: 'crawl', percent: 12 },
+            chunking: { step: 'extract', percent: 26 },
+            chunked: { step: 'extract', percent: 48 },
+            embedding: { step: 'ai1', percent: 56 },
+            entity_resolving: { step: 'schema', percent: 18 },
+            entity_resolved: { step: 'schema', percent: 40 },
+            claim_writing: { step: 'ai2', percent: 64 },
+            edge_building: { step: 'technical', percent: 70 },
+            edge_generation: { step: 'technical', percent: 70 },
+            scoring: { step: 'technical', percent: 78 },
+            ingestion_complete: { step: 'finalize', percent: 92 },
+            complete: { step: 'complete', percent: 100 },
+            ingestion_failed: { step: 'timeout', percent: 96 },
+            error: { step: 'timeout', percent: 96 },
+          };
+          const mapped = stageToProgress[String(stage)] || { step: 'starting', percent: 0 };
+
+          reauditSseAliveRef.current = true;
+          setReauditProgress((prev) => ({
+            requestId: prev.requestId || scanId,
+            step:
+              mapped.percent >= prev.percent || prev.step === 'starting' ? mapped.step : prev.step,
+            percent: Math.max(prev.percent, mapped.percent),
+          }));
+        }
+      } catch {
+        // best-effort timeline sync only
+      }
+    };
+
+    void syncTimeline();
+
+    if (!reauditLoading) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const intervalId = window.setInterval(() => {
+      void syncTimeline();
+    }, 1200);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [reauditLoading, reauditProgress.requestId, reauditResult]);
+
+  useEffect(() => {
+    if (!reauditLoading) return;
+
+    const fallbackSchedule: Array<{ step: string; pct: number }> = [
+      { step: 'dns', pct: 5 },
+      { step: 'crawl', pct: 15 },
+      { step: 'extract', pct: 25 },
+      { step: 'schema', pct: 35 },
+      { step: 'technical', pct: 38 },
+      { step: 'security', pct: 42 },
+      { step: 'ai1', pct: 50 },
+      { step: 'ai2', pct: 60 },
+      { step: 'ai3', pct: 75 },
+      { step: 'compile', pct: 90 },
+      { step: 'finalize', pct: 92 },
+    ];
+
+    let index = 0;
+    const intervalId = window.setInterval(() => {
+      if (reauditSseAliveRef.current) return;
+      setReauditProgress((prev) => {
+        if (prev.percent >= 92 || prev.step === 'complete') return prev;
+        const target = fallbackSchedule[index];
+        if (!target) return prev;
+        index = Math.min(index + 1, fallbackSchedule.length - 1);
+        return { ...prev, step: target.step, percent: target.pct };
+      });
+    }, 3000);
+
+    return () => window.clearInterval(intervalId);
+  }, [reauditLoading]);
+
+  const reauditNarrative = useMemo(
+    () =>
+      getReauditNarrative(
+        reauditResult ? 'complete' : reauditProgress.step,
+        reauditTarget?.url || ''
+      ),
+    [reauditProgress.step, reauditResult, reauditTarget]
+  );
 
   const consolidatedMetaByReportId = useMemo(() => {
     const metadata: Record<string, { scanCount: number }> = {};
@@ -1626,8 +2292,8 @@ export default function ReportsPage() {
           <FeatureInstruction
             headline="How to use Audit Reports"
             steps={[
-              'Run audits from the Analyze page — completed audits appear here automatically',
-              'Use Re-analyze to refresh a report with the latest data',
+              'Run audits from the Analyze page — completed AI interpretability reports appear here automatically',
+              'Use Re-analyze to refresh the same URL in place with a live citation-readiness overlay',
               'Export PDF or JSON to share results with clients or leadership',
               "Share a public link for stakeholders who don't have an account",
             ]}
@@ -1812,8 +2478,8 @@ export default function ReportsPage() {
       <div>
         {!hasAccess || auditsAccessDenied ? (
           <UpgradeWall
-            feature="Report History"
-            description="View, download, and share your past analysis reports."
+            feature="AI Interpretability Report History"
+            description="View, compare, download, and share your past citation-readiness reports."
             requiredTier="alignment"
             icon={<FileText className="w-12 h-12 text-white/80" />}
           />
@@ -2079,9 +2745,7 @@ export default function ReportsPage() {
                               Run fixpack
                             </button>
                             <button
-                              onClick={() =>
-                                navigate(`/app/analyze?url=${encodeURIComponent(item.url)}`)
-                              }
+                              onClick={() => void startDirectReaudit(item)}
                               className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-charcoal px-3 py-2 text-xs text-white/70 hover:text-white transition-colors"
                               type="button"
                             >
@@ -2119,11 +2783,26 @@ export default function ReportsPage() {
 
                     <div className="grid gap-2 sm:grid-cols-2 lg:w-auto">
                       <button
-                        onClick={() =>
-                          navigate(
-                            `/app/analyze?url=${encodeURIComponent(activeCompareTarget?.url || '')}`
-                          )
-                        }
+                        onClick={() => {
+                          if (!activeCompareTarget) return;
+                          void startDirectReaudit({
+                            id: `compare_${activeCompareTarget.key}`,
+                            auditId: undefined,
+                            name: `${activeCompareTarget.url} Analysis`,
+                            url: activeCompareTarget.url,
+                            score: comparisonReport?.score || baselineReport?.score || 0,
+                            createdAt:
+                              comparisonReport?.createdAt ||
+                              baselineReport?.createdAt ||
+                              new Date().toISOString(),
+                            status: 'completed',
+                            type: 'full',
+                            timestamp:
+                              comparisonReport?.timestamp ||
+                              baselineReport?.timestamp ||
+                              Date.now(),
+                          });
+                        }}
                         className="inline-flex items-center justify-center gap-2 rounded-xl btn-cta-primary px-4 py-2.5 text-xs font-bold"
                         type="button"
                       >
@@ -2531,11 +3210,7 @@ export default function ReportsPage() {
                       {/* Primary: Re-analyze */}
                       <ButtonTooltip tip="Run a fresh audit on this URL with the latest AI models">
                         <button
-                          onClick={() =>
-                            navigate(
-                              `/app/analyze?url=${encodeURIComponent(report.url)}&autostart=1`
-                            )
-                          }
+                          onClick={() => void startDirectReaudit(report)}
                           className="inline-flex items-center gap-1.5 rounded-lg btn-cta-primary px-3 py-1.5 text-xs font-bold"
                           title="Re-analyze this URL"
                           type="button"
@@ -2690,6 +3365,107 @@ export default function ReportsPage() {
           </>
         )}
       </div>
+
+      {(reauditLoading || reauditResult || reauditError) && reauditTarget && (
+        <>
+          <div className="fixed inset-0 z-[95] bg-black/72 backdrop-blur-sm" aria-hidden="true" />
+
+          <div className="fixed left-4 top-4 z-[111] w-full max-w-md rounded-2xl border border-cyan-400/20 bg-slate-950/92 p-4 shadow-2xl shadow-cyan-950/30 lg:left-6 lg:top-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-cyan-200">
+                  <Cpu className="h-3.5 w-3.5" />
+                  AI Interpretability &amp; Citation Readiness Re-audit
+                </div>
+                <p className="mt-3 text-sm font-semibold text-white">{reauditNarrative.eyebrow}</p>
+                <p className="mt-1 break-all text-xs text-white/45">{reauditTarget.url}</p>
+              </div>
+              <button
+                onClick={resetReauditOverlay}
+                className="rounded-full border border-white/10 p-2 text-white/55 transition-colors hover:border-white/20 hover:text-white"
+                title="Close re-audit overlay"
+                type="button"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+              <div className="flex items-center justify-between gap-3 text-xs text-white/55">
+                <span>Live progress</span>
+                <span className="font-mono text-cyan-200">
+                  {Math.round(reauditProgressPercent)}%
+                </span>
+              </div>
+              <progress
+                className="mt-2 h-2 w-full rounded-full accent-cyan-300"
+                max={100}
+                value={Math.max(4, Math.min(100, Math.round(reauditProgressPercent)))}
+              />
+            </div>
+
+            <ol className="mt-4 space-y-2 text-sm text-white/78">
+              {reauditNarrative.detail.map((item, index) => (
+                <li key={`${reauditNarrative.eyebrow}-${index}`} className="flex items-start gap-2">
+                  <span className="mt-[2px] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-400/12 text-[11px] font-semibold text-cyan-200">
+                    {index + 1}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-4 rounded-2xl border border-amber-300/15 bg-amber-300/[0.06] px-3 py-2.5 text-sm italic text-amber-100/90">
+              <div className="flex items-start gap-2">
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" />
+                <p>{reauditNarrative.quote}</p>
+              </div>
+            </div>
+
+            {reauditError && !reauditLoading && !reauditResult && (
+              <div className="mt-4 rounded-2xl border border-rose-400/20 bg-rose-500/10 p-3 text-sm text-rose-100">
+                <p className="font-semibold">Re-audit failed</p>
+                <p className="mt-1 text-rose-100/85">{reauditError}</p>
+                <div className="mt-3 flex items-center gap-2">
+                  <button
+                    onClick={() => void startDirectReaudit(reauditTarget)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-rose-300/25 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-100 transition-colors hover:bg-rose-500/20"
+                    type="button"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    Retry re-audit
+                  </button>
+                  <button
+                    onClick={resetReauditOverlay}
+                    className="rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-white/70 transition-colors hover:text-white"
+                    type="button"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {!reauditError || reauditLoading || reauditResult ? (
+            <div className="relative z-[110]">
+              <AnalyzeCognitionView
+                loading={reauditLoading}
+                step={reauditProgress.step}
+                progressPercent={reauditProgressPercent}
+                result={reauditResult}
+                error={reauditError}
+                onSubmit={() => {
+                  // Reports triggers re-audits directly; no idle form entry here.
+                }}
+                onReset={resetReauditOverlay}
+                timelineScanId={reauditResult?.timeline_scan_id || reauditProgress.requestId}
+                timelineEvents={reauditTimelineEvents}
+              />
+            </div>
+          ) : null}
+        </>
+      )}
     </div>
   );
 }

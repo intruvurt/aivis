@@ -26,6 +26,8 @@ import {
   HelpCircle,
   Brain,
   ShieldCheck,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { useWorkspaceStore } from '../stores/workspaceStore';
@@ -37,6 +39,7 @@ import LanguageSwitcher from './LanguageSwitcher';
 import { CompetitorRadarIcon, AnswerDecompilerIcon } from './icons';
 import { useTranslation } from 'react-i18next';
 import { getDisplayAvatarUrl, getIdentityInitials } from '../utils/userIdentity';
+import { useSettingsStore, useTheme } from '../stores/settingsStore';
 
 const LOGO_URL = '/aivis-logo.png';
 const LOCKED_FEATURE_IMAGE_URL = '/feature-locked.png';
@@ -335,6 +338,8 @@ export default function TopNav() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
+  const theme = useTheme();
+  const setTheme = useSettingsStore((s) => s.setTheme);
   const { user, token, isAuthenticated, logout } = useAuthStore();
   const { status: featureStatus } = useFeatureStatus();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -471,6 +476,7 @@ export default function TopNav() {
 
   const navActiveClass = `${tierTheme.navActive}`;
   const navInactiveClass = `text-[color:var(--text-dim)] ${tierTheme.navHover}`;
+  const resolvedTheme = theme === 'system' ? 'light' : theme;
   const menuPanelClass = `bg-[rgba(13,18,16,0.98)] border ${tierTheme.menuBorder} rounded-xl shadow-2xl shadow-black/25 overflow-hidden`;
   const dropdownScrollClass =
     'max-h-[min(70vh,calc(100vh-5.5rem))] overflow-y-auto overscroll-contain';
@@ -507,6 +513,10 @@ export default function TopNav() {
   const closeDocs = useCallback(() => {
     docsTimeout.current = setTimeout(() => setDocsOpen(false), 150);
   }, []);
+
+  const toggleTheme = () => {
+    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+  };
 
   return (
     <nav
@@ -806,6 +816,16 @@ export default function TopNav() {
               </div>
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="hidden sm:inline-flex p-2 rounded-lg border border-[color:var(--border)] bg-[rgba(17,24,20,0.82)] text-[color:var(--text-dim)] hover:text-[color:var(--text)] hover:bg-[rgba(21,29,24,0.96)] transition-colors"
+            title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {resolvedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
 
           {/* Mobile hamburger */}
           <button

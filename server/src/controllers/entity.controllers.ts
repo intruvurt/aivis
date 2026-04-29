@@ -1090,6 +1090,7 @@ export async function publishEntityHandler(req: Request, res: Response) {
       userId,
       workspaceId: (req as any).workspace?.id ?? null,
       targetUrl: String(latestAudit.url),
+      entityName: String(entity.name || '').trim() || undefined,
     });
 
     const entitySlug = buildPublicEntitySlug(String(latestAudit.url));

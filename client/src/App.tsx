@@ -108,6 +108,7 @@ const VoiceSearchAIAnswerOptimization2026 = React.lazy(
   () => import('./pages/VoiceSearchAIAnswerOptimization2026')
 );
 const PublicReportPage = React.lazy(() => import('./pages/PublicReportPage'));
+const PublicAuditShareFeedPage = React.lazy(() => import('./pages/PublicAuditShareFeedPage'));
 const EntityNodePage = React.lazy(() => import('./pages/EntityNodePage'));
 const CompliancePage = React.lazy(() => import('./pages/CompliancePage'));
 const ChangelogPage = React.lazy(() => import('./pages/ChangelogPage'));
@@ -296,6 +297,7 @@ export default function App() {
             <Route path="/disclosures" element={<DisclosuresPage />} />
             <Route path="/security" element={<SecurityPage />} />
             <Route path="/acknowledgements" element={<AcknowledgementsPage />} />
+            <Route path="/share/audits" element={<PublicAuditShareFeedPage />} />
             <Route path="/methodology" element={<MethodologyPage />} />
             <Route path="/audit-methodology" element={<Navigate to="/methodology" replace />} />
             <Route path="/triple-check-methodology" element={<TripleCheckMethodologyPage />} />
@@ -654,7 +656,6 @@ export default function App() {
             <Route path="/entity/:entitySlug/audit/:shareId" element={<PublicReportPage />} />
             <Route path="/reports/public/:shareId" element={<PublicReportPage />} />
             <Route path="/report/public/:shareId" element={<PublicReportPage />} />
-            <Route path="/report/:shareId" element={<PublicReportPage />} />
             <Route path="/s/:mode/:shareId" element={<PublicReportPage />} />
             {/* Direct audit share link — unauthenticated public view by audit UUID */}
             <Route path="/audits/:shareId" element={<PublicReportPage />} />

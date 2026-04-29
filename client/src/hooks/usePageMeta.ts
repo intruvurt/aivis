@@ -20,6 +20,8 @@ interface PageMeta {
   ogDescription?: string;
   /** Override OG type (defaults to website) */
   ogType?: string;
+  /** Optional share image URL override */
+  ogImage?: string;
   /** Full document.title override - bypasses the "SITE_NAME | title" format. Use for homepage where title length (30-60 chars) matters for scoring. */
   fullTitle?: string;
   /** Set true to add noindex,nofollow robots meta tag */
@@ -180,7 +182,18 @@ function setStructuredData(data: Record<string, unknown> | Record<string, unknow
  *   path: '/pricing',
  * });
  */
-export function usePageMeta({ title, description, path, structuredData, ogTitle, ogDescription, ogType, fullTitle, noIndex }: PageMeta): void {
+export function usePageMeta({
+  title,
+  description,
+  path,
+  structuredData,
+  ogTitle,
+  ogDescription,
+  ogType,
+  ogImage,
+  fullTitle,
+  noIndex,
+}: PageMeta): void {
   useEffect(() => {
     // Document title - use fullTitle if provided (for homepage with strict 30-60 char requirement)
     document.title = buildDocumentTitle(title, fullTitle);
@@ -207,12 +220,14 @@ export function usePageMeta({ title, description, path, structuredData, ogTitle,
     setMeta('og:description', ogDescription || description, true);
     setMeta('og:url', canonicalUrl, true);
     setMeta('og:locale', 'en_US', true);
-    setMeta('og:image', DEFAULT_SHARE_IMAGE, true);
-    setMeta('og:image:secure_url', DEFAULT_SHARE_IMAGE, true);
+    const shareImage = ogImage || DEFAULT_SHARE_IMAGE;
+    setMeta('og:image', shareImage, true);
+    setMeta('og:image:secure_url', shareImage, true);
     setMeta('og:image:type', 'image/png', true);
     setMeta('og:image:width', '1200', true);
     setMeta('og:image:height', '630', true);
     setMeta('og:image:alt', 'AiVIS.biz | CITE LEDGER — BRAG Evidence-Linked Scores', true);
+    setMeta('article:publisher', 'https://www.linkedin.com/company/aivisbiz', true);
 
     // Twitter
     setMeta('twitter:card', 'summary_large_image');
@@ -220,8 +235,22 @@ export function usePageMeta({ title, description, path, structuredData, ogTitle,
     setMeta('twitter:creator', '@dobleduche');
     setMeta('twitter:title', ogTitle || title);
     setMeta('twitter:description', ogDescription || description);
-    setMeta('twitter:image', DEFAULT_SHARE_IMAGE);
+    setMeta('twitter:image', shareImage);
     setMeta('twitter:image:alt', 'AiVIS.biz | CITE LEDGER — BRAG Evidence-Linked Scores');
+
+    // Platform-specific preview hints consumed by social scrapers.
+    setMeta('linkedin:title', ogTitle || title);
+    setMeta('linkedin:description', ogDescription || description);
+    setMeta('linkedin:image', shareImage);
+    setMeta('reddit:title', ogTitle || title);
+    setMeta('reddit:description', ogDescription || description);
+    setMeta('reddit:image', shareImage);
+    setMeta('instagram:title', ogTitle || title);
+    setMeta('instagram:description', ogDescription || description);
+    setMeta('instagram:image', shareImage);
+    setMeta('tiktok:title', ogTitle || title);
+    setMeta('tiktok:description', ogDescription || description);
+    setMeta('tiktok:image', shareImage);
 
     // Per-page structured data
     setStructuredData(structuredData);
@@ -232,5 +261,5 @@ export function usePageMeta({ title, description, path, structuredData, ogTitle,
       setMeta('robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
       setStructuredData(undefined);
     };
-  }, [title, description, path, ogTitle, ogDescription, ogType, structuredData, fullTitle, noIndex]);
+  }, [title, description, path, ogTitle, ogDescription, ogType, ogImage, structuredData, fullTitle, noIndex]);
 }

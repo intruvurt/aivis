@@ -138,6 +138,7 @@ type TimelineResponse = {
 
 type ApiFetchOptions = Parameters<typeof apiFetch>[1];
 type AnalysisResultWithTextSummary = AnalysisResponse & { text_summary?: TextSummary };
+type AnalyzeSubmitInput = { kind: 'url'; url: string } | { kind: 'upload'; files: File[] };
 
 type AuditExpectation = {
   icon: React.ElementType;
@@ -746,6 +747,120 @@ const AnalyzePage: React.FC = () => {
     throw new Error('Max retries exceeded');
   }
 
+  async function fileToBase64(file: File): Promise<string> {
+    const buffer = await file.arrayBuffer();
+    let binary = '';
+    const bytes = new Uint8Array(buffer);
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      const chunk = bytes.subarray(i, i + chunkSize);
+      binary += String.fromCharCode(...chunk);
+    }
+    return window.btoa(binary);
+  }
+
+  async function handleUploadAnalyze(files: File[]) {
+    if (!files.length) {
+      setError('Please select one or more files to analyze.');
+      return;
+    }
+
+    if (abortControllerRef.current) abortControllerRef.current.abort();
+    abortControllerRef.current = new AbortController();
+    const abortSignal = abortControllerRef.current.signal;
+    const HARD_TIMEOUT_MS = 300_000;
+    const timeoutId = window.setTimeout(() => {
+      abortControllerRef.current?.abort();
+    }, HARD_TIMEOUT_MS);
+
+    try {
+      setLoading(true);
+      setShowReplay(true);
+      setError(null);
+      setScanLimitReached(false);
+      setResult(null);
+      setTimelineEvents([]);
+      latestTimelineSeqRef.current = -1;
+      setResultView('summary');
+      sseAliveRef.current = false;
+
+      const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      setProgress({ requestId, step: 'starting', percent: 0 });
+      openProgressStream(requestId);
+
+      const encodedFiles = await Promise.all(
+        files.map(async (file) => ({
+          fileName: file.name,
+          mimeType: file.type || 'text/plain',
+          encoding: 'base64' as const,
+          content: await fileToBase64(file),
+        }))
+      );
+
+      const response = await apiFetch(`${API_URL}/api/analyze/upload`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ files: encodedFiles, requestId }),
+        timeoutMs: HARD_TIMEOUT_MS,
+        signal: abortSignal,
+      });
+
+      if (response.status === 401) {
+        closeProgressStream();
+        logout();
+        navigate('/auth?mode=signin');
+        return;
+      }
+
+      if (!response.ok) {
+        closeProgressStream();
+        const errorData: any = await sanitizeResponseJson<any>(response).catch(() => ({}));
+        throw new Error(errorData?.error || `Upload analysis failed (${response.status}).`);
+      }
+
+      const data: AnalysisResponse = await sanitizeResponseJson<AnalysisResponse>(response);
+      if (!data || typeof data !== 'object') {
+        closeProgressStream();
+        throw new Error('Invalid response from server. Please try again.');
+      }
+
+      setResult(data);
+      setShowReplay(false);
+      setResultTabView('results');
+      setHasSeenResults(true);
+      try {
+        window.localStorage.setItem('aivis.resultView.preference', 'results');
+      } catch {
+        /**/
+      }
+      setProgress((p) => ({ ...p, step: 'complete', percent: 100 }));
+      setLastAnalyzedUrl(data.url || 'upload://batch');
+      closeProgressStream();
+    } catch (err: any) {
+      closeProgressStream();
+      if (err?.name === 'AbortError') {
+        setError('Upload analysis timed out. Try fewer files or smaller documents.');
+        setProgress((p) => ({ ...p, step: 'timeout', percent: Math.min(99, p.percent || 0) }));
+        return;
+      }
+      setError(err?.message || 'Upload analysis failed. Please try again.');
+    } finally {
+      window.clearTimeout(timeoutId);
+      setLoading(false);
+    }
+  }
+
+  function handleSubmit(input: AnalyzeSubmitInput) {
+    if (input.kind === 'upload') {
+      void handleUploadAnalyze(input.files);
+      return;
+    }
+    void handleAnalyze(input.url);
+  }
+
   async function handleAnalyze(overrideUrl?: string) {
     const trimmedUrl = (overrideUrl ?? url).trim();
 
@@ -1068,9 +1183,9 @@ const AnalyzePage: React.FC = () => {
         progressPercent={animatedProgressPercent}
         result={result}
         error={error}
-        onSubmit={(urlInput: string) => {
-          setUrl(urlInput);
-          handleAnalyze(urlInput);
+        onSubmit={(input: AnalyzeSubmitInput) => {
+          if (input.kind === 'url') setUrl(input.url);
+          handleSubmit(input);
         }}
         onReset={handleResetToIdle}
         timelineScanId={result?.timeline_scan_id || progress.requestId}
@@ -1088,9 +1203,9 @@ const AnalyzePage: React.FC = () => {
         progressPercent={animatedProgressPercent}
         result={null}
         error={error}
-        onSubmit={(urlInput: string) => {
-          setUrl(urlInput);
-          handleAnalyze(urlInput);
+        onSubmit={(input: AnalyzeSubmitInput) => {
+          if (input.kind === 'url') setUrl(input.url);
+          handleSubmit(input);
         }}
         onReset={handleResetToIdle}
         timelineScanId={progress.requestId}
@@ -1177,9 +1292,9 @@ const AnalyzePage: React.FC = () => {
               progressPercent={100}
               result={result}
               error={null}
-              onSubmit={(urlInput: string) => {
-                setUrl(urlInput);
-                handleAnalyze(urlInput);
+              onSubmit={(input: AnalyzeSubmitInput) => {
+                if (input.kind === 'url') setUrl(input.url);
+                handleSubmit(input);
               }}
               onReset={handleResetToIdle}
               onExitReplay={() => switchToTab('results')}

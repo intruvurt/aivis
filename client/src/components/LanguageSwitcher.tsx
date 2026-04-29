@@ -36,6 +36,9 @@ export default function LanguageSwitcher() {
         title="Change language"
       >
         <Globe className="w-3.5 h-3.5" />
+        <span className="text-sm" aria-hidden="true">
+          {currentLang.flag}
+        </span>
         <span className="hidden sm:inline uppercase tracking-wide font-medium">
           {currentLang.code}
         </span>

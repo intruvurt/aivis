@@ -46,16 +46,32 @@ function extractDomainSlug(targetUrl: string): string {
   }
 }
 
-function buildBaseSlug(targetUrl: string, scanOrdinal?: number): string {
+function buildBaseSlug(targetUrl: string, scanOrdinal?: number, entityName?: string): string {
   const domainSlug = extractDomainSlug(targetUrl);
-  const base = domainSlug ? `${domainSlug}-ai-visibility-audit` : 'evidence-backed-visibility-analysis';
+  const entitySlug = slugify(String(entityName || '')).slice(0, 42);
+  const includesDomain =
+    !!entitySlug && !!domainSlug && entitySlug.includes(domainSlug);
+
+  const base = entitySlug
+    ? includesDomain
+      ? `${entitySlug}-visibility-audit`
+      : domainSlug
+        ? `${entitySlug}-${domainSlug}-visibility-audit`
+        : `${entitySlug}-visibility-audit`
+    : domainSlug
+      ? `${domainSlug}-ai-visibility-audit`
+      : 'evidence-backed-visibility-analysis';
   if (!scanOrdinal || scanOrdinal <= 1) return base;
   return `${base}-scan-${scanOrdinal}`;
 }
 
-async function generateUniqueSlug(targetUrl: string, scanOrdinal?: number): Promise<string> {
+async function generateUniqueSlug(
+  targetUrl: string,
+  scanOrdinal?: number,
+  entityName?: string,
+): Promise<string> {
   const pool = getPool();
-  const baseSlug = buildBaseSlug(targetUrl, scanOrdinal);
+  const baseSlug = buildBaseSlug(targetUrl, scanOrdinal, entityName);
   const attempts = [
     baseSlug,
     `${baseSlug}-${randomBytes(2).toString('hex')}`,
@@ -143,6 +159,7 @@ export async function createOrRefreshPublicReportLink(args: {
   workspaceId?: string | null;
   targetUrl: string;
   scanOrdinal?: number;
+  entityName?: string;
 }): Promise<{
   token: string;
   slug: string;
@@ -167,7 +184,10 @@ export async function createOrRefreshPublicReportLink(args: {
     [args.auditId]
   );
 
-  const slug = String(existingRows[0]?.slug || await generateUniqueSlug(args.targetUrl, args.scanOrdinal));
+  const slug = String(
+    existingRows[0]?.slug ||
+      (await generateUniqueSlug(args.targetUrl, args.scanOrdinal, args.entityName)),
+  );
 
   await pool.query(
     `INSERT INTO public_report_links (

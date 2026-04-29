@@ -23,6 +23,7 @@ import {
   buildHowToSchema,
 } from '../lib/seoSchema';
 import { API_URL } from '../config';
+import { useTranslation } from 'react-i18next';
 
 const BRAG_PROTOCOL_LABEL = `${BRAG_TRAIL_LABEL} protocol`;
 
@@ -273,6 +274,89 @@ const methodologyFaq = [
   },
 ] as const;
 
+const METHODOLOGY_COPY = {
+  en: {
+    pageTitle: 'AiVIS.biz Methodology | CITE LEDGER & BRAG Evidence Protocol',
+    frameTitle: 'How AiVIS.biz audits AI answer readiness',
+    frameSubtitle:
+      'Scoring methodology, evidence protocol, and the pipeline that turns extraction analysis into actionable fixes.',
+    whatMeasures: 'What the AiVIS.biz score measures',
+    aggregateData: 'Platform aggregate data',
+    composite: 'Composite scoring formula',
+    failures: 'The 7 most common extraction failures',
+    weights: 'Dimension weights',
+    introDefinition:
+      'The AiVIS.biz score measures whether an AI answer engine can structurally access, parse, trust, and cite a page. It is not an SEO score. It does not measure rankings, backlinks, or keyword density. It measures extraction fidelity: can an AI model reproduce your content accurately when reconstructing an answer?',
+    introP1:
+      'AI answer engines do not rank pages - they extract fragments, compress them into internal representations, and reconstruct answers. A page that ranks #1 in Google may score below 30 in AiVIS.biz if the extraction pipeline fails silently.',
+    introP2:
+      'Every AiVIS.biz finding traces back to a crawl-observable signal: an HTML element, JSON-LD block, meta tag, or server header. The audit score is a weighted composite across six dimensions, each targeting a distinct failure point in the AI extraction pipeline.',
+    faqHeading: 'Methodology FAQ',
+  },
+  es: {
+    pageTitle: 'Metodologia de AiVIS.biz | CITE LEDGER y protocolo BRAG',
+    frameTitle: 'Como AiVIS.biz audita la preparacion para respuestas de IA',
+    frameSubtitle:
+      'Metodologia de puntuacion, protocolo de evidencia y pipeline que convierte analisis en correcciones accionables.',
+    whatMeasures: 'Que mide la puntuacion de AiVIS.biz',
+    aggregateData: 'Datos agregados de la plataforma',
+    composite: 'Formula compuesta de puntuacion',
+    failures: 'Las 7 fallas de extraccion mas comunes',
+    weights: 'Pesos por dimension',
+    introDefinition:
+      'La puntuacion de AiVIS.biz mide si un motor de respuestas con IA puede acceder, interpretar, confiar y citar una pagina a nivel estructural. No es una puntuacion SEO. No mide rankings, backlinks ni densidad de keywords. Mide fidelidad de extraccion: si un modelo de IA puede reproducir tu contenido con precision al reconstruir una respuesta.',
+    introP1:
+      'Los motores de respuesta de IA no posicionan paginas: extraen fragmentos, los comprimen en representaciones internas y reconstruyen respuestas. Una pagina que rankea #1 en Google puede puntuar por debajo de 30 en AiVIS.biz si el pipeline de extraccion falla en silencio.',
+    introP2:
+      'Cada hallazgo de AiVIS.biz se rastrea a una senal observable en el rastreo: elemento HTML, bloque JSON-LD, meta tag o header del servidor. La puntuacion de auditoria es un compuesto ponderado de seis dimensiones, cada una enfocada en un punto de fallo distinto del pipeline de extraccion.',
+    faqHeading: 'FAQ de metodologia',
+  },
+  de: {
+    pageTitle: 'AiVIS.biz Methodik | CITE LEDGER und BRAG-Protokoll',
+    frameTitle: 'Wie AiVIS.biz die KI-Antwort-Bereitschaft prueft',
+    frameSubtitle:
+      'Scoring-Methodik, Evidenzprotokoll und Pipeline, die Extraktionsanalyse in umsetzbare Fixes verwandelt.',
+    whatMeasures: 'Was der AiVIS.biz-Score misst',
+    aggregateData: 'Aggregierte Plattformdaten',
+    composite: 'Zusammengesetzte Score-Formel',
+    failures: 'Die 7 haeufigsten Extraktionsfehler',
+    weights: 'Gewichtung der Dimensionen',
+    introDefinition:
+      'Der AiVIS.biz-Score misst, ob eine KI-Antwortmaschine eine Seite strukturell zugreifen, parsen, vertrauen und zitieren kann. Das ist kein SEO-Score. Er misst weder Rankings noch Backlinks oder Keyword-Dichte. Er misst Extraktionsfidelitaet: Kann ein KI-Modell deinen Inhalt beim Rekonstruieren einer Antwort korrekt wiedergeben?',
+    introP1:
+      'KI-Antwortsysteme ranken Seiten nicht - sie extrahieren Fragmente, komprimieren sie in interne Repräsentationen und rekonstruieren Antworten. Eine Seite mit Platz 1 bei Google kann in AiVIS.biz unter 30 liegen, wenn die Extraktionspipeline still scheitert.',
+    introP2:
+      'Jeder AiVIS.biz-Befund laesst sich auf ein crawlbares Signal zurueckfuehren: HTML-Element, JSON-LD-Block, Meta-Tag oder Server-Header. Der Audit-Score ist ein gewichteter Composite ueber sechs Dimensionen, die jeweils einen eigenen Fehlerpunkt in der KI-Extraktion adressieren.',
+    faqHeading: 'Methodik-FAQ',
+  },
+  uk: {
+    pageTitle: 'Методологія AiVIS.biz | CITE LEDGER і протокол BRAG',
+    frameTitle: 'Як AiVIS.biz аудіює готовність до AI-відповідей',
+    frameSubtitle:
+      'Методологія скорингу, evidence-протокол і pipeline, що перетворює аналіз екстракції на дієві виправлення.',
+    whatMeasures: 'Що вимірює оцінка AiVIS.biz',
+    aggregateData: 'Агреговані дані платформи',
+    composite: 'Композитна формула оцінки',
+    failures: '7 найпоширеніших збоїв екстракції',
+    weights: 'Ваги вимірів',
+    introDefinition:
+      'Оцінка AiVIS.biz вимірює, чи може AI-движок відповідей структурно отримати доступ до сторінки, розпарсити, довіряти та цитувати її. Це не SEO-оцінка. Вона не вимірює ранжування, backlinks або щільність ключових слів. Вона вимірює точність екстракції: чи може AI-модель коректно відтворити ваш контент під час реконструкції відповіді.',
+    introP1:
+      'AI-движки відповідей не ранжують сторінки - вони витягують фрагменти, стискають їх у внутрішні репрезентації та реконструюють відповіді. Сторінка з #1 у Google може мати нижче 30 в AiVIS.biz, якщо pipeline екстракції тихо ламається.',
+    introP2:
+      'Кожен інсайт AiVIS.biz привязаний до crawl-спостережуваного сигналу: HTML-елемент, блок JSON-LD, meta tag або server header. Підсумковий бал - це зважений композит із шести вимірів, кожен з яких відповідає окремій точці відмови в pipeline екстракції AI.',
+    faqHeading: 'FAQ методології',
+  },
+} as const;
+
+function normalizeLocale(raw?: string): 'en' | 'es' | 'de' | 'uk' {
+  const normalized = String(raw || 'en').toLowerCase();
+  if (normalized.startsWith('es')) return 'es';
+  if (normalized.startsWith('de')) return 'de';
+  if (normalized.startsWith('uk') || normalized.startsWith('ua')) return 'uk';
+  return 'en';
+}
+
 /* ─── Public aggregate telemetry ─────────────────────────────────────── */
 
 interface PublicBenchmarksPayload {
@@ -397,6 +481,10 @@ const failureModes = [
 /* ─── Component ──────────────────────────────────────────────────────── */
 
 export default function MethodologyPage() {
+  const { i18n } = useTranslation();
+  const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
+  const copy = METHODOLOGY_COPY[locale];
+
   const [publicBenchmarks, setPublicBenchmarks] = useState<PublicBenchmarksPayload | null>(null);
   const [publicInsights, setPublicInsights] = useState<PublicInsightsPayload | null>(null);
   const [publicProof, setPublicProof] = useState<PublicProofPayload | null>(null);
@@ -476,7 +564,7 @@ export default function MethodologyPage() {
       : 'currently available public audit volume (temporarily unavailable)';
 
   usePageMeta({
-    title: 'AiVIS.biz Methodology | CITE LEDGER & BRAG Evidence Protocol',
+    title: copy.pageTitle,
     description: `How AiVIS.biz audits AI answer readiness: six weighted dimensions, the CITE LEDGER evidence pipeline, and the ${BRAG_PROTOCOL_LABEL} that ground every finding in crawl-observable data.`,
     path: '/methodology',
     ogTitle: 'AiVIS.biz Methodology — CITE LEDGER & BRAG Evidence Protocol',
@@ -536,8 +624,8 @@ export default function MethodologyPage() {
   return (
     <PublicPageFrame
       icon={FlaskConical}
-      title="How AiVIS.biz audits AI answer readiness"
-      subtitle="Scoring methodology, evidence protocol, and the pipeline that turns extraction analysis into actionable fixes."
+      title={copy.frameTitle}
+      subtitle={copy.frameSubtitle}
       backTo="/"
       maxWidthClass="max-w-5xl"
     >
@@ -546,27 +634,19 @@ export default function MethodologyPage() {
         {/* Answer-extractable direct definition */}
         <div className="rounded-3xl border border-cyan-400/20 bg-cyan-400/[0.04] p-5">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300/70 mb-3">
-            What the AiVIS.biz score measures
+            {copy.whatMeasures}
           </p>
           <p className="text-base leading-7 text-white/88 font-medium">
-            The AiVIS.biz score measures whether an AI answer engine can structurally access, parse,
-            trust, and cite a page. It is not an SEO score. It does not measure rankings, backlinks,
-            or keyword density. It measures extraction fidelity: can an AI model reproduce your
-            content accurately when reconstructing an answer?
+            {copy.introDefinition}
           </p>
         </div>
 
         <div className="space-y-4">
           <p className="text-base leading-7 text-white/64">
-            AI answer engines do not rank pages — they extract fragments, compress them into
-            internal representations, and reconstruct answers. A page that ranks #1 in Google may
-            score below 30 in AiVIS.biz if the extraction pipeline fails silently.
+            {copy.introP1}
           </p>
           <p className="text-base leading-7 text-white/64">
-            Every AiVIS.biz finding traces back to a crawl-observable signal: an HTML element,
-            JSON-LD block, meta tag, or server header. The audit score is a weighted composite
-            across six dimensions, each targeting a distinct failure point in the AI extraction
-            pipeline.
+            {copy.introP2}
           </p>
         </div>
 
@@ -595,9 +675,7 @@ export default function MethodologyPage() {
       {/* ── Platform aggregate data ───────────────────────────────────── */}
       <section className="mt-12">
         <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
-          <h2 className="text-2xl font-semibold tracking-tight text-white">
-            Platform aggregate data
-          </h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.aggregateData}</h2>
           <span className="text-xs text-white/35 border border-white/10 rounded-full px-3 py-1">
             Aggregate only · No individual data exposed
           </span>
@@ -623,9 +701,7 @@ export default function MethodologyPage() {
 
       {/* ── Composite formula ────────────────────────────────────────── */}
       <section className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">
-          Composite scoring formula
-        </h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.composite}</h2>
         <div className="mt-5 rounded-3xl border border-white/10 bg-white/[0.03] p-5">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300/70">
             Weighted model
@@ -646,9 +722,7 @@ export default function MethodologyPage() {
 
       {/* ── 7 most common extraction failures ───────────────────────── */}
       <section className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">
-          The 7 most common extraction failures
-        </h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.failures}</h2>
         <p className="mt-3 text-sm leading-6 text-white/60">
           Ranked by frequency across audited pages. Each failure mode suppresses AI citation
           probability without affecting traditional search rankings — sites experiencing them rarely
@@ -684,7 +758,7 @@ export default function MethodologyPage() {
 
       {/* ── Dimension weights ────────────────────────────────────────────── */}
       <section className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Dimension weights</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.weights}</h2>
         <p className="mt-3 text-base leading-7 text-white/60">
           Each dimension targets a specific failure point in the AI extraction pipeline. Strong
           performance across all six means AI models have everything they need to extract,
@@ -1055,7 +1129,7 @@ export default function MethodologyPage() {
 
       {/* ── Methodology FAQ ─────────────────────────────────────────── */}
       <section className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Methodology FAQ</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.faqHeading}</h2>
         <div className="mt-5 space-y-3">
           {methodologyFaq.map((item) => (
             <details

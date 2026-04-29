@@ -446,6 +446,14 @@ export const openrouterPrompt = async (
       .replace(/\s{2,}/g, ' ')
       .trim()
       .substring(0, 200);
+    if (responseFormat !== 'text') {
+      const startsWithJsonToken = cleaned.startsWith('{') || cleaned.startsWith('[');
+      if (!startsWithJsonToken) {
+        throw new Error(
+          `Model returned non-JSON content for response_format=${responseFormat}. First chars: ${preview}`
+        );
+      }
+    }
     console.log(`[OpenRouter] Returning cleaned content: length=${cleaned.length} | starts_with_brace=${cleaned.startsWith('{')} | first 200 chars: ${preview}`);
     return cleaned;
   } catch (error: any) {
@@ -615,6 +623,14 @@ export const deepseekPrompt = async (
     cleaned = cleaned.trim();
     if (!cleaned) {
       throw new Error('DeepSeek returned only reasoning tokens (empty after stripping <think>)');
+    }
+    if (responseFormat !== 'text') {
+      const startsWithJsonToken = cleaned.startsWith('{') || cleaned.startsWith('[');
+      if (!startsWithJsonToken) {
+        throw new Error(
+          `Model returned non-JSON content for response_format=${responseFormat}. First chars: ${cleaned.substring(0, 200)}`
+        );
+      }
     }
     console.log(`[DeepSeek] Returning cleaned: length=${cleaned.length} | starts_with_brace=${cleaned.startsWith('{')}`);
     return cleaned;

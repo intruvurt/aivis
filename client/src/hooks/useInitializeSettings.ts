@@ -7,7 +7,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 
 /** Resolve system preference */
 const getSystemTheme = (): 'light' | 'dark' => {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 
@@ -130,7 +130,7 @@ export function applySettingsEagerly() {
       const root = document.documentElement;
 
       // Theme
-      const theme = parsed.theme || 'dark';
+      const theme = parsed.theme || 'system';
       root.classList.remove('light', 'dark');
       if (theme === 'dark') {
         root.classList.add('dark');
@@ -161,17 +161,19 @@ export function applySettingsEagerly() {
         root.classList.add('compact');
       }
     } else {
-      // No settings at all → default to dark
+      // No settings at all -> respect system preference
+      const fallbackTheme = getSystemTheme();
       document.documentElement.classList.remove('light', 'dark');
-      document.documentElement.classList.add('dark');
-      document.documentElement.setAttribute('data-theme', 'dark');
-      document.documentElement.style.colorScheme = 'dark';
+      document.documentElement.classList.add(fallbackTheme);
+      document.documentElement.setAttribute('data-theme', fallbackTheme);
+      document.documentElement.style.colorScheme = fallbackTheme;
     }
   } catch {
-    // Fallback: default to dark
+    // Fallback: respect system preference
+    const fallbackTheme = getSystemTheme();
     document.documentElement.classList.remove('light', 'dark');
-    document.documentElement.classList.add('dark');
-    document.documentElement.setAttribute('data-theme', 'dark');
-    document.documentElement.style.colorScheme = 'dark';
+    document.documentElement.classList.add(fallbackTheme);
+    document.documentElement.setAttribute('data-theme', fallbackTheme);
+    document.documentElement.style.colorScheme = fallbackTheme;
   }
 }

@@ -114,9 +114,16 @@ async function generateFAQForGap(
     if (!res.ok) return buildTemplateFAQ(query, entityName, enginesMissing);
 
     const data = await res.json() as Record<string, unknown>;
-    const content = String(
-      ((data.choices as Record<string, unknown>[])?.[0]?.message as Record<string, unknown>)?.content ?? ""
+    // OpenRouter may return HTTP 200 with an error envelope
+    if (data.error) return buildTemplateFAQ(query, entityName, enginesMissing);
+    const choice = (data.choices as Record<string, unknown>[])?.[0];
+    if ((choice as Record<string, unknown>)?.finish_reason === null) return buildTemplateFAQ(query, entityName, enginesMissing);
+    let content = String(
+      ((choice as Record<string, unknown>)?.message as Record<string, unknown>)?.content ?? ""
     );
+    // Strip <think> blocks emitted by reasoning models before the JSON payload
+    content = content.replace(/^<think>[\s\S]*?<\/think>\s*/i, "");
+    if (/^<think>/i.test(content)) content = content.replace(/^<think>[\s\S]*/, "");
 
     // Parse JSON from response (handle markdown code blocks)
     const jsonMatch = content.match(/\[[\s\S]*\]/);

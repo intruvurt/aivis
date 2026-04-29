@@ -144,9 +144,20 @@ async function probeModel(
     }
 
     const data = await res.json() as Record<string, unknown>;
-    const content = String(
-      ((data.choices as Record<string, unknown>[])?.[0]?.message as Record<string, unknown>)?.content ?? ""
+    // OpenRouter may return HTTP 200 with an error envelope
+    if (data.error) {
+      return { engine, query, cited: false, confidence: "low", response_snippet: "", latency_ms, error: "openrouter_error_envelope" };
+    }
+    const choice = (data.choices as Record<string, unknown>[])?.[0];
+    if ((choice as Record<string, unknown>)?.finish_reason === null) {
+      return { engine, query, cited: false, confidence: "low", response_snippet: "", latency_ms, error: "finish_reason_null" };
+    }
+    let content = String(
+      ((choice as Record<string, unknown>)?.message as Record<string, unknown>)?.content ?? ""
     );
+    // Strip <think> blocks so reasoning-model noise doesn’t pollute citation detection
+    content = content.replace(/^<think>[\s\S]*?<\/think>\s*/i, "");
+    if (/^<think>/i.test(content)) content = content.replace(/^<think>[\s\S]*/, "");
 
     // Citation detection: does the AI response mention the entity or domain?
     const entityLower = entityName.toLowerCase();

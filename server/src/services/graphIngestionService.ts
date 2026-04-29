@@ -85,6 +85,8 @@ interface IngestResponseClaim {
   chunk_index: number;
   extraction_method: string;
   prompt_hash: string;
+  validated?: boolean;        // true = LLM confirmed the triple
+  subject_inferred?: boolean; // true = subject type didn't match predicate's preferred type
 }
 
 interface IngestResponse {
@@ -295,6 +297,21 @@ export async function runGraphIngestion(
     for (const claim of pyResult.claims) {
       const subjectId = entityNameToUuid.get(claim.subject_name.toLowerCase());
       if (!subjectId) continue; // skip claims whose subject couldn't be resolved
+
+      // Warn when writing low-trust claims so they are visible in logs
+      if (claim.subject_inferred) {
+        console.warn(
+          `[graphIngest] subject_inferred=true for ${claim.predicate} on scan ${scanId} ` +
+          `(subject="${claim.subject_name}", object="${claim.object_value}") — ` +
+          `no org-type entity found in chunk; triple subject may be incorrect`,
+        );
+      }
+      if (!claim.validated && claim.extraction_method !== 'regex+llm-validated') {
+        console.debug(
+          `[graphIngest] unvalidated claim: ${claim.subject_name} → ${claim.predicate} → ` +
+          `${claim.object_value} (${claim.extraction_method}, confidence=${claim.confidence})`,
+        );
+      }
 
       // Upsert cluster
       const clusterResult = await client.query<{ id: string }>(

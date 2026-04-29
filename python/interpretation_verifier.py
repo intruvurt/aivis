@@ -103,7 +103,13 @@ async def verify_interpretation(
         )
         resp.raise_for_status()
         data = resp.json()
-        content = str(data.get("choices", [{}])[0].get("message", {}).get("content", ""))
+        # OpenRouter may return HTTP 200 with an error envelope
+        if data.get("error"):
+            raise ValueError(f"OpenRouter error envelope: {data['error']}")
+        choice = data.get("choices", [{}])[0]
+        if choice.get("finish_reason") is None:
+            raise ValueError("OpenRouter: generation interrupted (finish_reason=null)")
+        content = str(choice.get("message", {}).get("content", ""))
     except Exception as e:
         logger.warning("API call failed: %s", e)
         return InterpretationResult(

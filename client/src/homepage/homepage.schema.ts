@@ -7,6 +7,8 @@
 
 import {
     BASE_URL,
+    ORGANIZATION_ID,
+    SOFTWARE_APPLICATION_ID,
     buildWebSiteSchema,
     buildHowToSchema,
     buildFaqSchema,
@@ -59,7 +61,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
     const homepageOrganizationSchema: Record<string, unknown> = {
         '@context': 'https://schema.org',
         '@type': 'Organization',
-        '@id': 'https://aivis.biz/#org',
+        '@id': ORGANIZATION_ID,
         name: 'AiVIS',
         alternateName: 'AiVIS.biz',
         url: BRAND.domain,
@@ -126,14 +128,14 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
             'Claude citation readiness',
         ],
         publisher: {
-            '@id': 'https://aivis.biz/#org',
+            '@id': ORGANIZATION_ID,
         },
     };
 
     const homepageSoftwareApplicationSchema: Record<string, unknown> = {
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
-        '@id': 'https://aivis.biz/#software-application-home',
+        '@id': SOFTWARE_APPLICATION_ID,
         name: 'AiVIS AI Visibility Audit',
         operatingSystem: 'Web',
         applicationCategory: 'UtilitiesApplication',

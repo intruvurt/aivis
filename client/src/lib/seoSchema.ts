@@ -3,6 +3,7 @@ export const ORGANIZATION_ID = `${BASE_URL}/#organization`;
 export const WEBSITE_ID = `${BASE_URL}/#website`;
 export const SOFTWARE_APPLICATION_ID = `${BASE_URL}/#software-application`;
 export const AUTHOR_ID = `${BASE_URL}/#author`;
+export const FOUNDER_ID = `${BASE_URL}/#founder-ryan-mason`;
 const DEFAULT_SCHEMA_TIMEZONE = '-05:00';
 const DEFAULT_OFFER_AVAILABILITY = 'https://schema.org/InStock';
 
@@ -31,7 +32,17 @@ export function buildOrganizationSchema(): Record<string, unknown> {
       'AiVIS.biz is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG (Based-Retrieval-Auditable-Grading), an evidence-linked registry that ties each audit finding to verifiable on-page signals. Together, these systems define citation readiness by quantifying extractability, entity clarity, and trust alignment, producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers, based on traceable evidence from source content.',
     founder: {
       '@type': 'Person',
+      '@id': FOUNDER_ID,
       name: 'Ryan Mason',
+      jobTitle: 'Founder & Technical Lead',
+      sameAs: [
+        'https://www.blogger.com/profile/08826677236640256910',
+        'https://www.indiehackers.com/AiVIS_biz',
+        'https://twitter.com/dobleduche',
+        'https://www.linkedin.com/in/web4aidev',
+        'https://github.com/dobleduche',
+        'https://bsky.app/profile/intruvurt.bsky.social',
+      ],
     },
     logo: {
       '@type': 'ImageObject',
@@ -56,6 +67,8 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     },
     sameAs: [
       BASE_URL,
+      'https://www.blogger.com/profile/08826677236640256910',
+      'https://www.indiehackers.com/AiVIS_biz',
       'https://twitter.com/dobleduche',
       'https://twitter.com/intruvurt',
       'https://twitter.com/odinarysol',
@@ -102,6 +115,30 @@ export function buildOrganizationSchema(): Record<string, unknown> {
 export function buildOrganizationRef(): Record<string, unknown> {
   return {
     '@id': ORGANIZATION_ID,
+  };
+}
+
+/** Canonical founder Person schema with verified profile links for entity discoverability */
+export function buildFounderPersonSchema(): Record<string, unknown> {
+  return {
+    '@type': 'Person',
+    '@id': FOUNDER_ID,
+    name: 'Ryan Mason',
+    jobTitle: 'Founder & Technical Lead',
+    sameAs: [
+      'https://www.blogger.com/profile/08826677236640256910',
+      'https://www.indiehackers.com/AiVIS_biz',
+      'https://twitter.com/dobleduche',
+      'https://www.linkedin.com/in/web4aidev',
+      'https://github.com/dobleduche',
+      'https://bsky.app/profile/intruvurt.bsky.social',
+    ],
+  };
+}
+
+export function buildFounderPersonRef(): Record<string, unknown> {
+  return {
+    '@id': FOUNDER_ID,
   };
 }
 

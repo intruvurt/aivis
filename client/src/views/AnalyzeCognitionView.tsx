@@ -14,7 +14,7 @@
 
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import CognitionReplay from '../components/cognition/CognitionReplay';
 import ScanStageTimeline, {
   pipelineStepToStage,
@@ -112,10 +112,16 @@ interface IdleProps {
 }
 
 function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
+  const [searchParams] = useSearchParams();
+  const requestedMode = searchParams.get('mode') === 'upload' ? 'upload' : 'url';
   const [value, setValue] = useState('');
-  const [mode, setMode] = useState<'url' | 'upload'>('url');
+  const [mode, setMode] = useState<'url' | 'upload'>(requestedMode);
   const [files, setFiles] = useState<File[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setMode(requestedMode);
+  }, [requestedMode]);
 
   useEffect(() => {
     // Autofocus after mount transition

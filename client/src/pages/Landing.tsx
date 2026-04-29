@@ -350,6 +350,7 @@ function buildLedgerEntries(
   mismatchScore: number
 ): EvidenceLedgerEntry[] {
   const entries: EvidenceLedgerEntry[] = [];
+  const safeCites = Array.isArray(result.cites) ? result.cites : [];
 
   for (const entity of entityStatuses) {
     const normalizedId = normalizeEntityId(entity.name);
@@ -436,7 +437,7 @@ function buildLedgerEntries(
     }
   }
 
-  if (result.cites.length === 0) {
+  if (safeCites.length === 0) {
     entries.push({
       id: 'scan-ledger:citation-missing',
       claimType: 'CITATION_MISSING',
@@ -457,7 +458,7 @@ function buildLedgerEntries(
       timestamp: result.scanned_at,
     });
   } else {
-    result.cites.slice(0, 3).forEach((cite, index) => {
+    safeCites.slice(0, 3).forEach((cite, index) => {
       const present = cite.reliability_score >= 0.75;
       entries.push({
         id: `scan-ledger:citation:${cite.id}:${index}`,
@@ -492,7 +493,7 @@ function buildLedgerEntries(
     id: 'scan-ledger:score:overall',
     claimType: 'SCORE_COMPONENT',
     claim: 'The overall score is the aggregation of ledger entry impacts emitted during the scan.',
-    evidenceRefs: result.cites.slice(0, 2).map((cite) => ({
+    evidenceRefs: safeCites.slice(0, 2).map((cite) => ({
       type: 'source_chunk' as const,
       id: cite.id,
       excerpt: cite.extracted_signal || cite.raw_evidence,
@@ -521,16 +522,21 @@ function buildLedgerEntries(
 function buildMismatchData(result: ScanResult | null): MismatchData {
   if (!result) return DEFAULT_MISMATCH_DATA;
 
-  const entityNames = Array.from(new Set(result.entities.map((entity) => entity.name))).slice(
+  const safeEntities = Array.isArray(result.entities) ? result.entities : [];
+  const safeHardBlockers = Array.isArray(result.hard_blockers) ? result.hard_blockers : [];
+  const safeFindings = Array.isArray(result.findings) ? result.findings : [];
+  const safeProcessingMs = Number.isFinite(result.processing_ms) ? result.processing_ms : 0;
+
+  const entityNames = Array.from(new Set(safeEntities.map((entity) => entity.name))).slice(
     0,
     10
   );
-  const blockerPool = result.hard_blockers.map((blocker) => blocker.toLowerCase());
+  const blockerPool = safeHardBlockers.map((blocker) => blocker.toLowerCase());
 
   const entities = entityNames.map((name, index) => {
     const lower = name.toLowerCase();
     const blockerHit = blockerPool.find((blocker) => blocker.includes(lower));
-    const sourceEvidence = result.entities[index]?.confidence ?? 0.61;
+    const sourceEvidence = safeEntities[index]?.confidence ?? 0.61;
     let status: MismatchStatus = 'correct';
     if (blockerHit) status = 'missing';
     else if (sourceEvidence < 0.5) status = 'distorted';
@@ -576,8 +582,8 @@ function buildMismatchData(result: ScanResult | null): MismatchData {
     };
   });
 
-  const findings = result.findings.slice(0, 3);
-  const blockers = result.hard_blockers.slice(0, 3);
+  const findings = safeFindings.slice(0, 3);
+  const blockers = safeHardBlockers.slice(0, 3);
 
   const sourceChunks = [
     ...findings.map((finding, index) => ({
@@ -679,7 +685,7 @@ function buildMismatchData(result: ScanResult | null): MismatchData {
   const timeline = pipelineStages.map((stage, index) => {
     const defaultMs = Math.max(
       0,
-      Math.round((result.processing_ms / pipelineStages.length) * index)
+      Math.round((safeProcessingMs / pipelineStages.length) * index)
     );
     const fallbackLabel = `${Math.round(defaultMs / 100) / 10}s`;
     return {
@@ -768,7 +774,6 @@ const Landing = () => {
   const [landingPhase, setLandingPhase] = useState<LandingPhase>('idle');
   const [previewResult, setPreviewResult] = useState<ScanResult | null>(null);
   const mismatchData = useMemo(() => buildMismatchData(previewResult), [previewResult]);
-  const scanResultRef = useRef<HTMLDivElement>(null);
   const mismatchRef = useRef<HTMLDivElement>(null);
 
   const handleScanResult = useCallback((result: ScanResult) => {
@@ -790,13 +795,6 @@ const Landing = () => {
     }
   }, []);
 
-  // Visibility fallback for animations
-  const [forceVisible, setForceVisible] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setForceVisible(true), 1500);
-    return () => clearTimeout(t);
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
     getPublicBenchmarks().then((d) => {
@@ -813,21 +811,33 @@ const Landing = () => {
     };
   }, []);
 
-  const handlePayment = async (tier: string) => {
-    if (!isAuthenticated) {
-      navigate('/auth?mode=signin&redirect=/landing');
-      return;
-    }
-    if (!tier || loadingTier) return;
-    setLoadingTier(tier);
-    try {
-      const url = await paymentService.createStripeCheckout(tier);
-      window.location.href = url;
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Payment failed');
-      setLoadingTier(null);
-    }
-  };
+  const handlePayment = useCallback(
+    async (tier: string) => {
+      if (tier === 'observer') {
+        if (!isAuthenticated) {
+          navigate('/auth?mode=signup&redirect=/app/analyze');
+          return;
+        }
+        navigate('/app/analyze');
+        return;
+      }
+
+      if (!isAuthenticated) {
+        navigate('/auth?mode=signin&redirect=/landing');
+        return;
+      }
+      if (!tier || loadingTier) return;
+      setLoadingTier(tier);
+      try {
+        const url = await paymentService.createStripeCheckout(tier);
+        window.location.href = url;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Payment failed');
+        setLoadingTier(null);
+      }
+    },
+    [isAuthenticated, loadingTier, navigate]
+  );
 
   return (
     <HomepageGuard>
@@ -899,6 +909,18 @@ const Landing = () => {
               <div id="hero-scanner" className="max-w-xl mx-auto mb-4">
                 <ScanShell onResult={handleScanResult} onPhaseChange={handlePhaseChange} />
               </div>
+
+              {landingPhase === 'idle' && (
+                <div className="mb-5 text-center">
+                  <Link
+                    to="/app/analyze?mode=upload"
+                    className="text-xs text-cyan-200/80 hover:text-cyan-100 underline underline-offset-2"
+                  >
+                    Need draft-file OCR or code upload audit? Open full analyzer and switch to
+                    UPLOAD.
+                  </Link>
+                </div>
+              )}
 
               {landingPhase === 'idle' && (
                 <div className="flex flex-col items-center gap-3">
@@ -1297,7 +1319,7 @@ const Landing = () => {
         {landingPhase !== 'scanning' && (
           <>
             {/* Methodology — only shown post-result */}
-            {landingPhase === 'result' && <PostResultMethodology forceVisible={forceVisible} />}
+            {landingPhase === 'result' && <PostResultMethodology />}
 
             {/* Use cases — always shown post-idle or post-result */}
             <section className="py-16 bg-[#060607] border-t border-white/8">
@@ -1421,15 +1443,7 @@ const Landing = () => {
 
 // ─── ScanLiveFeed — STATE 1 surface ──────────────────────────────────────────
 function ScanLiveFeed() {
-  const PIPELINE_STEPS = [
-    { key: 'ingesting', label: 'ingesting content', color: 'text-[#22ff6e]', ts: '00:00' },
-    { key: 'chunking', label: 'segmenting into chunks', color: 'text-[#b3ff61]', ts: '00:01' },
-    { key: 'entities', label: 'detecting entities', color: 'text-[#ffcf70]', ts: '00:03' },
-    { key: 'queries', label: 'expanding query space', color: 'text-[#ffe0a3]', ts: '00:05' },
-    { key: 'citations', label: 'checking citations', color: 'text-red-300', ts: '00:07' },
-    { key: 'ai', label: 'running AI interpretation', color: 'text-amber-300', ts: '00:09' },
-    { key: 'scoring', label: 'computing mismatch score', color: 'text-emerald-300', ts: '00:12' },
-  ];
+  const PIPELINE_STEPS = SCAN_LIVE_FEED_STEPS;
   const [visibleCount, setVisibleCount] = useState(1);
   useEffect(() => {
     if (visibleCount >= PIPELINE_STEPS.length) return;
@@ -1744,8 +1758,9 @@ function PricingConsequence({
           </ul>
           <button
             type="button"
+            disabled={loadingTier !== null}
             onClick={() => onPayment('observer')}
-            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold border border-white/12 text-white/55 bg-white/[0.03] hover:bg-white/[0.07] hover:text-white/85 transition"
+            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold border border-white/12 text-white/55 bg-white/[0.03] hover:bg-white/[0.07] hover:text-white/85 transition disabled:opacity-60 disabled:cursor-wait"
           >
             Start Free →
           </button>
@@ -1833,7 +1848,17 @@ function PricingConsequence({
 }
 
 // ─── PostResultMethodology — shown below mismatch after result ────────────────
-function PostResultMethodology({ forceVisible }: { forceVisible: boolean }) {
+const SCAN_LIVE_FEED_STEPS = [
+  { key: 'ingesting', label: 'ingesting content', color: 'text-[#22ff6e]', ts: '00:00' },
+  { key: 'chunking', label: 'segmenting into chunks', color: 'text-[#b3ff61]', ts: '00:01' },
+  { key: 'entities', label: 'detecting entities', color: 'text-[#ffcf70]', ts: '00:03' },
+  { key: 'queries', label: 'expanding query space', color: 'text-[#ffe0a3]', ts: '00:05' },
+  { key: 'citations', label: 'checking citations', color: 'text-red-300', ts: '00:07' },
+  { key: 'ai', label: 'running AI interpretation', color: 'text-amber-300', ts: '00:09' },
+  { key: 'scoring', label: 'computing mismatch score', color: 'text-emerald-300', ts: '00:12' },
+] as const;
+
+function PostResultMethodology() {
   return (
     <section className="py-16 bg-[#0a0a0f] border-t border-white/8">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">

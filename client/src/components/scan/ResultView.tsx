@@ -18,16 +18,70 @@ interface Props {
   result: ScanResult;
 }
 
+const SENSITIVE_PATTERNS: RegExp[] = [
+  /-----BEGIN [A-Z ]+PRIVATE KEY-----/i,
+  /\b(?:api[_-]?key|secret|password|token)\b\s*[:=]\s*[^\s]{8,}/i,
+  /\b\d{3}-\d{2}-\d{4}\b/,
+  /\b(?:\d[ -]*?){13,19}\b/,
+  /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
+];
+
+function sanitizeDisplayUrl(raw: string): string {
+  const trimmed = String(raw || '')
+    .trim()
+    .replace(/[\u0000-\u001f\u007f]/g, '');
+  if (!trimmed) return 'unknown-source';
+  try {
+    const parsed = new URL(trimmed);
+    return `${parsed.hostname}${parsed.pathname}`.slice(0, 120);
+  } catch {
+    return trimmed.slice(0, 120);
+  }
+}
+
+function redactSensitiveSnippet(text: string): { redacted: string; flagged: boolean } {
+  let flagged = false;
+  let output = String(text || '').trim();
+  for (const pattern of SENSITIVE_PATTERNS) {
+    if (pattern.test(output)) {
+      flagged = true;
+      output = output.replace(pattern, '[REDACTED-SENSITIVE]');
+    }
+  }
+  return { redacted: output, flagged };
+}
+
 export function ResultView({ result }: Props) {
   const { reset } = useScan();
   const { isAuthenticated } = useAuthStore();
   const navigate = useNavigate();
+  const findings = Array.isArray(result.findings) ? result.findings : [];
+  const hardBlockers = Array.isArray(result.hard_blockers) ? result.hard_blockers : [];
+  const cites = Array.isArray(result.cites) ? result.cites : [];
+  const displayUrl = sanitizeDisplayUrl(result.url);
 
   const scores = {
     crawl: result.scores.crawl ?? 50,
     semantic: result.scores.semantic ?? 50,
     authority: result.scores.authority ?? 50,
   };
+
+  const snippetItems = cites
+    .slice(0, 3)
+    .map((cite) => {
+      const raw = cite.extracted_signal || cite.raw_evidence || '';
+      const short = raw.length > 220 ? `${raw.slice(0, 220)}...` : raw;
+      const safe = redactSensitiveSnippet(short);
+      return {
+        id: cite.id,
+        evidenceKey: cite.evidence_key,
+        snippet: safe.redacted,
+        flagged: safe.flagged,
+      };
+    })
+    .filter((item) => item.snippet.length > 0);
+
+  const hasSensitiveExposureRisk = snippetItems.some((item) => item.flagged);
 
   return (
     <motion.div
@@ -42,17 +96,58 @@ export function ResultView({ result }: Props) {
 
         {/* Status line — single truth */}
         <p className="text-white font-bold text-base mb-1">{result.status_line}</p>
-        <p className="text-white/35 text-xs font-mono mb-5 truncate">{result.url}</p>
+        <p className="text-white/35 text-xs font-mono mb-5 truncate">{displayUrl}</p>
+
+        {hasSensitiveExposureRisk && (
+          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 mb-5 text-left">
+            <p className="text-[10px] text-amber-300 font-bold uppercase tracking-widest mb-1">
+              Sensitive Exposure Alert
+            </p>
+            <p className="text-xs text-amber-100/80">
+              Potential sensitive patterns were detected in parsed snippets and have been redacted.
+              Escalate to security review before sharing this replay.
+            </p>
+          </div>
+        )}
 
         {/* Findings (primary insight, one at a time) */}
         <div className="space-y-2.5 mb-5">
-          {result.findings.map((finding, i) => (
-            <div key={i} className="flex items-start gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-400 mt-1.5 shrink-0" />
-              <span className="text-sm text-white/65 text-left">{finding}</span>
+          {findings.length > 0 ? (
+            findings.map((finding, i) => (
+              <div key={i} className="flex items-start gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-red-400 mt-1.5 shrink-0" />
+                <span className="text-sm text-white/65 text-left">{finding}</span>
+              </div>
+            ))
+          ) : (
+            <div className="flex items-start gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 mt-1.5 shrink-0" />
+              <span className="text-sm text-white/65 text-left">
+                Scan completed with limited findings. Run a deeper audit or upload draft material in
+                the full analyzer for richer extraction coverage.
+              </span>
             </div>
-          ))}
+          )}
         </div>
+
+        {snippetItems.length > 0 && (
+          <div className="mb-5 p-3.5 rounded-xl bg-cyan-500/8 border border-cyan-300/20 text-left">
+            <p className="text-[10px] text-cyan-200 font-bold uppercase tracking-widest mb-2">
+              Parsed source snippets
+            </p>
+            <div className="space-y-2">
+              {snippetItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-lg border border-white/10 bg-black/20 px-3 py-2"
+                >
+                  <p className="text-[10px] text-cyan-300/80 mb-1">{item.evidenceKey}</p>
+                  <p className="text-xs text-white/75 leading-relaxed">{item.snippet}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Top recommendation */}
         {result.recommendation && (
@@ -80,13 +175,13 @@ export function ResultView({ result }: Props) {
         )}
 
         {/* Hard blockers */}
-        {result.hard_blockers.length > 0 && (
+        {hardBlockers.length > 0 && (
           <div className="p-3.5 rounded-xl bg-red-500/8 border border-red-400/18 mb-5">
             <p className="text-[10px] text-red-400 font-bold uppercase tracking-widest mb-2">
               Hard blockers — capping your score
             </p>
             <div className="space-y-1.5">
-              {result.hard_blockers.map((b, i) => (
+              {hardBlockers.map((b, i) => (
                 <p key={i} className="text-sm text-red-300/75 text-left">
                   · {b}
                 </p>
@@ -96,9 +191,9 @@ export function ResultView({ result }: Props) {
         )}
 
         {/* Evidence panel — collapsed truth graph */}
-        {result.cites.length > 0 && (
+        {cites.length > 0 && (
           <div className="mb-5">
-            <EvidencePanel cites={result.cites} />
+            <EvidencePanel cites={cites} />
           </div>
         )}
 

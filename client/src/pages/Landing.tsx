@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { ScanShell } from '../components/scan/ScanShell';
 import type { ScanResult } from '../machines/scanMachine';
 import { toast } from 'react-hot-toast';
@@ -150,25 +151,6 @@ const TRUST_SOURCES = [
   { label: 'OpenAI platform and model documentation', href: 'https://platform.openai.com/docs' },
   { label: 'Anthropic documentation', href: 'https://docs.anthropic.com/' },
   { label: 'Perplexity product documentation', href: 'https://docs.perplexity.ai/' },
-] as const;
-
-const HERO_QUICK_ANSWERS = [
-  {
-    q: 'What does AiVIS measure?',
-    a: 'AiVIS scores citation readiness on a 0-100 scale using seven weighted categories: schema, content depth, technical trust, metadata, AI readability, heading structure, and security signals.',
-  },
-  {
-    q: 'Why can a readable page still be uncited?',
-    a: 'Answer engines can parse prose but still skip citations when structure is weak. Multiple top headings, weak answer blocks, or inconsistent entity framing reduce citation confidence.',
-  },
-  {
-    q: 'How is each score explainable?',
-    a: 'AiVIS ties findings to CITE LEDGER evidence so each diagnosis maps to a traceable citation state or a corrective action path.',
-  },
-  {
-    q: 'What is the fastest remediation loop?',
-    a: 'Keep the target URL fixed, ship one structural fix, re-audit the same URL, then compare score movement to confirm attributable lift.',
-  },
 ] as const;
 
 const AUTHORITY_CHECKPOINTS = [
@@ -729,6 +711,7 @@ function buildMismatchData(result: ScanResult | null): MismatchData {
 
 // ─── Landing ─────────────────────────────────────────────────────────────────
 const Landing = () => {
+  const { t } = useTranslation();
   const location = useLocation();
 
   usePageMeta({
@@ -745,6 +728,39 @@ const Landing = () => {
   const [loadingTier, setLoadingTier] = useState<string | null>(null);
   const [publicBenchmarks, setPublicBenchmarks] = useState<PublicBenchmarksPayload | null>(null);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
+  const heroQuickAnswers = useMemo(
+    () => [
+      {
+        q: t('landing.quickAnswers.q1', 'What does AiVIS measure?'),
+        a: t(
+          'landing.quickAnswers.a1',
+          'AiVIS scores citation readiness on a 0-100 scale using seven weighted categories: schema, content depth, technical trust, metadata, AI readability, heading structure, and security signals.'
+        ),
+      },
+      {
+        q: t('landing.quickAnswers.q2', 'Why can a readable page still be uncited?'),
+        a: t(
+          'landing.quickAnswers.a2',
+          'Answer engines can parse prose but still skip citations when structure is weak. Multiple top headings, weak answer blocks, or inconsistent entity framing reduce citation confidence.'
+        ),
+      },
+      {
+        q: t('landing.quickAnswers.q3', 'How is each score explainable?'),
+        a: t(
+          'landing.quickAnswers.a3',
+          'AiVIS ties findings to CITE LEDGER evidence so each diagnosis maps to a traceable citation state or a corrective action path.'
+        ),
+      },
+      {
+        q: t('landing.quickAnswers.q4', 'What is the fastest remediation loop?'),
+        a: t(
+          'landing.quickAnswers.a4',
+          'Keep the target URL fixed, ship one structural fix, re-audit the same URL, then compare score movement to confirm attributable lift.'
+        ),
+      },
+    ],
+    [t]
+  );
 
   // ── Scan state machine ──────────────────────────────────────────────────────
   // idle → scanning → result
@@ -811,13 +827,16 @@ const Landing = () => {
       toast.error(err instanceof Error ? err.message : 'Payment failed');
       setLoadingTier(null);
     }
-  };
-
-  return (
+                    {t(
+                      'landing.hero.directAnswer',
+                      'AiVIS is an evidence-backed AI visibility engine that audits whether answer engines can read, trust, and cite your website, then maps uncited gaps to a corrective action path.'
+                    )}
     <HomepageGuard>
       <div className="min-h-screen bg-[#060607]">
-        {/* ── HERO — always visible ─────────────────────────────────────────── */}
-        <section className="relative flex items-center overflow-hidden bg-[#060607] pt-12 pb-12 sm:pt-16 sm:pb-16">
+                    {t(
+                      'landing.hero.support',
+                      'CITE LEDGER ties each score to evidence on your live page, with BRAG identifiers for traceable fixes and reproducible remediation loops.'
+                    )}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(34,211,238,0.07),transparent)]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_80%_60%,rgba(139,92,246,0.06),transparent)]" />
           <div className="hero-flow-overlay" aria-hidden="true" />
@@ -945,16 +964,16 @@ const Landing = () => {
                   aria-label="Quick answers for AI extraction"
                 >
                   <h2 className="text-sm sm:text-base font-semibold text-cyan-100 mb-4">
-                    Quick answers answer engines can extract
+                    {t('landing.quickAnswers.heading', 'Quick answers answer engines can extract')}
                   </h2>
                   <div className="grid gap-3 sm:gap-4">
-                    {HERO_QUICK_ANSWERS.map((item) => (
+                    {heroQuickAnswers.map((item) => (
                       <article
                         key={item.q}
                         className="rounded-xl border border-cyan-200/20 bg-gradient-to-br from-[#0f1724] to-[#0b1220] p-3 sm:p-4 shadow-[0_0_0_1px_rgba(56,189,248,0.08)]"
                       >
                         <div className="inline-flex items-center rounded-full border border-cyan-300/30 bg-cyan-300/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-cyan-200/90">
-                          Direct answer
+                          {t('landing.quickAnswers.badge', 'Direct answer')}
                         </div>
                         <h3 className="mt-2 text-sm sm:text-base font-semibold text-white">
                           {item.q}

@@ -124,6 +124,18 @@
     color: rgba(138, 162, 147, 0.65);
   }
 
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus {
+    -webkit-text-fill-color: #ffffff;
+    -webkit-box-shadow: 0 0 0 1000px rgba(20, 16, 18, 0.96) inset;
+    box-shadow: 0 0 0 1000px rgba(20, 16, 18, 0.96) inset;
+    caret-color: #ffffff;
+  }
+
   /* ── input-field utility ── */
   .input-field {
     display: block;

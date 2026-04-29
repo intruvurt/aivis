@@ -13,6 +13,7 @@
     "signUp": "Registrarse",
     "signOut": "Cerrar sesión",
     "logIn": "Ingresar",
+    "checkAiPresence": "Verificar presencia en IA",
     "getStarted": "Comenzar",
     "free": "GRATIS",
     "settings": "Configuración",
@@ -23,6 +24,53 @@
     "signedOutSubtitle": "La mayoría de herramientas de visibilidad IA se quedan en un panel. AiVIS.biz diagnostica por qué la IA omite tu sitio, lo rastrea hasta fallos específicos y envía la corrección - hasta el pull request.",
     "cta": "Iniciar Auditoría",
     "ctaSecondary": "Ver Metodología"
+  },
+  "landing": {
+    "hero": {
+      "directAnswer": "AiVIS es un motor de visibilidad IA basado en evidencia que audita si los motores de respuesta pueden leer, confiar y citar tu sitio web, y convierte brechas sin cita en acciones correctivas.",
+      "support": "CITE LEDGER vincula cada puntuación con evidencia de tu página en vivo, con identificadores BRAG para correcciones trazables y repetibles."
+    },
+    "quickAnswers": {
+      "heading": "Respuestas rápidas que los motores de respuesta pueden extraer",
+      "badge": "Respuesta directa",
+      "q1": "¿Qué mide AiVIS?",
+      "a1": "AiVIS puntúa la preparación para citas de 0 a 100 usando siete categorías ponderadas: schema, profundidad de contenido, confianza técnica, metadatos, legibilidad para IA, estructura de encabezados y señales de seguridad.",
+      "q2": "¿Por qué una página legible puede seguir sin citas?",
+      "a2": "Los motores de respuesta pueden leer el texto pero omitir citas si la estructura es débil. Encabezados principales múltiples, bloques de respuesta débiles o un encuadre inconsistente reducen la confianza de citación.",
+      "q3": "¿Cómo se explica cada puntuación?",
+      "a3": "AiVIS vincula los hallazgos con evidencia de CITE LEDGER para que cada diagnóstico mapee a un estado de cita o a una ruta de acción correctiva.",
+      "q4": "¿Cuál es el ciclo de corrección más rápido?",
+      "a4": "Mantén la misma URL, aplica una corrección estructural, vuelve a auditar y compara el movimiento de la puntuación para confirmar una mejora atribuible."
+    }
+  },
+  "auth": {
+    "titleSignIn": "Accede al historial de evidencia",
+    "titleSignUp": "Inicia tu registro de evidencia",
+    "titleReset": "Restablecer contraseña",
+    "subtitleSignIn": "Inicia sesión para reanudar tu sesión de registro de citas",
+    "subtitleSignUp": "Envía una URL. El pipeline construye tu registro de evidencia.",
+    "subtitleReset": "Te enviaremos instrucciones para restablecerla",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "name": "Nombre",
+    "confirmPassword": "Confirmar contraseña",
+    "referralCode": "Código de referido (opcional)",
+    "signIn": "Iniciar sesión",
+    "signUp": "Registrarse",
+    "createAccount": "Crear cuenta",
+    "sendResetLink": "Enviar enlace de restablecimiento",
+    "continueGoogle": "Continuar con Google",
+    "continueGithub": "Continuar con GitHub",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "resendVerification": "Reenviar correo de verificación",
+    "resendInline": "¿No recibiste el correo? Reenviar verificación",
+    "noAccount": "¿No tienes cuenta?",
+    "haveAccount": "¿Ya tienes cuenta?",
+    "backTo": "Volver a",
+    "byContinuing": "Al continuar, aceptas nuestros",
+    "terms": "Términos del servicio",
+    "and": "y",
+    "privacy": "Política de privacidad"
   },
   "topbar": {
     "searchAudits": "Buscar auditorías...",

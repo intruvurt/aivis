@@ -13,6 +13,7 @@
     "signUp": "Sign Up",
     "signOut": "Sign Out",
     "logIn": "Log in",
+    "checkAiPresence": "Check AI Presence",
     "getStarted": "Get Started",
     "free": "FREE",
     "settings": "Settings",
@@ -23,6 +24,53 @@
     "signedOutSubtitle": "Most AI visibility tools stop at a dashboard. AiVIS.biz diagnoses why AI skips your site, traces it to specific page failures, and ships the fix — down to the pull request.",
     "cta": "Start Audit",
     "ctaSecondary": "View Methodology"
+  },
+  "landing": {
+    "hero": {
+      "directAnswer": "AiVIS is an evidence-backed AI visibility engine that audits whether answer engines can read, trust, and cite your website, then maps uncited gaps to a corrective action path.",
+      "support": "CITE LEDGER ties each score to evidence on your live page, with BRAG identifiers for traceable fixes and reproducible remediation loops."
+    },
+    "quickAnswers": {
+      "heading": "Quick answers answer engines can extract",
+      "badge": "Direct answer",
+      "q1": "What does AiVIS measure?",
+      "a1": "AiVIS scores citation readiness on a 0-100 scale using seven weighted categories: schema, content depth, technical trust, metadata, AI readability, heading structure, and security signals.",
+      "q2": "Why can a readable page still be uncited?",
+      "a2": "Answer engines can parse prose but still skip citations when structure is weak. Multiple top headings, weak answer blocks, or inconsistent entity framing reduce citation confidence.",
+      "q3": "How is each score explainable?",
+      "a3": "AiVIS ties findings to CITE LEDGER evidence so each diagnosis maps to a traceable citation state or a corrective action path.",
+      "q4": "What is the fastest remediation loop?",
+      "a4": "Keep the target URL fixed, ship one structural fix, re-audit the same URL, then compare score movement to confirm attributable lift."
+    }
+  },
+  "auth": {
+    "titleSignIn": "Access Evidence History",
+    "titleSignUp": "Start Your Evidence Record",
+    "titleReset": "Reset Password",
+    "subtitleSignIn": "Sign in to resume your citation ledger session",
+    "subtitleSignUp": "Submit a URL. The pipeline builds your evidence record.",
+    "subtitleReset": "We'll send you reset instructions",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "confirmPassword": "Confirm Password",
+    "referralCode": "Referral Code (Optional)",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "createAccount": "Create Account",
+    "sendResetLink": "Send Reset Link",
+    "continueGoogle": "Continue with Google",
+    "continueGithub": "Continue with GitHub",
+    "forgotPassword": "Forgot password?",
+    "resendVerification": "Resend verification email",
+    "resendInline": "Didn't get the email? Resend verification",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "backTo": "Back to",
+    "byContinuing": "By continuing, you agree to our",
+    "terms": "Terms of Service",
+    "and": "and",
+    "privacy": "Privacy Policy"
   },
   "topbar": {
     "searchAudits": "Search audits...",

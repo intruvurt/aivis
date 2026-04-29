@@ -9,6 +9,7 @@ import ScanFlowBanner from './ScanFlowBanner';
 import RouteGuideBar from './RouteGuideBar';
 import { getRouteGuide } from '../config/routeIntelligence';
 import { useAuthStore } from '../stores/authStore';
+import { useTheme } from '../stores/settingsStore';
 
 const GuideBot = React.lazy(() => import('./GuideBot'));
 
@@ -65,6 +66,8 @@ export default function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const close = useCallback(() => setSidebarOpen(false), []);
   const user = useAuthStore((s) => s.user);
+  const theme = useTheme();
+  const appTheme = theme === 'system' ? 'dark' : theme;
 
   // Close sidebar on every route change (handles back/forward navigation on mobile)
   const location = useLocation();
@@ -89,7 +92,9 @@ export default function AppShell() {
     const surfaceHint = isAuditDetailRoute ? 'Evidence review surface' : 'Live audit surface';
 
     return (
-      <div className="aivis-theme-shell min-h-screen bg-[linear-gradient(180deg,#080c0a_0%,#0b100d_48%,#070a08_100%)] text-[color:var(--text)]">
+      <div
+        className={`aivis-theme-shell shell-${appTheme} min-h-screen bg-[var(--shell-bg)] text-[color:var(--text)]`}
+      >
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#22ff6e] focus:text-[#08110c] focus:text-sm focus:font-semibold focus:outline-none focus:ring-2 focus:ring-[#dfffe9]"
@@ -172,7 +177,7 @@ export default function AppShell() {
   }
 
   return (
-    <div className="aurora-shell aivis-theme-shell">
+    <div className={`aurora-shell aivis-theme-shell shell-${appTheme}`}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#22ff6e] focus:text-[#08110c] focus:text-sm focus:font-semibold focus:outline-none focus:ring-2 focus:ring-[#dfffe9]"

@@ -2759,6 +2759,121 @@ export default function AnalyticsPage() {
                   tone="rose"
                   sub="Recommendations, schema adoption, content signals & score volatility"
                 />
+                <div className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
+                  <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-white">
+                    <Brain className="h-4 w-4 text-cyan-400" /> Citation &amp; Evidence Ledger
+                  </h3>
+                  <p className="mb-4 text-xs leading-6 text-white/45">
+                    These metrics come from answer-presence observations, recommendation evidence
+                    integrity, and validated CITE LEDGER outputs stored with completed audits.
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                    <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-center">
+                      <p className="text-lg font-bold text-cyan-300">
+                        {data.citationAndEvidence.avgCitationCoverageScore}%
+                      </p>
+                      <p className="text-[10px] text-white/50">Avg Citation Coverage</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-center">
+                      <p className="text-lg font-bold text-emerald-300">
+                        {data.citationAndEvidence.avgAuthorityAlignmentScore}%
+                      </p>
+                      <p className="text-[10px] text-white/50">Authority Alignment</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-center">
+                      <p className="text-lg font-bold text-amber-300">
+                        {data.citationAndEvidence.avgAnswerPresenceScore}%
+                      </p>
+                      <p className="text-[10px] text-white/50">Answer Presence</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-center">
+                      <p className="text-lg font-bold text-violet-300">
+                        {data.citationAndEvidence.mentionRatePct}%
+                      </p>
+                      <p className="text-[10px] text-white/50">Mention Rate</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-center">
+                      <p className="text-lg font-bold text-rose-300">
+                        {data.citationAndEvidence.avgEvidenceCoveragePercent}%
+                      </p>
+                      <p className="text-[10px] text-white/50">Evidence Coverage</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                    <div className="rounded-xl border border-slate-700 bg-slate-900 p-4">
+                      <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/35">
+                        Cite Ledger Validation
+                      </p>
+                      <div className="mt-3 grid grid-cols-2 gap-3 text-center">
+                        <div className="rounded-lg border border-slate-700 bg-slate-950 p-3">
+                          <p className="text-lg font-bold text-white">
+                            {data.citationAndEvidence.avgCiteLedgerEntries}
+                          </p>
+                          <p className="text-[10px] text-white/50">Avg Ledger Entries</p>
+                        </div>
+                        <div className="rounded-lg border border-slate-700 bg-slate-950 p-3">
+                          <p className="text-lg font-bold text-white">
+                            {data.citationAndEvidence.avgValidatedFindings}
+                          </p>
+                          <p className="text-[10px] text-white/50">Avg Validated Findings</p>
+                        </div>
+                        <div className="rounded-lg border border-slate-700 bg-slate-950 p-3">
+                          <p className="text-lg font-bold text-cyan-300">
+                            {data.citationAndEvidence.avgDerivedScore}
+                          </p>
+                          <p className="text-[10px] text-white/50">Avg Derived Score</p>
+                        </div>
+                        <div className="rounded-lg border border-slate-700 bg-slate-950 p-3">
+                          <p className="text-lg font-bold text-rose-300">
+                            {data.citationAndEvidence.totalRejectedClaims}
+                          </p>
+                          <p className="text-[10px] text-white/50">Rejected Claims</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-700 bg-slate-900 p-4">
+                      <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/35">
+                        Evidence Integrity &amp; Divergence
+                      </p>
+                      <div className="mt-3 space-y-2 text-xs text-white/70">
+                        <div className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5">
+                          <span>Evidence reference integrity</span>
+                          <span className="font-semibold text-emerald-300">
+                            {data.citationAndEvidence.avgEvidenceIntegrityPercent}%
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5">
+                          <span>Audits with answer presence data</span>
+                          <span className="font-semibold text-cyan-300">
+                            {data.citationAndEvidence.auditsWithAnswerPresence}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5">
+                          <span>Audits with evidence summary</span>
+                          <span className="font-semibold text-violet-300">
+                            {data.citationAndEvidence.auditsWithEvidenceSummary}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5">
+                          <span>Off-page dominant citation pattern</span>
+                          <span className="font-semibold text-amber-300">
+                            {data.citationAndEvidence.offPageDominantPct}%
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5">
+                          <span>Avg divergence delta</span>
+                          <span className="font-semibold text-white">
+                            {data.citationAndEvidence.avgDivergenceDelta > 0 ? '+' : ''}
+                            {data.citationAndEvidence.avgDivergenceDelta}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Recommendation Insights */}
                 <div className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
                   <h3 className="flex items-center gap-2 text-sm font-semibold text-white mb-4">

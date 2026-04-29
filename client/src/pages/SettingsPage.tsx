@@ -1361,7 +1361,7 @@ const SettingsPage: React.FC = () => {
                         value: 'system' as const,
                         label: 'System',
                         icon: Monitor,
-                        desc: 'Follows OS',
+                        desc: 'Light on public, dark in app',
                       },
                     ] as const
                   ).map((t) => {

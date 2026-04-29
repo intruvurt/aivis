@@ -100,6 +100,23 @@ export interface AnalyticsData {
   recommendationInsights: { total: number; avgPerAudit: number; topCategories: { category: string; count: number }[] };
   schemaInsights: { coveragePct: number; avgJsonLd: number; topTypes: { type: string; count: number }[] };
   contentAndTech: { avgWordCount: number; minWordCount: number; maxWordCount: number; httpsPct: number; avgResponseTimeMs: number; fastestResponseMs: number; slowestResponseMs: number };
+  citationAndEvidence: {
+    auditsWithAnswerPresence: number;
+    avgCitationCoverageScore: number;
+    avgAuthorityAlignmentScore: number;
+    avgAnswerPresenceScore: number;
+    mentionRatePct: number;
+    auditsWithEvidenceSummary: number;
+    avgEvidenceCoveragePercent: number;
+    avgEvidenceIntegrityPercent: number;
+    auditsWithCiteLedger: number;
+    avgCiteLedgerEntries: number;
+    avgValidatedFindings: number;
+    totalRejectedClaims: number;
+    avgDerivedScore: number;
+    avgDivergenceDelta: number;
+    offPageDominantPct: number;
+  };
   scoreVolatility: { domain: string; audits: number; stddev: number; label: string }[];
 }
 
@@ -155,6 +172,23 @@ export const EMPTY_ANALYTICS_DATA: AnalyticsData = {
   recommendationInsights: { total: 0, avgPerAudit: 0, topCategories: [] },
   schemaInsights: { coveragePct: 0, avgJsonLd: 0, topTypes: [] },
   contentAndTech: { avgWordCount: 0, minWordCount: 0, maxWordCount: 0, httpsPct: 0, avgResponseTimeMs: 0, fastestResponseMs: 0, slowestResponseMs: 0 },
+  citationAndEvidence: {
+    auditsWithAnswerPresence: 0,
+    avgCitationCoverageScore: 0,
+    avgAuthorityAlignmentScore: 0,
+    avgAnswerPresenceScore: 0,
+    mentionRatePct: 0,
+    auditsWithEvidenceSummary: 0,
+    avgEvidenceCoveragePercent: 0,
+    avgEvidenceIntegrityPercent: 0,
+    auditsWithCiteLedger: 0,
+    avgCiteLedgerEntries: 0,
+    avgValidatedFindings: 0,
+    totalRejectedClaims: 0,
+    avgDerivedScore: 0,
+    avgDivergenceDelta: 0,
+    offPageDominantPct: 0,
+  },
   scoreVolatility: [],
 };
 
@@ -297,7 +331,49 @@ export function mapAnalyticsApiResponse(json: unknown): AnalyticsData {
     recommendationInsights: mapRecommendationInsights(data.recommendation_insights),
     schemaInsights: mapSchemaInsights(data.schema_insights),
     contentAndTech: mapContentAndTech(data.content_and_tech),
+    citationAndEvidence: mapCitationAndEvidence(data.citation_and_evidence_insights),
     scoreVolatility: mapScoreVolatility(data.score_volatility),
+  };
+}
+
+function mapCitationAndEvidence(input: unknown): AnalyticsData['citationAndEvidence'] {
+  if (!input || typeof input !== 'object') {
+    return {
+      auditsWithAnswerPresence: 0,
+      avgCitationCoverageScore: 0,
+      avgAuthorityAlignmentScore: 0,
+      avgAnswerPresenceScore: 0,
+      mentionRatePct: 0,
+      auditsWithEvidenceSummary: 0,
+      avgEvidenceCoveragePercent: 0,
+      avgEvidenceIntegrityPercent: 0,
+      auditsWithCiteLedger: 0,
+      avgCiteLedgerEntries: 0,
+      avgValidatedFindings: 0,
+      totalRejectedClaims: 0,
+      avgDerivedScore: 0,
+      avgDivergenceDelta: 0,
+      offPageDominantPct: 0,
+    };
+  }
+
+  const d = input as Record<string, unknown>;
+  return {
+    auditsWithAnswerPresence: safeNumber(d.audits_with_answer_presence, 0),
+    avgCitationCoverageScore: safeNumber(d.avg_citation_coverage_score, 0),
+    avgAuthorityAlignmentScore: safeNumber(d.avg_authority_alignment_score, 0),
+    avgAnswerPresenceScore: safeNumber(d.avg_answer_presence_score, 0),
+    mentionRatePct: safeNumber(d.mention_rate_pct, 0),
+    auditsWithEvidenceSummary: safeNumber(d.audits_with_evidence_summary, 0),
+    avgEvidenceCoveragePercent: safeNumber(d.avg_evidence_coverage_percent, 0),
+    avgEvidenceIntegrityPercent: safeNumber(d.avg_evidence_integrity_percent, 0),
+    auditsWithCiteLedger: safeNumber(d.audits_with_cite_ledger, 0),
+    avgCiteLedgerEntries: safeNumber(d.avg_cite_ledger_entries, 0),
+    avgValidatedFindings: safeNumber(d.avg_validated_findings, 0),
+    totalRejectedClaims: safeNumber(d.total_rejected_claims, 0),
+    avgDerivedScore: safeNumber(d.avg_derived_score, 0),
+    avgDivergenceDelta: safeNumber(d.avg_divergence_delta, 0),
+    offPageDominantPct: safeNumber(d.off_page_dominant_pct, 0),
   };
 }
 

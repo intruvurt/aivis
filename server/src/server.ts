@@ -2064,7 +2064,12 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
          result->'recommendations'    AS recommendations,
          result->'schema_markup'      AS schema_markup,
          result->'content_analysis'   AS content_analysis,
-         result->'technical_signals'  AS technical_signals
+         result->'technical_signals'  AS technical_signals,
+         result->'answer_presence'    AS answer_presence,
+         result->'recommendation_evidence_summary' AS recommendation_evidence_summary,
+         result->'analysis_integrity' AS analysis_integrity,
+         result->'brag_validation'    AS brag_validation,
+         result->'citation_divergence' AS citation_divergence
        FROM audits
        WHERE user_id = $1
          AND ($2::int IS NULL OR created_at >= NOW() - ($2::int * INTERVAL '1 day'))
@@ -2691,6 +2696,128 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
         responseTimes.length > 0 ? Math.max(...responseTimes) : 0,
     };
 
+    // ── Citation + evidence ledger metrics ───────────────────────────
+    const citationCoverageScores: number[] = [];
+    const authorityAlignmentScores: number[] = [];
+    const answerPresenceScores: number[] = [];
+    const derivedScores: number[] = [];
+    const findingCounts: number[] = [];
+    const ledgerEntryCounts: number[] = [];
+    const evidenceCoverageScores: number[] = [];
+    const evidenceIntegrityScores: number[] = [];
+    const divergenceDeltas: number[] = [];
+    let queriesTestedTotal = 0;
+    let mentionsFoundTotal = 0;
+    let rejectedClaimsTotal = 0;
+    let auditsWithAnswerPresence = 0;
+    let auditsWithBrag = 0;
+    let auditsWithEvidenceSummary = 0;
+    let offPageDominantCount = 0;
+
+    for (const a of latestPerUrlAudits) {
+      const answerPresence = a.answer_presence;
+      if (answerPresence && typeof answerPresence === "object") {
+        const citationCoverage = Number(
+          (answerPresence as Record<string, unknown>).citation_coverage_score,
+        );
+        const authorityAlignment = Number(
+          (answerPresence as Record<string, unknown>).authority_alignment_score,
+        );
+        const answerPresenceScore = Number(
+          (answerPresence as Record<string, unknown>).answer_presence_score,
+        );
+        const queriesTested = Number(
+          (answerPresence as Record<string, unknown>).queries_tested,
+        );
+        const mentionsFound = Number(
+          (answerPresence as Record<string, unknown>).mentions_found,
+        );
+
+        if (Number.isFinite(citationCoverage)) citationCoverageScores.push(citationCoverage);
+        if (Number.isFinite(authorityAlignment)) authorityAlignmentScores.push(authorityAlignment);
+        if (Number.isFinite(answerPresenceScore)) answerPresenceScores.push(answerPresenceScore);
+        if (Number.isFinite(queriesTested) && queriesTested > 0) {
+          queriesTestedTotal += queriesTested;
+          mentionsFoundTotal += Number.isFinite(mentionsFound) ? mentionsFound : 0;
+        }
+        auditsWithAnswerPresence += 1;
+      }
+
+      const evidenceSummary = a.recommendation_evidence_summary;
+      if (evidenceSummary && typeof evidenceSummary === "object") {
+        const coverage = Number(
+          (evidenceSummary as Record<string, unknown>).evidence_coverage_percent,
+        );
+        const integrity = Number(
+          (evidenceSummary as Record<string, unknown>).evidence_ref_integrity_percent,
+        );
+        if (Number.isFinite(coverage)) evidenceCoverageScores.push(coverage);
+        if (Number.isFinite(integrity)) evidenceIntegrityScores.push(integrity);
+        auditsWithEvidenceSummary += 1;
+      }
+
+      const bragValidation = a.brag_validation;
+      if (bragValidation && typeof bragValidation === "object") {
+        const derivedScore = Number(
+          (bragValidation as Record<string, unknown>).derived_score,
+        );
+        const findingCount = Number(
+          (bragValidation as Record<string, unknown>).finding_count,
+        );
+        const rejectedCount = Number(
+          (bragValidation as Record<string, unknown>).rejected_count,
+        );
+        const citeLedger = (bragValidation as Record<string, unknown>).cite_ledger;
+
+        if (Number.isFinite(derivedScore)) derivedScores.push(derivedScore);
+        if (Number.isFinite(findingCount)) findingCounts.push(findingCount);
+        if (Array.isArray(citeLedger)) ledgerEntryCounts.push(citeLedger.length);
+        rejectedClaimsTotal += Number.isFinite(rejectedCount) ? rejectedCount : 0;
+        auditsWithBrag += 1;
+      }
+
+      const citationDivergence = a.citation_divergence;
+      if (citationDivergence && typeof citationDivergence === "object") {
+        const delta = Number(
+          (citationDivergence as Record<string, unknown>).divergence_delta,
+        );
+        const direction = String(
+          (citationDivergence as Record<string, unknown>).direction || "",
+        );
+        if (Number.isFinite(delta)) divergenceDeltas.push(delta);
+        if (direction === "off_page_dominant") offPageDominantCount += 1;
+      }
+    }
+
+    const avgOrZero = (values: number[]) =>
+      values.length > 0
+        ? Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10
+        : 0;
+
+    const citationAndEvidenceInsights = {
+      audits_with_answer_presence: auditsWithAnswerPresence,
+      avg_citation_coverage_score: avgOrZero(citationCoverageScores),
+      avg_authority_alignment_score: avgOrZero(authorityAlignmentScores),
+      avg_answer_presence_score: avgOrZero(answerPresenceScores),
+      mention_rate_pct:
+        queriesTestedTotal > 0
+          ? Math.round((mentionsFoundTotal / queriesTestedTotal) * 1000) / 10
+          : 0,
+      audits_with_evidence_summary: auditsWithEvidenceSummary,
+      avg_evidence_coverage_percent: avgOrZero(evidenceCoverageScores),
+      avg_evidence_integrity_percent: avgOrZero(evidenceIntegrityScores),
+      audits_with_cite_ledger: auditsWithBrag,
+      avg_cite_ledger_entries: avgOrZero(ledgerEntryCounts),
+      avg_validated_findings: avgOrZero(findingCounts),
+      total_rejected_claims: rejectedClaimsTotal,
+      avg_derived_score: avgOrZero(derivedScores),
+      avg_divergence_delta: avgOrZero(divergenceDeltas),
+      off_page_dominant_pct:
+        auditsWithAnswerPresence > 0
+          ? Math.round((offPageDominantCount / auditsWithAnswerPresence) * 1000) / 10
+          : 0,
+    };
+
     // ── Score stability / volatility per domain ──────────────────────
     const domainScoreSeries: Record<string, number[]> = {};
     for (const a of audits) {
@@ -2769,6 +2896,7 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
         recommendation_insights: recommendationInsights,
         schema_insights: schemaInsights,
         content_and_tech: contentAndTechInsights,
+        citation_and_evidence_insights: citationAndEvidenceInsights,
         score_volatility: volatilityEntries,
         range_days: days,
         range_key: range,

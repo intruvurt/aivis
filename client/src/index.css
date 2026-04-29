@@ -44,6 +44,53 @@
   --panel-glow: rgba(34, 255, 110, 0.18);
 
   --app-radius: 18px;
+
+  --shell-bg:
+    radial-gradient(circle at top left, rgba(34, 255, 110, 0.08), transparent 24%),
+    radial-gradient(circle at top right, rgba(255, 184, 48, 0.06), transparent 20%),
+    linear-gradient(180deg, #080c0a 0%, #0b100d 48%, #070a08 100%);
+  --shell-grid-line: rgba(30, 43, 36, 0.55);
+  --shell-grid-opacity: 0.34;
+  --shell-scanline-opacity: 0.32;
+}
+
+.aivis-theme-shell.shell-light {
+  --bg: #f6f8f7;
+  --bg-elevated: #ffffff;
+  --bg-panel: #fdfefe;
+  --bg-panel-strong: #ffffff;
+  --border: #d5e1dc;
+  --border-bright: #bfd0c8;
+  --text: #132019;
+  --text-dim: #3d5b4f;
+  --text-muted: #6b857a;
+  --signal: #0f9f43;
+  --signal-dim: #0a7c34;
+  --signal-glow: rgba(15, 159, 67, 0.12);
+  --amber: #b07507;
+  --amber-dim: rgba(176, 117, 7, 0.12);
+  --red: #b3261e;
+  --red-dim: rgba(179, 38, 30, 0.12);
+  --blue: #0e7490;
+  --purple: #6d28d9;
+
+  --shell-bg:
+    radial-gradient(circle at top left, rgba(15, 159, 67, 0.08), transparent 26%),
+    radial-gradient(circle at top right, rgba(176, 117, 7, 0.06), transparent 24%),
+    linear-gradient(180deg, #fbfcfb 0%, #f1f6f3 46%, #edf3ef 100%);
+  --shell-grid-line: rgba(191, 208, 200, 0.75);
+  --shell-grid-opacity: 0.28;
+  --shell-scanline-opacity: 0.14;
+}
+
+.aivis-theme-shell.shell-dark {
+  --shell-bg:
+    radial-gradient(circle at top left, rgba(34, 255, 110, 0.08), transparent 24%),
+    radial-gradient(circle at top right, rgba(255, 184, 48, 0.06), transparent 20%),
+    linear-gradient(180deg, #080c0a 0%, #0b100d 48%, #070a08 100%);
+  --shell-grid-line: rgba(30, 43, 36, 0.55);
+  --shell-grid-opacity: 0.34;
+  --shell-scanline-opacity: 0.32;
 }
 
 @layer base {
@@ -264,10 +311,10 @@
   pointer-events: none;
   z-index: -1;
   background-image:
-    linear-gradient(rgba(30, 43, 36, 0.55) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(30, 43, 36, 0.55) 1px, transparent 1px);
+    linear-gradient(var(--shell-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--shell-grid-line) 1px, transparent 1px);
   background-size: 40px 40px;
-  opacity: 0.34;
+  opacity: var(--shell-grid-opacity);
 }
 
 .aivis-theme-shell::after {
@@ -283,7 +330,7 @@
     rgba(0, 0, 0, 0.04) 2px,
     rgba(0, 0, 0, 0.04) 4px
   );
-  opacity: 0.32;
+  opacity: var(--shell-scanline-opacity);
 }
 
 @keyframes scanline {

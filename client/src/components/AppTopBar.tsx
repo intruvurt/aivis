@@ -11,6 +11,8 @@ import {
   FileText,
   Globe,
   BarChart3,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../stores/authStore';
@@ -21,6 +23,7 @@ import useGlobalSearch, {
   type SearchResultKind,
 } from '../hooks/useGlobalSearch';
 import { apiFetch } from '../utils/api';
+import { useSettingsStore, useTheme } from '../stores/settingsStore';
 
 interface AppTopBarProps {
   onMenuClick?: () => void;
@@ -29,6 +32,8 @@ interface AppTopBarProps {
 export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
+  const theme = useTheme();
+  const setTheme = useSettingsStore((s) => s.setTheme);
   const navigate = useNavigate();
   const location = useLocation();
   const { unreadCount } = useNotifications();
@@ -36,6 +41,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
   const avatarUrl = getDisplayAvatarUrl(user);
   const displayName = getDisplayName(user);
   const initials = getIdentityInitials(user);
+  const resolvedTheme = theme === 'system' ? 'dark' : theme;
 
   // ─── audits for global search ────────────────────────────────────
   const [audits, setAudits] = useState<
@@ -121,6 +127,10 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
   useEffect(() => {
     setActiveIdx(-1);
   }, [results]);
+
+  const toggleTheme = () => {
+    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+  };
 
   return (
     <header
@@ -226,6 +236,21 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
         >
           <Search className="w-3.5 h-3.5" />
           {t('topbar.runAudit', 'Run Audit')}
+        </button>
+
+        {/* Documentation */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="p-2 rounded-xl text-[color:var(--text-muted)] hover:text-[color:var(--text)] hover:bg-[rgba(17,24,20,0.92)] transition-colors"
+          title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {resolvedTheme === 'dark' ? (
+            <Sun className="w-4 h-4" aria-hidden="true" />
+          ) : (
+            <Moon className="w-4 h-4" aria-hidden="true" />
+          )}
         </button>
 
         {/* Documentation */}

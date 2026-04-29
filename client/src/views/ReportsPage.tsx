@@ -312,7 +312,7 @@ export default function ReportsPage() {
   const [scoreRange, setScoreRange] = useState<'all' | 'critical' | 'low' | 'medium' | 'high'>(
     'all'
   );
-  const [consolidateByUrl, setConsolidateByUrl] = useState(true);
+  const [consolidateByUrl, setConsolidateByUrl] = useState(false);
   const [share, setShare] = useState<ShareState>({ open: false });
   const [shareExpiryDays] = useState<number>(30);
   const [apiAudits, setApiAudits] = useState<ApiAudit[]>([]);

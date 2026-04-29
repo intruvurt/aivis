@@ -7,11 +7,13 @@
 
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { ScorePanel } from './ScorePanel';
 import { EvidencePanel } from './EvidencePanel';
 import { useScan } from '../../context/ScanContext';
+import { apiFetch } from '../../utils/api';
 import type { ScanResult } from '../../machines/scanMachine';
 
 interface Props {
@@ -55,6 +57,10 @@ export function ResultView({ result }: Props) {
   const { reset } = useScan();
   const { isAuthenticated } = useAuthStore();
   const navigate = useNavigate();
+  const [escalationState, setEscalationState] = useState<'idle' | 'sending' | 'sent' | 'failed'>(
+    'idle'
+  );
+  const lastEscalationKeyRef = useRef<string>('');
   const findings = Array.isArray(result.findings) ? result.findings : [];
   const hardBlockers = Array.isArray(result.hard_blockers) ? result.hard_blockers : [];
   const cites = Array.isArray(result.cites) ? result.cites : [];
@@ -66,22 +72,84 @@ export function ResultView({ result }: Props) {
     authority: result.scores.authority ?? 50,
   };
 
-  const snippetItems = cites
-    .slice(0, 3)
-    .map((cite) => {
-      const raw = cite.extracted_signal || cite.raw_evidence || '';
-      const short = raw.length > 220 ? `${raw.slice(0, 220)}...` : raw;
-      const safe = redactSensitiveSnippet(short);
-      return {
-        id: cite.id,
-        evidenceKey: cite.evidence_key,
-        snippet: safe.redacted,
-        flagged: safe.flagged,
-      };
-    })
-    .filter((item) => item.snippet.length > 0);
+  const snippetItems = useMemo(
+    () =>
+      cites
+        .slice(0, 3)
+        .map((cite) => {
+          const raw = cite.extracted_signal || cite.raw_evidence || '';
+          const short = raw.length > 220 ? `${raw.slice(0, 220)}...` : raw;
+          const safe = redactSensitiveSnippet(short);
+          return {
+            id: cite.id,
+            evidenceKey: cite.evidence_key,
+            snippet: safe.redacted,
+            flagged: safe.flagged,
+          };
+        })
+        .filter((item) => item.snippet.length > 0),
+    [cites]
+  );
 
-  const hasSensitiveExposureRisk = snippetItems.some((item) => item.flagged);
+  const flaggedSnippetItems = useMemo(
+    () => snippetItems.filter((item) => item.flagged).slice(0, 3),
+    [snippetItems]
+  );
+
+  const escalationKey = useMemo(() => {
+    const keyParts = flaggedSnippetItems.map((item) => `${item.evidenceKey}:${item.id}`);
+    return `${displayUrl}|${keyParts.join('|')}`;
+  }, [displayUrl, flaggedSnippetItems]);
+
+  const hasSensitiveExposureRisk = flaggedSnippetItems.length > 0;
+
+  useEffect(() => {
+    if (!hasSensitiveExposureRisk || !isAuthenticated) return;
+    if (!escalationKey || escalationKey === lastEscalationKeyRef.current) return;
+
+    let cancelled = false;
+    lastEscalationKeyRef.current = escalationKey;
+    setEscalationState('sending');
+
+    (async () => {
+      try {
+        const response = await apiFetch('/api/support/escalations/sensitive-snippet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: result.url,
+            snippets: flaggedSnippetItems.map((item) => ({
+              evidenceKey: item.evidenceKey,
+              snippet: item.snippet,
+              flagged: item.flagged,
+            })),
+            citeCount: cites.length,
+            findingCount: findings.length,
+          }),
+        });
+
+        if (!cancelled) {
+          setEscalationState(response.ok ? 'sent' : 'failed');
+        }
+      } catch {
+        if (!cancelled) {
+          setEscalationState('failed');
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    hasSensitiveExposureRisk,
+    isAuthenticated,
+    escalationKey,
+    result.url,
+    flaggedSnippetItems,
+    cites.length,
+    findings.length,
+  ]);
 
   return (
     <motion.div
@@ -106,6 +174,17 @@ export function ResultView({ result }: Props) {
             <p className="text-xs text-amber-100/80">
               Potential sensitive patterns were detected in parsed snippets and have been redacted.
               Escalate to security review before sharing this replay.
+            </p>
+            <p className="text-[11px] text-amber-200/85 mt-2">
+              {isAuthenticated
+                ? escalationState === 'sending'
+                  ? 'Escalation in progress...'
+                  : escalationState === 'sent'
+                    ? 'Escalated to backend support queue for security review.'
+                    : escalationState === 'failed'
+                      ? 'Escalation failed. Please open Support and submit this alert manually.'
+                      : 'Preparing escalation...'
+                : 'Sign in to automatically escalate this alert to the support queue.'}
             </p>
           </div>
         )}

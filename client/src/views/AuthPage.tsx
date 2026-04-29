@@ -821,6 +821,7 @@ export default function AuthPage() {
                       style={globalFieldStyle}
                     />
                       {t('auth.referralCode', 'Referral Code (Optional)')}
+                  </div>
                 </div>
 
                 <div>

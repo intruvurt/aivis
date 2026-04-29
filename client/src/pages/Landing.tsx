@@ -827,16 +827,12 @@ const Landing = () => {
       toast.error(err instanceof Error ? err.message : 'Payment failed');
       setLoadingTier(null);
     }
-                    {t(
-                      'landing.hero.directAnswer',
-                      'AiVIS is an evidence-backed AI visibility engine that audits whether answer engines can read, trust, and cite your website, then maps uncited gaps to a corrective action path.'
-                    )}
+  };
+
+  return (
     <HomepageGuard>
       <div className="min-h-screen bg-[#060607]">
-                    {t(
-                      'landing.hero.support',
-                      'CITE LEDGER ties each score to evidence on your live page, with BRAG identifiers for traceable fixes and reproducible remediation loops.'
-                    )}
+        <section className="relative overflow-hidden py-12 sm:py-16">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(34,211,238,0.07),transparent)]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_80%_60%,rgba(139,92,246,0.06),transparent)]" />
           <div className="hero-flow-overlay" aria-hidden="true" />

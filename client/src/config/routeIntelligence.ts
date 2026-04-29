@@ -55,6 +55,8 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/scan", labelKey: "sidebar.seeVisibility", iconName: "Search" },
             { to: "/app/reports", labelKey: "sidebar.reports", iconName: "FileText" },
             { to: "/app/score-fix", labelKey: "sidebar.scorefix", iconName: "Zap" },
+            { to: "/app/site-crawl", labelKey: "sidebar.siteCrawl", iconName: "Globe" },
+            { to: "/app/ai-site-crawl", labelKey: "sidebar.aiSiteCrawl", iconName: "Network", minTier: "alignment" },
         ],
     },
     // ── 2. EVIDENCE: ledger data produced by scans ────────────────────────
@@ -80,6 +82,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/prompt-intelligence", labelKey: "sidebar.queryGaps", iconName: "Brain", minTier: "alignment" },
             { to: "/app/answer-presence", labelKey: "sidebar.answerPresence", iconName: "Eye", minTier: "alignment" },
             { to: "/app/brand-integrity", labelKey: "sidebar.brandIntegrity", iconName: "Shield", minTier: "alignment" },
+            { to: "/app/pipeline", labelKey: "sidebar.pipeline", iconName: "Wrench", minTier: "alignment" },
             { to: "/app/reverse-engineer", labelKey: "sidebar.reverseEngineer", iconName: "ArrowLeftRight", minTier: "alignment" },
         ],
     },

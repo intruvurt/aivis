@@ -145,7 +145,8 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
   return (
     <motion.div
       key="idle"
-      className="fixed inset-0 bg-[#080c14] flex flex-col items-center justify-center"
+      className="fixed inset-0 flex flex-col items-center justify-center"
+      style={{ background: 'var(--shell-bg)', color: 'var(--text)' }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.97 }}
@@ -156,7 +157,7 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
         <div className="absolute top-4 right-5 z-10">
           <Link
             to="/app/overview"
-            className="text-[10px] font-mono text-white/55 hover:text-white/85 transition-colors"
+            className="text-[10px] font-mono text-[color:var(--text-dim)] hover:text-[color:var(--text)] transition-colors"
           >
             ← dashboard
           </Link>
@@ -168,15 +169,24 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
         className="absolute inset-0 pointer-events-none"
         style={{
           backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.018) 1px,transparent 1px),' +
-            'linear-gradient(90deg,rgba(255,255,255,0.018) 1px,transparent 1px)',
+            'linear-gradient(var(--shell-grid-line) 1px,transparent 1px),' +
+            'linear-gradient(90deg,var(--shell-grid-line) 1px,transparent 1px)',
           backgroundSize: '48px 48px',
+          opacity: 'var(--shell-grid-opacity)',
         }}
       />
 
-      <div className="relative z-10 flex flex-col items-center gap-8 w-full max-w-lg px-6">
+      <div
+        className="relative z-10 flex w-full max-w-xl flex-col items-center gap-8 px-6 py-10"
+        style={{
+          background: 'color-mix(in srgb, var(--bg-elevated) 82%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--border-bright) 58%, transparent)',
+          borderRadius: '1.25rem',
+          backdropFilter: 'blur(8px)',
+        }}
+      >
         {/* Micro-logo / system label */}
-        <div className="text-[11px] font-mono tracking-[0.22em] text-white/60 uppercase">
+        <div className="text-[11px] font-mono tracking-[0.22em] text-[color:var(--text-dim)] uppercase">
           cognition map · v2
         </div>
 
@@ -214,13 +224,17 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
                   placeholder="paste url"
                   autoComplete="off"
                   spellCheck={false}
-                  className="w-full bg-transparent border-0 border-b text-white text-2xl font-mono text-center py-3 px-2 outline-none placeholder-white/40 transition-colors"
-                  style={{ borderBottomColor: 'rgba(255,255,255,0.12)' }}
+                  className="w-full bg-transparent border-0 border-b text-[color:var(--text)] text-2xl font-mono text-center py-3 px-2 outline-none placeholder:text-[color:var(--text-muted)] transition-colors"
+                  style={{
+                    borderBottomColor: 'color-mix(in srgb, var(--border-bright) 65%, transparent)',
+                  }}
                   onFocus={(e) =>
-                    (e.currentTarget.style.borderBottomColor = 'rgba(255,255,255,0.35)')
+                    (e.currentTarget.style.borderBottomColor =
+                      'color-mix(in srgb, var(--signal) 45%, var(--border-bright))')
                   }
                   onBlur={(e) =>
-                    (e.currentTarget.style.borderBottomColor = 'rgba(255,255,255,0.12)')
+                    (e.currentTarget.style.borderBottomColor =
+                      'color-mix(in srgb, var(--border-bright) 65%, transparent)')
                   }
                 />
               </div>
@@ -253,7 +267,9 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
 
         {/* Error */}
         {error && (
-          <p className="text-[11px] font-mono text-red-400/80 text-center max-w-sm">{error}</p>
+          <p className="text-[11px] font-mono text-[color:var(--red)] text-center max-w-sm">
+            {error}
+          </p>
         )}
 
         {/* Legend */}

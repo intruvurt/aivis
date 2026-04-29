@@ -135,6 +135,52 @@
     color: rgba(138, 162, 147, 0.65);
   }
 
+  /* Keep text legible in explicitly light/white form fields. */
+  input.bg-white,
+  textarea.bg-white,
+  select.bg-white,
+  input.bg-slate-50,
+  textarea.bg-slate-50,
+  select.bg-slate-50,
+  input.bg-slate-100,
+  textarea.bg-slate-100,
+  select.bg-slate-100 {
+    color: #0f172a;
+    -webkit-text-fill-color: #0f172a;
+  }
+
+  input.bg-white::placeholder,
+  textarea.bg-white::placeholder,
+  input.bg-slate-50::placeholder,
+  textarea.bg-slate-50::placeholder,
+  input.bg-slate-100::placeholder,
+  textarea.bg-slate-100::placeholder {
+    color: rgba(15, 23, 42, 0.55);
+  }
+
+  input.bg-white:-webkit-autofill,
+  input.bg-white:-webkit-autofill:hover,
+  input.bg-white:-webkit-autofill:focus,
+  textarea.bg-white:-webkit-autofill,
+  textarea.bg-white:-webkit-autofill:hover,
+  textarea.bg-white:-webkit-autofill:focus,
+  input.bg-slate-50:-webkit-autofill,
+  input.bg-slate-50:-webkit-autofill:hover,
+  input.bg-slate-50:-webkit-autofill:focus,
+  textarea.bg-slate-50:-webkit-autofill,
+  textarea.bg-slate-50:-webkit-autofill:hover,
+  textarea.bg-slate-50:-webkit-autofill:focus,
+  input.bg-slate-100:-webkit-autofill,
+  input.bg-slate-100:-webkit-autofill:hover,
+  input.bg-slate-100:-webkit-autofill:focus,
+  textarea.bg-slate-100:-webkit-autofill,
+  textarea.bg-slate-100:-webkit-autofill:hover,
+  textarea.bg-slate-100:-webkit-autofill:focus {
+    -webkit-text-fill-color: #0f172a;
+    box-shadow: 0 0 0 1000px #ffffff inset;
+    caret-color: #0f172a;
+  }
+
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,

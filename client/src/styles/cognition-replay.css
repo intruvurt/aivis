@@ -11,6 +11,11 @@
 .cg-root {
   display: flex;
   flex-direction: column;
+  border: 1px solid var(--fl-border);
+  border-radius: 12px;
+  background: var(--fl-panel);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
 }
 
 .cg-empty {
@@ -70,6 +75,10 @@
   scrollbar-width: thin;
   scrollbar-color: var(--fl-border) transparent;
   min-height: 0;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--fl-border);
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
 }
 
 .cg-svg {
@@ -126,6 +135,10 @@
   align-items: baseline;
   font-size: var(--fl-type-meta-size);
   line-height: var(--fl-type-meta-lh);
+  border: 1px solid var(--fl-border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: var(--fl-bg);
 }
 
 .ci-meta-key {
@@ -209,12 +222,14 @@
   /* §13: micro timing */
   transition:
     color 80ms ease,
-    border-color 80ms ease;
+    border-color 80ms ease,
+    transform 120ms ease;
 }
 
 .tc-btn:hover:not(:disabled) {
   color: var(--fl-node);
   border-color: var(--fl-node);
+  transform: translateY(-1px);
 }
 
 .tc-btn:disabled {
@@ -234,7 +249,7 @@
   border-radius: 2px;
   pointer-events: none;
   /* §13: meso timing for continuous update */
-  transition: width 16ms linear;
+  transition: width 90ms ease;
 }
 
 /* Range input: transparent overlay covering full hit-area */
@@ -277,6 +292,19 @@
 
 .fl-timeline__track-wrap .fl-timeline__thumb {
   left: var(--tc-thumb-pct, 0%);
+}
+
+@media (max-width: 768px) {
+  .cg-branch-filter {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 6px;
+  }
+
+  .cg-branch-chip {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
 }
 
 .tc-hover-preview {

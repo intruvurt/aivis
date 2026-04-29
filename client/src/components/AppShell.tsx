@@ -111,7 +111,7 @@ export default function AppShell() {
           <AppSidebar isOpen={sidebarOpen} onClose={close} />
         </div>
 
-        <header className="sticky top-0 z-[60] border-b border-[color:var(--border)] bg-[rgba(8,12,10,0.92)] backdrop-blur-md">
+        <header className="sticky top-0 z-[60] border-b border-[color:var(--border)] bg-[color:var(--bg-elevated)] backdrop-blur-md">
           <div className="mx-auto flex h-14 w-full max-w-[1400px] items-center justify-between px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-2.5">
               <button
@@ -139,6 +139,18 @@ export default function AppShell() {
                 className="rounded-full border border-[color:var(--border)] px-2.5 py-1 text-[11px] font-medium tracking-[0.06em] text-[color:var(--text-dim)] uppercase transition hover:border-[#22ff6e]/35 hover:text-[#dfffe9]"
               >
                 Reports
+              </Link>
+              <Link
+                to="/app/brand-integrity"
+                className="rounded-full border border-[color:var(--border)] px-2.5 py-1 text-[11px] font-medium tracking-[0.06em] text-[color:var(--text-dim)] uppercase transition hover:border-[#22ff6e]/35 hover:text-[#dfffe9]"
+              >
+                Brand Integrity
+              </Link>
+              <Link
+                to="/app/pipeline"
+                className="rounded-full border border-[color:var(--border)] px-2.5 py-1 text-[11px] font-medium tracking-[0.06em] text-[color:var(--text-dim)] uppercase transition hover:border-[#22ff6e]/35 hover:text-[#dfffe9]"
+              >
+                Pipeline
               </Link>
               <Link
                 to="/app/score-fix"

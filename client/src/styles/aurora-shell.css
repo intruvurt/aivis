@@ -8,12 +8,8 @@
 .aurora-shell {
   display: flex;
   min-height: 100dvh;
-  background:
-    radial-gradient(circle at 12% 0%, rgba(34, 255, 110, 0.12), transparent 24%),
-    radial-gradient(circle at 88% 6%, rgba(255, 184, 48, 0.1), transparent 18%),
-    radial-gradient(circle at 50% 100%, rgba(34, 255, 110, 0.08), transparent 26%),
-    linear-gradient(180deg, #080c0a 0%, #0c120f 45%, #080b09 100%);
-  color: #e8f0ea;
+  background: var(--shell-bg);
+  color: var(--text);
   position: relative;
 }
 
@@ -23,12 +19,12 @@
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(30, 43, 36, 0.55) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(30, 43, 36, 0.55) 1px, transparent 1px);
+    linear-gradient(var(--shell-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--shell-grid-line) 1px, transparent 1px);
   background-size: 72px 72px;
   -webkit-mask-image: radial-gradient(circle at center, black, transparent 82%);
   mask-image: radial-gradient(circle at center, black, transparent 82%);
-  opacity: 0.18;
+  opacity: var(--shell-grid-opacity, 0.22);
 }
 
 /* ─── Mobile overlay (dims content when sidebar is open) ─────────────────── */
@@ -63,8 +59,8 @@
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, rgba(13, 18, 16, 0.98), rgba(9, 13, 11, 0.98));
-  border-right: 1px solid rgba(45, 64, 56, 0.92);
+  background: linear-gradient(180deg, var(--bg-elevated), var(--bg));
+  border-right: 1px solid var(--border-bright);
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.02);
   height: 100dvh;
   position: sticky;
@@ -113,14 +109,14 @@
   align-items: center;
   gap: 8px;
   padding: 14px 12px 12px;
-  border-bottom: 1px solid rgba(45, 64, 56, 0.92);
+  border-bottom: 1px solid var(--border-bright);
   flex-shrink: 0;
 }
 
 .aurora-sidebar-title {
   font-size: 14px;
   font-weight: 700;
-  color: #e8f0ea;
+  color: var(--text);
   line-height: 1.2;
   letter-spacing: 0.01em;
 }
@@ -128,7 +124,7 @@
 .aurora-sidebar-subtitle {
   font-size: 9px;
   font-weight: 600;
-  color: rgba(34, 255, 110, 0.84);
+  color: var(--signal);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   display: block;
@@ -152,7 +148,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(138, 162, 147, 0.62);
+  color: var(--text-dim);
   padding: 8px 14px 4px;
   margin: 0;
 }
@@ -168,7 +164,7 @@
   border-radius: 14px;
   font-size: 13px;
   font-weight: 500;
-  color: rgba(232, 240, 234, 0.7);
+  color: var(--text-dim);
   text-decoration: none;
   transition:
     background 0.15s,
@@ -180,19 +176,19 @@
 }
 
 .aurora-sidebar-link:hover {
-  background: rgba(17, 24, 20, 0.95);
-  border-color: rgba(45, 64, 56, 0.95);
-  color: #f3f7f4;
+  background: var(--bg-panel);
+  border-color: var(--border-bright);
+  color: var(--text);
 }
 
 .aurora-sidebar-link.is-active {
-  background: linear-gradient(135deg, rgba(34, 255, 110, 0.12), rgba(255, 184, 48, 0.08));
-  border-color: rgba(34, 255, 110, 0.28);
-  color: #dfffe9;
+  background: linear-gradient(135deg, var(--signal-glow), var(--amber-dim));
+  border-color: var(--signal-dim);
+  color: var(--text);
 }
 
 .aurora-sidebar-link.is-active .aurora-nav-icon {
-  color: #22ff6e;
+  color: var(--signal);
 }
 
 /* ─── Nav icon wrapper ───────────────────────────────────────────────────── */
@@ -216,8 +212,8 @@
   text-transform: uppercase;
   padding: 2px 5px;
   border-radius: 4px;
-  background: rgba(255, 184, 48, 0.08);
-  color: rgba(255, 184, 48, 0.82);
+  background: var(--amber-dim);
+  color: var(--amber);
   flex-shrink: 0;
 }
 
@@ -225,7 +221,7 @@
 
 .aurora-user-pill {
   padding: 8px;
-  border-top: 1px solid rgba(45, 64, 56, 0.92);
+  border-top: 1px solid var(--border-bright);
   flex-shrink: 0;
 }
 
@@ -235,8 +231,8 @@
   gap: 9px;
   padding: 7px 8px;
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(17, 24, 20, 0.95), rgba(13, 18, 16, 0.95));
-  border: 1px solid rgba(45, 64, 56, 0.92);
+  background: linear-gradient(180deg, var(--bg-panel), var(--bg-elevated));
+  border: 1px solid var(--border-bright);
   cursor: default;
   min-width: 0;
 }
@@ -245,14 +241,14 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(34, 255, 110, 0.12);
-  border: 1px solid rgba(34, 255, 110, 0.24);
+  background: var(--signal-glow);
+  border: 1px solid var(--signal-dim);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 11px;
   font-weight: 700;
-  color: #cbffd9;
+  color: var(--signal);
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -260,7 +256,7 @@
 .aurora-user-name {
   font-size: 12px;
   font-weight: 600;
-  color: #f4f4f5;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -270,7 +266,7 @@
 
 .aurora-user-tier {
   font-size: 10px;
-  color: rgba(138, 162, 147, 0.82);
+  color: var(--text-dim);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -302,8 +298,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at top left, rgba(34, 255, 110, 0.06), transparent 18%),
-    radial-gradient(circle at top right, rgba(255, 184, 48, 0.06), transparent 18%),
+    radial-gradient(circle at top left, var(--signal-glow), transparent 18%),
+    radial-gradient(circle at top right, var(--amber-dim), transparent 18%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 18%);
   pointer-events: none;
 }

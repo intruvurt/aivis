@@ -17,6 +17,7 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema } from '../lib/seoSchema';
@@ -25,6 +26,7 @@ import GuideScanFlow from '../components/guide/GuideScanFlow';
 import GuideExecutionChecklist from '../components/guide/GuideExecutionChecklist';
 import type { GuideChecklistItem, GuideFlowStage } from '../components/guide/guideTypes';
 import { useTranslation } from 'react-i18next';
+import SubtlePagination from '../components/SubtlePagination';
 
 const GUIDE_SECTIONS = [
   { id: 'system-definition', label: 'What This Is' },
@@ -537,16 +539,58 @@ function normalizeLocale(raw?: string): 'en' | 'es' | 'de' | 'uk' {
 }
 
 export default function GuidePage() {
+  const [activeSectionPage, setActiveSectionPage] = useState(1);
   const { i18n } = useTranslation();
   const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
   const copy = GUIDE_COPY[locale];
   const deepCopy = GUIDE_DEEP_COPY[locale];
   const sectionLabelOverrides = locale === 'en' ? null : GUIDE_SECTION_LABELS[locale];
-  const guideSections = GUIDE_SECTIONS.map((section) => ({
-    ...section,
-    label:
-      sectionLabelOverrides?.[section.id as keyof typeof sectionLabelOverrides] || section.label,
-  }));
+  const guideSections = useMemo(
+    () =>
+      GUIDE_SECTIONS.map((section) => ({
+        ...section,
+        label:
+          sectionLabelOverrides?.[section.id as keyof typeof sectionLabelOverrides] ||
+          section.label,
+      })),
+    [sectionLabelOverrides]
+  );
+  const totalGuidePages = guideSections.length;
+
+  const jumpToSectionPage = (nextPage: number) => {
+    const clamped = Math.max(1, Math.min(totalGuidePages, nextPage));
+    const target = guideSections[clamped - 1];
+    if (!target) return;
+    setActiveSectionPage(clamped);
+    document.getElementById(target.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const mostVisible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((left, right) => right.intersectionRatio - left.intersectionRatio)[0];
+
+        if (!mostVisible?.target?.id) return;
+        const index = guideSections.findIndex((section) => section.id === mostVisible.target.id);
+        if (index >= 0) {
+          setActiveSectionPage(index + 1);
+        }
+      },
+      {
+        rootMargin: '-35% 0px -50% 0px',
+        threshold: [0.2, 0.4, 0.65],
+      }
+    );
+
+    guideSections.forEach((section) => {
+      const element = document.getElementById(section.id);
+      if (element) observer.observe(element);
+    });
+
+    return () => observer.disconnect();
+  }, [guideSections]);
 
   const { findings, loading: findingsLoading } = useLiveFindings();
   usePageMeta({
@@ -592,6 +636,14 @@ export default function GuidePage() {
               {section.label}
             </a>
           ))}
+
+          <SubtlePagination
+            className="mt-3"
+            page={activeSectionPage}
+            totalPages={totalGuidePages}
+            onPageChange={jumpToSectionPage}
+            itemLabel="guide sections"
+          />
         </aside>
 
         <GuideScanFlow stages={GUIDE_FLOW_STAGES} />
@@ -1901,6 +1953,15 @@ export default function GuidePage() {
             </Link>
           </div>
         </section>
+
+        <div className="sticky bottom-4 z-20 mt-6 xl:hidden">
+          <SubtlePagination
+            page={activeSectionPage}
+            totalPages={totalGuidePages}
+            onPageChange={jumpToSectionPage}
+            itemLabel="guide sections"
+          />
+        </div>
       </div>
     </div>
   );

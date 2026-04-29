@@ -12256,6 +12256,7 @@ For each recommendation:
       const aiPhaseStartMs = Date.now();
       const aiPhaseDeadlineMs = aiPhaseStartMs + aiBudgetMs;
       const MIN_FALLBACK_BUDGET_MS = 8_000; // don't bother if less than 8 s left
+      const MIN_PROVIDER_ATTEMPT_MS = 3_500; // minimum useful per-provider attempt window
       // Cap primary model at 20s to guarantee ≥20s for the fallback chain.
       // Without this cap the primary's 30s axios default eats the entire budget.
       const PRIMARY_MODEL_CAP_MS = 20_000;
@@ -12309,14 +12310,27 @@ For each recommendation:
           // Primary model (pi=0) is capped at PRIMARY_MODEL_CAP_MS so fallbacks
           // always have meaningful time budget. Each fallback is capped at
           // FALLBACK_PROVIDER_CAP_MS so no single slow provider hogs the budget.
-          const rawBudgetMs = Math.max(
-            MIN_FALLBACK_BUDGET_MS,
-            providerBudgetMs,
-          );
-          const effectiveBudgetMs =
+          let effectiveBudgetMs =
             pi === 0
-              ? Math.min(rawBudgetMs, PRIMARY_MODEL_CAP_MS)
-              : Math.min(rawBudgetMs, FALLBACK_PROVIDER_CAP_MS);
+              ? Math.min(providerBudgetMs, PRIMARY_MODEL_CAP_MS)
+              : Math.min(providerBudgetMs, FALLBACK_PROVIDER_CAP_MS);
+
+          // Reserve enough budget so at least one additional fallback can run.
+          // This prevents two sequential provider timeouts from starving the chain.
+          if (pi < providers.length - 1) {
+            const reserveBudgetMs = MIN_FALLBACK_BUDGET_MS;
+            const maxThisAttemptMs = providerBudgetMs - reserveBudgetMs;
+            if (maxThisAttemptMs > MIN_PROVIDER_ATTEMPT_MS) {
+              effectiveBudgetMs = Math.min(effectiveBudgetMs, maxThisAttemptMs);
+            }
+          }
+
+          if (effectiveBudgetMs < MIN_PROVIDER_ATTEMPT_MS) {
+            console.warn(
+              `[${requestId}] AI1 provider budget too low (${effectiveBudgetMs}ms < ${MIN_PROVIDER_ATTEMPT_MS}ms) for ${prov.model} - stopping`,
+            );
+            break;
+          }
 
           try {
             ai1Raw = await Promise.race([

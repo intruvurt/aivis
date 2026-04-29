@@ -95,18 +95,29 @@
 
 @layer base {
   html {
-    background:
-      radial-gradient(circle at top left, rgba(34, 255, 110, 0.14), transparent 26%),
-      radial-gradient(circle at top right, rgba(255, 184, 48, 0.08), transparent 24%),
-      linear-gradient(180deg, #080c0a 0%, #0b100d 46%, #070a08 100%);
+    background: var(--shell-bg);
     color: var(--text);
     font-family: var(--font-body);
     scroll-behavior: smooth;
   }
 
+  html.light {
+    background:
+      radial-gradient(circle at top left, rgba(15, 159, 67, 0.08), transparent 26%),
+      radial-gradient(circle at top right, rgba(176, 117, 7, 0.06), transparent 24%),
+      linear-gradient(180deg, #fbfcfb 0%, #f4f7f5 50%, #eef3ef 100%);
+  }
+
+  html.dark {
+    background:
+      radial-gradient(circle at top left, rgba(34, 255, 110, 0.14), transparent 26%),
+      radial-gradient(circle at top right, rgba(255, 184, 48, 0.08), transparent 24%),
+      linear-gradient(180deg, #080c0a 0%, #0b100d 46%, #070a08 100%);
+  }
+
   body {
     min-height: 100vh;
-    background: transparent;
+    background: var(--bg);
     color: var(--text);
   }
 
@@ -130,10 +141,10 @@
   textarea:-webkit-autofill,
   textarea:-webkit-autofill:hover,
   textarea:-webkit-autofill:focus {
-    -webkit-text-fill-color: #ffffff;
-    -webkit-box-shadow: 0 0 0 1000px rgba(20, 16, 18, 0.96) inset;
-    box-shadow: 0 0 0 1000px rgba(20, 16, 18, 0.96) inset;
-    caret-color: #ffffff;
+    -webkit-text-fill-color: var(--text);
+    -webkit-box-shadow: 0 0 0 1000px var(--bg-panel) inset;
+    box-shadow: 0 0 0 1000px var(--bg-panel) inset;
+    caret-color: var(--text);
   }
 
   /* ── input-field utility ── */

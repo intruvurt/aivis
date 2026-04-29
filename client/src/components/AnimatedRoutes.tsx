@@ -5,11 +5,11 @@ import { useLocation, Routes } from 'react-router-dom';
 /**
  * Wraps Routes with AnimatePresence for smooth page transitions.
  * Each route change fades in from blur and fades out.
- * 
+ *
  * Usage:
  * <AnimatedRoutes>
  *   <Route path="/about" element={<About />} />
- *   {/* more routes */}
+ *   [more routes]
  * </AnimatedRoutes>
  */
 export default function AnimatedRoutes({ children }: { children: React.ReactNode }) {
@@ -24,9 +24,7 @@ export default function AnimatedRoutes({ children }: { children: React.ReactNode
         exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
       >
-        <Routes location={location}>
-          {children}
-        </Routes>
+        <Routes location={location}>{children}</Routes>
       </motion.div>
     </AnimatePresence>
   );

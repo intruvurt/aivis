@@ -1722,7 +1722,7 @@ export default function ScanResultScreen({
                               {path.category} · {path.priority}
                             </p>
                           </div>
-                          <span className="text-xs font-semibold text-emerald-300 whitespace-nowrap">
+                          <span className="text-right text-xs font-semibold text-emerald-300">
                             +{path.expected_citation_lift}
                           </span>
                         </div>

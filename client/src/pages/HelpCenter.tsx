@@ -1205,8 +1205,30 @@ export default function HelpCenter() {
   // Ticket reply state
   const [replyText, setReplyText] = useState('');
 
+  type EscalationFilter = 'all' | 'sensitive_snippet_exposure';
+
+  function getTicketEscalationType(ticket: SupportTicketType): string | null {
+    const metadataRaw = (ticket as any)?.metadata;
+    let metadata: any = metadataRaw;
+
+    if (typeof metadataRaw === 'string') {
+      try {
+        metadata = JSON.parse(metadataRaw);
+      } catch {
+        metadata = null;
+      }
+    }
+
+    const escalationType =
+      metadata && typeof metadata.escalation_type === 'string'
+        ? metadata.escalation_type.trim()
+        : '';
+
+    return escalationType || null;
+  }
   // Ticket filter
   const [ticketFilter, setTicketFilter] = useState<TicketFilter>('all');
+  const [escalationFilter, setEscalationFilter] = useState<EscalationFilter>('all');
 
   // Learning guide modal state
   const [openGuide, setOpenGuide] = useState<GuideId | null>(null);
@@ -1346,6 +1368,18 @@ export default function HelpCenter() {
   const openTicketCount = tickets.filter(
     (t) => t.status !== 'closed' && t.status !== 'resolved'
   ).length;
+
+  const filteredTickets = useMemo(() => {
+    if (escalationFilter === 'all') return tickets;
+    return tickets.filter((ticket) => getTicketEscalationType(ticket) === escalationFilter);
+  }, [tickets, escalationFilter]);
+
+  const sensitiveEscalationCount = useMemo(
+    () =>
+      tickets.filter((ticket) => getTicketEscalationType(ticket) === 'sensitive_snippet_exposure')
+        .length,
+    [tickets]
+  );
 
   return (
     <div className="text-white">
@@ -3030,6 +3064,23 @@ export default function HelpCenter() {
                           </button>
                         ))}
                       </div>
+                      <div className="flex items-center gap-1 bg-red-500/10 border border-red-400/20 rounded-lg p-0.5">
+                        {(['all', 'sensitive_snippet_exposure'] as EscalationFilter[]).map(
+                          (filterValue) => (
+                            <button
+                              key={filterValue}
+                              onClick={() => setEscalationFilter(filterValue)}
+                              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                                escalationFilter === filterValue
+                                  ? 'bg-red-500/20 text-red-200'
+                                  : 'text-red-200/70 hover:text-red-100'
+                              }`}
+                            >
+                              {filterValue === 'all' ? 'All Escalations' : 'Sensitive Exposure'}
+                            </button>
+                          )
+                        )}
+                      </div>
                       <button
                         onClick={() => setActiveTab('new-ticket')}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/25 text-cyan-300 text-xs font-medium hover:bg-cyan-500/25 transition-all"
@@ -3085,15 +3136,19 @@ export default function HelpCenter() {
                     </div>
                   )}
 
-                  {isFetchingTicketList && tickets.length === 0 ? (
+                  {isFetchingTicketList && filteredTickets.length === 0 ? (
                     <div className="text-center py-16">
                       <Spinner className="w-6 h-6 mx-auto" />
                       <p className="text-white/40 text-sm mt-3">{ticketMotion.label}</p>
                     </div>
-                  ) : tickets.length === 0 ? (
+                  ) : filteredTickets.length === 0 ? (
                     <div className="text-center py-20">
                       <Inbox className="w-10 h-10 text-white/15 mx-auto mb-3" />
-                      <p className="text-white/40 text-sm">No tickets found</p>
+                      <p className="text-white/40 text-sm">
+                        {escalationFilter === 'all'
+                          ? 'No tickets found'
+                          : 'No escalated tickets found'}
+                      </p>
                       <button
                         onClick={() => setActiveTab('new-ticket')}
                         className="mt-3 text-xs text-cyan-400/70 hover:text-cyan-400 transition-colors"
@@ -3103,10 +3158,11 @@ export default function HelpCenter() {
                     </div>
                   ) : (
                     <motion.div layout className="space-y-2">
-                      {tickets.map((ticket) => {
+                      {filteredTickets.map((ticket) => {
                         const statusMeta =
                           STATUS_META[ticket.status as SupportTicketStatus] || STATUS_META.open;
                         const priorityMeta = PRIORITY_META[ticket.priority] || PRIORITY_META.normal;
+                        const escalationType = getTicketEscalationType(ticket);
                         const StatusIcon = statusMeta.icon;
                         return (
                           <motion.button
@@ -3130,6 +3186,11 @@ export default function HelpCenter() {
                                   <span className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors truncate">
                                     {ticket.subject}
                                   </span>
+                                  {escalationType === 'sensitive_snippet_exposure' && (
+                                    <span className="inline-flex items-center gap-1 rounded-full border border-red-400/35 bg-red-500/15 px-2 py-0.5 text-[10px] font-medium text-red-200">
+                                      Security Escalation
+                                    </span>
+                                  )}
                                   <span className="text-[10px] text-white/25 font-mono shrink-0">
                                     {ticket.ticket_number}
                                   </span>
@@ -3162,6 +3223,13 @@ export default function HelpCenter() {
                         );
                       })}
                     </motion.div>
+                  )}
+
+                  {sensitiveEscalationCount > 0 && (
+                    <p className="text-[11px] text-red-200/80">
+                      {sensitiveEscalationCount} sensitive-exposure escalation
+                      {sensitiveEscalationCount === 1 ? '' : 's'} in queue.
+                    </p>
                   )}
                 </>
               )}

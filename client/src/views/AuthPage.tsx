@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../stores/authStore';
+import { useEffectiveTheme } from '../stores/settingsStore';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
 
@@ -95,6 +96,8 @@ export default function AuthPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const effectiveTheme = useEffectiveTheme();
+  const isLightTheme = effectiveTheme === 'light';
   const initialMode = (searchParams.get('mode') as AuthMode) || 'signup';
   const apiBase = API_URL.replace(/\/+$/, '');
 
@@ -170,18 +173,29 @@ export default function AuthPage() {
     params.set('redirect', redirect);
     window.location.href = `${API_URL}/api/auth/github?${params.toString()}`;
   }, [mode, referralCode, searchParams, acceptedTerms, acceptedPrivacy]);
-  const globalFieldStyle: React.CSSProperties = {
-    WebkitTextFillColor: '#ffffff',
-    WebkitBoxShadow: '0 0 0px 1000px rgba(20,16,18,0.96) inset',
-    caretColor: '#ffffff',
-    transition: 'background-color 9999s ease-in-out 0s',
-  };
-  const vividFieldClass =
-    'field-vivid w-full border border-white/12 rounded-xl bg-[rgba(20,16,18,0.96)] text-white placeholder-white/45 focus:outline-none focus:border-[#ff7a45]/60 focus:ring-1 focus:ring-[#ff9a64]/45 transition-all';
+  const globalFieldStyle: React.CSSProperties = isLightTheme
+    ? {
+        WebkitTextFillColor: '#0f172a',
+        WebkitBoxShadow: '0 0 0px 1000px rgba(255,255,255,0.98) inset',
+        caretColor: '#0f172a',
+        transition: 'background-color 9999s ease-in-out 0s',
+      }
+    : {
+        WebkitTextFillColor: '#ffffff',
+        WebkitBoxShadow: '0 0 0px 1000px rgba(20,16,18,0.96) inset',
+        caretColor: '#ffffff',
+        transition: 'background-color 9999s ease-in-out 0s',
+      };
+  const vividFieldClass = isLightTheme
+    ? 'field-vivid w-full border border-slate-300 rounded-xl bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#ff7a45]/65 focus:ring-1 focus:ring-[#ff9a64]/45 transition-all'
+    : 'field-vivid w-full border border-white/12 rounded-xl bg-[rgba(20,16,18,0.96)] text-white placeholder-white/45 focus:outline-none focus:border-[#ff7a45]/60 focus:ring-1 focus:ring-[#ff9a64]/45 transition-all';
   const primaryButtonClass =
     'w-full py-3 px-4 bg-gradient-to-r from-[#f54e5e] via-[#ff7a45] to-[#ffb347] text-white font-semibold rounded-full hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 shadow-[0_14px_34px_rgba(245,78,94,0.28)]';
-  const socialButtonClass =
-    'w-full py-3 px-4 border border-white/15 bg-[#1a1210]/70 hover:bg-[#241714] text-white font-semibold rounded-full transition-all flex items-center justify-center gap-2';
+  const socialButtonClass = isLightTheme
+    ? 'w-full py-3 px-4 border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold rounded-full transition-all flex items-center justify-center gap-2'
+    : 'w-full py-3 px-4 border border-white/15 bg-[#1a1210]/70 hover:bg-[#241714] text-white font-semibold rounded-full transition-all flex items-center justify-center gap-2';
+  const fieldLabelClass = `block text-sm font-medium mb-2 ${isLightTheme ? 'text-slate-700' : 'text-white/85'}`;
+  const fieldIconClass = `absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${isLightTheme ? 'text-slate-500' : 'text-white/55'}`;
 
   React.useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -531,7 +545,13 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center bg-[radial-gradient(circle_at_12%_10%,rgba(255,122,69,0.20),transparent_34%),radial-gradient(circle_at_88%_0%,rgba(245,78,94,0.18),transparent_30%),linear-gradient(160deg,#120f10_0%,#1a1111_52%,#120d0d_100%)] p-4">
+    <div
+      className={`flex flex-1 items-center justify-center p-4 ${
+        isLightTheme
+          ? 'bg-[radial-gradient(circle_at_12%_10%,rgba(255,122,69,0.10),transparent_36%),radial-gradient(circle_at_88%_0%,rgba(245,78,94,0.08),transparent_34%),linear-gradient(160deg,#fafbfc_0%,#f2f5f7_56%,#ebeff3_100%)]'
+          : 'bg-[radial-gradient(circle_at_12%_10%,rgba(255,122,69,0.20),transparent_34%),radial-gradient(circle_at_88%_0%,rgba(245,78,94,0.18),transparent_30%),linear-gradient(160deg,#120f10_0%,#1a1111_52%,#120d0d_100%)]'
+      }`}
+    >
       <div className="w-full max-w-md">
         <div className="flex items-center justify-center mb-8">
           <div className="flex items-center gap-3">
@@ -542,19 +562,27 @@ export default function AuthPage() {
               height={36}
               className="h-9 w-9 shrink-0 rounded-lg object-contain"
             />
-            <span className="text-xl font-bold text-white tracking-tight">AiVIS.biz</span>
+            <span className={`text-xl font-bold tracking-tight ${isLightTheme ? 'text-slate-900' : 'text-white'}`}>
+              AiVIS.biz
+            </span>
           </div>
         </div>
 
         <div className="relative">
-          <div className="rounded-3xl border border-white/[0.10] bg-[linear-gradient(165deg,rgba(28,18,18,0.96),rgba(18,12,12,0.98))] p-8 shadow-[0_30px_70px_rgba(0,0,0,0.42)]">
+          <div
+            className={`rounded-3xl p-8 ${
+              isLightTheme
+                ? 'border border-slate-300/70 bg-[linear-gradient(165deg,rgba(24,24,27,0.94),rgba(15,23,42,0.94))] shadow-[0_20px_44px_rgba(15,23,42,0.16)]'
+                : 'border border-white/[0.10] bg-[linear-gradient(165deg,rgba(28,18,18,0.96),rgba(18,12,12,0.98))] shadow-[0_30px_70px_rgba(0,0,0,0.42)]'
+            }`}
+          >
             <div className="text-center mb-6">
-              <h1 className="text-2xl font-bold text-white mb-2">
+              <h1 className={`text-2xl font-bold mb-2 ${isLightTheme ? 'text-slate-900' : 'text-white'}`}>
                 {mode === 'signin' && t('auth.titleSignIn', 'Access Evidence History')}
                 {mode === 'signup' && t('auth.titleSignUp', 'Start Your Evidence Record')}
                 {mode === 'reset' && t('auth.titleReset', 'Reset Password')}
               </h1>
-              <p className="text-white/72 text-sm">
+              <p className={`text-sm ${isLightTheme ? 'text-slate-600' : 'text-white/72'}`}>
                 {mode === 'signin' &&
                   t('auth.subtitleSignIn', 'Sign in to resume your citation ledger session')}
                 {mode === 'signup' &&
@@ -602,14 +630,11 @@ export default function AuthPage() {
             {mode === 'signin' && (
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div>
-                  <label
-                    htmlFor="signin-email"
-                    className="block text-sm font-medium text-white/85 mb-2"
-                  >
+                  <label htmlFor="signin-email" className={fieldLabelClass}>
                     {t('auth.email', 'Email')}
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
+                    <Mail className={fieldIconClass} />
                     <input
                       id="signin-email"
                       name="email"
@@ -626,14 +651,11 @@ export default function AuthPage() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="signin-password"
-                    className="block text-sm font-medium text-white/85 mb-2"
-                  >
+                  <label htmlFor="signin-password" className={fieldLabelClass}>
                     {t('auth.password', 'Password')}
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
+                    <Lock className={fieldIconClass} />
                     <input
                       id="signin-password"
                       name="password"
@@ -707,17 +729,14 @@ export default function AuthPage() {
                 <div>
                   <label
                     htmlFor="signup-name"
-                    className="block text-sm font-medium text-white/85 mb-2"
+                    className="block text-sm font-medium text-black/85 mb-2"
                   >
                     {t('auth.name', 'Name')}
-                  </label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
-                    <input
+                  <label htmlFor="signup-name" className={fieldLabelClass}>
                       id="signup-name"
                       name="name"
                       type="text"
-                      value={name}
+                    <User className={fieldIconClass} />
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Your name (optional)"
                       autoComplete="name"
@@ -730,17 +749,14 @@ export default function AuthPage() {
                 <div>
                   <label
                     htmlFor="signup-email"
-                    className="block text-sm font-medium text-white/85 mb-2"
+                    className="block text-sm font-medium text-black/85 mb-2"
                   >
                     {t('auth.email', 'Email')}
-                  </label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
-                    <input
+                  <label htmlFor="signup-email" className={fieldLabelClass}>
                       id="signup-email"
                       name="email"
                       type="email"
-                      value={email}
+                    <Mail className={fieldIconClass} />
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       placeholder="you@example.com"
@@ -754,17 +770,14 @@ export default function AuthPage() {
                 <div>
                   <label
                     htmlFor="signup-password"
-                    className="block text-sm font-medium text-white/85 mb-2"
+                    className="block text-sm font-medium text-black/85 mb-2"
                   >
                     {t('auth.password', 'Password')}
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
-                    <input
+                  <label htmlFor="signup-password" className={fieldLabelClass}>
                       id="signup-password"
                       name="password"
                       type={showPassword ? 'text' : 'password'}
-                      value={password}
+                    <Lock className={fieldIconClass} />
                       onChange={(e) => setPassword(e.target.value)}
                       required
                       placeholder="Min 10 characters"
@@ -805,17 +818,14 @@ export default function AuthPage() {
                 <div>
                   <label
                     htmlFor="signup-confirm-password"
-                    className="block text-sm font-medium text-white/85 mb-2"
+                    className="block text-sm font-medium text-black/85 mb-2"
                   >
                     {t('auth.confirmPassword', 'Confirm Password')}
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
-                    <input
+                  <label htmlFor="signup-confirm-password" className={fieldLabelClass}>
                       id="signup-confirm-password"
                       name="confirmPassword"
                       type={showPassword ? 'text' : 'password'}
-                      value={confirmPassword}
+                    <Lock className={fieldIconClass} />
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required
                       placeholder="••••••••••"
@@ -829,13 +839,10 @@ export default function AuthPage() {
                 <div>
                   <label
                     htmlFor="signup-referral-code"
-                    className="block text-sm font-medium text-white/85 mb-2"
+                    className="block text-sm font-medium text-black/85 mb-2"
                   >
                     Referral Code (optional)
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="signup-referral-code"
+                  <label htmlFor="signup-referral-code" className={fieldLabelClass}>
                       name="referralCode"
                       type="text"
                       value={referralCode}
@@ -852,7 +859,7 @@ export default function AuthPage() {
                 </div>
 
                 <div className="space-y-3 rounded-xl border border-white/10 bg-charcoal-light/60 p-4">
-                  <label className="flex items-start gap-3 text-sm text-white/85">
+                  <label className="flex items-start gap-3 text-sm text-black/85">
                     <input
                       name="termsAccepted"
                       type="checkbox"
@@ -869,7 +876,7 @@ export default function AuthPage() {
                       .
                     </span>
                   </label>
-                  <label className="flex items-start gap-3 text-sm text-white/85">
+                  <label className="flex items-start gap-3 text-sm text-black/85">
                     <input
                       name="privacyAccepted"
                       type="checkbox"
@@ -886,7 +893,7 @@ export default function AuthPage() {
                       .
                     </span>
                   </label>
-                  <label className="flex items-start gap-3 text-sm text-white/75">
+                  <label className="flex items-start gap-3 text-sm text-black/75">
                     <input
                       name="marketingOptIn"
                       type="checkbox"
@@ -948,14 +955,11 @@ export default function AuthPage() {
             {mode === 'reset' && (
               <form onSubmit={handleResetPassword} className="space-y-4">
                 <div>
-                  <label
-                    htmlFor="reset-email"
-                    className="block text-sm font-medium text-white/85 mb-2"
-                  >
+                  <label htmlFor="reset-email" className={fieldLabelClass}>
                     {t('auth.email', 'Email')}
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/55" />
+                    <Mail className={fieldIconClass} />
                     <input
                       id="reset-email"
                       name="email"
@@ -965,7 +969,7 @@ export default function AuthPage() {
                       required
                       placeholder="you@example.com"
                       autoComplete="email"
-                      className="w-full pl-11 pr-4 py-3 bg-charcoal-light border border-white/10 rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-white/16 focus:ring-1 focus:ring-white/15 transition-all"
+                      className={`${vividFieldClass} pl-11 pr-4 py-3`}
                       style={globalFieldStyle}
                     />
                   </div>
@@ -1069,18 +1073,26 @@ export default function AuthPage() {
           </div>
         </div>
 
-        <p className="text-center text-white/75 text-xs mt-6">
+        <p className={`text-center text-xs mt-6 ${isLightTheme ? 'text-slate-600' : 'text-white/75'}`}>
           {t('auth.byContinuing', 'By continuing, you agree to our')}{' '}
           <Link
             to="/terms"
-            className="text-[#22ff6e]/80 hover:text-[#dfffe9] underline underline-offset-2"
+            className={
+              isLightTheme
+                ? 'text-emerald-700 hover:text-emerald-800 underline underline-offset-2'
+                : 'text-[#22ff6e]/80 hover:text-[#dfffe9] underline underline-offset-2'
+            }
           >
             {t('auth.terms', 'Terms of Service')}
           </Link>{' '}
           {t('auth.and', 'and')}{' '}
           <Link
             to="/privacy"
-            className="text-[#22ff6e]/80 hover:text-[#dfffe9] underline underline-offset-2"
+            className={
+              isLightTheme
+                ? 'text-emerald-700 hover:text-emerald-800 underline underline-offset-2'
+                : 'text-[#22ff6e]/80 hover:text-[#dfffe9] underline underline-offset-2'
+            }
           >
             {t('auth.privacy', 'Privacy Policy')}
           </Link>
@@ -1088,7 +1100,10 @@ export default function AuthPage() {
 
         <div className="flex items-center justify-center gap-6 mt-4">
           {TRUST_FEATURES.map(({ icon: Icon, text }) => (
-            <span key={text} className="flex items-center gap-1.5 text-[11px] text-white/45">
+            <span
+              key={text}
+              className={`flex items-center gap-1.5 text-[11px] ${isLightTheme ? 'text-slate-500' : 'text-white/45'}`}
+            >
               <Icon className="w-3.5 h-3.5" />
               {text}
             </span>

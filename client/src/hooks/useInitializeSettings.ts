@@ -161,16 +161,16 @@ export function applySettingsEagerly() {
         root.classList.add('compact');
       }
     } else {
-      // No settings at all -> respect system preference
-      const fallbackTheme = getSystemTheme();
+      // No settings at all -> default to light mode
+      const fallbackTheme: 'light' | 'dark' = 'light';
       document.documentElement.classList.remove('light', 'dark');
       document.documentElement.classList.add(fallbackTheme);
       document.documentElement.setAttribute('data-theme', fallbackTheme);
       document.documentElement.style.colorScheme = fallbackTheme;
     }
   } catch {
-    // Fallback: respect system preference
-    const fallbackTheme = getSystemTheme();
+    // Fallback: default to light mode
+    const fallbackTheme: 'light' | 'dark' = 'light';
     document.documentElement.classList.remove('light', 'dark');
     document.documentElement.classList.add(fallbackTheme);
     document.documentElement.setAttribute('data-theme', fallbackTheme);

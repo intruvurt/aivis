@@ -119,7 +119,13 @@ export const NistRmfProfileCard: React.FC<NistRmfProfileCardProps> = ({
       </div>
 
       {/* Three Pillars */}
-      <div className={compact ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-1 sm:grid-cols-3 gap-3'}>
+      <div
+        className={
+          compact
+            ? 'grid grid-cols-1 sm:grid-cols-3 gap-2'
+            : 'grid grid-cols-1 sm:grid-cols-3 gap-3'
+        }
+      >
         {pillars.map((pillar) => (
           <div key={pillar.name} className={`p-3 rounded-lg border ${scoreBgColor(pillar.value)}`}>
             <div className="flex items-center gap-2 mb-2">

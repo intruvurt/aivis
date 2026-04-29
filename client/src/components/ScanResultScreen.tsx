@@ -1212,7 +1212,7 @@ function CitationDivergenceCard({ divergence }: { divergence: CitationDivergence
       </div>
 
       {/* Score comparison bar */}
-      <div className="grid grid-cols-2 gap-3 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
         <div className="rounded-lg bg-white/[0.04] border border-white/10 px-4 py-3">
           <p className="text-[10px] text-white/35 uppercase tracking-widest mb-1">
             On-page Technical
@@ -1269,7 +1269,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.92)] overflow-hidden">
+    <div className="max-w-full rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.92)] overflow-hidden">
       <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[color:var(--border)] bg-[rgba(17,24,20,0.72)]">
         <Icon className="h-4 w-4 text-[#22ff6e] shrink-0" />
         <span className="text-sm font-semibold text-white/90 tracking-tight">{title}</span>
@@ -1279,7 +1279,7 @@ function Section({
           </span>
         )}
       </div>
-      <div className="p-4">{children}</div>
+      <div className="min-w-0 p-4">{children}</div>
     </div>
   );
 }
@@ -1418,9 +1418,9 @@ export default function ScanResultScreen({
   };
 
   return (
-    <div className="space-y-4 pb-28">
+    <div className="max-w-full overflow-x-clip space-y-4 pb-28">
       {/* ─── 1. TOP BAR ─────────────────────────────────────────────────── */}
-      <div className="rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] px-4 py-3 flex flex-wrap items-center gap-3 shadow-[0_16px_32px_rgba(0,0,0,0.22)]">
+      <div className="max-w-full rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] px-4 py-3 flex flex-wrap items-center gap-3 shadow-[0_16px_32px_rgba(0,0,0,0.22)]">
         {/* URL anchor */}
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <a
@@ -1434,7 +1434,7 @@ export default function ScanResultScreen({
           </a>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex min-w-0 items-center gap-3 flex-wrap justify-end">
           {/* Live indicator */}
           <div className="flex items-center gap-1.5">
             <span
@@ -1716,8 +1716,8 @@ export default function ScanResultScreen({
                     <div className="space-y-2">
                       {strategic.corrective_action_paths.slice(0, 3).map((path, i) => (
                         <div key={i} className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="text-sm text-white/80">{path.title}</p>
+                          <div className="min-w-0">
+                            <p className="text-sm text-white/80 break-words">{path.title}</p>
                             <p className="text-[11px] text-white/45">
                               {path.category} · {path.priority}
                             </p>

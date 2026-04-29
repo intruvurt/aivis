@@ -8,11 +8,13 @@ import {
   getTicket,
   replyToTicket,
   closeTicket,
+  escalateSensitiveSnippetAlert,
 } from '../controllers/supportTicketController.js';
 
 const router = Router();
 
 router.post('/tickets', authRequired, createTicket);
+router.post('/escalations/sensitive-snippet', authRequired, escalateSensitiveSnippetAlert);
 router.get('/tickets', authRequired, listTickets);
 router.get('/tickets/stream', authRequired, streamTickets);
 router.get('/tickets/:id', authRequired, getTicket);

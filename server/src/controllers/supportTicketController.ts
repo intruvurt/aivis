@@ -25,6 +25,17 @@ function generateTicketNumber(): string {
   return `TK-${ts}${rand}`;
 }
 
+interface SensitiveSnippetEscalationInput {
+  url?: string;
+  snippets?: Array<{
+    evidenceKey?: string;
+    snippet?: string;
+    flagged?: boolean;
+  }>;
+  citeCount?: number;
+  findingCount?: number;
+}
+
 /* ────────────────────────────────────────────────────────────────────────── */
 /* POST /api/support/tickets - Create a new ticket                           */
 /* ────────────────────────────────────────────────────────────────────────── */
@@ -350,5 +361,131 @@ export async function closeTicket(req: Request, res: Response) {
   } catch (err: any) {
     console.error('[Support] Close ticket error:', err.message);
     return res.status(500).json({ error: 'Failed to close ticket' });
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────────────── */
+/* POST /api/support/escalations/sensitive-snippet - Auto escalate scan risk */
+/* ────────────────────────────────────────────────────────────────────────── */
+export async function escalateSensitiveSnippetAlert(req: Request, res: Response) {
+  try {
+    const user = req.user as any;
+    if (!user?.id) return res.status(401).json({ error: 'Authentication required' });
+
+    const body = (req.body || {}) as SensitiveSnippetEscalationInput;
+    const rawUrl = typeof body.url === 'string' ? body.url.trim() : '';
+    const parsed = (() => {
+      try {
+        return new URL(rawUrl);
+      } catch {
+        return null;
+      }
+    })();
+
+    if (!parsed || !/^https?:$/.test(parsed.protocol)) {
+      return res.status(400).json({ error: 'A valid http(s) url is required' });
+    }
+
+    const snippets = Array.isArray(body.snippets) ? body.snippets : [];
+    const flaggedSnippets = snippets
+      .filter((s) => s && s.flagged)
+      .map((s) => ({
+        evidenceKey: String(s.evidenceKey || '').slice(0, 80),
+        snippet: String(s.snippet || '').slice(0, 240),
+      }))
+      .filter((s) => s.evidenceKey || s.snippet)
+      .slice(0, 5);
+
+    if (flaggedSnippets.length === 0) {
+      return res.status(400).json({ error: 'At least one flagged snippet is required' });
+    }
+
+    const scanContext = {
+      citeCount: Number.isFinite(body.citeCount) ? Math.max(0, Number(body.citeCount)) : null,
+      findingCount: Number.isFinite(body.findingCount)
+        ? Math.max(0, Number(body.findingCount))
+        : null,
+    };
+
+    const evidenceKeys = flaggedSnippets.map((s) => s.evidenceKey || 'unknown-evidence');
+    const signatureSource = `${user.id}|${parsed.origin}${parsed.pathname}|${evidenceKeys.join('|')}`;
+    const signature = crypto.createHash('sha256').update(signatureSource).digest('hex').slice(0, 20);
+
+    const domainLabel = parsed.hostname.slice(0, 80);
+    const subject = `Sensitive snippet exposure alert: ${domainLabel}`;
+
+    const pool = getPool();
+    const existing = await pool.query(
+      `SELECT id, ticket_number
+         FROM support_tickets
+        WHERE user_id = $1
+          AND subject = $2
+          AND created_at >= NOW() - INTERVAL '24 hours'
+        ORDER BY created_at DESC
+        LIMIT 1`,
+      [user.id, subject],
+    );
+
+    if (existing.rows[0]) {
+      return res.status(200).json({
+        success: true,
+        escalated: false,
+        deduplicated: true,
+        ticket_id: existing.rows[0].id,
+        ticket_number: existing.rows[0].ticket_number,
+        signature,
+      });
+    }
+
+    const { sanitizeHtmlServer } = await import('../middleware/securityMiddleware.js');
+
+    const description = [
+      `Sensitive snippet exposure risk was detected in replay snippets for ${parsed.origin}${parsed.pathname}.`,
+      `Evidence keys: ${evidenceKeys.join(', ')}.`,
+      'The UI redacted matched values and auto-escalated this event for review.',
+    ].join(' ');
+
+    const ticketNumber = generateTicketNumber();
+    const metadata = {
+      escalation_type: 'sensitive_snippet_exposure',
+      source: 'result_view_alert',
+      signature,
+      url: `${parsed.origin}${parsed.pathname}`,
+      evidence_keys: evidenceKeys,
+      flagged_snippets: flaggedSnippets,
+      scan_context: scanContext,
+    };
+
+    const inserted = await pool.query(
+      `INSERT INTO support_tickets (ticket_number, user_id, subject, category, priority, description, metadata)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       RETURNING id, ticket_number`,
+      [
+        ticketNumber,
+        user.id,
+        sanitizeHtmlServer(subject),
+        'technical',
+        'high',
+        sanitizeHtmlServer(description),
+        JSON.stringify(metadata),
+      ],
+    );
+
+    await pool.query(
+      `INSERT INTO support_ticket_messages (ticket_id, sender_type, sender_id, message)
+       VALUES ($1, 'user', $2, $3)`,
+      [inserted.rows[0].id, user.id, sanitizeHtmlServer(description)],
+    );
+
+    return res.status(201).json({
+      success: true,
+      escalated: true,
+      ticket_id: inserted.rows[0].id,
+      ticket_number: inserted.rows[0].ticket_number,
+      signature,
+    });
+  } catch (err: any) {
+    console.error('[Support] Sensitive snippet escalation error:', err.message);
+    return res.status(500).json({ error: 'Failed to escalate sensitive snippet alert' });
   }
 }

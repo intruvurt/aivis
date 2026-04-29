@@ -37,6 +37,7 @@ const AnswerPresencePage = React.lazy(() => import('./views/AnswerPresencePage')
 const BrandIntegrityPage = React.lazy(() => import('./views/BrandIntegrityPage'));
 const ScoreFixPage = React.lazy(() => import('./views/ScoreFixPage'));
 const SiteCrawlPage = React.lazy(() => import('./views/SiteCrawlPage'));
+const AiSiteCrawlPage = React.lazy(() => import('./views/AiSiteCrawlPage'));
 const PipelinePage = React.lazy(() => import('./views/PipelinePage'));
 const DatasetStudioPage = React.lazy(() => import('./views/DatasetStudioPage'));
 
@@ -715,6 +716,7 @@ export default function App() {
             <Route path="brand-integrity" element={<BrandIntegrityPage />} />
             <Route path="score-fix" element={<ScoreFixPage />} />
             <Route path="site-crawl" element={<SiteCrawlPage />} />
+            <Route path="ai-site-crawl" element={<AiSiteCrawlPage />} />
             <Route path="pipeline" element={<PipelinePage />} />
             <Route path="dataset" element={<DatasetStudioPage />} />
             <Route path="benchmarks" element={<AiVisibilityBenchmark />} />

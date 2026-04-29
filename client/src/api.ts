@@ -226,6 +226,71 @@ export interface SiteCrawlSummary {
   created_at: string;
 }
 
+// ── AI Visibility Site Crawl (/api/analyze/site-crawl) ──────────────────────
+
+export interface AiCrawlPage {
+  url: string;
+  depth: number;
+  status: 'ok' | 'error';
+  title?: string;
+  canonical_url?: string;
+  word_count: number;
+  links_discovered: number;
+  scrape_method?: string;
+  visibility_score: number;
+  nist_rmf_profile: Record<string, unknown> | null;
+  nist_profile_source: 'audit_cache' | 'none';
+  issues: string[];
+  error?: string;
+}
+
+export interface AiSiteCrawlResult {
+  discovery: {
+    method_used: string;
+    total_urls_discovered: number;
+    urls_analyzed: number;
+    urls_queued: number;
+    discovery_time_ms: number;
+  };
+  budget: {
+    tier: string;
+    max_pages: number;
+    max_depth: number;
+    processing_budget_ms: number;
+    parallelism: number;
+    elapsed_ms: number;
+    timed_out: boolean;
+  };
+  pages: AiCrawlPage[];
+  aggregate: {
+    avg_visibility: number;
+    avg_transparency: number;
+    avg_interpretability: number;
+    avg_reliability: number;
+    avg_composite_trustworthiness: number;
+    critical_pages: string[];
+    top_remediations: { action: string; count: number }[];
+  };
+  navigation_graph: {
+    root: string;
+    nodes: { id: string; label: string; depth: number }[];
+    edges: { source: string; target: string }[];
+    depth: number;
+  };
+}
+
+export function startAiSiteCrawl(payload: {
+  url: string;
+  maxPages?: number;
+  maxDepth?: number;
+  discoveryMethod?: 'sitemap' | 'navigation' | 'hybrid';
+}) {
+  return apiFetch<{ success: boolean; data: AiSiteCrawlResult }>('/api/analyze/site-crawl', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 // NEW: citations API
 export function generateCitationQueries(payload: { url: string }) {
   return apiFetch("/api/citations/generate-queries", {

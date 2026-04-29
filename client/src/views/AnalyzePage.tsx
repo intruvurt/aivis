@@ -211,6 +211,13 @@ const TOOL_LAUNCHERS: ToolLauncher[] = [
     to: '/app/site-crawl',
     icon: Globe,
   },
+  {
+    title: 'AI Visibility Site Crawl',
+    description:
+      'Multi-page AI citation readiness analysis with NIST AI RMF trust profiles and nav graph.',
+    to: '/app/ai-site-crawl',
+    icon: Globe,
+  },
 ];
 
 const PROGRESS_LABELS: Record<string, string> = {

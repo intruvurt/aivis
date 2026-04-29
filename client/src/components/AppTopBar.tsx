@@ -24,6 +24,7 @@ import useGlobalSearch, {
 } from '../hooks/useGlobalSearch';
 import { apiFetch } from '../utils/api';
 import { useSettingsStore, useTheme } from '../stores/settingsStore';
+import { useResolvedTheme } from '../hooks/useResolvedTheme';
 
 interface AppTopBarProps {
   onMenuClick?: () => void;
@@ -41,7 +42,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
   const avatarUrl = getDisplayAvatarUrl(user);
   const displayName = getDisplayName(user);
   const initials = getIdentityInitials(user);
-  const resolvedTheme = theme === 'system' ? 'dark' : theme;
+  const resolvedTheme = useResolvedTheme();
 
   // ─── audits for global search ────────────────────────────────────
   const [audits, setAudits] = useState<
@@ -245,6 +246,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
           className="p-2 rounded-xl text-[color:var(--text-muted)] hover:text-[color:var(--text)] hover:bg-[rgba(17,24,20,0.92)] transition-colors"
           title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-pressed={resolvedTheme === 'dark'}
         >
           {resolvedTheme === 'dark' ? (
             <Sun className="w-4 h-4" aria-hidden="true" />

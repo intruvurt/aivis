@@ -174,6 +174,8 @@ export const useSettingsStore = create<SettingsState>()(
           const effectiveTheme = theme === 'system' ? getSystemTheme() : theme;
           document.documentElement.classList.remove('light', 'dark');
           document.documentElement.classList.add(effectiveTheme);
+          document.documentElement.setAttribute('data-theme', effectiveTheme);
+          document.documentElement.style.colorScheme = effectiveTheme;
         }
       },
       
@@ -289,6 +291,8 @@ export const useSettingsStore = create<SettingsState>()(
           );
           const effectiveTheme = getSystemTheme();
           document.documentElement.classList.add(effectiveTheme, 'text-base');
+          document.documentElement.setAttribute('data-theme', effectiveTheme);
+          document.documentElement.style.colorScheme = effectiveTheme;
         }
       },
       

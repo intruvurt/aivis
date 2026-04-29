@@ -12,12 +12,14 @@ import {
   markChunkBootSuccess,
   recoverFromChunkError,
 } from './lib/chunkRecovery';
+import { applySettingsEagerly } from './hooks/useInitializeSettings';
 import { initSentryIfConsented } from './lib/sentry';
 import { useAuthStore } from './stores/authStore';
 import { initPostHog } from './lib/posthog';
 
 initSentryIfConsented();
 initPostHog();
+applySettingsEagerly();
 
 // Handle stale chunk errors after deployments - auto-reload once.
 window.addEventListener('vite:preloadError', () => {

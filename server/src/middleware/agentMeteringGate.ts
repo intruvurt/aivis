@@ -19,10 +19,24 @@
 import type { Request, Response, NextFunction } from "express";
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseAdmin = createClient(
-  process.env.SUPABASE_URL || "",
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || ""
-);
+let supabaseAdminClient: any = null;
+
+function getSupabaseAdminClient(): any {
+  if (supabaseAdminClient) return supabaseAdminClient;
+
+  const supabaseUrl = process.env.SUPABASE_URL || "";
+  const supabaseKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || "";
+
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error(
+      "SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_KEY) are required for agent metering",
+    );
+  }
+
+  supabaseAdminClient = createClient(supabaseUrl, supabaseKey);
+  return supabaseAdminClient;
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Canonical agent action credit costs
@@ -142,6 +156,8 @@ export function agentMeteringGate(actionKey: keyof typeof AGENT_ACTION_PRICING) 
     }
 
     try {
+      const supabaseAdmin = getSupabaseAdminClient();
+
       // Resolve user from agent API key
       const { data: keyRow, error: keyErr } = await supabaseAdmin
         .from("agent_api_keys")

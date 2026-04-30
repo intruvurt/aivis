@@ -242,7 +242,9 @@ export default function AnswerPresencePage() {
 
           {/* AI Platforms */}
           <div className="mt-12">
-            <h2 className={`text-lg font-bold mb-4 ${pageTitleClass}`}>Evidence sources monitored</h2>
+            <h2 className={`text-lg font-bold mb-4 ${pageTitleClass}`}>
+              Evidence sources monitored
+            </h2>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {AI_PLATFORMS.map((platform) => (
                 <div key={platform.name} className={`${sectionCardClass} p-4 text-center`}>
@@ -395,7 +397,7 @@ export default function AnswerPresencePage() {
         <div className="mt-12">
           <h2 className={`text-xl font-bold mb-6 flex items-center gap-2 ${pageTitleClass}`}>
             <Layers3 className="w-5 h-5 text-cyan-400" />
-            Gap -> Evidence -> Fix execution
+            Gap → Evidence → Fix execution
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {WORKFLOW_STEPS.map((step) => (

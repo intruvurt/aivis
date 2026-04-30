@@ -23,6 +23,7 @@ const OPENAPI_SPEC = {
   security: [{ apiKeyAuth: [] }],
   tags: [
     { name: 'Audits', description: 'AI visibility audit CRUD' },
+    { name: 'Visibility Compiler', description: 'Two-phase audit execution, evidence results, fixpack generation, and citation velocity tracking' },
     { name: 'Analytics', description: 'Score history and platform analytics' },
     { name: 'Competitors', description: 'Competitor tracking records' },
     { name: 'Evidence', description: 'Evidence-linked audit payloads' },
@@ -185,6 +186,258 @@ const OPENAPI_SPEC = {
             content: { 'application/json': { schema: { $ref: '#/components/schemas/PageValidationResponse' } } },
           },
           '404': { description: 'Validation record not found' },
+        },
+      },
+    },
+    '/api/v1/audit/run': {
+      post: {
+        operationId: 'runVisibilityCompilerAudit',
+        tags: ['Visibility Compiler'],
+        summary: 'Run a two-phase visibility compiler audit',
+        security: [{ apiKeyAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/VisibilityCompilerAuditRunRequest' },
+              examples: {
+                default: {
+                  summary: 'Audit run request',
+                  value: {
+                    url: 'https://example.com/docs/ai-visibility',
+                    target_queries: [
+                      'what is ai visibility',
+                      'how to improve citation readiness',
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Visibility compiler audit completed and persisted',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/VisibilityCompilerAuditRunResponse' },
+                examples: {
+                  default: {
+                    summary: 'Audit run response',
+                    value: {
+                      success: true,
+                      data: {
+                        id: 'b2a6714f-2a69-4e53-8fca-6a9561024b04',
+                        created_at: '2026-04-30T14:10:51.210Z',
+                        report: {
+                          schema_version: 'visibility_compiler_v1',
+                          run_id: '8f74ec2a-d3c2-4f9f-9fd2-3a9bb4f4934e',
+                          url: 'https://example.com/docs/ai-visibility',
+                          target_queries: ['what is ai visibility'],
+                          status: 'ready',
+                          sonar_compliance_score: 78,
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': { description: 'Invalid URL or missing required fields' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '403': { $ref: '#/components/responses/InsufficientScope' },
+        },
+      },
+    },
+    '/api/v1/audit/results/{id}': {
+      get: {
+        operationId: 'getVisibilityCompilerAuditResult',
+        tags: ['Visibility Compiler'],
+        summary: 'Fetch visibility compiler audit results by ID',
+        security: [{ apiKeyAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' }, description: 'Visibility compiler audit ID' },
+        ],
+        responses: {
+          '200': {
+            description: 'Visibility compiler result payload',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/VisibilityCompilerAuditResultResponse' },
+                examples: {
+                  default: {
+                    summary: 'Audit result response',
+                    value: {
+                      success: true,
+                      data: {
+                        id: 'b2a6714f-2a69-4e53-8fca-6a9561024b04',
+                        created_at: '2026-04-30T14:10:51.210Z',
+                        sonar_compliance_score: 78,
+                        json_ld_diagnostics: {
+                          has_json_ld: true,
+                          json_ld_count: 2,
+                          structural_gate_status: 'ready',
+                        },
+                        brag_findings: [
+                          {
+                            brag_id: 'ev_91f2a17d0d8c',
+                            diagnostic: 'SemanticChunkMismatch',
+                            evidence_excerpt: 'No extractable passage mapped for query: how to improve citation readiness',
+                            impact_score: 0.72,
+                            fix_path: {
+                              action: 'Add direct answer block under matching H2.',
+                              expected_gain: 14,
+                              technical_code: '## how to improve citation readiness',
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '403': { $ref: '#/components/responses/InsufficientScope' },
+          '404': { description: 'Visibility compiler audit not found' },
+        },
+      },
+    },
+    '/api/v1/remediate/fixpack': {
+      post: {
+        operationId: 'createVisibilityCompilerFixpack',
+        tags: ['Visibility Compiler'],
+        summary: 'Generate executable fixpack payloads from BRAG findings',
+        security: [{ apiKeyAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/VisibilityCompilerFixpackRequest' },
+              examples: {
+                default: {
+                  summary: 'Fixpack request',
+                  value: {
+                    audit_id: 'b2a6714f-2a69-4e53-8fca-6a9561024b04',
+                    issue_list: [
+                      {
+                        brag_id: 'ev_91f2a17d0d8c',
+                        diagnostic: 'SemanticChunkMismatch',
+                        action: 'Add direct answer block under matching H2.',
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Fixpack generated successfully',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/VisibilityCompilerFixpackResponse' },
+                examples: {
+                  default: {
+                    summary: 'Fixpack response',
+                    value: {
+                      success: true,
+                      data: {
+                        audit_id: 'b2a6714f-2a69-4e53-8fca-6a9561024b04',
+                        fixpack_version: 'fixpack_v1',
+                        executable_payloads: [
+                          {
+                            brag_id: 'ev_91f2a17d0d8c',
+                            json_ld_patch: {
+                              '@context': 'https://schema.org',
+                              '@type': 'WebPage',
+                            },
+                            html_markdown_refactor: {
+                              selector: 'main',
+                              operation: 'append',
+                              content: '## Remediation for SemanticChunkMismatch',
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': { description: 'Invalid request body' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '403': { $ref: '#/components/responses/InsufficientScope' },
+          '404': { description: 'Visibility compiler audit not found' },
+        },
+      },
+    },
+    '/api/v1/monitor/track-velocity': {
+      post: {
+        operationId: 'trackCitationVelocity',
+        tags: ['Visibility Compiler'],
+        summary: 'Track citation velocity for a domain across a query set',
+        security: [{ apiKeyAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/VisibilityCompilerVelocityTrackRequest' },
+              examples: {
+                default: {
+                  summary: 'Velocity tracking request',
+                  value: {
+                    domain: 'example.com',
+                    query_set: [
+                      'what is ai visibility',
+                      'best ai citation readiness tools',
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Citation velocity trend output',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/VisibilityCompilerVelocityTrackResponse' },
+                examples: {
+                  default: {
+                    summary: 'Velocity tracking response',
+                    value: {
+                      success: true,
+                      data: {
+                        velocity_trend: {
+                          domain: 'example.com',
+                          total_queries: 2,
+                          cited_queries: 1,
+                          citation_rate: 50,
+                          trend_points: [
+                            {
+                              query: 'what is ai visibility',
+                              cited: true,
+                              rank: 2,
+                              excerpt: 'AiVIS evidence and citation-readiness reference block...',
+                            },
+                          ],
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': { description: 'Invalid request body' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '403': { $ref: '#/components/responses/InsufficientScope' },
         },
       },
     },
@@ -522,6 +775,187 @@ const OPENAPI_SPEC = {
                 },
               },
               created_at: { type: 'string', format: 'date-time' },
+            },
+          },
+        },
+      },
+      VisibilityCompilerAuditRunRequest: {
+        type: 'object',
+        required: ['url', 'target_queries'],
+        properties: {
+          url: { type: 'string', format: 'uri' },
+          target_queries: {
+            type: 'array',
+            minItems: 1,
+            items: { type: 'string' },
+          },
+        },
+      },
+      VisibilityCompilerReport: {
+        type: 'object',
+        properties: {
+          schema_version: { type: 'string', enum: ['visibility_compiler_v1'] },
+          run_id: { type: 'string', format: 'uuid' },
+          url: { type: 'string', format: 'uri' },
+          target_queries: { type: 'array', items: { type: 'string' } },
+          status: { type: 'string', enum: ['ready', 'fail_structural'] },
+          sonar_compliance_score: { type: 'number' },
+          inference: { type: 'object', additionalProperties: true },
+          training: { type: 'object', additionalProperties: true },
+          findings: {
+            type: 'array',
+            items: { $ref: '#/components/schemas/VisibilityCompilerBragFinding' },
+          },
+        },
+      },
+      VisibilityCompilerBragFinding: {
+        type: 'object',
+        properties: {
+          brag_id: { type: 'string' },
+          diagnostic: { type: 'string' },
+          evidence_excerpt: { type: 'string' },
+          impact_score: { type: 'number' },
+          fix_path: {
+            type: 'object',
+            properties: {
+              action: { type: 'string' },
+              expected_gain: { type: 'number' },
+              technical_code: { type: 'string' },
+            },
+          },
+        },
+      },
+      VisibilityCompilerAuditRunResponse: {
+        type: 'object',
+        properties: {
+          success: { type: 'boolean' },
+          data: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', format: 'uuid' },
+              created_at: { type: 'string', format: 'date-time' },
+              report: { $ref: '#/components/schemas/VisibilityCompilerReport' },
+            },
+          },
+        },
+      },
+      VisibilityCompilerJsonLdDiagnostics: {
+        type: 'object',
+        properties: {
+          has_json_ld: { type: 'boolean' },
+          json_ld_count: { type: 'integer' },
+          structural_gate_status: { type: 'string' },
+        },
+      },
+      VisibilityCompilerAuditResultResponse: {
+        type: 'object',
+        properties: {
+          success: { type: 'boolean' },
+          data: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', format: 'uuid' },
+              created_at: { type: 'string', format: 'date-time' },
+              sonar_compliance_score: { type: 'number' },
+              json_ld_diagnostics: {
+                $ref: '#/components/schemas/VisibilityCompilerJsonLdDiagnostics',
+              },
+              brag_findings: {
+                type: 'array',
+                items: { $ref: '#/components/schemas/VisibilityCompilerBragFinding' },
+              },
+              report: { $ref: '#/components/schemas/VisibilityCompilerReport' },
+            },
+          },
+        },
+      },
+      VisibilityCompilerFixpackRequest: {
+        type: 'object',
+        required: ['audit_id'],
+        properties: {
+          audit_id: { type: 'string', format: 'uuid' },
+          issue_list: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                brag_id: { type: 'string' },
+                diagnostic: { type: 'string' },
+                evidence_excerpt: { type: 'string' },
+                action: { type: 'string' },
+              },
+            },
+          },
+        },
+      },
+      VisibilityCompilerFixpackResponse: {
+        type: 'object',
+        properties: {
+          success: { type: 'boolean' },
+          data: {
+            type: 'object',
+            properties: {
+              audit_id: { type: 'string', format: 'uuid' },
+              fixpack_version: { type: 'string', enum: ['fixpack_v1'] },
+              executable_payloads: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    brag_id: { type: 'string' },
+                    json_ld_patch: { type: 'object', additionalProperties: true },
+                    html_markdown_refactor: {
+                      type: 'object',
+                      properties: {
+                        selector: { type: 'string' },
+                        operation: { type: 'string' },
+                        content: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      VisibilityCompilerVelocityTrackRequest: {
+        type: 'object',
+        required: ['domain', 'query_set'],
+        properties: {
+          domain: { type: 'string' },
+          query_set: { type: 'array', minItems: 1, items: { type: 'string' } },
+        },
+      },
+      VisibilityCompilerVelocityTrendPoint: {
+        type: 'object',
+        properties: {
+          query: { type: 'string' },
+          cited: { type: 'boolean' },
+          rank: { type: 'integer', nullable: true },
+          excerpt: { type: 'string' },
+        },
+      },
+      VisibilityCompilerVelocityTrackResponse: {
+        type: 'object',
+        properties: {
+          success: { type: 'boolean' },
+          data: {
+            type: 'object',
+            properties: {
+              velocity_trend: {
+                type: 'object',
+                properties: {
+                  domain: { type: 'string' },
+                  total_queries: { type: 'integer' },
+                  cited_queries: { type: 'integer' },
+                  citation_rate: { type: 'number' },
+                  trend_points: {
+                    type: 'array',
+                    items: { $ref: '#/components/schemas/VisibilityCompilerVelocityTrendPoint' },
+                  },
+                },
+              },
             },
           },
         },

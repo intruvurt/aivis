@@ -14,154 +14,69 @@
   --font-body: 'JetBrains Mono', monospace;
   --font-mono: 'JetBrains Mono', monospace;
 
-  --bg: #080c0a;
-  --bg-elevated: #0d1210;
-  --bg-panel: #111814;
-  --bg-panel-strong: #151d18;
-  --border: #1e2b24;
-  --border-bright: #2d4038;
-  --text: #e8f0ea;
-  --text-dim: #8aa293;
-  --text-muted: #5c7565;
-  --signal: #22ff6e;
-  --signal-dim: #0d6b2f;
-  --signal-glow: rgba(34, 255, 110, 0.14);
-  --amber: #ffb830;
-  --amber-dim: rgba(255, 184, 48, 0.16);
-  --red: #ff5757;
-  --red-dim: rgba(255, 87, 87, 0.14);
+  /* ── Base surfaces — warm neutral dark (no green tint) ── */
+  --bg: #0d0d0f;
+  --bg-elevated: #141417;
+  --bg-panel: #1a1a1e;
+  --bg-panel-strong: #1e1e23;
+  --border: #221e18;
+  --border-bright: #2e2415;
+
+  /* ── Typography — warm white, no green cast ── */
+  --text: #f0ede8;
+  --text-dim: #8a8790;
+  --text-muted: #4a4852;
+
+  /* ── Primary accent: amber/gold replaces lime green ── */
+  --signal: #c8a96e;
+  --signal-dim: #7a5f2a;
+  --signal-glow: rgba(200, 169, 110, 0.14);
+
+  /* ── Secondary accents ── */
+  --amber: #e8b84b;
+  --amber-dim: rgba(232, 184, 75, 0.16);
+  --red: #e05555;
+  --red-dim: rgba(224, 85, 85, 0.14);
   --blue: #4db8ff;
   --purple: #a78bfa;
 
-  /* legacy aliases kept for existing components */
-  --bg-pitch: 8 12 10;
-  --bg-card: 13 18 16;
-  --matte-silver: 232 240 234;
-  --glass-stroke: 45 64 56;
+  /* ── Legacy aliases — now point to amber ── */
+  --bg-pitch: 13 13 15;
+  --bg-card: 20 20 23;
+  --matte-silver: 240 237 232;
+  --glass-stroke: 46 36 21;
   --neon-cyan: var(--signal);
   --neon-amber: var(--amber);
   --neon-red: var(--red);
   --accent-gold: var(--signal);
-  --panel-glow: rgba(34, 255, 110, 0.18);
+  --panel-glow: rgba(200, 169, 110, 0.18);
 
   --app-radius: 18px;
 
+  /* ── Shell background — amber radial instead of green ── */
   --shell-bg:
-    radial-gradient(circle at top left, rgba(34, 255, 110, 0.08), transparent 24%),
-    radial-gradient(circle at top right, rgba(255, 184, 48, 0.06), transparent 20%),
-    linear-gradient(180deg, #080c0a 0%, #0b100d 48%, #070a08 100%);
-  --shell-grid-line: rgba(30, 43, 36, 0.55);
+    radial-gradient(circle at top left, rgba(200, 169, 110, 0.08), transparent 24%),
+    radial-gradient(circle at top right, rgba(232, 184, 75, 0.06), transparent 20%),
+    linear-gradient(180deg, #0d0d0f 0%, #101010 48%, #0b0b0d 100%);
+  --shell-grid-line: rgba(46, 36, 21, 0.55);
   --shell-grid-opacity: 0.34;
   --shell-scanline-opacity: 0.32;
 }
 
-/* ─── Monochrome runtime hardening (platform-wide) ─────────────────────── */
-.aivis-theme-shell,
-.aurora-shell {
-  --bg: #ffffff !important;
-  --bg-elevated: #ffffff !important;
-  --bg-panel: #ffffff !important;
-  --bg-panel-strong: #ffffff !important;
-  --border: #000000 !important;
-  --border-bright: #000000 !important;
-  --text: #000000 !important;
-  --text-dim: #111111 !important;
-  --text-muted: #222222 !important;
-  --signal: #000000 !important;
-  --signal-dim: #000000 !important;
-  --signal-glow: rgba(0, 0, 0, 0.08) !important;
-  --amber: #000000 !important;
-  --amber-dim: rgba(0, 0, 0, 0.06) !important;
-  --red: #000000 !important;
-  --red-dim: rgba(0, 0, 0, 0.08) !important;
-  --blue: #000000 !important;
-  --purple: #000000 !important;
-  --shell-bg: #ffffff !important;
-  --shell-grid-line: rgba(0, 0, 0, 0.08) !important;
-}
-
-html,
-body {
-  background: #ffffff !important;
-  color: #000000 !important;
-}
-
-.aivis-theme-shell .text-white,
-.aivis-theme-shell .text-white\/90,
-.aivis-theme-shell .text-white\/85,
-.aivis-theme-shell .text-white\/80,
-.aivis-theme-shell .text-white\/75,
-.aivis-theme-shell .text-white\/72,
-.aivis-theme-shell .text-white\/70,
-.aivis-theme-shell .text-white\/68,
-.aivis-theme-shell .text-white\/65,
-.aivis-theme-shell .text-white\/60,
-.aivis-theme-shell .text-white\/55,
-.aivis-theme-shell .text-white\/50,
-.aivis-theme-shell .text-white\/45,
-.aivis-theme-shell .text-white\/40,
-.aivis-theme-shell .text-slate-500,
-.aivis-theme-shell .text-slate-400,
-.aivis-theme-shell .text-slate-300,
-.aivis-theme-shell .text-slate-200 {
-  color: #000000 !important;
-}
-
-.aivis-theme-shell .border-white\/6,
-.aivis-theme-shell .border-white\/8,
-.aivis-theme-shell .border-white\/10,
-.aivis-theme-shell .border-white\/12,
-.aivis-theme-shell .border-white\/15,
-.aivis-theme-shell .border-white\/20,
-.aivis-theme-shell .border-slate-600,
-.aivis-theme-shell .border-slate-700,
-.aivis-theme-shell .border-slate-800,
-.aivis-theme-shell .border-slate-900 {
-  border-color: #000000 !important;
-}
-
-.aivis-theme-shell .bg-black\/25,
-.aivis-theme-shell .bg-black\/40,
-.aivis-theme-shell .bg-black\/50,
-.aivis-theme-shell .bg-black\/60,
-.aivis-theme-shell .bg-slate-900,
-.aivis-theme-shell .bg-slate-950,
-.aivis-theme-shell .bg-charcoal,
-.aivis-theme-shell .bg-charcoal-deep,
-.aivis-theme-shell .bg-charcoal-light,
-.aivis-theme-shell .bg-white\/5,
-.aivis-theme-shell .bg-white\/8,
-.aivis-theme-shell .bg-white\/10 {
-  background: #ffffff !important;
-}
-
-.aivis-theme-shell .from-charcoal,
-.aivis-theme-shell .from-charcoal-deep,
-.aivis-theme-shell .from-slate-950,
-.aivis-theme-shell .via-charcoal,
-.aivis-theme-shell .via-charcoal-deep,
-.aivis-theme-shell .via-slate-900,
-.aivis-theme-shell .to-charcoal,
-.aivis-theme-shell .to-charcoal-deep,
-.aivis-theme-shell .to-slate-950 {
-  --tw-gradient-from: #ffffff var(--tw-gradient-from-position) !important;
-  --tw-gradient-via: #ffffff var(--tw-gradient-via-position) !important;
-  --tw-gradient-to: #ffffff var(--tw-gradient-to-position) !important;
-}
-
 /* ─── Global sidebar hierarchy styling ──────────────────────────────────── */
 .aurora-sidebar-section--alerts .aurora-sidebar-heading {
-  color: #ff9a9a;
+  color: #e08080;
 }
 
 .aurora-sidebar-section--alerts .aurora-sidebar-link.is-active {
-  background: linear-gradient(135deg, rgba(255, 87, 87, 0.16), rgba(255, 126, 89, 0.12));
-  border-color: rgba(255, 87, 87, 0.36);
+  background: linear-gradient(135deg, rgba(224, 85, 85, 0.16), rgba(224, 126, 89, 0.12));
+  border-color: rgba(224, 85, 85, 0.36);
 }
 
+/* Evidence / registry headings — warm stone instead of green-tinted */
 .aurora-sidebar-section--evidence .aurora-sidebar-heading,
 .aurora-sidebar-section--registry .aurora-sidebar-heading {
-  color: #9fb6aa;
+  color: #a09080;
 }
 
 .aurora-sidebar-heading--utilities {
@@ -183,19 +98,22 @@ html.light .aurora-sidebar-heading--utilities {
   border-top-color: rgba(203, 213, 225, 0.95);
 }
 
+/* ─── Light theme shell ─────────────────────────────────────────────────── */
 .aivis-theme-shell.shell-light {
-  --bg: #f6f8f7;
+  --bg: #f8f6f2;
   --bg-elevated: #ffffff;
-  --bg-panel: #fdfefe;
+  --bg-panel: #fdfbf8;
   --bg-panel-strong: #ffffff;
-  --border: #d5e1dc;
-  --border-bright: #bfd0c8;
-  --text: #132019;
-  --text-dim: #3d5b4f;
-  --text-muted: #6b857a;
-  --signal: #0f9f43;
-  --signal-dim: #0a7c34;
-  --signal-glow: rgba(15, 159, 67, 0.12);
+  --border: #e2d9cc;
+  --border-bright: #cdc0aa;
+  --text: #1a140a;
+  --text-dim: #5a4e3a;
+  --text-muted: #8a7a62;
+
+  /* Amber is darker/richer in light mode for contrast */
+  --signal: #9c7630;
+  --signal-dim: #7a5c22;
+  --signal-glow: rgba(156, 118, 48, 0.12);
   --amber: #b07507;
   --amber-dim: rgba(176, 117, 7, 0.12);
   --red: #b3261e;
@@ -204,20 +122,21 @@ html.light .aurora-sidebar-heading--utilities {
   --purple: #6d28d9;
 
   --shell-bg:
-    radial-gradient(circle at top left, rgba(15, 159, 67, 0.08), transparent 26%),
+    radial-gradient(circle at top left, rgba(156, 118, 48, 0.08), transparent 26%),
     radial-gradient(circle at top right, rgba(176, 117, 7, 0.06), transparent 24%),
-    linear-gradient(180deg, #fbfcfb 0%, #f1f6f3 46%, #edf3ef 100%);
-  --shell-grid-line: rgba(191, 208, 200, 0.75);
+    linear-gradient(180deg, #fdfaf5 0%, #f5f1ea 46%, #edeae2 100%);
+  --shell-grid-line: rgba(205, 192, 170, 0.75);
   --shell-grid-opacity: 0.28;
   --shell-scanline-opacity: 0.14;
 }
 
+/* ─── Dark theme shell ──────────────────────────────────────────────────── */
 .aivis-theme-shell.shell-dark {
   --shell-bg:
-    radial-gradient(circle at top left, rgba(34, 255, 110, 0.08), transparent 24%),
-    radial-gradient(circle at top right, rgba(255, 184, 48, 0.06), transparent 20%),
-    linear-gradient(180deg, #080c0a 0%, #0b100d 48%, #070a08 100%);
-  --shell-grid-line: rgba(30, 43, 36, 0.55);
+    radial-gradient(circle at top left, rgba(200, 169, 110, 0.08), transparent 24%),
+    radial-gradient(circle at top right, rgba(232, 184, 75, 0.06), transparent 20%),
+    linear-gradient(180deg, #0d0d0f 0%, #101010 48%, #0b0b0d 100%);
+  --shell-grid-line: rgba(46, 36, 21, 0.55);
   --shell-grid-opacity: 0.34;
   --shell-scanline-opacity: 0.32;
 }
@@ -232,49 +151,47 @@ html.light .aurora-sidebar-heading--utilities {
 
   html.light {
     background:
-      radial-gradient(circle at top left, rgba(15, 159, 67, 0.08), transparent 26%),
+      radial-gradient(circle at top left, rgba(156, 118, 48, 0.08), transparent 26%),
       radial-gradient(circle at top right, rgba(176, 117, 7, 0.06), transparent 24%),
-      linear-gradient(180deg, #fbfcfb 0%, #f4f7f5 50%, #eef3ef 100%);
+      linear-gradient(180deg, #fdfaf5 0%, #f5f1ea 50%, #edeae2 100%);
   }
 
-  /* ─── Light Theme: Global Card & Surface Overrides ───────────────────────
-   * Converts hardcoded charcoal dark-surface utilities to their light-theme
-   * equivalents without touching individual .tsx files. Shadows provide the
-   * same visual elevation that dark cards achieve via their dark fill.
-   * ─────────────────────────────────────────────────────────────────────── */
+  /* ─── Light Theme: Global Card & Surface Overrides ─────────────────────── */
   html.light .bg-charcoal {
     background-color: #ffffff !important;
   }
   html.light .bg-charcoal-light {
-    background-color: #f4f6f8 !important;
+    background-color: #f6f3ee !important;
   }
   html.light .bg-charcoal-deep {
-    background-color: #edf0f3 !important;
+    background-color: #ede9e1 !important;
   }
   html.light .bg-charcoal-solid {
-    background-color: #e4e8ed !important;
+    background-color: #e4e0d6 !important;
   }
 
-  /* Component-level card overrides */
   html.light .cyber-card,
   html.light .aivis-panel {
-    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
-    border-color: rgba(203, 213, 225, 0.85) !important;
+    background: linear-gradient(180deg, #ffffff 0%, #faf8f4 100%) !important;
+    border-color: rgba(205, 192, 170, 0.85) !important;
     box-shadow:
       0 2px 8px rgba(0, 0, 0, 0.06),
       0 1px 3px rgba(0, 0, 0, 0.04) !important;
   }
+
   html.light .cyber-card:hover {
-    border-color: rgba(15, 159, 67, 0.4) !important;
+    /* Amber glow instead of green on hover */
+    border-color: rgba(156, 118, 48, 0.4) !important;
     box-shadow:
-      0 4px 20px rgba(15, 159, 67, 0.09),
+      0 4px 20px rgba(156, 118, 48, 0.09),
       0 2px 6px rgba(0, 0, 0, 0.06) !important;
   }
+
   html.light .aivis-panel::before {
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(15, 159, 67, 0.25),
+      rgba(156, 118, 48, 0.25),
       transparent
     ) !important;
   }
@@ -285,11 +202,10 @@ html.light .aurora-sidebar-heading--utilities {
   html.light .border-white\/14,
   html.light .border-white\/15,
   html.light .border-white\/20 {
-    border-color: rgba(203, 213, 225, 0.85) !important;
+    border-color: rgba(205, 192, 170, 0.85) !important;
   }
 
   /* ─── Light Theme: Text overrides ─── */
-  /* White text variants → slate equivalents for legibility */
   html.light .text-white {
     color: #0f172a !important;
   }
@@ -310,9 +226,6 @@ html.light .aurora-sidebar-heading--utilities {
     color: #64748b !important;
   }
 
-  /* ─── Light Theme: Background/text combos on panels ─── */
-  /* Panels that use black-tinted transparency look dark on dark background
-   * but need to be inverted on light */
   html.light .bg-black\/40,
   html.light .bg-black\/50,
   html.light .bg-black\/60 {
@@ -324,7 +237,7 @@ html.light .aurora-sidebar-heading--utilities {
     background-color: rgba(15, 23, 42, 0.04) !important;
   }
 
-  /* Evidence Registry page: force full light-theme palette on legacy dark surfaces */
+  /* Evidence Registry page */
   html.light .evidence-registry-page--light .bg-slate-950,
   html.light .evidence-registry-page--light .bg-slate-950\/60,
   html.light .evidence-registry-page--light .bg-slate-900,
@@ -337,7 +250,7 @@ html.light .aurora-sidebar-heading--utilities {
   html.light .evidence-registry-page--light .border-slate-700\/60,
   html.light .evidence-registry-page--light .border-slate-800,
   html.light .evidence-registry-page--light .border-slate-600 {
-    border-color: rgba(203, 213, 225, 0.9) !important;
+    border-color: rgba(205, 192, 170, 0.9) !important;
   }
   html.light .evidence-registry-page--light .text-white {
     color: #0f172a !important;
@@ -357,11 +270,11 @@ html.light .aurora-sidebar-heading--utilities {
   html.light .evidence-registry-page--light .via-slate-900,
   html.light .evidence-registry-page--light .to-slate-950 {
     --tw-gradient-from: #ffffff var(--tw-gradient-from-position) !important;
-    --tw-gradient-via: #f8fafc var(--tw-gradient-via-position) !important;
-    --tw-gradient-to: #eef2f7 var(--tw-gradient-to-position) !important;
+    --tw-gradient-via: #faf8f4 var(--tw-gradient-via-position) !important;
+    --tw-gradient-to: #f0ece3 var(--tw-gradient-to-position) !important;
   }
 
-  /* Dark-first app pages: normalize surfaces and typography in light mode */
+  /* Dark-first app pages */
   html.light .visibility-intelligence-page--light .bg-slate-950,
   html.light .visibility-intelligence-page--light .bg-slate-900,
   html.light .prompt-intelligence-page--light .bg-slate-950,
@@ -392,7 +305,7 @@ html.light .aurora-sidebar-heading--utilities {
   html.light .visibility-intelligence-page--light .border-white\/12,
   html.light .visibility-intelligence-page--light .border-white\/15,
   html.light .visibility-intelligence-page--light .border-white\/20 {
-    border-color: rgba(203, 213, 225, 0.9) !important;
+    border-color: rgba(205, 192, 170, 0.9) !important;
   }
   html.light .visibility-intelligence-page--light .text-white,
   html.light .prompt-intelligence-page--light .text-white,
@@ -451,8 +364,8 @@ html.light .aurora-sidebar-heading--utilities {
   html.light .citations-page--light .via-charcoal,
   html.light .citations-page--light .to-charcoal-deep {
     --tw-gradient-from: #ffffff var(--tw-gradient-from-position) !important;
-    --tw-gradient-via: #f8fafc var(--tw-gradient-via-position) !important;
-    --tw-gradient-to: #eef2f7 var(--tw-gradient-to-position) !important;
+    --tw-gradient-via: #faf8f4 var(--tw-gradient-via-position) !important;
+    --tw-gradient-to: #f0ece3 var(--tw-gradient-to-position) !important;
   }
 
   /* Generic persistent hardening for dark-first pages wrapped by ThemeScope/AppPageFrame */
@@ -484,7 +397,7 @@ html.light .aurora-sidebar-heading--utilities {
   html.light .theme-scope--light .border-slate-800,
   html.light .theme-scope--light .border-\[\#f4b860\]\/12,
   html.light .theme-scope--light .border-\[\#f4b860\]\/15 {
-    border-color: rgba(203, 213, 225, 0.9) !important;
+    border-color: rgba(205, 192, 170, 0.9) !important;
   }
   html.light .theme-scope--light .text-white {
     color: #0f172a !important;
@@ -518,15 +431,16 @@ html.light .aurora-sidebar-heading--utilities {
   html.light .theme-scope--light .to-charcoal,
   html.light .theme-scope--light .to-charcoal-deep {
     --tw-gradient-from: #ffffff var(--tw-gradient-from-position) !important;
-    --tw-gradient-via: #f8fafc var(--tw-gradient-via-position) !important;
-    --tw-gradient-to: #eef2f7 var(--tw-gradient-to-position) !important;
+    --tw-gradient-via: #faf8f4 var(--tw-gradient-via-position) !important;
+    --tw-gradient-to: #f0ece3 var(--tw-gradient-to-position) !important;
   }
 
+  /* Dark mode background — amber radial, no green */
   html.dark {
     background:
-      radial-gradient(circle at top left, rgba(34, 255, 110, 0.14), transparent 26%),
-      radial-gradient(circle at top right, rgba(255, 184, 48, 0.08), transparent 24%),
-      linear-gradient(180deg, #080c0a 0%, #0b100d 46%, #070a08 100%);
+      radial-gradient(circle at top left, rgba(200, 169, 110, 0.14), transparent 26%),
+      radial-gradient(circle at top right, rgba(232, 184, 75, 0.08), transparent 24%),
+      linear-gradient(180deg, #0d0d0f 0%, #101010 46%, #0b0b0d 100%);
   }
 
   body {
@@ -546,10 +460,10 @@ html.light .aurora-sidebar-heading--utilities {
 
   input::placeholder,
   textarea::placeholder {
-    color: rgba(138, 162, 147, 0.65);
+    /* Warm muted placeholder — no green cast */
+    color: rgba(138, 130, 115, 0.65);
   }
 
-  /* Keep text legible in explicitly light/white form fields. */
   input.bg-white,
   textarea.bg-white,
   select.bg-white,
@@ -607,7 +521,7 @@ html.light .aurora-sidebar-heading--utilities {
     caret-color: var(--text);
   }
 
-  /* ── input-field utility ── */
+  /* ── input-field utility — amber focus ring ── */
   .input-field {
     display: block;
     width: 100%;
@@ -622,12 +536,12 @@ html.light .aurora-sidebar-heading--utilities {
   }
 
   .input-field::placeholder {
-    color: rgba(138, 162, 147, 0.65);
+    color: rgba(138, 130, 115, 0.65);
   }
 
   .input-field:focus {
     border-color: var(--signal);
-    box-shadow: 0 0 0 2px rgba(34, 255, 110, 0.1);
+    box-shadow: 0 0 0 2px rgba(200, 169, 110, 0.12);
   }
 
   h1,
@@ -647,7 +561,7 @@ html.light .aurora-sidebar-heading--utilities {
     font-family: var(--font-mono);
   }
 
-  /* ── Industrial Scrollbar ── */
+  /* ── Industrial Scrollbar — warm amber thumb ── */
   ::-webkit-scrollbar {
     width: 4px;
   }
@@ -655,7 +569,7 @@ html.light .aurora-sidebar-heading--utilities {
     background: var(--bg);
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(45, 64, 56, 0.9);
+    background: rgba(46, 36, 21, 0.9);
     transition: background 0.2s;
   }
   ::-webkit-scrollbar-thumb:hover {
@@ -664,10 +578,10 @@ html.light .aurora-sidebar-heading--utilities {
 }
 
 @layer components {
-  /* ── The "Napster" Card ── */
+  /* ── The "Napster" Card — amber hover glow ── */
   .cyber-card {
-    background: linear-gradient(180deg, rgba(13, 18, 16, 0.96) 0%, rgba(10, 15, 12, 0.98) 100%);
-    border: 1px solid rgba(45, 64, 56, 0.9);
+    background: linear-gradient(180deg, rgba(20, 20, 23, 0.96) 0%, rgba(15, 15, 18, 0.98) 100%);
+    border: 1px solid rgba(46, 36, 21, 0.9);
     box-shadow: 0 24px 50px rgba(0, 0, 0, 0.34);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
@@ -681,26 +595,26 @@ html.light .aurora-sidebar-heading--utilities {
     box-shadow: 0 28px 70px var(--panel-glow);
   }
 
-  /* ── Interactive Silver Buttons ── */
+  /* ── Interactive Amber Buttons ── */
   .btn-silver {
     font-weight: 700;
     letter-spacing: 0.08em;
     padding: 0.5rem 1.5rem;
     font-family: var(--font-header);
-    background: linear-gradient(135deg, rgba(34, 255, 110, 0.14), rgba(13, 107, 47, 0.32));
+    background: linear-gradient(135deg, rgba(200, 169, 110, 0.14), rgba(122, 95, 42, 0.32));
     color: var(--signal);
-    border: 1px solid rgba(34, 255, 110, 0.28);
+    border: 1px solid rgba(200, 169, 110, 0.28);
     border-radius: 999px;
     transition: 0.2s;
   }
 
   .btn-silver:hover {
-    background: linear-gradient(135deg, rgba(34, 255, 110, 0.22), rgba(255, 184, 48, 0.18));
-    box-shadow: 0 0 20px rgba(34, 255, 110, 0.22);
+    background: linear-gradient(135deg, rgba(200, 169, 110, 0.22), rgba(232, 184, 75, 0.18));
+    box-shadow: 0 0 20px rgba(200, 169, 110, 0.22);
     transform: scale(1.05);
   }
 
-  /* ── Neon Indicators ── */
+  /* ── Amber Status Indicator ── */
   .status-glow {
     width: 8px;
     height: 8px;
@@ -713,8 +627,8 @@ html.light .aurora-sidebar-heading--utilities {
 
   /* ── Input Overhaul ── */
   .cyber-field {
-    background: rgba(17, 24, 20, 0.88);
-    border: 1px solid rgba(45, 64, 56, 0.88);
+    background: rgba(20, 20, 23, 0.88);
+    border: 1px solid rgba(46, 36, 21, 0.88);
     color: var(--text);
     padding: 0.75rem;
     outline: none;
@@ -727,34 +641,37 @@ html.light .aurora-sidebar-heading--utilities {
 
   .aivis-panel {
     position: relative;
-    background: linear-gradient(180deg, rgba(13, 18, 16, 0.96) 0%, rgba(10, 15, 12, 0.98) 100%);
-    border: 1px solid rgba(45, 64, 56, 0.9);
+    background: linear-gradient(180deg, rgba(20, 20, 23, 0.96) 0%, rgba(15, 15, 18, 0.98) 100%);
+    border: 1px solid rgba(46, 36, 21, 0.9);
     border-radius: 18px;
     box-shadow: 0 20px 44px rgba(0, 0, 0, 0.32);
   }
 
+  /* Top-edge shimmer — amber instead of green ── */
   .aivis-panel::before {
     content: '';
     position: absolute;
     inset: 0 0 auto 0;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(34, 255, 110, 0.4), transparent);
+    background: linear-gradient(90deg, transparent, rgba(200, 169, 110, 0.4), transparent);
     pointer-events: none;
   }
 }
 
 @layer utilities {
   .text-glow-silver {
-    text-shadow: 0 0 8px rgba(192, 192, 192, 0.5);
+    text-shadow: 0 0 8px rgba(200, 169, 110, 0.4);
   }
 
+  /* Grid lines — warm dark amber tint ── */
   .bg-mesh {
     background-image:
-      linear-gradient(rgba(45, 64, 56, 0.42) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(45, 64, 56, 0.42) 1px, transparent 1px);
+      linear-gradient(rgba(46, 36, 21, 0.42) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(46, 36, 21, 0.42) 1px, transparent 1px);
     background-size: 40px 40px;
   }
 
+  /* Scanline sweep — amber instead of green ── */
   .scanline {
     width: 100%;
     height: 100px;
@@ -762,7 +679,7 @@ html.light .aurora-sidebar-heading--utilities {
     background: linear-gradient(
       0deg,
       rgba(0, 0, 0, 0) 0%,
-      rgba(34, 255, 110, 0.06) 50%,
+      rgba(200, 169, 110, 0.06) 50%,
       rgba(0, 0, 0, 0) 100%
     );
     opacity: 0.1;
@@ -777,9 +694,9 @@ html.light .aurora-sidebar-heading--utilities {
   min-height: 100vh;
   color: var(--text);
   background:
-    radial-gradient(circle at top left, rgba(34, 255, 110, 0.08), transparent 24%),
-    radial-gradient(circle at top right, rgba(255, 184, 48, 0.06), transparent 20%),
-    linear-gradient(180deg, #080c0a 0%, #0b100d 48%, #070a08 100%);
+    radial-gradient(circle at top left, rgba(200, 169, 110, 0.08), transparent 24%),
+    radial-gradient(circle at top right, rgba(232, 184, 75, 0.06), transparent 20%),
+    linear-gradient(180deg, #0d0d0f 0%, #101010 48%, #0b0b0d 100%);
 }
 
 .aivis-theme-shell {
@@ -787,6 +704,7 @@ html.light .aurora-sidebar-heading--utilities {
   isolation: isolate;
 }
 
+/* Subtle warm grid overlay ── */
 .aivis-theme-shell::before {
   content: '';
   position: fixed;

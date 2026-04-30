@@ -475,7 +475,15 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
   }
 
   const facilitatorUrl = String(process.env.X402_FACILITATOR_URL || "https://facilitator.x402.org").trim();
-  const network = String(process.env.X402_NETWORK || "eip155:84532").trim();
+  type X402Network = `${string}:${string}`;
+  const defaultNetwork: X402Network = "eip155:84532";
+  const networkInput = String(process.env.X402_NETWORK || defaultNetwork).trim();
+  const network: X402Network = /^[^:\s]+:[^:\s]+$/.test(networkInput)
+    ? (networkInput as X402Network)
+    : defaultNetwork;
+  if (networkInput !== network) {
+    console.warn(`[x402] Invalid X402_NETWORK \"${networkInput}\"; falling back to ${defaultNetwork}`);
+  }
   const checkoutPrice = String(process.env.X402_PRICE_CHECKOUT || "$49.00").trim();
   const scanPackPrice = String(process.env.X402_PRICE_SCAN_PACK || "$19.00").trim();
 

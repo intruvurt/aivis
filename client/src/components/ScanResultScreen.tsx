@@ -283,24 +283,27 @@ function clampPercent(value: number): number {
 function buildVisibilityDiagnosisModel(result: AnalysisResponse): VisibilityDiagnosisModel {
   const extractionTokenLimit = 16000;
   const words = Number(result.content_analysis?.word_count || 0);
-  const extractionTokensUsed = Math.max(0, Math.min(extractionTokenLimit, Math.round(words * 1.35)));
+  const extractionTokensUsed = Math.max(
+    0,
+    Math.min(extractionTokenLimit, Math.round(words * 1.35))
+  );
   const aiReadability = (result.category_grades || []).find((g) =>
     g.label.toLowerCase().includes('ai readability')
   )?.score;
-  const signalPercent = clampPercent(typeof aiReadability === 'number' ? aiReadability : result.visibility_score || 0);
+  const signalPercent = clampPercent(
+    typeof aiReadability === 'number' ? aiReadability : result.visibility_score || 0
+  );
   const noisePercent = clampPercent(100 - signalPercent);
 
   const answerEvidence = result.answer_presence?.evidence || [];
   const evidenceQueries = Array.from(
-    new Set(
-      answerEvidence
-        .map((entry) => String(entry?.query || '').trim())
-        .filter(Boolean)
-    )
+    new Set(answerEvidence.map((entry) => String(entry?.query || '').trim()).filter(Boolean))
   );
 
   const topical = (result.topical_keywords || []).filter(Boolean);
-  const fallbackFanOut = topical.slice(0, 5).map((topic) => `How does ${topic} affect citation readiness?`);
+  const fallbackFanOut = topical
+    .slice(0, 5)
+    .map((topic) => `How does ${topic} affect citation readiness?`);
   const fanOutQueries = (evidenceQueries.length > 0 ? evidenceQueries : fallbackFanOut).slice(0, 5);
 
   const passageMappings: FanOutMapping[] = fanOutQueries
@@ -315,7 +318,9 @@ function buildVisibilityDiagnosisModel(result: AnalysisResponse): VisibilityDiag
       }
 
       const rec = (result.recommendations || []).find((r) =>
-        `${r.title} ${r.description}`.toLowerCase().includes(query.toLowerCase().split(' ').slice(0, 3).join(' '))
+        `${r.title} ${r.description}`
+          .toLowerCase()
+          .includes(query.toLowerCase().split(' ').slice(0, 3).join(' '))
       );
       if (rec) {
         return {
@@ -349,7 +354,12 @@ function buildVisibilityDiagnosisModel(result: AnalysisResponse): VisibilityDiag
     .join('\n')
     .slice(0, 2400);
 
-  const engines = result.ai_platform_scores || { chatgpt: 0, perplexity: 0, google_ai: 0, claude: 0 };
+  const engines = result.ai_platform_scores || {
+    chatgpt: 0,
+    perplexity: 0,
+    google_ai: 0,
+    claude: 0,
+  };
   const authoritySignalScore = clampPercent(
     (engines.chatgpt + engines.perplexity + engines.google_ai + engines.claude) / 4
   );
@@ -367,12 +377,15 @@ function buildVisibilityDiagnosisModel(result: AnalysisResponse): VisibilityDiag
   const graphEdges = graphTopics.map((topic) => ({ from: primaryBrand, to: topic }));
 
   const strategyLines = [
-    ...(missingPassages.slice(0, 2).map((query) =>
-      `Increase citation density by adding a direct Q&A block for: "${query}".`
-    )),
-    ...(graphTopics.slice(0, 2).map((topic) =>
-      `Build authority on "${topic}" through external references and source-attributed claims.`
-    )),
+    ...missingPassages
+      .slice(0, 2)
+      .map((query) => `Increase citation density by adding a direct Q&A block for: "${query}".`),
+    ...graphTopics
+      .slice(0, 2)
+      .map(
+        (topic) =>
+          `Build authority on "${topic}" through external references and source-attributed claims.`
+      ),
   ];
 
   return {
@@ -1773,48 +1786,70 @@ export default function ScanResultScreen({
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
-                      <p className="text-[10px] uppercase tracking-widest text-white/35">JS Dependency</p>
-                      <p className={`text-sm font-semibold mt-1 ${visibilityDiagnosis.inference.jsDependencyPass ? 'text-emerald-300' : 'text-red-300'}`}>
+                      <p className="text-[10px] uppercase tracking-widest text-white/35">
+                        JS Dependency
+                      </p>
+                      <p
+                        className={`text-sm font-semibold mt-1 ${visibilityDiagnosis.inference.jsDependencyPass ? 'text-emerald-300' : 'text-red-300'}`}
+                      >
                         {visibilityDiagnosis.inference.jsDependencyPass ? 'PASS' : 'FAIL'}
                       </p>
                     </div>
                     <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
-                      <p className="text-[10px] uppercase tracking-widest text-white/35">Extraction Capacity</p>
+                      <p className="text-[10px] uppercase tracking-widest text-white/35">
+                        Extraction Capacity
+                      </p>
                       <p className="text-sm font-semibold mt-1 text-white/80">
                         {visibilityDiagnosis.inference.extractionTokensUsed.toLocaleString()}/
                         {visibilityDiagnosis.inference.extractionTokenLimit.toLocaleString()}
                       </p>
                     </div>
                     <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
-                      <p className="text-[10px] uppercase tracking-widest text-white/35">Noise-to-Signal</p>
+                      <p className="text-[10px] uppercase tracking-widest text-white/35">
+                        Noise-to-Signal
+                      </p>
                       <p className="text-sm font-semibold mt-1 text-white/80">
-                        {visibilityDiagnosis.inference.noisePercent}% fluff • {visibilityDiagnosis.inference.signalPercent}% facts
+                        {visibilityDiagnosis.inference.noisePercent}% fluff •{' '}
+                        {visibilityDiagnosis.inference.signalPercent}% facts
                       </p>
                     </div>
                   </div>
 
                   <div className="rounded-lg border border-white/10 bg-white/[0.015] px-3 py-3 space-y-3">
-                    <p className="text-[10px] uppercase tracking-widest text-white/35">Fan-Out Simulation</p>
+                    <p className="text-[10px] uppercase tracking-widest text-white/35">
+                      Fan-Out Simulation
+                    </p>
                     <div className="space-y-2">
                       {visibilityDiagnosis.inference.fanOutQueries.length === 0 && (
-                        <p className="text-sm text-white/45">No fan-out query traces available yet.</p>
+                        <p className="text-sm text-white/45">
+                          No fan-out query traces available yet.
+                        </p>
                       )}
                       {visibilityDiagnosis.inference.fanOutQueries.map((query) => {
-                        const mapping = visibilityDiagnosis.inference.passageMappings.find((m) => m.query === query);
+                        const mapping = visibilityDiagnosis.inference.passageMappings.find(
+                          (m) => m.query === query
+                        );
                         return (
-                          <div key={query} className="rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-2">
+                          <div
+                            key={query}
+                            className="rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-2"
+                          >
                             <p className="text-xs font-semibold text-white/85">{query}</p>
                             {mapping ? (
                               <>
-                                <p className="text-xs text-emerald-300 mt-1">Mapped passage ({mapping.source})</p>
-                                <p className="text-xs text-white/60 mt-1 leading-relaxed">{mapping.snippet}</p>
+                                <p className="text-xs text-emerald-300 mt-1">
+                                  Mapped passage ({mapping.source})
+                                </p>
+                                <p className="text-xs text-white/60 mt-1 leading-relaxed">
+                                  {mapping.snippet}
+                                </p>
                               </>
                             ) : (
                               <>
                                 <p className="text-xs text-red-300 mt-1">Missing passage alert</p>
                                 <p className="text-xs text-white/60 mt-1 leading-relaxed">
-                                  Visibility Gap: no direct answer block found for this implied sub-query.
-                                  Add a Q&A section with a concise first-sentence answer.
+                                  Visibility Gap: no direct answer block found for this implied
+                                  sub-query. Add a Q&A section with a concise first-sentence answer.
                                 </p>
                               </>
                             )}
@@ -1842,7 +1877,9 @@ export default function ScanResultScreen({
               ) : (
                 <div className="space-y-4">
                   <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-3">
-                    <p className="text-[10px] uppercase tracking-widest text-white/35 mb-2">Entity Graph Status</p>
+                    <p className="text-[10px] uppercase tracking-widest text-white/35 mb-2">
+                      Entity Graph Status
+                    </p>
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                       {visibilityDiagnosis.training.graphNodes.map((node, index) => (
                         <React.Fragment key={node}>
@@ -1859,22 +1896,32 @@ export default function ScanResultScreen({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
-                      <p className="text-[10px] uppercase tracking-widest text-white/35">Authority Signal Tracker</p>
+                      <p className="text-[10px] uppercase tracking-widest text-white/35">
+                        Authority Signal Tracker
+                      </p>
                       <p className="text-sm font-semibold mt-1 text-white/80">
                         Training-Weight: {visibilityDiagnosis.training.authoritySignalScore}/100
                       </p>
                     </div>
                     <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
-                      <p className="text-[10px] uppercase tracking-widest text-white/35">Action Focus</p>
-                      <p className="text-sm font-semibold mt-1 text-amber-300">Build presence, not markup only</p>
+                      <p className="text-[10px] uppercase tracking-widest text-white/35">
+                        Action Focus
+                      </p>
+                      <p className="text-sm font-semibold mt-1 text-amber-300">
+                        Build presence, not markup only
+                      </p>
                     </div>
                   </div>
 
                   <div className="rounded-lg border border-white/10 bg-white/[0.015] px-3 py-3">
-                    <p className="text-[10px] uppercase tracking-widest text-white/35 mb-2">Training Fix Strategy</p>
+                    <p className="text-[10px] uppercase tracking-widest text-white/35 mb-2">
+                      Training Fix Strategy
+                    </p>
                     <div className="space-y-1.5">
                       {visibilityDiagnosis.training.strategyLines.length === 0 && (
-                        <p className="text-sm text-white/45">No strategic training fixes generated yet.</p>
+                        <p className="text-sm text-white/45">
+                          No strategic training fixes generated yet.
+                        </p>
                       )}
                       {visibilityDiagnosis.training.strategyLines.map((line, idx) => (
                         <p key={idx} className="text-xs text-white/65 leading-relaxed">
@@ -1902,15 +1949,21 @@ export default function ScanResultScreen({
               )}
 
               <div className="rounded-lg border border-white/10 bg-white/[0.015] px-3 py-3">
-                <p className="text-[10px] uppercase tracking-widest text-white/35 mb-2">Action Matrix</p>
+                <p className="text-[10px] uppercase tracking-widest text-white/35 mb-2">
+                  Action Matrix
+                </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
                   <div className="rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-2">
                     <p className="font-semibold text-white/80">Inference Tab · Developers/CTOs</p>
-                    <p className="text-white/55 mt-1">Is the site technically compatible with AI extraction and citation?</p>
+                    <p className="text-white/55 mt-1">
+                      Is the site technically compatible with AI extraction and citation?
+                    </p>
                   </div>
                   <div className="rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-2">
                     <p className="font-semibold text-white/80">Training Tab · CMOs/Strategists</p>
-                    <p className="text-white/55 mt-1">Is the brand known and trusted by AI for target topic clusters?</p>
+                    <p className="text-white/55 mt-1">
+                      Is the brand known and trusted by AI for target topic clusters?
+                    </p>
                   </div>
                 </div>
               </div>

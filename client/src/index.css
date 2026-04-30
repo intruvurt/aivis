@@ -108,6 +108,130 @@
       linear-gradient(180deg, #fbfcfb 0%, #f4f7f5 50%, #eef3ef 100%);
   }
 
+  /* ─── Light Theme: Global Card & Surface Overrides ───────────────────────
+   * Converts hardcoded charcoal dark-surface utilities to their light-theme
+   * equivalents without touching individual .tsx files. Shadows provide the
+   * same visual elevation that dark cards achieve via their dark fill.
+   * ─────────────────────────────────────────────────────────────────────── */
+  html.light .bg-charcoal {
+    background-color: #ffffff !important;
+  }
+  html.light .bg-charcoal-light {
+    background-color: #f4f6f8 !important;
+  }
+  html.light .bg-charcoal-deep {
+    background-color: #edf0f3 !important;
+  }
+  html.light .bg-charcoal-solid {
+    background-color: #e4e8ed !important;
+  }
+
+  /* Component-level card overrides */
+  html.light .cyber-card,
+  html.light .aivis-panel {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    border-color: rgba(203, 213, 225, 0.85) !important;
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.06),
+      0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  }
+  html.light .cyber-card:hover {
+    border-color: rgba(15, 159, 67, 0.4) !important;
+    box-shadow:
+      0 4px 20px rgba(15, 159, 67, 0.09),
+      0 2px 6px rgba(0, 0, 0, 0.06) !important;
+  }
+  html.light .aivis-panel::before {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(15, 159, 67, 0.25),
+      transparent
+    ) !important;
+  }
+
+  /* ─── Light Theme: Border overrides ─── */
+  html.light .border-white\/10,
+  html.light .border-white\/12,
+  html.light .border-white\/14,
+  html.light .border-white\/15,
+  html.light .border-white\/20 {
+    border-color: rgba(203, 213, 225, 0.85) !important;
+  }
+
+  /* ─── Light Theme: Text overrides ─── */
+  /* White text variants → slate equivalents for legibility */
+  html.light .text-white {
+    color: #0f172a !important;
+  }
+  html.light .text-white\/85,
+  html.light .text-white\/80 {
+    color: #1e293b !important;
+  }
+  html.light .text-white\/70,
+  html.light .text-white\/75 {
+    color: #334155 !important;
+  }
+  html.light .text-white\/60,
+  html.light .text-white\/65 {
+    color: #475569 !important;
+  }
+  html.light .text-white\/50,
+  html.light .text-white\/55 {
+    color: #64748b !important;
+  }
+
+  /* ─── Light Theme: Background/text combos on panels ─── */
+  /* Panels that use black-tinted transparency look dark on dark background
+   * but need to be inverted on light */
+  html.light .bg-black\/40,
+  html.light .bg-black\/50,
+  html.light .bg-black\/60 {
+    background-color: rgba(255, 255, 255, 0.85) !important;
+  }
+  html.light .bg-white\/5,
+  html.light .bg-white\/8,
+  html.light .bg-white\/10 {
+    background-color: rgba(15, 23, 42, 0.04) !important;
+  }
+
+  /* Evidence Registry page: force full light-theme palette on legacy dark surfaces */
+  html.light .evidence-registry-page--light .bg-slate-950,
+  html.light .evidence-registry-page--light .bg-slate-950\/60,
+  html.light .evidence-registry-page--light .bg-slate-900,
+  html.light .evidence-registry-page--light .bg-slate-900\/40,
+  html.light .evidence-registry-page--light .bg-slate-900\/5 {
+    background-color: #ffffff !important;
+    background-image: none !important;
+  }
+  html.light .evidence-registry-page--light .border-slate-700,
+  html.light .evidence-registry-page--light .border-slate-700\/60,
+  html.light .evidence-registry-page--light .border-slate-800,
+  html.light .evidence-registry-page--light .border-slate-600 {
+    border-color: rgba(203, 213, 225, 0.9) !important;
+  }
+  html.light .evidence-registry-page--light .text-white {
+    color: #0f172a !important;
+  }
+  html.light .evidence-registry-page--light .text-slate-200 {
+    color: #1e293b !important;
+  }
+  html.light .evidence-registry-page--light .text-slate-300,
+  html.light .evidence-registry-page--light .text-slate-400 {
+    color: #334155 !important;
+  }
+  html.light .evidence-registry-page--light .text-slate-500,
+  html.light .evidence-registry-page--light .text-slate-600 {
+    color: #64748b !important;
+  }
+  html.light .evidence-registry-page--light .from-slate-950,
+  html.light .evidence-registry-page--light .via-slate-900,
+  html.light .evidence-registry-page--light .to-slate-950 {
+    --tw-gradient-from: #ffffff var(--tw-gradient-from-position) !important;
+    --tw-gradient-via: #f8fafc var(--tw-gradient-via-position) !important;
+    --tw-gradient-to: #eef2f7 var(--tw-gradient-to-position) !important;
+  }
+
   html.dark {
     background:
       radial-gradient(circle at top left, rgba(34, 255, 110, 0.14), transparent 26%),

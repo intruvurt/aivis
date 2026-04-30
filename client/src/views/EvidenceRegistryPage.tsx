@@ -18,6 +18,7 @@ import {
 import AppPageFrame from '../components/AppPageFrame';
 import Spinner from '../components/Spinner';
 import apiFetch from '../utils/api';
+import { useEffectiveTheme } from '../stores/settingsStore';
 import type { EvidenceLedgerProjection } from '../../../shared/types';
 
 interface AuditRow {
@@ -132,18 +133,22 @@ function StatusBadge({ status }: { status: 'pass' | 'partial' | 'fail' }) {
 }
 
 export default function EvidenceRegistryPage() {
+  const effectiveTheme = useEffectiveTheme();
+  const isLightTheme = effectiveTheme === 'light';
   const [loading, setLoading] = useState(true);
   const [audits, setAudits] = useState<AuditRow[]>([]);
   const [latestProjection, setLatestProjection] = useState<EvidenceLedgerProjection | null>(null);
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | RegistryPattern['category']>('all');
   const [expandedEntries, setExpandedEntries] = useState<Set<string>>(new Set());
+  const [registryPage, setRegistryPage] = useState(1);
+  const registryPageSize = 25;
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       try {
-        const response = await apiFetch('/api/audits?limit=100');
+        const response = await apiFetch('/api/audits?limit=40');
         const payload = (await response.json().catch(() => null)) as
           | { audits?: AuditRow[] }
           | AuditRow[]
@@ -249,6 +254,23 @@ export default function EvidenceRegistryPage() {
     });
   }, [registry, categoryFilter, query]);
 
+  const totalRegistryPages = Math.max(1, Math.ceil(filteredRegistry.length / registryPageSize));
+
+  const pagedRegistry = useMemo(() => {
+    const start = (registryPage - 1) * registryPageSize;
+    return filteredRegistry.slice(start, start + registryPageSize);
+  }, [filteredRegistry, registryPage]);
+
+  useEffect(() => {
+    setRegistryPage(1);
+  }, [query, categoryFilter]);
+
+  useEffect(() => {
+    if (registryPage > totalRegistryPages) {
+      setRegistryPage(totalRegistryPages);
+    }
+  }, [registryPage, totalRegistryPages]);
+
   const seoHealth = useMemo(() => {
     let pass = 0;
     let warn = 0;
@@ -287,7 +309,9 @@ export default function EvidenceRegistryPage() {
           <Spinner className="h-5 w-5" />
         </div>
       ) : (
-        <div className="space-y-8">
+        <div
+          className={`evidence-registry-page space-y-8 ${isLightTheme ? 'evidence-registry-page--light' : ''}`}
+        >
           {/* ── SECTION 1: HERO ─────────────────────────────────────────── */}
           <section className="rounded-2xl border border-orange-500/20 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-8">
             <div className="mb-3 flex items-center gap-2">
@@ -715,7 +739,7 @@ export default function EvidenceRegistryPage() {
               </div>
             ) : (
               <div className="divide-y divide-slate-800">
-                {filteredRegistry.slice(0, 120).map((item) => (
+                {pagedRegistry.map((item) => (
                   <div
                     key={item.id}
                     className="grid grid-cols-[minmax(0,1.2fr)_140px_100px_80px_170px] gap-4 px-5 py-3"
@@ -740,6 +764,37 @@ export default function EvidenceRegistryPage() {
                     </span>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {filteredRegistry.length > 0 && (
+              <div className="flex flex-col gap-3 border-t border-slate-700 px-5 py-4 text-xs sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-slate-400">
+                  Showing {(registryPage - 1) * registryPageSize + 1}-
+                  {Math.min(registryPage * registryPageSize, filteredRegistry.length)} of{' '}
+                  {filteredRegistry.length} patterns
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRegistryPage((p) => Math.max(1, p - 1))}
+                    disabled={registryPage === 1}
+                    className="rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200 transition-colors enabled:hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+                  <span className="font-mono text-slate-400">
+                    {registryPage}/{totalRegistryPages}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setRegistryPage((p) => Math.min(totalRegistryPages, p + 1))}
+                    disabled={registryPage === totalRegistryPages}
+                    className="rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200 transition-colors enabled:hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
               </div>
             )}
           </section>

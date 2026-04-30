@@ -1,0 +1,129 @@
+BRAND AUTHORITY
+EVIDENCE RECORD
+Entity Disambiguation & AI Citation Audit
+[ Brand Name ]
+https://yourbrand.com
+[ Niche / Vertical ]
+"[ Brand Name ] + [ Niche ] + [ Differentiator ]"
+Audit date: April 28, 2026  ·  Confidential
+ 
+SECTION 1 — BRAND IDENTITY
+
+Brand name	[ Exact legal or trade name ]
+Primary URL	[ https://yourbrand.com ]
+Niche / vertical	[ Single-phrase vertical, e.g. AI visibility SaaS ]
+Entity string	[ Brand name + niche + differentiator — verbatim in H1, title, JSON-LD ]
+Description (1 sentence)	[ The canonical definition — first paragraph of homepage ]
+Primary differentiator	[ What makes this brand unambiguously distinct ]
+
+SECTION 2 — LEGAL & REGISTRY VERIFICATION
+
+Legal entity name	[ Registered company name ]
+Registry link	[ State / Companies House / national registry URL ]
+Founding date	[ YYYY-MM-DD ]
+Trademark registration	[ USPTO / EUIPO / WIPO registration number + link ]
+Trademark class	[ Nice classification number ]
+WHOIS registration date	[ Must match founding date — discrepancy = red flag ]
+Domain registrar	[ Registrar name ]
+
+LEGAL VERIFICATION CHECKLIST
+
+○	WHOIS checked — domain age matches claimed founding date
+○	Trademark confirmed active in correct class
+○	Business registry entry matches brand name exactly
+○	No conflicting trademark registrations found
+○	Registrant information is consistent with brand identity
+
+SECTION 3 — STRUCTURED DATA & ENTITY PROFILES
+
+Wikidata ID	[ Q number — e.g. Q12345678 ]
+Wikipedia article	[ URL or 'not present' ]
+Google Knowledge Panel	[ URL or 'claimed / unclaimed / absent' ]
+LinkedIn URL	[ linkedin.com/company/brand ]
+Crunchbase URL	[ crunchbase.com/organization/brand ]
+Twitter / X URL	[ twitter.com/brand ]
+Additional sameAs profiles	[ List all verified matching profiles ]
+Schema type implemented	[ Organization / SoftwareApplication / WebPage ]
+sameAs array status	[ Complete / Partial / Missing ]
+Speakable schema	[ Implemented / Missing ]
+dateModified in JSON-LD	[ Present / Missing ]
+
+SCHEMA & ENTITY CHECKLIST
+
+○	Organization or SoftwareApplication JSON-LD implemented on homepage
+○	sameAs array populated with all verified profiles
+○	Speakable schema pointing to canonical entity definition block
+○	WebPage schema with dateModified present
+○	FAQPage schema with brand definition Q&A
+○	Canonical tag confirmed on homepage
+○	Open Graph and Twitter Card meta complete
+○	All sameAs profiles have matching name, description, and URL
+○	Wikidata entry created or verified with correct typed properties
+
+SECTION 4 — AI ENGINE CITATION AUDIT
+
+Query used: "What is [ Brand Name ]? What do they do and what is their website?"
+
+ChatGPT status	[ confirmed / misattributed / absent / not checked ]
+ChatGPT — what it returned	[ Exact description returned + URL cited ]
+ChatGPT — sources cited	[ URLs Perplexity / ChatGPT cited as sources ]
+Perplexity status	[ confirmed / misattributed / absent / not checked ]
+Perplexity — what it returned	[ Exact description returned + URL cited ]
+Perplexity — sources cited	[ List of citation URLs pulled from results ]
+Gemini status	[ confirmed / misattributed / absent / not checked ]
+Gemini — what it returned	[ Exact description returned + URL cited ]
+Audit date	April 28, 2026
+Next audit date	[ Schedule re-audit 4 weeks after remediation ]
+
+QUERY PROTOCOL CHECKLIST
+
+○	Entity isolation query run: "brand name" site:domain in Google
+○	Disambiguation query run: [brand name] [niche] across Google + Bing
+○	Direct AI query run across ChatGPT, Perplexity, Gemini
+○	Citation source URLs pulled from Perplexity results and logged
+○	Google Knowledge Graph API checked for entity type and description
+○	Results screenshotted and timestamped for evidence record
+○	Baseline documented — all engine results before remediation
+
+SECTION 5 — DISAMBIGUATION ANALYSIS
+
+Conflicting entities found	[ Name, URL, niche of each entity causing confusion ]
+Confusion pattern	[ Wrong description / wrong URL / merged entities / wrong niche ]
+Source of confusion	[ Which pages are being cited when wrong results appear ]
+Keyword overlap identified	[ Shared terms on client pages that reinforce confusion ]
+Remediation priority	[ Ordered list of fixes ranked by highest impact first ]
+
+DISAMBIGUATION CHECKLIST
+
+○	Conflicting entities named and documented with URLs
+○	Perplexity citation sources identified — these are the pages to outrank
+○	Keyword overlap on client pages identified and flagged
+○	Anchor text checked for unintentional disambiguation signals
+○	Schema conflicts on competing entity pages checked
+○	Negative space audit complete — no unanchored topical overlap remains
+
+SECTION 6 — REMEDIATION PRIORITY ORDER
+
+○	1. Create or claim Wikidata entry with correct typed properties (instance of, official website, founded, industry)
+○	2. Implement full Organization / SoftwareApplication JSON-LD with complete sameAs array on homepage
+○	3. Publish / update About page with entity definition block marked with speakable schema
+○	4. Ensure all sameAs profiles have identical name, description, and URL
+○	5. Add canonical tag, Open Graph, Twitter Card if missing
+○	6. Submit homepage for Google Search Console re-indexing after changes
+○	7. Address keyword overlap — add niche context anchors near conflicting terms on client pages
+○	8. Re-run full AI query protocol 2–4 weeks post-remediation and document delta
+
+SECTION 7 — EVIDENCE SCORE SUMMARY
+
+Legal signals	Entity profiles	AI citation status
+[ ] / 4
+Legal entity · Trademark · Wikidata · Knowledge Panel	[ ] / 9
+Schema · sameAs · Speakable · OG · Canonical	[ ] / 3
+ChatGPT · Perplexity · Gemini
+
+Overall entity risk level	[ High / Medium / Low ]
+Auditor name	[ Name ]
+Audit completed	XXX xx, 2026+
+Next review date	[ YYYY-MM-DD ]
+Notes	[ Any additional no-fluff context or real verifiable observations ]
+

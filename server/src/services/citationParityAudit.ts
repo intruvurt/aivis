@@ -111,20 +111,47 @@ function categoryToDimensionScores(categoryGrades: CategoryGradeLike[] = []): Pa
   return reduced;
 }
 
-function mapDimensionFix(dimension: CitationDimensionKey): string {
-  const fixes: Record<CitationDimensionKey, string> = {
-    entity_clarity: 'Add explicit author/organization attribution, tighten entity naming consistency, and publish verifiable About/Editorial metadata.',
-    answer_density: 'Add query-led H2/H3 sections with immediate concise answers and reduce narrative before answer spans.',
-    structured_data: 'Expand and validate JSON-LD schema coverage (Organization, Article/FAQ/HowTo/Product as applicable) with content-matched values.',
-    trust_architecture: 'Add publish/updated dates, credential signals, and primary-source outbound references for key factual claims.',
-    content_query_alignment: 'Map page sections to target query intents and close intent gaps with explicit definitions, examples, and edge cases.',
-    topical_authority_depth: 'Build internal topic clusters and reinforce semantic links between core and supporting pages.',
-    noise_to_signal: 'Reduce boilerplate/CTA weight above fold and increase substantive answer content density per page section.',
-    technical_crawl_integrity: 'Resolve indexability/canonical risks, improve crawlable HTML output, and minimize JS-only critical content.',
-    citation_surface_area: 'Increase discrete attributable facts, structured claim blocks, and evidence-linked implementation notes.',
-    offpage_visibility_footprint: 'Grow reputable third-party mentions and niche authority backlinks aligned to core entities/topics.',
+function mapDimensionFix(dimension: CitationDimensionKey, score: number, evidenceRef?: string): string {
+  // BRAG compliance: each fix must answer 3 questions —
+  //   (1) What exactly is wrong?  (2) Where is the evidence?  (3) What specific action?
+  const gap: Record<CitationDimensionKey, string> = {
+    entity_clarity: 'Entity identity is ambiguous or inconsistent across title, H1, and OG tags.',
+    answer_density: 'Page lacks direct answer blocks — AI cannot extract clean Q→A spans.',
+    structured_data: 'Structured data coverage is incomplete or absent — AI cannot resolve entity context from schema.',
+    trust_architecture: 'Trust signals are weak: missing publish dates, credential anchors, or primary-source references.',
+    content_query_alignment: 'Page sections do not map cleanly to query intents — coverage gaps prevent full answer extraction.',
+    topical_authority_depth: 'Topical cluster is thin — insufficient internal links and topic breadth for deep authority signal.',
+    noise_to_signal: 'Page chrome (CTA blocks, navigation, filler) dilutes substantive answer density.',
+    technical_crawl_integrity: 'Crawl or indexability issues are blocking or degrading AI discovery of page content.',
+    citation_surface_area: 'Insufficient discrete attributable facts and evidence-linked claims reduce citation surface.',
+    offpage_visibility_footprint: 'Off-page entity mentions and reputable backlinks are too sparse for authority triangulation.',
   };
-  return fixes[dimension];
+  const evidenceLocator: Record<CitationDimensionKey, string> = {
+    entity_clarity: 'title, og:title, h1 — check name consistency; Organization schema sameAs field',
+    answer_density: 'h2/h3 section leads and FAQ schema entries — measure direct answer block count',
+    structured_data: 'JSON-LD blocks — verify Organization, FAQ, Article, and sameAs presence',
+    trust_architecture: 'meta dateModified, byline, About page, outbound reference links',
+    content_query_alignment: 'goal_alignment.coverage and topical_keywords match against search intent',
+    topical_authority_depth: 'internal link graph depth and primary_topics breadth',
+    noise_to_signal: 'word_count vs chrome-element ratio; fold-position of first substantive answer',
+    technical_crawl_integrity: 'https, canonical, status_code, response_time_ms in technical_signals',
+    citation_surface_area: 'content_highlights with source_id and recommendations with evidence_ids',
+    offpage_visibility_footprint: 'citation_domains and citation_strength in domain_intelligence',
+  };
+  const fix: Record<CitationDimensionKey, string> = {
+    entity_clarity: 'Add explicit author/organization attribution, tighten entity naming consistency, and publish verifiable About/Editorial metadata with sameAs links.',
+    answer_density: 'Add query-led H2/H3 sections with immediate concise answers; restructure narrative-first paragraphs to answer-first blocks.',
+    structured_data: 'Expand JSON-LD to include Organization, FAQPage (if applicable), Article with dateModified, and sameAs cross-references.',
+    trust_architecture: 'Add publish/updated dates, credential signals, and primary-source outbound references for key factual claims.',
+    content_query_alignment: 'Map each page section to a target query intent; close intent gaps with explicit definitions, examples, and edge cases.',
+    topical_authority_depth: 'Build internal topic clusters; add supporting pages for sub-topics and reinforce semantic links between core and satellite content.',
+    noise_to_signal: 'Reduce above-fold CTA weight; move substantive answer blocks before boilerplate; audit each section for filler removal.',
+    technical_crawl_integrity: 'Resolve canonical conflicts, enforce HTTPS, verify status 200, and reduce response time below 2.5 s.',
+    citation_surface_area: 'Add discrete factual claims with evidence IDs; link recommendations to specific audit findings; increase structured evidence artifact count.',
+    offpage_visibility_footprint: 'Pursue reputable third-party mentions in niche publications; build backlinks aligned to core entity and topic terms.',
+  };
+  const ref = evidenceRef ? ` [evidence: ${evidenceRef}]` : '';
+  return `GAP: ${gap[dimension]} (score ${score}/10)${ref} | EVIDENCE: ${evidenceLocator[dimension]} | FIX: ${fix[dimension]}`;
 }
 
 function scoreVisibilityLevel(value: number): 'high' | 'medium' | 'low' {
@@ -300,9 +327,21 @@ export function buildCitationParityAudit(input: BuildCitationParityInput): Citat
   const concerns = weakest.map((item) => `${item.label} is under target at ${item.score_0_10}/10.`);
   const topFrictionPoints = weakest.map((item) => `${item.label} is currently limiting citation confidence.`);
 
-  const priorityFixes = Array.from(new Set(weakest.map((item) => mapDimensionFix(item.key)))).slice(0, 5);
+  const priorityFixes = Array.from(
+    new Set(
+      weakest.map((item) =>
+        mapDimensionFix(
+          item.key,
+          item.score_0_10,
+          evidence.find((ev) => ev.dimension === item.key)?.evidence_id
+        )
+      )
+    )
+  ).slice(0, 5);
   while (priorityFixes.length < 5) {
-    priorityFixes.push('Increase evidence-linked recommendations and maintain structured, directly citable answer blocks.');
+    priorityFixes.push(
+      'GAP: Insufficient evidence-linked citations across audit dimensions. | EVIDENCE: recommendations.evidence_ids + content_highlights.source_id | FIX: Increase evidence-linked recommendations and maintain structured, directly citable answer blocks.'
+    );
   }
 
   let verdict: CitationParityAudit['verdict'];

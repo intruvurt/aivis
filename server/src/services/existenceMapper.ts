@@ -585,10 +585,18 @@ function augmentGaps(
 }
 
 function normalizeGapType(raw: string): ExistenceGap['type'] {
-    if (raw === 'query_absence') return 'query_absence';
-    if (raw === 'citation_gap') return 'citation_gap';
-    if (raw === 'authority_gap') return 'authority_gap';
-    return 'entity_clarity';
+    // Canonical 5-type taxonomy (ai-citation-gap-detector skill)
+    if (raw === 'entity_gap') return 'entity_gap';
+    if (raw === 'extraction_gap') return 'extraction_gap';
+    if (raw === 'trust_gap') return 'trust_gap';
+    if (raw === 'competition_gap') return 'competition_gap';
+    if (raw === 'disambiguation_gap') return 'disambiguation_gap';
+    // Legacy alias mapping
+    if (raw === 'query_absence') return 'extraction_gap';
+    if (raw === 'citation_gap') return 'trust_gap';
+    if (raw === 'authority_gap') return 'competition_gap';
+    if (raw === 'entity_clarity') return 'entity_gap';
+    return 'entity_gap';
 }
 
 function gapTypeToAction(
@@ -598,16 +606,24 @@ function gapTypeToAction(
 ): string {
     const competitors = probe?.competitorsDomains?.slice(0, 3).join(', ');
     switch (type) {
-        case 'query_absence':
+        // ── Canonical 5-type taxonomy ──────────────────────────────────────────
+        case 'entity_gap':
+            return `AI engines do not recognize this brand as a distinct real-world entity. Add Organization or SoftwareApplication JSON-LD with sameAs links (LinkedIn, Crunchbase, Wikidata). Ensure brand name appears in H1, meta title, and every JSON-LD block.`;
+        case 'extraction_gap':
             return query
-                ? `Create content that directly answers "${query.query}". ${competitors ? `Competitors present: ${competitors}.` : ''} Match the query intent with a dedicated page or FAQ block indexed for AI crawlers.`
-                : 'Create content targeting absent query intents. Ensure AI crawlers can access and parse it.';
-        case 'citation_gap':
-            return `Brand is mentioned but not cited as a source. Add authoritative structured data (Article or Organization schema) and ensure key claims include verifiable citations.`;
-        case 'authority_gap':
-            return `Build presence on high-authority domains. ${competitors ? `Target: ${competitors}.` : ''} Guest content, product listings, and entity mentions on trusted sources improve citation weight.`;
-        case 'entity_clarity':
-            return `AI cannot consistently disambiguate this entity. Add Organization schema sameAs links, ensure brand name consistency across all indexed pages, and consider an About or FAQ page that defines the entity explicitly.`;
+                ? `AI can reach the page but cannot extract usable content for "${query.query}". Add direct answer blocks (FAQ-style Q→A within 2 sentences). ${competitors ? `Competitors present: ${competitors}.` : ''} Increase content depth to 800+ words with factual claims.`
+                : 'AI can reach the page but cannot extract usable content. Add direct answer blocks and increase factual claim density.';
+        case 'trust_gap':
+            return `AI engines deprioritize this page due to missing trust signals. Add dateModified to schema, link to privacy/terms/about pages, add methodology documentation, and include external citations on key claims.`;
+        case 'competition_gap':
+            return `A competitor has stronger citation signals on this topic. ${competitors ? `Currently cited: ${competitors}.` : ''} Close the gap with FAQPage schema, higher content depth, and external authority citations.`;
+        case 'disambiguation_gap':
+            return `AI engines are confusing this brand with another entity. Add alternateName and sameAs to Organization schema, create a Wikidata entry, and ensure the brand name + category appears consistently across all indexed pages.`;
+        // ── Legacy aliases (deprecated — normalizeGapType maps these away) ─────
+        case 'query_absence': return 'Create content targeting absent query intents. Ensure AI crawlers can access and parse it.';
+        case 'citation_gap': return 'Brand is mentioned but not cited. Add authoritative structured data and verifiable citations.';
+        case 'authority_gap': return `Build presence on high-authority domains. ${competitors ? `Target: ${competitors}.` : ''}`;
+        case 'entity_clarity': return 'AI cannot consistently disambiguate this entity. Add Organization schema sameAs links.';
     }
 }
 
@@ -794,6 +810,12 @@ function generateActionLayer(
 
 function gapTypeToCategory(type: ExistenceGap['type']): ActionItem['category'] {
     switch (type) {
+        case 'entity_gap': return 'entity';
+        case 'extraction_gap': return 'content';
+        case 'trust_gap': return 'citation';
+        case 'competition_gap': return 'authority';
+        case 'disambiguation_gap': return 'entity';
+        // legacy
         case 'query_absence': return 'content';
         case 'citation_gap': return 'citation';
         case 'authority_gap': return 'authority';

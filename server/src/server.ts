@@ -17669,6 +17669,10 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     runBackgroundLoopsRaw,
   );
 
+  // Bind HTTP early so platform health checks can succeed while startup tasks
+  // (migrations, readiness gates, background loop bootstrap) run in parallel.
+  startHttpServer();
+
   // ── Fail-fast: reject startup if critical env vars are missing ──────────
   const missingVars: string[] = [];
   if (!process.env.DATABASE_URL) missingVars.push("DATABASE_URL");
@@ -18359,8 +18363,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     );
   }
 
-  startHttpServer();
-  console.log(`[Startup] Bootstrap complete in ${Date.now() - startupBeginMs}ms — HTTP server now accepting traffic on port ${PORT}`);
+  console.log(`[Startup] Bootstrap complete in ${Date.now() - startupBeginMs}ms — background initialization complete`);
 })();
 
 export default app;

@@ -110,20 +110,26 @@ export interface AVSScoreSummary {
 }
 
 const SCORE_VERSION = 'avs-v2';
+// Family weights aligned to CITE LEDGER six-dimension formula (aeo-page-auditor skill):
+//   Schema Coverage 22% → schema family gets highest weight
+//   Content Depth 25%  → content + entity share the content signal
+//   AI Readability 20% → renderability + citation carry AI extraction signals
+//   Metadata Quality 15% → metadata family
+//   Heading Structure 10% → indexability carries heading proxy
+//   Technical SEO 8%   → crawlability + trust
 const FAMILY_WEIGHT: Record<RuleFamily, number> = {
-  crawlability: 10,
+  crawlability: 8,
   indexability: 10,
-  renderability: 10,
-  metadata: 10,
-  schema: 15,
-  entity: 15,
-  content: 10,
-  citation: 10,
+  renderability: 12,
+  metadata: 15,
+  schema: 22,
+  entity: 13,
+  content: 12,
+  citation: 8,
   trust: 10,
-  // Ecommerce and authority families add bonus scoring but don't penalise
-  // non-ecommerce / API-key-less audits — rules pass by default when signals absent.
-  ecommerce: 0, // weight 0 = no false penalties; rules add +points when passing
-  authority: 0, // weight 0 = no false penalties; rules add +points when passing
+  // Bonus families — no penalty on audits where signals are absent
+  ecommerce: 0,
+  authority: 0,
 };
 
 const AVS_PILLAR_CONFIG: Readonly<Record<AVSPillarKey, {

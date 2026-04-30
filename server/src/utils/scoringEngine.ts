@@ -17,8 +17,26 @@
 //   30–49  D — Blocked (structural extraction barriers present)
 //   0–29   F — Invisible (critical failures, not practically citable)
 
-export const calculateScores = (allEvidence: any[], discoveryData: any, technicalData: any, contentData: any) => {
-  const scores = {
+export type ScoreResult = {
+  contentDepth: number;
+  schemaCoverage: number;
+  aiReadability: number;
+  metadataQuality: number;
+  headingStructure: number;
+  technicalSeo: number;
+  crawlability: number;
+  indexability: number;
+  schemaPresence: number;
+  contentClarity: number;
+  entityTrust: number;
+  technicalHygiene: number;
+  overall: number;
+  grade: 'A' | 'B' | 'C' | 'D' | 'F';
+  gradeTier: string;
+};
+
+export const calculateScores = (allEvidence: any[], discoveryData: any, technicalData: any, contentData: any): ScoreResult => {
+  const scores: ScoreResult = {
     // Six canonical dimensions
     contentDepth: 0,
     schemaCoverage: 0,
@@ -164,7 +182,7 @@ export const determineVisibilityStatus = (overallScore: number) => {
   return "invisible";
 };
 
-export const generateRisks = (scores: Record<string, number>, technicalData: any, contentData: any) => {
+export const generateRisks = (scores: ScoreResult, technicalData: any, contentData: any) => {
   const risks: Array<{
     category: string;
     severity: 'high' | 'medium' | 'low';
@@ -229,7 +247,7 @@ export const generateRisks = (scores: Record<string, number>, technicalData: any
   return risks;
 };
 
-export const generateRecommendations = (scores: Record<string, number>, risks: any[]) => {
+export const generateRecommendations = (scores: ScoreResult, risks: any[]) => {
   const recommendations: Array<{
     category: string;
     priority: 'high' | 'medium';
@@ -238,8 +256,9 @@ export const generateRecommendations = (scores: Record<string, number>, risks: a
   }> = [];
 
   // Priority recommendations based on lowest scores
-  const sortedScores = Object.entries(scores)
-    .filter(([key]) => key !== "overall")
+  const sortedScores = (Object.entries(scores) as [string, number | string][])
+    .filter(([key, val]) => key !== "overall" && key !== "grade" && key !== "gradeTier" && typeof val === "number")
+    .map(([key, val]) => [key, val as number] as const)
     .sort(([, a], [, b]) => a - b);
 
   sortedScores.slice(0, 3).forEach(([category, score]) => {

@@ -74,6 +74,7 @@ function scoreClaude(s: PlatformSignals): PlatformScore {
   if (s.hasFaqSchema) { answerDensity += 40; reasons.push('FAQPage schema - direct extraction for Claude'); }
   if (s.directAnswerDensity >= 5) { answerDensity += 35; }
   else if (s.directAnswerDensity >= 2) { answerDensity += 20; }
+  else if (s.directAnswerDensity >= 1) { answerDensity += 10; reasons.push('Low answer block density — add more direct Q→A sections'); }
   if (s.h2Count >= 4 && s.h3Count >= 2) { answerDensity += 25; reasons.push('Deep heading hierarchy aids answer extraction'); }
   score += clamp(answerDensity) * 0.18;
 

@@ -31,10 +31,10 @@ import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 
 /* ── Static data ────────────────────────────────────── */
 const AI_PLATFORMS = [
-  { name: 'ChatGPT', color: 'text-emerald-400', desc: 'OpenAI conversational answers' },
-  { name: 'Perplexity', color: 'text-cyan-400', desc: 'Search-augmented AI answers' },
-  { name: 'Claude', color: 'text-violet-400', desc: 'Anthropic detailed responses' },
-  { name: 'Google AI', color: 'text-amber-400', desc: 'Gemini / AI Overview answers' },
+  { name: 'ChatGPT', color: 'text-emerald-400', desc: 'Answer engine source under test' },
+  { name: 'Perplexity', color: 'text-cyan-400', desc: 'Search-grounded answer source under test' },
+  { name: 'Claude', color: 'text-violet-400', desc: 'Long-form answer source under test' },
+  { name: 'Google AI', color: 'text-amber-400', desc: 'AI Overview and Gemini source under test' },
 ];
 
 const PRESENCE_SIGNALS = [
@@ -63,75 +63,75 @@ const PRESENCE_SIGNALS = [
 const VALUE_CARDS = [
   {
     icon: Globe,
-    title: 'Track presence across AI platforms',
+    title: 'Gap: Missing presence on priority prompts',
     detail:
-      'See whether ChatGPT, Perplexity, Claude, and Google AI include your brand when users ask questions in your space.',
+      'Identify prompts where your entity is absent or displaced when users ask category-defining questions.',
   },
   {
     icon: BarChart3,
-    title: 'Measure mention rates over time',
+    title: 'Evidence: Citation-state by prompt and engine',
     detail:
-      'Track how your AI answer presence changes as you improve content, schema, and entity signals.',
+      'Capture direct mentions, citation links, uncited references, and competitor displacement as auditable records.',
   },
   {
     icon: Target,
-    title: 'Find presence gaps',
+    title: 'Fix: Evidence-linked remediation path',
     detail:
-      'Identify the queries where competitors appear in AI answers but you do not - and understand why.',
+      'Map each missing or weak citation state to corrective actions in content structure, schema, and entity clarity.',
   },
   {
     icon: TrendingUp,
-    title: 'Prove visibility improvements',
+    title: 'Verification: Re-scan to prove lift',
     detail:
-      'After implementing recommendations, re-test to confirm your brand now appears where it was previously missing.',
+      'Re-run the same prompts and confirm citation-state movement from absent/uncited toward cited presence.',
   },
 ];
 
 const WORKFLOW_STEPS = [
   {
     step: 1,
-    label: 'Enter your URL',
+    label: 'Define scope',
     detail:
-      'Paste your page URL - AI generates realistic queries from your content, entities, and keywords.',
+      'Provide a target URL to anchor entity extraction and prompt generation around your actual public surface.',
   },
   {
     step: 2,
-    label: 'Multi-platform scan',
+    label: 'Run evidence capture',
     detail:
-      'Queries run across 4 AI platforms and 3 web search engines simultaneously to map your answer presence.',
+      'Execute prompts across AI engines and supporting search sources to collect answer-level citation evidence.',
   },
   {
     step: 3,
-    label: 'Presence detection',
+    label: 'Classify citation state',
     detail:
-      'Each response is analyzed for direct mentions, citations, contextual references, and competitor displacement.',
+      'Label each result as cited, uncited, absent, or displaced so evidence can be traced to a concrete state.',
   },
   {
     step: 4,
-    label: 'Gap analysis',
+    label: 'Generate fix graph',
     detail:
-      'See exactly where you are present, absent, or displaced - with actionable evidence for each finding.',
+      'Attach corrective actions to every failing state so remediation is measurable and repeatable on re-scan.',
   },
 ];
 
 const TIER_PATH = [
   {
     tier: 'Alignment',
-    title: 'Answer Presence tracking',
+    title: 'Diagnostic baseline',
     detail:
-      'Run AI answer presence scans across 4 platforms. See mention rates, competitor displacement, and citation evidence.',
+      'Measure where citation-state fails and where competitor displacement is currently winning the answer surface.',
   },
   {
     tier: 'Signal',
-    title: 'Deep presence analytics',
+    title: 'Cross-model validation',
     detail:
-      'Triple-check validated presence data, trend tracking, co-occurrence analysis, and cross-platform consistency scoring.',
+      'Strengthen confidence with triple-check verification, trend confidence, and cross-engine consistency checks.',
   },
   {
     tier: 'Score Fix',
-    title: 'Automated presence remediation',
+    title: 'Remediation execution',
     detail:
-      'Generate and push content patches that address presence gaps - schema claims, FAQ blocks, entity disambiguation - as evidence-linked PRs.',
+      'Deploy evidence-linked fixes that target the exact prompts and states where citation fidelity is currently failing.',
   },
 ];
 
@@ -139,27 +139,27 @@ const ANSWER_PRESENCE_FAQ = [
   {
     question: 'What is Answer Presence tracking?',
     answer:
-      'Answer Presence tracks whether your brand appears in AI-generated answers across ChatGPT, Perplexity, Claude, and Google AI. It detects direct mentions, citation links, contextual references, and competitor displacement.',
+      'Answer Presence is a diagnostic layer that classifies your citation state across major answer engines. It records whether your entity is cited, uncited, absent, or displaced so each finding can be tied to a corrective action.',
   },
   {
     question: 'Which AI platforms are scanned?',
     answer:
-      'Answer Presence scans across ChatGPT, Perplexity, Claude, and Google AI Overviews simultaneously to map your brand mention rate and citation inclusion across all major AI answer engines.',
+      'The scan evaluates ChatGPT, Perplexity, Claude, and Google AI surfaces. Each engine is measured with the same prompt set to produce comparable citation-state evidence.',
   },
   {
     question: 'What is competitor displacement?',
     answer:
-      'Competitor displacement occurs when a competitor appears in the AI answer space where your brand should appear. Answer Presence detects and reports exactly which queries hand answers to competitors instead of you.',
+      'Competitor displacement is a failed citation outcome where another entity occupies the answer slot your brand should own. The report identifies the exact prompts, engines, and evidence traces involved.',
   },
   {
     question: 'What tier do I need for Answer Presence?',
     answer:
-      'Answer Presence requires the Alignment plan. It runs AI answer scans across 4 platforms, detects mention rates, citation links, and competitor displacement patterns with actionable evidence for each finding.',
+      'Answer Presence starts at Alignment for diagnostic coverage. Signal adds deeper validation, and Score Fix executes remediation tied to evidence from failed citation states.',
   },
   {
     question: 'How do I improve my answer presence?',
     answer:
-      'Re-analyze your page after implementing CITE LEDGER recommendations — primarily schema markup, entity clarity, content depth, and structured FAQ content. Answer Presence can re-test to confirm your brand now appears where it was previously absent.',
+      'Use the Gap -> Evidence -> Fix path: identify failing prompts, apply evidence-linked remediation, and rerun the same prompts to verify citation-state improvement.',
   },
 ];
 
@@ -173,14 +173,14 @@ export default function AnswerPresencePage() {
   usePageMeta({
     title: 'Answer Presence Engine - AI Platform Visibility',
     description:
-      'Track whether your brand appears in AI-generated answers across ChatGPT, Perplexity, Claude, and Google AI. Evidence-based presence detection.',
+      'Classify citation state across AI answer engines and map each absence or displacement to evidence-linked remediation.',
     path: '/answer-presence',
     structuredData: [
       buildWebPageSchema({
         path: '/answer-presence',
         name: 'AI Answer Presence Engine | AiVIS.biz',
         description:
-          'Track whether your brand appears in AI-generated answers across ChatGPT, Perplexity, Claude, and Google AI Overviews. Evidence-based citation and mention detection.',
+          'Evidence-led answer visibility diagnostics that classify citation state and produce corrective action paths.',
       }),
       buildFaqSchema(ANSWER_PRESENCE_FAQ, { path: '/answer-presence' }),
     ],
@@ -230,18 +230,19 @@ export default function AnswerPresencePage() {
           <p
             className={`text-lg mb-8 max-w-2xl ${isLightTheme ? 'text-slate-600' : 'text-white/60'}`}
           >
-            Track whether AI-generated answers include your brand, cite your domain, or hand the
-            answer to a competitor - across ChatGPT, Perplexity, Claude, and Google AI.
+            Gap: your entity is absent or displaced on high-intent prompts. Evidence: this engine
+            records citation-state across major answer systems. Fix: each failing state maps to
+            remediation actions you can execute and verify on re-scan.
           </p>
           <UpgradeWall
             feature="Answer Presence Engine"
-            description="Track whether AI answers include or cite your brand."
+            description="Unlock evidence-linked citation diagnostics and remediation pathways."
             requiredTier="alignment"
           />
 
           {/* AI Platforms */}
           <div className="mt-12">
-            <h2 className={`text-lg font-bold mb-4 ${pageTitleClass}`}>Platforms monitored</h2>
+            <h2 className={`text-lg font-bold mb-4 ${pageTitleClass}`}>Evidence sources monitored</h2>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {AI_PLATFORMS.map((platform) => (
                 <div key={platform.name} className={`${sectionCardClass} p-4 text-center`}>
@@ -258,9 +259,7 @@ export default function AnswerPresencePage() {
 
           {/* Presence signal types */}
           <div className="mt-10">
-            <h2 className={`text-lg font-bold mb-4 ${pageTitleClass}`}>
-              Presence signals detected
-            </h2>
+            <h2 className={`text-lg font-bold mb-4 ${pageTitleClass}`}>Citation-state signals</h2>
             <div className="grid sm:grid-cols-2 gap-4">
               {PRESENCE_SIGNALS.map((signal) => (
                 <div key={signal.label} className={`flex gap-3 ${sectionCardClass} p-4`}>
@@ -323,8 +322,8 @@ export default function AnswerPresencePage() {
           </span>
         </div>
         <p className={`text-sm mb-8 max-w-2xl ${bodyTextClass}`}>
-          Track whether AI answers include your brand, cite your domain, or displace you with a
-          competitor - across all major AI platforms.
+          Gap: detect where your entity fails to appear. Evidence: capture citation-state by prompt
+          and engine. Fix: execute corrective actions and verify outcome shifts on re-scan.
         </p>
 
         {/* Platform overview */}
@@ -352,7 +351,7 @@ export default function AnswerPresencePage() {
                 type="text"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="Enter URL to scan for AI answer presence..."
+                placeholder="Enter URL to generate Gap -> Evidence -> Fix citation diagnostics..."
                 className={inputClass}
               />
             </div>
@@ -387,7 +386,7 @@ export default function AnswerPresencePage() {
               className={`text-sm max-w-md mx-auto ${isLightTheme ? 'text-slate-500' : 'text-white/40'}`}
             >
               The Answer Presence Engine runs your URL through AI platforms and web search engines
-              to detect where your brand is mentioned, cited, or displaced.
+              to classify citation-state and return evidence-linked corrective actions.
             </p>
           </div>
         )}
@@ -396,7 +395,7 @@ export default function AnswerPresencePage() {
         <div className="mt-12">
           <h2 className={`text-xl font-bold mb-6 flex items-center gap-2 ${pageTitleClass}`}>
             <Layers3 className="w-5 h-5 text-cyan-400" />
-            How Answer Presence works
+            Gap -> Evidence -> Fix execution
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {WORKFLOW_STEPS.map((step) => (
@@ -441,7 +440,7 @@ export default function AnswerPresencePage() {
 
       <PageQASection
         items={ANSWER_PRESENCE_FAQ}
-        heading="Understanding AI answer presence"
+        heading="Understanding citation-state diagnostics"
         className="mt-6"
       />
     </div>

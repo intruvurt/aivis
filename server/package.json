@@ -27,14 +27,14 @@
     "smoke:analyze:e2e": "tsx tools/smokeAnalyzeCompilerE2E.ts"
   },
   "dependencies": {
-    "@x402/core": "^2.11.0",
-    "@x402/evm": "^2.11.0",
-    "@x402/express": "^2.11.0",
     "@modelcontextprotocol/sdk": "^1.27.1",
     "@sentry/node": "^9.47.1",
     "@sentry/profiling-node": "^9.47.1",
     "@sparticuz/chromium": "^143.0.4",
     "@supabase/supabase-js": "^2.45.0",
+    "@x402/core": "^2.11.0",
+    "@x402/evm": "^2.11.0",
+    "@x402/express": "^2.11.0",
     "axios": "^1.13.5",
     "bcryptjs": "^3.0.3",
     "bullmq": "^5.76.1",

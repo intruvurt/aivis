@@ -177,7 +177,14 @@
     "help": "Допомога",
     "resources": "РЕСУРСИ",
     "blog": "Блог",
-    "guide": "Посібник"
+    "guide": "Посібник",
+    "alertsCenter": "ЦЕНТР СПОВІЩЕНЬ",
+    "evidencePillar": "БЛОК ДОКАЗІВ",
+    "registryPillar": "БЛОК РЕЄСТРУ",
+    "entityDriftAlerts": "Сповіщення про дрейф сутності",
+    "citationLossAlerts": "Сповіщення про втрату цитувань",
+    "hallucinationAlerts": "Сповіщення про галюцинації",
+    "systemUtilities": "СИСТЕМНІ УТИЛІТИ"
   },
   "settings": {
     "title": "Налаштування",

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      How AiVIS Exposes a Live MCP Server So AI Agents Can Find and Use It
+    </title>
+    <meta
+      name="description"
+      content="AiVIS publishes a live Model Context Protocol server with RFC 8288 Link headers, a server card, and an agent skills index so AI agents can discover, authenticate, and call platform tools without human intervention."
+    />
+    <meta name="author" content="AiVIS" />
+    <meta name="robots" content="index, follow" />
+    <link
+      rel="canonical"
+      href="https://aivis.biz/blog/mcp-server-agent-discovery"
+    />
+    <meta
+      property="og:title"
+      content="How AiVIS Exposes a Live MCP Server So AI Agents Can Find and Use It"
+    />
+    <meta
+      property="og:description"
+      content="AiVIS publishes RFC 8288 Link headers, a well-known MCP server card, and an agent skills index so AI agents can discover and call platform tools autonomously."
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://aivis.biz/blog/mcp-server-agent-discovery"
+    />
+    <meta property="og:site_name" content="AiVIS" />
+    <meta property="article:published_time" content="2026-04-29T00:00:00Z" />
+    <meta property="article:modified_time" content="2026-04-29T00:00:00Z" />
+    <meta property="article:author" content="AiVIS" />
+    <meta property="article:section" content="AI Agent Infrastructure" />
+    <meta
+      property="article:tag"
+      content="MCP server, AI agent discovery, RFC 8288, model context protocol, agent skills, AiVIS, AI visibility API"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "@id": "https://aivis.biz/blog/mcp-server-agent-discovery",
+        "headline": "How AiVIS Exposes a Live MCP Server So AI Agents Can Find and Use It",
+        "description": "AiVIS publishes a live Model Context Protocol server with RFC 8288 Link headers, a server card, and an agent skills index so AI agents can discover, authenticate, and call platform tools without human intervention.",
+        "datePublished": "2026-04-29T00:00:00Z",
+        "dateModified": "2026-04-29T00:00:00Z",
+        "author": {
+          "@type": "Organization",
+          "name": "AiVIS",
+          "url": "https://aivis.biz"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "AiVIS",
+          "url": "https://aivis.biz",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://aivis.biz/logo.png"
+          }
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://aivis.biz/blog/mcp-server-agent-discovery"
+        },
+        "keywords": [
+          "MCP server",
+          "Model Context Protocol",
+          "RFC 8288",
+          "agent discovery",
+          "agent skills index",
+          "AI agent infrastructure",
+          "AiVIS API"
+        ],
+        "articleSection": "AI Agent Infrastructure",
+        "wordCount": "1400",
+        "about": [
+          {
+            "@type": "Thing",
+            "name": "Model Context Protocol",
+            "description": "An open protocol that standardizes how AI agents discover and invoke tools exposed by a server."
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "AiVIS",
+            "url": "https://aivis.biz"
+          }
+        ]
+      }
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is a Model Context Protocol server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A Model Context Protocol server is a machine-readable endpoint that exposes a set of callable tools to AI agents using a standardized JSON-RPC 2.0 interface. Agents can discover the server through well-known URLs or HTTP Link headers and then call tools programmatically without human setup."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do AI agents find the AiVIS MCP server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AiVIS emits an RFC 8288 Link header on every HTTP response pointing to /.well-known/mcp.json. That document describes the server name, version, authentication requirements, and tool manifest. Agents that follow the Link header arrive at the server card and can begin authenticating and calling tools immediately."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What tools does the AiVIS MCP server expose?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The AiVIS MCP server exposes tools for triggering audits, running citation tests, comparing competitors, scanning brand mentions, retrieving analytics, and querying the CITE LEDGER. A full skills index is available at /.well-known/agent-skills/index.json."
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <article>
+      <header>
+        <h1>
+          How AiVIS Exposes a Live MCP Server So AI Agents Can Find and Use It
+        </h1>
+        <p>Published April 29, 2026 · AiVIS Engineering</p>
+      </header>
+
+      <section>
+        <p>
+          Most APIs expect a human to read the docs, copy an API key, and write
+          integration code. AI agents cannot do that. AiVIS now publishes its
+          entire tool surface through a live Model Context Protocol server so
+          that AI agents can discover the platform, authenticate, and start
+          calling tools the same way a human developer would — except they never
+          have to open a browser to do it.
+        </p>
+
+        <h2>What RFC 8288 Link Headers Do Here</h2>
+        <p>
+          Every HTTP response from AiVIS now includes a Link header following
+          RFC 8288. That header points to the MCP server card at
+          <code>/.well-known/mcp.json</code>. An agent that hits any AiVIS
+          endpoint and reads the response headers will find the discovery path
+          without needing prior knowledge of the platform structure.
+        </p>
+
+        <p>
+          This is not a metadata file sitting unlinked on a server. The Link
+          header is emitted on every response. Crawlers, orchestrators, and
+          agent frameworks that follow HTTP standards will surface it
+          automatically. No separate documentation step is required.
+        </p>
+
+        <h2>What the MCP Server Card Contains</h2>
+        <p>
+          The server card at <code>/.well-known/mcp.json</code> identifies the
+          server name, version, and available transport. It describes the
+          authentication mechanism — OAuth 2.0 bearer tokens using the OIDC
+          discovery endpoint at <code>/.well-known/openid-configuration</code> —
+          and links to the full tool manifest. An agent reading this document
+          has everything it needs to begin an authenticated session.
+        </p>
+
+        <p>
+          The companion WebMCP card at
+          <code>/.well-known/webmcp.json</code> mirrors the same capabilities
+          for browser-based agent frameworks that operate inside a user session
+          rather than a service account context.
+        </p>
+
+        <h2>The Agent Skills Index</h2>
+        <p>
+          AiVIS publishes a structured skills index at
+          <code>/.well-known/agent-skills/index.json</code>. Each skill entry
+          describes an action the agent can take, the input parameters it
+          requires, the tier access level needed, and an example invocation.
+          Skills are grouped by function: audit execution, citation testing,
+          competitor analysis, mention scanning, analytics retrieval, and CITE
+          LEDGER queries.
+        </p>
+
+        <p>
+          Agents that consume this index can build a capability map of the
+          entire AiVIS platform without reading a single line of documentation.
+          The index is machine-authored from the live route manifest so it stays
+          synchronized with what the server actually accepts.
+        </p>
+
+        <h2>How Authentication Works for Agents</h2>
+        <p>
+          Agents authenticate using OAuth 2.0. The OIDC discovery document at
+          <code>/.well-known/openid-configuration</code> provides the
+          authorization endpoint, token endpoint, and JWKS URI. Agents that
+          support RFC 6749 Authorization Code Flow or client credentials flow
+          can obtain a bearer token and present it on subsequent tool calls.
+        </p>
+
+        <p>
+          The protected resource metadata at
+          <code>/.well-known/oauth-protected-resource</code> lists the scopes
+          available: <code>read:audits</code>, <code>read:analytics</code>, and
+          <code>write:audits</code>. Scope selection determines which tools the
+          agent can invoke.
+        </p>
+
+        <h2>Why This Architecture Matters for Citation Fidelity</h2>
+        <p>
+          If an AI agent is researching a brand's visibility gap and needs to
+          run a live audit, it should be able to trigger that audit
+          programmatically without a human in the loop. The MCP server makes
+          that possible. The agent discovers the tool, authenticates, invokes
+          the audit, receives the CITE LEDGER evidence record, and incorporates
+          the findings directly into its output — all in a single session.
+        </p>
+
+        <p>
+          This is the infrastructure that closes the loop between AI-generated
+          content and AI-verified citation evidence. The agent is both the
+          consumer of visibility data and the actor that can generate new
+          evidence on demand.
+        </p>
+
+        <h2>Tier Access for Agent Integrations</h2>
+        <p>
+          MCP and WebMCP server access requires Alignment tier or higher. Agents
+          operating under an Observer or Starter API key will receive a 403
+          response with an upgrade path indicated in the response body. Signal
+          tier unlocks the citation testing and CITE LEDGER query tools which
+          are the highest-value actions for agent-driven research workflows.
+        </p>
+
+        <h2>Discovery Endpoints Summary</h2>
+        <ul>
+          <li>
+            <strong>RFC 8288 Link header</strong> — emitted on all responses,
+            points to <code>/.well-known/mcp.json</code>
+          </li>
+          <li>
+            <strong>MCP server card</strong> —
+            <code>/.well-known/mcp.json</code>
+          </li>
+          <li>
+            <strong>WebMCP server card</strong> —
+            <code>/.well-known/webmcp.json</code>
+          </li>
+          <li>
+            <strong>OIDC discovery</strong> —
+            <code>/.well-known/openid-configuration</code>
+          </li>
+          <li><strong>JWKS</strong> — <code>/.well-known/jwks.json</code></li>
+          <li>
+            <strong>OAuth AS metadata</strong> —
+            <code>/.well-known/oauth-authorization-server</code>
+          </li>
+          <li>
+            <strong>Protected resource metadata</strong> —
+            <code>/.well-known/oauth-protected-resource</code>
+          </li>
+          <li>
+            <strong>Agent skills index</strong> —
+            <code>/.well-known/agent-skills/index.json</code>
+          </li>
+          <li><strong>UCP profile</strong> — <code>/.well-known/ucp</code></li>
+          <li>
+            <strong>API catalog</strong> — <code>/.well-known/api-catalog</code>
+          </li>
+        </ul>
+
+        <p>
+          All of these endpoints are live, machine-readable, and linked from the
+          root HTTP response. No separate configuration or documentation lookup
+          is needed for an agent to bootstrap a full AiVIS integration session.
+        </p>
+      </section>
+    </article>
+  </body>
+</html>

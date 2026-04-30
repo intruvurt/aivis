@@ -178,7 +178,14 @@
     "help": "Ayuda",
     "resources": "RECURSOS",
     "blog": "Blog",
-    "guide": "Guía"
+    "guide": "Guía",
+    "alertsCenter": "CENTRO DE ALERTAS",
+    "evidencePillar": "PILAR DE EVIDENCIA",
+    "registryPillar": "PILAR DE REGISTRO",
+    "entityDriftAlerts": "Alertas de deriva de entidad",
+    "citationLossAlerts": "Alertas de pérdida de citaciones",
+    "hallucinationAlerts": "Alertas de alucinación",
+    "systemUtilities": "UTILIDADES DEL SISTEMA"
   },
   "settings": {
     "title": "Configuración",

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { meetsMinimumTier } from '@shared/types';
 import { useAuthStore } from '../stores/authStore';
+import { useEffectiveTheme } from '../stores/settingsStore';
 import { useAnalysisStore } from '../stores/analysisStore';
 import { usePageMeta } from '../hooks/usePageMeta';
 import UpgradeWall from '../components/UpgradeWall';
@@ -113,6 +114,8 @@ const PROMPT_INTELLIGENCE_FAQ = [
 export default function PromptIntelligencePage() {
   const navigate = useNavigate();
   const { token, isAuthenticated, user } = useAuthStore();
+  const effectiveTheme = useEffectiveTheme();
+  const isLightTheme = effectiveTheme === 'light';
   const latestResult = useAnalysisStore((s) => s.result);
 
   usePageMeta({
@@ -368,7 +371,9 @@ export default function PromptIntelligencePage() {
 
   if (!hasAccess) {
     return (
-      <div className="py-16">
+      <div
+        className={`prompt-intelligence-page py-16 ${isLightTheme ? 'prompt-intelligence-page--light' : ''}`}
+      >
         <h1 className="text-2xl font-semibold text-white mb-4">Prompt Intelligence</h1>
         <p className="text-white/60 text-lg mb-8 max-w-2xl">
           Understand how AI models interpret questions about your brand. See which query phrasings
@@ -384,7 +389,9 @@ export default function PromptIntelligencePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div
+      className={`prompt-intelligence-page space-y-6 ${isLightTheme ? 'prompt-intelligence-page--light' : ''}`}
+    >
       <div>
         <div className="flex items-center gap-3 mb-2">
           <h1 className="text-xl font-semibold text-white">Prompt Intelligence</h1>

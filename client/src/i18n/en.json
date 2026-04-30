@@ -180,7 +180,14 @@
     "blog": "Blog",
     "guide": "Guide",
     "scan": "SCAN",
-    "registry": "REGISTRY"
+    "registry": "REGISTRY",
+    "alertsCenter": "ALERTS CENTER",
+    "evidencePillar": "EVIDENCE PILLAR",
+    "registryPillar": "REGISTRY PILLAR",
+    "entityDriftAlerts": "Entity Drift Alerts",
+    "citationLossAlerts": "Citation Loss Alerts",
+    "hallucinationAlerts": "Hallucination Alerts",
+    "systemUtilities": "SYSTEM UTILITIES"
   },
   "settings": {
     "title": "Settings",

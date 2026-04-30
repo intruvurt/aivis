@@ -7,6 +7,7 @@ import { buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema } from '../li
 import { motion, AnimatePresence } from 'framer-motion';
 import { PUBLIC_APP_ORIGIN } from '../config';
 import Spinner from '../components/Spinner';
+import ThemeScope from '../components/ThemeScope';
 import {
   Search,
   Mail,
@@ -1416,7 +1417,7 @@ export default function HelpCenter() {
   );
 
   return (
-    <div className="text-white">
+    <ThemeScope scope="help-center-page" className="text-white">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-white/8 bg-charcoal-deep">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -2819,8 +2820,9 @@ export default function HelpCenter() {
                           <li>Get a fast definition?</li>
                         </ul>
                         <p className="mt-2">
-                          Your page should match that mood. Ranking systems surface the most
-                          relevant and useful results, not just pages with matching words.
+                          Your page should match that mood. Reconstruction failure and citation gap
+                          remediation systems surface the most relevant and useful results, not just
+                          pages with matching words.
                         </p>
                       </GuideStep>
 
@@ -3668,7 +3670,7 @@ export default function HelpCenter() {
           )}
         </AnimatePresence>
       </main>
-    </div>
+    </ThemeScope>
   );
 }
 

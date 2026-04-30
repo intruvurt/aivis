@@ -32,7 +32,8 @@ export interface NavItem {
     | "FileSearch"
     | "BookOpen"
     | "Languages"
-    | "Database";
+    | "Database"
+    | "Activity";
     minTier?: NavTier;
 }
 
@@ -45,7 +46,7 @@ export interface NavGroup {
 }
 
 export const APP_NAV_GROUPS: NavGroup[] = [
-    // ── 1. SCAN: submit URL, review history, queue fixes ─────────────────
+    // ── 1. SCAN OPERATIONS: run and maintain scan workflows ───────────────
     {
         key: "scan",
         titleKey: "sidebar.scan",
@@ -59,10 +60,37 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/ai-site-crawl", labelKey: "sidebar.aiSiteCrawl", iconName: "Network", minTier: "alignment" },
         ],
     },
-    // ── 2. EVIDENCE: ledger data produced by scans ────────────────────────
+    // ── 2. ALERTS CENTER: immediate visibility shift notifications ────────
+    {
+        key: "alerts",
+        titleKey: "sidebar.alertsCenter",
+        iconClass: "text-[#ff5757]",
+        iconBg: "bg-[#ff5757]/10",
+        items: [
+            {
+                to: "/app/notifications?type=entity-drift",
+                labelKey: "sidebar.entityDriftAlerts",
+                iconName: "Activity",
+                minTier: "alignment",
+            },
+            {
+                to: "/app/notifications?type=citation-loss",
+                labelKey: "sidebar.citationLossAlerts",
+                iconName: "TrendingUp",
+                minTier: "alignment",
+            },
+            {
+                to: "/app/notifications?type=hallucination",
+                labelKey: "sidebar.hallucinationAlerts",
+                iconName: "FileSearch",
+                minTier: "signal",
+            },
+        ],
+    },
+    // ── 3. EVIDENCE PILLAR: retrieval and verification data ───────────────
     {
         key: "evidence",
-        titleKey: "sidebar.evidence",
+        titleKey: "sidebar.evidencePillar",
         iconClass: "text-[#ffb830]",
         iconBg: "bg-[#ffb830]/10",
         items: [
@@ -72,10 +100,10 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/competitors", labelKey: "sidebar.competitors", iconName: "Users", minTier: "alignment" },
         ],
     },
-    // ── 3. REGISTRY: derived signals that consume ledger data ─────────────
+    // ── 4. REGISTRY PILLAR: optimization and remediation engine ───────────
     {
         key: "registry",
-        titleKey: "sidebar.registry",
+        titleKey: "sidebar.registryPillar",
         iconClass: "text-[#22ff6e]",
         iconBg: "bg-[#22ff6e]/10",
         items: [
@@ -86,7 +114,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/reverse-engineer", labelKey: "sidebar.reverseEngineer", iconName: "ArrowLeftRight", minTier: "alignment" },
         ],
     },
-    // ── 4. SETTINGS: identity, billing, operator access ───────────────────
+    // ── 5. SETTINGS: identity, billing, operator access ───────────────────
     {
         key: "account",
         titleKey: "sidebar.account",

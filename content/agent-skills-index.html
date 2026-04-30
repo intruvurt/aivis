@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      The AiVIS Agent Skills Index: How AI Agents Map Platform Capabilities
+      Without Reading Docs
+    </title>
+    <meta
+      name="description"
+      content="AiVIS publishes a machine-readable agent skills index at a well-known URL. AI agents consume it to build a complete capability map of every action the platform supports — tier-gated, structured, and always synchronized with live routes."
+    />
+    <meta name="author" content="AiVIS" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://aivis.biz/blog/agent-skills-index" />
+    <meta
+      property="og:title"
+      content="The AiVIS Agent Skills Index: How AI Agents Map Platform Capabilities Without Reading Docs"
+    />
+    <meta
+      property="og:description"
+      content="AiVIS publishes a structured skills index at /.well-known/agent-skills/index.json so AI agents can discover every available action with parameters, tier requirements, and example calls."
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://aivis.biz/blog/agent-skills-index"
+    />
+    <meta property="og:site_name" content="AiVIS" />
+    <meta property="article:published_time" content="2026-04-29T00:00:00Z" />
+    <meta property="article:modified_time" content="2026-04-29T00:00:00Z" />
+    <meta property="article:author" content="AiVIS" />
+    <meta property="article:section" content="AI Agent Infrastructure" />
+    <meta
+      property="article:tag"
+      content="agent skills index, AI agent discovery, AiVIS tools, MCP skills, agent capability map, AI visibility API"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "@id": "https://aivis.biz/blog/agent-skills-index",
+        "headline": "The AiVIS Agent Skills Index: How AI Agents Map Platform Capabilities Without Reading Docs",
+        "description": "AiVIS publishes a machine-readable agent skills index so AI agents can discover every available action with parameters, tier requirements, and example calls — no documentation reading required.",
+        "datePublished": "2026-04-29T00:00:00Z",
+        "dateModified": "2026-04-29T00:00:00Z",
+        "author": {
+          "@type": "Organization",
+          "name": "AiVIS",
+          "url": "https://aivis.biz"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "AiVIS",
+          "url": "https://aivis.biz",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://aivis.biz/logo.png"
+          }
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://aivis.biz/blog/agent-skills-index"
+        },
+        "keywords": [
+          "agent skills index",
+          "AI agent discovery",
+          "AiVIS tools",
+          "capability map",
+          "well-known agent skills",
+          "MCP tools manifest"
+        ],
+        "articleSection": "AI Agent Infrastructure",
+        "wordCount": "1300"
+      }
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is an agent skills index?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "An agent skills index is a machine-readable document published at a well-known URL that lists all the actions an AI agent can invoke on a given platform. Each skill entry includes the action name, input parameters, required tier access, and an example request so agents can build a capability map and select the right action for a given task without reading documentation."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What skill categories does AiVIS expose?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AiVIS organizes skills into six categories: audit execution (triggering and retrieving visibility audits), citation testing (verifying whether an entity is cited in AI answers), competitor analysis (comparing citation presence across competing entities), mention scanning (detecting brand mentions across 19 external sources), analytics retrieval (accessing visibility score history), and CITE LEDGER queries (reading immutable citation evidence records)."
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <article>
+      <header>
+        <h1>
+          The AiVIS Agent Skills Index: How AI Agents Map Platform Capabilities
+          Without Reading Docs
+        </h1>
+        <p>Published April 29, 2026 · AiVIS Engineering</p>
+      </header>
+
+      <section>
+        <p>
+          An AI agent trying to use AiVIS should not have to parse documentation
+          pages to figure out what it can do. It should be able to fetch a
+          structured document that lists every available action with the exact
+          parameters each action needs. AiVIS now publishes that document at a
+          well-known URL and keeps it synchronized with the live route manifest
+          so it never goes out of date.
+        </p>
+
+        <h2>Where the Skills Index Lives</h2>
+        <p>
+          The index is published at
+          <code>/.well-known/agent-skills/index.json</code>. The MCP server card
+          at <code>/.well-known/mcp.json</code> links to it. The RFC 8288 Link
+          header on every response points to the MCP server card. Following that
+          chain from any AiVIS response leads an agent to the full capability
+          listing in three HTTP requests.
+        </p>
+
+        <p>
+          The document is served without authentication. Any agent or crawler
+          can read it before obtaining a token. This lets agents pre-compute
+          whether AiVIS has the capabilities they need before investing in an
+          authentication flow.
+        </p>
+
+        <h2>What Each Skill Entry Contains</h2>
+        <p>
+          Each skill entry in the index includes a machine-readable skill name,
+          a human-readable description, the HTTP method and path for the
+          corresponding route, the JSON schema for required and optional input
+          parameters, the minimum tier required to invoke the skill, the
+          expected response shape, and a complete example request and response
+          pair.
+        </p>
+
+        <p>
+          Agents that consume this structure can build a local capability map
+          that answers questions like: "Which AiVIS tools can I use with my
+          current tier token?" and "What inputs does the citation test tool
+          require before I can call it?" — without any prompt engineering or
+          documentation lookup.
+        </p>
+
+        <h2>The Six Skill Categories</h2>
+
+        <h3>Audit Execution</h3>
+        <p>
+          Skills for triggering visibility audits against a target URL and
+          retrieving audit results by ID or history. These are the core platform
+          actions. Tier access starts at Observer for basic retrieval and
+          Starter for triggering new scans.
+        </p>
+
+        <h3>Citation Testing</h3>
+        <p>
+          Skills for submitting an entity and a query to the citation
+          verification engine and receiving a structured result that includes
+          citation presence, the AI engines tested, and the model output
+          excerpts that contain or omit the entity. Signal tier required. This
+          is the highest-signal tool for agents researching brand citation gaps.
+        </p>
+
+        <h3>Competitor Analysis</h3>
+        <p>
+          Skills for comparing citation presence between the target entity and
+          up to five competing entities across the same query set. Results
+          include relative visibility scores and side-by-side reconstruction
+          quality comparisons. Alignment tier required.
+        </p>
+
+        <h3>Mention Scanning</h3>
+        <p>
+          Skills for triggering a scan across the 19 external sources that AiVIS
+          monitors without requiring API keys: Reddit, Hacker News, Mastodon,
+          GitHub, Quora, Product Hunt, Wikipedia, YouTube, Dev.to, Medium, Stack
+          Overflow, Twitter/X, Bluesky, Lemmy, Google News, and others.
+          Alignment tier required.
+        </p>
+
+        <h3>Analytics Retrieval</h3>
+        <p>
+          Skills for reading visibility score history, authority score trends,
+          entity clarity trajectories, and query coverage over time for a given
+          entity. Returns time-series data suitable for feeding into an agent
+          reasoning chain that tracks improvement after remediation actions.
+          Starter tier and above.
+        </p>
+
+        <h3>CITE LEDGER Queries</h3>
+        <p>
+          Skills for reading immutable citation evidence records from the CITE
+          LEDGER. Each record includes the query that generated it, the AI
+          engine queried, the model output, the citation verdict, and the scan
+          ID that links back to the originating audit. Signal tier required.
+          This is the authoritative source for any agent that needs verifiable
+          evidence rather than summarized scores.
+        </p>
+
+        <h2>Why Tier Gating Is Declared in the Index</h2>
+        <p>
+          Every skill entry declares its minimum tier requirement explicitly.
+          This matters for agent orchestrators that need to route requests to
+          the right capability level before attempting a call. An orchestrator
+          managing multiple agent instances at different tier levels can read
+          the index, filter to skills available at each tier, and assign tasks
+          accordingly without making exploratory calls that would return 403
+          errors.
+        </p>
+
+        <p>
+          The index also lets agents surface upgrade paths. If an agent's
+          current token does not have access to citation testing, the index
+          contains enough information for the agent to communicate to its
+          operator exactly what tier upgrade is required and what capability
+          would be unlocked.
+        </p>
+
+        <h2>Index Synchronization</h2>
+        <p>
+          The skills index is generated from the live route manifest. Every
+          route that exposes a skill annotation is included automatically. When
+          new routes are added to the AiVIS server the index reflects them
+          without a manual update step. Agents that cache the index should treat
+          it as a versioned document and check the
+          <code>Last-Modified</code> header on re-fetch to detect when the
+          capability surface has changed.
+        </p>
+      </section>
+    </article>
+  </body>
+</html>

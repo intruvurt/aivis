@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      How AiVIS Implements OIDC Discovery So AI Agents Can Authenticate Without
+      Human Setup
+    </title>
+    <meta
+      name="description"
+      content="AiVIS publishes full OpenID Connect discovery metadata so AI agents that support OAuth 2.0 can authenticate, obtain scoped tokens, and call the platform API without any manual credential provisioning."
+    />
+    <meta name="author" content="AiVIS" />
+    <meta name="robots" content="index, follow" />
+    <link
+      rel="canonical"
+      href="https://aivis.biz/blog/oidc-oauth-ai-agent-authentication"
+    />
+    <meta
+      property="og:title"
+      content="How AiVIS Implements OIDC Discovery So AI Agents Can Authenticate Without Human Setup"
+    />
+    <meta
+      property="og:description"
+      content="Full OIDC discovery at /.well-known/openid-configuration means AI agents can authenticate to AiVIS programmatically without manual credential provisioning."
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://aivis.biz/blog/oidc-oauth-ai-agent-authentication"
+    />
+    <meta property="og:site_name" content="AiVIS" />
+    <meta property="article:published_time" content="2026-04-29T00:00:00Z" />
+    <meta property="article:modified_time" content="2026-04-29T00:00:00Z" />
+    <meta property="article:author" content="AiVIS" />
+    <meta property="article:section" content="AI Agent Infrastructure" />
+    <meta
+      property="article:tag"
+      content="OIDC, OAuth 2.0, AI agent authentication, OpenID Connect discovery, AiVIS API, agent infrastructure"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "@id": "https://aivis.biz/blog/oidc-oauth-ai-agent-authentication",
+        "headline": "How AiVIS Implements OIDC Discovery So AI Agents Can Authenticate Without Human Setup",
+        "description": "AiVIS publishes full OpenID Connect discovery metadata so AI agents that support OAuth 2.0 can authenticate, obtain scoped tokens, and call the platform API without any manual credential provisioning.",
+        "datePublished": "2026-04-29T00:00:00Z",
+        "dateModified": "2026-04-29T00:00:00Z",
+        "author": {
+          "@type": "Organization",
+          "name": "AiVIS",
+          "url": "https://aivis.biz"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "AiVIS",
+          "url": "https://aivis.biz",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://aivis.biz/logo.png"
+          }
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://aivis.biz/blog/oidc-oauth-ai-agent-authentication"
+        },
+        "keywords": [
+          "OIDC discovery",
+          "OpenID Connect",
+          "OAuth 2.0",
+          "AI agent authentication",
+          "well-known openid-configuration",
+          "AiVIS API auth"
+        ],
+        "articleSection": "AI Agent Infrastructure",
+        "wordCount": "1200"
+      }
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is OIDC discovery and why do AI agents need it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "OpenID Connect discovery is a specification that lets a client find all the OAuth 2.0 endpoints it needs by fetching a single well-known document at /.well-known/openid-configuration. AI agents that support OAuth 2.0 use this document to bootstrap authentication without needing hardcoded endpoint URLs or manual configuration."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What scopes does AiVIS support for agent authentication?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AiVIS supports three OAuth scopes: read:audits for retrieving audit history and results, read:analytics for accessing visibility trend data, and write:audits for triggering new audit scans. Scopes are listed in the OAuth protected resource metadata document at /.well-known/oauth-protected-resource."
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <article>
+      <header>
+        <h1>
+          How AiVIS Implements OIDC Discovery So AI Agents Can Authenticate
+          Without Human Setup
+        </h1>
+        <p>Published April 29, 2026 · AiVIS Engineering</p>
+      </header>
+
+      <section>
+        <p>
+          Getting an AI agent to authenticate to an API usually requires a human
+          to create an account, generate a key, and paste it somewhere the agent
+          can read it. That process breaks autonomous workflows. AiVIS now
+          publishes a complete OpenID Connect discovery document so any agent
+          that speaks OAuth 2.0 can find the authorization endpoints, obtain a
+          scoped token, and start making authenticated requests without a human
+          touching the configuration at all.
+        </p>
+
+        <h2>What the OIDC Discovery Document Contains</h2>
+        <p>
+          The document at <code>/.well-known/openid-configuration</code> follows
+          the OIDC Provider Metadata specification. It lists the issuer URL, the
+          authorization endpoint, the token endpoint, the JWKS URI, the
+          supported grant types, and the supported scopes. An agent fetches this
+          document once and then knows everything it needs to complete an OAuth
+          2.0 flow against AiVIS.
+        </p>
+
+        <p>
+          The companion document at
+          <code>/.well-known/oauth-authorization-server</code> provides the same
+          information formatted per RFC 8414 for agents that use the OAuth
+          Authorization Server Metadata specification rather than OIDC. Both
+          documents are live and served without authentication so agents can
+          read them before any login step occurs.
+        </p>
+
+        <h2>The Protected Resource Metadata Document</h2>
+        <p>
+          The document at
+          <code>/.well-known/oauth-protected-resource</code> describes what the
+          AiVIS API accepts. It lists the resource server URL, the bearer token
+          type, and the three available scopes with human-readable descriptions
+          of what each one permits.
+        </p>
+
+        <p>
+          The <code>read:audits</code> scope grants access to audit history and
+          result retrieval. The <code>read:analytics</code> scope grants access
+          to visibility trend data and score history. The
+          <code>write:audits</code> scope grants permission to trigger new
+          scans. An agent that needs only read access requests only the read
+          scopes. Least-privilege access is enforced at the scope level rather
+          than requiring separate API keys for different access levels.
+        </p>
+
+        <h2>JWKS for Token Verification</h2>
+        <p>
+          The JSON Web Key Set at <code>/.well-known/jwks.json</code> publishes
+          the public keys AiVIS uses to sign issued tokens. Any resource server
+          or relay that needs to verify a token independently without making a
+          network request back to AiVIS can use these keys. This is the standard
+          trust anchor for distributed OAuth architectures where the resource
+          server and authorization server are decoupled.
+        </p>
+
+        <h2>How an Agent Bootstraps Authentication</h2>
+        <p>
+          The full bootstrap sequence for an agent integrating with AiVIS is:
+        </p>
+        <ol>
+          <li>
+            Fetch <code>/.well-known/openid-configuration</code> to get all
+            endpoint URLs
+          </li>
+          <li>
+            Initiate Authorization Code Flow with the scopes required for the
+            intended operations
+          </li>
+          <li>
+            Exchange the authorization code for a bearer token at the token
+            endpoint
+          </li>
+          <li>
+            Present the bearer token in the
+            <code>Authorization: Bearer</code> header on all subsequent API
+            calls
+          </li>
+          <li>
+            Refresh the token before expiry using the refresh token if the grant
+            type supports it
+          </li>
+        </ol>
+        <p>
+          No hardcoded URLs are needed anywhere in that sequence. Every URL
+          comes from the discovery document. An agent built against the OIDC
+          standard will work against AiVIS the same way it works against any
+          other compliant provider.
+        </p>
+
+        <h2>How This Connects to the MCP Server</h2>
+        <p>
+          The MCP server card at <code>/.well-known/mcp.json</code> references
+          the OIDC discovery document as the authentication source. An agent
+          that finds the MCP server through the RFC 8288 Link header on a
+          response is immediately directed to the correct authentication flow.
+          The two systems are designed as a single discovery chain: Link header
+          to MCP card to OIDC discovery to token to tool invocation. No
+          out-of-band documentation is needed at any step.
+        </p>
+
+        <h2>Tier Access and Token-Level Enforcement</h2>
+        <p>
+          Tokens issued by AiVIS carry the user's canonical tier as a claim.
+          Middleware on each protected route checks the tier claim against the
+          access requirements for that route. An agent operating with an
+          Alignment-tier token can invoke competitor analysis and mention
+          scanning tools. A Signal-tier token unlocks citation testing and CITE
+          LEDGER query tools. Token-level enforcement means the same discovery
+          infrastructure and the same authentication flow serve all access
+          levels — the scope of what a valid token can do is determined at
+          issuance.
+        </p>
+      </section>
+    </article>
+  </body>
+</html>

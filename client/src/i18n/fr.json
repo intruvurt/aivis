@@ -130,7 +130,14 @@
     "help": "Aide",
     "resources": "RESSOURCES",
     "blog": "Blog",
-    "guide": "Guide"
+    "guide": "Guide",
+    "alertsCenter": "CENTRE D'ALERTES",
+    "evidencePillar": "PILIER DE PREUVES",
+    "registryPillar": "PILIER DE REGISTRE",
+    "entityDriftAlerts": "Alertes de dérive d'entité",
+    "citationLossAlerts": "Alertes de perte de citations",
+    "hallucinationAlerts": "Alertes d'hallucination",
+    "systemUtilities": "UTILITAIRES SYSTÈME"
   },
   "settings": {
     "title": "Paramètres",

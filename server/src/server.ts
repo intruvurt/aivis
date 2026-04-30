@@ -51,6 +51,7 @@ import contentRoutes from "./routes/contentRoutes.js";
 import { queryScanRoutes } from "./routes/queryScanRoutes.js";
 import workerProgressRoutes from "./routes/workerProgressRoutes.js";
 import { getPricingInfo } from "./controllers/paymentController.js";
+import { AGENT_ACTION_PRICING, AGENT_CREDIT_RATE_USD } from "./middleware/agentMeteringGate.js";
 import { getUserById } from "./models/User.js";
 import {
   BRAG_TRAIL_LABEL,
@@ -1940,6 +1941,24 @@ app.use("/api/analyze", analyzeCompilerRoutes);
 app.use("/internal", internalCompilerRoutes);
 app.use("/api/workers", workerProgressRoutes);
 app.get("/api/pricing", getPricingInfo);
+// Agent pricing table — publicly accessible, machine-readable pricing for AI agents
+// Agents read this before initiating a session to pre-compute credit costs per action
+app.get("/api/agent/pricing", (_req, res) => {
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  res.json({
+    version: "1.0",
+    credit_rate_usd: AGENT_CREDIT_RATE_USD,
+    description: "Per-action credit costs for AI agent API access. Pass X-Aivis-Agent-Key header with a valid agent key to use these routes.",
+    credit_top_up_url: "https://aivis.biz/pricing",
+    actions: AGENT_ACTION_PRICING,
+    notes: [
+      "Credits are deducted before the request is processed.",
+      "Insufficient credits return HTTP 402 with the required amount and a top-up URL.",
+      "x402_payable actions also accept on-chain USDC micropayments via the x402 protocol.",
+      "Human subscribers authenticated via browser session are not subject to per-action credit deduction.",
+    ],
+  });
+});
 app.use("/api/cite-ledger", citeLedgerRoutes);
 app.use("/api/graph", graphRoutes);
 

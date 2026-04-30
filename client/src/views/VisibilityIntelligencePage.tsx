@@ -14,6 +14,7 @@ import {
 import Spinner from '../components/Spinner';
 import UpgradeWall from '../components/UpgradeWall';
 import { useAuthStore } from '../stores/authStore';
+import { useEffectiveTheme } from '../stores/settingsStore';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
 import { meetsMinimumTier } from '@shared/types';
@@ -63,6 +64,8 @@ function clamp(value: number, min: number, max: number): number {
 export default function VisibilityIntelligencePage() {
   const navigate = useNavigate();
   const { token, user } = useAuthStore();
+  const effectiveTheme = useEffectiveTheme();
+  const isLightTheme = effectiveTheme === 'light';
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<AnalyticsData>(EMPTY_ANALYTICS_DATA);
@@ -236,23 +239,39 @@ export default function VisibilityIntelligencePage() {
 
   if (loading) {
     return (
-      <div className="rounded-3xl border border-white/10 bg-[#080a10] p-10 text-center">
+      <div
+        className={`rounded-3xl p-10 text-center ${
+          isLightTheme
+            ? 'border border-slate-300/80 bg-white text-slate-700'
+            : 'border border-white/10 bg-[#080a10]'
+        }`}
+      >
         <Spinner size={38} className="mx-auto mb-4" />
-        <p className="text-sm text-white/65">Loading visibility intelligence...</p>
+        <p className={`text-sm ${isLightTheme ? 'text-slate-600' : 'text-white/65'}`}>
+          Loading visibility intelligence...
+        </p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-3xl border border-red-400/25 bg-red-500/8 p-6">
-        <p className="text-sm text-red-200">{error}</p>
+      <div
+        className={`rounded-3xl border p-6 ${
+          isLightTheme
+            ? 'border-red-300/60 bg-red-50 text-red-700'
+            : 'border-red-400/25 bg-red-500/8'
+        }`}
+      >
+        <p className={`text-sm ${isLightTheme ? 'text-red-700' : 'text-red-200'}`}>{error}</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div
+      className={`visibility-intelligence-page space-y-6 ${isLightTheme ? 'visibility-intelligence-page--light' : ''}`}
+    >
       <section className="rounded-3xl border border-emerald-300/20 bg-[radial-gradient(120%_120%_at_50%_0%,rgba(16,185,129,0.18),rgba(5,8,14,0.95))] p-6 sm:p-8">
         <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-200/80">
           Visibility Intelligence

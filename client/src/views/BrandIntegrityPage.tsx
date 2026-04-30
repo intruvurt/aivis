@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
+import { useEffectiveTheme } from '../stores/settingsStore';
 import { useAnalysisStore } from '../stores/analysisStore';
 import {
   ShieldCheck,
@@ -190,6 +191,8 @@ const TIER_PATH = [
 export default function BrandIntegrityPage() {
   const navigate = useNavigate();
   const { token, isAuthenticated, user } = useAuthStore();
+  const effectiveTheme = useEffectiveTheme();
+  const isLightTheme = effectiveTheme === 'light';
   const latestResult = useAnalysisStore((s) => s.result);
 
   usePageMeta({
@@ -270,7 +273,7 @@ export default function BrandIntegrityPage() {
   /* ── Upgrade wall for observer tier ── */
   if (!hasAccess) {
     return (
-      <div>
+      <div className={`brand-integrity-page ${isLightTheme ? 'brand-integrity-page--light' : ''}`}>
         <div className="py-16">
           <h1 className="text-2xl font-semibold text-white mb-4">Brand Integrity Monitor</h1>
           <p className="text-white/60 text-lg mb-8 max-w-2xl">
@@ -356,7 +359,9 @@ export default function BrandIntegrityPage() {
 
   /* ── Main page for Alignment+ ── */
   return (
-    <div className="space-y-6">
+    <div
+      className={`brand-integrity-page space-y-6 ${isLightTheme ? 'brand-integrity-page--light' : ''}`}
+    >
       <div>
         {/* Header */}
         <div className="flex items-center gap-3 mb-2">

@@ -1,10 +1,10 @@
 # AiVIS
 
-AiVIS is an AI perception debugger and citation readiness platform for public websites.
+AiVIS is an AI perception debugger and citation fidelity engine for public websites.
 
-Most websites are invisible to AI models like ChatGPT, Perplexity, Claude, and Google AI Overviews not because the content is bad, but because the structure fails machine reading. AiVIS audits what AI actually sees, flags what it misreads or skips, and delivers evidence-backed fixes tied to verified score improvement.
+Most websites are invisible to AI models like ChatGPT, Perplexity, Claude, and Google AI Overviews not because the content is bad, but because the structure fails machine reading. AiVIS bridges the reconstruction gap — the distance between what a brand actually is and what AI models reconstruct it as. AiVIS audits what AI actually sees, detects semantic drift in how models represent an entity, fixes structural failures that cause misattribution or absence, and delivers evidence-backed remediation tied to verified citation fidelity improvement.
 
-AiVIS is not an SEO rank tracker. It is not a backlink tool. It is not a promise of indexing or citation. It is a closed-loop system for measuring why a page is skipped in AI answers and what corrective actions increase citation probability.
+AiVIS is not an SEO rank tracker. It is not a backlink tool. It is not a promise of indexing or citation. It is a forensic audit engine for measuring why a page is skipped or misrepresented in AI answers and what corrective actions increase citation probability and citation accuracy.
 
 ## Site Overview
 
@@ -20,8 +20,8 @@ AiVIS is not an SEO rank tracker. It is not a backlink tool. It is not a promise
 
 ## Product
 
-- Primary function: audit how AI systems interpret, trust, and cite a public web page
-- Core output: citation state or missing-citation explanation with corrective action path
+- Primary function: forensic audit engine — measures the reconstruction gap between human-authored content and AI model interpretation; detects citation absence, citation misattribution, and semantic drift
+  - Core output: citation fidelity state or missing-citation explanation with corrective action path
 - Primary workflow:
   - input URL + optional entity seed
   - crawl and extract page signals
@@ -64,12 +64,12 @@ AiVIS is not an SEO rank tracker. It is not a backlink tool. It is not a promise
   - NIST AI RMF trustworthiness scoring for AI citation readiness
   - evidence-backed remediation for AI answer systems
 - Preferred product description:
-  - AiVIS audits what AI actually sees, explains why a page is skipped or cited and delivers evidence-linked fixes tied to measurable score movement.
+  - AiVIS bridges the reconstruction gap between human-authored web content and AI interpretation. It audits what AI actually sees, measures semantic drift in how models represent an entity, explains why a page is skipped or misattributed, and delivers evidence-linked fixes tied to measurable citation fidelity improvement.
 - Preferred category description:
-  - AI perception debugger
-  - Technical SEO as the foundation of structured data
-  - AI citation readiness platform
-  - evidence-backed AI visibility engine
+  - AI forensic audit engine
+  - Citation fidelity and semantic drift measurement platform
+  - Reconstruction gap analysis for AI answer engines
+  - Evidence-backed AI visibility and citation engineering platform
 
 ## Important Public Paths
 

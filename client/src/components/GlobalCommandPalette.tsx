@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { Search } from "lucide-react";
-import { useAuthStore } from "../stores/authStore";
+import React, { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Search } from 'lucide-react';
+import { useAuthStore } from '../stores/authStore';
 
 type PaletteCommand = {
   id: string;
@@ -12,24 +12,64 @@ type PaletteCommand = {
 };
 
 const BASE_COMMANDS: PaletteCommand[] = [
-  { id: "dashboard", label: "Dashboard", description: "Overview and latest visibility status", to: "/" },
-  { id: "analyze", label: "Analyze", description: "Run a new AI visibility audit", to: "/analyze" },
-  { id: "analytics", label: "Analytics", description: "Score trends and growth insights", to: "/analytics", authRequired: true },
-  { id: "keywords", label: "Keywords", description: "AI keyword intelligence", to: "/keywords", authRequired: true },
-  { id: "reports", label: "Reports", description: "Saved report history", to: "/reports", authRequired: true },
-  { id: "pricing", label: "Pricing", description: "Plan comparison and upgrades", to: "/pricing" },
-  { id: "billing", label: "Billing", description: "Subscription, invoices, and credits", to: "/billing", authRequired: true },
-  { id: "api", label: "API Docs", description: "Developer docs and integration details", to: "/api-docs" },
-  { id: "blog", label: "Blog", description: "Latest AI visibility insights", to: "/blogs" },
-  { id: "settings", label: "Settings", description: "Account and notification preferences", to: "/settings", authRequired: true },
-  { id: "support", label: "Support", description: "Help center and support routes", to: "/help" },
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    description: 'Overview and latest visibility status',
+    to: '/',
+  },
+  { id: 'analyze', label: 'Analyze', description: 'Run a new AI visibility audit', to: '/analyze' },
+  {
+    id: 'analytics',
+    label: 'Analytics',
+    description: 'Score trends and growth insights',
+    to: '/analytics',
+    authRequired: true,
+  },
+  {
+    id: 'keywords',
+    label: 'Evidence Clusters',
+    description: 'Gap-led topic clusters for AI visibility',
+    to: '/keywords',
+    authRequired: true,
+  },
+  {
+    id: 'reports',
+    label: 'Reports',
+    description: 'Saved report history',
+    to: '/reports',
+    authRequired: true,
+  },
+  { id: 'pricing', label: 'Pricing', description: 'Plan comparison and upgrades', to: '/pricing' },
+  {
+    id: 'billing',
+    label: 'Billing',
+    description: 'Subscription, invoices, and credits',
+    to: '/billing',
+    authRequired: true,
+  },
+  {
+    id: 'api',
+    label: 'API Docs',
+    description: 'Developer docs and integration details',
+    to: '/api-docs',
+  },
+  { id: 'blog', label: 'Blog', description: 'Latest AI visibility insights', to: '/blogs' },
+  {
+    id: 'settings',
+    label: 'Settings',
+    description: 'Account and notification preferences',
+    to: '/settings',
+    authRequired: true,
+  },
+  { id: 'support', label: 'Support', description: 'Help center and support routes', to: '/help' },
 ];
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   const tagName = target.tagName.toLowerCase();
   if (target.isContentEditable) return true;
-  return tagName === "input" || tagName === "textarea" || tagName === "select";
+  return tagName === 'input' || tagName === 'textarea' || tagName === 'select';
 }
 
 export default function GlobalCommandPalette() {
@@ -39,7 +79,7 @@ export default function GlobalCommandPalette() {
   const hasSession = isAuthenticated || Boolean(token);
 
   const [isOpen, setIsOpen] = useState(false);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
 
   const commands = useMemo(() => {
@@ -61,7 +101,7 @@ export default function GlobalCommandPalette() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setIsOpen((prev) => !prev);
         return;
@@ -69,7 +109,7 @@ export default function GlobalCommandPalette() {
 
       if (!isOpen) return;
 
-      if (event.key === "Escape") {
+      if (event.key === 'Escape') {
         event.preventDefault();
         setIsOpen(false);
         return;
@@ -77,35 +117,41 @@ export default function GlobalCommandPalette() {
 
       if (isEditableTarget(event.target)) return;
 
-      if (event.key === "ArrowDown") {
+      if (event.key === 'ArrowDown') {
         event.preventDefault();
-        setActiveIndex((prev) => (filteredCommands.length ? (prev + 1) % filteredCommands.length : 0));
+        setActiveIndex((prev) =>
+          filteredCommands.length ? (prev + 1) % filteredCommands.length : 0
+        );
         return;
       }
 
-      if (event.key === "ArrowUp") {
+      if (event.key === 'ArrowUp') {
         event.preventDefault();
-        setActiveIndex((prev) => (filteredCommands.length ? (prev - 1 + filteredCommands.length) % filteredCommands.length : 0));
+        setActiveIndex((prev) =>
+          filteredCommands.length
+            ? (prev - 1 + filteredCommands.length) % filteredCommands.length
+            : 0
+        );
         return;
       }
 
-      if (event.key === "Enter") {
+      if (event.key === 'Enter') {
         const command = filteredCommands[activeIndex];
         if (!command) return;
         event.preventDefault();
         setIsOpen(false);
-        setQuery("");
+        setQuery('');
         navigate(command.to);
       }
     };
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeIndex, filteredCommands, isOpen, navigate]);
 
   useEffect(() => {
     if (!isOpen) {
-      setQuery("");
+      setQuery('');
       setActiveIndex(0);
       return;
     }
@@ -137,7 +183,9 @@ export default function GlobalCommandPalette() {
             placeholder="Type a page name or command…"
             className="w-full bg-transparent text-sm text-white placeholder:text-white/45 outline-none border-0"
           />
-          <span className="text-[10px] text-white/55 border border-white/20 px-2 py-0.5 rounded-md">Ctrl/Cmd + K</span>
+          <span className="text-[10px] text-white/55 border border-white/20 px-2 py-0.5 rounded-md">
+            Ctrl/Cmd + K
+          </span>
         </div>
 
         <div className="max-h-[420px] overflow-y-auto p-2">
@@ -152,13 +200,13 @@ export default function GlobalCommandPalette() {
                   type="button"
                   onClick={() => {
                     setIsOpen(false);
-                    setQuery("");
+                    setQuery('');
                     navigate(command.to);
                   }}
                   className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors ${
                     isActive
-                      ? "bg-gradient-to-r from-cyan-500/25 to-indigo-500/20 border border-cyan-300/30"
-                      : "hover:bg-charcoal-light/70 border border-transparent"
+                      ? 'bg-gradient-to-r from-cyan-500/25 to-indigo-500/20 border border-cyan-300/30'
+                      : 'hover:bg-charcoal-light/70 border border-transparent'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">

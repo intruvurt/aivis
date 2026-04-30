@@ -31,6 +31,7 @@ import SubtlePagination from '../components/SubtlePagination';
 const GUIDE_SECTIONS = [
   { id: 'system-definition', label: 'What This Is' },
   { id: 'start-here', label: 'Start Here' },
+  { id: 'evidence-clusters', label: 'Evidence Clusters' },
   { id: 'execution-checklist', label: 'Checklist' },
   { id: 'baseline-setup', label: 'Baseline Setup' },
   { id: 'run-first-audit', label: 'Run First Audit' },
@@ -195,6 +196,57 @@ const GUIDE_CHECKLIST_ITEMS: GuideChecklistItem[] = [
     anchorId: 'operating-cadence',
   },
 ];
+
+const EVIDENCE_CLUSTER_PILLARS = [
+  {
+    title: 'Citation Readiness',
+    core: 'What is Citation Readiness? How AI engines decide whether your page is citable.',
+    gap: 'Your brand offers the right answer, but answer engines reconstruct it incorrectly or cite a competitor instead.',
+    evidence:
+      'Low extractability, absent FAQ blocks, schema mismatch, and hallucination incidents show the reconstruction gap directly.',
+    fix: 'Build direct-answer sections, test schema vs semantic markup, publish AI-ready FAQ blocks, and create remediation content for hallucination failures.',
+    subtopics: [
+      'How to structure data for AI citation',
+      'Schema vs semantic markup: which moves the needle?',
+      'The anatomy of an AI-ready FAQ block',
+      'Why AI hallucinations happen and how to fix them',
+    ],
+    ctaLabel: 'Run your citation scan',
+    ctaTo: '/app/analyze',
+  },
+  {
+    title: 'Authority Signals',
+    core: 'Defining AI Authority: how models build trust around an entity before they cite it.',
+    gap: 'The entity exists, but the model has weak trust anchors or incorrect brand associations.',
+    evidence:
+      'Entity drift, sparse third-party mentions, weak sameAs coverage, and trust-signal gaps explain why AI chooses other sources.',
+    fix: 'Map your entity to services, reinforce third-party proof, and publish authority-repair pages that correct brand confusion.',
+    subtopics: [
+      'Beyond SEO: why domain authority is different from AI trust',
+      'The Entity Mapping framework: connecting your brand to your services',
+      'Social proof as a signal: how third-party mentions affect AI rankings',
+      'Fixing entity drift: reclaiming your brand from incorrect AI associations',
+    ],
+    ctaLabel: 'Track authority signals',
+    ctaTo: '/app/brand-integrity',
+  },
+  {
+    title: 'AI Visibility Engineering',
+    core: 'The AiVIS engineering workflow: from audit to remediation to proof.',
+    gap: 'Teams collect audits, but they do not convert diagnosis into a repeatable remediation system.',
+    evidence:
+      'Blocked crawl paths, missing dashboard visibility, weak prompt coverage, and disconnected CMS workflows stall score movement.',
+    fix: 'Build an internal visibility dashboard, audit crawl-blocked knowledge, use prompt packs to expose gaps, and wire CMS publishing to AI-visible signals.',
+    subtopics: [
+      'How to build an internal AI visibility dashboard',
+      'Technical audit: identifying crawl-blocked knowledge',
+      'Prompt engineering as a visibility tool: the AiVIS prompt-pack strategy',
+      'Automating visibility: connecting your CMS to AI engine signals',
+    ],
+    ctaLabel: 'Verify the workflow',
+    ctaTo: '/app/workflow',
+  },
+] as const;
 
 // ── Internal link map: guide step → related blog posts / pages ──────────────
 const DEEP_DIVE_LINKS: {
@@ -831,6 +883,68 @@ export default function GuidePage() {
           </div>
         </header>
 
+        <section
+          id="evidence-clusters"
+          className="section-anchor section-accent-rose mb-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
+        >
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-charcoal-deep px-3 py-1 text-[11px] uppercase tracking-wide text-white/70">
+            <Database className="h-3.5 w-3.5 text-orange-300" />
+            Evidence cluster strategy
+          </div>
+          <h2 className="mt-4 text-2xl brand-title">
+            Build Evidence Clusters, not keyword clusters
+          </h2>
+          <p className="mt-3 max-w-4xl text-sm leading-7 text-white/75">
+            AiVIS should cluster around the widest reconstruction gaps between what a brand offers
+            and what the AI engine reports. The winning cluster is not the term with the most search
+            volume. It is the topic where the gap, the CITE LEDGER evidence, and the remediation
+            path are most explicit.
+          </p>
+          <div className="mt-5 grid gap-4 xl:grid-cols-3">
+            {EVIDENCE_CLUSTER_PILLARS.map((pillar) => (
+              <div
+                key={pillar.title}
+                className="rounded-xl border border-white/10 bg-charcoal-deep p-4"
+              >
+                <div className="text-[10px] font-bold uppercase tracking-widest text-orange-300">
+                  Pillar
+                </div>
+                <h3 className="mt-2 text-lg brand-title-muted">{pillar.title}</h3>
+                <p className="mt-2 text-xs leading-6 text-white/70">{pillar.core}</p>
+                <div className="mt-4 space-y-2 text-xs leading-6">
+                  <p className="text-rose-300">
+                    <span className="font-semibold uppercase tracking-wide">Gap:</span> {pillar.gap}
+                  </p>
+                  <p className="text-emerald-300">
+                    <span className="font-semibold uppercase tracking-wide">Evidence:</span>{' '}
+                    {pillar.evidence}
+                  </p>
+                  <p className="text-amber-300">
+                    <span className="font-semibold uppercase tracking-wide">Fix:</span> {pillar.fix}
+                  </p>
+                </div>
+                <ul className="mt-4 space-y-1.5 list-disc pl-4 text-xs text-white/65">
+                  {pillar.subtopics.map((topic) => (
+                    <li key={topic}>{topic}</li>
+                  ))}
+                </ul>
+                <Link
+                  to={pillar.ctaTo}
+                  className="btn-cta-secondary mt-4 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs"
+                >
+                  {pillar.ctaLabel}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 rounded-xl border border-orange-400/20 bg-orange-500/5 p-4 text-sm text-white/75">
+            <span className="font-semibold text-orange-300">Build first:</span> Citation Readiness.
+            It captures the moment a team realizes the AI is saying something wrong about the
+            company, which is the shortest path from forensic proof to paid remediation.
+          </div>
+        </section>
+
         <GuideExecutionChecklist items={GUIDE_CHECKLIST_ITEMS} />
 
         <section
@@ -1151,8 +1265,8 @@ export default function GuidePage() {
               [
                 {
                   to: '/app/keywords',
-                  title: 'Keywords',
-                  detail: 'Prioritize execution queue by keyword opportunity.',
+                  title: 'Evidence Clusters',
+                  detail: 'Prioritize the topics where the brand-offer vs AI-report gap is widest.',
                 },
                 {
                   to: '/app/prompt-intelligence',

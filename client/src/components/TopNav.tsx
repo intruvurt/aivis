@@ -99,9 +99,9 @@ const RESEARCH_GROUPS: ToolGroup[] = [
     links: [
       {
         to: '/app/keywords',
-        label: 'Keywords',
+        label: 'Evidence Clusters',
         icon: Search,
-        desc: 'AI keyword research',
+        desc: 'Gap-led topic clusters',
         minTier: 'observer',
         color: 'text-emerald-400',
       },

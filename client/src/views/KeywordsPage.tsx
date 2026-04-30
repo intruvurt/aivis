@@ -32,34 +32,34 @@ import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 // ─── UI config ────────────────────────────────────────────────────────────────
 const KEYWORDS_FAQ = [
   {
-    question: 'What is keyword intelligence for AI visibility?',
+    question: 'What are Evidence Clusters for AI visibility?',
     answer:
-      'Keyword intelligence for AI visibility goes beyond traditional search volume metrics to identify which query types trigger AI-generated answers and which phrases are most likely to result in citations. AiVIS.biz extracts keywords from your audit results and classifies them by intent, AI extractability, search volume range, and competitive difficulty. The goal is to surface the terms where structuring your content as direct answers would most increase your citation probability in AI platforms like ChatGPT, Perplexity, Claude, and Google AI Overviews.',
+      'Evidence Clusters for AI visibility go beyond traditional search volume metrics. AiVIS.biz groups the phrases, entities, and intent patterns AI systems associate with your site so you can see where the widest citation gaps live. Each cluster is evaluated by intent, AI extractability, search demand range, and competitive pressure. The goal is to show where direct-answer restructuring and evidence repair would most increase citation probability across ChatGPT, Perplexity, Claude, and Google AI Overviews.',
   },
   {
-    question: 'How are AI-era keywords different from traditional SEO keywords?',
+    question: 'How are Evidence Clusters different from traditional SEO keyword lists?',
     answer:
-      "Traditional SEO keywords are optimized for keyword-match ranking algorithms that score based on occurrence density, anchor text, and backlink profiles. AI-era keywords are phrases that appear verbatim in user prompts to AI answer engines, triggering specific answer-generation events. The key difference is intent structure: AI keywords tend to be longer, more conversational, and question-oriented. They reward direct, concise answers in the first paragraph rather than keyword frequency. A page that ranks well for 'AI visibility tool' as a traditional keyword may fail to appear in answers to 'what tool checks AI visibility for websites' unless structured as a direct answer to that question.",
+      "Traditional SEO keyword lists are built for ranking systems that reward term targeting and backlink support. Evidence Clusters are built for answer engines that need clear extraction paths, entity clarity, and proof. The cluster matters because AI prompts are longer, more conversational, and more dependent on direct-answer structure than keyword frequency. A page can rank for 'AI visibility tool' and still fail the query 'what tool checks AI visibility for websites' if the answer block, schema, and entity signals are weak.",
   },
   {
-    question: 'What does AI extractability mean for a keyword?',
+    question: 'What does AI extractability mean inside an Evidence Cluster?',
     answer:
-      'AI extractability is a signal of how reliably your content can be parsed and surfaced for a given keyword. An extractable keyword-content pairing means the page has a clear, concise answer to the query the keyword represents, the answer is accessible without JavaScript rendering, the entity associated with the keyword is unambiguously identified in the same section, and no extraction blockers such as interstitials or paywalls prevent the AI crawler from reading the relevant passage. Keywords with low extractability scores indicate that content exists on the page but is buried, split across sections, or structurally unclear.',
+      'AI extractability is a signal of how reliably a cluster theme can be parsed and surfaced from your content. A strong extractability score means the page contains a direct answer, the answer is accessible without rendering blockers, the relevant entity is clear in the same section, and no interstitial or paywall prevents crawlers from reading the passage. Low extractability means the evidence exists, but it is buried, fragmented, or structurally unclear.',
   },
   {
-    question: 'How do I use keyword intent to optimize for AI citations?',
+    question: 'How do I use cluster intent to optimize for AI citations?',
     answer:
-      'Match answer structure to intent type: informational keywords (what is, how does, why) need direct definition or explanation blocks in the first 150 words of the relevant section. Commercial keywords (best, top, vs, compare) need evidence-dense comparison blocks with verifiable specifics. Transactional keywords (buy, pricing, get) need clear entity-offer statements with schema markup. Navigational keywords are resolved by entity clarity — making sure AI systems can attribute the exact URL to the brand unambiguously. Restructuring pages around these intent-matched answer blocks increases citation probability more than content quantity.',
+      'Match answer structure to intent type. Informational clusters need direct definitions or explanations in the first 150 words of the relevant section. Commercial clusters need evidence-dense comparisons with verifiable specifics. Transactional clusters need clear entity-offer statements with schema markup. Navigational clusters depend on entity clarity so AI systems can attribute the exact URL to the brand unambiguously. Intent-matched answer blocks increase citation probability more than content volume.',
   },
   {
-    question: 'What is the opportunity score shown next to keywords?',
+    question: 'What is the opportunity score shown next to a cluster?',
     answer:
-      'The opportunity score (0\u2013100) is a composite signal that weighs search volume, competitive difficulty, AI extractability, and intent clarity. Higher scores indicate keywords where a targeted content improvement would produce the greatest visibility gain relative to the effort required. It prioritizes gaps where you have some existing content but poor answer structure, rather than areas where you have no content at all, since incremental improvements to existing pages typically yield faster citation gains.',
+      'The opportunity score (0–100) is a composite signal that weighs search demand range, competitive difficulty, AI extractability, and intent clarity. Higher scores indicate clusters where a targeted content improvement should produce the greatest visibility gain relative to the effort required. It prioritizes gaps where you already have some content but weak answer structure, because upgrading an existing page usually produces faster citation gains than starting from zero.',
   },
   {
-    question: 'Where do the keyword suggestions come from?',
+    question: 'Where do the cluster suggestions come from?',
     answer:
-      "Keywords are derived from three sources: your own audit results (entities and topics that your content signals mention), AI-generated question variants that match your page's subject matter, and comparison data from competitor audits that identify the terms where competitors are being cited but you are not. Where Search Console or keyword enrichment data is available, real autocomplete and People Also Ask terms are layered in to validate volume and confirm actual user query patterns.",
+      "Cluster suggestions are derived from three sources: your own audit results, AI-generated question variants that match your page's subject matter, and comparison data from competitor audits that identify the themes where competitors are being cited but you are not. Where Search Console or enrichment data is available, autocomplete and People Also Ask patterns are layered in to validate real query behavior and confirm demand.",
   },
 ];
 const INTENT_CONFIG = {
@@ -148,15 +148,16 @@ export default function KeywordsPage() {
   const { isAuthenticated } = useAuthStore();
 
   usePageMeta({
-    title: 'Keywords',
-    description: 'Keyword intelligence and intent analysis from your AI visibility audits.',
+    title: 'Evidence Clusters',
+    description:
+      'Evidence-cluster intelligence and intent analysis from your AI visibility audits.',
     path: '/keywords',
     structuredData: [
       buildWebPageSchema({
         path: '/keywords',
-        name: 'AI Visibility Keyword Intelligence | AiVIS.biz',
+        name: 'AI Visibility Evidence Clusters | AiVIS.biz',
         description:
-          'Keyword intent analysis, AI extractability scoring, and opportunity detection from your AI visibility audit results. Identify which query types drive AI citations and which need answer-block restructuring.',
+          'Evidence-cluster analysis, AI extractability scoring, and opportunity detection from your AI visibility audit results. Identify which topic gaps drive citation errors and which need answer-block restructuring.',
       }),
       buildFaqSchema(KEYWORDS_FAQ, { path: '/keywords' }),
     ],
@@ -409,8 +410,8 @@ export default function KeywordsPage() {
     setKeywordPlans((prev) => ({
       ...prev,
       [keyword]: {
-        status: prev[keyword]?.status || 'todo',
         ...prev[keyword],
+        status: prev[keyword]?.status ?? 'todo',
         ...patch,
         updatedAt: new Date().toISOString(),
       },
@@ -562,18 +563,18 @@ export default function KeywordsPage() {
         <div>
           <h1 className="text-xl font-semibold text-white flex items-center gap-2">
             <Target className="w-5 h-5 text-slate-400" />
-            Keywords
+            Evidence Clusters
           </h1>
           <p className="mt-1 text-sm text-slate-400">
             {hasData
-              ? `${keywords.length} keywords aggregated from ${hostData?.auditCount ?? 1} audit${(hostData?.auditCount ?? 1) > 1 ? 's' : ''}`
-              : 'AI-extracted topical keyword signals from your audits'}
+              ? `${keywords.length} evidence signals aggregated from ${hostData?.auditCount ?? 1} audit${(hostData?.auditCount ?? 1) > 1 ? 's' : ''}`
+              : 'AI-extracted evidence signals from your audits'}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {!hasData && history.length > 0 && (
             <span className="text-xs text-slate-500 hidden sm:inline">
-              Re-run analysis for keyword data
+              Re-run analysis for evidence-cluster data
             </span>
           )}
           <button
@@ -589,14 +590,14 @@ export default function KeywordsPage() {
       </div>
 
       <FeatureInstruction
-        headline="How to use Keyword Intelligence"
+        headline="How to use Evidence Clusters"
         steps={[
-          'Run at least one AI visibility audit — keywords are automatically extracted from every scan.',
-          'Select a domain from the dropdown to see aggregated keyword data across all its audits.',
-          'Filter by intent type, opportunity score, or use the search to find specific topics.',
-          'Star high-priority keywords, mark content status, and export your keyword plan as CSV.',
+          'Run at least one AI visibility audit — evidence signals are automatically extracted from every scan.',
+          'Select a domain from the dropdown to see aggregated cluster data across all its audits.',
+          'Filter by intent type, opportunity score, or use the search to find the widest reconstruction gaps.',
+          'Star high-priority topics, mark content status, and export your evidence-cluster plan as CSV.',
         ]}
-        benefit="Discover the exact topics AI models associate with your domain so you can close content gaps and strengthen citation signals."
+        benefit="Discover the exact topics where the gap between what your brand offers and what AI engines report is widest so you can close citation gaps first."
         defaultCollapsed
       />
 
@@ -607,7 +608,7 @@ export default function KeywordsPage() {
             <Target className="w-14 h-14 text-slate-600 mx-auto mb-4" />
             <p className="text-white text-lg font-medium">No analysis yet</p>
             <p className="text-slate-400 text-sm mt-2 mb-6">
-              Run an analysis on your website to discover your topical keywords.
+              Run an analysis on your website to discover your highest-priority evidence clusters.
             </p>
             <button
               onClick={() => navigate('/app/analyze')}
@@ -621,7 +622,7 @@ export default function KeywordsPage() {
 
         {history.length > 0 && (
           <>
-            {/* Site selector + new keyword badge */}
+            {/* Site selector + new evidence badge */}
             {availableHosts.length > 0 && (
               <div className="flex items-center gap-3 flex-wrap">
                 <div className="relative">
@@ -656,7 +657,7 @@ export default function KeywordsPage() {
                           >
                             <span className="truncate">{host}</span>
                             <span className="text-xs text-white/40 shrink-0">
-                              {hd?.keywords.size ?? 0} kw · {hd?.auditCount ?? 0} audits
+                              {hd?.keywords.size ?? 0} signals · {hd?.auditCount ?? 0} audits
                             </span>
                           </button>
                         );
@@ -667,7 +668,7 @@ export default function KeywordsPage() {
                 {newKeywordCount > 0 && hostData && hostData.auditCount > 1 && (
                   <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/12 border border-emerald-400/20 text-xs text-emerald-300">
                     <Sparkles className="w-3.5 h-3.5" />
-                    {newKeywordCount} new since last audit
+                    {newKeywordCount} new signals since last audit
                   </span>
                 )}
                 {hostData && (
@@ -678,14 +679,15 @@ export default function KeywordsPage() {
               </div>
             )}
 
-            {/* No keyword data notice */}
+            {/* No evidence-cluster data notice */}
             {!hasData && (
               <div className="text-center py-16">
                 <Target className="w-12 h-12 text-white/80 mx-auto mb-4" />
-                <p className="text-white/75 text-lg font-medium">No keyword intelligence yet</p>
+                <p className="text-white/75 text-lg font-medium">No evidence clusters yet</p>
                 <p className="text-white/60 text-sm mt-2 mb-6 max-w-md mx-auto">
-                  Your audits didn't include keyword intelligence data. Run a new analysis to
-                  discover AI-identified keywords with intent, volume, and opportunity scoring.
+                  Your audits did not include enough evidence-cluster data yet. Run a new analysis
+                  to discover the topics, intent patterns, and opportunity scores AI engines
+                  associate with your site.
                 </p>
                 <button
                   onClick={() => navigate('/')}
@@ -702,7 +704,7 @@ export default function KeywordsPage() {
                 {/* Stats */}
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
                   {[
-                    { label: 'Keywords', value: keywords.length, color: 'text-white' },
+                    { label: 'Clusters', value: keywords.length, color: 'text-white' },
                     {
                       label: 'Avg Opportunity',
                       value: avgOpportunity,
@@ -742,7 +744,7 @@ export default function KeywordsPage() {
                   ))}
                 </div>
 
-                {/* Keyword enrichment / verification */}
+                {/* Search-demand verification */}
                 <div className="rounded-2xl border border-white/10 bg-charcoal-deep/60 p-4">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div>
@@ -752,8 +754,8 @@ export default function KeywordsPage() {
                       </h3>
                       <p className="text-xs text-white/55 mt-1">
                         {hasEnrichment
-                          ? `${verifiedCount} of ${enrichmentMap.size} keywords match real search engine suggestions`
-                          : 'Verify audit keywords against DuckDuckGo & Bing autocomplete to confirm real search demand'}
+                          ? `${verifiedCount} of ${enrichmentMap.size} evidence signals match real search engine suggestions`
+                          : 'Verify audit signals against DuckDuckGo and Bing autocomplete to confirm real search demand'}
                       </p>
                     </div>
                     <button
@@ -772,7 +774,7 @@ export default function KeywordsPage() {
                         </>
                       ) : (
                         <>
-                          <CheckCircle className="w-4 h-4" /> Verify Keywords
+                          <CheckCircle className="w-4 h-4" /> Verify Signals
                         </>
                       )}
                     </button>
@@ -785,7 +787,7 @@ export default function KeywordsPage() {
                     <div>
                       <h3 className="text-sm brand-title-muted">Keyword Execution Queue</h3>
                       <p className="text-xs text-white/60">
-                        Prioritized by opportunity, trend, intent, and competition
+                        Prioritized by opportunity, trend, intent, and competition pressure
                       </p>
                     </div>
                     <span className="text-xs text-white/70 bg-charcoal px-2.5 py-1 rounded-full">
@@ -827,6 +829,7 @@ export default function KeywordsPage() {
                                 status: e.target.value as PlanStatus,
                               })
                             }
+                            aria-label="Content status"
                             className={`px-3 py-2 rounded-lg text-xs ${appSelectSurfaceClass}`}
                           >
                             <option value="todo">To Do</option>
@@ -847,9 +850,9 @@ export default function KeywordsPage() {
                   >
                     <p className="text-xs uppercase tracking-wide text-white/60">Focus</p>
                     <p className="text-sm font-semibold text-white mt-1">
-                      Top Opportunity Keywords
+                      Top Opportunity Clusters
                     </p>
-                    <p className="text-xs text-white/60 mt-1">Show keywords with opportunity 70+</p>
+                    <p className="text-xs text-white/60 mt-1">Show signals with opportunity 70+</p>
                   </button>
                   <button
                     onClick={() => applyQuickFocus('starred')}
@@ -857,7 +860,7 @@ export default function KeywordsPage() {
                     className="rounded-xl border border-white/10 bg-gradient-to-br from-white/12 via-charcoal to-charcoal p-4 text-left hover:border-white/20 transition-colors"
                   >
                     <p className="text-xs uppercase tracking-wide text-white/60">Workflow</p>
-                    <p className="text-sm font-semibold text-white mt-1">Review Starred Keywords</p>
+                    <p className="text-sm font-semibold text-white mt-1">Review Starred Clusters</p>
                     <p className="text-xs text-white/60 mt-1">
                       Prioritize saved targets for content updates
                     </p>
@@ -885,7 +888,7 @@ export default function KeywordsPage() {
                       type="text"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Filter keywords..."
+                      placeholder="Filter evidence clusters..."
                       className={`w-full pl-9 pr-3 py-2 rounded-lg text-sm text-white/85 ${appInputSurfaceClass}`}
                     />
                   </div>
@@ -959,7 +962,7 @@ export default function KeywordsPage() {
                     <thead>
                       <tr className="border-b border-white/10 bg-charcoal">
                         <th className="text-left px-5 py-3">
-                          <SortHeader label="Keyword" col="keyword" />
+                          <SortHeader label="Cluster Signal" col="keyword" />
                         </th>
                         <th className="text-left px-4 py-3">
                           <span className="text-xs font-medium uppercase tracking-wide text-white/60">
@@ -1076,7 +1079,7 @@ export default function KeywordsPage() {
                                   onClick={() => toggleStar(kw.keyword)}
                                   className={`transition-colors ${isStarred ? 'text-white/80' : 'text-white/70 hover:text-white/55'}`}
                                   type="button"
-                                  title={isStarred ? 'Unstar' : 'Star keyword'}
+                                  title={isStarred ? 'Unstar cluster' : 'Star cluster'}
                                 >
                                   <Star
                                     className="w-4 h-4"
@@ -1146,7 +1149,7 @@ export default function KeywordsPage() {
                             colSpan={hasEnrichment ? 8 : 7}
                             className="text-center py-12 text-white/60 text-sm"
                           >
-                            No keywords match your current filters.
+                            No evidence clusters match your current filters.
                           </td>
                         </tr>
                       )}
@@ -1202,7 +1205,7 @@ export default function KeywordsPage() {
 
       <PageQASection
         items={KEYWORDS_FAQ}
-        heading="Understanding AI visibility keyword intelligence"
+        heading="Understanding AI visibility Evidence Clusters"
         className="mt-6"
       />
     </div>

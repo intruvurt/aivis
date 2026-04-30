@@ -15,6 +15,11 @@ import { normalizePublicHttpUrl, isPrivateOrLocalHost } from '../lib/urlSafety.j
 import { getAllBenchmarks, getBenchmarkForCategory, compareToBenchmarks, recomputeBenchmarks } from '../services/industryBenchmarkService.js';
 import { resolveWidgetToken, createWidgetToken, listWidgetTokens, deleteWidgetToken } from '../services/widgetService.js';
 import { getTimeline } from '../services/visibilityTimeline.js';
+import {
+  runVisibilityCompilerAudit,
+  compileFixpack,
+  trackCitationVelocity,
+} from '../services/visibilityCompilerService.js';
 
 const router = Router();
 
@@ -689,6 +694,196 @@ router.get('/project/:projectId/timeline', requireScope('read:audits'), async (r
     return res.json({ success: true, data: { project_id: projectId, domain: url, ...timeline } });
   } catch {
     return res.status(500).json({ success: false, error: 'Internal server error' });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// Visibility Compiler API v1
+// POST /api/v1/audit/run
+// GET  /api/v1/audit/results/:id
+// POST /api/v1/remediate/fixpack
+// POST /api/v1/monitor/track-velocity
+// ═══════════════════════════════════════════════════════════════════════════════
+
+router.post('/audit/run', requireScope('write:audits'), async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).apiUserId as string;
+    const workspaceId = (req as any).apiWorkspaceId as string | undefined;
+
+    const rawUrl = String(req.body?.url || '').trim();
+    const targetQueries = Array.isArray(req.body?.target_queries)
+      ? req.body.target_queries.map((q: unknown) => String(q || '').trim()).filter(Boolean)
+      : [];
+
+    if (!rawUrl) {
+      return res.status(400).json({ success: false, error: '`url` is required' });
+    }
+
+    if (targetQueries.length === 0) {
+      return res.status(400).json({ success: false, error: '`target_queries[]` must include at least one query' });
+    }
+
+    const normalized = normalizePublicHttpUrl(rawUrl);
+    if (!normalized.ok) {
+      return res.status(400).json({ success: false, error: normalized.error });
+    }
+
+    try {
+      const parsed = new URL(normalized.url);
+      if (isPrivateOrLocalHost(parsed.hostname)) {
+        return res.status(400).json({ success: false, error: 'Private and localhost URLs are not allowed' });
+      }
+    } catch {
+      return res.status(400).json({ success: false, error: 'Invalid URL' });
+    }
+
+    const report = await runVisibilityCompilerAudit({
+      url: normalized.url,
+      targetQueries,
+    });
+
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `INSERT INTO agent_tasks (user_id, task_type, payload, status, result, started_at, completed_at)
+       VALUES ($1, $2, $3::jsonb, 'completed', $4::jsonb, NOW(), NOW())
+       RETURNING id, created_at`,
+      [
+        userId,
+        'visibility_compiler_audit_v1',
+        JSON.stringify({
+          url: normalized.url,
+          target_queries: targetQueries,
+          workspace_id: workspaceId || null,
+        }),
+        JSON.stringify(report),
+      ]
+    );
+
+    return res.status(201).json({
+      success: true,
+      data: {
+        id: rows[0].id,
+        created_at: rows[0].created_at,
+        report,
+      },
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: String(err?.message || 'Audit run failed') });
+  }
+});
+
+router.get('/audit/results/:id', requireScope('read:audits'), async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).apiUserId as string;
+    const auditId = String(req.params.id || '').trim();
+    const pool = getPool();
+
+    const { rows } = await pool.query(
+      `SELECT id, task_type, result, created_at
+         FROM agent_tasks
+        WHERE id = $1
+          AND user_id = $2
+          AND task_type = 'visibility_compiler_audit_v1'`,
+      [auditId, userId]
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({ success: false, error: 'Visibility compiler audit not found' });
+    }
+
+    const report = rows[0].result || {};
+    const jsonLdDiagnostics = {
+      has_json_ld: Number(report?.inference?.technical_gate?.json_ld_count || 0) > 0,
+      json_ld_count: Number(report?.inference?.technical_gate?.json_ld_count || 0),
+      structural_gate_status: report?.status || 'unknown',
+    };
+
+    return res.json({
+      success: true,
+      data: {
+        id: rows[0].id,
+        created_at: rows[0].created_at,
+        sonar_compliance_score: Number(report?.sonar_compliance_score || 0),
+        json_ld_diagnostics: jsonLdDiagnostics,
+        brag_findings: Array.isArray(report?.findings) ? report.findings : [],
+        report,
+      },
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: String(err?.message || 'Failed to load audit results') });
+  }
+});
+
+router.post('/remediate/fixpack', requireScope('write:audits'), async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).apiUserId as string;
+    const auditId = String(req.body?.audit_id || '').trim();
+    const issueList = Array.isArray(req.body?.issue_list) ? req.body.issue_list : [];
+
+    if (!auditId) {
+      return res.status(400).json({ success: false, error: '`audit_id` is required' });
+    }
+
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT id, result
+         FROM agent_tasks
+        WHERE id = $1
+          AND user_id = $2
+          AND task_type = 'visibility_compiler_audit_v1'`,
+      [auditId, userId]
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({ success: false, error: 'Visibility compiler audit not found' });
+    }
+
+    const report = rows[0].result || {};
+    const derivedIssues = issueList.length > 0
+      ? issueList
+      : Array.isArray(report?.findings)
+        ? report.findings.map((finding: any) => ({
+            brag_id: finding?.brag_id,
+            diagnostic: finding?.diagnostic,
+            evidence_excerpt: finding?.evidence_excerpt,
+            action: finding?.fix_path?.action,
+          }))
+        : [];
+
+    const fixpack = await compileFixpack({
+      auditId,
+      issues: derivedIssues,
+    });
+
+    return res.status(201).json({ success: true, data: fixpack });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: String(err?.message || 'Fixpack generation failed') });
+  }
+});
+
+router.post('/monitor/track-velocity', requireScope('read:analytics'), async (req: Request, res: Response) => {
+  try {
+    const domain = String(req.body?.domain || '').trim();
+    const querySet = Array.isArray(req.body?.query_set)
+      ? req.body.query_set.map((q: unknown) => String(q || '').trim()).filter(Boolean)
+      : [];
+
+    if (!domain) {
+      return res.status(400).json({ success: false, error: '`domain` is required' });
+    }
+    if (querySet.length === 0) {
+      return res.status(400).json({ success: false, error: '`query_set[]` must include at least one query' });
+    }
+
+    const trend = await trackCitationVelocity({ domain, querySet });
+    return res.json({
+      success: true,
+      data: {
+        velocity_trend: trend,
+      },
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: String(err?.message || 'Velocity tracking failed') });
   }
 });
 

@@ -527,10 +527,7 @@ function buildMismatchData(result: ScanResult | null): MismatchData {
   const safeFindings = Array.isArray(result.findings) ? result.findings : [];
   const safeProcessingMs = Number.isFinite(result.processing_ms) ? result.processing_ms : 0;
 
-  const entityNames = Array.from(new Set(safeEntities.map((entity) => entity.name))).slice(
-    0,
-    10
-  );
+  const entityNames = Array.from(new Set(safeEntities.map((entity) => entity.name))).slice(0, 10);
   const blockerPool = safeHardBlockers.map((blocker) => blocker.toLowerCase());
 
   const entities = entityNames.map((name, index) => {
@@ -683,10 +680,7 @@ function buildMismatchData(result: ScanResult | null): MismatchData {
   }
 
   const timeline = pipelineStages.map((stage, index) => {
-    const defaultMs = Math.max(
-      0,
-      Math.round((safeProcessingMs / pipelineStages.length) * index)
-    );
+    const defaultMs = Math.max(0, Math.round((safeProcessingMs / pipelineStages.length) * index));
     const fallbackLabel = `${Math.round(defaultMs / 100) / 10}s`;
     return {
       key: stage.key,
@@ -841,64 +835,98 @@ const Landing = () => {
 
   return (
     <HomepageGuard>
-      <div className="min-h-screen bg-[#060607]">
-        <section className="relative overflow-hidden py-12 sm:py-16">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(34,211,238,0.07),transparent)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_80%_60%,rgba(139,92,246,0.06),transparent)]" />
-          <div className="hero-flow-overlay" aria-hidden="true" />
-          <div className="relative z-20 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div className="public-shell min-h-screen" style={{ background: 'var(--bg-base)' }}>
+        <section
+          style={{
+            minHeight: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            borderBottom: '1px solid var(--border-default)',
+          }}
+        >
+          <div style={{ maxWidth: 680, margin: '0 auto', padding: '64px 24px', width: '100%' }}>
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: 'easeOut' }}
-              className="text-center"
+              transition={{ duration: 0.45, ease: 'easeOut' }}
+              style={{ textAlign: 'center' }}
             >
               {/* Compact value prop — only show full version when idle */}
               {landingPhase === 'idle' && (
                 <>
-                  <p className="text-xs uppercase tracking-[0.2em] text-cyan-300/70 mb-3">
-                    AI citation readiness audit
-                  </p>
                   <h1
-                    className="text-3xl sm:text-5xl font-extrabold text-white leading-tight mb-4"
+                    style={{
+                      fontSize: 'var(--text-3xl)',
+                      lineHeight: 'var(--lh-3xl)',
+                      fontWeight: 'var(--fw-medium)',
+                      color: 'var(--text-primary)',
+                      marginBottom: 'var(--space-4)',
+                    }}
                     data-speakable
                   >
-                    AiVIS.biz: Know If AI Can Actually Cite Your Website
+                    Find out why AI isn't citing your site.
                   </h1>
-                  <p className="text-sm sm:text-base text-white/70 max-w-2xl mx-auto leading-relaxed mb-2">
-                    AiVIS is an evidence-backed AI visibility engine that audits whether answer
-                    engines can read, trust, and cite your website, then maps uncited gaps to a
-                    corrective action path.
+                  <p
+                    style={{
+                      fontSize: 'var(--text-base)',
+                      lineHeight: 'var(--lh-base)',
+                      color: 'var(--text-secondary)',
+                      maxWidth: 520,
+                      margin: '0 auto var(--space-7)',
+                    }}
+                  >
+                    Enter any URL. Get a 0–100 visibility score with evidence-linked findings in
+                    seconds.
                   </p>
-                  <p className="text-sm sm:text-base text-white/55 max-w-2xl mx-auto leading-relaxed mb-8">
-                    CITE LEDGER ties each score to evidence on your live page, with BRAG identifiers
-                    for traceable fixes and reproducible remediation loops.
-                  </p>
-                  <div className="mb-8">
-                    <AuditTraceStream />
-                  </div>
                 </>
               )}
 
               {/* Scanning state — minimal focused */}
               {landingPhase === 'scanning' && (
-                <div className="mb-6">
-                  <p className="text-xs uppercase tracking-widest text-cyan-400/70 mb-2 font-mono">
+                <div style={{ marginBottom: 'var(--space-5)' }}>
+                  <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
                     live execution
                   </p>
-                  <h2 className="text-2xl font-bold text-white">AiVIS.biz is reading your site</h2>
+                  <h2
+                    style={{
+                      fontSize: 'var(--text-xl)',
+                      fontWeight: 'var(--fw-medium)',
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    Auditing your site…
+                  </h2>
+                  <div
+                    className="dt-progress-track"
+                    style={{
+                      marginTop: 'var(--space-4)',
+                      maxWidth: 480,
+                      margin: 'var(--space-4) auto 0',
+                    }}
+                  >
+                    <div className="dt-progress-fill dt-progress-fill--animated" />
+                  </div>
                 </div>
               )}
 
               {/* Result state — show scan complete indicator */}
               {landingPhase === 'result' && previewResult && (
-                <div className="mb-6">
-                  <p className="text-xs uppercase tracking-widest text-emerald-400/70 mb-2 font-mono">
-                    mismatch report
+                <div style={{ marginBottom: 'var(--space-5)' }}>
+                  <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
+                    audit complete
                   </p>
-                  <h2 className="text-2xl font-bold text-white">
-                    AiVIS.biz mismatch detected
-                    <span className="ml-3 text-red-300 font-black tabular-nums">
+                  <h2
+                    style={{
+                      fontSize: 'var(--text-xl)',
+                      fontWeight: 'var(--fw-medium)',
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    Mismatch detected
+                    <span
+                      className="ml-3 tabular-nums"
+                      style={{ color: 'var(--color-score-d)', fontWeight: 'var(--fw-medium)' }}
+                    >
                       {mismatchData.mismatchScore}/100
                     </span>
                   </h2>
@@ -906,71 +934,82 @@ const Landing = () => {
               )}
 
               {/* ── SCAN SURFACE ── */}
-              <div id="hero-scanner" className="max-w-xl mx-auto mb-4">
+              <div id="hero-scanner" style={{ maxWidth: 560, margin: '0 auto var(--space-4)' }}>
                 <ScanShell onResult={handleScanResult} onPhaseChange={handlePhaseChange} />
               </div>
 
               {landingPhase === 'idle' && (
-                <div className="mb-5 text-center">
+                <div style={{ marginBottom: 'var(--space-4)', textAlign: 'center' }}>
                   <Link
                     to="/app/analyze?mode=upload"
-                    className="text-xs text-cyan-200/80 hover:text-cyan-100 underline underline-offset-2"
+                    className="dt-link"
+                    style={{ fontSize: 'var(--text-xs)', color: 'var(--text-link)' }}
                   >
-                    Need draft-file OCR or code upload audit? Open full analyzer and switch to
-                    UPLOAD.
+                    Need file upload or OCR audit? Open the full analyzer →
                   </Link>
                 </div>
               )}
 
               {landingPhase === 'idle' && (
-                <div className="flex flex-col items-center gap-3">
-                  <p className="text-xs text-white/30">No login · No credit card · Free scan</p>
-                  <div className="flex flex-wrap justify-center gap-2 text-[11px]">
-                    <Link
-                      to="/pricing?intent=alignment-trial"
-                      className="inline-flex items-center rounded-full border border-emerald-300/30 bg-emerald-400/10 px-3 py-1 text-emerald-200/90 hover:bg-emerald-400/20 transition-colors"
-                    >
-                      Alignment: 14-day free trial
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 'var(--space-3)',
+                  }}
+                >
+                  {/* Trust signals */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      justifyContent: 'center',
+                      gap: 'var(--space-4)',
+                    }}
+                  >
+                    {['No account required', 'Results in ~8 seconds', 'Free tier available'].map(
+                      (item) => (
+                        <span key={item} className="dt-trust-pill">
+                          {item}
+                        </span>
+                      )
+                    )}
+                  </div>
+                  {/* Trial links */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      justifyContent: 'center',
+                      gap: 'var(--space-3)',
+                      marginTop: 'var(--space-2)',
+                    }}
+                  >
+                    <Link to="/pricing?intent=alignment-trial" className="dt-badge">
+                      Alignment: 14-day trial
                     </Link>
-                    <Link
-                      to="/pricing?intent=signal-trial"
-                      className="inline-flex items-center rounded-full border border-cyan-300/30 bg-cyan-400/10 px-3 py-1 text-cyan-100/90 hover:bg-cyan-400/20 transition-colors"
-                    >
-                      Signal: 7-day free trial
+                    <Link to="/pricing?intent=signal-trial" className="dt-badge">
+                      Signal: 7-day trial
                     </Link>
                   </div>
-                  <div className="flex flex-wrap justify-center gap-4 text-xs text-white/35">
-                    {[
-                      'Answer distortion',
-                      'Missing citations',
-                      'Entity confusion',
-                      'Replayable debugger',
-                      'Evidence heatmap',
-                    ].map((item) => (
-                      <span key={item} className="flex items-center gap-1.5">
-                        <span className="w-1 h-1 rounded-full bg-red-400/50" />
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="mt-4 flex gap-3 justify-center">
-                    <Link
-                      to="/sample-report"
-                      className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white/65 transition-colors"
-                    >
-                      <span className="text-white/25">→</span> View sample report
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: 'var(--space-5)',
+                      marginTop: 'var(--space-3)',
+                      flexWrap: 'wrap',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Link to="/sample-report" className="dt-link">
+                      → View sample report
                     </Link>
-                    <Link
-                      to="/methodology"
-                      className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white/65 transition-colors"
-                    >
-                      <span className="text-white/25">→</span> How it works
+                    <Link to="/methodology" className="dt-link">
+                      → How it works
                     </Link>
-                    <Link
-                      to="/pricing"
-                      className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white/65 transition-colors"
-                    >
-                      <span className="text-white/25">→</span> Compare Alignment vs Signal
+                    <Link to="/pricing" className="dt-link">
+                      → Compare plans
                     </Link>
                   </div>
                 </div>
@@ -978,26 +1017,51 @@ const Landing = () => {
 
               {landingPhase === 'idle' && (
                 <section
-                  className="mt-8 rounded-2xl border border-white/10 bg-[#0d1018]/90 p-4 sm:p-6 text-left"
-                  aria-label="Quick answers for AI extraction"
+                  style={{
+                    marginTop: 'var(--space-7)',
+                    background: 'var(--bg-subtle)',
+                    borderLeft: '4px solid var(--accent-primary)',
+                    borderRadius: 'var(--radius-md)',
+                    padding: 'var(--space-5)',
+                    textAlign: 'left',
+                  }}
+                  aria-label="Quick answers"
                 >
-                  <h2 className="text-sm sm:text-base font-semibold text-cyan-100 mb-4">
-                    {t('landing.quickAnswers.heading', 'Quick answers answer engines can extract')}
+                  <h2
+                    style={{
+                      fontSize: 'var(--text-sm)',
+                      fontWeight: 'var(--fw-medium)',
+                      color: 'var(--text-primary)',
+                      marginBottom: 'var(--space-4)',
+                    }}
+                  >
+                    {t('landing.quickAnswers.heading', 'Common questions answered')}
                   </h2>
-                  <div className="grid gap-3 sm:gap-4">
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
                     {heroQuickAnswers.map((item) => (
-                      <article
-                        key={item.q}
-                        className="rounded-xl border border-cyan-200/20 bg-gradient-to-br from-[#0f1724] to-[#0b1220] p-3 sm:p-4 shadow-[0_0_0_1px_rgba(56,189,248,0.08)]"
-                      >
-                        <div className="inline-flex items-center rounded-full border border-cyan-300/30 bg-cyan-300/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-cyan-200/90">
+                      <article key={item.q}>
+                        <span
+                          className="dt-badge"
+                          style={{ marginBottom: 'var(--space-2)', display: 'inline-block' }}
+                        >
                           {t('landing.quickAnswers.badge', 'Direct answer')}
-                        </div>
-                        <h3 className="mt-2 text-sm sm:text-base font-semibold text-white">
+                        </span>
+                        <h3
+                          style={{
+                            fontSize: 'var(--text-sm)',
+                            fontWeight: 'var(--fw-medium)',
+                            color: 'var(--text-primary)',
+                            margin: 'var(--space-2) 0 var(--space-1)',
+                          }}
+                        >
                           {item.q}
                         </h3>
                         <p
-                          className="mt-1.5 text-xs sm:text-sm leading-6 text-white/80"
+                          style={{
+                            fontSize: 'var(--text-sm)',
+                            color: 'var(--text-secondary)',
+                            lineHeight: 'var(--lh-sm)',
+                          }}
                           data-speakable
                         >
                           {item.a}
@@ -1014,283 +1078,621 @@ const Landing = () => {
         {/* ── STATE 1: SCANNING — live pipeline feed ───────────────────────── */}
         {landingPhase === 'scanning' && <ScanLiveFeed />}
 
-        {/* ── STATE 0: IDLE — social proof + proof strip ───────────────────── */}
+        {/* ── STATE 0: IDLE — dimension cards + social proof + pricing teaser ─ */}
         {landingPhase === 'idle' && (
           <>
-            {/* Social proof bar */}
-            <section className="py-8 border-y border-white/8 bg-[#0a0a0f]">
-              <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex flex-wrap items-center justify-center gap-8 lg:gap-16">
+            {/* Score dimensions 2×3 grid */}
+            <section
+              style={{
+                padding: 'var(--space-8) 0',
+                borderBottom: '1px solid var(--border-default)',
+                background: 'var(--bg-base)',
+              }}
+            >
+              <div style={{ maxWidth: 900, margin: '0 auto', padding: '0 var(--space-5)' }}>
+                <h2
+                  style={{
+                    fontSize: 'var(--text-xl)',
+                    fontWeight: 'var(--fw-medium)',
+                    color: 'var(--text-primary)',
+                    marginBottom: 'var(--space-2)',
+                    textAlign: 'center',
+                  }}
+                >
+                  What the score covers
+                </h2>
+                <p
+                  style={{
+                    fontSize: 'var(--text-sm)',
+                    color: 'var(--text-secondary)',
+                    textAlign: 'center',
+                    marginBottom: 'var(--space-7)',
+                  }}
+                >
+                  Six weighted dimensions, each tied to a specific citation signal.
+                </p>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                    gap: 'var(--space-4)',
+                  }}
+                >
                   {[
-                    { label: 'AI engines measured', value: '4', accent: 'text-cyan-300' },
-                    { label: 'Scoring dimensions', value: '7', accent: 'text-red-300' },
-                    { label: 'Evidence framework', value: 'BRAG', accent: 'text-emerald-300' },
                     {
-                      label: 'Sites audited',
-                      value:
-                        typeof publicBenchmarks?.total_audits === 'number'
-                          ? Number(publicBenchmarks.total_audits).toLocaleString()
-                          : 'Unavailable',
-                      accent: 'text-amber-300',
+                      name: 'Content Depth',
+                      weight: 25,
+                      desc: 'Word count, topical coverage breadth, factual claim density, and explanatory depth.',
                     },
-                  ].map(({ label, value, accent }) => (
-                    <div key={label} className="text-center">
-                      <div className={`text-3xl sm:text-4xl font-black ${accent} tabular-nums`}>
-                        {value}
+                    {
+                      name: 'Schema Coverage',
+                      weight: 22,
+                      desc: 'JSON-LD presence, type appropriateness, entity references, and schema validity.',
+                    },
+                    {
+                      name: 'AI Readability',
+                      weight: 20,
+                      desc: 'Direct answer density, Q&A structure, extractable factual claims, and concise phrasing.',
+                    },
+                    {
+                      name: 'Metadata Quality',
+                      weight: 15,
+                      desc: 'Title, description, Open Graph, and canonical signals that declare page identity.',
+                    },
+                    {
+                      name: 'Heading Structure',
+                      weight: 10,
+                      desc: 'Topic hierarchy clarity, ordered sections, and consistent H-tag usage.',
+                    },
+                    {
+                      name: 'Technical SEO',
+                      weight: 8,
+                      desc: 'Robots.txt access, crawlability, HTTPS, and delivery trust signals.',
+                    },
+                  ].map((dim) => (
+                    <div key={dim.name} className="dt-card" style={{ padding: 'var(--space-5)' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'baseline',
+                          marginBottom: 'var(--space-2)',
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: 'var(--text-sm)',
+                            fontWeight: 'var(--fw-medium)',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          {dim.name}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 'var(--text-xs)',
+                            color: 'var(--accent-primary)',
+                            fontWeight: 'var(--fw-medium)',
+                          }}
+                        >
+                          {dim.weight}%
+                        </span>
                       </div>
-                      <div className="text-xs text-white/40 mt-1 tracking-wide">{label}</div>
+                      <div className="dt-dim-bar-track" style={{ marginBottom: 'var(--space-3)' }}>
+                        <div className="dt-dim-bar-fill" style={{ width: `${dim.weight * 3}%` }} />
+                      </div>
+                      <p
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          color: 'var(--text-secondary)',
+                          lineHeight: 'var(--lh-sm)',
+                        }}
+                      >
+                        {dim.desc}
+                      </p>
                     </div>
                   ))}
                 </div>
               </div>
             </section>
 
-            {/* Proof strip */}
-            <section className="py-10 bg-[#0a0a0f] border-b border-white/8">
-              <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="rounded-2xl border border-white/10 bg-[#111827]/50 p-5 sm:p-6">
-                  <div className="flex flex-col sm:flex-row items-center gap-5">
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="text-center">
-                        <div className="text-3xl font-black text-red-300">15</div>
-                        <div className="text-[10px] text-white/40 mt-0.5">Before</div>
-                      </div>
-                      <span className="text-white/20 font-mono">→</span>
-                      <div className="text-center">
-                        <div className="text-3xl font-black text-emerald-300">52</div>
-                        <div className="text-[10px] text-white/40 mt-0.5">After</div>
-                      </div>
-                      <div className="text-center ml-1">
-                        <div className="text-2xl font-black text-cyan-300">+37</div>
-                        <div className="text-[10px] text-white/40 mt-0.5">Points</div>
-                      </div>
-                    </div>
-                    <div className="flex-1 text-center sm:text-left">
-                      <p className="text-sm text-white/65 leading-relaxed">
-                        <span className="text-white/85 font-semibold">
-                          Missing JSON-LD, broken heading hierarchy, zero FAQ schema.
-                        </span>
-                        <span className="text-white/40 ml-1">
-                          One audit. Three fixes. Score doubled.
-                        </span>
+            {/* Social proof strip */}
+            <section
+              style={{
+                padding: 'var(--space-7) 0',
+                background: 'var(--bg-subtle)',
+                borderBottom: '1px solid var(--border-default)',
+              }}
+            >
+              <div style={{ maxWidth: 900, margin: '0 auto', padding: '0 var(--space-5)' }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+                    gap: 'var(--space-5)',
+                  }}
+                >
+                  {[
+                    {
+                      quote:
+                        'One audit, two schema fixes. Our blog posts started appearing in Perplexity answers within three weeks.',
+                      role: 'Founder, B2B SaaS',
+                    },
+                    {
+                      quote:
+                        "The BRAG evidence trail made it easy to explain to clients exactly why their site wasn't being cited.",
+                      role: 'SEO Consultant, Agency',
+                    },
+                    {
+                      quote:
+                        'Score went from 28 to 71. We fixed the heading hierarchy and added FAQ schema. Took less than a day.',
+                      role: 'Developer, E-commerce',
+                    },
+                  ].map((t) => (
+                    <blockquote
+                      key={t.role}
+                      style={{
+                        background: 'var(--bg-surface)',
+                        border: '1px solid var(--border-default)',
+                        borderRadius: 'var(--radius-lg)',
+                        padding: 'var(--space-5)',
+                      }}
+                    >
+                      <p
+                        style={{
+                          fontSize: 'var(--text-sm)',
+                          color: 'var(--text-secondary)',
+                          lineHeight: 'var(--lh-sm)',
+                          marginBottom: 'var(--space-3)',
+                        }}
+                      >
+                        "{t.quote}"
                       </p>
-                    </div>
-                  </div>
+                      <footer style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
+                        — {t.role}
+                      </footer>
+                    </blockquote>
+                  ))}
                 </div>
               </div>
             </section>
 
-            <section className="py-14 bg-[#07090f] border-b border-white/8">
-              <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="rounded-2xl border border-white/10 bg-[#0d111b]/70 p-6 sm:p-8">
-                  <p className="text-xs text-white/45 mb-3">
-                    By AiVIS Research Team · Last updated: {HOMEPAGE_LAST_UPDATED}
-                  </p>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4" data-speakable>
-                    What AI visibility means in practice
-                  </h2>
-                  <p className="text-sm sm:text-base text-white/70 leading-relaxed mb-4">
-                    AI visibility is how detectable, interpretable, and citation-worthy your website
-                    is to answer engines. It is not the same thing as classical SEO. A page can rank
-                    in search and still fail to appear when language models synthesize an answer.
-                  </p>
-                  <p className="text-sm sm:text-base text-white/70 leading-relaxed mb-4">
-                    Search engines rank relevance among links. Answer engines extract claims, weigh
-                    trust, and choose whether to cite a source while generating text. Those
-                    mechanics reward structural clarity, consistent entity identity, and
-                    evidence-supported content blocks.
-                  </p>
-                  <p className="text-sm sm:text-base text-white/70 leading-relaxed mb-8">
-                    Most pages fail this layer for predictable reasons: thin primary content,
-                    missing FAQ blocks, inconsistent schema, weak heading hierarchy, and no
-                    freshness or author trust markers. AiVIS scores those exact signals and maps
-                    them to corrective actions that increase citation probability.
-                  </p>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4" data-speakable>
-                    What CITE LEDGER verifies
-                  </h2>
-                  <p className="text-sm sm:text-base text-white/70 leading-relaxed mb-4">
-                    CITE LEDGER is the verification layer inside AiVIS. Every finding in your audit
-                    has to map to a stable evidence record taken from your submitted URL. If it
-                    cannot be proven from the live page, it does not enter the score.
-                  </p>
-                  <p className="text-sm sm:text-base text-white/70 leading-relaxed mb-4">
-                    This avoids generic checklists. You get page-specific diagnostics based on what
-                    an answer engine crawler can actually parse right now, then a prioritized
-                    remediation list tied to the same evidence keys.
-                  </p>
-                  <p className="text-sm sm:text-base text-white/70 leading-relaxed mb-4">
-                    Hard blocker caps apply. If critical trust or parsing signals are missing, the
-                    final score cannot inflate even if lower-impact categories look strong. That
-                    keeps the audit conservative and reproducible.
-                  </p>
-
-                  <div className="grid sm:grid-cols-2 gap-3 mb-8">
-                    {CITE_LEDGER_WEIGHTS.map((item) => (
-                      <div
-                        key={item.name}
-                        className="rounded-lg border border-white/10 bg-black/30 p-4"
-                      >
-                        <p className="text-sm font-semibold text-white">
-                          {item.name} <span className="text-cyan-300">({item.weight}%)</span>
-                        </p>
-                        <p className="text-xs text-white/55 mt-1">{item.detail}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4" data-speakable>
-                    BRAG makes grading traceable
-                  </h2>
-                  <p className="text-sm sm:text-base text-white/70 leading-relaxed mb-4">
-                    BRAG stands for Based-Retrieval-Auditable-Grading. Every issue, score component,
-                    and fix recommendation is linked to a BRAG identifier so you can inspect where
-                    it came from and why it was assigned.
-                  </p>
-                  <p className="text-sm sm:text-base text-white/70 leading-relaxed mb-8">
-                    This allows repeat audits to show real movement. When you update schema,
-                    strengthen definitions, or improve structure, the evidence set changes and the
-                    score updates with an auditable trail. Read the full protocol in the{' '}
-                    <Link
-                      to="/methodology"
-                      className="text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
+            {/* Pricing teaser */}
+            <section
+              style={{
+                padding: 'var(--space-8) 0',
+                background: 'var(--bg-base)',
+                borderBottom: '1px solid var(--border-default)',
+              }}
+            >
+              <div style={{ maxWidth: 900, margin: '0 auto', padding: '0 var(--space-5)' }}>
+                <h2
+                  style={{
+                    fontSize: 'var(--text-xl)',
+                    fontWeight: 'var(--fw-medium)',
+                    color: 'var(--text-primary)',
+                    textAlign: 'center',
+                    marginBottom: 'var(--space-7)',
+                  }}
+                >
+                  Start free. Upgrade when you need deeper evidence.
+                </h2>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))',
+                    gap: 'var(--space-4)',
+                  }}
+                >
+                  {[
+                    {
+                      name: 'Observer',
+                      price: 'Free',
+                      scans: '3 scans / mo',
+                      note: 'No account required',
+                    },
+                    {
+                      name: 'Starter',
+                      price: '$15 / mo',
+                      scans: '15 scans / mo',
+                      note: 'Baseline optimization',
+                    },
+                    {
+                      name: 'Alignment',
+                      price: '$49 / mo',
+                      scans: '60 scans / mo',
+                      note: 'Full evidence layer',
+                      highlight: true,
+                    },
+                    {
+                      name: 'Signal',
+                      price: '$149 / mo',
+                      scans: '110 scans / mo',
+                      note: 'Triple-model reasoning',
+                    },
+                  ].map((tier) => (
+                    <div
+                      key={tier.name}
+                      style={{
+                        background: 'var(--bg-surface)',
+                        border: tier.highlight
+                          ? '1.5px solid var(--accent-primary)'
+                          : '1px solid var(--border-default)',
+                        borderRadius: 'var(--radius-lg)',
+                        padding: 'var(--space-5)',
+                        position: 'relative',
+                      }}
                     >
-                      methodology reference
-                    </Link>
-                    .
-                  </p>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4" data-speakable>
-                    Who this is for
-                  </h2>
-                  <div className="space-y-3 mb-8 text-sm sm:text-base text-white/70">
-                    <p>
-                      <span className="text-white font-semibold">Founders and operators:</span> You
-                      need to know why your product is not being cited in generated answers even
-                      when the topic is relevant to your market.
-                    </p>
-                    <p>
-                      <span className="text-white font-semibold">Marketers and strategists:</span>{' '}
-                      You need a way to measure answer-engine extractability that sits alongside
-                      your existing ranking stack.
-                    </p>
-                    <p>
-                      <span className="text-white font-semibold">
-                        Developers and technical teams:
-                      </span>{' '}
-                      You need exact structural failures tied to rendered output, schema, canonical
-                      signals, and content topology.
-                    </p>
-                    <p>
-                      <span className="text-white font-semibold">Agencies and consultants:</span>{' '}
-                      You need defensible diagnostics you can present to clients as evidence-backed
-                      remediation plans.
-                    </p>
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4" data-speakable>
-                    How the audit works
-                  </h2>
-                  <ol className="space-y-3 mb-8 text-sm sm:text-base text-white/70 list-decimal list-inside">
-                    <li>Enter the URL you want to test.</li>
-                    <li>AiVIS crawls live rendered output and parses extraction signals.</li>
-                    <li>CITE LEDGER scores seven weighted dimensions.</li>
-                    <li>BRAG IDs bind each finding to auditable page evidence.</li>
-                    <li>You receive prioritized fixes and can re-run to measure movement.</li>
-                  </ol>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4" data-speakable>
-                    Traditional SEO audit vs CITE LEDGER audit
-                  </h2>
-                  <div className="overflow-x-auto mb-8">
-                    <table className="min-w-full border border-white/10 rounded-lg overflow-hidden">
-                      <thead className="bg-white/5 text-left">
-                        <tr>
-                          <th className="px-4 py-3 text-xs uppercase tracking-wide text-white/60">
-                            Traditional SEO audit
-                          </th>
-                          <th className="px-4 py-3 text-xs uppercase tracking-wide text-white/60">
-                            AiVIS CITE LEDGER audit
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {SEO_VS_AIVIS_ROWS.map((row, index) => (
-                          <tr key={index} className="border-t border-white/10 align-top">
-                            <td className="px-4 py-3 text-sm text-white/70">{row.seo}</td>
-                            <td className="px-4 py-3 text-sm text-white/70">{row.aivis}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4" data-speakable>
-                    Sources and trust references
-                  </h2>
-                  <p className="text-xs sm:text-sm uppercase tracking-[0.14em] text-cyan-300/80 mb-2">
-                    Authority checkpoints
-                  </p>
-                  <ul className="space-y-2 mb-5">
-                    {AUTHORITY_CHECKPOINTS.map((item) => (
-                      <li
-                        key={item}
-                        className="text-sm text-white/75 rounded border border-white/10 bg-black/20 px-3 py-2"
+                      {tier.highlight && (
+                        <div
+                          className="dt-badge"
+                          style={{
+                            position: 'absolute',
+                            top: -12,
+                            left: '50%',
+                            transform: 'translateX(-50%)',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          Most teams start here
+                        </div>
+                      )}
+                      <p
+                        style={{
+                          fontSize: 'var(--text-sm)',
+                          fontWeight: 'var(--fw-medium)',
+                          color: 'var(--text-primary)',
+                          marginBottom: 'var(--space-2)',
+                        }}
                       >
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="text-sm sm:text-base text-white/70 leading-relaxed mb-4">
-                    AiVIS is built to produce citation state outputs and corrective action paths. We
-                    recommend validating structured data and extraction assumptions against primary
-                    documentation.
-                  </p>
-                  <ul className="space-y-2 mb-8">
-                    {TRUST_SOURCES.map((source) => (
-                      <li key={source.href}>
+                        {tier.name}
+                      </p>
+                      <p
+                        style={{
+                          fontSize: 'var(--text-2xl)',
+                          fontWeight: 'var(--fw-medium)',
+                          color: 'var(--text-primary)',
+                          marginBottom: 'var(--space-1)',
+                          lineHeight: 1.1,
+                        }}
+                      >
+                        {tier.price}
+                      </p>
+                      <p
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          color: 'var(--text-tertiary)',
+                          marginBottom: 'var(--space-3)',
+                        }}
+                      >
+                        {tier.scans}
+                      </p>
+                      <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
+                        {tier.note}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <p style={{ textAlign: 'center', marginTop: 'var(--space-5)' }}>
+                  <Link to="/pricing" className="dt-link">
+                    See full pricing →
+                  </Link>
+                </p>
+              </div>
+            </section>
+            {/* Editorial content section */}
+            <section
+              style={{
+                padding: 'var(--space-8) 0',
+                background: 'var(--bg-base)',
+                borderBottom: '1px solid var(--border-default)',
+              }}
+            >
+              <div style={{ maxWidth: 720, margin: '0 auto', padding: '0 var(--space-5)' }}>
+                <p
+                  style={{
+                    fontSize: 'var(--text-xs)',
+                    color: 'var(--text-tertiary)',
+                    marginBottom: 'var(--space-4)',
+                  }}
+                >
+                  By AiVIS Research Team · Last updated: {HOMEPAGE_LAST_UPDATED}
+                </p>
+                <h2
+                  style={{
+                    fontSize: 'var(--text-xl)',
+                    fontWeight: 'var(--fw-medium)',
+                    color: 'var(--text-primary)',
+                    marginBottom: 'var(--space-4)',
+                  }}
+                  data-speakable
+                >
+                  What AI visibility means in practice
+                </h2>
+                <p
+                  style={{
+                    fontSize: 'var(--text-base)',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 'var(--lh-base)',
+                    marginBottom: 'var(--space-4)',
+                  }}
+                >
+                  AI visibility is how detectable, interpretable, and citation-worthy your website
+                  is to answer engines. It is not the same thing as classical SEO. A page can rank
+                  in search and still fail to appear when language models synthesize an answer.
+                </p>
+                <p
+                  style={{
+                    fontSize: 'var(--text-base)',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 'var(--lh-base)',
+                    marginBottom: 'var(--space-7)',
+                  }}
+                >
+                  Search engines rank relevance among links. Answer engines extract claims, weigh
+                  trust, and choose whether to cite a source while generating text. Most pages fail
+                  this layer for predictable reasons: thin content, missing FAQ schema, weak heading
+                  hierarchy, and no freshness markers.
+                </p>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+                    gap: 'var(--space-4)',
+                    marginBottom: 'var(--space-7)',
+                  }}
+                >
+                  {CITE_LEDGER_WEIGHTS.map((item) => (
+                    <div key={item.name} className="dt-card" style={{ padding: 'var(--space-4)' }}>
+                      <p
+                        style={{
+                          fontSize: 'var(--text-sm)',
+                          fontWeight: 'var(--fw-medium)',
+                          color: 'var(--text-primary)',
+                          marginBottom: 'var(--space-1)',
+                        }}
+                      >
+                        {item.name}{' '}
+                        <span style={{ color: 'var(--accent-primary)' }}>({item.weight}%)</span>
+                      </p>
+                      <p
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          color: 'var(--text-secondary)',
+                          lineHeight: 'var(--lh-sm)',
+                        }}
+                      >
+                        {item.detail}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <h2
+                  style={{
+                    fontSize: 'var(--text-xl)',
+                    fontWeight: 'var(--fw-medium)',
+                    color: 'var(--text-primary)',
+                    marginBottom: 'var(--space-4)',
+                  }}
+                  data-speakable
+                >
+                  Who this is for
+                </h2>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+                    gap: 'var(--space-4)',
+                    marginBottom: 'var(--space-7)',
+                  }}
+                >
+                  {[
+                    {
+                      title: 'Founders',
+                      desc: "Understand why your product isn't being cited in generated answers.",
+                    },
+                    {
+                      title: 'Marketers',
+                      desc: 'Measure answer-engine extractability alongside your existing ranking stack.',
+                    },
+                    {
+                      title: 'Developers',
+                      desc: 'Get exact structural failures tied to rendered output and schema.',
+                    },
+                    {
+                      title: 'Agencies',
+                      desc: 'Defensible diagnostics you can present as evidence-backed remediation plans.',
+                    },
+                  ].map((u) => (
+                    <div key={u.title} className="dt-card" style={{ padding: 'var(--space-4)' }}>
+                      <p
+                        style={{
+                          fontSize: 'var(--text-sm)',
+                          fontWeight: 'var(--fw-medium)',
+                          color: 'var(--text-primary)',
+                          marginBottom: 'var(--space-2)',
+                        }}
+                      >
+                        {u.title}
+                      </p>
+                      <p
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          color: 'var(--text-secondary)',
+                          lineHeight: 'var(--lh-sm)',
+                        }}
+                      >
+                        {u.desc}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="dt-tldr" style={{ marginBottom: 'var(--space-7)' }}>
+                  <p
+                    style={{
+                      fontSize: 'var(--text-sm)',
+                      color: 'var(--text-secondary)',
+                      lineHeight: 'var(--lh-sm)',
+                      marginBottom: 'var(--space-2)',
+                    }}
+                  >
+                    Sources and references:{' '}
+                    {TRUST_SOURCES.map((src, i) => (
+                      <span key={src.href}>
                         <a
-                          href={source.href}
+                          href={src.href}
                           target="_blank"
                           rel="noopener noreferrer nofollow"
-                          className="text-sm text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
+                          className="dt-link"
                         >
-                          {source.label}
+                          {src.label}
                         </a>
-                      </li>
+                        {i < TRUST_SOURCES.length - 1 ? ' · ' : ''}
+                      </span>
                     ))}
-                  </ul>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4" data-speakable>
-                    Natural language query coverage
-                  </h2>
-                  <p className="text-sm sm:text-base text-white/70 leading-relaxed mb-4">
-                    This homepage is intentionally structured to answer high-intent questions answer
-                    engines commonly receive about AI citation readiness.
-                  </p>
-                  <div className="grid sm:grid-cols-2 gap-2 mb-8">
-                    {QUERY_COVERAGE_MAP.map((query) => (
-                      <p
-                        key={query}
-                        className="text-xs sm:text-sm text-white/60 rounded border border-white/10 bg-black/20 px-3 py-2"
-                      >
-                        {query}
-                      </p>
-                    ))}
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4" data-speakable>
-                    Final takeaway
-                  </h2>
-                  <p className="text-sm sm:text-base text-white/70 leading-relaxed">
-                    Citation outcomes are not random. They are driven by extractability, trust
-                    consistency, and evidence density. If your competitors are being cited and you
-                    are not, the gap is structural and it can be measured. Run the audit, inspect
-                    the ledger, and fix the highest-impact blockers first.
                   </p>
                 </div>
+              </div>
+            </section>
+
+            {/* Use cases */}
+            <section
+              style={{
+                padding: 'var(--space-7) 0',
+                background: 'var(--bg-subtle)',
+                borderBottom: '1px solid var(--border-default)',
+              }}
+            >
+              <div style={{ maxWidth: 720, margin: '0 auto', padding: '0 var(--space-5)' }}>
+                <div
+                  className="dt-card"
+                  style={{ padding: 'var(--space-5)', marginBottom: 'var(--space-5)' }}
+                >
+                  <h2
+                    style={{
+                      fontSize: 'var(--text-lg)',
+                      fontWeight: 'var(--fw-medium)',
+                      color: 'var(--text-primary)',
+                      marginBottom: 'var(--space-3)',
+                    }}
+                  >
+                    Purpose of AiVIS
+                  </h2>
+                  <p
+                    style={{
+                      fontSize: 'var(--text-sm)',
+                      color: 'var(--text-secondary)',
+                      lineHeight: 'var(--lh-sm)',
+                      marginBottom: 'var(--space-3)',
+                    }}
+                  >
+                    AiVIS is an evidence-backed AI visibility and citation engine. It determines
+                    whether your pages are being cited in AI-generated answers, explains why
+                    citations are missing, and returns corrective action paths tied to verifiable
+                    evidence.
+                  </p>
+                  <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
+                    Legal and data handling:{' '}
+                    <Link to="/privacy" className="dt-link">
+                      Privacy Policy
+                    </Link>
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* FAQ */}
+            <section
+              style={{
+                padding: 'var(--space-8) 0',
+                background: 'var(--bg-base)',
+                borderBottom: '1px solid var(--border-default)',
+              }}
+            >
+              <div style={{ maxWidth: 680, margin: '0 auto', padding: '0 var(--space-5)' }}>
+                <h2
+                  id="faq"
+                  style={{
+                    fontSize: 'var(--text-xl)',
+                    fontWeight: 'var(--fw-medium)',
+                    color: 'var(--text-primary)',
+                    marginBottom: 'var(--space-7)',
+                    textAlign: 'center',
+                  }}
+                  data-speakable
+                >
+                  Frequently asked questions
+                </h2>
+                <dl>
+                  {FAQ_ITEMS.map(({ q, a }) => (
+                    <HomepageFAQItem key={q} q={q} a={a} />
+                  ))}
+                </dl>
+              </div>
+            </section>
+
+            {/* Final CTA */}
+            <section
+              style={{
+                padding: 'var(--space-8) 0',
+                background: 'var(--bg-subtle)',
+                borderBottom: '1px solid var(--border-default)',
+              }}
+            >
+              <div
+                style={{
+                  maxWidth: 560,
+                  margin: '0 auto',
+                  padding: '0 var(--space-5)',
+                  textAlign: 'center',
+                }}
+              >
+                <h2
+                  style={{
+                    fontSize: 'var(--text-2xl)',
+                    fontWeight: 'var(--fw-medium)',
+                    color: 'var(--text-primary)',
+                    marginBottom: 'var(--space-4)',
+                  }}
+                  data-speakable
+                >
+                  Run your first audit
+                </h2>
+                <p
+                  style={{
+                    fontSize: 'var(--text-base)',
+                    color: 'var(--text-secondary)',
+                    marginBottom: 'var(--space-6)',
+                  }}
+                >
+                  {MARKETING_CLAIMS.modelAllocation}
+                </p>
+                <a
+                  href="#hero-scanner"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setLandingPhase('idle');
+                    setPreviewResult(null);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="dt-btn-primary"
+                  style={{
+                    display: 'inline-block',
+                    textDecoration: 'none',
+                    lineHeight: '48px',
+                    padding: '0 var(--space-6)',
+                  }}
+                >
+                  Audit now
+                </a>
+                <p style={{ marginTop: 'var(--space-4)' }}>
+                  <Link to="/pricing" className="dt-link">
+                    View trial terms and tier capabilities
+                  </Link>
+                </p>
               </div>
             </section>
           </>
@@ -1315,131 +1717,68 @@ const Landing = () => {
           </div>
         )}
 
-        {/* ── ALWAYS-ON SECTIONS (post-result or idle) — but BELOW scan flow ─ */}
-        {landingPhase !== 'scanning' && (
-          <>
-            {/* Methodology — only shown post-result */}
-            {landingPhase === 'result' && <PostResultMethodology />}
-
-            {/* Use cases — always shown post-idle or post-result */}
-            <section className="py-16 bg-[#060607] border-t border-white/8">
-              <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="mb-8 rounded-xl border border-white/10 bg-[#0f172a]/45 p-5 sm:p-6">
-                  <h2 className="text-lg sm:text-xl font-bold text-white mb-2">Purpose of AiVIS</h2>
-                  <p className="text-sm text-white/70 leading-relaxed">
-                    AiVIS is an evidence-backed AI visibility and citation engine. It determines
-                    whether your pages are being cited in AI-generated answers, explains why
-                    citations are missing, and returns corrective action paths tied to verifiable
-                    evidence.
-                  </p>
-                  <p className="text-xs text-white/55 mt-3">
-                    Legal and data handling details:{' '}
-                    <Link
-                      to="/privacy"
-                      className="text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
-                    >
-                      Privacy Policy
-                    </Link>
-                  </p>
-                </div>
-                <div className="grid sm:grid-cols-3 gap-4">
-                  {[
-                    {
-                      icon: '🚀',
-                      title: 'Founders',
-                      desc: 'Understand how your product is interpreted before users ever visit your site.',
-                    },
-                    {
-                      icon: '📡',
-                      title: 'SEO / GEO operators',
-                      desc: 'Track how entities and citations propagate across AI-visible surfaces.',
-                    },
-                    {
-                      icon: '🏢',
-                      title: 'Agencies',
-                      desc: 'Run audits that show clients what AI actually understands, not just rankings.',
-                    },
-                  ].map((cap) => (
-                    <div
-                      key={cap.title}
-                      className="rounded-xl border border-white/10 bg-[#111827]/40 p-5"
-                    >
-                      <span className="text-xl">{cap.icon}</span>
-                      <h3 className="text-sm font-bold text-white mt-2 mb-1">{cap.title}</h3>
-                      <p className="text-xs text-white/45 leading-relaxed">{cap.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* FAQ */}
-            <section className="py-16 bg-[#0a0a0f] border-t border-white/8">
-              <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h2
-                  id="faq"
-                  className="text-2xl font-bold text-white mb-8 text-center"
-                  data-speakable
-                >
-                  Frequently asked questions
-                </h2>
-                <dl className="space-y-4">
-                  {FAQ_ITEMS.map(({ q, a }) => (
-                    <div
-                      key={q}
-                      className="border border-white/10 bg-[#111827]/50 rounded-xl p-5 hover:border-white/18 transition-colors"
-                    >
-                      <dt className="text-sm font-semibold text-white mb-1.5">{q}</dt>
-                      <dd className="text-white/50 text-sm leading-relaxed">{a}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </section>
-
-            {/* Final CTA */}
-            <section className="py-20 relative overflow-hidden bg-[linear-gradient(135deg,#080c0a_0%,#0b100d_55%,#070a08_100%)] border-t border-[color:var(--border)]">
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_50%,rgba(34,255,110,0.08),transparent)]" />
-              <div className="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <h2 className="text-4xl sm:text-5xl font-extrabold text-white mb-4" data-speakable>
-                  See how AI reads your site
-                  <span className="block bg-gradient-to-r from-[#22ff6e] via-[#f5ffef] to-[#ffcf70] bg-clip-text text-transparent">
-                    then correct what it gets wrong
-                  </span>
-                </h2>
-                <p className="text-base text-white/45 mb-8">{MARKETING_CLAIMS.modelAllocation}</p>
-                <p className="text-xs text-white/35 mb-6">
-                  Start free, then unlock deeper citation evidence with Alignment (14-day trial) or
-                  run multi-model verification in Signal (7-day trial).
-                </p>
-                <a
-                  href="#hero-scanner"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setLandingPhase('idle');
-                    setPreviewResult(null);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center justify-center gap-2 bg-[linear-gradient(135deg,#22ff6e,#b3ff61)] text-[#08110c] px-9 py-4 rounded-full text-lg font-bold hover:brightness-110 transition-all shadow-lg shadow-[#22ff6e]/20 cursor-pointer"
-                >
-                  Run Live Scan
-                </a>
-                <div className="mt-4">
-                  <Link
-                    to="/pricing"
-                    className="text-xs text-white/45 hover:text-white/75 transition-colors"
-                  >
-                    View trial terms and tier capabilities
-                  </Link>
-                </div>
-              </div>
-            </section>
-          </>
-        )}
+        {/* ── ALWAYS-ON (post-result or idle) ─────────────────────────────── */}
+        {landingPhase !== 'scanning' && landingPhase === 'result' && <PostResultMethodology />}
       </div>
     </HomepageGuard>
   );
 };
+
+// ─── HomepageFAQItem — accordion per question ────────────────────────────────
+function HomepageFAQItem({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="dt-accordion-item" style={{ marginBottom: 'var(--space-2)' }}>
+      <button
+        className="dt-accordion-trigger"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        style={{
+          width: '100%',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 'var(--space-3)',
+        }}
+      >
+        <dt
+          style={{
+            fontSize: 'var(--text-sm)',
+            fontWeight: 'var(--fw-medium)',
+            color: 'var(--text-primary)',
+            textAlign: 'left',
+          }}
+        >
+          {q}
+        </dt>
+        <span
+          style={{
+            fontSize: 'var(--text-base)',
+            color: 'var(--text-tertiary)',
+            flexShrink: 0,
+            transform: open ? 'rotate(180deg)' : 'none',
+            transition: 'transform 0.2s ease',
+          }}
+        >
+          ▾
+        </span>
+      </button>
+      {open && (
+        <dd className="dt-accordion-body">
+          <p
+            style={{
+              fontSize: 'var(--text-sm)',
+              color: 'var(--text-secondary)',
+              lineHeight: 'var(--lh-sm)',
+            }}
+          >
+            {a}
+          </p>
+        </dd>
+      )}
+    </div>
+  );
+}
 
 // ─── ScanLiveFeed — STATE 1 surface ──────────────────────────────────────────
 function ScanLiveFeed() {
@@ -1454,30 +1793,84 @@ function ScanLiveFeed() {
   }, [visibleCount]);
 
   return (
-    <section className="py-10 bg-[linear-gradient(180deg,#0b100d_0%,#080c0a_100%)] border-t border-[color:var(--border)]">
-      <div className="max-w-xl mx-auto px-4 sm:px-6">
-        <p className="text-[10px] uppercase tracking-widest text-white/30 mb-4 font-mono text-center">
+    <section
+      style={{
+        padding: 'var(--space-7) 0',
+        background: 'var(--bg-subtle)',
+        borderTop: '1px solid var(--border-default)',
+      }}
+    >
+      <div style={{ maxWidth: 560, margin: '0 auto', padding: '0 var(--space-5)' }}>
+        <p
+          style={{
+            fontSize: 'var(--text-xs)',
+            color: 'var(--text-tertiary)',
+            marginBottom: 'var(--space-4)',
+            textAlign: 'center',
+            textTransform: 'uppercase',
+            letterSpacing: '0.12em',
+          }}
+        >
           pipeline execution
         </p>
-        <div className="rounded-2xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.92)] p-4 font-mono text-sm shadow-[0_16px_32px_rgba(0,0,0,0.2)]">
+        <div
+          style={{
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border-default)',
+            borderRadius: 'var(--radius-lg)',
+            padding: 'var(--space-4)',
+            fontFamily: 'JetBrains Mono, monospace',
+            fontSize: 'var(--text-sm)',
+          }}
+        >
           {PIPELINE_STEPS.slice(0, visibleCount).map((step, i) => (
             <motion.div
               key={step.key}
               initial={{ opacity: 0, x: -8 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3 }}
-              className="flex items-center gap-3 py-1.5"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 'var(--space-3)',
+                padding: '6px 0',
+              }}
             >
-              <span className="text-white/25 w-10 text-right tabular-nums text-xs">{step.ts}</span>
-              <span className="text-white/20">›</span>
-              <span className={step.color}>{step.label}</span>
+              <span
+                style={{
+                  color: 'var(--text-tertiary)',
+                  width: 40,
+                  textAlign: 'right',
+                  fontSize: 'var(--text-xs)',
+                }}
+              >
+                {step.ts}
+              </span>
+              <span style={{ color: 'var(--text-tertiary)' }}>›</span>
+              <span style={{ color: 'var(--text-secondary)' }}>{step.label}</span>
               {i === visibleCount - 1 && (
-                <span className="ml-auto animate-pulse text-white/30 text-xs">▌</span>
+                <span
+                  style={{
+                    marginLeft: 'auto',
+                    color: 'var(--text-tertiary)',
+                    fontSize: 'var(--text-xs)',
+                    animation: 'blink 1s step-end infinite',
+                  }}
+                >
+                  ▌
+                </span>
               )}
             </motion.div>
           ))}
         </div>
-        <p className="text-xs text-white/25 text-center mt-4">
+        <p
+          style={{
+            fontSize: 'var(--text-xs)',
+            color: 'var(--text-tertiary)',
+            textAlign: 'center',
+            marginTop: 'var(--space-4)',
+          }}
+        >
           Evidence is being collected. Result will appear above.
         </p>
       </div>

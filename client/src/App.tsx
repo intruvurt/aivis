@@ -119,6 +119,8 @@ const AgencyPage = React.lazy(() => import('./pages/AgencyPage'));
 const SnapshotPage = React.lazy(() => import('./pages/SnapshotPage'));
 const KeywordPageTemplate = React.lazy(() => import('./pages/KeywordPageTemplate'));
 const KeywordClusterIndex = React.lazy(() => import('./pages/KeywordClusterIndex'));
+const EvidencePageTemplate = React.lazy(() => import('./pages/EvidencePageTemplate'));
+const EvidenceClusterIndex = React.lazy(() => import('./pages/EvidenceClusterIndex'));
 const BadgeEmbedPage = React.lazy(() => import('./pages/BadgeEmbedPage'));
 const SecurityPage = React.lazy(() => import('./pages/SecurityPage'));
 const AcknowledgementsPage = React.lazy(() => import('./pages/AcknowledgementsPage'));
@@ -672,6 +674,15 @@ export default function App() {
             <Route path="/industries" element={<KeywordClusterIndex />} />
             <Route path="/industries/:slug" element={<KeywordPageTemplate />} />
             <Route path="/compare/:slug" element={<KeywordPageTemplate />} />
+
+            {/* ── Evidence Clusters (three-pillar visibility engineering system) ── */}
+            <Route path="/citation-readiness" element={<EvidenceClusterIndex />} />
+            <Route path="/citation-readiness/:slug" element={<EvidencePageTemplate />} />
+            <Route path="/authority-signals" element={<EvidenceClusterIndex />} />
+            <Route path="/authority-signals/:slug" element={<EvidencePageTemplate />} />
+            <Route path="/ai-visibility-engineering" element={<EvidenceClusterIndex />} />
+            <Route path="/ai-visibility-engineering/:slug" element={<EvidencePageTemplate />} />
+
             <Route path="/badge" element={<BadgeEmbedPage />} />
             <Route path="/login" element={<Navigate to="/auth?mode=signin" replace />} />
             <Route path="/register" element={<Navigate to="/auth?mode=signup" replace />} />

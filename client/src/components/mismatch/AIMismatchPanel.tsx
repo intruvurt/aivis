@@ -42,6 +42,7 @@ export interface MismatchData {
   url: string;
   scannedAt: string;
   mismatchScore: number;
+  sonarScore?: number;
   sourceChunks: SourceChunk[];
   aiChunks: AIChunk[];
   entities: MismatchEntity[];

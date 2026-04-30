@@ -334,6 +334,151 @@ function normalizeEntityId(name: string): string {
     .replace(/^_+|_+$/g, '');
 }
 
+function buildActionableFix(params: {
+  claimType: EvidenceLedgerEntry['claimType'];
+  entityName?: string;
+  impactScore: number;
+  evidenceRefs: EvidenceLedgerEntry['evidenceRefs'];
+}): NonNullable<EvidenceLedgerEntry['actionableFix']> {
+  const entityLabel = params.entityName || 'entity';
+  const gain = Math.max(4, Math.min(28, Math.round(Math.abs(params.impactScore) + 6)));
+  const primaryEvidence = params.evidenceRefs[0]?.excerpt || '';
+
+  if (
+    params.claimType === 'CITATION_MISSING' ||
+    params.claimType === 'CITATION_WEAK' ||
+    params.claimType === 'CITATION_PRESENT'
+  ) {
+    return {
+      type: 'citation_enrichment',
+      priority: params.claimType === 'CITATION_PRESENT' ? 'low' : 'high',
+      action:
+        params.claimType === 'CITATION_PRESENT'
+          ? `Preserve citation reliability for ${entityLabel} by pinning stable evidence blocks and refresh cadence.`
+          : `Add a direct citation-ready block for ${entityLabel} with one verifiable source and update timestamp.`,
+      expectedGain: gain,
+      patch: {
+        citation_target: entityLabel,
+        evidence_excerpt: primaryEvidence.slice(0, 180),
+      },
+    };
+  }
+
+  if (params.claimType === 'ENTITY_MISSING' || params.claimType === 'ENTITY_DISTORTED') {
+    return {
+      type: 'content_rewrite',
+      priority: 'high',
+      action: `Insert an answer-first paragraph that states ${entityLabel} explicitly and aligns with source wording.`,
+      expectedGain: gain,
+      patch: {
+        heading: `What is ${entityLabel}?`,
+        format: 'Q&A',
+        include_entity_aliases: true,
+      },
+    };
+  }
+
+  if (params.claimType === 'ENTITY_DETECTED' || params.claimType === 'STRUCTURE_PARSED') {
+    return {
+      type: 'json_ld_patch',
+      priority: 'medium',
+      action: `Reinforce ${entityLabel} with JSON-LD entity linkage and canonical identifiers.`,
+      expectedGain: gain,
+      patch: {
+        '@context': 'https://schema.org',
+        '@type': 'Thing',
+        name: entityLabel,
+      },
+    };
+  }
+
+  return {
+    type: 'html_refactor',
+    priority: 'medium',
+    action: `Refactor heading hierarchy and section anchors to improve extractability for ${entityLabel}.`,
+    expectedGain: gain,
+    patch: {
+      selector: 'main',
+      operation: 'insert_h2',
+      title: `${entityLabel} evidence`,
+    },
+  };
+}
+
+function withActionableFix(entry: EvidenceLedgerEntry): EvidenceLedgerEntry {
+  return {
+    ...entry,
+    actionableFix: buildActionableFix({
+      claimType: entry.claimType,
+      entityName: entry.entityName || undefined,
+      impactScore: entry.result.impactScore,
+      evidenceRefs: entry.evidenceRefs,
+    }),
+  };
+}
+
+function calculateSonarAlignment(
+  sourceChunks: MismatchData['sourceChunks'],
+  aiChunks: MismatchData['aiChunks']
+): number {
+  if (!sourceChunks.length || !aiChunks.length) return 0;
+
+  const sourceEntities = new Set(
+    sourceChunks.flatMap((chunk) => chunk.detectedEntities).map((s) => s.toLowerCase())
+  );
+  const aiEntities = new Set(
+    aiChunks.flatMap((chunk) => chunk.entities).map((s) => s.toLowerCase())
+  );
+  const overlap = Array.from(sourceEntities).filter((entity) => aiEntities.has(entity)).length;
+  const union = new Set([...sourceEntities, ...aiEntities]).size || 1;
+  const entityCoverage = overlap / union;
+
+  const aiConfidence =
+    aiChunks.reduce((sum, chunk) => sum + Math.max(0, Math.min(1, chunk.confidenceScore)), 0) /
+    aiChunks.length;
+  const extractionDensity = Math.min(1, aiChunks.length / Math.max(sourceChunks.length, 1));
+
+  return Math.round((entityCoverage * 0.55 + aiConfidence * 0.3 + extractionDensity * 0.15) * 100);
+}
+
+function toTrainingMismatchData(data: MismatchData): MismatchData {
+  const ledgerEntries = Array.isArray(data.ledgerEntries) ? data.ledgerEntries : [];
+  const trainingLedger = ledgerEntries.filter(
+    (entry) =>
+      entry.claimType === 'ENTITY_DETECTED' ||
+      entry.claimType === 'ENTITY_MISSING' ||
+      entry.claimType === 'ENTITY_DISTORTED' ||
+      entry.claimType === 'CITATION_PRESENT' ||
+      entry.claimType === 'CITATION_WEAK' ||
+      entry.claimType === 'CITATION_MISSING'
+  );
+
+  const sourceChunks = trainingLedger.map((entry, index) => ({
+    id: `training-source-${index + 1}`,
+    heading: `${entry.claimType.toLowerCase().replace(/_/g, ' ')}`,
+    text: entry.claim,
+    detectedEntities: [entry.entityName || entry.entityId || 'entity'],
+  }));
+
+  const aiChunks = trainingLedger.map((entry, index) => ({
+    id: `training-ai-${index + 1}`,
+    interpretedText: entry.evidenceRefs
+      .map((ref) => ref.excerpt)
+      .join(' ')
+      .slice(0, 360),
+    confidenceScore: Math.max(0.25, Math.min(0.99, entry.confidence)),
+    inferredMeaning: entry.actionableFix?.action || 'Fix protocol pending',
+    entities: [entry.entityName || entry.entityId || 'entity'],
+  }));
+
+  return {
+    ...data,
+    sourceChunks: sourceChunks.length ? sourceChunks : data.sourceChunks,
+    aiChunks: aiChunks.length ? aiChunks : data.aiChunks,
+    ledgerEntries: trainingLedger,
+  };
+}
+
 function buildLedgerEntries(
   result: ScanResult,
   entityStatuses: Array<{
@@ -373,26 +518,28 @@ function buildLedgerEntries(
         location: chunk.inferredMeaning,
       }));
 
-    entries.push({
-      id: `scan-ledger:detected:${normalizedId}`,
-      entityId: normalizedId,
-      entityName: entity.name,
-      claimType: 'ENTITY_DETECTED',
-      claim: `${entity.name} was detected during source parsing.`,
-      evidenceRefs: sourceEvidence,
-      computation: {
-        similarityScore: entity.confidence,
-        threshold: 0.75,
-        matchType: entity.confidence >= 0.75 ? 'direct' : 'weak',
-        weightingFactors: { sourceEvidenceCount: sourceEvidence.length },
-      },
-      result: {
-        status: entity.confidence >= 0.75 ? 'pass' : 'partial',
-        impactScore: Math.max(1, Number((entity.confidence * 5).toFixed(1))),
-      },
-      confidence: entity.confidence,
-      timestamp: result.scanned_at,
-    });
+    entries.push(
+      withActionableFix({
+        id: `scan-ledger:detected:${normalizedId}`,
+        entityId: normalizedId,
+        entityName: entity.name,
+        claimType: 'ENTITY_DETECTED',
+        claim: `${entity.name} was detected during source parsing.`,
+        evidenceRefs: sourceEvidence,
+        computation: {
+          similarityScore: entity.confidence,
+          threshold: 0.75,
+          matchType: entity.confidence >= 0.75 ? 'direct' : 'weak',
+          weightingFactors: { sourceEvidenceCount: sourceEvidence.length },
+        },
+        result: {
+          status: entity.confidence >= 0.75 ? 'pass' : 'partial',
+          impactScore: Math.max(1, Number((entity.confidence * 5).toFixed(1))),
+        },
+        confidence: entity.confidence,
+        timestamp: result.scanned_at,
+      })
+    );
 
     if (entity.status !== 'correct') {
       const claimType =
@@ -401,120 +548,131 @@ function buildLedgerEntries(
           : entity.status === 'distorted'
             ? 'ENTITY_DISTORTED'
             : 'CITATION_WEAK';
-      entries.push({
-        id: `scan-ledger:${claimType.toLowerCase()}:${normalizedId}`,
-        entityId: normalizedId,
-        entityName: entity.name,
-        claimType,
-        claim:
-          entity.status === 'missing'
-            ? `${entity.name} is present in source evidence but missing from AI interpretation.`
-            : entity.status === 'distorted'
-              ? `${entity.name} is present in source evidence but distorted in AI interpretation.`
-              : `${entity.name} is only weakly reinforced in AI interpretation.`,
-        evidenceRefs: [...sourceEvidence, ...aiEvidence],
-        computation: {
-          similarityScore: entity.similarity,
-          threshold: 0.75,
-          matchType:
+      entries.push(
+        withActionableFix({
+          id: `scan-ledger:${claimType.toLowerCase()}:${normalizedId}`,
+          entityId: normalizedId,
+          entityName: entity.name,
+          claimType,
+          claim:
             entity.status === 'missing'
-              ? 'missing'
+              ? `${entity.name} is present in source evidence but missing from AI interpretation.`
               : entity.status === 'distorted'
-                ? 'distorted'
-                : 'weak',
-          weightingFactors: {
-            sourceMentionCount: entity.sourceMentions.length,
-            aiMentionCount: entity.aiMentions.length,
+                ? `${entity.name} is present in source evidence but distorted in AI interpretation.`
+                : `${entity.name} is only weakly reinforced in AI interpretation.`,
+          evidenceRefs: [...sourceEvidence, ...aiEvidence],
+          computation: {
+            similarityScore: entity.similarity,
+            threshold: 0.75,
+            matchType:
+              entity.status === 'missing'
+                ? 'missing'
+                : entity.status === 'distorted'
+                  ? 'distorted'
+                  : 'weak',
+            weightingFactors: {
+              sourceMentionCount: entity.sourceMentions.length,
+              aiMentionCount: entity.aiMentions.length,
+            },
           },
-        },
-        result: {
-          status: entity.status === 'missing' ? 'fail' : 'partial',
-          impactScore: Number((-entity.impactScore / 10).toFixed(1)),
-        },
-        confidence: Math.max(0.45, 1 - entity.similarity),
-        timestamp: result.scanned_at,
-      });
+          result: {
+            status: entity.status === 'missing' ? 'fail' : 'partial',
+            impactScore: Number((-entity.impactScore / 10).toFixed(1)),
+          },
+          confidence: Math.max(0.45, 1 - entity.similarity),
+          timestamp: result.scanned_at,
+        })
+      );
     }
   }
 
   if (safeCites.length === 0) {
-    entries.push({
-      id: 'scan-ledger:citation-missing',
-      claimType: 'CITATION_MISSING',
-      claim: 'The scan did not emit any cite entries for this result.',
-      evidenceRefs: sourceChunks.slice(0, 1).map((chunk) => ({
-        type: 'source_chunk' as const,
-        id: chunk.id,
-        excerpt: chunk.text,
-        location: chunk.heading,
-      })),
-      computation: {
-        threshold: 1,
-        matchType: 'missing',
-        weightingFactors: { citeCount: 0 },
-      },
-      result: { status: 'fail', impactScore: -6 },
-      confidence: 0.83,
-      timestamp: result.scanned_at,
-    });
+    entries.push(
+      withActionableFix({
+        id: 'scan-ledger:citation-missing',
+        claimType: 'CITATION_MISSING',
+        claim: 'The scan did not emit any cite entries for this result.',
+        evidenceRefs: sourceChunks.slice(0, 1).map((chunk) => ({
+          type: 'source_chunk' as const,
+          id: chunk.id,
+          excerpt: chunk.text,
+          location: chunk.heading,
+        })),
+        computation: {
+          threshold: 1,
+          matchType: 'missing',
+          weightingFactors: { citeCount: 0 },
+        },
+        result: { status: 'fail', impactScore: -6 },
+        confidence: 0.83,
+        timestamp: result.scanned_at,
+      })
+    );
   } else {
     safeCites.slice(0, 3).forEach((cite, index) => {
       const present = cite.reliability_score >= 0.75;
-      entries.push({
-        id: `scan-ledger:citation:${cite.id}:${index}`,
-        claimType: present ? 'CITATION_PRESENT' : 'CITATION_WEAK',
-        claim: present
-          ? `Citation evidence ${cite.evidence_key} cleared the reliability threshold.`
-          : `Citation evidence ${cite.evidence_key} is below the reliability threshold.`,
-        evidenceRefs: [
-          {
-            type: 'source_chunk',
-            id: cite.id,
-            excerpt: cite.raw_evidence,
-            location: cite.evidence_key,
+      entries.push(
+        withActionableFix({
+          id: `scan-ledger:citation:${cite.id}:${index}`,
+          claimType: present ? 'CITATION_PRESENT' : 'CITATION_WEAK',
+          claim: present
+            ? `Citation evidence ${cite.evidence_key} cleared the reliability threshold.`
+            : `Citation evidence ${cite.evidence_key} is below the reliability threshold.`,
+          evidenceRefs: [
+            {
+              type: 'source_chunk',
+              id: cite.id,
+              excerpt: cite.raw_evidence,
+              location: cite.evidence_key,
+            },
+          ],
+          computation: {
+            similarityScore: cite.reliability_score,
+            threshold: 0.75,
+            matchType: present ? 'direct' : 'weak',
           },
-        ],
-        computation: {
-          similarityScore: cite.reliability_score,
-          threshold: 0.75,
-          matchType: present ? 'direct' : 'weak',
-        },
-        result: {
-          status: present ? 'pass' : 'partial',
-          impactScore: Number(((present ? 1 : -0.4) * (3 + cite.reliability_score * 2)).toFixed(1)),
-        },
-        confidence: cite.reliability_score,
-        timestamp: new Date(cite.timestamp).toISOString(),
-      });
+          result: {
+            status: present ? 'pass' : 'partial',
+            impactScore: Number(
+              ((present ? 1 : -0.4) * (3 + cite.reliability_score * 2)).toFixed(1)
+            ),
+          },
+          confidence: cite.reliability_score,
+          timestamp: new Date(cite.timestamp).toISOString(),
+        })
+      );
     });
   }
 
-  entries.push({
-    id: 'scan-ledger:score:overall',
-    claimType: 'SCORE_COMPONENT',
-    claim: 'The overall score is the aggregation of ledger entry impacts emitted during the scan.',
-    evidenceRefs: safeCites.slice(0, 2).map((cite) => ({
-      type: 'source_chunk' as const,
-      id: cite.id,
-      excerpt: cite.extracted_signal || cite.raw_evidence,
-      location: cite.evidence_key,
-    })),
-    computation: {
-      matchType: 'aggregate',
-      weightingFactors: {
-        score: result.score,
-        mismatchScore,
-        citeCount: result.cite_count,
-        entityCount: result.entity_count,
+  entries.push(
+    withActionableFix({
+      id: 'scan-ledger:score:overall',
+      claimType: 'SCORE_COMPONENT',
+      claim:
+        'The overall score is the aggregation of ledger entry impacts emitted during the scan.',
+      evidenceRefs: safeCites.slice(0, 2).map((cite) => ({
+        type: 'source_chunk' as const,
+        id: cite.id,
+        excerpt: cite.extracted_signal || cite.raw_evidence,
+        location: cite.evidence_key,
+      })),
+      computation: {
+        matchType: 'aggregate',
+        weightingFactors: {
+          score: result.score,
+          mismatchScore,
+          citeCount: result.cite_count,
+          entityCount: result.entity_count,
+        },
       },
-    },
-    result: {
-      status: result.score >= 70 ? 'pass' : result.score >= 45 ? 'partial' : 'fail',
-      impactScore: Number((result.score - 50).toFixed(1)),
-    },
-    confidence: 0.9,
-    timestamp: result.scanned_at,
-  });
+      result: {
+        status: result.score >= 70 ? 'pass' : result.score >= 45 ? 'partial' : 'fail',
+        impactScore: Number((result.score - 50).toFixed(1)),
+      },
+      confidence: 0.9,
+      timestamp: result.scanned_at,
+    })
+  );
 
   return entries;
 }
@@ -629,6 +787,7 @@ function buildMismatchData(result: ScanResult | null): MismatchData {
   );
 
   const ledgerEntries = buildLedgerEntries(result, entities, sourceChunks, aiChunks, mismatchScore);
+  const sonarScore = calculateSonarAlignment(sourceChunks, aiChunks);
 
   const evidenceIdsByEntity = new Map<string, string[]>(
     entities.map((entity) => [
@@ -695,6 +854,7 @@ function buildMismatchData(result: ScanResult | null): MismatchData {
     url: result.url,
     scannedAt: result.scanned_at,
     mismatchScore,
+    sonarScore,
     sourceChunks: sourceChunks.length > 0 ? sourceChunks : DEFAULT_MISMATCH_DATA.sourceChunks,
     aiChunks: aiChunks.length > 0 ? aiChunks : DEFAULT_MISMATCH_DATA.aiChunks,
     entities:
@@ -771,7 +931,19 @@ const Landing = () => {
   const mismatchRef = useRef<HTMLDivElement>(null);
 
   const handleScanResult = useCallback((result: ScanResult) => {
-    setPreviewResult(result);
+    const interimMismatchData = buildMismatchData(result);
+    const sonarScore = calculateSonarAlignment(
+      interimMismatchData.sourceChunks,
+      interimMismatchData.aiChunks
+    );
+    const runSonarCompliance = (rawResult: ScanResult) =>
+      ({
+        ...rawResult,
+        sonar_score: sonarScore,
+      }) as ScanResult;
+
+    const sonarAlignedResult = runSonarCompliance(result);
+    setPreviewResult(sonarAlignedResult);
     setLandingPhase('result');
     setTimeout(() => {
       mismatchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1899,6 +2071,9 @@ function MismatchConversionEngine({
   onRescan,
 }: MismatchConversionEngineProps) {
   const [lockedDepthVisible, setLockedDepthVisible] = useState(false);
+  const [activeCompilerTab, setActiveCompilerTab] = useState<'inference' | 'training'>('inference');
+  const trainingData = useMemo(() => toTrainingMismatchData(mismatchData), [mismatchData]);
+  const visibleMismatchData = activeCompilerTab === 'inference' ? mismatchData : trainingData;
 
   // Percentage of ledger "seen" — surface interpretation only
   const seenPct = Math.min(38, Math.round((scanResult.findings.length / 10) * 38 + 12));
@@ -1942,6 +2117,14 @@ function MismatchConversionEngine({
                   Seeing <span className="text-[#22ff6e] font-black">{seenPct}%</span>
                 </p>
               </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-widest text-white/30 mb-1">
+                  Sonar compliance
+                </p>
+                <p className="text-2xl font-black text-[#9bf9be] tabular-nums">
+                  {mismatchData.sonarScore ?? 0}
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -1949,7 +2132,41 @@ function MismatchConversionEngine({
 
       {/* ── 2. Mismatch panel (core) ── */}
       <div className="relative">
-        <AIMismatchPanel data={mismatchData} />
+        <section className="py-6 bg-[#05070d] border-t border-white/10">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+            <div className="inline-flex rounded-xl border border-white/10 bg-white/[0.03] p-1 gap-1">
+              <button
+                type="button"
+                onClick={() => setActiveCompilerTab('inference')}
+                className={`px-4 py-2 text-xs font-bold rounded-lg transition ${
+                  activeCompilerTab === 'inference'
+                    ? 'bg-[#22ff6e] text-[#0a120e]'
+                    : 'text-white/65 hover:text-white'
+                }`}
+              >
+                Inference (Live-Fire)
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveCompilerTab('training')}
+                className={`px-4 py-2 text-xs font-bold rounded-lg transition ${
+                  activeCompilerTab === 'training'
+                    ? 'bg-[#22ff6e] text-[#0a120e]'
+                    : 'text-white/65 hover:text-white'
+                }`}
+              >
+                Training (Market Authority)
+              </button>
+            </div>
+            <p className="text-xs text-white/45 mt-3">
+              {activeCompilerTab === 'inference'
+                ? 'Live scan chunk alignment between source and AI interpretation.'
+                : 'Historical ledger-backed entity and citation history mapped to fix protocols.'}
+            </p>
+          </div>
+        </section>
+
+        <AIMismatchPanel data={visibleMismatchData} />
 
         {/* ── 3. Locked depth trigger ── */}
         <div className="relative bg-[linear-gradient(180deg,#080c0a_0%,#070a08_100%)] border-t border-[color:var(--border)]">

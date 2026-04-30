@@ -3040,6 +3040,13 @@ export interface EvidenceLedgerEntry {
     status: 'pass' | 'fail' | 'partial';
     impactScore: number;
   };
+  actionableFix?: {
+    type: 'json_ld_patch' | 'html_refactor' | 'content_rewrite' | 'citation_enrichment';
+    priority: 'high' | 'medium' | 'low';
+    action: string;
+    expectedGain: number;
+    patch?: Record<string, unknown>;
+  };
   confidence: number;
   timestamp: string;
 }

@@ -515,7 +515,10 @@ function enrichTiersForDisplay(sourceTiers: TierPricing[]): TierPricing[] {
     };
 
     if (tier.key === 'observer') {
-      ensureFeature('Citation gap diagnosis', /citation gap|keyword intelligence/i);
+      ensureFeature(
+        'Citation gap diagnosis',
+        /citation gap|keyword intelligence|evidence clusters/i
+      );
       ensureFeature('Bix AI assistant (5 messages/day)', /bix ai assistant/i);
     }
 

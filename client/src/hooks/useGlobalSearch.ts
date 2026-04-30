@@ -25,7 +25,7 @@ const APP_PAGES: { label: string; path: string; keywords: string[] }[] = [
     { label: 'Citations', path: '/app/citations', keywords: ['citation', 'test', 'verify'] },
     { label: 'Competitors', path: '/app/competitors', keywords: ['competitor', 'comparison', 'rival'] },
     { label: 'Benchmarks', path: '/app/benchmarks', keywords: ['benchmark', 'industry', 'score'] },
-    { label: 'Keywords', path: '/app/keywords', keywords: ['keyword', 'intelligence', 'terms'] },
+    { label: 'Evidence Clusters', path: '/app/keywords', keywords: ['evidence cluster', 'keyword', 'intelligence', 'terms', 'citation readiness'] },
     { label: 'Prompt Intelligence', path: '/app/prompt-intelligence', keywords: ['prompt', 'query', 'gap'] },
     { label: 'Answer Presence', path: '/app/answer-presence', keywords: ['answer', 'presence', 'engine'] },
     { label: 'Reverse Engineer', path: '/app/reverse-engineer', keywords: ['reverse', 'decompile', 'ghost', 'diff'] },

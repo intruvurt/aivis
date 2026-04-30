@@ -935,7 +935,7 @@ What This Looks Like in Practice
 
 AiVIS.biz implements 12 WebMCP tools organized across three capability phases.
 
-Phase 1 covers core analysis. An AI agent can call scan_url to trigger a full visibility audit on any public URL. It gets back an audit ID, a visibility score, category breakdowns, and a link to the full report. It can call get_audit_report to pull the complete evidence chain: content analysis, schema evaluation, technical signals, AI platform scores, keyword intelligence, and every recommendation the system generated.
+Phase 1 covers core analysis. An AI agent can call scan_url to trigger a full visibility audit on any public URL. It gets back an audit ID, a visibility score, category breakdowns, and a link to the full report. It can call get_audit_report to pull the complete evidence chain: content analysis, schema evaluation, technical signals, AI platform scores, evidence clusters, and every recommendation the system generated.
 
 Phase 2 covers trends and competitive intelligence. reanalyze_url forces a fresh audit with delta tracking against previous results. get_visibility_history returns chronological score timelines with anomaly detection built in. compare_competitors runs side-by-side analysis showing exactly where your competitors outscore you and where you have advantages.
 
@@ -1260,7 +1260,7 @@ If you want to know exactly what you are paying for, or exactly what you are mis
 
 AiVIS.biz runs on five canonical tiers. Every entitlement, every feature gate, every model allocation flows from these five keys.
 
-Observer is the free tier. Three audits per month. Single-page scans. No competitors. No exports. No API. The visibility score, keyword intelligence, schema audit, heading analysis, and core recommendations all work at full fidelity. You see the same audit quality as paid users - just fewer of them, with no automation layer.
+Observer is the free tier. Three audits per month. Single-page scans. No competitors. No exports. No API. The visibility score, evidence clusters, schema audit, heading analysis, and core recommendations all work at full fidelity. You see the same audit quality as paid users - just fewer of them, with no automation layer.
 
 Starter is the entry paid tier at $15 per month. Fifteen audits per month. Full recommendations with implementation code. PDF exports. Shareable links. Content highlights. Force-refresh audits. Thirty-day report history.
 
@@ -1276,7 +1276,7 @@ The core of AiVIS.biz is the audit. Every scan runs through the same pipeline: U
 
 The audit produces a visibility score from 0 to 100. This score reflects five pressure points: crawlability, extractability, trust signals, scoring consistency, and operational follow-through. It is not a vanity metric. It measures whether AI systems can understand, trust, and cite your content.
 
-Every audit returns keyword intelligence - the terms AI models associate with your content and how strongly. Schema markup analysis - what JSON-LD, microdata, and RDFa your site exposes. Technical signals - response time, HTTPS status, canonical tags. Heading structure. Meta tag quality. And 8 to 12 actionable recommendations ranked by impact.
+Every audit returns evidence clusters - the terms, themes, and intent patterns AI models associate with your content and how strongly. Schema markup analysis - what JSON-LD, microdata, and RDFa your site exposes. Technical signals - response time, HTTPS status, canonical tags. Heading structure. Meta tag quality. And 8 to 12 actionable recommendations ranked by impact.
 
 **AI Model Pipeline**
 
@@ -1322,7 +1322,7 @@ Decompile breaks down a page into the structural components AI models actually e
 
 **Niche Discovery**
 
-Alignment-exclusive. Finds related URLs in your space that you might not be tracking - surfaces new competitors and content opportunities based on your audit profile and keyword intelligence.
+Alignment-exclusive. Finds related URLs in your space that you might not be tracking - surfaces new competitors and content opportunities based on your audit profile and evidence clusters.
 
 **Alert Integrations**
 
@@ -1380,7 +1380,7 @@ Mobile users can browse files from their device's file system, capture photos of
 
 **Analytics Dashboard**
 
-All tiers see the analytics dashboard, but the data depth scales with usage. Score history over time. Category grade breakdowns. Keyword intelligence trends. Technical signal tracking.
+All tiers see the analytics dashboard, but the data depth scales with usage. Score history over time. Category grade breakdowns. Evidence-cluster trends. Technical signal tracking.
 
 The dashboard computes real metrics from actual audit data - not placeholder graphics. Every number comes from stored analysis results and server-verified audit history.
 
@@ -2034,7 +2034,7 @@ Each of these 27 rules produces a pass, partial, or fail result. The composite S
 
 After SSFR, the crawl data and evidence scores flow into the AI model pipeline. Different tiers get different pipeline depth.
 
-**Observer (free tier)** runs a single-pass analysis through a zero-cost model chain. The system sends your crawl summary, SSFR scores, and page structure to the first available model. If that model fails or times out, it falls through to the next provider in the chain. Six models deep. The prompt asks for a visibility score, content analysis, keyword intelligence, platform-specific scores for ChatGPT, Claude, Perplexity, and Gemini, and 8 to 12 actionable recommendations.
+**Observer (free tier)** runs a single-pass analysis through a zero-cost model chain. The system sends your crawl summary, SSFR scores, and page structure to the first available model. If that model fails or times out, it falls through to the next provider in the chain. Six models deep. The prompt asks for a visibility score, content analysis, evidence clusters, platform-specific scores for ChatGPT, Claude, Perplexity, and Gemini, and 8 to 12 actionable recommendations.
 
 **Alignment (core tier)** uses a paid primary model with better instruction following and JSON reliability. GPT-5 Nano handles most requests. If it fails, Claude Haiku 4.5 picks up, then the remaining paid chain. Same single-pass analysis but with measurably better output consistency.
 
@@ -2173,7 +2173,7 @@ AiVIS.biz tells you exactly what "better" looks like for each page.
 
 ## The Full Workflow When You Actually Use It
 
-Step one. Run an audit on your homepage or most important landing page. The audit takes about 30 seconds. You get a visibility score, platform-specific breakdowns for ChatGPT, Claude, Perplexity, and Gemini, an SSFR evidence report, keyword intelligence, and 8 to 12 prioritized recommendations.
+Step one. Run an audit on your homepage or most important landing page. The audit takes about 30 seconds. You get a visibility score, platform-specific breakdowns for ChatGPT, Claude, Perplexity, and Gemini, an SSFR evidence report, evidence clusters, and 8 to 12 prioritized recommendations.
 
 Step two. Implement the recommendations. Start with schema markup because it is the highest-leverage change. Add FAQPage schema to your FAQ sections. Ensure your Organization and Person schemas are consistent across the site. Fix heading hierarchy so every H2 answers a specific question.
 
@@ -3795,7 +3795,7 @@ That is what shared workspaces solve. Not the technical problem. The organizatio
 
 Every audit tool has a dashboard. Scores, charts, recommendations. You log in, check the numbers, close the tab, and the data stays in the tool. Nothing happens downstream. Nothing connects.
 
-The insight that drives AiVIS.biz's architecture is that the useful thing is not the dashboard. It is the structured data underneath it. The JSON audit payload with precise visibility scores, schema gap lists, keyword intelligence vectors, and technical signal readings. That is the part that can do real work when you surface it outside the dashboard.
+The insight that drives AiVIS.biz's architecture is that the useful thing is not the dashboard. It is the structured data underneath it. The JSON audit payload with precise visibility scores, schema gap lists, evidence-cluster vectors, and technical signal readings. That is the part that can do real work when you surface it outside the dashboard.
 
 WebMCP and third-party tool calling are how you get the data out and into the systems that act on it.
 
@@ -3817,7 +3817,7 @@ The third pattern is custom direct API integration. Teams with engineering capac
 
 When a third-party system calls the AiVIS.biz audit endpoint, it does not get a score and a gradient bar. It gets a complete structured analysis.
 
-The payload includes: the headline visibility score from 0 to 100, a full breakdown by audit dimension (schema quality, technical signals, content extractability, trust indicators), a keyword intelligence object with topical keywords and AI platform scores, a list of 8 to 12 prioritized recommendations with severity and fix guidance, and metadata about the audit including model chain used and processing time.
+The payload includes: the headline visibility score from 0 to 100, a full breakdown by audit dimension (schema quality, technical signals, content extractability, trust indicators), an evidence-cluster object with topical themes and AI platform scores, a list of 8 to 12 prioritized recommendations with severity and fix guidance, and metadata about the audit including model chain used and processing time.
 
 That is a complete data contract, not a summary. Third-party systems can work with all of it.
 
@@ -3848,7 +3848,7 @@ That is the practical argument for third-party tool calling on AiVIS.biz. Not be
       'The audit payload, not the dashboard, is the valuable output. Third-party tool calling surfaces it where it matters.',
       'WebMCP enables browser-native and cloud AI agents to call AiVIS.biz as a structured tool over standard HTTP.',
       'Three core integration patterns: model-native tool calling, Zapier automation, and direct API integration.',
-      'The full audit payload includes scored dimensions, keyword intelligence, recommendations, and model metadata.',
+      'The full audit payload includes scored dimensions, evidence clusters, recommendations, and model metadata.',
       'CI/CD audit checks catch visibility regressions before they compound in production.',
     ],
     relatedPostSlugs: [
@@ -4060,7 +4060,7 @@ Starter is deliberately focused. It does not include:
 
 - <a href="/competitors">Competitor tracking</a> (Alignment+)
 - <a href="/citations">Citation testing</a> (Signal)
-- <a href="/keywords">Keyword intelligence</a> (Alignment+)
+- <a href="/keywords">Evidence Clusters</a> (Alignment+)
 - Scheduled rescans or autopilot monitoring
 - <a href="/blogs/team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing">Team workspaces</a>
 - Triple-check AI pipeline (Signal)
@@ -4096,7 +4096,7 @@ Read more about <a href="/blogs/choosing-the-right-ai-visibility-plan-observer-v
       'Starter tier bridges the gap between free Observer and $49 Alignment with 15 scans/month at $15.',
       'Uses the same paid AI model (GPT-5 Nano) as Alignment — no free-tier rate limits or truncation.',
       'Includes full recommendations with implementation code, PDF export, shareable links, and force-refresh.',
-      'Does not include competitor tracking, citation testing, keyword intelligence, or triple-check pipeline.',
+      'Does not include competitor tracking, citation testing, evidence clusters, or triple-check pipeline.',
       'Annual billing available at $140/year (~22% discount).',
     ],
     relatedPostSlugs: [
@@ -4271,7 +4271,7 @@ Observer is for evaluation. Run your homepage through an <a href="/analyze">AI v
 
 **What you do not get:**
 - Competitor tracking
-- Keyword intelligence
+- Evidence Clusters
 - Citation testing
 - Scheduled rescans
 - Team workspaces
@@ -4286,7 +4286,7 @@ Alignment is for teams and professionals who need to track competitors, research
 
 **What you get (everything in Starter, plus):**
 - <a href="/competitors">Competitor tracking</a> (5 competitors, auto-detection)
-- <a href="/keywords">Keyword intelligence</a> (AI citation keyword research)
+- <a href="/keywords">Evidence Clusters</a> (AI citation gap research)
 - <a href="/mentions">Brand mention scanning</a> (15 free sources)
 - Multi-page crawl (50 pages per domain)
 - <a href="/blogs/scheduled-rescans-and-autopilot-monitoring-set-it-and-track-it">Scheduled rescans</a>
@@ -4327,7 +4327,7 @@ Signal is for organisations that need the highest audit accuracy and citation ve
 
 **Move to Starter if** you want the full fix plan: implementation code, exports, shareable links, and 15 scans/month. This is enough for a small portfolio or a focused optimisation sprint.
 
-**Move to Alignment if** you need competitive analysis, keyword intelligence, or multi-page crawls. This is the breakpoint where AiVIS.biz becomes a platform, not just an audit tool.
+**Move to Alignment if** you need competitive analysis, evidence clusters, or multi-page crawls. This is the breakpoint where AiVIS.biz becomes a platform, not just an audit tool.
 
 **Move to Signal if** you need citation verification, multi-model consensus, or enterprise-grade audit accuracy.
 

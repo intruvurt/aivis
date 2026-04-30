@@ -40,7 +40,7 @@ const GSC_FAQ = [
     question:
       'What is Search Console Intelligence and how is it different from Google Search Console?',
     answer:
-      "Google Search Console shows you raw performance data: impressions, clicks, CTR, and position for your pages in Google Search. AiVIS.biz Search Console Intelligence takes that same data and runs it through a pattern analysis layer that identifies: pages with declining CTR that need answer-block optimization, queries where your page ranks highly but doesn't drive clicks (a sign that a featured snippet or AI Overview is intercepting traffic before the click), keyword clusters where your content ranks but competitors' AI-optimized content is outperforming you, and structural gaps between your GSC performance profile and AI citation readiness benchmarks.",
+      "Google Search Console shows you raw performance data: impressions, clicks, CTR, and position for your pages in Google Search. AiVIS.biz Search Console Intelligence takes that same data and runs it through a pattern analysis layer that identifies: pages with declining CTR that need answer-block optimization, queries where your page ranks highly but doesn't drive clicks (a sign that a featured snippet or AI Overview is intercepting traffic before the click), evidence clusters where the gap between what your brand offers and what AI engines surface is widening, and structural gaps between your GSC performance profile and AI citation readiness benchmarks.",
   },
   {
     question: "What does 'declining CTR' in the GSC analysis mean for AI visibility?",

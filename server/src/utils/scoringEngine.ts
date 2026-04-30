@@ -2,99 +2,153 @@
  * Scoring Engine - Calculate category and overall scores based on evidence
  */
 
+// ── AiVIS CITE LEDGER Six-Dimension Scoring Framework ────────────────────────
+// Canonical formula (aeo-page-auditor skill):
+//   Composite = (Content Depth × 0.25) + (Schema Coverage × 0.22) +
+//               (AI Readability × 0.20) + (Metadata Quality × 0.15) +
+//               (Heading Structure × 0.10) + (Technical SEO × 0.08)
+//
+// Hard-blocker rule: if Schema Coverage = 0, composite is capped at 52.
+//
+// Grade tiers:
+//   85–100 A — Elite   (consistently cited across answer engines)
+//   70–84  B — Ready   (citation-ready, minor gaps only)
+//   50–69  C — Partial (cited on low-competition queries only)
+//   30–49  D — Blocked (structural extraction barriers present)
+//   0–29   F — Invisible (critical failures, not practically citable)
+
 export const calculateScores = (allEvidence: any[], discoveryData: any, technicalData: any, contentData: any) => {
   const scores = {
+    // Six canonical dimensions
+    contentDepth: 0,
+    schemaCoverage: 0,
+    aiReadability: 0,
+    metadataQuality: 0,
+    headingStructure: 0,
+    technicalSeo: 0,
+    // Legacy aliases kept for backward compat — derived from canonical dims
     crawlability: 0,
     indexability: 0,
     schemaPresence: 0,
     contentClarity: 0,
     entityTrust: 0,
     technicalHygiene: 0,
-    aiReadability: 0,
-    overall: 0
-  };
-
-  const weights = {
-    // Canonical rubric alignment (mapped to legacy forensic categories):
-    // schema 20, content 18, technical trust 15, meta/indexability 15,
-    // AI readability 12, heading structure proxy 10, security/trust 10.
-    crawlability: 15,
-    indexability: 10,
-    schemaPresence: 20,
-    contentClarity: 18,
-    entityTrust: 10,
-    technicalHygiene: 15,
-    aiReadability: 12
+    overall: 0,
+    grade: 'F' as 'A' | 'B' | 'C' | 'D' | 'F',
+    gradeTier: 'Invisible' as string,
   };
 
   try {
-    // Crawlability Score (0-100)
-    let crawlabilityPoints = 0;
-    if (discoveryData.robotsTxt) crawlabilityPoints += 30;
-    if (discoveryData.sitemap) crawlabilityPoints += 40;
-    if (discoveryData.urlCount > 0) crawlabilityPoints += 30;
-    scores.crawlability = Math.min(100, crawlabilityPoints);
+    // ── Dimension 1: Content Depth (weight 25%) ────────────────────────────
+    let contentDepth = 0;
+    if (contentData.wordCount >= 800) contentDepth += 20;
+    else if (contentData.wordCount >= 300) contentDepth += 10;
+    // Factual claims with specifics
+    if ((contentData.entitySignals?.length ?? 0) >= 3) contentDepth += 20;
+    else if ((contentData.entitySignals?.length ?? 0) >= 1) contentDepth += 10;
+    // Examples or evidence present
+    if (contentData.hasAbout) contentDepth += 15;
+    // Section-level explanatory depth (headings > 3 signals structure)
+    if ((contentData.headingStructure?.totalHeadings ?? 0) >= 5) contentDepth += 15;
+    else if ((contentData.headingStructure?.totalHeadings ?? 0) >= 3) contentDepth += 8;
+    // No thin/promotional padding — proxy: word count + contact signals
+    if (contentData.hasContact) contentDepth += 15;
+    // External citations referenced
+    if (contentData.externalLinks > 0) contentDepth += 15;
+    scores.contentDepth = Math.min(100, contentDepth);
 
-    // Indexability Score (0-100)
-    let indexabilityPoints = 0;
-    if (technicalData.canonical.present) indexabilityPoints += 25;
-    if (!technicalData.redirects.hasRedirects) indexabilityPoints += 25;
-    if (technicalData.https.enforced) indexabilityPoints += 25;
-    if (technicalData.viewport.present) indexabilityPoints += 25;
-    scores.indexability = Math.min(100, indexabilityPoints);
+    // ── Dimension 2: Schema Coverage (weight 22%) ─────────────────────────
+    let schemaCoverage = 0;
+    if (technicalData.schema.present) {
+      schemaCoverage += 25; // JSON-LD present
+      if (technicalData.schema.type) schemaCoverage += 20; // type appropriate
+      if (technicalData.schema.hasName && technicalData.schema.hasDescription) schemaCoverage += 20;
+      if (technicalData.schema.hasSameAs) schemaCoverage += 15;
+      if (technicalData.schema.hasFaqSchema) schemaCoverage += 10;
+      if (technicalData.schema.hasDateModified) schemaCoverage += 10;
+    }
+    scores.schemaCoverage = Math.min(100, schemaCoverage);
 
-    // Schema Presence Score (0-100)
-    let schemaPoints = 0;
-    if (technicalData.schema.present) schemaPoints += 40;
-    if (technicalData.openGraph.present) schemaPoints += 30;
-    if (technicalData.twitterCards.present) schemaPoints += 30;
-    scores.schemaPresence = Math.min(100, schemaPoints);
+    // ── Dimension 3: AI Readability (weight 20%) ──────────────────────────
+    // Highest-value signal: direct answer blocks (Q→A within 2 sentences)
+    let aiReadability = 0;
+    if ((contentData.directAnswerDensity ?? 0) >= 3) aiReadability += 30;
+    else if ((contentData.directAnswerDensity ?? 0) >= 1) aiReadability += 15;
+    // Concise factual statements extractable without context
+    if ((contentData.entitySignals?.length ?? 0) >= 3) aiReadability += 25;
+    else if ((contentData.entitySignals?.length ?? 0) >= 1) aiReadability += 12;
+    // Low passive filler ratio — proxy: high word count + structured headings
+    if (contentData.wordCount >= 500 && (contentData.headingStructure?.totalHeadings ?? 0) >= 3) aiReadability += 20;
+    // FAQ-style sections present
+    if (technicalData.schema.hasFaqSchema) aiReadability += 15;
+    // First paragraph entity definition (about page signal)
+    if (contentData.hasAbout) aiReadability += 10;
+    scores.aiReadability = Math.min(100, aiReadability);
 
-    // Content Clarity Score (0-100)
-    let contentPoints = 0;
-    if (contentData.wordCount >= 300) contentPoints += 25;
-    if (contentData.headingStructure.h1Count > 0) contentPoints += 20;
-    if (contentData.headingStructure.totalHeadings >= 3) contentPoints += 15;
-    if (contentData.hasAbout) contentPoints += 15;
-    if (contentData.hasPricing) contentPoints += 10;
-    if (contentData.hasContact) contentPoints += 15;
-    scores.contentClarity = Math.min(100, contentPoints);
+    // ── Dimension 4: Metadata Quality (weight 15%) ────────────────────────
+    let metadataQuality = 0;
+    if (technicalData.meta?.titleLength > 0 && technicalData.meta?.titleLength <= 60) metadataQuality += 20;
+    else if (technicalData.meta?.titleLength > 0) metadataQuality += 10;
+    if (technicalData.meta?.descriptionLength >= 120 && technicalData.meta?.descriptionLength <= 155) metadataQuality += 25;
+    else if (technicalData.meta?.descriptionLength > 0) metadataQuality += 12;
+    if (technicalData.openGraph.present) metadataQuality += 25;
+    if (technicalData.canonical.present) metadataQuality += 20;
+    if ((contentData.imageAltCoverage ?? 0) >= 0.8) metadataQuality += 10;
+    scores.metadataQuality = Math.min(100, metadataQuality);
 
-    // Entity Trust Score (0-100)
-    let entityPoints = 0;
-    if (contentData.entitySignals.length > 0) entityPoints += 40;
-    if (contentData.hasAbout) entityPoints += 30;
-    if (contentData.hasContact) entityPoints += 30;
-    scores.entityTrust = Math.min(100, entityPoints);
+    // ── Dimension 5: Heading Structure (weight 10%) ───────────────────────
+    let headingStructure = 0;
+    if (contentData.headingStructure?.h1Count === 1) headingStructure += 30;
+    if (contentData.headingStructure?.h1MatchesTitle) headingStructure += 20;
+    if ((contentData.headingStructure?.totalHeadings ?? 0) >= 3 && contentData.headingStructure?.noSkippedLevels) headingStructure += 25;
+    else if ((contentData.headingStructure?.totalHeadings ?? 0) >= 3) headingStructure += 15;
+    if (contentData.headingStructure?.hasSubstantiveKeywords) headingStructure += 15;
+    // Heading density ~1 per 200 words
+    const headingDensity = contentData.wordCount > 0
+      ? ((contentData.headingStructure?.totalHeadings ?? 0) / contentData.wordCount) * 200
+      : 0;
+    if (headingDensity >= 0.8 && headingDensity <= 1.5) headingStructure += 10;
+    scores.headingStructure = Math.min(100, headingStructure);
 
-    // Technical Hygiene Score (0-100)
-    let technicalPoints = 0;
-    if (technicalData.canonical.present) technicalPoints += 15;
-    if (technicalData.https.enforced) technicalPoints += 20;
-    if (technicalData.compression.enabled) technicalPoints += 15;
-    if (technicalData.caching.configured) technicalPoints += 15;
-    if (technicalData.viewport.present) technicalPoints += 15;
-    if (technicalData.schema.present) technicalPoints += 20;
-    scores.technicalHygiene = Math.min(100, technicalPoints);
+    // ── Dimension 6: Technical SEO (weight 8%) ────────────────────────────
+    let technicalSeo = 0;
+    if (discoveryData.robotsTxt) technicalSeo += 20;
+    if (discoveryData.sitemap) technicalSeo += 15;
+    if (discoveryData.hasLlmsTxt) technicalSeo += 25;
+    if (technicalData.https.enforced) technicalSeo += 20;
+    if (contentData.hasTrustLinks) technicalSeo += 20; // links to about/privacy/terms
+    scores.technicalSeo = Math.min(100, technicalSeo);
 
-    // AI Readability Score (0-100) - Based on content structure
-    let aiPoints = 0;
-    if (contentData.headingStructure.h1Count === 1) aiPoints += 20;
-    if (contentData.headingStructure.totalHeadings >= 3) aiPoints += 20;
-    if (contentData.wordCount >= 500) aiPoints += 20;
-    if (contentData.hasAbout) aiPoints += 20;
-    if (technicalData.schema.present) aiPoints += 20;
-    scores.aiReadability = Math.min(100, aiPoints);
+    // ── Composite score ───────────────────────────────────────────────────
+    let composite =
+      scores.contentDepth    * 0.25 +
+      scores.schemaCoverage  * 0.22 +
+      scores.aiReadability   * 0.20 +
+      scores.metadataQuality * 0.15 +
+      scores.headingStructure * 0.10 +
+      scores.technicalSeo    * 0.08;
 
-    // Calculate Overall Score (weighted average)
-    scores.overall = Math.round(
-      (scores.crawlability * weights.crawlability +
-        scores.indexability * weights.indexability +
-        scores.schemaPresence * weights.schemaPresence +
-        scores.contentClarity * weights.contentClarity +
-        scores.entityTrust * weights.entityTrust +
-        scores.technicalHygiene * weights.technicalHygiene +
-        scores.aiReadability * weights.aiReadability) / 100
+    // Hard-blocker: no schema = cap at 52
+    if (scores.schemaCoverage === 0) composite = Math.min(52, composite);
+
+    scores.overall = Math.round(Math.min(100, Math.max(0, composite)));
+
+    // Grade assignment
+    if (scores.overall >= 85) { scores.grade = 'A'; scores.gradeTier = 'Elite'; }
+    else if (scores.overall >= 70) { scores.grade = 'B'; scores.gradeTier = 'Ready'; }
+    else if (scores.overall >= 50) { scores.grade = 'C'; scores.gradeTier = 'Partial'; }
+    else if (scores.overall >= 30) { scores.grade = 'D'; scores.gradeTier = 'Blocked'; }
+    else { scores.grade = 'F'; scores.gradeTier = 'Invisible'; }
+
+    // ── Legacy alias backfill ─────────────────────────────────────────────
+    scores.schemaPresence  = scores.schemaCoverage;
+    scores.contentClarity  = scores.contentDepth;
+    scores.aiReadability   = scores.aiReadability;
+    scores.technicalHygiene = scores.technicalSeo;
+    scores.crawlability    = scores.technicalSeo;
+    scores.indexability    = scores.metadataQuality;
+    scores.entityTrust     = Math.round(
+      (scores.schemaCoverage * 0.5) + (scores.contentDepth * 0.3) + (scores.headingStructure * 0.2)
     );
 
   } catch (error) {

@@ -54,13 +54,34 @@ export interface PrimaryEntity {
     };
 }
 
+// ── Canonical gap taxonomy (ai-citation-gap-detector skill) ──────────────────
+// entity_gap       — AI doesn't know the brand is a distinct real-world entity
+// extraction_gap   — AI can reach the page but can't extract usable content
+// trust_gap        — AI deprioritizes page due to missing trust signals
+// competition_gap  — Competitor has stronger signals on the same topic
+// disambiguation_gap — AI confuses the brand with another entity
+// Legacy types preserved as aliases for backward compatibility.
+export type ExistenceGapType =
+    | 'entity_gap'
+    | 'extraction_gap'
+    | 'trust_gap'
+    | 'competition_gap'
+    | 'disambiguation_gap'
+    // legacy aliases
+    | 'query_absence'
+    | 'citation_gap'
+    | 'authority_gap'
+    | 'entity_clarity';
+
 export interface ExistenceGap {
-    type: 'query_absence' | 'citation_gap' | 'authority_gap' | 'entity_clarity';
+    type: ExistenceGapType;
     description: string;
     severity: number;
     relatedQuery?: string;
     relatedQueryRationale?: string;
     competitorsDomainsThere?: string[];
+    /** Competitors or entities being cited instead of the target brand */
+    citedInstead?: string[];
     actionSuggestion: string;
 }
 

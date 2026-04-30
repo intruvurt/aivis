@@ -9,6 +9,7 @@ import { useWorkspaceStore } from './stores/workspaceStore';
 
 import PublicLayout from './components/PublicLayout';
 import AppLayout from './components/AppLayout';
+import GoldPageShell from './components/GoldPageShell';
 import { CookieConsent } from './components/CookieConsent';
 import PageLoadingSpinner from './components/PageLoadingSpinner';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -271,6 +272,63 @@ export default function App() {
       {/* App only renders after boot is complete */}
       <React.Suspense fallback={<PageLoadingSpinner />}>
         <Routes>
+          {/* ═══ Gold Page Shell — public info/tool pages ═══ */}
+          <Route element={<GoldPageShell />}>
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/disclosures" element={<DisclosuresPage />} />
+            <Route path="/methodology" element={<MethodologyPage />} />
+            <Route path="/audit-methodology" element={<Navigate to="/methodology" replace />} />
+            <Route path="/reset-auth" element={<ResetAuth />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/verify-license" element={<VerifyLicensePage />} />
+            <Route path="/payment-success" element={<PaymentSuccessPage />} />
+            <Route path="/payment-canceled" element={<PaymentCanceledPage />} />
+            <Route path="/compare" element={<ComparisonPage />} />
+            <Route path="/compare/aivis-vs-otterly" element={<CompareOtterlyPage />} />
+            <Route path="/compare/aivis-vs-reaudit" element={<CompareReauditPage />} />
+            <Route path="/compare/aivis-vs-profound" element={<CompareProfoundPage />} />
+            <Route path="/compare/aivis-vs-semrush" element={<CompareSemrushPage />} />
+            <Route path="/compare/aivis-vs-ahrefs" element={<CompareAhrefsPage />} />
+            <Route path="/compare/aivis-vs-rankscale" element={<CompareRankScalePage />} />
+            <Route path="/competitive-landscape" element={<CompetitiveLandscapePage />} />
+            <Route path="/integrations" element={<IntegrationsHubPage />} />
+            <Route path="/tools/schema-validator" element={<SchemaValidatorPage />} />
+            <Route path="/tools/robots-checker" element={<RobotsCheckerPage />} />
+            <Route path="/tools/content-extractability" element={<ContentExtractabilityPage />} />
+            <Route path="/tools/server-headers" element={<ServerHeadersPage />} />
+            <Route path="/tools/language-checker" element={<LanguageCheckerPage />} />
+          </Route>
+
+          {/* ═══ Gold Page Shell — authenticated utility pages ═══ */}
+          <Route
+            element={
+              <ProtectedRoute>
+                <GoldPageShell />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/app/profile" element={<Profile />} />
+            <Route path="/app/referrals" element={<ReferralsPage />} />
+            <Route path="/app/settings" element={<SettingsPage />} />
+            <Route path="/app/billing" element={<BillingPage />} />
+            <Route path="/app/welcome" element={<TierWelcomePage />} />
+            <Route path="/app/compliance-dashboard" element={<ComplianceDashboardPage />} />
+            <Route path="/app/domain-rating" element={<DomainRatingPage />} />
+            <Route path="/app/mcp" element={<McpConsolePage />} />
+            <Route path="/app/gsc" element={<GscConsolePage />} />
+            <Route path="/app/workflow" element={<PlatformWorkflowPage />} />
+            <Route path="/app/api-docs" element={<ApiDocsPage />} />
+            <Route path="/app/integrations" element={<IntegrationsHubPage />} />
+            <Route path="/app/schema-validator" element={<SchemaValidatorPage />} />
+            <Route path="/app/server-headers" element={<ServerHeadersPage />} />
+            <Route path="/app/robots-checker" element={<RobotsCheckerPage />} />
+            <Route path="/app/content-extractability" element={<ContentExtractabilityPage />} />
+            <Route path="/app/language-checker" element={<LanguageCheckerPage />} />
+          </Route>
+
           {/* ═══ Public Marketing Shell ═══ */}
           <Route element={<PublicLayout />}>
             <Route

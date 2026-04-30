@@ -28,6 +28,7 @@ const OPENAPI_SPEC = {
     { name: 'Evidence', description: 'Evidence-linked audit payloads' },
     { name: 'Page Validation', description: 'Technical page validation checks' },
     { name: 'Usage', description: 'API metering and usage stats' },
+    { name: 'Payments', description: 'Billing and checkout payment operations' },
     { name: 'Compliance', description: 'Consumer policy and consent management' },
   ],
   paths: {
@@ -184,6 +185,76 @@ const OPENAPI_SPEC = {
             content: { 'application/json': { schema: { $ref: '#/components/schemas/PageValidationResponse' } } },
           },
           '404': { description: 'Validation record not found' },
+        },
+      },
+    },
+    '/api/payment/stripe': {
+      post: {
+        operationId: 'createStripeCheckoutSession',
+        tags: ['Payments'],
+        summary: 'Create a Stripe checkout session for subscription purchase',
+        security: [{ apiKeyAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['tier'],
+                properties: {
+                  tier: { type: 'string', enum: ['observer', 'starter', 'alignment', 'signal', 'scorefix'] },
+                  brandDomain: { type: 'string', description: 'Optional FQDN for branding context' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Stripe checkout session created' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '403': { $ref: '#/components/responses/InsufficientScope' },
+        },
+        'x-payment-info': {
+          intent: 'session',
+          method: 'stripe',
+          amount: 'dynamic',
+          currency: 'USD',
+        },
+      },
+    },
+    '/api/payment/scan-pack/checkout': {
+      post: {
+        operationId: 'createScanPackCheckoutSession',
+        tags: ['Payments'],
+        summary: 'Create a Stripe checkout session for scan-pack credits',
+        security: [{ apiKeyAuth: [] }],
+        responses: {
+          '200': { description: 'Stripe checkout session created for scan pack' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+        },
+        'x-payment-info': {
+          intent: 'charge',
+          method: 'stripe',
+          amount: 'dynamic',
+          currency: 'USD',
+        },
+      },
+    },
+    '/api/payment/portal': {
+      post: {
+        operationId: 'createBillingPortalSession',
+        tags: ['Payments'],
+        summary: 'Create a Stripe customer portal session',
+        security: [{ apiKeyAuth: [] }],
+        responses: {
+          '200': { description: 'Customer portal session created' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+        },
+        'x-payment-info': {
+          intent: 'session',
+          method: 'stripe',
+          amount: 0,
+          currency: 'USD',
         },
       },
     },

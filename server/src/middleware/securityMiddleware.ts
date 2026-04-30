@@ -188,15 +188,98 @@ export function applySecurityMiddleware(app: Express): void {
  * ──────────────────────────────────────────────────────────────────────────── */
 import { readFile } from "fs/promises";
 
+function requestWantsMarkdown(req?: Request): boolean {
+  const accept = String(req?.headers?.accept || "").toLowerCase();
+  if (!accept) return false;
+  return /(^|,|\s|;)text\/markdown(\s*;|\s|,|$)/i.test(accept);
+}
+
+function estimateMarkdownTokens(markdown: string): number {
+  const normalized = String(markdown || "").trim();
+  if (!normalized) return 0;
+  return normalized.split(/\s+/).length;
+}
+
+function htmlToAgentMarkdown(html: string): string {
+  const $ = cheerio.load(html);
+
+  $("script, style, noscript, template, svg").remove();
+
+  const title = $("title").first().text().trim();
+  const description =
+    $('meta[name="description"]').attr("content")?.trim() || "";
+
+  const sections: string[] = [];
+  if (title) sections.push(`# ${title}`);
+  if (description) sections.push(description);
+
+  const headings = $("main h1, main h2, main h3, h1, h2, h3")
+    .toArray()
+    .map((el) => $(el).text().replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(0, 24);
+  if (headings.length > 0) {
+    sections.push("## Key Sections");
+    sections.push(headings.map((h) => `- ${h}`).join("\n"));
+  }
+
+  const paragraphs = $("main p, article p, p")
+    .toArray()
+    .map((el) => $(el).text().replace(/\s+/g, " ").trim())
+    .filter((p) => p.length > 35)
+    .slice(0, 20);
+  if (paragraphs.length > 0) {
+    sections.push("## Summary");
+    sections.push(paragraphs.join("\n\n"));
+  }
+
+  const links = $("a[href]")
+    .toArray()
+    .map((el) => {
+      const href = String($(el).attr("href") || "").trim();
+      const text = $(el).text().replace(/\s+/g, " ").trim();
+      if (!href || !text) return null;
+      if (href.startsWith("javascript:")) return null;
+      return { href, text };
+    })
+    .filter((item): item is { href: string; text: string } => Boolean(item))
+    .slice(0, 30);
+  if (links.length > 0) {
+    sections.push("## Links");
+    sections.push(links.map((l) => `- [${l.text}](${l.href})`).join("\n"));
+  }
+
+  if (sections.length === 0) {
+    const fallbackText = $("body").text().replace(/\s+/g, " ").trim();
+    return fallbackText || "No markdown content available.";
+  }
+
+  return sections.join("\n\n").trim();
+}
+
 export async function sendHtmlWithNonce(
   res: Response,
   htmlPath: string,
+  req?: Request,
 ): Promise<void> {
   const nonce = (res.locals.nonce as string) ?? "";
   let html = await readFile(htmlPath, "utf-8");
   // Inject nonce="..." into every <script …> opener with proper spacing
   // Matches <script followed by space or > and replaces with <script nonce="..." (preserving the space/bracket)
   html = html.replace(/<script(\s|>)/gi, `<script nonce="${nonce}"$1`);
+
+  if (requestWantsMarkdown(req)) {
+    const markdown = htmlToAgentMarkdown(html);
+    const tokenCount = estimateMarkdownTokens(markdown);
+    res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+    res.setHeader("x-markdown-tokens", String(tokenCount));
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+    res.send(markdown);
+    return;
+  }
+
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
   res.setHeader("Pragma", "no-cache");

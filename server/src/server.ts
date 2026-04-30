@@ -20,7 +20,7 @@ import * as cheerio from "cheerio";
 import mammoth from "mammoth";
 import { PDFParse } from "pdf-parse";
 import Tesseract from "tesseract.js";
-import { timingSafeEqual } from "crypto";
+import { createHash, timingSafeEqual } from "crypto";
 import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
@@ -369,6 +369,166 @@ function backgroundWithTimeout<T>(
 
 const app = express();
 app.disable("x-powered-by");
+
+function setAgentDiscoveryLinkHeaders(res: Response) {
+  // RFC 8288 Link headers for agent/tool discovery.
+  res.append("Link", '</.well-known/api-catalog>; rel="api-catalog"');
+  res.append("Link", '</api-docs>; rel="service-doc"');
+}
+
+function getOAuthIssuer(): string {
+  return String(process.env.API_URL || "https://api.aivis.biz").replace(/\/+$/, "");
+}
+
+function buildOAuthAuthorizationServerMetadata() {
+  const issuer = getOAuthIssuer();
+  return {
+    issuer,
+    authorization_endpoint: `${issuer}/api/oauth/authorize`,
+    token_endpoint: `${issuer}/api/oauth/token`,
+    revocation_endpoint: `${issuer}/api/oauth/revoke`,
+    jwks_uri: `${issuer}/.well-known/jwks.json`,
+    grant_types_supported: ["authorization_code"],
+    response_types_supported: ["code"],
+    scopes_supported: ["read:audits", "read:analytics", "write:audits"],
+    token_endpoint_auth_methods_supported: ["client_secret_post"],
+    code_challenge_methods_supported: ["plain"],
+  };
+}
+
+function buildOAuthProtectedResourceMetadata() {
+  const issuer = getOAuthIssuer();
+  return {
+    // RFC 9728 protected resource identifier
+    resource: `${issuer}/api`,
+    // RFC 9728: list OAuth/OIDC authorization server issuers trusted for this resource
+    authorization_servers: [issuer],
+    scopes_supported: ["read:audits", "read:analytics", "write:audits"],
+  };
+}
+
+type AgentSkillEntry = {
+  name: string;
+  type: string;
+  description: string;
+  url: string;
+  sha256: string;
+};
+
+function skillDigest(input: Omit<AgentSkillEntry, "sha256">): string {
+  const canonical = `${input.name}|${input.type}|${input.description}|${input.url}`;
+  return createHash("sha256").update(canonical).digest("hex");
+}
+
+function buildAgentSkillsIndex() {
+  const issuer = getOAuthIssuer();
+  const skillsSeed: Array<Omit<AgentSkillEntry, "sha256">> = [
+    {
+      name: "AiVIS API OpenAPI",
+      type: "openapi",
+      description:
+        "Machine-readable OpenAPI description for audit, citation, analytics, and visibility APIs.",
+      url: `${issuer}/api/v1/openapi.json`,
+    },
+    {
+      name: "AiVIS MCP Tools",
+      type: "mcp",
+      description:
+        "Model Context Protocol tool listing and invocation endpoints for AiVIS analysis workflows.",
+      url: `${issuer}/.well-known/mcp/server-card.json`,
+    },
+    {
+      name: "AiVIS API Documentation",
+      type: "documentation",
+      description:
+        "Human-readable API docs for authentication, OAuth, webhooks, and endpoint usage.",
+      url: "https://aivis.biz/api-docs",
+    },
+  ];
+
+  const skills: AgentSkillEntry[] = skillsSeed.map((skill) => ({
+    ...skill,
+    sha256: skillDigest(skill),
+  }));
+
+  return {
+    $schema: "https://agentskills.io/schemas/agent-skills-index-v0.2.0.json",
+    version: "0.2.0",
+    generated_at: new Date().toISOString(),
+    skills,
+  };
+}
+
+function envFlagEnabled(value: string | undefined): boolean {
+  const normalized = String(value || "").trim().toLowerCase();
+  return normalized === "1" || normalized === "true" || normalized === "yes" || normalized === "on";
+}
+
+async function configureX402Middleware(app: express.Express): Promise<void> {
+  if (!envFlagEnabled(process.env.X402_ENABLED)) return;
+
+  const payTo = String(process.env.X402_PAY_TO || "").trim();
+  if (!payTo) {
+    console.warn("[x402] X402_ENABLED is true but X402_PAY_TO is missing; x402 middleware disabled.");
+    return;
+  }
+
+  const facilitatorUrl = String(process.env.X402_FACILITATOR_URL || "https://facilitator.x402.org").trim();
+  const network = String(process.env.X402_NETWORK || "eip155:84532").trim();
+  const checkoutPrice = String(process.env.X402_PRICE_CHECKOUT || "$49.00").trim();
+  const scanPackPrice = String(process.env.X402_PRICE_SCAN_PACK || "$19.00").trim();
+
+  try {
+    const [{ paymentMiddleware, x402ResourceServer }, { HTTPFacilitatorClient }, { ExactEvmScheme }] =
+      await Promise.all([
+        import("@x402/express"),
+        import("@x402/core/server"),
+        import("@x402/evm/exact/server"),
+      ]);
+
+    const facilitatorClient = new HTTPFacilitatorClient({ url: facilitatorUrl });
+    const resourceServer = new x402ResourceServer(facilitatorClient).register(network, new ExactEvmScheme());
+
+    app.use(
+      paymentMiddleware(
+        {
+          "POST /api/payment/stripe": {
+            accepts: {
+              scheme: "exact",
+              price: checkoutPrice,
+              network,
+              payTo,
+            },
+            description: "Create subscription checkout session",
+          },
+          "POST /api/payment/checkout": {
+            accepts: {
+              scheme: "exact",
+              price: checkoutPrice,
+              network,
+              payTo,
+            },
+            description: "Create subscription checkout session (alias)",
+          },
+          "POST /api/payment/scan-pack/checkout": {
+            accepts: {
+              scheme: "exact",
+              price: scanPackPrice,
+              network,
+              payTo,
+            },
+            description: "Create scan-pack checkout session",
+          },
+        },
+        resourceServer,
+      ),
+    );
+
+    console.log(`[x402] Enabled for payable routes on ${network} via facilitator ${facilitatorUrl}`);
+  } catch (err: any) {
+    console.warn(`[x402] Failed to initialize middleware: ${err?.message || err}`);
+  }
+}
 
 // ── UNIVERSAL CORS HANDLER ────────────────────────────────────────────────────
 // Runs BEFORE all other middleware to ensure CORS headers are set on every response,
@@ -1764,6 +1924,8 @@ if (IS_PRODUCTION) {
 
 // Routes
 
+await configureX402Middleware(app);
+
 // PostHog feature flags and analytics routes
 // PostHog feature flags and analytics routes
 app.use("/api/feature-flags", featureFlagsRoutes);
@@ -2034,9 +2196,11 @@ app.use("/api/public", auditTraceSessionRoutes);
 app.use("/v1", v1Routes);
 app.use("/v1/webhooks", v1WebhookRoutes);
 app.use("/widget", widgetPublicRouter);
+app.use("/", openApiSpec);
 
 // WebMCP discovery - unauthenticated
 app.get("/.well-known/webmcp.json", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
   res.json({
     schema_version: "0.1.0",
     name: "aivis",
@@ -2052,6 +2216,7 @@ app.get("/.well-known/webmcp.json", (_req, res) => {
 
 // Standard MCP discovery - unauthenticated
 app.get("/.well-known/mcp.json", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
   res.json({
     schema_version: "1.0.0",
     name: "aivis",
@@ -2068,6 +2233,171 @@ app.get("/.well-known/mcp.json", (_req, res) => {
     tools_endpoint: "https://api.aivis.biz/api/mcp/tools",
     invoke_endpoint: "https://api.aivis.biz/api/mcp/call",
     documentation: "https://aivis.biz/api-docs",
+  });
+});
+
+// MCP Server Card discovery (SEP-1649 draft)
+app.get("/.well-known/mcp/server-card.json", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  const issuer = getOAuthIssuer();
+  return res.json({
+    schemaVersion: "sep-1649-draft",
+    name: "aivis",
+    serverInfo: {
+      name: "aivis",
+      version: "1.0.0",
+      title: "AiVIS.biz MCP Server",
+      description:
+        "Evidence-backed site analysis for AI answer visibility, citation testing, and remediation planning.",
+    },
+    transport: {
+      type: "http",
+      endpoint: `${issuer}/api/mcp/call`,
+      toolsEndpoint: `${issuer}/api/mcp/tools`,
+    },
+    capabilities: {
+      tools: {
+        list: true,
+        call: true,
+      },
+      auth: {
+        type: "bearer",
+        scheme: "api-key",
+        instructions:
+          "Use an API key (avis_*) from your AiVIS.biz dashboard under Settings -> API Keys.",
+      },
+    },
+  });
+});
+
+// OAuth 2.0 Authorization Server Metadata (RFC 8414)
+app.get("/.well-known/oauth-authorization-server", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  return res.json(buildOAuthAuthorizationServerMetadata());
+});
+
+// OpenID Connect Discovery metadata (OIDC Discovery 1.0)
+// We currently expose OAuth 2.0 Authorization Code flow only.
+app.get("/.well-known/openid-configuration", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  const oauth = buildOAuthAuthorizationServerMetadata();
+  return res.json({
+    ...oauth,
+    userinfo_endpoint: null,
+    id_token_signing_alg_values_supported: [],
+    subject_types_supported: ["public"],
+    claims_supported: [],
+  });
+});
+
+// OAuth Protected Resource Metadata (RFC 9728)
+app.get("/.well-known/oauth-protected-resource", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  return res.json(buildOAuthProtectedResourceMetadata());
+});
+
+// JWKS endpoint for auth metadata discovery.
+// Access tokens are currently opaque; no public JWK set is published yet.
+app.get("/.well-known/jwks.json", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  return res.json({ keys: [] });
+});
+
+// Agent Skills Discovery index (RFC v0.2.0)
+app.get("/.well-known/agent-skills/index.json", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  res.type("application/json");
+  res.setHeader("Cache-Control", "public, max-age=300");
+  return res.json(buildAgentSkillsIndex());
+});
+
+// Universal Commerce Protocol profile discovery
+app.get("/.well-known/ucp", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  const issuer = getOAuthIssuer();
+  const frontend = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
+
+  res.type("application/json");
+  res.setHeader("Cache-Control", "public, max-age=300");
+  return res.json({
+    protocol: "UCP",
+    version: "1.0",
+    profile: {
+      name: "AiVIS Commerce Profile",
+      description:
+        "Subscription and scan-pack checkout capabilities for AiVIS.biz billing endpoints.",
+    },
+    services: [
+      {
+        name: "subscriptions",
+        description: "Tier subscription checkout and management",
+      },
+      {
+        name: "scan-packs",
+        description: "One-time credit pack purchases for scan usage",
+      },
+      {
+        name: "customer-portal",
+        description: "Billing portal session creation",
+      },
+    ],
+    capabilities: {
+      checkout_sessions: true,
+      one_time_charges: true,
+      subscriptions: true,
+      customer_portal: true,
+      webhooks: true,
+      currencies_supported: ["USD"],
+      payment_methods: ["stripe", "card"],
+    },
+    endpoints: {
+      pricing: `${issuer}/api/payment/pricing`,
+      checkout: `${issuer}/api/payment/checkout`,
+      stripe_checkout: `${issuer}/api/payment/stripe`,
+      scan_pack_checkout: `${issuer}/api/payment/scan-pack/checkout`,
+      customer_portal: `${issuer}/api/payment/portal`,
+      subscription_status: `${issuer}/api/payment/subscription`,
+      webhook: `${issuer}/api/payment/webhook`,
+      openapi: `${issuer}/openapi.json`,
+      documentation: `${frontend}/api-docs`,
+    },
+    schemas: {
+      openapi: `${issuer}/openapi.json`,
+      payment_discovery_draft: "https://paymentauth.org/draft-payment-discovery-00.txt",
+      ucp_specification: "https://ucp.dev/specification/overview/",
+    },
+  });
+});
+
+// Agent/API discovery catalog for HTTP Link relation targets.
+app.get("/.well-known/api-catalog", (_req, res) => {
+  res.type("application/json");
+  res.setHeader("Cache-Control", "public, max-age=300");
+  return res.json({
+    version: "1.0",
+    generated_at: new Date().toISOString(),
+    resources: [
+      {
+        rel: "service-doc",
+        href: "https://aivis.biz/api-docs",
+        title: "AiVIS API Documentation",
+      },
+      {
+        rel: "service-desc",
+        href: "https://api.aivis.biz/api/v1/openapi.json",
+        title: "OpenAPI 3.0.3 Service Description",
+      },
+      {
+        rel: "mcp",
+        href: "https://api.aivis.biz/.well-known/mcp.json",
+        title: "MCP discovery document",
+      },
+      {
+        rel: "webmcp",
+        href: "https://api.aivis.biz/.well-known/webmcp.json",
+        title: "WebMCP discovery document",
+      },
+    ],
   });
 });
 
@@ -16671,6 +17001,7 @@ app.post("/api/admin/db/cleanup", adminLimiter, async (req, res) => {
 
 // API domain root endpoints (crawler-friendly)
 app.get("/", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
   return res.status(200).json({
     service: "aivis-api",
     status: "ok",
@@ -17109,6 +17440,9 @@ app.use((req, res) => {
     );
 
   if (existsSync(clientDist)) {
+    if (req.path === "/") {
+      setAgentDiscoveryLinkHeaders(res);
+    }
     if (servePrerenderRoute) {
       const normalizedPath = req.path.replace(/^\/+/, "").replace(/\/+$/, "");
       if (normalizedPath) {
@@ -17121,14 +17455,14 @@ app.use((req, res) => {
           routeIndexPath.startsWith(path.resolve(clientDist)) &&
           existsSync(routeIndexPath)
         ) {
-          return sendHtmlWithNonce(res, routeIndexPath);
+          return sendHtmlWithNonce(res, routeIndexPath, req);
         }
       }
     }
   }
 
   const rootIndex = path.join(clientDist, "index.html");
-  if (existsSync(rootIndex)) return sendHtmlWithNonce(res, rootIndex);
+  if (existsSync(rootIndex)) return sendHtmlWithNonce(res, rootIndex, req);
   return res.status(404).json({ error: "Not found", code: "NOT_FOUND" });
 });
 

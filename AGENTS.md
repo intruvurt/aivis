@@ -1,5 +1,23 @@
 ## Repository mission
 
+## Unified Foundation Prompt (Source of Truth)
+
+Before writing copy, implementing user flows, or shipping UX changes, read and follow:
+
+- `AIVIS_UNIFIED_FOUNDATION_PROMPT.md`
+- `AIVIS_CONTENT_FRAMEWORK.md`
+
+This file is the platform constitution for:
+
+- voice and brand tone
+- gap-evidence-fix content structure
+- tier and gating logic
+- citation authority checklist
+- CTA policy
+- seven-section content architecture across ledger, pricing, methodology, monitoring, prompt intelligence, analytics, and guides
+
+If a proposal conflicts with the unified foundation prompt, the prompt wins.
+
 This repository is an **evidence-based AI visibility engine**.
 
 It determines whether entities (brands, domains, topics) appear inside AI-generated answers by producing and storing verifiable citation evidence.

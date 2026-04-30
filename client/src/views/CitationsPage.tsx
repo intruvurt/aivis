@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
+import { useEffectiveTheme } from '../stores/settingsStore';
 import { useAnalysisStore } from '../stores/analysisStore';
 import CitationTracker from '../components/CitationTracker';
 import CitationIntelligencePanel from '../components/CitationIntelligencePanel';
@@ -165,6 +166,8 @@ const AGENCY_FEATURES = [
 export default function CitationsPage() {
   const navigate = useNavigate();
   const { token, isAuthenticated, user } = useAuthStore();
+  const effectiveTheme = useEffectiveTheme();
+  const isLightTheme = effectiveTheme === 'light';
   const latestResult = useAnalysisStore((s) => s.result);
 
   usePageMeta({
@@ -253,7 +256,7 @@ export default function CitationsPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className={`citations-page space-y-6 ${isLightTheme ? 'citations-page--light' : ''}`}>
       {/* Page heading */}
       <div className="flex items-center justify-between">
         <div>

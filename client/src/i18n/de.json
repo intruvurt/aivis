@@ -178,11 +178,17 @@
     "resources": "RESSOURCEN",
     "blog": "Blog",
     "guide": "Anleitung",
-    "evidenceRegistry": "Evidenzregister"
+    "evidenceRegistry": "Evidenzregister",
+    "alertsCenter": "ALARMZENTRUM",
+    "evidencePillar": "EVIDENZ-SÄULE",
+    "registryPillar": "REGISTER-SÄULE",
+    "entityDriftAlerts": "Entitätsdrift-Warnungen",
+    "citationLossAlerts": "Zitationsverlust-Warnungen",
+    "hallucinationAlerts": "Halluzinations-Warnungen",
+    "systemUtilities": "SYSTEMUTILITIES"
   },
   "settings": {
     "title": "Einstellungen",
-    "subtitle": "Profil, Datenschutz, Nutzung und erweiterte Plattformkonfiguration.",
     "profile": "Profil",
     "usagePlan": "Nutzung & Plan",
     "appearance": "Erscheinungsbild",

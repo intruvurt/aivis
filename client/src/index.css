@@ -54,6 +54,134 @@
   --shell-scanline-opacity: 0.32;
 }
 
+/* ─── Monochrome runtime hardening (platform-wide) ─────────────────────── */
+.aivis-theme-shell,
+.aurora-shell {
+  --bg: #ffffff !important;
+  --bg-elevated: #ffffff !important;
+  --bg-panel: #ffffff !important;
+  --bg-panel-strong: #ffffff !important;
+  --border: #000000 !important;
+  --border-bright: #000000 !important;
+  --text: #000000 !important;
+  --text-dim: #111111 !important;
+  --text-muted: #222222 !important;
+  --signal: #000000 !important;
+  --signal-dim: #000000 !important;
+  --signal-glow: rgba(0, 0, 0, 0.08) !important;
+  --amber: #000000 !important;
+  --amber-dim: rgba(0, 0, 0, 0.06) !important;
+  --red: #000000 !important;
+  --red-dim: rgba(0, 0, 0, 0.08) !important;
+  --blue: #000000 !important;
+  --purple: #000000 !important;
+  --shell-bg: #ffffff !important;
+  --shell-grid-line: rgba(0, 0, 0, 0.08) !important;
+}
+
+html,
+body {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+.aivis-theme-shell .text-white,
+.aivis-theme-shell .text-white\/90,
+.aivis-theme-shell .text-white\/85,
+.aivis-theme-shell .text-white\/80,
+.aivis-theme-shell .text-white\/75,
+.aivis-theme-shell .text-white\/72,
+.aivis-theme-shell .text-white\/70,
+.aivis-theme-shell .text-white\/68,
+.aivis-theme-shell .text-white\/65,
+.aivis-theme-shell .text-white\/60,
+.aivis-theme-shell .text-white\/55,
+.aivis-theme-shell .text-white\/50,
+.aivis-theme-shell .text-white\/45,
+.aivis-theme-shell .text-white\/40,
+.aivis-theme-shell .text-slate-500,
+.aivis-theme-shell .text-slate-400,
+.aivis-theme-shell .text-slate-300,
+.aivis-theme-shell .text-slate-200 {
+  color: #000000 !important;
+}
+
+.aivis-theme-shell .border-white\/6,
+.aivis-theme-shell .border-white\/8,
+.aivis-theme-shell .border-white\/10,
+.aivis-theme-shell .border-white\/12,
+.aivis-theme-shell .border-white\/15,
+.aivis-theme-shell .border-white\/20,
+.aivis-theme-shell .border-slate-600,
+.aivis-theme-shell .border-slate-700,
+.aivis-theme-shell .border-slate-800,
+.aivis-theme-shell .border-slate-900 {
+  border-color: #000000 !important;
+}
+
+.aivis-theme-shell .bg-black\/25,
+.aivis-theme-shell .bg-black\/40,
+.aivis-theme-shell .bg-black\/50,
+.aivis-theme-shell .bg-black\/60,
+.aivis-theme-shell .bg-slate-900,
+.aivis-theme-shell .bg-slate-950,
+.aivis-theme-shell .bg-charcoal,
+.aivis-theme-shell .bg-charcoal-deep,
+.aivis-theme-shell .bg-charcoal-light,
+.aivis-theme-shell .bg-white\/5,
+.aivis-theme-shell .bg-white\/8,
+.aivis-theme-shell .bg-white\/10 {
+  background: #ffffff !important;
+}
+
+.aivis-theme-shell .from-charcoal,
+.aivis-theme-shell .from-charcoal-deep,
+.aivis-theme-shell .from-slate-950,
+.aivis-theme-shell .via-charcoal,
+.aivis-theme-shell .via-charcoal-deep,
+.aivis-theme-shell .via-slate-900,
+.aivis-theme-shell .to-charcoal,
+.aivis-theme-shell .to-charcoal-deep,
+.aivis-theme-shell .to-slate-950 {
+  --tw-gradient-from: #ffffff var(--tw-gradient-from-position) !important;
+  --tw-gradient-via: #ffffff var(--tw-gradient-via-position) !important;
+  --tw-gradient-to: #ffffff var(--tw-gradient-to-position) !important;
+}
+
+/* ─── Global sidebar hierarchy styling ──────────────────────────────────── */
+.aurora-sidebar-section--alerts .aurora-sidebar-heading {
+  color: #ff9a9a;
+}
+
+.aurora-sidebar-section--alerts .aurora-sidebar-link.is-active {
+  background: linear-gradient(135deg, rgba(255, 87, 87, 0.16), rgba(255, 126, 89, 0.12));
+  border-color: rgba(255, 87, 87, 0.36);
+}
+
+.aurora-sidebar-section--evidence .aurora-sidebar-heading,
+.aurora-sidebar-section--registry .aurora-sidebar-heading {
+  color: #9fb6aa;
+}
+
+.aurora-sidebar-heading--utilities {
+  opacity: 0.82;
+  border-top: 1px solid var(--border);
+  margin-top: 6px;
+}
+
+html.light .aurora-sidebar-section--alerts .aurora-sidebar-heading {
+  color: #b3261e;
+}
+
+html.light .aurora-sidebar-section--alerts .aurora-sidebar-link.is-active {
+  background: linear-gradient(135deg, rgba(179, 38, 30, 0.12), rgba(255, 140, 66, 0.1));
+  border-color: rgba(179, 38, 30, 0.3);
+}
+
+html.light .aurora-sidebar-heading--utilities {
+  border-top-color: rgba(203, 213, 225, 0.95);
+}
+
 .aivis-theme-shell.shell-light {
   --bg: #f6f8f7;
   --bg-elevated: #ffffff;
@@ -227,6 +355,167 @@
   html.light .evidence-registry-page--light .from-slate-950,
   html.light .evidence-registry-page--light .via-slate-900,
   html.light .evidence-registry-page--light .to-slate-950 {
+    --tw-gradient-from: #ffffff var(--tw-gradient-from-position) !important;
+    --tw-gradient-via: #f8fafc var(--tw-gradient-via-position) !important;
+    --tw-gradient-to: #eef2f7 var(--tw-gradient-to-position) !important;
+  }
+
+  /* Dark-first app pages: normalize surfaces and typography in light mode */
+  html.light .visibility-intelligence-page--light .bg-slate-950,
+  html.light .visibility-intelligence-page--light .bg-slate-900,
+  html.light .prompt-intelligence-page--light .bg-slate-950,
+  html.light .prompt-intelligence-page--light .bg-slate-950\/60,
+  html.light .prompt-intelligence-page--light .bg-slate-900,
+  html.light .answer-presence-page--light .bg-slate-950,
+  html.light .answer-presence-page--light .bg-slate-900,
+  html.light .brand-integrity-page--light .bg-slate-950,
+  html.light .brand-integrity-page--light .bg-slate-900,
+  html.light .citations-page--light .bg-slate-950,
+  html.light .citations-page--light .bg-slate-900,
+  html.light .citations-page--light .bg-charcoal,
+  html.light .citations-page--light .bg-charcoal-deep,
+  html.light .citations-page--light .bg-charcoal-light {
+    background-color: #ffffff !important;
+    background-image: none !important;
+  }
+  html.light .prompt-intelligence-page--light .border-slate-700,
+  html.light .prompt-intelligence-page--light .border-slate-800,
+  html.light .answer-presence-page--light .border-slate-700,
+  html.light .brand-integrity-page--light .border-slate-700,
+  html.light .citations-page--light .border-slate-700,
+  html.light .citations-page--light .border-white\/8,
+  html.light .citations-page--light .border-white\/10,
+  html.light .citations-page--light .border-white\/12,
+  html.light .citations-page--light .border-white\/15,
+  html.light .visibility-intelligence-page--light .border-white\/10,
+  html.light .visibility-intelligence-page--light .border-white\/12,
+  html.light .visibility-intelligence-page--light .border-white\/15,
+  html.light .visibility-intelligence-page--light .border-white\/20 {
+    border-color: rgba(203, 213, 225, 0.9) !important;
+  }
+  html.light .visibility-intelligence-page--light .text-white,
+  html.light .prompt-intelligence-page--light .text-white,
+  html.light .answer-presence-page--light .text-white,
+  html.light .brand-integrity-page--light .text-white,
+  html.light .citations-page--light .text-white {
+    color: #0f172a !important;
+  }
+  html.light .visibility-intelligence-page--light .text-white\/85,
+  html.light .visibility-intelligence-page--light .text-white\/80,
+  html.light .visibility-intelligence-page--light .text-white\/78,
+  html.light .visibility-intelligence-page--light .text-white\/75,
+  html.light .visibility-intelligence-page--light .text-white\/72,
+  html.light .visibility-intelligence-page--light .text-white\/70,
+  html.light .prompt-intelligence-page--light .text-white\/75,
+  html.light .prompt-intelligence-page--light .text-white\/70,
+  html.light .prompt-intelligence-page--light .text-white\/60,
+  html.light .prompt-intelligence-page--light .text-white\/55,
+  html.light .prompt-intelligence-page--light .text-white\/50,
+  html.light .prompt-intelligence-page--light .text-white\/40,
+  html.light .answer-presence-page--light .text-white\/70,
+  html.light .answer-presence-page--light .text-white\/60,
+  html.light .answer-presence-page--light .text-white\/50,
+  html.light .answer-presence-page--light .text-white\/45,
+  html.light .answer-presence-page--light .text-white\/40,
+  html.light .brand-integrity-page--light .text-white\/60,
+  html.light .brand-integrity-page--light .text-white\/50,
+  html.light .brand-integrity-page--light .text-white\/45,
+  html.light .brand-integrity-page--light .text-white\/40,
+  html.light .citations-page--light .text-white\/90,
+  html.light .citations-page--light .text-white\/85,
+  html.light .citations-page--light .text-white\/80,
+  html.light .citations-page--light .text-white\/75,
+  html.light .citations-page--light .text-white\/70,
+  html.light .citations-page--light .text-white\/60,
+  html.light .citations-page--light .text-white\/55,
+  html.light .citations-page--light .text-white\/50,
+  html.light .citations-page--light .text-white\/45,
+  html.light .citations-page--light .text-white\/40,
+  html.light .visibility-intelligence-page--light .text-slate-400,
+  html.light .visibility-intelligence-page--light .text-slate-500,
+  html.light .prompt-intelligence-page--light .text-slate-400,
+  html.light .prompt-intelligence-page--light .text-slate-500,
+  html.light .answer-presence-page--light .text-slate-400,
+  html.light .answer-presence-page--light .text-slate-500,
+  html.light .brand-integrity-page--light .text-slate-400,
+  html.light .brand-integrity-page--light .text-slate-500,
+  html.light .citations-page--light .text-slate-400,
+  html.light .citations-page--light .text-slate-500 {
+    color: #475569 !important;
+  }
+  html.light .visibility-intelligence-page--light .from-white\/8,
+  html.light .visibility-intelligence-page--light .via-charcoal,
+  html.light .visibility-intelligence-page--light .to-charcoal-deep,
+  html.light .citations-page--light .from-white\/8,
+  html.light .citations-page--light .via-charcoal,
+  html.light .citations-page--light .to-charcoal-deep {
+    --tw-gradient-from: #ffffff var(--tw-gradient-from-position) !important;
+    --tw-gradient-via: #f8fafc var(--tw-gradient-via-position) !important;
+    --tw-gradient-to: #eef2f7 var(--tw-gradient-to-position) !important;
+  }
+
+  /* Generic persistent hardening for dark-first pages wrapped by ThemeScope/AppPageFrame */
+  html.light .theme-scope--light .bg-charcoal,
+  html.light .theme-scope--light .bg-charcoal\/40,
+  html.light .theme-scope--light .bg-charcoal\/50,
+  html.light .theme-scope--light .bg-charcoal\/80,
+  html.light .theme-scope--light .bg-charcoal-deep,
+  html.light .theme-scope--light .bg-charcoal-deep\/50,
+  html.light .theme-scope--light .bg-charcoal-deep\/60,
+  html.light .theme-scope--light .bg-charcoal-light,
+  html.light .theme-scope--light .bg-slate-900,
+  html.light .theme-scope--light .bg-slate-900\/40,
+  html.light .theme-scope--light .bg-slate-950,
+  html.light .theme-scope--light .bg-slate-950\/60,
+  html.light .theme-scope--light .bg-\[\#0a0d15\],
+  html.light .theme-scope--light .bg-\[\#080a10\] {
+    background-color: #ffffff !important;
+    background-image: none !important;
+  }
+  html.light .theme-scope--light .border-white\/6,
+  html.light .theme-scope--light .border-white\/8,
+  html.light .theme-scope--light .border-white\/10,
+  html.light .theme-scope--light .border-white\/12,
+  html.light .theme-scope--light .border-white\/15,
+  html.light .theme-scope--light .border-white\/20,
+  html.light .theme-scope--light .border-slate-600,
+  html.light .theme-scope--light .border-slate-700,
+  html.light .theme-scope--light .border-slate-800,
+  html.light .theme-scope--light .border-\[\#f4b860\]\/12,
+  html.light .theme-scope--light .border-\[\#f4b860\]\/15 {
+    border-color: rgba(203, 213, 225, 0.9) !important;
+  }
+  html.light .theme-scope--light .text-white {
+    color: #0f172a !important;
+  }
+  html.light .theme-scope--light .text-white\/90,
+  html.light .theme-scope--light .text-white\/85,
+  html.light .theme-scope--light .text-white\/80,
+  html.light .theme-scope--light .text-white\/75,
+  html.light .theme-scope--light .text-white\/72,
+  html.light .theme-scope--light .text-white\/70,
+  html.light .theme-scope--light .text-white\/68,
+  html.light .theme-scope--light .text-white\/65,
+  html.light .theme-scope--light .text-white\/60,
+  html.light .theme-scope--light .text-white\/55,
+  html.light .theme-scope--light .text-white\/50,
+  html.light .theme-scope--light .text-white\/45,
+  html.light .theme-scope--light .text-white\/40,
+  html.light .theme-scope--light .text-white\/35,
+  html.light .theme-scope--light .text-white\/30,
+  html.light .theme-scope--light .text-white\/25,
+  html.light .theme-scope--light .text-white\/20,
+  html.light .theme-scope--light .text-slate-500,
+  html.light .theme-scope--light .text-slate-400 {
+    color: #475569 !important;
+  }
+  html.light .theme-scope--light .from-charcoal,
+  html.light .theme-scope--light .from-charcoal-deep,
+  html.light .theme-scope--light .from-white\/8,
+  html.light .theme-scope--light .via-charcoal,
+  html.light .theme-scope--light .via-charcoal-deep,
+  html.light .theme-scope--light .to-charcoal,
+  html.light .theme-scope--light .to-charcoal-deep {
     --tw-gradient-from: #ffffff var(--tw-gradient-from-position) !important;
     --tw-gradient-via: #f8fafc var(--tw-gradient-via-position) !important;
     --tw-gradient-to: #eef2f7 var(--tw-gradient-to-position) !important;

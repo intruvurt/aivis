@@ -18,6 +18,7 @@ import {
 import { useAuthStore } from '../stores/authStore';
 import { API_URL } from '../config';
 import useFeatureStatus from '../hooks/useFeatureStatus';
+import ThemeScope from '../components/ThemeScope';
 import { buildReferralInviteLink, shareReferralInvite } from '../utils/referralShare';
 import { getDisplayAvatarUrl, getIdentityInitials } from '../utils/userIdentity';
 import {
@@ -193,7 +194,7 @@ export default function ProfilePage() {
   const avatarUrl = useMemo(() => getDisplayAvatarUrl(user), [user]);
 
   return (
-    <div className="space-y-6 text-white">
+    <ThemeScope scope="profile-page" className="space-y-6 text-white">
       {/* ──── Profile Hero Card ──── */}
       <div
         className={`relative overflow-hidden rounded-[30px] border ${tc.border} bg-[linear-gradient(145deg,rgba(27,21,18,0.96),rgba(12,10,9,0.98))] shadow-[0_24px_70px_rgba(0,0,0,0.28)]`}
@@ -497,6 +498,6 @@ export default function ProfilePage() {
           </button>
         </div>
       </div>
-    </div>
+    </ThemeScope>
   );
 }

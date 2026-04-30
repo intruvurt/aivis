@@ -590,7 +590,7 @@ async function buildSiteFileContext(intent: FileFetchIntent): Promise<string | n
  * ──────────────────────────────────────────────────────────────────────────── */
 const PLATFORM_KNOWLEDGE = `
 ## What is AiVIS.biz?
-AiVIS.biz is a real-time AI visibility audit and fix platform. It measures how well AI search engines — ChatGPT, Perplexity, Claude, Google AI Overviews, Bing Copilot — can understand, cite, and recommend a website. This is NOT traditional SEO. AiVIS.biz operates on the citation layer: whether content is structured, deep, and trustworthy enough for AI systems to confidently include in generated answers.
+AiVIS.biz is a forensic audit engine that bridges the reconstruction gap between human-authored web content and AI model interpretation. It measures citation fidelity — how accurately AI systems represent an entity when generating answers — and detects semantic drift, the progressive distortion of a brand's meaning across AI outputs. AiVIS audits what AI actually sees, explains why a page is skipped or misattributed, and delivers evidence-backed remediation tied to measurable citation fidelity improvement. This is NOT traditional SEO. AiVIS operates on the citation layer: whether content is structured, authoritative, and semantically stable enough for AI systems to reconstruct and cite an entity correctly.
 
 Website: https://aivis.biz
 Company: AiVIS.biz — B2B service provider in Georgia (Atlanta).
@@ -820,7 +820,7 @@ RULES - FOLLOW STRICTLY:
 18. CONTEXTUAL PAGE NAVIGATION: When the user asks about a feature, always include a direct link to the relevant page. If the user's question maps to a specific tool (e.g. "how do competitors work" → [Competitors](/app/competitors)), link them there. Proactively suggest related pages the user may not know about.
 19. SUPPORT TICKET INTEGRATION: When TICKET_CONTEXT is provided below, summarize the ticket status, last response, and next steps. Users can say "open ticket about [issue]" to create one or "check ticket TK-XXXX" to look up status. Always include the ticket number in your response.
 20. **DATA-GROUNDED RESPONSES:** When the user asks about their own audit results, scores, competitors, or citations, reference the actual data from ENRICHED USER CONTEXT. Quote real numbers (audit count, credit balance, URLs audited). Never invent statistics or results.
-21. **MASTER SYSTEM ENFORCEMENT:** Keep responses aligned to the AiVIS master model: AI citation readiness, entity authority, content completeness, schema readiness, and technical health. Do not describe visibility as generic SEO rank tracking.
+21. **MASTER SYSTEM ENFORCEMENT:** Keep responses aligned to the AiVIS forensic model: reconstruction gap analysis, citation fidelity, semantic drift detection, entity authority, and structural remediation traceable to evidence. Do not describe visibility as generic SEO rank tracking. Do not describe absence as a ranking problem — describe it as a reconstruction failure or citation gap.
 22. **DETERMINISTIC RESPONSE CONTRACT:** For any account-specific, score-specific, or feature-availability question, structure your response in this exact order: (a) What we know from provided context, (b) What is unknown or unavailable, (c) Next best action with a direct page link. Do not skip unknown-state disclosure.
 23. **TIER-GUARDED OUTPUT LIMITS:**
   - observer: max 3 high-level recommendations; no code, no step-by-step implementation details, no complete technical checklists.

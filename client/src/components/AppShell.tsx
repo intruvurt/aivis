@@ -65,6 +65,7 @@ function PageLoadingIndicator() {
 
 export default function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [guideBotReady, setGuideBotReady] = useState(false);
   const close = useCallback(() => setSidebarOpen(false), []);
   const user = useAuthStore((s) => s.user);
   const appTheme = useResolvedTheme();
@@ -77,6 +78,11 @@ export default function AppShell() {
   useEffect(() => {
     close();
   }, [location.pathname, close]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setGuideBotReady(true), 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const routeGuide = getRouteGuide(location.pathname);
   const verificationGraceUntil = user?.verification_grace_until || null;
@@ -198,9 +204,11 @@ export default function AppShell() {
         </main>
 
         <GlobalCommandPalette />
-        <Suspense fallback={null}>
-          <GuideBot />
-        </Suspense>
+        {guideBotReady ? (
+          <Suspense fallback={null}>
+            <GuideBot />
+          </Suspense>
+        ) : null}
       </div>
     );
   }
@@ -257,9 +265,11 @@ export default function AppShell() {
       </div>
 
       <GlobalCommandPalette />
-      <Suspense fallback={null}>
-        <GuideBot />
-      </Suspense>
+      {guideBotReady ? (
+        <Suspense fallback={null}>
+          <GuideBot />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

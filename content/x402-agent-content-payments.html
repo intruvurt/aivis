@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      How AI Agents Pay for Content Using x402: AiVIS Payment Infrastructure
+    </title>
+    <meta
+      name="description"
+      content="AiVIS implements the x402 protocol so AI agents can pay for platform access with micropayments at the HTTP layer — no subscription sign-up, no API key provisioning, no human in the loop."
+    />
+    <meta name="author" content="AiVIS" />
+    <meta name="robots" content="index, follow" />
+    <link
+      rel="canonical"
+      href="https://aivis.biz/blog/x402-agent-content-payments"
+    />
+    <meta
+      property="og:title"
+      content="How AI Agents Pay for Content Using x402: AiVIS Payment Infrastructure"
+    />
+    <meta
+      property="og:description"
+      content="The x402 protocol lets AI agents pay for API access at the HTTP layer using USDC micropayments. AiVIS is one of the first AI visibility platforms to implement it."
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://aivis.biz/blog/x402-agent-content-payments"
+    />
+    <meta property="og:site_name" content="AiVIS" />
+    <meta property="article:published_time" content="2026-04-29T00:00:00Z" />
+    <meta property="article:modified_time" content="2026-04-29T00:00:00Z" />
+    <meta property="article:author" content="AiVIS" />
+    <meta property="article:section" content="AI Agent Infrastructure" />
+    <meta
+      property="article:tag"
+      content="x402, AI agent payments, HTTP 402, micropayments, USDC, agent content payment, AiVIS"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "@id": "https://aivis.biz/blog/x402-agent-content-payments",
+        "headline": "How AI Agents Pay for Content Using x402: AiVIS Payment Infrastructure",
+        "description": "AiVIS implements the x402 protocol so AI agents can pay for platform access with micropayments at the HTTP layer — no subscription sign-up, no API key provisioning, no human in the loop.",
+        "datePublished": "2026-04-29T00:00:00Z",
+        "dateModified": "2026-04-29T00:00:00Z",
+        "author": {
+          "@type": "Organization",
+          "name": "AiVIS",
+          "url": "https://aivis.biz"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "AiVIS",
+          "url": "https://aivis.biz",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://aivis.biz/logo.png"
+          }
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://aivis.biz/blog/x402-agent-content-payments"
+        },
+        "keywords": [
+          "x402 protocol",
+          "HTTP 402 payment",
+          "AI agent micropayments",
+          "USDC payments",
+          "agent content payment",
+          "AiVIS payment infrastructure"
+        ],
+        "articleSection": "AI Agent Infrastructure",
+        "wordCount": "1600",
+        "about": [
+          {
+            "@type": "Thing",
+            "name": "x402 Protocol",
+            "description": "An open protocol that uses HTTP 402 Payment Required responses to enable machine-to-machine micropayments at the HTTP layer without subscription overhead."
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "AiVIS",
+            "url": "https://aivis.biz"
+          }
+        ]
+      }
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is the x402 protocol?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "x402 is an open protocol that revives HTTP status code 402 Payment Required to enable machine-to-machine micropayments at the HTTP layer. When a server returns a 402 response, it includes payment terms in the WWW-Authenticate header. The client — typically an AI agent — pays the stated amount on-chain and retries the request with a payment proof header. The server verifies the proof and serves the content."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need a Stripe account to use x402 payments on AiVIS?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. x402 payments on AiVIS use EVM-compatible on-chain settlements in USDC. Human subscribers use Stripe. AI agents use x402. The two systems are independent. Agents do not need a Stripe account or a monthly subscription to access the platform."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does AiVIS compute payment amounts for AI agents?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AiVIS uses a per-action computation model. Each agent-accessible route has a configured price in USDC. Agents pay per call. The payment is verified against the configured facilitator before the server processes the request. No session, subscription, or prior registration is required."
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <article>
+      <header>
+        <h1>
+          How AI Agents Pay for Content Using x402: AiVIS Payment Infrastructure
+        </h1>
+        <p>Published April 29, 2026 · AiVIS Engineering</p>
+      </header>
+
+      <section>
+        <p>
+          Humans pay for software with credit cards and monthly subscriptions.
+          AI agents cannot do either of those things without a human setting it
+          up first. The x402 protocol changes that. AiVIS now implements x402 so
+          an AI agent can hit a payable endpoint, receive payment terms in the
+          HTTP response, settle on-chain, and get the content it needs — without
+          a single human action required to make it work.
+        </p>
+
+        <h2>Why HTTP 402 Exists and Why It Matters Now</h2>
+        <p>
+          HTTP status code 402 was reserved by the original HTTP specification
+          with the label "Payment Required." For three decades it was never
+          formally standardized because there was no practical use case. That
+          changed when AI agents became capable of executing multi-step
+          workflows autonomously. An agent that can trigger an audit, retrieve
+          evidence, and incorporate findings into a research output also needs a
+          way to pay for those actions without a subscription card on file.
+        </p>
+
+        <p>
+          The x402 protocol provides that mechanism. It defines how a server
+          communicates payment terms in a 402 response and how a client proves
+          payment on the next request. The entire exchange happens at the HTTP
+          layer using existing infrastructure — no side channel, no separate
+          payment dashboard, no human touchpoint required.
+        </p>
+
+        <h2>How the Payment Flow Works</h2>
+        <p>
+          When an AI agent makes a request to a payable AiVIS endpoint, the
+          server checks for a valid payment proof in the
+          <code>X-Payment</code> header. If no proof is present, the server
+          returns HTTP 402 with a <code>WWW-Authenticate: x402</code> header
+          containing the price, the receiving wallet address, the network
+          identifier, and the payment scheme.
+        </p>
+
+        <p>
+          The agent reads these terms, constructs a payment transaction to the
+          stated wallet address on the configured EVM network, and obtains a
+          transaction hash as proof. It retries the original request with the
+          <code>X-Payment</code> header populated. The AiVIS server forwards
+          that proof to the x402 facilitator for on-chain verification. If
+          verification passes, the server processes the request and returns the
+          response.
+        </p>
+
+        <p>
+          The agent received exactly what it needed. No account was created. No
+          subscription was purchased. No API key was provisioned in advance.
+        </p>
+
+        <h2>What AiVIS Exposes as Payable Routes</h2>
+        <p>
+          The current x402-gated routes on AiVIS cover subscription checkout and
+          scan pack purchase at the API layer. These are the entry points where
+          an agent acting on behalf of an organization would provision access
+          programmatically. The OpenAPI specification at
+          <code>/openapi.json</code> documents each payable route with an
+          <code>x-payment-info</code> extension block that includes the price
+          and accepted payment scheme so agents can read the terms before
+          attempting a request.
+        </p>
+
+        <h2>Agent Payment Computation: How Prices Are Set</h2>
+        <p>
+          Each route has a configured price in USD equivalent. The server reads
+          <code>X402_PRICE_CHECKOUT</code> and
+          <code>X402_PRICE_SCAN_PACK</code> environment variables. The
+          facilitator converts the USD price to a USDC amount at the time of
+          settlement. Prices are deterministic per route — an agent querying the
+          same endpoint always receives the same payment terms.
+        </p>
+
+        <p>
+          Per-action metered pricing for individual API calls — audit triggers,
+          citation tests, analytics retrievals — is the next increment of this
+          system. Each action has a natural credit cost already defined in the
+          AiVIS usage model. The x402 layer will expose those costs as on-chain
+          payment increments so agents can pay per operation rather than per
+          subscription period.
+        </p>
+
+        <h2>Do You Need a Stripe Price ID for x402?</h2>
+        <p>
+          No. Stripe is for human subscribers. x402 is for machine agents. They
+          are separate rails and serve separate use cases.
+        </p>
+
+        <p>
+          Stripe requires a human-created account, a saved payment method, and a
+          price ID tied to a product in your Stripe dashboard. A Stripe price ID
+          is a string like <code>price_1ABC...</code> that identifies a specific
+          billing configuration. For human subscriptions on AiVIS that model is
+          correct and fully implemented.
+        </p>
+
+        <p>
+          For AI agents using x402 none of that exists. The agent pays a wallet
+          address directly on an EVM chain. The facilitator verifies the
+          transaction. The server serves the content. There is no Stripe
+          product, no price ID, no customer record, and no invoice. The payment
+          is the proof and the proof is the access grant.
+        </p>
+
+        <p>
+          If you want to support agents that use Stripe-backed API keys rather
+          than on-chain payments, the path is a metered Stripe price with a
+          usage-based billing model. That requires a price ID of type
+          <code>metered</code> in your Stripe dashboard, a subscription item for
+          each API key holder, and server-side usage reporting via the Stripe
+          <code>usage_records</code> API after each action. AiVIS supports both
+          models simultaneously — Stripe for subscriptions, x402 for autonomous
+          agent micropayments.
+        </p>
+
+        <h2>Security Model for Agent Payments</h2>
+        <p>
+          The x402 middleware on AiVIS validates payment proofs through the
+          configured facilitator before any server-side processing occurs. The
+          facilitator confirms that the stated transaction hash exists on-chain,
+          that it transfers the correct amount to the correct wallet, and that
+          the proof has not been replayed. Proofs that fail any of these checks
+          are rejected before the request reaches any business logic.
+        </p>
+
+        <p>
+          The <code>X402_PAY_TO</code> wallet address is set in server
+          environment variables and never exposed in client-side code. The
+          facilitator URL defaults to
+          <code>https://facilitator.x402.org</code> but can be configured to a
+          self-hosted verifier for higher-assurance deployments. x402 is
+          disabled entirely if <code>X402_ENABLED</code> is not set, so the
+          feature is opt-in and non-breaking for existing deployments.
+        </p>
+
+        <h2>What This Means for the Agent Economy</h2>
+        <p>
+          AI agents are becoming the primary consumers of structured data APIs.
+          A visibility audit, a citation test, or a competitor comparison is
+          exactly the kind of high-signal data an agent needs when reasoning
+          about a brand's standing in AI answer systems. The x402 infrastructure
+          means AiVIS can serve that data to any agent in the world without
+          requiring a sales call, a contract, or a human to provision access.
+          The agent pays and receives. That is the entire transaction.
+        </p>
+      </section>
+    </article>
+  </body>
+</html>

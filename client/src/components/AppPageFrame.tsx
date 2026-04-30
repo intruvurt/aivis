@@ -1,4 +1,5 @@
 import React from 'react';
+import { useEffectiveTheme } from '../stores/settingsStore';
 
 interface AppPageFrameProps {
   icon?: React.ReactNode;
@@ -17,8 +18,13 @@ export default function AppPageFrame({
   children,
   maxWidthClass = 'max-w-7xl',
 }: AppPageFrameProps) {
+  const effectiveTheme = useEffectiveTheme();
+  const isLightTheme = effectiveTheme === 'light';
+
   return (
-    <div className={`mx-auto w-full ${maxWidthClass} space-y-6 text-white animate-fade-up`}>
+    <div
+      className={`app-page-frame theme-scope ${isLightTheme ? 'theme-scope--light app-page-frame--light' : 'theme-scope--dark app-page-frame--dark'} mx-auto w-full ${maxWidthClass} space-y-6 text-white animate-fade-up`}
+    >
       <section className="relative overflow-hidden rounded-[30px] border border-[#f4b860]/15 bg-[linear-gradient(145deg,rgba(28,22,18,0.95),rgba(13,11,10,0.98))] p-5 shadow-[0_24px_70px_rgba(0,0,0,0.32)] sm:p-7">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,138,61,0.14),transparent_28%),radial-gradient(circle_at_85%_0%,rgba(86,195,182,0.1),transparent_24%)]" />
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

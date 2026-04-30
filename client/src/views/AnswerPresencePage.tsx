@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
+import { useEffectiveTheme } from '../stores/settingsStore';
 import { useAnalysisStore } from '../stores/analysisStore';
 import CitationTracker from '../components/CitationTracker';
 import {
@@ -165,6 +166,8 @@ const ANSWER_PRESENCE_FAQ = [
 export default function AnswerPresencePage() {
   const navigate = useNavigate();
   const { token, isAuthenticated, user } = useAuthStore();
+  const effectiveTheme = useEffectiveTheme();
+  const isLightTheme = effectiveTheme === 'light';
   const latestResult = useAnalysisStore((s) => s.result);
 
   usePageMeta({
@@ -190,6 +193,16 @@ export default function AnswerPresencePage() {
   const userTier = (user?.tier as any) || 'observer';
   const hasAccess = meetsMinimumTier(userTier, 'alignment');
 
+  const pageTitleClass = isLightTheme ? 'text-slate-900' : 'text-white';
+  const bodyTextClass = isLightTheme ? 'text-slate-600' : 'text-white/50';
+  const mutedTextClass = isLightTheme ? 'text-slate-500' : 'text-white/45';
+  const sectionCardClass = isLightTheme
+    ? 'rounded-xl border border-slate-200 bg-white'
+    : 'rounded-xl border border-slate-700 bg-slate-900';
+  const inputClass = isLightTheme
+    ? 'w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400/25 transition'
+    : 'w-full pl-10 pr-4 py-3 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder-white/30 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400/25 transition';
+
   const defaultUrl = latestResult?.url || '';
   const [urlInput, setUrlInput] = useState(defaultUrl);
   const [activeUrl, setActiveUrl] = useState(defaultUrl);
@@ -209,10 +222,14 @@ export default function AnswerPresencePage() {
   /* ── Upgrade wall for observer tier ── */
   if (!hasAccess) {
     return (
-      <div>
+      <div className={`answer-presence-page ${isLightTheme ? 'answer-presence-page--light' : ''}`}>
         <div className="py-16">
-          <h1 className="text-2xl font-semibold text-white mb-4">Answer Presence Engine</h1>
-          <p className="text-white/60 text-lg mb-8 max-w-2xl">
+          <h1 className={`text-2xl font-semibold mb-4 ${pageTitleClass}`}>
+            Answer Presence Engine
+          </h1>
+          <p
+            className={`text-lg mb-8 max-w-2xl ${isLightTheme ? 'text-slate-600' : 'text-white/60'}`}
+          >
             Track whether AI-generated answers include your brand, cite your domain, or hand the
             answer to a competitor - across ChatGPT, Perplexity, Claude, and Google AI.
           </p>
@@ -224,15 +241,16 @@ export default function AnswerPresencePage() {
 
           {/* AI Platforms */}
           <div className="mt-12">
-            <h2 className="text-lg font-bold text-white mb-4">Platforms monitored</h2>
+            <h2 className={`text-lg font-bold mb-4 ${pageTitleClass}`}>Platforms monitored</h2>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {AI_PLATFORMS.map((platform) => (
-                <div
-                  key={platform.name}
-                  className="rounded-xl border border-slate-700 bg-slate-900 p-4 text-center"
-                >
+                <div key={platform.name} className={`${sectionCardClass} p-4 text-center`}>
                   <p className={`font-bold text-sm ${platform.color}`}>{platform.name}</p>
-                  <p className="text-white/40 text-[11px] mt-1">{platform.desc}</p>
+                  <p
+                    className={`text-[11px] mt-1 ${isLightTheme ? 'text-slate-500' : 'text-white/40'}`}
+                  >
+                    {platform.desc}
+                  </p>
                 </div>
               ))}
             </div>
@@ -240,17 +258,16 @@ export default function AnswerPresencePage() {
 
           {/* Presence signal types */}
           <div className="mt-10">
-            <h2 className="text-lg font-bold text-white mb-4">Presence signals detected</h2>
+            <h2 className={`text-lg font-bold mb-4 ${pageTitleClass}`}>
+              Presence signals detected
+            </h2>
             <div className="grid sm:grid-cols-2 gap-4">
               {PRESENCE_SIGNALS.map((signal) => (
-                <div
-                  key={signal.label}
-                  className="flex gap-3 rounded-xl border border-slate-700 bg-slate-900 p-4"
-                >
+                <div key={signal.label} className={`flex gap-3 ${sectionCardClass} p-4`}>
                   <signal.icon className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-white font-semibold text-sm">{signal.label}</p>
-                    <p className="text-white/45 text-xs leading-relaxed">{signal.detail}</p>
+                    <p className={`font-semibold text-sm ${pageTitleClass}`}>{signal.label}</p>
+                    <p className={`text-xs leading-relaxed ${mutedTextClass}`}>{signal.detail}</p>
                   </div>
                 </div>
               ))}
@@ -260,17 +277,17 @@ export default function AnswerPresencePage() {
           {/* Value cards */}
           <div className="mt-10 grid sm:grid-cols-2 gap-6">
             {VALUE_CARDS.map((card) => (
-              <div key={card.title} className="rounded-xl border border-slate-700 bg-slate-900 p-6">
+              <div key={card.title} className={`${sectionCardClass} p-6`}>
                 <card.icon className="w-8 h-8 text-cyan-400 mb-3" />
-                <h3 className="text-white font-semibold mb-2">{card.title}</h3>
-                <p className="text-white/50 text-sm leading-relaxed">{card.detail}</p>
+                <h3 className={`font-semibold mb-2 ${pageTitleClass}`}>{card.title}</h3>
+                <p className={`text-sm leading-relaxed ${bodyTextClass}`}>{card.detail}</p>
               </div>
             ))}
           </div>
 
           {/* Tier progression */}
           <div className="mt-12">
-            <h2 className="text-xl font-bold text-white mb-6">Tier progression</h2>
+            <h2 className={`text-xl font-bold mb-6 ${pageTitleClass}`}>Tier progression</h2>
             <div className="space-y-4">
               {TIER_PATH.map((t, i) => (
                 <div key={t.tier} className="flex gap-4 items-start">
@@ -278,10 +295,10 @@ export default function AnswerPresencePage() {
                     {i + 1}
                   </div>
                   <div>
-                    <p className="text-white font-semibold">
+                    <p className={`font-semibold ${pageTitleClass}`}>
                       {t.tier} - {t.title}
                     </p>
-                    <p className="text-white/50 text-sm">{t.detail}</p>
+                    <p className={`text-sm ${bodyTextClass}`}>{t.detail}</p>
                   </div>
                 </div>
               ))}
@@ -294,16 +311,18 @@ export default function AnswerPresencePage() {
 
   /* ── Main page for Alignment+ ── */
   return (
-    <div className="space-y-6">
+    <div
+      className={`answer-presence-page space-y-6 ${isLightTheme ? 'answer-presence-page--light' : ''}`}
+    >
       <div className="max-w-6xl">
         {/* Header */}
         <div className="flex items-center gap-3 mb-2">
-          <h1 className="text-xl font-semibold text-white">Answer Presence Engine</h1>
+          <h1 className={`text-xl font-semibold ${pageTitleClass}`}>Answer Presence Engine</h1>
           <span className="ml-auto px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/25 text-cyan-300 text-[10px] font-bold uppercase tracking-widest">
             Alignment+
           </span>
         </div>
-        <p className="text-white/50 text-sm mb-8 max-w-2xl">
+        <p className={`text-sm mb-8 max-w-2xl ${bodyTextClass}`}>
           Track whether AI answers include your brand, cite your domain, or displace you with a
           competitor - across all major AI platforms.
         </p>
@@ -311,12 +330,13 @@ export default function AnswerPresencePage() {
         {/* Platform overview */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
           {AI_PLATFORMS.map((platform) => (
-            <div
-              key={platform.name}
-              className="rounded-xl border border-slate-700 bg-slate-900 p-4"
-            >
+            <div key={platform.name} className={`${sectionCardClass} p-4`}>
               <p className={`font-bold text-sm ${platform.color}`}>{platform.name}</p>
-              <p className="text-white/40 text-[11px] mt-1">{platform.desc}</p>
+              <p
+                className={`text-[11px] mt-1 ${isLightTheme ? 'text-slate-500' : 'text-white/40'}`}
+              >
+                {platform.desc}
+              </p>
             </div>
           ))}
         </div>
@@ -325,13 +345,15 @@ export default function AnswerPresencePage() {
         <form onSubmit={handleUrlSubmit} className="mb-10">
           <div className="flex gap-3">
             <div className="flex-1 relative">
-              <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+              <Globe
+                className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${isLightTheme ? 'text-slate-400' : 'text-white/30'}`}
+              />
               <input
                 type="text"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="Enter URL to scan for AI answer presence..."
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder-white/30 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400/25 transition"
+                className={inputClass}
               />
             </div>
             <button
@@ -356,10 +378,14 @@ export default function AnswerPresencePage() {
         {!activeUrl && (
           <div className="text-center py-16">
             <Globe className="w-12 h-12 text-cyan-400/40 mx-auto mb-4" />
-            <h3 className="text-white/70 text-lg font-semibold mb-2">
+            <h3
+              className={`text-lg font-semibold mb-2 ${isLightTheme ? 'text-slate-700' : 'text-white/70'}`}
+            >
               Enter a URL to scan answer presence
             </h3>
-            <p className="text-white/40 text-sm max-w-md mx-auto">
+            <p
+              className={`text-sm max-w-md mx-auto ${isLightTheme ? 'text-slate-500' : 'text-white/40'}`}
+            >
               The Answer Presence Engine runs your URL through AI platforms and web search engines
               to detect where your brand is mentioned, cited, or displaced.
             </p>
@@ -368,18 +394,18 @@ export default function AnswerPresencePage() {
 
         {/* How it works */}
         <div className="mt-12">
-          <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+          <h2 className={`text-xl font-bold mb-6 flex items-center gap-2 ${pageTitleClass}`}>
             <Layers3 className="w-5 h-5 text-cyan-400" />
             How Answer Presence works
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {WORKFLOW_STEPS.map((step) => (
-              <div key={step.step} className="rounded-xl border border-slate-700 bg-slate-900 p-5">
+              <div key={step.step} className={`${sectionCardClass} p-5`}>
                 <div className="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300 text-sm font-bold mb-3">
                   {step.step}
                 </div>
-                <h3 className="text-white font-semibold text-sm mb-1">{step.label}</h3>
-                <p className="text-white/45 text-xs leading-relaxed">{step.detail}</p>
+                <h3 className={`font-semibold text-sm mb-1 ${pageTitleClass}`}>{step.label}</h3>
+                <p className={`text-xs leading-relaxed ${mutedTextClass}`}>{step.detail}</p>
               </div>
             ))}
           </div>

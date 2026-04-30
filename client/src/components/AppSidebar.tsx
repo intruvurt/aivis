@@ -80,12 +80,14 @@ const ICON_BY_NAME = {
 const CODETRENDY_BADGE_URL = 'https://codetrendy.com/api/badge?style=dark';
 
 function NavSection({
+  sectionKey,
   title,
   items,
   onClose,
   iconClass,
   iconBg,
 }: {
+  sectionKey: string;
   title: string;
   items: NavItem[];
   onClose?: () => void;
@@ -97,7 +99,7 @@ function NavSection({
   const { t } = useTranslation();
 
   return (
-    <div className="aurora-sidebar-section">
+    <div className={`aurora-sidebar-section aurora-sidebar-section--${sectionKey}`}>
       <p className="aurora-sidebar-heading">{title}</p>
       {items.map((item) => {
         const locked = item.minTier ? !meetsMinimumTier(tier, item.minTier) : false;
@@ -186,6 +188,7 @@ export default function AppSidebar({ isOpen = false, onClose }: AppSidebarProps)
         {APP_NAV_GROUPS.map((group) => (
           <NavSection
             key={group.key}
+            sectionKey={group.key}
             title={t(group.titleKey)}
             items={group.items}
             onClose={onClose}
@@ -194,6 +197,10 @@ export default function AppSidebar({ isOpen = false, onClose }: AppSidebarProps)
           />
         ))}
       </nav>
+
+      <p className="aurora-sidebar-heading aurora-sidebar-heading--utilities px-4 pt-2">
+        {t('sidebar.systemUtilities')}
+      </p>
 
       {/* CodeTrendy badge */}
       <div className="px-4 py-2 shrink-0">

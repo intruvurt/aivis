@@ -202,7 +202,7 @@ server.tool(
     bypass_cache: z.boolean().optional().describe('Force fresh scan, skip cache'),
     platform_focus: z.array(z.enum(['chatgpt', 'claude', 'gemini', 'perplexity'])).optional().describe('AI platforms to emphasize'),
   },
-  async (params) => {
+  async (params: any) => {
     try {
       const envelope = await api.scanUrl(params);
       return toolResult(envelope);
@@ -218,7 +218,7 @@ server.tool(
   {
     audit_id: z.string().uuid().describe('UUID of the audit to retrieve'),
   },
-  async (params) => {
+  async (params: any) => {
     try {
       const envelope = await api.getAuditReport(params.audit_id);
       return toolResult(envelope);
@@ -234,7 +234,7 @@ server.tool(
   {
     audit_id: z.string().uuid().describe('UUID of the audit to poll'),
   },
-  async (params) => {
+  async (params: any) => {
     try {
       const envelope = await api.getAuditStatus(params.audit_id);
       return toolResult(envelope);
@@ -251,7 +251,7 @@ server.tool(
     audit_id: z.string().uuid().describe('UUID of the audit to export'),
     format: z.enum(['json', 'pdf']).describe('Export format'),
   },
-  async (params) => {
+  async (params: any) => {
     try {
       const envelope = await api.exportReport(params);
       return toolResult(envelope);
@@ -270,7 +270,7 @@ server.tool(
     url: z.string().url().describe('Public URL to re-audit'),
     goal: z.string().max(200).optional().describe('Analysis goal or context'),
   },
-  async (params) => {
+  async (params: any) => {
     try {
       const envelope = await api.reanalyzeUrl(params);
       return toolResult(envelope);
@@ -287,7 +287,7 @@ server.tool(
     url: z.string().url().describe('URL to get history for'),
     days: z.number().int().min(1).max(365).optional().describe('Lookback window in days (default 90)'),
   },
-  async (params) => {
+  async (params: any) => {
     try {
       const envelope = await api.getVisibilityHistory(params);
       return toolResult(envelope);
@@ -303,7 +303,7 @@ server.tool(
   {
     urls: z.array(z.string().url()).min(2).max(10).describe('URLs to compare'),
   },
-  async (params) => {
+  async (params: any) => {
     try {
       const envelope = await api.compareCompetitors(params);
       return toolResult(envelope);
@@ -323,7 +323,7 @@ server.tool(
     queries: z.array(z.string()).min(1).max(10).describe('Search queries to test'),
     platforms: z.array(z.enum(['chatgpt', 'claude', 'gemini', 'perplexity'])).optional().describe('Platforms to test (default: all)'),
   },
-  async (params) => {
+  async (params: any) => {
     try {
       const envelope = await api.runCitationTest(params);
       return toolResult(envelope);
@@ -340,7 +340,7 @@ server.tool(
     audit_id: z.string().uuid().describe('UUID of the audit'),
     focus_categories: z.array(z.enum(['schema', 'content', 'technical', 'performance', 'trust'])).optional().describe('Categories to prioritize'),
   },
-  async (params) => {
+  async (params: any) => {
     try {
       const envelope = await api.createRemediationPlan(params);
       return toolResult(envelope);

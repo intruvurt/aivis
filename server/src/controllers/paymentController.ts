@@ -391,7 +391,11 @@ export const createCustomerPortal = async (req: Request, res: Response) => {
     // If no stored customer ID, try to find or create the Stripe customer by email
     if (!stripeCustomerId && userEmail) {
       const stripe = getStripeInstance();
-      const existing = await stripe.customers.list({ email: userEmail, limit: 1 });
+      const safeEmail = userEmail.replace(/'/g, "\\'");
+      const existing = await stripe.customers.search({
+        query: `email:'${safeEmail}'`,
+        limit: 1,
+      });
       if (existing.data.length > 0) {
         stripeCustomerId = existing.data[0].id;
         // Backfill the customer ID for future lookups

@@ -9,6 +9,8 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import helmet from "helmet";
 import crypto from "crypto";
+import * as cheerio from "cheerio";
+import type { AnyNode } from "domhandler";
 import DOMPurify from "dompurify";
 import { z } from "zod";
 
@@ -215,18 +217,18 @@ function htmlToAgentMarkdown(html: string): string {
 
   const headings = $("main h1, main h2, main h3, h1, h2, h3")
     .toArray()
-    .map((el) => $(el).text().replace(/\s+/g, " ").trim())
+    .map((el: AnyNode) => $(el).text().replace(/\s+/g, " ").trim())
     .filter(Boolean)
     .slice(0, 24);
   if (headings.length > 0) {
     sections.push("## Key Sections");
-    sections.push(headings.map((h) => `- ${h}`).join("\n"));
+    sections.push(headings.map((h: string) => `- ${h}`).join("\n"));
   }
 
   const paragraphs = $("main p, article p, p")
     .toArray()
-    .map((el) => $(el).text().replace(/\s+/g, " ").trim())
-    .filter((p) => p.length > 35)
+    .map((el: AnyNode) => $(el).text().replace(/\s+/g, " ").trim())
+    .filter((p: string) => p.length > 35)
     .slice(0, 20);
   if (paragraphs.length > 0) {
     sections.push("## Summary");
@@ -235,18 +237,18 @@ function htmlToAgentMarkdown(html: string): string {
 
   const links = $("a[href]")
     .toArray()
-    .map((el) => {
+    .map((el: AnyNode) => {
       const href = String($(el).attr("href") || "").trim();
       const text = $(el).text().replace(/\s+/g, " ").trim();
       if (!href || !text) return null;
       if (href.startsWith("javascript:")) return null;
       return { href, text };
     })
-    .filter((item): item is { href: string; text: string } => Boolean(item))
+    .filter((item: { href: string; text: string } | null): item is { href: string; text: string } => Boolean(item))
     .slice(0, 30);
   if (links.length > 0) {
     sections.push("## Links");
-    sections.push(links.map((l) => `- [${l.text}](${l.href})`).join("\n"));
+    sections.push(links.map((l: { href: string; text: string }) => `- [${l.text}](${l.href})`).join("\n"));
   }
 
   if (sections.length === 0) {

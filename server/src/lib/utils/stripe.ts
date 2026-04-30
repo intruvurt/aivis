@@ -74,7 +74,7 @@ export async function createCheckoutSessionWithPlatformFee(params: {
   brand: Brand;
   user: User;
   priceId: string;
-}): Promise<Stripe.Checkout.Session> {
+}) {
   const stripe = getStripeInstance();
   const { brand, user, priceId } = params;
 

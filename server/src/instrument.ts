@@ -16,6 +16,6 @@ if (process.env.SENTRY_DSN) {
       Sentry.httpIntegration(),
       Sentry.expressIntegration(),
     ],
-  });
+  } as any);
   console.log('[Sentry] Initialized via --import (ESM instrumentation)');
 }

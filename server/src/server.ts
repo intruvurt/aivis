@@ -1492,7 +1492,7 @@ if (process.env.SENTRY_DSN) {
       environment: NODE_ENV,
       tracesSampleRate: IS_PRODUCTION ? 0.1 : 1.0,
       integrations: [Sentry.httpIntegration()],
-    });
+    } as any);
     console.log("[Sentry] Initialized (inline fallback)");
   }
 } else {

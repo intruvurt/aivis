@@ -1,0 +1,768 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   AiVIS Design Token System
+   Semantic CSS custom properties for all public-facing pages.
+   OS-native light/dark via prefers-color-scheme — zero JS toggling.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Spacing (8px base) ───────────────────────────────────────────────────── */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+}
+
+/* ── Type scale ───────────────────────────────────────────────────────────── */
+:root {
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 30px;
+  --text-3xl: 42px;
+
+  --lh-xs: 1.5;
+  --lh-sm: 1.6;
+  --lh-base: 1.7;
+  --lh-lg: 1.4;
+  --lh-xl: 1.3;
+  --lh-2xl: 1.2;
+  --lh-3xl: 1.1;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+}
+
+/* ── Border radius ────────────────────────────────────────────────────────── */
+:root {
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+}
+
+/* ── Score-tier colors (theme-independent base) ───────────────────────────── */
+:root {
+  --color-score-a: #1d9e75;
+  --color-score-b: #378add;
+  --color-score-c: #ba7517;
+  --color-score-d: #d85a30;
+  --color-score-f: #e24b4a;
+}
+
+/* ── Light mode (default) ─────────────────────────────────────────────────── */
+:root {
+  --bg-base: #fafaf8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3f2ed;
+  --bg-input: #ffffff;
+
+  --border-default: rgba(0, 0, 0, 0.1);
+  --border-strong: rgba(0, 0, 0, 0.2);
+
+  --text-primary: #1a1a18;
+  --text-secondary: #5a5a56;
+  --text-tertiary: #9a9a94;
+  --text-link: #185fa5;
+
+  --accent-primary: #1d9e75;
+  --accent-primary-hover: #0f6e56;
+
+  /* Score tier text colors for light surfaces */
+  --score-a-text: #085041;
+  --score-b-text: #0c447c;
+  --score-c-text: #633806;
+  --score-d-text: #712b13;
+  --score-f-text: #791f1f;
+}
+
+/* ── Dark mode overrides ──────────────────────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-base: #141412;
+    --bg-surface: #1e1e1b;
+    --bg-subtle: #252522;
+    --bg-input: #252522;
+
+    --border-default: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.2);
+
+    --text-primary: #edece8;
+    --text-secondary: #a8a8a2;
+    --text-tertiary: #6a6a64;
+    --text-link: #85b7eb;
+
+    --accent-primary: #1d9e75;
+    --accent-primary-hover: #5dcaa5;
+
+    /* Score tier text colors for dark surfaces */
+    --score-a-text: #9fe1cb;
+    --score-b-text: #b5d4f4;
+    --score-c-text: #fac775;
+    --score-d-text: #f5c4b3;
+    --score-f-text: #f7c1c1;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Public page base styles — scoped to .public-shell
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.public-shell {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
+  font-weight: var(--fw-regular);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Utility classes used in public pages ─────────────────────────────────── */
+
+/* Backgrounds */
+.dt-bg-base {
+  background: var(--bg-base);
+}
+.dt-bg-surface {
+  background: var(--bg-surface);
+}
+.dt-bg-subtle {
+  background: var(--bg-subtle);
+}
+
+/* Text */
+.dt-text-primary {
+  color: var(--text-primary);
+}
+.dt-text-secondary {
+  color: var(--text-secondary);
+}
+.dt-text-tertiary {
+  color: var(--text-tertiary);
+}
+.dt-text-link {
+  color: var(--text-link);
+}
+.dt-text-accent {
+  color: var(--accent-primary);
+}
+
+/* Borders */
+.dt-border {
+  border: 1px solid var(--border-default);
+}
+.dt-border-strong {
+  border: 1px solid var(--border-strong);
+}
+.dt-border-accent {
+  border: 1.5px solid var(--accent-primary);
+}
+
+/* Typography scale */
+.dt-text-xs {
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
+.dt-text-sm {
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+.dt-text-base {
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
+}
+.dt-text-lg {
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+}
+.dt-text-xl {
+  font-size: var(--text-xl);
+  line-height: var(--lh-xl);
+}
+.dt-text-2xl {
+  font-size: var(--text-2xl);
+  line-height: var(--lh-2xl);
+}
+.dt-text-3xl {
+  font-size: var(--text-3xl);
+  line-height: var(--lh-3xl);
+}
+
+/* Weight (only 400 and 500) */
+.dt-regular {
+  font-weight: var(--fw-regular);
+}
+.dt-medium {
+  font-weight: var(--fw-medium);
+}
+
+/* Radius */
+.dt-radius-sm {
+  border-radius: var(--radius-sm);
+}
+.dt-radius-md {
+  border-radius: var(--radius-md);
+}
+.dt-radius-lg {
+  border-radius: var(--radius-lg);
+}
+.dt-radius-xl {
+  border-radius: var(--radius-xl);
+}
+
+/* Score tier bg */
+.dt-score-a {
+  color: var(--score-a-text);
+  background: color-mix(in srgb, var(--color-score-a) 12%, transparent);
+}
+.dt-score-b {
+  color: var(--score-b-text);
+  background: color-mix(in srgb, var(--color-score-b) 12%, transparent);
+}
+.dt-score-c {
+  color: var(--score-c-text);
+  background: color-mix(in srgb, var(--color-score-c) 12%, transparent);
+}
+.dt-score-d {
+  color: var(--score-d-text);
+  background: color-mix(in srgb, var(--color-score-d) 12%, transparent);
+}
+.dt-score-f {
+  color: var(--score-f-text);
+  background: color-mix(in srgb, var(--color-score-f) 12%, transparent);
+}
+
+/* Score number color */
+.dt-score-num-a {
+  color: var(--color-score-a);
+}
+.dt-score-num-b {
+  color: var(--color-score-b);
+}
+.dt-score-num-c {
+  color: var(--color-score-c);
+}
+.dt-score-num-d {
+  color: var(--color-score-d);
+}
+.dt-score-num-f {
+  color: var(--color-score-f);
+}
+
+/* ── Card component ───────────────────────────────────────────────────────── */
+.dt-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+
+.dt-card-accent {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--accent-primary);
+  border-radius: var(--radius-lg);
+}
+
+/* ── URL input + button ───────────────────────────────────────────────────── */
+.dt-url-input {
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  height: 48px;
+  font-size: var(--text-base);
+  color: var(--text-primary);
+  padding: 0 var(--space-4);
+  width: 100%;
+  outline: none;
+  transition: border-color 150ms ease;
+}
+
+.dt-url-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 18%, transparent);
+}
+
+.dt-url-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.dt-btn-primary {
+  background: var(--accent-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  height: 48px;
+  font-size: var(--text-base);
+  font-weight: var(--fw-medium);
+  padding: 0 var(--space-6);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 150ms ease;
+}
+
+.dt-btn-primary:hover {
+  background: var(--accent-primary-hover);
+}
+
+.dt-btn-primary:focus-visible {
+  outline: 3px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* ── Progress bar ─────────────────────────────────────────────────────────── */
+.dt-progress-track {
+  background: var(--border-default);
+  border-radius: var(--radius-sm);
+  height: 4px;
+  overflow: hidden;
+}
+
+.dt-progress-fill {
+  background: var(--accent-primary);
+  height: 100%;
+  border-radius: var(--radius-sm);
+  transition: width 200ms ease;
+}
+
+.dt-progress-fill--animated {
+  animation: dt-progress-sweep 8s ease-in-out forwards;
+}
+
+@keyframes dt-progress-sweep {
+  0% {
+    width: 0%;
+  }
+  60% {
+    width: 72%;
+  }
+  90% {
+    width: 92%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+/* ── Score display ────────────────────────────────────────────────────────── */
+.dt-score-display {
+  font-size: 72px;
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── TLDR block ───────────────────────────────────────────────────────────── */
+.dt-tldr {
+  background: var(--bg-subtle);
+  border-left: 4px solid var(--accent-primary);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+}
+
+/* ── Accordion ────────────────────────────────────────────────────────────── */
+.dt-accordion-item {
+  border-top: 1px solid var(--border-default);
+}
+
+.dt-accordion-trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: var(--space-5) 0;
+  text-align: left;
+  cursor: pointer;
+  font-size: var(--text-base);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  gap: var(--space-4);
+}
+
+.dt-accordion-trigger:focus-visible {
+  outline: 3px solid var(--accent-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.dt-accordion-chevron {
+  font-size: var(--text-sm);
+  color: var(--text-tertiary);
+  transition: transform 200ms ease;
+  flex-shrink: 0;
+}
+
+.dt-accordion-chevron--open {
+  transform: rotate(180deg);
+}
+
+.dt-accordion-body {
+  overflow: hidden;
+  max-height: 0;
+  transition:
+    max-height 220ms ease,
+    padding 220ms ease;
+}
+
+.dt-accordion-body--open {
+  max-height: 2000px;
+  padding-bottom: var(--space-5);
+}
+
+.dt-accordion-body p {
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-3);
+}
+
+.dt-accordion-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── Locked content blur (Observer tier) ─────────────────────────────────── */
+.dt-locked {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── Formula / code block ─────────────────────────────────────────────────── */
+.dt-formula {
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-5) var(--space-6);
+  font-family: 'JetBrains Mono', 'Fira Mono', 'Consolas', monospace;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  overflow-x: auto;
+}
+
+/* ── Section category label (BRAG, etc.) ─────────────────────────────────── */
+.dt-section-label {
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+/* ── Score bar (dimension) ────────────────────────────────────────────────── */
+.dt-dim-bar-track {
+  background: var(--border-default);
+  border-radius: var(--radius-sm);
+  height: 4px;
+  width: 100%;
+}
+
+.dt-dim-bar-fill {
+  background: var(--accent-primary);
+  height: 4px;
+  border-radius: var(--radius-sm);
+  transition: width 600ms ease 200ms;
+}
+
+/* ── Trust signal pill ────────────────────────────────────────────────────── */
+.dt-trust-pill {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ── Workflow step circle ─────────────────────────────────────────────────── */
+.dt-step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  flex-shrink: 0;
+}
+
+/* ── Table (methodology, compare) ────────────────────────────────────────── */
+.dt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.dt-table th {
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.dt-table td {
+  padding: var(--space-4);
+  border-top: 1px solid var(--border-default);
+  vertical-align: top;
+}
+
+.dt-table tr:first-child td {
+  border-top: none;
+}
+
+/* ── Score grade row (left border accent) ─────────────────────────────────── */
+.dt-grade-row-a {
+  border-left: 4px solid var(--color-score-a);
+  padding-left: var(--space-4);
+}
+.dt-grade-row-b {
+  border-left: 4px solid var(--color-score-b);
+  padding-left: var(--space-4);
+}
+.dt-grade-row-c {
+  border-left: 4px solid var(--color-score-c);
+  padding-left: var(--space-4);
+}
+.dt-grade-row-d {
+  border-left: 4px solid var(--color-score-d);
+  padding-left: var(--space-4);
+}
+.dt-grade-row-f {
+  border-left: 4px solid var(--color-score-f);
+  padding-left: var(--space-4);
+}
+
+/* ── Badge / pill ────────────────────────────────────────────────────────── */
+.dt-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, transparent);
+}
+
+/* ── Link arrow ──────────────────────────────────────────────────────────── */
+.dt-link {
+  color: var(--text-link);
+  text-decoration: none;
+  font-size: var(--text-sm);
+}
+
+.dt-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dt-link:focus-visible {
+  outline: 3px solid var(--accent-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ── Divider ─────────────────────────────────────────────────────────────── */
+.dt-divider {
+  border: none;
+  border-top: 1px solid var(--border-default);
+}
+
+/* ── Grid helpers ─────────────────────────────────────────────────────────── */
+.dt-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-5);
+}
+
+.dt-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-5);
+}
+
+@media (max-width: 768px) {
+  .dt-grid-2,
+  .dt-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Focus ring for accessibility ────────────────────────────────────────── */
+.dt-focus:focus-visible {
+  outline: 3px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* ── Score count-up animation target ─────────────────────────────────────── */
+.dt-count-up {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── BRAG letter display ─────────────────────────────────────────────────── */
+.dt-brag-letter {
+  font-size: var(--text-2xl);
+  font-weight: var(--fw-medium);
+  color: var(--accent-primary);
+  line-height: 1;
+}
+
+/* ── Compact tag list ────────────────────────────────────────────────────── */
+.dt-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.dt-tag--accent {
+  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+  border-color: color-mix(in srgb, var(--accent-primary) 25%, transparent);
+  color: var(--accent-primary);
+}
+
+/* ── Horizontal scroll wrapper for tables on mobile ─────────────────────── */
+.dt-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── Stat block (2-column scannable stats) ───────────────────────────────── */
+.dt-stat-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dt-stat-value {
+  font-size: var(--text-lg);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+}
+
+.dt-stat-label {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+}
+
+/* ── Sidebar sticky ──────────────────────────────────────────────────────── */
+.dt-sidebar-sticky {
+  position: sticky;
+  top: var(--space-7);
+  align-self: flex-start;
+  width: 240px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1024px) {
+  .dt-sidebar-sticky {
+    display: none;
+  }
+}
+
+/* ── Mobile bottom bar ───────────────────────────────────────────────────── */
+.dt-mobile-cta-bar {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .dt-mobile-cta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-default);
+    z-index: 50;
+    gap: var(--space-3);
+  }
+}
+
+/* ── Compare table AiVIS column ─────────────────────────────────────────── */
+.dt-compare-aivis th {
+  color: #fff;
+  background: var(--accent-primary);
+}
+
+/* ── Trending line chart placeholder ────────────────────────────────────── */
+.dt-chart-area {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+
+/* ── Dimension weight bar ─────────────────────────────────────────────────── */
+.dt-dim-bar-track {
+  height: 3px;
+  background: var(--border-default);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.dt-dim-bar-fill {
+  height: 100%;
+  background: var(--accent-primary);
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+/* ── Progress bar (scan in progress) ─────────────────────────────────────── */
+.dt-progress-track {
+  height: 3px;
+  background: var(--border-default);
+  border-radius: 99px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.dt-progress-fill--animated {
+  height: 100%;
+  background: var(--accent-primary);
+  border-radius: 99px;
+  animation: progressPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes progressPulse {
+  0% {
+    width: 15%;
+  }
+  50% {
+    width: 85%;
+  }
+  100% {
+    width: 15%;
+  }
+}
+
+/* ── Blink cursor for live feed ───────────────────────────────────────────── */
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}

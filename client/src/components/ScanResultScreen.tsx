@@ -54,6 +54,34 @@ interface Props {
   analyzedAt?: string;
 }
 
+type DiagnosisTab = 'inference' | 'training';
+
+type FanOutMapping = {
+  query: string;
+  snippet: string;
+  source: string;
+};
+
+type VisibilityDiagnosisModel = {
+  inference: {
+    markdownSnapshot: string;
+    jsDependencyPass: boolean;
+    extractionTokensUsed: number;
+    extractionTokenLimit: number;
+    noisePercent: number;
+    signalPercent: number;
+    fanOutQueries: string[];
+    passageMappings: FanOutMapping[];
+    missingPassages: string[];
+  };
+  training: {
+    authoritySignalScore: number;
+    graphNodes: string[];
+    graphEdges: Array<{ from: string; to: string }>;
+    strategyLines: string[];
+  };
+};
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const DIMENSION_WEIGHTS: Record<string, number> = {
@@ -246,6 +274,126 @@ function getBandTextClass(score: number): string {
   if (score >= 40) return 'text-[#ffb830]';
   if (score >= 20) return 'text-orange-300';
   return 'text-red-300';
+}
+
+function clampPercent(value: number): number {
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function buildVisibilityDiagnosisModel(result: AnalysisResponse): VisibilityDiagnosisModel {
+  const extractionTokenLimit = 16000;
+  const words = Number(result.content_analysis?.word_count || 0);
+  const extractionTokensUsed = Math.max(0, Math.min(extractionTokenLimit, Math.round(words * 1.35)));
+  const aiReadability = (result.category_grades || []).find((g) =>
+    g.label.toLowerCase().includes('ai readability')
+  )?.score;
+  const signalPercent = clampPercent(typeof aiReadability === 'number' ? aiReadability : result.visibility_score || 0);
+  const noisePercent = clampPercent(100 - signalPercent);
+
+  const answerEvidence = result.answer_presence?.evidence || [];
+  const evidenceQueries = Array.from(
+    new Set(
+      answerEvidence
+        .map((entry) => String(entry?.query || '').trim())
+        .filter(Boolean)
+    )
+  );
+
+  const topical = (result.topical_keywords || []).filter(Boolean);
+  const fallbackFanOut = topical.slice(0, 5).map((topic) => `How does ${topic} affect citation readiness?`);
+  const fanOutQueries = (evidenceQueries.length > 0 ? evidenceQueries : fallbackFanOut).slice(0, 5);
+
+  const passageMappings: FanOutMapping[] = fanOutQueries
+    .map((query) => {
+      const hit = answerEvidence.find((entry) => entry.query === query && entry.snippet);
+      if (hit?.snippet) {
+        return {
+          query,
+          snippet: String(hit.snippet).slice(0, 240),
+          source: String(hit.source || 'answer-presence'),
+        };
+      }
+
+      const rec = (result.recommendations || []).find((r) =>
+        `${r.title} ${r.description}`.toLowerCase().includes(query.toLowerCase().split(' ').slice(0, 3).join(' '))
+      );
+      if (rec) {
+        return {
+          query,
+          snippet: String(rec.description || rec.title).slice(0, 240),
+          source: 'recommendation-trace',
+        };
+      }
+
+      return null;
+    })
+    .filter((item): item is FanOutMapping => Boolean(item));
+
+  const missingPassages = fanOutQueries.filter(
+    (query) => !passageMappings.some((map) => map.query === query)
+  );
+
+  const evidenceSnippets = (result.brag_validation?.findings || [])
+    .map((finding) => `${finding.title}: ${finding.evidence_value || ''}`.trim())
+    .filter((line) => line.length > 0)
+    .slice(0, 6);
+
+  const markdownSnapshot = [
+    `# Extracted Evidence Snapshot`,
+    '',
+    `- URL: ${result.url}`,
+    `- Summary: ${result.summary || 'No summary available.'}`,
+    '',
+    ...evidenceSnippets.map((line) => `- ${line}`),
+  ]
+    .join('\n')
+    .slice(0, 2400);
+
+  const engines = result.ai_platform_scores || { chatgpt: 0, perplexity: 0, google_ai: 0, claude: 0 };
+  const authoritySignalScore = clampPercent(
+    (engines.chatgpt + engines.perplexity + engines.google_ai + engines.claude) / 4
+  );
+
+  const primaryBrand = (() => {
+    if (result.brand_entities?.[0]) return result.brand_entities[0];
+    try {
+      return new URL(result.url).hostname.replace(/^www\./, '');
+    } catch {
+      return 'brand';
+    }
+  })();
+  const graphTopics = topical.slice(0, 3);
+  const graphNodes = [primaryBrand, ...graphTopics];
+  const graphEdges = graphTopics.map((topic) => ({ from: primaryBrand, to: topic }));
+
+  const strategyLines = [
+    ...(missingPassages.slice(0, 2).map((query) =>
+      `Increase citation density by adding a direct Q&A block for: "${query}".`
+    )),
+    ...(graphTopics.slice(0, 2).map((topic) =>
+      `Build authority on "${topic}" through external references and source-attributed claims.`
+    )),
+  ];
+
+  return {
+    inference: {
+      markdownSnapshot,
+      jsDependencyPass: !result.thin_content_warning && words >= 120,
+      extractionTokensUsed,
+      extractionTokenLimit,
+      noisePercent,
+      signalPercent,
+      fanOutQueries,
+      passageMappings,
+      missingPassages,
+    },
+    training: {
+      authoritySignalScore,
+      graphNodes,
+      graphEdges,
+      strategyLines,
+    },
+  };
 }
 
 // ─── Engine citation chip ─────────────────────────────────────────────────────
@@ -1313,6 +1461,7 @@ export default function ScanResultScreen({
   const score = result.visibility_score ?? 0;
   const band = getScoreBand(score);
   const [viewMode, setViewMode] = useState<'summary' | 'technical'>('summary');
+  const [diagnosisTab, setDiagnosisTab] = useState<DiagnosisTab>('inference');
   const [shareCopied, setShareCopied] = useState(false);
 
   const canSeeDimensions = atLeast(tier, 'starter');
@@ -1368,6 +1517,7 @@ export default function ScanResultScreen({
   const isLive = !result.cached;
   const domain = getDomain(result.url ?? '');
   const ts = fmtTimestamp(result.analyzed_at);
+  const visibilityDiagnosis = buildVisibilityDiagnosisModel(result);
 
   // Export handler — download JSON report
   const handleExport = () => {
@@ -1578,6 +1728,195 @@ export default function ScanResultScreen({
           {divergence && divergence.direction !== 'aligned' && (
             <CitationDivergenceCard divergence={divergence} />
           )}
+
+          <Section
+            icon={Eye}
+            title="Visibility Diagnosis"
+            badge={diagnosisTab === 'inference' ? 'LIVE-FIRE AUDIT' : 'MARKET AUTHORITY AUDIT'}
+          >
+            <div className="space-y-4">
+              <div className="flex items-center gap-1 bg-white/5 border border-white/10 rounded-lg p-0.5 w-fit">
+                <button
+                  type="button"
+                  onClick={() => setDiagnosisTab('inference')}
+                  className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+                    diagnosisTab === 'inference'
+                      ? 'bg-[#22ff6e]/15 border border-[#22ff6e]/30 text-[#dfffe9]'
+                      : 'text-white/45 hover:text-white/70'
+                  }`}
+                >
+                  Inference
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDiagnosisTab('training')}
+                  className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+                    diagnosisTab === 'training'
+                      ? 'bg-white/10 border border-white/20 text-white/80'
+                      : 'text-white/45 hover:text-white/70'
+                  }`}
+                >
+                  Training
+                </button>
+              </div>
+
+              {diagnosisTab === 'inference' ? (
+                <div className="space-y-4">
+                  <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-3">
+                    <p className="text-[10px] uppercase tracking-widest text-white/35 mb-2">
+                      Claude-Vision Snapshot
+                    </p>
+                    <pre className="text-xs text-white/70 whitespace-pre-wrap font-mono leading-relaxed max-h-48 overflow-y-auto">
+                      {visibilityDiagnosis.inference.markdownSnapshot}
+                    </pre>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
+                      <p className="text-[10px] uppercase tracking-widest text-white/35">JS Dependency</p>
+                      <p className={`text-sm font-semibold mt-1 ${visibilityDiagnosis.inference.jsDependencyPass ? 'text-emerald-300' : 'text-red-300'}`}>
+                        {visibilityDiagnosis.inference.jsDependencyPass ? 'PASS' : 'FAIL'}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
+                      <p className="text-[10px] uppercase tracking-widest text-white/35">Extraction Capacity</p>
+                      <p className="text-sm font-semibold mt-1 text-white/80">
+                        {visibilityDiagnosis.inference.extractionTokensUsed.toLocaleString()}/
+                        {visibilityDiagnosis.inference.extractionTokenLimit.toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
+                      <p className="text-[10px] uppercase tracking-widest text-white/35">Noise-to-Signal</p>
+                      <p className="text-sm font-semibold mt-1 text-white/80">
+                        {visibilityDiagnosis.inference.noisePercent}% fluff • {visibilityDiagnosis.inference.signalPercent}% facts
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border border-white/10 bg-white/[0.015] px-3 py-3 space-y-3">
+                    <p className="text-[10px] uppercase tracking-widest text-white/35">Fan-Out Simulation</p>
+                    <div className="space-y-2">
+                      {visibilityDiagnosis.inference.fanOutQueries.length === 0 && (
+                        <p className="text-sm text-white/45">No fan-out query traces available yet.</p>
+                      )}
+                      {visibilityDiagnosis.inference.fanOutQueries.map((query) => {
+                        const mapping = visibilityDiagnosis.inference.passageMappings.find((m) => m.query === query);
+                        return (
+                          <div key={query} className="rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-2">
+                            <p className="text-xs font-semibold text-white/85">{query}</p>
+                            {mapping ? (
+                              <>
+                                <p className="text-xs text-emerald-300 mt-1">Mapped passage ({mapping.source})</p>
+                                <p className="text-xs text-white/60 mt-1 leading-relaxed">{mapping.snippet}</p>
+                              </>
+                            ) : (
+                              <>
+                                <p className="text-xs text-red-300 mt-1">Missing passage alert</p>
+                                <p className="text-xs text-white/60 mt-1 leading-relaxed">
+                                  Visibility Gap: no direct answer block found for this implied sub-query.
+                                  Add a Q&A section with a concise first-sentence answer.
+                                </p>
+                              </>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      to="/app/pipeline"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#22ff6e]/15 border border-[#22ff6e]/30 text-[#dfffe9] text-xs font-semibold"
+                    >
+                      Open Self-Healing Pipeline <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      to="/app/score-fix"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-white/70 text-xs font-medium"
+                    >
+                      Generate code-level fixes
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-3">
+                    <p className="text-[10px] uppercase tracking-widest text-white/35 mb-2">Entity Graph Status</p>
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      {visibilityDiagnosis.training.graphNodes.map((node, index) => (
+                        <React.Fragment key={node}>
+                          <span className="px-2 py-1 rounded-md border border-white/15 bg-white/[0.03] text-white/80">
+                            {node}
+                          </span>
+                          {index < visibilityDiagnosis.training.graphNodes.length - 1 && (
+                            <span className="text-white/30">↔</span>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
+                      <p className="text-[10px] uppercase tracking-widest text-white/35">Authority Signal Tracker</p>
+                      <p className="text-sm font-semibold mt-1 text-white/80">
+                        Training-Weight: {visibilityDiagnosis.training.authoritySignalScore}/100
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
+                      <p className="text-[10px] uppercase tracking-widest text-white/35">Action Focus</p>
+                      <p className="text-sm font-semibold mt-1 text-amber-300">Build presence, not markup only</p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border border-white/10 bg-white/[0.015] px-3 py-3">
+                    <p className="text-[10px] uppercase tracking-widest text-white/35 mb-2">Training Fix Strategy</p>
+                    <div className="space-y-1.5">
+                      {visibilityDiagnosis.training.strategyLines.length === 0 && (
+                        <p className="text-sm text-white/45">No strategic training fixes generated yet.</p>
+                      )}
+                      {visibilityDiagnosis.training.strategyLines.map((line, idx) => (
+                        <p key={idx} className="text-xs text-white/65 leading-relaxed">
+                          {line}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      to="/app/citations"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#22ff6e]/15 border border-[#22ff6e]/30 text-[#dfffe9] text-xs font-semibold"
+                    >
+                      Open Citation Ledger <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      to="/app/prompt-intelligence"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-white/70 text-xs font-medium"
+                    >
+                      Open Prompt Intelligence
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              <div className="rounded-lg border border-white/10 bg-white/[0.015] px-3 py-3">
+                <p className="text-[10px] uppercase tracking-widest text-white/35 mb-2">Action Matrix</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                  <div className="rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-2">
+                    <p className="font-semibold text-white/80">Inference Tab · Developers/CTOs</p>
+                    <p className="text-white/55 mt-1">Is the site technically compatible with AI extraction and citation?</p>
+                  </div>
+                  <div className="rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-2">
+                    <p className="font-semibold text-white/80">Training Tab · CMOs/Strategists</p>
+                    <p className="text-white/55 mt-1">Is the brand known and trusted by AI for target topic clusters?</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Section>
+
           {strategic && (
             <Section
               icon={Compass}

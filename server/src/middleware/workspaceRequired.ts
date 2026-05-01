@@ -1,6 +1,12 @@
 import type { Request, Response, NextFunction } from 'express';
 import { ensureDefaultWorkspaceForUser, resolveWorkspaceForUser, getWorkspaceOwnerTier } from '../services/tenantService.js';
+import { resetPool } from '../services/postgresql.js';
 import { meetsMinimumTier, type CanonicalTier } from '../../../shared/types.js';
+
+function isTransientDbDisconnect(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err || '');
+  return /EDBHANDLEREXITED|connection to database closed|Connection terminated unexpectedly|ECONNRESET|57P01|08P01/i.test(message);
+}
 
 export async function workspaceRequired(req: Request, res: Response, next: NextFunction) {
   try {
@@ -58,6 +64,14 @@ export async function workspaceRequired(req: Request, res: Response, next: NextF
     res.setHeader('X-Workspace-Id', ctx.workspaceId);
     next();
   } catch (err: any) {
+    if (isTransientDbDisconnect(err)) {
+      resetPool();
+      return res.status(503).json({
+        error: 'Workspace service temporarily unavailable',
+        code: 'WORKSPACE_CONTEXT_UNAVAILABLE',
+        retryable: true,
+      });
+    }
     console.error('[workspaceRequired] failed:', err?.message || err);
     return res.status(500).json({
       error: 'Failed to resolve workspace context',

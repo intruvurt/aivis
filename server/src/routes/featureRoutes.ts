@@ -127,6 +127,26 @@ function internalServerError(res: Response, fallback: string) {
   });
 }
 
+function isTransientDbDisconnect(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err || '');
+  return /EDBHANDLEREXITED|connection to database closed|Connection terminated unexpectedly|ECONNRESET|57P01|08P01/i.test(message);
+}
+
+function notificationsDegraded(res: Response, fallback = 'Notifications temporarily unavailable') {
+  if (res.headersSent) return;
+  return res.status(503).json({
+    success: true,
+    degraded: true,
+    retryable: true,
+    data: {
+      unreadCount: 0,
+      notifications: [],
+    },
+    warning: fallback,
+    code: 'NOTIFICATIONS_TEMPORARILY_UNAVAILABLE',
+  });
+}
+
 function hasNotificationAdminAccess(req: Request): boolean {
   const globalRole = String(req.user?.role || '').toLowerCase();
   const workspaceRole = String(req.workspace?.role || '').toLowerCase();
@@ -459,6 +479,9 @@ router.get('/notifications', async (req: Request, res: Response) => {
 
     return res.json({ success: true, data: payload });
   } catch (err: any) {
+    if (isTransientDbDisconnect(err)) {
+      return notificationsDegraded(res);
+    }
     return internalServerError(res, 'Failed to load notifications');
   }
 });
@@ -475,6 +498,14 @@ router.post('/notifications/:id/read', async (req: Request, res: Response) => {
     const unreadCount = await getUnreadNotificationCount(req.user!.id);
     return res.json({ success: true, data: { unreadCount } });
   } catch (err: any) {
+    if (isTransientDbDisconnect(err)) {
+      return res.status(503).json({
+        success: false,
+        retryable: true,
+        error: 'Notifications temporarily unavailable',
+        code: 'NOTIFICATIONS_TEMPORARILY_UNAVAILABLE',
+      });
+    }
     return internalServerError(res, 'Failed to update notification');
   }
 });
@@ -485,6 +516,14 @@ router.post('/notifications/read-all', async (req: Request, res: Response) => {
     notificationsCache.delete(req.user!.id);
     return res.json({ success: true, data: { updated, unreadCount: 0 } });
   } catch (err: any) {
+    if (isTransientDbDisconnect(err)) {
+      return res.status(503).json({
+        success: false,
+        retryable: true,
+        error: 'Notifications temporarily unavailable',
+        code: 'NOTIFICATIONS_TEMPORARILY_UNAVAILABLE',
+      });
+    }
     return internalServerError(res, 'Failed to update notifications');
   }
 });
@@ -502,6 +541,14 @@ router.get('/notifications/preferences', async (req: Request, res: Response) => 
       },
     });
   } catch (err: any) {
+    if (isTransientDbDisconnect(err)) {
+      return res.status(503).json({
+        success: false,
+        retryable: true,
+        error: 'Notification preferences temporarily unavailable',
+        code: 'NOTIFICATIONS_TEMPORARILY_UNAVAILABLE',
+      });
+    }
     return internalServerError(res, 'Failed to load notification preferences');
   }
 });
@@ -520,6 +567,14 @@ router.put('/notifications/preferences', async (req: Request, res: Response) => 
     const saved = await upsertNotificationPreferences(req.user!.id, updates as any);
     return res.json({ success: true, data: saved });
   } catch (err: any) {
+    if (isTransientDbDisconnect(err)) {
+      return res.status(503).json({
+        success: false,
+        retryable: true,
+        error: 'Notification preferences temporarily unavailable',
+        code: 'NOTIFICATIONS_TEMPORARILY_UNAVAILABLE',
+      });
+    }
     return internalServerError(res, 'Failed to save notification preferences');
   }
 });

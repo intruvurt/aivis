@@ -31,7 +31,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
-import type { AnalysisResponse, ScanEvent } from '@shared/types';
+import { meetsMinimumTier, type AnalysisResponse, type ScanEvent } from '@shared/types';
 
 import { useAuthStore } from '../stores/authStore';
 import { useAnalysisStore } from '../stores/analysisStore';
@@ -616,6 +616,7 @@ export default function ReportsPage() {
   });
 
   const hasAccess = isAuthenticated;
+  const canRunFixpack = meetsMinimumTier(((user?.tier as any) || 'observer') as any, 'alignment');
 
   const [filter, setFilter] = useState<'all' | 'completed' | 'processing'>('all');
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
@@ -996,7 +997,10 @@ export default function ReportsPage() {
       scrolledToHighlightRef.current = true;
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el.classList.add('ring-2', 'ring-[color:var(--accent-border-strong)]');
-      setTimeout(() => el.classList.remove('ring-2', 'ring-[color:var(--accent-border-strong)]'), 4000);
+      setTimeout(
+        () => el.classList.remove('ring-2', 'ring-[color:var(--accent-border-strong)]'),
+        4000
+      );
       // Clean up the query param so refreshing doesn't re-highlight
       searchParams.delete('audit');
       setSearchParams(searchParams, { replace: true });
@@ -2531,7 +2535,10 @@ export default function ReportsPage() {
               <p className="text-xs text-white/60">{formatShareExpiryLabel(share.expiresAt)}</p>
               <p className="text-xs text-white/55">
                 Public feed formats (RSS, knowledge nodes, dataset JSON):
-                <a href="/share/audits" className="ml-1 ui-accent-text hover:text-[color:var(--accent-text-soft)]">
+                <a
+                  href="/share/audits"
+                  className="ml-1 ui-accent-text hover:text-[color:var(--accent-text-soft)]"
+                >
                   /share/audits
                 </a>
               </p>
@@ -2605,7 +2612,7 @@ export default function ReportsPage() {
           <UpgradeWall
             feature="AI Interpretability Report History"
             description="View, compare, download, and share your past citation-readiness reports."
-            requiredTier="alignment"
+            requiredTier="starter"
             icon={<FileText className="w-12 h-12 text-white/80" />}
           />
         ) : (
@@ -2697,9 +2704,7 @@ export default function ReportsPage() {
                 <p className="text-xs font-semibold ui-accent-text uppercase tracking-wide mb-2">
                   Completed
                 </p>
-                <p className="text-3xl font-extrabold ui-accent-text">
-                  {canonicalCompletedCount}
-                </p>
+                <p className="text-3xl font-extrabold ui-accent-text">{canonicalCompletedCount}</p>
                 <p className="mt-1 text-xs text-white/45">ready to review or export</p>
               </div>
               <div className="card-charcoal agency-stat-amber rounded-xl p-4">
@@ -2785,6 +2790,24 @@ export default function ReportsPage() {
                 </div>
 
                 <div className="mt-5 grid gap-3 lg:grid-cols-2">
+                  {!canRunFixpack && (
+                    <div className="lg:col-span-2 rounded-xl border border-amber-500/25 bg-amber-500/10 p-4">
+                      <p className="text-xs uppercase tracking-wide text-amber-300">
+                        Remediation context locked
+                      </p>
+                      <p className="mt-1 text-sm text-white/70">
+                        Evidence is visible and ranked for free diagnosis. Upgrade to Alignment to
+                        run Fixpack payloads, generate JSON-LD repairs, and validate score lift.
+                      </p>
+                      <a
+                        href="/guide#manual-fixpack-steps"
+                        className="mt-2 inline-flex text-xs ui-accent-text hover:text-[color:var(--accent-text-soft)]"
+                      >
+                        Upgrade for instant fixes, or follow the 5-step manual remediation playbook
+                        →
+                      </a>
+                    </div>
+                  )}
                   {opsQueue.map((item) => {
                     const statusKey = `${item.auditId}:${item.fixpackId}`;
                     const packStatus = item.auditId ? fixpackStatuses[statusKey] || 'open' : null;
@@ -2858,16 +2881,25 @@ export default function ReportsPage() {
                               </button>
                             )}
                             <button
-                              onClick={() =>
-                                navigate(
-                                  `/app/score-fix?source=ops-queue&report=${encodeURIComponent(item.auditId || item.reportId)}&url=${encodeURIComponent(item.url)}`
-                                )
+                              onClick={
+                                canRunFixpack
+                                  ? () =>
+                                      navigate(
+                                        `/app/score-fix?source=ops-queue&report=${encodeURIComponent(item.auditId || item.reportId)}&url=${encodeURIComponent(item.url)}`
+                                      )
+                                  : undefined
                               }
-                              className="inline-flex items-center gap-1.5 rounded-lg btn-cta-primary px-3 py-2 text-xs font-bold"
+                              disabled={!canRunFixpack}
+                              className="inline-flex items-center gap-1.5 rounded-lg btn-cta-primary px-3 py-2 text-xs font-bold disabled:opacity-45 disabled:cursor-not-allowed"
+                              title={
+                                canRunFixpack
+                                  ? 'Run remediation fixpack'
+                                  : 'Upgrade to Alignment to run this fixpack instantly, or use /guide#manual-fixpack-steps for the manual path.'
+                              }
                               type="button"
                             >
                               <Wand2 className="w-3.5 h-3.5" />
-                              Run fixpack
+                              {canRunFixpack ? 'Run fixpack' : 'Unlock fixpack'}
                             </button>
                             <button
                               onClick={() => void startDirectReaudit(item)}
@@ -3299,9 +3331,7 @@ export default function ReportsPage() {
                               </span>
                             )}
                           </div>
-                          <p className="text-xs ui-accent-text break-all mt-0.5">
-                            {report.url}
-                          </p>
+                          <p className="text-xs ui-accent-text break-all mt-0.5">{report.url}</p>
                           {report.summary && (
                             <p className="mt-1.5 text-xs leading-5 text-white/55 max-w-2xl line-clamp-2">
                               {report.summary}
@@ -3365,17 +3395,25 @@ export default function ReportsPage() {
                         {report.status === 'completed' && report.score < 75 && (
                           <ButtonTooltip tip="Get an AI-generated fix plan to raise this score above 75">
                             <button
-                              onClick={() =>
-                                navigate(
-                                  `/app/score-fix?source=reports&report=${encodeURIComponent(report.auditId || report.id)}&url=${encodeURIComponent(report.url)}`
-                                )
+                              onClick={
+                                canRunFixpack
+                                  ? () =>
+                                      navigate(
+                                        `/app/score-fix?source=reports&report=${encodeURIComponent(report.auditId || report.id)}&url=${encodeURIComponent(report.url)}`
+                                      )
+                                  : undefined
                               }
-                              className="inline-flex items-center gap-1.5 rounded-lg btn-cta-secondary px-3 py-1.5 text-xs font-semibold"
-                              title="Open Score Fix remediation"
+                              disabled={!canRunFixpack}
+                              className="inline-flex items-center gap-1.5 rounded-lg btn-cta-secondary px-3 py-1.5 text-xs font-semibold disabled:opacity-45 disabled:cursor-not-allowed"
+                              title={
+                                canRunFixpack
+                                  ? 'Open Score Fix remediation'
+                                  : 'This evidence is parsed. Upgrade to Alignment to generate this fixpack instantly, or use /guide#manual-fixpack-steps.'
+                              }
                               type="button"
                             >
                               <Wand2 className="w-3.5 h-3.5" />
-                              Fix Score
+                              {canRunFixpack ? 'Fix Score' : 'Fix Score (Locked)'}
                             </button>
                           </ButtonTooltip>
                         )}

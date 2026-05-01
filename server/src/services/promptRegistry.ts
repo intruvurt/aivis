@@ -210,14 +210,16 @@ ${Object.entries(args.evidenceManifest)
             .join('\n')}
 
 INSTRUCTIONS:
-- Validate whether ${args.proposedScore}/100 is fair given the evidence.
-- If the score needs modification, provide a final_score override (0-100).  
-- validated=true means you agree with the proposed score (±3 points).
-- validated=false means you're overriding it.
-- Be STRICT. Empty schema/meta/H1 = low scores. Don't inflate.
+- Validate whether ${args.proposedScore}/100 is supported by the evidence above.
+- final_score MUST NOT exceed ${args.proposedScore}. You may only lower it if evidence is absent, fabricated, or insufficient.
+- validated=true means the evidence supports the proposed score. Set final_score = ${args.proposedScore}.
+- validated=false means evidence is missing or contradicted. Set final_score < ${args.proposedScore}.
+- FORBIDDEN: Inflating or confirming a score when BRAG_ID evidence is absent or unverifiable.
+- FORBIDDEN: Sycophantic validation. If evidence is weak, say so and lower the score.
+- Be forensically cold. Absence of negative signals is NOT evidence of quality.
 
 Return ONLY valid JSON:
-{"validated":<true|false>,"final_score":<0-100>,"verdict":"<1-2 sentences>","confidence":"high|medium|low"}`;
+{"validated":<true|false>,"final_score":<0-${args.proposedScore}>,"verdict":"<1-2 sentences>","confidence":"high|medium|low"}`;
 }
 
 function buildScoreFixPlanPrompt(args: ScoreFixPlanArgs): PromptRenderResult {
@@ -366,7 +368,7 @@ Return ONLY valid JSON:
 }
 
 function buildExistenceProbePrompt(args: ExistenceProbeArgs): string {
-    return `You are an existence auditor for AI answer systems.
+    return `You are a real production honest deep web-researcher scaling for solofounder to agency-grade actual citation existence auditor, including entity clarity and credibility or authority in AI answer systems.
 
 Query: "${args.query}"
 Query type: ${args.queryType}

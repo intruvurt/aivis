@@ -1,6 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, ExternalLink, FileText, Home, Loader2, Lock, ShieldCheck } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ExternalLink,
+  FileText,
+  Home,
+  Loader2,
+  Lock,
+  ShieldCheck,
+} from 'lucide-react';
 import type { AnalysisResponse } from '@shared/types';
 
 import { API_URL } from '../config';
@@ -23,6 +32,14 @@ interface PublicAuditResponse {
   analysis_tier?: string;
   analysis_tier_display?: string;
 }
+
+type EvidenceTeaserItem = {
+  evidence_id: string;
+  status: string;
+  title: string;
+  preview_excerpt?: string;
+  trace_locked?: boolean;
+};
 
 function slugifyEntity(input: string): string {
   return String(input || '')
@@ -51,6 +68,10 @@ export default function PublicReportPage() {
   const [error, setError] = useState<string | null>(null);
   const [audit, setAudit] = useState<PublicAuditResponse | null>(null);
   const [apiSource, setApiSource] = useState<'same-origin' | 'configured-fallback' | null>(null);
+  const [leadEmail, setLeadEmail] = useState('');
+  const [leadCaptured, setLeadCaptured] = useState(false);
+  const [softGateOpen, setSoftGateOpen] = useState(false);
+  const [selectedEvidence, setSelectedEvidence] = useState<EvidenceTeaserItem | null>(null);
 
   const resolvedEntitySlug = useMemo(() => {
     if (entitySlug) return entitySlug;
@@ -66,7 +87,11 @@ export default function PublicReportPage() {
       : '/reports/public';
     if (audit) {
       let domain: string;
-      try { domain = new URL(audit.url).hostname; } catch { domain = audit.url; }
+      try {
+        domain = new URL(audit.url).hostname;
+      } catch {
+        domain = audit.url;
+      }
 
       const structuredData = {
         '@context': 'https://schema.org',
@@ -135,10 +160,9 @@ export default function PublicReportPage() {
         const tokenPath = isDirectId
           ? `/api/public/audits/id/${encodeURIComponent(shareId)}`
           : `/api/public/audits/${encodeURIComponent(shareId)}`;
-        const candidates = [
-          tokenPath,
-          `${API_URL}${tokenPath}`,
-        ].filter((value, index, arr) => arr.indexOf(value) === index);
+        const candidates = [tokenPath, `${API_URL}${tokenPath}`].filter(
+          (value, index, arr) => arr.indexOf(value) === index
+        );
 
         let lastError = 'Failed to load shared report';
         for (const endpoint of candidates) {
@@ -181,21 +205,67 @@ export default function PublicReportPage() {
   }, [shareId]);
 
   const reportResult = useMemo(() => audit?.result ?? null, [audit]);
+  const evidenceTeaser = useMemo<EvidenceTeaserItem[]>(() => {
+    const raw = (reportResult as any)?.evidence_teaser;
+    return Array.isArray(raw) ? raw : [];
+  }, [reportResult]);
   const topBlocker = useMemo(
-    () => (reportResult?.recommendations && reportResult.recommendations.length > 0 ? reportResult.recommendations[0]?.title : null),
+    () =>
+      reportResult?.recommendations && reportResult.recommendations.length > 0
+        ? reportResult.recommendations[0]?.title
+        : null,
     [reportResult]
   );
-  const competitorScorePreview = useMemo(() => Math.min(100, Math.max(0, (audit?.visibility_score || 0) + 19)), [audit?.visibility_score]);
+  const competitorScorePreview = useMemo(
+    () => Math.min(100, Math.max(0, (audit?.visibility_score || 0) + 19)),
+    [audit?.visibility_score]
+  );
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('aivis_public_evidence_lead_email');
+      if (saved && /.+@.+\..+/.test(saved)) {
+        setLeadEmail(saved);
+        setLeadCaptured(true);
+      }
+    } catch {
+      // no-op
+    }
+  }, []);
+
+  const openEvidenceTrace = (item: EvidenceTeaserItem) => {
+    setSelectedEvidence(item);
+    if (leadCaptured) return;
+    setSoftGateOpen(true);
+  };
+
+  const submitLeadGate = () => {
+    const email = leadEmail.trim().toLowerCase();
+    if (!/.+@.+\..+/.test(email)) return;
+    try {
+      window.localStorage.setItem('aivis_public_evidence_lead_email', email);
+    } catch {
+      // no-op
+    }
+    setLeadCaptured(true);
+    setSoftGateOpen(false);
+  };
 
   return (
     <div className="text-white">
       {/* Top navigation bar */}
       <nav className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2 flex items-center justify-between">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white transition-colors">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white transition-colors"
+        >
           <ArrowLeft className="w-4 h-4" />
           Back to AiVIS.biz
         </Link>
-        <Link to="/app/analyze" className="inline-flex items-center gap-1.5 rounded-lg border border-[#6A911E]/40 bg-[#6A911E]/10 px-3 py-1.5 text-xs font-semibold text-[#6A911E] hover:bg-[#6A911E]/20 transition-colors">
+        <Link
+          to="/app/analyze"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#6A911E]/40 bg-[#6A911E]/10 px-3 py-1.5 text-xs font-semibold text-[#6A911E] hover:bg-[#6A911E]/20 transition-colors"
+        >
           <Home className="w-3.5 h-3.5" />
           Run your own audit
         </Link>
@@ -206,13 +276,18 @@ export default function PublicReportPage() {
             <FileText className="w-5 h-5" />
             <p className="text-sm font-semibold uppercase tracking-wide">Public Shared Report</p>
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-indigo-400">This site is not being cited by AI</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-indigo-400">
+            This site is not being cited by AI
+          </h1>
           <p className="text-white/55 mt-2 text-sm">
             Readable content alone is not enough. AI must trust and select the source.
           </p>
           {resolvedEntitySlug && (
             <div className="mt-3">
-              <Link to={`/entity/${resolvedEntitySlug}`} className="inline-flex items-center gap-2 text-xs text-cyan-200 hover:text-cyan-100 transition-colors">
+              <Link
+                to={`/entity/${resolvedEntitySlug}`}
+                className="inline-flex items-center gap-2 text-xs text-cyan-200 hover:text-cyan-100 transition-colors"
+              >
                 <FileText className="w-3.5 h-3.5" />
                 Open canonical entity node
               </Link>
@@ -220,24 +295,36 @@ export default function PublicReportPage() {
           )}
           {audit?.analysis_tier_display && (
             <div className="mt-3 flex items-center gap-2">
-              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                audit.redacted
-                  ? 'bg-amber-500/10 border-amber-500/25 text-amber-300'
-                  : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
-              }`}>
-                {audit.redacted ? <Lock className="w-3 h-3" /> : <ShieldCheck className="w-3 h-3" />}
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+                  audit.redacted
+                    ? 'bg-amber-500/10 border-amber-500/25 text-amber-300'
+                    : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
+                }`}
+              >
+                {audit.redacted ? (
+                  <Lock className="w-3 h-3" />
+                ) : (
+                  <ShieldCheck className="w-3 h-3" />
+                )}
                 {audit.analysis_tier_display}
               </span>
               <span className="text-xs text-white/45">
-                {audit.redacted ? 'Redacted preview - some sections limited' : 'Full audit - all sections included'}
+                {audit.redacted
+                  ? 'Redacted preview - some sections limited'
+                  : 'Full audit - all sections included'}
               </span>
             </div>
           )}
           <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-4">
             <p className="text-sm leading-7 text-white/70">
-              Score: <span className="font-semibold text-white">{audit?.visibility_score ?? "-"}</span> · Verdict:{" "}
-              <span className="font-semibold text-white">Readable, not citable</span> · Top blocker:{" "}
-              <span className="font-semibold text-white">{topBlocker || "Entity clarity and trust structure"}</span>
+              Score:{' '}
+              <span className="font-semibold text-white">{audit?.visibility_score ?? '-'}</span> ·
+              Verdict: <span className="font-semibold text-white">Readable, not citable</span> · Top
+              blocker:{' '}
+              <span className="font-semibold text-white">
+                {topBlocker || 'Entity clarity and trust structure'}
+              </span>
             </p>
           </div>
         </header>
@@ -277,19 +364,28 @@ export default function PublicReportPage() {
                 </a>
               </p>
               <p>Analyzed: {new Date(audit.created_at).toLocaleString()}</p>
-              <p>Visibility Score: <span className="font-semibold text-white">{audit.visibility_score}</span></p>
+              <p>
+                Visibility Score:{' '}
+                <span className="font-semibold text-white">{audit.visibility_score}</span>
+              </p>
               {audit.redacted && (
                 <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 mt-1">
                   <div className="flex items-start gap-2">
                     <Lock className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
                     <div>
                       <p className="text-sm font-medium text-amber-300">
-                        {audit.redaction_note || 'This public snapshot is redacted for Observer tier sharing.'}
+                        {audit.redaction_note ||
+                          'This public snapshot is redacted for Observer tier sharing.'}
                       </p>
                       <p className="text-xs text-white/50 mt-1">
-                        Only 3 recommendations shown with limited detail. Upgrade to Alignment or higher for full public reports with all recommendations, implementation guidance, and evidence artifacts.
+                        Only 3 recommendations shown with limited detail. Upgrade to Alignment or
+                        higher for full public reports with all recommendations, implementation
+                        guidance, and evidence artifacts.
                       </p>
-                      <Link to="/pricing" className="inline-flex items-center gap-1 text-xs text-[#6A911E] hover:text-[#5A8018] mt-2 font-medium">
+                      <Link
+                        to="/pricing"
+                        className="inline-flex items-center gap-1 text-xs text-[#6A911E] hover:text-[#5A8018] mt-2 font-medium"
+                      >
                         View plans →
                       </Link>
                     </div>
@@ -297,7 +393,9 @@ export default function PublicReportPage() {
                 </div>
               )}
               {apiSource === 'configured-fallback' && (
-                <p className="text-xs text-amber-300/90">Report API source: configured fallback endpoint</p>
+                <p className="text-xs text-amber-300/90">
+                  Report API source: configured fallback endpoint
+                </p>
               )}
             </div>
 
@@ -309,11 +407,17 @@ export default function PublicReportPage() {
                   <p className="text-2xl font-bold text-white mt-1">{audit.visibility_score}</p>
                 </div>
                 <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-3">
-                  <p className="text-xs uppercase tracking-wide text-emerald-200">Competitor preview</p>
-                  <p className="text-2xl font-bold text-emerald-200 mt-1">{competitorScorePreview}</p>
+                  <p className="text-xs uppercase tracking-wide text-emerald-200">
+                    Competitor preview
+                  </p>
+                  <p className="text-2xl font-bold text-emerald-200 mt-1">
+                    {competitorScorePreview}
+                  </p>
                 </div>
               </div>
-              <p className="mt-3 text-sm text-white/75">You can share this report - or fix it and publish the score lift.</p>
+              <p className="mt-3 text-sm text-white/75">
+                You can share this report - or fix it and publish the score lift.
+              </p>
             </div>
 
             <PlatformProofLoopCard
@@ -324,13 +428,23 @@ export default function PublicReportPage() {
             />
 
             <div className="rounded-2xl border border-cyan-400/25 bg-cyan-500/10 p-5">
-              <h3 className="text-lg font-semibold text-white">Want to see if your site is being ignored too?</h3>
-              <p className="mt-2 text-sm text-white/75">Run your own audit in under 60 seconds and find what AI cannot verify.</p>
+              <h3 className="text-lg font-semibold text-white">
+                Want to see if your site is being ignored too?
+              </h3>
+              <p className="mt-2 text-sm text-white/75">
+                Run your own audit in under 60 seconds and find what AI cannot verify.
+              </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Link to="/app/analyze" className="inline-flex items-center gap-1 rounded-xl border border-cyan-300/30 bg-cyan-400/15 px-3 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-400/20">
+                <Link
+                  to="/app/analyze"
+                  className="inline-flex items-center gap-1 rounded-xl border border-cyan-300/30 bg-cyan-400/15 px-3 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-400/20"
+                >
                   Run your audit
                 </Link>
-                <Link to="/pricing" className="inline-flex items-center gap-1 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white/90 hover:bg-white/15">
+                <Link
+                  to="/pricing"
+                  className="inline-flex items-center gap-1 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white/90 hover:bg-white/15"
+                >
                   See why they win
                 </Link>
               </div>
@@ -345,28 +459,156 @@ export default function PublicReportPage() {
               />
             )}
 
+            {evidenceTeaser.length > 0 && (
+              <section className="rounded-2xl border border-white/10 bg-charcoal-deep p-5 space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-indigo-400">
+                      Citation Ledger Teaser
+                    </h2>
+                    <p className="mt-1 text-sm text-white/55">
+                      Evidence is free to inspect. Remediation payloads and full BRAG trace history
+                      stay behind paid workspace tiers.
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-amber-500/25 bg-amber-500/10 text-[11px] text-amber-300">
+                    <Lock className="w-3 h-3" />
+                    Remediation gated
+                  </span>
+                </div>
+
+                <div className="grid gap-3 md:grid-cols-2">
+                  {evidenceTeaser.map((item) => {
+                    const status = String(item.status || '').toLowerCase();
+                    const statusClass =
+                      status.includes('fail') || status.includes('missing')
+                        ? 'border-red-500/30 text-red-300'
+                        : status.includes('warn') ||
+                            status.includes('partial') ||
+                            status.includes('weak')
+                          ? 'border-amber-500/30 text-amber-300'
+                          : 'border-emerald-500/30 text-emerald-300';
+
+                    return (
+                      <button
+                        key={item.evidence_id}
+                        onClick={() => openEvidenceTrace(item)}
+                        className="text-left rounded-xl border border-white/10 bg-black/20 p-4 hover:border-white/20 transition-colors"
+                        type="button"
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <span
+                            className={`px-2 py-0.5 rounded-full border text-[11px] uppercase tracking-wide ${statusClass}`}
+                          >
+                            {status || 'signal'}
+                          </span>
+                          <span className="text-[10px] text-white/40 font-mono">
+                            {item.evidence_id}
+                          </span>
+                        </div>
+                        <p className="text-sm text-white/85 font-medium">{item.title}</p>
+                        <p className="mt-2 text-xs text-white/45 line-clamp-2">
+                          {item.preview_excerpt || 'Trace context available after email unlock.'}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {selectedEvidence && leadCaptured && (
+                  <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-4">
+                    <p className="text-xs uppercase tracking-wide text-cyan-200/80">
+                      Trace context unlocked
+                    </p>
+                    <p className="mt-1 text-sm text-white/85 font-medium">
+                      {selectedEvidence.title}
+                    </p>
+                    <p className="mt-2 text-xs text-white/60">
+                      {selectedEvidence.preview_excerpt ||
+                        'No excerpt available on public snapshots.'}
+                    </p>
+                    <p className="mt-3 text-xs text-white/50">
+                      Upgrade to Alignment to generate JSON-LD remediation payloads tied to this
+                      BRAG-linked evidence and track citation velocity over time.
+                    </p>
+                    <Link
+                      to="/pricing"
+                      className="inline-flex mt-3 items-center gap-1 text-xs text-cyan-200 hover:text-cyan-100"
+                    >
+                      Unlock remediation context →
+                    </Link>
+                  </div>
+                )}
+              </section>
+            )}
+
             <AuditReportCard result={reportResult} hideHero hideGrades />
 
-            {Array.isArray(reportResult.recommendations) && reportResult.recommendations.length > 0 && (
-              <div className="space-y-3">
-                <h2 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-indigo-400">Recommended Fixes</h2>
-                <RecommendationList recommendations={reportResult.recommendations} />
-              </div>
-            )}
+            {Array.isArray(reportResult.recommendations) &&
+              reportResult.recommendations.length > 0 && (
+                <div className="space-y-3">
+                  <h2 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-indigo-400">
+                    Recommended Fixes
+                  </h2>
+                  <RecommendationList recommendations={reportResult.recommendations} />
+                </div>
+              )}
 
             <AuditReportCard result={reportResult} hideHero hideHighlights />
           </>
         )}
 
         <div className="pt-3 flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white transition-colors">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white transition-colors"
+          >
             <ArrowLeft className="w-4 h-4" />
             Back to AiVIS.biz
           </Link>
-          <Link to="/app/analyze" className="inline-flex items-center gap-1.5 rounded-lg border border-[#6A911E]/40 bg-[#6A911E]/10 px-3 py-1.5 text-xs font-semibold text-[#6A911E] hover:bg-[#6A911E]/20 transition-colors">
+          <Link
+            to="/app/analyze"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#6A911E]/40 bg-[#6A911E]/10 px-3 py-1.5 text-xs font-semibold text-[#6A911E] hover:bg-[#6A911E]/20 transition-colors"
+          >
             Run your own audit →
           </Link>
         </div>
+
+        {softGateOpen && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="w-full max-w-md rounded-2xl border border-white/15 bg-charcoal-deep p-5">
+              <h3 className="text-lg font-semibold text-white">Unlock BRAG Trace Context</h3>
+              <p className="mt-2 text-sm text-white/60">
+                Enter your email to inspect deeper evidence context. Fixpack payloads remain gated
+                to paid tiers.
+              </p>
+              <input
+                type="email"
+                value={leadEmail}
+                onChange={(e) => setLeadEmail(e.target.value)}
+                placeholder="you@company.com"
+                className="mt-4 w-full rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/35"
+              />
+              <div className="mt-4 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSoftGateOpen(false)}
+                  className="rounded-lg border border-white/15 px-3 py-2 text-xs text-white/70 hover:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={submitLeadGate}
+                  disabled={!/.+@.+\..+/.test(leadEmail.trim())}
+                  className="rounded-lg bg-gradient-to-r from-cyan-500/80 to-blue-500/80 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"
+                >
+                  Continue
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

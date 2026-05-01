@@ -341,7 +341,7 @@ const PRICING_FAQ_ITEMS = [
   {
     question: 'What is the difference between Observer, Starter, Alignment, and Signal?',
     answer:
-      'Observer provides baseline scoring and findings. Starter adds implementation-ready recommendations, PDF export, and share links. Alignment adds multi-model validation, competitor context, and citation behavior testing. Signal adds API access, automation hooks, advanced entity tracing, and team-scale operations.',
+      'Observer provides baseline scoring and a 3-scan/month probe. Starter ($15/mo) adds full evidence traces, exports, shareable reports, and manual remediation playbooks. Alignment ($49/mo) adds API access, scheduled rescans, competitor tracking, mention digests, and automated Fixpack payload generation. Signal ($149/mo) adds triple-model verification (3-AI consensus), alert integrations, automation webhooks, and batch remediation. Score Fix ($299/mo) adds continuous 6-hour ledger repair loops and automated GitHub PRs.',
   },
   {
     question: 'How are pricing and limits enforced?',
@@ -356,7 +356,7 @@ const PRICING_FAQ_ITEMS = [
   {
     question: 'How does Score Fix billing work?',
     answer:
-      'Score Fix is a $299/mo subscription that includes 250 monthly repair credits, always-on ledger monitoring, citation decay detection, and automated GitHub PR remediation. Credits reset each billing cycle. Annual billing is available at a discount.',
+      'Score Fix is a $299/month recurring subscription — not a one-time purchase. It includes 250 repair credits per month (resetting each billing cycle), always-on ledger monitoring, citation decay detection, and automated GitHub PR remediation. Annual billing reduces the effective monthly rate. Unused credits do not roll over.',
   },
   {
     question: 'How does annual billing work?',
@@ -1077,7 +1077,7 @@ export default function PricingPage() {
             availability: 'https://schema.org/InStock',
             priceValidUntil: rollingPriceValidUntil,
             description:
-              'Implementation-ready recommendations, exports, and shareable reporting for growing teams.',
+              'Manual remediation playbooks, exports, and shareable reporting for growing teams.',
           },
           {
             '@type': 'Offer',
@@ -1721,7 +1721,9 @@ export default function PricingPage() {
                 className="flex items-center gap-2 text-sm text-white/75 hover:text-white transition-colors"
               >
                 <Check className="w-4 h-4 text-white/80" />
-                <span className="underline underline-offset-2 decoration-white/25">{feature.label}</span>
+                <span className="underline underline-offset-2 decoration-white/25">
+                  {feature.label}
+                </span>
               </Link>
             ))}
           </div>

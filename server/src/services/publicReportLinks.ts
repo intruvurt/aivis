@@ -34,6 +34,11 @@ function slugify(input: string): string {
     .slice(0, 96);
 }
 
+function buildQuarterSlug(date = new Date()): string {
+  const quarter = Math.floor(date.getMonth() / 3) + 1;
+  return `q${quarter}-${date.getFullYear()}`;
+}
+
 function extractDomainSlug(targetUrl: string): string {
   try {
     const parsed = new URL(/^https?:\/\//i.test(targetUrl) ? targetUrl : `https://${targetUrl}`);
@@ -206,7 +211,7 @@ export async function createOrRefreshPublicReportLink(args: {
 
   const shareLinkExpirationDays = 0; // permanent
 
-  const sharePath = `/s/observe/${slug}?node=${encodeURIComponent(slug)}&depth=2&view=ledger&ts=latest`;
+    const sharePath = `/audits/${slug}/visibility-audit/${buildQuarterSlug()}`;
   return {
     token,
     slug,

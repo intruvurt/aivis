@@ -39,6 +39,7 @@ import {
 import { Link } from 'react-router-dom';
 import type { AnalysisResponse, CitationDivergenceSignal } from '@shared/types';
 import { getScoreBand } from '../utils/scoreUtils';
+import { apiFetch } from '../utils/api';
 
 const MotionLink = motion(Link);
 
@@ -81,6 +82,39 @@ type VisibilityDiagnosisModel = {
     strategyLines: string[];
   };
 };
+
+function getCurrentQuarterSlug(date = new Date()): string {
+  const quarter = Math.floor(date.getMonth() / 3) + 1;
+  return `q${quarter}-${date.getFullYear()}`;
+}
+
+function extractShareSlugFromPath(pathOrUrl: string): string {
+  if (!pathOrUrl) return '';
+  const value = String(pathOrUrl).trim();
+  if (!value) return '';
+
+  const parsePath = (pathname: string): string => {
+    const parts = pathname.split('/').filter(Boolean);
+    if (parts.length === 0) return '';
+    if (parts[0] === 'audits') return parts[1] || '';
+    if (parts[0] === 's' && parts[1] === 'observe') return parts[2] || '';
+    return parts[parts.length - 1] || '';
+  };
+
+  try {
+    if (/^https?:\/\//i.test(value)) {
+      return parsePath(new URL(value).pathname);
+    }
+    return parsePath(value.startsWith('/') ? value : `/${value}`);
+  } catch {
+    return '';
+  }
+}
+
+function buildVanityShareUrl(origin: string, slug: string): string {
+  const safeOrigin = origin.replace(/\/$/, '');
+  return `${safeOrigin}/audits/${encodeURIComponent(slug)}/visibility-audit/${encodeURIComponent(getCurrentQuarterSlug())}`;
+}
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -1546,9 +1580,37 @@ export default function ScanResultScreen({
   // Share handler — copy audit link or current page URL
   const handleShare = async () => {
     const resolvedId = auditId || result.audit_id;
-    const shareUrl = resolvedId
-      ? `${window.location.origin}/audits/${resolvedId}`
-      : window.location.href;
+    let shareUrl = window.location.href;
+
+    if (resolvedId && result.url) {
+      try {
+        const response = await apiFetch('/api/audits/share-link', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: result.url,
+            analyzedAt: analyzedAt || result.analyzed_at,
+            auditId: resolvedId,
+          }),
+        });
+
+        if (response.ok) {
+          const payload = await response.json().catch(() => null);
+          const raw = String(payload?.share_path || payload?.public_url || '').trim();
+          if (raw) {
+            const normalized = /^https?:\/\//i.test(raw)
+              ? raw
+              : `${window.location.origin}${raw.startsWith('/') ? raw : `/${raw}`}`;
+            const slug = extractShareSlugFromPath(normalized);
+            if (slug) {
+              shareUrl = buildVanityShareUrl(window.location.origin, slug);
+            }
+          }
+        }
+      } catch {
+        // fallback to UUID-style link if share-link generation fails
+      }
+    }
     let ok = false;
     if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
       try {

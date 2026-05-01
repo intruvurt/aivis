@@ -232,7 +232,7 @@ async function postJson(target: string, payload: Record<string, any>) {
 }
 
 function buildAiVisibilityShareMessage(url: string, score: number): string {
-  return `AiVIS.biz audited "${url}" and returned a "${score}/100" AI Visibility score.\nSee how ChatGPT and Perplexity likely interpret the site, what they may miss, and where the biggest visibility gaps are:`;
+  return `Forensic AI visibility scan complete for ${url}.\nScore: ${score}/100. We mapped model-level interpretation gaps, citation blockers, and the active correction path (BRAG evidence + fixpack).`;
 }
 
 async function deliverWebhookTarget(args: {

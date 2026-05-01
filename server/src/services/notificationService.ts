@@ -27,6 +27,7 @@ const EVENT_CATEGORY_MAP: Record<string, NotificationCategory> = {
   auto_score_fix_rescan_completed: 'scan_results',
   auto_score_fix_rescan_failed: 'scan_results',
   auto_score_fix_rescan_scheduled: 'scan_results',
+  citation_loss: 'scan_results',
   deploy_verification_completed: 'scan_results',
   deploy_verification_failed: 'scan_results',
   agent_task_completed: 'scan_results',

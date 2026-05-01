@@ -5,10 +5,12 @@ import {
   AlertTriangle,
   Bot,
   CheckCircle2,
+  Download,
   FileCode2,
   Gauge,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   Wrench,
 } from 'lucide-react';
 import apiFetch from '../utils/api';
@@ -87,11 +89,29 @@ type Monitoring = {
 type WorkbenchData = {
   generated_at: string;
   focus_domain: string | null;
+  alert_thresholds: {
+    min_impressions_30d: number;
+    max_ai_citation_rate_30d: number;
+    min_lost_visibility_estimate: number;
+  };
   consensus_fixpack: ConsensusFixItem[];
   crawl_proof: CrawlProof;
   inference_vs_training: InferenceVsTraining;
   gsc_to_aio: GscToAio;
+  lost_revenue_alert: {
+    triggered: boolean;
+    severity: 'none' | 'watch' | 'critical';
+    reason: string;
+  };
   monitoring_24x7: Monitoring;
+};
+
+const THRESHOLD_STORAGE_KEY = 'aivis.forensic.thresholds.v1';
+
+type AlertThresholdState = {
+  min_impressions_30d: number;
+  max_ai_citation_rate_30d: number;
+  min_lost_visibility_estimate: number;
 };
 
 function Pill({
@@ -117,12 +137,6 @@ function Pill({
   );
 }
 
-function scoreToTone(value: number): 'ok' | 'warn' | 'accent' {
-  if (value >= 70) return 'ok';
-  if (value >= 35) return 'accent';
-  return 'warn';
-}
-
 export default function ForensicWorkbenchPage() {
   const user = useAuthStore((s) => s.user);
   const rawTier = (user as any)?.tier ?? 'observer';
@@ -133,6 +147,32 @@ export default function ForensicWorkbenchPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<WorkbenchData | null>(null);
+  const [thresholds, setThresholds] = useState<AlertThresholdState>({
+    min_impressions_30d: 1000,
+    max_ai_citation_rate_30d: 5,
+    min_lost_visibility_estimate: 20,
+  });
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(THRESHOLD_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as Partial<AlertThresholdState>;
+      setThresholds((prev) => ({
+        min_impressions_30d: Number.isFinite(Number(parsed.min_impressions_30d))
+          ? Math.max(0, Math.round(Number(parsed.min_impressions_30d)))
+          : prev.min_impressions_30d,
+        max_ai_citation_rate_30d: Number.isFinite(Number(parsed.max_ai_citation_rate_30d))
+          ? Math.max(0, Math.min(100, Number(parsed.max_ai_citation_rate_30d)))
+          : prev.max_ai_citation_rate_30d,
+        min_lost_visibility_estimate: Number.isFinite(Number(parsed.min_lost_visibility_estimate))
+          ? Math.max(0, Math.round(Number(parsed.min_lost_visibility_estimate)))
+          : prev.min_lost_visibility_estimate,
+      }));
+    } catch {
+      // ignore localStorage parsing failures
+    }
+  }, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -141,16 +181,49 @@ export default function ForensicWorkbenchPage() {
       const query = new URLSearchParams();
       if (url.trim()) query.set('url', url.trim());
       query.set('days', '30');
+      query.set('min_impressions_30d', String(thresholds.min_impressions_30d));
+      query.set('max_ai_citation_rate_30d', String(thresholds.max_ai_citation_rate_30d));
+      query.set('min_lost_visibility_estimate', String(thresholds.min_lost_visibility_estimate));
       const res = await apiFetch(`/api/workbench/overview?${query.toString()}`);
       const body = await res.json();
       if (!body?.success) throw new Error(body?.error || 'Failed to load forensic workbench data');
       setData(body.data as WorkbenchData);
+      try {
+        localStorage.setItem(THRESHOLD_STORAGE_KEY, JSON.stringify(thresholds));
+      } catch {
+        // no-op
+      }
     } catch (err: any) {
       setError(err?.message || 'Failed to load forensic workbench data');
     } finally {
       setLoading(false);
     }
-  }, [url]);
+  }, [thresholds, url]);
+
+  const exportJson = useCallback(() => {
+    if (!data) return;
+    const payload = {
+      exported_at: new Date().toISOString(),
+      report_type: 'forensic_workbench_overview',
+      thresholds,
+      data,
+    };
+
+    const fileName = `forensic-workbench-${(data.focus_domain || 'all').replace(/[^a-z0-9.-]/gi, '_')}-${new Date()
+      .toISOString()
+      .slice(0, 19)
+      .replace(/[:T]/g, '-')}.json`;
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const href = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = href;
+    anchor.download = fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(href);
+  }, [data, thresholds]);
 
   useEffect(() => {
     if (!hasAccess) {
@@ -208,6 +281,15 @@ export default function ForensicWorkbenchPage() {
                 className="bg-transparent outline-none placeholder:text-slate-500 w-44"
               />
             </div>
+            <button
+              type="button"
+              onClick={exportJson}
+              disabled={!data}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-800/60 px-3 py-2 text-xs text-slate-200 hover:bg-slate-700/60 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export JSON
+            </button>
             <button
               type="button"
               onClick={() => void loadData()}
@@ -527,12 +609,96 @@ export default function ForensicWorkbenchPage() {
                   text={data.gsc_to_aio.disconnected ? 'Disconnect detected' : 'Connected'}
                   tone={disconnectSeverity as 'warn' | 'ok' | 'accent'}
                 />
+                <Pill
+                  text={
+                    data.lost_revenue_alert.triggered
+                      ? `Revenue Alert: ${data.lost_revenue_alert.severity}`
+                      : 'Revenue Alert: clear'
+                  }
+                  tone={
+                    data.lost_revenue_alert.severity === 'critical'
+                      ? 'warn'
+                      : data.lost_revenue_alert.severity === 'watch'
+                        ? 'accent'
+                        : 'ok'
+                  }
+                />
                 {data.gsc_to_aio.property_id && (
                   <Pill text={`Property: ${data.gsc_to_aio.property_id.slice(0, 8)}...`} />
                 )}
               </div>
 
               <p className="mt-3 text-xs text-slate-300">{data.gsc_to_aio.note}</p>
+              <p className="mt-1 text-xs text-slate-400">{data.lost_revenue_alert.reason}</p>
+
+              <div className="mt-3 rounded-lg border border-slate-700 bg-slate-900/70 p-3">
+                <div className="flex items-center gap-2 text-xs text-slate-300">
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  Alert Thresholds (auto-notification)
+                </div>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  <label className="text-[11px] text-slate-500">
+                    Min impressions
+                    <input
+                      type="number"
+                      min={0}
+                      value={thresholds.min_impressions_30d}
+                      onChange={(e) =>
+                        setThresholds((prev) => ({
+                          ...prev,
+                          min_impressions_30d: Math.max(0, Number(e.target.value || 0)),
+                        }))
+                      }
+                      className="mt-1 w-full rounded-md border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-white outline-none"
+                    />
+                  </label>
+                  <label className="text-[11px] text-slate-500">
+                    Max AI citation %
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      step="0.1"
+                      value={thresholds.max_ai_citation_rate_30d}
+                      onChange={(e) =>
+                        setThresholds((prev) => ({
+                          ...prev,
+                          max_ai_citation_rate_30d: Math.max(
+                            0,
+                            Math.min(100, Number(e.target.value || 0))
+                          ),
+                        }))
+                      }
+                      className="mt-1 w-full rounded-md border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-white outline-none"
+                    />
+                  </label>
+                  <label className="text-[11px] text-slate-500">
+                    Min lost visibility
+                    <input
+                      type="number"
+                      min={0}
+                      value={thresholds.min_lost_visibility_estimate}
+                      onChange={(e) =>
+                        setThresholds((prev) => ({
+                          ...prev,
+                          min_lost_visibility_estimate: Math.max(0, Number(e.target.value || 0)),
+                        }))
+                      }
+                      className="mt-1 w-full rounded-md border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-white outline-none"
+                    />
+                  </label>
+                </div>
+                <div className="mt-2 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => void loadData()}
+                    className="rounded-md border border-blue-500/40 bg-blue-500/10 px-2.5 py-1 text-[11px] text-blue-200 hover:bg-blue-500/20"
+                  >
+                    Apply thresholds
+                  </button>
+                </div>
+              </div>
+
               {data.gsc_to_aio.disconnected && (
                 <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200 flex gap-2">
                   <AlertTriangle className="h-4 w-4 shrink-0" />

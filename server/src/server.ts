@@ -1163,6 +1163,30 @@ function buildPublicSharedResult(
   }
 
   const safeResult = result && typeof result === "object" ? result : {};
+  const evidenceTeaser = (() => {
+    const manifest = (safeResult as any).evidence_manifest;
+    if (!manifest || typeof manifest !== "object") return [] as Array<any>;
+
+    return Object.entries(manifest as Record<string, unknown>)
+      .slice(0, 10)
+      .map(([id, raw]) => {
+        const source = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
+        const status = String(source?.status || source?.severity || "unknown").toLowerCase();
+        const title = String(
+          source?.title || source?.label || source?.signal || source?.name || id,
+        ).slice(0, 180);
+        const excerpt = String(
+          source?.raw_excerpt || source?.excerpt || source?.detail || source?.evidence || "",
+        ).slice(0, 220);
+        return {
+          evidence_id: id,
+          status,
+          title,
+          preview_excerpt: excerpt,
+          trace_locked: true,
+        };
+      });
+  })();
   const recommendations = Array.isArray(safeResult.recommendations)
     ? safeResult.recommendations
     : [];
@@ -1182,6 +1206,7 @@ function buildPublicSharedResult(
   const redacted = {
     ...safeResult,
     recommendations: redactedRecommendations,
+    evidence_teaser: evidenceTeaser,
     text_summary: observerTextSummary,
     evidence_manifest: undefined,
     keyword_intelligence: undefined,
@@ -9981,7 +10006,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
         error: "Audit history is not enabled for your current plan.",
         code: "FEATURE_LOCKED",
         feature: "reportHistory",
-        requiredTier: "alignment",
+        requiredTier: "starter",
       });
     }
 
@@ -10085,7 +10110,7 @@ app.get(
           error: "Audit history is not enabled for your current plan.",
           code: "FEATURE_LOCKED",
           feature: "reportHistory",
-          requiredTier: "alignment",
+          requiredTier: "starter",
         });
       }
 
@@ -10138,7 +10163,7 @@ app.get(
           error: "Audit history is not enabled for your current plan.",
           code: "FEATURE_LOCKED",
           feature: "reportHistory",
-          requiredTier: "alignment",
+          requiredTier: "starter",
         });
       }
 
@@ -10177,7 +10202,7 @@ app.delete(
           error: "Audit history is not enabled for your current plan.",
           code: "FEATURE_LOCKED",
           feature: "reportHistory",
-          requiredTier: "alignment",
+          requiredTier: "starter",
         });
       }
 
@@ -13461,11 +13486,12 @@ For each recommendation:
         tripleCheckResult.enabled &&
         typeof tripleCheckResult.ai2_adjustment === "number"
       ) {
-        // Keep peer-critique influence narrow to avoid volatility across reruns.
-        // We still allow positive nudges, but strong negative swings are capped.
+        // AI2 peer critique can only LOWER the evidence-anchored score, never inflate it.
+        // The LLM must not generate the score — it may only identify missing evidence that
+        // warrants a penalty. Positive nudges are forbidden per the no-sycophancy invariant.
         const boundedAi2Adjustment = Math.max(
-          -6,
-          Math.min(8, tripleCheckResult.ai2_adjustment),
+          -8,
+          Math.min(0, tripleCheckResult.ai2_adjustment),
         );
         tripleCheckScoreDelta = boundedAi2Adjustment;
       }
@@ -13479,11 +13505,12 @@ For each recommendation:
         evidenceAnchoredScore + tripleCheckScoreDelta,
       );
 
-      // Guardrail: on premium triple-check tiers, keep final score tightly anchored to evidence-derived
-      // category grades so AI2/AI3 cannot create large downward volatility between reruns.
+      // Guardrail: AI models may only reduce the evidence-anchored score, never inflate it.
+      // The evidence-anchored score is the ceiling. AI2/AI3 can only detect missing evidence
+      // that lowers the score — never apply optimism or positive overrides.
       if (tripleCheckResult.enabled && isTripleCheck) {
-        const minAllowed = clampScore(evidenceAnchoredScore - 2);
-        const maxAllowed = clampScore(evidenceAnchoredScore + 4);
+        const minAllowed = clampScore(evidenceAnchoredScore - 8);
+        const maxAllowed = evidenceAnchoredScore; // AI cannot inflate beyond evidence-derived score
         finalVisibilityScore = Math.max(
           minAllowed,
           Math.min(maxAllowed, finalVisibilityScore),

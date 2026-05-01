@@ -34,7 +34,11 @@ const AI_PLATFORMS = [
   { name: 'ChatGPT', color: 'ui-accent-text-strong', desc: 'Answer engine source under test' },
   { name: 'Perplexity', color: 'text-cyan-400', desc: 'Search-grounded answer source under test' },
   { name: 'Claude', color: 'text-violet-400', desc: 'Long-form answer source under test' },
-  { name: 'Google AI', color: 'ui-accent-text-strong', desc: 'AI Overview and Gemini source under test' },
+  {
+    name: 'Google AI',
+    color: 'ui-accent-text-strong',
+    desc: 'AI Overview and Gemini source under test',
+  },
 ];
 
 const PRESENCE_SIGNALS = [
@@ -116,7 +120,7 @@ const WORKFLOW_STEPS = [
 
 const TIER_PATH = [
   {
-    tier: 'Alignment',
+    tier: 'Starter',
     title: 'Diagnostic baseline',
     detail:
       'Measure where citation-state fails and where competitor displacement is currently winning the answer surface.',
@@ -154,7 +158,7 @@ const ANSWER_PRESENCE_FAQ = [
   {
     question: 'What tier do I need for Answer Presence?',
     answer:
-      'Answer Presence starts at Alignment for diagnostic coverage. Signal adds deeper validation, and Score Fix executes remediation tied to evidence from failed citation states.',
+      'Answer Presence starts at Starter for diagnostic coverage. Alignment adds scheduling and multi-scan history. Signal adds triple-model validation, and Score Fix executes remediation tied to evidence from failed citation states.',
   },
   {
     question: 'How do I improve my answer presence?',
@@ -191,7 +195,7 @@ export default function AnswerPresencePage() {
   }, [isAuthenticated, navigate]);
 
   const userTier = (user?.tier as any) || 'observer';
-  const hasAccess = meetsMinimumTier(userTier, 'alignment');
+  const hasAccess = meetsMinimumTier(userTier, 'starter');
 
   const pageTitleClass = isLightTheme ? 'text-slate-900' : 'text-white';
   const bodyTextClass = isLightTheme ? 'text-slate-600' : 'text-white/50';
@@ -237,7 +241,7 @@ export default function AnswerPresencePage() {
           <UpgradeWall
             feature="Answer Presence Engine"
             description="Unlock evidence-linked citation diagnostics and remediation pathways."
-            requiredTier="alignment"
+            requiredTier="starter"
           />
 
           {/* AI Platforms */}
@@ -311,6 +315,7 @@ export default function AnswerPresencePage() {
   }
 
   /* ── Main page for Alignment+ ── */
+  /* ── Main page for Starter+ ── */
   return (
     <div
       className={`answer-presence-page space-y-6 ${isLightTheme ? 'answer-presence-page--light' : ''}`}
@@ -320,7 +325,7 @@ export default function AnswerPresencePage() {
         <div className="flex items-center gap-3 mb-2">
           <h1 className={`text-xl font-semibold ${pageTitleClass}`}>Answer Presence Engine</h1>
           <span className="ml-auto px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/25 text-cyan-300 text-[10px] font-bold uppercase tracking-widest">
-            Alignment+
+            Starter+
           </span>
         </div>
         <p className={`text-sm mb-8 max-w-2xl ${bodyTextClass}`}>

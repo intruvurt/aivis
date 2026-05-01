@@ -22,6 +22,10 @@ import { getVisibilityEventsForEntity } from '../services/visibilityEventLedger.
 import { getContentPagesForEntity } from '../services/contentExpansionEngine.js';
 import { runGraphFeedbackLoop, isFeedbackLoopActive } from '../services/graphFeedbackLoop.js';
 import { sanitizePromptInput } from '../utils/sanitize.js';
+import {
+  getConflictsForScan,
+  getSubjectResolution,
+} from '../services/knowledgeGraphRepository.js';
 
 const router = Router();
 
@@ -279,6 +283,74 @@ router.post(
       const msg = err instanceof Error ? err.message : 'Feedback loop failed';
       console.error('[graphRoutes] POST feedback failed:', msg);
       res.status(500).json({ error: 'Feedback loop failed' });
+    }
+  },
+);
+
+/**
+ * GET /api/graph/conflicts/:scanId
+ *
+ * Returns claims from a scan whose confidence falls below the conflict floor (0.5).
+ * Ordered by confidence ASC so the weakest signals appear first.
+ * Useful for manual triage and fix-plan targeting.
+ */
+router.get(
+  '/conflicts/:scanId',
+  authRequired,
+  async (req: Request, res: Response): Promise<void> => {
+    const { scanId } = req.params as { scanId: string };
+
+    if (!scanId || typeof scanId !== 'string' || scanId.length > 100) {
+      res.status(400).json({ error: 'Invalid scanId' });
+      return;
+    }
+
+    try {
+      const conflicts = await getConflictsForScan(scanId);
+      res.json({ scanId, conflicts, count: conflicts.length });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Conflict fetch failed';
+      console.error('[graphRoutes] GET conflicts failed:', msg);
+      res.status(500).json({ error: 'Failed to fetch conflicts' });
+    }
+  },
+);
+
+/**
+ * GET /api/graph/subject-resolution/:subjectId
+ *
+ * Returns the full resolution state for a subject + predicate pair.
+ * Required query param: ?predicate=<predicate>
+ *
+ * Returns 404 when no cluster exists for the given key.
+ */
+router.get(
+  '/subject-resolution/:subjectId',
+  authRequired,
+  async (req: Request, res: Response): Promise<void> => {
+    const { subjectId } = req.params as { subjectId: string };
+    const predicate = sanitizePromptInput(String(req.query.predicate || '')).slice(0, 200);
+
+    if (!subjectId || typeof subjectId !== 'string' || subjectId.length > 100) {
+      res.status(400).json({ error: 'Invalid subjectId' });
+      return;
+    }
+    if (!predicate) {
+      res.status(400).json({ error: 'predicate query parameter is required' });
+      return;
+    }
+
+    try {
+      const resolution = await getSubjectResolution(subjectId, predicate);
+      if (!resolution) {
+        res.status(404).json({ error: 'No cluster found for subject + predicate' });
+        return;
+      }
+      res.json(resolution);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Resolution fetch failed';
+      console.error('[graphRoutes] GET subject-resolution failed:', msg);
+      res.status(500).json({ error: 'Failed to fetch subject resolution' });
     }
   },
 );

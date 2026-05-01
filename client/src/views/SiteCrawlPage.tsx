@@ -321,7 +321,7 @@ export default function SiteCrawlPage() {
                     placeholder="example.com"
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
-                    className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white placeholder-white/30 focus:border-amber-500/50 focus:outline-none focus:ring-1 focus:ring-amber-500/30"
+                    className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white placeholder-white/30 focus:border-[color:var(--accent-border-strong)] focus:outline-none focus:ring-1 focus:ring-[color:var(--accent-border-soft)]"
                   />
                 </div>
 
@@ -342,7 +342,7 @@ export default function SiteCrawlPage() {
                           Math.min(limits.pagesPerScan, Math.max(1, Number(e.target.value) || 1))
                         )
                       }
-                      className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-amber-500/50 focus:outline-none focus:ring-1 focus:ring-amber-500/30"
+                      className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-[color:var(--accent-border-strong)] focus:outline-none focus:ring-1 focus:ring-[color:var(--accent-border-soft)]"
                     />
                   </div>
                   <div>
@@ -358,7 +358,7 @@ export default function SiteCrawlPage() {
                       onChange={(e) =>
                         setMaxDepth(Math.min(4, Math.max(1, Number(e.target.value) || 1)))
                       }
-                      className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-amber-500/50 focus:outline-none focus:ring-1 focus:ring-amber-500/30"
+                      className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-[color:var(--accent-border-strong)] focus:outline-none focus:ring-1 focus:ring-[color:var(--accent-border-soft)]"
                     />
                   </div>
                 </div>
@@ -368,7 +368,7 @@ export default function SiteCrawlPage() {
                 <button
                   type="submit"
                   disabled={loading || !url.trim()}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   {loading ? (
                     <>

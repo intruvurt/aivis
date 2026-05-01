@@ -269,7 +269,7 @@ export default function CitationsPage() {
           </p>
         </div>
         <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] uppercase tracking-wide text-slate-400">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+          <span className="h-1.5 w-1.5 rounded-full ui-accent-bg-bar" />
           {userTier}
         </span>
       </div>

@@ -89,8 +89,8 @@ const VOLUME_CONFIG = {
 };
 
 const COMPETITION_CONFIG = {
-  low: { label: 'Low', dot: 'bg-amber-400' },
-  medium: { label: 'Medium', dot: 'bg-amber-400' },
+  low: { label: 'Low', dot: 'ui-accent-bg-bar' },
+  medium: { label: 'Medium', dot: 'ui-accent-bg-bar' },
   high: { label: 'High', dot: 'bg-rose-400' },
 };
 
@@ -101,7 +101,7 @@ function TrendIcon({ trend }: { trend: KeywordIntelligence['trend'] }) {
 }
 
 function OpportunityBar({ score }: { score: number }) {
-  const color = score >= 70 ? 'bg-amber-400' : score >= 40 ? 'bg-amber-400' : 'bg-rose-400';
+  const color = score >= 70 ? 'ui-accent-bg-bar' : score >= 40 ? 'ui-accent-bg-bar' : 'bg-rose-400';
   return (
     <div className="flex items-center gap-2 w-full min-w-[100px]">
       <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
@@ -612,7 +612,7 @@ export default function KeywordsPage() {
             </p>
             <button
               onClick={() => navigate('/app/analyze')}
-              className="px-6 py-2.5 ui-accent-bg-soft border ui-accent-border-soft hover:ui-accent-bg-strong ui-accent-text-strong rounded-lg text-sm font-medium transition-colors"
+              className="px-6 py-2.5 ui-accent-bg-soft border ui-accent-border-soft hover:bg-[color:var(--accent-bg-strong)] ui-accent-text-strong rounded-lg text-sm font-medium transition-colors"
               type="button"
             >
               Analyze a Website
@@ -650,7 +650,7 @@ export default function KeywordsPage() {
                             }}
                             className={`w-full text-left px-4 py-2.5 text-sm hover:bg-white/8 transition-colors flex items-center justify-between gap-3 ${
                               host === selectedHost
-                                ? 'ui-accent-text bg-amber-500/8'
+                                ? 'ui-accent-text ui-accent-bg-subtle'
                                 : 'text-white/80'
                             }`}
                             type="button"
@@ -666,7 +666,7 @@ export default function KeywordsPage() {
                   )}
                 </div>
                 {newKeywordCount > 0 && hostData && hostData.auditCount > 1 && (
-                  <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/12 border ui-accent-border-soft text-xs ui-accent-text">
+                  <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full ui-accent-bg-soft border ui-accent-border-soft text-xs ui-accent-text">
                     <Sparkles className="w-3.5 h-3.5" />
                     {newKeywordCount} new signals since last audit
                   </span>
@@ -761,7 +761,7 @@ export default function KeywordsPage() {
                     <button
                       onClick={enrichKeywords}
                       disabled={isEnriching || !keywords.length}
-                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl ui-accent-bg-soft border ui-accent-border-soft hover:ui-accent-bg-strong ui-accent-text text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl ui-accent-bg-soft border ui-accent-border-soft hover:bg-[color:var(--accent-bg-strong)] ui-accent-text text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       type="button"
                     >
                       {isEnriching ? (
@@ -1097,14 +1097,14 @@ export default function KeywordsPage() {
                                     <div className="space-y-2 pl-5">
                                       {enrichData.related_queries.length > 0 && (
                                         <div>
-                                          <p className="text-[10px] uppercase tracking-wide ui-accent-text-strong/70 mb-1">
+                                          <p className="text-[10px] uppercase tracking-wide ui-accent-text-strong mb-1">
                                             Real multi-word searches people use
                                           </p>
                                           <div className="flex flex-wrap gap-1.5">
                                             {enrichData.related_queries.map((q) => (
                                               <span
                                                 key={q}
-                                                className="px-2 py-0.5 rounded-full border ui-accent-border-soft bg-amber-500/8 text-xs ui-accent-text-soft"
+                                                className="px-2 py-0.5 rounded-full border ui-accent-border-soft ui-accent-bg-subtle text-xs ui-accent-text-soft"
                                               >
                                                 {q}
                                               </span>
@@ -1160,11 +1160,11 @@ export default function KeywordsPage() {
                 {/* Legend */}
                 <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/60 px-1">
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-amber-400" />
+                    <span className="w-2 h-2 rounded-full ui-accent-bg-bar" />
                     Low competition
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-amber-400" />
+                    <span className="w-2 h-2 rounded-full ui-accent-bg-bar" />
                     Medium competition
                   </span>
                   <span className="flex items-center gap-1.5">

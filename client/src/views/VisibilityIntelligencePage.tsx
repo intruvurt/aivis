@@ -273,7 +273,7 @@ export default function VisibilityIntelligencePage() {
       className={`visibility-intelligence-page space-y-6 ${isLightTheme ? 'visibility-intelligence-page--light' : ''}`}
     >
       <section className="rounded-3xl border ui-accent-border-soft bg-[radial-gradient(120%_120%_at_50%_0%,rgba(16,185,129,0.18),rgba(5,8,14,0.95))] p-6 sm:p-8">
-        <p className="text-[11px] uppercase tracking-[0.22em] ui-accent-text-soft/80">
+        <p className="text-[11px] uppercase tracking-[0.22em] ui-accent-text-soft">
           Visibility Intelligence
         </p>
         <h1 className="mt-2 text-2xl sm:text-3xl font-black text-white">Your Visibility Health</h1>
@@ -400,13 +400,13 @@ export default function VisibilityIntelligencePage() {
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => navigate('/app/scan')}
-            className="inline-flex items-center gap-2 rounded-xl border ui-accent-border-soft ui-accent-bg-soft px-4 py-2 text-sm font-semibold ui-accent-text-faint hover:ui-accent-bg-strong"
+            className="inline-flex items-center gap-2 rounded-xl border ui-accent-border-soft ui-accent-bg-soft px-4 py-2 text-sm font-semibold ui-accent-text-faint hover:bg-[color:var(--accent-bg-strong)]"
           >
             <Gauge className="h-4 w-4" /> Run new audit
           </button>
           <Link
             to="/app/score-fix"
-            className="inline-flex items-center gap-2 rounded-xl border ui-accent-border-soft ui-accent-bg-soft px-4 py-2 text-sm font-semibold ui-accent-text-faint hover:ui-accent-bg-strong"
+            className="inline-flex items-center gap-2 rounded-xl border ui-accent-border-soft ui-accent-bg-soft px-4 py-2 text-sm font-semibold ui-accent-text-faint hover:bg-[color:var(--accent-bg-strong)]"
           >
             <CheckCircle2 className="h-4 w-4" /> Open Score Fix
           </Link>

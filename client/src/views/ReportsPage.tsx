@@ -995,8 +995,8 @@ export default function ReportsPage() {
     if (el) {
       scrolledToHighlightRef.current = true;
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.classList.add('ring-2', 'ring-amber-400/60');
-      setTimeout(() => el.classList.remove('ring-2', 'ring-amber-400/60'), 4000);
+      el.classList.add('ring-2', 'ring-[color:var(--accent-border-strong)]');
+      setTimeout(() => el.classList.remove('ring-2', 'ring-[color:var(--accent-border-strong)]'), 4000);
       // Clean up the query param so refreshing doesn't re-highlight
       searchParams.delete('audit');
       setSearchParams(searchParams, { replace: true });
@@ -2531,12 +2531,12 @@ export default function ReportsPage() {
               <p className="text-xs text-white/60">{formatShareExpiryLabel(share.expiresAt)}</p>
               <p className="text-xs text-white/55">
                 Public feed formats (RSS, knowledge nodes, dataset JSON):
-                <a href="/share/audits" className="ml-1 ui-accent-text hover:ui-accent-text-soft">
+                <a href="/share/audits" className="ml-1 ui-accent-text hover:text-[color:var(--accent-text-soft)]">
                   /share/audits
                 </a>
               </p>
               {share.redacted && (
-                <p className="text-xs ui-accent-text/90">
+                <p className="text-xs ui-accent-text">
                   Public view link is redacted on Observer to reduce signup friction while keeping
                   sensitive implementation details private.
                 </p>
@@ -2687,14 +2687,14 @@ export default function ReportsPage() {
             {/* Agency Stat Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
               <div className="card-charcoal agency-stat-amber rounded-xl p-4">
-                <p className="text-xs font-semibold ui-accent-text/80 uppercase tracking-wide mb-2">
+                <p className="text-xs font-semibold ui-accent-text uppercase tracking-wide mb-2">
                   Total Audits
                 </p>
                 <p className="text-3xl font-extrabold text-white">{canonicalCompletedCount}</p>
                 <p className="mt-1 text-xs text-white/45">from full account audit history</p>
               </div>
               <div className="card-charcoal agency-stat-amber rounded-xl p-4">
-                <p className="text-xs font-semibold ui-accent-text/80 uppercase tracking-wide mb-2">
+                <p className="text-xs font-semibold ui-accent-text uppercase tracking-wide mb-2">
                   Completed
                 </p>
                 <p className="text-3xl font-extrabold ui-accent-text">
@@ -2703,7 +2703,7 @@ export default function ReportsPage() {
                 <p className="mt-1 text-xs text-white/45">ready to review or export</p>
               </div>
               <div className="card-charcoal agency-stat-amber rounded-xl p-4">
-                <p className="text-xs font-semibold ui-accent-text/80 uppercase tracking-wide mb-2">
+                <p className="text-xs font-semibold ui-accent-text uppercase tracking-wide mb-2">
                   Avg Score
                 </p>
                 <p className={`text-3xl font-extrabold ${getScoreColor(averageScore)}`}>
@@ -2714,7 +2714,7 @@ export default function ReportsPage() {
                 </p>
               </div>
               <div className="card-charcoal agency-stat-amber rounded-xl p-4">
-                <p className="text-xs font-semibold ui-accent-text/80 uppercase tracking-wide mb-2">
+                <p className="text-xs font-semibold ui-accent-text uppercase tracking-wide mb-2">
                   Momentum
                 </p>
                 <p
@@ -2828,7 +2828,7 @@ export default function ReportsPage() {
                             <h4 className="text-sm font-semibold text-white">
                               {item.fixpackLabel}
                             </h4>
-                            <p className="mt-1 text-xs ui-accent-text/75 break-all">{item.url}</p>
+                            <p className="mt-1 text-xs ui-accent-text break-all">{item.url}</p>
                             <p className="mt-2 text-xs text-white/55">
                               Targets: {item.targetGateIds.join(', ')} · Pass rate{' '}
                               {Math.round(item.passRate * 100)}% · {formatDate(item.createdAt)}
@@ -2841,9 +2841,9 @@ export default function ReportsPage() {
                                 onClick={() => cycleFixpackStatus(item.auditId!, item.fixpackId)}
                                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs transition-colors ${
                                   packStatus === 'validated'
-                                    ? 'ui-accent-border-strong ui-accent-text ui-accent-bg-soft hover:ui-accent-bg-strong'
+                                    ? 'ui-accent-border-strong ui-accent-text ui-accent-bg-soft hover:bg-[color:var(--accent-bg-strong)]'
                                     : packStatus === 'in-progress'
-                                      ? 'ui-accent-border-strong ui-accent-text ui-accent-bg-soft hover:ui-accent-bg-strong'
+                                      ? 'ui-accent-border-strong ui-accent-text ui-accent-bg-soft hover:bg-[color:var(--accent-bg-strong)]'
                                       : 'border-white/12 bg-charcoal text-white/60 hover:text-white'
                                 }`}
                                 type="button"
@@ -3115,7 +3115,7 @@ export default function ReportsPage() {
                       <p className="text-xs uppercase tracking-wide ui-accent-text-soft">
                         Why score moved (positive)
                       </p>
-                      <div className="mt-2 space-y-2 text-xs leading-6 ui-accent-text-faint/90">
+                      <div className="mt-2 space-y-2 text-xs leading-6 ui-accent-text-faint">
                         {comparisonInsights.positiveSignals.map((signal) => (
                           <p key={signal}>• {signal}</p>
                         ))}
@@ -3126,7 +3126,7 @@ export default function ReportsPage() {
                       <p className="text-xs uppercase tracking-wide ui-accent-text-soft">
                         Risk regression signals
                       </p>
-                      <div className="mt-2 space-y-2 text-xs leading-6 ui-accent-text-faint/90">
+                      <div className="mt-2 space-y-2 text-xs leading-6 ui-accent-text-faint">
                         {comparisonInsights.riskSignals.length > 0 ? (
                           comparisonInsights.riskSignals.map((signal) => (
                             <p key={signal}>• {signal}</p>
@@ -3203,7 +3203,7 @@ export default function ReportsPage() {
                             maxCursor: Math.max(0, timelineEvents.length - 1),
                           })
                         }
-                        className="accent-amber-400"
+                        className="accent-[color:var(--accent-primary)]"
                       />
                     </label>
                   </div>
@@ -3294,12 +3294,12 @@ export default function ReportsPage() {
                             <h3 className="font-semibold text-white text-sm">{report.name}</h3>
                             {getStatusIcon(report.status)}
                             {consolidatedMetaByReportId[report.id]?.scanCount > 1 && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-900/30 border ui-accent-border-strong ui-accent-text">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] ui-accent-bg-subtle border ui-accent-border-strong ui-accent-text">
                                 {consolidatedMetaByReportId[report.id].scanCount} scans
                               </span>
                             )}
                           </div>
-                          <p className="text-xs ui-accent-text/75 break-all mt-0.5">
+                          <p className="text-xs ui-accent-text break-all mt-0.5">
                             {report.url}
                           </p>
                           {report.summary && (
@@ -3323,13 +3323,13 @@ export default function ReportsPage() {
                               <span className="flex items-center gap-1.5">
                                 <span
                                   title="Evidence Criteria Passed"
-                                  className="px-1.5 py-0.5 rounded bg-amber-900/30 border ui-accent-border-strong ui-accent-text"
+                                  className="px-1.5 py-0.5 rounded ui-accent-bg-subtle border ui-accent-border-strong ui-accent-text"
                                 >
                                   ✓ {report.seoSummary.pass}
                                 </span>
                                 <span
                                   title="Improvement Opportunities"
-                                  className="px-1.5 py-0.5 rounded bg-amber-900/30 border ui-accent-border-strong ui-accent-text"
+                                  className="px-1.5 py-0.5 rounded ui-accent-bg-subtle border ui-accent-border-strong ui-accent-text"
                                 >
                                   ⚠ {report.seoSummary.warn}
                                 </span>
@@ -3443,7 +3443,7 @@ export default function ReportsPage() {
                             <button
                               onClick={() => handleShare(report)}
                               disabled={report.status !== 'completed' || sharingId === report.id}
-                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:ui-accent-text/80 disabled:opacity-30 disabled:cursor-not-allowed"
+                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-[color:var(--accent-text)] disabled:opacity-30 disabled:cursor-not-allowed"
                               title="Share public link"
                               type="button"
                             >
@@ -3461,7 +3461,7 @@ export default function ReportsPage() {
                             <button
                               onClick={() => copyExecutiveSummary(report)}
                               disabled={report.status !== 'completed'}
-                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:ui-accent-text/80 disabled:opacity-30 disabled:cursor-not-allowed"
+                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-[color:var(--accent-text)] disabled:opacity-30 disabled:cursor-not-allowed"
                               title="Copy executive summary"
                               type="button"
                             >
@@ -3568,7 +3568,7 @@ export default function ReportsPage() {
               ))}
             </ol>
 
-            <div className="mt-4 rounded-2xl border border-amber-300/15 bg-amber-300/[0.06] px-3 py-2.5 text-sm italic ui-accent-text-faint/90">
+            <div className="mt-4 rounded-2xl border ui-accent-border-subtle ui-accent-bg-subtle px-3 py-2.5 text-sm italic ui-accent-text-faint">
               <div className="flex items-start gap-2">
                 <Sparkles className="mt-0.5 h-4 w-4 shrink-0 ui-accent-text-soft" />
                 <p>{reauditNarrative.quote}</p>

@@ -106,15 +106,15 @@ function normalizeAudits(payload: any): AuditRecord[] {
 
 const DOMAIN_COLORS = [
   'bg-orange-400',
-  'bg-amber-400',
-  'bg-amber-400',
-  'bg-amber-400',
+  'ui-accent-bg-bar',
+  'ui-accent-bg-bar',
+  'ui-accent-bg-bar',
   'bg-rose-400',
-  'bg-amber-400',
+  'ui-accent-bg-bar',
   'bg-sky-400',
   'bg-fuchsia-400',
   'bg-lime-400',
-  'bg-amber-400',
+  'ui-accent-bg-bar',
   'bg-teal-400',
   'bg-pink-400',
 ];
@@ -358,7 +358,7 @@ export default function Dashboard() {
           <section className="reveal rounded-3xl border ui-accent-border-soft ui-accent-bg-soft p-5 sm:p-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft/75">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft">
                   Latest verdict{' '}
                   <InfoTip text="Your most recent 7-dimension AI visibility score. Hard-blocker caps flag critical gaps that prevent citation." />
                 </p>
@@ -366,7 +366,7 @@ export default function Dashboard() {
                   <div className="text-5xl font-semibold tracking-tight text-white animate-score-pop">
                     {animatedScore}
                   </div>
-                  <div className="pb-1 text-sm ui-accent-text-faint/80">{primaryVerdict}</div>
+                  <div className="pb-1 text-sm ui-accent-text-faint">{primaryVerdict}</div>
                 </div>
                 <p className="mt-3 text-sm text-white/70">
                   Focus on the highest-weight dimension gaps first. Re-scan after fixes to prove the
@@ -397,8 +397,8 @@ export default function Dashboard() {
 
         {/* ── Next fix (overview tab) ──────────────────────────────────── */}
         {tab === 'overview' && priorityPages.length > 0 && (
-          <section className="rounded-3xl border ui-accent-border-soft bg-amber-400/[0.06] p-5 sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft/75">
+          <section className="rounded-3xl border ui-accent-border-soft ui-accent-bg-subtle p-5 sm:p-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft">
               Next fix
             </p>
             <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

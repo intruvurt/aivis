@@ -69,7 +69,7 @@ const SEVEN_DIMENSIONS = [
     label: 'Content Depth',
     weight: 18,
     color: 'ui-accent-text',
-    bar: 'bg-amber-400',
+    bar: 'ui-accent-bg-bar',
     width: 'w-[90%]',
   },
   {
@@ -119,8 +119,8 @@ const COMPARISON_ROWS = [
 
 function StatusBadge({ status }: { status: 'pass' | 'partial' | 'fail' }) {
   const cfg = {
-    pass: 'border-amber-500/40 ui-accent-bg-soft ui-accent-text',
-    partial: 'border-amber-500/40 ui-accent-bg-soft ui-accent-text',
+    pass: 'ui-accent-border-strong ui-accent-bg-soft ui-accent-text',
+    partial: 'ui-accent-border-strong ui-accent-bg-soft ui-accent-text',
     fail: 'border-rose-500/40 bg-rose-500/10 text-rose-300',
   };
   return (
@@ -669,7 +669,7 @@ export default function EvidenceRegistryPage() {
                     CL-0421
                   </span>
                   <ArrowRight className="h-4 w-4 text-slate-600" />
-                  <span className="rounded border border-amber-500/40 ui-accent-bg-soft px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-widest ui-accent-text">
+                  <span className="rounded border ui-accent-border-strong ui-accent-bg-soft px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-widest ui-accent-text">
                     PASS
                   </span>
                 </div>
@@ -753,7 +753,7 @@ export default function EvidenceRegistryPage() {
                     <span className="font-mono text-xs text-slate-400">{item.impactScore}</span>
                     <span className="font-mono text-xs text-slate-400">{item.observedCount}×</span>
                     <span
-                      className={`inline-flex w-max items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${item.status === 'verified' ? 'border-amber-500/40 ui-accent-bg-soft ui-accent-text-soft' : 'border-amber-500/40 ui-accent-bg-soft ui-accent-text-soft'}`}
+                      className={`inline-flex w-max items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${item.status === 'verified' ? 'ui-accent-border-strong ui-accent-bg-soft ui-accent-text-soft' : 'ui-accent-border-strong ui-accent-bg-soft ui-accent-text-soft'}`}
                     >
                       {item.status === 'verified' ? (
                         <ShieldCheck className="h-3.5 w-3.5" />

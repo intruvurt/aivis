@@ -50,17 +50,17 @@ const VERTICAL_META: Record<
 > = {
   ai_governance: {
     label: 'AI Governance',
-    colour: 'border-amber-500/40 ui-accent-bg-subtle',
+    colour: 'ui-accent-border-strong ui-accent-bg-subtle',
     description: 'Legal & compliance frameworks',
   },
   incident_response: {
     label: 'Incident Response',
-    colour: 'border-amber-500/40 ui-accent-bg-subtle',
+    colour: 'ui-accent-border-strong ui-accent-bg-subtle',
     description: 'Cybersecurity event archives',
   },
   agentic_interaction: {
     label: 'Agentic Interaction',
-    colour: 'border-amber-500/40 ui-accent-bg-subtle',
+    colour: 'ui-accent-border-strong ui-accent-bg-subtle',
     description: 'Human-AI interaction patterns',
   },
 };
@@ -511,7 +511,7 @@ export default function DatasetStudioPage() {
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={() => setIngestOpen(!ingestOpen)}
-          className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500 transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[color:var(--accent-primary-hover)] transition-colors"
         >
           <Upload className="w-4 h-4" />
           Ingest Entry
@@ -538,7 +538,7 @@ export default function DatasetStudioPage() {
         <button
           onClick={handleBatchAudit}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg border border-amber-500/40 px-4 py-2 text-sm font-medium ui-accent-text hover:ui-accent-bg-soft transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg border ui-accent-border-strong px-4 py-2 text-sm font-medium ui-accent-text hover:bg-[color:var(--accent-bg-soft)] transition-colors disabled:opacity-50"
         >
           <ShieldCheck className="w-4 h-4" />
           Batch Audit All
@@ -607,7 +607,7 @@ export default function DatasetStudioPage() {
             <button
               onClick={handleIngest}
               disabled={ingesting}
-              className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500 transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[color:var(--accent-primary-hover)] transition-colors disabled:opacity-50"
             >
               {ingesting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -684,7 +684,7 @@ export default function DatasetStudioPage() {
 
               {entry.audit_hash && (
                 <span
-                  className="hidden sm:inline text-[10px] ui-accent-text-strong/60 font-mono truncate max-w-[100px]"
+                  className="hidden sm:inline text-[10px] ui-accent-text-strong font-mono truncate max-w-[100px]"
                   title={entry.audit_hash}
                 >
                   {entry.audit_hash.slice(0, 12)}…
@@ -704,7 +704,7 @@ export default function DatasetStudioPage() {
                   <button
                     onClick={() => handleAnnotate(entry.id)}
                     disabled={actionLoading === entry.id}
-                    className="p-1.5 rounded hover:ui-accent-bg-soft ui-accent-text-strong/60 hover:ui-accent-text-strong transition-colors"
+                    className="p-1.5 rounded hover:bg-[color:var(--accent-bg-soft)] ui-accent-text-strong hover:text-[color:var(--accent-text-strong)] transition-colors"
                     title="Annotate"
                   >
                     {actionLoading === entry.id ? (
@@ -719,7 +719,7 @@ export default function DatasetStudioPage() {
                   <button
                     onClick={() => handleAudit(entry.id)}
                     disabled={actionLoading === entry.id}
-                    className="p-1.5 rounded hover:ui-accent-bg-soft ui-accent-text-strong/60 hover:ui-accent-text-strong transition-colors"
+                    className="p-1.5 rounded hover:bg-[color:var(--accent-bg-soft)] ui-accent-text-strong hover:text-[color:var(--accent-text-strong)] transition-colors"
                     title="Audit"
                   >
                     {actionLoading === entry.id ? (

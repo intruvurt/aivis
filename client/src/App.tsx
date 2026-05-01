@@ -41,6 +41,7 @@ const SiteCrawlPage = React.lazy(() => import('./views/SiteCrawlPage'));
 const AiSiteCrawlPage = React.lazy(() => import('./views/AiSiteCrawlPage'));
 const PipelinePage = React.lazy(() => import('./views/PipelinePage'));
 const DatasetStudioPage = React.lazy(() => import('./views/DatasetStudioPage'));
+const ForensicWorkbenchPage = React.lazy(() => import('./views/ForensicWorkbenchPage'));
 
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 const Profile = React.lazy(() => import('./pages/Profile'));
@@ -135,6 +136,11 @@ const WhyAIPage = React.lazy(() => import('./pages/WhyAIPage'));
 const HowToAiPage = React.lazy(() => import('./pages/HowToAiPage'));
 const AuditForPage = React.lazy(() => import('./pages/AuditForPage'));
 const DatasetPublicPage = React.lazy(() => import('./pages/DatasetPublicPage'));
+const FixpackCorrelationPage = React.lazy(() => import('./views/FixpackCorrelationPage'));
+const SonarBenchmarkPage = React.lazy(() => import('./views/SonarBenchmarkPage'));
+const VisibilityLedgerInsightsPage = React.lazy(
+  () => import('./pages/VisibilityLedgerInsightsPage')
+);
 
 /* ── Taxonomy pages (About → Methodology → Evidence) ── */
 const AboutAivisPage = React.lazy(() => import('./pages/taxonomy/AboutAivisPage'));
@@ -649,6 +655,11 @@ export default function App() {
             {/* ── Public dataset landing page ── */}
             <Route path="/dataset" element={<DatasetPublicPage />} />
 
+            {/* ── Dataset Intelligence public surfaces ── */}
+            <Route path="/sonar-benchmark" element={<SonarBenchmarkPage />} />
+            <Route path="/sonar-benchmark/:industry" element={<SonarBenchmarkPage />} />
+            <Route path="/visibility-ledger" element={<VisibilityLedgerInsightsPage />} />
+
             {/* ── Taxonomy: About layer ── */}
             <Route path="/about-aivis" element={<AboutAivisPage />} />
             <Route path="/what-is-aivis" element={<WhatIsAivisPage />} />
@@ -789,6 +800,8 @@ export default function App() {
             <Route path="ai-site-crawl" element={<AiSiteCrawlPage />} />
             <Route path="pipeline" element={<PipelinePage />} />
             <Route path="dataset" element={<DatasetStudioPage />} />
+            <Route path="forensic-workbench" element={<ForensicWorkbenchPage />} />
+            <Route path="fixpack-correlation" element={<FixpackCorrelationPage />} />
             <Route path="benchmarks" element={<AiVisibilityBenchmark />} />
             <Route path="workflow" element={<PlatformWorkflowPage />} />
             <Route path="mcp" element={<McpConsolePage />} />
@@ -840,6 +853,10 @@ export default function App() {
           <Route path="/score-fix" element={<Navigate to="/app/score-fix" replace />} />
           <Route path="/site-crawl" element={<Navigate to="/app/site-crawl" replace />} />
           <Route path="/pipeline" element={<Navigate to="/app/pipeline" replace />} />
+          <Route
+            path="/forensic-workbench"
+            element={<Navigate to="/app/forensic-workbench" replace />}
+          />
           <Route path="/benchmarks" element={<Navigate to="/app/benchmarks" replace />} />
           <Route path="/mcp" element={<Navigate to="/app/mcp" replace />} />
           <Route path="/gsc" element={<Navigate to="/app/gsc" replace />} />

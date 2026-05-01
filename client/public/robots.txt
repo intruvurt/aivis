@@ -1,6 +1,6 @@
 # AiVIS.biz — AI Visibility Audit | CITE LEDGER
 # https://aivis.biz
-# Auto-generated 2026-04-30 — 357 public routes
+# Auto-generated 2026-05-01 — 362 public routes
 
 User-agent: *
 Allow: /
@@ -71,6 +71,7 @@ Allow: /for-content-teams
 Allow: /for-publishers
 Allow: /for-saas-companies
 Allow: /for-seo-professionals
+Allow: /forensic-workbench
 Allow: /geo-ai-ranking-2026
 Allow: /glossary
 Allow: /guide
@@ -126,6 +127,7 @@ Allow: /share/audits
 Allow: /signal-tier
 Allow: /signals
 Allow: /site-crawl
+Allow: /sonar-benchmark
 Allow: /starter-tier
 Allow: /structured-data-audit
 Allow: /structured-data-audit-for-agencies
@@ -143,6 +145,7 @@ Allow: /trust-vectors-audit-for-content-creators
 Allow: /trust-vectors-audit-for-ecommerce
 Allow: /trust-vectors-audit-for-saas-companies
 Allow: /verify-license
+Allow: /visibility-ledger
 Allow: /voice-search-ai-answer-optimization-2026
 Allow: /what-is-aeo
 Allow: /what-is-ai-parsability
@@ -167,8 +170,10 @@ Allow: /workflow
 
 # ── Tools ──
 Allow: /tools/content-extractability
+Allow: /tools/language-checker
 Allow: /tools/robots-checker
 Allow: /tools/schema-validator
+Allow: /tools/server-headers
 
 # ── Blogs ──
 Allow: /blogs

@@ -29,6 +29,10 @@ function computeAuditHash(content: string, labels: Record<string, unknown>): str
     return crypto.createHash('sha256').update(payload, 'utf8').digest('hex');
 }
 
+function normalizeText(input: unknown): string {
+    return String(input || '').trim().replace(/\s+/g, ' ').slice(0, 5000);
+}
+
 function buildProvenanceJsonLd(
     entry: { id: string; source_url: string; title: string; vertical: DatasetVertical },
     auditHash: string,
@@ -84,6 +88,62 @@ export async function ingestEntry(
         [userId, vertical, sourceUrl, title, content || ''],
     );
     return rowToEntry(result.rows[0]);
+}
+
+export async function generateDatasetEntriesFromAudit(args: {
+    userId: string;
+    auditId: string;
+    url: string;
+    result: Record<string, unknown>;
+}): Promise<number> {
+    const titleBase = normalizeText(args.url) || 'Audit-derived dataset entry';
+    const recommendations = Array.isArray(args.result.recommendations) ? args.result.recommendations : [];
+    const visibilityScore = typeof args.result.visibility_score === 'number' ? args.result.visibility_score : 0;
+
+    const candidateRows = recommendations.slice(0, 12).map((rec, idx) => {
+        const recText = typeof rec === 'string'
+            ? rec
+            : normalizeText((rec as Record<string, unknown>)?.title || (rec as Record<string, unknown>)?.description || JSON.stringify(rec));
+        const content = normalizeText(recText);
+        if (!content) return null;
+
+        const labels: Record<string, unknown> = {
+            category: 'audit_recommendation',
+            source: 'audit_pipeline',
+            recommendation_index: idx,
+            visibility_score: visibilityScore,
+            citation_probability: Number((visibilityScore / 100).toFixed(4)),
+        };
+        const dedupeKey = crypto
+            .createHash('sha256')
+            .update(`${args.auditId}|${idx}|${content}`, 'utf8')
+            .digest('hex')
+            .slice(0, 64);
+
+        return {
+            vertical: 'ai_governance' as DatasetVertical,
+            title: `${titleBase} · Recommendation ${idx + 1}`,
+            content,
+            labels,
+            dedupeKey,
+        };
+    }).filter((v): v is NonNullable<typeof v> => Boolean(v));
+
+    if (candidateRows.length === 0) return 0;
+
+    const inserted = await Promise.all(candidateRows.map(async (row) => {
+        const res = await pool.query(
+            `INSERT INTO dataset_entries
+       (user_id, vertical, stage, origin, source_url, title, content, labels, confidence, source_audit_id, source_dedupe_key)
+       VALUES ($1, $2, 'annotated', 'real', $3, $4, $5, $6, $7, $8, $9)
+       ON CONFLICT (user_id, source_audit_id, source_dedupe_key) DO NOTHING
+       RETURNING id`,
+            [args.userId, row.vertical, args.url, row.title, row.content, JSON.stringify(row.labels), 0.85, args.auditId, row.dedupeKey],
+        );
+        return res.rowCount ?? 0;
+    }));
+
+    return inserted.reduce((sum, count) => sum + count, 0);
 }
 
 /* ── STAGE 2: Annotation (ML labelling) ─────────────────── */
@@ -473,6 +533,8 @@ export async function getAuditProof(
 function rowToEntry(row: Record<string, unknown>): DatasetEntry {
     return {
         id: String(row.id),
+        source_audit_id: row.source_audit_id ? String(row.source_audit_id) : null,
+        source_dedupe_key: row.source_dedupe_key ? String(row.source_dedupe_key) : null,
         vertical: row.vertical as DatasetVertical,
         stage: row.stage as DatasetEntryStage,
         origin: row.origin as DatasetEntryOrigin,

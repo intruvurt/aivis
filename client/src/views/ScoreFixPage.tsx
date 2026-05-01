@@ -402,7 +402,7 @@ export default function ScoreFixPage() {
       />
       <div>
         <h1 className="text-xl font-semibold text-white flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-amber-400" />
+          <Sparkles className="h-5 w-5 ui-accent-text-strong" />
           Score Fix
         </h1>
         <p className="text-sm text-slate-400 mt-1">
@@ -415,7 +415,7 @@ export default function ScoreFixPage() {
             feature="Score Fix"
             description="Subscribe to Score Fix ($299/mo) to unlock the Continuous Evidence Repair System — 250 monthly credits, always-on ledger monitoring, citation decay detection, and evidence-linked GitHub PRs."
             requiredTier="scorefix"
-            icon={<Sparkles className="w-12 h-12 text-amber-400" />}
+            icon={<Sparkles className="w-12 h-12 ui-accent-text-strong" />}
             featurePreview={[
               'Ledger watch mode: evaluates citation presence and entity integrity every 6 hours',
               'Auto-detects citation decay, broken schema @id continuity, and entity graph drift',
@@ -447,7 +447,7 @@ export default function ScoreFixPage() {
             <div className="rounded-2xl border border-white/10 bg-white/5 p-10 text-center">
               <p className="text-sm text-white/60">
                 No audit found.{' '}
-                <Link to="/app/analyze" className="text-amber-300 underline">
+                <Link to="/app/analyze" className="ui-accent-text underline">
                   Run an audit first
                 </Link>
                 , then return here to apply fixes automatically.
@@ -462,7 +462,7 @@ export default function ScoreFixPage() {
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(251,191,36,0.14),transparent_20%),radial-gradient(circle_at_15%_85%,rgba(168,85,247,0.12),transparent_22%)]" />
             <div className="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-400/10 px-3 py-1 text-xs font-medium tracking-[0.18em] text-amber-200">
+                <div className="inline-flex items-center gap-2 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1 text-xs font-medium tracking-[0.18em] ui-accent-text-soft">
                   <Sparkles className="h-3.5 w-3.5" />
                   SCORE FIX
                 </div>
@@ -477,20 +477,20 @@ export default function ScoreFixPage() {
                 </p>
 
                 <div
-                  className={`mt-4 rounded-2xl border px-4 py-3 text-sm leading-6 ${scoreFixPipelineReady ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-100' : 'border-amber-400/25 bg-amber-400/10 text-amber-100'}`}
+                  className={`mt-4 rounded-2xl border px-4 py-3 text-sm leading-6 ${scoreFixPipelineReady ? 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-faint' : 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-faint'}`}
                 >
                   {scoreFixReadinessText}
                 </div>
 
                 {packCreditsBalance > 0 && (
-                  <div className="flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-xs font-medium text-amber-200 w-fit mb-4">
+                  <div className="flex items-center gap-1.5 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1.5 text-xs font-medium ui-accent-text-soft w-fit mb-4">
                     <Sparkles className="h-3 w-3" />
                     {packCreditsBalance} credit{packCreditsBalance !== 1 ? 's' : ''} remaining in
                     your Score Fix pack
                   </div>
                 )}
                 {packCreditsBalance === 0 && (
-                  <div className="flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200/70 w-fit mb-4">
+                  <div className="flex items-center gap-1.5 rounded-full border ui-accent-border-strong ui-accent-bg-soft px-3 py-1.5 text-xs font-medium ui-accent-text-soft/70 w-fit mb-4">
                     <Sparkles className="h-3 w-3" />
                     Score Fix credits: 0 — subscribe to Score Fix ($299/mo) to receive 250
                     credits/month
@@ -534,7 +534,7 @@ export default function ScoreFixPage() {
                         <CardContent className="p-3">
                           <div className="flex items-start gap-3">
                             <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
-                              <Icon className="h-4 w-4 text-amber-300" />
+                              <Icon className="h-4 w-4 ui-accent-text" />
                             </div>
                             <div>
                               <div className="text-xs uppercase tracking-[0.18em] text-slate-400">
@@ -563,8 +563,8 @@ export default function ScoreFixPage() {
                     />
                   </div>
                   <div className="flex items-center gap-3">
-                    <ContentBlueprintIcon className="h-5 w-5 text-amber-300" />
-                    <BadgeCheck className="h-5 w-5 text-emerald-300" />
+                    <ContentBlueprintIcon className="h-5 w-5 ui-accent-text" />
+                    <BadgeCheck className="h-5 w-5 ui-accent-text" />
                     <div>
                       <div className="text-xs uppercase tracking-[0.18em] text-slate-400">
                         Target score model
@@ -585,7 +585,7 @@ export default function ScoreFixPage() {
                       </div>
                     ))}
                   </div>
-                  <div className="mt-5 rounded-2xl border border-amber-400/20 bg-amber-400/10 p-4 text-sm leading-6 text-amber-50">
+                  <div className="mt-5 rounded-2xl border ui-accent-border-soft ui-accent-bg-soft p-4 text-sm leading-6 ui-accent-text-faint">
                     Direct answer: a 90+ page is easy to identify, easy to summarize, easy to
                     verify, and easy to connect to supporting evidence.
                   </div>
@@ -598,8 +598,8 @@ export default function ScoreFixPage() {
             <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center gap-3">
-                  <AuditEngineIcon className="h-5 w-5 text-amber-300" />
-                  <ContentBlueprintIcon className="h-5 w-5 text-amber-300" />
+                  <AuditEngineIcon className="h-5 w-5 ui-accent-text" />
+                  <ContentBlueprintIcon className="h-5 w-5 ui-accent-text" />
                   <h2 className="text-2xl brand-title">What Score Fix AutoFix PR does</h2>
                 </div>
                 <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
@@ -627,7 +627,7 @@ export default function ScoreFixPage() {
                       key={item}
                       className="flex items-start gap-3 rounded-2xl border border-white/10 bg-slate-950/55 p-4"
                     >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 ui-accent-text" />
                       <span className="text-sm leading-6 text-slate-200">{item}</span>
                     </div>
                   ))}
@@ -638,8 +638,8 @@ export default function ScoreFixPage() {
             <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center gap-3">
-                  <ScoreFixIcon className="h-5 w-5 text-amber-300" />
-                  <AuditEngineIcon className="h-5 w-5 text-amber-300" />
+                  <ScoreFixIcon className="h-5 w-5 ui-accent-text" />
+                  <AuditEngineIcon className="h-5 w-5 ui-accent-text" />
                   <h2 className="text-2xl brand-title">Best fit</h2>
                 </div>
                 <div className="mt-6 space-y-3">
@@ -661,7 +661,7 @@ export default function ScoreFixPage() {
               <CardContent className="p-4 sm:p-5 lg:p-6">
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
-                    <ClipboardList className="h-5 w-5 text-amber-300" />
+                    <ClipboardList className="h-5 w-5 ui-accent-text" />
                   </div>
                   <h2 className="text-2xl brand-title">Blocker → Evidence → Fix → Expected lift</h2>
                 </div>
@@ -790,7 +790,7 @@ export default function ScoreFixPage() {
                                 key={id}
                                 className="rounded-lg border border-white/10 bg-charcoal-light/40 px-2.5 py-2"
                               >
-                                <div className="text-[11px] font-medium text-emerald-200">{id}</div>
+                                <div className="text-[11px] font-medium ui-accent-text-soft">{id}</div>
                                 <div className="text-[11px] text-slate-300 mt-0.5">
                                   {ev?.label || ev?.source || 'Evidence item'}
                                 </div>
@@ -814,7 +814,7 @@ export default function ScoreFixPage() {
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center gap-3">
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
-                    <Link2 className="h-5 w-5 text-emerald-300" />
+                    <Link2 className="h-5 w-5 ui-accent-text" />
                   </div>
                   <h2 className="text-2xl brand-title">What each automated PR contains</h2>
                 </div>
@@ -824,7 +824,7 @@ export default function ScoreFixPage() {
                       key={item}
                       className="flex items-start gap-3 rounded-2xl border border-white/10 bg-slate-950/55 p-4"
                     >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 ui-accent-text" />
                       <span className="text-sm leading-6 text-slate-200">{item}</span>
                     </div>
                   ))}
@@ -836,7 +836,7 @@ export default function ScoreFixPage() {
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center gap-3">
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
-                    <AuditEngineIcon className="h-5 w-5 text-amber-300" />
+                    <AuditEngineIcon className="h-5 w-5 ui-accent-text" />
                   </div>
                   <h2 className="text-2xl brand-title">Proof structure</h2>
                 </div>
@@ -904,12 +904,12 @@ export default function ScoreFixPage() {
           </motion.section>
 
           <motion.section {...sectionFade} className="mt-6">
-            <Card className="rounded-[22px] border-amber-400/20 bg-amber-400/10 text-white shadow-2xl">
+            <Card className="rounded-[22px] ui-accent-border-soft ui-accent-bg-soft text-white shadow-2xl">
               <CardContent className="p-4 sm:p-5 lg:p-6">
-                <h2 className="text-2xl font-semibold tracking-tight text-amber-100">
+                <h2 className="text-2xl font-semibold tracking-tight ui-accent-text-faint">
                   Structured data and trust notes
                 </h2>
-                <p className="mt-4 max-w-5xl text-sm leading-7 text-amber-50/90 sm:text-base">
+                <p className="mt-4 max-w-5xl text-sm leading-7 ui-accent-text-faint/90 sm:text-base">
                   Deploy Organization, WebSite, WebPage, Service, BreadcrumbList, and FAQPage schema
                   where appropriate. Keep all values aligned to what the page visibly says. Do not
                   claim entities, offers, or facts in JSON-LD that the page itself does not support.

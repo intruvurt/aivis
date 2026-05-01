@@ -395,7 +395,7 @@ export default function PromptIntelligencePage() {
       <div>
         <div className="flex items-center gap-3 mb-2">
           <h1 className="text-xl font-semibold text-white">Prompt Intelligence</h1>
-          <span className="ml-auto px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/25 text-amber-300 text-[10px] font-bold uppercase tracking-widest">
+          <span className="ml-auto px-2 py-0.5 rounded-full ui-accent-bg-strong border ui-accent-border-soft ui-accent-text text-[10px] font-bold uppercase tracking-widest">
             Alignment+
           </span>
         </div>
@@ -406,7 +406,7 @@ export default function PromptIntelligencePage() {
 
         <section className="mb-8 rounded-2xl border border-slate-700 bg-slate-900 p-5">
           <h2 className="text-base font-bold text-white mb-3 flex items-center gap-2">
-            <Globe className="w-4 h-4 text-emerald-300" />
+            <Globe className="w-4 h-4 ui-accent-text" />
             Competitor and prompt map
           </h2>
           <p className="text-sm text-white/55 mb-4">
@@ -453,7 +453,7 @@ export default function PromptIntelligencePage() {
             <button
               type="submit"
               disabled={loading || !urlInput.trim()}
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-emerald-600 text-white font-semibold hover:from-amber-500 hover:to-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
+              className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-amber-600 text-white font-semibold hover:from-amber-500 hover:to-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -475,7 +475,7 @@ export default function PromptIntelligencePage() {
         {queryResults && queryResults.length > 0 && (
           <div className="space-y-6">
             {isFallback && (
-              <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 text-sm flex items-center gap-2">
+              <div className="p-3 rounded-xl border ui-accent-border-strong ui-accent-bg-soft ui-accent-text text-sm flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                 AI query generation is temporarily unavailable, so template prompts are shown.
               </div>
@@ -483,7 +483,7 @@ export default function PromptIntelligencePage() {
 
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <ListChecks className="w-5 h-5 text-amber-400" />
+                <ListChecks className="w-5 h-5 ui-accent-text-strong" />
                 1. Prompts You Should Appear In
               </h2>
               <div className="space-y-2">
@@ -497,7 +497,7 @@ export default function PromptIntelligencePage() {
                       <div className="flex items-start justify-between gap-3">
                         <p className="text-sm text-white">{prompt}</p>
                         {status === 'appearing' ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-300 text-xs font-semibold">
+                          <span className="inline-flex items-center gap-1 ui-accent-text text-xs font-semibold">
                             <CheckCircle2 className="w-4 h-4" /> Appearing
                           </span>
                         ) : status === 'missing' ? (
@@ -518,7 +518,7 @@ export default function PromptIntelligencePage() {
 
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-amber-400" />
+                <AlertTriangle className="w-5 h-5 ui-accent-text-strong" />
                 2. Why You Are Not Appearing
               </h2>
               <div className="space-y-2">
@@ -538,7 +538,7 @@ export default function PromptIntelligencePage() {
 
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-amber-400" />
+                <Sparkles className="w-5 h-5 ui-accent-text-strong" />
                 3. Prompt → Content Mapping
               </h2>
               <div className="space-y-2">
@@ -552,7 +552,7 @@ export default function PromptIntelligencePage() {
                       Intent: {row.intent} · Block: {row.recommended_block} · Schema:{' '}
                       {row.recommended_schema}
                     </p>
-                    <p className="mt-1 text-xs text-emerald-300/90">{row.reason}</p>
+                    <p className="mt-1 text-xs ui-accent-text/90">{row.reason}</p>
                   </div>
                 ))}
                 {!promptMapping.length && (
@@ -563,7 +563,7 @@ export default function PromptIntelligencePage() {
 
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <FileSearch className="w-5 h-5 text-amber-400" />
+                <FileSearch className="w-5 h-5 ui-accent-text-strong" />
                 4. Prompt Intelligence Extraction Engine (Fast + Deep)
               </h2>
               <p className="text-sm text-white/60 mb-4">
@@ -589,7 +589,7 @@ export default function PromptIntelligencePage() {
                   type="button"
                   onClick={() => handleRunPromptExtraction('fast')}
                   disabled={runningFastPass || runningDeepPass || !visiblePrompts.length}
-                  className="px-4 py-2.5 rounded-xl bg-emerald-600/90 text-white font-semibold hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2"
+                  className="px-4 py-2.5 rounded-xl bg-amber-600/90 text-white font-semibold hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2"
                 >
                   {runningFastPass ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -615,9 +615,9 @@ export default function PromptIntelligencePage() {
 
               {promptReport && (
                 <div className="space-y-3">
-                  <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/5 p-3">
+                  <div className="rounded-xl border ui-accent-border-soft ui-accent-bg-subtle p-3">
                     <div className="flex items-center justify-between gap-3 mb-1">
-                      <p className="text-xs uppercase tracking-wider text-emerald-300">
+                      <p className="text-xs uppercase tracking-wider ui-accent-text">
                         {promptReport.mode.toUpperCase()} PASS REPORT
                       </p>
                       <span className="text-xs text-white/70">
@@ -652,11 +652,11 @@ export default function PromptIntelligencePage() {
                       <p className="text-xs uppercase tracking-wider text-white/60 mb-2 inline-flex items-center gap-1">
                         <Gauge className="w-3.5 h-3.5" /> 3. Citation likelihood signals
                       </p>
-                      <p className="text-xl font-bold text-amber-300 mb-2">
+                      <p className="text-xl font-bold ui-accent-text mb-2">
                         {promptReport.citation_likelihood_signals.score}/100
                       </p>
                       {promptReport.citation_likelihood_signals.positives.map((item, idx) => (
-                        <p key={`positive-${idx}`} className="text-xs text-emerald-300">
+                        <p key={`positive-${idx}`} className="text-xs ui-accent-text">
                           + {item}
                         </p>
                       ))}
@@ -686,8 +686,8 @@ export default function PromptIntelligencePage() {
                         </p>
                       ))}
                     </div>
-                    <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3 md:col-span-2">
-                      <p className="text-xs uppercase tracking-wider text-amber-300 mb-2">
+                    <div className="rounded-xl border ui-accent-border-soft ui-accent-bg-subtle p-3 md:col-span-2">
+                      <p className="text-xs uppercase tracking-wider ui-accent-text mb-2">
                         6. Optimized prompt rewrite
                       </p>
                       <p className="text-sm text-white/90">
@@ -711,7 +711,7 @@ export default function PromptIntelligencePage() {
                           <p className="text-xs text-white/60 mb-1">Evidence requirements</p>
                           {promptReport.content_blueprint_generation.evidence_requirements.map(
                             (item, idx) => (
-                              <p key={`ev-${idx}`} className="text-xs text-amber-200">
+                              <p key={`ev-${idx}`} className="text-xs ui-accent-text-soft">
                                 • {item}
                               </p>
                             )
@@ -736,7 +736,7 @@ export default function PromptIntelligencePage() {
 
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <WandSparkles className="w-5 h-5 text-amber-400" />
+                <WandSparkles className="w-5 h-5 ui-accent-text-strong" />
                 5. Generate Answer-Ready Content
               </h2>
               <div className="flex flex-col md:flex-row gap-3 mb-4">
@@ -764,7 +764,7 @@ export default function PromptIntelligencePage() {
                   type="button"
                   onClick={handleGenerateAnswerPack}
                   disabled={generatingPack || !selectedPrompt}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-emerald-600 text-white font-semibold hover:from-amber-500 hover:to-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-600 text-white font-semibold hover:from-amber-500 hover:to-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center gap-2"
                 >
                   {generatingPack ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -777,8 +777,8 @@ export default function PromptIntelligencePage() {
 
               {answerPack && (
                 <div className="space-y-4">
-                  <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3">
-                    <p className="text-xs uppercase tracking-wider text-emerald-300">
+                  <div className="rounded-xl border ui-accent-border-soft ui-accent-bg-subtle p-3">
+                    <p className="text-xs uppercase tracking-wider ui-accent-text">
                       Definition Block
                     </p>
                     <p className="mt-1 text-sm text-white">{answerPack.definition_block}</p>
@@ -805,7 +805,7 @@ export default function PromptIntelligencePage() {
                         </div>
                       ))}
                     </div>
-                    <pre className="mt-3 text-xs text-emerald-200 bg-black/30 border border-white/10 rounded-lg p-3 overflow-x-auto">
+                    <pre className="mt-3 text-xs ui-accent-text-soft bg-black/30 border border-white/10 rounded-lg p-3 overflow-x-auto">
                       {JSON.stringify(answerPack.schema, null, 2)}
                     </pre>
                   </div>
@@ -819,20 +819,20 @@ export default function PromptIntelligencePage() {
 
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <Brain className="w-5 h-5 text-amber-400" />
+                <Brain className="w-5 h-5 ui-accent-text-strong" />
                 6. Prompt Coverage Score
               </h2>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
                   <p className="text-xs text-white/50">Coverage Score</p>
-                  <p className="text-2xl font-bold text-amber-300">
+                  <p className="text-2xl font-bold ui-accent-text">
                     {coverageDiagnostics?.coverage_score ?? 0}
                   </p>
                 </div>
                 <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
                   <p className="text-xs text-white/50">Appearing</p>
-                  <p className="text-2xl font-bold text-emerald-300">{coverageSummary.appearing}</p>
+                  <p className="text-2xl font-bold ui-accent-text">{coverageSummary.appearing}</p>
                 </div>
                 <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
                   <p className="text-xs text-white/50">Missing</p>
@@ -857,7 +857,7 @@ export default function PromptIntelligencePage() {
 
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <Link2 className="w-5 h-5 text-amber-400" />
+                <Link2 className="w-5 h-5 ui-accent-text-strong" />
                 7. Execution Wiring: Reverse Engineer + CITE LEDGER
               </h2>
               <p className="text-sm text-white/60 mb-4">
@@ -869,7 +869,7 @@ export default function PromptIntelligencePage() {
                   to={`/app/reverse-engineer?tool=model-diff&input=${encodeURIComponent(
                     promptReport?.optimized_prompt_rewrite || selectedPrompt || ''
                   )}&secondary=${encodeURIComponent(identity?.business_name || '')}`}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-400/20 bg-emerald-500/10 text-emerald-300 text-sm font-medium hover:bg-emerald-500/20 transition"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:ui-accent-bg-strong transition"
                 >
                   <Workflow className="w-4 h-4" /> Send To Reverse Engineer
                 </Link>
@@ -877,7 +877,7 @@ export default function PromptIntelligencePage() {
                   to={`/app/citations?section=prompt-ledger&url=${encodeURIComponent(
                     normalizePublicUrlInput(urlInput.trim()) || ''
                   )}`}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-amber-400/20 bg-amber-500/10 text-amber-300 text-sm font-medium hover:bg-amber-500/20 transition"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:ui-accent-bg-strong transition"
                 >
                   <Eye className="w-4 h-4" /> Open CITE LEDGER Context
                 </Link>
@@ -888,7 +888,7 @@ export default function PromptIntelligencePage() {
 
         {!queryResults && !loading && (
           <div className="text-center py-16">
-            <Brain className="w-12 h-12 text-amber-400/40 mx-auto mb-4" />
+            <Brain className="w-12 h-12 ui-accent-text-strong/40 mx-auto mb-4" />
             <h3 className="text-white/70 text-lg font-semibold mb-2">
               Enter a URL to map prompt blind spots
             </h3>
@@ -906,19 +906,19 @@ export default function PromptIntelligencePage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             to="/app/citations"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-amber-400/20 bg-amber-500/10 text-amber-300 text-sm font-medium hover:bg-amber-500/20 transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:ui-accent-bg-strong transition"
           >
             <Eye className="w-4 h-4" /> Citation Intelligence <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
             to="/app/answer-presence"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-400/20 bg-emerald-500/10 text-emerald-300 text-sm font-medium hover:bg-emerald-500/20 transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:ui-accent-bg-strong transition"
           >
             <Globe className="w-4 h-4" /> Answer Presence <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
             to="/app/brand-integrity"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-400/20 bg-emerald-500/10 text-emerald-300 text-sm font-medium hover:bg-emerald-500/20 transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:ui-accent-bg-strong transition"
           >
             <CheckCircle2 className="w-4 h-4" /> Brand Integrity{' '}
             <ArrowRight className="w-3.5 h-3.5" />

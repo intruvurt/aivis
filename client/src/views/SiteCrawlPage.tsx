@@ -26,8 +26,8 @@ import Spinner from '../components/Spinner';
 /* ── Helpers ──────────────────────────────────────────── */
 
 function statusBadge(status: string) {
-  if (status === 'pass') return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />;
-  if (status === 'warn') return <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />;
+  if (status === 'pass') return <CheckCircle2 className="h-3.5 w-3.5 ui-accent-text-strong" />;
+  if (status === 'warn') return <AlertTriangle className="h-3.5 w-3.5 ui-accent-text-strong" />;
   return <XCircle className="h-3.5 w-3.5 text-red-400" />;
 }
 
@@ -67,8 +67,8 @@ function PageRow({ page, defaultOpen }: { page: SiteCrawlPage; defaultOpen?: boo
           <span className="text-xs text-red-400 shrink-0">Error</span>
         ) : (
           <div className="flex items-center gap-2 shrink-0 text-[11px]">
-            {passCount > 0 && <span className="text-emerald-400">{passCount}✓</span>}
-            {warnCount > 0 && <span className="text-amber-400">{warnCount}⚠</span>}
+            {passCount > 0 && <span className="ui-accent-text-strong">{passCount}✓</span>}
+            {warnCount > 0 && <span className="ui-accent-text-strong">{warnCount}⚠</span>}
             {failCount > 0 && <span className="text-red-400">{failCount}✗</span>}
           </div>
         )}
@@ -140,16 +140,16 @@ function CrawlDetail({ data, onBack }: { data: SiteCrawlResult; onBack: () => vo
         <StatCard
           label="Errors"
           value={data.pages_with_errors}
-          accent={data.pages_with_errors > 0 ? 'text-red-400' : 'text-emerald-400'}
+          accent={data.pages_with_errors > 0 ? 'text-red-400' : 'ui-accent-text-strong'}
         />
         <StatCard label="Duration" value={formatDuration(data.started_at, data.completed_at)} />
       </div>
 
       {total > 0 && (
         <div className="flex items-center gap-2 text-xs text-white/50">
-          <span className="text-emerald-400">{pass} pass</span>
+          <span className="ui-accent-text-strong">{pass} pass</span>
           <span className="text-white/20">·</span>
-          <span className="text-amber-400">{warn} warn</span>
+          <span className="ui-accent-text-strong">{warn} warn</span>
           <span className="text-white/20">·</span>
           <span className="text-red-400">{fail} fail</span>
           <span className="text-white/20">·</span>
@@ -271,7 +271,7 @@ export default function SiteCrawlPage() {
     <div className="space-y-6">
       <div>
         <h1 className="flex items-center gap-2 text-xl font-semibold text-white">
-          <Globe className="h-5 w-5 text-emerald-400" />
+          <Globe className="h-5 w-5 ui-accent-text-strong" />
           Site Crawl
         </h1>
         <p className="text-sm text-white/50 mt-1">
@@ -288,7 +288,7 @@ export default function SiteCrawlPage() {
           'Fix the pages with the most warnings and failures first, then re-crawl to validate.',
         ]}
         benefit="Catch structural SEO and AI readability issues across your entire site instead of auditing one page at a time."
-        accentClass="text-emerald-400 border-emerald-500/30 bg-emerald-500/[0.06]"
+        accentClass="ui-accent-text-strong ui-accent-border-strong ui-accent-bg-subtle"
         defaultCollapsed
       />
 
@@ -321,7 +321,7 @@ export default function SiteCrawlPage() {
                     placeholder="example.com"
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
-                    className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white placeholder-white/30 focus:border-emerald-500/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/30"
+                    className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white placeholder-white/30 focus:border-amber-500/50 focus:outline-none focus:ring-1 focus:ring-amber-500/30"
                   />
                 </div>
 
@@ -342,7 +342,7 @@ export default function SiteCrawlPage() {
                           Math.min(limits.pagesPerScan, Math.max(1, Number(e.target.value) || 1))
                         )
                       }
-                      className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-emerald-500/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/30"
+                      className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-amber-500/50 focus:outline-none focus:ring-1 focus:ring-amber-500/30"
                     />
                   </div>
                   <div>
@@ -358,7 +358,7 @@ export default function SiteCrawlPage() {
                       onChange={(e) =>
                         setMaxDepth(Math.min(4, Math.max(1, Number(e.target.value) || 1)))
                       }
-                      className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-emerald-500/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/30"
+                      className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-amber-500/50 focus:outline-none focus:ring-1 focus:ring-amber-500/30"
                     />
                   </div>
                 </div>
@@ -368,7 +368,7 @@ export default function SiteCrawlPage() {
                 <button
                   type="submit"
                   disabled={loading || !url.trim()}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   {loading ? (
                     <>
@@ -425,7 +425,7 @@ export default function SiteCrawlPage() {
                       onClick={() => viewCrawl(crawl.crawl_id)}
                       className="w-full flex items-center gap-4 rounded-lg border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-left hover:bg-white/[0.04] transition-colors"
                     >
-                      <Globe className="h-4 w-4 text-emerald-400 shrink-0" />
+                      <Globe className="h-4 w-4 ui-accent-text-strong shrink-0" />
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-white truncate">{crawl.root_url}</p>
                         <p className="text-[11px] text-white/40">
@@ -435,8 +435,8 @@ export default function SiteCrawlPage() {
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0 text-[11px]">
-                        <span className="text-emerald-400">{crawl.issue_counts.pass}✓</span>
-                        <span className="text-amber-400">{crawl.issue_counts.warn}⚠</span>
+                        <span className="ui-accent-text-strong">{crawl.issue_counts.pass}✓</span>
+                        <span className="ui-accent-text-strong">{crawl.issue_counts.warn}⚠</span>
                         <span className="text-red-400">{crawl.issue_counts.fail}✗</span>
                       </div>
                       <ChevronRight className="h-4 w-4 text-white/20 shrink-0" />

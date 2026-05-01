@@ -428,9 +428,10 @@
 
 /* ── Locked content blur (Observer tier) ─────────────────────────────────── */
 .dt-locked {
-  backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   pointer-events: none;
+  -webkit-user-select: none;
   user-select: none;
 }
 

@@ -90,13 +90,13 @@ const INTEGRITY_SIGNALS = [
   {
     icon: CheckCircle2,
     label: 'Accurate mention',
-    color: 'text-emerald-400',
+    color: 'ui-accent-text-strong',
     detail: 'Brand described correctly with factual claims.',
   },
   {
     icon: AlertTriangle,
     label: 'Misrepresentation risk',
-    color: 'text-amber-400',
+    color: 'ui-accent-text-strong',
     detail: 'Brand mentioned with potentially inaccurate context or outdated information.',
   },
   {
@@ -326,7 +326,7 @@ export default function BrandIntegrityPage() {
           <div className="mt-10 grid sm:grid-cols-2 gap-6">
             {VALUE_CARDS.map((card) => (
               <div key={card.title} className="rounded-xl border border-slate-700 bg-slate-900 p-6">
-                <card.icon className="w-8 h-8 text-emerald-400 mb-3" />
+                <card.icon className="w-8 h-8 ui-accent-text-strong mb-3" />
                 <h3 className="text-white font-semibold mb-2">{card.title}</h3>
                 <p className="text-white/50 text-sm leading-relaxed">{card.detail}</p>
               </div>
@@ -339,7 +339,7 @@ export default function BrandIntegrityPage() {
             <div className="space-y-4">
               {TIER_PATH.map((t, i) => (
                 <div key={t.tier} className="flex gap-4 items-start">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 text-sm font-bold">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full ui-accent-bg-strong border ui-accent-border-soft flex items-center justify-center ui-accent-text text-sm font-bold">
                     {i + 1}
                   </div>
                   <div>
@@ -366,7 +366,7 @@ export default function BrandIntegrityPage() {
         {/* Header */}
         <div className="flex items-center gap-3 mb-2">
           <h1 className="text-xl font-semibold text-white">Brand Integrity Monitor</h1>
-          <span className="ml-auto px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-[10px] font-bold uppercase tracking-widest">
+          <span className="ml-auto px-2 py-0.5 rounded-full ui-accent-bg-strong border ui-accent-border-soft ui-accent-text text-[10px] font-bold uppercase tracking-widest">
             Alignment+
           </span>
         </div>
@@ -417,7 +417,7 @@ export default function BrandIntegrityPage() {
             <button
               type="submit"
               disabled={loading || !brandInput.trim()}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-600 text-white font-semibold hover:from-emerald-500 hover:to-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-cyan-600 text-white font-semibold hover:from-amber-500 hover:to-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -460,7 +460,7 @@ export default function BrandIntegrityPage() {
                 <p className="text-white/40 text-xs font-medium uppercase tracking-wider mb-1">
                   Brand Name
                 </p>
-                <p className="text-emerald-300 text-lg font-bold truncate">
+                <p className="ui-accent-text text-lg font-bold truncate">
                   {scanResult.brand || '-'}
                 </p>
               </div>
@@ -468,7 +468,7 @@ export default function BrandIntegrityPage() {
                 <p className="text-white/40 text-xs font-medium uppercase tracking-wider mb-1">
                   Scan Status
                 </p>
-                <p className="text-emerald-400 text-sm font-semibold flex items-center gap-1.5">
+                <p className="ui-accent-text-strong text-sm font-semibold flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" /> Complete
                 </p>
               </div>
@@ -478,7 +478,7 @@ export default function BrandIntegrityPage() {
             {scanResult.mentions && scanResult.mentions.length > 0 ? (
               <div className="space-y-3">
                 <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-emerald-400" />
+                  <FileText className="w-5 h-5 ui-accent-text-strong" />
                   Brand Mentions ({scanResult.mentions.length})
                 </h2>
                 {scanResult.mentions.map((mention: any, i: number) => (
@@ -487,7 +487,7 @@ export default function BrandIntegrityPage() {
                     className="rounded-xl border border-slate-700 bg-slate-900 p-4 hover:border-orange-400/30 transition"
                   >
                     <div className="flex items-start gap-3">
-                      <span className="flex-shrink-0 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold uppercase">
+                      <span className="flex-shrink-0 px-2 py-0.5 rounded-full ui-accent-bg-strong ui-accent-text text-[10px] font-bold uppercase">
                         {mention.source || 'unknown'}
                       </span>
                       <div className="flex-1 min-w-0">
@@ -516,7 +516,7 @@ export default function BrandIntegrityPage() {
               </div>
             ) : (
               <div className="text-center py-12 rounded-xl border border-slate-700 bg-slate-900">
-                <AlertTriangle className="w-8 h-8 text-amber-400/50 mx-auto mb-3" />
+                <AlertTriangle className="w-8 h-8 ui-accent-text-strong/50 mx-auto mb-3" />
                 <p className="text-white/60 text-sm">
                   No brand mentions found across scanned sources.
                 </p>
@@ -531,7 +531,7 @@ export default function BrandIntegrityPage() {
         {/* Empty state */}
         {!scanResult && !loading && (
           <div className="text-center py-16">
-            <ShieldCheck className="w-12 h-12 text-emerald-400/40 mx-auto mb-4" />
+            <ShieldCheck className="w-12 h-12 ui-accent-text-strong/40 mx-auto mb-4" />
             <h3 className="text-white/70 text-lg font-semibold mb-2">
               Enter a URL to scan brand integrity
             </h3>
@@ -545,13 +545,13 @@ export default function BrandIntegrityPage() {
         {/* How it works */}
         <div className="mt-12">
           <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-            <Layers3 className="w-5 h-5 text-emerald-400" />
+            <Layers3 className="w-5 h-5 ui-accent-text-strong" />
             How Brand Integrity works
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {WORKFLOW_STEPS.map((step) => (
               <div key={step.step} className="rounded-xl border border-slate-700 bg-slate-900 p-5">
-                <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 text-sm font-bold mb-3">
+                <div className="w-8 h-8 rounded-full ui-accent-bg-strong border ui-accent-border-soft flex items-center justify-center ui-accent-text text-sm font-bold mb-3">
                   {step.step}
                 </div>
                 <h3 className="text-white font-semibold text-sm mb-1">{step.label}</h3>

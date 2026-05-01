@@ -724,7 +724,7 @@ export default function GuidePage() {
               </ul>
             </div>
             <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
-              <div className="text-[10px] font-bold uppercase tracking-widest text-emerald-400 mb-2">
+              <div className="text-[10px] font-bold uppercase tracking-widest ui-accent-text-strong mb-2">
                 {deepCopy.systemIs}
               </div>
               <ul className="space-y-1.5 text-xs text-white/65 list-disc pl-3">
@@ -735,7 +735,7 @@ export default function GuidePage() {
               </ul>
             </div>
             <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
-              <div className="text-[10px] font-bold uppercase tracking-widest text-emerald-400 mb-2">
+              <div className="text-[10px] font-bold uppercase tracking-widest ui-accent-text-strong mb-2">
                 {deepCopy.outputIs}
               </div>
               <ul className="space-y-1.5 text-xs text-white/65 list-disc pl-3">
@@ -915,11 +915,11 @@ export default function GuidePage() {
                   <p className="text-rose-300">
                     <span className="font-semibold uppercase tracking-wide">Gap:</span> {pillar.gap}
                   </p>
-                  <p className="text-emerald-300">
+                  <p className="ui-accent-text">
                     <span className="font-semibold uppercase tracking-wide">Evidence:</span>{' '}
                     {pillar.evidence}
                   </p>
-                  <p className="text-amber-300">
+                  <p className="ui-accent-text">
                     <span className="font-semibold uppercase tracking-wide">Fix:</span> {pillar.fix}
                   </p>
                 </div>
@@ -949,7 +949,7 @@ export default function GuidePage() {
 
         <section
           id="baseline-setup"
-          className="section-anchor section-accent-emerald mb-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
+          className="section-anchor section-accent-amber mb-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
         >
           <h2 className="text-xl brand-title">{deepCopy.baselineTitle}</h2>
           <ul className="mt-4 space-y-2 text-sm text-white/75 list-disc pl-5">
@@ -1015,7 +1015,7 @@ export default function GuidePage() {
 
         <section
           id="read-results-correctly"
-          className="section-anchor section-accent-emerald mb-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
+          className="section-anchor section-accent-amber mb-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
         >
           <h2 className="text-xl brand-title">{deepCopy.readResultsTitle}</h2>
           <div className="mt-4 overflow-x-auto rounded-xl border border-white/10">
@@ -1159,7 +1159,7 @@ export default function GuidePage() {
         >
           <h2 className="text-xl brand-title">6) Full tool map: every page and when to use it</h2>
 
-          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest text-emerald-300/80">
+          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest ui-accent-text/80">
             Core
           </h3>
           <div className="mt-2 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -1208,7 +1208,7 @@ export default function GuidePage() {
             ))}
           </div>
 
-          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest text-amber-300/80">
+          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest ui-accent-text/80">
             Evidence &amp; Intelligence
           </h3>
           <div className="mt-2 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -1257,7 +1257,7 @@ export default function GuidePage() {
             ))}
           </div>
 
-          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest text-emerald-300/80">
+          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest ui-accent-text/80">
             Extensions
           </h3>
           <div className="mt-2 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -1318,7 +1318,7 @@ export default function GuidePage() {
             ))}
           </div>
 
-          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest text-amber-300/80">
+          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest ui-accent-text/80">
             Platform Tools
           </h3>
           <div className="mt-2 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -1369,7 +1369,7 @@ export default function GuidePage() {
 
         <section
           id="vector-retrieval-system"
-          className="section-anchor section-accent-emerald mt-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
+          className="section-anchor section-accent-amber mt-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
         >
           <h2 className="text-xl brand-title">
             Vector databases in AiVIS.biz: what they are and why they matter
@@ -1500,7 +1500,7 @@ export default function GuidePage() {
 
         <section
           id="monetization-architecture"
-          className="section-anchor section-accent-emerald mt-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
+          className="section-anchor section-accent-amber mt-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
         >
           <h2 className="text-xl brand-title">
             Monetization architecture: old + new without losing product truth
@@ -1532,12 +1532,12 @@ export default function GuidePage() {
               </tbody>
             </table>
           </div>
-          <div className="mt-4 rounded-xl border border-amber-400/20 bg-amber-500/5 p-4 text-xs text-amber-100/90">
+          <div className="mt-4 rounded-xl border ui-accent-border-soft ui-accent-bg-subtle p-4 text-xs ui-accent-text-faint/90">
             <p>
               Recurring ScoreFix is now positioned as a managed semantic operations lane at
               $299/month, designed around weekly self-healing runs and monthly uplift proof.
             </p>
-            <p className="mt-2 text-amber-100/75">
+            <p className="mt-2 ui-accent-text-faint/75">
               This section reflects the live billing model and should remain synchronized with
               shared tier contracts and server pricing configuration.
             </p>
@@ -1556,7 +1556,7 @@ export default function GuidePage() {
 
         <section
           id="free-tools"
-          className="section-anchor section-accent-emerald mb-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
+          className="section-anchor section-accent-amber mb-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
         >
           <h2 className="text-xl brand-title">10) Free tools you can use without an account</h2>
           <p className="mt-3 text-sm text-white/75">
@@ -1599,7 +1599,7 @@ export default function GuidePage() {
           className="section-anchor mb-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
         >
           <div className="flex items-center gap-2.5 mb-1">
-            <Database className="h-4 w-4 text-emerald-400" />
+            <Database className="h-4 w-4 ui-accent-text-strong" />
             <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">
               Live from the audit database
             </span>
@@ -1624,7 +1624,7 @@ export default function GuidePage() {
                     stat: `${findings.pct_no_faq_schema}%`,
                     label: 'have no FAQ schema',
                     sub: 'direct Q&A not surfaced to answer engines',
-                    color: 'text-amber-400',
+                    color: 'ui-accent-text-strong',
                   },
                   {
                     stat: `${findings.pct_missing_h1}%`,
@@ -1636,7 +1636,7 @@ export default function GuidePage() {
                     stat: `${findings.pct_no_org_schema}%`,
                     label: 'lack Organization schema',
                     sub: 'entity identity signal absent',
-                    color: 'text-amber-400',
+                    color: 'ui-accent-text-strong',
                   },
                 ].map((item) => (
                   <div
@@ -1663,7 +1663,7 @@ export default function GuidePage() {
                     stat: `${findings.avg_score}`,
                     label: 'avg visibility score',
                     sub: `across ${findings.total_audits.toLocaleString()} audited URLs`,
-                    color: 'text-emerald-400',
+                    color: 'ui-accent-text-strong',
                   },
                   {
                     stat: `${findings.pct_ai_crawler_blocked}%`,
@@ -1725,7 +1725,7 @@ export default function GuidePage() {
                 key={rule}
                 className="rounded-xl border border-white/10 bg-charcoal-deep p-3 text-xs text-white/75"
               >
-                <CheckCircle2 className="mr-2 inline h-3.5 w-3.5 text-emerald-300" />
+                <CheckCircle2 className="mr-2 inline h-3.5 w-3.5 ui-accent-text" />
                 {rule}
               </div>
             ))}
@@ -1775,7 +1775,7 @@ export default function GuidePage() {
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
               <h3 className="text-sm brand-title-muted">
-                <Clock3 className="mr-1 inline h-4 w-4 text-emerald-300" /> Week 1
+                <Clock3 className="mr-1 inline h-4 w-4 ui-accent-text" /> Week 1
               </h3>
               <ul className="mt-2 space-y-1.5 text-xs text-white/70 list-disc pl-4">
                 <li>Baseline audit + report snapshot</li>
@@ -1785,7 +1785,7 @@ export default function GuidePage() {
             </div>
             <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
               <h3 className="text-sm brand-title-muted">
-                <RefreshCw className="mr-1 inline h-4 w-4 text-amber-300" /> Week 2
+                <RefreshCw className="mr-1 inline h-4 w-4 ui-accent-text" /> Week 2
               </h3>
               <ul className="mt-2 space-y-1.5 text-xs text-white/70 list-disc pl-4">
                 <li>Re-audit same URL</li>
@@ -1799,7 +1799,7 @@ export default function GuidePage() {
               to="/app/analytics"
               className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/80 hover:text-white"
             >
-              <TrendingUp className="h-3.5 w-3.5 text-emerald-300" /> Review Trend
+              <TrendingUp className="h-3.5 w-3.5 ui-accent-text" /> Review Trend
             </Link>
             <Link
               to="/app/workflow"
@@ -1979,7 +1979,7 @@ export default function GuidePage() {
           className="section-anchor mt-6 rounded-2xl border border-white/10 bg-charcoal p-6 sm:p-8"
         >
           <div className="flex items-center gap-2.5 mb-1">
-            <BookOpen className="h-4 w-4 text-amber-400" />
+            <BookOpen className="h-4 w-4 ui-accent-text-strong" />
             <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">
               Internal linking
             </span>
@@ -2004,7 +2004,7 @@ export default function GuidePage() {
                         className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-charcoal-deep px-3 py-2.5 text-xs text-white/75 hover:border-white/25 hover:text-white transition"
                       >
                         <span>{item.label}</span>
-                        <ArrowRight className="h-3 w-3 shrink-0 text-emerald-400" />
+                        <ArrowRight className="h-3 w-3 shrink-0 ui-accent-text-strong" />
                       </Link>
                     ) : (
                       <Link
@@ -2013,7 +2013,7 @@ export default function GuidePage() {
                         className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-charcoal-deep px-3 py-2.5 text-xs text-white/75 hover:border-white/25 hover:text-white transition"
                       >
                         <span>{item.label}</span>
-                        <ExternalLink className="h-3 w-3 shrink-0 text-amber-400" />
+                        <ExternalLink className="h-3 w-3 shrink-0 ui-accent-text-strong" />
                       </Link>
                     )
                   )}
@@ -2031,7 +2031,7 @@ export default function GuidePage() {
           <h2 className="text-xl brand-title">16) Dofollow backlink badge</h2>
           <p className="mt-3 text-sm text-white/75">
             Add the AiVIS.biz badge to your website footer to earn a{' '}
-            <strong className="text-emerald-300">high-quality dofollow backlink</strong> while
+            <strong className="ui-accent-text">high-quality dofollow backlink</strong> while
             showing visitors your site is AI-visibility audited. Every impression and click is
             tracked so you can measure referral impact.
           </p>
@@ -2040,7 +2040,7 @@ export default function GuidePage() {
             <ul className="mt-2 space-y-1.5 text-xs text-white/70 list-disc pl-4">
               <li>
                 Grab your personalised embed snippet from the{' '}
-                <Link to="/badge" className="text-emerald-400 underline hover:text-emerald-300">
+                <Link to="/badge" className="ui-accent-text-strong underline hover:ui-accent-text">
                   Badge page
                 </Link>
                 .

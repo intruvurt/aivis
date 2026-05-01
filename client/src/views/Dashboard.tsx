@@ -106,9 +106,9 @@ function normalizeAudits(payload: any): AuditRecord[] {
 
 const DOMAIN_COLORS = [
   'bg-orange-400',
-  'bg-emerald-400',
   'bg-amber-400',
-  'bg-emerald-400',
+  'bg-amber-400',
+  'bg-amber-400',
   'bg-rose-400',
   'bg-amber-400',
   'bg-sky-400',
@@ -341,7 +341,7 @@ export default function Dashboard() {
               <span className="hidden sm:block h-4 w-px bg-white/12" />
               <Link
                 to="/app/analytics"
-                className="text-emerald-200 hover:text-white transition text-sm font-medium"
+                className="ui-accent-text-soft hover:text-white transition text-sm font-medium"
               >
                 View benchmarks →
               </Link>
@@ -355,10 +355,10 @@ export default function Dashboard() {
         )}
 
         {primaryAudit && typeof primaryAudit.overallScore === 'number' && (
-          <section className="reveal rounded-3xl border border-emerald-300/20 bg-emerald-400/10 p-5 sm:p-6">
+          <section className="reveal rounded-3xl border ui-accent-border-soft ui-accent-bg-soft p-5 sm:p-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-200/75">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft/75">
                   Latest verdict{' '}
                   <InfoTip text="Your most recent 7-dimension AI visibility score. Hard-blocker caps flag critical gaps that prevent citation." />
                 </p>
@@ -366,7 +366,7 @@ export default function Dashboard() {
                   <div className="text-5xl font-semibold tracking-tight text-white animate-score-pop">
                     {animatedScore}
                   </div>
-                  <div className="pb-1 text-sm text-emerald-100/80">{primaryVerdict}</div>
+                  <div className="pb-1 text-sm ui-accent-text-faint/80">{primaryVerdict}</div>
                 </div>
                 <p className="mt-3 text-sm text-white/70">
                   Focus on the highest-weight dimension gaps first. Re-scan after fixes to prove the
@@ -397,8 +397,8 @@ export default function Dashboard() {
 
         {/* ── Next fix (overview tab) ──────────────────────────────────── */}
         {tab === 'overview' && priorityPages.length > 0 && (
-          <section className="rounded-3xl border border-amber-400/20 bg-amber-400/[0.06] p-5 sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-200/75">
+          <section className="rounded-3xl border ui-accent-border-soft bg-amber-400/[0.06] p-5 sm:p-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft/75">
               Next fix
             </p>
             <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -444,7 +444,7 @@ export default function Dashboard() {
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/46">
                     {metric.label}
                   </p>
-                  <metric.icon className="h-4 w-4 text-emerald-200" />
+                  <metric.icon className="h-4 w-4 ui-accent-text-soft" />
                 </div>
                 <p className="mt-4 text-3xl font-semibold tracking-tight text-white">
                   {metric.value}
@@ -491,9 +491,9 @@ export default function Dashboard() {
                       <span
                         className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           score >= 80
-                            ? 'bg-emerald-400/15 text-emerald-300'
+                            ? 'ui-accent-bg-strong ui-accent-text'
                             : score >= 50
-                              ? 'bg-amber-400/15 text-amber-300'
+                              ? 'ui-accent-bg-strong ui-accent-text'
                               : 'bg-rose-400/15 text-rose-300'
                         }`}
                       >
@@ -517,7 +517,7 @@ export default function Dashboard() {
                         title="Copy report link"
                       >
                         {copiedId === id ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          <Check className="h-3.5 w-3.5 ui-accent-text-strong" />
                         ) : (
                           <Copy className="h-3.5 w-3.5" />
                         )}
@@ -528,7 +528,7 @@ export default function Dashboard() {
                     {id ? (
                       <Link
                         to={`/app/audits/${id}`}
-                        className="shrink-0 rounded-lg p-1.5 text-emerald-200 transition hover:bg-white/8 hover:text-white"
+                        className="shrink-0 rounded-lg p-1.5 ui-accent-text-soft transition hover:bg-white/8 hover:text-white"
                         title="Open report"
                       >
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -602,7 +602,7 @@ export default function Dashboard() {
                             {audit._id ? (
                               <Link
                                 to={`/app/audits/${audit._id}`}
-                                className="inline-flex items-center gap-1 text-sm font-medium text-emerald-200 transition hover:text-white"
+                                className="inline-flex items-center gap-1 text-sm font-medium ui-accent-text-soft transition hover:text-white"
                               >
                                 View
                                 <ArrowRight className="h-3.5 w-3.5" />

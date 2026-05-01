@@ -83,7 +83,7 @@ function statusBadge(valid: boolean, duplicate: boolean, httpStatus: number | nu
       </span>
     );
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
+    <span className="inline-flex items-center gap-1 rounded-full ui-accent-bg-strong px-2 py-0.5 text-[11px] font-medium ui-accent-text-strong">
       <CheckCircle2 className="h-3 w-3" />
       Valid{httpStatus ? ` (${httpStatus})` : ''}
     </span>
@@ -341,7 +341,7 @@ export default function NicheDiscoveryPage() {
             <ArrowLeft className="h-3.5 w-3.5" /> Dashboard
           </Link>
           <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl flex items-center gap-3">
-            <Target className="h-7 w-7 text-emerald-400" />
+            <Target className="h-7 w-7 ui-accent-text-strong" />
             Niche URL Discovery
           </h1>
           <p className="mt-1.5 text-sm text-white/50 max-w-2xl">
@@ -349,7 +349,7 @@ export default function NicheDiscoveryPage() {
             validate HTTP responses, and schedule AI visibility audits.
           </p>
         </div>
-        <span className="shrink-0 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
+        <span className="shrink-0 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1 text-xs font-medium ui-accent-text-strong">
           Alignment+
         </span>
       </div>
@@ -363,7 +363,7 @@ export default function NicheDiscoveryPage() {
           'Check back later to see aggregated audit results across the niche.',
         ]}
         benefit="Build a competitor landscape automatically by discovering and monitoring real business URLs in any niche."
-        accentClass="text-emerald-400 border-emerald-500/30 bg-emerald-500/[0.06]"
+        accentClass="ui-accent-text-strong ui-accent-border-strong ui-accent-bg-subtle"
         defaultCollapsed
       />
 
@@ -377,19 +377,19 @@ export default function NicheDiscoveryPage() {
             <div className="text-[11px] text-white/40 mt-0.5">Discoveries Run</div>
           </div>
           <div className="rounded-xl border border-white/10 bg-[#111827]/90 p-4 text-center">
-            <div className="text-2xl font-bold text-emerald-300 tabular-nums">
+            <div className="text-2xl font-bold ui-accent-text tabular-nums">
               {historyStats.totalFound}
             </div>
             <div className="text-[11px] text-white/40 mt-0.5">URLs Found</div>
           </div>
           <div className="rounded-xl border border-white/10 bg-[#111827]/90 p-4 text-center">
-            <div className="text-2xl font-bold text-emerald-300 tabular-nums">
+            <div className="text-2xl font-bold ui-accent-text tabular-nums">
               {historyStats.totalValid}
             </div>
             <div className="text-[11px] text-white/40 mt-0.5">Valid URLs</div>
           </div>
           <div className="rounded-xl border border-white/10 bg-[#111827]/90 p-4 text-center">
-            <div className="text-2xl font-bold text-amber-300 tabular-nums">
+            <div className="text-2xl font-bold ui-accent-text tabular-nums">
               {historyStats.totalScheduled}
             </div>
             <div className="text-[11px] text-white/40 mt-0.5">Scheduled for Audit</div>
@@ -418,7 +418,7 @@ export default function NicheDiscoveryPage() {
                 enterKeyHint="search"
                 placeholder='e.g. "CBD smoke shops" or "vegan bakeries"'
                 maxLength={200}
-                className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:border-emerald-500/30 focus:outline-none focus:ring-1 focus:ring-emerald-500/15"
+                className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:ui-accent-border-strong focus:outline-none focus:ring-1 focus:ring-amber-500/15"
               />
             </div>
           </div>
@@ -436,14 +436,14 @@ export default function NicheDiscoveryPage() {
                 enterKeyHint="search"
                 placeholder='e.g. "Atlanta, GA" or "Southeast US"'
                 maxLength={200}
-                className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:border-emerald-500/30 focus:outline-none focus:ring-1 focus:ring-emerald-500/15"
+                className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:ui-accent-border-strong focus:outline-none focus:ring-1 focus:ring-amber-500/15"
               />
             </div>
           </div>
           <button
             onClick={handleDiscover}
             disabled={loading || !query.trim()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600/80 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600/80 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -459,10 +459,10 @@ export default function NicheDiscoveryPage() {
           <div className="mt-5 rounded-xl border border-white/5 bg-white/[0.02] p-4">
             <div className="flex items-center gap-6">
               <div className="flex items-center gap-2">
-                <div className="h-6 w-6 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
-                  <Loader2 className="h-3 w-3 text-emerald-400 animate-spin" />
+                <div className="h-6 w-6 rounded-full ui-accent-bg-strong border ui-accent-border-strong flex items-center justify-center">
+                  <Loader2 className="h-3 w-3 ui-accent-text-strong animate-spin" />
                 </div>
-                <span className="text-xs text-emerald-300 font-medium">Searching</span>
+                <span className="text-xs ui-accent-text font-medium">Searching</span>
               </div>
               <div className="h-px flex-1 bg-white/10" />
               <div className="flex items-center gap-2">
@@ -512,9 +512,9 @@ export default function NicheDiscoveryPage() {
               <div className="text-lg font-bold text-white tabular-nums">{urls.length}</div>
               <div className="text-[10px] text-white/40">Total Found</div>
             </div>
-            <div className="rounded-lg border border-emerald-500/15 bg-emerald-500/5 px-3 py-2 text-center">
-              <div className="text-lg font-bold text-emerald-300 tabular-nums">{validCount}</div>
-              <div className="text-[10px] text-emerald-400/60">Valid</div>
+            <div className="rounded-lg border ui-accent-border-subtle ui-accent-bg-subtle px-3 py-2 text-center">
+              <div className="text-lg font-bold ui-accent-text tabular-nums">{validCount}</div>
+              <div className="text-[10px] ui-accent-text-strong/60">Valid</div>
             </div>
             <div className="rounded-lg border border-yellow-500/15 bg-yellow-500/5 px-3 py-2 text-center">
               <div className="text-lg font-bold text-yellow-300 tabular-nums">{dupCount}</div>
@@ -574,7 +574,7 @@ export default function NicheDiscoveryPage() {
                           checked={isSelected}
                           disabled={!canSelect}
                           onChange={() => canSelect && toggleUrl(u.url)}
-                          className="h-3.5 w-3.5 rounded border-white/20 bg-white/5 accent-emerald-500"
+                          className="h-3.5 w-3.5 rounded border-white/20 bg-white/5 accent-amber-500"
                         />
                       </td>
                       <td className="py-3 pl-3 pr-4 font-medium text-white/80">{u.name}</td>
@@ -583,7 +583,7 @@ export default function NicheDiscoveryPage() {
                           href={u.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs text-emerald-400 hover:text-emerald-300 transition break-all"
+                          className="inline-flex items-center gap-1.5 text-xs ui-accent-text-strong hover:ui-accent-text transition break-all"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <span className="break-all">
@@ -631,7 +631,7 @@ export default function NicheDiscoveryPage() {
               <button
                 onClick={handleSchedule}
                 disabled={scheduling || selected.size === 0}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600/80 px-4 py-2 text-xs font-medium text-white transition hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 rounded-xl bg-amber-600/80 px-4 py-2 text-xs font-medium text-white transition hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {scheduling ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -650,7 +650,7 @@ export default function NicheDiscoveryPage() {
           {/* Schedule result */}
           {scheduleResult && (
             <div className="mt-5 border-t border-white/5 pt-5">
-              <div className="flex items-center gap-2 text-sm text-emerald-400">
+              <div className="flex items-center gap-2 text-sm ui-accent-text-strong">
                 <CheckCircle2 className="h-4 w-4" />
                 <span>
                   {scheduleResult.added} URL{scheduleResult.added !== 1 ? 's' : ''} added to
@@ -737,7 +737,7 @@ export default function NicheDiscoveryPage() {
                   onClick={() => loadJob(j.id)}
                   className={`w-full flex items-center justify-between rounded-xl border px-4 py-3 text-left transition ${
                     job?.id === j.id
-                      ? 'border-emerald-500/20 bg-emerald-500/[0.04]'
+                      ? 'ui-accent-border-soft bg-amber-500/[0.04]'
                       : 'border-white/5 bg-white/[0.02] hover:border-white/10 hover:bg-white/[0.04]'
                   }`}
                 >
@@ -752,16 +752,16 @@ export default function NicheDiscoveryPage() {
                     <div className="mt-1 flex items-center gap-3 text-[11px] text-white/30">
                       <span>{new Date(j.created_at).toLocaleDateString()}</span>
                       <span>{jUrls.length} found</span>
-                      <span className="text-emerald-400/50">{jValid} valid</span>
+                      <span className="ui-accent-text-strong/50">{jValid} valid</span>
                       {j.scheduled_count > 0 && (
-                        <span className="text-amber-400/50">{j.scheduled_count} scheduled</span>
+                        <span className="ui-accent-text-strong/50">{j.scheduled_count} scheduled</span>
                       )}
                     </div>
                   </div>
                   <span
                     className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${
                       j.status === 'completed'
-                        ? 'bg-emerald-500/15 text-emerald-400'
+                        ? 'ui-accent-bg-strong ui-accent-text-strong'
                         : j.status === 'failed'
                           ? 'bg-red-500/15 text-red-400'
                           : 'bg-white/10 text-white/50'

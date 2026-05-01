@@ -269,7 +269,7 @@ export default function CitationsPage() {
           </p>
         </div>
         <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] uppercase tracking-wide text-slate-400">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
           {userTier}
         </span>
       </div>
@@ -429,7 +429,7 @@ export default function CitationsPage() {
 
             {/* Active target pill */}
             <div className="mt-3 flex items-center gap-2 rounded-xl border border-white/8 bg-charcoal-deep/50 px-4 py-2">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="h-3.5 w-3.5 ui-accent-text-strong shrink-0" />
               <span className="text-xs text-white/55">Active target:</span>
               <span className="text-xs font-medium text-white/85 truncate">{activeUrl}</span>
               <button
@@ -536,7 +536,7 @@ export default function CitationsPage() {
                 {/* Agency features overview */}
                 <section className="rounded-2xl border border-white/10 bg-charcoal p-5 sm:p-6">
                   <div className="flex items-center gap-2 mb-4">
-                    <Zap className="h-4 w-4 text-amber-400" />
+                    <Zap className="h-4 w-4 ui-accent-text-strong" />
                     <h3 className="text-base font-semibold text-white">
                       Agency & automation toolkit
                     </h3>

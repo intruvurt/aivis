@@ -644,14 +644,14 @@ function PricingCard({
         <div className="mb-5">
           {isFree && (
             <div className="mb-2">
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-emerald-300/35 bg-emerald-500/12 text-emerald-200 text-[10px] font-black tracking-[0.11em] uppercase">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-amber-300/35 bg-amber-500/12 ui-accent-text-soft text-[10px] font-black tracking-[0.11em] uppercase">
                 FREE
               </span>
             </div>
           )}
           {isOneTime && (
             <div className="mb-2">
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-amber-300/35 bg-amber-500/12 text-amber-200 text-[10px] font-black tracking-[0.11em] uppercase">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-amber-300/35 bg-amber-500/12 ui-accent-text-soft text-[10px] font-black tracking-[0.11em] uppercase">
                 ONE-TIME
               </span>
             </div>
@@ -724,7 +724,7 @@ function PricingCard({
               key={`${tier.key}-${idx}-${feature}`}
               className="flex items-start gap-2.5 text-sm text-white/75"
             >
-              <Check className="w-4 h-4 text-emerald-400/80 flex-shrink-0 mt-0.5" />
+              <Check className="w-4 h-4 ui-accent-text-strong/80 flex-shrink-0 mt-0.5" />
               <span>{feature}</span>
             </li>
           ))}
@@ -1311,15 +1311,15 @@ export default function PricingPage() {
             </p>
 
             <div className="mt-10 flex flex-wrap justify-center gap-2 text-[11px] text-white/65">
-              <span className="px-2.5 py-1 rounded-full border border-emerald-300/35 bg-emerald-500/12 text-emerald-200 font-black tracking-[0.1em] uppercase">
+              <span className="px-2.5 py-1 rounded-full border border-amber-300/35 bg-amber-500/12 ui-accent-text-soft font-black tracking-[0.1em] uppercase">
                 Free tier live now
               </span>
               {canStartTrial && (
-                <span className="px-2.5 py-1 rounded-full border border-[#22ff6e]/35 bg-[#22ff6e]/12 text-[#dfffe9] font-black tracking-[0.1em] uppercase">
+                <span className="px-2.5 py-1 rounded-full border border-[#c8a96e]/35 bg-[#c8a96e]/12 text-[#f0e4c8] font-black tracking-[0.1em] uppercase">
                   14-day Signal trial available
                 </span>
               )}
-              <span className="px-2.5 py-1 rounded-full border border-amber-400/25 bg-amber-500/10 text-amber-300/90">
+              <span className="px-2.5 py-1 rounded-full border ui-accent-border-soft ui-accent-bg-soft ui-accent-text/90">
                 Evidence-backed by CITE LEDGER
               </span>
             </div>
@@ -1339,7 +1339,7 @@ export default function PricingPage() {
         {/* ── Social proof strip ──────────────────────────── */}
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] text-white/50 mb-12">
           <span className="flex items-center gap-1.5">
-            <Shield className="w-3.5 h-3.5 text-emerald-400/70" />
+            <Shield className="w-3.5 h-3.5 ui-accent-text-strong/70" />
             <strong className="text-white/70">
               {totalAudits ? `${totalAudits.toLocaleString()}+` : '…'}
             </strong>{' '}
@@ -1347,12 +1347,12 @@ export default function PricingPage() {
           </span>
           <span className="text-white/15">|</span>
           <span className="flex items-center gap-1.5">
-            <Zap className="w-3.5 h-3.5 text-[#22ff6e]/70" />
+            <Zap className="w-3.5 h-3.5 text-[#c8a96e]/70" />
             {avgScore ? `${avgScore}/100` : '…'} avg visibility score
           </span>
           <span className="text-white/15">|</span>
           <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-amber-400/70" />
+            <ShieldCheck className="w-3.5 h-3.5 ui-accent-text-strong/70" />
             256-bit encrypted
           </span>
           <span className="text-white/15">|</span>
@@ -1472,7 +1472,7 @@ export default function PricingPage() {
                       <ul className="space-y-2">
                         {summary.evidence.map((item) => (
                           <li key={item} className="flex items-start gap-2 text-sm text-white/78">
-                            <Check className="w-4 h-4 text-emerald-300/90 mt-0.5 flex-shrink-0" />
+                            <Check className="w-4 h-4 ui-accent-text/90 mt-0.5 flex-shrink-0" />
                             <span>{item}</span>
                           </li>
                         ))}
@@ -1502,7 +1502,7 @@ export default function PricingPage() {
         )}
 
         {error && tiers.length > 0 && (
-          <p className="text-center text-amber-300/80 text-xs mb-4">{error}</p>
+          <p className="text-center ui-accent-text/80 text-xs mb-4">{error}</p>
         )}
 
         <section className="mt-16 rounded-2xl border border-white/10 bg-charcoal-light/60 p-6 surface-structured-muted">
@@ -1605,7 +1605,7 @@ export default function PricingPage() {
                     {vals.map((v, vi) => (
                       <td key={vi} className="px-4 py-3 text-center">
                         {v === true ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-400 mx-auto" />
+                          <Check className="h-3.5 w-3.5 ui-accent-text-strong mx-auto" />
                         ) : v === false ? (
                           <span className="text-white/20">-</span>
                         ) : (

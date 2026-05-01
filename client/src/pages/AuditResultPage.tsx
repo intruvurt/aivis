@@ -15,6 +15,7 @@ import type { AnalysisResponse, AuditResult } from '@shared/types';
 import { API_URL } from '../config';
 import { usePageMeta } from '../hooks/usePageMeta';
 import EvidenceFirstReportCard from '../components/EvidenceFirstReportCard';
+import GraphConflictPanel from '../components/GraphConflictPanel';
 
 interface AuditResponse {
   id: string;
@@ -256,6 +257,14 @@ export default function AuditResultPage() {
               className="mb-8"
               hideActions={reanalyzing}
             />
+
+            {/* Claim conflict panel — only rendered when scan_id is available */}
+            {'visibility_score' in audit.result && (
+              <GraphConflictPanel
+                result={audit.result as import('@shared/types').AnalysisResponse}
+                className="mb-8"
+              />
+            )}
 
             {/* Additional actions */}
             <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">

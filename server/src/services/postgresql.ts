@@ -5362,6 +5362,9 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_dataset_entries_stage ON dataset_entries(stage)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_dataset_entries_origin ON dataset_entries(origin)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_dataset_entries_audit_hash ON dataset_entries(audit_hash) WHERE audit_hash IS NOT NULL`);
+      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS source_audit_id UUID REFERENCES audits(id) ON DELETE SET NULL`);
+      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS source_dedupe_key VARCHAR(128)`);
+      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_dataset_entries_audit_dedupe_unique ON dataset_entries(user_id, source_audit_id, source_dedupe_key) WHERE source_audit_id IS NOT NULL AND source_dedupe_key IS NOT NULL`);
 
       _q(`
       CREATE TABLE IF NOT EXISTS dataset_audit_proofs (

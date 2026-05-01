@@ -133,6 +133,8 @@ function StatusBadge({ status }: { status: 'pass' | 'partial' | 'fail' }) {
 }
 
 export default function EvidenceRegistryPage() {
+  const UUID_RE =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   const effectiveTheme = useEffectiveTheme();
   const isLightTheme = effectiveTheme === 'light';
   const [loading, setLoading] = useState(true);
@@ -161,7 +163,7 @@ export default function EvidenceRegistryPage() {
         if (!cancelled) setAudits(rows);
 
         const latestAuditId = String(rows?.[0]?.id || '').trim();
-        if (latestAuditId) {
+        if (latestAuditId && UUID_RE.test(latestAuditId)) {
           const projectionResponse = await apiFetch(
             `/api/cite-ledger/audit/${encodeURIComponent(latestAuditId)}/projection`
           );
@@ -302,7 +304,7 @@ export default function EvidenceRegistryPage() {
     <AppPageFrame
       icon={<Database className="h-5 w-5 text-orange-300" />}
       title="Cite Ledger"
-      subtitle="Every score is backed by verifiable, on-page evidence. If it can't be proven from your live page, it doesn't exist in your audit."
+      subtitle="Traceability view for ledger-backed audits: projection snapshots, integrity flags, and evidence references linked to real scan outputs."
     >
       {loading ? (
         <div className="flex items-center justify-center py-20 text-white/70">
@@ -326,8 +328,9 @@ export default function EvidenceRegistryPage() {
               CITE LEDGER: Proof, Not Opinions
             </h1>
             <p className="mt-3 max-w-2xl text-base text-slate-300">
-              Every score in AiVIS is backed by verifiable, on-page evidence. If it can't be proven
-              from your live page, it doesn't exist in your audit.
+              This registry displays the latest committed evidence projection for your audits,
+              including strict-claim counts, aggregate score deltas, and citation references pulled
+              from stored ledger data.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a

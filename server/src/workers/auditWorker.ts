@@ -30,12 +30,69 @@ import {
   broadcastAnalysisError,
 } from '../services/pipelineStatebroadcaster.js';
 import { runProductionHardChecks } from '../services/deterministicContractService.js';
+import { TIER_LIMITS, type CanonicalTier } from '../../../shared/types.js';
 
 const JOB_TIMEOUT_MS = 55_000;
 const FAST_FETCH_TIMEOUT_MS = 6_500;
 const CORE_PATHS = ['/', '/about', '/pricing', '/product', '/services'];
+const DISCOVERY_PATHS = [
+  '/contact',
+  '/faq',
+  '/blog',
+  '/docs',
+  '/guides',
+  '/resources',
+  '/features',
+  '/integrations',
+  '/methodology',
+  '/security',
+  '/privacy',
+  '/terms',
+];
 let workerInterval: ReturnType<typeof setInterval> | null = null;
 let active = 0;
+
+function normalizeAuditTier(tierRaw?: string): CanonicalTier {
+  const tier = String(tierRaw || '').trim().toLowerCase();
+  if (tier === 'free' || tier === 'observer') return 'observer';
+  if (tier === 'starter') return 'starter';
+  if (tier === 'core' || tier === 'alignment') return 'alignment';
+  if (tier === 'premium' || tier === 'signal' || tier === 'enterprise' || tier === 'pro') return 'signal';
+  if (tier === 'agency') return 'agency';
+  if (tier === 'scorefix') return 'scorefix';
+  return 'observer';
+}
+
+async function resolveUserTier(userId: string, fallback?: string): Promise<CanonicalTier> {
+  const fromPayload = normalizeAuditTier(fallback);
+  if (fallback && fromPayload !== 'observer') return fromPayload;
+  try {
+    const { rows } = await getPool().query(`SELECT tier FROM users WHERE id = $1 LIMIT 1`, [userId]);
+    return normalizeAuditTier(rows[0]?.tier);
+  } catch {
+    return fromPayload;
+  }
+}
+
+function resolveMultipageBudget(tier: CanonicalTier, explicitPages?: number): number {
+  const envCap = Math.max(3, Number(process.env.AUDIT_MULTIPAGE_MAX || '24'));
+  const tierLimit = TIER_LIMITS[tier]?.pagesPerScan ?? TIER_LIMITS.observer.pagesPerScan;
+  const requested = explicitPages && Number.isFinite(explicitPages) ? explicitPages : tierLimit;
+  return Math.max(2, Math.min(envCap, Math.floor(requested)));
+}
+
+function resolveTierPaths(targetUrl: string, pageBudget: number): string[] {
+  const origin = new URL(targetUrl);
+  const unique = new Set<string>();
+  const candidates = [...CORE_PATHS, ...DISCOVERY_PATHS];
+  for (const rawPath of candidates) {
+    const clean = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+    const absolute = new URL(clean, `${origin.protocol}//${origin.host}`);
+    unique.add(absolute.pathname || '/');
+    if (unique.size >= pageBudget) break;
+  }
+  return Array.from(unique);
+}
 
 function hashContent(content: string): string {
   return createHash('sha256').update(content).digest('hex');
@@ -153,12 +210,13 @@ async function resolveAuditLineage(userId: string, url: string, workspaceId?: st
   };
 }
 
-async function runIncrementalDiff(targetUrl: string) {
+async function runIncrementalDiff(targetUrl: string, paths: string[]) {
   const parsed = new URL(targetUrl);
   const domain = parsed.hostname.toLowerCase();
   const storedHashes = await readStoredHashes(domain);
+  const selectedPaths = Array.from(new Set(paths.length ? paths : CORE_PATHS));
 
-  const tasks = CORE_PATHS.map(async (path) => {
+  const tasks = selectedPaths.map(async (path) => {
     const fullUrl = toAbsoluteTarget(parsed, path);
     const html = await fetchFastHtml(fullUrl);
     if (!html) return { path, changed: true, hash: '', reachable: false };
@@ -178,7 +236,8 @@ async function runIncrementalDiff(targetUrl: string) {
     checked: reachable.length,
     changedPages,
     unchanged: Math.max(0, reachable.length - changedPages.length),
-    totalTargets: CORE_PATHS.length,
+    totalTargets: selectedPaths.length,
+    checkedPaths: selectedPaths,
   };
 }
 
@@ -200,6 +259,10 @@ async function runSingleJob() {
   const startedAt = Date.now();
 
   try {
+    const auditTier = await resolveUserTier(job.payload.userId, job.payload.tier);
+    const pageBudget = resolveMultipageBudget(auditTier, job.payload.pagesPerScan);
+    const tierPaths = resolveTierPaths(job.payload.url, pageBudget);
+
     const gateReport = await runProductionHardChecks();
     if (!gateReport.ok) {
       await failAuditJob(job.id, 'Determinism gate failed before job execution');
@@ -215,7 +278,7 @@ async function runSingleJob() {
     }
 
     await updateAuditJobProgress(job.id, 'incremental_diff', 12, ['Checking core pages', 'Comparing content hashes']);
-    const diff = await runIncrementalDiff(job.payload.url);
+    const diff = await runIncrementalDiff(job.payload.url, tierPaths);
 
     if (diff.checked > 0 && diff.changedPages.length === 0) {
       await updateAuditJobProgress(job.id, 'instant_mode', 70, ['No major changes detected', 'Reusing previous audit result']);
@@ -262,7 +325,7 @@ async function runSingleJob() {
 
     await updateAuditJobProgress(job.id, 'crawl', 20, ['Running deep crawl', `Changed pages: ${diff.changedPages.length}/${diff.totalTargets}`]);
     const scraped = await Promise.race([
-      scrapeWebsite(job.payload.url),
+      scrapeWebsite(job.payload.url, { tier: auditTier }),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Audit worker timeout')), JOB_TIMEOUT_MS)),
     ]);
 
@@ -383,6 +446,15 @@ async function runSingleJob() {
         success: true,
         visibility_score: finalScore,
         scrape: scraped.data,
+        multipage_audit: {
+          tier: auditTier,
+          page_budget: pageBudget,
+          pages_checked: diff.checked,
+          total_targets: diff.totalTargets,
+          changed_pages: diff.changedPages,
+          checked_paths: diff.checkedPaths,
+          non_landing_paths_checked: diff.checkedPaths.filter((p: string) => p !== '/').length,
+        },
         evidence_count: evidence.items.length,
         rule_count: ruleResults.length,
         brag_findings_count: bragFindingsCount,

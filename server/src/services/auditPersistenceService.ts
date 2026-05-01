@@ -6,6 +6,7 @@ import { ensureWorkspaceProjectForUrl } from './workspaceProjectService.js';
 import { logWorkspaceActivity } from './workspaceActivityService.js';
 import type { ContradictionReport, GeoSignalProfile } from '../../../shared/types.js';
 import { trackScoreImprovement } from './benchmarkService.js';
+import { generateDatasetEntriesFromAudit } from './datasetPipeline.js';
 
 function extractExecutionClass(result: Record<string, unknown>): string | null {
   const integrity = result.analysis_integrity;
@@ -209,6 +210,17 @@ export async function persistAuditRecord(args: {
     } catch (activityErr: any) {
       console.warn('[persistAudit] workspace activity insert failed (non-fatal):', activityErr?.message);
     }
+  }
+
+  try {
+    await generateDatasetEntriesFromAudit({
+      userId: args.userId,
+      auditId,
+      url: args.url,
+      result: args.result,
+    });
+  } catch (datasetErr: any) {
+    console.warn('[persistAudit] dataset generation failed (non-fatal):', datasetErr?.message);
   }
 
   return auditId;

@@ -65,43 +65,43 @@ const KEYWORDS_FAQ = [
 const INTENT_CONFIG = {
   informational: {
     label: 'Informational',
-    color: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25',
+    color: 'ui-accent-bg-strong ui-accent-text ui-accent-border-soft',
   },
   commercial: {
     label: 'Commercial',
-    color: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25',
+    color: 'ui-accent-bg-strong ui-accent-text ui-accent-border-soft',
   },
   navigational: {
     label: 'Navigational',
-    color: 'bg-amber-500/15 text-amber-300 border-amber-400/25',
+    color: 'ui-accent-bg-strong ui-accent-text ui-accent-border-soft',
   },
   transactional: {
     label: 'Transactional',
-    color: 'bg-amber-500/15 text-amber-300 border-amber-400/25',
+    color: 'ui-accent-bg-strong ui-accent-text ui-accent-border-soft',
   },
 };
 
 const VOLUME_CONFIG = {
   low: { label: '< 1K/mo', color: 'text-white/50' },
-  medium: { label: '1K–10K/mo', color: 'text-emerald-300' },
-  high: { label: '10K–100K/mo', color: 'text-amber-300' },
+  medium: { label: '1K–10K/mo', color: 'ui-accent-text' },
+  high: { label: '10K–100K/mo', color: 'ui-accent-text' },
   very_high: { label: '100K+/mo', color: 'text-orange-300 font-semibold' },
 };
 
 const COMPETITION_CONFIG = {
-  low: { label: 'Low', dot: 'bg-emerald-400' },
+  low: { label: 'Low', dot: 'bg-amber-400' },
   medium: { label: 'Medium', dot: 'bg-amber-400' },
   high: { label: 'High', dot: 'bg-rose-400' },
 };
 
 function TrendIcon({ trend }: { trend: KeywordIntelligence['trend'] }) {
-  if (trend === 'rising') return <TrendingUp className="w-4 h-4 text-emerald-400" />;
+  if (trend === 'rising') return <TrendingUp className="w-4 h-4 ui-accent-text-strong" />;
   if (trend === 'declining') return <TrendingDown className="w-4 h-4 text-rose-400" />;
   return <Minus className="w-4 h-4 text-white/40" />;
 }
 
 function OpportunityBar({ score }: { score: number }) {
-  const color = score >= 70 ? 'bg-emerald-400' : score >= 40 ? 'bg-amber-400' : 'bg-rose-400';
+  const color = score >= 70 ? 'bg-amber-400' : score >= 40 ? 'bg-amber-400' : 'bg-rose-400';
   return (
     <div className="flex items-center gap-2 w-full min-w-[100px]">
       <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
@@ -111,7 +111,7 @@ function OpportunityBar({ score }: { score: number }) {
         />
       </div>
       <span
-        className={`text-xs w-7 text-right shrink-0 ${score >= 70 ? 'text-emerald-300' : score >= 40 ? 'text-amber-300' : 'text-rose-300'}`}
+        className={`text-xs w-7 text-right shrink-0 ${score >= 70 ? 'ui-accent-text' : score >= 40 ? 'ui-accent-text' : 'text-rose-300'}`}
       >
         {score}
       </span>
@@ -612,7 +612,7 @@ export default function KeywordsPage() {
             </p>
             <button
               onClick={() => navigate('/app/analyze')}
-              className="px-6 py-2.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 rounded-lg text-sm font-medium transition-colors"
+              className="px-6 py-2.5 ui-accent-bg-soft border ui-accent-border-soft hover:ui-accent-bg-strong ui-accent-text-strong rounded-lg text-sm font-medium transition-colors"
               type="button"
             >
               Analyze a Website
@@ -631,7 +631,7 @@ export default function KeywordsPage() {
                     className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/12 bg-white/5 hover:bg-white/8 transition-colors text-sm text-white"
                     type="button"
                   >
-                    <Globe className="w-4 h-4 text-emerald-400" />
+                    <Globe className="w-4 h-4 ui-accent-text-strong" />
                     {selectedHost || 'Select site'}
                     <ChevronDown
                       className={`w-4 h-4 text-white/50 transition-transform ${showHostDropdown ? 'rotate-180' : ''}`}
@@ -650,7 +650,7 @@ export default function KeywordsPage() {
                             }}
                             className={`w-full text-left px-4 py-2.5 text-sm hover:bg-white/8 transition-colors flex items-center justify-between gap-3 ${
                               host === selectedHost
-                                ? 'text-emerald-300 bg-emerald-500/8'
+                                ? 'ui-accent-text bg-amber-500/8'
                                 : 'text-white/80'
                             }`}
                             type="button"
@@ -666,7 +666,7 @@ export default function KeywordsPage() {
                   )}
                 </div>
                 {newKeywordCount > 0 && hostData && hostData.auditCount > 1 && (
-                  <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/12 border border-emerald-400/20 text-xs text-emerald-300">
+                  <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/12 border ui-accent-border-soft text-xs ui-accent-text">
                     <Sparkles className="w-3.5 h-3.5" />
                     {newKeywordCount} new signals since last audit
                   </span>
@@ -710,25 +710,25 @@ export default function KeywordsPage() {
                       value: avgOpportunity,
                       color:
                         avgOpportunity >= 60
-                          ? 'text-emerald-300'
+                          ? 'ui-accent-text'
                           : avgOpportunity >= 40
-                            ? 'text-amber-300'
+                            ? 'ui-accent-text'
                             : 'text-rose-300',
                     },
                     {
                       label: 'Rising Trends',
                       value: risingCount,
-                      color: risingCount > 0 ? 'text-emerald-300' : 'text-white/50',
+                      color: risingCount > 0 ? 'ui-accent-text' : 'text-white/50',
                     },
                     {
                       label: hasEnrichment ? 'Search Verified' : 'High Volume',
                       value: hasEnrichment ? verifiedCount : highVolumeCount,
                       color: hasEnrichment
                         ? verifiedCount > 0
-                          ? 'text-emerald-300'
+                          ? 'ui-accent-text'
                           : 'text-white/50'
                         : highVolumeCount > 0
-                          ? 'text-amber-300'
+                          ? 'ui-accent-text'
                           : 'text-white/50',
                     },
                     {
@@ -749,7 +749,7 @@ export default function KeywordsPage() {
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div>
                       <h3 className="text-sm font-medium text-white flex items-center gap-2">
-                        <Search className="w-4 h-4 text-emerald-400" />
+                        <Search className="w-4 h-4 ui-accent-text-strong" />
                         Real Search Verification
                       </h3>
                       <p className="text-xs text-white/55 mt-1">
@@ -761,7 +761,7 @@ export default function KeywordsPage() {
                     <button
                       onClick={enrichKeywords}
                       disabled={isEnriching || !keywords.length}
-                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 hover:bg-emerald-500/20 text-emerald-300 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl ui-accent-bg-soft border ui-accent-border-soft hover:ui-accent-bg-strong ui-accent-text text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       type="button"
                     >
                       {isEnriching ? (
@@ -1056,7 +1056,7 @@ export default function KeywordsPage() {
                                   {enrichData ? (
                                     enrichData.search_verified ? (
                                       <span
-                                        className="flex items-center gap-1 text-xs text-emerald-300"
+                                        className="flex items-center gap-1 text-xs ui-accent-text"
                                         title="Matches real search engine autocomplete"
                                       >
                                         <CheckCircle className="w-3.5 h-3.5" /> Real
@@ -1097,14 +1097,14 @@ export default function KeywordsPage() {
                                     <div className="space-y-2 pl-5">
                                       {enrichData.related_queries.length > 0 && (
                                         <div>
-                                          <p className="text-[10px] uppercase tracking-wide text-emerald-400/70 mb-1">
+                                          <p className="text-[10px] uppercase tracking-wide ui-accent-text-strong/70 mb-1">
                                             Real multi-word searches people use
                                           </p>
                                           <div className="flex flex-wrap gap-1.5">
                                             {enrichData.related_queries.map((q) => (
                                               <span
                                                 key={q}
-                                                className="px-2 py-0.5 rounded-full border border-emerald-500/20 bg-emerald-500/8 text-xs text-emerald-200"
+                                                className="px-2 py-0.5 rounded-full border ui-accent-border-soft bg-amber-500/8 text-xs ui-accent-text-soft"
                                               >
                                                 {q}
                                               </span>
@@ -1160,7 +1160,7 @@ export default function KeywordsPage() {
                 {/* Legend */}
                 <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/60 px-1">
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                    <span className="w-2 h-2 rounded-full bg-amber-400" />
                     Low competition
                   </span>
                   <span className="flex items-center gap-1.5">
@@ -1172,7 +1172,7 @@ export default function KeywordsPage() {
                     High competition
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <TrendingUp className="w-3 h-3 text-emerald-400" />
+                    <TrendingUp className="w-3 h-3 ui-accent-text-strong" />
                     Rising
                   </span>
                   <span className="flex items-center gap-1.5">
@@ -1186,7 +1186,7 @@ export default function KeywordsPage() {
                   {hasEnrichment && (
                     <>
                       <span className="flex items-center gap-1.5">
-                        <CheckCircle className="w-3 h-3 text-emerald-400" />
+                        <CheckCircle className="w-3 h-3 ui-accent-text-strong" />
                         Real search term
                       </span>
                       <span className="flex items-center gap-1.5">

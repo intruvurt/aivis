@@ -61,6 +61,67 @@
   --shell-grid-line: rgba(46, 36, 21, 0.55);
   --shell-grid-opacity: 0.34;
   --shell-scanline-opacity: 0.32;
+
+  /* Semantic accent wrappers for view classes */
+  --accent-text-strong: color-mix(in srgb, var(--accent-gold) 92%, #fff 8%);
+  --accent-text: var(--accent-gold);
+  --accent-text-soft: color-mix(in srgb, var(--accent-gold) 78%, #fff 22%);
+  --accent-text-faint: color-mix(in srgb, var(--accent-gold) 64%, #fff 36%);
+
+  --accent-border-strong: color-mix(in srgb, var(--accent-gold) 52%, transparent);
+  --accent-border-soft: color-mix(in srgb, var(--accent-gold) 34%, transparent);
+  --accent-border-subtle: color-mix(in srgb, var(--accent-gold) 22%, transparent);
+
+  --accent-bg-strong: color-mix(in srgb, var(--accent-gold) 20%, transparent);
+  --accent-bg-soft: color-mix(in srgb, var(--accent-gold) 12%, transparent);
+  --accent-bg-subtle: color-mix(in srgb, var(--accent-gold) 8%, transparent);
+  --accent-bg-bar: color-mix(in srgb, var(--accent-gold) 70%, transparent);
+}
+
+@layer utilities {
+  .ui-accent-text-strong {
+    color: var(--accent-text-strong) !important;
+  }
+
+  .ui-accent-text {
+    color: var(--accent-text) !important;
+  }
+
+  .ui-accent-text-soft {
+    color: var(--accent-text-soft) !important;
+  }
+
+  .ui-accent-text-faint {
+    color: var(--accent-text-faint) !important;
+  }
+
+  .ui-accent-border-strong {
+    border-color: var(--accent-border-strong) !important;
+  }
+
+  .ui-accent-border-soft {
+    border-color: var(--accent-border-soft) !important;
+  }
+
+  .ui-accent-border-subtle {
+    border-color: var(--accent-border-subtle) !important;
+  }
+
+  .ui-accent-bg-strong {
+    background-color: var(--accent-bg-strong) !important;
+  }
+
+  .ui-accent-bg-soft {
+    background-color: var(--accent-bg-soft) !important;
+  }
+
+  .ui-accent-bg-subtle {
+    background-color: var(--accent-bg-subtle) !important;
+  }
+
+  .ui-accent-bg-bar {
+    background-color: var(--accent-bg-bar) !important;
+  }
 }
 
 /* ─── Global sidebar hierarchy styling ──────────────────────────────────── */

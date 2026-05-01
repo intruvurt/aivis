@@ -995,8 +995,8 @@ export default function ReportsPage() {
     if (el) {
       scrolledToHighlightRef.current = true;
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.classList.add('ring-2', 'ring-emerald-400/60');
-      setTimeout(() => el.classList.remove('ring-2', 'ring-emerald-400/60'), 4000);
+      el.classList.add('ring-2', 'ring-amber-400/60');
+      setTimeout(() => el.classList.remove('ring-2', 'ring-amber-400/60'), 4000);
       // Clean up the query param so refreshing doesn't re-highlight
       searchParams.delete('audit');
       setSearchParams(searchParams, { replace: true });
@@ -2472,7 +2472,7 @@ export default function ReportsPage() {
                   onClick={() => setFilter(f)}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium capitalize transition-all ${
                     filter === f
-                      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                      ? 'ui-accent-bg-soft ui-accent-text-strong border ui-accent-border-soft'
                       : 'text-slate-500 hover:text-white'
                   }`}
                   type="button"
@@ -2486,7 +2486,7 @@ export default function ReportsPage() {
               onClick={() => setConsolidateByUrl((prev) => !prev)}
               className={`px-3 py-2 rounded-lg border text-xs font-medium transition-all ${
                 consolidateByUrl
-                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                  ? 'ui-accent-bg-soft ui-accent-text-strong ui-accent-border-soft'
                   : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white'
               }`}
               type="button"
@@ -2531,12 +2531,12 @@ export default function ReportsPage() {
               <p className="text-xs text-white/60">{formatShareExpiryLabel(share.expiresAt)}</p>
               <p className="text-xs text-white/55">
                 Public feed formats (RSS, knowledge nodes, dataset JSON):
-                <a href="/share/audits" className="ml-1 text-emerald-300 hover:text-emerald-200">
+                <a href="/share/audits" className="ml-1 ui-accent-text hover:ui-accent-text-soft">
                   /share/audits
                 </a>
               </p>
               {share.redacted && (
-                <p className="text-xs text-amber-300/90">
+                <p className="text-xs ui-accent-text/90">
                   Public view link is redacted on Observer to reduce signup friction while keeping
                   sensitive implementation details private.
                 </p>
@@ -2659,11 +2659,11 @@ export default function ReportsPage() {
                 {PAGE_USE_CASES.map((item, i) => {
                   const Icon = item.icon;
                   const accents = [
-                    'section-accent-emerald',
+                    'section-accent-amber',
                     'section-accent-amber',
                     'section-accent-amber',
                   ];
-                  const iconColors = ['text-emerald-300', 'text-amber-300', 'text-amber-300'];
+                  const iconColors = ['ui-accent-text', 'ui-accent-text', 'ui-accent-text'];
                   return (
                     <div
                       key={item.title}
@@ -2686,24 +2686,24 @@ export default function ReportsPage() {
 
             {/* Agency Stat Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-              <div className="card-charcoal agency-stat-emerald rounded-xl p-4">
-                <p className="text-xs font-semibold text-emerald-300/80 uppercase tracking-wide mb-2">
+              <div className="card-charcoal agency-stat-amber rounded-xl p-4">
+                <p className="text-xs font-semibold ui-accent-text/80 uppercase tracking-wide mb-2">
                   Total Audits
                 </p>
                 <p className="text-3xl font-extrabold text-white">{canonicalCompletedCount}</p>
                 <p className="mt-1 text-xs text-white/45">from full account audit history</p>
               </div>
-              <div className="card-charcoal agency-stat-emerald rounded-xl p-4">
-                <p className="text-xs font-semibold text-emerald-300/80 uppercase tracking-wide mb-2">
+              <div className="card-charcoal agency-stat-amber rounded-xl p-4">
+                <p className="text-xs font-semibold ui-accent-text/80 uppercase tracking-wide mb-2">
                   Completed
                 </p>
-                <p className="text-3xl font-extrabold text-emerald-300">
+                <p className="text-3xl font-extrabold ui-accent-text">
                   {canonicalCompletedCount}
                 </p>
                 <p className="mt-1 text-xs text-white/45">ready to review or export</p>
               </div>
               <div className="card-charcoal agency-stat-amber rounded-xl p-4">
-                <p className="text-xs font-semibold text-amber-300/80 uppercase tracking-wide mb-2">
+                <p className="text-xs font-semibold ui-accent-text/80 uppercase tracking-wide mb-2">
                   Avg Score
                 </p>
                 <p className={`text-3xl font-extrabold ${getScoreColor(averageScore)}`}>
@@ -2714,11 +2714,11 @@ export default function ReportsPage() {
                 </p>
               </div>
               <div className="card-charcoal agency-stat-amber rounded-xl p-4">
-                <p className="text-xs font-semibold text-amber-300/80 uppercase tracking-wide mb-2">
+                <p className="text-xs font-semibold ui-accent-text/80 uppercase tracking-wide mb-2">
                   Momentum
                 </p>
                 <p
-                  className={`text-3xl font-extrabold ${latestMomentum > 0 ? 'text-emerald-300' : latestMomentum < 0 ? 'text-red-300' : 'text-white/60'}`}
+                  className={`text-3xl font-extrabold ${latestMomentum > 0 ? 'ui-accent-text' : latestMomentum < 0 ? 'text-red-300' : 'text-white/60'}`}
                 >
                   {latestMomentum > 0 ? `+${latestMomentum}` : latestMomentum}
                 </p>
@@ -2745,7 +2745,7 @@ export default function ReportsPage() {
               <section className="brand-bar-top card-charcoal rounded-2xl p-5 sm:p-6 mb-8">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="max-w-3xl">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-[11px] uppercase tracking-wide text-amber-200">
+                    <div className="inline-flex items-center gap-2 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1 text-[11px] uppercase tracking-wide ui-accent-text-soft">
                       <Wand2 className="w-3.5 h-3.5" />
                       Fixpack Ops Queue
                     </div>
@@ -2769,7 +2769,7 @@ export default function ReportsPage() {
                       <p className="text-[10px] uppercase tracking-wide text-white/45">
                         Top expected delta band
                       </p>
-                      <p className="mt-1 text-xl font-bold text-emerald-300">
+                      <p className="mt-1 text-xl font-bold ui-accent-text">
                         +{Math.max(...opsQueue.map((item) => item.expectedLiftMax))}
                       </p>
                     </div>
@@ -2777,7 +2777,7 @@ export default function ReportsPage() {
                       <p className="text-[10px] uppercase tracking-wide text-white/45">
                         Lowest reliability
                       </p>
-                      <p className="mt-1 text-xl font-bold text-amber-300">
+                      <p className="mt-1 text-xl font-bold ui-accent-text">
                         {Math.min(...opsQueue.map((item) => item.reliabilityIndex))}
                       </p>
                     </div>
@@ -2796,7 +2796,7 @@ export default function ReportsPage() {
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                              <span className="px-2 py-0.5 rounded-full border border-emerald-500/35 text-[11px] text-emerald-300">
+                              <span className="px-2 py-0.5 rounded-full border ui-accent-border-strong text-[11px] ui-accent-text">
                                 +{item.expectedLiftMin} to +{item.expectedLiftMax}
                               </span>
                               <span className="px-2 py-0.5 rounded-full border border-white/10 text-[11px] text-white/65">
@@ -2811,9 +2811,9 @@ export default function ReportsPage() {
                                 <span
                                   className={`px-2 py-0.5 rounded-full border text-[11px] font-medium ${
                                     packStatus === 'validated'
-                                      ? 'border-emerald-500/35 text-emerald-300 bg-emerald-500/10'
+                                      ? 'ui-accent-border-strong ui-accent-text ui-accent-bg-soft'
                                       : packStatus === 'in-progress'
-                                        ? 'border-amber-500/35 text-amber-300 bg-amber-500/10'
+                                        ? 'ui-accent-border-strong ui-accent-text ui-accent-bg-soft'
                                         : 'border-white/10 text-white/40'
                                   }`}
                                 >
@@ -2828,7 +2828,7 @@ export default function ReportsPage() {
                             <h4 className="text-sm font-semibold text-white">
                               {item.fixpackLabel}
                             </h4>
-                            <p className="mt-1 text-xs text-emerald-300/75 break-all">{item.url}</p>
+                            <p className="mt-1 text-xs ui-accent-text/75 break-all">{item.url}</p>
                             <p className="mt-2 text-xs text-white/55">
                               Targets: {item.targetGateIds.join(', ')} · Pass rate{' '}
                               {Math.round(item.passRate * 100)}% · {formatDate(item.createdAt)}
@@ -2841,9 +2841,9 @@ export default function ReportsPage() {
                                 onClick={() => cycleFixpackStatus(item.auditId!, item.fixpackId)}
                                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs transition-colors ${
                                   packStatus === 'validated'
-                                    ? 'border-emerald-500/35 text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20'
+                                    ? 'ui-accent-border-strong ui-accent-text ui-accent-bg-soft hover:ui-accent-bg-strong'
                                     : packStatus === 'in-progress'
-                                      ? 'border-amber-500/35 text-amber-300 bg-amber-500/10 hover:bg-amber-500/20'
+                                      ? 'ui-accent-border-strong ui-accent-text ui-accent-bg-soft hover:ui-accent-bg-strong'
                                       : 'border-white/12 bg-charcoal text-white/60 hover:text-white'
                                 }`}
                                 type="button"
@@ -2893,7 +2893,7 @@ export default function ReportsPage() {
                 <section className="brand-bar-top card-charcoal rounded-2xl p-5 sm:p-6 mb-8">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div className="max-w-3xl">
-                      <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-[11px] uppercase tracking-wide text-emerald-200">
+                      <div className="inline-flex items-center gap-2 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1 text-[11px] uppercase tracking-wide ui-accent-text-soft">
                         <ArrowUpDown className="w-3.5 h-3.5" />
                         Compare two audits
                       </div>
@@ -3006,7 +3006,7 @@ export default function ReportsPage() {
                         Score delta
                       </p>
                       <p
-                        className={`mt-1 text-xl font-bold ${comparisonInsights.scoreDelta > 0 ? 'text-emerald-300' : comparisonInsights.scoreDelta < 0 ? 'text-red-300' : 'text-white'}`}
+                        className={`mt-1 text-xl font-bold ${comparisonInsights.scoreDelta > 0 ? 'ui-accent-text' : comparisonInsights.scoreDelta < 0 ? 'text-red-300' : 'text-white'}`}
                       >
                         {formatDelta(comparisonInsights.scoreDelta)}
                       </p>
@@ -3016,7 +3016,7 @@ export default function ReportsPage() {
                         Pass checks
                       </p>
                       <p
-                        className={`mt-1 text-xl font-bold ${comparisonInsights.passDelta >= 0 ? 'text-emerald-300' : 'text-red-300'}`}
+                        className={`mt-1 text-xl font-bold ${comparisonInsights.passDelta >= 0 ? 'ui-accent-text' : 'text-red-300'}`}
                       >
                         {formatDelta(comparisonInsights.passDelta)}
                       </p>
@@ -3026,7 +3026,7 @@ export default function ReportsPage() {
                         Warn checks
                       </p>
                       <p
-                        className={`mt-1 text-xl font-bold ${comparisonInsights.warnDelta <= 0 ? 'text-emerald-300' : 'text-amber-300'}`}
+                        className={`mt-1 text-xl font-bold ${comparisonInsights.warnDelta <= 0 ? 'ui-accent-text' : 'ui-accent-text'}`}
                       >
                         {formatDelta(comparisonInsights.warnDelta)}
                       </p>
@@ -3036,7 +3036,7 @@ export default function ReportsPage() {
                         Fail checks
                       </p>
                       <p
-                        className={`mt-1 text-xl font-bold ${comparisonInsights.failDelta <= 0 ? 'text-emerald-300' : 'text-red-300'}`}
+                        className={`mt-1 text-xl font-bold ${comparisonInsights.failDelta <= 0 ? 'ui-accent-text' : 'text-red-300'}`}
                       >
                         {formatDelta(comparisonInsights.failDelta)}
                       </p>
@@ -3085,7 +3085,7 @@ export default function ReportsPage() {
                                   {row.comparisonScore}
                                 </td>
                                 <td
-                                  className={`px-4 py-3 text-center font-semibold ${row.delta > 0 ? 'text-emerald-300' : row.delta < 0 ? 'text-red-300' : 'text-white/45'}`}
+                                  className={`px-4 py-3 text-center font-semibold ${row.delta > 0 ? 'ui-accent-text' : row.delta < 0 ? 'text-red-300' : 'text-white/45'}`}
                                 >
                                   {formatDelta(row.delta)}
                                 </td>
@@ -3093,9 +3093,9 @@ export default function ReportsPage() {
                                   <span
                                     className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
                                       row.comparisonStatus === 'pass'
-                                        ? 'bg-emerald-500/15 text-emerald-300'
+                                        ? 'ui-accent-bg-strong ui-accent-text'
                                         : row.comparisonStatus === 'warn'
-                                          ? 'bg-amber-500/15 text-amber-300'
+                                          ? 'ui-accent-bg-strong ui-accent-text'
                                           : 'bg-red-500/15 text-red-300'
                                     }`}
                                   >
@@ -3111,22 +3111,22 @@ export default function ReportsPage() {
                   )}
 
                   <div className="mt-5 grid gap-3 lg:grid-cols-2">
-                    <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-4">
-                      <p className="text-xs uppercase tracking-wide text-emerald-200">
+                    <div className="rounded-xl border ui-accent-border-soft ui-accent-bg-soft p-4">
+                      <p className="text-xs uppercase tracking-wide ui-accent-text-soft">
                         Why score moved (positive)
                       </p>
-                      <div className="mt-2 space-y-2 text-xs leading-6 text-emerald-100/90">
+                      <div className="mt-2 space-y-2 text-xs leading-6 ui-accent-text-faint/90">
                         {comparisonInsights.positiveSignals.map((signal) => (
                           <p key={signal}>• {signal}</p>
                         ))}
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-amber-300/20 bg-amber-500/10 p-4">
-                      <p className="text-xs uppercase tracking-wide text-amber-200">
+                    <div className="rounded-xl border ui-accent-border-soft ui-accent-bg-soft p-4">
+                      <p className="text-xs uppercase tracking-wide ui-accent-text-soft">
                         Risk regression signals
                       </p>
-                      <div className="mt-2 space-y-2 text-xs leading-6 text-amber-100/90">
+                      <div className="mt-2 space-y-2 text-xs leading-6 ui-accent-text-faint/90">
                         {comparisonInsights.riskSignals.length > 0 ? (
                           comparisonInsights.riskSignals.map((signal) => (
                             <p key={signal}>• {signal}</p>
@@ -3150,7 +3150,7 @@ export default function ReportsPage() {
               <section className="brand-bar-top card-charcoal rounded-2xl p-5 sm:p-6 mb-8">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div>
-                    <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-[11px] uppercase tracking-wide text-emerald-200">
+                    <div className="inline-flex items-center gap-2 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1 text-[11px] uppercase tracking-wide ui-accent-text-soft">
                       <ArrowUpDown className="w-3.5 h-3.5" />
                       Timeline scrubber
                     </div>
@@ -3203,7 +3203,7 @@ export default function ReportsPage() {
                             maxCursor: Math.max(0, timelineEvents.length - 1),
                           })
                         }
-                        className="accent-emerald-400"
+                        className="accent-amber-400"
                       />
                     </label>
                   </div>
@@ -3229,7 +3229,7 @@ export default function ReportsPage() {
                       className={`mt-1 text-sm font-semibold ${
                         timelinePreviousReport
                           ? timelineCursorReport.score - timelinePreviousReport.score > 0
-                            ? 'text-emerald-300'
+                            ? 'ui-accent-text'
                             : timelineCursorReport.score - timelinePreviousReport.score < 0
                               ? 'text-red-300'
                               : 'text-white'
@@ -3294,12 +3294,12 @@ export default function ReportsPage() {
                             <h3 className="font-semibold text-white text-sm">{report.name}</h3>
                             {getStatusIcon(report.status)}
                             {consolidatedMetaByReportId[report.id]?.scanCount > 1 && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-900/30 border border-amber-500/30 text-amber-300">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-900/30 border ui-accent-border-strong ui-accent-text">
                                 {consolidatedMetaByReportId[report.id].scanCount} scans
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-emerald-300/75 break-all mt-0.5">
+                          <p className="text-xs ui-accent-text/75 break-all mt-0.5">
                             {report.url}
                           </p>
                           {report.summary && (
@@ -3323,13 +3323,13 @@ export default function ReportsPage() {
                               <span className="flex items-center gap-1.5">
                                 <span
                                   title="Evidence Criteria Passed"
-                                  className="px-1.5 py-0.5 rounded bg-emerald-900/30 border border-emerald-500/30 text-emerald-300"
+                                  className="px-1.5 py-0.5 rounded bg-amber-900/30 border ui-accent-border-strong ui-accent-text"
                                 >
                                   ✓ {report.seoSummary.pass}
                                 </span>
                                 <span
                                   title="Improvement Opportunities"
-                                  className="px-1.5 py-0.5 rounded bg-amber-900/30 border border-amber-500/30 text-amber-300"
+                                  className="px-1.5 py-0.5 rounded bg-amber-900/30 border ui-accent-border-strong ui-accent-text"
                                 >
                                   ⚠ {report.seoSummary.warn}
                                 </span>
@@ -3443,7 +3443,7 @@ export default function ReportsPage() {
                             <button
                               onClick={() => handleShare(report)}
                               disabled={report.status !== 'completed' || sharingId === report.id}
-                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-emerald-300/80 disabled:opacity-30 disabled:cursor-not-allowed"
+                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:ui-accent-text/80 disabled:opacity-30 disabled:cursor-not-allowed"
                               title="Share public link"
                               type="button"
                             >
@@ -3461,7 +3461,7 @@ export default function ReportsPage() {
                             <button
                               onClick={() => copyExecutiveSummary(report)}
                               disabled={report.status !== 'completed'}
-                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-amber-300/80 disabled:opacity-30 disabled:cursor-not-allowed"
+                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:ui-accent-text/80 disabled:opacity-30 disabled:cursor-not-allowed"
                               title="Copy executive summary"
                               type="button"
                             >
@@ -3505,7 +3505,7 @@ export default function ReportsPage() {
                     Run an analysis from the{' '}
                     <button
                       onClick={() => navigate('/app/analyze')}
-                      className="text-emerald-400 hover:underline"
+                      className="ui-accent-text-strong hover:underline"
                       type="button"
                     >
                       audit page
@@ -3568,9 +3568,9 @@ export default function ReportsPage() {
               ))}
             </ol>
 
-            <div className="mt-4 rounded-2xl border border-amber-300/15 bg-amber-300/[0.06] px-3 py-2.5 text-sm italic text-amber-100/90">
+            <div className="mt-4 rounded-2xl border border-amber-300/15 bg-amber-300/[0.06] px-3 py-2.5 text-sm italic ui-accent-text-faint/90">
               <div className="flex items-start gap-2">
-                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" />
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 ui-accent-text-soft" />
                 <p>{reauditNarrative.quote}</p>
               </div>
             </div>

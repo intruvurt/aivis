@@ -54,8 +54,8 @@ function getPasswordStrength(pw: string): { score: number; label: string; color:
   if (s <= 1) return { score: 1, label: 'Weak', color: 'bg-red-500' };
   if (s <= 2) return { score: 2, label: 'Fair', color: 'bg-orange-500' };
   if (s <= 3) return { score: 3, label: 'Good', color: 'bg-yellow-500' };
-  if (s <= 4) return { score: 4, label: 'Strong', color: 'bg-emerald-500' };
-  return { score: 5, label: 'Excellent', color: 'bg-[#22ff6e]' };
+  if (s <= 4) return { score: 4, label: 'Strong', color: 'bg-amber-500' };
+  return { score: 5, label: 'Excellent', color: 'bg-[#c8a96e]' };
 }
 
 const TRUST_FEATURES = [
@@ -605,10 +605,10 @@ export default function AuthPage() {
               </div>
             )}
             {success && (
-              <div className={`mb-4 p-3 rounded-lg ${isLightTheme ? 'bg-emerald-50' : 'card-charcoal/30'}`}>
+              <div className={`mb-4 p-3 rounded-lg ${isLightTheme ? 'bg-amber-50' : 'card-charcoal/30'}`}>
                 <div className="flex items-center gap-2">
-                  <CheckCircle className={`w-4 h-4 flex-shrink-0 ${isLightTheme ? 'text-emerald-600' : 'text-white/80'}`} />
-                  <p className={`text-sm ${isLightTheme ? 'text-emerald-800' : 'text-white/80'}`}>{success}</p>
+                  <CheckCircle className={`w-4 h-4 flex-shrink-0 ${isLightTheme ? 'text-amber-600' : 'text-white/80'}`} />
+                  <p className={`text-sm ${isLightTheme ? 'text-amber-800' : 'text-white/80'}`}>{success}</p>
                 </div>
 
                 {showResend && email && (
@@ -616,7 +616,7 @@ export default function AuthPage() {
                     type="button"
                     onClick={handleResendVerification}
                     disabled={resendLoading || resendCooldown > 0}
-                    className={`mt-2 ml-6 text-xs flex items-center gap-1.5 transition-colors disabled:cursor-not-allowed ${isLightTheme ? 'text-emerald-700 hover:text-emerald-800 disabled:text-emerald-400' : 'text-white/75 hover:text-white disabled:text-white/35'}`}
+                    className={`mt-2 ml-6 text-xs flex items-center gap-1.5 transition-colors disabled:cursor-not-allowed ${isLightTheme ? 'text-amber-700 hover:text-amber-800 disabled:ui-accent-text-strong' : 'text-white/75 hover:text-white disabled:text-white/35'}`}
                   >
                     {resendLoading ? (
                       <Loader2 className="w-3 h-3 animate-spin" />
@@ -872,7 +872,7 @@ export default function AuthPage() {
                     />
                     <span>
                       I agree to the{' '}
-                      <Link to="/terms" className={`underline underline-offset-2 ${isLightTheme ? 'text-emerald-700 hover:text-emerald-800' : 'text-white'}`}>
+                      <Link to="/terms" className={`underline underline-offset-2 ${isLightTheme ? 'text-amber-700 hover:text-amber-800' : 'text-white'}`}>
                         Terms of Service
                       </Link>
                       .
@@ -889,7 +889,7 @@ export default function AuthPage() {
                     />
                     <span>
                       I agree to the{' '}
-                      <Link to="/privacy" className={`underline underline-offset-2 ${isLightTheme ? 'text-emerald-700 hover:text-emerald-800' : 'text-white'}`}>
+                      <Link to="/privacy" className={`underline underline-offset-2 ${isLightTheme ? 'text-amber-700 hover:text-amber-800' : 'text-white'}`}>
                         Privacy Policy
                       </Link>
                       .
@@ -1083,8 +1083,8 @@ export default function AuthPage() {
             to="/terms"
             className={
               isLightTheme
-                ? 'text-emerald-700 hover:text-emerald-800 underline underline-offset-2'
-                : 'text-[#22ff6e]/80 hover:text-[#dfffe9] underline underline-offset-2'
+                ? 'text-amber-700 hover:text-amber-800 underline underline-offset-2'
+                : 'text-[#c8a96e]/80 hover:text-[#f0e4c8] underline underline-offset-2'
             }
           >
             {t('auth.terms', 'Terms of Service')}
@@ -1094,8 +1094,8 @@ export default function AuthPage() {
             to="/privacy"
             className={
               isLightTheme
-                ? 'text-emerald-700 hover:text-emerald-800 underline underline-offset-2'
-                : 'text-[#22ff6e]/80 hover:text-[#dfffe9] underline underline-offset-2'
+                ? 'text-amber-700 hover:text-amber-800 underline underline-offset-2'
+                : 'text-[#c8a96e]/80 hover:text-[#f0e4c8] underline underline-offset-2'
             }
           >
             {t('auth.privacy', 'Privacy Policy')}

@@ -33,14 +33,14 @@ const STATUS_META: Record<
   { label: string; colour: string; icon: typeof Clock }
 > = {
   pending: { label: 'Pending', colour: 'text-slate-400', icon: Clock },
-  scanning: { label: 'Scanning', colour: 'text-emerald-400', icon: Loader2 },
-  scoring: { label: 'Scoring', colour: 'text-amber-400', icon: Loader2 },
+  scanning: { label: 'Scanning', colour: 'ui-accent-text-strong', icon: Loader2 },
+  scoring: { label: 'Scoring', colour: 'ui-accent-text-strong', icon: Loader2 },
   classifying: { label: 'Classifying', colour: 'text-purple-400', icon: Loader2 },
-  generating_fixpacks: { label: 'Generating fixes', colour: 'text-amber-400', icon: Loader2 },
+  generating_fixpacks: { label: 'Generating fixes', colour: 'ui-accent-text-strong', icon: Loader2 },
   awaiting_approval: { label: 'Awaiting approval', colour: 'text-yellow-300', icon: ThumbsUp },
-  applying: { label: 'Applying', colour: 'text-emerald-400', icon: Loader2 },
+  applying: { label: 'Applying', colour: 'ui-accent-text-strong', icon: Loader2 },
   rescanning: { label: 'Rescanning', colour: 'text-teal-400', icon: RotateCcw },
-  completed: { label: 'Completed', colour: 'text-emerald-400', icon: CheckCircle2 },
+  completed: { label: 'Completed', colour: 'ui-accent-text-strong', icon: CheckCircle2 },
   failed: { label: 'Failed', colour: 'text-red-400', icon: XCircle },
 };
 
@@ -74,7 +74,7 @@ function FixpackCard({ fp }: { fp: LevelledFixpack }) {
         className="flex w-full items-center justify-between text-left"
       >
         <div>
-          <span className="text-xs font-semibold text-amber-400 mr-2">L{fp.level}</span>
+          <span className="text-xs font-semibold ui-accent-text-strong mr-2">L{fp.level}</span>
           <span className="text-sm font-medium text-white">{fp.title}</span>
           <span className="ml-2 text-xs text-white/50">
             +{fp.expected_uplift_min}–{fp.expected_uplift_max} pts
@@ -99,7 +99,7 @@ function FixpackCard({ fp }: { fp: LevelledFixpack }) {
                   key={i}
                   className="rounded bg-black/30 p-2 font-mono text-xs text-white/60 overflow-x-auto"
                 >
-                  <span className="text-amber-400">{p.operation}</span>{' '}
+                  <span className="ui-accent-text-strong">{p.operation}</span>{' '}
                   <span className="text-white/80">{p.file_path}</span>
                 </div>
               ))}
@@ -170,11 +170,11 @@ function RunDetail({
 
       {/* Rescan uplift */}
       {run.rescan_uplift && (
-        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4">
-          <p className="text-sm font-medium text-emerald-400 flex items-center gap-1.5">
+        <div className="rounded-lg border ui-accent-border-strong ui-accent-bg-subtle p-4">
+          <p className="text-sm font-medium ui-accent-text-strong flex items-center gap-1.5">
             <ArrowUpRight className="w-4 h-4" />
             Rescan uplift: {run.rescan_uplift.score_before} → {run.rescan_uplift.score_after}{' '}
-            <span className="text-emerald-300">(+{run.rescan_uplift.score_delta})</span>
+            <span className="ui-accent-text">(+{run.rescan_uplift.score_delta})</span>
           </p>
         </div>
       )}
@@ -185,7 +185,7 @@ function RunDetail({
           <button
             disabled={acting}
             onClick={() => onApprove(run.id)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-50"
           >
             <ThumbsUp className="w-4 h-4" /> Approve fixes
           </button>
@@ -327,7 +327,7 @@ function PipelinePageInner() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-          <PlayCircle className="w-6 h-6 text-amber-400" />
+          <PlayCircle className="w-6 h-6 ui-accent-text-strong" />
           Self-Healing Audit Pipeline
         </h1>
         <p className="text-sm text-white/50 mt-1">
@@ -344,12 +344,12 @@ function PipelinePageInner() {
             placeholder="example.com"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            className="flex-1 rounded-lg border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+            className="flex-1 rounded-lg border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
           />
           <select
             value={mode}
             onChange={(e) => setMode(e.target.value as RemediationMode)}
-            className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+            className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"
           >
             <option value="advisory">Advisory</option>
             <option value="assisted">Assisted</option>
@@ -358,7 +358,7 @@ function PipelinePageInner() {
           <button
             disabled={submitting || !url.trim()}
             onClick={startRun}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-50"
           >
             {submitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -384,7 +384,7 @@ function PipelinePageInner() {
 
         {loading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-6 h-6 text-amber-400 animate-spin" />
+            <Loader2 className="w-6 h-6 ui-accent-text-strong animate-spin" />
           </div>
         ) : runs.length === 0 ? (
           <div className="text-center py-12 text-white/40 text-sm">

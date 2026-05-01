@@ -38,10 +38,10 @@ const STAGE_META: Record<
   DatasetEntryStage,
   { label: string; colour: string; icon: typeof Upload }
 > = {
-  ingested: { label: 'Ingested', colour: 'text-emerald-400', icon: Upload },
-  annotated: { label: 'Annotated', colour: 'text-amber-400', icon: Tag },
+  ingested: { label: 'Ingested', colour: 'ui-accent-text-strong', icon: Upload },
+  annotated: { label: 'Annotated', colour: 'ui-accent-text-strong', icon: Tag },
   synthesized: { label: 'Synthesized', colour: 'text-purple-400', icon: Sparkles },
-  audited: { label: 'Audited', colour: 'text-emerald-400', icon: ShieldCheck },
+  audited: { label: 'Audited', colour: 'ui-accent-text-strong', icon: ShieldCheck },
 };
 
 const VERTICAL_META: Record<
@@ -50,17 +50,17 @@ const VERTICAL_META: Record<
 > = {
   ai_governance: {
     label: 'AI Governance',
-    colour: 'border-amber-500/40 bg-amber-500/5',
+    colour: 'border-amber-500/40 ui-accent-bg-subtle',
     description: 'Legal & compliance frameworks',
   },
   incident_response: {
     label: 'Incident Response',
-    colour: 'border-emerald-500/40 bg-emerald-500/5',
+    colour: 'border-amber-500/40 ui-accent-bg-subtle',
     description: 'Cybersecurity event archives',
   },
   agentic_interaction: {
     label: 'Agentic Interaction',
-    colour: 'border-amber-500/40 bg-amber-500/5',
+    colour: 'border-amber-500/40 ui-accent-bg-subtle',
     description: 'Human-AI interaction patterns',
   },
 };
@@ -120,7 +120,7 @@ function EntryDetail({ entry, onClose }: { entry: DatasetEntry; onClose: () => v
               href={entry.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-amber-400 hover:underline truncate max-w-[200px]"
+              className="text-xs ui-accent-text-strong hover:underline truncate max-w-[200px]"
             >
               {entry.source_url}
             </a>
@@ -149,7 +149,7 @@ function EntryDetail({ entry, onClose }: { entry: DatasetEntry; onClose: () => v
           {entry.audit_hash && (
             <div>
               <p className="text-xs font-medium text-white/50 mb-1">Audit Hash</p>
-              <code className="text-xs text-emerald-400 break-all">{entry.audit_hash}</code>
+              <code className="text-xs ui-accent-text-strong break-all">{entry.audit_hash}</code>
             </div>
           )}
 
@@ -434,7 +434,7 @@ export default function DatasetStudioPage() {
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-          <Database className="w-6 h-6 text-amber-400" />
+          <Database className="w-6 h-6 ui-accent-text-strong" />
           Dataset Studio
         </h1>
         <p className="text-sm text-white/50 mt-1">
@@ -511,7 +511,7 @@ export default function DatasetStudioPage() {
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={() => setIngestOpen(!ingestOpen)}
-          className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500 transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500 transition-colors"
         >
           <Upload className="w-4 h-4" />
           Ingest Entry
@@ -538,7 +538,7 @@ export default function DatasetStudioPage() {
         <button
           onClick={handleBatchAudit}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 px-4 py-2 text-sm font-medium text-emerald-300 hover:bg-emerald-500/10 transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg border border-amber-500/40 px-4 py-2 text-sm font-medium ui-accent-text hover:ui-accent-bg-soft transition-colors disabled:opacity-50"
         >
           <ShieldCheck className="w-4 h-4" />
           Batch Audit All
@@ -607,7 +607,7 @@ export default function DatasetStudioPage() {
             <button
               onClick={handleIngest}
               disabled={ingesting}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500 transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500 transition-colors disabled:opacity-50"
             >
               {ingesting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -671,7 +671,7 @@ export default function DatasetStudioPage() {
                   <StageBadge stage={entry.stage} />
                   <span className="text-[10px] text-white/30 uppercase">{entry.origin}</span>
                   {entry.human_reviewed && (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" title="Human reviewed" />
+                    <CheckCircle2 className="w-3.5 h-3.5 ui-accent-text-strong" title="Human reviewed" />
                   )}
                 </div>
                 <p className="text-sm font-medium text-white truncate">
@@ -684,7 +684,7 @@ export default function DatasetStudioPage() {
 
               {entry.audit_hash && (
                 <span
-                  className="hidden sm:inline text-[10px] text-emerald-400/60 font-mono truncate max-w-[100px]"
+                  className="hidden sm:inline text-[10px] ui-accent-text-strong/60 font-mono truncate max-w-[100px]"
                   title={entry.audit_hash}
                 >
                   {entry.audit_hash.slice(0, 12)}…
@@ -704,7 +704,7 @@ export default function DatasetStudioPage() {
                   <button
                     onClick={() => handleAnnotate(entry.id)}
                     disabled={actionLoading === entry.id}
-                    className="p-1.5 rounded hover:bg-amber-500/10 text-amber-400/60 hover:text-amber-400 transition-colors"
+                    className="p-1.5 rounded hover:ui-accent-bg-soft ui-accent-text-strong/60 hover:ui-accent-text-strong transition-colors"
                     title="Annotate"
                   >
                     {actionLoading === entry.id ? (
@@ -719,7 +719,7 @@ export default function DatasetStudioPage() {
                   <button
                     onClick={() => handleAudit(entry.id)}
                     disabled={actionLoading === entry.id}
-                    className="p-1.5 rounded hover:bg-emerald-500/10 text-emerald-400/60 hover:text-emerald-400 transition-colors"
+                    className="p-1.5 rounded hover:ui-accent-bg-soft ui-accent-text-strong/60 hover:ui-accent-text-strong transition-colors"
                     title="Audit"
                   >
                     {actionLoading === entry.id ? (

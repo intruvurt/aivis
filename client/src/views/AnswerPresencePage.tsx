@@ -31,10 +31,10 @@ import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 
 /* ── Static data ────────────────────────────────────── */
 const AI_PLATFORMS = [
-  { name: 'ChatGPT', color: 'text-emerald-400', desc: 'Answer engine source under test' },
+  { name: 'ChatGPT', color: 'ui-accent-text-strong', desc: 'Answer engine source under test' },
   { name: 'Perplexity', color: 'text-cyan-400', desc: 'Search-grounded answer source under test' },
   { name: 'Claude', color: 'text-violet-400', desc: 'Long-form answer source under test' },
-  { name: 'Google AI', color: 'text-amber-400', desc: 'AI Overview and Gemini source under test' },
+  { name: 'Google AI', color: 'ui-accent-text-strong', desc: 'AI Overview and Gemini source under test' },
 ];
 
 const PRESENCE_SIGNALS = [
@@ -360,7 +360,7 @@ export default function AnswerPresencePage() {
             <button
               type="submit"
               disabled={!urlInput.trim()}
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 text-white font-semibold hover:from-cyan-500 hover:to-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
+              className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-amber-600 text-white font-semibold hover:from-cyan-500 hover:to-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
             >
               <Eye className="w-4 h-4" />
               Scan Presence
@@ -432,7 +432,7 @@ export default function AnswerPresencePage() {
           </Link>
           <Link
             to="/app/brand-integrity"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-400/20 bg-emerald-500/10 text-emerald-300 text-sm font-medium hover:bg-emerald-500/20 transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:ui-accent-bg-strong transition"
           >
             <CheckCircle2 className="w-4 h-4" /> Brand Integrity{' '}
             <ArrowRight className="w-3.5 h-3.5" />

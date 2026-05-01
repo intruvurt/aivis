@@ -313,7 +313,7 @@ export default function CompetitorsPage() {
               <section className="rounded-xl border border-white/10 bg-charcoal p-6 shadow-2xl sm:p-8">
                 <div className="grid gap-6 lg:grid-cols-[1fr_0.9fr] lg:items-center">
                   <div>
-                    <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-[11px] uppercase tracking-wide text-amber-200">
+                    <div className="inline-flex items-center gap-2 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1 text-[11px] uppercase tracking-wide ui-accent-text-soft">
                       <Globe className="h-3.5 w-3.5" />
                       Baseline required first
                     </div>

@@ -272,8 +272,8 @@ export default function VisibilityIntelligencePage() {
     <div
       className={`visibility-intelligence-page space-y-6 ${isLightTheme ? 'visibility-intelligence-page--light' : ''}`}
     >
-      <section className="rounded-3xl border border-emerald-300/20 bg-[radial-gradient(120%_120%_at_50%_0%,rgba(16,185,129,0.18),rgba(5,8,14,0.95))] p-6 sm:p-8">
-        <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-200/80">
+      <section className="rounded-3xl border ui-accent-border-soft bg-[radial-gradient(120%_120%_at_50%_0%,rgba(16,185,129,0.18),rgba(5,8,14,0.95))] p-6 sm:p-8">
+        <p className="text-[11px] uppercase tracking-[0.22em] ui-accent-text-soft/80">
           Visibility Intelligence
         </p>
         <h1 className="mt-2 text-2xl sm:text-3xl font-black text-white">Your Visibility Health</h1>
@@ -291,7 +291,7 @@ export default function VisibilityIntelligencePage() {
               <span className="text-5xl font-black text-white tabular-nums">
                 {analytics.latestScore}
               </span>
-              <span className="mb-1 text-sm font-semibold text-emerald-300">
+              <span className="mb-1 text-sm font-semibold ui-accent-text">
                 {signedNumber(scoreDelta)} this week
               </span>
             </div>
@@ -311,8 +311,8 @@ export default function VisibilityIntelligencePage() {
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           {topIssues.length ? (
             topIssues.map((issue) => (
-              <div key={issue} className="rounded-xl border border-amber-300/20 bg-amber-400/8 p-3">
-                <p className="text-sm text-amber-100">{issue}</p>
+              <div key={issue} className="rounded-xl border ui-accent-border-soft ui-accent-bg-soft p-3">
+                <p className="text-sm ui-accent-text-faint">{issue}</p>
               </div>
             ))
           ) : (
@@ -325,8 +325,8 @@ export default function VisibilityIntelligencePage() {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-amber-300/18 bg-[linear-gradient(145deg,rgba(52,36,12,0.82),rgba(8,10,16,0.96))] p-6">
-        <div className="flex items-center gap-2 text-amber-200">
+      <section className="rounded-3xl border ui-accent-border-subtle bg-[linear-gradient(145deg,rgba(52,36,12,0.82),rgba(8,10,16,0.96))] p-6">
+        <div className="flex items-center gap-2 ui-accent-text-soft">
           <Brain className="h-4 w-4" />
           <h2 className="text-lg font-bold">AI Interpretation Layer</h2>
         </div>
@@ -345,22 +345,22 @@ export default function VisibilityIntelligencePage() {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-3">
-        <article className="rounded-2xl border border-emerald-300/18 bg-emerald-400/8 p-4">
-          <div className="flex items-center gap-2 text-emerald-200">
+        <article className="rounded-2xl border ui-accent-border-subtle ui-accent-bg-soft p-4">
+          <div className="flex items-center gap-2 ui-accent-text-soft">
             <Wrench className="h-4 w-4" />
             <p className="text-xs uppercase tracking-[0.16em]">Fixes Applied</p>
           </div>
           <p className="mt-2 text-3xl font-black text-white tabular-nums">{fixesApplied}</p>
         </article>
-        <article className="rounded-2xl border border-emerald-300/18 bg-emerald-400/8 p-4">
-          <div className="flex items-center gap-2 text-emerald-200">
+        <article className="rounded-2xl border ui-accent-border-subtle ui-accent-bg-soft p-4">
+          <div className="flex items-center gap-2 ui-accent-text-soft">
             <Activity className="h-4 w-4" />
             <p className="text-xs uppercase tracking-[0.16em]">Audits Completed</p>
           </div>
           <p className="mt-2 text-3xl font-black text-white tabular-nums">{auditsCompleted}</p>
         </article>
-        <article className="rounded-2xl border border-amber-300/18 bg-amber-400/8 p-4">
-          <div className="flex items-center gap-2 text-amber-200">
+        <article className="rounded-2xl border ui-accent-border-subtle ui-accent-bg-soft p-4">
+          <div className="flex items-center gap-2 ui-accent-text-soft">
             <Sparkles className="h-4 w-4" />
             <p className="text-xs uppercase tracking-[0.16em]">Rescans Triggered</p>
           </div>
@@ -370,13 +370,13 @@ export default function VisibilityIntelligencePage() {
 
       <section className="rounded-3xl border border-white/12 bg-[linear-gradient(120deg,rgba(7,10,16,0.96),rgba(18,26,40,0.96))] p-6">
         <div className="flex items-center gap-2 text-white">
-          <TrendingUp className="h-4 w-4 text-emerald-300" />
+          <TrendingUp className="h-4 w-4 ui-accent-text" />
           <h2 className="text-lg font-bold">Projected Impact</h2>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-white/12 bg-white/5 p-4">
             <p className="text-xs uppercase tracking-[0.14em] text-white/50">Discoverability</p>
-            <p className="mt-2 text-3xl font-black text-emerald-300">
+            <p className="mt-2 text-3xl font-black ui-accent-text">
               {signedNumber(projectedDiscoverabilityGain)}%
             </p>
           </div>
@@ -384,7 +384,7 @@ export default function VisibilityIntelligencePage() {
             <p className="text-xs uppercase tracking-[0.14em] text-white/50">
               AI Citation Likelihood
             </p>
-            <p className="mt-2 text-3xl font-black text-emerald-300">
+            <p className="mt-2 text-3xl font-black ui-accent-text">
               {signedNumber(projectedCitationGain)}%
             </p>
           </div>
@@ -400,13 +400,13 @@ export default function VisibilityIntelligencePage() {
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => navigate('/app/scan')}
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/30 bg-emerald-400/10 px-4 py-2 text-sm font-semibold text-emerald-100 hover:bg-emerald-400/20"
+            className="inline-flex items-center gap-2 rounded-xl border ui-accent-border-soft ui-accent-bg-soft px-4 py-2 text-sm font-semibold ui-accent-text-faint hover:ui-accent-bg-strong"
           >
             <Gauge className="h-4 w-4" /> Run new audit
           </button>
           <Link
             to="/app/score-fix"
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/30 bg-emerald-400/10 px-4 py-2 text-sm font-semibold text-emerald-100 hover:bg-emerald-400/20"
+            className="inline-flex items-center gap-2 rounded-xl border ui-accent-border-soft ui-accent-bg-soft px-4 py-2 text-sm font-semibold ui-accent-text-faint hover:ui-accent-bg-strong"
           >
             <CheckCircle2 className="h-4 w-4" /> Open Score Fix
           </Link>
@@ -418,7 +418,7 @@ export default function VisibilityIntelligencePage() {
           </Link>
         </div>
         {analytics.totalAnalyses === 0 && (
-          <div className="mt-4 rounded-xl border border-amber-300/20 bg-amber-400/8 p-3 text-sm text-amber-100">
+          <div className="mt-4 rounded-xl border ui-accent-border-soft ui-accent-bg-soft p-3 text-sm ui-accent-text-faint">
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4" />
               No audit history yet. Run your first scan to populate visibility intelligence.

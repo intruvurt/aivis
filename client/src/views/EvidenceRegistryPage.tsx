@@ -68,7 +68,7 @@ const SEVEN_DIMENSIONS = [
   {
     label: 'Content Depth',
     weight: 18,
-    color: 'text-amber-300',
+    color: 'ui-accent-text',
     bar: 'bg-amber-400',
     width: 'w-[90%]',
   },
@@ -119,8 +119,8 @@ const COMPARISON_ROWS = [
 
 function StatusBadge({ status }: { status: 'pass' | 'partial' | 'fail' }) {
   const cfg = {
-    pass: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
-    partial: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
+    pass: 'border-amber-500/40 ui-accent-bg-soft ui-accent-text',
+    partial: 'border-amber-500/40 ui-accent-bg-soft ui-accent-text',
     fail: 'border-rose-500/40 bg-rose-500/10 text-rose-300',
   };
   return (
@@ -408,7 +408,7 @@ export default function EvidenceRegistryPage() {
               <div className="rounded-2xl border border-slate-700 bg-slate-900 p-4">
                 <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Net Impact</p>
                 <p
-                  className={`mt-2 text-3xl font-semibold ${(latestProjection?.totals.netImpact ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}
+                  className={`mt-2 text-3xl font-semibold ${(latestProjection?.totals.netImpact ?? 0) >= 0 ? 'ui-accent-text' : 'text-rose-300'}`}
                 >
                   {latestProjection?.totals.netImpact ?? 0}
                 </p>
@@ -418,7 +418,7 @@ export default function EvidenceRegistryPage() {
               </div>
               <div className="rounded-2xl border border-slate-700 bg-slate-900 p-4">
                 <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Evidence Count</p>
-                <p className="mt-2 text-3xl font-semibold text-emerald-300">
+                <p className="mt-2 text-3xl font-semibold ui-accent-text">
                   {latestProjection?.totals.evidenceCount ??
                     seoHealth.fail + seoHealth.warn + seoHealth.pass}
                 </p>
@@ -574,8 +574,8 @@ export default function EvidenceRegistryPage() {
                   ))}
                 </ul>
               </div>
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-                <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">
+              <div className="rounded-xl border ui-accent-border-soft ui-accent-bg-subtle p-4">
+                <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest ui-accent-text-strong">
                   CITE LEDGER
                 </p>
                 <ul className="space-y-2 text-sm text-slate-300">
@@ -586,7 +586,7 @@ export default function EvidenceRegistryPage() {
                     'No hidden logic — trace any finding',
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 ui-accent-text-faint0" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -615,9 +615,9 @@ export default function EvidenceRegistryPage() {
                 </div>
               ))}
             </div>
-            <div className="mt-5 flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-              <p className="text-xs text-amber-200">
+            <div className="mt-5 flex items-start gap-2 rounded-lg border ui-accent-border-soft ui-accent-bg-subtle px-4 py-3">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 ui-accent-text-strong" />
+              <p className="text-xs ui-accent-text-soft">
                 Hard caps apply if critical signals are missing. A perfect content score cannot
                 compensate for missing schema or broken crawl signals.
               </p>
@@ -660,8 +660,8 @@ export default function EvidenceRegistryPage() {
                   <code className="font-mono text-slate-300">&lt;author&gt;</code> detected.
                 </p>
               </div>
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
-                <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-emerald-400">
+              <div className="rounded-xl border ui-accent-border-strong ui-accent-bg-subtle p-4">
+                <p className="mb-2 font-mono text-[10px] uppercase tracking-widest ui-accent-text-strong">
                   After Fix
                 </p>
                 <div className="flex items-center gap-3">
@@ -669,7 +669,7 @@ export default function EvidenceRegistryPage() {
                     CL-0421
                   </span>
                   <ArrowRight className="h-4 w-4 text-slate-600" />
-                  <span className="rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-300">
+                  <span className="rounded border border-amber-500/40 ui-accent-bg-soft px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-widest ui-accent-text">
                     PASS
                   </span>
                 </div>
@@ -753,7 +753,7 @@ export default function EvidenceRegistryPage() {
                     <span className="font-mono text-xs text-slate-400">{item.impactScore}</span>
                     <span className="font-mono text-xs text-slate-400">{item.observedCount}×</span>
                     <span
-                      className={`inline-flex w-max items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${item.status === 'verified' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200' : 'border-amber-500/40 bg-amber-500/10 text-amber-200'}`}
+                      className={`inline-flex w-max items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${item.status === 'verified' ? 'border-amber-500/40 ui-accent-bg-soft ui-accent-text-soft' : 'border-amber-500/40 ui-accent-bg-soft ui-accent-text-soft'}`}
                     >
                       {item.status === 'verified' ? (
                         <ShieldCheck className="h-3.5 w-3.5" />
@@ -813,12 +813,12 @@ export default function EvidenceRegistryPage() {
                   body: "AI answer engines don't use PageRank. They use trust signals — and missing signals mean you simply don't exist in the answer.",
                 },
                 {
-                  icon: <AlertTriangle className="h-5 w-5 text-amber-400" />,
+                  icon: <AlertTriangle className="h-5 w-5 ui-accent-text-strong" />,
                   heading: 'Weak evidence = displacement',
                   body: "If your evidence signals are weaker than a competitor's, AI models cite them instead. No ranking involved — pure trust weighting.",
                 },
                 {
-                  icon: <ShieldCheck className="h-5 w-5 text-emerald-400" />,
+                  icon: <ShieldCheck className="h-5 w-5 ui-accent-text-strong" />,
                   heading: 'CITE LEDGER = trust layer',
                   body: 'Every finding in your ledger maps directly to a trust signal AI models evaluate. Fix the evidence, increase citation probability.',
                 },
@@ -870,7 +870,7 @@ export default function EvidenceRegistryPage() {
                       <XCircle className="mx-auto h-4 w-4 text-rose-500" />
                     </td>
                     <td className="px-5 py-3 text-center">
-                      <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-400" />
+                      <CheckCircle2 className="mx-auto h-4 w-4 ui-accent-text-strong" />
                     </td>
                   </tr>
                 ))}

@@ -341,7 +341,7 @@ function getVerdictFromProbability(probability?: number | null): {
 }
 
 function getImpactTone(impact?: string) {
-  if (impact === 'high') return 'text-amber-200 border-amber-400/20 bg-amber-400/10';
+  if (impact === 'high') return 'ui-accent-text-soft ui-accent-border-soft ui-accent-bg-soft';
   if (impact === 'medium') return 'text-sky-200 border-sky-400/20 bg-sky-400/10';
   return 'text-white/75 border-white/10 bg-charcoal-deep';
 }
@@ -1136,7 +1136,7 @@ function ResultSectionsOrganizer({ tool, sections }: { tool: Tool; sections: Sec
         {orderedSections.map((section, index) => (
           <div
             key={section.key}
-            className={`space-y-2 rounded-lg transition-colors ${draggedSectionKey === section.key ? 'border border-emerald-500/25 bg-emerald-500/5 p-1.5' : ''}`}
+            className={`space-y-2 rounded-lg transition-colors ${draggedSectionKey === section.key ? 'border ui-accent-border-soft ui-accent-bg-subtle p-1.5' : ''}`}
             draggable
             onDragStart={() => setDraggedSectionKey(section.key)}
             onDragOver={(event) => event.preventDefault()}
@@ -1240,15 +1240,15 @@ function ExecutiveSummary({ tool, input, result }: { tool: Tool; input: string; 
           <div className="max-w-3xl space-y-3">
             <div className="flex items-center gap-3">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-charcoal-deep px-3 py-1 text-[11px] uppercase tracking-wide text-white/70">
-                <Lightbulb className="h-3.5 w-3.5 text-amber-400" />
+                <Lightbulb className="h-3.5 w-3.5 ui-accent-text-strong" />
                 What This Means
               </div>
               <div
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
                   summary.verdict.tone === 'good'
-                    ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
+                    ? 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-soft'
                     : summary.verdict.tone === 'warn'
-                      ? 'border-amber-400/20 bg-amber-400/10 text-amber-200'
+                      ? 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-soft'
                       : 'border-white/10 bg-charcoal-deep text-white/75'
                 }`}
               >
@@ -1278,9 +1278,9 @@ function ExecutiveSummary({ tool, input, result }: { tool: Tool; input: string; 
                   <div
                     className={`mt-2 text-xl font-bold ${
                       card.tone === 'good'
-                        ? 'text-emerald-200'
+                        ? 'ui-accent-text-soft'
                         : card.tone === 'warn'
-                          ? 'text-amber-200'
+                          ? 'ui-accent-text-soft'
                           : 'text-white/85'
                     }`}
                   >
@@ -1295,17 +1295,17 @@ function ExecutiveSummary({ tool, input, result }: { tool: Tool; input: string; 
 
       {/* Quick start guide - top 3 actions only */}
       {summary.actions.length > 0 && (
-        <div className="rounded-2xl border border-emerald-400/15 bg-emerald-400/5 p-5">
+        <div className="rounded-2xl border ui-accent-border-subtle ui-accent-bg-subtle p-5">
           <div className="flex items-center gap-2 mb-4">
-            <Zap className="h-4 w-4 text-emerald-300" />
-            <h4 className="text-sm font-semibold text-emerald-100">
+            <Zap className="h-4 w-4 ui-accent-text" />
+            <h4 className="text-sm font-semibold ui-accent-text-faint">
               Start Here - Your Top {Math.min(3, summary.actions.length)} Moves
             </h4>
           </div>
           <div className="space-y-3">
             {summary.actions.slice(0, 3).map((action, index) => (
               <div key={`${action.title}-${index}`} className="flex items-start gap-3">
-                <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-emerald-400/20 text-xs font-bold text-emerald-200">
+                <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full ui-accent-bg-strong text-xs font-bold ui-accent-text-soft">
                   {index + 1}
                 </div>
                 <div className="flex-1">
@@ -1438,9 +1438,9 @@ function SimulateRichResults({ data }: { data: any }) {
             {current !== null ? `${clampPercent(current)}%` : '-'}
           </p>
         </div>
-        <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-4 text-center">
-          <p className="mb-1 text-xs uppercase tracking-wide text-emerald-200/80">Projected</p>
-          <p className="text-3xl font-bold text-emerald-200">
+        <div className="rounded-xl border ui-accent-border-soft ui-accent-bg-soft p-4 text-center">
+          <p className="mb-1 text-xs uppercase tracking-wide ui-accent-text-soft/80">Projected</p>
+          <p className="text-3xl font-bold ui-accent-text-soft">
             {projected !== null ? `${clampPercent(projected)}%` : '-'}
           </p>
         </div>
@@ -1517,10 +1517,10 @@ function DecompileResult({ data }: { data: any }) {
     <div className="space-y-5">
       {/* ── Step 1: Reconstruction Blueprint - the single most actionable output ── */}
       {blueprint && (
-        <div className="rounded-2xl border border-emerald-400/15 bg-gradient-to-br from-emerald-400/5 to-transparent p-5 sm:p-6">
+        <div className="rounded-2xl border ui-accent-border-subtle bg-gradient-to-br from-amber-400/5 to-transparent p-5 sm:p-6">
           <div className="flex items-center gap-2 mb-3">
-            <Wand2 className="h-5 w-5 text-emerald-300" />
-            <h3 className="text-base font-semibold text-emerald-100">Reconstruction Blueprint</h3>
+            <Wand2 className="h-5 w-5 ui-accent-text" />
+            <h3 className="text-base font-semibold ui-accent-text-faint">Reconstruction Blueprint</h3>
           </div>
           <p className="text-xs text-white/50 mb-4">
             This is your build guide. Follow this to replicate the answer structure on your own
@@ -1599,7 +1599,7 @@ function DecompileResult({ data }: { data: any }) {
               {shape.trustSignalPlacement.map((s: string, i: number) => (
                 <span
                   key={i}
-                  className="inline-flex rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-0.5 text-[11px] text-emerald-200"
+                  className="inline-flex rounded-full border ui-accent-border-soft ui-accent-bg-soft px-2.5 py-0.5 text-[11px] ui-accent-text-soft"
                 >
                   {s}
                 </span>
@@ -1685,7 +1685,7 @@ function DecompileResult({ data }: { data: any }) {
                         </span>
                       )}
                       {contribution !== null && (
-                        <span className="rounded-full border border-emerald-400/15 bg-emerald-400/10 px-2 py-0.5 text-[10px] text-emerald-200/80">
+                        <span className="rounded-full border ui-accent-border-subtle ui-accent-bg-soft px-2 py-0.5 text-[10px] ui-accent-text-soft/80">
                           {(contribution * 100).toFixed(0)}% of answer
                         </span>
                       )}
@@ -1750,9 +1750,9 @@ function DecompileResult({ data }: { data: any }) {
                       <span
                         className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
                           probability >= 0.7
-                            ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
+                            ? 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-soft'
                             : probability >= 0.4
-                              ? 'border-amber-400/20 bg-amber-400/10 text-amber-200'
+                              ? 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-soft'
                               : 'border-white/10 bg-charcoal text-white/60'
                         }`}
                       >
@@ -1769,7 +1769,7 @@ function DecompileResult({ data }: { data: any }) {
                         {required.map((r, j) => (
                           <span
                             key={j}
-                            className="rounded-md border border-emerald-400/15 bg-emerald-400/5 px-2 py-0.5 text-[11px] text-emerald-200/80"
+                            className="rounded-md border ui-accent-border-subtle ui-accent-bg-subtle px-2 py-0.5 text-[11px] ui-accent-text-soft/80"
                           >
                             {r}
                           </span>
@@ -1866,7 +1866,7 @@ function GhostResult({ data }: { data: any }) {
   const priorityColor = (p: string) => {
     if (p === 'critical' || p === 'required') return 'border-red-400/20 bg-red-400/10 text-red-200';
     if (p === 'important' || p === 'recommended')
-      return 'border-amber-400/20 bg-amber-400/10 text-amber-200';
+      return 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-soft';
     return 'border-white/10 bg-charcoal text-white/60';
   };
 
@@ -1903,7 +1903,7 @@ function GhostResult({ data }: { data: any }) {
               {s.requiredEntities.map((e: string, j: number) => (
                 <span
                   key={j}
-                  className="rounded-md border border-emerald-400/15 bg-emerald-400/10 px-2 py-0.5 text-[11px] text-emerald-200/80"
+                  className="rounded-md border ui-accent-border-subtle ui-accent-bg-soft px-2 py-0.5 text-[11px] ui-accent-text-soft/80"
                 >
                   {e}
                 </span>
@@ -1925,7 +1925,7 @@ function GhostResult({ data }: { data: any }) {
           <div className="relative flex-shrink-0">
             <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-white/10 bg-charcoal-deep">
               <span
-                className={`text-3xl font-bold ${prob >= 0.7 ? 'text-emerald-200' : prob >= 0.4 ? 'text-amber-200' : 'text-white/70'}`}
+                className={`text-3xl font-bold ${prob >= 0.7 ? 'ui-accent-text-soft' : prob >= 0.4 ? 'ui-accent-text-soft' : 'text-white/70'}`}
               >
                 {Math.round(prob * 100)}%
               </span>
@@ -1948,10 +1948,10 @@ function GhostResult({ data }: { data: any }) {
 
       {/* ── Page Blueprint - the core deliverable ── */}
       {bp && typeof bp === 'object' && (
-        <div className="rounded-2xl border border-emerald-400/15 bg-gradient-to-br from-emerald-400/5 to-transparent p-5 sm:p-6">
+        <div className="rounded-2xl border ui-accent-border-subtle bg-gradient-to-br from-amber-400/5 to-transparent p-5 sm:p-6">
           <div className="flex items-center gap-2 mb-1">
-            <Wand2 className="h-5 w-5 text-emerald-300" />
-            <h3 className="text-base font-semibold text-emerald-100">Page Blueprint</h3>
+            <Wand2 className="h-5 w-5 ui-accent-text" />
+            <h3 className="text-base font-semibold ui-accent-text-faint">Page Blueprint</h3>
           </div>
           <p className="text-xs text-white/50 mb-5">
             Build this page exactly as described below. Each section has a purpose, word count
@@ -2049,9 +2049,9 @@ function GhostResult({ data }: { data: any }) {
                       <span
                         className={`rounded-full border px-2 py-0.5 text-[10px] ${
                           e.importance >= 0.8
-                            ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
+                            ? 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-soft'
                             : e.importance >= 0.5
-                              ? 'border-amber-400/20 bg-amber-400/10 text-amber-200'
+                              ? 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-soft'
                               : 'border-white/10 bg-charcoal text-white/55'
                         }`}
                       >
@@ -2154,7 +2154,7 @@ function GhostResult({ data }: { data: any }) {
                   {typeof t?.impact === 'number' && (
                     <div className="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-emerald-400/60"
+                        className="h-full rounded-full bg-amber-400/60"
                         style={{ width: `${Math.round(t.impact * 100)}%` }}
                       />
                     </div>
@@ -2212,7 +2212,7 @@ function GhostResult({ data }: { data: any }) {
           {linkPattern.hubStructure && (
             <div className="mb-3">
               <span className="text-xs text-white/40">Recommended structure: </span>
-              <span className="rounded-full border border-emerald-400/15 bg-emerald-400/10 px-2.5 py-0.5 text-[11px] text-emerald-200/80">
+              <span className="rounded-full border ui-accent-border-subtle ui-accent-bg-soft px-2.5 py-0.5 text-[11px] ui-accent-text-soft/80">
                 {String(linkPattern.hubStructure).replace(/_/g, ' ')}
               </span>
             </div>
@@ -2290,7 +2290,7 @@ function GhostResult({ data }: { data: any }) {
                     <div className="flex items-center gap-2 min-w-[120px]">
                       <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-emerald-400/60"
+                          className="h-full rounded-full bg-amber-400/60"
                           style={{ width: `${Math.round(coverage * 100)}%` }}
                         />
                       </div>
@@ -2318,20 +2318,20 @@ function ModelDiffResult({ data }: { data: any }) {
     const low = /low|easy|quick/i.test(String(e));
     const high = /high|hard|complex/i.test(String(e));
     return low
-      ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
+      ? 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-soft'
       : high
         ? 'border-red-400/20 bg-red-400/10 text-red-200'
-        : 'border-amber-400/20 bg-amber-400/10 text-amber-200';
+        : 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-soft';
   };
 
   return (
     <div className="space-y-5">
       {/* ── Recommendations hero - actionable first ── */}
       {recs.length > 0 && (
-        <div className="rounded-2xl border border-emerald-400/15 bg-gradient-to-br from-emerald-400/5 to-transparent p-5 sm:p-6">
+        <div className="rounded-2xl border ui-accent-border-subtle bg-gradient-to-br from-amber-400/5 to-transparent p-5 sm:p-6">
           <div className="flex items-center gap-2 mb-1">
-            <Wand2 className="h-5 w-5 text-emerald-300" />
-            <h3 className="text-base font-semibold text-emerald-100">What To Do Differently</h3>
+            <Wand2 className="h-5 w-5 ui-accent-text" />
+            <h3 className="text-base font-semibold ui-accent-text-faint">What To Do Differently</h3>
           </div>
           <p className="text-xs text-white/50 mb-4">
             Actionable changes based on how each model disagrees about your content.
@@ -2341,7 +2341,7 @@ function ModelDiffResult({ data }: { data: any }) {
               <div key={i} className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/15 text-xs font-bold text-emerald-200">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full ui-accent-bg-strong text-xs font-bold ui-accent-text-soft">
                       {i + 1}
                     </span>
                     <h5 className="text-sm font-medium text-white/90">
@@ -2362,7 +2362,7 @@ function ModelDiffResult({ data }: { data: any }) {
                       </span>
                     )}
                     {r.impact && (
-                      <span className="rounded-full border border-emerald-400/15 bg-emerald-400/10 px-2 py-0.5 text-[10px] text-emerald-200/80">
+                      <span className="rounded-full border ui-accent-border-subtle ui-accent-bg-soft px-2 py-0.5 text-[10px] ui-accent-text-soft/80">
                         {r.impact} impact
                       </span>
                     )}
@@ -2402,7 +2402,7 @@ function ModelDiffResult({ data }: { data: any }) {
                         {entry.emphasis.map((e: string, i: number) => (
                           <span
                             key={i}
-                            className="rounded-md border border-emerald-400/15 bg-emerald-400/10 px-2 py-0.5 text-[11px] text-emerald-200/80"
+                            className="rounded-md border ui-accent-border-subtle ui-accent-bg-soft px-2 py-0.5 text-[11px] ui-accent-text-soft/80"
                           >
                             {e}
                           </span>
@@ -2525,9 +2525,9 @@ function ModelDiffResult({ data }: { data: any }) {
                           <div
                             className={`h-full rounded-full ${
                               score >= 0.7
-                                ? 'bg-emerald-400/70'
+                                ? 'ui-accent-bg-bar'
                                 : score >= 0.4
-                                  ? 'bg-amber-400/70'
+                                  ? 'ui-accent-bg-bar'
                                   : 'bg-red-400/70'
                             }`}
                             style={{ width: `${Math.round(score * 100)}%` }}
@@ -2543,13 +2543,13 @@ function ModelDiffResult({ data }: { data: any }) {
                   <div className="grid gap-3 sm:grid-cols-2">
                     {strengths.length > 0 && (
                       <div>
-                        <p className="text-[10px] uppercase tracking-wide text-emerald-300/60 mb-2">
+                        <p className="text-[10px] uppercase tracking-wide ui-accent-text/60 mb-2">
                           Strengths
                         </p>
                         <div className="space-y-1">
                           {strengths.map((s, j) => (
                             <p key={j} className="text-xs text-white/70 flex items-start gap-1.5">
-                              <span className="text-emerald-300 mt-0.5">✓</span> {s}
+                              <span className="ui-accent-text mt-0.5">✓</span> {s}
                             </p>
                           ))}
                         </div>
@@ -2573,13 +2573,13 @@ function ModelDiffResult({ data }: { data: any }) {
 
                   {invisible.length > 0 && (
                     <div className="mt-3">
-                      <p className="text-[10px] uppercase tracking-wide text-amber-300/60 mb-2">
+                      <p className="text-[10px] uppercase tracking-wide ui-accent-text/60 mb-2">
                         Why You're Invisible
                       </p>
                       <div className="space-y-1">
                         {invisible.map((r, j) => (
                           <p key={j} className="text-xs text-white/60 flex items-start gap-1.5">
-                            <CircleAlert className="h-3 w-3 text-amber-300 mt-0.5 flex-shrink-0" />{' '}
+                            <CircleAlert className="h-3 w-3 ui-accent-text mt-0.5 flex-shrink-0" />{' '}
                             {r}
                           </p>
                         ))}
@@ -2638,7 +2638,7 @@ function SimulateResult({ data }: { data: any }) {
                 <p className="text-xs text-white/50 mb-1.5">Projected (after changes)</p>
                 {probBar(
                   projected,
-                  delta !== null && delta > 0 ? 'bg-emerald-400/70' : 'bg-amber-400/70'
+                  delta !== null && delta > 0 ? 'ui-accent-bg-bar' : 'ui-accent-bg-bar'
                 )}
               </div>
             )}
@@ -2647,21 +2647,21 @@ function SimulateResult({ data }: { data: any }) {
             <div
               className={`mt-4 flex items-center gap-2 rounded-xl border p-3 ${
                 delta > 0
-                  ? 'border-emerald-400/15 bg-emerald-400/5'
+                  ? 'ui-accent-border-subtle ui-accent-bg-subtle'
                   : delta < 0
                     ? 'border-red-400/15 bg-red-400/5'
                     : 'border-white/10 bg-charcoal-deep'
               }`}
             >
               {delta > 0 ? (
-                <TrendingUp className="h-4 w-4 text-emerald-300" />
+                <TrendingUp className="h-4 w-4 ui-accent-text" />
               ) : delta < 0 ? (
                 <ArrowDown className="h-4 w-4 text-red-300" />
               ) : (
                 <Activity className="h-4 w-4 text-white/50" />
               )}
               <span
-                className={`text-sm font-semibold ${delta > 0 ? 'text-emerald-200' : delta < 0 ? 'text-red-200' : 'text-white/60'}`}
+                className={`text-sm font-semibold ${delta > 0 ? 'ui-accent-text-soft' : delta < 0 ? 'text-red-200' : 'text-white/60'}`}
               >
                 {delta > 0 ? '+' : ''}
                 {Math.round(delta * 100)} percentage points
@@ -2678,10 +2678,10 @@ function SimulateResult({ data }: { data: any }) {
 
       {/* ── Implementation Plan hero ── */}
       {plan.length > 0 && (
-        <div className="rounded-2xl border border-emerald-400/15 bg-gradient-to-br from-emerald-400/5 to-transparent p-5 sm:p-6">
+        <div className="rounded-2xl border ui-accent-border-subtle bg-gradient-to-br from-amber-400/5 to-transparent p-5 sm:p-6">
           <div className="flex items-center gap-2 mb-1">
-            <Wand2 className="h-5 w-5 text-emerald-300" />
-            <h3 className="text-base font-semibold text-emerald-100">Implementation Plan</h3>
+            <Wand2 className="h-5 w-5 ui-accent-text" />
+            <h3 className="text-base font-semibold ui-accent-text-faint">Implementation Plan</h3>
           </div>
           <p className="text-xs text-white/50 mb-4">
             Execute in this order for the best cumulative impact.
@@ -2693,7 +2693,7 @@ function SimulateResult({ data }: { data: any }) {
               return (
                 <div key={i} className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
                   <div className="flex items-start gap-3">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-400/15 text-xs font-bold text-emerald-200 flex-shrink-0 mt-0.5">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full ui-accent-bg-strong text-xs font-bold ui-accent-text-soft flex-shrink-0 mt-0.5">
                       {step.order || i + 1}
                     </span>
                     <div className="flex-1 min-w-0">
@@ -2714,7 +2714,7 @@ function SimulateResult({ data }: { data: any }) {
                         <div className="mt-2 flex items-center gap-2">
                           <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-emerald-400/50"
+                              className="h-full rounded-full ui-accent-bg-subtle0"
                               style={{ width: `${Math.round(cumProb * 100)}%` }}
                             />
                           </div>
@@ -2769,7 +2769,7 @@ function SimulateResult({ data }: { data: any }) {
                         <span
                           className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
                             d > 0
-                              ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
+                              ? 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-soft'
                               : d < 0
                                 ? 'border-red-400/20 bg-red-400/10 text-red-200'
                                 : 'border-white/10 bg-charcoal text-white/55'
@@ -2783,10 +2783,10 @@ function SimulateResult({ data }: { data: any }) {
                         <span
                           className={`rounded-full border px-2 py-0.5 text-[10px] ${
                             /low|easy/i.test(c.effort)
-                              ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
+                              ? 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-soft'
                               : /high|hard/i.test(c.effort)
                                 ? 'border-red-400/20 bg-red-400/10 text-red-200'
-                                : 'border-amber-400/20 bg-amber-400/10 text-amber-200'
+                                : 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-soft'
                           }`}
                         >
                           {c.effort}
@@ -2802,8 +2802,8 @@ function SimulateResult({ data }: { data: any }) {
                       </div>
                     )}
                     {c.proposedState && (
-                      <div className="rounded-lg border border-emerald-400/10 bg-emerald-400/5 p-2.5">
-                        <p className="text-[10px] text-emerald-300/60 mb-0.5">Proposed</p>
+                      <div className="rounded-lg border border-amber-400/10 ui-accent-bg-subtle p-2.5">
+                        <p className="text-[10px] ui-accent-text/60 mb-0.5">Proposed</p>
                         <p className="text-xs text-white/70">{c.proposedState}</p>
                       </div>
                     )}
@@ -2859,7 +2859,7 @@ function SimulateResult({ data }: { data: any }) {
                     )}
                     {change !== null && (
                       <span
-                        className={`font-bold ${change > 0 ? 'text-emerald-300' : change < 0 ? 'text-red-300' : 'text-white/40'}`}
+                        className={`font-bold ${change > 0 ? 'ui-accent-text' : change < 0 ? 'text-red-300' : 'text-white/40'}`}
                       >
                         ({change > 0 ? '+' : ''}
                         {Math.round(change * 100)})
@@ -2894,14 +2894,14 @@ function RewriteResult({ data }: { data: any }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-emerald-400/15 bg-gradient-to-br from-emerald-400/5 to-transparent p-5 sm:p-6">
+      <div className="rounded-2xl border ui-accent-border-subtle bg-gradient-to-br from-amber-400/5 to-transparent p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-4">
           <div className="flex items-center gap-2 min-w-0">
-            <Wand2 className="h-5 w-5 shrink-0 text-emerald-300" />
-            <h3 className="text-sm sm:text-base font-semibold text-emerald-100 truncate">
+            <Wand2 className="h-5 w-5 shrink-0 ui-accent-text" />
+            <h3 className="text-sm sm:text-base font-semibold ui-accent-text-faint truncate">
               Rewritten Content
             </h3>
-            <span className="shrink-0 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-0.5 text-[11px] text-emerald-200">
+            <span className="shrink-0 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-2.5 py-0.5 text-[11px] ui-accent-text-soft">
               {preset.replace(/_/g, ' ')}
             </span>
           </div>
@@ -2932,7 +2932,7 @@ function RewriteResult({ data }: { data: any }) {
           <div className="space-y-2">
             {changes.map((change, i) => (
               <div key={i} className="flex items-start gap-2 text-sm text-white/70">
-                <Check className="h-3.5 w-3.5 mt-0.5 shrink-0 text-emerald-400/70" />
+                <Check className="h-3.5 w-3.5 mt-0.5 shrink-0 ui-accent-text-strong/70" />
                 {change}
               </div>
             ))}
@@ -3260,7 +3260,7 @@ export default function ReverseEngineerPage() {
           'Apply the insights to your content: restructure headings, add missing entities, match the answer shape AI prefers.',
         ]}
         benefit="Understand exactly how AI models construct answers so you can build content they want to cite."
-        accentClass="text-amber-400 border-amber-500/30 bg-amber-500/[0.06]"
+        accentClass="ui-accent-text-strong ui-accent-border-strong ui-accent-bg-subtle"
         defaultCollapsed
       />
 
@@ -3490,7 +3490,7 @@ export default function ReverseEngineerPage() {
                         onClick={() => setSecondaryInput(preset.id)}
                         className={`rounded-xl border px-3 py-2 text-sm transition-all ${
                           secondaryInput === preset.id
-                            ? 'border-emerald-400/40 bg-emerald-400/15 text-emerald-200'
+                            ? 'ui-accent-border-strong ui-accent-bg-strong ui-accent-text-soft'
                             : 'border-white/10 bg-charcoal-deep text-white/60 hover:border-white/20 hover:text-white/80'
                         }`}
                       >

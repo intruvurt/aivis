@@ -61,6 +61,31 @@ const DOMAIN_INDUSTRY_SIGNALS: Array<{ pattern: RegExp; segment: IndustrySegment
   { pattern: /openai|anthropic|google\.com\/research|deepmind|hugging|cohere|mistral|aivis|llm|gpt|claude|gemini/i, segment: 'ai_ml' },
 ];
 
+const INDUSTRY_TRUST_ANCHORS: Record<IndustrySegment, string[]> = {
+  fintech: ['stripe.com', 'paypal.com', 'visa.com'],
+  healthcare: ['mayoclinic.org', 'nih.gov', 'who.int'],
+  saas_b2b: ['github.com', 'atlassian.com', 'salesforce.com'],
+  ecommerce: ['amazon.com', 'shopify.com', 'walmart.com'],
+  media_publishing: ['reuters.com', 'nytimes.com', 'bbc.com'],
+  legal: ['law.cornell.edu', 'justice.gov', 'uscourts.gov'],
+  education: ['harvard.edu', 'stanford.edu', 'coursera.org'],
+  government: ['usa.gov', 'gov.uk', 'europa.eu'],
+  cybersecurity: ['mitre.org', 'cisa.gov', 'crowdstrike.com'],
+  ai_ml: ['openai.com', 'anthropic.com', 'huggingface.co'],
+  other: ['wikipedia.org', 'github.com', 'google.com'],
+};
+
+function normalizeDomainValue(value: string): string {
+  const raw = String(value || '').trim().toLowerCase();
+  if (!raw) return '';
+  try {
+    const normalized = raw.startsWith('http') ? new URL(raw) : new URL(`https://${raw}`);
+    return normalized.hostname.replace(/^www\./, '');
+  } catch {
+    return raw.replace(/^www\./, '');
+  }
+}
+
 export function classifyDomainIndustry(url: string): IndustrySegment {
   for (const { pattern, segment } of DOMAIN_INDUSTRY_SIGNALS) {
     if (pattern.test(url)) return segment;
@@ -85,6 +110,20 @@ export interface DomainCitationVelocity {
   avg_visibility_score: number;
   /** Rate of change (hits per day over last 30 days) */
   velocity_per_day: number;
+  /** 30-day citation rate (moving average proxy) */
+  citation_rate_30d: number;
+  /** 90-day citation rate (moving average proxy) */
+  citation_rate_90d: number;
+  /** Canary trend indicator derived from 30d vs 90d moving average */
+  velocity_trend: 'up' | 'down' | 'flat';
+  /** Share of citations captured in its industry over last 30d */
+  citation_share_pct: number;
+  /** Canonical trust anchor to compare against in this segment */
+  benchmark_trust_anchor: string | null;
+  /** Whether domain appears aligned with industry trust anchors */
+  trust_anchor_alignment: 'authoritative-peer' | 'low-signal';
+  /** Prompt-level co-citation overlap with anchors (90d window) */
+  co_cited_with_anchor_pct: number;
 }
 
 export interface IndustrySummary {
@@ -95,6 +134,7 @@ export interface IndustrySummary {
   top_domain: string | null;
   top_domain_citation_rate: number;
   total_probes: number;
+  total_citation_hits_30d: number;
 }
 
 export interface SonarBenchmarkReport {

@@ -3,6 +3,7 @@ import { authRequired } from "../middleware/authRequired.js";
 import { workspaceRequired } from "../middleware/workspaceRequired.js";
 import { tieredRateLimit } from "../middleware/tieredRateLimiter.js";
 import { enqueueAuditJob, getAuditJob } from "../infra/queues/auditQueue.js";
+import { TIER_LIMITS } from "../../../shared/types.js";
 
 const router = Router();
 
@@ -14,6 +15,7 @@ router.post(
   tieredRateLimit("analyze"),
   async (req: Request, res: Response) => {
     const userId = String((req as any).user?.id || "");
+    const tier = String((req as any).user?.tier || 'observer').toLowerCase();
     const url = String(req.body?.url || "").trim();
     const priority =
       req.body?.priority === "high" || req.body?.repeatAudit === true
@@ -29,6 +31,8 @@ router.post(
       userId,
       workspaceId: (req as any).workspace?.id,
       priority,
+      tier,
+      pagesPerScan: (TIER_LIMITS as any)[tier]?.pagesPerScan ?? TIER_LIMITS.observer.pagesPerScan,
     });
     return res.json({ success: true, jobId: String(job) });
   },

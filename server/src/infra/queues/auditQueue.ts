@@ -12,6 +12,8 @@ export type AuditQueueJobData = {
   userId: string;
   workspaceId?: string;
   priority?: 'high' | 'normal';
+  tier?: string;
+  pagesPerScan?: number;
 };
 
 type StoredJob = {

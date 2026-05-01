@@ -10393,12 +10393,12 @@ app.patch(
        )
        VALUES (
          $1, $2, $3, $4, $5, $6,
-         CASE WHEN $5 = 'acknowledged' THEN NOW() ELSE NULL END,
-         CASE WHEN $5 = 'blocked' THEN NOW() ELSE NULL END,
-         CASE WHEN $5 = 'fix_deployed' THEN NOW() ELSE NULL END,
-         CASE WHEN $5 IN ('validated', 'closed') THEN NOW() ELSE NULL END,
+         CASE WHEN $5::text = 'acknowledged' THEN NOW() ELSE NULL END,
+         CASE WHEN $5::text = 'blocked' THEN NOW() ELSE NULL END,
+         CASE WHEN $5::text = 'fix_deployed' THEN NOW() ELSE NULL END,
+         CASE WHEN $5::text IN ('validated', 'closed') THEN NOW() ELSE NULL END,
          $7, $8, $9, $10,
-         CASE WHEN $5 = 'opened' THEN NOW() ELSE NULL END
+         CASE WHEN $5::text = 'opened' THEN NOW() ELSE NULL END
        )
        ON CONFLICT (user_id, audit_id, fixpack_id) DO UPDATE SET
          status = EXCLUDED.status,

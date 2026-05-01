@@ -3,14 +3,14 @@
  * Uses the existing resendSend() pattern from emailService.ts.
  */
 
+import { EMAIL_BRAND, escapeEmailHtml, renderBrandedEmailFrame } from './emailBranding.js';
+
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const FROM_EMAIL = process.env.FROM_EMAIL || 'AiVIS.biz <noreply@mailer.aivis.biz>';
 const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')
   .split(',')[0]
   .trim()
   .replace(/\/+$/, '');
-
-const IS_DEV_MODE = FRONTEND_URL.includes('localhost') || process.env.NODE_ENV === 'development';
 
 export type TrialEmailType =
   | 'trial_started'
@@ -137,7 +137,7 @@ function buildTrialEmailPayload(
         html: wrap(`
           <h1 style="margin:0 0 12px;font-size:24px;color:#22d3ee;">You're all set</h1>
           <p style="color:#cbd5e1;font-size:15px;line-height:1.7;">
-            Your subscription to <strong style="color:#67e8f9;">${escapeHtml(ctx.newTier || 'a paid plan')}</strong> is confirmed.
+            Your subscription to <strong style="color:#67e8f9;">${escapeEmailHtml(ctx.newTier || 'a paid plan')}</strong> is confirmed.
             Your trial has been marked as converted - no interruption to your audits.
           </p>
           ${ctaButton('Go to dashboard', `${FRONTEND_URL}/dashboard`)}
@@ -162,10 +162,6 @@ export async function sendTrialEmail(
 
 // ─── HTML helpers ─────────────────────────────────────────────────────────────
 
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
 function formatDate(iso?: string): string {
   if (!iso) return 'soon';
   try {
@@ -178,24 +174,22 @@ function formatDate(iso?: string): string {
 function ctaButton(label: string, href: string): string {
   return `
     <div style="margin:20px 0;">
-      <a href="${href}" style="display:inline-block;padding:12px 28px;background:#0ea5e9;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:15px;">${escapeHtml(label)}</a>
+      <a href="${href}" style="display:inline-block;padding:12px 28px;background:#c8a96e;color:#1a1208;text-decoration:none;border-radius:8px;font-weight:700;font-size:15px;">${escapeEmailHtml(label)}</a>
     </div>`;
 }
 
 function wrap(body: string): string {
-  return `
-    <div style="background:#0f172a;color:#e5e7eb;padding:24px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="max-width:600px;margin:0 auto;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:28px;background:#111827;">
-        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:#94a3b8;margin-bottom:16px;">AiVIS.biz.biz -> evidence-backed site analysis for AI answers</div>
-        ${body}
-        <div style="margin-top:28px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.06);color:#64748b;font-size:11px;line-height:1.6;">
-          <p style="margin:0;">AiVIS.biz by Intruvurt Labs · Georgia, USA</p>
-          <p style="margin:4px 0 0;">
-            <a href="https://aivis.biz" style="color:#64748b;text-decoration:none;">aivis.biz</a>
-            &nbsp;·&nbsp;
-            <a href="mailto:support@aivis.biz" style="color:#64748b;text-decoration:none;">support@aivis.biz</a>
-          </p>
-        </div>
-      </div>
-    </div>`;
+  const bodyRows = `
+      <tr>
+        <td style="padding:34px 36px;background:#111827;color:#e5e7eb;">
+          ${body}
+        </td>
+      </tr>`;
+
+  return renderBrandedEmailFrame({
+    title: `${EMAIL_BRAND.name} Trial Update`,
+    bodyHtml: bodyRows,
+    antiSpamText: `You are receiving this because you started a trial with ${EMAIL_BRAND.name} at ${EMAIL_BRAND.siteUrl}.`,
+    accentGradient: 'linear-gradient(135deg,#c8a96e,#9f7f47)',
+  });
 }

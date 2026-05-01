@@ -124,8 +124,14 @@ const validateUrl = (input: string): boolean => {
 type ProgressState = { requestId: string | null; step: string; percent: number };
 type ProgressEventPayload = { step?: string; stage?: string; percent?: number; progress?: number };
 type TimelineEvent = { id: string; seq: number; timestamp: number; event: ScanEvent };
-type TimelineResponse = { success: boolean; scanId: string; count: number; events: TimelineEvent[] };
+type TimelineResponse = {
+  success: boolean;
+  scanId: string;
+  count: number;
+  events: TimelineEvent[];
+};
 type ApiFetchOptions = Parameters<typeof apiFetch>[1];
+type AnalysisResultWithTextSummary = AnalysisResponse & { text_summary?: TextSummary };
 type AnalyzeSubmitInput = { kind: 'url'; url: string } | { kind: 'upload'; files: File[] };
 type AuditExpectation = { icon: React.ElementType; label: string; detail: string };
 type ToolLauncher = { title: string; description: string; to: string; icon: React.ElementType };
@@ -254,13 +260,25 @@ function getStageMicrocopy(step: string): string[] {
   if (normalized.includes('crawl') || normalized.includes('fetch'))
     return ['Fetching page content', 'Checking visible structure', 'Capturing raw page signals'];
   if (normalized.includes('extract'))
-    return ['Extracting visible signals', 'Reading headings and metadata', 'Linking evidence to findings'];
+    return [
+      'Extracting visible signals',
+      'Reading headings and metadata',
+      'Linking evidence to findings',
+    ];
   if (normalized.includes('schema'))
     return ['Validating JSON-LD', 'Checking entity graph', 'Comparing markup to visible content'];
   if (normalized.includes('technical'))
-    return ['Checking canonicals and HTTPS', 'Reviewing crawl and answer-engine access', 'Scoring technical trust'];
+    return [
+      'Checking canonicals and HTTPS',
+      'Reviewing crawl and answer-engine access',
+      'Scoring technical trust',
+    ];
   if (normalized.includes('security'))
-    return ['Scanning threat indicators', 'Reviewing exposure risk', 'Adding security findings to the audit'];
+    return [
+      'Scanning threat indicators',
+      'Reviewing exposure risk',
+      'Adding security findings to the audit',
+    ];
   if (normalized.includes('ai1'))
     return ['Running primary AI analysis', 'Scoring citation readiness', 'Ranking blocker impact'];
   if (normalized.includes('ai2'))
@@ -278,21 +296,34 @@ function getStageMicrocopy(step: string): string[] {
 
 function mapTimelineStageToProgress(stage: PipelineScanStage): { step: string; percent: number } {
   switch (stage) {
-    case 'ingesting': return { step: 'crawl', percent: 12 };
-    case 'chunking': return { step: 'extract', percent: 26 };
-    case 'chunked': return { step: 'extract', percent: 48 };
-    case 'embedding': return { step: 'ai1', percent: 56 };
-    case 'entity_resolving': return { step: 'schema', percent: 18 };
-    case 'entity_resolved': return { step: 'schema', percent: 40 };
-    case 'claim_writing': return { step: 'ai2', percent: 64 };
+    case 'ingesting':
+      return { step: 'crawl', percent: 12 };
+    case 'chunking':
+      return { step: 'extract', percent: 26 };
+    case 'chunked':
+      return { step: 'extract', percent: 48 };
+    case 'embedding':
+      return { step: 'ai1', percent: 56 };
+    case 'entity_resolving':
+      return { step: 'schema', percent: 18 };
+    case 'entity_resolved':
+      return { step: 'schema', percent: 40 };
+    case 'claim_writing':
+      return { step: 'ai2', percent: 64 };
     case 'edge_building':
-    case 'edge_generation': return { step: 'technical', percent: 70 };
-    case 'scoring': return { step: 'technical', percent: 78 };
-    case 'ingestion_complete': return { step: 'finalize', percent: 92 };
-    case 'complete': return { step: 'complete', percent: 100 };
+    case 'edge_generation':
+      return { step: 'technical', percent: 70 };
+    case 'scoring':
+      return { step: 'technical', percent: 78 };
+    case 'ingestion_complete':
+      return { step: 'finalize', percent: 92 };
+    case 'complete':
+      return { step: 'complete', percent: 100 };
     case 'ingestion_failed':
-    case 'error': return { step: 'timeout', percent: 96 };
-    default: return { step: 'starting', percent: 0 };
+    case 'error':
+      return { step: 'timeout', percent: 96 };
+    default:
+      return { step: 'starting', percent: 0 };
   }
 }
 
@@ -310,7 +341,11 @@ function sanitizeResponseJson<T>(response: Response): Promise<T> {
 const AnalyzePage: React.FC = () => {
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
-  const [progress, setProgress] = useState<ProgressState>({ requestId: null, step: 'idle', percent: 0 });
+  const [progress, setProgress] = useState<ProgressState>({
+    requestId: null,
+    step: 'idle',
+    percent: 0,
+  });
   const [animatedProgressPercent, setAnimatedProgressPercent] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [scanLimitReached, setScanLimitReached] = useState(false);
@@ -320,7 +355,9 @@ const AnalyzePage: React.FC = () => {
     try {
       const stored = window.localStorage.getItem('aivis.resultView.preference');
       if (stored === 'replay') return 'replay';
-    } catch { /* no-op */ }
+    } catch {
+      /* no-op */
+    }
     return 'results';
   });
   const [hasSeenResults, setHasSeenResults] = useState(false);
@@ -334,13 +371,15 @@ const AnalyzePage: React.FC = () => {
 
   usePageMeta({
     title: 'Analyze',
-    description: 'Run an AI visibility audit on any website. Get evidence-backed scoring and actionable recommendations.',
+    description:
+      'Run an AI visibility audit on any website. Get evidence-backed scoring and actionable recommendations.',
     path: '/analyze',
     structuredData: [
       buildWebPageSchema({
         path: '/analyze',
         name: 'AI Visibility Audit Tool | AiVIS.biz',
-        description: 'Run an evidence-backed AI visibility audit on any website. Score citation readiness, extraction clarity, entity signals, and trust markers across ChatGPT, Perplexity, Claude, and Google AI Overviews.',
+        description:
+          'Run an evidence-backed AI visibility audit on any website. Score citation readiness, extraction clarity, entity signals, and trust markers across ChatGPT, Perplexity, Claude, and Google AI Overviews.',
       }),
       buildFaqSchema(ANALYZE_FAQ, { path: '/analyze' }),
     ],
@@ -357,13 +396,19 @@ const AnalyzePage: React.FC = () => {
   const { token, isAuthenticated, isHydrated, refreshUser, logout, user } = useAuthStore();
 
   useEffect(() => {
-    if (!loading) { setAnimatedProgressPercent(progress.percent); return; }
+    if (!loading) {
+      setAnimatedProgressPercent(progress.percent);
+      return;
+    }
     let rafId = 0;
     let current = animatedProgressPercent;
     const target = Math.max(0, Math.min(100, progress.percent));
     const animate = () => {
       const delta = target - current;
-      if (Math.abs(delta) < 0.2) { setAnimatedProgressPercent(target); return; }
+      if (Math.abs(delta) < 0.2) {
+        setAnimatedProgressPercent(target);
+        return;
+      }
       current += delta * 0.18;
       setAnimatedProgressPercent(current);
       rafId = window.requestAnimationFrame(animate);
@@ -376,7 +421,10 @@ const AnalyzePage: React.FC = () => {
     if (!isHydrated) return;
     if (!isAuthenticated && token) {
       refreshUser().then((success) => {
-        if (!success) { logout(); navigate('/auth?mode=signin'); }
+        if (!success) {
+          logout();
+          navigate('/auth?mode=signin');
+        }
       });
     } else if (!isAuthenticated) {
       navigate('/auth?mode=signin');
@@ -387,7 +435,9 @@ const AnalyzePage: React.FC = () => {
     try {
       const stored = window.localStorage.getItem('aivis.lastAnalyzedUrl');
       if (stored) setLastAnalyzedUrl(stored);
-    } catch { /* no-op */ }
+    } catch {
+      /* no-op */
+    }
   }, []);
 
   useEffect(() => {
@@ -407,11 +457,16 @@ const AnalyzePage: React.FC = () => {
       if (typeof parsed.visibility_score !== 'number') return;
       if (typeof parsed.analyzed_at !== 'string') return;
       setDemoBaseline(parsed);
-    } catch { /* no-op */ }
+    } catch {
+      /* no-op */
+    }
   }, []);
 
   useEffect(() => {
-    if (!url.trim()) { setValidationError(null); return; }
+    if (!url.trim()) {
+      setValidationError(null);
+      return;
+    }
     const timer = window.setTimeout(() => {
       if (!validateUrl(url)) {
         setValidationError('Enter a valid URL or domain like example.com or https://example.com');
@@ -424,8 +479,16 @@ const AnalyzePage: React.FC = () => {
 
   useEffect(() => {
     return () => {
-      try { abortControllerRef.current?.abort(); } catch { /* no-op */ }
-      try { progressSourceRef.current?.close(); } catch { /* no-op */ }
+      try {
+        abortControllerRef.current?.abort();
+      } catch {
+        /* no-op */
+      }
+      try {
+        progressSourceRef.current?.close();
+      } catch {
+        /* no-op */
+      }
     };
   }, []);
 
@@ -436,7 +499,9 @@ const AnalyzePage: React.FC = () => {
     let cancelled = false;
     const syncTimeline = async () => {
       try {
-        const response = await apiFetch(`${API_URL}/api/analyze/timeline/${encodeURIComponent(scanId)}?limit=300`);
+        const response = await apiFetch(
+          `${API_URL}/api/analyze/timeline/${encodeURIComponent(scanId)}?limit=300`
+        );
         if (!response.ok) return;
         const payload = await sanitizeResponseJson<TimelineResponse>(response);
         if (cancelled || !Array.isArray(payload.events)) return;
@@ -446,7 +511,9 @@ const AnalyzePage: React.FC = () => {
           if (prev.length === payload.events.length && prevLastSeq === nextLastSeq) return prev;
           return payload.events;
         });
-        const latestStageEvent = [...payload.events].reverse().find((e) => e.event.type === 'PIPELINE_STAGE');
+        const latestStageEvent = [...payload.events]
+          .reverse()
+          .find((e) => e.event.type === 'PIPELINE_STAGE');
         const latestSeq = payload.events[payload.events.length - 1]?.seq ?? -1;
         if (latestSeq > latestTimelineSeqRef.current) latestTimelineSeqRef.current = latestSeq;
         if (loading && latestStageEvent?.event.type === 'PIPELINE_STAGE') {
@@ -454,25 +521,43 @@ const AnalyzePage: React.FC = () => {
           sseAliveRef.current = true;
           setProgress((prev) => ({
             requestId: prev.requestId || scanId,
-            step: mapped.percent >= prev.percent || prev.step === 'starting' ? mapped.step : prev.step,
+            step:
+              mapped.percent >= prev.percent || prev.step === 'starting' ? mapped.step : prev.step,
             percent: Math.max(prev.percent, mapped.percent),
           }));
         }
-      } catch { /* best-effort */ }
+      } catch {
+        /* best-effort */
+      }
     };
     void syncTimeline();
-    if (!loading) return () => { cancelled = true; };
-    const intervalId = window.setInterval(() => { void syncTimeline(); }, 1200);
-    return () => { cancelled = true; window.clearInterval(intervalId); };
+    if (!loading)
+      return () => {
+        cancelled = true;
+      };
+    const intervalId = window.setInterval(() => {
+      void syncTimeline();
+    }, 1200);
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
   }, [loading, progress.requestId, result]);
 
   useEffect(() => {
     if (!loading) return;
     const FALLBACK_SCHEDULE = [
-      { step: 'dns', pct: 5 }, { step: 'crawl', pct: 15 }, { step: 'extract', pct: 25 },
-      { step: 'schema', pct: 35 }, { step: 'technical', pct: 38 }, { step: 'security', pct: 42 },
-      { step: 'ai1', pct: 50 }, { step: 'ai2', pct: 60 }, { step: 'ai3', pct: 75 },
-      { step: 'compile', pct: 90 }, { step: 'finalize', pct: 92 },
+      { step: 'dns', pct: 5 },
+      { step: 'crawl', pct: 15 },
+      { step: 'extract', pct: 25 },
+      { step: 'schema', pct: 35 },
+      { step: 'technical', pct: 38 },
+      { step: 'security', pct: 42 },
+      { step: 'ai1', pct: 50 },
+      { step: 'ai2', pct: 60 },
+      { step: 'ai3', pct: 75 },
+      { step: 'compile', pct: 90 },
+      { step: 'finalize', pct: 92 },
     ];
     let idx = 0;
     const tick = window.setInterval(() => {
@@ -489,10 +574,16 @@ const AnalyzePage: React.FC = () => {
   }, [loading]);
 
   useEffect(() => {
-    if (!loading) { setBrowsingPromptVisible(false); return; }
+    if (!loading) {
+      setBrowsingPromptVisible(false);
+      return;
+    }
     const showTimer = window.setTimeout(() => setBrowsingPromptVisible(true), 2000);
     const hideTimer = window.setTimeout(() => setBrowsingPromptVisible(false), 10000);
-    return () => { window.clearTimeout(showTimer); window.clearTimeout(hideTimer); };
+    return () => {
+      window.clearTimeout(showTimer);
+      window.clearTimeout(hideTimer);
+    };
   }, [loading]);
 
   useEffect(() => {
@@ -506,7 +597,11 @@ const AnalyzePage: React.FC = () => {
   }, [browsingPromptVisible]);
 
   function closeProgressStream() {
-    try { progressSourceRef.current?.close(); } catch { /* no-op */ }
+    try {
+      progressSourceRef.current?.close();
+    } catch {
+      /* no-op */
+    }
     progressSourceRef.current = null;
   }
 
@@ -522,9 +617,15 @@ const AnalyzePage: React.FC = () => {
         const nextPercent = typeof data.percent === 'number' ? data.percent : data.progress;
         if (typeof nextPercent === 'number' && typeof nextStep === 'string') {
           sseAliveRef.current = true;
-          setProgress({ requestId, step: nextStep, percent: Math.max(0, Math.min(100, Math.round(nextPercent))) });
+          setProgress({
+            requestId,
+            step: nextStep,
+            percent: Math.max(0, Math.min(100, Math.round(nextPercent))),
+          });
         }
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     };
     es.onerror = () => {
       closeProgressStream();
@@ -532,7 +633,11 @@ const AnalyzePage: React.FC = () => {
     };
   }
 
-  async function fetchWithRetry(requestUrl: string, options: ApiFetchOptions, retries = 2): Promise<Response> {
+  async function fetchWithRetry(
+    requestUrl: string,
+    options: ApiFetchOptions,
+    retries = 2
+  ): Promise<Response> {
     for (let i = 0; i <= retries; i += 1) {
       try {
         const response = await apiFetch(requestUrl, options);
@@ -541,7 +646,10 @@ const AnalyzePage: React.FC = () => {
             const timer = window.setTimeout(resolve, 1500 * (i + 1));
             const signal = (options as any)?.signal as AbortSignal | undefined;
             if (signal) {
-              const onAbort = () => { window.clearTimeout(timer); reject(Object.assign(new Error('Aborted'), { name: 'AbortError' })); };
+              const onAbort = () => {
+                window.clearTimeout(timer);
+                reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+              };
               if (signal.aborted) return onAbort();
               signal.addEventListener('abort', onAbort, { once: true });
             }
@@ -556,7 +664,10 @@ const AnalyzePage: React.FC = () => {
           const timer = window.setTimeout(resolve, 1500 * (i + 1));
           const signal = (options as any)?.signal as AbortSignal | undefined;
           if (signal) {
-            const onAbort = () => { window.clearTimeout(timer); reject(Object.assign(new Error('Aborted'), { name: 'AbortError' })); };
+            const onAbort = () => {
+              window.clearTimeout(timer);
+              reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+            };
             if (signal.aborted) return onAbort();
             signal.addEventListener('abort', onAbort, { once: true });
           }
@@ -579,41 +690,70 @@ const AnalyzePage: React.FC = () => {
   }
 
   async function handleUploadAnalyze(files: File[]) {
-    if (!files.length) { setError('Please select one or more files to analyze.'); return; }
+    if (!files.length) {
+      setError('Please select one or more files to analyze.');
+      return;
+    }
     if (abortControllerRef.current) abortControllerRef.current.abort();
     abortControllerRef.current = new AbortController();
     const abortSignal = abortControllerRef.current.signal;
     const HARD_TIMEOUT_MS = 300_000;
-    const timeoutId = window.setTimeout(() => { abortControllerRef.current?.abort(); }, HARD_TIMEOUT_MS);
+    const timeoutId = window.setTimeout(() => {
+      abortControllerRef.current?.abort();
+    }, HARD_TIMEOUT_MS);
     try {
-      setLoading(true); setShowReplay(true); setError(null); setScanLimitReached(false);
-      setResult(null); setTimelineEvents([]); latestTimelineSeqRef.current = -1;
-      setResultView('summary'); sseAliveRef.current = false;
+      setLoading(true);
+      setShowReplay(true);
+      setError(null);
+      setScanLimitReached(false);
+      setResult(null);
+      setTimelineEvents([]);
+      latestTimelineSeqRef.current = -1;
+      setResultView('summary');
+      sseAliveRef.current = false;
       const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       setProgress({ requestId, step: 'starting', percent: 0 });
       openProgressStream(requestId);
       const encodedFiles = await Promise.all(
         files.map(async (file) => ({
-          fileName: file.name, mimeType: file.type || 'text/plain',
-          encoding: 'base64' as const, content: await fileToBase64(file),
+          fileName: file.name,
+          mimeType: file.type || 'text/plain',
+          encoding: 'base64' as const,
+          content: await fileToBase64(file),
         }))
       );
       const response = await apiFetch(`${API_URL}/api/analyze/upload`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ files: encodedFiles, requestId }),
-        timeoutMs: HARD_TIMEOUT_MS, signal: abortSignal,
+        timeoutMs: HARD_TIMEOUT_MS,
+        signal: abortSignal,
       });
-      if (response.status === 401) { closeProgressStream(); logout(); navigate('/auth?mode=signin'); return; }
+      if (response.status === 401) {
+        closeProgressStream();
+        logout();
+        navigate('/auth?mode=signin');
+        return;
+      }
       if (!response.ok) {
         closeProgressStream();
         const errorData: any = await sanitizeResponseJson<any>(response).catch(() => ({}));
         throw new Error(errorData?.error || `Upload analysis failed (${response.status}).`);
       }
       const data: AnalysisResponse = await sanitizeResponseJson<AnalysisResponse>(response);
-      if (!data || typeof data !== 'object') { closeProgressStream(); throw new Error('Invalid response from server. Please try again.'); }
-      setResult(data); setShowReplay(false); setResultTabView('results'); setHasSeenResults(true);
-      try { window.localStorage.setItem('aivis.resultView.preference', 'results'); } catch { /**/ }
+      if (!data || typeof data !== 'object') {
+        closeProgressStream();
+        throw new Error('Invalid response from server. Please try again.');
+      }
+      setResult(data);
+      setShowReplay(false);
+      setResultTabView('results');
+      setHasSeenResults(true);
+      try {
+        window.localStorage.setItem('aivis.resultView.preference', 'results');
+      } catch {
+        /**/
+      }
       setProgress((p) => ({ ...p, step: 'complete', percent: 100 }));
       setLastAnalyzedUrl(data.url || 'upload://batch');
       closeProgressStream();
@@ -632,62 +772,125 @@ const AnalyzePage: React.FC = () => {
   }
 
   function handleSubmit(input: AnalyzeSubmitInput) {
-    if (input.kind === 'upload') { void handleUploadAnalyze(input.files); return; }
+    if (input.kind === 'upload') {
+      void handleUploadAnalyze(input.files);
+      return;
+    }
     void handleAnalyze(input.url);
   }
 
   async function handleAnalyze(overrideUrl?: string) {
     const trimmedUrl = (overrideUrl ?? url).trim();
-    if (!trimmedUrl) { setError('Please enter a valid URL to analyze'); return; }
-    if (!validateUrl(trimmedUrl)) { setError('Please enter a valid URL format like example.com or https://example.com'); return; }
+    if (!trimmedUrl) {
+      setError('Please enter a valid URL to analyze');
+      return;
+    }
+    if (!validateUrl(trimmedUrl)) {
+      setError('Please enter a valid URL format like example.com or https://example.com');
+      return;
+    }
     setValidationError(null);
     const normalizedUrl = normalizeUrl(trimmedUrl);
     if (abortControllerRef.current) abortControllerRef.current.abort();
     abortControllerRef.current = new AbortController();
     const abortSignal = abortControllerRef.current.signal;
     const HARD_TIMEOUT_MS = 300_000;
-    const timeoutId = window.setTimeout(() => { abortControllerRef.current?.abort(); }, HARD_TIMEOUT_MS);
+    const timeoutId = window.setTimeout(() => {
+      abortControllerRef.current?.abort();
+    }, HARD_TIMEOUT_MS);
     try {
-      setLoading(true); setShowReplay(true); setError(null); setScanLimitReached(false);
-      setResult(null); setTimelineEvents([]); latestTimelineSeqRef.current = -1;
-      setResultView('summary'); sseAliveRef.current = false;
+      setLoading(true);
+      setShowReplay(true);
+      setError(null);
+      setScanLimitReached(false);
+      setResult(null);
+      setTimelineEvents([]);
+      latestTimelineSeqRef.current = -1;
+      setResultView('summary');
+      sseAliveRef.current = false;
       const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       setProgress({ requestId, step: 'starting', percent: 0 });
       openProgressStream(requestId);
       const endpoint = `${API_URL}/api/analyze`;
-      const response = await fetchWithRetry(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ url: normalizedUrl, forceRefresh: true, requestId }),
-        timeoutMs: HARD_TIMEOUT_MS, signal: abortSignal,
-      }, 0);
-      if (response.status === 401) { closeProgressStream(); logout(); navigate('/auth?mode=signin'); return; }
+      const response = await fetchWithRetry(
+        endpoint,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ url: normalizedUrl, forceRefresh: true, requestId }),
+          timeoutMs: HARD_TIMEOUT_MS,
+          signal: abortSignal,
+        },
+        0
+      );
+      if (response.status === 401) {
+        closeProgressStream();
+        logout();
+        navigate('/auth?mode=signin');
+        return;
+      }
       if (!response.ok) {
         closeProgressStream();
         const errorData: any = await sanitizeResponseJson<any>(response).catch(() => ({}));
-        if (errorData?.code === 'INVALID_URL') throw new Error(errorData.error || 'Invalid URL format');
-        if (errorData?.code === 'SCRAPE_FAILED') throw new Error(errorData.error || 'Unable to access website. Check the URL and try again.');
-        if (errorData?.code === 'SERVER_CONFIG_ERROR') throw new Error('Server configuration issue. Please try again shortly.');
-        if (errorData?.code === 'TIMEOUT_ERROR') throw new Error('Website took too long to respond. Please try again.');
-        if (errorData?.code === 'NETWORK_ERROR') throw new Error('Could not reach the website. Please verify the URL is correct.');
-        if (errorData?.code === 'USAGE_LIMIT_REACHED') { setScanLimitReached(true); setLoading(false); return; }
-        if (response.status === 429) throw new Error(errorData?.error || 'Rate limit exceeded. Please wait a moment and try again.');
-        if (response.status === 500) throw new Error('Server error occurred. Please try again in a moment.');
-        if (response.status === 503) throw new Error('Service temporarily unavailable. Please try again shortly.');
-        if (response.status === 502 || response.status === 405) throw new Error('API server is currently unavailable. Please try again in a moment.');
-        throw new Error(errorData?.error || `Analysis failed with status ${response.status}. Please try again.`);
+        if (errorData?.code === 'INVALID_URL')
+          throw new Error(errorData.error || 'Invalid URL format');
+        if (errorData?.code === 'SCRAPE_FAILED')
+          throw new Error(
+            errorData.error || 'Unable to access website. Check the URL and try again.'
+          );
+        if (errorData?.code === 'SERVER_CONFIG_ERROR')
+          throw new Error('Server configuration issue. Please try again shortly.');
+        if (errorData?.code === 'TIMEOUT_ERROR')
+          throw new Error('Website took too long to respond. Please try again.');
+        if (errorData?.code === 'NETWORK_ERROR')
+          throw new Error('Could not reach the website. Please verify the URL is correct.');
+        if (errorData?.code === 'USAGE_LIMIT_REACHED') {
+          setScanLimitReached(true);
+          setLoading(false);
+          return;
+        }
+        if (response.status === 429)
+          throw new Error(
+            errorData?.error || 'Rate limit exceeded. Please wait a moment and try again.'
+          );
+        if (response.status === 500)
+          throw new Error('Server error occurred. Please try again in a moment.');
+        if (response.status === 503)
+          throw new Error('Service temporarily unavailable. Please try again shortly.');
+        if (response.status === 502 || response.status === 405)
+          throw new Error('API server is currently unavailable. Please try again in a moment.');
+        throw new Error(
+          errorData?.error || `Analysis failed with status ${response.status}. Please try again.`
+        );
       }
       const data: AnalysisResponse = await sanitizeResponseJson<AnalysisResponse>(response);
-      if (!data || typeof data !== 'object') { closeProgressStream(); throw new Error('Invalid response from server. Please try again.'); }
-      setResult(data); setShowReplay(false); setResultTabView('results'); setHasSeenResults(true);
-      try { window.localStorage.setItem('aivis.resultView.preference', 'results'); } catch { /**/ }
+      if (!data || typeof data !== 'object') {
+        closeProgressStream();
+        throw new Error('Invalid response from server. Please try again.');
+      }
+      setResult(data);
+      setShowReplay(false);
+      setResultTabView('results');
+      setHasSeenResults(true);
+      try {
+        window.localStorage.setItem('aivis.resultView.preference', 'results');
+      } catch {
+        /**/
+      }
       setProgress((p) => ({ ...p, step: 'complete', percent: 100 }));
       setLastAnalyzedUrl(data.url || normalizedUrl);
-      try { window.localStorage.setItem('aivis.lastAnalyzedUrl', data.url || normalizedUrl); } catch { /* no-op */ }
+      try {
+        window.localStorage.setItem('aivis.lastAnalyzedUrl', data.url || normalizedUrl);
+      } catch {
+        /* no-op */
+      }
       window.clearTimeout(timeoutId);
       closeProgressStream();
       if (typeof window !== 'undefined' && (window as any).gtag) {
-        (window as any).gtag('event', 'analysis_complete', { url: data.url, visibility_score: data.visibility_score });
+        (window as any).gtag('event', 'analysis_complete', {
+          url: data.url,
+          visibility_score: data.visibility_score,
+        });
       }
     } catch (err: any) {
       closeProgressStream();
@@ -698,10 +901,18 @@ const AnalyzePage: React.FC = () => {
         return;
       }
       if (err?.message?.toLowerCase().includes('unauthorized') || err?.message?.includes('401')) {
-        logout(); navigate('/auth?mode=signin'); return;
+        logout();
+        navigate('/auth?mode=signin');
+        return;
       }
-      if (err?.code === 'API_UNREACHABLE' || err?.message?.toLowerCase().includes('failed to fetch') || err?.message?.toLowerCase().includes('networkerror')) {
-        setError('Could not reach the analysis server. If the first pass completed server-side, the second pass is often faster due to caching.');
+      if (
+        err?.code === 'API_UNREACHABLE' ||
+        err?.message?.toLowerCase().includes('failed to fetch') ||
+        err?.message?.toLowerCase().includes('networkerror')
+      ) {
+        setError(
+          'Could not reach the analysis server. If the first pass completed server-side, the second pass is often faster due to caching.'
+        );
         return;
       }
       setError(err?.message || 'Analysis failed. Please try again.');
@@ -732,10 +943,13 @@ const AnalyzePage: React.FC = () => {
     return PIPELINE_STEPS.map((s, i) => ({
       ...s,
       status:
-        activeIndex < 0 ? ('pending' as const)
-        : i < activeIndex ? ('completed' as const)
-        : i === activeIndex ? ('active' as const)
-        : ('pending' as const),
+        activeIndex < 0
+          ? ('pending' as const)
+          : i < activeIndex
+            ? ('completed' as const)
+            : i === activeIndex
+              ? ('active' as const)
+              : ('pending' as const),
     }));
   }, [loading, progress.step]);
 
@@ -744,16 +958,29 @@ const AnalyzePage: React.FC = () => {
     return normalizeUrl(url.trim());
   }, [url, validationError]);
 
-  const activeResultUrl = useMemo(() => { if (!result?.url) return null; return normalizeUrl(result.url); }, [result?.url]);
-  const activeBaselineUrl = useMemo(() => { if (!demoBaseline?.url) return null; return normalizeUrl(demoBaseline.url); }, [demoBaseline?.url]);
-  const isSameTargetAsBaseline = !!activeResultUrl && !!activeBaselineUrl && activeResultUrl === activeBaselineUrl;
+  const activeResultUrl = useMemo(() => {
+    if (!result?.url) return null;
+    return normalizeUrl(result.url);
+  }, [result?.url]);
+  const activeBaselineUrl = useMemo(() => {
+    if (!demoBaseline?.url) return null;
+    return normalizeUrl(demoBaseline.url);
+  }, [demoBaseline?.url]);
+  const isSameTargetAsBaseline =
+    !!activeResultUrl && !!activeBaselineUrl && activeResultUrl === activeBaselineUrl;
 
   const baselineDelta = useMemo(() => {
     if (!result || !demoBaseline || !isSameTargetAsBaseline) return null;
     const scoreDelta = result.visibility_score - demoBaseline.visibility_score;
-    const baselineCategories = new Map((demoBaseline.category_grades ?? []).map((c) => [c.label, c.score]));
+    const baselineCategories = new Map(
+      (demoBaseline.category_grades ?? []).map((c) => [c.label, c.score])
+    );
     const categoryDeltas = (result.category_grades ?? [])
-      .map((grade) => { const previous = baselineCategories.get(grade.label); if (typeof previous !== 'number') return null; return { label: grade.label, delta: grade.score - previous }; })
+      .map((grade) => {
+        const previous = baselineCategories.get(grade.label);
+        if (typeof previous !== 'number') return null;
+        return { label: grade.label, delta: grade.score - previous };
+      })
       .filter((item): item is { label: string; delta: number } => !!item)
       .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
       .slice(0, 4);
@@ -766,27 +993,48 @@ const AnalyzePage: React.FC = () => {
       url: result.url || '',
       visibility_score: result.visibility_score,
       analyzed_at: result.analyzed_at,
-      category_grades: (result.category_grades ?? []).map((grade) => ({ label: grade.label, score: grade.score })),
+      category_grades: (result.category_grades ?? []).map((grade) => ({
+        label: grade.label,
+        score: grade.score,
+      })),
     };
-    try { window.localStorage.setItem(DEMO_BASELINE_STORAGE_KEY, JSON.stringify(payload)); } catch { /* no-op */ }
+    try {
+      window.localStorage.setItem(DEMO_BASELINE_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      /* no-op */
+    }
     setDemoBaseline(payload);
   };
 
   const clearDemoBaseline = () => {
-    try { window.localStorage.removeItem(DEMO_BASELINE_STORAGE_KEY); } catch { /* no-op */ }
+    try {
+      window.localStorage.removeItem(DEMO_BASELINE_STORAGE_KEY);
+    } catch {
+      /* no-op */
+    }
     setDemoBaseline(null);
   };
 
   const handleResetToIdle = () => {
-    setResult(null); setError(null); setTimelineEvents([]); latestTimelineSeqRef.current = -1;
-    setProgress({ requestId: null, step: 'idle', percent: 0 }); setScanLimitReached(false);
-    setShowReplay(false); setHasSeenResults(false); setResultTabView('results');
+    setResult(null);
+    setError(null);
+    setTimelineEvents([]);
+    latestTimelineSeqRef.current = -1;
+    setProgress({ requestId: null, step: 'idle', percent: 0 });
+    setScanLimitReached(false);
+    setShowReplay(false);
+    setHasSeenResults(false);
+    setResultTabView('results');
   };
 
   const switchToTab = (tab: 'results' | 'replay') => {
     if (tab === 'replay' && !hasSeenResults) return;
     setResultTabView(tab);
-    try { window.localStorage.setItem('aivis.resultView.preference', tab); } catch { /**/ }
+    try {
+      window.localStorage.setItem('aivis.resultView.preference', tab);
+    } catch {
+      /**/
+    }
   };
 
   const userTier = (user?.tier as 'observer' | 'alignment' | 'signal' | 'scorefix') || 'observer';
@@ -800,7 +1048,10 @@ const AnalyzePage: React.FC = () => {
         progressPercent={animatedProgressPercent}
         result={result}
         error={error}
-        onSubmit={(input: AnalyzeSubmitInput) => { if (input.kind === 'url') setUrl(input.url); handleSubmit(input); }}
+        onSubmit={(input: AnalyzeSubmitInput) => {
+          if (input.kind === 'url') setUrl(input.url);
+          handleSubmit(input);
+        }}
         onReset={handleResetToIdle}
         timelineScanId={result?.timeline_scan_id || progress.requestId}
         timelineEvents={timelineEvents}
@@ -817,7 +1068,10 @@ const AnalyzePage: React.FC = () => {
         progressPercent={animatedProgressPercent}
         result={null}
         error={error}
-        onSubmit={(input: AnalyzeSubmitInput) => { if (input.kind === 'url') setUrl(input.url); handleSubmit(input); }}
+        onSubmit={(input: AnalyzeSubmitInput) => {
+          if (input.kind === 'url') setUrl(input.url);
+          handleSubmit(input);
+        }}
         onReset={handleResetToIdle}
         timelineScanId={progress.requestId}
         timelineEvents={timelineEvents}
@@ -828,14 +1082,14 @@ const AnalyzePage: React.FC = () => {
   // ── Post-scan results view ───────────────────────────────────────────────
   return (
     <div className="space-y-4 text-[color:var(--text)]">
-
       {/* ── Top bar: URL + Results|Replay tab switch + actions ── */}
       <div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] px-4 py-3 shadow-[0_16px_32px_rgba(0,0,0,0.22)]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-
           {/* Audited URL */}
           <div className="min-w-0">
-            <p className="text-xs text-[color:var(--text-muted)] truncate font-mono">{result.url}</p>
+            <p className="text-xs text-[color:var(--text-muted)] truncate font-mono">
+              {result.url}
+            </p>
           </div>
 
           {/* Results | Replay tab pill */}
@@ -874,7 +1128,10 @@ const AnalyzePage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => { setUrl(result.url || ''); void handleAnalyze(result.url || ''); }}
+              onClick={() => {
+                setUrl(result.url || '');
+                void handleAnalyze(result.url || '');
+              }}
               className="px-3 py-1.5 text-xs rounded-lg border border-[color:var(--border)] text-[color:var(--text-dim)] hover:bg-[color:var(--bg-elevated)] hover:text-[color:var(--text)] transition-colors"
             >
               Re-run
@@ -906,7 +1163,10 @@ const AnalyzePage: React.FC = () => {
               progressPercent={100}
               result={result}
               error={null}
-              onSubmit={(input: AnalyzeSubmitInput) => { if (input.kind === 'url') setUrl(input.url); handleSubmit(input); }}
+              onSubmit={(input: AnalyzeSubmitInput) => {
+                if (input.kind === 'url') setUrl(input.url);
+                handleSubmit(input);
+              }}
               onReset={handleResetToIdle}
               onExitReplay={() => switchToTab('results')}
               timelineScanId={result.timeline_scan_id || progress.requestId}
@@ -924,7 +1184,10 @@ const AnalyzePage: React.FC = () => {
             <ScanResultScreen
               result={result}
               tier={userTier}
-              onRerunAudit={() => { setUrl(result.url || ''); void handleAnalyze(result.url || ''); }}
+              onRerunAudit={() => {
+                setUrl(result.url || '');
+                void handleAnalyze(result.url || '');
+              }}
               auditId={result.audit_id}
               analyzedAt={result.analyzed_at}
             />
@@ -967,17 +1230,34 @@ function _LegacyRender_UNUSED(props: {
   navigate: (path: string) => void;
 }) {
   const {
-    browsingPromptVisible, browsingPromptRef, setBrowsingPromptVisible,
-    url, setUrl, loading, validationError, error, scanLimitReached,
-    normalizedPreview, handleAnalyze, handleKeyPress, canAnalyze,
-    lastAnalyzedUrl, progress, pipelineStatuses,
-    result, resultView, setResultView, demoBaseline, baselineDelta,
-    saveCurrentAsDemoBaseline, clearDemoBaseline, navigate,
+    browsingPromptVisible,
+    browsingPromptRef,
+    setBrowsingPromptVisible,
+    url,
+    setUrl,
+    loading,
+    validationError,
+    error,
+    scanLimitReached,
+    normalizedPreview,
+    handleAnalyze,
+    handleKeyPress,
+    canAnalyze,
+    lastAnalyzedUrl,
+    progress,
+    pipelineStatuses,
+    result,
+    resultView,
+    setResultView,
+    demoBaseline,
+    baselineDelta,
+    saveCurrentAsDemoBaseline,
+    clearDemoBaseline,
+    navigate,
   } = props;
 
   return (
     <div className="space-y-6 text-[color:var(--text)]">
-
       {/* ── Browsing prompt (auto-dismiss) ── */}
       {browsingPromptVisible && (
         <div
@@ -1018,7 +1298,8 @@ function _LegacyRender_UNUSED(props: {
           AI Visibility Audit
         </h1>
         <p className="text-sm text-[color:var(--text-muted)] mt-1">
-          Run an evidence-backed audit to uncover visibility blockers, trust gaps, and extraction weaknesses.
+          Run an evidence-backed audit to uncover visibility blockers, trust gaps, and extraction
+          weaknesses.
         </p>
       </div>
 
@@ -1035,14 +1316,15 @@ function _LegacyRender_UNUSED(props: {
       />
 
       <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-
         {/* ── Main hero section ── */}
         <section className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-6 shadow-2xl sm:p-8 lg:p-10">
-          <div className={[
-            'inline-flex items-center gap-2 rounded-full px-3 py-1',
-            'border border-[#c8a96e]/20 bg-[#c8a96e]/08',
-            'text-[11px] uppercase tracking-wide text-[#f0e4c8]',
-          ].join(' ')}>
+          <div
+            className={[
+              'inline-flex items-center gap-2 rounded-full px-3 py-1',
+              'border border-[#c8a96e]/20 bg-[#c8a96e]/08',
+              'text-[11px] uppercase tracking-wide text-[#f0e4c8]',
+            ].join(' ')}
+          >
             <AuditEngineIcon className="h-3.5 w-3.5" />
             AI Visibility Audit
           </div>
@@ -1052,7 +1334,8 @@ function _LegacyRender_UNUSED(props: {
           </h2>
           <p className="mt-4 max-w-3xl text-base leading-8 text-[color:var(--text-dim)]">
             Run an evidence-backed audit on any website to uncover visibility blockers, trust gaps,
-            extraction weaknesses, and the fixes most likely to improve AI comprehension and citation readiness.
+            extraction weaknesses, and the fixes most likely to improve AI comprehension and
+            citation readiness.
           </p>
 
           <div className="mt-6 max-w-3xl">
@@ -1085,7 +1368,9 @@ function _LegacyRender_UNUSED(props: {
                     <Icon className="h-4 w-4 text-[color:var(--text-dim)]" />
                   </div>
                   <div className="text-sm font-semibold text-[color:var(--text)]">{item.label}</div>
-                  <div className="mt-1 text-xs leading-relaxed text-[color:var(--text-muted)]">{item.detail}</div>
+                  <div className="mt-1 text-xs leading-relaxed text-[color:var(--text-muted)]">
+                    {item.detail}
+                  </div>
                 </div>
               );
             })}
@@ -1096,7 +1381,9 @@ function _LegacyRender_UNUSED(props: {
         <aside className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-6 shadow-2xl sm:p-8">
           <div className="flex items-center gap-2">
             <Lock className="h-4 w-4 text-[color:var(--text-muted)]" />
-            <h2 className="text-sm font-semibold text-[color:var(--text-dim)]">What happens during the audit</h2>
+            <h2 className="text-sm font-semibold text-[color:var(--text-dim)]">
+              What happens during the audit
+            </h2>
           </div>
 
           <div className="mt-4 mb-5 overflow-hidden rounded-2xl border border-[color:var(--border)]">
@@ -1109,24 +1396,49 @@ function _LegacyRender_UNUSED(props: {
           </div>
 
           <div className="mt-5 space-y-3">
-            {([
-              ['1', 'Fetch and validate the page', 'We normalize the URL and attempt to reach the target safely.'],
-              ['2', 'Extract visible signals', 'Headings, structure, trust elements, and content patterns are inspected.'],
-              ['3', 'Score AI visibility', 'The page is evaluated for clarity, extraction readiness, and evidence depth.'],
-              ['4', 'Generate actions', 'You get concrete recommendations instead of generic SEO filler.'],
-            ] as const).map(([step, title, detail]) => (
-              <div key={title} className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-4">
+            {(
+              [
+                [
+                  '1',
+                  'Fetch and validate the page',
+                  'We normalize the URL and attempt to reach the target safely.',
+                ],
+                [
+                  '2',
+                  'Extract visible signals',
+                  'Headings, structure, trust elements, and content patterns are inspected.',
+                ],
+                [
+                  '3',
+                  'Score AI visibility',
+                  'The page is evaluated for clarity, extraction readiness, and evidence depth.',
+                ],
+                [
+                  '4',
+                  'Generate actions',
+                  'You get concrete recommendations instead of generic SEO filler.',
+                ],
+              ] as const
+            ).map(([step, title, detail]) => (
+              <div
+                key={title}
+                className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-4"
+              >
                 <div className="flex items-start gap-3">
-                  <div className={[
-                    'flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
-                    'border border-[color:var(--border)] bg-[var(--bg-panel)]',
-                    'text-xs font-semibold text-[color:var(--text-dim)]',
-                  ].join(' ')}>
+                  <div
+                    className={[
+                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
+                      'border border-[color:var(--border)] bg-[var(--bg-panel)]',
+                      'text-xs font-semibold text-[color:var(--text-dim)]',
+                    ].join(' ')}
+                  >
                     {step}
                   </div>
                   <div>
                     <div className="text-sm font-medium text-[color:var(--text-dim)]">{title}</div>
-                    <div className="mt-1 text-xs leading-6 text-[color:var(--text-muted)]">{detail}</div>
+                    <div className="mt-1 text-xs leading-6 text-[color:var(--text-muted)]">
+                      {detail}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1134,10 +1446,13 @@ function _LegacyRender_UNUSED(props: {
           </div>
 
           <div className="mt-5 rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-4">
-            <div className="text-xs uppercase tracking-wide text-[color:var(--text-muted)]">Best results</div>
+            <div className="text-xs uppercase tracking-wide text-[color:var(--text-muted)]">
+              Best results
+            </div>
             <div className="mt-2 text-sm leading-7 text-[color:var(--text-muted)]">
-              Public pages with clear content and reachable markup tend to produce the strongest audits. Very slow sites,
-              blocked pages, or heavy client-side rendering may reduce completeness.
+              Public pages with clear content and reachable markup tend to produce the strongest
+              audits. Very slow sites, blocked pages, or heavy client-side rendering may reduce
+              completeness.
             </div>
           </div>
         </aside>
@@ -1146,19 +1461,22 @@ function _LegacyRender_UNUSED(props: {
       {/* ── Input section ── */}
       <section className="mt-6 rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-6 shadow-2xl sm:p-8">
         <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
-
           <div>
             <div className="flex items-center gap-2">
               <Globe className="h-4 w-4 text-[color:var(--text-muted)]" />
               <h2 className="text-lg font-semibold text-[color:var(--text)]">Start a new audit</h2>
             </div>
             <p className="mt-2 text-sm leading-7 text-[color:var(--text-muted)]">
-              Enter a domain or full URL. We'll normalize it, validate it, and run the audit flow from there.
+              Enter a domain or full URL. We'll normalize it, validate it, and run the audit flow
+              from there.
             </p>
 
             <div className="mt-5 space-y-4">
               <div>
-                <label htmlFor="url-input" className="mb-2 block text-sm font-medium text-[color:var(--text-dim)]">
+                <label
+                  htmlFor="url-input"
+                  className="mb-2 block text-sm font-medium text-[color:var(--text-dim)]"
+                >
                   Website URL
                 </label>
                 <div className="relative">
@@ -1199,7 +1517,9 @@ function _LegacyRender_UNUSED(props: {
                         try {
                           const text = await navigator.clipboard.readText();
                           if (text?.trim()) setUrl(text.trim());
-                        } catch { /* clipboard permission denied */ }
+                        } catch {
+                          /* clipboard permission denied */
+                        }
                       }}
                       disabled={loading}
                       className="rounded-lg p-1.5 text-[color:var(--text-muted)] transition hover:bg-[color:var(--bg-panel)] hover:text-[color:var(--text-dim)] disabled:opacity-40"
@@ -1213,10 +1533,12 @@ function _LegacyRender_UNUSED(props: {
 
                 {/* Normalised URL preview — amber tint */}
                 {normalizedPreview && !validationError && (
-                  <div className={[
-                    'mt-2 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px]',
-                    'border border-[#c8a96e]/20 bg-[#c8a96e]/08 text-[#f0e4c8]',
-                  ].join(' ')}>
+                  <div
+                    className={[
+                      'mt-2 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px]',
+                      'border border-[#c8a96e]/20 bg-[#c8a96e]/08 text-[#f0e4c8]',
+                    ].join(' ')}
+                  >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Normalized: {normalizedPreview}
                   </div>
@@ -1306,9 +1628,15 @@ function _LegacyRender_UNUSED(props: {
                   ].join(' ')}
                 >
                   {loading ? (
-                    <><Spinner className="h-5 w-5" />Analyzing AI citation status…</>
+                    <>
+                      <Spinner className="h-5 w-5" />
+                      Analyzing AI citation status…
+                    </>
                   ) : (
-                    <><Zap className="h-4 w-4" />Check Citation Status</>
+                    <>
+                      <Zap className="h-4 w-4" />
+                      Check Citation Status
+                    </>
                   )}
                 </button>
 
@@ -1330,12 +1658,13 @@ function _LegacyRender_UNUSED(props: {
 
           {/* ── Right column: progress + pipeline ── */}
           <div className="space-y-4">
-
             {/* Live audit progress card */}
             <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-5">
               <div className="flex items-center gap-2">
                 <Clock3 className="h-4 w-4 text-[color:var(--text-muted)]" />
-                <h3 className="text-sm font-semibold text-[color:var(--text-dim)]">Live audit progress</h3>
+                <h3 className="text-sm font-semibold text-[color:var(--text-dim)]">
+                  Live audit progress
+                </h3>
               </div>
 
               <div className="mt-4 flex items-center justify-between text-sm text-[color:var(--text-dim)]">
@@ -1361,11 +1690,19 @@ function _LegacyRender_UNUSED(props: {
               </div>
 
               <div className="mt-4 rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-xs leading-6 text-[color:var(--text-muted)]">
-                {loading
-                  ? 'Resolving the domain · extracting evidence · scoring trust and citation readiness · building the report.'
-                  : lastAnalyzedUrl
-                    ? <><span>Last audited: </span><span className="text-[color:var(--text-dim)] font-medium">{lastAnalyzedUrl}</span>. Enter a URL above to start a new audit.</>
-                    : 'No audits yet. Run your first audit and see what AI cannot verify, what is blocking trust, and what to fix first.'}
+                {loading ? (
+                  'Resolving the domain · extracting evidence · scoring trust and citation readiness · building the report.'
+                ) : lastAnalyzedUrl ? (
+                  <>
+                    <span>Last audited: </span>
+                    <span className="text-[color:var(--text-dim)] font-medium">
+                      {lastAnalyzedUrl}
+                    </span>
+                    . Enter a URL above to start a new audit.
+                  </>
+                ) : (
+                  'No audits yet. Run your first audit and see what AI cannot verify, what is blocking trust, and what to fix first.'
+                )}
               </div>
 
               {/* Pipeline step list */}
@@ -1421,7 +1758,9 @@ function _LegacyRender_UNUSED(props: {
             <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-5">
               <div className="flex items-center gap-2">
                 <Workflow className="h-4 w-4 text-[color:var(--text-muted)]" />
-                <h3 className="text-sm font-semibold text-[color:var(--text-dim)]">What you'll get</h3>
+                <h3 className="text-sm font-semibold text-[color:var(--text-dim)]">
+                  What you'll get
+                </h3>
               </div>
               <div className="mt-4 space-y-3">
                 {[
@@ -1430,7 +1769,10 @@ function _LegacyRender_UNUSED(props: {
                   'A stronger view of AI extraction readiness',
                   'A base for Score Fix or implementation work',
                 ].map((item) => (
-                  <div key={item} className="flex items-start gap-2 text-sm text-[color:var(--text-muted)]">
+                  <div
+                    key={item}
+                    className="flex items-start gap-2 text-sm text-[color:var(--text-muted)]"
+                  >
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#c8a96e]" />
                     <span>{item}</span>
                   </div>
@@ -1442,7 +1784,9 @@ function _LegacyRender_UNUSED(props: {
             <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-5">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[color:var(--text-muted)]" />
-                <h3 className="text-sm font-semibold text-[color:var(--text-dim)]">Launch live tooling</h3>
+                <h3 className="text-sm font-semibold text-[color:var(--text-dim)]">
+                  Launch live tooling
+                </h3>
               </div>
               <p className="mt-2 text-sm leading-6 text-[color:var(--text-muted)]">
                 These are real working surfaces already wired into the platform.
@@ -1468,7 +1812,9 @@ function _LegacyRender_UNUSED(props: {
                           <span>{title}</span>
                           <ArrowRight className="h-3.5 w-3.5 text-[color:var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[#c8a96e]" />
                         </div>
-                        <p className="mt-1 text-xs leading-6 text-[color:var(--text-muted)]">{description}</p>
+                        <p className="mt-1 text-xs leading-6 text-[color:var(--text-muted)]">
+                          {description}
+                        </p>
                       </div>
                     </div>
                   </Link>
@@ -1483,14 +1829,15 @@ function _LegacyRender_UNUSED(props: {
       {result && (
         <section id="analysis-report" className="mt-8 space-y-4">
           <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-5 shadow-2xl sm:p-6 space-y-5">
-
             {/* Badge + share strip */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className={[
-                'inline-flex items-center gap-2 rounded-full px-3 py-1',
-                'border border-[#c8a96e]/20 bg-[#c8a96e]/08',
-                'text-[11px] uppercase tracking-wide text-[#f0e4c8]',
-              ].join(' ')}>
+              <div
+                className={[
+                  'inline-flex items-center gap-2 rounded-full px-3 py-1',
+                  'border border-[#c8a96e]/20 bg-[#c8a96e]/08',
+                  'text-[11px] uppercase tracking-wide text-[#f0e4c8]',
+                ].join(' ')}
+              >
                 <Sparkles className="h-3.5 w-3.5" />
                 Audit Complete
               </div>
@@ -1556,7 +1903,9 @@ function _LegacyRender_UNUSED(props: {
             <div className="grid gap-4 lg:grid-cols-2">
               {Array.isArray(result.recommendations) && result.recommendations.length > 0 && (
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-[color:var(--text-muted)]">Top 3 blockers</p>
+                  <p className="text-xs uppercase tracking-wide text-[color:var(--text-muted)]">
+                    Top 3 blockers
+                  </p>
                   <ul className="mt-1 list-disc pl-5 text-xs text-[color:var(--text-dim)] space-y-0.5">
                     {result.recommendations.slice(0, 3).map((r, index) => (
                       <li key={`${r.id || r.title}-${index}`}>{r.title}</li>
@@ -1574,7 +1923,8 @@ function _LegacyRender_UNUSED(props: {
                 {!demoBaseline && (
                   <div className="mt-2 space-y-2">
                     <p className="text-xs text-[#f0e4c8]/75">
-                      Set this audit as your baseline, apply a fix, then rerun the same URL to show measurable lift.
+                      Set this audit as your baseline, apply a fix, then rerun the same URL to show
+                      measurable lift.
                     </p>
                     <button
                       type="button"
@@ -1589,7 +1939,8 @@ function _LegacyRender_UNUSED(props: {
                 {demoBaseline && !baselineDelta && (
                   <div className="mt-2 space-y-2">
                     <p className="text-xs text-[#f0e4c8]/75">
-                      Baseline exists for <span className="font-semibold">{demoBaseline.url}</span>. Re-audit that same target to unlock delta proof.
+                      Baseline exists for <span className="font-semibold">{demoBaseline.url}</span>.
+                      Re-audit that same target to unlock delta proof.
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <button
@@ -1615,25 +1966,36 @@ function _LegacyRender_UNUSED(props: {
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="rounded-lg border border-[color:var(--border)] bg-[var(--bg-panel)] p-2">
                         <div className="text-[color:var(--text-muted)]">Before</div>
-                        <div className="text-lg font-bold text-[color:var(--text)]">{demoBaseline.visibility_score}</div>
+                        <div className="text-lg font-bold text-[color:var(--text)]">
+                          {demoBaseline.visibility_score}
+                        </div>
                       </div>
                       <div className="rounded-lg border border-[color:var(--border)] bg-[var(--bg-panel)] p-2">
                         <div className="text-[color:var(--text-muted)]">After</div>
-                        <div className="text-lg font-bold text-[color:var(--text)]">{result.visibility_score}</div>
+                        <div className="text-lg font-bold text-[color:var(--text)]">
+                          {result.visibility_score}
+                        </div>
                       </div>
                     </div>
 
-                    <div className={`text-xs font-semibold ${baselineDelta.scoreDelta >= 0 ? 'text-[#f0e4c8]' : 'text-[#ffc0c0]'}`}>
-                      Score delta: {baselineDelta.scoreDelta >= 0 ? '+' : ''}{baselineDelta.scoreDelta.toFixed(1)} points
+                    <div
+                      className={`text-xs font-semibold ${baselineDelta.scoreDelta >= 0 ? 'text-[#f0e4c8]' : 'text-[#ffc0c0]'}`}
+                    >
+                      Score delta: {baselineDelta.scoreDelta >= 0 ? '+' : ''}
+                      {baselineDelta.scoreDelta.toFixed(1)} points
                     </div>
 
                     {baselineDelta.categoryDeltas.length > 0 && (
                       <div className="space-y-1">
                         {baselineDelta.categoryDeltas.map((row: any) => (
-                          <div key={row.label} className="flex items-center justify-between text-xs text-[#f0e4c8]/85">
+                          <div
+                            key={row.label}
+                            className="flex items-center justify-between text-xs text-[#f0e4c8]/85"
+                          >
                             <span className="truncate pr-3">{row.label}</span>
                             <span className={row.delta >= 0 ? 'text-[#f0e4c8]' : 'text-[#ffc0c0]'}>
-                              {row.delta >= 0 ? '+' : ''}{row.delta.toFixed(1)}
+                              {row.delta >= 0 ? '+' : ''}
+                              {row.delta.toFixed(1)}
                             </span>
                           </div>
                         ))}
@@ -1691,7 +2053,11 @@ function _LegacyRender_UNUSED(props: {
 
       {/* ── FAQ (idle state only) ── */}
       {!result && !loading && (
-        <PageQASection items={ANALYZE_FAQ} heading="Understanding AI visibility audits" className="mt-6" />
+        <PageQASection
+          items={ANALYZE_FAQ}
+          heading="Understanding AI visibility audits"
+          className="mt-6"
+        />
       )}
     </div>
   );

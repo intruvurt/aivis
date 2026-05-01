@@ -345,6 +345,16 @@ const routes = [
     ogType: 'article',
   },
   {
+    path: '/white-paper',
+    title: 'AI Citation Readiness & CITE LEDGER Framework — White Paper | AiVIS.biz',
+    description:
+      'The CITE LEDGER white paper: six-dimension scoring model, BRAG evidence protocol, and infrastructure for verifiable citation-ready web content. Version 1.0, May 2026.',
+    ogTitle: 'AI Citation Readiness White Paper — CITE LEDGER Framework',
+    ogDescription:
+      'Defines the six-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure. Bridges traditional SEO and retrieval-augmented generation requirements.',
+    ogType: 'article',
+  },
+  {
     path: '/insights',
     title: 'AiVIS.biz Insights Hub | AI Visibility Playbooks',
     description:

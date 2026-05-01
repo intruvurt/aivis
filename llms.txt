@@ -11,6 +11,11 @@ AiVIS is not an SEO rank tracker. It is not a backlink tool. It is not a promise
 - Canonical site: https://aivis.biz/
 - Support: support@aivis.biz
 - Publisher: Ryan Mason (Intruvurt Labs LLC -coming soon)
+- Founder ORCID: https://orcid.org/0009-0008-3844-4738
+- Founder GitHub: https://github.com/intruvurt
+- Founder ProductHunt: https://www.producthunt.com/@intruvurt
+- Founder Zenodo (in review): https://zenodo.org/me/requests/4060da09-2071-4e66-af0a-c9b7a242c139
+- Founder article: https://open.substack.com/pub/dobleduche/p/google-doesnt-trust-you-yet-the-eeat?r=iut19&utm_campaign=post-expanded-share&utm_medium=web
 - Founded: 2026
 - Product type: SoftwareApplication
 - Core systems: CITE LEDGER and BRAG

@@ -2872,6 +2872,10 @@ export const DATASET_VERTICALS: Readonly<Record<DatasetVertical, {
 /** A single dataset entry with provenance + audit trail */
 export interface DatasetEntry {
   id: string;
+  /** Optional upstream audit id this entry was generated from */
+  source_audit_id?: string | null;
+  /** Per-audit deterministic key for deduplication */
+  source_dedupe_key?: string | null;
   vertical: DatasetVertical;
   stage: DatasetEntryStage;
   origin: DatasetEntryOrigin;

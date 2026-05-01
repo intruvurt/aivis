@@ -243,6 +243,7 @@ export default function AppShell() {
               <NavPill to="/app/reports">Reports</NavPill>
               <NavPill to="/app/brand-integrity">Brand Integrity</NavPill>
               <NavPill to="/app/pipeline">Pipeline</NavPill>
+              <NavPill to="/app/forensic-workbench">Forensic</NavPill>
               <NavPill to="/app/score-fix">Score Fix</NavPill>
               <NavPill to="/app/reverse-engineer">Reverse Engineer</NavPill>
               <NavPill to="/app/site-crawl">Site Crawl</NavPill>

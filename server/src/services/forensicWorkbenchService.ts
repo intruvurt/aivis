@@ -68,15 +68,77 @@ type MonitoringPulse = {
   }>;
 };
 
+export type ForensicAlertThresholds = {
+  min_impressions_30d: number;
+  max_ai_citation_rate_30d: number;
+  min_lost_visibility_estimate: number;
+};
+
+type LostRevenueAlert = {
+  triggered: boolean;
+  severity: 'none' | 'watch' | 'critical';
+  reason: string;
+};
+
+const DEFAULT_ALERT_THRESHOLDS: ForensicAlertThresholds = {
+  min_impressions_30d: 1000,
+  max_ai_citation_rate_30d: 5,
+  min_lost_visibility_estimate: 20,
+};
+
 export type ForensicWorkbenchOverview = {
   generated_at: string;
   focus_domain: string | null;
+  alert_thresholds: ForensicAlertThresholds;
   consensus_fixpack: ConsensusFixItem[];
   crawl_proof: CrawlProofDiagnostic;
   inference_vs_training: InferenceVsTrainingView;
   gsc_to_aio: GscAioAttribution;
+  lost_revenue_alert: LostRevenueAlert;
   monitoring_24x7: MonitoringPulse;
 };
+
+function normalizeThresholds(input?: Partial<ForensicAlertThresholds>): ForensicAlertThresholds {
+  const minImpressions = asNumber(input?.min_impressions_30d, DEFAULT_ALERT_THRESHOLDS.min_impressions_30d);
+  const maxCitation = asNumber(input?.max_ai_citation_rate_30d, DEFAULT_ALERT_THRESHOLDS.max_ai_citation_rate_30d);
+  const minLost = asNumber(input?.min_lost_visibility_estimate, DEFAULT_ALERT_THRESHOLDS.min_lost_visibility_estimate);
+
+  return {
+    min_impressions_30d: Math.max(0, Math.round(minImpressions)),
+    max_ai_citation_rate_30d: Math.max(0, Math.min(100, Math.round(maxCitation * 100) / 100)),
+    min_lost_visibility_estimate: Math.max(0, Math.round(minLost)),
+  };
+}
+
+function buildLostRevenueAlertState(
+  gsc: GscAioAttribution,
+  thresholds: ForensicAlertThresholds
+): LostRevenueAlert {
+  const triggered =
+    gsc.impressions_30d >= thresholds.min_impressions_30d &&
+    gsc.ai_citation_rate_30d <= thresholds.max_ai_citation_rate_30d &&
+    gsc.lost_visibility_estimate >= thresholds.min_lost_visibility_estimate;
+
+  if (!triggered) {
+    return {
+      triggered: false,
+      severity: 'none',
+      reason: 'Disconnect thresholds not exceeded.',
+    };
+  }
+
+  const severity: LostRevenueAlert['severity'] =
+    gsc.lost_visibility_estimate >= thresholds.min_lost_visibility_estimate * 2 ? 'critical' : 'watch';
+
+  return {
+    triggered: true,
+    severity,
+    reason:
+      severity === 'critical'
+        ? 'High-confidence traffic-to-citation disconnect with elevated lost visibility estimate.'
+        : 'Traffic-to-citation disconnect crossed watch threshold.',
+  };
+}
 
 function normalizeDomain(input?: string | null): string | null {
   if (!input) return null;
@@ -488,7 +550,8 @@ async function buildInferenceVsTraining(
 async function buildGscToAioAttribution(
   userId: string,
   days = 30,
-  focusDomain?: string | null
+  focusDomain?: string | null,
+  thresholds: ForensicAlertThresholds = DEFAULT_ALERT_THRESHOLDS
 ): Promise<GscAioAttribution> {
   const pool = getPool();
   const domains = await getUserDomains(userId, focusDomain);
@@ -553,7 +616,9 @@ async function buildGscToAioAttribution(
 
   const citationRate =
     citationsTotal > 0 ? Math.round((citationsHit / citationsTotal) * 10000) / 100 : 0;
-  const disconnected = impressions >= 1000 && citationRate < 5;
+  const disconnected =
+    impressions >= thresholds.min_impressions_30d &&
+    citationRate <= thresholds.max_ai_citation_rate_30d;
   const lostVisibilityEstimate = Math.max(
     0,
     Math.round(impressions * (1 - citationRate / 100) * 0.018)
@@ -686,26 +751,32 @@ export async function getForensicWorkbenchOverview(options: {
   userId: string;
   targetUrl?: string;
   days?: number;
+  alertThresholds?: Partial<ForensicAlertThresholds>;
 }): Promise<ForensicWorkbenchOverview> {
   const focusDomain = normalizeDomain(options.targetUrl);
   const days = Number.isFinite(Number(options.days)) ? Math.max(7, Math.min(90, Number(options.days))) : 30;
+  const alertThresholds = normalizeThresholds(options.alertThresholds);
 
   const [consensus_fixpack, crawl_proof, inference_vs_training, gsc_to_aio, monitoring_24x7] =
     await Promise.all([
       buildConsensusFixpack(options.userId),
       buildCrawlProof(options.userId, options.targetUrl),
       buildInferenceVsTraining(options.userId, options.targetUrl),
-      buildGscToAioAttribution(options.userId, days, focusDomain),
+      buildGscToAioAttribution(options.userId, days, focusDomain, alertThresholds),
       buildMonitoringPulse(options.userId, focusDomain),
     ]);
+
+  const lostRevenueAlert = buildLostRevenueAlertState(gsc_to_aio, alertThresholds);
 
   return {
     generated_at: new Date().toISOString(),
     focus_domain: focusDomain,
+    alert_thresholds: alertThresholds,
     consensus_fixpack,
     crawl_proof,
     inference_vs_training,
     gsc_to_aio,
+    lost_revenue_alert: lostRevenueAlert,
     monitoring_24x7,
   };
 }

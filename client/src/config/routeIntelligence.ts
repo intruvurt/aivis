@@ -111,6 +111,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/answer-presence", labelKey: "sidebar.answerPresence", iconName: "Eye", minTier: "alignment" },
             { to: "/app/brand-integrity", labelKey: "sidebar.brandIntegrity", iconName: "Shield", minTier: "alignment" },
             { to: "/app/pipeline", labelKey: "sidebar.pipeline", iconName: "Wrench", minTier: "alignment" },
+            { to: "/app/forensic-workbench", labelKey: "sidebar.forensicWorkbench", iconName: "Activity", minTier: "alignment" },
             { to: "/app/reverse-engineer", labelKey: "sidebar.reverseEngineer", iconName: "ArrowLeftRight", minTier: "alignment" },
         ],
     },
@@ -457,6 +458,24 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
             ],
             primaryActionPath: "/app/dataset",
             primaryActionLabel: "Open Dataset Studio",
+        },
+    },
+    {
+        match: "exact",
+        path: "/app/forensic-workbench",
+        guide: {
+            title: "Forensic Workbench",
+            section: "Registry",
+            summary: "Compile crawl-proof evidence, model-behavior diagnostics, and thresholded GSC-to-AIO disconnect alerts.",
+            nextStep: "Export the forensic JSON record and route top consensus fixes into implementation.",
+            instructions: [
+                "Tune loss thresholds for your domain risk profile.",
+                "Validate disconnect and model-consensus evidence.",
+                "Export report and hand off remediation snippets.",
+            ],
+            primaryActionPath: "/app/score-fix",
+            primaryActionLabel: "Open Score Fix",
+            minTier: "alignment",
         },
     },
     {

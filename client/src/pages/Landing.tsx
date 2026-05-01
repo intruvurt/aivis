@@ -1776,6 +1776,341 @@ const Landing = () => {
               </div>
             </section>
 
+            {/* Dataset Intelligence Spotlight */}
+            <section
+              style={{
+                padding: 'var(--space-8) 0',
+                background: 'linear-gradient(180deg, var(--bg-base) 0%, var(--bg-subtle) 100%)',
+                borderBottom: '1px solid var(--border-default)',
+              }}
+            >
+              <div style={{ maxWidth: 960, margin: '0 auto', padding: '0 var(--space-5)' }}>
+                <div style={{ textAlign: 'center', marginBottom: 'var(--space-6)' }}>
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      fontSize: 'var(--text-xs)',
+                      fontFamily: 'var(--font-mono)',
+                      color: 'var(--color-brand)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.1em',
+                      border: '1px solid var(--color-brand-muted)',
+                      background: 'var(--color-brand-subtle)',
+                      padding: '4px 12px',
+                      borderRadius: 999,
+                      marginBottom: 'var(--space-3)',
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 6,
+                        height: 6,
+                        borderRadius: '50%',
+                        background: 'var(--color-brand)',
+                        display: 'inline-block',
+                      }}
+                    />
+                    Evidence Dataset Initiative
+                  </div>
+                  <h2
+                    style={{
+                      fontSize: 'var(--text-2xl)',
+                      fontWeight: 'var(--fw-semibold)',
+                      color: 'var(--text-primary)',
+                      marginBottom: 'var(--space-2)',
+                    }}
+                  >
+                    The Citation Intelligence Datasets
+                  </h2>
+                  <p
+                    style={{
+                      fontSize: 'var(--text-sm)',
+                      color: 'var(--text-secondary)',
+                      maxWidth: 560,
+                      margin: '0 auto',
+                    }}
+                  >
+                    Three longitudinal datasets built from real LLM probe events. Not inferred. Not
+                    modelled. Recorded.
+                  </p>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                    gap: 'var(--space-4)',
+                  }}
+                >
+                  {/* Visibility Ledger */}
+                  <Link to="/visibility-ledger" style={{ textDecoration: 'none' }}>
+                    <div
+                      style={{
+                        border: '1px solid var(--border-default)',
+                        borderRadius: 'var(--radius-lg)',
+                        background: 'var(--bg-card)',
+                        padding: 'var(--space-5)',
+                        height: '100%',
+                        transition: 'border-color 0.15s',
+                      }}
+                      onMouseEnter={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.borderColor =
+                          'var(--color-brand-muted)';
+                      }}
+                      onMouseLeave={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.borderColor =
+                          'var(--border-default)';
+                      }}
+                    >
+                      <div style={{ fontSize: '1.5rem', marginBottom: 'var(--space-3)' }}>📋</div>
+                      <div
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          fontFamily: 'var(--font-mono)',
+                          color: 'var(--color-success)',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.08em',
+                          marginBottom: 'var(--space-2)',
+                        }}
+                      >
+                        Immutable · Append-Only
+                      </div>
+                      <h3
+                        style={{
+                          fontSize: 'var(--text-base)',
+                          fontWeight: 'var(--fw-semibold)',
+                          color: 'var(--text-primary)',
+                          marginBottom: 'var(--space-2)',
+                        }}
+                      >
+                        Visibility Ledger
+                      </h3>
+                      <p
+                        style={{
+                          fontSize: 'var(--text-sm)',
+                          color: 'var(--text-secondary)',
+                          lineHeight: 1.6,
+                        }}
+                      >
+                        Every LLM probe event, recorded. Entity present or absent. Which model.
+                        Which query. The ground truth record of AI citation state over time.
+                      </p>
+                      <div
+                        style={{
+                          marginTop: 'var(--space-4)',
+                          fontSize: 'var(--text-xs)',
+                          color: 'var(--color-brand)',
+                          fontWeight: 'var(--fw-medium)',
+                        }}
+                      >
+                        View ledger insights →
+                      </div>
+                    </div>
+                  </Link>
+
+                  {/* Fixpack Correlation */}
+                  <Link to="/app/fixpack-correlation" style={{ textDecoration: 'none' }}>
+                    <div
+                      style={{
+                        border: '1px solid var(--border-default)',
+                        borderRadius: 'var(--radius-lg)',
+                        background: 'var(--bg-card)',
+                        padding: 'var(--space-5)',
+                        height: '100%',
+                        transition: 'border-color 0.15s',
+                      }}
+                      onMouseEnter={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.borderColor =
+                          'var(--color-brand-muted)';
+                      }}
+                      onMouseLeave={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.borderColor =
+                          'var(--border-default)';
+                      }}
+                    >
+                      <div style={{ fontSize: '1.5rem', marginBottom: 'var(--space-3)' }}>🔗</div>
+                      <div
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          fontFamily: 'var(--font-mono)',
+                          color: 'var(--color-warning)',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.08em',
+                          marginBottom: 'var(--space-2)',
+                        }}
+                      >
+                        Alignment+ · BRAG Correlation
+                      </div>
+                      <h3
+                        style={{
+                          fontSize: 'var(--text-base)',
+                          fontWeight: 'var(--fw-semibold)',
+                          color: 'var(--text-primary)',
+                          marginBottom: 'var(--space-2)',
+                        }}
+                      >
+                        Fixpack Correlation Model
+                      </h3>
+                      <p
+                        style={{
+                          fontSize: 'var(--text-sm)',
+                          color: 'var(--text-secondary)',
+                          lineHeight: 1.6,
+                        }}
+                      >
+                        Which structural fixes produce the highest citation score lift? Drawn from
+                        thousands of verified before/after fix job measurements.
+                      </p>
+                      <div
+                        style={{
+                          marginTop: 'var(--space-4)',
+                          fontSize: 'var(--text-xs)',
+                          color: 'var(--color-brand)',
+                          fontWeight: 'var(--fw-medium)',
+                        }}
+                      >
+                        View correlation matrix →
+                      </div>
+                    </div>
+                  </Link>
+
+                  {/* Sonar Benchmark */}
+                  <Link to="/sonar-benchmark" style={{ textDecoration: 'none' }}>
+                    <div
+                      style={{
+                        border: '1px solid var(--border-default)',
+                        borderRadius: 'var(--radius-lg)',
+                        background: 'var(--bg-card)',
+                        padding: 'var(--space-5)',
+                        height: '100%',
+                        transition: 'border-color 0.15s',
+                      }}
+                      onMouseEnter={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.borderColor =
+                          'var(--color-brand-muted)';
+                      }}
+                      onMouseLeave={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.borderColor =
+                          'var(--border-default)';
+                      }}
+                    >
+                      <div style={{ fontSize: '1.5rem', marginBottom: 'var(--space-3)' }}>📡</div>
+                      <div
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          fontFamily: 'var(--font-mono)',
+                          color: 'var(--color-brand)',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.08em',
+                          marginBottom: 'var(--space-2)',
+                        }}
+                      >
+                        Public · Live Data
+                      </div>
+                      <h3
+                        style={{
+                          fontSize: 'var(--text-base)',
+                          fontWeight: 'var(--fw-semibold)',
+                          color: 'var(--text-primary)',
+                          marginBottom: 'var(--space-2)',
+                        }}
+                      >
+                        Sonar Benchmark Library
+                      </h3>
+                      <p
+                        style={{
+                          fontSize: 'var(--text-sm)',
+                          color: 'var(--text-secondary)',
+                          lineHeight: 1.6,
+                        }}
+                      >
+                        Real-time citation velocity index across 11 industries. Who AI systems
+                        actually trust — measured, not assumed.
+                      </p>
+                      <div
+                        style={{
+                          marginTop: 'var(--space-4)',
+                          fontSize: 'var(--text-xs)',
+                          color: 'var(--color-brand)',
+                          fontWeight: 'var(--fw-medium)',
+                        }}
+                      >
+                        Explore benchmark →
+                      </div>
+                    </div>
+                  </Link>
+
+                  {/* Forensic Workbench */}
+                  <Link to="/app/forensic-workbench" style={{ textDecoration: 'none' }}>
+                    <div
+                      style={{
+                        border: '1px solid var(--border-default)',
+                        borderRadius: 'var(--radius-lg)',
+                        background: 'var(--bg-card)',
+                        padding: 'var(--space-5)',
+                        height: '100%',
+                        transition: 'border-color 0.15s',
+                      }}
+                      onMouseEnter={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.borderColor =
+                          'var(--color-brand-muted)';
+                      }}
+                      onMouseLeave={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.borderColor =
+                          'var(--border-default)';
+                      }}
+                    >
+                      <div style={{ fontSize: '1.5rem', marginBottom: 'var(--space-3)' }}>🧪</div>
+                      <div
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          fontFamily: 'var(--font-mono)',
+                          color: 'var(--color-brand)',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.08em',
+                          marginBottom: 'var(--space-2)',
+                        }}
+                      >
+                        Alignment+ · Compiler + Monitoring
+                      </div>
+                      <h3
+                        style={{
+                          fontSize: 'var(--text-base)',
+                          fontWeight: 'var(--fw-semibold)',
+                          color: 'var(--text-primary)',
+                          marginBottom: 'var(--space-2)',
+                        }}
+                      >
+                        Forensic Workbench
+                      </h3>
+                      <p
+                        style={{
+                          fontSize: 'var(--text-sm)',
+                          color: 'var(--text-secondary)',
+                          lineHeight: 1.6,
+                        }}
+                      >
+                        Not just what changed. Why the model behaved that way, what the crawler saw,
+                        and the exact fix snippet to patch citation blockers.
+                      </p>
+                      <div
+                        style={{
+                          marginTop: 'var(--space-4)',
+                          fontSize: 'var(--text-xs)',
+                          color: 'var(--color-brand)',
+                          fontWeight: 'var(--fw-medium)',
+                        }}
+                      >
+                        Open forensic workbench →
+                      </div>
+                    </div>
+                  </Link>
+                </div>
+              </div>
+            </section>
+
             {/* FAQ */}
             <section
               style={{

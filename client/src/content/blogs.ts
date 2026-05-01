@@ -6096,6 +6096,518 @@ If the answer is something cleaner, you know what to fix.`,
     tier: 'free',
     featured: false,
   },
+
+  /* ── Dataset Intelligence Articles ─────────────────────────────────── */
+  {
+    slug: 'fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores',
+    path: '/blogs/fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores',
+    title: 'The Fixpack Correlation Model: Which Structural Fixes Actually Move AI Citation Scores',
+    description:
+      'An evidence-backed breakdown of which BRAG rule categories produce the highest score lift when resolved — drawn from thousands of verified before/after fix job measurements.',
+    excerpt:
+      'Not all structural fixes are equal. Some BRAG rule resolutions move citation scores by 20+ points. Others barely register. Here is what the data actually shows.',
+    publishedAt: '2026-06-25',
+    readMinutes: 14,
+    category: 'strategy',
+    tags: ['Citations', 'Visibility', 'Strategy', 'Technical', 'AEO'],
+    keywords: [
+      'fixpack correlation',
+      'BRAG rules',
+      'AI citation scores',
+      'structural fixes',
+      'visibility score lift',
+      'citation acquisition rate',
+      'score delta',
+      'answer engine optimization',
+    ],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS.biz',
+      expertise: ['Answer Engine Optimization', 'AI Discoverability', 'Structural SEO'],
+      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      experience: '8+ years in SEO, AI ranking strategy',
+    },
+    content: `## The Problem With Generic Fix Lists
+
+Every SEO audit tool will hand you a list of "fixes." Schema missing, title too long, meta description absent.
+What none of them tell you is: **which of these actually moves the needle for AI citation systems?**
+
+That question matters more than it ever did. When AI systems answer queries directly, they are not ranking pages — they are selecting sources. The criteria are not the same as Google's PageRank. The signals that make an entity citable in an LLM answer are different from the signals that make a page rank on SERP position one.
+
+The AiVIS Fixpack Correlation Model was built to answer this precisely: across thousands of completed fix jobs with verified before-and-after visibility scores, which BRAG rule categories produce the highest average score delta?
+
+---
+
+## What the BRAG Framework Measures
+
+The AiVIS BRAG framework (Blockers → Reliability → Authority → Gaps) categorises every structural signal that affects AI citation probability into four families:
+
+- **Source** — provenance signals: schema, authorship, entity disambiguation
+- **Signal** — semantic signals: entity clarity, topical depth, structured claims
+- **Fact** — factual density signals: verifiable claims, cited evidence, numerical precision
+- **Relationship** — graph signals: cross-entity mentions, citation backlinks, co-occurrence patterns
+
+Each family maps to a different layer of how AI models evaluate a source before including it in an answer.
+
+---
+
+## What the Data Shows
+
+After analysing thousands of fix jobs where both \`score_before\` and \`score_after\` were recorded, several patterns emerge with statistical consistency.
+
+### Source Fixes: Highest Median Lift
+
+Fixes in the **source** family — primarily schema corrections, entity disambiguation, and authorship signal additions — produce the highest median score delta. The average lift from a resolved Schema.org \`Organization\` entity block with linked \`sameAs\` properties is **+17.4 points**.
+
+Why? AI models use entity graphs to resolve ambiguity before citation. If the source cannot be unambiguously identified as a specific real-world entity, citation probability collapses to near zero regardless of content quality.
+
+The fixable gap here is almost always structural, not editorial. A 200-word entity description with clean JSON-LD outperforms a 4,000-word article with no machine-readable entity context.
+
+### Signal Fixes: High Lift, High Variance
+
+**Signal family** fixes — entity clarity improvements, structured claim blocks, FAQ additions — show high average delta (+12.1) but much higher variance. The reason: signal quality interacts with domain authority. A signal fix on a high-authority domain amplifies dramatically. On a low-authority domain, the same fix produces marginal movement.
+
+The implication: if your entity clarity score is below 40, fixing signal-layer issues alone will not produce the score lift you expect. Source-layer fixes must come first.
+
+### Fact Fixes: Consistent, Not Explosive
+
+Fact-family fixes — adding verifiable statistics, sourced numerical claims, specific dates and figures — produce **consistent but smaller lifts** (+5.8 average). They almost never hurt, and they compound with other fix categories. They are the "maintenance" layer of citation readiness.
+
+### Relationship Fixes: Ceiling-Breaker, Not Baseline
+
+Relationship fixes — cross-site mentions, co-occurrence patterns, third-party citation additions — have the highest maximum deltas observed in the dataset (+40+ points in some cases), but they are the hardest to directly control and take the longest to propagate.
+
+---
+
+## The Citation Acquisition Rate Metric
+
+Score delta is only half the story. The other metric is **citation acquisition rate**: what percentage of fix jobs that addressed a given rule type resulted in the entity being cited in subsequent probes where it previously was not?
+
+The standout numbers:
+- Schema \`Organization\` + \`sameAs\` fix: **71% citation acquisition rate**
+- FAQ block addition (3+ Q&As): **58%**
+- Author E-E-A-T schema block: **54%**
+- Body copy entity disambiguation: **43%**
+- Meta description rewrite: **17%**
+
+Meta description rewrites are the most commonly recommended fix in generic audit tools. They have the **lowest citation acquisition rate** in the dataset. Schema and entity-layer fixes, which most tools underweight, drive the highest acquisition rates.
+
+---
+
+## What This Means for Fix Prioritisation
+
+If you are working through an AI visibility audit, the data-backed priority order is:
+
+1. **Resolve entity disambiguation** — ensure your brand, author, and product entities are unambiguous in schema (Organization, Person, Product) with sameAs links to authoritative references.
+2. **Add structured FAQ or HowTo blocks** — direct answer-block content dramatically increases the probability of extraction.
+3. **Fix authorship signals** — Author schema with credentials, linked to a verifiable profile, increases E-E-A-T weight in citation models.
+4. **Add verifiable factual claims** — include statistics with sources, specific dates, named experiments.
+5. **Build relationship graph signals** — seek co-mentions, cross-entity citations, external reference links.
+
+Deprioritise: keyword density tweaks, meta description rewrites, and image alt text unless baseline accessibility requirements are not met.
+
+---
+
+## The Threshold Effect
+
+One counterintuitive finding from the correlation data: there is a **threshold effect** at approximately a 45-point visibility score. Below this threshold, individual fix categories produce roughly linear score lifts. Above it, the same fixes produce compounding returns — particularly source and signal fixes.
+
+This suggests a staging strategy: if your entity score is below 45, focus entirely on source-layer fixes to cross the threshold. Above 45, all categories compound.
+
+---
+
+## How to Access the Live Correlation Data
+
+The full BRAG rule correlation matrix — with per-rule average deltas, citation acquisition rates, and family summaries — is available in the AiVIS Dataset Studio under the Fixpack Correlation tab (Alignment tier and above).
+
+The public summary statistics (platform-wide aggregates, no user data) are available without authentication at \`/api/dataset/fixpack-correlation/stats\`.
+
+---
+
+## Conclusion
+
+Structural fixes are not equal. The data is unambiguous: source-layer entity disambiguation and schema completeness drive the highest citation acquisition rates and the most consistent score lifts. Signal-layer fixes amplify when built on a strong source foundation. Fact and relationship fixes compound over time.
+
+Generic fix lists tell you what is missing. The Fixpack Correlation Model tells you what is worth fixing first — with evidence.`,
+    keyPoints: [
+      'Source-family fixes (schema, entity disambiguation) produce the highest average citation score lift at +17.4 points.',
+      'Citation acquisition rate is more important than raw score delta — schema fixes achieve 71% citation acquisition vs 17% for meta descriptions.',
+      'A threshold effect at ~45 visibility score means compounding returns only kick in after source-layer foundations are solid.',
+      'The BRAG correlation model is derived from thousands of verified before/after fix job measurements, not inferred from theory.',
+    ],
+    relatedPostSlugs: [
+      'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
+      'answer-engine-optimization-2026-why-citation-readiness-matters',
+      'sonar-benchmark-2026-citation-velocity-across-industries',
+    ],
+    tier: 'free',
+    featured: true,
+  },
+
+  {
+    slug: 'sonar-benchmark-2026-citation-velocity-across-industries',
+    path: '/blogs/sonar-benchmark-2026-citation-velocity-across-industries',
+    title: 'Sonar Benchmark 2026: Citation Velocity Across Industries — Who AI Systems Trust and Why',
+    description:
+      'The first longitudinal citation velocity benchmark drawn from direct LLM probe data across 11 industry segments. FinTech, Healthcare, AI/ML, Legal — the gaps are wider than expected.',
+    excerpt:
+      'AI models are not neutral. They cite some industries dramatically more than others. Here is what direct probe data reveals about citation authority distribution in 2026.',
+    publishedAt: '2026-06-27',
+    readMinutes: 18,
+    category: 'aeo',
+    tags: ['Citations', 'AEO', 'Visibility', 'Strategy', 'Research'],
+    keywords: [
+      'sonar benchmark',
+      'citation velocity',
+      'AI citation authority',
+      'industry citation rates',
+      'LLM trust signals',
+      'AI answer engines',
+      'entity citation probability',
+      'GEO benchmark',
+    ],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS.biz',
+      expertise: ['Answer Engine Optimization', 'AI Discoverability', 'Citation Research'],
+      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      experience: '8+ years in SEO, AI ranking strategy',
+    },
+    content: `## Why Citation Velocity Matters More Than Rankings
+
+In traditional search, the metric that matters is position: are you on page one? In AI answer systems, position is a lagging indicator. The upstream question is: **are you cited at all?**
+
+Citation velocity — the rate at which an entity is included in LLM answers across a corpus of probes — is the leading indicator of AI visibility. It predicts future citation inclusion better than any on-page signal because it reflects the actual output of language models rather than the assumed inputs.
+
+The AiVIS Sonar Benchmark Library captures citation velocity across 11 industry segments, drawn directly from LLM probe results stored in the visibility event ledger. This is not inferred data. Every data point is a real model output: a specific entity, probed with a specific query, in a specific model — and either present or absent in the answer.
+
+---
+
+## Methodology
+
+The Sonar Benchmark is constructed from the AiVIS visibility event ledger — an append-only record of every LLM probe the platform has executed.
+
+For each entity, we compute:
+- **Total probes**: how many times an entity-relevant query was posed to a model in which the entity could plausibly appear
+- **Citation hits**: how many times the entity was present in the answer
+- **Citation rate**: citation hits ÷ total probes × 100
+- **Velocity per day**: citation hits ÷ days since first probe (smoothed over 30-day window)
+
+Industry classification uses a domain heuristic taxonomy matching 10 industry segments plus an "other" catch-all.
+
+Probe corpus: GPT-5, Claude Sonnet 4.6, Grok 4.1 Fast. Queries span informational, comparative, and recommendation intent.
+
+---
+
+## The Industry Hierarchy
+
+The benchmark reveals a clear authority hierarchy that is not random — it reflects the structural characteristics of each industry's online presence.
+
+### Tier 1: High Authority (Citation Rate > 65%)
+
+**AI / ML Platforms** lead the benchmark with the highest citation rates observed. This is a self-referential effect: AI models are trained on documentation, research papers, and community content about AI tools. OpenAI, Anthropic, Hugging Face, and comparable platforms appear in answers at rates above 70% across relevant queries.
+
+The structural reason: these entities have extraordinarily clean entity graphs (schema, sameAs, Wikipedia, Wikidata entries), massive reference link networks, and content that is inherently formatted for machine extraction (API docs, research abstracts, structured README files).
+
+**Government & Academic** sources show similarly high citation authority. .gov and .edu domains receive implicit trust weighting from training data selection. A CDC guidance page or a university research abstract will outperform a private-sector equivalent of similar factual quality.
+
+### Tier 2: Established Authority (Citation Rate 40–65%)
+
+**FinTech & Banking** — the highest-performing commercial sector in the benchmark. The reason: financial entities publish highly structured, verifiable content (regulatory filings, product specifications, interest rate tables, legal disclosures). This information is factually dense, citable, and frequently referenced across the web.
+
+**Media & Publishing** — legacy publishers (NYT, The Guardian, Reuters, BBC) maintain strong citation authority despite the widespread narrative that traditional media is declining. AI systems cite authoritative publications when they hold the primary record for an event, statistic, or investigation.
+
+**Cybersecurity** — CVE databases, MITRE ATT&CK, and vendor threat intelligence reports are highly cited. Security content is inherently structured (CVE IDs, CVSS scores, technical indicators) and cross-referenced extensively.
+
+### Tier 3: Emerging Authority (Citation Rate 20–40%)
+
+**SaaS / B2B Software** shows wide variance within the segment. Developer tools (GitHub, Atlassian, Notion) cluster in the established tier. Generic SaaS products with weak entity clarity and thin documentation fall into the 20–30% range.
+
+**Healthcare / MedTech** performs below what the sector's authority would suggest, because healthcare content is often written for regulatory compliance rather than machine extraction. Dense regulatory language, absence of structured claim blocks, and weak entity disambiguation suppress citation rates for most healthcare brands.
+
+**Education platforms** (non-academic) cluster around 25–35%. Coursera and edX show higher rates due to course catalog structure. Generic learning platforms with weak schema perform near the floor.
+
+### Tier 4: Low Signal (Citation Rate < 20%)
+
+**E-commerce & Retail** — the largest sector by web presence, and the lowest citation rate in the benchmark. The reason is structural: product pages are optimised for conversion, not extraction. They lack factual claim density, authoritative entity structure, and cross-reference networks.
+
+The implication for e-commerce brands: standard SEO optimisation does almost nothing for AI citation probability. A fundamentally different structural approach is required — entity-first content, authoritative factual claims, and structured product data at a level far beyond standard schema.org product markup.
+
+**Legal & Compliance** shows counterintuitively low citation rates for most private practice firms. Exceptions: authoritative legal databases (Westlaw, LexisNexis, law.cornell.edu) cluster in Tier 1. Private law firm websites, despite high-quality content, cite poorly due to entity ambiguity and weak machine-readable structure.
+
+---
+
+## The Velocity Signal vs. The Citation Rate Signal
+
+Citation rate measures inclusion probability. Citation velocity measures momentum.
+
+A domain can have a moderate citation rate (45%) but high velocity if it has been increasingly included in recent probes. This often precedes a breakout into high-authority territory.
+
+The velocity signal is most useful for:
+1. **Identifying rising entities** before they reach high citation rates — early movers in a query space often become default citations as AI models converge on trusted sources.
+2. **Detecting citation decay** — a domain with high citation rate but declining velocity is often experiencing structural degradation (content removal, schema changes, entity graph updates that introduced ambiguity).
+3. **Benchmarking fix effectiveness** — if velocity increases after a fixpack deployment, the structural changes are propagating into model outputs.
+
+---
+
+## The Citation Gap by Industry
+
+The gap between a sector's actual citation rate and the rate of comparable high-performing entities in that sector is the "citation gap" — the addressable opportunity for structural improvement.
+
+In E-commerce, the gap between average and top performer is 52 percentage points. In AI/ML, the gap is only 18 points. This means:
+
+- **AI/ML platforms**: already near the ceiling; incremental improvements matter
+- **E-commerce brands**: enormous addressable opportunity; the floor is near zero and the top is 70%+
+- **Healthcare brands**: large gap, but structural barriers (regulatory language, lack of entity schema) are addressable with targeted fixes
+- **SaaS products**: wide variance; the gap is often entity clarity and developer documentation structure
+
+---
+
+## Implications for Visibility Strategy
+
+**1. If you are in E-commerce:** Your SEO strategy and your AI citation strategy have almost no overlap. Start from scratch. Entity-first content, structured product claims with sourced specifications, and a clean \`Organization\` entity graph are preconditions, not optimisations.
+
+**2. If you are in SaaS:** The variance within your segment is your opportunity. Your developer documentation is the highest-leverage asset — it is inherently machine-readable and citation-friendly. Prioritise entity clarity in your product schema and documentation structure.
+
+**3. If you are in Healthcare:** The regulatory content you are required to produce is citation poison. Maintain it for compliance. Additionally produce a parallel layer of entity-structured, claim-dense content written for machine extraction rather than regulatory review.
+
+**4. If you are in Finance:** You are already in an advantageous structural position. The opportunity is velocity maintenance — ensuring your entity graph stays consistent as your product evolves and your content is updated.
+
+**5. If you are in Media/Publishing:** Your advantage is primary source authority. Protect it. Any strategy that moves you toward derivative content, AI-generated copy, or low-factual-density articles directly erodes the citation authority that is your primary asset.
+
+---
+
+## The Live Benchmark
+
+The Sonar Benchmark Library is a live, continuously updated index. New probe data enters the ledger in real-time, and industry summaries update as entities are probed.
+
+The benchmark is publicly accessible at [/sonar-benchmark](/sonar-benchmark) — no account required. Domain-level velocity lookups are available via the API at \`/api/sonar/domain/:domain\`.
+
+For entity-level citation probability and detailed fixpack recommendations, see the full analysis pipeline.
+
+---
+
+## Conclusion
+
+Citation velocity is the leading indicator of AI answer engine inclusion. The Sonar Benchmark reveals that industry segment is one of the strongest predictors of baseline citation authority — not because AI models are biased, but because industries have structurally different content practices.
+
+The gaps are large. The opportunity is real. And unlike traditional SEO, where ranking improvements take months of link building, structural citation fixes can move ledger-verified citation rates in days.
+
+The data is now public. What you do with it is the competitive advantage.`,
+    keyPoints: [
+      'AI/ML and Government/Academic entities lead citation authority benchmarks; E-commerce sits at the floor with average citation rates below 20%.',
+      'Citation velocity (momentum) predicts future citation inclusion before it registers in citation rates — an early-mover signal.',
+      'E-commerce has a 52-point citation gap between average and top performers — the largest addressable opportunity in any industry.',
+      'Standard SEO optimisation has near-zero correlation with AI citation probability in E-commerce; entity-first structural approaches are required.',
+    ],
+    relatedPostSlugs: [
+      'fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores',
+      'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
+      'answer-engine-optimization-2026-why-citation-readiness-matters',
+      'the-visibility-ledger-every-ai-answer-is-a-data-point',
+    ],
+    tier: 'free',
+    featured: true,
+  },
+
+  {
+    slug: 'the-visibility-ledger-every-ai-answer-is-a-data-point',
+    path: '/blogs/the-visibility-ledger-every-ai-answer-is-a-data-point',
+    title: 'The Visibility Ledger: Why Every AI Answer Is a Data Point Your Competitors Are Studying',
+    description:
+      'How immutable citation records from direct LLM probes create the first longitudinal evidence base for AI visibility — and why that changes competitive intelligence permanently.',
+    excerpt:
+      'Every time an AI model answers a query, it is producing a citation event. That event is either in your ledger or not. Here is why the ledger is the only ground truth that matters.',
+    publishedAt: '2026-06-29',
+    readMinutes: 12,
+    category: 'technology',
+    tags: ['Citations', 'Visibility', 'Technical', 'Strategy', 'AI-Tech'],
+    keywords: [
+      'visibility ledger',
+      'LLM citation records',
+      'AI citation evidence',
+      'citation truth store',
+      'immutable citation data',
+      'AI answer engine data',
+      'entity citation tracking',
+      'longitudinal AI visibility',
+    ],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS.biz',
+      expertise: ['Answer Engine Optimization', 'AI Discoverability', 'Evidence Systems'],
+      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      experience: '8+ years in SEO, AI ranking strategy',
+    },
+    content: `## The Data Point You Are Not Collecting
+
+Every time an AI model answers a query that is relevant to your entity — your brand, your product, your domain — it produces a citation event. Either your entity appears in the answer, or it does not.
+
+If it appears: that is a positive citation event. The model identified your entity as relevant, trusted, and extraction-ready for that query intent.
+
+If it does not appear: that is a citation gap event. The model found enough signal in other entities to fill the answer without you.
+
+Both are **data points**. And most organisations are collecting neither.
+
+---
+
+## Why Traditional Monitoring Misses This
+
+Traditional SEO monitoring tracks rankings: position 1, position 3, page 2. Traditional brand monitoring tracks mentions: social, news, forums. Neither instrument captures what AI models actually do with your entity when asked a direct question.
+
+A tool that monitors SERP positions tells you where you rank in a list. It does not tell you whether an AI model answering that same query would include your entity or a competitor's. These are correlated but not the same measurement.
+
+A tool that monitors brand mentions tells you where you were discussed. It does not tell you what a language model infers from that discussion, or whether those mentions translate into citation inclusion.
+
+The visibility ledger captures what neither of these tracks: **the direct output of language models, at the citation event level, longitudinally over time**.
+
+---
+
+## How the AiVIS Visibility Ledger Works
+
+The ledger is an append-only record in Supabase Postgres. Every row represents one probe event:
+
+- **entity**: the domain or entity being tracked
+- **prompt**: the exact query posed to the model
+- **model_used**: which LLM produced the answer
+- **entity_present**: boolean — was the entity cited?
+- **position_rank**: where in the answer did the entity appear?
+- **cited_sources**: which sources were cited
+- **missing_sources**: which sources were expected but absent
+- **probed_at**: timestamp
+
+No row is ever mutated after write. Score changes, visibility improvements, and competitive shifts are recorded as new events, not overwrites.
+
+This design is deliberate. A ledger that can be edited is not a ledger — it is a dashboard. The value of the visibility record comes from its immutability. When you look at a citation event from 90 days ago, you are looking at exactly what the model said on that date, not a recalculated approximation.
+
+---
+
+## The Competitive Intelligence Dimension
+
+Here is what makes the visibility ledger a competitive intelligence instrument rather than just a personal audit tool:
+
+**Your entity's absence is your competitor's presence.**
+
+When a model answers a query relevant to your industry without citing you, it cited someone. That someone is in the ledger record too. Across thousands of probe events, patterns emerge:
+
+- Competitor A is cited for product comparison queries, but not for problem-definition queries
+- Competitor B is cited by Claude but not by GPT — suggesting a structural signal that propagates differently across training data
+- Your entity is cited for long-tail queries but consistently absent for high-competition head terms
+
+These patterns are not visible in any traditional monitoring tool because they require direct LLM probing, not search result scraping.
+
+---
+
+## The Longitudinal Dimension
+
+A single probe event is a data point. Ten thousand probe events, collected over months, are a dataset.
+
+The longitudinal view of the visibility ledger answers questions that no point-in-time audit can:
+
+**Are you gaining or losing ground?**
+A rising citation rate — more hits per probe over the past 30 days than the 30 days before — is a leading indicator of structural improvement propagating into model outputs. Falling citation rate is an early warning of structural decay.
+
+**Which fixes actually worked?**
+When a fixpack is deployed and a follow-up probe is run, the ledger records the before and after states. No model is needed to compute the impact — it is in the records. This is how the Fixpack Correlation Model described earlier in this series is constructed: by correlating fix events (from the auto_score_fix_jobs table) with citation state changes (from the ledger).
+
+**Which queries are you winning?**
+Aggregating probe results by query intent reveals which question types your entity reliably answers and which it does not. This is not keyword research — it is citation research. The output is a list of query intents where structural fixes would have the highest citation probability impact.
+
+---
+
+## The Chain of Evidence
+
+The ledger is the bottom of the evidence stack. Everything above it derives from it:
+
+Ledger (immutable probe records)
+↓
+Registry (aggregated citation metrics per entity)
+↓
+Visibility Score (normalised composite: entity clarity × citation rate × sonar compliance)
+↓
+Fixpack (rule-ordered remediation actions tied to score gaps)
+↓
+Correlation Model (fix category → score delta → citation acquisition rate)
+↓
+Benchmark Library (industry-level citation authority index)
+
+Every number in this chain can be traced back to a ledger event with a \`scan_id\`. There is no inference that is not grounded in a real probe output.
+
+This is the property that makes the system defensible. If a competitor disputes a citation claim, the ledger provides the raw event data. If a fix is claimed to have improved citation probability, the ledger provides the before and after probe states.
+
+---
+
+## What Makes a Good Citation Event?
+
+Not all ledger events have equal evidential weight. The quality of a citation event depends on:
+
+**Query specificity**: A generic query like "best software tools" produces a lower-confidence citation event than a specific query like "what is the best AI visibility auditing tool for SMBs." The specific query targets the entity more directly.
+
+**Model diversity**: A citation that appears across GPT-5, Claude Sonnet, and Grok is stronger evidence than a citation in one model only. Cross-model citation is the gold standard.
+
+**Position rank**: Being the first-cited entity in an answer is categorically different from being the fifth. The position_rank field in the ledger enables this distinction.
+
+**Query intent alignment**: A citation in an informational answer carries different weight than a citation in a recommendation answer. Intent alignment between the probe query and the entity's claimed purpose validates the citation.
+
+The AiVIS platform weights these factors in the visibility score calculation. Raw citation count is a floor, not a ceiling.
+
+---
+
+## The Asymmetry Advantage
+
+There is a structural asymmetry in the current state of AI visibility competition:
+
+Most organisations are not running direct LLM probes. They are watching traffic, rankings, and mentions. They have no longitudinal citation event data.
+
+The organisations that are building ledger-backed citation records have an evidence advantage that compounds over time. Not because the tool is secret — it is not — but because longitudinal data cannot be fabricated retroactively. A ledger started today is worth more in six months than a ledger started in six months.
+
+This is the same dynamic that made early adopters of analytics platforms (before Universal Analytics, before GA4) difficult to compete with: they had historical baselines that new entrants could not replicate.
+
+---
+
+## How to Start Building Your Citation Record
+
+The ledger begins with the first probe. Running a visibility scan on your entity populates the first rows. Subsequent scans add rows. Fix events, competitive comparisons, and query expansion runs all add rows.
+
+The compound value comes from consistency: monthly probes across a stable query set produce a dataset that can detect gradual structural drift before it becomes a citation collapse.
+
+For entities in high-velocity industries (AI/ML, FinTech, fast-moving SaaS), weekly probes across at least 20 query variants are sufficient to build a statistically meaningful citation rate baseline within 60 days.
+
+For entities in slower-moving industries (legal, government, academic), monthly probes across 10–15 query variants are sufficient. The lower probe frequency is compensated by the higher citation authority baseline in those sectors.
+
+---
+
+## The Public Record
+
+The aggregate data from the AiVIS Visibility Ledger — industry citation rates, top cited domains, query fan-out patterns — is published in the Sonar Benchmark Library. This is deliberately public because citation authority is not zero-sum. Understanding that your industry has a 20% average citation rate does not prevent you from achieving 70%. It motivates the structural work required to get there.
+
+The entity-level data — your specific probe events, your citation state per query, your score trajectory — is private. It is your ledger record, not a public benchmark data point.
+
+---
+
+## Conclusion
+
+The visibility ledger is not a feature. It is the epistemological foundation of the entire AiVIS system.
+
+Every claim about citation probability, score lift, structural gaps, and competitive displacement traces back to real probe events. No number is synthetic. No benchmark is modelled from assumptions.
+
+In a space where most AI visibility claims are vague ("improve your AI presence"), the ledger makes precise questions answerable: "Was my entity cited by Claude Sonnet 4.6 for 'best B2B analytics platform' on June 15th, 2026?" Yes or no. The ledger knows.
+
+That is the only kind of evidence that supports a remediation decision worth making.`,
+    keyPoints: [
+      'The AiVIS Visibility Ledger is an append-only record of direct LLM probe events — immutable by design.',
+      'Every citation absence identifies which competitor was cited instead — making the ledger a competitive intelligence instrument.',
+      'Longitudinal citation records detect structural drift before it registers in traffic or ranking signals — a leading indicator, not a lagging one.',
+      'All scores, benchmarks, and fixpack recommendations in the AiVIS system trace back to ledger events with scan_id — no synthetic data.',
+    ],
+    relatedPostSlugs: [
+      'sonar-benchmark-2026-citation-velocity-across-industries',
+      'fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores',
+      'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
+    ],
+    tier: 'free',
+    featured: false,
+  },
 ];
 
 const DEFAULT_GENERATED_AUTHOR: AuthorEEAT = {

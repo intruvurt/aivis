@@ -344,7 +344,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
   },
   alignment: {
     scansPerMonth: PRICING.alignment.limits.scans, pagesPerScan: 35, competitors: PRICING.alignment.limits.competitors, cacheDays: 30,
-    hasExports: true, hasForceRefresh: true, hasApiAccess: false, hasWhiteLabel: false,
+    hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: false,
     hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
     hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: false,
     hasAlertIntegrations: false, hasAutomationWorkflows: false, hasPriorityQueue: false,

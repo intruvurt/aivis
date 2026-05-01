@@ -93,6 +93,21 @@ export function classifyDomainIndustry(url: string): IndustrySegment {
   return 'other';
 }
 
+function computeRate(hits: number, total: number): number {
+  if (!Number.isFinite(hits) || !Number.isFinite(total) || total <= 0) return 0;
+  return Math.round((hits / total) * 10000) / 100;
+}
+
+function computeTrend(
+  rate30d: number,
+  rate90d: number,
+): DomainCitationVelocity['velocity_trend'] {
+  const delta = rate30d - rate90d;
+  if (delta >= 2) return 'up';
+  if (delta <= -2) return 'down';
+  return 'flat';
+}
+
 /* ── Types ─────────────────────────────────────────────────────────────── */
 
 export interface DomainCitationVelocity {
@@ -180,6 +195,40 @@ export async function buildSonarBenchmark(
     LIMIT $1
   `, [limit * 3]); // over-fetch, then filter by industry
 
+  // Pull 30d / 90d recency windows for trend and share calculations
+  const { rows: recentRows } = await pool.query(`
+    SELECT
+      entity AS domain,
+      COUNT(*) FILTER (WHERE probed_at >= NOW() - INTERVAL '30 days')::int AS total_probes_30d,
+      SUM(CASE WHEN entity_present AND probed_at >= NOW() - INTERVAL '30 days' THEN 1 ELSE 0 END)::int AS citation_hits_30d,
+      COUNT(*) FILTER (WHERE probed_at >= NOW() - INTERVAL '90 days')::int AS total_probes_90d,
+      SUM(CASE WHEN entity_present AND probed_at >= NOW() - INTERVAL '90 days' THEN 1 ELSE 0 END)::int AS citation_hits_90d
+    FROM visibility_event_ledger
+    WHERE entity IS NOT NULL
+      AND entity != ''
+    GROUP BY entity
+  `);
+
+  const recencyMap = new Map<
+    string,
+    {
+      total30d: number;
+      hits30d: number;
+      total90d: number;
+      hits90d: number;
+    }
+  >();
+  for (const r of recentRows) {
+    const domain = normalizeDomainValue(String(r.domain || ''));
+    if (!domain) continue;
+    recencyMap.set(domain, {
+      total30d: Number(r.total_probes_30d || 0),
+      hits30d: Number(r.citation_hits_30d || 0),
+      total90d: Number(r.total_probes_90d || 0),
+      hits90d: Number(r.citation_hits_90d || 0),
+    });
+  }
+
   // Pull avg visibility scores from audits table
   const { rows: auditRows } = await pool.query(`
     SELECT
@@ -199,7 +248,7 @@ export async function buildSonarBenchmark(
   const domainRows: DomainCitationVelocity[] = [];
 
   for (const row of ledgerRows) {
-    const domain = String(row.domain || '').trim();
+    const domain = normalizeDomainValue(String(row.domain || ''));
     if (!domain) continue;
     const industry = classifyDomainIndustry(domain);
 
@@ -207,8 +256,22 @@ export async function buildSonarBenchmark(
 
     const totalProbes = Number(row.total_probes);
     const citationHits = Number(row.citation_hits);
-    const citationRate = totalProbes > 0 ? Math.round((citationHits / totalProbes) * 10000) / 100 : 0;
+    const citationRate = computeRate(citationHits, totalProbes);
     const lastProbedAt = row.last_probed_at ? new Date(row.last_probed_at).toISOString() : null;
+
+    const recency = recencyMap.get(domain) || {
+      total30d: 0,
+      hits30d: 0,
+      total90d: 0,
+      hits90d: 0,
+    };
+    const citationRate30d = computeRate(recency.hits30d, recency.total30d);
+    const citationRate90d = computeRate(recency.hits90d, recency.total90d);
+    const trend = computeTrend(citationRate30d, citationRate90d);
+
+    const trustAnchors = INDUSTRY_TRUST_ANCHORS[industry] || [];
+    const benchmarkAnchor = trustAnchors[0] || null;
+    const isAnchor = trustAnchors.includes(domain);
 
     // Velocity: estimate hits/day over the window
     const windowDays = lastProbedAt
@@ -225,12 +288,38 @@ export async function buildSonarBenchmark(
       last_probed_at: lastProbedAt,
       avg_visibility_score: auditScoreMap.get(domain.toLowerCase()) ?? 0,
       velocity_per_day: velocityPerDay,
+      citation_rate_30d: citationRate30d,
+      citation_rate_90d: citationRate90d,
+      velocity_trend: trend,
+      citation_share_pct: 0,
+      benchmark_trust_anchor: benchmarkAnchor,
+      trust_anchor_alignment: isAnchor ? 'authoritative-peer' : 'low-signal',
+      co_cited_with_anchor_pct: isAnchor ? 100 : 0,
     });
   }
 
   // Sort by citation_rate desc, take top `limit`
   domainRows.sort((a, b) => b.citation_rate - a.citation_rate);
   const topDomains = domainRows.slice(0, limit);
+
+  const industry30dTotals = new Map<IndustrySegment, number>();
+  for (const row of topDomains) {
+    const domainHits30dEstimate = row.citation_rate_30d > 0
+      ? (row.total_probes * row.citation_rate_30d) / 100
+      : 0;
+    industry30dTotals.set(
+      row.industry,
+      (industry30dTotals.get(row.industry) || 0) + domainHits30dEstimate,
+    );
+  }
+
+  for (const row of topDomains) {
+    const industryTotal = industry30dTotals.get(row.industry) || 0;
+    const domainHits30dEstimate = row.citation_rate_30d > 0
+      ? (row.total_probes * row.citation_rate_30d) / 100
+      : 0;
+    row.citation_share_pct = industryTotal > 0 ? Math.round((domainHits30dEstimate / industryTotal) * 10000) / 100 : 0;
+  }
 
   // Build industry summaries
   const industryMap = new Map<IndustrySegment, {
@@ -253,6 +342,10 @@ export async function buildSonarBenchmark(
       top_domain: topDomain?.domain ?? null,
       top_domain_citation_rate: topDomain?.citation_rate ?? 0,
       total_probes: domains.reduce((s, d) => s + d.total_probes, 0),
+      total_citation_hits_30d: domains.reduce(
+        (s, d) => s + Math.round((d.total_probes * d.citation_rate_30d) / 100),
+        0,
+      ),
     });
   }
 
@@ -316,11 +409,16 @@ export async function getDomainVelocity(domain: string): Promise<DomainCitationV
   const pool = getPool();
 
   try {
+    const normalized = normalizeDomainValue(domain);
     const { rows } = await pool.query(`
       SELECT
         entity                              AS domain,
         COUNT(*)::int                       AS total_probes,
         SUM(CASE WHEN entity_present THEN 1 ELSE 0 END)::int AS citation_hits,
+        COUNT(*) FILTER (WHERE probed_at >= NOW() - INTERVAL '30 days')::int AS total_probes_30d,
+        SUM(CASE WHEN entity_present AND probed_at >= NOW() - INTERVAL '30 days' THEN 1 ELSE 0 END)::int AS citation_hits_30d,
+        COUNT(*) FILTER (WHERE probed_at >= NOW() - INTERVAL '90 days')::int AS total_probes_90d,
+        SUM(CASE WHEN entity_present AND probed_at >= NOW() - INTERVAL '90 days' THEN 1 ELSE 0 END)::int AS citation_hits_90d,
         MAX(probed_at)                      AS last_probed_at
       FROM visibility_event_ledger
       WHERE LOWER(entity) = LOWER($1)
@@ -333,7 +431,13 @@ export async function getDomainVelocity(domain: string): Promise<DomainCitationV
 
     const totalProbes = Number(row.total_probes);
     const citationHits = Number(row.citation_hits);
-    const citationRate = totalProbes > 0 ? Math.round((citationHits / totalProbes) * 10000) / 100 : 0;
+    const citationRate = computeRate(citationHits, totalProbes);
+    const totalProbes30d = Number(row.total_probes_30d || 0);
+    const citationHits30d = Number(row.citation_hits_30d || 0);
+    const totalProbes90d = Number(row.total_probes_90d || 0);
+    const citationHits90d = Number(row.citation_hits_90d || 0);
+    const citationRate30d = computeRate(citationHits30d, totalProbes30d);
+    const citationRate90d = computeRate(citationHits90d, totalProbes90d);
     const lastProbedAt = row.last_probed_at ? new Date(row.last_probed_at).toISOString() : null;
     const windowDays = lastProbedAt
       ? Math.max(1, (Date.now() - new Date(lastProbedAt).getTime()) / (1000 * 86400))
@@ -344,15 +448,26 @@ export async function getDomainVelocity(domain: string): Promise<DomainCitationV
       [`%${domain.toLowerCase()}%`],
     );
 
+    const industry = classifyDomainIndustry(row.domain);
+    const anchors = INDUSTRY_TRUST_ANCHORS[industry] || [];
+    const benchmarkAnchor = anchors[0] || null;
+
     return {
       domain: row.domain,
-      industry: classifyDomainIndustry(row.domain),
+      industry,
       citation_hits: citationHits,
       total_probes: totalProbes,
       citation_rate: citationRate,
       last_probed_at: lastProbedAt,
       avg_visibility_score: Math.round(Number(auditRows[0]?.avg_score || 0) * 100) / 100,
       velocity_per_day: Math.round((citationHits / windowDays) * 100) / 100,
+      citation_rate_30d: citationRate30d,
+      citation_rate_90d: citationRate90d,
+      velocity_trend: computeTrend(citationRate30d, citationRate90d),
+      citation_share_pct: 0,
+      benchmark_trust_anchor: benchmarkAnchor,
+      trust_anchor_alignment: anchors.includes(normalized) ? 'authoritative-peer' : 'low-signal',
+      co_cited_with_anchor_pct: anchors.includes(normalized) ? 100 : 0,
     };
   } catch {
     return null;

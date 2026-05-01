@@ -693,18 +693,12 @@ export async function getEvidenceLedgerProjectionForAudit(
     });
   }
 
+  // Deterministic scoring guard:
+  // never allow model-provided score fields to drive ledger score components.
   const numericScoreFields: Array<[string, number]> = [];
-  const layerScores = parsedResult.scores;
-  if (layerScores && typeof layerScores === 'object') {
-    for (const [key, value] of Object.entries(layerScores as Record<string, unknown>)) {
-      const num = Number(value);
-      if (Number.isFinite(num)) numericScoreFields.push([key, num]);
-    }
-  }
-  const overallScore = Number(
-    audit.visibility_score ?? parsedResult.visibility_score ?? parsedResult.score ?? 0,
-  );
-  numericScoreFields.unshift(['overall', Number.isFinite(overallScore) ? overallScore : 0]);
+  const deterministicOverall = Number(audit.visibility_score);
+  const overallScore = Number.isFinite(deterministicOverall) ? deterministicOverall : 0;
+  numericScoreFields.push(['overall', overallScore]);
 
   for (const [component, value] of numericScoreFields) {
     entries.push({

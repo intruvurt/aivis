@@ -30,14 +30,24 @@ AiVIS is not an SEO rank tracker. It is not a backlink tool. It is not a promise
   - write evidence to CITE LEDGER
   - score extraction clarity and citation readiness
   - generate evidence-backed remediation steps
-- Core categories measured:
-  - schema and structured data
-  - content depth
-  - technical trust
-  - meta tags and open graph
-  - AI readability
-  - heading structure
-  - security and trust
+- Core categories measured (CITE LEDGER six-dimension framework):
+  - content depth (weight 25%)
+  - schema coverage (weight 22%)
+  - AI readability (weight 20%)
+  - metadata quality (weight 15%)
+  - heading structure (weight 10%)
+  - technical SEO (weight 8%)
+- Scoring formula: Composite = (Content Depth × 0.25) + (Schema Coverage × 0.22) + (AI Readability × 0.20) + (Metadata Quality × 0.15) + (Heading Structure × 0.10) + (Technical SEO × 0.08)
+- Hard-blocker: zero schema coverage caps composite at 52
+- Citation readiness tiers: A (Elite, 85-100), B (Ready, 70-84), C (Partial, 50-69), D (Blocked, 30-49), F (Invisible, 0-29)
+
+## White Paper
+
+- Title: AI Citation Readiness and Evidence-Linked Audit Systems: The CITE LEDGER Framework
+- Published: May 2026
+- Version: 1.0
+- URL: https://aivis.biz/white-paper
+- Summary: Defines the six-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure for transforming web content into structured, verifiable citation-ready records. Bridges the gap between traditional SEO and structural requirements of retrieval-augmented generation systems.
 
 ## NIST AI RMF Integration
 

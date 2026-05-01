@@ -418,7 +418,7 @@ export default function NicheDiscoveryPage() {
                 enterKeyHint="search"
                 placeholder='e.g. "CBD smoke shops" or "vegan bakeries"'
                 maxLength={200}
-                className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:ui-accent-border-strong focus:outline-none focus:ring-1 focus:ring-amber-500/15"
+                className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:border-[color:var(--accent-border-strong)] focus:outline-none focus:ring-1 focus:ring-[color:var(--accent-border-subtle)]"
               />
             </div>
           </div>
@@ -436,14 +436,14 @@ export default function NicheDiscoveryPage() {
                 enterKeyHint="search"
                 placeholder='e.g. "Atlanta, GA" or "Southeast US"'
                 maxLength={200}
-                className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:ui-accent-border-strong focus:outline-none focus:ring-1 focus:ring-amber-500/15"
+                className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-white/30 focus:border-[color:var(--accent-border-strong)] focus:outline-none focus:ring-1 focus:ring-[color:var(--accent-border-subtle)]"
               />
             </div>
           </div>
           <button
             onClick={handleDiscover}
             disabled={loading || !query.trim()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600/80 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[color:var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[color:var(--accent-primary)] disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -514,7 +514,7 @@ export default function NicheDiscoveryPage() {
             </div>
             <div className="rounded-lg border ui-accent-border-subtle ui-accent-bg-subtle px-3 py-2 text-center">
               <div className="text-lg font-bold ui-accent-text tabular-nums">{validCount}</div>
-              <div className="text-[10px] ui-accent-text-strong/60">Valid</div>
+              <div className="text-[10px] ui-accent-text-strong">Valid</div>
             </div>
             <div className="rounded-lg border border-yellow-500/15 bg-yellow-500/5 px-3 py-2 text-center">
               <div className="text-lg font-bold text-yellow-300 tabular-nums">{dupCount}</div>
@@ -574,7 +574,7 @@ export default function NicheDiscoveryPage() {
                           checked={isSelected}
                           disabled={!canSelect}
                           onChange={() => canSelect && toggleUrl(u.url)}
-                          className="h-3.5 w-3.5 rounded border-white/20 bg-white/5 accent-amber-500"
+                          className="h-3.5 w-3.5 rounded border-white/20 bg-white/5 accent-[color:var(--accent-primary)]"
                         />
                       </td>
                       <td className="py-3 pl-3 pr-4 font-medium text-white/80">{u.name}</td>
@@ -583,7 +583,7 @@ export default function NicheDiscoveryPage() {
                           href={u.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs ui-accent-text-strong hover:ui-accent-text transition break-all"
+                          className="inline-flex items-center gap-1.5 text-xs ui-accent-text-strong hover:text-[color:var(--accent-text)] transition break-all"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <span className="break-all">
@@ -631,7 +631,7 @@ export default function NicheDiscoveryPage() {
               <button
                 onClick={handleSchedule}
                 disabled={scheduling || selected.size === 0}
-                className="inline-flex items-center gap-2 rounded-xl bg-amber-600/80 px-4 py-2 text-xs font-medium text-white transition hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 rounded-xl bg-[color:var(--accent-primary)] px-4 py-2 text-xs font-medium text-white transition hover:bg-[color:var(--accent-primary)] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {scheduling ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -737,7 +737,7 @@ export default function NicheDiscoveryPage() {
                   onClick={() => loadJob(j.id)}
                   className={`w-full flex items-center justify-between rounded-xl border px-4 py-3 text-left transition ${
                     job?.id === j.id
-                      ? 'ui-accent-border-soft bg-amber-500/[0.04]'
+                      ? 'ui-accent-border-soft ui-accent-bg-subtle'
                       : 'border-white/5 bg-white/[0.02] hover:border-white/10 hover:bg-white/[0.04]'
                   }`}
                 >
@@ -752,9 +752,9 @@ export default function NicheDiscoveryPage() {
                     <div className="mt-1 flex items-center gap-3 text-[11px] text-white/30">
                       <span>{new Date(j.created_at).toLocaleDateString()}</span>
                       <span>{jUrls.length} found</span>
-                      <span className="ui-accent-text-strong/50">{jValid} valid</span>
+                      <span className="ui-accent-text-strong">{jValid} valid</span>
                       {j.scheduled_count > 0 && (
-                        <span className="ui-accent-text-strong/50">{j.scheduled_count} scheduled</span>
+                        <span className="ui-accent-text-strong">{j.scheduled_count} scheduled</span>
                       )}
                     </div>
                   </div>

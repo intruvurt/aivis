@@ -458,7 +458,7 @@ function ConsentTrackingTab() {
                 </p>
               )}
               {!rec && (
-                <p className="text-[10px] ui-accent-text-strong/60 mt-1.5">
+                <p className="text-[10px] ui-accent-text-strong mt-1.5">
                   No record — consent not yet captured.
                 </p>
               )}
@@ -644,7 +644,7 @@ function ExportTab() {
         type="button"
         disabled={downloading}
         onClick={triggerExport}
-        className="flex items-center gap-2.5 px-5 py-3 rounded-xl ui-accent-bg-soft border ui-accent-border-soft ui-accent-text text-sm font-medium hover:ui-accent-bg-strong hover:ui-accent-border-strong transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="flex items-center gap-2.5 px-5 py-3 rounded-xl ui-accent-bg-soft border ui-accent-border-soft ui-accent-text text-sm font-medium hover:bg-[color:var(--accent-bg-strong)] hover:border-[color:var(--accent-border-strong)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {downloading ? (
           <Loader2 className="w-4 h-4 animate-spin" />

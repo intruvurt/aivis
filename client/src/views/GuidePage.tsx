@@ -1159,7 +1159,7 @@ export default function GuidePage() {
         >
           <h2 className="text-xl brand-title">6) Full tool map: every page and when to use it</h2>
 
-          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest ui-accent-text/80">
+          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest ui-accent-text">
             Core
           </h3>
           <div className="mt-2 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -1208,7 +1208,7 @@ export default function GuidePage() {
             ))}
           </div>
 
-          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest ui-accent-text/80">
+          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest ui-accent-text">
             Evidence &amp; Intelligence
           </h3>
           <div className="mt-2 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -1257,7 +1257,7 @@ export default function GuidePage() {
             ))}
           </div>
 
-          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest ui-accent-text/80">
+          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest ui-accent-text">
             Extensions
           </h3>
           <div className="mt-2 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -1318,7 +1318,7 @@ export default function GuidePage() {
             ))}
           </div>
 
-          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest ui-accent-text/80">
+          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest ui-accent-text">
             Platform Tools
           </h3>
           <div className="mt-2 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -1532,12 +1532,12 @@ export default function GuidePage() {
               </tbody>
             </table>
           </div>
-          <div className="mt-4 rounded-xl border ui-accent-border-soft ui-accent-bg-subtle p-4 text-xs ui-accent-text-faint/90">
+          <div className="mt-4 rounded-xl border ui-accent-border-soft ui-accent-bg-subtle p-4 text-xs ui-accent-text-faint">
             <p>
               Recurring ScoreFix is now positioned as a managed semantic operations lane at
               $299/month, designed around weekly self-healing runs and monthly uplift proof.
             </p>
-            <p className="mt-2 ui-accent-text-faint/75">
+            <p className="mt-2 ui-accent-text-faint">
               This section reflects the live billing model and should remain synchronized with
               shared tier contracts and server pricing configuration.
             </p>
@@ -2040,7 +2040,7 @@ export default function GuidePage() {
             <ul className="mt-2 space-y-1.5 text-xs text-white/70 list-disc pl-4">
               <li>
                 Grab your personalised embed snippet from the{' '}
-                <Link to="/badge" className="ui-accent-text-strong underline hover:ui-accent-text">
+                <Link to="/badge" className="ui-accent-text-strong underline hover:text-[color:var(--accent-text)]">
                   Badge page
                 </Link>
                 .

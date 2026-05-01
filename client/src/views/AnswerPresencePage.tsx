@@ -360,7 +360,7 @@ export default function AnswerPresencePage() {
             <button
               type="submit"
               disabled={!urlInput.trim()}
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-amber-600 text-white font-semibold hover:from-cyan-500 hover:to-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
+              className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-[color:var(--accent-primary)] text-white font-semibold hover:from-cyan-500 hover:to-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
             >
               <Eye className="w-4 h-4" />
               Scan Presence
@@ -432,7 +432,7 @@ export default function AnswerPresencePage() {
           </Link>
           <Link
             to="/app/brand-integrity"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:ui-accent-bg-strong transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:bg-[color:var(--accent-bg-strong)] transition"
           >
             <CheckCircle2 className="w-4 h-4" /> Brand Integrity{' '}
             <ArrowRight className="w-3.5 h-3.5" />

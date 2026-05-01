@@ -185,7 +185,7 @@ function RunDetail({
           <button
             disabled={acting}
             onClick={() => onApprove(run.id)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-50"
           >
             <ThumbsUp className="w-4 h-4" /> Approve fixes
           </button>
@@ -344,12 +344,12 @@ function PipelinePageInner() {
             placeholder="example.com"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            className="flex-1 rounded-lg border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+            className="flex-1 rounded-lg border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-[color:var(--accent-border-strong)]"
           />
           <select
             value={mode}
             onChange={(e) => setMode(e.target.value as RemediationMode)}
-            className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+            className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[color:var(--accent-border-strong)]"
           >
             <option value="advisory">Advisory</option>
             <option value="assisted">Assisted</option>
@@ -358,7 +358,7 @@ function PipelinePageInner() {
           <button
             disabled={submitting || !url.trim()}
             onClick={startRun}
-            className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-50"
           >
             {submitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />

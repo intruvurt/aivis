@@ -417,7 +417,7 @@ export default function BrandIntegrityPage() {
             <button
               type="submit"
               disabled={loading || !brandInput.trim()}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-cyan-600 text-white font-semibold hover:from-amber-500 hover:to-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-cyan-600 text-white font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -516,7 +516,7 @@ export default function BrandIntegrityPage() {
               </div>
             ) : (
               <div className="text-center py-12 rounded-xl border border-slate-700 bg-slate-900">
-                <AlertTriangle className="w-8 h-8 ui-accent-text-strong/50 mx-auto mb-3" />
+                <AlertTriangle className="w-8 h-8 ui-accent-text-strong mx-auto mb-3" />
                 <p className="text-white/60 text-sm">
                   No brand mentions found across scanned sources.
                 </p>
@@ -531,7 +531,7 @@ export default function BrandIntegrityPage() {
         {/* Empty state */}
         {!scanResult && !loading && (
           <div className="text-center py-16">
-            <ShieldCheck className="w-12 h-12 ui-accent-text-strong/40 mx-auto mb-4" />
+            <ShieldCheck className="w-12 h-12 ui-accent-text-strong mx-auto mb-4" />
             <h3 className="text-white/70 text-lg font-semibold mb-2">
               Enter a URL to scan brand integrity
             </h3>

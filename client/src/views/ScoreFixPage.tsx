@@ -490,7 +490,7 @@ export default function ScoreFixPage() {
                   </div>
                 )}
                 {packCreditsBalance === 0 && (
-                  <div className="flex items-center gap-1.5 rounded-full border ui-accent-border-strong ui-accent-bg-soft px-3 py-1.5 text-xs font-medium ui-accent-text-soft/70 w-fit mb-4">
+                  <div className="flex items-center gap-1.5 rounded-full border ui-accent-border-strong ui-accent-bg-soft px-3 py-1.5 text-xs font-medium ui-accent-text-soft w-fit mb-4">
                     <Sparkles className="h-3 w-3" />
                     Score Fix credits: 0 — subscribe to Score Fix ($299/mo) to receive 250
                     credits/month
@@ -909,7 +909,7 @@ export default function ScoreFixPage() {
                 <h2 className="text-2xl font-semibold tracking-tight ui-accent-text-faint">
                   Structured data and trust notes
                 </h2>
-                <p className="mt-4 max-w-5xl text-sm leading-7 ui-accent-text-faint/90 sm:text-base">
+                <p className="mt-4 max-w-5xl text-sm leading-7 ui-accent-text-faint sm:text-base">
                   Deploy Organization, WebSite, WebPage, Service, BreadcrumbList, and FAQPage schema
                   where appropriate. Keep all values aligned to what the page visibly says. Do not
                   claim entities, offers, or facts in JSON-LD that the page itself does not support.

@@ -453,7 +453,7 @@ export default function PromptIntelligencePage() {
             <button
               type="submit"
               disabled={loading || !urlInput.trim()}
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-amber-600 text-white font-semibold hover:from-amber-500 hover:to-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
+              className="px-6 py-3 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-[color:var(--accent-primary)] text-white font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -552,7 +552,7 @@ export default function PromptIntelligencePage() {
                       Intent: {row.intent} · Block: {row.recommended_block} · Schema:{' '}
                       {row.recommended_schema}
                     </p>
-                    <p className="mt-1 text-xs ui-accent-text/90">{row.reason}</p>
+                    <p className="mt-1 text-xs ui-accent-text">{row.reason}</p>
                   </div>
                 ))}
                 {!promptMapping.length && (
@@ -580,7 +580,7 @@ export default function PromptIntelligencePage() {
                   onChange={(e) => setAnswerSample(e.target.value)}
                   rows={4}
                   placeholder="Paste an AI-generated answer sample to improve causality analysis..."
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 text-white text-sm px-3 py-2.5 focus:outline-none focus:border-amber-400"
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 text-white text-sm px-3 py-2.5 focus:outline-none focus:border-[color:var(--accent-border-strong)]"
                 />
               </div>
 
@@ -589,7 +589,7 @@ export default function PromptIntelligencePage() {
                   type="button"
                   onClick={() => handleRunPromptExtraction('fast')}
                   disabled={runningFastPass || runningDeepPass || !visiblePrompts.length}
-                  className="px-4 py-2.5 rounded-xl bg-amber-600/90 text-white font-semibold hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2"
+                  className="px-4 py-2.5 rounded-xl bg-[color:var(--accent-primary)] text-white font-semibold hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2"
                 >
                   {runningFastPass ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -602,7 +602,7 @@ export default function PromptIntelligencePage() {
                   type="button"
                   onClick={() => handleRunPromptExtraction('deep')}
                   disabled={runningFastPass || runningDeepPass || !promptReport}
-                  className="px-4 py-2.5 rounded-xl bg-amber-600/90 text-white font-semibold hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2"
+                  className="px-4 py-2.5 rounded-xl bg-[color:var(--accent-primary)] text-white font-semibold hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2"
                 >
                   {runningDeepPass ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -745,7 +745,7 @@ export default function PromptIntelligencePage() {
                   onChange={(e) => setSelectedPrompt(e.target.value)}
                   aria-label="Select prompt for answer-ready content generation"
                   title="Select prompt for answer-ready content generation"
-                  className="flex-1 rounded-xl border border-slate-700 bg-slate-950 text-white text-sm px-3 py-2.5 focus:outline-none focus:border-amber-400"
+                  className="flex-1 rounded-xl border border-slate-700 bg-slate-950 text-white text-sm px-3 py-2.5 focus:outline-none focus:border-[color:var(--accent-border-strong)]"
                 >
                   <option value="">Select a prompt</option>
                   {promptMapping.map((row) => (
@@ -764,7 +764,7 @@ export default function PromptIntelligencePage() {
                   type="button"
                   onClick={handleGenerateAnswerPack}
                   disabled={generatingPack || !selectedPrompt}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-600 text-white font-semibold hover:from-amber-500 hover:to-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-[color:var(--accent-primary)] text-white font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center gap-2"
                 >
                   {generatingPack ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -869,7 +869,7 @@ export default function PromptIntelligencePage() {
                   to={`/app/reverse-engineer?tool=model-diff&input=${encodeURIComponent(
                     promptReport?.optimized_prompt_rewrite || selectedPrompt || ''
                   )}&secondary=${encodeURIComponent(identity?.business_name || '')}`}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:ui-accent-bg-strong transition"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:bg-[color:var(--accent-bg-strong)] transition"
                 >
                   <Workflow className="w-4 h-4" /> Send To Reverse Engineer
                 </Link>
@@ -877,7 +877,7 @@ export default function PromptIntelligencePage() {
                   to={`/app/citations?section=prompt-ledger&url=${encodeURIComponent(
                     normalizePublicUrlInput(urlInput.trim()) || ''
                   )}`}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:ui-accent-bg-strong transition"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:bg-[color:var(--accent-bg-strong)] transition"
                 >
                   <Eye className="w-4 h-4" /> Open CITE LEDGER Context
                 </Link>
@@ -888,7 +888,7 @@ export default function PromptIntelligencePage() {
 
         {!queryResults && !loading && (
           <div className="text-center py-16">
-            <Brain className="w-12 h-12 ui-accent-text-strong/40 mx-auto mb-4" />
+            <Brain className="w-12 h-12 ui-accent-text-strong mx-auto mb-4" />
             <h3 className="text-white/70 text-lg font-semibold mb-2">
               Enter a URL to map prompt blind spots
             </h3>
@@ -906,19 +906,19 @@ export default function PromptIntelligencePage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             to="/app/citations"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:ui-accent-bg-strong transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:bg-[color:var(--accent-bg-strong)] transition"
           >
             <Eye className="w-4 h-4" /> Citation Intelligence <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
             to="/app/answer-presence"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:ui-accent-bg-strong transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:bg-[color:var(--accent-bg-strong)] transition"
           >
             <Globe className="w-4 h-4" /> Answer Presence <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
             to="/app/brand-integrity"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:ui-accent-bg-strong transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border ui-accent-border-soft ui-accent-bg-soft ui-accent-text text-sm font-medium hover:bg-[color:var(--accent-bg-strong)] transition"
           >
             <CheckCircle2 className="w-4 h-4" /> Brand Integrity{' '}
             <ArrowRight className="w-3.5 h-3.5" />

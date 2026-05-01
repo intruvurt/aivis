@@ -40,6 +40,21 @@ import { normalizePublicUrlInput } from '../utils/targetKey';
 import PageQASection from '../components/PageQASection';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 
+// ---------------------------------------------------------------------------
+// Design tokens (amber palette, no green)
+//
+//   --accent        #c8a96e   warm amber — primary interactive colour
+//   --accent-light  #f0e4c8   pale amber — text on dark surfaces
+//   --accent-dark   #1a1208   near-black warm — text on amber buttons
+//   --accent-hover  #2e2415   very dark amber — hover border
+//
+// Inline utility shorthands used throughout this file:
+//   accent-border   border-[#c8a96e]/25
+//   accent-bg       bg-[#c8a96e]/10
+//   accent-text     text-[#f0e4c8]
+//   accent-strong   text-[#c8a96e]
+// ---------------------------------------------------------------------------
+
 const normalizeUrl = normalizePublicUrlInput;
 
 const ANALYZE_FAQ = [
@@ -90,8 +105,6 @@ const validateUrl = (input: string): boolean => {
     const normalized = normalizeUrl(input);
     const urlObj = new URL(normalized);
     const host = urlObj.hostname.toLowerCase();
-
-    // Block local/private hosts
     if (
       host === 'localhost' ||
       host === '127.0.0.1' ||
@@ -101,7 +114,6 @@ const validateUrl = (input: string): boolean => {
       /^172\.(1[6-9]|2\d|3[01])\./.test(host)
     )
       return false;
-
     if (!host || host.replace(/\.+$/, '').length === 0) return false;
     return true;
   } catch {
@@ -109,50 +121,14 @@ const validateUrl = (input: string): boolean => {
   }
 };
 
-type ProgressState = {
-  requestId: string | null;
-  step: string;
-  percent: number;
-};
-
-type ProgressEventPayload = {
-  step?: string;
-  stage?: string;
-  percent?: number;
-  progress?: number;
-};
-
-type TimelineEvent = {
-  id: string;
-  seq: number;
-  timestamp: number;
-  event: ScanEvent;
-};
-
-type TimelineResponse = {
-  success: boolean;
-  scanId: string;
-  count: number;
-  events: TimelineEvent[];
-};
-
+type ProgressState = { requestId: string | null; step: string; percent: number };
+type ProgressEventPayload = { step?: string; stage?: string; percent?: number; progress?: number };
+type TimelineEvent = { id: string; seq: number; timestamp: number; event: ScanEvent };
+type TimelineResponse = { success: boolean; scanId: string; count: number; events: TimelineEvent[] };
 type ApiFetchOptions = Parameters<typeof apiFetch>[1];
-type AnalysisResultWithTextSummary = AnalysisResponse & { text_summary?: TextSummary };
 type AnalyzeSubmitInput = { kind: 'url'; url: string } | { kind: 'upload'; files: File[] };
-
-type AuditExpectation = {
-  icon: React.ElementType;
-  label: string;
-  detail: string;
-};
-
-type ToolLauncher = {
-  title: string;
-  description: string;
-  to: string;
-  icon: React.ElementType;
-};
-
+type AuditExpectation = { icon: React.ElementType; label: string; detail: string };
+type ToolLauncher = { title: string; description: string; to: string; icon: React.ElementType };
 type DemoBaselineSnapshot = {
   url: string;
   visibility_score: number;
@@ -273,87 +249,50 @@ function getProgressNarrative(percent: number): string {
 
 function getStageMicrocopy(step: string): string[] {
   const normalized = (step || 'starting').toLowerCase();
-  if (normalized.includes('dns')) {
+  if (normalized.includes('dns'))
     return ['Resolving domain', 'Checking reachability', 'Starting the audit context'];
-  }
-  if (normalized.includes('crawl') || normalized.includes('fetch')) {
+  if (normalized.includes('crawl') || normalized.includes('fetch'))
     return ['Fetching page content', 'Checking visible structure', 'Capturing raw page signals'];
-  }
-  if (normalized.includes('extract')) {
-    return [
-      'Extracting visible signals',
-      'Reading headings and metadata',
-      'Linking evidence to findings',
-    ];
-  }
-  if (normalized.includes('schema')) {
+  if (normalized.includes('extract'))
+    return ['Extracting visible signals', 'Reading headings and metadata', 'Linking evidence to findings'];
+  if (normalized.includes('schema'))
     return ['Validating JSON-LD', 'Checking entity graph', 'Comparing markup to visible content'];
-  }
-  if (normalized.includes('technical')) {
-    return [
-      'Checking canonicals and HTTPS',
-      'Reviewing crawl and answer-engine access',
-      'Scoring technical trust',
-    ];
-  }
-  if (normalized.includes('security')) {
-    return [
-      'Scanning threat indicators',
-      'Reviewing exposure risk',
-      'Adding security findings to the audit',
-    ];
-  }
-  if (normalized.includes('ai1')) {
+  if (normalized.includes('technical'))
+    return ['Checking canonicals and HTTPS', 'Reviewing crawl and answer-engine access', 'Scoring technical trust'];
+  if (normalized.includes('security'))
+    return ['Scanning threat indicators', 'Reviewing exposure risk', 'Adding security findings to the audit'];
+  if (normalized.includes('ai1'))
     return ['Running primary AI analysis', 'Scoring citation readiness', 'Ranking blocker impact'];
-  }
-  if (normalized.includes('ai2')) {
+  if (normalized.includes('ai2'))
     return ['Running peer critique', 'Checking for missed blockers', 'Adjusting score confidence'];
-  }
-  if (normalized.includes('ai3')) {
+  if (normalized.includes('ai3'))
     return ['Running validation gate', 'Confirming critical findings', 'Locking the final verdict'];
-  }
-  if (normalized.includes('compile')) {
+  if (normalized.includes('compile'))
     return ['Compiling score', 'Calculating category grades', 'Preparing issue priority order'];
-  }
-  if (normalized.includes('recommend') || normalized.includes('report')) {
+  if (normalized.includes('recommend') || normalized.includes('report'))
     return ['Building report', 'Prioritizing fixes', 'Preparing evidence view'];
-  }
-  if (normalized.includes('complete')) {
+  if (normalized.includes('complete'))
     return ['Audit complete', 'Verdict ready', 'Open report below'];
-  }
   return ['Preparing audit', 'Checking structure', 'Collecting evidence'];
 }
 
 function mapTimelineStageToProgress(stage: PipelineScanStage): { step: string; percent: number } {
   switch (stage) {
-    case 'ingesting':
-      return { step: 'crawl', percent: 12 };
-    case 'chunking':
-      return { step: 'extract', percent: 26 };
-    case 'chunked':
-      return { step: 'extract', percent: 48 };
-    case 'embedding':
-      return { step: 'ai1', percent: 56 };
-    case 'entity_resolving':
-      return { step: 'schema', percent: 18 };
-    case 'entity_resolved':
-      return { step: 'schema', percent: 40 };
-    case 'claim_writing':
-      return { step: 'ai2', percent: 64 };
+    case 'ingesting': return { step: 'crawl', percent: 12 };
+    case 'chunking': return { step: 'extract', percent: 26 };
+    case 'chunked': return { step: 'extract', percent: 48 };
+    case 'embedding': return { step: 'ai1', percent: 56 };
+    case 'entity_resolving': return { step: 'schema', percent: 18 };
+    case 'entity_resolved': return { step: 'schema', percent: 40 };
+    case 'claim_writing': return { step: 'ai2', percent: 64 };
     case 'edge_building':
-    case 'edge_generation':
-      return { step: 'technical', percent: 70 };
-    case 'scoring':
-      return { step: 'technical', percent: 78 };
-    case 'ingestion_complete':
-      return { step: 'finalize', percent: 92 };
-    case 'complete':
-      return { step: 'complete', percent: 100 };
+    case 'edge_generation': return { step: 'technical', percent: 70 };
+    case 'scoring': return { step: 'technical', percent: 78 };
+    case 'ingestion_complete': return { step: 'finalize', percent: 92 };
+    case 'complete': return { step: 'complete', percent: 100 };
     case 'ingestion_failed':
-    case 'error':
-      return { step: 'timeout', percent: 96 };
-    default:
-      return { step: 'starting', percent: 0 };
+    case 'error': return { step: 'timeout', percent: 96 };
+    default: return { step: 'starting', percent: 0 };
   }
 }
 
@@ -371,24 +310,17 @@ function sanitizeResponseJson<T>(response: Response): Promise<T> {
 const AnalyzePage: React.FC = () => {
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
-  const [progress, setProgress] = useState<ProgressState>({
-    requestId: null,
-    step: 'idle',
-    percent: 0,
-  });
+  const [progress, setProgress] = useState<ProgressState>({ requestId: null, step: 'idle', percent: 0 });
   const [animatedProgressPercent, setAnimatedProgressPercent] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [scanLimitReached, setScanLimitReached] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [result, setResult] = useState<AnalysisResponse | null>(null);
-  // 'results' | 'replay' — persisted so replay never auto-opens
   const [resultTabView, setResultTabView] = useState<'results' | 'replay'>(() => {
     try {
       const stored = window.localStorage.getItem('aivis.resultView.preference');
       if (stored === 'replay') return 'replay';
-    } catch {
-      // no-op
-    }
+    } catch { /* no-op */ }
     return 'results';
   });
   const [hasSeenResults, setHasSeenResults] = useState(false);
@@ -402,15 +334,13 @@ const AnalyzePage: React.FC = () => {
 
   usePageMeta({
     title: 'Analyze',
-    description:
-      'Run an AI visibility audit on any website. Get evidence-backed scoring and actionable recommendations.',
+    description: 'Run an AI visibility audit on any website. Get evidence-backed scoring and actionable recommendations.',
     path: '/analyze',
     structuredData: [
       buildWebPageSchema({
         path: '/analyze',
         name: 'AI Visibility Audit Tool | AiVIS.biz',
-        description:
-          'Run an evidence-backed AI visibility audit on any website. Score citation readiness, extraction clarity, entity signals, and trust markers across ChatGPT, Perplexity, Claude, and Google AI Overviews.',
+        description: 'Run an evidence-backed AI visibility audit on any website. Score citation readiness, extraction clarity, entity signals, and trust markers across ChatGPT, Perplexity, Claude, and Google AI Overviews.',
       }),
       buildFaqSchema(ANALYZE_FAQ, { path: '/analyze' }),
     ],
@@ -427,26 +357,17 @@ const AnalyzePage: React.FC = () => {
   const { token, isAuthenticated, isHydrated, refreshUser, logout, user } = useAuthStore();
 
   useEffect(() => {
-    if (!loading) {
-      setAnimatedProgressPercent(progress.percent);
-      return;
-    }
-
+    if (!loading) { setAnimatedProgressPercent(progress.percent); return; }
     let rafId = 0;
     let current = animatedProgressPercent;
     const target = Math.max(0, Math.min(100, progress.percent));
-
     const animate = () => {
       const delta = target - current;
-      if (Math.abs(delta) < 0.2) {
-        setAnimatedProgressPercent(target);
-        return;
-      }
+      if (Math.abs(delta) < 0.2) { setAnimatedProgressPercent(target); return; }
       current += delta * 0.18;
       setAnimatedProgressPercent(current);
       rafId = window.requestAnimationFrame(animate);
     };
-
     rafId = window.requestAnimationFrame(animate);
     return () => window.cancelAnimationFrame(rafId);
   }, [loading, progress.percent]);
@@ -455,10 +376,7 @@ const AnalyzePage: React.FC = () => {
     if (!isHydrated) return;
     if (!isAuthenticated && token) {
       refreshUser().then((success) => {
-        if (!success) {
-          logout();
-          navigate('/auth?mode=signin');
-        }
+        if (!success) { logout(); navigate('/auth?mode=signin'); }
       });
     } else if (!isAuthenticated) {
       navigate('/auth?mode=signin');
@@ -469,18 +387,14 @@ const AnalyzePage: React.FC = () => {
     try {
       const stored = window.localStorage.getItem('aivis.lastAnalyzedUrl');
       if (stored) setLastAnalyzedUrl(stored);
-    } catch {
-      // no-op
-    }
+    } catch { /* no-op */ }
   }, []);
 
   useEffect(() => {
     const requestedUrl = searchParams.get('url');
     if (!requestedUrl) return;
     setUrl(requestedUrl);
-    if (searchParams.get('autostart') === '1') {
-      pendingAutostartRef.current = true;
-    }
+    if (searchParams.get('autostart') === '1') pendingAutostartRef.current = true;
   }, [searchParams]);
 
   useEffect(() => {
@@ -493,17 +407,11 @@ const AnalyzePage: React.FC = () => {
       if (typeof parsed.visibility_score !== 'number') return;
       if (typeof parsed.analyzed_at !== 'string') return;
       setDemoBaseline(parsed);
-    } catch {
-      // no-op
-    }
+    } catch { /* no-op */ }
   }, []);
 
   useEffect(() => {
-    if (!url.trim()) {
-      setValidationError(null);
-      return;
-    }
-
+    if (!url.trim()) { setValidationError(null); return; }
     const timer = window.setTimeout(() => {
       if (!validateUrl(url)) {
         setValidationError('Enter a valid URL or domain like example.com or https://example.com');
@@ -511,22 +419,13 @@ const AnalyzePage: React.FC = () => {
         setValidationError(null);
       }
     }, 350);
-
     return () => window.clearTimeout(timer);
   }, [url]);
 
   useEffect(() => {
     return () => {
-      try {
-        abortControllerRef.current?.abort();
-      } catch {
-        // no-op
-      }
-      try {
-        progressSourceRef.current?.close();
-      } catch {
-        // no-op
-      }
+      try { abortControllerRef.current?.abort(); } catch { /* no-op */ }
+      try { progressSourceRef.current?.close(); } catch { /* no-op */ }
     };
   }, []);
 
@@ -534,89 +433,49 @@ const AnalyzePage: React.FC = () => {
     const scanId = result?.timeline_scan_id || progress.requestId;
     if (!scanId) return;
     if (!loading && !result) return;
-
     let cancelled = false;
-
     const syncTimeline = async () => {
       try {
-        const response = await apiFetch(
-          `${API_URL}/api/analyze/timeline/${encodeURIComponent(scanId)}?limit=300`
-        );
+        const response = await apiFetch(`${API_URL}/api/analyze/timeline/${encodeURIComponent(scanId)}?limit=300`);
         if (!response.ok) return;
-
         const payload = await sanitizeResponseJson<TimelineResponse>(response);
         if (cancelled || !Array.isArray(payload.events)) return;
-
         setTimelineEvents((prev) => {
           const prevLastSeq = prev[prev.length - 1]?.seq ?? -1;
           const nextLastSeq = payload.events[payload.events.length - 1]?.seq ?? -1;
-          if (prev.length === payload.events.length && prevLastSeq === nextLastSeq) {
-            return prev;
-          }
+          if (prev.length === payload.events.length && prevLastSeq === nextLastSeq) return prev;
           return payload.events;
         });
-
-        const latestStageEvent = [...payload.events]
-          .reverse()
-          .find((entry) => entry.event.type === 'PIPELINE_STAGE');
-
+        const latestStageEvent = [...payload.events].reverse().find((e) => e.event.type === 'PIPELINE_STAGE');
         const latestSeq = payload.events[payload.events.length - 1]?.seq ?? -1;
-        if (latestSeq > latestTimelineSeqRef.current) {
-          latestTimelineSeqRef.current = latestSeq;
-        }
-
+        if (latestSeq > latestTimelineSeqRef.current) latestTimelineSeqRef.current = latestSeq;
         if (loading && latestStageEvent?.event.type === 'PIPELINE_STAGE') {
           const mapped = mapTimelineStageToProgress(latestStageEvent.event.stage);
           sseAliveRef.current = true;
           setProgress((prev) => ({
             requestId: prev.requestId || scanId,
-            step:
-              mapped.percent >= prev.percent || prev.step === 'starting' ? mapped.step : prev.step,
+            step: mapped.percent >= prev.percent || prev.step === 'starting' ? mapped.step : prev.step,
             percent: Math.max(prev.percent, mapped.percent),
           }));
         }
-      } catch {
-        // Timeline polling is best-effort; the primary analyze flow stays authoritative.
-      }
+      } catch { /* best-effort */ }
     };
-
     void syncTimeline();
-
-    if (!loading)
-      return () => {
-        cancelled = true;
-      };
-
-    const intervalId = window.setInterval(() => {
-      void syncTimeline();
-    }, 1200);
-
-    return () => {
-      cancelled = true;
-      window.clearInterval(intervalId);
-    };
+    if (!loading) return () => { cancelled = true; };
+    const intervalId = window.setInterval(() => { void syncTimeline(); }, 1200);
+    return () => { cancelled = true; window.clearInterval(intervalId); };
   }, [loading, progress.requestId, result]);
 
-  // Fallback timer: if real SSE events are flowing, do nothing. Otherwise
-  // synthesise both step AND percent so the pipeline checklist animates.
   useEffect(() => {
     if (!loading) return;
-    const FALLBACK_SCHEDULE: { step: string; pct: number }[] = [
-      { step: 'dns', pct: 5 },
-      { step: 'crawl', pct: 15 },
-      { step: 'extract', pct: 25 },
-      { step: 'schema', pct: 35 },
-      { step: 'technical', pct: 38 },
-      { step: 'security', pct: 42 },
-      { step: 'ai1', pct: 50 },
-      { step: 'ai2', pct: 60 },
-      { step: 'ai3', pct: 75 },
-      { step: 'compile', pct: 90 },
-      { step: 'finalize', pct: 92 },
+    const FALLBACK_SCHEDULE = [
+      { step: 'dns', pct: 5 }, { step: 'crawl', pct: 15 }, { step: 'extract', pct: 25 },
+      { step: 'schema', pct: 35 }, { step: 'technical', pct: 38 }, { step: 'security', pct: 42 },
+      { step: 'ai1', pct: 50 }, { step: 'ai2', pct: 60 }, { step: 'ai3', pct: 75 },
+      { step: 'compile', pct: 90 }, { step: 'finalize', pct: 92 },
     ];
     let idx = 0;
     const tick = window.setInterval(() => {
-      // Real SSE is driving progress — skip synthetic updates
       if (sseAliveRef.current) return;
       setProgress((prev) => {
         if (prev.percent >= 92 || prev.step === 'complete') return prev;
@@ -629,48 +488,33 @@ const AnalyzePage: React.FC = () => {
     return () => window.clearInterval(tick);
   }, [loading]);
 
-  // Show "continue browsing" prompt 2s after audit starts, auto-dismiss after 8s
   useEffect(() => {
-    if (!loading) {
-      setBrowsingPromptVisible(false);
-      return;
-    }
+    if (!loading) { setBrowsingPromptVisible(false); return; }
     const showTimer = window.setTimeout(() => setBrowsingPromptVisible(true), 2000);
     const hideTimer = window.setTimeout(() => setBrowsingPromptVisible(false), 10000);
-    return () => {
-      window.clearTimeout(showTimer);
-      window.clearTimeout(hideTimer);
-    };
+    return () => { window.clearTimeout(showTimer); window.clearTimeout(hideTimer); };
   }, [loading]);
 
-  // Dismiss browsing prompt on click outside
   useEffect(() => {
     if (!browsingPromptVisible) return;
     function handleClick(e: MouseEvent) {
-      if (browsingPromptRef.current && !browsingPromptRef.current.contains(e.target as Node)) {
+      if (browsingPromptRef.current && !browsingPromptRef.current.contains(e.target as Node))
         setBrowsingPromptVisible(false);
-      }
     }
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
   }, [browsingPromptVisible]);
 
   function closeProgressStream() {
-    try {
-      progressSourceRef.current?.close();
-    } catch {
-      // no-op
-    }
+    try { progressSourceRef.current?.close(); } catch { /* no-op */ }
     progressSourceRef.current = null;
   }
 
   function openProgressStream(requestId: string) {
     closeProgressStream();
-
     const sseUrl = `${API_URL}/api/audit/progress/${encodeURIComponent(requestId)}`;
     const es = new EventSource(sseUrl, { withCredentials: true });
     progressSourceRef.current = es;
-
     es.onmessage = (evt) => {
       try {
         const data = JSON.parse(evt.data) as ProgressEventPayload;
@@ -678,72 +522,47 @@ const AnalyzePage: React.FC = () => {
         const nextPercent = typeof data.percent === 'number' ? data.percent : data.progress;
         if (typeof nextPercent === 'number' && typeof nextStep === 'string') {
           sseAliveRef.current = true;
-          setProgress({
-            requestId,
-            step: nextStep,
-            percent: Math.max(0, Math.min(100, Math.round(nextPercent))),
-          });
+          setProgress({ requestId, step: nextStep, percent: Math.max(0, Math.min(100, Math.round(nextPercent))) });
         }
-      } catch {
-        // ignore malformed progress events
-      }
+      } catch { /* ignore */ }
     };
-
     es.onerror = () => {
       closeProgressStream();
-      // SSE dropped but the POST is still pending — update step text so the user
-      // knows progress tracking was lost, not the analysis itself.
       setProgress((prev) => (prev.step === 'complete' ? prev : { ...prev, step: 'processing' }));
     };
   }
 
-  async function fetchWithRetry(
-    requestUrl: string,
-    options: ApiFetchOptions,
-    retries = 2
-  ): Promise<Response> {
+  async function fetchWithRetry(requestUrl: string, options: ApiFetchOptions, retries = 2): Promise<Response> {
     for (let i = 0; i <= retries; i += 1) {
       try {
         const response = await apiFetch(requestUrl, options);
-
         if (response.status === 429 && i < retries) {
           await new Promise<void>((resolve, reject) => {
             const timer = window.setTimeout(resolve, 1500 * (i + 1));
             const signal = (options as any)?.signal as AbortSignal | undefined;
-
             if (signal) {
-              const onAbort = () => {
-                window.clearTimeout(timer);
-                reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
-              };
+              const onAbort = () => { window.clearTimeout(timer); reject(Object.assign(new Error('Aborted'), { name: 'AbortError' })); };
               if (signal.aborted) return onAbort();
               signal.addEventListener('abort', onAbort, { once: true });
             }
           });
           continue;
         }
-
         return response;
       } catch (err: any) {
         if (err?.name === 'AbortError') throw err;
         if (i === retries) throw err;
-
         await new Promise<void>((resolve, reject) => {
           const timer = window.setTimeout(resolve, 1500 * (i + 1));
           const signal = (options as any)?.signal as AbortSignal | undefined;
-
           if (signal) {
-            const onAbort = () => {
-              window.clearTimeout(timer);
-              reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
-            };
+            const onAbort = () => { window.clearTimeout(timer); reject(Object.assign(new Error('Aborted'), { name: 'AbortError' })); };
             if (signal.aborted) return onAbort();
             signal.addEventListener('abort', onAbort, { once: true });
           }
         });
       }
     }
-
     throw new Error('Max retries exceeded');
   }
 
@@ -760,82 +579,41 @@ const AnalyzePage: React.FC = () => {
   }
 
   async function handleUploadAnalyze(files: File[]) {
-    if (!files.length) {
-      setError('Please select one or more files to analyze.');
-      return;
-    }
-
+    if (!files.length) { setError('Please select one or more files to analyze.'); return; }
     if (abortControllerRef.current) abortControllerRef.current.abort();
     abortControllerRef.current = new AbortController();
     const abortSignal = abortControllerRef.current.signal;
     const HARD_TIMEOUT_MS = 300_000;
-    const timeoutId = window.setTimeout(() => {
-      abortControllerRef.current?.abort();
-    }, HARD_TIMEOUT_MS);
-
+    const timeoutId = window.setTimeout(() => { abortControllerRef.current?.abort(); }, HARD_TIMEOUT_MS);
     try {
-      setLoading(true);
-      setShowReplay(true);
-      setError(null);
-      setScanLimitReached(false);
-      setResult(null);
-      setTimelineEvents([]);
-      latestTimelineSeqRef.current = -1;
-      setResultView('summary');
-      sseAliveRef.current = false;
-
+      setLoading(true); setShowReplay(true); setError(null); setScanLimitReached(false);
+      setResult(null); setTimelineEvents([]); latestTimelineSeqRef.current = -1;
+      setResultView('summary'); sseAliveRef.current = false;
       const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       setProgress({ requestId, step: 'starting', percent: 0 });
       openProgressStream(requestId);
-
       const encodedFiles = await Promise.all(
         files.map(async (file) => ({
-          fileName: file.name,
-          mimeType: file.type || 'text/plain',
-          encoding: 'base64' as const,
-          content: await fileToBase64(file),
+          fileName: file.name, mimeType: file.type || 'text/plain',
+          encoding: 'base64' as const, content: await fileToBase64(file),
         }))
       );
-
       const response = await apiFetch(`${API_URL}/api/analyze/upload`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ files: encodedFiles, requestId }),
-        timeoutMs: HARD_TIMEOUT_MS,
-        signal: abortSignal,
+        timeoutMs: HARD_TIMEOUT_MS, signal: abortSignal,
       });
-
-      if (response.status === 401) {
-        closeProgressStream();
-        logout();
-        navigate('/auth?mode=signin');
-        return;
-      }
-
+      if (response.status === 401) { closeProgressStream(); logout(); navigate('/auth?mode=signin'); return; }
       if (!response.ok) {
         closeProgressStream();
         const errorData: any = await sanitizeResponseJson<any>(response).catch(() => ({}));
         throw new Error(errorData?.error || `Upload analysis failed (${response.status}).`);
       }
-
       const data: AnalysisResponse = await sanitizeResponseJson<AnalysisResponse>(response);
-      if (!data || typeof data !== 'object') {
-        closeProgressStream();
-        throw new Error('Invalid response from server. Please try again.');
-      }
-
-      setResult(data);
-      setShowReplay(false);
-      setResultTabView('results');
-      setHasSeenResults(true);
-      try {
-        window.localStorage.setItem('aivis.resultView.preference', 'results');
-      } catch {
-        /**/
-      }
+      if (!data || typeof data !== 'object') { closeProgressStream(); throw new Error('Invalid response from server. Please try again.'); }
+      setResult(data); setShowReplay(false); setResultTabView('results'); setHasSeenResults(true);
+      try { window.localStorage.setItem('aivis.resultView.preference', 'results'); } catch { /**/ }
       setProgress((p) => ({ ...p, step: 'complete', percent: 100 }));
       setLastAnalyzedUrl(data.url || 'upload://batch');
       closeProgressStream();
@@ -854,189 +632,78 @@ const AnalyzePage: React.FC = () => {
   }
 
   function handleSubmit(input: AnalyzeSubmitInput) {
-    if (input.kind === 'upload') {
-      void handleUploadAnalyze(input.files);
-      return;
-    }
+    if (input.kind === 'upload') { void handleUploadAnalyze(input.files); return; }
     void handleAnalyze(input.url);
   }
 
   async function handleAnalyze(overrideUrl?: string) {
     const trimmedUrl = (overrideUrl ?? url).trim();
-
-    if (!trimmedUrl) {
-      setError('Please enter a valid URL to analyze');
-      return;
-    }
-
-    if (!validateUrl(trimmedUrl)) {
-      setError('Please enter a valid URL format like example.com or https://example.com');
-      return;
-    }
-
+    if (!trimmedUrl) { setError('Please enter a valid URL to analyze'); return; }
+    if (!validateUrl(trimmedUrl)) { setError('Please enter a valid URL format like example.com or https://example.com'); return; }
     setValidationError(null);
-
     const normalizedUrl = normalizeUrl(trimmedUrl);
-
     if (abortControllerRef.current) abortControllerRef.current.abort();
     abortControllerRef.current = new AbortController();
     const abortSignal = abortControllerRef.current.signal;
-
     const HARD_TIMEOUT_MS = 300_000;
-    const timeoutId = window.setTimeout(() => {
-      abortControllerRef.current?.abort();
-    }, HARD_TIMEOUT_MS);
-
+    const timeoutId = window.setTimeout(() => { abortControllerRef.current?.abort(); }, HARD_TIMEOUT_MS);
     try {
-      setLoading(true);
-      setShowReplay(true);
-      setError(null);
-      setScanLimitReached(false);
-      setResult(null);
-      setTimelineEvents([]);
-      latestTimelineSeqRef.current = -1;
-      setResultView('summary');
-      sseAliveRef.current = false;
-
-      // Generate requestId client-side so we can open the SSE stream
-      // immediately, in parallel with the POST (not after the response).
+      setLoading(true); setShowReplay(true); setError(null); setScanLimitReached(false);
+      setResult(null); setTimelineEvents([]); latestTimelineSeqRef.current = -1;
+      setResultView('summary'); sseAliveRef.current = false;
       const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       setProgress({ requestId, step: 'starting', percent: 0 });
       openProgressStream(requestId);
-
       const endpoint = `${API_URL}/api/analyze`;
-
-      const response = await fetchWithRetry(
-        endpoint,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({ url: normalizedUrl, forceRefresh: true, requestId }),
-          timeoutMs: HARD_TIMEOUT_MS,
-          signal: abortSignal,
-        },
-        0
-      );
-
-      if (response.status === 401) {
-        closeProgressStream();
-        logout();
-        navigate('/auth?mode=signin');
-        return;
-      }
-
+      const response = await fetchWithRetry(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ url: normalizedUrl, forceRefresh: true, requestId }),
+        timeoutMs: HARD_TIMEOUT_MS, signal: abortSignal,
+      }, 0);
+      if (response.status === 401) { closeProgressStream(); logout(); navigate('/auth?mode=signin'); return; }
       if (!response.ok) {
         closeProgressStream();
         const errorData: any = await sanitizeResponseJson<any>(response).catch(() => ({}));
-
-        if (errorData?.code === 'INVALID_URL')
-          throw new Error(errorData.error || 'Invalid URL format');
-        if (errorData?.code === 'SCRAPE_FAILED') {
-          throw new Error(
-            errorData.error || 'Unable to access website. Check the URL and try again.'
-          );
-        }
-        if (errorData?.code === 'SERVER_CONFIG_ERROR') {
-          throw new Error('Server configuration issue. Please try again shortly.');
-        }
-        if (errorData?.code === 'TIMEOUT_ERROR') {
-          throw new Error('Website took too long to respond. Please try again.');
-        }
-        if (errorData?.code === 'NETWORK_ERROR') {
-          throw new Error('Could not reach the website. Please verify the URL is correct.');
-        }
-        if (errorData?.code === 'USAGE_LIMIT_REACHED') {
-          setScanLimitReached(true);
-          setLoading(false);
-          return;
-        }
-        if (response.status === 429) {
-          throw new Error(
-            errorData?.error || 'Rate limit exceeded. Please wait a moment and try again.'
-          );
-        }
-        if (response.status === 500) {
-          throw new Error('Server error occurred. Please try again in a moment.');
-        }
-        if (response.status === 503) {
-          throw new Error('Service temporarily unavailable. Please try again shortly.');
-        }
-        if (response.status === 502 || response.status === 405) {
-          throw new Error('API server is currently unavailable. Please try again in a moment.');
-        }
-
-        throw new Error(
-          errorData?.error || `Analysis failed with status ${response.status}. Please try again.`
-        );
+        if (errorData?.code === 'INVALID_URL') throw new Error(errorData.error || 'Invalid URL format');
+        if (errorData?.code === 'SCRAPE_FAILED') throw new Error(errorData.error || 'Unable to access website. Check the URL and try again.');
+        if (errorData?.code === 'SERVER_CONFIG_ERROR') throw new Error('Server configuration issue. Please try again shortly.');
+        if (errorData?.code === 'TIMEOUT_ERROR') throw new Error('Website took too long to respond. Please try again.');
+        if (errorData?.code === 'NETWORK_ERROR') throw new Error('Could not reach the website. Please verify the URL is correct.');
+        if (errorData?.code === 'USAGE_LIMIT_REACHED') { setScanLimitReached(true); setLoading(false); return; }
+        if (response.status === 429) throw new Error(errorData?.error || 'Rate limit exceeded. Please wait a moment and try again.');
+        if (response.status === 500) throw new Error('Server error occurred. Please try again in a moment.');
+        if (response.status === 503) throw new Error('Service temporarily unavailable. Please try again shortly.');
+        if (response.status === 502 || response.status === 405) throw new Error('API server is currently unavailable. Please try again in a moment.');
+        throw new Error(errorData?.error || `Analysis failed with status ${response.status}. Please try again.`);
       }
-
       const data: AnalysisResponse = await sanitizeResponseJson<AnalysisResponse>(response);
-
-      if (!data || typeof data !== 'object') {
-        closeProgressStream();
-        throw new Error('Invalid response from server. Please try again.');
-      }
-
-      setResult(data);
-      setShowReplay(false);
-      // Always open results first — never auto-show replay on a new scan
-      setResultTabView('results');
-      setHasSeenResults(true);
-      try {
-        window.localStorage.setItem('aivis.resultView.preference', 'results');
-      } catch {
-        /**/
-      }
+      if (!data || typeof data !== 'object') { closeProgressStream(); throw new Error('Invalid response from server. Please try again.'); }
+      setResult(data); setShowReplay(false); setResultTabView('results'); setHasSeenResults(true);
+      try { window.localStorage.setItem('aivis.resultView.preference', 'results'); } catch { /**/ }
       setProgress((p) => ({ ...p, step: 'complete', percent: 100 }));
       setLastAnalyzedUrl(data.url || normalizedUrl);
-
-      try {
-        window.localStorage.setItem('aivis.lastAnalyzedUrl', data.url || normalizedUrl);
-      } catch {
-        // no-op
-      }
-
+      try { window.localStorage.setItem('aivis.lastAnalyzedUrl', data.url || normalizedUrl); } catch { /* no-op */ }
       window.clearTimeout(timeoutId);
       closeProgressStream();
-
       if (typeof window !== 'undefined' && (window as any).gtag) {
-        (window as any).gtag('event', 'analysis_complete', {
-          url: data.url,
-          visibility_score: data.visibility_score,
-        });
+        (window as any).gtag('event', 'analysis_complete', { url: data.url, visibility_score: data.visibility_score });
       }
-
-      // Result stays in-page — AnalyzeCognitionView transitions to complete phase
     } catch (err: any) {
       closeProgressStream();
       console.error('[AnalyzePage] Audit API call failed', err);
-
       if (err?.name === 'AbortError') {
         setError('Analysis timed out. The site may be slow or the models are busy. Try again.');
         setProgress((p) => ({ ...p, step: 'timeout', percent: Math.min(99, p.percent || 0) }));
         return;
       }
-
       if (err?.message?.toLowerCase().includes('unauthorized') || err?.message?.includes('401')) {
-        logout();
-        navigate('/auth?mode=signin');
+        logout(); navigate('/auth?mode=signin'); return;
+      }
+      if (err?.code === 'API_UNREACHABLE' || err?.message?.toLowerCase().includes('failed to fetch') || err?.message?.toLowerCase().includes('networkerror')) {
+        setError('Could not reach the analysis server. If the first pass completed server-side, the second pass is often faster due to caching.');
         return;
       }
-
-      if (
-        err?.code === 'API_UNREACHABLE' ||
-        err?.message?.toLowerCase().includes('failed to fetch') ||
-        err?.message?.toLowerCase().includes('networkerror')
-      ) {
-        setError(
-          'Could not reach the analysis server. If the first pass completed server-side, the second pass is often faster due to caching.'
-        );
-        return;
-      }
-
       setError(err?.message || 'Analysis failed. Please try again.');
     } finally {
       window.clearTimeout(timeoutId);
@@ -1044,7 +711,6 @@ const AnalyzePage: React.FC = () => {
     }
   }
 
-  // Auto-start analysis when navigated with ?autostart=1
   useEffect(() => {
     if (!pendingAutostartRef.current) return;
     if (!url.trim() || loading) return;
@@ -1066,13 +732,10 @@ const AnalyzePage: React.FC = () => {
     return PIPELINE_STEPS.map((s, i) => ({
       ...s,
       status:
-        activeIndex < 0
-          ? ('pending' as const)
-          : i < activeIndex
-            ? ('completed' as const)
-            : i === activeIndex
-              ? ('active' as const)
-              : ('pending' as const),
+        activeIndex < 0 ? ('pending' as const)
+        : i < activeIndex ? ('completed' as const)
+        : i === activeIndex ? ('active' as const)
+        : ('pending' as const),
     }));
   }, [loading, progress.step]);
 
@@ -1081,100 +744,54 @@ const AnalyzePage: React.FC = () => {
     return normalizeUrl(url.trim());
   }, [url, validationError]);
 
-  const activeResultUrl = useMemo(() => {
-    if (!result?.url) return null;
-    return normalizeUrl(result.url);
-  }, [result?.url]);
-
-  const activeBaselineUrl = useMemo(() => {
-    if (!demoBaseline?.url) return null;
-    return normalizeUrl(demoBaseline.url);
-  }, [demoBaseline?.url]);
-
-  const isSameTargetAsBaseline =
-    !!activeResultUrl && !!activeBaselineUrl && activeResultUrl === activeBaselineUrl;
+  const activeResultUrl = useMemo(() => { if (!result?.url) return null; return normalizeUrl(result.url); }, [result?.url]);
+  const activeBaselineUrl = useMemo(() => { if (!demoBaseline?.url) return null; return normalizeUrl(demoBaseline.url); }, [demoBaseline?.url]);
+  const isSameTargetAsBaseline = !!activeResultUrl && !!activeBaselineUrl && activeResultUrl === activeBaselineUrl;
 
   const baselineDelta = useMemo(() => {
     if (!result || !demoBaseline || !isSameTargetAsBaseline) return null;
     const scoreDelta = result.visibility_score - demoBaseline.visibility_score;
-
-    const baselineCategories = new Map(
-      (demoBaseline.category_grades ?? []).map((c) => [c.label, c.score])
-    );
-
+    const baselineCategories = new Map((demoBaseline.category_grades ?? []).map((c) => [c.label, c.score]));
     const categoryDeltas = (result.category_grades ?? [])
-      .map((grade) => {
-        const previous = baselineCategories.get(grade.label);
-        if (typeof previous !== 'number') return null;
-        return {
-          label: grade.label,
-          delta: grade.score - previous,
-        };
-      })
+      .map((grade) => { const previous = baselineCategories.get(grade.label); if (typeof previous !== 'number') return null; return { label: grade.label, delta: grade.score - previous }; })
       .filter((item): item is { label: string; delta: number } => !!item)
       .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
       .slice(0, 4);
-
     return { scoreDelta, categoryDeltas };
   }, [result, demoBaseline, isSameTargetAsBaseline]);
 
   const saveCurrentAsDemoBaseline = () => {
     if (!result) return;
-
     const payload: DemoBaselineSnapshot = {
       url: result.url || '',
       visibility_score: result.visibility_score,
       analyzed_at: result.analyzed_at,
-      category_grades: (result.category_grades ?? []).map((grade) => ({
-        label: grade.label,
-        score: grade.score,
-      })),
+      category_grades: (result.category_grades ?? []).map((grade) => ({ label: grade.label, score: grade.score })),
     };
-
-    try {
-      window.localStorage.setItem(DEMO_BASELINE_STORAGE_KEY, JSON.stringify(payload));
-    } catch {
-      // no-op
-    }
-
+    try { window.localStorage.setItem(DEMO_BASELINE_STORAGE_KEY, JSON.stringify(payload)); } catch { /* no-op */ }
     setDemoBaseline(payload);
   };
 
   const clearDemoBaseline = () => {
-    try {
-      window.localStorage.removeItem(DEMO_BASELINE_STORAGE_KEY);
-    } catch {
-      // no-op
-    }
+    try { window.localStorage.removeItem(DEMO_BASELINE_STORAGE_KEY); } catch { /* no-op */ }
     setDemoBaseline(null);
   };
 
   const handleResetToIdle = () => {
-    setResult(null);
-    setError(null);
-    setTimelineEvents([]);
-    latestTimelineSeqRef.current = -1;
-    setProgress({ requestId: null, step: 'idle', percent: 0 });
-    setScanLimitReached(false);
-    setShowReplay(false);
-    setHasSeenResults(false);
-    setResultTabView('results');
+    setResult(null); setError(null); setTimelineEvents([]); latestTimelineSeqRef.current = -1;
+    setProgress({ requestId: null, step: 'idle', percent: 0 }); setScanLimitReached(false);
+    setShowReplay(false); setHasSeenResults(false); setResultTabView('results');
   };
 
   const switchToTab = (tab: 'results' | 'replay') => {
-    // Replay only accessible once user has seen results for this scan
     if (tab === 'replay' && !hasSeenResults) return;
     setResultTabView(tab);
-    try {
-      window.localStorage.setItem('aivis.resultView.preference', tab);
-    } catch {
-      /**/
-    }
+    try { window.localStorage.setItem('aivis.resultView.preference', tab); } catch { /**/ }
   };
 
   const userTier = (user?.tier as 'observer' | 'alignment' | 'signal' | 'scorefix') || 'observer';
 
-  // During active scan, show the cognition/replay view
+  // ── Active scan → Cognition view ────────────────────────────────────────
   if (loading || (!result && showReplay)) {
     return (
       <AnalyzeCognitionView
@@ -1183,10 +800,7 @@ const AnalyzePage: React.FC = () => {
         progressPercent={animatedProgressPercent}
         result={result}
         error={error}
-        onSubmit={(input: AnalyzeSubmitInput) => {
-          if (input.kind === 'url') setUrl(input.url);
-          handleSubmit(input);
-        }}
+        onSubmit={(input: AnalyzeSubmitInput) => { if (input.kind === 'url') setUrl(input.url); handleSubmit(input); }}
         onReset={handleResetToIdle}
         timelineScanId={result?.timeline_scan_id || progress.requestId}
         timelineEvents={timelineEvents}
@@ -1194,7 +808,7 @@ const AnalyzePage: React.FC = () => {
     );
   }
 
-  // No result yet — show cognition/input view
+  // ── No result → idle input view ─────────────────────────────────────────
   if (!result) {
     return (
       <AnalyzeCognitionView
@@ -1203,10 +817,7 @@ const AnalyzePage: React.FC = () => {
         progressPercent={animatedProgressPercent}
         result={null}
         error={error}
-        onSubmit={(input: AnalyzeSubmitInput) => {
-          if (input.kind === 'url') setUrl(input.url);
-          handleSubmit(input);
-        }}
+        onSubmit={(input: AnalyzeSubmitInput) => { if (input.kind === 'url') setUrl(input.url); handleSubmit(input); }}
         onReset={handleResetToIdle}
         timelineScanId={progress.requestId}
         timelineEvents={timelineEvents}
@@ -1214,26 +825,30 @@ const AnalyzePage: React.FC = () => {
     );
   }
 
-  // ── Post-scan results view ──────────────────────────────────────────
+  // ── Post-scan results view ───────────────────────────────────────────────
   return (
-    <div className="space-y-4 text-white">
-      {/* Top bar: URL + Results|Replay tab switch + actions */}
-      <div className="rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.9)] px-4 py-3 shadow-[0_16px_32px_rgba(0,0,0,0.2)]">
+    <div className="space-y-4 text-[color:var(--text)]">
+
+      {/* ── Top bar: URL + Results|Replay tab switch + actions ── */}
+      <div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] px-4 py-3 shadow-[0_16px_32px_rgba(0,0,0,0.22)]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+          {/* Audited URL */}
           <div className="min-w-0">
-            <p className="text-xs text-white/40 truncate">{result.url}</p>
+            <p className="text-xs text-[color:var(--text-muted)] truncate font-mono">{result.url}</p>
           </div>
 
-          {/* Results | Replay switch */}
-          <div className="flex items-center gap-1 bg-white/5 border border-white/10 rounded-lg p-0.5">
+          {/* Results | Replay tab pill */}
+          <div className="flex items-center gap-1 bg-[color:var(--bg-elevated)] border border-[color:var(--border)] rounded-lg p-0.5">
             <button
               type="button"
               onClick={() => switchToTab('results')}
-              className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+              className={[
+                'px-3 py-1.5 text-xs rounded-md font-medium transition-colors',
                 resultTabView === 'results'
                   ? 'bg-[#c8a96e]/15 border border-[#c8a96e]/30 text-[#f0e4c8]'
-                  : 'text-white/50 hover:text-white/75'
-              }`}
+                  : 'text-[color:var(--text-muted)] hover:text-[color:var(--text-dim)]',
+              ].join(' ')}
             >
               Results
             </button>
@@ -1242,33 +857,32 @@ const AnalyzePage: React.FC = () => {
               onClick={() => switchToTab('replay')}
               disabled={!hasSeenResults}
               title={!hasSeenResults ? 'View results first' : 'Replay scan'}
-              className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+              className={[
+                'px-3 py-1.5 text-xs rounded-md font-medium transition-colors',
                 resultTabView === 'replay'
-                  ? 'bg-white/10 border border-white/20 text-white/80'
+                  ? 'bg-[color:var(--bg-panel)] border border-[color:var(--border-bright)] text-[color:var(--text-dim)]'
                   : !hasSeenResults
-                    ? 'text-white/25 cursor-not-allowed'
-                    : 'text-white/50 hover:text-white/75'
-              }`}
+                    ? 'text-[color:var(--text-muted)] cursor-not-allowed opacity-40'
+                    : 'text-[color:var(--text-muted)] hover:text-[color:var(--text-dim)]',
+              ].join(' ')}
             >
               Replay
             </button>
           </div>
 
+          {/* Actions */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                setUrl(result.url || '');
-                void handleAnalyze(result.url || '');
-              }}
-              className="px-3 py-1.5 text-xs rounded-lg border border-white/15 text-white/60 hover:bg-white/8 hover:text-white/80 transition-colors"
+              onClick={() => { setUrl(result.url || ''); void handleAnalyze(result.url || ''); }}
+              className="px-3 py-1.5 text-xs rounded-lg border border-[color:var(--border)] text-[color:var(--text-dim)] hover:bg-[color:var(--bg-elevated)] hover:text-[color:var(--text)] transition-colors"
             >
               Re-run
             </button>
             <button
               type="button"
               onClick={handleResetToIdle}
-              className="px-3 py-1.5 text-xs rounded-lg border border-white/10 text-white/40 hover:text-white/65 hover:border-white/20 transition-colors"
+              className="px-3 py-1.5 text-xs rounded-lg border border-[color:var(--border)] text-[color:var(--text-muted)] hover:text-[color:var(--text-dim)] hover:border-[color:var(--border-bright)] transition-colors"
             >
               New URL
             </button>
@@ -1276,7 +890,7 @@ const AnalyzePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Tab content */}
+      {/* ── Tab content ── */}
       <AnimatePresence mode="wait">
         {resultTabView === 'replay' && hasSeenResults ? (
           <motion.div
@@ -1292,10 +906,7 @@ const AnalyzePage: React.FC = () => {
               progressPercent={100}
               result={result}
               error={null}
-              onSubmit={(input: AnalyzeSubmitInput) => {
-                if (input.kind === 'url') setUrl(input.url);
-                handleSubmit(input);
-              }}
+              onSubmit={(input: AnalyzeSubmitInput) => { if (input.kind === 'url') setUrl(input.url); handleSubmit(input); }}
               onReset={handleResetToIdle}
               onExitReplay={() => switchToTab('results')}
               timelineScanId={result.timeline_scan_id || progress.requestId}
@@ -1313,10 +924,7 @@ const AnalyzePage: React.FC = () => {
             <ScanResultScreen
               result={result}
               tier={userTier}
-              onRerunAudit={() => {
-                setUrl(result.url || '');
-                void handleAnalyze(result.url || '');
-              }}
+              onRerunAudit={() => { setUrl(result.url || ''); void handleAnalyze(result.url || ''); }}
               auditId={result.audit_id}
               analyzedAt={result.analyzed_at}
             />
@@ -1329,34 +937,72 @@ const AnalyzePage: React.FC = () => {
 
 export default AnalyzePage;
 
-/*
- * ── Legacy render — kept for reference, no longer active ────────────────────
- * The following is the original dashboard-style render that was replaced by
- * AnalyzeCognitionView. It is preserved in this comment block so the logic
- * (FAQ, quick examples, pipeline status) remains accessible if needed.
- */
-function _LegacyRender_UNUSED() {
+// ---------------------------------------------------------------------------
+// Legacy render — kept for reference, no longer active
+// ---------------------------------------------------------------------------
+function _LegacyRender_UNUSED(props: {
+  browsingPromptVisible: boolean;
+  browsingPromptRef: React.RefObject<HTMLDivElement>;
+  setBrowsingPromptVisible: (v: boolean) => void;
+  url: string;
+  setUrl: (v: string) => void;
+  loading: boolean;
+  validationError: string | null;
+  error: string | null;
+  scanLimitReached: boolean;
+  normalizedPreview: string | null;
+  handleAnalyze: () => void;
+  handleKeyPress: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  canAnalyze: boolean;
+  lastAnalyzedUrl: string | null;
+  progress: ProgressState;
+  pipelineStatuses: any;
+  result: AnalysisResponse | null;
+  resultView: 'summary' | 'technical';
+  setResultView: (v: 'summary' | 'technical') => void;
+  demoBaseline: DemoBaselineSnapshot | null;
+  baselineDelta: any;
+  saveCurrentAsDemoBaseline: () => void;
+  clearDemoBaseline: () => void;
+  navigate: (path: string) => void;
+}) {
+  const {
+    browsingPromptVisible, browsingPromptRef, setBrowsingPromptVisible,
+    url, setUrl, loading, validationError, error, scanLimitReached,
+    normalizedPreview, handleAnalyze, handleKeyPress, canAnalyze,
+    lastAnalyzedUrl, progress, pipelineStatuses,
+    result, resultView, setResultView, demoBaseline, baselineDelta,
+    saveCurrentAsDemoBaseline, clearDemoBaseline, navigate,
+  } = props;
+
   return (
-    <div className="space-y-6 text-white">
-      {/* ── Soft browsing prompt (auto-dismiss) ─────────────── */}
+    <div className="space-y-6 text-[color:var(--text)]">
+
+      {/* ── Browsing prompt (auto-dismiss) ── */}
       {browsingPromptVisible && (
         <div
           ref={browsingPromptRef}
-          className="fixed bottom-6 right-6 z-[300] max-w-xs animate-[slideInRight_0.35s_ease-out] rounded-xl border border-cyan-400/20 bg-[#1e2536]/95 px-4 py-3 shadow-xl shadow-black/40 backdrop-blur-sm"
-          style={{ animation: 'slideInRight 0.35s ease-out' }}
+          className={[
+            'fixed bottom-6 right-6 z-[300] max-w-xs',
+            'animate-[slideInRight_0.35s_ease-out]',
+            'rounded-xl border border-[#c8a96e]/20',
+            'bg-[var(--bg-panel)] px-4 py-3',
+            'shadow-xl shadow-black/40 backdrop-blur-sm',
+          ].join(' ')}
         >
           <div className="flex items-start gap-3">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
+            {/* Amber info icon instead of cyan */}
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#c8a96e]" />
             <div className="flex-1">
-              <p className="text-sm font-medium text-white/90">Your audit is running</p>
-              <p className="mt-1 text-xs leading-relaxed text-white/60">
+              <p className="text-sm font-medium text-[color:var(--text)]">Your audit is running</p>
+              <p className="mt-1 text-xs leading-relaxed text-[color:var(--text-muted)]">
                 Feel free to continue browsing — you'll be notified when it's complete.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setBrowsingPromptVisible(false)}
-              className="shrink-0 rounded-md p-1 text-white/40 hover:bg-white/10 hover:text-white/70 transition-colors"
+              className="shrink-0 rounded-md p-1 text-[color:var(--text-muted)] hover:bg-[color:var(--bg-elevated)] hover:text-[color:var(--text-dim)] transition-colors"
               aria-label="Dismiss"
             >
               <X className="h-3.5 w-3.5" />
@@ -1365,15 +1011,14 @@ function _LegacyRender_UNUSED() {
         </div>
       )}
 
-      {/* ── Page heading ─────────────────────────────────────── */}
+      {/* ── Page heading ── */}
       <div>
-        <h1 className="text-xl font-semibold text-white flex items-center gap-2">
-          <AuditEngineIcon className="h-5 w-5 text-orange-400" />
+        <h1 className="text-xl font-semibold text-[color:var(--text)] flex items-center gap-2">
+          <AuditEngineIcon className="h-5 w-5 text-[#c8a96e]" />
           AI Visibility Audit
         </h1>
-        <p className="text-sm text-slate-400 mt-1">
-          Run an evidence-backed audit to uncover visibility blockers, trust gaps, and extraction
-          weaknesses.
+        <p className="text-sm text-[color:var(--text-muted)] mt-1">
+          Run an evidence-backed audit to uncover visibility blockers, trust gaps, and extraction weaknesses.
         </p>
       </div>
 
@@ -1390,19 +1035,24 @@ function _LegacyRender_UNUSED() {
       />
 
       <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-        <section className="rounded-xl border border-white/10 bg-charcoal/80 p-6 shadow-2xl sm:p-8 lg:p-10">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-charcoal-deep px-3 py-1 text-[11px] uppercase tracking-wide text-white/70">
+
+        {/* ── Main hero section ── */}
+        <section className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-6 shadow-2xl sm:p-8 lg:p-10">
+          <div className={[
+            'inline-flex items-center gap-2 rounded-full px-3 py-1',
+            'border border-[#c8a96e]/20 bg-[#c8a96e]/08',
+            'text-[11px] uppercase tracking-wide text-[#f0e4c8]',
+          ].join(' ')}>
             <AuditEngineIcon className="h-3.5 w-3.5" />
             AI Visibility Audit
           </div>
 
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+          <h2 className="mt-4 text-3xl font-bold tracking-tight text-[color:var(--text)] sm:text-4xl lg:text-5xl">
             Analyze your site the way AI systems read it
           </h2>
-          <p className="mt-4 max-w-3xl text-base leading-8 text-white/65">
+          <p className="mt-4 max-w-3xl text-base leading-8 text-[color:var(--text-dim)]">
             Run an evidence-backed audit on any website to uncover visibility blockers, trust gaps,
-            extraction weaknesses, and the fixes most likely to improve AI comprehension and
-            citation readiness.
+            extraction weaknesses, and the fixes most likely to improve AI comprehension and citation readiness.
           </p>
 
           <div className="mt-6 max-w-3xl">
@@ -1414,7 +1064,7 @@ function _LegacyRender_UNUSED() {
             />
           </div>
 
-          <div className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-charcoal-deep">
+          <div className="mt-6 overflow-hidden rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)]">
             <img
               src="/analyze.png"
               alt="AI visibility analyze workflow preview"
@@ -1429,26 +1079,27 @@ function _LegacyRender_UNUSED() {
               return (
                 <div
                   key={item.label}
-                  className="rounded-2xl border border-white/10 bg-charcoal-deep p-4"
+                  className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-4"
                 >
-                  <div className="mb-3 inline-flex rounded-xl border border-white/10 bg-charcoal p-2.5">
-                    <Icon className="h-4 w-4 text-white/75" />
+                  <div className="mb-3 inline-flex rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-2.5">
+                    <Icon className="h-4 w-4 text-[color:var(--text-dim)]" />
                   </div>
-                  <div className="text-sm font-semibold text-white/85">{item.label}</div>
-                  <div className="mt-1 text-xs leading-relaxed text-white/55">{item.detail}</div>
+                  <div className="text-sm font-semibold text-[color:var(--text)]">{item.label}</div>
+                  <div className="mt-1 text-xs leading-relaxed text-[color:var(--text-muted)]">{item.detail}</div>
                 </div>
               );
             })}
           </div>
         </section>
 
-        <aside className="rounded-xl border border-white/10 bg-charcoal/80 p-6 shadow-2xl sm:p-8">
+        {/* ── Sidebar: audit process ── */}
+        <aside className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-6 shadow-2xl sm:p-8">
           <div className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-white/70" />
-            <h2 className="text-sm font-semibold text-white/85">What happens during the audit</h2>
+            <Lock className="h-4 w-4 text-[color:var(--text-muted)]" />
+            <h2 className="text-sm font-semibold text-[color:var(--text-dim)]">What happens during the audit</h2>
           </div>
 
-          <div className="mt-4 mb-5 overflow-hidden rounded-2xl border border-white/10">
+          <div className="mt-4 mb-5 overflow-hidden rounded-2xl border border-[color:var(--border)]">
             <img
               src="/images/structured.jpeg"
               alt="Structured content extraction during audit"
@@ -1458,68 +1109,56 @@ function _LegacyRender_UNUSED() {
           </div>
 
           <div className="mt-5 space-y-3">
-            {[
-              [
-                '1',
-                'Fetch and validate the page',
-                'We normalize the URL and attempt to reach the target safely.',
-              ],
-              [
-                '2',
-                'Extract visible signals',
-                'Headings, structure, trust elements, and content patterns are inspected.',
-              ],
-              [
-                '3',
-                'Score AI visibility',
-                'The page is evaluated for clarity, extraction readiness, and evidence depth.',
-              ],
-              [
-                '4',
-                'Generate actions',
-                'You get concrete recommendations instead of generic SEO filler.',
-              ],
-            ].map(([step, title, detail]) => (
-              <div key={title} className="rounded-2xl border border-white/10 bg-charcoal-deep p-4">
+            {([
+              ['1', 'Fetch and validate the page', 'We normalize the URL and attempt to reach the target safely.'],
+              ['2', 'Extract visible signals', 'Headings, structure, trust elements, and content patterns are inspected.'],
+              ['3', 'Score AI visibility', 'The page is evaluated for clarity, extraction readiness, and evidence depth.'],
+              ['4', 'Generate actions', 'You get concrete recommendations instead of generic SEO filler.'],
+            ] as const).map(([step, title, detail]) => (
+              <div key={title} className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-4">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-charcoal text-xs font-semibold text-white/80">
+                  <div className={[
+                    'flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
+                    'border border-[color:var(--border)] bg-[var(--bg-panel)]',
+                    'text-xs font-semibold text-[color:var(--text-dim)]',
+                  ].join(' ')}>
                     {step}
                   </div>
                   <div>
-                    <div className="text-sm font-medium text-white/85">{title}</div>
-                    <div className="mt-1 text-xs leading-6 text-white/55">{detail}</div>
+                    <div className="text-sm font-medium text-[color:var(--text-dim)]">{title}</div>
+                    <div className="mt-1 text-xs leading-6 text-[color:var(--text-muted)]">{detail}</div>
                   </div>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="mt-5 rounded-2xl border border-white/10 bg-charcoal-deep p-4">
-            <div className="text-xs uppercase tracking-wide text-white/45">Best results</div>
-            <div className="mt-2 text-sm leading-7 text-white/70">
-              Public pages with clear content and reachable markup tend to produce the strongest
-              audits. Very slow sites, blocked pages, or heavy client-side rendering may reduce
-              completeness.
+          <div className="mt-5 rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-4">
+            <div className="text-xs uppercase tracking-wide text-[color:var(--text-muted)]">Best results</div>
+            <div className="mt-2 text-sm leading-7 text-[color:var(--text-muted)]">
+              Public pages with clear content and reachable markup tend to produce the strongest audits. Very slow sites,
+              blocked pages, or heavy client-side rendering may reduce completeness.
             </div>
           </div>
         </aside>
       </div>
 
-      <section className="mt-6 rounded-xl border border-white/10 bg-charcoal/80 p-6 shadow-2xl sm:p-8">
+      {/* ── Input section ── */}
+      <section className="mt-6 rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-6 shadow-2xl sm:p-8">
         <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
+
           <div>
             <div className="flex items-center gap-2">
-              <Globe className="h-4 w-4 text-white/75" />
-              <h2 className="text-lg font-semibold text-white">Start a new audit</h2>
+              <Globe className="h-4 w-4 text-[color:var(--text-muted)]" />
+              <h2 className="text-lg font-semibold text-[color:var(--text)]">Start a new audit</h2>
             </div>
-            <p className="mt-2 text-sm leading-7 text-white/60">
-              Enter a domain or full URL. We’ll normalize it, validate it, and run the audit flow
-              from there.
+            <p className="mt-2 text-sm leading-7 text-[color:var(--text-muted)]">
+              Enter a domain or full URL. We'll normalize it, validate it, and run the audit flow from there.
             </p>
 
             <div className="mt-5 space-y-4">
               <div>
-                <label htmlFor="url-input" className="mb-2 block text-sm font-medium text-white/75">
+                <label htmlFor="url-input" className="mb-2 block text-sm font-medium text-[color:var(--text-dim)]">
                   Website URL
                 </label>
                 <div className="relative">
@@ -1532,7 +1171,14 @@ function _LegacyRender_UNUSED() {
                     enterKeyHint="go"
                     placeholder="example.com or https://example.com"
                     disabled={loading}
-                    className="w-full rounded-2xl border border-white/10 bg-charcoal px-4 py-4 pr-20 text-sm text-white placeholder-white/45 transition-all focus:border-white/15 focus:outline-none focus:ring-2 focus:ring-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+                    className={[
+                      'w-full rounded-2xl border border-[color:var(--border)]',
+                      'bg-[var(--bg-elevated)] px-4 py-4 pr-20',
+                      'text-sm text-[color:var(--text)] placeholder-[color:var(--text-muted)]',
+                      'transition-all outline-none',
+                      'focus:border-[#c8a96e]/40 focus:ring-2 focus:ring-[#c8a96e]/10',
+                      'disabled:cursor-not-allowed disabled:opacity-50',
+                    ].join(' ')}
                   />
                   <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
                     {url && (
@@ -1540,7 +1186,7 @@ function _LegacyRender_UNUSED() {
                         type="button"
                         onClick={() => setUrl('')}
                         disabled={loading}
-                        className="rounded-lg p-1.5 text-white/40 transition hover:bg-white/10 hover:text-white/80 disabled:opacity-40"
+                        className="rounded-lg p-1.5 text-[color:var(--text-muted)] transition hover:bg-[color:var(--bg-panel)] hover:text-[color:var(--text-dim)] disabled:opacity-40"
                         title="Clear"
                         aria-label="Clear URL"
                       >
@@ -1553,12 +1199,10 @@ function _LegacyRender_UNUSED() {
                         try {
                           const text = await navigator.clipboard.readText();
                           if (text?.trim()) setUrl(text.trim());
-                        } catch {
-                          /* clipboard permission denied */
-                        }
+                        } catch { /* clipboard permission denied */ }
                       }}
                       disabled={loading}
-                      className="rounded-lg p-1.5 text-white/40 transition hover:bg-white/10 hover:text-white/80 disabled:opacity-40"
+                      className="rounded-lg p-1.5 text-[color:var(--text-muted)] transition hover:bg-[color:var(--bg-panel)] hover:text-[color:var(--text-dim)] disabled:opacity-40"
                       title="Paste from clipboard"
                       aria-label="Paste from clipboard"
                     >
@@ -1567,27 +1211,36 @@ function _LegacyRender_UNUSED() {
                   </div>
                 </div>
 
+                {/* Normalised URL preview — amber tint */}
                 {normalizedPreview && !validationError && (
-                  <div className="mt-2 inline-flex items-center gap-2 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1 text-[11px] ui-accent-text-soft">
+                  <div className={[
+                    'mt-2 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px]',
+                    'border border-[#c8a96e]/20 bg-[#c8a96e]/08 text-[#f0e4c8]',
+                  ].join(' ')}>
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Normalized: {normalizedPreview}
                   </div>
                 )}
 
+                {/* Validation error — amber tint */}
                 {validationError && (
                   <div
                     role="alert"
-                    className="mt-3 flex items-start gap-2 rounded-xl border ui-accent-border-soft ui-accent-bg-soft px-3 py-2 text-sm ui-accent-text-soft"
+                    className={[
+                      'mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-sm',
+                      'border border-[#c8a96e]/20 bg-[#c8a96e]/08 text-[#f0e4c8]',
+                    ].join(' ')}
                   >
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                     <span>{validationError}</span>
                   </div>
                 )}
 
+                {/* Runtime error — red tint unchanged */}
                 {error && !scanLimitReached && (
                   <div
                     role="alert"
-                    className="mt-3 flex items-start gap-2 rounded-xl border border-red-400/20 bg-red-400/10 px-3 py-2 text-sm text-red-200"
+                    className="mt-3 flex items-start gap-2 rounded-xl border border-[#e05555]/20 bg-[#e05555]/10 px-3 py-2 text-sm text-[#ffc0c0]"
                   >
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                     <span>{error}</span>
@@ -1601,6 +1254,7 @@ function _LegacyRender_UNUSED() {
                 )}
               </div>
 
+              {/* Quick example pills */}
               <div className="flex flex-wrap gap-2">
                 {QUICK_EXAMPLES.map((example) => (
                   <button
@@ -1608,7 +1262,12 @@ function _LegacyRender_UNUSED() {
                     type="button"
                     onClick={() => setUrl(example)}
                     disabled={loading}
-                    className="rounded-full border border-white/10 bg-charcoal-deep px-3 py-1.5 text-xs text-white/75 transition-colors hover:text-white disabled:opacity-50"
+                    className={[
+                      'rounded-full border border-[color:var(--border)]',
+                      'bg-[var(--bg-elevated)] px-3 py-1.5 text-xs',
+                      'text-[color:var(--text-dim)] transition-colors hover:text-[color:var(--text)]',
+                      'disabled:opacity-50',
+                    ].join(' ')}
                   >
                     {example}
                   </button>
@@ -1619,7 +1278,12 @@ function _LegacyRender_UNUSED() {
                     type="button"
                     onClick={() => setUrl(lastAnalyzedUrl)}
                     disabled={loading}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-charcoal-deep px-3 py-1.5 text-xs text-white/75 transition-colors hover:text-white disabled:opacity-50"
+                    className={[
+                      'inline-flex items-center gap-1.5 rounded-full border border-[color:var(--border)]',
+                      'bg-[var(--bg-elevated)] px-3 py-1.5 text-xs',
+                      'text-[color:var(--text-dim)] transition-colors hover:text-[color:var(--text)]',
+                      'disabled:opacity-50',
+                    ].join(' ')}
                   >
                     <RefreshCcw className="h-3.5 w-3.5" />
                     Use last analyzed URL
@@ -1627,28 +1291,35 @@ function _LegacyRender_UNUSED() {
                 )}
               </div>
 
+              {/* CTA row */}
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <button
                   onClick={handleAnalyze}
                   disabled={!canAnalyze}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#c8a96e,#b3ff61)] px-6 py-4 text-sm font-semibold text-[#1a1208] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                  className={[
+                    'inline-flex w-full items-center justify-center gap-2 rounded-2xl',
+                    // Pure amber gradient — no green
+                    'bg-[linear-gradient(135deg,#c8a96e,#d9bc88)]',
+                    'px-6 py-4 text-sm font-semibold text-[#1a1208]',
+                    'transition-all hover:brightness-110',
+                    'disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto',
+                  ].join(' ')}
                 >
                   {loading ? (
-                    <>
-                      <Spinner className="h-5 w-5" />
-                      Analyzing AI citation status…
-                    </>
+                    <><Spinner className="h-5 w-5" />Analyzing AI citation status…</>
                   ) : (
-                    <>
-                      <Zap className="h-4 w-4" />
-                      Check Citation Status
-                    </>
+                    <><Zap className="h-4 w-4" />Check Citation Status</>
                   )}
                 </button>
 
                 <Link
                   to="/guide#audit-criteria&source=analyze-page"
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-charcoal-deep px-5 py-4 text-sm text-white/75 transition-colors hover:text-white"
+                  className={[
+                    'inline-flex items-center justify-center gap-2 rounded-2xl',
+                    'border border-[color:var(--border)] bg-[var(--bg-elevated)]',
+                    'px-5 py-4 text-sm text-[color:var(--text-dim)]',
+                    'transition-colors hover:text-[color:var(--text)]',
+                  ].join(' ')}
                 >
                   View scoring criteria
                   <ArrowRight className="h-4 w-4" />
@@ -1657,78 +1328,86 @@ function _LegacyRender_UNUSED() {
             </div>
           </div>
 
+          {/* ── Right column: progress + pipeline ── */}
           <div className="space-y-4">
-            <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
+
+            {/* Live audit progress card */}
+            <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-5">
               <div className="flex items-center gap-2">
-                <Clock3 className="h-4 w-4 text-white/75" />
-                <h3 className="text-sm font-semibold text-white/85">Live audit progress</h3>
+                <Clock3 className="h-4 w-4 text-[color:var(--text-muted)]" />
+                <h3 className="text-sm font-semibold text-[color:var(--text-dim)]">Live audit progress</h3>
               </div>
 
-              <div className="mt-4 flex items-center justify-between text-sm text-white/75">
+              <div className="mt-4 flex items-center justify-between text-sm text-[color:var(--text-dim)]">
                 <span className="capitalize">{toProgressLabel(progress.step)}</span>
-                <span>{progress.percent}%</span>
+                <span className="font-mono text-xs">{progress.percent}%</span>
               </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-charcoal">
+
+              {/* Progress bar — amber gradient */}
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-panel)]">
                 <div
-                  className={`h-2 transition-all duration-700 ease-out ${getProgressTone(progress.percent) === 'good' ? 'bg-gradient-to-r from-amber-300/80 to-amber-200/60' : 'bg-gradient-to-r from-[#c8a96e]/45 to-[#ffcf70]/22'}`}
+                  className={[
+                    'h-2 transition-all duration-700 ease-out',
+                    getProgressTone(progress.percent) === 'good'
+                      ? 'bg-gradient-to-r from-[#c8a96e]/90 to-[#f0e4c8]/70'
+                      : 'bg-gradient-to-r from-[#c8a96e]/50 to-[#e8b84b]/30',
+                  ].join(' ')}
                   style={{ width: `${progress.percent}%` }}
                 />
               </div>
-              <div className="mt-2 text-xs text-[#f0e4c8]/80">
+
+              <div className="mt-2 text-xs text-[#f0e4c8]/70">
                 {getProgressNarrative(progress.percent)}
               </div>
 
-              <div className="mt-4 rounded-xl border border-white/10 bg-charcoal p-4 text-xs leading-6 text-white/60">
-                {loading ? (
-                  'Resolving the domain \u00b7 extracting evidence \u00b7 scoring trust and citation readiness \u00b7 building the report.'
-                ) : lastAnalyzedUrl ? (
-                  <>
-                    Last audited:{' '}
-                    <span className="text-white/80 font-medium">{lastAnalyzedUrl}</span>. Enter a
-                    URL above to start a new audit.
-                  </>
-                ) : (
-                  'No audits yet. Run your first audit and see what AI cannot verify, what is blocking trust, and what to fix first.'
-                )}
+              <div className="mt-4 rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-xs leading-6 text-[color:var(--text-muted)]">
+                {loading
+                  ? 'Resolving the domain · extracting evidence · scoring trust and citation readiness · building the report.'
+                  : lastAnalyzedUrl
+                    ? <><span>Last audited: </span><span className="text-[color:var(--text-dim)] font-medium">{lastAnalyzedUrl}</span>. Enter a URL above to start a new audit.</>
+                    : 'No audits yet. Run your first audit and see what AI cannot verify, what is blocking trust, and what to fix first.'}
               </div>
 
+              {/* Pipeline step list */}
               {loading && pipelineStatuses && (
                 <div className="mt-4 space-y-1">
-                  {pipelineStatuses.map((step, i) => (
+                  {pipelineStatuses.map((step: any, i: number) => (
                     <div
                       key={step.key}
-                      className={`flex items-center gap-2.5 rounded-lg px-3 py-1.5 transition-all duration-500 ease-out ${
+                      className={[
+                        'flex items-center gap-2.5 rounded-lg px-3 py-1.5 transition-all duration-500 ease-out',
                         step.status === 'active'
-                          ? 'border border-[#c8a96e]/20 bg-charcoal scale-[1.01] shadow-sm shadow-[#c8a96e]/5'
+                          ? 'border border-[#c8a96e]/20 bg-[var(--bg-panel)] scale-[1.01] shadow-sm shadow-[#c8a96e]/5'
                           : step.status === 'completed'
                             ? 'opacity-70'
-                            : 'opacity-30'
-                      }`}
+                            : 'opacity-30',
+                      ].join(' ')}
                       style={{
                         transitionDelay: `${i * 30}ms`,
                         transform: step.status === 'active' ? 'translateX(2px)' : 'translateX(0)',
                       }}
                     >
                       {step.status === 'completed' ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 ui-accent-text-strong transition-transform duration-300" />
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#c8a96e] transition-transform duration-300" />
                       ) : step.status === 'active' ? (
-                        <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-[#c8a96e] shadow-[0_0_6px_rgba(34,255,110,0.35)]" />
+                        <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-[#c8a96e] shadow-[0_0_6px_rgba(200,169,110,0.45)]" />
                       ) : (
-                        <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-white/15" />
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-[color:var(--border-bright)]" />
                       )}
                       <span
-                        className={`text-xs transition-colors duration-300 ${
+                        className={[
+                          'text-xs transition-colors duration-300',
                           step.status === 'active'
-                            ? 'text-white/90 font-medium'
+                            ? 'text-[color:var(--text)] font-medium'
                             : step.status === 'completed'
-                              ? 'text-white/60'
-                              : 'text-white/35'
-                        }`}
+                              ? 'text-[color:var(--text-dim)]'
+                              : 'text-[color:var(--text-muted)]',
+                        ].join(' ')}
                       >
                         {step.label}
                       </span>
                       {step.status === 'active' && (
-                        <span className="ml-auto text-[10px] text-[#c8a96e]/60 animate-pulse">
+                        <span className="ml-auto text-[10px] text-[#c8a96e]/60 animate-pulse font-mono">
                           running
                         </span>
                       )}
@@ -1738,10 +1417,11 @@ function _LegacyRender_UNUSED() {
               )}
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
+            {/* What you'll get */}
+            <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-5">
               <div className="flex items-center gap-2">
-                <Workflow className="h-4 w-4 text-white/75" />
-                <h3 className="text-sm font-semibold text-white/85">What you’ll get</h3>
+                <Workflow className="h-4 w-4 text-[color:var(--text-muted)]" />
+                <h3 className="text-sm font-semibold text-[color:var(--text-dim)]">What you'll get</h3>
               </div>
               <div className="mt-4 space-y-3">
                 {[
@@ -1750,41 +1430,45 @@ function _LegacyRender_UNUSED() {
                   'A stronger view of AI extraction readiness',
                   'A base for Score Fix or implementation work',
                 ].map((item) => (
-                  <div key={item} className="flex items-start gap-2 text-sm text-white/70">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-white/75" />
+                  <div key={item} className="flex items-start gap-2 text-sm text-[color:var(--text-muted)]">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#c8a96e]" />
                     <span>{item}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
+            {/* Tool launchers */}
+            <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-5">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-white/75" />
-                <h3 className="text-sm font-semibold text-white/85">Launch live tooling</h3>
+                <Sparkles className="h-4 w-4 text-[color:var(--text-muted)]" />
+                <h3 className="text-sm font-semibold text-[color:var(--text-dim)]">Launch live tooling</h3>
               </div>
-              <p className="mt-2 text-sm leading-6 text-white/60">
-                These are real working surfaces already wired into the platform. Use them before or
-                after an audit to inspect evidence, execute remediation, and validate site-wide
-                blockers.
+              <p className="mt-2 text-sm leading-6 text-[color:var(--text-muted)]">
+                These are real working surfaces already wired into the platform.
               </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {TOOL_LAUNCHERS.map(({ title, description, to, icon: Icon }) => (
                   <Link
                     key={to}
                     to={to}
-                    className="group rounded-2xl border border-white/10 bg-charcoal p-4 transition-colors hover:border-orange-300/35 hover:bg-charcoal-light"
+                    className={[
+                      'group rounded-2xl border border-[color:var(--border)]',
+                      'bg-[var(--bg-panel)] p-4',
+                      // Amber border on hover
+                      'transition-colors hover:border-[#c8a96e]/30 hover:bg-[var(--bg-elevated)]',
+                    ].join(' ')}
                   >
                     <div className="flex items-start gap-3">
-                      <div className="rounded-xl border border-white/10 bg-charcoal-deep p-2 text-white/80">
+                      <div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-2 text-[color:var(--text-dim)]">
                         <Icon className="h-4 w-4" />
                       </div>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                        <div className="flex items-center gap-2 text-sm font-semibold text-[color:var(--text)]">
                           <span>{title}</span>
-                          <ArrowRight className="h-3.5 w-3.5 text-white/40 transition-transform group-hover:translate-x-0.5 group-hover:text-white/70" />
+                          <ArrowRight className="h-3.5 w-3.5 text-[color:var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[#c8a96e]" />
                         </div>
-                        <p className="mt-1 text-xs leading-6 text-white/55">{description}</p>
+                        <p className="mt-1 text-xs leading-6 text-[color:var(--text-muted)]">{description}</p>
                       </div>
                     </div>
                   </Link>
@@ -1795,12 +1479,18 @@ function _LegacyRender_UNUSED() {
         </div>
       </section>
 
+      {/* ── Post-scan result detail strip ── */}
       {result && (
         <section id="analysis-report" className="mt-8 space-y-4">
-          <div className="rounded-2xl border border-white/10 bg-charcoal/80 p-5 shadow-2xl sm:p-6 space-y-5">
-            {/* Row 1: badge + share strip */}
+          <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-5 shadow-2xl sm:p-6 space-y-5">
+
+            {/* Badge + share strip */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="inline-flex items-center gap-2 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1 text-[11px] uppercase tracking-wide ui-accent-text-soft">
+              <div className={[
+                'inline-flex items-center gap-2 rounded-full px-3 py-1',
+                'border border-[#c8a96e]/20 bg-[#c8a96e]/08',
+                'text-[11px] uppercase tracking-wide text-[#f0e4c8]',
+              ].join(' ')}>
                 <Sparkles className="h-3.5 w-3.5" />
                 Audit Complete
               </div>
@@ -1812,71 +1502,62 @@ function _LegacyRender_UNUSED() {
               />
             </div>
 
-            {/* Row 2: headline + view toggle */}
+            {/* Headline + view toggle */}
             <div>
-              <h2 className="text-2xl font-semibold text-white">
+              <h2 className="text-2xl font-semibold text-[color:var(--text)]">
                 See your visibility. Then fix what AI cannot trust.
               </h2>
-              <p className="mt-2 text-sm leading-7 text-white/60">
+              <p className="mt-2 text-sm leading-7 text-[color:var(--text-muted)]">
                 AI can extract your content, but it does not trust it enough to use it in answers.
               </p>
             </div>
 
+            {/* View switch + quick nav */}
             <div className="flex flex-wrap items-center gap-3">
-              {resultTextSummary && (
-                <div className="inline-flex rounded-2xl border border-white/10 bg-charcoal-deep p-1">
+              <div className="inline-flex rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-1">
+                {(['summary', 'technical'] as const).map((tab) => (
                   <button
+                    key={tab}
                     type="button"
-                    onClick={() => setResultView('summary')}
-                    className={`rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                      resultView === 'summary'
+                    onClick={() => setResultView(tab)}
+                    className={[
+                      'rounded-xl px-3 py-2 text-xs font-semibold transition-colors capitalize',
+                      resultView === tab
                         ? 'bg-[#c8a96e]/15 text-[#f0e4c8]'
-                        : 'text-white/60 hover:text-white'
-                    }`}
+                        : 'text-[color:var(--text-muted)] hover:text-[color:var(--text-dim)]',
+                    ].join(' ')}
                   >
-                    Simple Summary
+                    {tab === 'summary' ? 'Simple Summary' : 'Technical View'}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setResultView('technical')}
-                    className={`rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                      resultView === 'technical'
-                        ? 'bg-[#c8a96e]/15 text-[#f0e4c8]'
-                        : 'text-white/60 hover:text-white'
-                    }`}
-                  >
-                    Technical View
-                  </button>
-                </div>
-              )}
+                ))}
+              </div>
               <div className="flex flex-wrap gap-2">
-                <Link
-                  to="/app/score-fix"
-                  className="rounded-xl border border-white/10 bg-charcoal-deep px-3 py-2 text-xs font-semibold text-white/75 transition-colors hover:text-white"
-                >
-                  Score Fix
-                </Link>
-                <Link
-                  to="/app/reverse-engineer"
-                  className="rounded-xl border border-white/10 bg-charcoal-deep px-3 py-2 text-xs font-semibold text-white/75 transition-colors hover:text-white"
-                >
-                  Reverse Engineer
-                </Link>
-                <Link
-                  to="/pricing?source=analyze-result"
-                  className="rounded-xl border border-white/10 bg-charcoal-deep px-3 py-2 text-xs font-semibold text-white/75 transition-colors hover:text-white"
-                >
-                  Compare Tiers
-                </Link>
+                {[
+                  { label: 'Score Fix', to: '/app/score-fix' },
+                  { label: 'Reverse Engineer', to: '/app/reverse-engineer' },
+                  { label: 'Compare Tiers', to: '/pricing?source=analyze-result' },
+                ].map(({ label, to }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    className={[
+                      'rounded-xl border border-[color:var(--border)] bg-[var(--bg-elevated)]',
+                      'px-3 py-2 text-xs font-semibold',
+                      'text-[color:var(--text-dim)] transition-colors hover:text-[color:var(--text)]',
+                    ].join(' ')}
+                  >
+                    {label}
+                  </Link>
+                ))}
               </div>
             </div>
 
-            {/* Row 3: top blockers + before/after proof (side by side on lg) */}
+            {/* Top blockers + Before/After proof mode */}
             <div className="grid gap-4 lg:grid-cols-2">
               {Array.isArray(result.recommendations) && result.recommendations.length > 0 && (
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-white/50">Top 3 blockers</p>
-                  <ul className="mt-1 list-disc pl-5 text-xs text-white/75 space-y-0.5">
+                  <p className="text-xs uppercase tracking-wide text-[color:var(--text-muted)]">Top 3 blockers</p>
+                  <ul className="mt-1 list-disc pl-5 text-xs text-[color:var(--text-dim)] space-y-0.5">
                     {result.recommendations.slice(0, 3).map((r, index) => (
                       <li key={`${r.id || r.title}-${index}`}>{r.title}</li>
                     ))}
@@ -1884,21 +1565,21 @@ function _LegacyRender_UNUSED() {
                 </div>
               )}
 
-              <div className="rounded-2xl border border-[#c8a96e]/20 bg-[#c8a96e]/10 p-4">
+              {/* Before / After proof panel */}
+              <div className="rounded-2xl border border-[#c8a96e]/20 bg-[#c8a96e]/08 p-4">
                 <div className="text-[11px] uppercase tracking-wide text-[#f0e4c8]">
                   Before / After proof mode
                 </div>
 
                 {!demoBaseline && (
                   <div className="mt-2 space-y-2">
-                    <p className="text-xs text-[#f0e4c8]/80">
-                      Set this audit as your baseline, apply a fix, then rerun the same URL to show
-                      measurable lift.
+                    <p className="text-xs text-[#f0e4c8]/75">
+                      Set this audit as your baseline, apply a fix, then rerun the same URL to show measurable lift.
                     </p>
                     <button
                       type="button"
                       onClick={saveCurrentAsDemoBaseline}
-                      className="rounded-xl border border-[#c8a96e]/35 bg-[#c8a96e]/15 px-3 py-2 text-xs font-semibold text-[#f0e4c8] hover:bg-[#c8a96e]/20 transition-colors"
+                      className="rounded-xl border border-[#c8a96e]/35 bg-[#c8a96e]/15 px-3 py-2 text-xs font-semibold text-[#f0e4c8] hover:bg-[#c8a96e]/22 transition-colors"
                     >
                       Save as baseline (Before)
                     </button>
@@ -1907,22 +1588,21 @@ function _LegacyRender_UNUSED() {
 
                 {demoBaseline && !baselineDelta && (
                   <div className="mt-2 space-y-2">
-                    <p className="text-xs text-[#f0e4c8]/80">
-                      Baseline exists for <span className="font-semibold">{demoBaseline.url}</span>.
-                      Re-audit that same target to unlock delta proof.
+                    <p className="text-xs text-[#f0e4c8]/75">
+                      Baseline exists for <span className="font-semibold">{demoBaseline.url}</span>. Re-audit that same target to unlock delta proof.
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
                         onClick={saveCurrentAsDemoBaseline}
-                        className="rounded-xl border border-[#c8a96e]/35 bg-[#c8a96e]/15 px-3 py-2 text-xs font-semibold text-[#f0e4c8] hover:bg-[#c8a96e]/20 transition-colors"
+                        className="rounded-xl border border-[#c8a96e]/35 bg-[#c8a96e]/15 px-3 py-2 text-xs font-semibold text-[#f0e4c8] hover:bg-[#c8a96e]/22 transition-colors"
                       >
                         Replace baseline
                       </button>
                       <button
                         type="button"
                         onClick={clearDemoBaseline}
-                        className="rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white/85 hover:bg-white/15 transition-colors"
+                        className="rounded-xl border border-[color:var(--border-bright)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[color:var(--text-dim)] hover:bg-[var(--bg-panel)] transition-colors"
                       >
                         Clear
                       </button>
@@ -1933,38 +1613,27 @@ function _LegacyRender_UNUSED() {
                 {baselineDelta && (
                   <div className="mt-2 space-y-2">
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="rounded-lg border border-white/10 bg-black/20 p-2">
-                        <div className="text-white/60">Before</div>
-                        <div className="text-lg font-bold text-white">
-                          {demoBaseline.visibility_score}
-                        </div>
+                      <div className="rounded-lg border border-[color:var(--border)] bg-[var(--bg-panel)] p-2">
+                        <div className="text-[color:var(--text-muted)]">Before</div>
+                        <div className="text-lg font-bold text-[color:var(--text)]">{demoBaseline.visibility_score}</div>
                       </div>
-                      <div className="rounded-lg border border-white/10 bg-black/20 p-2">
-                        <div className="text-white/60">After</div>
-                        <div className="text-lg font-bold text-white">
-                          {result.visibility_score}
-                        </div>
+                      <div className="rounded-lg border border-[color:var(--border)] bg-[var(--bg-panel)] p-2">
+                        <div className="text-[color:var(--text-muted)]">After</div>
+                        <div className="text-lg font-bold text-[color:var(--text)]">{result.visibility_score}</div>
                       </div>
                     </div>
 
-                    <div
-                      className={`text-xs font-semibold ${baselineDelta.scoreDelta >= 0 ? 'ui-accent-text-soft' : 'text-rose-200'}`}
-                    >
-                      Score delta: {baselineDelta.scoreDelta >= 0 ? '+' : ''}
-                      {baselineDelta.scoreDelta.toFixed(1)} points
+                    <div className={`text-xs font-semibold ${baselineDelta.scoreDelta >= 0 ? 'text-[#f0e4c8]' : 'text-[#ffc0c0]'}`}>
+                      Score delta: {baselineDelta.scoreDelta >= 0 ? '+' : ''}{baselineDelta.scoreDelta.toFixed(1)} points
                     </div>
 
                     {baselineDelta.categoryDeltas.length > 0 && (
                       <div className="space-y-1">
-                        {baselineDelta.categoryDeltas.map((row) => (
-                          <div
-                            key={row.label}
-                            className="flex items-center justify-between text-xs text-[#f0e4c8]/85"
-                          >
+                        {baselineDelta.categoryDeltas.map((row: any) => (
+                          <div key={row.label} className="flex items-center justify-between text-xs text-[#f0e4c8]/85">
                             <span className="truncate pr-3">{row.label}</span>
-                            <span className={row.delta >= 0 ? 'ui-accent-text-soft' : 'text-rose-200'}>
-                              {row.delta >= 0 ? '+' : ''}
-                              {row.delta.toFixed(1)}
+                            <span className={row.delta >= 0 ? 'text-[#f0e4c8]' : 'text-[#ffc0c0]'}>
+                              {row.delta >= 0 ? '+' : ''}{row.delta.toFixed(1)}
                             </span>
                           </div>
                         ))}
@@ -1975,14 +1644,14 @@ function _LegacyRender_UNUSED() {
                       <button
                         type="button"
                         onClick={saveCurrentAsDemoBaseline}
-                        className="rounded-xl border border-[#c8a96e]/35 bg-[#c8a96e]/15 px-3 py-2 text-xs font-semibold text-[#f0e4c8] hover:bg-[#c8a96e]/20 transition-colors"
+                        className="rounded-xl border border-[#c8a96e]/35 bg-[#c8a96e]/15 px-3 py-2 text-xs font-semibold text-[#f0e4c8] hover:bg-[#c8a96e]/22 transition-colors"
                       >
                         Promote current as new baseline
                       </button>
                       <button
                         type="button"
                         onClick={clearDemoBaseline}
-                        className="rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white/85 hover:bg-white/15 transition-colors"
+                        className="rounded-xl border border-[color:var(--border-bright)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[color:var(--text-dim)] hover:bg-[var(--bg-panel)] transition-colors"
                       >
                         Clear
                       </button>
@@ -1992,52 +1661,37 @@ function _LegacyRender_UNUSED() {
               </div>
             </div>
           </div>
-
-          {resultTextSummary && resultView === 'summary' ? (
-            <TextSummaryView
-              summary={resultTextSummary}
-              score={result.visibility_score}
-              url={result.url}
-              tier={(user?.tier as any) || 'observer'}
-              onSwitchTechnical={() => setResultView('technical')}
-              onUpgrade={() => navigate('/pricing?source=analyze-summary')}
-            />
-          ) : (
-            <ComprehensiveAnalysis result={result} tier={(user?.tier as any) || 'observer'} />
-          )}
         </section>
       )}
 
+      {/* ── Loading skeleton ── */}
       {loading && !result && (
         <section className="mt-8 space-y-4" aria-live="polite" aria-busy="true">
-          <div className="animate-pulse rounded-2xl border border-white/10 bg-charcoal/80 p-5 shadow-2xl sm:p-6">
-            <div className="h-4 w-40 rounded bg-white/10" />
-            <div className="mt-3 h-8 w-2/3 rounded bg-white/10" />
-            <div className="mt-2 h-4 w-1/2 rounded bg-white/10" />
+          <div className="animate-pulse rounded-2xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-5 shadow-2xl sm:p-6">
+            <div className="h-4 w-40 rounded bg-[color:var(--border-bright)]" />
+            <div className="mt-3 h-8 w-2/3 rounded bg-[color:var(--border-bright)]" />
+            <div className="mt-2 h-4 w-1/2 rounded bg-[color:var(--border-bright)]" />
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              <div className="h-16 rounded-2xl bg-white/10" />
-              <div className="h-16 rounded-2xl bg-white/10" />
-              <div className="h-16 rounded-2xl bg-white/10" />
+              <div className="h-16 rounded-2xl bg-[color:var(--border-bright)]" />
+              <div className="h-16 rounded-2xl bg-[color:var(--border-bright)]" />
+              <div className="h-16 rounded-2xl bg-[color:var(--border-bright)]" />
             </div>
           </div>
-          <div className="animate-pulse rounded-2xl border border-white/10 bg-charcoal/80 p-5 shadow-2xl sm:p-6">
-            <div className="h-5 w-56 rounded bg-white/10" />
+          <div className="animate-pulse rounded-2xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-5 shadow-2xl sm:p-6">
+            <div className="h-5 w-56 rounded bg-[color:var(--border-bright)]" />
             <div className="mt-4 grid gap-3 md:grid-cols-2">
-              <div className="h-24 rounded-xl bg-white/10" />
-              <div className="h-24 rounded-xl bg-white/10" />
-              <div className="h-24 rounded-xl bg-white/10" />
-              <div className="h-24 rounded-xl bg-white/10" />
+              <div className="h-24 rounded-xl bg-[color:var(--border-bright)]" />
+              <div className="h-24 rounded-xl bg-[color:var(--border-bright)]" />
+              <div className="h-24 rounded-xl bg-[color:var(--border-bright)]" />
+              <div className="h-24 rounded-xl bg-[color:var(--border-bright)]" />
             </div>
           </div>
         </section>
       )}
 
+      {/* ── FAQ (idle state only) ── */}
       {!result && !loading && (
-        <PageQASection
-          items={ANALYZE_FAQ}
-          heading="Understanding AI visibility audits"
-          className="mt-6"
-        />
+        <PageQASection items={ANALYZE_FAQ} heading="Understanding AI visibility audits" className="mt-6" />
       )}
     </div>
   );

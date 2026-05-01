@@ -1897,7 +1897,7 @@ export async function runMigrations(): Promise<void> {
               END LOOP;
             END
             $$`,
-          ];
+            ];
           // ── Patch version gate: skip 400+ serial round-trips if hash matches ──
           await ensurePatchVersionTable(client);
           const patchHash = computePatchHash(patchStatements);

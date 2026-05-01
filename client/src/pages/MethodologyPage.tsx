@@ -32,7 +32,7 @@ const BRAG_PROTOCOL_LABEL = `${BRAG_TRAIL_LABEL} protocol`;
 const dimensions = [
   {
     name: 'Content Depth & Quality',
-    weight: '20 %',
+    weight: '25 %',
     icon: Layers,
     signals:
       'Word count, topical coverage breadth, factual claim density, evidence presence, explanatory depth, and originality of claims. AI models compress pages into latent representations — a page with shallow content produces a weak, easily overridden representation.',
@@ -41,12 +41,12 @@ const dimensions = [
   },
   {
     name: 'Schema & Structured Data',
-    weight: '20 %',
+    weight: '22 %',
     icon: FileCode2,
     signals:
       'JSON-LD presence, type appropriateness (Organization, Article, FAQ, Product, HowTo), relationship completeness, entity references, and schema validity. AiVIS.biz evaluates over 18 schema.org types.',
     whyItMatters:
-      'Structured data is the only machine-readable declaration of what a page is, who published it, and when. Without JSON-LD, AI models must infer entity identity from context — and they frequently infer incorrectly.',
+      'Structured data is the only machine-readable declaration of what a page is, who published it, and when. Without JSON-LD, AI models must infer entity identity from context — and they frequently infer incorrectly. Hard-blocker: zero schema coverage caps the composite score at 52 regardless of all other signals.',
   },
   {
     name: 'AI Readability & Citability',
@@ -59,7 +59,7 @@ const dimensions = [
   },
   {
     name: 'Technical SEO',
-    weight: '15 %',
+    weight: '8 %',
     icon: ShieldCheck,
     signals:
       'Robots.txt crawler access (GPTBot, ClaudeBot, PerplexityBot, Googlebot, Applebot-Extended), sitemap presence, canonical correctness, HTTPS enforcement, and crawl governance files including llms.txt.',
@@ -68,7 +68,7 @@ const dimensions = [
   },
   {
     name: 'Meta Tags & Open Graph',
-    weight: '13 %',
+    weight: '15 %',
     icon: BarChart3,
     signals:
       'Title specificity, meta description quality, Open Graph completeness, canonical URL consistency, hreflang presence, and image metadata.',
@@ -77,7 +77,7 @@ const dimensions = [
   },
   {
     name: 'Heading Structure & H1',
-    weight: '12 %',
+    weight: '10 %',
     icon: AlertTriangle,
     signals:
       'Single H1 presence, title-H1 alignment, heading hierarchy logic, section density, specificity of sub-headings, and question-oriented structure.',
@@ -90,39 +90,39 @@ const dimensions = [
 
 const scoreBands = [
   {
-    badge: 'A — Excellent',
-    range: '80 – 100',
+    badge: 'A — Elite',
+    range: '85 – 100',
     tone: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/20',
     description:
-      'Consistently citable, structurally strong, and accurately extractable across major AI answer engines. Content at this level is routinely used as a primary source.',
+      'Consistently cited across answer engines. Strong entity clarity, complete schema, and extractable answer blocks. Competes on high-intent and contested queries.',
   },
   {
-    badge: 'B — Good',
-    range: '60 – 79',
+    badge: 'B — Ready',
+    range: '70 – 84',
     tone: 'bg-green-500/15 text-green-300 border-green-400/20',
     description:
-      'Generally citation-ready with a small number of structural or trust gaps. Typically fixable with targeted schema, heading, or metadata improvements.',
+      'Citation-ready for most queries. Minor gaps in schema relationships or content depth. Competes well on mid-tier and informational queries.',
   },
   {
-    badge: 'C — Fair',
-    range: '40 – 59',
+    badge: 'C — Partial',
+    range: '50 – 69',
     tone: 'bg-amber-500/15 text-amber-300 border-amber-400/20',
     description:
-      'Parseable but frequently deprioritized by AI models against structurally stronger competitors. Extraction errors and entity confusion are common.',
+      'Parseable but deprioritized. Cited only on low-competition queries or when all competing pages are weaker. Structural fixes are needed before content improvements matter.',
   },
   {
-    badge: 'D — Poor',
-    range: '20 – 39',
+    badge: 'D — Blocked',
+    range: '30 – 49',
     tone: 'bg-orange-500/15 text-orange-300 border-orange-400/20',
     description:
-      'Significant structural barriers reduce AI trust and extraction quality. Most findings at this level are high-confidence, high-impact issues.',
+      'Structural barriers present. Answer engines can technically reach the page but extraction confidence is low. Citation is unreliable even when the page is the best source available.',
   },
   {
-    badge: 'F — Critical',
-    range: '0 – 19',
+    badge: 'F — Invisible',
+    range: '0 – 29',
     tone: 'bg-red-500/15 text-red-300 border-red-400/20',
     description:
-      'The page is not practically citable in its current state. AI models either cannot access the content or cannot reliably extract any usable claims.',
+      'Critical failures across multiple dimensions. Not practically citable in current state. Requires foundational remediation before any citation optimization is meaningful.',
   },
 ] as const;
 
@@ -636,18 +636,12 @@ export default function MethodologyPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300/70 mb-3">
             {copy.whatMeasures}
           </p>
-          <p className="text-base leading-7 text-white/88 font-medium">
-            {copy.introDefinition}
-          </p>
+          <p className="text-base leading-7 text-white/88 font-medium">{copy.introDefinition}</p>
         </div>
 
         <div className="space-y-4">
-          <p className="text-base leading-7 text-white/64">
-            {copy.introP1}
-          </p>
-          <p className="text-base leading-7 text-white/64">
-            {copy.introP2}
-          </p>
+          <p className="text-base leading-7 text-white/64">{copy.introP1}</p>
+          <p className="text-base leading-7 text-white/64">{copy.introP2}</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

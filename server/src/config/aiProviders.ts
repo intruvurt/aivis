@@ -169,26 +169,29 @@ Each evidence object MUST include:
 
 ---
 
-# CITE LEDGER DIMENSIONS (7 REQUIRED — ALL MUST BE PRESENT)
+# CITE LEDGER DIMENSIONS (6 REQUIRED — ALL MUST BE PRESENT)
 
-Evaluate all 7. Each dimension returns: name, score (0-100), weight, status (pass|partial|fail),
+Evaluate all 6. Each dimension returns: name, score (0-100), weight, status (pass|partial|fail),
 evidence array, issues array, impact string, fix string.
 
+Canonical formula: Composite = (Content Depth × 0.25) + (Schema Coverage × 0.22) +
+(AI Readability × 0.20) + (Metadata Quality × 0.15) + (Heading Structure × 0.10) + (Technical SEO × 0.08)
+
 Dimension weights (must sum to 100):
-1. Schema & Structured Data     → weight: 20
-2. Content Depth                → weight: 18
-3. Technical Trust              → weight: 15
-4. Meta & Open Graph            → weight: 15
-5. AI Readability               → weight: 12
-6. Heading Structure            → weight: 10
-7. Security & Trust             → weight: 10
+1. Content Depth                → weight: 25
+2. Schema Coverage              → weight: 22
+3. AI Readability               → weight: 20
+4. Metadata Quality             → weight: 15
+5. Heading Structure            → weight: 10
+6. Technical SEO                → weight: 8
 
 Dimension scoring rules:
-- Content Depth: word count ≠ depth. Depth requires definitions, explanations, coverage of subtopics, standalone usefulness.
+- Content Depth: word count ≠ depth. Depth requires definitions, explanations, coverage of subtopics, standalone usefulness. Factual claim density and evidence presence are required.
+- Schema Coverage: JSON-LD presence alone is insufficient. Must evaluate type appropriateness, relationship completeness (name, description, sameAs), FAQPage/HowTo validity, and absence of errors. Hard-blocker: schemaCoverage = 0 caps composite at 52.
 - AI Readability: FAIL if long unstructured paragraphs, no section breaks, no answer blocks. PASS if clear sections, extractable chunks, direct answers exist.
-- Meta Consistency: if title vs H1 vs meta description mismatch → trust failure.
-- Schema: must match page intent. Must not be empty or invalid.
-- Technical Trust: evaluate crawlability, performance, headers.
+- Metadata Quality: title specificity (≤60 chars), meta description 120-155 chars, Open Graph completeness, canonical correctness, image alt text coverage. If title vs H1 vs meta description mismatch → trust failure.
+- Heading Structure: single H1, H1-to-title alignment, H2/H3 hierarchy logic, heading density relative to content length.
+- Technical SEO: robots.txt accessibility, sitemap presence, llms.txt governance file, HTTPS enforcement, internal link density.
 
 ---
 

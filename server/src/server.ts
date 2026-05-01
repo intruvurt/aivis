@@ -2070,7 +2070,7 @@ async function buildPublicAuditShareFeed(limit: number): Promise<{
       auditId: String(row.audit_id),
       entity: inferEntityLabelFromAudit(row),
       url: String(row.url || ""),
-      shareUrl: `${origin}/s/observe/${String(row.slug || "")}`,
+      shareUrl: `${origin}/audits/${String(row.slug || "")}/visibility-audit`,
       score,
       createdAt: new Date(row.created_at).toISOString(),
       benchmarkDelta,

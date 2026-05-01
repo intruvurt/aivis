@@ -141,6 +141,88 @@ function domainLabel(url: string): string {
   }
 }
 
+function getCurrentQuarterSlug(date = new Date()): string {
+  const quarter = Math.floor(date.getMonth() / 3) + 1;
+  return `q${quarter}-${date.getFullYear()}`;
+}
+
+function extractShareSlugFromPath(pathOrUrl: string): string {
+  if (!pathOrUrl) return '';
+  const value = String(pathOrUrl).trim();
+  if (!value) return '';
+
+  const parsePath = (pathname: string): string => {
+    const parts = pathname.split('/').filter(Boolean);
+    if (parts.length === 0) return '';
+    if (parts[0] === 'audits') return parts[1] || '';
+    if (parts[0] === 's' && parts[1] === 'observe') return parts[2] || '';
+    return parts[parts.length - 1] || '';
+  };
+
+  try {
+    if (/^https?:\/\//i.test(value)) {
+      return parsePath(new URL(value).pathname);
+    }
+    return parsePath(value.startsWith('/') ? value : `/${value}`);
+  } catch {
+    return '';
+  }
+}
+
+function buildVanityShareUrl(origin: string, slug: string, track: string, period?: string): string {
+  const safeOrigin = origin.replace(/\/$/, '');
+  const safeSlug = encodeURIComponent(slug);
+  const safeTrack = encodeURIComponent(track);
+  const safePeriod = encodeURIComponent(period || getCurrentQuarterSlug());
+  return `${safeOrigin}/audits/${safeSlug}/${safeTrack}/${safePeriod}`;
+}
+
+function buildShareTemplatePack(args: {
+  brandName: string;
+  linkBase: string;
+  period: string;
+}): string {
+  const { brandName, linkBase, period } = args;
+  const visibilityAuditUrl = buildVanityShareUrl(linkBase, brandName, 'visibility-audit', period);
+  const fixpackUrl = buildVanityShareUrl(linkBase, brandName, 'fixpack-structural-cleanup', period);
+  const driftAlertUrl = buildVanityShareUrl(linkBase, brandName, 'drift-alert', period);
+  const integrityUrl = buildVanityShareUrl(linkBase, brandName, 'brand-integrity', period);
+  const readinessUrl = buildVanityShareUrl(linkBase, brandName, 'brand-readiness', period);
+
+  return [
+    'LinkedIn/X (Proof-of-Work):',
+    `Just ran a forensic AI visibility audit for ${brandName}.`,
+    'Most audits tell you how you rank. Our engine tells you how AI models actually understand your brand.',
+    'Found entity drift impacting citation rates. Full audit, evidence ledger, and active fixpack below:',
+    visibilityAuditUrl,
+    '#AEO #AISearch #VisibilityEngineering',
+    '',
+    'Slack/Discord (Technical Insight):',
+    `Team update for ${brandName}: forensic scan complete.`,
+    'Mapped structural bottlenecks blocking citation rates in Perplexity/ChatGPT.',
+    'BRAG identifiers + JSON-LD remediation path:',
+    fixpackUrl,
+    '',
+    'SMS (Urgency Check-in):',
+    `Just audited ${brandName} for AI citation readiness.`,
+    'Found entity-mapping gaps impacting visibility. Evidence + fix path:',
+    driftAlertUrl,
+    '',
+    'LinkedIn/Social (Brand Integrity, non-technical):',
+    `AI Reputation Scan complete for ${brandName}.`,
+    'We audited how AI synthesizes and trusts your brand representation, then mapped correction paths.',
+    'Live evidence:',
+    integrityUrl,
+    '#BrandReputation #AI #DigitalStrategy #AiVIS',
+    '',
+    'Client Update (non-technical):',
+    `Hi team — we completed a representation check for ${brandName} across ChatGPT/Perplexity.`,
+    'Core identity is strong, and we identified a clear brand correction path where model output was vague.',
+    'Clean report + correction path:',
+    readinessUrl,
+  ].join('\n');
+}
+
 export default function Dashboard() {
   const [audits, setAudits] = useState<AuditRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -264,11 +346,79 @@ export default function Dashboard() {
   }, [primaryAudit]);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [templateCopiedId, setTemplateCopiedId] = useState<string | null>(null);
   const [tab, setTab] = useState<'overview' | 'activity'>('overview');
   const scrollRef = useScrollReveal<HTMLDivElement>();
   const animatedScore = useCountUp(primaryAudit?.overallScore ?? 0, 850);
 
   const recentScans = useMemo(() => sortedAudits.slice(0, 8), [sortedAudits]);
+
+  const createPublicShareLink = async (
+    audit: AuditRecord
+  ): Promise<{ shareUrl: string; slug: string } | null> => {
+    const auditId = String(audit._id || audit.id || '').trim();
+    const targetUrl = String(audit.url || '').trim();
+    if (!auditId || !targetUrl) return null;
+
+    const response = await apiFetch('/api/audits/share-link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: targetUrl,
+        analyzedAt: audit.createdAt || audit.created_at,
+        auditId,
+      }),
+    });
+
+    if (!response.ok) return null;
+    const payload = await response.json().catch(() => null);
+    const raw = String(payload?.share_path || payload?.public_url || '').trim();
+    if (!raw) return null;
+
+    const origin = window.location.origin.replace(/\/$/, '');
+    const shareUrl = /^https?:\/\//i.test(raw)
+      ? raw
+      : `${origin}${raw.startsWith('/') ? raw : `/${raw}`}`;
+    const slug = extractShareSlugFromPath(shareUrl);
+    return { shareUrl, slug };
+  };
+
+  const copyAuditShareLink = async (audit: AuditRecord) => {
+    const id = String(audit._id || audit.id || '');
+    if (!id) return;
+    try {
+      const data = await createPublicShareLink(audit);
+      if (!data?.slug) throw new Error('share-link-missing');
+      const prettyUrl = buildVanityShareUrl(window.location.origin, data.slug, 'visibility-audit');
+      await navigator.clipboard.writeText(prettyUrl);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1500);
+      toast.success('Branded share URL copied');
+    } catch {
+      toast.error('Could not generate share URL');
+    }
+  };
+
+  const copyAuditShareTemplates = async (audit: AuditRecord) => {
+    const id = String(audit._id || audit.id || '');
+    if (!id) return;
+    try {
+      const data = await createPublicShareLink(audit);
+      if (!data?.slug) throw new Error('share-template-missing');
+      const host = domainLabel(String(audit.url || '')).split('.')[0] || 'brand-name';
+      const pack = buildShareTemplatePack({
+        brandName: data.slug || host,
+        linkBase: window.location.origin,
+        period: getCurrentQuarterSlug(),
+      });
+      await navigator.clipboard.writeText(pack);
+      setTemplateCopiedId(id);
+      setTimeout(() => setTemplateCopiedId((prev) => (prev === id ? null : prev)), 1800);
+      toast.success('Share template pack copied');
+    } catch {
+      toast.error('Could not generate share template pack');
+    }
+  };
 
   return (
     <AppPageFrame
@@ -467,7 +617,6 @@ export default function Dashboard() {
                 const id = audit._id || audit.id || '';
                 const color = audit.url ? domainColor(audit.url) : DOMAIN_COLORS[0];
                 const host = audit.url ? domainLabel(audit.url) : '-';
-                const reportUrl = id ? `${window.location.origin}/audits/${id}` : '';
                 const score = audit.overallScore;
 
                 return (
@@ -502,24 +651,32 @@ export default function Dashboard() {
                     )}
 
                     {/* copy link */}
-                    {reportUrl && (
+                    {id && (
                       <button
                         type="button"
-                        onClick={() => {
-                          navigator.clipboard.writeText(reportUrl);
-                          setCopiedId(id);
-                          setTimeout(
-                            () => setCopiedId((prev) => (prev === id ? null : prev)),
-                            1500
-                          );
-                        }}
+                        onClick={() => void copyAuditShareLink(audit)}
                         className="shrink-0 rounded-lg p-1.5 text-white/40 transition hover:bg-white/8 hover:text-white/70"
-                        title="Copy report link"
+                        title="Copy branded share URL"
                       >
                         {copiedId === id ? (
                           <Check className="h-3.5 w-3.5 ui-accent-text-strong" />
                         ) : (
                           <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    )}
+
+                    {id && (
+                      <button
+                        type="button"
+                        onClick={() => void copyAuditShareTemplates(audit)}
+                        className="shrink-0 rounded-lg p-1.5 text-white/40 transition hover:bg-white/8 hover:text-white/70"
+                        title="Copy social/text/client share templates"
+                      >
+                        {templateCopiedId === id ? (
+                          <Check className="h-3.5 w-3.5 ui-accent-text-strong" />
+                        ) : (
+                          <ClipboardList className="h-3.5 w-3.5" />
                         )}
                       </button>
                     )}

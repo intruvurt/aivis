@@ -1504,6 +1504,9 @@ const Landing = () => {
                             left: '50%',
                             transform: 'translateX(-50%)',
                             whiteSpace: 'nowrap',
+                            background:
+                              'color-mix(in srgb, var(--accent-primary) 14%, var(--bg-surface))',
+                            zIndex: 1,
                           }}
                         >
                           Most teams start here

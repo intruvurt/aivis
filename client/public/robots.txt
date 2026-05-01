@@ -93,6 +93,7 @@ Allow: /keywords
 Allow: /landing
 Allow: /language-checker
 Allow: /methodology
+Allow: /white-paper
 Allow: /methodology/brag-evidence-trails
 Allow: /methodology/cite-ledger
 Allow: /methodology/entity-resolution-model

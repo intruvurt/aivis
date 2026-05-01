@@ -65,6 +65,40 @@ export default function Footer() {
                 <Globe className="h-3.5 w-3.5" />
                 aivis.biz
               </a>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <a
+                  href="https://orcid.org/0009-0008-3844-4738"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-[color:var(--border)] px-2.5 py-1 transition-colors hover:border-[#22ff6e]/40 hover:text-[#22ff6e]"
+                >
+                  ORCID
+                </a>
+                <a
+                  href="https://open.substack.com/pub/dobleduche/p/google-doesnt-trust-you-yet-the-eeat?r=iut19&utm_campaign=post-expanded-share&utm_medium=web"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-[color:var(--border)] px-2.5 py-1 transition-colors hover:border-[#22ff6e]/40 hover:text-[#22ff6e]"
+                >
+                  EEAT article
+                </a>
+                <a
+                  href="https://github.com/intruvurt"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-[color:var(--border)] px-2.5 py-1 transition-colors hover:border-[#22ff6e]/40 hover:text-[#22ff6e]"
+                >
+                  GitHub
+                </a>
+                <a
+                  href="https://www.producthunt.com/@intruvurt"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-[color:var(--border)] px-2.5 py-1 transition-colors hover:border-[#22ff6e]/40 hover:text-[#22ff6e]"
+                >
+                  ProductHunt
+                </a>
+              </div>
             </div>
           </div>
 

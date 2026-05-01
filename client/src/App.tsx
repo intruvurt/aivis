@@ -70,6 +70,7 @@ const DomainRatingPage = React.lazy(() => import('./pages/DomainRatingPage'));
 const ComparisonPage = React.lazy(() => import('./pages/ComparisonPage'));
 const PlatformWorkflowPage = React.lazy(() => import('./pages/PlatformWorkflowPage'));
 const MethodologyPage = React.lazy(() => import('./pages/MethodologyPage'));
+const WhitePaperPage = React.lazy(() => import('./pages/WhitePaperPage'));
 const IntegrationsHubPage = React.lazy(() => import('./pages/IntegrationsHubPage'));
 const McpConsolePage = React.lazy(() => import('./pages/McpConsolePage'));
 const GscConsolePage = React.lazy(() => import('./pages/GscConsolePage'));
@@ -287,6 +288,7 @@ export default function App() {
             <Route path="/disclosures" element={<DisclosuresPage />} />
             <Route path="/methodology" element={<MethodologyPage />} />
             <Route path="/audit-methodology" element={<Navigate to="/methodology" replace />} />
+            <Route path="/white-paper" element={<WhitePaperPage />} />
             <Route path="/reset-auth" element={<ResetAuth />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/verify-license" element={<VerifyLicensePage />} />

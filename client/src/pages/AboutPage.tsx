@@ -149,6 +149,7 @@ const ABOUT_STRUCTURED_DATA = [
     ],
     sameAs: [
       'https://linkedin.com/in/web4aidev',
+      'https://orcid.org/0009-0008-3844-4738',
       'https://twitter.com/intruvurt',
       'https://www.reddit.com/user/intruvurt',
       'https://bluesky.com/intruvurt',
@@ -161,6 +162,9 @@ const ABOUT_STRUCTURED_DATA = [
       'https://dobleduche.substack.com',
       'https://dev.to/aivisbiz',
       'https://github.com/dobleduche/brag',
+      'https://github.com/intruvurt',
+      'https://www.producthunt.com/@intruvurt',
+      'https://zenodo.org/me/requests/4060da09-2071-4e66-af0a-c9b7a242c139',
     ],
   }),
   buildWebPageSchema({
@@ -424,7 +428,18 @@ export default function AboutPage() {
                 <div className="flex flex-wrap gap-2 text-xs mb-3">
                   {[
                     { label: 'LinkedIn', href: 'https://linkedin.com/in/web4aidev' },
+                    { label: 'ORCID', href: 'https://orcid.org/0009-0008-3844-4738' },
+                    { label: 'GitHub', href: 'https://github.com/intruvurt' },
+                    { label: 'ProductHunt', href: 'https://www.producthunt.com/@intruvurt' },
+                    {
+                      label: 'Zenodo (in review)',
+                      href: 'https://zenodo.org/me/requests/4060da09-2071-4e66-af0a-c9b7a242c139#commentevent-bda796f2-0412-4307-9571-96ee7b39b200',
+                    },
                     { label: 'Substack', href: 'https://substack.com/@dobleduche/posts' },
+                    {
+                      label: 'EEAT article',
+                      href: 'https://open.substack.com/pub/dobleduche/p/google-doesnt-trust-you-yet-the-eeat?r=iut19&utm_campaign=post-expanded-share&utm_medium=web',
+                    },
                     { label: 'X', href: 'https://twitter.com/intruvurt' },
                     { label: 'Bluesky', href: 'https://bluesky.com/intruvurt' },
                     { label: 'Medium', href: 'https://medium.com/@dobleduche' },

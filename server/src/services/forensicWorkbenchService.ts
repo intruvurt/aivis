@@ -304,11 +304,15 @@ async function buildConsensusFixpack(userId: string): Promise<ConsensusFixItem[]
     // fall through to templates
   }
 
-  const items = Array.from(aggregated.values())
-    .map((item) => ({
+  const items: ConsensusFixItem[] = Array.from(aggregated.values())
+    .map((item): ConsensusFixItem => ({
       ...item,
       consensus_level:
-        item.agreement_count >= 3 ? 'high' : item.agreement_count === 2 ? 'medium' : 'emerging',
+        item.agreement_count >= 3
+          ? 'high'
+          : item.agreement_count === 2
+            ? 'medium'
+            : 'emerging',
     }))
     .sort((a, b) => b.agreement_count - a.agreement_count)
     .slice(0, 8);

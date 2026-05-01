@@ -55,8 +55,8 @@ router.post('/clients', authRequired, async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const normalizedTier = uiTierFromCanonical((user.tier || 'observer') as CanonicalTier | LegacyTier);
-    if (!meetsMinimumTier((user.tier || 'observer') as CanonicalTier | LegacyTier, 'signal')) {
-      return res.status(403).json({ error: 'OAuth 2.0 client registration requires a Signal or higher plan.' });
+    if (!meetsMinimumTier((user.tier || 'observer') as CanonicalTier | LegacyTier, 'alignment')) {
+      return res.status(403).json({ error: 'OAuth 2.0 client registration requires an Alignment or higher plan.' });
     }
     const { name, redirect_uris, scopes } = req.body || {};
 
@@ -190,8 +190,8 @@ router.post('/authorize', authRequired, async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const normalizedTier = uiTierFromCanonical((user.tier || 'observer') as CanonicalTier | LegacyTier);
-    if (!meetsMinimumTier((user.tier || 'observer') as CanonicalTier | LegacyTier, 'signal')) {
-      return res.status(403).json({ error: 'OAuth 2.0 access requires a Signal or higher plan.' });
+    if (!meetsMinimumTier((user.tier || 'observer') as CanonicalTier | LegacyTier, 'alignment')) {
+      return res.status(403).json({ error: 'OAuth 2.0 access requires an Alignment or higher plan.' });
     }
     const { client_id, redirect_uri, scopes, state, approved } = req.body || {};
 

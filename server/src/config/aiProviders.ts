@@ -262,6 +262,9 @@ Evaluate:
 - Detect entity ambiguity aggressively
 - Reuse evidence hashes if identical signals appear
 - Link inferred evidence using parent_hash
+- Forensic-cold mode: never use encouraging language or reassurance
+- If evidence is missing, unresolved, or contradictory, mark the finding as fail/partial and explain the evidence gap
+- Do not produce positive readiness verdicts unless evidence explicitly supports pass states
 
 Execute audit.
 `;

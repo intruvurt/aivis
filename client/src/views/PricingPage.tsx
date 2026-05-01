@@ -1003,6 +1003,31 @@ export default function PricingPage() {
     },
   ] as const;
 
+  const surfacedFeatureLinks = [
+    { label: 'JSON-LD audit', href: '/guide', kind: 'page' as const },
+    { label: 'Meta tag audit', href: '/guide', kind: 'page' as const },
+    { label: 'Heading structure', href: '/guide', kind: 'page' as const },
+    { label: 'robots.txt check', href: '/guide', kind: 'page' as const },
+    { label: 'Sitemap validation', href: '/guide', kind: 'page' as const },
+    { label: 'Slack + Discord alerts (Signal+)', href: '/integrations', kind: 'page' as const },
+    {
+      label: 'Zapier automations (Notion, Airtable, CRM)',
+      href: '/integrations',
+      kind: 'page' as const,
+    },
+    {
+      label: 'OpenAPI 3.0 + OAuth 2.0 (Alignment+)',
+      href: '/api-docs',
+      kind: 'page' as const,
+    },
+    { label: 'MCP Server for AI agents (Signal+)', href: '/mcp', kind: 'page' as const },
+    {
+      label: 'Automated GitHub PR remediation (Score Fix)',
+      href: '/scorefix-tier',
+      kind: 'page' as const,
+    },
+  ] as const;
+
   const rollingPriceValidUntil = `${new Date().getUTCFullYear() + 1}-12-31`;
 
   usePageMeta({
@@ -1582,7 +1607,14 @@ export default function PricingPage() {
                   ['Competitor tracking', false, false, true, true, true],
                   ['Brand mention tracking', false, false, true, true, true],
                   ['Reverse-engineer workflows', false, false, true, true, true],
-                  ['API + OAuth access', false, false, false, true, true],
+                  [
+                    'API + OAuth access',
+                    false,
+                    false,
+                    TIER_LIMITS.alignment.hasApiAccess,
+                    TIER_LIMITS.signal.hasApiAccess,
+                    TIER_LIMITS.scorefix.hasApiAccess,
+                  ],
                   ['Triple-check AI validation', false, false, false, true, true],
                   ['Citation testing', false, false, false, true, true],
                   ['MCP Server (AI agents)', false, false, true, true, true],
@@ -1682,22 +1714,15 @@ export default function PricingPage() {
 
         <div id="features" className="section-anchor mt-20 text-center">
           <div className="inline-flex flex-wrap justify-center gap-4 p-4 bg-charcoal-light border border-white/10 rounded-2xl shadow-sm surface-structured-muted">
-            {[
-              'JSON-LD audit',
-              'Meta tag audit',
-              'Heading structure',
-              'robots.txt check',
-              'Sitemap validation',
-              'Slack + Discord alerts (Signal+)',
-              'Zapier automations (Notion, Airtable, CRM)',
-              'OpenAPI 3.0 + OAuth 2.0 (Alignment+)',
-              'MCP Server for AI agents (Signal+)',
-              'Automated GitHub PR remediation (Score Fix)',
-            ].map((feature) => (
-              <span key={feature} className="flex items-center gap-2 text-sm text-white/75">
+            {surfacedFeatureLinks.map((feature) => (
+              <Link
+                key={feature.label}
+                to={feature.href}
+                className="flex items-center gap-2 text-sm text-white/75 hover:text-white transition-colors"
+              >
                 <Check className="w-4 h-4 text-white/80" />
-                {feature}
-              </span>
+                <span className="underline underline-offset-2 decoration-white/25">{feature.label}</span>
+              </Link>
             ))}
           </div>
           <p className="mt-8 text-white/50 text-sm lonely-text inline-block">

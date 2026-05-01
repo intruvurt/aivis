@@ -211,10 +211,10 @@ function ChartExplainer({
 }) {
   const toneClass: Record<string, string> = {
     cyan: 'text-cyan-300/90',
-    amber: 'text-amber-300/90',
+    amber: 'ui-accent-text',
     rose: 'text-rose-300/90',
     indigo: 'text-indigo-300/90',
-    emerald: 'text-emerald-300/90',
+    emerald: 'ui-accent-text',
     orange: 'text-orange-300/90',
   };
   return <p className={`mt-1 text-xs ${toneClass[tone] || toneClass.cyan}`}>{text}</p>;
@@ -225,8 +225,8 @@ const SECTION_COLORS: Record<string, { border: string; dot: string; text: string
   orange: { border: 'rgba(249,115,22,0.35)', dot: 'bg-orange-400', text: 'text-orange-300' },
   cyan: { border: 'rgba(34,211,238,0.35)', dot: 'bg-cyan-400', text: 'text-cyan-300' },
   indigo: { border: 'rgba(129,140,248,0.35)', dot: 'bg-indigo-400', text: 'text-indigo-300' },
-  amber: { border: 'rgba(251,191,36,0.35)', dot: 'bg-amber-400', text: 'text-amber-300' },
-  emerald: { border: 'rgba(52,211,153,0.35)', dot: 'bg-emerald-400', text: 'text-emerald-300' },
+  amber: { border: 'var(--accent-border-strong)', dot: 'ui-accent-bg-bar', text: 'ui-accent-text' },
+  emerald: { border: 'var(--accent-border-strong)', dot: 'ui-accent-bg-bar', text: 'ui-accent-text' },
   rose: { border: 'rgba(251,113,133,0.35)', dot: 'bg-rose-400', text: 'text-rose-300' },
 };
 function SectionTitle({
@@ -395,7 +395,7 @@ function ImprovementLeaderboard({ items }: { items: AnalyticsData['improvementDe
   return (
     <div>
       <div className="flex items-center gap-1.5 mb-3">
-        <Award className="w-4 h-4 text-amber-400" />
+        <Award className="w-4 h-4 ui-accent-text-strong" />
         <span className="text-sm font-semibold text-white">Score Improvement Leaderboard</span>
       </div>
       <div className="space-y-2">
@@ -422,7 +422,7 @@ function ImprovementLeaderboard({ items }: { items: AnalyticsData['improvementDe
                 </p>
               </div>
               <span
-                className={`text-sm font-bold flex items-center gap-1 ${isImproved ? 'text-emerald-400' : isRegressed ? 'text-rose-400' : 'text-white/40'}`}
+                className={`text-sm font-bold flex items-center gap-1 ${isImproved ? 'ui-accent-text-strong' : isRegressed ? 'text-rose-400' : 'text-white/40'}`}
               >
                 {isImproved ? (
                   <ArrowUpRight className="w-4 h-4" />
@@ -722,7 +722,7 @@ function RulePassRatesPanel({ rules }: { rules: RulePassRate[] }) {
       {topFailing.length > 0 && (
         <div>
           <div className="flex items-center gap-1.5 mb-3">
-            <Crosshair className="w-4 h-4 text-amber-400" />
+            <Crosshair className="w-4 h-4 ui-accent-text-strong" />
             <span className="text-sm font-semibold text-white">Top Failing Rules</span>
           </div>
           <div className="space-y-2">
@@ -747,7 +747,7 @@ function RulePassRatesPanel({ rules }: { rules: RulePassRate[] }) {
                       </p>
                     </div>
                     <div className="flex items-center gap-2 text-xs flex-shrink-0">
-                      <span className="text-emerald-300">{r.passCount}✓</span>
+                      <span className="ui-accent-text">{r.passCount}✓</span>
                       <span className="text-rose-300">{r.failCount}✗</span>
                     </div>
                   </div>
@@ -902,9 +902,9 @@ function ActionableInsights({
     emerald: {
       bg: 'rgba(52,211,153,0.08)',
       border: 'rgba(52,211,153,0.20)',
-      text: 'text-emerald-200',
+      text: 'ui-accent-text-soft',
     },
-    amber: { bg: 'rgba(251,191,36,0.08)', border: 'rgba(251,191,36,0.20)', text: 'text-amber-200' },
+    amber: { bg: 'var(--accent-bg-soft)', border: 'var(--accent-border-soft)', text: 'ui-accent-text-soft' },
     rose: { bg: 'rgba(251,113,133,0.08)', border: 'rgba(251,113,133,0.20)', text: 'text-rose-200' },
   };
 
@@ -1515,7 +1515,7 @@ export default function AnalyticsPage() {
                             }}
                           >
                             <span className="text-xs text-white/50">Real Users</span>
-                            <span className="text-sm font-bold text-emerald-300">
+                            <span className="text-sm font-bold ui-accent-text">
                               {platformMetrics.membershipTotals.realMembers.toLocaleString()}
                             </span>
                           </div>
@@ -1539,7 +1539,7 @@ export default function AnalyticsPage() {
                             }}
                           >
                             <span className="text-xs text-white/50">Free (Observer)</span>
-                            <span className="text-sm font-bold text-amber-300">
+                            <span className="text-sm font-bold ui-accent-text">
                               {platformMetrics.membershipTotals.freeMembers.toLocaleString()}
                             </span>
                           </div>
@@ -1690,9 +1690,9 @@ export default function AnalyticsPage() {
                               border: '1px solid rgba(52,211,153,0.20)',
                             }}
                           >
-                            <Award className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+                            <Award className="w-5 h-5 ui-accent-text-strong flex-shrink-0" />
                             <div className="min-w-0">
-                              <p className="text-xs text-emerald-400/80 font-medium">
+                              <p className="text-xs ui-accent-text-strong font-medium">
                                 Strongest Category
                               </p>
                               <p className="text-sm text-white font-semibold truncate">
@@ -1750,14 +1750,14 @@ export default function AnalyticsPage() {
                   }}
                 >
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <CheckCircle2 className="w-4 h-4 ui-accent-text-strong" />
                     <span className="text-sm text-white/70">Passes</span>
-                    <span className="text-lg font-bold text-emerald-400">{data.totalPasses}</span>
+                    <span className="text-lg font-bold ui-accent-text-strong">{data.totalPasses}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-400" />
+                    <AlertTriangle className="w-4 h-4 ui-accent-text-strong" />
                     <span className="text-sm text-white/70">Warnings</span>
-                    <span className="text-lg font-bold text-amber-400">{data.totalWarns}</span>
+                    <span className="text-lg font-bold ui-accent-text-strong">{data.totalWarns}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <XCircle className="w-4 h-4 text-rose-400" />
@@ -2214,7 +2214,7 @@ export default function AnalyticsPage() {
                     }}
                   >
                     <h2 className="text-base brand-title-muted flex items-center gap-2 mb-5">
-                      <BarChart3 className="w-5 h-5 text-amber-400" /> Category Performance
+                      <BarChart3 className="w-5 h-5 ui-accent-text-strong" /> Category Performance
                     </h2>
                     <ResponsiveContainer
                       width="100%"
@@ -2470,7 +2470,7 @@ export default function AnalyticsPage() {
                         }}
                       >
                         <h2 className="text-base brand-title-muted flex items-center gap-2 mb-4">
-                          <Lightbulb className="w-5 h-5 text-emerald-300" /> Top NIST Remediation
+                          <Lightbulb className="w-5 h-5 ui-accent-text" /> Top NIST Remediation
                           Patterns
                         </h2>
                         <div className="space-y-2">
@@ -2660,7 +2660,7 @@ export default function AnalyticsPage() {
                         }}
                       >
                         <h2 className="text-sm brand-title-muted w-full flex items-center gap-2">
-                          <Gauge className="w-4 h-4 text-emerald-400" /> Overall SEO Health
+                          <Gauge className="w-4 h-4 ui-accent-text-strong" /> Overall SEO Health
                         </h2>
                         <SeoHealthRadial
                           passes={data.totalPasses}
@@ -2881,14 +2881,14 @@ export default function AnalyticsPage() {
                               </div>
                               <div className="flex items-center gap-2 text-xs">
                                 <span
-                                  className="px-1.5 py-0.5 rounded text-emerald-300"
+                                  className="px-1.5 py-0.5 rounded ui-accent-text"
                                   style={{ background: 'rgba(52,211,153,0.12)' }}
                                 >
                                   {' '}
                                   {pass}
                                 </span>
                                 <span
-                                  className="px-1.5 py-0.5 rounded text-amber-300"
+                                  className="px-1.5 py-0.5 rounded ui-accent-text"
                                   style={{ background: 'rgba(251,191,36,0.12)' }}
                                 >
                                   {' '}
@@ -2948,13 +2948,13 @@ export default function AnalyticsPage() {
                       <p className="text-[10px] text-white/50">Avg Citation Coverage</p>
                     </div>
                     <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-center">
-                      <p className="text-lg font-bold text-emerald-300">
+                      <p className="text-lg font-bold ui-accent-text">
                         {data.citationAndEvidence.avgAuthorityAlignmentScore}%
                       </p>
                       <p className="text-[10px] text-white/50">Authority Alignment</p>
                     </div>
                     <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-center">
-                      <p className="text-lg font-bold text-amber-300">
+                      <p className="text-lg font-bold ui-accent-text">
                         {data.citationAndEvidence.avgAnswerPresenceScore}%
                       </p>
                       <p className="text-[10px] text-white/50">Answer Presence</p>
@@ -3013,7 +3013,7 @@ export default function AnalyticsPage() {
                       <div className="mt-3 space-y-2 text-xs text-white/70">
                         <div className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5">
                           <span>Evidence reference integrity</span>
-                          <span className="font-semibold text-emerald-300">
+                          <span className="font-semibold ui-accent-text">
                             {data.citationAndEvidence.avgEvidenceIntegrityPercent}%
                           </span>
                         </div>
@@ -3031,7 +3031,7 @@ export default function AnalyticsPage() {
                         </div>
                         <div className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5">
                           <span>Off-page dominant citation pattern</span>
-                          <span className="font-semibold text-amber-300">
+                          <span className="font-semibold ui-accent-text">
                             {data.citationAndEvidence.offPageDominantPct}%
                           </span>
                         </div>
@@ -3050,7 +3050,7 @@ export default function AnalyticsPage() {
                 {/* Recommendation Insights */}
                 <div className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
                   <h3 className="flex items-center gap-2 text-sm font-semibold text-white mb-4">
-                    <Zap className="w-4 h-4 text-amber-400" /> Recommendation Insights
+                    <Zap className="w-4 h-4 ui-accent-text-strong" /> Recommendation Insights
                   </h3>
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-center">
@@ -3122,7 +3122,7 @@ export default function AnalyticsPage() {
                 {/* Content & Technical Signals */}
                 <div className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
                   <h3 className="flex items-center gap-2 text-sm font-semibold text-white mb-4">
-                    <BarChart3 className="w-4 h-4 text-emerald-400" /> Content &amp; Technical
+                    <BarChart3 className="w-4 h-4 ui-accent-text-strong" /> Content &amp; Technical
                     Signals
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -3133,7 +3133,7 @@ export default function AnalyticsPage() {
                       <p className="text-[10px] text-white/50">Avg Words</p>
                     </div>
                     <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-center">
-                      <p className="text-lg font-bold text-emerald-400">
+                      <p className="text-lg font-bold ui-accent-text-strong">
                         {data.contentAndTech.httpsPct}%
                       </p>
                       <p className="text-[10px] text-white/50">HTTPS</p>
@@ -3145,7 +3145,7 @@ export default function AnalyticsPage() {
                       <p className="text-[10px] text-white/50">Avg Response</p>
                     </div>
                     <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-center">
-                      <p className="text-lg font-bold text-amber-400">
+                      <p className="text-lg font-bold ui-accent-text-strong">
                         {data.contentAndTech.slowestResponseMs}ms
                       </p>
                       <p className="text-[10px] text-white/50">Slowest</p>
@@ -3192,9 +3192,9 @@ export default function AnalyticsPage() {
                             <span
                               className={`text-[10px] rounded-full px-2 py-0.5 font-medium ${
                                 v.label === 'stable'
-                                  ? 'bg-emerald-500/20 text-emerald-300'
+                                  ? 'ui-accent-bg-strong ui-accent-text'
                                   : v.label === 'moderate'
-                                    ? 'bg-amber-500/20 text-amber-300'
+                                    ? 'ui-accent-bg-strong ui-accent-text'
                                     : 'bg-rose-500/20 text-rose-300'
                               }`}
                             >

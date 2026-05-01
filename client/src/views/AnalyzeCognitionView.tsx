@@ -988,7 +988,7 @@ function CognitionOverlay({
             <div className="rounded border border-white/10 bg-white/[0.03] px-2 py-1">
               <div className="text-white/35">citation</div>
               <div
-                className={`font-semibold ${(readinessSnapshot.citationCoverage ?? 0) >= 60 ? 'text-emerald-300' : (readinessSnapshot.citationCoverage ?? 0) >= 40 ? 'text-amber-300' : 'text-red-300'}`}
+                className={`font-semibold ${(readinessSnapshot.citationCoverage ?? 0) >= 60 ? 'ui-accent-text' : (readinessSnapshot.citationCoverage ?? 0) >= 40 ? 'ui-accent-text' : 'text-red-300'}`}
               >
                 {readinessSnapshot.citationCoverage != null
                   ? `${Math.round(readinessSnapshot.citationCoverage)}`
@@ -998,7 +998,7 @@ function CognitionOverlay({
             <div className="rounded border border-white/10 bg-white/[0.03] px-2 py-1">
               <div className="text-white/35">entity</div>
               <div
-                className={`font-semibold ${(readinessSnapshot.entityClarity ?? 0) >= 60 ? 'text-emerald-300' : (readinessSnapshot.entityClarity ?? 0) >= 40 ? 'text-amber-300' : 'text-red-300'}`}
+                className={`font-semibold ${(readinessSnapshot.entityClarity ?? 0) >= 60 ? 'ui-accent-text' : (readinessSnapshot.entityClarity ?? 0) >= 40 ? 'ui-accent-text' : 'text-red-300'}`}
               >
                 {readinessSnapshot.entityClarity != null
                   ? `${Math.round(readinessSnapshot.entityClarity)}`
@@ -1008,7 +1008,7 @@ function CognitionOverlay({
             <div className="rounded border border-white/10 bg-white/[0.03] px-2 py-1">
               <div className="text-white/35">authority</div>
               <div
-                className={`font-semibold ${(readinessSnapshot.authorityAlign ?? 0) >= 60 ? 'text-emerald-300' : (readinessSnapshot.authorityAlign ?? 0) >= 40 ? 'text-amber-300' : 'text-red-300'}`}
+                className={`font-semibold ${(readinessSnapshot.authorityAlign ?? 0) >= 60 ? 'ui-accent-text' : (readinessSnapshot.authorityAlign ?? 0) >= 40 ? 'ui-accent-text' : 'text-red-300'}`}
               >
                 {readinessSnapshot.authorityAlign != null
                   ? `${Math.round(readinessSnapshot.authorityAlign)}`

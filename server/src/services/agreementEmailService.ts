@@ -4,6 +4,7 @@
  */
 
 import { getAgreementBySlug, generateAgreementHtml } from './agreementService.js';
+import { EMAIL_BRAND, renderBrandedEmailFrame } from './emailBranding.js';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const RESEND_KEY_VALID = RESEND_API_KEY.length > 0 && !RESEND_API_KEY.includes('replace_with') && RESEND_API_KEY.startsWith('re_');
@@ -79,30 +80,24 @@ export async function sendAgreementSignedEmail(slug: string): Promise<void> {
     '- AiVIS.biz / Intruvurt Labs',
   ].join('\n');
 
-  const emailHtml = `
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:40px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f7f7f8;color:#1a1a2e">
-  <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;padding:40px;box-shadow:0 2px 8px rgba(0,0,0,0.08)">
-    <h1 style="font-size:22px;margin:0 0 8px;color:#1a1a2e">Agreement Fully Signed</h1>
-    <p style="font-size:15px;color:#555;margin:0 0 24px">The partnership agreement below has been signed by both parties and tamper-locked.</p>
-    <table style="width:100%;font-size:14px;border-collapse:collapse;margin-bottom:24px">
-      <tr><td style="padding:8px 0;color:#888;width:120px">Agreement</td><td style="padding:8px 0;font-weight:600">${escapeHtml(agreement.title)}</td></tr>
-      <tr><td style="padding:8px 0;color:#888">Party A</td><td style="padding:8px 0">${escapeHtml(agreement.party_a_name)} - ${escapeHtml(agreement.party_a_org ?? '')}</td></tr>
-      <tr><td style="padding:8px 0;color:#888">Signed</td><td style="padding:8px 0">${agreement.party_a_signed_at}</td></tr>
-      <tr><td style="padding:8px 0;color:#888">Party B</td><td style="padding:8px 0">${escapeHtml(agreement.party_b_name)} - ${escapeHtml(agreement.party_b_org ?? '')}</td></tr>
-      <tr><td style="padding:8px 0;color:#888">Signed</td><td style="padding:8px 0">${agreement.party_b_signed_at}</td></tr>
-      <tr><td style="padding:8px 0;color:#888">Locked</td><td style="padding:8px 0">${agreement.locked_at}</td></tr>
-      <tr><td style="padding:8px 0;color:#888">Valid Until</td><td style="padding:8px 0">${agreement.valid_until}</td></tr>
-      <tr><td style="padding:8px 0;color:#888">Integrity Hash</td><td style="padding:8px 0;font-family:monospace;font-size:12px;word-break:break-all">${agreement.locked_hash}</td></tr>
-    </table>
-    <p style="font-size:14px;color:#555">A signed HTML copy is attached. You can verify integrity at any time by visiting the agreement verification page.</p>
-    <hr style="border:none;border-top:1px solid #eee;margin:24px 0">
-    <p style="font-size:12px;color:#999;margin:0">AiVIS.biz / Intruvurt Labs - Georgia, USA</p>
-  </div>
-</body>
-</html>`.trim();
+  const emailBodyRows = `
+      <tr>
+        <td style="padding:34px 36px;background:#111827;color:#e5e7eb;">
+          <h1 style="font-size:22px;margin:0 0 8px;color:#ffffff">Agreement Fully Signed</h1>
+          <p style="font-size:15px;color:#cbd5e1;margin:0 0 24px">The partnership agreement below has been signed by both parties and tamper-locked.</p>
+          <table style="width:100%;font-size:14px;border-collapse:collapse;margin-bottom:24px">
+            <tr><td style="padding:8px 0;color:#94a3b8;width:120px">Agreement</td><td style="padding:8px 0;font-weight:600">${escapeHtml(agreement.title)}</td></tr>
+            <tr><td style="padding:8px 0;color:#94a3b8">Party A</td><td style="padding:8px 0">${escapeHtml(agreement.party_a_name)} - ${escapeHtml(agreement.party_a_org ?? '')}</td></tr>
+            <tr><td style="padding:8px 0;color:#94a3b8">Signed</td><td style="padding:8px 0">${agreement.party_a_signed_at}</td></tr>
+            <tr><td style="padding:8px 0;color:#94a3b8">Party B</td><td style="padding:8px 0">${escapeHtml(agreement.party_b_name)} - ${escapeHtml(agreement.party_b_org ?? '')}</td></tr>
+            <tr><td style="padding:8px 0;color:#94a3b8">Signed</td><td style="padding:8px 0">${agreement.party_b_signed_at}</td></tr>
+            <tr><td style="padding:8px 0;color:#94a3b8">Locked</td><td style="padding:8px 0">${agreement.locked_at}</td></tr>
+            <tr><td style="padding:8px 0;color:#94a3b8">Valid Until</td><td style="padding:8px 0">${agreement.valid_until}</td></tr>
+            <tr><td style="padding:8px 0;color:#94a3b8">Integrity Hash</td><td style="padding:8px 0;font-family:monospace;font-size:12px;word-break:break-all">${agreement.locked_hash}</td></tr>
+          </table>
+          <p style="font-size:14px;color:#cbd5e1">A signed HTML copy is attached. You can verify integrity at any time by visiting the agreement verification page.</p>
+        </td>
+      </tr>`;
 
   const recipients = [
     { email: agreement.party_a_email, name: agreement.party_a_name },
@@ -114,7 +109,13 @@ export async function sendAgreementSignedEmail(slug: string): Promise<void> {
       await resendSend({
         to: recipient.email,
         subject,
-        html: emailHtml,
+        html: renderBrandedEmailFrame({
+          title: `Signed Agreement - ${EMAIL_BRAND.name}`,
+          recipientEmail: recipient.email,
+          bodyHtml: emailBodyRows,
+          antiSpamText: `You are receiving this because you are listed as a party on a signed agreement in ${EMAIL_BRAND.name}.`,
+          accentGradient: 'linear-gradient(135deg,#c8a96e,#9f7f47)',
+        }),
         text: textBody,
         attachments: [{ filename, content: Buffer.from(signedHtml, 'utf-8').toString('base64') }],
       });
@@ -146,23 +147,23 @@ export async function sendAgreementOtpEmail(email: string, code: string, slug: s
     '- AiVIS.biz / Intruvurt Labs',
   ].join('\n');
 
-  const emailHtml = `
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:40px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f7f7f8;color:#1a1a2e">
-  <div style="max-width:480px;margin:0 auto;background:#fff;border-radius:12px;padding:40px;box-shadow:0 2px 8px rgba(0,0,0,0.08)">
-    <h1 style="font-size:22px;margin:0 0 8px;color:#1a1a2e">Verification Code</h1>
-    <p style="font-size:15px;color:#555;margin:0 0 24px">Enter this code on the partnership agreement page to verify your identity and sign as <strong>${escapeHtml(partyLabel)}</strong>.</p>
-    <div style="background:#f0f4ff;border:2px solid #7c5cff;border-radius:12px;padding:24px;text-align:center;margin-bottom:24px">
-      <span style="font-size:36px;font-weight:700;letter-spacing:8px;color:#1a1a2e;font-family:monospace">${escapeHtml(code)}</span>
-    </div>
-    <p style="font-size:13px;color:#888;margin:0">This code expires in <strong>10 minutes</strong>. If you didn't request this, ignore this email.</p>
-    <hr style="border:none;border-top:1px solid #eee;margin:24px 0">
-    <p style="font-size:12px;color:#999;margin:0">AiVIS.biz / Intruvurt Labs - Georgia, USA</p>
-  </div>
-</body>
-</html>`.trim();
+  const emailHtml = renderBrandedEmailFrame({
+    title: `Verification Code - ${EMAIL_BRAND.name}`,
+    recipientEmail: email,
+    bodyHtml: `
+      <tr>
+        <td style="padding:34px 36px;background:#111827;color:#e5e7eb;">
+          <h1 style="font-size:22px;margin:0 0 8px;color:#ffffff">Verification Code</h1>
+          <p style="font-size:15px;color:#cbd5e1;margin:0 0 24px">Enter this code on the partnership agreement page to verify your identity and sign as <strong>${escapeHtml(partyLabel)}</strong>.</p>
+          <div style="background:#0f172a;border:2px solid #c8a96e;border-radius:12px;padding:24px;text-align:center;margin-bottom:24px">
+            <span style="font-size:36px;font-weight:700;letter-spacing:8px;color:#ffffff;font-family:monospace">${escapeHtml(code)}</span>
+          </div>
+          <p style="font-size:13px;color:#94a3b8;margin:0">This code expires in <strong>10 minutes</strong>. If you didn't request this, ignore this email.</p>
+        </td>
+      </tr>`,
+    antiSpamText: `You are receiving this code because a signing verification was requested in ${EMAIL_BRAND.name}.`,
+    accentGradient: 'linear-gradient(135deg,#c8a96e,#9f7f47)',
+  });
 
   // Let errors propagate — the caller (agreementRoutes.ts) catches and returns a 502
   // with a user-facing message. Swallowing the error here was causing silent failures
@@ -195,29 +196,23 @@ export async function sendAgreementExpiryReminder(slug: string, daysRemaining: n
     '- AiVIS.biz / Intruvurt Labs',
   ].join('\n');
 
-  const emailHtml = `
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:40px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f7f7f8;color:#1a1a2e">
-  <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;padding:40px;box-shadow:0 2px 8px rgba(0,0,0,0.08)">
-    <div style="background:${urgencyColor};color:#fff;border-radius:8px;padding:12px 20px;margin-bottom:24px;font-weight:600;font-size:14px">
-      ${urgency === 'urgent' ? '⚠️ URGENT' : urgency === 'important' ? '⏰ IMPORTANT' : '📋 NOTICE'}: Agreement expires in ${daysRemaining} days
-    </div>
-    <h1 style="font-size:20px;margin:0 0 8px;color:#1a1a2e">Partnership Agreement Expiry Notice</h1>
-    <p style="font-size:15px;color:#555;margin:0 0 20px">The following agreement will expire on <strong>${expiryDate}</strong>.</p>
-    <table style="width:100%;font-size:14px;border-collapse:collapse;margin-bottom:24px">
-      <tr><td style="padding:8px 0;color:#888;width:120px">Agreement</td><td style="padding:8px 0;font-weight:600">${escapeHtml(agreement.title)}</td></tr>
-      <tr><td style="padding:8px 0;color:#888">Party A</td><td style="padding:8px 0">${escapeHtml(agreement.party_a_name)} - ${escapeHtml(agreement.party_a_org ?? '')}</td></tr>
-      <tr><td style="padding:8px 0;color:#888">Party B</td><td style="padding:8px 0">${escapeHtml(agreement.party_b_name)} - ${escapeHtml(agreement.party_b_org ?? '')}</td></tr>
-      <tr><td style="padding:8px 0;color:#888">Expires</td><td style="padding:8px 0;font-weight:600;color:${urgencyColor}">${expiryDate} (${daysRemaining} days)</td></tr>
-    </table>
-    <p style="font-size:14px;color:#555">Please coordinate with your partner to discuss renewal, renegotiation, or natural expiration.</p>
-    <hr style="border:none;border-top:1px solid #eee;margin:24px 0">
-    <p style="font-size:12px;color:#999;margin:0">AiVIS.biz / Intruvurt Labs - Georgia, USA</p>
-  </div>
-</body>
-</html>`.trim();
+  const emailBodyRows = `
+      <tr>
+        <td style="padding:34px 36px;background:#111827;color:#e5e7eb;">
+          <div style="background:${urgencyColor};color:#fff;border-radius:8px;padding:12px 20px;margin-bottom:24px;font-weight:600;font-size:14px">
+            ${urgency === 'urgent' ? '⚠️ URGENT' : urgency === 'important' ? '⏰ IMPORTANT' : '📋 NOTICE'}: Agreement expires in ${daysRemaining} days
+          </div>
+          <h1 style="font-size:20px;margin:0 0 8px;color:#ffffff">Partnership Agreement Expiry Notice</h1>
+          <p style="font-size:15px;color:#cbd5e1;margin:0 0 20px">The following agreement will expire on <strong>${expiryDate}</strong>.</p>
+          <table style="width:100%;font-size:14px;border-collapse:collapse;margin-bottom:24px">
+            <tr><td style="padding:8px 0;color:#94a3b8;width:120px">Agreement</td><td style="padding:8px 0;font-weight:600">${escapeHtml(agreement.title)}</td></tr>
+            <tr><td style="padding:8px 0;color:#94a3b8">Party A</td><td style="padding:8px 0">${escapeHtml(agreement.party_a_name)} - ${escapeHtml(agreement.party_a_org ?? '')}</td></tr>
+            <tr><td style="padding:8px 0;color:#94a3b8">Party B</td><td style="padding:8px 0">${escapeHtml(agreement.party_b_name)} - ${escapeHtml(agreement.party_b_org ?? '')}</td></tr>
+            <tr><td style="padding:8px 0;color:#94a3b8">Expires</td><td style="padding:8px 0;font-weight:600;color:${urgencyColor}">${expiryDate} (${daysRemaining} days)</td></tr>
+          </table>
+          <p style="font-size:14px;color:#cbd5e1">Please coordinate with your partner to discuss renewal, renegotiation, or natural expiration.</p>
+        </td>
+      </tr>`;
 
   const recipients = [
     { email: agreement.party_a_email, name: agreement.party_a_name },
@@ -226,6 +221,13 @@ export async function sendAgreementExpiryReminder(slug: string, daysRemaining: n
 
   for (const recipient of recipients) {
     try {
+      const emailHtml = renderBrandedEmailFrame({
+        title: `Agreement Expiry Reminder - ${EMAIL_BRAND.name}`,
+        recipientEmail: recipient.email,
+        bodyHtml: emailBodyRows,
+        antiSpamText: `You are receiving this because you are listed as a party on an active agreement in ${EMAIL_BRAND.name}.`,
+        accentGradient: 'linear-gradient(135deg,#c8a96e,#9f7f47)',
+      });
       await resendSend({ to: recipient.email, subject, html: emailHtml, text: textBody });
     } catch (err) {
       console.error(`[AgreementEmail] Expiry reminder failed for ${recipient.email}:`, err);

@@ -9,6 +9,7 @@
  */
 
 import { getPool } from './postgresql.js';
+import { EMAIL_BRAND, escapeEmailHtml, renderBrandedEmailFrame } from './emailBranding.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -138,15 +139,20 @@ async function dispatchEmail(toEmail: string, payload: AlertPayload): Promise<vo
     return;
   }
 
-  const html = `
-    <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px">
-      <h2 style="color:#4f46e5;margin-bottom:8px">${escapeHtml(payload.title)}</h2>
-      <p style="color:#374151;line-height:1.6">${escapeHtml(payload.body)}</p>
-      ${payload.metadata?.url ? `<p style="margin-top:16px"><a href="${escapeHtml(String(payload.metadata.url))}" style="color:#4f46e5">View Audit</a></p>` : ''}
-      <hr style="margin:24px 0;border:none;border-top:1px solid #e5e7eb">
-      <p style="color:#9ca3af;font-size:12px">Evidence-backed site analysis for AI answers Platform - disable or manage alerts from your dashboard settings.</p>
-    </div>
-  `;
+  const html = renderBrandedEmailFrame({
+    title: `${EMAIL_BRAND.name} Alert`,
+    recipientEmail: toEmail,
+    accentGradient: 'linear-gradient(135deg,#c8a96e,#9f7f47)',
+    antiSpamText: `You are receiving this because alert notifications are enabled in your ${EMAIL_BRAND.name} account settings.`,
+    bodyHtml: `
+      <tr>
+        <td style="padding:34px 36px;background:#111827;color:#e5e7eb;">
+          <h2 style="color:#c8a96e;margin:0 0 10px;font-size:22px;">${escapeEmailHtml(payload.title)}</h2>
+          <p style="color:#cbd5e1;line-height:1.6;margin:0;">${escapeEmailHtml(payload.body)}</p>
+          ${payload.metadata?.url ? `<p style="margin-top:18px;"><a href="${escapeEmailHtml(String(payload.metadata.url))}" style="color:#c8a96e;text-decoration:none;font-weight:600;">View Alert Context</a></p>` : ''}
+        </td>
+      </tr>`,
+  });
   const text = `${payload.title}\n\n${payload.body}`;
 
   const res = await fetch('https://api.resend.com/emails', {

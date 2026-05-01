@@ -28,20 +28,20 @@ import Spinner from '../components/Spinner';
 /* ── Score helpers ────────────────────────────────────── */
 
 function scoreColor(score: number) {
-  if (score >= 65) return 'text-emerald-400';
-  if (score >= 40) return 'text-amber-400';
+  if (score >= 65) return 'ui-accent-text-strong';
+  if (score >= 40) return 'ui-accent-text-strong';
   return 'text-red-400';
 }
 
 function scoreBg(score: number) {
-  if (score >= 65) return 'bg-emerald-500/10 border-emerald-500/20';
-  if (score >= 40) return 'bg-amber-500/10 border-amber-500/20';
+  if (score >= 65) return 'ui-accent-bg-soft ui-accent-border-soft';
+  if (score >= 40) return 'ui-accent-bg-soft ui-accent-border-soft';
   return 'bg-red-500/10 border-red-500/20';
 }
 
 function scoreBar(score: number) {
-  if (score >= 65) return 'bg-emerald-500';
-  if (score >= 40) return 'bg-amber-500';
+  if (score >= 65) return 'ui-accent-bg-bar';
+  if (score >= 40) return 'ui-accent-bg-bar';
   return 'bg-red-500';
 }
 
@@ -182,7 +182,7 @@ function CrawlResult({ data, onReset }: { data: AiSiteCrawlResult; onReset: () =
             {discovery.urls_analyzed} pages crawled · {Math.round(budget.elapsed_ms / 1000)}s
             elapsed
             {budget.timed_out && (
-              <span className="ml-2 text-amber-400 text-xs">(budget limit reached)</span>
+              <span className="ml-2 ui-accent-text-strong text-xs">(budget limit reached)</span>
             )}
           </p>
           <p className="text-xs text-white/30 mt-0.5">
@@ -232,16 +232,16 @@ function CrawlResult({ data, onReset }: { data: AiSiteCrawlResult; onReset: () =
       {aggregate.top_remediations.length > 0 && (
         <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
           <h2 className="text-sm font-semibold text-white flex items-center gap-2 mb-3">
-            <Zap className="h-4 w-4 text-amber-400" />
+            <Zap className="h-4 w-4 ui-accent-text-strong" />
             Top Remediation Actions
           </h2>
           <div className="space-y-2">
             {aggregate.top_remediations.map(({ action, count }) => (
               <div
                 key={action}
-                className="flex items-start gap-3 p-2.5 rounded bg-amber-500/5 border border-amber-500/10"
+                className="flex items-start gap-3 p-2.5 rounded ui-accent-bg-subtle border ui-accent-border-subtle"
               >
-                <TrendingUp className="h-3.5 w-3.5 text-amber-400 mt-0.5 shrink-0" />
+                <TrendingUp className="h-3.5 w-3.5 ui-accent-text-strong mt-0.5 shrink-0" />
                 <p className="text-sm text-white/80 flex-1">{action}</p>
                 <span className="text-xs text-white/30 shrink-0">{count}×</span>
               </div>

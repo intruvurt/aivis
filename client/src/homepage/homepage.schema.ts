@@ -22,20 +22,32 @@ import {
 
 export const HOMEPAGE_FAQ_ITEMS = [
     {
+        q: 'What is AiVIS.biz?',
+        a: 'AiVIS.biz is an AI visibility and citation readiness platform founded in 2026. It measures whether AI answer engines — including ChatGPT, Perplexity AI, Google AI Overviews, and Claude — can read, trust, and cite a website when generating responses. Every audit produces a CITE LEDGER score from 0 to 100 backed by verifiable evidence identifiers from the live page.',
+    },
+    {
+        q: 'Who is AiVIS.biz for?',
+        a: 'AiVIS.biz is built for brands, founders, marketing teams, and agencies who need to know whether their website is present in AI-generated answers. It is particularly high-value for businesses where being cited by ChatGPT or Perplexity directly affects brand discovery, lead generation, or competitive positioning.',
+    },
+    {
         q: 'What does an AI visibility score between 0 and 100 actually mean?',
         a: 'Your CITE LEDGER score reflects how citation-ready your page is to AI answer engines right now. A score above 80 means the major structural signals are in place and AI systems have what they need to extract, attribute, and cite your content. A score below 50 means critical signals are missing and your page is likely invisible to AI-generated answers even when your content is directly relevant to the query.',
     },
     {
-        q: 'Does AiVIS replace my existing SEO tools?',
-        a: 'No. AiVIS audits the AI citation layer, the structural signals that determine whether AI answer engines use your content when generating responses. Your existing tools handle rankings, backlinks, and technical crawl health. Those are different problems. AiVIS covers what they were not built to see.',
+        q: 'How much does AiVIS.biz cost?',
+        a: 'AiVIS.biz offers five tiers. Observer is free and includes 3 scans per month. Starter is $15 per month with 15 scans, full recommendations, and implementation code. Alignment is $49 per month with 60 scans, competitor tracking, and brand mention scanning across 19 sources. Signal is $149 per month with 200 scans, a triple-check AI pipeline, and team workspaces. Score Fix is a $299 one-time automated PR that deploys schema and content fixes directly to your repository.',
+    },
+    {
+        q: 'What makes AiVIS.biz different from SEO tools?',
+        a: 'SEO tools optimize for search engine rankings using signals like backlinks and keyword density. AiVIS.biz audits the AI citation layer — the structural signals that determine whether AI systems use your content in generated responses. AiVIS evaluates entity clarity, schema coverage, machine readability, and citability. Every recommendation references the specific crawled evidence that triggered it, not a generic checklist.',
+    },
+    {
+        q: 'Which AI systems does AiVIS audit for?',
+        a: 'AiVIS measures citation readiness across ChatGPT (OpenAI), Perplexity AI, Google AI Overviews, and Claude (Anthropic). These are the four primary AI answer engines that currently surface web content in synthesized responses. Platform-level scores are reported separately for each engine.',
     },
     {
         q: 'How is BRAG different from a standard audit methodology?',
         a: 'BRAG stands for Based-Retrieval-Auditable-Grading. Every finding in your report is tied to a verifiable evidence identifier from your live page. If it cannot be proven from the page, it does not make it into the score. Standard audit methodologies score against general benchmarks. BRAG scores against your actual page as AI systems see it.',
-    },
-    {
-        q: 'Which AI systems does AiVIS audit for?',
-        a: 'AiVIS measures citation readiness across ChatGPT (OpenAI), Perplexity AI, Google AI Overviews, and Claude (Anthropic). These are the four primary AI answer engines that currently surface web content in synthesized responses.',
     },
     {
         q: 'How long does an audit take?',
@@ -45,10 +57,6 @@ export const HOMEPAGE_FAQ_ITEMS = [
         q: 'Will fixing my AiVIS score guarantee AI citations?',
         a: 'No tool can guarantee AI citation because models make probabilistic decisions at inference time. What AiVIS guarantees is that structural barriers preventing AI systems from reading, trusting, and citing your content are identified and quantified. Remove those barriers and your citation probability increases.',
     },
-    {
-        q: 'Is AiVIS built for crypto and Web3 projects?',
-        a: 'Yes. AI answer engines treat crypto and Web3 pages with elevated skepticism because the space has high noise to signal content ratios. CITE LEDGER applies the same evidence-based methodology, and the trust signal and schema dimensions are particularly high leverage for projects in that space.',
-    },
 ] as const;
 
 /* ── Structured data generator ──────────────────────────────────────────── */
@@ -56,7 +64,7 @@ export const HOMEPAGE_FAQ_ITEMS = [
 export function generateHomepageStructuredData(): Record<string, unknown>[] {
     const tiers = getTierSnapshot();
     const publishedAt = '2026-04-24';
-    const modifiedAt = '2026-04-24';
+    const modifiedAt = '2026-05-02';
 
     const homepageOrganizationSchema: Record<string, unknown> = {
         '@context': 'https://schema.org',

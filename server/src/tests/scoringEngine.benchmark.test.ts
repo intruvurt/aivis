@@ -93,4 +93,42 @@ describe('scoreEvidence benchmark suite', () => {
     expect(result.score_cap).toBe(52);
     expect(result.hard_blockers.length).toBeGreaterThan(0);
   });
+
+  it('changes score when evidence changes materially', () => {
+    const strongEvidence: SSFREvidenceItem[] = [
+      item('title_tag', 'present', 0.95),
+      item('meta_description', 'present', 0.95),
+      item('og_tags', 'present', 0.95),
+      item('twitter_card', 'present', 0.95),
+      item('lang_attribute', 'present', 0.95),
+      item('h1_heading', 'present', 0.95),
+      item('heading_hierarchy', 'present', 0.95),
+      item('faq_schema', 'present', 0.95),
+      item('organization_schema', 'present', 0.95),
+      item('https_enabled', 'present', 0.95),
+      item('canonical_tag', 'present', 0.95),
+      item('robots_directive_valid', 'present', 0.95),
+      item('internal_link_density_good', 'present', 0.95),
+      item('external_reference_links', 'present', 0.95),
+      item('fact_density_high', 'present', 0.95),
+      item('citation_readiness', 'present', 0.95),
+    ];
+
+    const weakEvidence: SSFREvidenceItem[] = [
+      ...strongEvidence.filter((e) => !['faq_schema', 'organization_schema', 'citation_readiness', 'fact_density_high'].includes(e.evidence_key)),
+      item('faq_schema', 'missing', 0.95),
+      item('organization_schema', 'missing', 0.95),
+      item('citation_readiness', 'missing', 0.95),
+      item('fact_density_high', 'missing', 0.95),
+    ];
+
+    const strong = scoreEvidence(strongEvidence);
+    const weak = scoreEvidence(weakEvidence);
+
+    expect(weak.overall_score).toBeLessThan(strong.overall_score);
+
+    const strongSchema = strong.categories.find((c) => c.category === 'schema_structured_data');
+    const weakSchema = weak.categories.find((c) => c.category === 'schema_structured_data');
+    expect(weakSchema?.score_0_100).toBeLessThan((strongSchema?.score_0_100 ?? 0));
+  });
 });

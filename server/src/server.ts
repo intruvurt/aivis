@@ -184,6 +184,12 @@ import { generateTextSummary } from "./services/textSummaryGenerator.js";
 import { bootstrapScheduler } from "./services/citationScheduler.js";
 import { runNicheRanking } from "./services/citationRankingEngine.js";
 import { buildStrategicBreakdown } from "./services/strategicBreakdownService.js";
+import { decideAnalyzeCacheUsage } from "./services/analyzeCachePolicy.js";
+import {
+  classifyProviderFailureReason,
+  getProviderFailureSnapshot,
+  recordProviderFailure,
+} from "./services/providerFailureTelemetry.js";
 import { settleReferralCreditsIfEligible } from "./services/referralCredits.js";
 import {
   startNewsletterLoop,
@@ -357,10 +363,31 @@ installConsoleRedaction();
 // HARD PROXY WINDOW ≈ 60s
 // Safe pipeline cap: 52s (leaves buffer for serialization + network flush).
 // ─────────────────────────────────────────────────────────────────────────────
+function readBoundedMsEnv(name: string, fallback: number, min: number, max: number): number {
+  const raw = Number(process.env[name]);
+  if (!Number.isFinite(raw)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(raw)));
+}
+
 const PROXY_HARD_LIMIT_MS = 60_000;
-const PIPELINE_DEADLINE_MS = 52_000;
-const PIPELINE_FLUSH_BUFFER_MS = 4_000;
-const MIN_AI_BUDGET_MS = 10_000;
+const PIPELINE_DEADLINE_MS = readBoundedMsEnv(
+  'PIPELINE_DEADLINE_MS',
+  52_000,
+  20_000,
+  PROXY_HARD_LIMIT_MS - 1_000,
+);
+const PIPELINE_FLUSH_BUFFER_MS = readBoundedMsEnv(
+  'PIPELINE_FLUSH_BUFFER_MS',
+  4_000,
+  1_000,
+  12_000,
+);
+const MIN_AI_BUDGET_MS = readBoundedMsEnv(
+  'MIN_AI_BUDGET_MS',
+  10_000,
+  3_500,
+  30_000,
+);
 
 /** Wraps a fire-and-forget promise with a hard timeout to prevent background task leaks. */
 const BACKGROUND_TASK_TIMEOUT_MS = 120_000; // 2 minutes
@@ -7952,8 +7979,8 @@ function computeWeightedCategoryScore(
   );
 }
 
-/** Legacy fallback - used only when platform signals are unavailable. */
-function derivePlatformScoresLegacy(baseScore: number): {
+/** Deterministic platform score projection when richer platform signals are unavailable. */
+function derivePlatformScoresDeterministic(baseScore: number): {
   chatgpt: number;
   perplexity: number;
   google_ai: number;
@@ -7974,7 +8001,7 @@ function derivePlatformScores(
   schema?: any,
   url?: string,
 ): { chatgpt: number; perplexity: number; google_ai: number; claude: number } {
-  if (!sd || !schema || !url) return derivePlatformScoresLegacy(baseScore);
+  if (!sd || !schema || !url) return derivePlatformScoresDeterministic(baseScore);
   try {
     const signals = extractPlatformSignals(sd, schema, url);
     const rich = computePlatformScores(signals);
@@ -7986,10 +8013,10 @@ function derivePlatformScores(
     };
   } catch (e: any) {
     console.warn(
-      "Platform intelligence scoring failed, falling back to legacy:",
+      "Platform intelligence scoring failed, using deterministic platform projection:",
       e?.message,
     );
-    return derivePlatformScoresLegacy(baseScore);
+    return derivePlatformScoresDeterministic(baseScore);
   }
 }
 
@@ -12801,24 +12828,12 @@ app.post(
       );
 
       if (cached) {
+        const cacheDecision = decideAnalyzeCacheUsage(
+          cached as any,
+          normalizedRequestTier as CanonicalTier,
+        );
         const cachedScore = (cached as any).visibility_score;
-        const hasThinWarning = !!(cached as any).thin_content_warning;
-        const hasScrapeWarning = !!(cached as any).scrape_warning;
-        const hasFallbackMode =
-          typeof (cached as any).fallback_mode === "string" &&
-          (cached as any).fallback_mode.length > 0;
-        const cacheTier = String((cached as any).cache_tier || "")
-          .trim()
-          .toLowerCase();
-        const tierMatches = cacheTier === normalizedRequestTier;
-        if (
-          tierMatches &&
-          cachedScore !== 0 &&
-          cachedScore !== undefined &&
-          !hasThinWarning &&
-          !hasScrapeWarning &&
-          !hasFallbackMode
-        ) {
+        if (cacheDecision.shouldServe) {
           req.usageSkipIncrement = true;
           console.log(
             `[${requestId}] Cache hit for ${cacheKey} (score: ${cachedScore})`,
@@ -12883,7 +12898,7 @@ app.post(
           );
         }
         console.log(
-          `[${requestId}] Skipping cached result for ${cacheKey} (score: ${cachedScore}, tier_matches: ${tierMatches}, thin: ${hasThinWarning}, scrape_warning: ${hasScrapeWarning}, fallback: ${hasFallbackMode}) - will re-analyze`,
+          `[${requestId}] Skipping cached result for ${cacheKey} (score: ${cachedScore}, reason: ${cacheDecision.reason}) - will re-analyze`,
         );
       }
 
@@ -14278,13 +14293,34 @@ For each recommendation:
                 lastErr = new Error(
                   `AI1 ${prov.model} payload incomplete (missing summary/categories/recommendations)`,
                 );
+                recordProviderFailure({
+                  stage: "ai1",
+                  provider: prov.provider,
+                  model: prov.model,
+                  reason: classifyProviderFailureReason(lastErr.message),
+                  requestId,
+                });
               } else {
                 lastErr = new Error(
                   `AI1 ${prov.model} JSON parse failed: ${(parsed as any).error}`,
                 );
+                recordProviderFailure({
+                  stage: "ai1",
+                  provider: prov.provider,
+                  model: prov.model,
+                  reason: classifyProviderFailureReason(lastErr.message),
+                  requestId,
+                });
               }
             } else {
               lastErr = new Error(`AI1 ${prov.model} returned null`);
+              recordProviderFailure({
+                stage: "ai1",
+                provider: prov.provider,
+                model: prov.model,
+                reason: classifyProviderFailureReason(lastErr.message),
+                requestId,
+              });
             }
           } catch (provErr: any) {
             if (activeDeadlineTimer) {
@@ -14292,6 +14328,13 @@ For each recommendation:
               activeDeadlineTimer = null;
             }
             lastErr = provErr;
+            recordProviderFailure({
+              stage: "ai1",
+              provider: prov.provider,
+              model: prov.model,
+              reason: classifyProviderFailureReason(provErr?.message || provErr),
+              requestId,
+            });
             // If pipeline deadline exhausted, no point trying more providers
             const errMsg = String(provErr?.message || "").toLowerCase();
             if (
@@ -14666,6 +14709,13 @@ For each recommendation:
             clearTimeout(activeDeadlineTimer);
             activeDeadlineTimer = null;
           }
+          recordProviderFailure({
+            stage: "ai2",
+            provider: ai2Provider.provider,
+            model: ai2Provider.model,
+            reason: classifyProviderFailureReason(ai2Err?.message || ai2Err),
+            requestId,
+          });
           if (strictTripleCheck) {
             throw new Error(`TRIPLE_CHECK_AI2_FAILED: ${ai2Err.message}`);
           }
@@ -14773,6 +14823,13 @@ For each recommendation:
               clearTimeout(activeDeadlineTimer);
               activeDeadlineTimer = null;
             }
+            recordProviderFailure({
+              stage: "ai3",
+              provider: ai3Provider.provider,
+              model: ai3Provider.model,
+              reason: classifyProviderFailureReason(ai3Err?.message || ai3Err),
+              requestId,
+            });
             if (strictTripleCheck) {
               throw new Error(`TRIPLE_CHECK_AI3_FAILED: ${ai3Err.message}`);
             }
@@ -17331,6 +17388,16 @@ app.post("/api/admin/cache/clear", adminLimiter, async (req, res) => {
     console.error("[Admin] Cache clear failed:", e);
     return res.status(500).json({ error: "Failed to clear cache" });
   }
+});
+
+app.get("/api/admin/provider-failures", adminLimiter, async (req, res) => {
+  if (!requireAdminKey(req, res)) return;
+  const limitRaw = Number.parseInt(String(req.query.limit || "100"), 10);
+  const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(500, limitRaw)) : 100;
+  return res.json({
+    success: true,
+    snapshot: getProviderFailureSnapshot(limit),
+  });
 });
 
 app.post("/api/admin/verify-user", adminLimiter, async (req, res) => {

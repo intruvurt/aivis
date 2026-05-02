@@ -4234,8 +4234,8 @@ AiVIS.biz uses a 5-tier model designed around usage patterns, not artificial fea
 | <a href="/pricing">Observer</a> | Free | 3 | Free models | Score + basic recs |
 | <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> | $15/mo | 15 | GPT-5 Nano | Full recs + code + exports |
 | <a href="/pricing">Alignment</a> | $49/mo | 60 | GPT-5 Nano | Competitors + keywords + crawl |
-| <a href="/pricing">Signal</a> | $149/mo | 110 | Triple-check (3 models) | Citations + multi-model consensus |
-| <a href="/score-fix">Score Fix</a> | $299 one-time | 250 credits | Full pipeline | Automated GitHub PRs |
+| <a href="/pricing">Signal</a> | $149/mo | 200 | Triple-check (3 models) | Citations + multi-model consensus |
+| <a href="/score-fix">Score Fix</a> | $299/mo | 250 credits/mo | Full pipeline | Automated GitHub PRs |
 
 ## Observer — Try Before You Buy
 
@@ -4341,7 +4341,7 @@ All plans support annual billing with discounts ranging from 22% (Starter) to 23
 
 <a href="/pricing">Compare all plans →</a>`,
     keyPoints: [
-      'AiVIS.biz uses a 5-tier model: Observer (free), Starter ($15), Alignment ($49), Signal ($149), and Score Fix ($299 one-time).',
+      'AiVIS.biz uses a 5-tier model: Observer (free), Starter ($15), Alignment ($49), Signal ($149), and Score Fix ($299/month).',
       'Observer is for evaluation — 3 free scans with basic recommendations. Starter adds paid-model accuracy and the full fix plan.',
       'Alignment adds competitive intelligence: competitor tracking, keyword research, brand mentions, and multi-page crawl.',
       'Signal adds multi-model consensus (triple-check pipeline) and citation testing across 10 platforms.',
@@ -5541,11 +5541,11 @@ function ensureValidResponse(data: unknown): asserts data is ResponseData {
     throw new Error('Unexpected response data from Google IP ranges endpoint');
   }
 }
-\`\`\`
+  **$299/month (or $2,868/year), 250 repair credits/month**
 
-This turns a silent failure into a loud one. If the response format changes again, or if any endpoint returns something your system doesn't expect, it will flag it immediately rather than quietly ingesting bad data.
+  <a href="/score-fix">Score Fix</a> is a recurring subscription — the continuous evidence repair layer. It runs always-on ledger monitoring, detects citation decay and entity graph drift, and generates evidence-linked GitHub pull requests to close each gap. Credits reset each billing cycle; unused credits do not roll over.
 
-## Why this matters for AI visibility
+  **Best for:** Development teams and agencies that need continuous gap repair and automated PR remediation.
 
 If you run a platform that audits websites — or if your infrastructure uses Googlebot IP verification to decide what gets crawled, indexed, or allowed through — this migration has direct consequences for your visibility pipeline.
 

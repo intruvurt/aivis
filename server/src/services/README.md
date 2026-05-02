@@ -130,7 +130,7 @@ Each mention source is checked for entity presence, context quality, and authori
 | **observer**  | 3/mo        | Entry-level citation detection            |
 | **starter**   | 15/mo       | Baseline visibility diagnostics           |
 | **alignment** | 60/mo       | Structured visibility engineering         |
-| **signal**    | 110/mo      | Triple-model reasoning and deep inference |
+| **signal**    | 200/mo      | Triple-model reasoning and deep inference |
 | **scorefix**  | 250 credits | Automated remediation execution           |
 
 Tier logic is defined canonically in `shared/types.ts`. No UI or route may define its own plan names.

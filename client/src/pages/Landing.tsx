@@ -1537,7 +1537,7 @@ const Landing = () => {
                     {
                       name: 'Signal',
                       price: '$149 / mo',
-                      scans: '110 scans / mo',
+                      scans: '200 scans / mo',
                       note: 'Triple-model reasoning',
                     },
                   ].map((tier) => (

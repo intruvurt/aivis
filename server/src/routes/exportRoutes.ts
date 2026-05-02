@@ -2,7 +2,7 @@ import express from "express";
 import jwt from "jsonwebtoken";
 import { authRequired } from "../middleware/authRequired.js";
 import enforceFeature from "../middleware/usageEnforcement.js";
-import { Audit } from "../models/Audit.js";
+import { getPool } from "../services/postgresql.js";
 
 const router = express.Router();
 
@@ -107,7 +107,7 @@ function safeAuditPayload(auditDoc: any): CanonicalAuditPayload {
   const snapshot = a?.report_snapshot || a?.snapshot || a?.reportSnapshot || null;
 
   return {
-    auditId: String(a?._id || ""),
+    auditId: String(a?._id || a?.id || ""),
     url: a?.url || result?.url || "",
     analyzed_at: a?.analyzed_at || result?.analyzed_at || a?.createdAt || null,
     visibility_score:
@@ -115,10 +115,21 @@ function safeAuditPayload(auditDoc: any): CanonicalAuditPayload {
       result?.overallScore ??
       a?.visibility_score ??
       a?.overallScore ??
-      null,    scores: (result?.scores ?? a?.scores ?? {}) as Record<string, number>,    // keep the “best available” body while still allowing your UI to render
+      null,
+    scores: (result?.scores ?? a?.scores ?? {}) as Record<string, number>,
+    // Keep the best available body while still allowing UI rendering.
     snapshot,
     result,
   };
+}
+
+async function loadOwnedAudit(auditId: string, userId: string): Promise<Record<string, unknown> | null> {
+  const pool = getPool();
+  const { rows } = await pool.query(
+    "SELECT * FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1",
+    [auditId, userId],
+  );
+  return (rows[0] as Record<string, unknown>) || null;
 }
 
 /**
@@ -135,10 +146,10 @@ router.post(
   enforceFeature("export"),
   async (req, res) => {
     try {
-      const { auditId } = req.params;
+      const auditId = String(req.params.auditId || "").trim();
       const userId = (req as any).user?.id ?? '';
 
-      const audit = await Audit.findOne({ _id: auditId, userId });
+      const audit = await loadOwnedAudit(auditId, userId);
       if (!audit) {
         return res.status(404).json({
           success: false,
@@ -179,10 +190,10 @@ router.get(
   enforceFeature("export"),
   async (req, res) => {
     try {
-      const { auditId } = req.params;
+      const auditId = String(req.params.auditId || "").trim();
       const userId = (req as any).user?.id ?? '';
 
-      const audit = await Audit.findOne({ _id: auditId, userId });
+      const audit = await loadOwnedAudit(auditId, userId);
       if (!audit) {
         return res.status(404).send("Audit not found");
       }
@@ -247,10 +258,10 @@ router.get(
   enforceFeature("export"),
   async (req, res) => {
     try {
-      const { auditId } = req.params;
+      const auditId = String(req.params.auditId || "").trim();
       const userId = (req as any).user?.id ?? '';
 
-      const audit = await Audit.findOne({ _id: auditId, userId });
+      const audit = await loadOwnedAudit(auditId, userId);
       if (!audit) {
         return res.status(404).json({
           success: false,
@@ -287,11 +298,11 @@ router.get(
   enforceFeature("export"),
   async (req, res) => {
     try {
-      const { auditId } = req.params;
+      const auditId = String(req.params.auditId || "").trim();
       const userId = (req as any).user?.id ?? '';
       const kind = String(req.query.kind || "recommendations").toLowerCase();
 
-      const audit = await Audit.findOne({ _id: auditId, userId });
+      const audit = await loadOwnedAudit(auditId, userId);
       if (!audit) {
         return res.status(404).json({
           success: false,
@@ -390,10 +401,10 @@ router.post(
   enforceFeature("share"),
   async (req, res) => {
     try {
-      const { auditId } = req.params;
+      const auditId = String(req.params.auditId || "").trim();
       const userId = (req as any).user?.id ?? '';
 
-      const audit = await Audit.findOne({ _id: auditId, userId });
+      const audit = await loadOwnedAudit(auditId, userId);
       if (!audit) {
         return res.status(404).json({
           success: false,
@@ -481,7 +492,9 @@ router.get("/shared/:token", async (req, res) => {
       });
     }
 
-    const { auditId, userId, visibility } = decoded || {};
+    const auditId = String(decoded?.auditId || "").trim();
+    const userId = String(decoded?.userId || "").trim();
+    const visibility = String(decoded?.visibility || "summary").trim();
     if (!auditId || !userId) {
       return res.status(400).json({
         success: false,
@@ -490,7 +503,7 @@ router.get("/shared/:token", async (req, res) => {
       });
     }
 
-    const audit = await Audit.findOne({ _id: auditId, userId });
+    const audit = await loadOwnedAudit(auditId, userId);
     if (!audit) {
       return res.status(404).json({
         success: false,

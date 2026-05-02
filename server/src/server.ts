@@ -505,6 +505,16 @@ function envFlagEnabled(value: string | undefined): boolean {
   return normalized === "1" || normalized === "true" || normalized === "yes" || normalized === "on";
 }
 
+function parseBooleanFlag(value: unknown): boolean {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value === 1;
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+    return normalized === "1" || normalized === "true" || normalized === "yes" || normalized === "on";
+  }
+  return false;
+}
+
 async function configureX402Middleware(app: express.Express): Promise<void> {
   if (!envFlagEnabled(process.env.X402_ENABLED)) return;
 
@@ -12708,15 +12718,16 @@ app.post(
         (userTier || "observer") as CanonicalTier | LegacyTier,
       );
       const forceRefreshRequested =
-        Boolean((req.body as any)?.forceRefresh) || req.query.force === "1";
-      const requireLiveAi = Boolean((req.body as any)?.requireLiveAi);
+        parseBooleanFlag((req.body as any)?.forceRefresh) ||
+        parseBooleanFlag(req.query.force);
+      const requireLiveAi = parseBooleanFlag((req.body as any)?.requireLiveAi);
       // Observer tier silently falls back to cache - paid tiers get fresh results
       const forceRefresh =
         forceRefreshRequested &&
         TIER_LIMITS[normalizedRequestTier].hasForceRefresh;
       const retryRequested =
-        Boolean((req.body as any)?.retryRequested) || forceRefresh;
-      const scanMockData = Boolean((req.body as any)?.scanMockData);
+        parseBooleanFlag((req.body as any)?.retryRequested) || forceRefresh;
+      const scanMockData = parseBooleanFlag((req.body as any)?.scanMockData);
       const findabilityGoals = parseFindabilityGoals(rawFindabilityGoals);
       const hasFindabilityGoals = findabilityGoals.length > 0;
       const auditCreditPlan = buildAuditCreditPlan({

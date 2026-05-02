@@ -13,6 +13,8 @@ import {
 const PAGE_TITLE =
   'AI Citation Readiness and Evidence-Linked Audit Systems: The CITE LEDGER Framework';
 const PAGE_URL = `${BASE_URL}/white-paper`;
+const WHITE_PAPER_PDF_PATH = '/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf';
+const WHITE_PAPER_PDF_URL = `${BASE_URL}${WHITE_PAPER_PDF_PATH}`;
 
 const schema = {
   '@context': 'https://schema.org',
@@ -23,8 +25,9 @@ const schema = {
       headline: PAGE_TITLE,
       name: PAGE_TITLE,
       description:
-        'Defines the six-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure for transforming web content into structured, verifiable citation-ready records. Bridges the gap between traditional SEO and structural requirements of retrieval-augmented generation systems.',
+        'Defines the seven-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure for transforming web content into structured, verifiable citation-ready records. Bridges the gap between traditional SEO and structural requirements of retrieval-augmented generation systems.',
       url: PAGE_URL,
+      sameAs: [WHITE_PAPER_PDF_URL],
       datePublished: '2026-05-01',
       dateModified: '2026-05-01',
       version: '1.0',
@@ -40,15 +43,22 @@ const schema = {
         { '@type': 'Thing', name: 'answer engine optimization' },
       ],
       keywords:
-        'AI citation readiness, CITE LEDGER, BRAG evidence, structured data, RAG, AEO, entity authority, six-dimension scoring',
+        'AI citation readiness, CITE LEDGER, BRAG evidence, structured data, RAG, AEO, entity authority, seven-dimension scoring',
       isAccessibleForFree: true,
+      encoding: {
+        '@type': 'MediaObject',
+        '@id': `${PAGE_URL}#pdf`,
+        name: `${PAGE_TITLE} (PDF)`,
+        contentUrl: WHITE_PAPER_PDF_URL,
+        encodingFormat: 'application/pdf',
+      },
       license: 'https://creativecommons.org/licenses/by/4.0/',
     },
     buildWebPageSchema({
       path: '/white-paper',
       name: 'White Paper | AiVIS.biz — AI Citation Readiness & CITE LEDGER Framework',
       description:
-        'Full white paper defining the six-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
+        'Full white paper PDF defining the seven-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
     }),
     buildBreadcrumbSchema([
       { name: 'Home', path: '/' },
@@ -99,7 +109,8 @@ const SECTIONS = [
       {
         dim: 'Technical Trust',
         weight: '15%',
-        basis: 'Crawl/index reliability, rendering integrity, robots/sitemap consistency, canonical access',
+        basis:
+          'Crawl/index reliability, rendering integrity, robots/sitemap consistency, canonical access',
       },
       {
         dim: 'Meta Tags & Open Graph',
@@ -287,8 +298,7 @@ export default function WhitePaperPage() {
 
   return (
     <PublicPageFrame>
-      <article className="max-w-3xl mx-auto px-5 py-12">
-        {/* Breadcrumb */}
+      <article className="max-w-6xl mx-auto px-5 py-12">
         <nav className="text-xs text-white/40 mb-8 flex items-center gap-1.5">
           <Link to="/" className="hover:text-white/70 transition-colors">
             Home
@@ -297,193 +307,43 @@ export default function WhitePaperPage() {
           <span className="text-white/60">White Paper</span>
         </nav>
 
-        {/* Header */}
-        <header className="mb-10">
-          <div className="inline-flex items-center gap-2 mb-4">
-            <span className="dt-badge">White Paper</span>
-            <span className="text-xs text-white/40">v1.0 · May 2026</span>
+        <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 mb-3">
+              <span className="dt-badge">White Paper</span>
+              <span className="text-xs text-white/40">v1.0 · May 2026</span>
+            </div>
+            <h1 className="text-2xl font-medium text-white leading-tight">{PAGE_TITLE}</h1>
+            <p className="text-sm text-white/55 mt-2">
+              This page now serves the real white paper PDF directly.
+            </p>
           </div>
-          <h1 className="text-2xl font-medium text-white leading-tight mb-4">{PAGE_TITLE}</h1>
-          <p className="text-sm text-white/55 leading-relaxed mb-5">
-            Ryan Mason · AiVIS.biz / Intruvurt Labs ·{' '}
+          <div className="flex flex-wrap gap-2">
             <a
-              href="https://orcid.org/0009-0008-3844-4738"
+              href={WHITE_PAPER_PDF_PATH}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-white/60 hover:text-[#22ff6e] transition-colors underline underline-offset-2"
+              className="px-4 py-2 rounded-lg border border-white/20 text-white/85 hover:border-[#22ff6e] hover:text-[#22ff6e] transition-colors text-sm"
             >
-              ORCID 0009-0008-3844-4738
+              Open PDF in New Tab
             </a>
-          </p>
-          <div className="flex flex-wrap gap-2 text-xs">
-            {[
-              'AI citation readiness',
-              'CITE LEDGER',
-              'BRAG evidence',
-              'structured data',
-              'RAG systems',
-              'AEO',
-            ].map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full border border-white/10 px-2.5 py-0.5 text-white/50"
-              >
-                {tag}
-              </span>
-            ))}
+            <a
+              href={WHITE_PAPER_PDF_PATH}
+              download
+              className="px-4 py-2 rounded-lg bg-[#22ff6e] text-black font-medium hover:brightness-110 transition text-sm"
+            >
+              Download PDF
+            </a>
           </div>
         </header>
 
-        {/* TOC */}
-        <nav className="dt-card mb-10 p-5" aria-label="Table of contents">
-          <p className="text-xs font-semibold uppercase tracking-widest text-white/40 mb-3">
-            Contents
-          </p>
-          <ol className="space-y-1.5 text-sm">
-            {SECTIONS.map((s) => (
-              <li key={s.id}>
-                <a
-                  href={`#${s.id}`}
-                  className="text-white/60 hover:text-[#22ff6e] transition-colors"
-                >
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-
-        {/* Sections */}
-        <div className="space-y-12">
-          {SECTIONS.map((section) => (
-            <section key={section.id} id={section.id}>
-              <h2 className="text-base font-semibold text-white mb-4 border-b border-white/10 pb-2">
-                {section.label}
-              </h2>
-              {section.content.map((para, i) => (
-                <p key={i} className="text-sm text-white/70 leading-relaxed mb-3">
-                  {para}
-                </p>
-              ))}
-
-              {/* Dimension weight table */}
-              {'table' in section && section.table && (
-                <div className="overflow-x-auto my-5">
-                  <table className="w-full text-xs border-collapse">
-                    <thead>
-                      <tr className="border-b border-white/10">
-                        <th className="text-left py-2 pr-4 text-white/40 font-medium">Dimension</th>
-                        <th className="text-left py-2 pr-4 text-white/40 font-medium">Weight</th>
-                        <th className="text-left py-2 text-white/40 font-medium">Signal basis</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {section.table.map((row) => (
-                        <tr key={row.dim} className="border-b border-white/5">
-                          <td className="py-2 pr-4 text-white/70 font-medium whitespace-nowrap">
-                            {row.dim}
-                          </td>
-                          <td className="py-2 pr-4 text-[#22ff6e] font-mono">{row.weight}</td>
-                          <td className="py-2 text-white/50 leading-relaxed">{row.basis}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {/* Content after table */}
-              {'contentAfterTable' in section &&
-                section.contentAfterTable?.map((para, i) => (
-                  <p key={i} className="text-sm text-white/70 leading-relaxed mb-3">
-                    {para}
-                  </p>
-                ))}
-
-              {/* Grade table */}
-              {'gradeTable' in section && section.gradeTable && (
-                <div className="overflow-x-auto my-5">
-                  <table className="w-full text-xs border-collapse">
-                    <thead>
-                      <tr className="border-b border-white/10">
-                        <th className="text-left py-2 pr-3 text-white/40 font-medium">Grade</th>
-                        <th className="text-left py-2 pr-3 text-white/40 font-medium">Score</th>
-                        <th className="text-left py-2 pr-3 text-white/40 font-medium">Tier</th>
-                        <th className="text-left py-2 text-white/40 font-medium">
-                          Citation outcome
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {section.gradeTable.map((row) => (
-                        <tr key={row.grade} className="border-b border-white/5">
-                          <td className="py-2 pr-3 text-[#22ff6e] font-mono font-bold">
-                            {row.grade}
-                          </td>
-                          <td className="py-2 pr-3 text-white/60 font-mono">{row.band}</td>
-                          <td className="py-2 pr-3 text-white/70 whitespace-nowrap">{row.tier}</td>
-                          <td className="py-2 text-white/50 leading-relaxed">{row.outcome}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {/* Pipeline steps */}
-              {'steps' in section && section.steps && (
-                <ol className="space-y-3 mt-4">
-                  {section.steps.map((s) => (
-                    <li key={s.step} className="flex gap-3 text-sm">
-                      <span className="shrink-0 w-6 h-6 rounded-full border border-white/15 flex items-center justify-center text-xs text-white/40 font-mono mt-0.5">
-                        {s.step}
-                      </span>
-                      <div>
-                        <span className="text-white/80 font-medium">{s.label}</span>
-                        <span className="text-white/50"> — {s.detail}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </section>
-          ))}
-        </div>
-
-        {/* Footer links */}
-        <footer className="mt-16 pt-8 border-t border-white/10">
-          <div className="flex flex-wrap gap-4 text-xs text-white/40">
-            <Link to="/methodology" className="hover:text-white/70 transition-colors">
-              Methodology
-            </Link>
-            <Link to="/about" className="hover:text-white/70 transition-colors">
-              About AiVIS.biz
-            </Link>
-            <Link to="/blogs" className="hover:text-white/70 transition-colors">
-              Blog
-            </Link>
-            <a
-              href="https://orcid.org/0009-0008-3844-4738"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white/70 transition-colors"
-            >
-              ORCID
-            </a>
-          </div>
-          <p className="text-xs text-white/25 mt-4">
-            © 2026 AiVIS.biz / Intruvurt Labs. Licensed under{' '}
-            <a
-              href="https://creativecommons.org/licenses/by/4.0/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-white/50 transition-colors"
-            >
-              CC BY 4.0
-            </a>
-            .
-          </p>
-        </footer>
+        <section className="rounded-xl border border-white/10 overflow-hidden bg-black/20">
+          <iframe
+            title="AiVIS White Paper PDF"
+            src={WHITE_PAPER_PDF_PATH}
+            className="w-full h-[82vh] min-h-[720px]"
+          />
+        </section>
       </article>
     </PublicPageFrame>
   );

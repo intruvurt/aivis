@@ -169,6 +169,9 @@ Allow: /why-ai-visibility
 Allow: /why-aivis-exists
 Allow: /workflow
 
+# ── Indexed static assets ──
+Allow: /aivis-cite-ledger-ai-citation-readiness-white-paper.pdf
+
 # ── Tools ──
 Allow: /tools/content-extractability
 Allow: /tools/language-checker

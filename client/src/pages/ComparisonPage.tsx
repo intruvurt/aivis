@@ -109,7 +109,7 @@ export default function ComparisonPage() {
         description:
           'Side-by-side comparison of AiVIS.biz against traditional SEO and AI visibility tools.',
       }),
-      ...buildFaqSchema(comparisonFaq, { path: '/compare' }),
+      buildFaqSchema(comparisonFaq, { path: '/compare' }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Comparison', path: '/compare' },

@@ -29,7 +29,7 @@ export default function AiVisibilityPlatformBenchmark2026Page() {
     path: PATH,
     structuredData: [
       buildWebPageSchema({ path: PATH, name: TITLE, description: DESCRIPTION }),
-      ...buildFaqSchema(FAQ, { path: PATH }),
+      buildFaqSchema(FAQ, { path: PATH }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Comparison', path: '/compare' },

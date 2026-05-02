@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   DollarSign,
   FileText,
@@ -12,23 +12,23 @@ import {
   ExternalLink,
   Clock,
   Plus,
-} from "lucide-react";
+} from 'lucide-react';
 import Spinner from '../components/Spinner';
-import { usePageMeta } from "../hooks/usePageMeta";
-import PublicPageFrame from "../components/PublicPageFrame";
-import { API_URL } from "../config";
+import { usePageMeta } from '../hooks/usePageMeta';
+import PublicPageFrame from '../components/PublicPageFrame';
+import { API_URL } from '../config';
 
-const AGREEMENT_SLUG = "aivis-zeeniith-referral-delivery-2026";
+const AGREEMENT_SLUG = 'aivis-zeeniith-referral-delivery-2026';
 
 function getUrlParams() {
   const params = new URLSearchParams(window.location.search);
   return {
-    token: params.get("token"),
-    slug: params.get("slug") || AGREEMENT_SLUG,
-    email: params.get("email"),
-    invoiceId: params.get("invoice"),
-    capture: params.get("capture") === "true",
-    cancelled: params.get("cancelled") === "true",
+    token: params.get('token'),
+    slug: params.get('slug') || AGREEMENT_SLUG,
+    email: params.get('email'),
+    invoiceId: params.get('invoice'),
+    capture: params.get('capture') === 'true',
+    cancelled: params.get('cancelled') === 'true',
   };
 }
 
@@ -37,7 +37,7 @@ interface Invoice {
   agreement_slug: string;
   description: string;
   amount_usd: string;
-  status: "pending" | "paid";
+  status: 'pending' | 'paid';
   paypal_order_id: string | null;
   paid_by_email: string | null;
   paid_at: string | null;
@@ -56,9 +56,9 @@ interface AgreementBasic {
 
 export default function PartnershipPaymentPage() {
   usePageMeta({
-    title: "Partnership Payments | AiVIS.biz",
-    description: "Private payment portal for AiVIS.biz partnership agreements.",
-    path: "/partnership-payments",
+    title: 'Partnership Payments | AiVIS.biz',
+    description: 'Private payment portal for AiVIS.biz partnership agreements.',
+    path: '/partnership-payments',
     noIndex: true,
   });
 
@@ -70,7 +70,7 @@ export default function PartnershipPaymentPage() {
 
   // Email gate
   const [emailRequired, setEmailRequired] = useState(false);
-  const [gateEmail, setGateEmail] = useState("");
+  const [gateEmail, setGateEmail] = useState('');
   const [gateEmailError, setGateEmailError] = useState<string | null>(null);
   const [gateEmailLoading, setGateEmailLoading] = useState(false);
   const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export default function PartnershipPaymentPage() {
 
   const params = getUrlParams();
   const slug = params.slug;
-  const token = params.token || "";
+  const token = params.token || '';
 
   // Fetch agreement + invoices
   const fetchData = useCallback(
@@ -107,7 +107,7 @@ export default function PartnershipPaymentPage() {
           setLoading(false);
           return;
         }
-        if (!agRes.ok) throw new Error("Failed to load agreement.");
+        if (!agRes.ok) throw new Error('Failed to load agreement.');
         const agData = await agRes.json();
         setAgreement({
           title: agData.title,
@@ -129,7 +129,7 @@ export default function PartnershipPaymentPage() {
 
         setVerifiedEmail(email);
       } catch (err: any) {
-        setError(err.message || "Failed to load data.");
+        setError(err.message || 'Failed to load data.');
       } finally {
         setLoading(false);
       }
@@ -160,8 +160,8 @@ export default function PartnershipPaymentPage() {
   const handleEmailGate = async (e: React.FormEvent) => {
     e.preventDefault();
     const email = gateEmail.trim().toLowerCase();
-    if (!email || !email.includes("@")) {
-      setGateEmailError("Enter a valid email address.");
+    if (!email || !email.includes('@')) {
+      setGateEmailError('Enter a valid email address.');
       return;
     }
     setGateEmailError(null);
@@ -178,14 +178,14 @@ export default function PartnershipPaymentPage() {
       const res = await fetch(
         `${API_URL}/api/agreements/${encodeURIComponent(slug)}/invoices/${encodeURIComponent(invoiceId)}/pay?token=${encodeURIComponent(token)}&email=${encodeURIComponent(verifiedEmail)}`,
         {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: verifiedEmail }),
         }
       );
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || "Failed to create payment.");
+        throw new Error(body.error || 'Failed to create payment.');
       }
       const data = await res.json();
       if (data.approvalUrl) {
@@ -207,21 +207,23 @@ export default function PartnershipPaymentPage() {
       const res = await fetch(
         `${API_URL}/api/agreements/${encodeURIComponent(slug)}/invoices/${encodeURIComponent(invoiceId)}/capture?token=${encodeURIComponent(token)}&email=${encodeURIComponent(verifiedEmail)}`,
         {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: verifiedEmail }),
         }
       );
       const data = await res.json();
       if (data.captured) {
-        setCaptureMsg("Payment captured successfully. Thank you!");
+        setCaptureMsg('Payment captured successfully. Thank you!');
         // Refresh invoices
         await fetchData(verifiedEmail);
       } else {
-        setCaptureError(`Payment not yet completed. PayPal status: ${data.paypal_status || "unknown"}`);
+        setCaptureError(
+          `Payment not yet completed. PayPal status: ${data.paypal_status || 'unknown'}`
+        );
       }
     } catch (err: any) {
-      setCaptureError(err.message || "Capture failed.");
+      setCaptureError(err.message || 'Capture failed.');
     }
   };
 
@@ -230,7 +232,11 @@ export default function PartnershipPaymentPage() {
   // Email gate screen
   if (emailRequired && !verifiedEmail) {
     return (
-      <PublicPageFrame>
+      <PublicPageFrame
+        icon={DollarSign}
+        title="Partnership Payments"
+        subtitle="Private portal access verification"
+      >
         <div className="max-w-lg mx-auto py-20 px-4">
           <div className="bg-slate-900/80 border border-slate-700/60 rounded-2xl p-8 text-center">
             <div className="w-16 h-16 bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -262,7 +268,7 @@ export default function PartnershipPaymentPage() {
                     <Loader2 className="w-4 h-4 animate-spin" /> Verifying…
                   </span>
                 ) : (
-                  "Access Payment Portal"
+                  'Access Payment Portal'
                 )}
               </button>
             </form>
@@ -275,7 +281,11 @@ export default function PartnershipPaymentPage() {
   // Access denied
   if (accessDenied) {
     return (
-      <PublicPageFrame>
+      <PublicPageFrame
+        icon={Shield}
+        title="Partnership Payments"
+        subtitle="Restricted agreement access"
+      >
         <div className="max-w-lg mx-auto py-20 px-4 text-center">
           <Shield className="w-16 h-16 text-red-400 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-white mb-2">Access Denied</h1>
@@ -290,7 +300,11 @@ export default function PartnershipPaymentPage() {
   // Loading
   if (loading) {
     return (
-      <PublicPageFrame>
+      <PublicPageFrame
+        icon={Loader2}
+        title="Partnership Payments"
+        subtitle="Loading agreement and invoice state"
+      >
         <div className="flex items-center justify-center py-20">
           <Spinner className="w-8 h-8" />
         </div>
@@ -301,7 +315,11 @@ export default function PartnershipPaymentPage() {
   // Error
   if (error && !agreement) {
     return (
-      <PublicPageFrame>
+      <PublicPageFrame
+        icon={AlertTriangle}
+        title="Partnership Payments"
+        subtitle="Unable to load agreement state"
+      >
         <div className="max-w-lg mx-auto py-20 px-4 text-center">
           <AlertTriangle className="w-12 h-12 text-amber-400 mx-auto mb-4" />
           <h1 className="text-xl font-bold text-white mb-2">Error</h1>
@@ -311,13 +329,17 @@ export default function PartnershipPaymentPage() {
     );
   }
 
-  const pendingInvoices = invoices.filter((i) => i.status === "pending");
-  const paidInvoices = invoices.filter((i) => i.status === "paid");
+  const pendingInvoices = invoices.filter((i) => i.status === 'pending');
+  const paidInvoices = invoices.filter((i) => i.status === 'paid');
   const totalOwed = pendingInvoices.reduce((s, i) => s + Number(i.amount_usd), 0);
   const totalPaid = paidInvoices.reduce((s, i) => s + Number(i.amount_usd), 0);
 
   return (
-    <PublicPageFrame>
+    <PublicPageFrame
+      icon={DollarSign}
+      title="Partnership Payments"
+      subtitle="Private invoice and settlement portal"
+    >
       <div className="max-w-3xl mx-auto py-12 px-4">
         {/* Header */}
         <div className="mb-8">
@@ -334,16 +356,19 @@ export default function PartnershipPaymentPage() {
           </div>
           <div className="flex flex-wrap gap-4 text-sm text-slate-400 mt-4">
             <span>
-              <strong className="text-slate-200">{agreement?.party_a_name}</strong> ({agreement?.party_a_org})
+              <strong className="text-slate-200">{agreement?.party_a_name}</strong> (
+              {agreement?.party_a_org})
             </span>
             <span className="text-slate-600">&times;</span>
             <span>
-              <strong className="text-slate-200">{agreement?.party_b_name}</strong> ({agreement?.party_b_org})
+              <strong className="text-slate-200">{agreement?.party_b_name}</strong> (
+              {agreement?.party_b_org})
             </span>
           </div>
           <div className="mt-2 text-xs text-slate-500 flex items-center gap-1">
             <Shield className="w-3 h-3" />
-            Authenticated as {verifiedEmail} &bull; Agreement status: {agreement?.status?.replace(/_/g, " ")}
+            Authenticated as {verifiedEmail} &bull; Agreement status:{' '}
+            {agreement?.status?.replace(/_/g, ' ')}
           </div>
         </div>
 
@@ -363,7 +388,9 @@ export default function PartnershipPaymentPage() {
         {params.cancelled && (
           <div className="mb-6 p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-center gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
-            <p className="text-amber-300 text-sm">Payment was cancelled. You can try again when ready.</p>
+            <p className="text-amber-300 text-sm">
+              Payment was cancelled. You can try again when ready.
+            </p>
           </div>
         )}
         {error && (
@@ -378,16 +405,22 @@ export default function PartnershipPaymentPage() {
           <div className="bg-slate-900/80 border border-slate-700/60 rounded-xl p-5">
             <div className="text-sm text-slate-400 mb-1">Outstanding</div>
             <div className="text-2xl font-bold text-amber-400">${totalOwed.toFixed(2)}</div>
-            <div className="text-xs text-slate-500 mt-1">{pendingInvoices.length} invoice{pendingInvoices.length !== 1 ? "s" : ""}</div>
+            <div className="text-xs text-slate-500 mt-1">
+              {pendingInvoices.length} invoice{pendingInvoices.length !== 1 ? 's' : ''}
+            </div>
           </div>
           <div className="bg-slate-900/80 border border-slate-700/60 rounded-xl p-5">
             <div className="text-sm text-slate-400 mb-1">Total Paid</div>
             <div className="text-2xl font-bold text-emerald-400">${totalPaid.toFixed(2)}</div>
-            <div className="text-xs text-slate-500 mt-1">{paidInvoices.length} invoice{paidInvoices.length !== 1 ? "s" : ""}</div>
+            <div className="text-xs text-slate-500 mt-1">
+              {paidInvoices.length} invoice{paidInvoices.length !== 1 ? 's' : ''}
+            </div>
           </div>
           <div className="bg-slate-900/80 border border-slate-700/60 rounded-xl p-5">
             <div className="text-sm text-slate-400 mb-1">Total Invoiced</div>
-            <div className="text-2xl font-bold text-white">${(totalOwed + totalPaid).toFixed(2)}</div>
+            <div className="text-2xl font-bold text-white">
+              ${(totalOwed + totalPaid).toFixed(2)}
+            </div>
             <div className="text-xs text-slate-500 mt-1">{invoices.length} total</div>
           </div>
         </div>
@@ -408,10 +441,11 @@ export default function PartnershipPaymentPage() {
                   <div className="flex-1 min-w-0">
                     <div className="text-white font-medium">{inv.description}</div>
                     <div className="text-xs text-slate-500 mt-1">
-                      Created {new Date(inv.created_at).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
+                      Created{' '}
+                      {new Date(inv.created_at).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
                       })}
                       {inv.id && <span className="ml-2 text-slate-600">#{inv.id.slice(0, 8)}</span>}
                     </div>
@@ -465,16 +499,15 @@ export default function PartnershipPaymentPage() {
                   <div className="flex-1 min-w-0">
                     <div className="text-white font-medium">{inv.description}</div>
                     <div className="text-xs text-slate-500 mt-1">
-                      Paid {inv.paid_at
-                        ? new Date(inv.paid_at).toLocaleDateString("en-US", {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
+                      Paid{' '}
+                      {inv.paid_at
+                        ? new Date(inv.paid_at).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
                           })
-                        : "—"}
-                      {inv.paid_by_email && (
-                        <span className="ml-2">by {inv.paid_by_email}</span>
-                      )}
+                        : '—'}
+                      {inv.paid_by_email && <span className="ml-2">by {inv.paid_by_email}</span>}
                       {inv.id && <span className="ml-2 text-slate-600">#{inv.id.slice(0, 8)}</span>}
                     </div>
                   </div>

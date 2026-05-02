@@ -62,7 +62,10 @@ function DeltaBar({ value, max }: { value: number; max: number }) {
   return (
     <div className="flex items-center gap-2">
       <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-        <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${pct}%` }} />
+        <div
+          className={`h-full rounded-full transition-all duration-500 ${color}`}
+          style={{ width: `${pct}%` }}
+        />
       </div>
       <span className="text-xs text-slate-400 tabular-nums w-10 text-right">+{value}</span>
     </div>
@@ -121,17 +124,25 @@ export default function FixpackCorrelationPage() {
         {/* Stats bar available to all tiers */}
         {publicStats && (
           <div className="border-b border-slate-800 px-8 py-5 flex gap-10 flex-wrap">
-            <StatChip label="Fix Jobs Analysed" value={publicStats.total_fixes_analysed.toLocaleString()} />
+            <StatChip
+              label="Fix Jobs Analysed"
+              value={publicStats.total_fixes_analysed.toLocaleString()}
+            />
             <StatChip label="Avg Score Lift" value={`+${publicStats.avg_score_lift}`} accent />
-            <StatChip label="Citation Acquisition Rate" value={`${publicStats.citation_acquisition_rate_pct}%`} accent />
-            {publicStats.top_family && <StatChip label="Highest-Impact Family" value={publicStats.top_family} />}
+            <StatChip
+              label="Citation Acquisition Rate"
+              value={`${publicStats.citation_acquisition_rate_pct}%`}
+              accent
+            />
+            {publicStats.top_family && (
+              <StatChip label="Highest-Impact Family" value={publicStats.top_family} />
+            )}
           </div>
         )}
         <div className="flex-1 flex items-center justify-center p-8">
           <UpgradeWall
             feature="Fixpack Correlation Model"
             requiredTier="alignment"
-            currentTier={tier}
             description="See exactly which BRAG structural rules produce the highest citation score lift when fixed. Backed by real fix job data."
           />
         </div>
@@ -146,28 +157,52 @@ export default function FixpackCorrelationPage() {
         <div className="max-w-6xl mx-auto">
           <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
             <div className="flex items-center gap-3 mb-1">
-              <span className="text-xs font-mono text-slate-500 uppercase tracking-widest">Dataset Studio</span>
+              <span className="text-xs font-mono text-slate-500 uppercase tracking-widest">
+                Dataset Studio
+              </span>
               <span className="text-slate-700">/</span>
-              <span className="text-xs font-mono text-blue-400 uppercase tracking-widest">Fixpack Correlation</span>
+              <span className="text-xs font-mono text-blue-400 uppercase tracking-widest">
+                Fixpack Correlation
+              </span>
             </div>
             <h1 className="text-2xl font-bold text-white">Fixpack Correlation Model</h1>
             <p className="mt-1 text-slate-400 text-sm max-w-2xl">
-              Which BRAG structural rules produce the highest score lift when resolved?
-              Aggregated across all fix jobs with verified before/after scores.
+              Which BRAG structural rules produce the highest score lift when resolved? Aggregated
+              across all fix jobs with verified before/after scores.
             </p>
           </motion.div>
 
           {/* Stats row */}
           {(publicStats || report) && (
             <div className="mt-5 flex gap-8 flex-wrap">
-              {report && <StatChip label="Fix Jobs Analysed" value={report.total_fix_jobs_analysed.toLocaleString()} />}
-              {publicStats && <StatChip label="Platform Avg Lift" value={`+${publicStats.avg_score_lift} pts`} accent />}
-              {publicStats && (
-                <StatChip label="Citation Acquisition Rate" value={`${publicStats.citation_acquisition_rate_pct}%`} accent />
+              {report && (
+                <StatChip
+                  label="Fix Jobs Analysed"
+                  value={report.total_fix_jobs_analysed.toLocaleString()}
+                />
               )}
-              {report && <StatChip label="Rules Tracked" value={report.top_rules.length.toString()} />}
+              {publicStats && (
+                <StatChip
+                  label="Platform Avg Lift"
+                  value={`+${publicStats.avg_score_lift} pts`}
+                  accent
+                />
+              )}
+              {publicStats && (
+                <StatChip
+                  label="Citation Acquisition Rate"
+                  value={`${publicStats.citation_acquisition_rate_pct}%`}
+                  accent
+                />
+              )}
+              {report && (
+                <StatChip label="Rules Tracked" value={report.top_rules.length.toString()} />
+              )}
               {report?.generated_at && (
-                <StatChip label="Generated" value={new Date(report.generated_at).toLocaleString()} />
+                <StatChip
+                  label="Generated"
+                  value={new Date(report.generated_at).toLocaleString()}
+                />
               )}
             </div>
           )}
@@ -197,7 +232,9 @@ export default function FixpackCorrelationPage() {
                 </span>
                 <div className="mt-2 text-xl font-bold text-white">+{stats.avg_delta}</div>
                 <div className="text-xs text-slate-500">avg score delta</div>
-                <div className="text-xs text-slate-600 mt-1">{stats.total_fixes.toLocaleString()} fixes · {stats.rule_count} rules</div>
+                <div className="text-xs text-slate-600 mt-1">
+                  {stats.total_fixes.toLocaleString()} fixes · {stats.rule_count} rules
+                </div>
               </motion.button>
             ))}
           </div>
@@ -209,7 +246,9 @@ export default function FixpackCorrelationPage() {
             <div className="w-8 h-8 border-2 border-blue-500/40 border-t-blue-500 rounded-full animate-spin" />
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-6 text-red-400 text-sm">{error}</div>
+          <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-6 text-red-400 text-sm">
+            {error}
+          </div>
         ) : filteredRules.length === 0 ? (
           <div className="text-center py-20 text-slate-500 text-sm">
             No correlation data yet. Fix jobs appear here as they complete with before/after scores.
@@ -240,7 +279,9 @@ export default function FixpackCorrelationPage() {
                   )}
                 </div>
                 <div className="col-span-2 space-y-1">
-                  <span className={`text-xs font-mono px-1.5 py-0.5 rounded ${FAMILY_COLORS[rule.family] || 'text-slate-400 bg-slate-800'}`}>
+                  <span
+                    className={`text-xs font-mono px-1.5 py-0.5 rounded ${FAMILY_COLORS[rule.family] || 'text-slate-400 bg-slate-800'}`}
+                  >
                     {rule.family}
                   </span>
                   <div className={`text-xs ${SEVERITY_COLORS[rule.severity]}`}>{rule.severity}</div>
@@ -255,7 +296,9 @@ export default function FixpackCorrelationPage() {
                   {rule.fix_count}
                 </div>
                 <div className="col-span-2 text-right">
-                  <span className={`text-sm font-mono ${rule.citation_acquisition_rate >= 50 ? 'text-emerald-400' : 'text-slate-400'}`}>
+                  <span
+                    className={`text-sm font-mono ${rule.citation_acquisition_rate >= 50 ? 'text-emerald-400' : 'text-slate-400'}`}
+                  >
                     {rule.citation_acquisition_rate}%
                   </span>
                 </div>
@@ -281,18 +324,12 @@ export default function FixpackCorrelationPage() {
   );
 }
 
-function StatChip({
-  label,
-  value,
-  accent,
-}: {
-  label: string;
-  value: string;
-  accent?: boolean;
-}) {
+function StatChip({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div>
-      <div className={`text-lg font-bold ${accent ? 'text-emerald-400' : 'text-white'}`}>{value}</div>
+      <div className={`text-lg font-bold ${accent ? 'text-emerald-400' : 'text-white'}`}>
+        {value}
+      </div>
       <div className="text-xs text-slate-500">{label}</div>
     </div>
   );

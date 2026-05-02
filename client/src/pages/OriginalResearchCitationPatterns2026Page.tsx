@@ -64,7 +64,7 @@ export default function OriginalResearchCitationPatterns2026Page() {
         description: DESCRIPTION,
         path: PATH,
       }),
-      ...buildFaqSchema(RESEARCH_FAQ, { path: PATH }),
+      buildFaqSchema(RESEARCH_FAQ, { path: PATH }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Insights', path: '/insights' },

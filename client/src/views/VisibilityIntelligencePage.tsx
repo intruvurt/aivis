@@ -230,8 +230,9 @@ export default function VisibilityIntelligencePage() {
   if (!hasAccess) {
     return (
       <UpgradeWall
+        feature="Visibility Intelligence"
         requiredTier="alignment"
-        message="Upgrade to Alignment to access visibility state diagnostics, AI perception analysis, and remediation activity intelligence."
+        description="Upgrade to Alignment to access visibility state diagnostics, AI perception analysis, and remediation activity intelligence."
       />
     );
   }

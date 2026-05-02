@@ -671,7 +671,10 @@ export default function DatasetStudioPage() {
                   <StageBadge stage={entry.stage} />
                   <span className="text-[10px] text-white/30 uppercase">{entry.origin}</span>
                   {entry.human_reviewed && (
-                    <CheckCircle2 className="w-3.5 h-3.5 ui-accent-text-strong" title="Human reviewed" />
+                    <CheckCircle2
+                      className="w-3.5 h-3.5 ui-accent-text-strong"
+                      aria-label="Human reviewed"
+                    />
                   )}
                 </div>
                 <p className="text-sm font-medium text-white truncate">

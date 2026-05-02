@@ -31,7 +31,7 @@ export default function CompareProfoundPage() {
         author: { '@id': 'https://aivis.biz/#author' },
         publisher: { '@id': 'https://aivis.biz/#organization' },
       },
-      ...buildFaqSchema(PROFOUND_FAQ, { path: '/compare/aivis-vs-profound' }),
+      buildFaqSchema(PROFOUND_FAQ, { path: '/compare/aivis-vs-profound' }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Comparison', path: '/compare' },

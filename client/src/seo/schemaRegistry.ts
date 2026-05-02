@@ -253,34 +253,42 @@ export const landingSchema = {
       mainEntity: [
         {
           '@type': 'Question',
-          name: 'What is AiVIS and what does it audit?',
+          name: 'What does AiVIS measure?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'AiVIS measures AI visibility — how well AI answer engines like ChatGPT, Perplexity, Google AI and Claude can read, extract, trust and cite your page content. It fetches your live page and scores six evidence-backed categories.',
+            text: 'AiVIS measures whether AI answer systems can cite your entity with traceable evidence. It does not measure traffic or keyword rank; it measures cited vs uncited presence tied to ledger records.',
           },
         },
         {
           '@type': 'Question',
-          name: 'How is AI visibility different from traditional SEO?',
+          name: 'What is entity authority in AiVIS?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Traditional SEO targets keyword rankings and backlinks. AI answer engines synthesize responses from structured content — thin structure, missing schema or poor heading hierarchy means you get skipped, regardless of domain authority.',
+            text: 'Entity authority is the consistency and trust score of your brand identity across structured data, source references, and answer-engine citations. Higher authority means AI systems are more likely to attribute answers to your domain.',
           },
         },
         {
           '@type': 'Question',
-          name: 'What is BRAG scoring?',
+          name: 'How is every claim verified?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: "BRAG (Based Retrieval and Auditable Grading) is AiVIS's evidence-backed scoring system. Every score has an immutable CITE LEDGER ID that links to the actual evidence extracted from your page. Learn more at /methodology.",
+            text: 'Every claim must resolve to a citation-backed ledger row or be labeled uncited. Registry metrics and recommendations are derived from committed citation ledger records only.',
           },
         },
         {
           '@type': 'Question',
-          name: 'Can I improve my AI visibility score?',
+          name: 'How does the Growth tier differ from Signal?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Yes. The audit includes 8-12 recommendations with exact implementation guidance. Structural improvements (schema, heading hierarchy, JSON-LD) show the biggest score increases. Re-scan after changes to measure impact.',
+            text: 'Signal focuses on monitoring and diagnostics. Growth adds mission-control Agent Crew workflows with discovery, evidence drafting, human approval, publishing operations, and citation-hit auditing with traceability.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Can I prove improvements after fixes?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes. Re-scans compare ledger outcomes over time so you can verify citation velocity, resolved gaps, and confidence deltas for the same query clusters.',
           },
         },
       ],

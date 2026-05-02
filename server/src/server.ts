@@ -651,6 +651,9 @@ const ANALYZE_LOCK_TTL_MS = Number(process.env.ANALYZE_LOCK_TTL_MS || 120_000);
 const STRICT_LIVE_SOFT_FAIL_ENABLED =
   String(process.env.STRICT_LIVE_SOFT_FAIL_ENABLED ?? "true").toLowerCase() !==
   "false";
+const ALLOW_DETERMINISTIC_AUDIT_FALLBACK =
+  String(process.env.ALLOW_DETERMINISTIC_AUDIT_FALLBACK ?? "false").toLowerCase() ===
+  "true";
 const inflightAnalyzeLocks = new Map<string, number>();
 
 function getGaClientIdFromRequest(req: Request): string {
@@ -9033,11 +9036,11 @@ function buildDeterministicAnalysis(
       google_ai: Math.round(Math.min(100, Math.max(0, visibilityScore * 0.9))),
       claude: Math.round(Math.min(100, Math.max(0, visibilityScore * 0.88))),
     },
-    summary: `Fallback audit generated from deterministic evidence scoring for ${host}. AI providers exceeded response budget, but this report remains actionable.`,
+    summary: `Partial analysis failure recorded for ${host}: provider-backed scoring timed out, so this run uses deterministic scoring from the latest crawl evidence.`,
     key_takeaways: [
-      "This report is generated from scraped technical and content evidence without model inference.",
+      "This report is generated from current scraped technical and content evidence without provider inference.",
       "Visibility score and category grades are bounded by objective on-page signals.",
-      "Action plan prioritizes schema, content depth, and technical discoverability.",
+      "Provider failure is recorded separately so scoring remains traceable and reproducible.",
     ],
     topical_keywords: [],
     keyword_intelligence: [],
@@ -14336,7 +14339,7 @@ For each recommendation:
         }
 
         console.error(
-          `[${requestId}] *** AI1 FAILED - falling back to deterministic ***`,
+          `[${requestId}] AI1 scoring failed - deterministic evidence path required`,
           {
             reason: isPipelineDeadline
               ? "pipeline-deadline"
@@ -14348,8 +14351,8 @@ For each recommendation:
         );
 
         aiFallbackWarning = isPipelineDeadline
-          ? "Analysis budget was exhausted while waiting for AI providers. Returned a degraded scrape-based result; retry usually succeeds once providers recover."
-          : "AI providers were temporarily unavailable during analysis. Returned a degraded scrape-based result; retry usually succeeds once providers recover.";
+          ? "Provider analysis budget was exhausted during AI scoring. The crawl evidence is fresh, but provider-backed scoring did not complete for this run."
+          : "AI providers were temporarily unavailable during scoring. The crawl evidence is fresh, but provider-backed scoring did not complete for this run.";
 
         aiAnalysis = buildDeterministicAnalysis(
           sd,
@@ -14377,15 +14380,26 @@ For each recommendation:
         if (!STRICT_LIVE_SOFT_FAIL_ENABLED) {
           return res.status(503).json({
             error:
-              "Strict live mode rejected deterministic fallback output. Retry when AI providers are healthy for full live pipeline execution.",
+              "Strict live mode rejected provider-incomplete scoring output. Retry when AI providers are healthy for full live pipeline execution.",
             code: "LIVE_AI_PIPELINE_REQUIRED",
             request_id: requestId,
           });
         }
         scrapeWarning = aiFallbackWarning;
         console.warn(
-          `[${requestId}] Strict live mode soft-fail: accepted deterministic fallback due to provider instability`,
+          `[${requestId}] Strict live mode soft-fail: accepted provider-incomplete deterministic scoring due to provider instability`,
         );
+      }
+
+      if (aiFallbackWarning && !ALLOW_DETERMINISTIC_AUDIT_FALLBACK) {
+        return res.status(503).json({
+          error:
+            "Provider-backed scoring failed before completion. Deterministic fallback is disabled for this environment.",
+          code: "PROVIDER_QUOTA_EXCEEDED",
+          request_id: requestId,
+          provider_phase: "ai_analysis",
+          details: aiFallbackWarning,
+        });
       }
 
       const ai1Score =
@@ -14871,7 +14885,11 @@ For each recommendation:
       }
 
       const elapsedTotal = Date.now() - startTime;
-      if (elapsedTotal > PIPELINE_DEADLINE_MS && aiFallbackWarning) {
+      if (
+        elapsedTotal > PIPELINE_DEADLINE_MS &&
+        aiFallbackWarning &&
+        ALLOW_DETERMINISTIC_AUDIT_FALLBACK
+      ) {
         const deterministic = buildDeterministicAnalysis(
           sd,
           schemaMarkup,
@@ -15009,15 +15027,15 @@ For each recommendation:
               evidence_coverage_percent: 0,
               evidence_ref_integrity_percent: 100,
             },
-            fallbackMode: "deterministic-timeout",
+            fallbackMode: "partial-analysis-failure",
             warnings: [
-              "AI provider budget exceeded, deterministic fallback applied",
+              "AI provider budget exceeded before provider-backed scoring completed",
             ],
           }),
           citation_parity_audit: deterministicCitationParityAudit,
           rail_evidence_audit: deterministicRailEvidenceAudit,
           strict_rubric: deterministicStrictRubric,
-          fallback_mode: "deterministic-timeout",
+          fallback_mode: "partial-analysis-failure",
           cache_tier: normalizedRequestTier,
           ...(privateExposureScanResult
             ? { private_exposure_scan: privateExposureScanResult }
@@ -15034,7 +15052,7 @@ For each recommendation:
 
         AnalysisCacheService.set(cacheKey, partial as any).catch((e: any) =>
           console.error(
-            `[${requestId}] Deterministic fallback cache write failed:`,
+            `[${requestId}] Partial-analysis cache write failed:`,
             e?.message,
           ),
         );

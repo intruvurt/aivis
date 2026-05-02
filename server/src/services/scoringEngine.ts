@@ -1,9 +1,11 @@
 /**
  * Scoring Engine - Deterministic evidence-based scoring.
  *
- * Core composite follows the white-paper six-dimension framework:
- * Content Depth (25%), Schema Coverage (22%), AI Readability (20%),
- * Metadata Quality (15%), Heading Structure (10%), Technical SEO (8%).
+ * Core composite follows the canonical seven-dimension framework
+ * aligned with published UI/FAQ and masterSystemProfile weights:
+ * Schema & Structured Data (20%), Content Depth (18%), Technical SEO (15%),
+ * Meta Tags & OG (15%), AI Readability (12%), Heading Structure (10%),
+ * Security & Trust (10%).
  *
  * No AI calls - purely deterministic based on evidence status.
  */
@@ -24,22 +26,24 @@ import {
   type CitationReasonCode,
 } from '../constants/citationGuideRegistry.js';
 
-// ─── Core category weights (white-paper canonical, sum = 1.0) ─────────────
+// ─── Core category weights (canonical 7-dimension, sum = 1.0) ─────────────
+// Aligned with UI/FAQ, HelpCenter, and masterSystemProfile.ts.
+// security_trust is now a scored composite dimension, not diagnostic-only.
 
 const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [
-  ['content_depth', 0.25],
-  ['schema_structured_data', 0.22],
-  ['ai_readability', 0.20],
+  ['schema_structured_data', 0.20],
+  ['content_depth', 0.18],
+  ['technical_seo', 0.15],
   ['meta_tags_og', 0.15],
+  ['ai_readability', 0.12],
   ['heading_structure', 0.10],
-  ['technical_seo', 0.08],
+  ['security_trust', 0.10],
 ];
 
-// Diagnostics-only category retained for backwards compatibility in payload
-// while being explicitly excluded from the composite score.
-const DIAGNOSTIC_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [
-  ['security_trust', 0],
-];
+// No diagnostic-only categories remain — all seven dimensions contribute
+// to the composite score. Array retained for future use without breaking
+// the iteration path in scoreEvidence().
+const DIAGNOSTIC_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [];
 
 // ─── Evidence key → category mapping ────────────────────────────────────────
 
@@ -215,8 +219,7 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
     });
   }
 
-  // Security/trust remains available for dashboards but does not alter the
-  // white-paper composite.
+  // DIAGNOSTIC_CATEGORY_WEIGHTS is now empty; loop retained for future use.
   for (const [category, weight] of DIAGNOSTIC_CATEGORY_WEIGHTS) {
     const keys = CATEGORY_EVIDENCE_KEYS[category];
     const fixClasses = new Set<FixClass>();

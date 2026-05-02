@@ -817,7 +817,7 @@ const AnalyzePage: React.FC = () => {
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ url: normalizedUrl, forceRefresh: true, requestId }),
+          body: JSON.stringify({ url: normalizedUrl, forceRefresh: false, requestId }),
           timeoutMs: HARD_TIMEOUT_MS,
           signal: abortSignal,
         },

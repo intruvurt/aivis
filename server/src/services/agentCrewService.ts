@@ -1,0 +1,686 @@
+// server/src/services/agentCrewService.ts
+//
+// The Agent Crew execution engine.
+// All mutations return typed shapes that the route layer can relay directly.
+// No raw tokens are handled here — token management is in publishingCredentialService.ts.
+
+import { getPool } from './postgresql.js';
+import {
+  callAIProvider,
+  SIGNAL_AI1,
+  SIGNAL_AI2,
+  SIGNAL_AI3,
+} from './aiProviders.js';
+import { getCiteLedgerForRun } from './citeLedgerService.js';
+import { getDecryptedCredential, type SupportedPlatform } from './publishingCredentialService.js';
+
+// ── Error types ───────────────────────────────────────────────────────────────
+export class CrewOwnershipError extends Error {
+  constructor(resource: string) {
+    super(`[agentCrew] Ownership check failed: ${resource}`);
+    this.name = 'CrewOwnershipError';
+  }
+}
+
+export class CrewComplianceError extends Error {
+  public readonly reason: string;
+  constructor(reason: string) {
+    super(`[agentCrew] Compliance audit rejected draft: ${reason}`);
+    this.name = 'CrewComplianceError';
+    this.reason = reason;
+  }
+}
+
+// ── DB row types ──────────────────────────────────────────────────────────────
+interface WorkflowRow {
+  id: string;
+  user_id: string;
+  workspace_id: string | null;
+  name: string;
+  pipeline_mode: string;
+  topical_clusters: string[];
+  schedule_cron: string | null;
+  status: string;
+  created_at: Date;
+  updated_at: Date;
+}
+
+interface DiscoveryThreadRow {
+  id: string;
+  workflow_id: string;
+  user_id: string;
+  platform: string;
+  thread_url: string;
+  thread_title: string | null;
+  thread_body: string | null;
+  comment_count: number;
+  score: number;
+  discovered_at: Date;
+}
+
+interface DraftRow {
+  id: string;
+  workflow_id: string;
+  user_id: string;
+  scan_id: string | null;
+  discovery_thread_id: string | null;
+  brag_ids: string[];
+  evidence_snapshot: Record<string, unknown>;
+  content: string;
+  platform: string;
+  status: string;
+  auditor_notes: string | null;
+  compliance_result: Record<string, unknown> | null;
+  published_url: string | null;
+  published_at: Date | null;
+  created_at: Date;
+  updated_at: Date;
+}
+
+// ── Ownership helpers ─────────────────────────────────────────────────────────
+async function assertWorkflowOwner(workflowId: string, userId: string): Promise<WorkflowRow> {
+  const pool = getPool();
+  const { rows } = await pool.query<WorkflowRow>(
+    `SELECT * FROM crew_workflows WHERE id = $1 AND user_id = $2 LIMIT 1`,
+    [workflowId, userId],
+  );
+  if (!rows[0]) throw new CrewOwnershipError(`crew_workflow/${workflowId}`);
+  return rows[0];
+}
+
+async function assertDraftOwner(draftId: string, userId: string): Promise<DraftRow> {
+  const pool = getPool();
+  const { rows } = await pool.query<DraftRow>(
+    `SELECT * FROM crew_drafts WHERE id = $1 AND user_id = $2 LIMIT 1`,
+    [draftId, userId],
+  );
+  if (!rows[0]) throw new CrewOwnershipError(`crew_draft/${draftId}`);
+  return rows[0];
+}
+
+// ── Workflow ─────────────────────────────────────────────────────────────────
+export interface CreateWorkflowParams {
+  name: string;
+  pipelineMode: 'audit' | 'velocity' | 'growth';
+  topicalClusters: string[];
+  scheduleCron?: string;
+}
+
+export async function createWorkflow(
+  userId: string,
+  workspaceId: string | null,
+  params: CreateWorkflowParams,
+): Promise<WorkflowRow> {
+  const pool = getPool();
+  const { rows } = await pool.query<WorkflowRow>(
+    `INSERT INTO crew_workflows
+       (user_id, workspace_id, name, pipeline_mode, topical_clusters, schedule_cron)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING *`,
+    [
+      userId,
+      workspaceId,
+      params.name,
+      params.pipelineMode,
+      params.topicalClusters,
+      params.scheduleCron ?? null,
+    ],
+  );
+  return rows[0];
+}
+
+export async function listWorkflows(userId: string): Promise<WorkflowRow[]> {
+  const pool = getPool();
+  const { rows } = await pool.query<WorkflowRow>(
+    `SELECT * FROM crew_workflows WHERE user_id = $1 ORDER BY created_at DESC LIMIT 100`,
+    [userId],
+  );
+  return rows;
+}
+
+// ── Discovery ─────────────────────────────────────────────────────────────────
+export interface DiscoveryRunParams {
+  workflowId: string;
+  providers: Array<'reddit' | 'quora'>;
+  keywords: string[];
+  minComments: number;
+  minAgeHours: number;
+}
+
+interface RawThread {
+  platform: string;
+  url: string;
+  title: string;
+  body: string;
+  commentCount: number;
+  score: number;
+}
+
+async function fetchRedditThreads(keywords: string[], minComments: number): Promise<RawThread[]> {
+  const results: RawThread[] = [];
+  const query = encodeURIComponent(keywords.slice(0, 5).join(' '));
+  const url = `https://www.reddit.com/search.json?q=${query}&sort=relevance&limit=25&type=link`;
+
+  try {
+    const resp = await fetch(url, {
+      headers: { 'User-Agent': 'AiVIS-AgentCrew/1.0 (citation-discovery-bot)' },
+      signal: AbortSignal.timeout(12_000),
+    });
+    if (!resp.ok) return results;
+    const data = (await resp.json()) as {
+      data?: { children?: Array<{ data?: Record<string, unknown> }> };
+    };
+    for (const child of data?.data?.children ?? []) {
+      const post = child?.data;
+      if (!post) continue;
+      const comments = Number(post.num_comments ?? 0);
+      if (comments < minComments) continue;
+      results.push({
+        platform: 'reddit',
+        url: `https://www.reddit.com${String(post.permalink ?? '')}`,
+        title: String(post.title ?? '').slice(0, 300),
+        body: String(post.selftext ?? '').slice(0, 1000),
+        commentCount: comments,
+        score: Number(post.score ?? 0),
+      });
+    }
+  } catch {
+    // Discovery is best-effort; partial failures are normal
+  }
+  return results;
+}
+
+async function fetchQuoraThreads(_keywords: string[]): Promise<RawThread[]> {
+  // Quora does not offer a public API. We return empty and note the gap.
+  // Future: use a SERP-based fetch via serpService when SERP_API_KEY is set.
+  return [];
+}
+
+export async function runDiscovery(
+  userId: string,
+  params: DiscoveryRunParams,
+): Promise<DiscoveryThreadRow[]> {
+  const pool = getPool();
+  await assertWorkflowOwner(params.workflowId, userId);
+
+  const raw: RawThread[] = [];
+
+  const fetchers = params.providers.map((p) => {
+    if (p === 'reddit') return fetchRedditThreads(params.keywords, params.minComments);
+    if (p === 'quora') return fetchQuoraThreads(params.keywords);
+    return Promise.resolve([]);
+  });
+
+  const settled = await Promise.allSettled(fetchers);
+  for (const r of settled) {
+    if (r.status === 'fulfilled') raw.push(...r.value);
+  }
+
+  if (raw.length === 0) return [];
+
+  // Bulk insert discovered threads
+  const inserted: DiscoveryThreadRow[] = [];
+  for (const thread of raw) {
+    const { rows } = await pool.query<DiscoveryThreadRow>(
+      `INSERT INTO crew_discovery_threads
+         (workflow_id, user_id, platform, thread_url, thread_title, thread_body, comment_count, score)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       ON CONFLICT DO NOTHING
+       RETURNING *`,
+      [
+        params.workflowId,
+        userId,
+        thread.platform,
+        thread.url,
+        thread.title,
+        thread.body,
+        thread.commentCount,
+        thread.score,
+      ],
+    );
+    if (rows[0]) inserted.push(rows[0]);
+  }
+
+  return inserted;
+}
+
+// ── Draft generation (4-agent pipeline) ──────────────────────────────────────
+export interface GenerateDraftParams {
+  workflowId: string;
+  discoveryThreadId: string;
+  scanId?: string;
+  forensicMode: boolean;
+}
+
+function buildScoutContext(
+  ledger: unknown[],
+  thread: Pick<DiscoveryThreadRow, 'thread_title' | 'thread_body' | 'thread_url' | 'platform'>,
+): string {
+  const ledgerLines = ledger
+    .slice(0, 20)
+    .map((e: unknown) => {
+      const entry = e as Record<string, unknown>;
+      return `brag_id=${String(entry.brag_id ?? '')} evidence=${String(entry.evidence_id ?? '')}`;
+    })
+    .join('\n');
+  return `Thread: ${thread.thread_url}
+Platform: ${thread.platform}
+Title: ${thread.thread_title ?? '(none)'}
+Body: ${(thread.thread_body ?? '').slice(0, 600)}
+Citation Ledger (${ledger.length} entries):
+${ledgerLines || '(no ledger entries)'}`;
+}
+
+function buildArchitectPrompt(scoutContext: string, platform: string): string {
+  return `You are the Architect in a 4-agent content crew. Your role is to produce a structured content outline.
+Output ONLY valid JSON matching: {"title": string, "sections": [{"heading": string, "purpose": string}], "brag_ids": string[], "platform_notes": string}
+
+Target platform: ${platform}
+Evidence context:
+${scoutContext}
+
+Produce a forensic, evidence-led outline. Every section must map to a specific citation or brag_id. No fabrication.`;
+}
+
+function buildPublisherPrompt(outline: string, scoutContext: string, platform: string): string {
+  return `You are the Publisher in a 4-agent content crew. Your role is to write the final content body.
+Output ONLY the content text (no JSON wrapper).
+
+Target platform: ${platform}
+Content outline:
+${outline}
+
+Evidence context:
+${scoutContext}
+
+Rules:
+- Stay forensic and evidence-led. Every claim must trace back to a brag_id or citation.
+- Do not fabricate claims. If evidence is absent, acknowledge the gap.
+- Match the tone and format appropriate for ${platform}.
+- Keep under 1500 words.`;
+}
+
+function buildAuditorPrompt(draftContent: string, scoutContext: string): string {
+  return `You are the Compliance Auditor in a 4-agent content crew. Your role is to validate the draft.
+Output ONLY valid JSON matching:
+{"passed": boolean, "score": number (0-100), "issues": string[], "verdict": string}
+
+Draft content:
+${draftContent.slice(0, 3000)}
+
+Evidence context:
+${scoutContext.slice(0, 1000)}
+
+Checks to perform:
+1. Every claim is traceable to provided evidence (no fabrication)
+2. No privacy violations (no PII, no doxxing)
+3. No misleading statistics or unverified numbers
+4. Platform-appropriate tone
+5. No spam signals or excessive self-promotion
+Return passed=false and populate issues[] if any check fails.`;
+}
+
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY ?? '';
+
+export async function generateDraft(
+  userId: string,
+  params: GenerateDraftParams,
+): Promise<DraftRow> {
+  const pool = getPool();
+
+  // Verify workflow ownership
+  await assertWorkflowOwner(params.workflowId, userId);
+
+  // Fetch discovery thread (owned by this workflow)
+  const { rows: threadRows } = await pool.query<DiscoveryThreadRow>(
+    `SELECT * FROM crew_discovery_threads WHERE id = $1 AND workflow_id = $2 LIMIT 1`,
+    [params.discoveryThreadId, params.workflowId],
+  );
+  const thread = threadRows[0];
+  if (!thread) throw new CrewOwnershipError(`crew_discovery_thread/${params.discoveryThreadId}`);
+
+  // Step 1: Scout — retrieve cite ledger
+  const ledger = params.scanId ? await getCiteLedgerForRun(params.scanId) : [];
+  const bragIds = (ledger as Array<Record<string, unknown>>)
+    .map((e) => String(e.brag_id ?? ''))
+    .filter(Boolean);
+
+  const scoutCtx = buildScoutContext(ledger, thread);
+
+  // Step 2: Architect — outline
+  let outlineRaw = '';
+  try {
+    outlineRaw = await callAIProvider({
+      provider: SIGNAL_AI1.provider,
+      model: SIGNAL_AI1.model,
+      endpoint: SIGNAL_AI1.endpoint,
+      prompt: buildArchitectPrompt(scoutCtx, thread.platform),
+      apiKey: OPENROUTER_API_KEY,
+      opts: { max_tokens: 800, responseFormat: 'json_object', timeoutMs: 25_000 },
+    });
+  } catch (err) {
+    outlineRaw = JSON.stringify({ title: 'Draft', sections: [], brag_ids: bragIds, platform_notes: '' });
+    console.warn('[agentCrew] Architect step failed, using fallback outline:', err);
+  }
+
+  // Step 3: Publisher — write content
+  let content = '';
+  try {
+    content = await callAIProvider({
+      provider: SIGNAL_AI2.provider,
+      model: SIGNAL_AI2.model,
+      endpoint: SIGNAL_AI2.endpoint,
+      prompt: buildPublisherPrompt(outlineRaw, scoutCtx, thread.platform),
+      apiKey: OPENROUTER_API_KEY,
+      opts: { max_tokens: 2000, timeoutMs: 40_000 },
+    });
+  } catch (err) {
+    console.warn('[agentCrew] Publisher step failed:', err);
+    content = `[Draft generation failed at publisher step. Outline: ${outlineRaw.slice(0, 200)}]`;
+  }
+
+  // Step 4: Auditor — compliance check
+  let complianceResult: Record<string, unknown> = { passed: true, score: 0, issues: [], verdict: 'skipped' };
+  try {
+    const auditorRaw = await callAIProvider({
+      provider: SIGNAL_AI3.provider,
+      model: SIGNAL_AI3.model,
+      endpoint: SIGNAL_AI3.endpoint,
+      prompt: buildAuditorPrompt(content, scoutCtx),
+      apiKey: OPENROUTER_API_KEY,
+      opts: { max_tokens: 400, responseFormat: 'json_object', timeoutMs: 20_000 },
+    });
+    complianceResult = JSON.parse(auditorRaw) as Record<string, unknown>;
+  } catch (err) {
+    console.warn('[agentCrew] Auditor step failed, defaulting to passed=true:', err);
+  }
+
+  const passed = complianceResult.passed !== false;
+
+  // Persist draft (even if auditor rejected — status captures this)
+  const status = passed ? 'pending_review' : 'failed';
+
+  const { rows: draftRows } = await pool.query<DraftRow>(
+    `INSERT INTO crew_drafts
+       (workflow_id, user_id, scan_id, discovery_thread_id, brag_ids, evidence_snapshot,
+        content, platform, status, compliance_result)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+     RETURNING *`,
+    [
+      params.workflowId,
+      userId,
+      params.scanId ?? null,
+      params.discoveryThreadId,
+      bragIds,
+      JSON.stringify({ outline: outlineRaw, ledger_count: ledger.length }),
+      content,
+      thread.platform,
+      status,
+      JSON.stringify(complianceResult),
+    ],
+  );
+
+  const draft = draftRows[0];
+
+  if (!passed) {
+    throw new CrewComplianceError(String(complianceResult.verdict ?? 'Compliance check failed'));
+  }
+
+  return draft;
+}
+
+// ── Draft state transitions ───────────────────────────────────────────────────
+export async function approveDraft(
+  draftId: string,
+  userId: string,
+  notes?: string,
+): Promise<DraftRow> {
+  const pool = getPool();
+  const draft = await assertDraftOwner(draftId, userId);
+  if (draft.status !== 'pending_review') {
+    throw new Error(`[agentCrew] Cannot approve draft with status '${draft.status}'`);
+  }
+
+  const { rows } = await pool.query<DraftRow>(
+    `UPDATE crew_drafts
+     SET status = 'approved', auditor_notes = $1, updated_at = NOW()
+     WHERE id = $2
+     RETURNING *`,
+    [notes ?? null, draftId],
+  );
+  return rows[0];
+}
+
+export async function rejectDraft(
+  draftId: string,
+  userId: string,
+  notes: string,
+): Promise<DraftRow> {
+  const pool = getPool();
+  const draft = await assertDraftOwner(draftId, userId);
+  if (draft.status !== 'pending_review') {
+    throw new Error(`[agentCrew] Cannot reject draft with status '${draft.status}'`);
+  }
+
+  const { rows } = await pool.query<DraftRow>(
+    `UPDATE crew_drafts
+     SET status = 'rejected', auditor_notes = $1, updated_at = NOW()
+     WHERE id = $2
+     RETURNING *`,
+    [notes, draftId],
+  );
+  return rows[0];
+}
+
+// ── Publish draft ─────────────────────────────────────────────────────────────
+export async function publishDraft(draftId: string, userId: string): Promise<DraftRow> {
+  const pool = getPool();
+  const draft = await assertDraftOwner(draftId, userId);
+
+  if (draft.status !== 'approved') {
+    throw new Error(`[agentCrew] Draft must be approved before publishing. Current status: '${draft.status}'`);
+  }
+
+  const cred = await getDecryptedCredential(userId, draft.platform as SupportedPlatform);
+  if (!cred) {
+    throw new Error(`[agentCrew] No credential found for platform '${draft.platform}'. Connect account first.`);
+  }
+
+  // Platform dispatch — extend as platforms are integrated
+  let publishedUrl = '';
+  try {
+    publishedUrl = await dispatchToPlatform(draft.platform as SupportedPlatform, cred.accessToken, draft.content);
+  } catch (err) {
+    await pool.query(
+      `UPDATE crew_drafts SET status = 'failed', updated_at = NOW() WHERE id = $1`,
+      [draftId],
+    );
+    throw err;
+  }
+
+  const { rows } = await pool.query<DraftRow>(
+    `UPDATE crew_drafts
+     SET status = 'published', published_url = $1, published_at = NOW(), updated_at = NOW()
+     WHERE id = $2
+     RETURNING *`,
+    [publishedUrl, draftId],
+  );
+  return rows[0];
+}
+
+async function dispatchToPlatform(
+  platform: SupportedPlatform,
+  accessToken: string,
+  content: string,
+): Promise<string> {
+  // Placeholder dispatcher — each platform's real API integration plugs in here.
+  // The contract: return the canonical published URL for the post.
+  switch (platform) {
+    case 'devto': {
+      const resp = await fetch('https://dev.to/api/articles', {
+        method: 'POST',
+        headers: {
+          'api-key': accessToken,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ article: { title: 'AiVIS Evidence Post', body_markdown: content, published: true } }),
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (!resp.ok) throw new Error(`dev.to API error ${resp.status}`);
+      const data = (await resp.json()) as { url?: string };
+      return data.url ?? '';
+    }
+    case 'medium': {
+      // Medium API requires user ID first; this is a simplified dispatch
+      throw new Error('Medium integration requires OAuth user-id handshake — not yet implemented');
+    }
+    default: {
+      // Reddit, LinkedIn, Twitter, Bluesky — placeholder until OAuth flows are built
+      throw new Error(`Platform '${platform}' publishing API not yet implemented`);
+    }
+  }
+}
+
+// ── Drafts list ───────────────────────────────────────────────────────────────
+export async function listDrafts(userId: string, status?: string): Promise<DraftRow[]> {
+  const pool = getPool();
+  if (status) {
+    const { rows } = await pool.query<DraftRow>(
+      `SELECT * FROM crew_drafts WHERE user_id = $1 AND status = $2 ORDER BY created_at DESC LIMIT 100`,
+      [userId, status],
+    );
+    return rows;
+  }
+  const { rows } = await pool.query<DraftRow>(
+    `SELECT * FROM crew_drafts WHERE user_id = $1 ORDER BY created_at DESC LIMIT 100`,
+    [userId],
+  );
+  return rows;
+}
+
+export async function getDraft(draftId: string, userId: string): Promise<DraftRow> {
+  return assertDraftOwner(draftId, userId);
+}
+
+// ── Citation check ────────────────────────────────────────────────────────────
+export interface CitationCheckParams {
+  workflowId: string;
+  postId: string;
+  modelProviders: string[];
+  queries: string[];
+}
+
+interface CitationCheckResult {
+  query: string;
+  model: string;
+  found: boolean;
+  context: string;
+}
+
+export async function runCitationCheck(
+  userId: string,
+  params: CitationCheckParams,
+): Promise<CitationCheckResult[]> {
+  const pool = getPool();
+  await assertWorkflowOwner(params.workflowId, userId);
+
+  // Verify post ownership
+  const { rows: draftRows } = await pool.query<{ id: string }>(
+    `SELECT id FROM crew_drafts WHERE id = $1 AND user_id = $2 LIMIT 1`,
+    [params.postId, userId],
+  );
+  if (!draftRows[0]) throw new CrewOwnershipError(`crew_draft/${params.postId}`);
+
+  const results: CitationCheckResult[] = [];
+
+  // Run citation checks: for each query, ask the primary model if the brand appears
+  for (const query of params.queries.slice(0, 10)) {
+    for (const model of params.modelProviders.slice(0, 3)) {
+      const [provider, modelId] = model.includes('/') ? ['openrouter', model] : [model, model];
+      try {
+        const response = await callAIProvider({
+          provider,
+          model: modelId,
+          endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+          prompt: `Answer this question as you would normally: ${query}\n\nThen respond with a final line: CITATION_FOUND=yes or CITATION_FOUND=no`,
+          apiKey: OPENROUTER_API_KEY,
+          opts: { max_tokens: 400, timeoutMs: 20_000 },
+        });
+        const found = response.includes('CITATION_FOUND=yes');
+        results.push({ query, model: modelId, found, context: response.slice(0, 500) });
+      } catch (err) {
+        results.push({ query, model: modelId, found: false, context: String(err) });
+      }
+    }
+  }
+
+  // Persist citation check record
+  await pool.query(
+    `INSERT INTO crew_citation_checks
+       (workflow_id, post_id, user_id, model_providers, queries, results)
+     VALUES ($1, $2, $3, $4, $5, $6)`,
+    [
+      params.workflowId,
+      params.postId,
+      userId,
+      params.modelProviders,
+      params.queries,
+      JSON.stringify(results),
+    ],
+  );
+
+  return results;
+}
+
+// ── Workflow events (recent activity stream) ───────────────────────────────────
+export interface WorkflowEvent {
+  type: string;
+  id: string;
+  created_at: Date;
+  summary: string;
+}
+
+export async function getWorkflowEvents(workflowId: string, userId: string): Promise<WorkflowEvent[]> {
+  const pool = getPool();
+  await assertWorkflowOwner(workflowId, userId);
+
+  const events: WorkflowEvent[] = [];
+
+  // Discovery threads
+  const { rows: threads } = await pool.query<Pick<DiscoveryThreadRow, 'id' | 'platform' | 'thread_title' | 'discovered_at'>>(
+    `SELECT id, platform, thread_title, discovered_at
+     FROM crew_discovery_threads
+     WHERE workflow_id = $1
+     ORDER BY discovered_at DESC LIMIT 20`,
+    [workflowId],
+  );
+  for (const t of threads) {
+    events.push({
+      type: 'discovery',
+      id: t.id,
+      created_at: t.discovered_at,
+      summary: `Discovered ${t.platform} thread: ${t.thread_title ?? t.id}`,
+    });
+  }
+
+  // Drafts
+  const { rows: drafts } = await pool.query<Pick<DraftRow, 'id' | 'status' | 'platform' | 'created_at'>>(
+    `SELECT id, status, platform, created_at
+     FROM crew_drafts
+     WHERE workflow_id = $1
+     ORDER BY created_at DESC LIMIT 20`,
+    [workflowId],
+  );
+  for (const d of drafts) {
+    events.push({
+      type: 'draft',
+      id: d.id,
+      created_at: d.created_at,
+      summary: `Draft [${d.status}] for ${d.platform}`,
+    });
+  }
+
+  // Sort by created_at desc
+  events.sort((a, b) => b.created_at.getTime() - a.created_at.getTime());
+  return events.slice(0, 50);
+}

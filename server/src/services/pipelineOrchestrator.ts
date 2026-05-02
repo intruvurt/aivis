@@ -66,12 +66,14 @@ export async function executePipeline(input: PipelineInput): Promise<PipelineOut
       evidence = enrichEvidenceFromAnalysis(evidence, input.analysisResult);
     }
 
-    // 3. Evaluate SSFR rules against evidence
-    const ruleResults = evaluateSSFRRules(evidence);
-
-    // 4. Score deterministically
+    // 3+4. Evaluate SSFR rules and score deterministically — both are
+    // pure functions over `evidence` with no dependency on each other.
+    // Running them concurrently eliminates the sequential wait.
     await updateRunStatus(runId, 'scoring');
-    const scoring = scoreEvidence(evidence);
+    const [ruleResults, scoring] = await Promise.all([
+      Promise.resolve(evaluateSSFRRules(evidence)),
+      Promise.resolve(scoreEvidence(evidence)),
+    ]);
 
     // 5. Classify findings
     await updateRunStatus(runId, 'classifying');

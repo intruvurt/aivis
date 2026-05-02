@@ -1,13 +1,41 @@
-// @ts-nocheck
 import express from "express";
 import jwt from "jsonwebtoken";
 import { authRequired } from "../middleware/authRequired.js";
 import enforceFeature from "../middleware/usageEnforcement.js";
-import Audit from "../models/Audit.js";
+import { Audit } from "../models/Audit.js";
 
 const router = express.Router();
 
 const SHARE_TTL_DAYS = 30;
+
+// ── Canonical audit payload type ─────────────────────────────────────────────────────────────────────────────────
+
+export interface CanonicalAuditPayload {
+  auditId: string;
+  url: string;
+  analyzed_at: string | Date | null;
+  visibility_score: number | null;
+  scores: Record<string, number>;
+  snapshot: unknown;
+  result: unknown;
+}
+
+/**
+ * Migration shim: normalises legacy scan formats into the canonical shape.
+ * Used when historical records lack the standard field structure.
+ */
+export function migrateLegacyPayload(raw: Record<string, unknown>): CanonicalAuditPayload {
+  const nested = (raw.analysisResult as Record<string, unknown> | null | undefined) ?? {};
+  return {
+    auditId: String(raw.id ?? raw.scanId ?? raw._id ?? ''),
+    url: String(raw.domain ?? raw.targetUrl ?? raw.url ?? ''),
+    analyzed_at: (raw.analyzed_at as string | Date | null) ?? null,
+    visibility_score: (raw.visibility_score as number | null) ?? (raw.overallScore as number | null) ?? null,
+    scores: (raw.scores ?? nested.scores ?? {}) as Record<string, number>,
+    snapshot: raw.snapshot ?? raw.reportSnapshot ?? null,
+    result: raw.result ?? raw.analysis ?? raw.payload ?? null,
+  };
+}
 
 /**
  * NOTE ON PDF EXPORT
@@ -17,7 +45,7 @@ const SHARE_TTL_DAYS = 30;
  * by fetching the HTML endpoint below.
  */
 
-function normalizeError(err) {
+function normalizeError(err: unknown): string {
   if (!err) return "Unknown error";
   if (err instanceof Error) return err.message;
   try {
@@ -37,7 +65,7 @@ function getShareSecret() {
   );
 }
 
-function getPublicAppBaseUrl(req) {
+function getPublicAppBaseUrl(req: any): string {
   // This should be your FRONTEND URL (where /shared/:token lives)
   // Example: https://app.yourdomain.com
   const envUrl =
@@ -52,7 +80,7 @@ function getPublicAppBaseUrl(req) {
   return origin.replace(/\/+$/, "");
 }
 
-function getPublicApiBaseUrl(req) {
+function getPublicApiBaseUrl(req: any): string {
   // This should be your API base (where this router is mounted)
   // Example: https://api.yourdomain.com
   const envUrl = process.env.PUBLIC_API_URL || process.env.API_PUBLIC_URL;
@@ -62,7 +90,7 @@ function getPublicApiBaseUrl(req) {
   return origin.replace(/\/+$/, "");
 }
 
-function safeAuditPayload(auditDoc) {
+function safeAuditPayload(auditDoc: any): CanonicalAuditPayload {
   // Don’t leak internal fields blindly.
   // Prefer commonly-used fields, but fall back safely if your schema differs.
   const a = auditDoc?.toObject ? auditDoc.toObject() : auditDoc;
@@ -87,8 +115,7 @@ function safeAuditPayload(auditDoc) {
       result?.overallScore ??
       a?.visibility_score ??
       a?.overallScore ??
-      null,
-    // keep the “best available” body while still allowing your UI to render
+      null,    scores: (result?.scores ?? a?.scores ?? {}) as Record<string, number>,    // keep the “best available” body while still allowing your UI to render
     snapshot,
     result,
   };
@@ -109,7 +136,7 @@ router.post(
   async (req, res) => {
     try {
       const { auditId } = req.params;
-      const userId = req.user.id;
+      const userId = (req as any).user?.id ?? '';
 
       const audit = await Audit.findOne({ _id: auditId, userId });
       if (!audit) {
@@ -153,7 +180,7 @@ router.get(
   async (req, res) => {
     try {
       const { auditId } = req.params;
-      const userId = req.user.id;
+      const userId = (req as any).user?.id ?? '';
 
       const audit = await Audit.findOne({ _id: auditId, userId });
       if (!audit) {
@@ -221,7 +248,7 @@ router.get(
   async (req, res) => {
     try {
       const { auditId } = req.params;
-      const userId = req.user.id;
+      const userId = (req as any).user?.id ?? '';
 
       const audit = await Audit.findOne({ _id: auditId, userId });
       if (!audit) {
@@ -261,7 +288,7 @@ router.get(
   async (req, res) => {
     try {
       const { auditId } = req.params;
-      const userId = req.user.id;
+      const userId = (req as any).user?.id ?? '';
       const kind = String(req.query.kind || "recommendations").toLowerCase();
 
       const audit = await Audit.findOne({ _id: auditId, userId });
@@ -274,11 +301,11 @@ router.get(
       }
 
       const payload = safeAuditPayload(audit);
-      const result = payload.result || {};
-      const snapshot = payload.snapshot || {};
+      const result: any = payload.result || {};
+      const snapshot: any = payload.snapshot || {};
 
-      let rows = [];
-      let header = [];
+      let rows: string[][] = [];
+      let header: string[] = [];
 
       if (kind === "evidence") {
         const evidence =
@@ -321,7 +348,7 @@ router.get(
           : [];
       }
 
-      const escape = (v) => {
+      const escape = (v: unknown) => {
         const s = String(v ?? "");
         if (s.includes('"') || s.includes(",") || s.includes("\n")) {
           return `"${s.replaceAll('"', '""')}"`;
@@ -364,7 +391,7 @@ router.post(
   async (req, res) => {
     try {
       const { auditId } = req.params;
-      const userId = req.user.id;
+      const userId = (req as any).user?.id ?? '';
 
       const audit = await Audit.findOne({ _id: auditId, userId });
       if (!audit) {
@@ -443,10 +470,10 @@ router.get("/shared/:token", async (req, res) => {
       });
     }
 
-    let decoded;
+    let decoded: Record<string, unknown> | null = null;
     try {
-      decoded = jwt.verify(token, secret);
-    } catch (e) {
+      decoded = jwt.verify(token, secret) as Record<string, unknown>;
+    } catch (_e: unknown) {
       return res.status(401).json({
         success: false,
         error: "Invalid or expired share token",

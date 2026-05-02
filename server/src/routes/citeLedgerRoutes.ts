@@ -88,12 +88,19 @@ citeLedgerRoutes.get(
   authRequired,
   async (req, res) => {
     try {
+      const userId = String((req as any).user?.id || "").trim();
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
       const { auditRunId } = req.params;
       if (!auditRunId || typeof auditRunId !== "string") {
         return res.status(400).json({ error: "auditRunId is required" });
       }
       if (!UUID_RE.test(auditRunId.trim())) {
         return res.status(400).json({ error: "Invalid auditRunId format" });
+      }
+      if (!(await userCanAccessAudit(auditRunId.trim(), userId))) {
+        return res.status(404).json({ error: "Audit not found" });
       }
       const entries = await getCiteLedgerForRun(auditRunId);
       return res.json({ auditRunId, entries, count: entries.length });

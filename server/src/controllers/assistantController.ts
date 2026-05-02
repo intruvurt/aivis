@@ -787,6 +787,7 @@ function buildSystemPrompt(
   livePricingContext: string,
   sharedReportContext?: string | null,
   siteFileContext?: string | null,
+  currentAuditContext?: string | null,
   enrichedUserContext?: string | null,
   ticketContext?: string | null,
 ): string {
@@ -843,6 +844,9 @@ ${sharedReportContext || 'SHARED_REPORT_CONTEXT_AVAILABLE: false'}
 
 SITE FILE CONTEXT:
 ${siteFileContext || 'SITE_FILE_CONTEXT_AVAILABLE: false'}
+
+CURRENT AUDIT CONTEXT:
+${currentAuditContext || 'CURRENT_AUDIT_CONTEXT_AVAILABLE: false'}
 
 TICKET CONTEXT:
 ${ticketContext || 'TICKET_CONTEXT_AVAILABLE: false'}
@@ -943,6 +947,54 @@ async function buildEnrichedUserContext(
   return lines.join('\n');
 }
 
+async function buildCurrentAuditContext(
+  userId: string,
+  auditId?: string | null,
+  workspaceId?: string | null,
+): Promise<string | null> {
+  if (!auditId || typeof auditId !== 'string') return null;
+  const trimmedAuditId = auditId.trim();
+  if (!trimmedAuditId) return null;
+
+  const pool = getPool();
+  const { rows } = await pool.query<{
+    id: string;
+    url: string;
+    visibility_score: number | null;
+    created_at: string;
+    result: any;
+  }>(
+    `SELECT id, url, visibility_score, created_at, result
+     FROM audits
+     WHERE id = $1
+       AND user_id = $2
+       AND workspace_id IS NOT DISTINCT FROM $3
+     LIMIT 1`,
+    [trimmedAuditId, userId, workspaceId || null],
+  );
+
+  const audit = rows[0];
+  if (!audit) {
+    return `CURRENT_AUDIT_CONTEXT_AVAILABLE: false\nRequested auditId: ${trimmedAuditId}\nReason: Audit not found or not accessible in current workspace.`;
+  }
+
+  const result = audit.result && typeof audit.result === 'object' ? audit.result : {};
+  const targetUrl =
+    (typeof result.finalUrl === 'string' && result.finalUrl.trim()) ||
+    (typeof result.analyzed_url === 'string' && result.analyzed_url.trim()) ||
+    audit.url;
+  const recommendationCount = Array.isArray(result.recommendations) ? result.recommendations.length : 0;
+
+  return [
+    'CURRENT_AUDIT_CONTEXT_AVAILABLE: true',
+    `- audit_id: ${audit.id}`,
+    `- target_url: ${targetUrl}`,
+    `- visibility_score: ${audit.visibility_score ?? 'unknown'}`,
+    `- audited_at: ${new Date(audit.created_at).toISOString()}`,
+    `- recommendation_count: ${recommendationCount}`,
+  ].join('\n');
+}
+
 /* ────────────────────────────────────────────────────────────────────────────
  * Rate-limit check - uses assistant_usage table
  * ──────────────────────────────────────────────────────────────────────────── */
@@ -992,10 +1044,11 @@ export async function handleAssistantMessage(req: Request, res: Response) {
     }
 
     const tier: CanonicalTier = (user.tier as CanonicalTier) || 'observer';
-    const { message, history, pageContext, bixPrefs } = req.body as {
+    const { message, history, pageContext, auditId, bixPrefs } = req.body as {
       message?: string;
       history?: { role: string; content: string }[];
       pageContext?: string;
+      auditId?: string | null;
       bixPrefs?: { webData?: boolean; verbosity?: 'concise' | 'detailed' };
     };
 
@@ -1066,6 +1119,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
     const livePricingContext = await buildLivePricingContext(req);
     const shareToken = extractShareTokenFromMessage(message);
     const sharedReportContext = await buildSharedReportContext(req, shareToken);
+    const currentAuditContext = await buildCurrentAuditContext(user.id, auditId, req.workspace?.id ?? null);
 
     // ── Ticket intent detection (handled inline, not via task queue) ──
     let ticketContext: string | null = null;
@@ -1137,7 +1191,16 @@ export async function handleAssistantMessage(req: Request, res: Response) {
     const enrichedUserContext = await buildEnrichedUserContext(user.id, brandingWebsiteUrl, req.workspace?.id ?? null);
 
     // ── Build conversation for the model ──
-    const systemPrompt = buildSystemPrompt(tier, pageContext || '/', livePricingContext, sharedReportContext, siteFileContext, enrichedUserContext, ticketContext);
+    const systemPrompt = buildSystemPrompt(
+      tier,
+      pageContext || '/',
+      livePricingContext,
+      sharedReportContext,
+      siteFileContext,
+      currentAuditContext,
+      enrichedUserContext,
+      ticketContext,
+    );
 
     // Keep last 10 messages for context window efficiency
     const trimmedHistory = (history || []).slice(-10);

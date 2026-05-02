@@ -54,7 +54,11 @@ export function normalizePublicHttpUrl(rawUrl: string, opts?: { allowPrivate?: b
   }
   parsed.hostname = normalizedHostname;
 
-  const allowPrivate = Boolean(opts?.allowPrivate) || process.env.ALLOW_PRIVATE_ANALYZE_TARGETS === 'true';
+  // ALLOW_PRIVATE_ANALYZE_TARGETS is a development-only escape hatch.
+  // It is explicitly blocked in production to prevent SSRF via misconfigured env.
+  const isProduction = process.env.NODE_ENV === 'production' || process.env.IS_PRODUCTION === 'true';
+  const envBypass = !isProduction && process.env.ALLOW_PRIVATE_ANALYZE_TARGETS === 'true';
+  const allowPrivate = Boolean(opts?.allowPrivate) || envBypass;
   if (!allowPrivate && isPrivateOrLocalHost(normalizedHostname)) {
     return { ok: false, error: 'Private/internal URLs are not allowed' };
   }

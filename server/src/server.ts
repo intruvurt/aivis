@@ -628,6 +628,21 @@ if (!PUBLIC_REPORT_SIGNING_SECRET && process.env.NODE_ENV === "production") {
     "[Startup] Missing PUBLIC_REPORT_SIGNING_SECRET/JWT_SECRET; using ephemeral in-memory fallback (degraded mode)",
   );
 }
+// Warn when report signing secret shares the same value as JWT_SECRET.
+// A JWT secret rotation would also invalidate all existing share links.
+// Set PUBLIC_REPORT_SIGNING_SECRET to a distinct value to avoid this coupling.
+if (
+  IS_PRODUCTION &&
+  process.env.PUBLIC_REPORT_SIGNING_SECRET &&
+  process.env.JWT_SECRET &&
+  process.env.PUBLIC_REPORT_SIGNING_SECRET === process.env.JWT_SECRET
+) {
+  console.warn(
+    "[Startup] WARNING: PUBLIC_REPORT_SIGNING_SECRET and JWT_SECRET are identical. " +
+    "Rotating JWT_SECRET will invalidate all existing public share links. " +
+    "Set PUBLIC_REPORT_SIGNING_SECRET to a separate secret value.",
+  );
+}
 const ANALYZE_REENTRANCY_GUARD_ENABLED =
   String(
     process.env.ANALYZE_REENTRANCY_GUARD_ENABLED ?? "true",

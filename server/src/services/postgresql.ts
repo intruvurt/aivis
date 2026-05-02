@@ -1897,6 +1897,80 @@ export async function runMigrations(): Promise<void> {
               END LOOP;
             END
             $$`,
+            // ── Agent Crew: autonomous publishing + evidence-backed content pipeline ──
+            `CREATE TABLE IF NOT EXISTS crew_workflows (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+              workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE,
+              name TEXT NOT NULL,
+              pipeline_mode TEXT NOT NULL CHECK (pipeline_mode IN ('audit','velocity','growth')),
+              topical_clusters TEXT[] NOT NULL DEFAULT '{}',
+              schedule_cron TEXT,
+              status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','paused','archived')),
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_crew_workflows_user ON crew_workflows(user_id, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_crew_workflows_workspace ON crew_workflows(workspace_id)`,
+            `CREATE TABLE IF NOT EXISTS publishing_credentials (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+              workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE,
+              platform TEXT NOT NULL CHECK (platform IN ('reddit','linkedin','devto','medium','twitter','bluesky')),
+              encrypted_token BYTEA NOT NULL,
+              scopes TEXT[] NOT NULL DEFAULT '{}',
+              expires_at TIMESTAMPTZ,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              UNIQUE(user_id, platform)
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_pub_creds_user ON publishing_credentials(user_id)`,
+            `CREATE TABLE IF NOT EXISTS crew_discovery_threads (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              workflow_id UUID NOT NULL REFERENCES crew_workflows(id) ON DELETE CASCADE,
+              user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+              platform TEXT NOT NULL,
+              thread_url TEXT NOT NULL,
+              thread_title TEXT,
+              thread_body TEXT,
+              comment_count INT NOT NULL DEFAULT 0,
+              score INT NOT NULL DEFAULT 0,
+              discovered_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_crew_discovery_workflow ON crew_discovery_threads(workflow_id, discovered_at DESC)`,
+            `CREATE TABLE IF NOT EXISTS crew_drafts (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              workflow_id UUID NOT NULL REFERENCES crew_workflows(id) ON DELETE CASCADE,
+              user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+              scan_id UUID,
+              discovery_thread_id UUID REFERENCES crew_discovery_threads(id) ON DELETE SET NULL,
+              brag_ids TEXT[] NOT NULL DEFAULT '{}',
+              evidence_snapshot JSONB NOT NULL DEFAULT '{}',
+              content TEXT NOT NULL,
+              platform TEXT NOT NULL,
+              status TEXT NOT NULL DEFAULT 'pending_review'
+                CHECK (status IN ('pending_review','approved','rejected','published','failed')),
+              auditor_notes TEXT,
+              compliance_result JSONB,
+              published_url TEXT,
+              published_at TIMESTAMPTZ,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_crew_drafts_workflow ON crew_drafts(workflow_id, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_crew_drafts_user_status ON crew_drafts(user_id, status)`,
+            `CREATE TABLE IF NOT EXISTS crew_citation_checks (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              workflow_id UUID NOT NULL REFERENCES crew_workflows(id) ON DELETE CASCADE,
+              post_id UUID NOT NULL REFERENCES crew_drafts(id) ON DELETE CASCADE,
+              user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+              model_providers TEXT[] NOT NULL,
+              queries TEXT[] NOT NULL,
+              results JSONB NOT NULL DEFAULT '[]',
+              checked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_crew_citations_workflow ON crew_citation_checks(workflow_id, checked_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_crew_citations_post ON crew_citation_checks(post_id)`,
             ];
           // ── Patch version gate: skip 400+ serial round-trips if hash matches ──
           await ensurePatchVersionTable(client);

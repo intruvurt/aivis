@@ -6,6 +6,7 @@ import { validationResult } from "express-validator";
 import { normalizeEvidenceArray } from "../utils/evidence.js";
 import { runForensicPipeline } from "../utils/forensicPipeline.js";
 import { TIER_LIMITS, uiTierFromCanonical } from "../../../shared/types.js";
+import { normalizePublicHttpUrl } from "../lib/urlSafety.js";
 
 const toValidDate = (value) => {
   if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
@@ -68,6 +69,16 @@ export const createAudit = async (req, res) => {
 
     const { url } = req.body;
     const userId = req.user.id;
+
+    // SSRF guard — block private/internal IPs before any downstream fetch
+    const urlCheck = normalizePublicHttpUrl(url);
+    if (!urlCheck.ok) {
+      return res.status(400).json({
+        success: false,
+        error: urlCheck.error || "Invalid or disallowed URL",
+        statusCode: 400
+      });
+    }
 
     // Enforce usage limits
     const user = await User.findById(userId);

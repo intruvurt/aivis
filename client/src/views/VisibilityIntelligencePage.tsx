@@ -230,7 +230,6 @@ export default function VisibilityIntelligencePage() {
   if (!hasAccess) {
     return (
       <UpgradeWall
-        featureName="Visibility Intelligence"
         requiredTier="alignment"
         message="Upgrade to Alignment to access visibility state diagnostics, AI perception analysis, and remediation activity intelligence."
       />
@@ -246,7 +245,7 @@ export default function VisibilityIntelligencePage() {
             : 'border border-white/10 bg-[#080a10]'
         }`}
       >
-        <Spinner size={38} className="mx-auto mb-4" />
+        <Spinner className="mx-auto mb-4" />
         <p className={`text-sm ${isLightTheme ? 'text-slate-600' : 'text-white/65'}`}>
           Loading visibility intelligence...
         </p>
@@ -311,7 +310,10 @@ export default function VisibilityIntelligencePage() {
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           {topIssues.length ? (
             topIssues.map((issue) => (
-              <div key={issue} className="rounded-xl border ui-accent-border-soft ui-accent-bg-soft p-3">
+              <div
+                key={issue}
+                className="rounded-xl border ui-accent-border-soft ui-accent-bg-soft p-3"
+              >
                 <p className="text-sm ui-accent-text-faint">{issue}</p>
               </div>
             ))

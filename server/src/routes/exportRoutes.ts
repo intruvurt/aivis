@@ -2,8 +2,8 @@
 import express from "express";
 import jwt from "jsonwebtoken";
 import { authRequired } from "../middleware/authRequired.js";
-import enforceFeature from "../middleware/usageEnforcement.ts";
-import Audit from "../models/Audit.ts";
+import enforceFeature from "../middleware/usageEnforcement.js";
+import Audit from "../models/Audit.js";
 
 const router = express.Router();
 

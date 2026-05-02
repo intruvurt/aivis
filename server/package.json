@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint \"src/**/*.ts\" \"tools/**/*.ts\"",
     "test": "vitest run",
+    "benchmark:scoring": "tsx tools/runScoringBenchmarks.ts",
     "worker:bix": "tsx src/workers/bix.worker.ts",
     "worker:citations": "tsx src/workers/citation.worker.ts",
     "worker:fix": "tsx src/workers/fix.worker.ts",

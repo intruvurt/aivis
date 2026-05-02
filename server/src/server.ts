@@ -20,7 +20,7 @@ import * as cheerio from "cheerio";
 import mammoth from "mammoth";
 import { PDFParse } from "pdf-parse";
 import Tesseract from "tesseract.js";
-import { createHash, timingSafeEqual } from "crypto";
+import { createHash, timingSafeEqual, randomUUID } from "crypto";
 import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
@@ -50,6 +50,11 @@ import schemaGeneratorRoutes from "./routes/schemaGeneratorRoutes.js";
 import contentRoutes from "./routes/contentRoutes.js";
 import { queryScanRoutes } from "./routes/queryScanRoutes.js";
 import workerProgressRoutes from "./routes/workerProgressRoutes.js";
+import {
+  startExportQueueWorker,
+  stopExportQueueWorker,
+  requeueDeadLetterJob,
+} from "./workers/exportQueueWorker.js";
 import { getPricingInfo } from "./controllers/paymentController.js";
 import { AGENT_ACTION_PRICING, AGENT_CREDIT_RATE_USD } from "./middleware/agentMeteringGate.js";
 import { getUserById } from "./models/User.js";
@@ -96,6 +101,10 @@ import {
   createPlatformNotification,
   createUserNotification,
 } from "./services/notificationService.js";
+import {
+  buildAuditReportHtml,
+  renderPdfFromHtml,
+} from "./services/reportPdfService.js";
 import { scrapeWebsite } from "./services/scraper.js";
 import {
   PROVIDERS,
@@ -1995,7 +2004,6 @@ app.get("/api/agent/pricing", (_req, res) => {
     ],
   });
 });
-app.use("/api/cite-ledger", citeLedgerRoutes);
 app.use("/api/graph", graphRoutes);
 
 // RSS 2.0 feed — publicly accessible (no auth required)
@@ -10089,6 +10097,783 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
   }
 });
 
+type AuditExportFormat = "json" | "csv" | "md" | "txt" | "pdf";
+type AuditExportCadence = "manual" | "daily" | "weekly";
+type AuditExportDestination = "download" | "webhook";
+
+const AUDIT_EXPORT_SCHEMA_VERSION = 1;
+
+const AUDIT_EXPORT_FORMATS: ReadonlySet<AuditExportFormat> = new Set([
+  "json",
+  "csv",
+  "md",
+  "txt",
+  "pdf",
+]);
+
+const AUDIT_EXPORT_CADENCES: ReadonlySet<AuditExportCadence> = new Set([
+  "manual",
+  "daily",
+  "weekly",
+]);
+
+const AUDIT_EXPORT_DESTINATIONS: ReadonlySet<AuditExportDestination> = new Set([
+  "download",
+  "webhook",
+]);
+
+let ensureAuditExportOpsTablesPromise: Promise<void> | null = null;
+
+async function ensureAuditExportOpsTables(): Promise<void> {
+  if (ensureAuditExportOpsTablesPromise) {
+    return ensureAuditExportOpsTablesPromise;
+  }
+
+  ensureAuditExportOpsTablesPromise = (async () => {
+    const pool = getPool();
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS audit_export_events (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        audit_id TEXT NOT NULL,
+        format TEXT NOT NULL,
+        delivery_mode TEXT NOT NULL DEFAULT 'download',
+        status TEXT NOT NULL DEFAULT 'success',
+        file_name TEXT,
+        schema_version INTEGER NOT NULL DEFAULT 1,
+        metadata JSONB,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    await pool.query(
+      "CREATE INDEX IF NOT EXISTS idx_audit_export_events_user_created ON audit_export_events(user_id, created_at DESC)",
+    );
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS audit_export_jobs (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        audit_id TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'queued',
+        cadence TEXT NOT NULL DEFAULT 'manual',
+        destination TEXT NOT NULL DEFAULT 'download',
+        webhook_url TEXT,
+        formats JSONB NOT NULL,
+        schema_version INTEGER NOT NULL DEFAULT 1,
+        retry_count INTEGER NOT NULL DEFAULT 0,
+        next_retry_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        last_error TEXT
+      )
+    `);
+    await pool.query(
+      "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_created ON audit_export_jobs(user_id, created_at DESC)",
+    );
+    await pool.query(
+      "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_status ON audit_export_jobs(user_id, status)",
+    );
+    // Add retry columns to pre-existing tables (idempotent)
+    await pool.query(
+      "ALTER TABLE audit_export_jobs ADD COLUMN IF NOT EXISTS retry_count INTEGER NOT NULL DEFAULT 0",
+    );
+    await pool.query(
+      "ALTER TABLE audit_export_jobs ADD COLUMN IF NOT EXISTS next_retry_at TIMESTAMPTZ",
+    );
+    await pool.query(
+      "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_retry ON audit_export_jobs(status, next_retry_at) WHERE status IN ('queued','retry')",
+    );
+  })();
+
+  try {
+    await ensureAuditExportOpsTablesPromise;
+  } catch (error) {
+    ensureAuditExportOpsTablesPromise = null;
+    throw error;
+  }
+}
+
+function getAuditExportFilenameBase(auditId: string): string {
+  const stamp = new Date().toISOString().slice(0, 10);
+  return `aivis-audit-${auditId}-${stamp}`;
+}
+
+async function writeAuditExportEvent(params: {
+  userId: string;
+  auditId: string;
+  format: AuditExportFormat;
+  deliveryMode?: AuditExportDestination;
+  status?: "success" | "failed";
+  fileName?: string;
+  metadata?: Record<string, unknown>;
+}): Promise<void> {
+  try {
+    await ensureAuditExportOpsTables();
+    const pool = getPool();
+    await pool.query(
+      `INSERT INTO audit_export_events
+        (id, user_id, audit_id, format, delivery_mode, status, file_name, schema_version, metadata)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb)`,
+      [
+        randomUUID(),
+        params.userId,
+        params.auditId,
+        params.format,
+        params.deliveryMode || "download",
+        params.status || "success",
+        params.fileName || null,
+        AUDIT_EXPORT_SCHEMA_VERSION,
+        JSON.stringify(params.metadata || {}),
+      ],
+    );
+  } catch (error) {
+    console.error("[Audits] Failed to persist audit export event", error);
+  }
+}
+
+function toAuditExportPayload(row: any) {
+  const parsedResult =
+    typeof row?.result === "string"
+      ? safeJsonParse<any>(row.result)
+      : row?.result || null;
+
+  return {
+    id: String(row?.id || ""),
+    url: String(row?.url || ""),
+    visibility_score: Number(row?.visibility_score || 0),
+    created_at: row?.created_at || null,
+    updated_at: row?.updated_at || null,
+    scan_id: row?.scan_id || null,
+    result: parsedResult,
+    exported_at: new Date().toISOString(),
+    system_version: process.env.RELEASE_SHA || process.env.RAILWAY_GIT_COMMIT_SHA || "unknown",
+  };
+}
+
+function toCsvCell(value: unknown): string {
+  const text = String(value ?? "");
+  if (text.includes('"') || text.includes(",") || text.includes("\n")) {
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  return text;
+}
+
+function serializeAuditExportCsv(payload: ReturnType<typeof toAuditExportPayload>): string {
+  const recommendations = Array.isArray(payload.result?.recommendations)
+    ? payload.result.recommendations
+    : [];
+  const rows: string[][] = [
+    ["metric", "value"],
+    ["id", payload.id],
+    ["url", payload.url],
+    ["visibility_score", String(payload.visibility_score)],
+    ["created_at", String(payload.created_at || "")],
+    ["updated_at", String(payload.updated_at || "")],
+    ["scan_id", String(payload.scan_id || "")],
+    ["system_version", payload.system_version],
+    ["exported_at", payload.exported_at],
+    ["recommendations_count", String(recommendations.length)],
+  ];
+
+  recommendations.forEach((item: any, index: number) => {
+    rows.push([
+      `recommendation_${index + 1}`,
+      String(item?.title || item?.recommendation || item?.description || ""),
+    ]);
+  });
+
+  return `${rows
+    .map((row) => row.map((cell) => toCsvCell(cell)).join(","))
+    .join("\n")}\n`;
+}
+
+function serializeAuditExportMarkdown(payload: ReturnType<typeof toAuditExportPayload>): string {
+  const recommendations = Array.isArray(payload.result?.recommendations)
+    ? payload.result.recommendations
+    : [];
+
+  return [
+    `# AiVIS Audit Export ${payload.id}`,
+    "",
+    `- URL: ${payload.url}`,
+    `- Visibility score: ${payload.visibility_score}/100`,
+    `- Created: ${String(payload.created_at || "N/A")}`,
+    `- Exported: ${payload.exported_at}`,
+    `- System version: ${payload.system_version}`,
+    "",
+    "## Summary",
+    "",
+    `${String(payload.result?.summary || "No summary available.")}`,
+    "",
+    `## Recommendations (${recommendations.length})`,
+    "",
+    ...recommendations.map(
+      (item: any, index: number) =>
+        `${index + 1}. ${String(item?.title || item?.recommendation || item?.description || "Untitled recommendation")}`
+    ),
+  ].join("\n");
+}
+
+function serializeAuditExportText(payload: ReturnType<typeof toAuditExportPayload>): string {
+  const recommendations = Array.isArray(payload.result?.recommendations)
+    ? payload.result.recommendations
+    : [];
+
+  return [
+    `AiVIS Audit Export ${payload.id}`,
+    "",
+    `URL: ${payload.url}`,
+    `Visibility score: ${payload.visibility_score}/100`,
+    `Created: ${String(payload.created_at || "N/A")}`,
+    `Exported: ${payload.exported_at}`,
+    `System version: ${payload.system_version}`,
+    "",
+    "Summary:",
+    `${String(payload.result?.summary || "No summary available.")}`,
+    "",
+    `Recommendations (${recommendations.length}):`,
+    ...recommendations.map(
+      (item: any, index: number) =>
+        `${index + 1}. ${String(item?.title || item?.recommendation || item?.description || "Untitled recommendation")}`
+    ),
+  ].join("\n");
+}
+
+app.get(
+  "/api/exports/sample",
+  authRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const requestedFormat = String(req.query.format || "pdf")
+        .trim()
+        .toLowerCase() as AuditExportFormat;
+      const format: AuditExportFormat = AUDIT_EXPORT_FORMATS.has(requestedFormat)
+        ? requestedFormat
+        : "pdf";
+
+      const samplePayload = {
+        id: "sample-observer-export",
+        url: "https://example.com",
+        visibility_score: 68,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        scan_id: "sample-scan",
+        exported_at: new Date().toISOString(),
+        system_version:
+          process.env.RELEASE_SHA || process.env.RAILWAY_GIT_COMMIT_SHA || "unknown",
+        result: {
+          summary:
+            "Sample export preview: your paid exports include full audit evidence, complete recommendations, and reproducible schema-backed details.",
+          recommendations: [
+            {
+              title: "Add Organization + WebSite schema",
+              description:
+                "Observer sample is redacted. Upgrade to Starter to export full schema findings.",
+            },
+            {
+              title: "Publish answer-structured sections",
+              description:
+                "Use clear question-answer blocks to improve extractability and citation likelihood.",
+            },
+          ],
+        },
+      };
+
+      const filenameBase = `aivis-export-sample-${new Date().toISOString().slice(0, 10)}`;
+
+      if (format === "json") {
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename=${filenameBase}.json`,
+        );
+        return res.status(200).send(JSON.stringify(samplePayload, null, 2));
+      }
+
+      if (format === "csv") {
+        const csv = serializeAuditExportCsv(samplePayload as any);
+        res.setHeader("Content-Type", "text/csv; charset=utf-8");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename=${filenameBase}.csv`,
+        );
+        return res.status(200).send(csv);
+      }
+
+      if (format === "md") {
+        const markdown = serializeAuditExportMarkdown(samplePayload as any);
+        res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename=${filenameBase}.md`,
+        );
+        return res.status(200).send(markdown);
+      }
+
+      if (format === "txt") {
+        const text = serializeAuditExportText(samplePayload as any);
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename=${filenameBase}.txt`,
+        );
+        return res.status(200).send(text);
+      }
+
+      const html = buildAuditReportHtml({
+        auditId: "sample-observer-export",
+        url: samplePayload.url,
+        result: samplePayload.result,
+        branded: false,
+      });
+      const pdf = await renderPdfFromHtml(html);
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename=${filenameBase}.pdf`,
+      );
+      res.setHeader("Content-Length", pdf.length);
+      return res.status(200).send(pdf);
+    } catch (err: any) {
+      console.error("[Audits] Sample export error:", err);
+      return res.status(500).json({ error: "Failed to generate sample export" });
+    }
+  },
+);
+
+app.get(
+  "/api/audits/:id/export",
+  authRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user?.id;
+      const auditId = String((req.params as any).id || "").trim();
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      if (!auditId) return res.status(400).json({ error: "Missing audit id" });
+
+      const auditUser = (req as any).user;
+      const auditTier = uiTierFromCanonical(
+        (auditUser?.tier || "observer") as CanonicalTier | LegacyTier,
+      );
+      if (
+        !TIER_LIMITS[auditTier].hasReportHistory ||
+        !TIER_LIMITS[auditTier].hasExports ||
+        !meetsMinimumTier(auditTier, "starter")
+      ) {
+        return res.status(403).json({
+          error: "Exports are not enabled for your current plan.",
+          code: "FEATURE_LOCKED",
+          feature: "exports",
+          requiredTier: "starter",
+        });
+      }
+
+      const requestedFormat = String(req.query.format || "json")
+        .trim()
+        .toLowerCase() as AuditExportFormat;
+      const format: AuditExportFormat = AUDIT_EXPORT_FORMATS.has(requestedFormat)
+        ? requestedFormat
+        : "json";
+
+      const pool = getPool();
+      const { rows } = await pool.query(
+        "SELECT id, url, visibility_score, result, scan_id, created_at, updated_at FROM audits WHERE id = $1 AND user_id = $2",
+        [auditId, userId],
+      );
+      if (!rows.length) {
+        return res.status(404).json({ error: "Audit not found" });
+      }
+
+      const payload = toAuditExportPayload(rows[0]);
+      const filenameBase = getAuditExportFilenameBase(auditId);
+
+      if (format === "json") {
+        const fileName = `${filenameBase}.json`;
+        await writeAuditExportEvent({
+          userId,
+          auditId,
+          format,
+          fileName,
+          metadata: { source: "direct_export", schema_version: AUDIT_EXPORT_SCHEMA_VERSION },
+        });
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename=${fileName}`,
+        );
+        return res.status(200).send(JSON.stringify(payload, null, 2));
+      }
+
+      if (format === "csv") {
+        const csv = serializeAuditExportCsv(payload);
+        const fileName = `${filenameBase}.csv`;
+        await writeAuditExportEvent({
+          userId,
+          auditId,
+          format,
+          fileName,
+          metadata: { source: "direct_export", schema_version: AUDIT_EXPORT_SCHEMA_VERSION },
+        });
+        res.setHeader("Content-Type", "text/csv; charset=utf-8");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename=${fileName}`,
+        );
+        return res.status(200).send(csv);
+      }
+
+      if (format === "md") {
+        const markdown = serializeAuditExportMarkdown(payload);
+        const fileName = `${filenameBase}.md`;
+        await writeAuditExportEvent({
+          userId,
+          auditId,
+          format,
+          fileName,
+          metadata: { source: "direct_export", schema_version: AUDIT_EXPORT_SCHEMA_VERSION },
+        });
+        res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename=${fileName}`,
+        );
+        return res.status(200).send(markdown);
+      }
+
+      if (format === "txt") {
+        const text = serializeAuditExportText(payload);
+        const fileName = `${filenameBase}.txt`;
+        await writeAuditExportEvent({
+          userId,
+          auditId,
+          format,
+          fileName,
+          metadata: { source: "direct_export", schema_version: AUDIT_EXPORT_SCHEMA_VERSION },
+        });
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename=${fileName}`,
+        );
+        return res.status(200).send(text);
+      }
+
+      const html = buildAuditReportHtml({
+        auditId,
+        url: payload.url,
+        result: payload.result || {},
+        branded: false,
+      });
+      const pdf = await renderPdfFromHtml(html);
+      const fileName = `${filenameBase}.pdf`;
+      await writeAuditExportEvent({
+        userId,
+        auditId,
+        format,
+        fileName,
+        metadata: { source: "direct_export", schema_version: AUDIT_EXPORT_SCHEMA_VERSION },
+      });
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename=${fileName}`,
+      );
+      res.setHeader("Content-Length", pdf.length);
+      return res.status(200).send(pdf);
+    } catch (err: any) {
+      console.error("[Audits] Export error:", err);
+      return res.status(500).json({ error: "Failed to export audit" });
+    }
+  },
+);
+
+app.post(
+  "/api/audits/:id/export-jobs",
+  authRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      const auditId = String((req.params as any).id || "").trim();
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      if (!auditId) return res.status(400).json({ error: "Missing audit id" });
+
+      const auditUser = (req as any).user;
+      const auditTier = uiTierFromCanonical(
+        (auditUser?.tier || "observer") as CanonicalTier | LegacyTier,
+      );
+      if (
+        !TIER_LIMITS[auditTier].hasReportHistory ||
+        !TIER_LIMITS[auditTier].hasExports ||
+        !meetsMinimumTier(auditTier, "alignment")
+      ) {
+        return res.status(403).json({
+          error: "Queued exports require Alignment tier or higher.",
+          code: "FEATURE_LOCKED",
+          feature: "queuedExports",
+          requiredTier: "alignment",
+        });
+      }
+
+      const rawFormats = Array.isArray((req.body as any)?.formats)
+        ? ((req.body as any).formats as string[])
+        : ["pdf"];
+      const formats = Array.from(
+        new Set(
+          rawFormats
+            .map((item) => String(item || "").trim().toLowerCase())
+            .filter((item): item is AuditExportFormat =>
+              AUDIT_EXPORT_FORMATS.has(item as AuditExportFormat),
+            ),
+        ),
+      );
+      if (!formats.length) {
+        return res.status(400).json({ error: "At least one export format is required." });
+      }
+
+      const requestedCadence = String((req.body as any)?.cadence || "daily")
+        .trim()
+        .toLowerCase() as AuditExportCadence;
+      const cadence: AuditExportCadence = AUDIT_EXPORT_CADENCES.has(requestedCadence)
+        ? requestedCadence
+        : "daily";
+
+      const requestedDestination = String((req.body as any)?.destination || "download")
+        .trim()
+        .toLowerCase() as AuditExportDestination;
+      const destination: AuditExportDestination = AUDIT_EXPORT_DESTINATIONS.has(
+        requestedDestination,
+      )
+        ? requestedDestination
+        : "download";
+
+      const webhookUrl =
+        destination === "webhook"
+          ? String((req.body as any)?.webhookUrl || "").trim()
+          : "";
+      if (destination === "webhook" && !/^https:\/\//i.test(webhookUrl)) {
+        return res
+          .status(400)
+          .json({ error: "Webhook destination must use an https URL." });
+      }
+
+      const pool = getPool();
+      const { rows } = await pool.query(
+        "SELECT id FROM audits WHERE id = $1 AND user_id = $2",
+        [auditId, userId],
+      );
+      if (!rows.length) {
+        return res.status(404).json({ error: "Audit not found" });
+      }
+
+      await ensureAuditExportOpsTables();
+      const jobId = randomUUID();
+      const nowIso = new Date().toISOString();
+
+      await pool.query(
+        `INSERT INTO audit_export_jobs
+          (id, user_id, audit_id, status, cadence, destination, webhook_url, formats, schema_version, created_at, updated_at)
+         VALUES ($1, $2, $3, 'queued', $4, $5, $6, $7::jsonb, $8, $9, $9)`,
+        [
+          jobId,
+          userId,
+          auditId,
+          cadence,
+          destination,
+          webhookUrl || null,
+          JSON.stringify(formats),
+          AUDIT_EXPORT_SCHEMA_VERSION,
+          nowIso,
+        ],
+      );
+
+      return res.status(201).json({
+        success: true,
+        job: {
+          id: jobId,
+          audit_id: auditId,
+          status: "queued",
+          cadence,
+          destination,
+          webhook_url: webhookUrl || null,
+          formats,
+          schema_version: AUDIT_EXPORT_SCHEMA_VERSION,
+          created_at: nowIso,
+          updated_at: nowIso,
+        },
+      });
+    } catch (err: any) {
+      console.error("[Audits] Create export job error:", err);
+      return res.status(500).json({ error: "Failed to create export job" });
+    }
+  },
+);
+
+app.get(
+  "/api/export-jobs",
+  authRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const auditUser = (req as any).user;
+      const auditTier = uiTierFromCanonical(
+        (auditUser?.tier || "observer") as CanonicalTier | LegacyTier,
+      );
+      if (!meetsMinimumTier(auditTier, "alignment")) {
+        return res.status(403).json({
+          error: "Queued exports require Alignment tier or higher.",
+          code: "FEATURE_LOCKED",
+          feature: "queuedExports",
+          requiredTier: "alignment",
+        });
+      }
+
+      const limit = Math.max(1, Math.min(100, Number(req.query.limit || 25)));
+      await ensureAuditExportOpsTables();
+      const pool = getPool();
+      const { rows } = await pool.query(
+        `SELECT id, audit_id, status, cadence, destination, webhook_url, formats, schema_version, created_at, updated_at, last_error
+         FROM audit_export_jobs
+         WHERE user_id = $1
+         ORDER BY created_at DESC
+         LIMIT $2`,
+        [userId, limit],
+      );
+
+      return res.json({ success: true, jobs: rows });
+    } catch (err: any) {
+      console.error("[Audits] List export jobs error:", err);
+      return res.status(500).json({ error: "Failed to list export jobs" });
+    }
+  },
+);
+
+app.get(
+  "/api/export-jobs/:id",
+  authRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      const jobId = String((req.params as any).id || "").trim();
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      if (!jobId) return res.status(400).json({ error: "Missing job id" });
+
+      const auditUser = (req as any).user;
+      const auditTier = uiTierFromCanonical(
+        (auditUser?.tier || "observer") as CanonicalTier | LegacyTier,
+      );
+      if (!meetsMinimumTier(auditTier, "alignment")) {
+        return res.status(403).json({
+          error: "Queued exports require Alignment tier or higher.",
+          code: "FEATURE_LOCKED",
+          feature: "queuedExports",
+          requiredTier: "alignment",
+        });
+      }
+
+      await ensureAuditExportOpsTables();
+      const pool = getPool();
+      const { rows } = await pool.query(
+        `SELECT id, audit_id, status, cadence, destination, webhook_url, formats, schema_version, created_at, updated_at, last_error
+         FROM audit_export_jobs
+         WHERE id = $1 AND user_id = $2`,
+        [jobId, userId],
+      );
+      if (!rows.length) {
+        return res.status(404).json({ error: "Export job not found" });
+      }
+
+      return res.json({ success: true, job: rows[0] });
+    } catch (err: any) {
+      console.error("[Audits] Get export job error:", err);
+      return res.status(500).json({ error: "Failed to fetch export job" });
+    }
+  },
+);
+
+app.get(
+  "/api/export-events",
+  authRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const auditUser = (req as any).user;
+      const auditTier = uiTierFromCanonical(
+        (auditUser?.tier || "observer") as CanonicalTier | LegacyTier,
+      );
+      if (!meetsMinimumTier(auditTier, "alignment")) {
+        return res.status(403).json({
+          error: "Export logs require Alignment tier or higher.",
+          code: "FEATURE_LOCKED",
+          feature: "exportLogs",
+          requiredTier: "alignment",
+        });
+      }
+
+      const limit = Math.max(1, Math.min(200, Number(req.query.limit || 50)));
+      await ensureAuditExportOpsTables();
+      const pool = getPool();
+      const { rows } = await pool.query(
+        `SELECT id, audit_id, format, delivery_mode, status, file_name, schema_version, metadata, created_at
+         FROM audit_export_events
+         WHERE user_id = $1
+         ORDER BY created_at DESC
+         LIMIT $2`,
+        [userId, limit],
+      );
+
+      return res.json({ success: true, events: rows });
+    } catch (err: any) {
+      console.error("[Audits] List export events error:", err);
+      return res.status(500).json({ error: "Failed to list export events" });
+    }
+  },
+);
+
+// ── Manual dead-letter retry ─────────────────────────────────────────────────
+app.post(
+  "/api/export-jobs/:id/retry",
+  authRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      const jobId = String((req.params as any).id || "").trim();
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      if (!jobId) return res.status(400).json({ error: "Missing job id" });
+
+      const auditTier = uiTierFromCanonical(
+        ((req as any).user?.tier || "observer") as CanonicalTier | LegacyTier,
+      );
+      if (!meetsMinimumTier(auditTier, "alignment")) {
+        return res.status(403).json({
+          error: "Queued exports require Alignment tier or higher.",
+          code: "FEATURE_LOCKED",
+          feature: "queuedExports",
+          requiredTier: "alignment",
+        });
+      }
+
+      const requeued = await requeueDeadLetterJob(jobId, userId);
+      if (!requeued) {
+        return res.status(404).json({
+          error: "Job not found or not in dead_letter state",
+        });
+      }
+
+      return res.json({ success: true, message: "Job re-queued for retry" });
+    } catch (err: any) {
+      console.error("[Audits] Retry export job error:", err);
+      return res.status(500).json({ error: "Failed to retry export job" });
+    }
+  },
+);
+
 app.get(
   "/api/audits/target-count",
   authRequired,
@@ -17602,6 +18387,7 @@ async function shutdown(signal: string) {
   stopAllAutoScoreFixLoops();
   stopMcpAuditLoop();
   stopNewsletterLoop();
+  stopExportQueueWorker();
 
   // Close HTTP server first so no new connections are accepted while we drain.
   if (_httpServer) {
@@ -17883,6 +18669,16 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   } else {
     console.warn(
       "[Startup] Citation scheduler bootstrap skipped because RUN_BACKGROUND_LOOPS=false",
+    );
+  }
+
+  // ── Export queue worker ───────────────────────────────────────────────────
+  if (databaseReady && runBackgroundLoops) {
+    startExportQueueWorker();
+  } else {
+    console.warn(
+      "[Startup] Export queue worker skipped" +
+        (!databaseReady ? " (database unavailable)" : " (RUN_BACKGROUND_LOOPS=false)"),
     );
   }
 

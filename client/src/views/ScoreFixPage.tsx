@@ -433,7 +433,9 @@ export default function ScoreFixPage() {
                 audit_id: liveAuditId,
                 target_url: liveTargetUrl,
                 visibility_score: liveVisibilityScore,
-                recommendations: liveRecommendations,
+                recommendations: liveRecommendations.filter(
+                  (r): r is typeof r & { title: string } => typeof r.title === 'string'
+                ),
                 evidence_ledger: liveEvidenceById,
               }}
               packCreditsBalance={packCreditsBalance}
@@ -790,7 +792,9 @@ export default function ScoreFixPage() {
                                 key={id}
                                 className="rounded-lg border border-white/10 bg-charcoal-light/40 px-2.5 py-2"
                               >
-                                <div className="text-[11px] font-medium ui-accent-text-soft">{id}</div>
+                                <div className="text-[11px] font-medium ui-accent-text-soft">
+                                  {id}
+                                </div>
                                 <div className="text-[11px] text-slate-300 mt-0.5">
                                   {ev?.label || ev?.source || 'Evidence item'}
                                 </div>

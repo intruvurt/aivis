@@ -1,6 +1,6 @@
 # AiVIS.biz — AI Visibility Audit | CITE LEDGER
 # https://aivis.biz
-# Auto-generated 2026-05-01 — 362 public routes
+# Auto-generated 2026-05-02 — 363 public routes
 
 User-agent: *
 Allow: /
@@ -93,7 +93,6 @@ Allow: /keywords
 Allow: /landing
 Allow: /language-checker
 Allow: /methodology
-Allow: /white-paper
 Allow: /methodology/brag-evidence-trails
 Allow: /methodology/cite-ledger
 Allow: /methodology/entity-resolution-model
@@ -161,6 +160,7 @@ Allow: /what-is-indexation
 Allow: /what-is-semantic-consistency
 Allow: /what-is-structured-data
 Allow: /what-is-trust-vectors
+Allow: /white-paper
 Allow: /why-ai-answer-engine-optimization
 Allow: /why-ai-citation-tracking
 Allow: /why-ai-parsability-matters

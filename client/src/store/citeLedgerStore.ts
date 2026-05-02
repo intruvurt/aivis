@@ -184,7 +184,7 @@ export const useCiteLedgerStore = create<UIState>((set, get) => ({
           ...state.scoreRefs,
           [layer]: validRefs,
         },
-        recordTimelineEvent: Date.now(),
+        lastStreamEvent: Date.now(),
       };
     }),
 
@@ -290,13 +290,13 @@ export const useCiteLedgerStore = create<UIState>((set, get) => ({
       const targetTimestamp = state.timeline[index].timestamp;
 
       // Rebuild state up to this point
-      const replayedState: UIState = {
+      const replayedState = {
         ...initialState,
         auditId: state.auditId,
         url: state.url,
         analyzedAt: state.analyzedAt,
         timeline: state.timeline,
-      };
+      } as unknown as UIState;
 
       for (let i = 0; i <= index; i++) {
         const evt = state.timeline[i];

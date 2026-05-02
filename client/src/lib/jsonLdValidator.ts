@@ -5,7 +5,7 @@
  * Runs at build time to ensure machine-readability and prevent downstream AI indexing failures.
  */
 
-import Ajv, { type JSONSchemaType } from 'ajv';
+import Ajv, { type AnySchemaObject } from 'ajv';
 import addFormats from 'ajv-formats';
 
 export interface ValidationError {
@@ -36,7 +36,7 @@ const baseSchemaProperties = {
 /**
  * JSON Schema for schema.org Organization
  */
-const organizationSchema: JSONSchemaType<any> = {
+const organizationSchema: AnySchemaObject = {
   type: 'object',
   properties: {
     '@context': { type: 'string', const: 'https://schema.org' },
@@ -71,7 +71,7 @@ const organizationSchema: JSONSchemaType<any> = {
 /**
  * JSON Schema for schema.org WebSite
  */
-const websiteSchema: JSONSchemaType<any> = {
+const websiteSchema: AnySchemaObject = {
   type: 'object',
   properties: {
     '@context': { type: 'string', const: 'https://schema.org' },
@@ -87,7 +87,7 @@ const websiteSchema: JSONSchemaType<any> = {
 /**
  * JSON Schema for schema.org WebPage
  */
-const webpageSchema: JSONSchemaType<any> = {
+const webpageSchema: AnySchemaObject = {
   type: 'object',
   properties: {
     '@context': { type: 'string', const: 'https://schema.org' },
@@ -103,7 +103,7 @@ const webpageSchema: JSONSchemaType<any> = {
 /**
  * JSON Schema for schema.org Article
  */
-const articleSchema: JSONSchemaType<any> = {
+const articleSchema: AnySchemaObject = {
   type: 'object',
   properties: {
     '@context': { type: 'string', const: 'https://schema.org' },
@@ -122,7 +122,7 @@ const articleSchema: JSONSchemaType<any> = {
 /**
  * JSON Schema for schema.org FAQPage
  */
-const faqPageSchema: JSONSchemaType<any> = {
+const faqPageSchema: AnySchemaObject = {
   type: 'object',
   properties: {
     '@context': { type: 'string', const: 'https://schema.org' },
@@ -152,7 +152,7 @@ const faqPageSchema: JSONSchemaType<any> = {
 /**
  * JSON Schema for schema.org BreadcrumbList
  */
-const breadcrumbListSchema: JSONSchemaType<any> = {
+const breadcrumbListSchema: AnySchemaObject = {
   type: 'object',
   properties: {
     '@context': { type: 'string', const: 'https://schema.org' },
@@ -176,7 +176,7 @@ const breadcrumbListSchema: JSONSchemaType<any> = {
 /**
  * JSON Schema for schema.org ItemList
  */
-const itemListSchema: JSONSchemaType<any> = {
+const itemListSchema: AnySchemaObject = {
   type: 'object',
   properties: {
     '@context': { type: 'string', const: 'https://schema.org' },
@@ -230,7 +230,7 @@ export function validateJsonLdSchema(schema: Record<string, unknown>): Validatio
   const isValid = validator(schema);
   const errors: ValidationError[] = (validator.errors || []).map((err) => ({
     path: err.instancePath || '/unknown',
-    dataPath: err.dataPath || '',
+    dataPath: err.instancePath || '',
     schemaPath: err.schemaPath || '',
     message: err.message || 'Unknown error',
   }));

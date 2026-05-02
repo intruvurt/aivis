@@ -642,9 +642,9 @@ This eliminates single-model bias. Observer and Alignment get a single-model ana
 | Starter | $15/mo | 15 | + Full recommendations with implementation code, content highlights, PDF export, shareable links, report history |
 | Alignment [Core] | $49/mo | 60 | + Competitor tracking (1), reverse engineer tools, mention scanner, force refresh, 50 citations/mo |
 | Signal [Pro] | $149/mo | 200 | + Triple-check AI (3 models), citation tracker (250/mo), API access, white-label reports, scheduled rescans, 10 competitors |
-| Score Fix [AutoFix PR] | $299 one-time | 250 credits | + Automated GitHub PR remediation via MCP, 600-1008 code lines, issue-level validation, 5 competitors |
+| Score Fix [AutoFix PR] | $299/mo | 250 credits/mo | + Automated GitHub PR remediation via MCP, 600-1008 code lines, issue-level validation, 5 competitors |
 
-Starter, Alignment, and Signal are recurring subscriptions. Score Fix AutoFix PR is a one-time 250-credit pack purchase for automated GitHub PR remediation (600-1008 code lines).
+All paid tiers (Starter, Alignment, Signal, Score Fix) are recurring subscriptions. Score Fix includes 250 repair credits per month; unused credits do not roll over.
 Always verify exact current pricing from live pricing context and /pricing.
 
 ## Credit System
@@ -854,9 +854,6 @@ MASTER SYSTEM CONTEXT:
 ${MASTER_SYSTEM_CONTEXT}`;
 }
 
-| Score Fix [AutoFix PR] | $299/mo | 250 credits/mo | + Automated GitHub PR remediation via MCP, 600-1008 code lines, issue-level validation, 5 competitors |
-
-All paid tiers (Starter, Alignment, Signal, Score Fix) are recurring subscriptions. Score Fix includes 250 repair credits per month; unused credits do not roll over.
 interface MilestoneStatus {
   name: string;
   threshold: number;
@@ -900,11 +897,6 @@ async function buildEnrichedUserContext(
     const creditBalance = creditRes.rows[0]?.credits ?? 0;
     const totalCitations = parseInt(citationRes.rows[0]?.cnt || '0', 10);
     const totalCompetitors = parseInt(competitorRes.rows[0]?.cnt || '0', 10);
-
-    // Credit balance
-    lines.push(`- Credit balance: ${creditBalance}`);
-
-    // Branding URL
     if (brandingUrl) {
       lines.push(`- Saved website URL: ${brandingUrl}`);
     }

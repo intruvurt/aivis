@@ -79,33 +79,38 @@ const SECTIONS = [
   },
   {
     id: 'dimensions',
-    label: '2. Six-Dimension Scoring Model',
+    label: '2. Seven-Dimension Scoring Model',
     content: [
-      'The AiVIS.biz composite score is computed across six weighted dimensions. Each dimension maps to a measurable class of on-page or technical signals. The weights are calibrated against citation outcome data across the CITE LEDGER corpus.',
+      'The AiVIS.biz composite score is computed across seven weighted dimensions. Each dimension maps to a measurable class of on-page or technical signals. The weights below are the canonical production weights and are aligned with the live platform scoring system.',
     ],
     table: [
       {
-        dim: 'Content Depth & Quality',
-        weight: '25%',
-        basis:
-          'Word count, topical coverage, factual claim density, explanatory depth, originality',
-      },
-      {
         dim: 'Schema & Structured Data',
-        weight: '22%',
+        weight: '20%',
         basis:
           'JSON-LD presence, type appropriateness, entity references, schema validity, relationship completeness',
       },
       {
-        dim: 'AI Readability & Citability',
-        weight: '20%',
-        basis: 'Direct answer density, Q&A structure, extractable claims, atomic fact presence',
+        dim: 'Content Depth',
+        weight: '18%',
+        basis:
+          'Word count, topical coverage, factual claim density, explanatory depth, originality',
       },
       {
-        dim: 'Metadata Quality',
+        dim: 'Technical Trust',
+        weight: '15%',
+        basis: 'Crawl/index reliability, rendering integrity, robots/sitemap consistency, canonical access',
+      },
+      {
+        dim: 'Meta Tags & Open Graph',
         weight: '15%',
         basis:
           'Title specificity, meta description completeness, Open Graph, canonical consistency',
+      },
+      {
+        dim: 'AI Readability',
+        weight: '12%',
+        basis: 'Direct answer density, Q&A structure, extractable claims, atomic fact presence',
       },
       {
         dim: 'Heading Structure',
@@ -113,13 +118,13 @@ const SECTIONS = [
         basis: 'H1 clarity, heading hierarchy, section scannability, subheading coverage',
       },
       {
-        dim: 'Technical SEO',
-        weight: '8%',
-        basis: 'AI crawler access, robots.txt, sitemap, HTTPS, llms.txt',
+        dim: 'Security & Trust',
+        weight: '10%',
+        basis: 'HTTPS/TLS posture, security headers, session trust and source reliability signals',
       },
     ],
     contentAfterTable: [
-      'Composite score formula: (Content Depth × 0.25) + (Schema Coverage × 0.22) + (AI Readability × 0.20) + (Metadata Quality × 0.15) + (Heading Structure × 0.10) + (Technical SEO × 0.08).',
+      'Composite score formula: (Schema & Structured Data × 0.20) + (Content Depth × 0.18) + (Technical Trust × 0.15) + (Meta Tags & Open Graph × 0.15) + (AI Readability × 0.12) + (Heading Structure × 0.10) + (Security & Trust × 0.10).',
       'Hard-blocker rule: zero schema coverage caps the composite score at 52 regardless of all other dimension scores. This reflects the empirical finding that AI systems with no structured entity declaration are unable to correctly attribute claims to a source, regardless of content quality.',
     ],
   },

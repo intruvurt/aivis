@@ -26,6 +26,8 @@ export async function generateQueries(
     recommendations?: Array<{ title?: string; category?: string }>;
     keywordIntelligence?: Array<{ keyword?: string; intent?: string }>;
     faqCount?: number;
+    podcastCount?: number;
+    webVitalsScore?: number;
   },
   count: number = 50,
   apiKey: string
@@ -58,6 +60,8 @@ export async function generateQueries(
     quotableHighlights,
     recommendationThemes,
     faqCount: content.faqCount || 0,
+    podcastCount: content.podcastCount || 0,
+    webVitalsScore: content.webVitalsScore || 0,
   });
 
   // Primary: use ALIGNMENT_PRIMARY (GPT-5 Nano) — reliable JSON output

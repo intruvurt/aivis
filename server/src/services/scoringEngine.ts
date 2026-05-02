@@ -1,9 +1,9 @@
 /**
  * Scoring Engine - Deterministic evidence-based scoring.
  *
- * Maps SSFR evidence items to 7 scoring categories with weights,
- * producing a reproducible overall score, per-category breakdown,
- * hard-blocker detection, and score caps.
+ * Core composite follows the white-paper six-dimension framework:
+ * Content Depth (25%), Schema Coverage (22%), AI Readability (20%),
+ * Metadata Quality (15%), Heading Structure (10%), Technical SEO (8%).
  *
  * No AI calls - purely deterministic based on evidence status.
  */
@@ -24,17 +24,22 @@ import {
   type CitationReasonCode,
 } from '../constants/citationGuideRegistry.js';
 
-// ─── Category weights (sum = 1.0) ──────────────────────────────────────────
+// ─── Core category weights (white-paper canonical, sum = 1.0) ─────────────
 
-const CATEGORY_WEIGHTS: Record<ScoringCategory, number> = {
-  content_depth: 0.18,
-  heading_structure: 0.10,
-  schema_structured_data: 0.20,
-  meta_tags_og: 0.15,
-  technical_seo: 0.15,
-  ai_readability: 0.12,
-  security_trust: 0.10,
-};
+const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [
+  ['content_depth', 0.25],
+  ['schema_structured_data', 0.22],
+  ['ai_readability', 0.20],
+  ['meta_tags_og', 0.15],
+  ['heading_structure', 0.10],
+  ['technical_seo', 0.08],
+];
+
+// Diagnostics-only category retained for backwards compatibility in payload
+// while being explicitly excluded from the composite score.
+const DIAGNOSTIC_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [
+  ['security_trust', 0],
+];
 
 // ─── Evidence key → category mapping ────────────────────────────────────────
 
@@ -52,18 +57,16 @@ const CATEGORY_EVIDENCE_KEYS: Record<ScoringCategory, string[]> = {
   ],
   meta_tags_og: [
     'title_tag', 'meta_description', 'og_tags',
-    'twitter_card', 'lang_attribute', 'canonical_url',
+    'twitter_card', 'lang_attribute',
   ],
   technical_seo: [
     'robots_txt', 'sitemap', 'canonical_url', 'performance', 'hreflang',
   ],
   ai_readability: [
-    'llms_txt', 'ai_crawler_access', 'question_headings',
-    'tldr_block', 'heading_hierarchy',
+    'llms_txt', 'ai_crawler_access',
   ],
   security_trust: [
-    'robots_txt', 'ai_crawler_access', 'same_as_links',
-    'author_entity', 'link_diversity',
+    'same_as_links', 'author_entity', 'link_diversity',
   ],
 };
 
@@ -99,54 +102,7 @@ const EVIDENCE_FIX_CLASS: Record<string, FixClass> = {
   link_diversity: 'INTERNAL_LINK_PATCH',
 };
 
-// ─── Blocker deductions: soft penalties that reduce score without hard caps ──
-//
-// These replace the old hard-cap system that could destroy a score entirely.
-// Each missing blocker deducts a fixed amount from the final score.
-// Maximum total deduction: 64 pts. Score floored at 5 (never total zero).
-//
-// User principle: "conflicts reduce, not destroy."
-
-const BLOCKER_DEDUCTIONS: Array<{ key: string; deduction: number; reason: string }> = [
-  {
-    key: 'robots_txt',
-    deduction: 12,
-    reason: 'Missing robots.txt — crawlers cannot verify access permissions',
-  },
-  {
-    key: 'ai_crawler_access',
-    deduction: 15,
-    reason: 'AI crawlers are blocked — content is invisible to AI models',
-  },
-  {
-    key: 'organization_schema',
-    deduction: 12,
-    reason: 'No Organization schema — entity identity unverifiable',
-  },
-  {
-    key: 'title_tag',
-    deduction: 10,
-    reason: 'Missing or malformed title tag — AI cannot identify page topic',
-  },
-  {
-    key: 'json_ld_schemas',
-    deduction: 15,
-    reason: 'No JSON-LD structured data — AI cannot extract entities',
-  },
-];
-
-const GUIDE_REASON_DEDUCTIONS: Record<CitationReasonCode, number> = {
-  CRAWLER_BLOCKED: 15,
-  NO_STRUCTURED_DATA: 12,
-  MISSING_ENTITY_IDENTITY: 10,
-  NO_TITLE_OR_WEAK_TITLE: 8,
-  NO_META_DESCRIPTION: 7,
-  THIN_OR_NON_ANSWER_CONTENT: 10,
-  WEAK_HEADING_STRUCTURE: 6,
-  MISSING_LLM_GUIDANCE: 7,
-  LOW_TRUST_LINK_SIGNALS: 5,
-  SLOW_OR_UNSTABLE_TECHNICAL_SURFACE: 5,
-};
+const WHITEPAPER_SCHEMA_ZERO_CAP = 52;
 
 // ─── Score helpers ──────────────────────────────────────────────────────────
 
@@ -159,15 +115,63 @@ function statusScore(status: SSFREvidenceStatus): number {
   }
 }
 
+function clampConfidence(confidence: number): number {
+  if (!Number.isFinite(confidence)) return 0;
+  return Math.max(0, Math.min(1, confidence));
+}
+
+const STATUS_PRIORITY: Record<SSFREvidenceStatus, number> = {
+  present: 4,
+  partial: 3,
+  invalid: 2,
+  missing: 1,
+};
+
+function shouldReplaceEvidence(
+  existing: SSFREvidenceItem,
+  next: SSFREvidenceItem,
+): boolean {
+  const existingConfidence = clampConfidence(existing.confidence);
+  const nextConfidence = clampConfidence(next.confidence);
+  if (nextConfidence !== existingConfidence) {
+    return nextConfidence > existingConfidence;
+  }
+  return STATUS_PRIORITY[next.status] > STATUS_PRIORITY[existing.status];
+}
+
 function buildEvidenceMap(evidence: SSFREvidenceItem[]): Map<string, SSFREvidenceItem> {
   const map = new Map<string, SSFREvidenceItem>();
   for (const item of evidence) {
-    // Keep the first item per key (typically the most reliable source)
-    if (!map.has(item.evidence_key)) {
+    const existing = map.get(item.evidence_key);
+    if (!existing || shouldReplaceEvidence(existing, item)) {
       map.set(item.evidence_key, item);
     }
   }
   return map;
+}
+
+function computeCategoryScore(
+  keys: string[],
+  evidenceMap: Map<string, SSFREvidenceItem>,
+): number {
+  let weightedSum = 0;
+  let totalWeight = 0;
+
+  for (const key of keys) {
+    const item = evidenceMap.get(key);
+    if (!item) {
+      weightedSum += 0;
+      totalWeight += 1;
+      continue;
+    }
+
+    const confidenceWeight = Math.max(0.1, clampConfidence(item.confidence));
+    weightedSum += statusScore(item.status) * confidenceWeight;
+    totalWeight += confidenceWeight;
+  }
+
+  if (totalWeight <= 0) return 0;
+  return Math.round(weightedSum / totalWeight);
 }
 
 // ─── Main scoring function ──────────────────────────────────────────────────
@@ -177,32 +181,19 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
   const categories: CategoryScore[] = [];
   const citationReasonCodes = new Set<CitationReasonCode>();
 
-  for (const [category, weight] of Object.entries(CATEGORY_WEIGHTS) as Array<[ScoringCategory, number]>) {
+  for (const [category, weight] of CORE_CATEGORY_WEIGHTS) {
     const keys = CATEGORY_EVIDENCE_KEYS[category];
-    let totalScore = 0;
-    let itemCount = 0;
     const evidenceKeys: string[] = [];
     const fixClasses = new Set<FixClass>();
 
     for (const key of keys) {
       const item = evidenceMap.get(key);
       const mappedReason = mapEvidenceKeyToCitationReason(key);
-      if (item) {
-        // Weight by confidence
-        totalScore += statusScore(item.status) * item.confidence;
-        evidenceKeys.push(key);
-        if ((item.status === 'missing' || item.status === 'invalid') && mappedReason) {
-          citationReasonCodes.add(mappedReason);
-        }
-      } else {
-        // Missing evidence = 0 score
-        totalScore += 0;
-        evidenceKeys.push(key);
-        if (mappedReason) {
-          citationReasonCodes.add(mappedReason);
-        }
+      evidenceKeys.push(key);
+
+      if (!item || item.status === 'missing' || item.status === 'invalid' || item.status === 'partial') {
+        if (mappedReason) citationReasonCodes.add(mappedReason);
       }
-      itemCount++;
 
       // Map to fix class if not present/not full score
       const fixClass = EVIDENCE_FIX_CLASS[key];
@@ -211,7 +202,7 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
       }
     }
 
-    const rawScore = itemCount > 0 ? Math.round(totalScore / itemCount) : 0;
+    const rawScore = computeCategoryScore(keys, evidenceMap);
 
     categories.push({
       category,
@@ -224,38 +215,51 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
     });
   }
 
+  // Security/trust remains available for dashboards but does not alter the
+  // white-paper composite.
+  for (const [category, weight] of DIAGNOSTIC_CATEGORY_WEIGHTS) {
+    const keys = CATEGORY_EVIDENCE_KEYS[category];
+    const fixClasses = new Set<FixClass>();
+
+    for (const key of keys) {
+      const item = evidenceMap.get(key);
+      const fixClass = EVIDENCE_FIX_CLASS[key];
+      if (fixClass && (!item || item.status !== 'present')) {
+        fixClasses.add(fixClass);
+      }
+    }
+
+    const rawScore = computeCategoryScore(keys, evidenceMap);
+    categories.push({
+      category,
+      score_0_100: rawScore,
+      weight,
+      weighted_contribution: 0,
+      evidence_keys: [...keys],
+      fix_classes: Array.from(fixClasses),
+      reasoning: buildReasoning(category, rawScore, keys, evidenceMap),
+    });
+  }
+
   // Calculate overall score — clamped to [0, 100]
-  let overallScore = Math.min(
+  const weightedCore = categories
+    .filter((c) => c.weight > 0)
+    .reduce((sum, c) => sum + c.weighted_contribution, 0);
+
+  const uncappedScore = Math.min(
     100,
-    Math.max(0, Math.round(
-      categories.reduce((sum, c) => sum + c.weighted_contribution, 0),
-    )),
+    Math.max(0, Math.round(weightedCore)),
   );
 
-  // Apply soft blocker deductions — conflicts reduce, not destroy
-  const hardBlockers: string[] = [];
-  let totalDeduction = 0;
+  const schemaScore = categories.find((c) => c.category === 'schema_structured_data')?.score_0_100 ?? 0;
+  const schemaCapTriggered = schemaScore === 0;
+  const overallScore = schemaCapTriggered
+    ? Math.min(WHITEPAPER_SCHEMA_ZERO_CAP, uncappedScore)
+    : uncappedScore;
 
-  for (const blocker of BLOCKER_DEDUCTIONS) {
-    const item = evidenceMap.get(blocker.key);
-    if (!item || item.status === 'missing' || item.status === 'invalid') {
-      hardBlockers.push(blocker.reason);
-      totalDeduction += blocker.deduction;
-    }
-  }
-
-  if (totalDeduction > 0) {
-    overallScore = Math.max(5, overallScore - totalDeduction);
-  }
-
-  // Guide-weighted reason penalties are bounded so they inform scoring but do not dominate it.
-  let reasonPenalty = 0;
-  for (const code of citationReasonCodes) {
-    reasonPenalty += GUIDE_REASON_DEDUCTIONS[code] || 0;
-  }
-  if (reasonPenalty > 0) {
-    overallScore = Math.max(5, overallScore - Math.min(18, reasonPenalty));
-  }
+  const hardBlockers = schemaCapTriggered
+    ? ['Schema Coverage is 0 - composite score capped at 52 per white-paper specification.']
+    : [];
 
   const guideReferences = getCitationGuideReferences().map((guide) => ({
     id: guide.id,
@@ -269,9 +273,10 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
     overall_score: overallScore,
     categories,
     hard_blockers: hardBlockers,
-    // score_cap repurposed: total deduction applied (null if none)
-    score_cap: totalDeduction > 0 ? totalDeduction : null,
-    score_cap_reason: hardBlockers.length > 0 ? `${hardBlockers.length} blocker${hardBlockers.length > 1 ? 's' : ''} detected` : null,
+    score_cap: schemaCapTriggered ? WHITEPAPER_SCHEMA_ZERO_CAP : null,
+    score_cap_reason: schemaCapTriggered
+      ? 'Schema Coverage hard-blocker: composite capped at 52'
+      : null,
     citation_reason_codes: Array.from(citationReasonCodes),
     guidance_references: guideReferences,
   };

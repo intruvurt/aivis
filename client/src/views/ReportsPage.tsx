@@ -17,19 +17,21 @@ import {
   AlertCircle,
   Copy,
   X,
-  ExternalLink,
-  Loader2,
-  Check,
-  Search,
-  ArrowUpDown,
-  Briefcase,
-  Building2,
+    Cpu,
+    Sparkles,
+    RefreshCw,
+  } from 'lucide-react';
   TrendingUp,
   Wand2,
   ChevronRight,
+  ChevronDown,
   Cpu,
   Sparkles,
 } from 'lucide-react';
+    Cpu,
+    Sparkles,
+    RefreshCw,
+  } from 'lucide-react';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
 import { meetsMinimumTier, type AnalysisResponse, type ScanEvent } from '@shared/types';
 
@@ -72,6 +74,9 @@ interface ApiAudit {
   seo_diagnostics?: Record<string, { status?: 'pass' | 'warn' | 'fail' }>;
   created_at: string;
 }
+
+type ReportExportFormat = 'json' | 'csv' | 'md' | 'txt' | 'pdf';
+type ExportWorkflowPath = 'client' | 'workflow' | 'monitoring';
 
 type ProgressState = {
   requestId: string | null;
@@ -292,6 +297,20 @@ function isPlaceholderAuditUrl(input: string | null | undefined): boolean {
   }
 }
 
+function formatDate(dateStr: string): string {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+function formatTime(dateStr: string): string {
+  const date = new Date(dateStr);
+  return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+}
+
 function getReportEntityContext(report: Pick<Report, 'name' | 'url' | 'score' | 'createdAt'>): {
   entity: string;
   host: string;
@@ -401,15 +420,6 @@ function isShareExpired(expiresAt?: string): boolean {
   const ms = new Date(expiresAt).getTime();
   if (!Number.isFinite(ms)) return false;
   return ms <= Date.now();
-}
-
-function escapeHtml(value: unknown): string {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
 }
 
 const normalizeUrl = normalizePublicUrlInput;
@@ -616,11 +626,27 @@ export default function ReportsPage() {
   });
 
   const hasAccess = isAuthenticated;
-  const canRunFixpack = meetsMinimumTier(((user?.tier as any) || 'observer') as any, 'alignment');
+  const userTier = ((user?.tier as any) || 'observer') as any;
+  const canRunFixpack = meetsMinimumTier(userTier, 'alignment');
+  const canExportReports = meetsMinimumTier(userTier, 'starter');
+  const canUseQueuedExports = meetsMinimumTier(userTier, 'alignment');
 
   const [filter, setFilter] = useState<'all' | 'completed' | 'processing'>('all');
-  const [downloadingId, setDownloadingId] = useState<string | null>(null);
-  const [pdfExportingId, setPdfExportingId] = useState<string | null>(null);
+  const [exportingId, setExportingId] = useState<string | null>(null);
+  const [exportModalReport, setExportModalReport] = useState<Report | null>(null);
+  const [exportWorkflowPath, setExportWorkflowPath] = useState<ExportWorkflowPath>('client');
+  const [queuedExportFormats, setQueuedExportFormats] = useState<ReportExportFormat[]>([
+    'pdf',
+    'csv',
+  ]);
+  const [queuedExportCadence, setQueuedExportCadence] = useState<'manual' | 'daily' | 'weekly'>(
+    'daily'
+  );
+  const [queuedExportDestination, setQueuedExportDestination] = useState<'download' | 'webhook'>(
+    'download'
+  );
+  const [queuedExportWebhookUrl, setQueuedExportWebhookUrl] = useState('');
+  const [creatingExportJob, setCreatingExportJob] = useState(false);
   const [sharingId, setSharingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'score-desc' | 'score-asc'>('newest');
@@ -1237,8 +1263,8 @@ export default function ReportsPage() {
           const errorData = await sanitizeResponseJson<Record<string, unknown>>(response).catch(
             () => ({})
           );
-          const code = String(errorData.code || '');
-          const message = String(errorData.error || '');
+          const code = String((errorData as Record<string, unknown>).code || '');
+          const message = String((errorData as Record<string, unknown>).error || '');
 
           if (code === 'USAGE_LIMIT_REACHED') {
             throw new Error(message || 'Usage limit reached for your current tier.');
@@ -1889,20 +1915,6 @@ export default function ReportsPage() {
     return ordinals;
   }, [reports]);
 
-  const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
-  };
-
-  const formatTime = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-  };
-
   const getStatusIcon = (status: Report['status']) => {
     switch (status) {
       case 'completed':
@@ -1953,195 +1965,174 @@ export default function ReportsPage() {
     }
   };
 
-  function handleDownload(report: Report) {
-    if (report.status !== 'completed') return;
-
-    setDownloadingId(report.id);
-
-    const buildAndDownload = (payload: {
-      url: string;
-      analysis: any;
-      findability_goals?: any;
-      goal_alignment?: any;
-    }) => {
-      const reportData = {
-        report_name: report.name,
-        url: payload.url,
-        analyzed_at: report.createdAt,
-        visibility_score: report.score,
-        findability_goals: payload.findability_goals || payload.analysis?.findability_goals || [],
-        goal_alignment: payload.goal_alignment || payload.analysis?.goal_alignment || null,
-        analysis: payload.analysis,
-        exported_at: new Date().toISOString(),
-      };
-
-      const blob = new Blob([JSON.stringify(reportData, null, 2)], {
-        type: 'application/json',
-      });
-
-      const blobUrl = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = blobUrl;
-      a.download = `${filenameSafe(report.name) || 'report'}-${
-        new Date(report.timestamp).toISOString().split('T')[0]
-      }.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(blobUrl);
-
-      toast.success('Report downloaded');
-    };
-
-    (async () => {
+  function filenameFromContentDisposition(disposition: string | null, fallback: string): string {
+    const value = String(disposition || '');
+    const utf8Match = value.match(/filename\*=UTF-8''([^;]+)/i);
+    if (utf8Match?.[1]) {
       try {
-        if (report.auditId) {
-          const response = await apiFetch(`${API_URL}/api/audits/${report.auditId}`);
-          if (!response.ok) {
-            throw new Error(`Failed to load report snapshot (${response.status})`);
-          }
-          const payload = (await response.json().catch(() => null)) as {
-            audit?: any;
-            result?: any;
-            url?: string;
-          } | null;
-          const audit = payload?.audit ?? payload;
-          const analysis =
-            typeof audit?.result === 'string'
-              ? (() => {
-                  try {
-                    return JSON.parse(audit.result);
-                  } catch {
-                    return null;
-                  }
-                })()
-              : audit?.result;
-
-          if (!analysis || typeof analysis !== 'object') {
-            throw new Error('Report snapshot is incomplete.');
-          }
-          buildAndDownload({
-            url: audit.url || report.url,
-            analysis,
-            findability_goals: analysis?.findability_goals,
-            goal_alignment: analysis?.goal_alignment,
-          });
-          return;
-        }
-
-        const entry = history.find((e) => e.timestamp === report.timestamp);
-        if (!entry?.result) {
-          throw new Error('Report data not found. Try re-running the analysis.');
-        }
-
-        buildAndDownload({
-          url: entry.url,
-          analysis: entry.result,
-          findability_goals: entry.result?.findability_goals,
-          goal_alignment: entry.result?.goal_alignment,
-        });
-      } catch (e: unknown) {
-        const msg = e instanceof Error ? e.message : 'Download failed';
-        console.error(e);
-        toast.error(msg);
-      } finally {
-        setDownloadingId(null);
+        return decodeURIComponent(utf8Match[1]);
+      } catch {
+        return utf8Match[1];
       }
-    })();
+    }
+    const basicMatch = value.match(/filename="?([^";]+)"?/i);
+    if (basicMatch?.[1]) return basicMatch[1];
+    return fallback;
   }
 
-  async function handlePdfExport(report: Report) {
-    if (report.status !== 'completed' || !report.auditId) return;
-    setPdfExportingId(report.id);
+  function downloadBlobWithFilename(blob: Blob, filename: string) {
+    const blobUrl = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(blobUrl);
+  }
+
+  async function handleExport(report: Report, format: ReportExportFormat = 'json') {
+    if (report.status !== 'completed') return;
+    if (!canExportReports) {
+      toast.error('Exports require Starter tier or higher.');
+      return;
+    }
+    if (!report.auditId) {
+      toast.error('Only saved server audits can be exported. Re-run this analysis to export it.');
+      return;
+    }
+
+    setExportingId(report.id);
+
     try {
-      // 1. Fetch full audit data
-      const auditResp = await apiFetch(`${API_URL}/api/audits/${report.auditId}`);
-      if (!auditResp.ok) throw new Error(`Failed to load audit (${auditResp.status})`);
-      const payload = (await auditResp.json().catch(() => null)) as {
-        audit?: any;
-        result?: any;
-      } | null;
-      const audit = payload?.audit ?? payload;
-      const analysis =
-        typeof audit?.result === 'string'
-          ? (() => {
-              try {
-                return JSON.parse(audit.result);
-              } catch {
-                return null;
-              }
-            })()
-          : audit?.result;
-      if (!analysis || typeof analysis !== 'object') throw new Error('Audit data is incomplete');
+      const response = await apiFetch(
+        `${API_URL}/api/audits/${encodeURIComponent(report.auditId)}/export?format=${encodeURIComponent(format)}`
+      );
 
-      // 2. Build minimal HTML for PDF
-      const score = Number(analysis.visibility_score ?? report.score) || 0;
-      const scoreColor =
-        score >= 80 ? '#10b981' : score >= 60 ? '#06b6d4' : score >= 40 ? '#f59e0b' : '#ef4444';
-      const recs = Array.isArray(analysis.recommendations) ? analysis.recommendations : [];
-      const reportTitle = escapeHtml(report.name || report.url);
-      const reportUrl = escapeHtml(report.url);
-      const summaryHtml = analysis.summary
-        ? `<div class="summary">${escapeHtml(analysis.summary)}</div>`
-        : '';
-      const recommendationsHtml = recs
-        .map(
-          (r: any, i: number) =>
-            `<div class="rec"><div class="rec-title">${i + 1}. ${escapeHtml(r.title || r.recommendation || '')}</div><div class="rec-body">${escapeHtml(r.description || r.details || r.reasoning || '')}</div></div>`
-        )
-        .join('');
-      const contentAnalysisHtml = analysis.content_analysis
-        ? `<h2>Content Analysis</h2><table><tr><th>Metric</th><th>Value</th></tr>
-          <tr><td>Word Count</td><td>${escapeHtml(analysis.content_analysis.word_count ?? 'N/A')}</td></tr>
-          <tr><td>Headings</td><td>${escapeHtml(analysis.content_analysis.heading_count ?? 'N/A')}</td></tr>
-          <tr><td>Internal Links</td><td>${escapeHtml(analysis.content_analysis.internal_links ?? 'N/A')}</td></tr>
-          <tr><td>External Links</td><td>${escapeHtml(analysis.content_analysis.external_links ?? 'N/A')}</td></tr></table>`
-        : '';
-      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-        body{font-family:system-ui,sans-serif;background:#fff;color:#1a1a2e;margin:40px;line-height:1.6}
-        h1{font-size:22px;margin-bottom:4px} h2{font-size:16px;margin-top:24px;border-bottom:1px solid #e5e7eb;padding-bottom:6px}
-        .score{font-size:48px;font-weight:800;color:${scoreColor}} .meta{color:#6b7280;font-size:13px}
-        .rec{background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:8px}
-        .rec-title{font-weight:600;font-size:14px} .rec-body{font-size:13px;color:#374151}
-        .summary{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:16px;margin:16px 0}
-        table{width:100%;border-collapse:collapse;margin-top:8px} td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #e5e7eb;font-size:13px}
-        th{font-weight:600;background:#f9fafb}
-      </style></head><body>
-        <h1>${reportTitle}</h1>
-        <p class="meta">${reportUrl} &mdash; ${new Date(report.createdAt).toLocaleDateString()}</p>
-        <div class="score">${score}/100</div>
-        ${summaryHtml}
-        <h2>Recommendations (${recs.length})</h2>
-        ${recommendationsHtml}
-        ${contentAnalysisHtml}
-        <p class="meta" style="margin-top:32px">Generated by AiVIS.biz CITE LEDGER &mdash; BRAG Evidence-Linked Scores &mdash; ${new Date().toISOString().split('T')[0]}</p>
-      </body></html>`;
-
-      // 3. Send to PDF endpoint
-      const resp = await apiFetch(`${API_URL}/api/features/exports/generate-pdf`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ html, branded: false }),
-      });
-      if (!resp.ok) {
-        const err = await resp.json().catch(() => ({}));
-        throw new Error(err?.error || `PDF generation failed (${resp.status})`);
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err?.error || `Export failed (${response.status})`);
       }
-      const blob = await resp.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${filenameSafe(report.name) || 'report'}-${new Date(report.timestamp).toISOString().split('T')[0]}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      toast.success('PDF exported');
+
+      const blob = await response.blob();
+      const fallbackName = `${filenameSafe(report.name) || 'report'}-${
+        new Date(report.timestamp).toISOString().split('T')[0]
+      }.${format}`;
+      const filename = filenameFromContentDisposition(
+        response.headers.get('content-disposition'),
+        fallbackName
+      );
+
+      downloadBlobWithFilename(blob, filename);
+      toast.success(`${format.toUpperCase()} exported`);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'PDF export failed';
+      const msg = e instanceof Error ? e.message : 'Export failed';
       toast.error(msg);
     } finally {
-      setPdfExportingId(null);
+      setExportingId(null);
+    }
+  }
+
+  async function handleSampleExport(format: ReportExportFormat = 'pdf') {
+    const report = exportModalReport;
+    if (!report) return;
+
+    setExportingId(report.id);
+    try {
+      const response = await apiFetch(
+        `${API_URL}/api/exports/sample?format=${encodeURIComponent(format)}`
+      );
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err?.error || `Sample export failed (${response.status})`);
+      }
+
+      const blob = await response.blob();
+      const fallbackName = `aivis-sample-export-${new Date().toISOString().split('T')[0]}.${format}`;
+      const filename = filenameFromContentDisposition(
+        response.headers.get('content-disposition'),
+        fallbackName
+      );
+
+      downloadBlobWithFilename(blob, filename);
+      toast.success('Sample export ready. Upgrade to unlock full evidence exports.');
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Sample export failed';
+      toast.error(msg);
+    } finally {
+      setExportingId(null);
+    }
+  }
+
+  function openExportWorkflow(report: Report) {
+    if (report.status !== 'completed') return;
+    setExportModalReport(report);
+    setExportWorkflowPath('client');
+    setQueuedExportFormats(['pdf', 'csv']);
+    setQueuedExportCadence('daily');
+    setQueuedExportDestination('download');
+    setQueuedExportWebhookUrl('');
+  }
+
+  function closeExportWorkflow() {
+    setExportModalReport(null);
+    setCreatingExportJob(false);
+  }
+
+  function toggleQueuedExportFormat(format: ReportExportFormat) {
+    setQueuedExportFormats((current) => {
+      if (current.includes(format)) {
+        const next = current.filter((item) => item !== format);
+        return next.length ? next : current;
+      }
+      return [...current, format];
+    });
+  }
+
+  async function handleCreateQueuedExportJob() {
+    const report = exportModalReport;
+    if (!report?.auditId) {
+      toast.error('Queued exports require a saved server audit. Re-run this analysis first.');
+      return;
+    }
+    if (!canUseQueuedExports) {
+      toast.error('Queued exports require Alignment tier or higher.');
+      return;
+    }
+    if (!queuedExportFormats.length) {
+      toast.error('Select at least one export format.');
+      return;
+    }
+
+    setCreatingExportJob(true);
+    try {
+      const response = await apiFetch(
+        `${API_URL}/api/audits/${encodeURIComponent(report.auditId)}/export-jobs`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            formats: queuedExportFormats,
+            cadence: queuedExportCadence,
+            destination: queuedExportDestination,
+            webhookUrl:
+              queuedExportDestination === 'webhook' ? queuedExportWebhookUrl.trim() : undefined,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err?.error || `Failed to create export job (${response.status})`);
+      }
+
+      toast.success('Queued export job created. You can track execution from export logs.');
+      closeExportWorkflow();
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Failed to create export job';
+      toast.error(msg);
+    } finally {
+      setCreatingExportJob(false);
     }
   }
 
@@ -2606,13 +2597,281 @@ export default function ReportsPage() {
         </div>
       )}
 
+      {exportModalReport && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center px-4">
+          <div
+            className="absolute inset-0 bg-black/70"
+            onClick={closeExportWorkflow}
+            aria-hidden="true"
+          />
+          <div className="relative w-full max-w-2xl rounded-2xl border border-white/12 bg-[#262d3d] p-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-white/50">
+                  Export Operationalization
+                </p>
+                <h3 className="mt-1 text-xl font-semibold text-white">{exportModalReport.name}</h3>
+                <p className="mt-1 text-xs text-white/60 break-all">{exportModalReport.url}</p>
+              </div>
+              <button
+                onClick={closeExportWorkflow}
+                className="rounded-full p-2 text-white/55 hover:bg-charcoal hover:text-white"
+                type="button"
+                title="Close export flow"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 grid gap-2 sm:grid-cols-3">
+              {(
+                [
+                  ['client', 'Report for Client'],
+                  ['workflow', 'Data for Workflow'],
+                  ['monitoring', 'Ongoing Monitoring'],
+                ] as Array<[ExportWorkflowPath, string]>
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setExportWorkflowPath(key)}
+                  className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
+                    exportWorkflowPath === key
+                      ? 'ui-accent-bg-soft ui-accent-border-soft ui-accent-text-strong'
+                      : 'border-white/10 bg-charcoal text-white/70 hover:text-white'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {exportWorkflowPath === 'client' && (
+              <div className="mt-4 space-y-3 rounded-xl border border-white/10 bg-charcoal/60 p-4">
+                <p className="text-sm text-white/75">
+                  Generate stakeholder-ready deliverables from this audit.
+                </p>
+                {canExportReports ? (
+                  <div className="flex flex-wrap gap-2">
+                    {(
+                      [
+                        ['pdf', 'Export PDF'],
+                        ['md', 'Export Markdown'],
+                      ] as Array<[ReportExportFormat, string]>
+                    ).map(([format, label]) => (
+                      <button
+                        key={format}
+                        type="button"
+                        onClick={() => void handleExport(exportModalReport, format)}
+                        disabled={
+                          exportingId === exportModalReport.id || !exportModalReport.auditId
+                        }
+                        className="rounded-lg border border-white/12 bg-charcoal px-3 py-2 text-xs font-semibold text-white/80 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed"
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-xs text-white/60">
+                      Observer includes a redacted sample export so you can preview output
+                      structure.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleSampleExport('pdf')}
+                        disabled={exportingId === exportModalReport.id}
+                        className="rounded-lg border border-white/12 bg-charcoal px-3 py-2 text-xs font-semibold text-white/80 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed"
+                      >
+                        Download sample PDF
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate('/pricing')}
+                        className="rounded-lg ui-accent-bg-soft ui-accent-text-strong px-3 py-2 text-xs font-semibold"
+                      >
+                        Upgrade for full exports
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {exportWorkflowPath === 'workflow' && (
+              <div className="mt-4 space-y-3 rounded-xl border border-white/10 bg-charcoal/60 p-4">
+                <p className="text-sm text-white/75">
+                  Export machine-friendly data for automations, BI, and internal pipelines.
+                </p>
+                {canExportReports ? (
+                  <div className="flex flex-wrap gap-2">
+                    {(
+                      [
+                        ['json', 'JSON'],
+                        ['csv', 'CSV'],
+                        ['txt', 'Text'],
+                      ] as Array<[ReportExportFormat, string]>
+                    ).map(([format, label]) => (
+                      <button
+                        key={format}
+                        type="button"
+                        onClick={() => void handleExport(exportModalReport, format)}
+                        disabled={
+                          exportingId === exportModalReport.id || !exportModalReport.auditId
+                        }
+                        className="rounded-lg border border-white/12 bg-charcoal px-3 py-2 text-xs font-semibold text-white/80 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed"
+                      >
+                        Export {label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-xs text-white/60">
+                      Observer can download a redacted sample CSV to preview workflow fields.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleSampleExport('csv')}
+                        disabled={exportingId === exportModalReport.id}
+                        className="rounded-lg border border-white/12 bg-charcoal px-3 py-2 text-xs font-semibold text-white/80 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed"
+                      >
+                        Download sample CSV
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate('/pricing')}
+                        className="rounded-lg ui-accent-bg-soft ui-accent-text-strong px-3 py-2 text-xs font-semibold"
+                      >
+                        Unlock full data exports
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {exportWorkflowPath === 'monitoring' && (
+              <div className="mt-4 space-y-4 rounded-xl border border-white/10 bg-charcoal/60 p-4">
+                <p className="text-sm text-white/75">
+                  Queue recurring exports and track them in server-side export logs.
+                </p>
+                {canUseQueuedExports ? (
+                  <>
+                    <div>
+                      <p className="mb-2 text-xs text-white/55">Formats</p>
+                      <div className="flex flex-wrap gap-2">
+                        {(['json', 'csv', 'md', 'txt', 'pdf'] as ReportExportFormat[]).map(
+                          (format) => (
+                            <button
+                              key={format}
+                              type="button"
+                              onClick={() => toggleQueuedExportFormat(format)}
+                              className={`rounded-md border px-2.5 py-1.5 text-[11px] font-semibold uppercase transition-all ${
+                                queuedExportFormats.includes(format)
+                                  ? 'ui-accent-bg-soft ui-accent-border-soft ui-accent-text-strong'
+                                  : 'border-white/10 bg-charcoal text-white/65 hover:text-white'
+                              }`}
+                            >
+                              {format}
+                            </button>
+                          )
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="text-xs text-white/60">
+                        Cadence
+                        <select
+                          value={queuedExportCadence}
+                          onChange={(e) =>
+                            setQueuedExportCadence(e.target.value as 'manual' | 'daily' | 'weekly')
+                          }
+                          className="mt-1 w-full rounded-lg border border-white/10 bg-charcoal px-2 py-2 text-xs text-white/80"
+                        >
+                          <option value="manual">Manual trigger</option>
+                          <option value="daily">Daily</option>
+                          <option value="weekly">Weekly</option>
+                        </select>
+                      </label>
+
+                      <label className="text-xs text-white/60">
+                        Destination
+                        <select
+                          value={queuedExportDestination}
+                          onChange={(e) =>
+                            setQueuedExportDestination(e.target.value as 'download' | 'webhook')
+                          }
+                          className="mt-1 w-full rounded-lg border border-white/10 bg-charcoal px-2 py-2 text-xs text-white/80"
+                        >
+                          <option value="download">Download queue</option>
+                          <option value="webhook">Webhook</option>
+                        </select>
+                      </label>
+                    </div>
+
+                    {queuedExportDestination === 'webhook' && (
+                      <label className="block text-xs text-white/60">
+                        Webhook URL (https)
+                        <input
+                          type="url"
+                          value={queuedExportWebhookUrl}
+                          onChange={(e) => setQueuedExportWebhookUrl(e.target.value)}
+                          placeholder="https://example.com/hooks/aivis-exports"
+                          className="mt-1 w-full rounded-lg border border-white/10 bg-charcoal px-3 py-2 text-xs text-white/85"
+                        />
+                      </label>
+                    )}
+
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleCreateQueuedExportJob()}
+                        disabled={creatingExportJob || !exportModalReport.auditId}
+                        className="rounded-lg ui-accent-bg-soft ui-accent-text-strong px-3 py-2 text-xs font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
+                      >
+                        {creatingExportJob ? 'Creating queue job...' : 'Create queued export job'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate('/guide#report-history&source=export-jobs')}
+                        className="rounded-lg border border-white/12 bg-charcoal px-3 py-2 text-xs font-semibold text-white/70 hover:text-white"
+                      >
+                        View operations guide
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-xs text-white/60">
+                      Ongoing monitoring exports are available on Alignment and above.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/pricing')}
+                      className="rounded-lg ui-accent-bg-soft ui-accent-text-strong px-3 py-2 text-xs font-semibold"
+                    >
+                      Upgrade to Alignment
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Content */}
       <div>
         {!hasAccess || auditsAccessDenied ? (
           <UpgradeWall
             feature="AI Interpretability Report History"
             description="View, compare, download, and share your past citation-readiness reports."
-            requiredTier="starter"
+            requiredTier="alignment"
             icon={<FileText className="w-12 h-12 text-white/80" />}
           />
         ) : (
@@ -2902,7 +3161,7 @@ export default function ReportsPage() {
                               {canRunFixpack ? 'Run fixpack' : 'Unlock fixpack'}
                             </button>
                             <button
-                              onClick={() => void startDirectReaudit(item)}
+                              onClick={() => void startDirectReaudit({ id: item.reportId, auditId: item.auditId, name: item.url, url: item.url, score: item.score, createdAt: item.createdAt, status: 'completed', type: 'full', timestamp: Date.parse(item.createdAt) })}
                               className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-charcoal px-3 py-2 text-xs text-white/70 hover:text-white transition-colors"
                               type="button"
                             >
@@ -3435,43 +3694,24 @@ export default function ReportsPage() {
 
                         {/* Icon actions */}
                         <div className="flex items-center gap-1.5 ml-1">
-                          <ButtonTooltip tip="Download raw audit data as JSON" position="bottom">
+                          <ButtonTooltip
+                            tip="Open export options: client report, workflow data, or ongoing monitoring"
+                            position="bottom"
+                          >
                             <button
-                              onClick={() => handleDownload(report)}
-                              disabled={
-                                report.status !== 'completed' || downloadingId === report.id
-                              }
-                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-white/80 disabled:opacity-30 disabled:cursor-not-allowed"
-                              title="Download JSON"
+                              onClick={() => openExportWorkflow(report)}
+                              disabled={report.status !== 'completed' || exportingId === report.id}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors px-2 py-1.5 text-[11px] font-semibold text-white/65 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
+                              title="Export"
                               type="button"
                             >
-                              {downloadingId === report.id ? (
+                              {exportingId === report.id ? (
                                 <Loader2 className="w-4 h-4 animate-spin" />
                               ) : (
                                 <Download className="w-4 h-4" />
                               )}
-                            </button>
-                          </ButtonTooltip>
-                          <ButtonTooltip
-                            tip="Export a branded PDF report for stakeholders"
-                            position="bottom"
-                          >
-                            <button
-                              onClick={() => void handlePdfExport(report)}
-                              disabled={
-                                report.status !== 'completed' ||
-                                !report.auditId ||
-                                pdfExportingId === report.id
-                              }
-                              className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-orange-300/80 disabled:opacity-30 disabled:cursor-not-allowed"
-                              title="Export PDF"
-                              type="button"
-                            >
-                              {pdfExportingId === report.id ? (
-                                <Loader2 className="w-4 h-4 animate-spin" />
-                              ) : (
-                                <FileText className="w-4 h-4" />
-                              )}
+                              Export
+                              <ChevronDown className="w-3.5 h-3.5" />
                             </button>
                           </ButtonTooltip>
                           <ButtonTooltip

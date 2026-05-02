@@ -1,0 +1,224 @@
+{
+  "id": "site_2_schema_missing",
+  "expected_range": [30, 52],
+  "known_issues": [
+    "no structured data",
+    "blocked citations on entity identity"
+  ],
+  "evidence": [
+    {
+      "family": "signal",
+      "evidence_key": "word_count",
+      "value": 1200,
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.95
+    },
+    {
+      "family": "signal",
+      "evidence_key": "question_headings",
+      "value": 4,
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.9
+    },
+    {
+      "family": "signal",
+      "evidence_key": "tldr_block",
+      "value": true,
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.8
+    },
+    {
+      "family": "signal",
+      "evidence_key": "external_links",
+      "value": 6,
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.7
+    },
+    {
+      "family": "signal",
+      "evidence_key": "image_alt_coverage",
+      "value": 0.7,
+      "source": "scrape",
+      "status": "partial",
+      "confidence": 0.7
+    },
+
+    {
+      "family": "signal",
+      "evidence_key": "llms_txt",
+      "value": true,
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.88
+    },
+    {
+      "family": "signal",
+      "evidence_key": "ai_crawler_access",
+      "value": "allow",
+      "source": "robots",
+      "status": "present",
+      "confidence": 0.92
+    },
+
+    {
+      "family": "signal",
+      "evidence_key": "title_tag",
+      "value": "Clear title",
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.95
+    },
+    {
+      "family": "signal",
+      "evidence_key": "meta_description",
+      "value": "Readable page description",
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.9
+    },
+    {
+      "family": "signal",
+      "evidence_key": "og_tags",
+      "value": true,
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.82
+    },
+    {
+      "family": "signal",
+      "evidence_key": "twitter_card",
+      "value": true,
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.78
+    },
+    {
+      "family": "signal",
+      "evidence_key": "lang_attribute",
+      "value": "en",
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.92
+    },
+
+    {
+      "family": "signal",
+      "evidence_key": "h1_heading",
+      "value": true,
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.9
+    },
+    {
+      "family": "signal",
+      "evidence_key": "heading_hierarchy",
+      "value": true,
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.84
+    },
+
+    {
+      "family": "signal",
+      "evidence_key": "robots_txt",
+      "value": true,
+      "source": "robots",
+      "status": "present",
+      "confidence": 0.9
+    },
+    {
+      "family": "signal",
+      "evidence_key": "sitemap",
+      "value": true,
+      "source": "crawl",
+      "status": "present",
+      "confidence": 0.8
+    },
+    {
+      "family": "signal",
+      "evidence_key": "canonical_url",
+      "value": true,
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.85
+    },
+    {
+      "family": "signal",
+      "evidence_key": "performance",
+      "value": 0.58,
+      "source": "lighthouse",
+      "status": "partial",
+      "confidence": 0.7
+    },
+    {
+      "family": "signal",
+      "evidence_key": "hreflang",
+      "value": false,
+      "source": "scrape",
+      "status": "missing",
+      "confidence": 0.7
+    },
+
+    {
+      "family": "signal",
+      "evidence_key": "organization_schema",
+      "value": false,
+      "source": "json_ld",
+      "status": "missing",
+      "confidence": 1
+    },
+    {
+      "family": "signal",
+      "evidence_key": "json_ld_schemas",
+      "value": [],
+      "source": "json_ld",
+      "status": "missing",
+      "confidence": 1
+    },
+    {
+      "family": "signal",
+      "evidence_key": "faq_schema",
+      "value": false,
+      "source": "json_ld",
+      "status": "missing",
+      "confidence": 1
+    },
+    {
+      "family": "signal",
+      "evidence_key": "author_entity",
+      "value": false,
+      "source": "json_ld",
+      "status": "missing",
+      "confidence": 1
+    },
+    {
+      "family": "signal",
+      "evidence_key": "same_as_links",
+      "value": 0,
+      "source": "json_ld",
+      "status": "missing",
+      "confidence": 1
+    },
+    {
+      "family": "signal",
+      "evidence_key": "schema_depth",
+      "value": "none",
+      "source": "json_ld",
+      "status": "missing",
+      "confidence": 1
+    },
+
+    {
+      "family": "signal",
+      "evidence_key": "link_diversity",
+      "value": 0.3,
+      "source": "crawl",
+      "status": "partial",
+      "confidence": 0.8
+    }
+  ]
+}

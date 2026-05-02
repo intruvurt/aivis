@@ -26,7 +26,6 @@ import { sendVerificationEmail } from '../services/emailService.js';
 const router = express.Router();
 
 type OAuthIntent = 'signin' | 'signup' | 'connect_github';
-type OAuthIntent = 'signin' | 'signup' | 'connect_github';
 
 type OAuthStatePayload = {
   mode: OAuthIntent;

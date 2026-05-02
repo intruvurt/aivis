@@ -22,40 +22,36 @@ import {
 
 export const HOMEPAGE_FAQ_ITEMS = [
     {
-        q: 'What is AiVIS.biz?',
-        a: 'AiVIS.biz is an AI visibility and citation readiness platform founded in 2026. It measures whether AI answer engines — including ChatGPT, Perplexity AI, Google AI Overviews, and Claude — can read, trust, and cite a website when generating responses. Every audit produces a CITE LEDGER score from 0 to 100 backed by verifiable evidence identifiers from the live page.',
+        q: 'What is AiVIS and what problem does it solve?',
+        a: 'AiVIS is an AI visibility and citation readiness platform that audits whether answer engines can read, trust, and cite your website. aivis.biz solves the gap where pages rank in search but still disappear from AI-generated answers. Each audit identifies structural blockers and returns evidence-linked fixes tied to what AI systems can actually extract.',
     },
     {
-        q: 'Who is AiVIS.biz for?',
-        a: 'AiVIS.biz is built for brands, founders, marketing teams, and agencies who need to know whether their website is present in AI-generated answers. It is particularly high-value for businesses where being cited by ChatGPT or Perplexity directly affects brand discovery, lead generation, or competitive positioning.',
+        q: 'How does AiVIS differ from traditional SEO tools?',
+        a: 'AiVIS measures citation eligibility in AI-generated answers, while traditional SEO tools focus on link-based ranking factors such as backlinks and keyword positions. aivis.biz evaluates entity clarity, extractability, schema alignment, and trust signals used during answer synthesis. The output is evidence-linked to your audited page instead of a generic optimization checklist.',
     },
     {
-        q: 'What does an AI visibility score between 0 and 100 actually mean?',
-        a: 'Your CITE LEDGER score reflects how citation-ready your page is to AI answer engines right now. A score above 80 means the major structural signals are in place and AI systems have what they need to extract, attribute, and cite your content. A score below 50 means critical signals are missing and your page is likely invisible to AI-generated answers even when your content is directly relevant to the query.',
+        q: 'What does CITE LEDGER mean and why does it matter?',
+        a: 'CITE LEDGER is the AiVIS verification layer that ties score outcomes to verifiable evidence from the live URL you submit. It matters because citation claims are weak unless they can be traced to concrete on-page proof. With aivis.biz, every finding maps to evidence identifiers, so teams can validate why a score moved and what to fix next.',
     },
     {
-        q: 'How much does AiVIS.biz cost?',
-        a: 'AiVIS.biz offers five tiers. Observer is free and includes 3 scans per month. Starter is $15 per month with 15 scans, full recommendations, and implementation code. Alignment is $49 per month with 60 scans, competitor tracking, and brand mention scanning across 19 sources. Signal is $149 per month with 200 scans, a triple-check AI pipeline, and team workspaces. Score Fix is a $299 one-time automated PR that deploys schema and content fixes directly to your repository.',
+        q: 'What is BRAG grading in AiVIS?',
+        a: 'BRAG in AiVIS stands for Based-Retrieval-Auditable-Grading and defines how evidence enters scoring. aivis.biz applies BRAG so only retrievable, page-level signals influence the final visibility assessment. This prevents speculative scoring, improves consistency across rescans, and gives your team a defensible explanation for why citation readiness changes after implementation updates.',
     },
     {
-        q: 'What makes AiVIS.biz different from SEO tools?',
-        a: 'SEO tools optimize for search engine rankings using signals like backlinks and keyword density. AiVIS.biz audits the AI citation layer — the structural signals that determine whether AI systems use your content in generated responses. AiVIS evaluates entity clarity, schema coverage, machine readability, and citability. Every recommendation references the specific crawled evidence that triggered it, not a generic checklist.',
+        q: 'Which AI platforms does AiVIS audit?',
+        a: 'AiVIS audits citation readiness for ChatGPT, Perplexity, Google AI Overviews, and Claude so teams can compare platform-level inclusion risk. aivis.biz reports where your page is extractable, where trust is weak, and which blockers reduce citation probability by engine. This helps prioritize fixes for the systems that drive your highest discovery and revenue impact.',
     },
     {
-        q: 'Which AI systems does AiVIS audit for?',
-        a: 'AiVIS measures citation readiness across ChatGPT (OpenAI), Perplexity AI, Google AI Overviews, and Claude (Anthropic). These are the four primary AI answer engines that currently surface web content in synthesized responses. Platform-level scores are reported separately for each engine.',
+        q: 'What does a visibility score of 50 mean in practice?',
+        a: 'A visibility score of 50 in AiVIS indicates partial readiness with material citation risk. In practice, aivis.biz interprets this as relevant content that still lacks enough structural trust, extraction clarity, or evidence continuity for reliable attribution in AI answers. Teams should treat 50 as a remediation threshold, not a stable performance baseline.',
     },
     {
-        q: 'How is BRAG different from a standard audit methodology?',
-        a: 'BRAG stands for Based-Retrieval-Auditable-Grading. Every finding in your report is tied to a verifiable evidence identifier from your live page. If it cannot be proven from the page, it does not make it into the score. Standard audit methodologies score against general benchmarks. BRAG scores against your actual page as AI systems see it.',
+        q: 'Who should use AiVIS and when?',
+        a: 'AiVIS is built for founders, marketing teams, content operators, and agencies that need measurable citation performance in answer engines. aivis.biz is most useful before launches, after major content or schema changes, and when competitors appear in AI answers more often than your brand. It is also valuable during lead plateaus when attribution visibility is unclear.',
     },
     {
-        q: 'How long does an audit take?',
-        a: 'The audit runs in real time against your live URL. Most results are returned within 60 to 90 seconds depending on page complexity and server response time.',
-    },
-    {
-        q: 'Will fixing my AiVIS score guarantee AI citations?',
-        a: 'No tool can guarantee AI citation because models make probabilistic decisions at inference time. What AiVIS guarantees is that structural barriers preventing AI systems from reading, trusting, and citing your content are identified and quantified. Remove those barriers and your citation probability increases.',
+        q: 'What is the most common citation blocker AiVIS finds?',
+        a: 'The most common blocker AiVIS identifies is weak entity clarity combined with non-extractable answer structure. aivis.biz often finds pages that describe offerings broadly but fail to present concise, attributable statements supported by aligned headings and schema. When models cannot confidently resolve who the entity is and what claim is authoritative, citation likelihood drops quickly.',
     },
 ] as const;
 

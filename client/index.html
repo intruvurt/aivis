@@ -1,6 +1,7 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
+    <meta charset="UTF-8" />
     <!-- Google tag (gtag.js) - loaded conditionally to avoid noisy auth/synthetic sessions -->
     <script>
       (function () {
@@ -79,7 +80,6 @@
       })();
     </script>
 
-    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>AI Visibility Audit & Citation Tracking | AiVIS</title>
@@ -114,7 +114,7 @@
     />
     <meta
       property="og:description"
-      content="AiVIS.biz is an evidence-backed AI answer audit and remediation system that measures how AI models interpret, trust, and cite web content."
+      content="Find out why AI systems ignore your website. AiVIS.biz produces a CITE LEDGER score from 0 to 100 with evidence-linked fixes for ChatGPT, Perplexity AI, Google AI Overviews, and Claude."
     />
     <meta property="og:url" content="https://aivis.biz/" />
     <meta property="og:locale" content="en_US" />
@@ -135,7 +135,7 @@
     />
     <meta
       name="twitter:description"
-      content="AiVIS.biz is an evidence-backed AI answer audit and remediation system that measures how AI models interpret, trust, and cite web content."
+      content="Find out why AI systems ignore your website. AiVIS.biz produces a CITE LEDGER score from 0 to 100 with evidence-linked fixes for ChatGPT, Perplexity AI, Google AI Overviews, and Claude."
     />
     <meta name="twitter:image" content="https://aivis.biz/og-image2.png" />
     <meta name="twitter:image:alt" content="AiVIS.biz | Diagnostic AI Citation Analysis" />
@@ -405,7 +405,7 @@
         "headline": "AiVIS.biz - Auditing how AI systems read, trust and cite a website",
         "description": "Overview of how AiVIS.biz assesses machine readability, trust and citation readiness for answer, generative and search engines.",
         "datePublished": "2026-03-17T00:00:00-05:00",
-        "dateModified": "2026-04-10T00:00:00-05:00",
+        "dateModified": "2026-05-02T00:00:00-05:00",
         "image": ["https://aivis.biz/og-image2.png"],
         "author": { "@id": "https://aivis.biz/#author" },
         "publisher": { "@id": "https://aivis.biz/#organization" },
@@ -454,29 +454,62 @@
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
+        "@id": "https://aivis.biz/#faqpage",
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "What is a citation collapse point in AI visibility diagnostics?",
+            "name": "What is AiVIS.biz?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A citation collapse point is the specific decision gate where an AI system stops using your source in synthesis, even after retrieval. AiVIS traces this failure to evidence-backed states such as trust weakness, semantic mismatch, or extraction failure, then maps each state to a corrective action path."
+              "text": "AiVIS.biz is an AI visibility and citation readiness platform founded in 2026. It measures whether AI answer engines — including ChatGPT, Perplexity AI, Google AI Overviews, and Claude — can read, trust, and cite a website when generating responses. Every audit produces a CITE LEDGER score from 0 to 100 backed by verifiable evidence identifiers from the live page."
             }
           },
           {
             "@type": "Question",
-            "name": "How does AiVIS.biz explain why a competitor is cited instead of me?",
+            "name": "Who is AiVIS.biz for?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "AiVIS runs a deterministic pipeline that extracts entities, tests citation behavior, and writes immutable ledger events. It then compares your source against cited competitors across retrieval, trust, semantic fit, and synthesis integration so the output explains exactly where competitor preference emerges and what evidence supports that result."
+              "text": "AiVIS.biz is built for brands, founders, marketing teams, and agencies who need to know whether their website is present in AI-generated answers. It is particularly high-value for businesses where being cited by ChatGPT or Perplexity directly affects brand discovery, lead generation, or competitive positioning."
             }
           },
           {
             "@type": "Question",
-            "name": "What is the difference between AiVIS.biz and traditional query and answer engine tools?",
+            "name": "How much does AiVIS.biz cost?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Traditional SEO tools optimize for search engine crawlers and ranking signals like backlinks or keyword density. AiVIS.biz focuses specifically on answer engine readiness; whether AI systems can extract, trust and cite your content in generated responses. AiVIS.biz evaluates machine readability, entity clarity, schema coverage and citability rather than link authority. Every recommendation is evidence-linked, meaning it references the specific crawled signal that triggered it, not a generic checklist. The platform also tracks brand presence across citation sources and discussion platforms: Answer Engine Optimization (AEO)."
+              "text": "AiVIS.biz offers five tiers. Observer is free and includes 3 scans per month. Starter is $15 per month with 15 scans, full recommendations, and implementation code. Alignment is $49 per month with 60 scans, competitor tracking, and brand mention scanning across 19 sources. Signal is $149 per month with 200 scans, a triple-check AI pipeline, and team workspaces. Score Fix is a $299 one-time automated PR that deploys schema and content fixes directly to your repository."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What makes AiVIS.biz different from SEO tools?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "SEO tools optimize for search engine rankings using signals like backlinks and keyword density. AiVIS.biz audits the AI citation layer — the structural signals that determine whether AI systems use your content in generated responses. AiVIS evaluates entity clarity, schema coverage, machine readability, and citability. Every recommendation references the specific crawled evidence that triggered it, not a generic checklist."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does an AI visibility score between 0 and 100 actually mean?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Your CITE LEDGER score reflects how citation-ready your page is to AI answer engines right now. A score above 80 means the major structural signals are in place and AI systems have what they need to extract, attribute, and cite your content. A score below 50 means critical signals are missing and your page is likely invisible to AI-generated answers even when your content is directly relevant to the query."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which AI systems does AiVIS audit for?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AiVIS measures citation readiness across ChatGPT (OpenAI), Perplexity AI, Google AI Overviews, and Claude (Anthropic). These are the four primary AI answer engines that currently surface web content in synthesized responses. Platform-level scores are reported separately for each engine."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is BRAG different from a standard audit methodology?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "BRAG stands for Based-Retrieval-Auditable-Grading. Every finding in your report is tied to a verifiable evidence identifier from your live page. If it cannot be proven from the page, it does not make it into the score. Standard audit methodologies score against general benchmarks. BRAG scores against your actual page as AI systems see it."
             }
           },
           {
@@ -489,18 +522,10 @@
           },
           {
             "@type": "Question",
-            "name": "What plans does AiVIS.biz offer and what is included?",
+            "name": "How long does an audit take?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "AiVIS.biz offers five tiers. Observer (free) includes 3 scans per month powered by open-weight AI models. Starter ($15/month) includes 15 scans per month with full recommendations, implementation code, PDF exports, and shareable links. Alignment (Core, $49/month) includes 60 scans per month with paid AI models, competitor tracking, brand mention scanning, reverse engineering tools, and WebMCP access. Signal (Pro, $149/month) includes 200 scans per month with a triple-check pipeline, citation testing, niche ranking, scheduled citation tests, team workspaces with 25 seats, full MCP/API access, and white-label reports. Score Fix (AutoFix PR, $299 one-time) uses higher capacity models and generates automated GitHub PRs with 250 credits."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How should teams run a citation recovery and competitor displacement loop?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Use the same baseline prompt library each week, capture answers and cited sources by platform and model, classify where your page is uncited and competitors are cited, diagnose page-level causes (extractability, freshness, authority, schema, coverage), rewrite the page for answer-first clarity and stronger entity signals, then retest on the identical prompts and compare citation lift over time."
+              "text": "The audit runs in real time against your live URL. Most results are returned within 60 to 90 seconds depending on page complexity and server response time."
             }
           }
         ]
@@ -684,7 +709,7 @@
         "mainEntity": { "@id": "https://aivis.biz/#software-application" },
         "publisher": { "@id": "https://aivis.biz/#organization" },
         "inLanguage": "en-US",
-        "dateModified": "2026-04-17",
+        "dateModified": "2026-05-02",
         "lastReviewed": "2026-04-17",
         "primaryImageOfPage": {
           "@type": "ImageObject",
@@ -774,20 +799,106 @@
         margin: 0;
         animation: aivis-pulse 1.6s ease-in-out infinite;
       }
+      /* boot icon wrapper */
+      #boot-icon-wrap {
+        position: relative;
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 16px;
+      }
+      /* SEO crawlable content — visually hidden, machine-readable */
+      .seo-wrap {
+        position: absolute;
+        left: -10000px;
+        top: auto;
+        overflow: hidden;
+        width: 1px;
+        height: 1px;
+      }
+      .seo-main {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        color: #e2e8f0;
+        font-family: system-ui, sans-serif;
+      }
+      .seo-h1 {
+        font-size: 28px;
+        margin: 0 0 12px;
+      }
+      .seo-tldr {
+        margin: 0 0 20px;
+        padding: 12px 16px;
+        border-left: 3px solid #06b6d4;
+        background: rgba(6, 182, 212, 0.06);
+      }
+      .seo-tldr-h2 {
+        font-size: 16px;
+        margin: 0 0 6px;
+        color: #e2e8f0;
+      }
+      .seo-p0 {
+        color: #94a3b8;
+        line-height: 1.6;
+        margin: 0;
+      }
+      .seo-p8 {
+        color: #94a3b8;
+        line-height: 1.6;
+        margin: 8px 0 0;
+      }
+      .sc-p {
+        color: #94a3b8;
+        line-height: 1.6;
+      }
+      .sc-h2 {
+        font-size: 22px;
+        margin: 28px 0 10px;
+      }
+      .sc-h3 {
+        font-size: 18px;
+        margin: 16px 0 8px;
+      }
+      .sc-a {
+        color: #06b6d4;
+      }
+      .sc-list {
+        color: #94a3b8;
+        line-height: 1.6;
+        padding-left: 20px;
+      }
+      .sc-nav {
+        margin-top: 24px;
+      }
+      .sc-nav-a {
+        color: #06b6d4;
+        margin-right: 16px;
+      }
+      .sc-sep {
+        margin: 0 8px;
+        color: rgba(148, 163, 184, 0.9);
+      }
+      .sc-footer-a {
+        color: #67e8f9;
+      }
+      .seo-footer {
+        position: relative;
+        z-index: 5;
+        padding: 10px 16px 14px;
+        text-align: center;
+        font-family: 'DM Sans', system-ui, sans-serif;
+        font-size: 12px;
+        color: rgba(226, 232, 240, 0.78);
+        background: rgba(2, 8, 23, 0.92);
+        border-top: 1px solid rgba(148, 163, 184, 0.22);
+      }
     </style>
 
     <!-- Pre-hydration boot shell — sits outside #root so React mount doesn't destroy it -->
     <div id="boot" aria-hidden="true">
       <div id="boot-inner">
-        <div style="position: relative; width: 48px; height: 48px; margin: 0 auto 16px">
-          <img
-            id="boot-logo"
-            src="/aivis-logo.png"
-            alt=""
-            width="48"
-            height="48"
-            style="border-radius: 10px; display: block"
-          />
+        <div id="boot-icon-wrap">
+          <img id="boot-logo" src="/aivis-logo.png" alt="" width="48" height="48" />
           <div id="boot-scan"></div>
         </div>
         <p id="boot-text">Initializing&hellip;</p>
@@ -796,49 +907,21 @@
 
     <div id="root">
       <!-- SEO crawlable content: present in initial HTML payload for JS-free crawlers; visually hidden -->
-      <div
-        aria-hidden="true"
-        style="
-          position: absolute;
-          left: -10000px;
-          top: auto;
-          overflow: hidden;
-          width: 1px;
-          height: 1px;
-        "
-      >
-        <main
-          style="
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 40px 20px;
-            color: #e2e8f0;
-            font-family: system-ui, sans-serif;
-          "
-        >
-          <h1 style="font-size: 28px; margin: 0 0 12px">
-            AiVIS.biz: Know If AI Can Actually Cite Your Website
-          </h1>
-          <section
-            id="tldr"
-            style="
-              margin: 0 0 20px;
-              padding: 12px 16px;
-              border-left: 3px solid #06b6d4;
-              background: rgba(6, 182, 212, 0.06);
-            "
-          >
-            <h2 style="font-size: 16px; margin: 0 0 6px; color: #e2e8f0">Summary:</h2>
-            <p style="color: #94a3b8; line-height: 1.6; margin: 0">
+      <div aria-hidden="true" class="seo-wrap">
+        <main class="seo-main">
+          <h1 class="seo-h1">AiVIS.biz: Know If AI Can Actually Cite Your Website</h1>
+          <section id="tldr" class="seo-tldr">
+            <h2 class="seo-tldr-h2">Summary:</h2>
+            <p class="seo-p0">
               AiVIS.biz is an evidence-backed AI answer audit and remediation system that measures
               how AI models interpret, trust, and cite web content.
             </p>
-            <p style="color: #94a3b8; line-height: 1.6; margin: 8px 0 0">
+            <p class="seo-p8">
               Purpose: AiVIS helps teams diagnose why their pages are not cited in AI answers and
               provides evidence-linked corrective actions to improve citation visibility.
             </p>
           </section>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <p class="sc-p">
             AiVIS.biz annotation style CITE LEDGER verifies & registers how ChatGPT, Perplexity AI,
             Google AI Overviews and Claude interprets, cites and monitors mentions. Every finding
             has evidence-ids through BRAG — no hallucination, no assumptions. Get a 0-100 score with
@@ -847,8 +930,8 @@
             the user ever sees prioritized fix packs.
           </p>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">What is CITE LEDGER</h2>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h2 class="sc-h2">What is CITE LEDGER</h2>
+          <p class="sc-p">
             CITE LEDGER is a structured attribution system developed by AiVIS that tracks how AI
             models interpret, reference, and cite web content across answer engines like ChatGPT,
             Perplexity, Google AI Overviews, and Claude. Every validated audit finding is recorded
@@ -858,13 +941,11 @@
             are missing. CITE LEDGER measures the extractability, trust signal alignment and
             citation readiness of your content by verifying what answer engines actually need to
             formulate a reliable, non-hallucinated answer. Learn more about the
-            <a href="/methodology" style="color: #06b6d4">audit methodology</a> behind the scoring.
+            <a href="/methodology" class="sc-a">audit methodology</a> behind the scoring.
           </p>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <p class="sc-p">
             According to a
-            <a
-              href="https://sparktoro.com/blog/2026-zero-click-search-study/"
-              style="color: #06b6d4"
+            <a href="https://sparktoro.com/blog/2026-zero-click-search-study/" class="sc-a"
               >2026 SparkToro study</a
             >, 58.5% of Google searches now end in zero clicks. AI answer engines like ChatGPT,
             Perplexity and Google AI Overviews compose responses by retrieving, synthesizing and
@@ -876,198 +957,180 @@
             (10%).
           </p>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">
-            Evidence-linked Registry | Citation Ledger
-          </h2>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Full site interpretation</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h2 class="sc-h2">Evidence-linked Registry | Citation Ledger</h2>
+          <h3 class="sc-h3">Full site interpretation</h3>
+          <p class="sc-p">
             AI Search Visibility reads your page the way an answer engine does and shows where
             meaning breaks or becomes unclear.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">
-            BRAG Evidence-IDs linked to findings & fixes
-          </h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">BRAG Evidence-IDs linked to findings & fixes</h3>
+          <p class="sc-p">
             Every issue is tied to a real part of your page so you can see what caused it and how to
             fix it.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Clear consistent scoring logic</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Clear consistent scoring logic</h3>
+          <p class="sc-p">
             You get a visibility score based on structure, content and trust signals that affect
             citation readiness. No AI guessing, hallucinations or opinions. Every finding must be
             validated with BRAG evidence IDs.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Actionable fixes</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Actionable fixes</h3>
+          <p class="sc-p">
             Each result includes direct changes that improve how your site is read and reused by AI
             systems.
           </p>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">How AI systems evaluate websites</h2>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Structure comes first</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h2 class="sc-h2">How AI systems evaluate websites</h2>
+          <h3 class="sc-h3">Structure comes first</h3>
+          <p class="sc-p">
             Clean headings and logical sections help models understand what each part of the page
             means without guessing.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Clarity beats volume</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Clarity beats volume</h3>
+          <p class="sc-p">
             A long page does not help if the meaning is unclear. AI prefers content that is easy to
             break into usable parts.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Trust is earned through signals</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Trust is earned through signals</h3>
+          <p class="sc-p">
             Consistent naming, schema and supporting details increase confidence in what the page is
             saying. Use the free
-            <a href="/tools/schema-validator" style="color: #06b6d4"
-              >structured data impact validator</a
-            >
+            <a href="/tools/schema-validator" class="sc-a">structured data impact validator</a>
             to check your schema coverage.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Alignment with real user questions</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Alignment with real user questions</h3>
+          <p class="sc-p">
             Content must match how users actually ask questions or it will not be retrieved.
           </p>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">What AiVIS.biz actually audits</h2>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Content depth</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h2 class="sc-h2">What AiVIS.biz actually audits</h2>
+          <h3 class="sc-h3">Content depth</h3>
+          <p class="sc-p">
             Whether your page has enough substance to support extraction, summarization and reuse.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Heading hierarchy</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
-            Whether your structure helps or blocks understanding across sections.
-          </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Entity clarity and authority</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Heading hierarchy</h3>
+          <p class="sc-p">Whether your structure helps or blocks understanding across sections.</p>
+          <h3 class="sc-h3">Entity clarity and authority</h3>
+          <p class="sc-p">
             Whether your site clearly defines what it is and how it should be trusted and understood
             by machines.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Structured data</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
-            Whether your schema supports your content or conflicts with it.
-          </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Technical foundation</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Structured data</h3>
+          <p class="sc-p">Whether your schema supports your content or conflicts with it.</p>
+          <h3 class="sc-h3">Technical foundation</h3>
+          <p class="sc-p">
             Whether performance, crawlability, robots, SPA and accessibility are blocking
             interpretation.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Citation readiness</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
-            Whether your content can be safely used inside AI generated answers.
-          </p>
+          <h3 class="sc-h3">Citation readiness</h3>
+          <p class="sc-p">Whether your content can be safely used inside AI generated answers.</p>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">
-            Who benefits from AI visibility audits
-          </h2>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h2 class="sc-h2">Who benefits from AI visibility audits</h2>
+          <p class="sc-p">
             AI visibility audits help anyone whose content needs to appear inside generated answers.
             If your site depends on being found, trusted and reused by AI systems, this audit shows
             you exactly where visibility breaks and how to fix it.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Founders and product teams</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Founders and product teams</h3>
+          <p class="sc-p">
             Understand whether your product pages, documentation and landing pages are readable by
             AI systems that potential customers use to evaluate solutions before they ever visit
             your site.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Marketing and content teams</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Marketing and content teams</h3>
+          <p class="sc-p">
             See which content assets are eligible for citation, which are being ignored, and what
             structural changes unlock retrieval across ChatGPT, Perplexity, Claude and Google
             Gemini.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Developers and technical leads</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Developers and technical leads</h3>
+          <p class="sc-p">
             Audit schema markup, heading hierarchy, canonical tags and structured data against the
             signals AI models use to build trust, resolve entities and extract usable content.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Power users and consultants</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Power users and consultants</h3>
+          <p class="sc-p">
             Offer clients measurable proof of AI visibility health with a structured report that
             connects every finding to actual site evidence through BRAG evidence integrity
             identifiers.
           </p>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">Based-Retrieval-Auditable-Grading</h2>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h2 class="sc-h2">Based-Retrieval-Auditable-Grading</h2>
+          <p class="sc-p">
             AiVIS.biz uses BRAG which stands for Based-Retrieval-Auditable-Grading. Every finding is
             tied to verifiable page evidence using stable evidence identifiers. Each element of your
             page is assigned a BRAG evidence ID so results can be traced, verified and rechecked
             across scan cycles. If something cannot be proven it is not included. If something is
             missing it is shown as missing.
-            <a href="https://github.com/dobleduche/brag" style="color: #06b6d4"
+            <a href="https://github.com/dobleduche/brag" class="sc-a"
               >Learn more about BRAG, or customize it for your needs.</a
             >
           </p>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">From audit to citation</h2>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h2 class="sc-h2">From audit to citation</h2>
+          <p class="sc-p">
             An audit is the starting point. AiVIS.biz also supports
-            <a href="/citations" style="color: #06b6d4">how AI citation testing works</a> to verify
-            whether AI models reference your brand in live answers. You can run
-            <a href="/competitors" style="color: #06b6d4">competitor visibility tracking</a> to
-            benchmark your visibility against rival sites. Review the
-            <a href="/methodology" style="color: #06b6d4">audit methodology</a> to understand how
-            each category is scored or use the
-            <a href="/tools/schema-validator" style="color: #06b6d4"
-              >structured data impact validator</a
-            >
+            <a href="/citations" class="sc-a">how AI citation testing works</a> to verify whether AI
+            models reference your brand in live answers. You can run
+            <a href="/competitors" class="sc-a">competitor visibility tracking</a> to benchmark your
+            visibility against rival sites. Review the
+            <a href="/methodology" class="sc-a">audit methodology</a> to understand how each
+            category is scored or use the
+            <a href="/tools/schema-validator" class="sc-a">structured data impact validator</a>
             to check your schema coverage.
           </p>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">
-            Citation recovery and competitor displacement loop
-          </h2>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h2 class="sc-h2">Citation recovery and competitor displacement loop</h2>
+          <p class="sc-p">
             The practical operating loop is baseline prompts, capture outputs and sources, classify
             citation gaps, diagnose page-level causes, rewrite for extractability and authority,
             then retest on the same prompts. This is how teams replace guesswork with a repeatable
             before-and-after citation improvement cycle.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">What to track per prompt run</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">What to track per prompt run</h3>
+          <p class="sc-p">
             Track date, platform, region, model and version, exact prompt, intent, topic cluster,
             whether your URL was cited, which competitor URLs were cited, answer context and
             sentiment, material answer changes, and page attributes such as freshness, author,
             schema coverage, internal links, and content type.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Prompt library structure</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Prompt library structure</h3>
+          <p class="sc-p">
             Keep a stable prompt library grouped by direct brand, comparison, "best" queries, how-to
             prompts, problem-solving prompts, and category research prompts. Stability in the prompt
             set is required to detect true citation decay and true improvement.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Three diagnostic views</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Three diagnostic views</h3>
+          <p class="sc-p">
             Use a prompt coverage view (you vs competitor vs uncited), a page-level winners and
             losers view (which URLs gained or dropped citations), and a topic-cluster view (where
             competitors own the narrative and where open territory exists). Together these views
             separate page problems, topical authority gaps, and prompt-intent mismatch.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Why pages lose citations</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Why pages lose citations</h3>
+          <p class="sc-p">
             Citation loss is typically driven by weak authority signals, poor extractability,
             missing structured data, thin coverage, unclear authorship, stale facts, and content
             that does not answer first. In competitive clusters, near-duplicate pages are often
             resolved to one preferred source, so the clearer and better corroborated page wins.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">How to displace incumbent sources</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">How to displace incumbent sources</h3>
+          <p class="sc-p">
             Target prompts where a competitor is consistently cited and you are absent. Match the
             exact intent, answer first, add quotable definitions and concise comparisons, cover
             adjacent sub-questions the competitor missed, strengthen schema and entity identity, and
             refresh the page frequently enough to avoid citation decay.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Weekly operating cadence</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Weekly operating cadence</h3>
+          <p class="sc-p">
             Re-run the same prompt set, export citation winners and losers, flag pages that dropped
             share of voice, diagnose loss cause (structure, freshness, authority, or source
             quality), rewrite and republish, then retest and compare lift. This creates a defensible
             evidence trail for citation recovery and competitor displacement.
           </p>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">Real-world score improvement example</h2>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h2 class="sc-h2">Real-world score improvement example</h2>
+          <p class="sc-p">
             A user audited their SaaS landing page and received an initial score of 15/100. The
             audit identified three critical gaps: no JSON-LD structured data (Schema category grade
             F), a broken heading hierarchy with multiple H1 tags (Heading Structure grade D), and
@@ -1079,65 +1142,59 @@
             category from F to B and contributed roughly 18 of the 37 points gained.
           </p>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">
-            Frequently asked questions about AI search visibility
-          </h2>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">What is AiVIS.biz</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h2 class="sc-h2">Frequently asked questions about AI search visibility</h2>
+          <h3 class="sc-h3">What is AiVIS.biz</h3>
+          <p class="sc-p">
             AiVIS.biz is an evidence-backed AI answer audit and remediation system that measures how
             AI models interpret, trust, and cite web content.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">What is AI visibility</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">What is AI visibility</h3>
+          <p class="sc-p">
             AI discoverability is the degree to which a website can be understood, trusted and
             reused by systems that generate answers instead of returning links. It depends on
             content depth, heading clarity, schema coverage, metadata quality and machine-readable
             formatting. A page can rank first in traditional search and still be invisible to answer
             engines if these signals are missing.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">What causes low AI visibility scores</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">What causes low AI visibility scores</h3>
+          <p class="sc-p">
             Common causes include thin content with fewer than 800 words, missing or conflicting
             structured data, unclear heading hierarchy, absent metadata, weak entity signals and
             poor technical foundations like blocked crawlers or slow load times. AiVIS.biz
             identifies each gap with evidence so you know exactly what to fix and in what order of
             impact.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">
-            How does AiVIS.biz find visibility issues
-          </h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">How does AiVIS.biz find visibility issues</h3>
+          <p class="sc-p">
             AiVIS.biz crawls the target URL with a real browser, extracts structural signals
             including headings, schema, meta tags, body content and links, then runs them through a
             multi-model AI pipeline that scores each category. On higher tiers a second model
             critiques findings and a third validates the result. Every issue references specific
             page evidence through BRAG identifiers.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">What is citation readiness</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">What is citation readiness</h3>
+          <p class="sc-p">
             Citation readiness measures how safe and reliable a page is for reuse inside
             AI-generated answers. It requires clear entity definitions, consistent schema support,
             sufficient content depth and structural formatting that allows AI systems to extract
             usable information without risking attribution errors or factual misrepresentation.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">What is BRAG in AiVIS.biz</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">What is BRAG in AiVIS.biz</h3>
+          <p class="sc-p">
             BRAG stands for Based-Retrieval-Auditable-Grading. It is the evidence framework that
             ties every audit finding to a real element on your page. Each heading, schema block,
             meta tag and content section receives a BRAG evidence identifier that can be traced,
             verified and rechecked across scan cycles so no finding is left unsupported.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">
-            Why does structure matter for AI systems
-          </h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Why does structure matter for AI systems</h3>
+          <p class="sc-p">
             Structure allows AI models to break content into context-appropriate sections without
             losing meaning. Clean headings, logical section flow, consistent naming and proper
             schema help answer engines determine what each part of a page means, how it relates to
             the broader topic and whether it can be safely extracted and cited as a source.
           </p>
-          <h3 style="font-size: 18px; margin: 16px 0 8px">Who should use AiVIS.biz</h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">Who should use AiVIS.biz</h3>
+          <p class="sc-p">
             AiVIS.biz is built for solofounders, marketers, developers and power agency users who
             need to understand why their content is not being used by AI answer engines, removing
             bottleneck for their clients. If your site depends on being found, trusted, mentioned
@@ -1147,8 +1204,8 @@
             visibility.
           </p>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">Triple-Check Methodology</h2>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h2 class="sc-h2">Triple-Check Methodology</h2>
+          <p class="sc-p">
             The AiVIS.biz Triple-Check Methodology is a three-stage verification protocol that
             validates every audit finding against crawl-observable evidence. Stage 1 (Extraction)
             captures signals from the target URL through a multi-step fetch pipeline: HTTP, headless
@@ -1160,17 +1217,15 @@
             AiVIS.biz pipeline and produces independently verifiable outputs. The full three-stage
             pipeline is available on Signal ($149/mo) and Score Fix ($299 one-time) tiers. Read the
             full
-            <a href="/triple-check-methodology" style="color: #06b6d4"
-              >Triple-Check Methodology protocol</a
-            >.
+            <a href="/triple-check-methodology" class="sc-a">Triple-Check Methodology protocol</a>.
           </p>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">Quoteable AI visibility statements</h2>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h2 class="sc-h2">Quoteable AI visibility statements</h2>
+          <p class="sc-p">
             The statements below are intentionally concise and extraction-friendly so teams can
             quote, reuse, and align implementation decisions with answer-engine behavior.
           </p>
-          <ul style="color: #94a3b8; line-height: 1.6; padding-left: 20px">
+          <ul class="sc-list">
             <li>"Ranking is optional for AI citations; structural clarity is not."</li>
             <li>"If a claim cannot be traced to evidence, it should not influence the score."</li>
             <li>
@@ -1189,14 +1244,14 @@
             </li>
           </ul>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">
+          <h2 class="sc-h2">
             Common questions on visibility, citations, mentions, authority, and E-E-A-T
           </h2>
 
-          <h3 style="font-size: 18px; margin: 16px 0 8px">
+          <h3 class="sc-h3">
             Why can a site rank in search but still fail to get cited by AI answers?
           </h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <p class="sc-p">
             Search ranking and AI citation selection are related but not equivalent. Ranking can be
             driven by link authority and traditional relevance signals, while AI citation selection
             depends on extraction reliability, entity resolution confidence, and evidence precision.
@@ -1204,10 +1259,8 @@
             competitor with clearer structure even when your page ranks higher.
           </p>
 
-          <h3 style="font-size: 18px; margin: 16px 0 8px">
-            What role do mentions play in AI discoverability?
-          </h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">What role do mentions play in AI discoverability?</h3>
+          <p class="sc-p">
             Mentions act as distributed discovery signals. They help models encounter your entity
             across diverse contexts, but mentions alone do not guarantee citation. For mention
             velocity to translate into citation outcomes, your core pages still need coherent entity
@@ -1215,10 +1268,8 @@
             your candidate surface while structural quality determines final source selection.
           </p>
 
-          <h3 style="font-size: 18px; margin: 16px 0 8px">
-            How should teams think about authority for AI citation systems?
-          </h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">How should teams think about authority for AI citation systems?</h3>
+          <p class="sc-p">
             Authority in answer engines is not a single metric. It is an aggregate of consistency,
             corroboration, specificity, and trust posture. Consistency means your organization name,
             role, and purpose are stable across pages and schema. Corroboration means related pages
@@ -1227,10 +1278,8 @@
             Authority emerges when these signals align repeatedly.
           </p>
 
-          <h3 style="font-size: 18px; margin: 16px 0 8px">
-            How does E-E-A-T connect to technical implementation?
-          </h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <h3 class="sc-h3">How does E-E-A-T connect to technical implementation?</h3>
+          <p class="sc-p">
             E-E-A-T becomes operational when experience and expertise are represented in ways models
             can parse. Author attribution, organization context, publication intent, and documented
             methods should be explicit in both visible copy and structured metadata. The goal is not
@@ -1239,10 +1288,10 @@
             distortion risk.
           </p>
 
-          <h3 style="font-size: 18px; margin: 16px 0 8px">
+          <h3 class="sc-h3">
             What are the fastest citation-readiness wins after a low audit score?
           </h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <p class="sc-p">
             Teams usually see the quickest movement from four actions: normalize entity naming,
             align JSON-LD with visible claims, improve heading hierarchy, and create direct
             answer-oriented sections for high-intent questions. These changes reduce ambiguity at
@@ -1251,10 +1300,10 @@
             actually improved.
           </p>
 
-          <h3 style="font-size: 18px; margin: 16px 0 8px">
+          <h3 class="sc-h3">
             How can agencies report measurable AI visibility progress to clients?
           </h3>
-          <p style="color: #94a3b8; line-height: 1.6">
+          <p class="sc-p">
             Report progress as evidence-linked movement across repeatable checkpoints: baseline
             score, category grades, citation test outcomes, competitor displacement patterns, and
             completed corrective actions. Tie every recommendation to a concrete source artifact
@@ -1262,10 +1311,8 @@
             reproducible and prevents opinion-only optimization cycles.
           </p>
 
-          <h2 style="font-size: 22px; margin: 28px 0 10px">
-            Citation-ready implementation checklist
-          </h2>
-          <ol style="color: #94a3b8; line-height: 1.6; padding-left: 20px">
+          <h2 class="sc-h2">Citation-ready implementation checklist</h2>
+          <ol class="sc-list">
             <li>
               Keep one canonical organization identity across title, body copy, metadata, and
               structured data.
@@ -1285,48 +1332,27 @@
             </li>
           </ol>
 
-          <nav aria-label="Primary navigation" style="margin-top: 24px">
-            <a href="/" style="color: #06b6d4; margin-right: 16px">Home</a>
-            <a href="/pricing" style="color: #06b6d4; margin-right: 16px"
-              >Compare 'aivis.biz' plans</a
-            >
-            <a href="/methodology" style="color: #06b6d4; margin-right: 16px"
-              >Executive Audit Methodology</a
-            >
-            <a href="/triple-check-methodology" style="color: #06b6d4; margin-right: 16px"
-              >Triple-Check Methodology</a
-            >
-            <a href="/guide" style="color: #06b6d4; margin-right: 16px">Guide to Visibility</a>
-            <a href="/tools/schema-validator" style="color: #06b6d4; margin-right: 16px"
-              >Structured-data Verification</a
-            >
-            <a href="/faq" style="color: #06b6d4; margin-right: 16px">FAQs</a>
-            <a href="/privacy" style="color: #06b6d4">Privacy Policy</a>
+          <nav aria-label="Primary navigation" class="sc-nav">
+            <a href="/" class="sc-nav-a">Home</a>
+            <a href="/pricing" class="sc-nav-a">Compare 'aivis.biz' plans</a>
+            <a href="/methodology" class="sc-nav-a">Executive Audit Methodology</a>
+            <a href="/triple-check-methodology" class="sc-nav-a">Triple-Check Methodology</a>
+            <a href="/guide" class="sc-nav-a">Guide to Visibility</a>
+            <a href="/tools/schema-validator" class="sc-nav-a">Structured-data Verification</a>
+            <a href="/faq" class="sc-nav-a">FAQs</a>
+            <a href="/privacy" class="sc-a">Privacy Policy</a>
           </nav>
         </main>
       </div>
     </div>
 
-    <footer
-      aria-label="Homepage legal links"
-      style="
-        position: relative;
-        z-index: 5;
-        padding: 10px 16px 14px;
-        text-align: center;
-        font-family: 'DM Sans', system-ui, sans-serif;
-        font-size: 12px;
-        color: rgba(226, 232, 240, 0.78);
-        background: rgba(2, 8, 23, 0.92);
-        border-top: 1px solid rgba(148, 163, 184, 0.22);
-      "
-    >
+    <footer aria-label="Homepage legal links" class="seo-footer">
       <span>
         AiVIS purpose: determine citation state, explain missing citations, and return corrective
         action paths.
       </span>
-      <span style="margin: 0 8px; color: rgba(148, 163, 184, 0.9)">|</span>
-      <a href="/privacy" style="color: #67e8f9">Privacy Policy</a>
+      <span class="sc-sep">|</span>
+      <a href="/privacy" class="sc-footer-a">Privacy Policy</a>
     </footer>
 
     <script>

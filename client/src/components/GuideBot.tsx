@@ -44,7 +44,12 @@ import type { SupportTicketCategory, SupportTicketPriority } from '@shared/types
  * GuideBot Component
  * ──────────────────────────────────────────────────────────────────────────── */
 export default function GuideBot() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const currentAuditId = React.useMemo(() => {
+    const params = new URLSearchParams(search);
+    const auditParam = params.get('audit');
+    return auditParam && auditParam.trim().length > 0 ? auditParam.trim() : null;
+  }, [search]);
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [hasUnread, setHasUnread] = useState(false);
@@ -102,7 +107,7 @@ export default function GuideBot() {
   const [tkSuccess, setTkSuccess] = useState<string | null>(null);
 
   const { messages, isLoading, error, usageInfo, isFallbackMode, sendMessage, clearChat, token } =
-    useGuideBotChat(pathname);
+    useGuideBotChat(pathname, currentAuditId);
   const {
     createTicket,
     isLoading: tkLoading,

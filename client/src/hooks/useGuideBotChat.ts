@@ -74,7 +74,7 @@ function normalizeAssistantReply(input: string): string {
   return text;
 }
 
-export function useGuideBotChat(currentPath: string) {
+export function useGuideBotChat(currentPath: string, currentAuditId?: string | null) {
   const { user, token } = useAuthStore();
   const bixWebDataEnabled = useSettingsStore((s) => s.bixWebDataEnabled);
   const bixVerbosity = useSettingsStore((s) => s.bixVerbosity);
@@ -122,6 +122,7 @@ export function useGuideBotChat(currentPath: string) {
               message: text.trim(),
               history: messages.slice(-10).map((m) => ({ role: m.role, content: m.content })),
               pageContext: currentPath,
+              auditId: currentAuditId ?? null,
               bixPrefs: { webData: bixWebDataEnabled, verbosity: bixVerbosity },
             }),
             signal: controller.signal,
@@ -197,7 +198,7 @@ export function useGuideBotChat(currentPath: string) {
         setIsLoading(false);
       }
     },
-    [isLoading, token, messages, currentPath, user?.tier, bixWebDataEnabled, bixVerbosity]
+    [isLoading, token, messages, currentPath, currentAuditId, user?.tier, bixWebDataEnabled, bixVerbosity]
   );
 
   const clearChat = useCallback(() => {

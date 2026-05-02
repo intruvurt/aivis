@@ -1,0 +1,209 @@
+/**
+ * cors-shield-worker
+ *
+ * Cloudflare reverse-proxy for api.aivis.biz → Railway backend.
+ *
+ * Purpose: Railway's load balancer drops Access-Control-Allow-Origin headers
+ * from 5xx responses during deploy windows (cold-start, rolling restart).
+ * This worker ensures every response — including upstream errors — carries the
+ * correct CORS headers so the browser never blocks on a CORS policy failure
+ * while Railway is spinning up a new instance.
+ *
+ * Route: api.aivis.biz/* → this worker → RAILWAY_BACKEND_URL (secret)
+ */
+
+export interface Env {
+  /** Full Railway backend origin, e.g. https://aivis.up.railway.app */
+  RAILWAY_BACKEND_URL: string;
+  /**
+   * Comma-separated extra allowed origins beyond the hardcoded aivis.biz set.
+   * Mirrors server EXTRA_CORS_ORIGINS env var.
+   */
+  EXTRA_CORS_ORIGINS?: string;
+  /**
+   * Cloudflare Pages preview prefix (default: "aivis-").
+   * Set ALLOW_CLOUDFLARE_PAGES_PREVIEW_ORIGINS=false to disable.
+   */
+  CLOUDFLARE_PAGES_PREVIEW_PREFIX?: string;
+  ALLOW_CLOUDFLARE_PAGES_PREVIEW_ORIGINS?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Origin trust helpers
+// ---------------------------------------------------------------------------
+
+const HARDCODED_TRUSTED = new Set([
+  'https://aivis.biz',
+  'https://www.aivis.biz',
+  'https://api.aivis.biz',
+  'http://localhost:5173',
+  'http://localhost:3000',
+]);
+
+function normalizeOrigin(raw: string): string {
+  const s = raw.trim().replace(/\/+$/, '');
+  try {
+    return new URL(s).origin.toLowerCase();
+  } catch {
+    return s.toLowerCase();
+  }
+}
+
+function isTrustedOrigin(origin: string, env: Env): boolean {
+  const normalized = normalizeOrigin(origin);
+  if (!normalized) return false;
+
+  // Hardcoded set
+  if (HARDCODED_TRUSTED.has(normalized)) return true;
+
+  // Any *.aivis.biz subdomain
+  try {
+    const host = new URL(normalized).hostname.toLowerCase();
+    if (host === 'aivis.biz' || host.endsWith('.aivis.biz')) return true;
+  } catch {
+    // fall through
+  }
+
+  // Cloudflare Pages previews
+  const allowPreviews =
+    String(env.ALLOW_CLOUDFLARE_PAGES_PREVIEW_ORIGINS ?? 'true').trim().toLowerCase() !== 'false';
+  const prefix = (env.CLOUDFLARE_PAGES_PREVIEW_PREFIX ?? 'aivis-').trim().toLowerCase();
+  if (allowPreviews && prefix) {
+    try {
+      const parsed = new URL(normalized);
+      const host = parsed.hostname.toLowerCase();
+      if (parsed.protocol === 'https:' && host.endsWith('.pages.dev') && host.startsWith(prefix)) {
+        return true;
+      }
+    } catch {
+      // fall through
+    }
+  }
+
+  // Extra origins from env
+  if (env.EXTRA_CORS_ORIGINS) {
+    const extras = env.EXTRA_CORS_ORIGINS.split(',').map((o) => normalizeOrigin(o.trim())).filter(Boolean);
+    if (extras.includes(normalized)) return true;
+  }
+
+  return false;
+}
+
+// ---------------------------------------------------------------------------
+// CORS header helpers
+// ---------------------------------------------------------------------------
+
+const ALLOW_METHODS = 'GET, POST, PUT, PATCH, DELETE, OPTIONS';
+const ALLOW_HEADERS =
+  'Content-Type, Authorization, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma';
+const MAX_AGE = '86400';
+
+/**
+ * Returns the CORS response headers to inject.
+ * Returns null if the origin is not trusted (no headers injected).
+ */
+function buildCorsHeaders(origin: string | null, env: Env): Headers | null {
+  if (!origin) return null;
+  if (!isTrustedOrigin(origin, env)) return null;
+
+  const h = new Headers();
+  h.set('Access-Control-Allow-Origin', origin);
+  h.set('Access-Control-Allow-Credentials', 'true');
+  h.set('Access-Control-Allow-Methods', ALLOW_METHODS);
+  h.set('Access-Control-Allow-Headers', ALLOW_HEADERS);
+  h.set('Access-Control-Max-Age', MAX_AGE);
+  h.set('Vary', 'Origin');
+  return h;
+}
+
+/**
+ * Merge corsHeaders onto an existing response, preserving all other headers.
+ * If corsHeaders is null (untrusted origin), return the response unmodified.
+ */
+function injectCors(response: Response, corsHeaders: Headers | null): Response {
+  if (!corsHeaders) return response;
+
+  // Rebuild the response with merged headers
+  const merged = new Headers(response.headers);
+  for (const [key, value] of corsHeaders.entries()) {
+    merged.set(key, value);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: merged,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Worker entry point
+// ---------------------------------------------------------------------------
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const origin = request.headers.get('Origin');
+    const corsHeaders = buildCorsHeaders(origin, env);
+
+    // Handle OPTIONS preflight immediately — no need to hit Railway
+    if (request.method === 'OPTIONS') {
+      if (!corsHeaders) {
+        return new Response(null, { status: 403 });
+      }
+      return new Response(null, { status: 204, headers: corsHeaders });
+    }
+
+    // Resolve backend URL
+    const backendBase = (env.RAILWAY_BACKEND_URL ?? '').replace(/\/+$/, '');
+    if (!backendBase) {
+      // Misconfigured — return 502 with CORS so client sees the error clearly
+      const errHeaders = corsHeaders ?? new Headers();
+      errHeaders.set('Content-Type', 'application/json');
+      return new Response(
+        JSON.stringify({ error: 'Gateway misconfigured: RAILWAY_BACKEND_URL not set' }),
+        { status: 502, headers: errHeaders },
+      );
+    }
+
+    // Rewrite URL to backend
+    const url = new URL(request.url);
+    const backendUrl = `${backendBase}${url.pathname}${url.search}`;
+
+    // Forward request, stripping the incoming Host so Railway uses its own
+    const proxyRequest = new Request(backendUrl, {
+      method: request.method,
+      headers: (() => {
+        const h = new Headers(request.headers);
+        // Let Cloudflare set the correct Host for the backend
+        h.delete('host');
+        // Forward the original host so Railway can log/route correctly
+        h.set('X-Forwarded-Host', url.hostname);
+        return h;
+      })(),
+      body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body,
+      redirect: 'manual',
+    });
+
+    let upstream: Response;
+    try {
+      upstream = await fetch(proxyRequest);
+    } catch (err) {
+      // Network-level failure (Railway completely unreachable)
+      const errHeaders = corsHeaders ?? new Headers();
+      errHeaders.set('Content-Type', 'application/json');
+      return new Response(
+        JSON.stringify({
+          error: 'API gateway: upstream unreachable',
+          detail: err instanceof Error ? err.message : String(err),
+        }),
+        { status: 503, headers: errHeaders },
+      );
+    }
+
+    // Always inject CORS headers — this is the core purpose of this worker.
+    // On 5xx responses during Railway deploy windows, the upstream response
+    // will not carry CORS headers, which would cause the browser to block the
+    // error response entirely. By injecting here we ensure the client sees the
+    // actual status code rather than a CORS policy failure.
+    return injectCors(upstream, corsHeaders);
+  },
+} satisfies ExportedHandler<Env>;

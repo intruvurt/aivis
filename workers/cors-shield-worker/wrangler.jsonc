@@ -1,0 +1,58 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cors-shield-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-04-27",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    {
+      "pattern": "api.aivis.biz/*",
+      "zone_name": "aivis.biz",
+    },
+  ],
+
+  /**
+   * Routes
+   * Binds this worker to api.aivis.biz/* via a Cloudflare zone route.
+   * In the Cloudflare dashboard: Workers & Pages → cors-shield-worker → Triggers
+   *   Route: api.aivis.biz/*
+   *   Zone:  aivis.biz
+   *
+   * Alternatively, configure via the routes array below (requires zone_id).
+   *
+   * "routes": [
+   *   { "pattern": "api.aivis.biz/*", "zone_name": "aivis.biz" }
+   * ]
+   */
+
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "persist": true,
+      "invocation_logs": true,
+    },
+  },
+
+  "upload_source_maps": true,
+
+  /**
+   * Secrets (set via `wrangler secret put`):
+   *
+   *   wrangler secret put RAILWAY_BACKEND_URL
+   *     → https://aivis.up.railway.app
+   *
+   * Optional vars (can be plain env vars or secrets):
+   *
+   *   EXTRA_CORS_ORIGINS          comma-separated extra allowed origins
+   *   CLOUDFLARE_PAGES_PREVIEW_PREFIX   default: "aivis-"
+   *   ALLOW_CLOUDFLARE_PAGES_PREVIEW_ORIGINS  default: "true"
+   */
+  "vars": {
+    "CLOUDFLARE_PAGES_PREVIEW_PREFIX": "aivis-",
+    "ALLOW_CLOUDFLARE_PAGES_PREVIEW_ORIGINS": "true",
+  },
+}

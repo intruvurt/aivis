@@ -82,13 +82,13 @@ Do not hardcode tier logic independently in client and server.
 
 The platform runs on a 5-tier canonical system.
 
-| Canonical key | Display name           | Monthly scans |         Price |
-| ------------- | ---------------------- | ------------: | ------------: |
-| `observer`    | Observer [Free]        |             3 |          Free |
-| `starter`     | Starter                |            15 |       $15/mo  |
-| `alignment`   | Alignment [Core]       |            60 |       $49/mo  |
-| `signal`      | Signal [Pro]           |           110 |      $149/mo  |
-| `scorefix`    | Score Fix [AutoFix PR] |   250 credits | $299 one-time |
+| Canonical key | Display name           | Monthly scans |   Price |
+| ------------- | ---------------------- | ------------: | ------: |
+| `observer`    | Observer [Free]        |             3 |    Free |
+| `starter`     | Starter                |            15 |  $15/mo |
+| `alignment`   | Alignment [Core]       |            60 |  $49/mo |
+| `signal`      | Signal [Pro]           |           200 | $149/mo |
+| `scorefix`    | Score Fix [AutoFix PR] |   250 credits | $299/mo |
 
 Legacy aliases must resolve through canonical helpers, never through ad hoc string checks.
 
@@ -270,15 +270,12 @@ Billing model:
 
 ---
 
-## AI pipeline timing and token rules
+Billing model:
 
-`callAIProvider` must pass `opts.max_tokens` through to downstream provider calls.
-
-Current stage token sizing:
-
-- AI1 = `5000`
-- AI2 = `600`
-- AI3 = `400`
+- $299/month recurring subscription
+- 250 repair credits per month (reset each billing cycle, unused credits do not roll over)
+- $2,868/year on annual billing
+- 10-25 credits per automated GitHub PR fix
 
 Current timing model:
 
@@ -329,7 +326,7 @@ If recommendations are missing, fix the pipeline or prompt. Do not hide the issu
 Protected analysis routes should follow this chain order:
 
 ```ts
-app.post("/api/analyze", authRequired, usageGate, incrementUsage, handler);
+app.post('/api/analyze', authRequired, usageGate, incrementUsage, handler);
 ```
 
 ### `authRequired`
@@ -487,15 +484,15 @@ Do not add billing, audits, or entitlement logic without checking how those tabl
 
 Citation testing verifies brand presence across 3 free web search engines (no API keys):
 
-| Engine | Source key | UI color |
-| --- | --- | --- |
-| DuckDuckGo HTML | `ddg_web` | cyan |
-| Bing HTML | `bing_web` | blue |
-| DDG Instant Answer | `ddg_instant` | emerald |
+| Engine             | Source key    | UI color |
+| ------------------ | ------------- | -------- |
+| DuckDuckGo HTML    | `ddg_web`     | cyan     |
+| Bing HTML          | `bing_web`    | blue     |
+| DDG Instant Answer | `ddg_instant` | emerald  |
 
 All 3 results are rendered per query in `CitationTracker.tsx` via `WebSearchCard`.
 Summary stats include `web_search_found_rate`, `bing_found_rate`, `ddg_found_rate` and corresponding average positions.
-| `/api/reverse-engineer/*`      | required              | Decompile, ghost, diff, simulate tools  |
+| `/api/reverse-engineer/*` | required | Decompile, ghost, diff, simulate tools |
 
 ---
 

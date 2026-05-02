@@ -83,7 +83,7 @@ Tier Name Scans Purpose
 observer Free visibility probe 3/mo entry-level detection
 starter Growth layer 15/mo baseline optimization
 alignment Core system 60/mo structured visibility engineering
-signal Advanced inference 110/mo triple-model reasoning
+signal Advanced inference 200/mo triple-model reasoning
 scorefix remediation engine 250 credits automated PR fixes
 RULES
 Never hardcode tier logic outside shared/types.ts

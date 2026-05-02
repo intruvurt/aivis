@@ -13559,7 +13559,7 @@ app.post(
         ? `\nFINDABILITY GOALS (user-defined target topics/queries):\n${findabilityGoals.map((goal, index) => `${index + 1}. ${goal}`).join("\n")}\n\nGoal-alignment requirement:\n- Evaluate how clearly the page supports these goals.\n- If goals are weakly represented, lower "AI Readability & Citability" and the final score.\n- Recommendations should prioritize closing those exact goal gaps.`
         : "";
 
-      const mockDataScanBlock = scanMockData
+      const contentIntegrityScanBlock = scanMockData
         ? `\nMOCK DATA SCAN MODE (enabled by user):\n- Detect and penalize placeholder/template copy such as lorem ipsum, dummy/sample content, TODO/TBD notes, or unreplaced template text.\n- If mock/template signals are present, reduce Content Depth & Quality and final score accordingly.\n- Add at least one recommendation to replace mock/template content with production-ready copy.`
         : "";
 
@@ -13604,7 +13604,7 @@ For each recommendation:
         bodySnippet,
         platformIntelBlock,
         findabilityGoalsBlock,
-        mockDataScanBlock,
+        contentIntegrityScanBlock,
         boundsBlock,
       }).prompt;
 

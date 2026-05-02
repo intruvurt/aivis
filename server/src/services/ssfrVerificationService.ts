@@ -31,15 +31,15 @@ export async function persistSSFRResults(
     // ── Evidence rows ──
     if (evidence.length > 0) {
       const evValues: unknown[] = [];
-      const evPlaceholders: string[] = [];
+      const evValueTuples: string[] = [];
       let idx = 1;
       for (const e of evidence) {
-        evPlaceholders.push(`(gen_random_uuid(), $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++})`);
+        evValueTuples.push(`(gen_random_uuid(), $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++})`);
         evValues.push(auditId, auditId, e.family, e.family, e.evidence_key, e.evidence_key, JSON.stringify(e.value), e.source, e.status, e.confidence, e.notes ? JSON.stringify(e.notes) : null);
       }
       await client.query(
         `INSERT INTO audit_evidence (id, audit_run_id, audit_id, category, family, evidence_key, key, value, source, status, confidence, notes)
-         VALUES ${evPlaceholders.join(', ')}
+         VALUES ${evValueTuples.join(', ')}
          ON CONFLICT DO NOTHING`,
         evValues,
       );
@@ -48,15 +48,15 @@ export async function persistSSFRResults(
     // ── Rule results ──
     if (ruleResults.length > 0) {
       const rrValues: unknown[] = [];
-      const rrPlaceholders: string[] = [];
+      const rrValueTuples: string[] = [];
       let idx = 1;
       for (const r of ruleResults) {
-        rrPlaceholders.push(`(gen_random_uuid(), $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++})`);
+        rrValueTuples.push(`(gen_random_uuid(), $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++})`);
         rrValues.push(auditId, auditId, r.family, r.rule_id, r.title, r.passed, r.severity, r.is_hard_blocker, r.score_cap ?? null, JSON.stringify(r.evidence_ids), r.details ? JSON.stringify(r.details) : null);
       }
       await client.query(
         `INSERT INTO audit_rule_results (id, audit_run_id, audit_id, family, rule_id, title, passed, severity, is_hard_blocker, score_cap, evidence_ids, details)
-         VALUES ${rrPlaceholders.join(', ')}
+         VALUES ${rrValueTuples.join(', ')}
          ON CONFLICT DO NOTHING`,
         rrValues,
       );
@@ -65,15 +65,15 @@ export async function persistSSFRResults(
     // ── Fixpacks ──
     if (fixpacks.length > 0) {
       const fpValues: unknown[] = [];
-      const fpPlaceholders: string[] = [];
+      const fpValueTuples: string[] = [];
       let idx = 1;
       for (const f of fixpacks) {
-        fpPlaceholders.push(`(gen_random_uuid(), $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++})`);
+        fpValueTuples.push(`(gen_random_uuid(), $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++}, $${idx++})`);
         fpValues.push(auditId, auditId, f.type, f.title, f.summary, f.priority, JSON.stringify(f.assets), f.auto_generatable, f.verification_status, JSON.stringify(f.based_on_rule_ids));
       }
       await client.query(
         `INSERT INTO audit_fixpacks (id, audit_run_id, audit_id, type, title, summary, priority, assets, auto_generatable, verification_status, based_on_rule_ids)
-         VALUES ${fpPlaceholders.join(', ')}
+         VALUES ${fpValueTuples.join(', ')}
          ON CONFLICT DO NOTHING`,
         fpValues,
       );

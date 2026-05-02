@@ -528,11 +528,11 @@ export async function persistBragTrail(
     if (!validation.findings.length) return;
 
     const values: unknown[] = [];
-    const placeholders: string[] = [];
+    const valueTuples: string[] = [];
     let paramIdx = 1;
 
     for (const f of validation.findings) {
-        placeholders.push(
+        valueTuples.push(
             `($${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++})`,
         );
         values.push(
@@ -556,7 +556,7 @@ export async function persistBragTrail(
 
     const sql = `
     INSERT INTO brag_trail (audit_run_id, recommendation_id, build_source, reference_ids, ground_output, audit_linkage, confidence, advisory_only, created_at)
-    VALUES ${placeholders.join(', ')}
+        VALUES ${valueTuples.join(', ')}
     ON CONFLICT DO NOTHING
   `;
 
@@ -580,11 +580,11 @@ export async function persistCiteLedger(
     if (!citeLedger.length) return;
 
     const values: unknown[] = [];
-    const placeholders: string[] = [];
+    const valueTuples: string[] = [];
     let paramIdx = 1;
 
     for (const entry of citeLedger) {
-        placeholders.push(
+        valueTuples.push(
             `($${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++})`,
         );
         values.push(
@@ -600,7 +600,7 @@ export async function persistCiteLedger(
 
     const sql = `
     INSERT INTO cite_ledger (audit_run_id, sequence, brag_id, content_hash, previous_hash, chain_hash, created_at)
-    VALUES ${placeholders.join(', ')}
+        VALUES ${valueTuples.join(', ')}
     ON CONFLICT DO NOTHING
   `;
 

@@ -35,7 +35,7 @@ type AuditPrimaryArgs = {
     bodySnippet: string;
     platformIntelBlock: string;
     findabilityGoalsBlock: string;
-    mockDataScanBlock: string;
+    contentIntegrityScanBlock: string;
     boundsBlock: string;
 };
 
@@ -264,7 +264,7 @@ BODY (first 2000 chars):
 ${args.bodySnippet}
 ${args.platformIntelBlock}
 ${args.findabilityGoalsBlock}
-${args.mockDataScanBlock}
+${args.contentIntegrityScanBlock}
 
 MANDATORY SCORING BOUNDS (enforced server-side - scores outside these ranges will be overridden):
 ${args.boundsBlock}

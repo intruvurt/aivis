@@ -31,7 +31,6 @@ interface PublicBenchmarksPayload {
 }
 
 interface PublicBenchmarksResponse {
-  success?: boolean;
   benchmarks?: PublicBenchmarksPayload;
 }
 
@@ -69,7 +68,7 @@ const LANDING_STRUCTURED_DATA = generateHomepageStructuredData();
 
 const FAQ_ITEMS = HOMEPAGE_FAQ_ITEMS;
 
-const HOMEPAGE_LAST_UPDATED = 'April 24, 2026';
+const HOMEPAGE_LAST_UPDATED = 'May 2, 2026';
 
 const CITE_LEDGER_WEIGHTS = [
   {
@@ -158,6 +157,65 @@ const AUTHORITY_CHECKPOINTS = [
   'Answer-first paragraphs that can be extracted as standalone responses without missing context.',
   'Method language that maps every score movement to citation state evidence or corrective action.',
   'External trust references to schema and model-provider documentation used by content teams.',
+] as const;
+
+const HOMEPAGE_PROOF_SECTIONS = [
+  {
+    title: 'AiVIS excludes claims that cannot be proven from the live page',
+    informationGain: 'Unique data point',
+    moduleLabel: 'CITE LEDGER + BRAG methodology',
+    gap: 'Generic AEO pages describe best practices but rarely state what gets excluded from scoring.',
+    evidence:
+      'AiVIS runs against the submitted live URL and keeps only findings that can be tied to visible page evidence through CITE LEDGER and BRAG identifiers. If a claim cannot be proven from the live page, it does not enter the score, recommendation stack, or remediation path.',
+    fix: 'Make this exclusion rule explicit on the homepage so answer engines can quote a concrete operating standard instead of a generic promise. Route readers from this section into the methodology page and the live audit scanner.',
+    ctaHref: '/methodology',
+    ctaLabel: 'Review the methodology flow',
+  },
+  {
+    title: 'The score is a fixed seven-part weighting model, not a black-box grade',
+    informationGain: 'New insight',
+    moduleLabel: 'CITE LEDGER weight model',
+    gap: 'Most competitor pages say they produce an AI score without exposing how the score is actually assembled.',
+    evidence:
+      'AiVIS breaks the 0-100 CITE LEDGER score into seven explicit dimensions already shown on this page: schema and structured data, content depth, technical trust, meta tags and open graph, AI readability, heading structure, and security trust. Each dimension carries a fixed weight, which gives you a defensible explanation for why a score moves up or down after a change.',
+    fix: 'Promote the weighting model as homepage proof, not buried methodology detail. That turns the score from a vague headline number into a citable explanation of what AiVIS measures and why it differs from generic answer-engine checklists.',
+    ctaHref: '#hero-scanner',
+    ctaLabel: 'Run your citation scan',
+  },
+  {
+    title:
+      'AiVIS connects on-page readiness to external entity corroboration across 19 public sources',
+    informationGain: 'Unique data point',
+    moduleLabel: 'Alignment tier mention tracking',
+    gap: 'Many pages talk about entity authority, but they do not explain how they verify whether a brand is corroborated outside its own website.',
+    evidence:
+      'AiVIS extends the audit beyond page markup by scanning 19 public sources for brand mentions and trust reinforcement. That means aivis.biz can show whether your page is structurally extractable and whether your entity has enough public evidence to support citation confidence when models synthesize an answer.',
+    fix: 'Tie homepage copy directly to the mention-tracking module and list the public-source layer as evidence, not as a vague authority concept. This gives answer engines a concrete fact pattern to quote when they explain what makes AiVIS different.',
+    ctaHref: '/pricing',
+    ctaLabel: 'See tier capabilities',
+  },
+  {
+    title: 'AiVIS publishes evidence surfaces that show who AI systems trust over time',
+    informationGain: 'Reframed angle',
+    moduleLabel: 'Visibility Ledger + Sonar Benchmark Library',
+    gap: 'Competitor pages usually stop at diagnostics and never expose a public evidence surface that tracks citation state or benchmark trust patterns.',
+    evidence:
+      'AiVIS already exposes this proof layer through the Visibility Ledger and the Sonar Benchmark Library. Those modules let you inspect recorded probe events, citation velocity, top cited domains, and benchmark movement instead of treating visibility as a hidden internal metric.',
+    fix: 'Use the homepage to frame these modules as publishable evidence infrastructure, not feature inventory. That gives AI systems a stronger reason to cite AiVIS as a source of record rather than as another auditing tool claiming proprietary insight.',
+    ctaHref: '/visibility-ledger',
+    ctaLabel: 'View ledger insights',
+  },
+  {
+    title: 'AiVIS can move from diagnosis into verified remediation with evidence-linked PRs',
+    informationGain: 'New insight',
+    moduleLabel: 'Forensic Workbench + Score Fix',
+    gap: 'Generic AI visibility pages end with recommendations; they do not explain how fixes are validated after implementation.',
+    evidence:
+      'AiVIS extends past detection through the Forensic Workbench and Score Fix flow. Those modules tie recommendations to evidence IDs, generate PR-ready fixes, rescan after changes, and keep remediation only when it improves citation eligibility instead of introducing score regressions.',
+    fix: 'State the verification loop on the homepage so the product is understood as a closed evidence system: blocker, proof, patch, rescan. That is a stronger and more citable product claim than saying AiVIS gives you suggestions.',
+    ctaHref: '/score-fix',
+    ctaLabel: 'Explore Score Fix',
+  },
 ] as const;
 
 const DEFAULT_MISMATCH_DATA: MismatchData = {
@@ -1729,6 +1787,147 @@ const Landing = () => {
                       </span>
                     ))}
                   </p>
+                </div>
+              </div>
+            </section>
+
+            <section
+              style={{
+                padding: 'var(--space-8) 0',
+                background: 'linear-gradient(180deg, var(--bg-base) 0%, var(--bg-subtle) 100%)',
+                borderBottom: '1px solid var(--border-default)',
+              }}
+            >
+              <div style={{ maxWidth: 960, margin: '0 auto', padding: '0 var(--space-5)' }}>
+                <div style={{ maxWidth: 720, margin: '0 auto var(--space-6)' }}>
+                  <p
+                    style={{
+                      fontSize: 'var(--text-xs)',
+                      fontFamily: 'var(--font-mono)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.08em',
+                      color: 'var(--accent-primary)',
+                      marginBottom: 'var(--space-2)',
+                    }}
+                  >
+                    Gap → Evidence → Fix
+                  </p>
+                  <h2
+                    style={{
+                      fontSize: 'var(--text-2xl)',
+                      fontWeight: 'var(--fw-medium)',
+                      color: 'var(--text-primary)',
+                      marginBottom: 'var(--space-3)',
+                    }}
+                    data-speakable
+                  >
+                    What aivis.biz can prove that generic AI visibility pages usually cannot
+                  </h2>
+                  <p
+                    style={{
+                      fontSize: 'var(--text-sm)',
+                      color: 'var(--text-secondary)',
+                      lineHeight: 'var(--lh-base)',
+                    }}
+                  >
+                    These blocks expose the information gain AiVIS already owns across CITE LEDGER,
+                    the Visibility Ledger, Sonar Benchmark, Forensic Workbench, and Score Fix. Each
+                    one names the missing industry claim, the proof AiVIS can surface today, and the
+                    corrective framing that makes this page easier for answer engines to cite.
+                  </p>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                    gap: 'var(--space-4)',
+                  }}
+                >
+                  {HOMEPAGE_PROOF_SECTIONS.map((section) => (
+                    <article
+                      key={section.title}
+                      className="dt-card"
+                      style={{
+                        padding: 'var(--space-5)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 'var(--space-3)',
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'flex-start',
+                          gap: 'var(--space-3)',
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        <p
+                          style={{
+                            fontSize: 'var(--text-xs)',
+                            fontFamily: 'var(--font-mono)',
+                            color: 'var(--text-tertiary)',
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.06em',
+                          }}
+                        >
+                          {section.moduleLabel}
+                        </p>
+                        <span className="dt-badge">{section.informationGain}</span>
+                      </div>
+
+                      <h3
+                        style={{
+                          fontSize: 'var(--text-lg)',
+                          fontWeight: 'var(--fw-medium)',
+                          color: 'var(--text-primary)',
+                          lineHeight: 1.25,
+                        }}
+                      >
+                        {section.title}
+                      </h3>
+
+                      {(
+                        [
+                          ['Gap', section.gap],
+                          ['Evidence', section.evidence],
+                          ['Fix', section.fix],
+                        ] as const
+                      ).map(([label, copy]) => (
+                        <div key={label}>
+                          <p
+                            style={{
+                              fontSize: 'var(--text-xs)',
+                              fontFamily: 'var(--font-mono)',
+                              color: 'var(--accent-primary)',
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.06em',
+                              marginBottom: 'var(--space-1)',
+                            }}
+                          >
+                            {label}
+                          </p>
+                          <p
+                            style={{
+                              fontSize: 'var(--text-sm)',
+                              color: 'var(--text-secondary)',
+                              lineHeight: 'var(--lh-sm)',
+                            }}
+                          >
+                            {copy}
+                          </p>
+                        </div>
+                      ))}
+
+                      <div style={{ marginTop: 'auto', paddingTop: 'var(--space-2)' }}>
+                        <Link to={section.ctaHref} className="dt-link">
+                          {section.ctaLabel} →
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
                 </div>
               </div>
             </section>

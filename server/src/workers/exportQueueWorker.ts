@@ -56,6 +56,48 @@ interface ExportJob {
 let _timer: ReturnType<typeof setInterval> | null = null;
 let _active = 0;
 let _running = false;
+let _tableReady = false;
+
+// ─── Table bootstrap ──────────────────────────────────────────────────────────
+
+/**
+ * Ensures audit_export_jobs and its indexes exist before any query is run.
+ * Idempotent — skips after first successful run. Mirrors the DDL in server.ts
+ * so the worker is self-sufficient on a fresh deployment where the lazy
+ * ensureAuditExportOpsTables() route-handler path has not yet been triggered.
+ */
+async function ensureTableReady(): Promise<void> {
+  if (_tableReady) return;
+  const pool = getPool();
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS audit_export_jobs (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      audit_id TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'queued',
+      cadence TEXT NOT NULL DEFAULT 'manual',
+      destination TEXT NOT NULL DEFAULT 'download',
+      webhook_url TEXT,
+      formats JSONB NOT NULL,
+      schema_version INTEGER NOT NULL DEFAULT 1,
+      retry_count INTEGER NOT NULL DEFAULT 0,
+      next_retry_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      last_error TEXT
+    )
+  `);
+  await pool.query(
+    "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_created ON audit_export_jobs(user_id, created_at DESC)",
+  );
+  await pool.query(
+    "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_status ON audit_export_jobs(user_id, status)",
+  );
+  await pool.query(
+    "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_retry ON audit_export_jobs(status, next_retry_at) WHERE status IN ('queued','retry')",
+  );
+  _tableReady = true;
+}
 
 // ─── Serializers (self-contained; mirrors server.ts helpers) ─────────────────
 
@@ -394,6 +436,13 @@ async function executeJob(job: ExportJob): Promise<void> {
 
 async function runOnce(): Promise<void> {
   if (_active >= MAX_CONCURRENT) return;
+
+  try {
+    await ensureTableReady();
+  } catch (err) {
+    console.error("[ExportWorker] Failed to ensure table:", err);
+    return;
+  }
 
   let job: ExportJob | null = null;
   try {

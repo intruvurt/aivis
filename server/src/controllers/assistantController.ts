@@ -854,9 +854,9 @@ MASTER SYSTEM CONTEXT:
 ${MASTER_SYSTEM_CONTEXT}`;
 }
 
-/* ────────────────────────────────────────────────────────────────────────────
- * Build enriched user context - milestones, audit history, credits, saved URLs
- * ──────────────────────────────────────────────────────────────────────────── */
+| Score Fix [AutoFix PR] | $299/mo | 250 credits/mo | + Automated GitHub PR remediation via MCP, 600-1008 code lines, issue-level validation, 5 competitors |
+
+All paid tiers (Starter, Alignment, Signal, Score Fix) are recurring subscriptions. Score Fix includes 250 repair credits per month; unused credits do not roll over.
 interface MilestoneStatus {
   name: string;
   threshold: number;

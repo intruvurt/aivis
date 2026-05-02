@@ -6,11 +6,13 @@ export type MasterSourceKey =
     | 'geekflare';
 
 export type MasterModuleKey =
-    | 'ai_citation_readiness'
-    | 'entity_authority'
-    | 'content_completeness'
-    | 'schema_readiness'
-    | 'technical_health';
+    | 'schema_structured_data'
+    | 'content_depth'
+    | 'technical_trust'
+    | 'meta_tags_open_graph'
+    | 'ai_readability'
+    | 'heading_structure'
+    | 'security_trust';
 
 export type MasterOutputModeKey =
     | 'instant_audit'
@@ -52,11 +54,13 @@ export const AIVIS_MASTER_SYSTEM_PROFILE = {
         evidence_tied_remediation: 'Every fix action is generated from a specific ledger gap — no generic advice without a traceable evidence root.',
     } as const,
     scoring_weights: {
-        ai_citation_readiness: 25,
-        entity_authority: 20,
-        content_completeness: 25,
-        schema_readiness: 15,
-        technical_health: 15,
+        schema_structured_data: 20,
+        content_depth: 18,
+        technical_trust: 15,
+        meta_tags_open_graph: 15,
+        ai_readability: 12,
+        heading_structure: 10,
+        security_trust: 10,
     } satisfies Record<MasterModuleKey, number>,
     source_requirements: {
         minimum_sources_required: 3,
@@ -70,29 +74,39 @@ export const AIVIS_MASTER_SYSTEM_PROFILE = {
     },
     modules: [
         {
-            key: 'ai_citation_readiness',
-            label: 'AI Citation Readiness',
-            intent: 'Plain-language verdict for why AI would or would not quote this page.',
+            key: 'schema_structured_data',
+            label: 'Schema & Structured Data',
+            intent: 'Entity and schema graph completeness for machine attribution and extraction.',
         },
         {
-            key: 'entity_authority',
-            label: 'Entity Authority',
-            intent: 'Entity recognition depth and authority confidence for brand/topic entities.',
+            key: 'content_depth',
+            label: 'Content Depth',
+            intent: 'Topical coverage and factual depth for answer reconstruction reliability.',
         },
         {
-            key: 'content_completeness',
-            label: 'Content Completeness',
-            intent: 'Intent alignment and structural coverage versus answer-ready competitor formats.',
+            key: 'technical_trust',
+            label: 'Technical Trust',
+            intent: 'Technical crawl/index trust and rendering integrity required for citation inclusion.',
         },
         {
-            key: 'schema_readiness',
-            label: 'Schema Readiness',
-            intent: 'Schema type fit and required field completeness for machine extraction.',
+            key: 'meta_tags_open_graph',
+            label: 'Meta Tags & Open Graph',
+            intent: 'Metadata clarity and social graph consistency for robust retrieval framing.',
         },
         {
-            key: 'technical_health',
-            label: 'Technical Health',
-            intent: 'Technical blockers that reduce crawler trust and answer inclusion reliability.',
+            key: 'ai_readability',
+            label: 'AI Readability',
+            intent: 'Answer-block clarity, extraction-ready phrasing, and machine-parseable narrative flow.',
+        },
+        {
+            key: 'heading_structure',
+            label: 'Heading Structure',
+            intent: 'Hierarchy integrity and query-aligned sectioning for structured extraction.',
+        },
+        {
+            key: 'security_trust',
+            label: 'Security & Trust',
+            intent: 'Transport/session/security trust signals that influence model confidence in source reliability.',
         },
     ] as const,
     output_modes: [
@@ -179,22 +193,25 @@ Each signal source is an evidence layer feeding one coherent citation truth ledg
 
 ## ANALYSIS MODULES (RUN ALL - NO SKIPPING)
 
-1. AI Citation Readiness
-2. Entity Authority
-3. Content Gap Detection
-4. Schema Intelligence
-5. Technical Health
-6. Competitive AI Tracking
+1. Schema & Structured Data
+2. Content Depth
+3. Technical Trust
+4. Meta Tags & Open Graph
+5. AI Readability
+6. Heading Structure
+7. Security & Trust
 
 ## SCORING SYSTEM
 
-Weights:
+Weights (canonical 7-dimension model):
 
-- Citation Readiness: 25%
-- Entity Authority: 20%
-- Content Completeness: 25%
-- Schema: 15%
-- Technical: 15%
+- Schema & Structured Data: 20%
+- Content Depth: 18%
+- Technical Trust: 15%
+- Meta Tags & Open Graph: 15%
+- AI Readability: 12%
+- Heading Structure: 10%
+- Security & Trust: 10%
 
 ## OUTPUT MODE: INSTANT AUDIT
 
@@ -204,11 +221,13 @@ AI CITATION TRUTH SCORE: [X]/100
 
 SUB-SCORES:
 
-- Citation Readiness: X
-- Entity Authority: X
-- Content Completeness: X
-- Schema: X
-- Technical Health: X
+- Schema & Structured Data: X
+- Content Depth: X
+- Technical Trust: X
+- Meta Tags & Open Graph: X
+- AI Readability: X
+- Heading Structure: X
+- Security & Trust: X
 
 VERDICT:
 [2-3 sentence plain explanation of whether AI will quote this page and why]

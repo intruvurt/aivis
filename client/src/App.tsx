@@ -94,6 +94,7 @@ const Admin = React.lazy(() => import('./pages/Admin'));
 const TeamPage = React.lazy(() => import('./pages/TeamPage'));
 const ResetPassword = React.lazy(() => import('./pages/ResetPassword'));
 const HelpCenter = React.lazy(() => import('./pages/HelpCenter'));
+const AgentCrewPage = React.lazy(() => import('./pages/AgentCrewPage'));
 const SampleReport = React.lazy(() => import('./pages/SampleReport'));
 const WhyAIVisibility = React.lazy(() => import('./pages/WhyAIVisibility'));
 const AISearchVisibility2026 = React.lazy(() => import('./pages/AISearchVisibility2026'));
@@ -358,6 +359,7 @@ export default function App() {
             <Route path="/guide" element={<GuidePage />} />
             <Route path="/api-docs" element={<ApiDocsPage />} />
             <Route path="/help" element={<HelpCenter />} />
+            <Route path="/app/agent-crew" element={<AgentCrewPage />} />
             <Route path="/support" element={<Navigate to="/help" replace />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
@@ -828,6 +830,7 @@ export default function App() {
             <Route path="api-docs" element={<ApiDocsPage />} />
             <Route path="integrations" element={<IntegrationsHubPage />} />
             <Route path="help" element={<HelpCenter />} />
+            <Route path="agent-crew" element={<AgentCrewPage />} />
             <Route path="debugger" element={<DebuggerPage />} />{' '}
           </Route>
 

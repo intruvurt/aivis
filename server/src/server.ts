@@ -1165,6 +1165,285 @@ function buildAuditCreditPlan(args: {
   };
 }
 
+const UUID_V4_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function isUuidV4(value: string): boolean {
+  return UUID_V4_REGEX.test(String(value || "").trim());
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function applyDimensionAliases(
+  input: Record<string, unknown>,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...input };
+  const aliasPairs: ReadonlyArray<readonly [string, string]> = [
+    ["schema_structured_data", "schema_readiness"],
+    ["content_depth", "content_depth_quality"],
+    ["technical_seo", "technical_trust"],
+    ["meta_tags_og", "meta_tags_open_graph"],
+  ];
+
+  for (const [canonical, legacy] of aliasPairs) {
+    const canonicalValue = out[canonical];
+    const legacyValue = out[legacy];
+    const resolved =
+      Number.isFinite(Number(canonicalValue)) && canonicalValue !== null
+        ? Number(canonicalValue)
+        : Number.isFinite(Number(legacyValue)) && legacyValue !== null
+          ? Number(legacyValue)
+          : null;
+
+    if (resolved !== null) {
+      out[canonical] = resolved;
+      out[legacy] = resolved;
+    }
+  }
+
+  return out;
+}
+
+function normalizeAuditResultDimensions(result: unknown): unknown {
+  if (!isRecord(result)) return result;
+
+  const next: Record<string, unknown> = applyDimensionAliases(result);
+  const scoreContainerKeys = [
+    "scores",
+    "category_scores",
+    "categoryScores",
+    "dimension_scores",
+    "dimensions",
+  ] as const;
+
+  for (const key of scoreContainerKeys) {
+    const value = next[key];
+    if (isRecord(value)) {
+      next[key] = applyDimensionAliases(value);
+    }
+  }
+
+  return next;
+}
+
+function escapeHtmlInline(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escapeJsonForScript(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+function getPublicAuditEvidenceSnapshot(
+  result: Record<string, unknown>,
+): Array<{ id: string; title: string; status: string; excerpt: string }> {
+  const manifest = result.evidence_manifest;
+  if (!isRecord(manifest)) return [];
+
+  return Object.entries(manifest)
+    .slice(0, 12)
+    .map(([id, raw]) => {
+      const entry = isRecord(raw) ? raw : {};
+      const title = String(
+        entry.title || entry.label || entry.signal || entry.name || id,
+      )
+        .trim()
+        .slice(0, 180);
+      const status = String(entry.status || entry.severity || "unknown")
+        .trim()
+        .toLowerCase()
+        .slice(0, 32);
+      const excerpt = String(
+        entry.raw_excerpt || entry.excerpt || entry.detail || entry.evidence || "",
+      )
+        .trim()
+        .slice(0, 280);
+      return {
+        id,
+        title,
+        status,
+        excerpt,
+      };
+    });
+}
+
+function buildPublicAuditStructuredData(args: {
+  canonicalUrl: string;
+  auditId: string;
+  pageUrl: string;
+  createdAt: string;
+  visibilityScore: number;
+  aiPlatformScores: Record<string, unknown>;
+  recommendationsCount: number;
+  evidenceSnapshot: Array<{ id: string; title: string; status: string; excerpt: string }>;
+}): Record<string, unknown> {
+  const scoreNames = Object.keys(args.aiPlatformScores || {});
+  return {
+    "@context": "https://schema.org",
+    "@type": "Report",
+    "@id": `${args.canonicalUrl}#report`,
+    url: args.canonicalUrl,
+    name: `AI Visibility Audit - ${args.pageUrl}`,
+    description:
+      "Server-rendered evidence-backed AI visibility audit including score, per-engine citation signals, recommendations, and traceable evidence snapshot.",
+    datePublished: args.createdAt,
+    dateModified: args.createdAt,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": args.canonicalUrl,
+      url: args.canonicalUrl,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "AiVIS.biz",
+      url: "https://aivis.biz",
+    },
+    about: {
+      "@type": "Thing",
+      name: args.pageUrl,
+      identifier: args.auditId,
+    },
+    additionalProperty: [
+      {
+        "@type": "PropertyValue",
+        name: "visibility_score",
+        value: args.visibilityScore,
+      },
+      {
+        "@type": "PropertyValue",
+        name: "recommendations_count",
+        value: args.recommendationsCount,
+      },
+      {
+        "@type": "PropertyValue",
+        name: "evidence_snapshot_count",
+        value: args.evidenceSnapshot.length,
+      },
+      {
+        "@type": "PropertyValue",
+        name: "ai_platforms_measured",
+        value: scoreNames.join(", "),
+      },
+    ],
+  };
+}
+
+function renderPublicAuditHtml(args: {
+  nonce: string;
+  canonicalUrl: string;
+  slug: string;
+  period: string;
+  auditId: string;
+  pageUrl: string;
+  createdAt: string;
+  visibilityScore: number;
+  summary: string;
+  aiPlatformScores: Record<string, unknown>;
+  recommendations: Array<{ title: string; priority: string; description: string }>;
+  evidenceSnapshot: Array<{ id: string; title: string; status: string; excerpt: string }>;
+  structuredData: Record<string, unknown>;
+}): string {
+  const platformCards = Object.entries(args.aiPlatformScores)
+    .map(
+      ([name, value]) => `<li><strong>${escapeHtmlInline(name.replace(/_/g, " "))}:</strong> ${escapeHtmlInline(value)}/100</li>`,
+    )
+    .join("");
+
+  const recommendationCards = args.recommendations.length
+    ? args.recommendations
+        .map(
+          (rec) => `<li><strong>${escapeHtmlInline(rec.title)}</strong> (${escapeHtmlInline(rec.priority)}): ${escapeHtmlInline(rec.description)}</li>`,
+        )
+        .join("")
+    : '<li>No recommendations were returned for this report.</li>';
+
+  const evidenceCards = args.evidenceSnapshot.length
+    ? args.evidenceSnapshot
+        .map(
+          (item) => `<li><strong>${escapeHtmlInline(item.title)}</strong> [${escapeHtmlInline(item.status)}] - ${escapeHtmlInline(item.excerpt || 'No excerpt available.')}</li>`,
+        )
+        .join("")
+    : '<li>No evidence snapshot entries were available for this report.</li>';
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Visibility Audit - ${escapeHtmlInline(args.pageUrl)}</title>
+  <meta name="description" content="Evidence-backed AI visibility audit for ${escapeHtmlInline(args.pageUrl)} with score, recommendations, and citation evidence snapshot." />
+  <link rel="canonical" href="${escapeHtmlInline(args.canonicalUrl)}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="AI Visibility Audit - ${escapeHtmlInline(args.pageUrl)}" />
+  <meta property="og:description" content="Visibility score ${escapeHtmlInline(args.visibilityScore)} with evidence-backed recommendations and citation snapshot." />
+  <meta property="og:url" content="${escapeHtmlInline(args.canonicalUrl)}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script nonce="${escapeHtmlInline(args.nonce)}" type="application/ld+json">${escapeJsonForScript(args.structuredData)}</script>
+  <script nonce="${escapeHtmlInline(args.nonce)}" type="application/json" id="aivis-public-audit-state">${escapeJsonForScript({
+    auditId: args.auditId,
+    slug: args.slug,
+    period: args.period,
+    url: args.pageUrl,
+    visibility_score: args.visibilityScore,
+    ai_platform_scores: args.aiPlatformScores,
+    recommendations_count: args.recommendations.length,
+    evidence_snapshot_count: args.evidenceSnapshot.length,
+  })}</script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 24px; color: #0f172a; background: #f8fafc; }
+    main { max-width: 960px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    h2 { margin-top: 28px; font-size: 20px; }
+    .meta { color: #475569; font-size: 14px; margin-bottom: 18px; }
+    .score { font-size: 40px; font-weight: 700; margin: 8px 0 2px; }
+    .summary { line-height: 1.6; color: #1e293b; }
+    ul { line-height: 1.6; }
+    li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AI Visibility Audit</h1>
+    <p class="meta">
+      URL: ${escapeHtmlInline(args.pageUrl)}<br />
+      Audit ID: ${escapeHtmlInline(args.auditId)}<br />
+      Period: ${escapeHtmlInline(args.period)}<br />
+      Published: ${escapeHtmlInline(args.createdAt)}
+    </p>
+    <section>
+      <h2>Visibility Score</h2>
+      <div class="score">${escapeHtmlInline(args.visibilityScore)} / 100</div>
+      <p class="summary">${escapeHtmlInline(args.summary)}</p>
+    </section>
+    <section>
+      <h2>Per-Engine Scores</h2>
+      <ul>${platformCards || '<li>No per-engine scores were returned.</li>'}</ul>
+    </section>
+    <section>
+      <h2>Evidence Snapshot</h2>
+      <ul>${evidenceCards}</ul>
+    </section>
+    <section>
+      <h2>Recommended Actions</h2>
+      <ul>${recommendationCards}</ul>
+    </section>
+  </main>
+</body>
+</html>`;
+}
+
 function buildPublicSharedResult(
   result: any,
   ownerTierRaw: CanonicalTier | LegacyTier | string,
@@ -1172,22 +1451,26 @@ function buildPublicSharedResult(
   const ownerTier = uiTierFromCanonical(
     (ownerTierRaw as CanonicalTier | LegacyTier) || "observer",
   );
+  const normalizedResult = normalizeAuditResultDimensions(result);
 
   // Always attach a text summary to the public view at the owner's depth
   const textSummaryDepth = getTextSummaryDepth(ownerTier as CanonicalTier);
-  const textSummary = result
-    ? generateTextSummary(result, textSummaryDepth)
+  const textSummary = normalizedResult
+    ? generateTextSummary(normalizedResult as any, textSummaryDepth)
     : undefined;
 
   if (ownerTier !== "observer") {
     return {
-      result: { ...result, text_summary: textSummary },
+      result: { ...(normalizedResult as any), text_summary: textSummary },
       redacted: false,
       redaction_note: null,
     };
   }
 
-  const safeResult = result && typeof result === "object" ? result : {};
+  const safeResult =
+    normalizedResult && typeof normalizedResult === "object"
+      ? (normalizedResult as Record<string, unknown>)
+      : {};
   const evidenceTeaser = (() => {
     const manifest = (safeResult as any).evidence_manifest;
     if (!manifest || typeof manifest !== "object") return [] as Array<any>;
@@ -1224,8 +1507,8 @@ function buildPublicSharedResult(
     }));
 
   // Observer share gets minimal text summary (2 findings, no fixes)
-  const observerTextSummary = result
-    ? generateTextSummary(result, "minimal")
+  const observerTextSummary = normalizedResult
+    ? generateTextSummary(normalizedResult as any, "minimal")
     : undefined;
 
   const redacted = {
@@ -2073,6 +2356,7 @@ type PublicShareFeedItem = {
   entity: string;
   url: string;
   shareUrl: string;
+  sharePath: string;
   score: number;
   createdAt: string;
   benchmarkDelta: number;
@@ -2095,7 +2379,8 @@ async function buildPublicAuditShareFeed(limit: number): Promise<{
        COALESCE(a.visibility_score, 0)::float8 AS score,
        a.created_at,
        a.result,
-       pr.slug
+       pr.slug,
+       pr.share_path
      FROM public_report_links pr
      INNER JOIN audits a ON a.id = pr.audit_id
      WHERE pr.is_active = TRUE
@@ -2118,11 +2403,16 @@ async function buildPublicAuditShareFeed(limit: number): Promise<{
       score >= 80 ? "leader" : score >= 65 ? "above_average" : score >= 45 ? "baseline" : "at_risk";
     const caseStudyTag: PublicShareFeedItem["caseStudyTag"] =
       score >= 70 ? "benchmark_win" : score >= 50 ? "improving_signal" : "needs_remediation";
+    const normalizedSharePath =
+      typeof row.share_path === "string" && row.share_path.trim().length > 0
+        ? row.share_path.trim()
+        : `/audits/${String(row.slug || "")}/visibility-audit`;
     return {
       auditId: String(row.audit_id),
       entity: inferEntityLabelFromAudit(row),
       url: String(row.url || ""),
-      shareUrl: `${origin}/audits/${String(row.slug || "")}/visibility-audit`,
+      shareUrl: `${origin}${normalizedSharePath}`,
+      sharePath: normalizedSharePath,
       score,
       createdAt: new Date(row.created_at).toISOString(),
       benchmarkDelta,
@@ -2142,11 +2432,39 @@ app.get("/api/public/audit-share-feed", async (req, res) => {
   try {
     const format = String(req.query.format || "knowledge").toLowerCase();
     const limit = Number.parseInt(String(req.query.limit || "50"), 10);
-    const feed = await buildPublicAuditShareFeed(Number.isFinite(limit) ? limit : 50);
+    const safeLimit = format === "sitemap" ? 500 : Number.isFinite(limit) ? limit : 50;
+    const feed = await buildPublicAuditShareFeed(safeLimit);
     const origin = FRONTEND_URL;
     const rssUrl = `${origin}/api/public/audit-share-feed?format=rss`;
     const knowledgeUrl = `${origin}/api/public/audit-share-feed?format=knowledge`;
     const datasetUrl = `${origin}/api/public/audit-share-feed?format=dataset`;
+    const sitemapUrl = `${origin}/api/public/audit-share-feed?format=sitemap`;
+
+    if (format === "sitemap") {
+      const entries = feed.items
+        .map((item) => {
+          const lastmod = new Date(item.createdAt).toISOString().slice(0, 10);
+          return [
+            "  <url>",
+            `    <loc>${xmlEscape(item.shareUrl)}</loc>`,
+            `    <lastmod>${xmlEscape(lastmod)}</lastmod>`,
+            "    <changefreq>weekly</changefreq>",
+            "    <priority>0.65</priority>",
+            "  </url>",
+          ].join("\n");
+        })
+        .join("\n");
+
+      const xml =
+        `<?xml version="1.0" encoding="UTF-8"?>\n` +
+        `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+        `${entries}\n` +
+        `</urlset>\n`;
+
+      res.setHeader("Content-Type", "application/xml; charset=utf-8");
+      res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
+      return res.send(xml);
+    }
 
     if (format === "rss") {
       const itemsXml = feed.items
@@ -2206,6 +2524,7 @@ app.get("/api/public/audit-share-feed", async (req, res) => {
         rss: rssUrl,
         knowledge: knowledgeUrl,
         dataset: datasetUrl,
+        sitemap: sitemapUrl,
       },
       nodes: feed.items.map((item) => ({
         id: `audit:${item.auditId}`,
@@ -2223,6 +2542,38 @@ app.get("/api/public/audit-share-feed", async (req, res) => {
   } catch (err) {
     console.error("[PublicAuditShareFeed] Failed to build feed", err);
     return res.status(500).json({ error: "Public audit share feed unavailable" });
+  }
+});
+
+app.get("/sitemap-public-audits.xml", async (_req, res) => {
+  try {
+    const feed = await buildPublicAuditShareFeed(500);
+    const entries = feed.items
+      .map((item) => {
+        const lastmod = new Date(item.createdAt).toISOString().slice(0, 10);
+        return [
+          "  <url>",
+          `    <loc>${xmlEscape(item.shareUrl)}</loc>`,
+          `    <lastmod>${xmlEscape(lastmod)}</lastmod>`,
+          "    <changefreq>weekly</changefreq>",
+          "    <priority>0.65</priority>",
+          "  </url>",
+        ].join("\n");
+      })
+      .join("\n");
+
+    const xml =
+      `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      `${entries}\n` +
+      `</urlset>\n`;
+
+    res.type("application/xml");
+    res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
+    return res.status(200).send(xml);
+  } catch (err) {
+    console.error("[PublicAuditSitemap] Failed to build sitemap", err);
+    return res.status(500).type("text/plain").send("Public audit sitemap unavailable");
   }
 });
 
@@ -10470,6 +10821,9 @@ app.get(
       const auditId = String((req.params as any).id || "").trim();
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!auditId) return res.status(400).json({ error: "Missing audit id" });
+      if (!isUuidV4(auditId)) {
+        return res.status(400).json({ error: "Invalid audit id" });
+      }
 
       const auditUser = (req as any).user;
       const auditTier = uiTierFromCanonical(
@@ -10953,8 +11307,11 @@ app.get(
   async (req: Request, res: Response) => {
     try {
       const userId = (req as any).user?.id;
-      const auditId = (req.params as any).id;
+      const auditId = String((req.params as any).id || "").trim();
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      if (!isUuidV4(auditId)) {
+        return res.status(400).json({ error: "Invalid audit id" });
+      }
 
       const auditUser = (req as any).user;
       const auditTier = uiTierFromCanonical(
@@ -10977,7 +11334,12 @@ app.get(
       if (!rows.length)
         return res.status(404).json({ error: "Audit not found" });
 
-      return res.json(rows[0]);
+      const auditRow = {
+        ...rows[0],
+        result: normalizeAuditResultDimensions(rows[0]?.result),
+      };
+
+      return res.json(auditRow);
     } catch (err: any) {
       console.error("[Audits] Get error:", err);
       return res.status(500).json({ error: "Failed to fetch audit" });
@@ -10994,6 +11356,9 @@ app.delete(
       const auditId = String((req.params as any).id || "").trim();
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!auditId) return res.status(400).json({ error: "Missing audit id" });
+      if (!isUuidV4(auditId)) {
+        return res.status(400).json({ error: "Invalid audit id" });
+      }
 
       const auditUser = (req as any).user;
       const auditTier = uiTierFromCanonical(
@@ -11135,6 +11500,9 @@ app.get(
       const auditId = String((req.params as any).auditId || "").trim();
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!auditId) return res.status(400).json({ error: "Missing audit id" });
+      if (!isUuidV4(auditId)) {
+        return res.status(400).json({ error: "Invalid audit id" });
+      }
 
       const pool = getPool();
       const auditRow = await loadOwnedAuditWithResult(pool, userId, auditId);
@@ -11289,6 +11657,9 @@ app.get(
       const auditId = String((req.params as any).auditId || "").trim();
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!auditId) return res.status(400).json({ error: "Missing audit id" });
+      if (!isUuidV4(auditId)) {
+        return res.status(400).json({ error: "Invalid audit id" });
+      }
 
       const pool = getPool();
       // Ensure user owns audit
@@ -11304,6 +11675,62 @@ app.get(
     } catch (err: any) {
       console.error("[Evidence] Load error:", err);
       return res.status(500).json({ error: "Failed to load evidence" });
+    }
+  },
+);
+
+app.get(
+  "/api/audits/:auditId/cite-ledger",
+  authRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      const auditId = String((req.params as any).auditId || "").trim();
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      if (!auditId) return res.status(400).json({ error: "Missing audit id" });
+      if (!isUuidV4(auditId)) {
+        return res.status(400).json({ error: "Invalid audit id" });
+      }
+
+      const pool = getPool();
+      const { rows: auditRows } = await pool.query(
+        "SELECT id, result FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1",
+        [auditId, userId],
+      );
+      if (!auditRows.length) {
+        return res.status(404).json({ error: "Audit not found" });
+      }
+
+      const rawResult = auditRows[0]?.result;
+      const parsedResult =
+        typeof rawResult === "string" ? safeJsonParse<Record<string, unknown>>(rawResult) : rawResult;
+      const normalizedResult = normalizeAuditResultDimensions(parsedResult) as
+        | Record<string, unknown>
+        | null;
+
+      const { rows } = await pool.query(
+        `SELECT id, scan_id, query_id, source_id, position, mentioned, cited, context, sentiment, confidence, model, created_at
+         FROM citation_ledger
+         WHERE scan_id = $1
+         ORDER BY created_at DESC
+         LIMIT 1000`,
+        [auditId],
+      );
+
+      const citedCount = rows.filter((row: any) => row?.cited === true).length;
+      const mentionedCount = rows.filter((row: any) => row?.mentioned === true).length;
+
+      return res.json({
+        audit_id: auditId,
+        total_rows: rows.length,
+        cited_rows: citedCount,
+        mentioned_rows: mentionedCount,
+        ai_platform_scores: normalizedResult?.ai_platform_scores ?? null,
+        ledger: rows,
+      });
+    } catch (err: any) {
+      console.error("[CiteLedger] Load error:", err);
+      return res.status(500).json({ error: "Failed to load cite ledger" });
     }
   },
 );
@@ -11628,6 +12055,109 @@ app.post(
           .json({ success: false, error: "Deploy hook secret required" });
       }
 
+
+    app.get(
+      ["/audits/:slug/visibility-audit", "/audits/:slug/visibility-audit/:period"],
+      ipRateLimit({ maxRequests: 45, windowMs: 60_000 }),
+      async (req: Request, res: Response) => {
+        try {
+          const slug = String(req.params.slug || "").trim().toLowerCase();
+          const period = String(req.params.period || "current").trim().toLowerCase();
+          if (!slug) {
+            return res.status(400).type("text/plain").send("Missing audit slug");
+          }
+
+          const resolved = await resolvePublicReportReference(slug);
+          if (!resolved?.auditId) {
+            return res.status(404).type("text/plain").send("Public audit not found");
+          }
+
+          const pool = getPool();
+          const { rows } = await pool.query(
+            `SELECT a.id, a.url, a.visibility_score, a.result, a.created_at, COALESCE(u.tier, 'observer') AS owner_tier
+             FROM audits a
+             JOIN users u ON u.id = a.user_id
+             WHERE a.id = $1
+             LIMIT 1`,
+            [resolved.auditId],
+          );
+
+          const audit = rows[0];
+          if (!audit) {
+            return res.status(404).type("text/plain").send("Public audit not found");
+          }
+
+          const shared = buildPublicSharedResult(
+            audit.result,
+            audit.owner_tier || "observer",
+          );
+          const resultRecord = isRecord(shared.result)
+            ? (shared.result as Record<string, unknown>)
+            : {};
+
+          const recommendationsRaw = Array.isArray(resultRecord.recommendations)
+            ? (resultRecord.recommendations as Array<Record<string, unknown>>)
+            : [];
+          const recommendations = recommendationsRaw.slice(0, 8).map((rec) => ({
+            title: String(rec.title || rec.recommendation || "Recommendation"),
+            priority: String(rec.priority || "medium"),
+            description: String(rec.description || rec.implementation || ""),
+          }));
+
+          const aiPlatformScores = isRecord(resultRecord.ai_platform_scores)
+            ? (resultRecord.ai_platform_scores as Record<string, unknown>)
+            : {};
+
+          const evidenceSnapshot = getPublicAuditEvidenceSnapshot(resultRecord);
+          const visibilityScore = Number(
+            audit.visibility_score ?? resultRecord.visibility_score ?? resultRecord.overallScore ?? 0,
+          );
+          const canonicalUrl = `${req.protocol}://${req.get("host")}/audits/${encodeURIComponent(slug)}/visibility-audit/${encodeURIComponent(period)}`;
+          const createdAt = new Date(audit.created_at || Date.now()).toISOString();
+
+          const structuredData = buildPublicAuditStructuredData({
+            canonicalUrl,
+            auditId: String(audit.id),
+            pageUrl: String(audit.url || ""),
+            createdAt,
+            visibilityScore,
+            aiPlatformScores,
+            recommendationsCount: recommendations.length,
+            evidenceSnapshot,
+          });
+
+          const summary = String(
+            resultRecord.text_summary ||
+              resultRecord.summary ||
+              "This report provides evidence-backed AI visibility diagnostics and corrective actions.",
+          );
+
+          const nonce = String(res.locals.nonce || "");
+          const html = renderPublicAuditHtml({
+            nonce,
+            canonicalUrl,
+            slug,
+            period,
+            auditId: String(audit.id),
+            pageUrl: String(audit.url || ""),
+            createdAt,
+            visibilityScore,
+            summary,
+            aiPlatformScores,
+            recommendations,
+            evidenceSnapshot,
+            structuredData,
+          });
+
+          res.setHeader("Content-Type", "text/html; charset=utf-8");
+          res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
+          return res.status(200).send(html);
+        } catch (err: any) {
+          console.error("[PublicAuditHtml] Render error:", err);
+          return res.status(500).type("text/plain").send("Failed to render public audit");
+        }
+      },
+    );
       const hook = await resolveDeployHookBySecret(hookId, providedSecret);
       if (!hook) {
         return res
@@ -17936,6 +18466,7 @@ app.get("/robots.txt", (_req, res) => {
       `Sitemap: ${siteUrl}/sitemap-blogs.xml`,
       `Sitemap: ${siteUrl}/sitemap-keywords.xml`,
       `Sitemap: ${siteUrl}/sitemap-entities.xml`,
+      `Sitemap: ${siteUrl}/sitemap-public-audits.xml`,
       "",
       "User-agent: GPTBot",
       "Allow: /",
@@ -18140,7 +18671,13 @@ app.get("/sitemap-index.xml", (_req, res) => {
   }
   const siteUrl = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
   const today = new Date().toISOString().slice(0, 10);
-  const subMaps = ["sitemap-core.xml", "sitemap-blogs.xml", "sitemap-keywords.xml", "sitemap-entities.xml"];
+  const subMaps = [
+    "sitemap-core.xml",
+    "sitemap-blogs.xml",
+    "sitemap-keywords.xml",
+    "sitemap-entities.xml",
+    "sitemap-public-audits.xml",
+  ];
   const entries = subMaps.map((s) => `  <sitemap><loc>${siteUrl}/${s}</loc><lastmod>${today}</lastmod></sitemap>`).join("\n");
   return res.send(
     `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</sitemapindex>\n`,

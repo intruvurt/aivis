@@ -17,21 +17,21 @@ import {
   AlertCircle,
   Copy,
   X,
-    Cpu,
-    Sparkles,
-    RefreshCw,
-  } from 'lucide-react';
+  ExternalLink,
+  Loader2,
+  Check,
+  Search,
+  ArrowUpDown,
+  Briefcase,
+  Building2,
   TrendingUp,
   Wand2,
   ChevronRight,
   ChevronDown,
   Cpu,
   Sparkles,
+  RefreshCw,
 } from 'lucide-react';
-    Cpu,
-    Sparkles,
-    RefreshCw,
-  } from 'lucide-react';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
 import { meetsMinimumTier, type AnalysisResponse, type ScanEvent } from '@shared/types';
 
@@ -2513,6 +2513,7 @@ export default function ReportsPage() {
                 className="p-2 rounded-full hover:bg-charcoal text-white/55 hover:text-white"
                 type="button"
                 title="Close"
+                aria-label="Close share modal"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2618,6 +2619,7 @@ export default function ReportsPage() {
                 className="rounded-full p-2 text-white/55 hover:bg-charcoal hover:text-white"
                 type="button"
                 title="Close export flow"
+                aria-label="Close export flow"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -3161,7 +3163,19 @@ export default function ReportsPage() {
                               {canRunFixpack ? 'Run fixpack' : 'Unlock fixpack'}
                             </button>
                             <button
-                              onClick={() => void startDirectReaudit({ id: item.reportId, auditId: item.auditId, name: item.url, url: item.url, score: item.score, createdAt: item.createdAt, status: 'completed', type: 'full', timestamp: Date.parse(item.createdAt) })}
+                              onClick={() =>
+                                void startDirectReaudit({
+                                  id: item.reportId,
+                                  auditId: item.auditId,
+                                  name: item.url,
+                                  url: item.url,
+                                  score: item.score,
+                                  createdAt: item.createdAt,
+                                  status: 'completed',
+                                  type: 'full',
+                                  timestamp: Date.parse(item.createdAt),
+                                })
+                              }
                               className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-charcoal px-3 py-2 text-xs text-white/70 hover:text-white transition-colors"
                               type="button"
                             >
@@ -3723,6 +3737,7 @@ export default function ReportsPage() {
                               disabled={report.status !== 'completed' || sharingId === report.id}
                               className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-[color:var(--accent-text)] disabled:opacity-30 disabled:cursor-not-allowed"
                               title="Share public link"
+                              aria-label="Share public link"
                               type="button"
                             >
                               {sharingId === report.id ? (
@@ -3741,6 +3756,7 @@ export default function ReportsPage() {
                               disabled={report.status !== 'completed'}
                               className="p-1.5 rounded-lg bg-charcoal hover:bg-charcoal-light transition-colors text-white/45 hover:text-[color:var(--accent-text)] disabled:opacity-30 disabled:cursor-not-allowed"
                               title="Copy executive summary"
+                              aria-label="Copy executive summary"
                               type="button"
                             >
                               <Copy className="w-4 h-4" />
@@ -3751,7 +3767,8 @@ export default function ReportsPage() {
                               onClick={() => void deleteReport(report)}
                               disabled={deletingId === report.id}
                               className="p-1.5 rounded-lg bg-charcoal hover:bg-red-900/20 transition-colors text-white/35 hover:text-red-300/80 disabled:opacity-30 disabled:cursor-not-allowed"
-                              title="Delete"
+                              title="Delete report"
+                              aria-label="Delete report"
                               type="button"
                             >
                               {deletingId === report.id ? (
@@ -3815,6 +3832,7 @@ export default function ReportsPage() {
                 onClick={resetReauditOverlay}
                 className="rounded-full border border-white/10 p-2 text-white/55 transition-colors hover:border-white/20 hover:text-white"
                 title="Close re-audit overlay"
+                aria-label="Close re-audit overlay"
                 type="button"
               >
                 <X className="h-4 w-4" />

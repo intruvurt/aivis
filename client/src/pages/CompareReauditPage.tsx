@@ -31,7 +31,7 @@ export default function CompareReauditPage() {
         author: { '@id': 'https://aivis.biz/#author' },
         publisher: { '@id': 'https://aivis.biz/#organization' },
       },
-      ...buildFaqSchema(REAUDIT_FAQ, { path: '/compare/aivis-vs-reaudit' }),
+      buildFaqSchema(REAUDIT_FAQ, { path: '/compare/aivis-vs-reaudit' }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Comparison', path: '/compare' },

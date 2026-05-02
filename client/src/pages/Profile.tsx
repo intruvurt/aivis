@@ -167,6 +167,13 @@ export default function ProfilePage() {
       badge: 'bg-rose-500/12 text-rose-100 border-rose-300/20',
       ring: 'text-rose-300',
     },
+    agency: {
+      bg: 'from-fuchsia-400/16 to-pink-500/8',
+      border: 'border-fuchsia-300/20',
+      text: 'text-fuchsia-200',
+      badge: 'bg-fuchsia-500/12 text-fuchsia-100 border-fuchsia-300/20',
+      ring: 'text-fuchsia-300',
+    },
     scorefix: {
       bg: 'from-amber-400/18 to-orange-500/10',
       border: 'border-amber-300/20',

@@ -939,7 +939,8 @@ const AnalyzePage: React.FC = () => {
 
   const pipelineStatuses = useMemo(() => {
     if (!loading) return null;
-    const activeIndex = PIPELINE_KEYS.indexOf(progress.step);
+    const activeStep = PIPELINE_KEYS.find((key) => key === progress.step);
+    const activeIndex = activeStep ? PIPELINE_KEYS.indexOf(activeStep) : -1;
     return PIPELINE_STEPS.map((s, i) => ({
       ...s,
       status:

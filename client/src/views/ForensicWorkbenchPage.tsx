@@ -246,7 +246,6 @@ export default function ForensicWorkbenchPage() {
         feature="Forensic Workbench"
         description="Compile forensic proof and self-healing fixpacks with model-consensus validation, crawl-phase evidence, and GSC-to-AIO attribution gaps."
         requiredTier="alignment"
-        currentTier={tier}
       />
     );
   }

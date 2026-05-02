@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { FileText } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PublicPageFrame from '../components/PublicPageFrame';
 import {
@@ -291,13 +292,17 @@ export default function WhitePaperPage() {
   usePageMeta({
     title: 'White Paper | AiVIS.biz — AI Citation Readiness & CITE LEDGER Framework',
     description:
-      'Full white paper defining the six-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
-    canonical: PAGE_URL,
-    schema,
+      'Full white paper defining the seven-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
+    path: '/white-paper',
+    structuredData: schema,
   });
 
   return (
-    <PublicPageFrame>
+    <PublicPageFrame
+      icon={FileText}
+      title={PAGE_TITLE}
+      subtitle="Evidence-backed citation readiness framework and public PDF"
+    >
       <article className="max-w-6xl mx-auto px-5 py-12">
         <nav className="text-xs text-white/40 mb-8 flex items-center gap-1.5">
           <Link to="/" className="hover:text-white/70 transition-colors">

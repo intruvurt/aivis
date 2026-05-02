@@ -1,13 +1,14 @@
 import DOMPurify from 'dompurify';
+import type { Config as DOMPurifyConfig } from 'dompurify';
 
-const RICH_HTML_CONFIG: DOMPurify.Config = {
+const RICH_HTML_CONFIG: DOMPurifyConfig = {
   USE_PROFILES: { html: true },
   FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'form'],
   FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus', 'style'],
   ALLOW_DATA_ATTR: false,
 };
 
-const MARKDOWN_CONFIG: DOMPurify.Config = {
+const MARKDOWN_CONFIG: DOMPurifyConfig = {
   USE_PROFILES: { html: true },
   ALLOWED_TAGS: [
     'p', 'br', 'strong', 'em', 'b', 'i', 'u', 'ul', 'ol', 'li',

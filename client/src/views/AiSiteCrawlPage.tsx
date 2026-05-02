@@ -91,7 +91,7 @@ function PageRow({ page }: { page: AiCrawlPage }) {
         ) : (
           <div className="flex items-center gap-3 shrink-0">
             {page.nist_profile_source === 'audit_cache' && (
-              <Shield className="h-3.5 w-3.5 text-indigo-400" title="NIST profile available" />
+              <Shield className="h-3.5 w-3.5 text-indigo-400" aria-label="NIST profile available" />
             )}
             <span className={`text-sm font-semibold ${scoreColor(page.visibility_score)}`}>
               {Math.round(page.visibility_score)}
@@ -377,8 +377,8 @@ export default function AiSiteCrawlPage() {
     return (
       <UpgradeWall
         requiredTier="alignment"
-        featureName="AI Visibility Site Crawl"
-        reason="Multi-page AI citation analysis and NIST trust profiling require Alignment or higher."
+        feature="AI Visibility Site Crawl"
+        description="Multi-page AI citation analysis and NIST trust profiling require Alignment or higher."
       />
     );
   }

@@ -32,7 +32,7 @@ export default function CompareOtterlyPage() {
         author: { '@id': 'https://aivis.biz/#author' },
         publisher: { '@id': 'https://aivis.biz/#organization' },
       },
-      ...buildFaqSchema(OTTERLY_FAQ, { path: '/compare/aivis-vs-otterly' }),
+      buildFaqSchema(OTTERLY_FAQ, { path: '/compare/aivis-vs-otterly' }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Comparison', path: '/compare' },

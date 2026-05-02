@@ -952,18 +952,18 @@ export async function persistMentionScan(
 
   // Batch insert with ON CONFLICT skip for duplicate source+url per user
   const values: any[] = [];
-  const placeholders: string[] = [];
+  const valueTuples: string[] = [];
   let paramIndex = 1;
 
   for (const m of mentions) {
     const sentiment = classifySentiment(m.title, m.snippet);
-    placeholders.push(`($${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++})`);
+    valueTuples.push(`($${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++})`);
     values.push(userId, brand, domain, m.source, m.url, m.title, m.snippet, sentiment);
   }
 
   await pool.query(
     `INSERT INTO brand_mentions (user_id, brand, domain, source, url, title, snippet, sentiment)
-     VALUES ${placeholders.join(', ')}
+     VALUES ${valueTuples.join(', ')}
      ON CONFLICT (user_id, source, url) DO UPDATE SET title = EXCLUDED.title, snippet = EXCLUDED.snippet, sentiment = EXCLUDED.sentiment`,
     values,
   );

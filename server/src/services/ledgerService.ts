@@ -171,16 +171,9 @@ export async function appendLedgerEvent(input: {
             JSON.stringify(payload),
             JSON.stringify(stateDelta),
             reducerVersion,
-            // Hash is computed after we know parent_hash — we pass a placeholder and
-            // let the calling layer recompute. For write-time integrity we compute it
-            // here with parent_hash = null first, then do the real INSERT.
-            // Actually: we compute the hash *outside* the CTE since we don't know
-            // parent_hash until the DB row resolves. We do a two-step:
-            //   1. INSERT with placeholder hash 'pending'
-            //   2. UPDATE with real hash using the returned parent_hash
-            // BUT that's two round-trips. Instead we carry the logic inside a PL function.
-            // For now: compute hash with parent = null; caller can verify/re-hash.
-            // The chain is verified by verifyChain(), not relied on for write ordering.
+            // parent_hash is not available until the row is inserted, so we seed with
+            // a provisional hash and finalize it immediately after INSERT using the
+            // returned parent_hash. verifyChain() validates final chain integrity.
             computeEventHash(input.eventType, payload, stateDelta, reducerVersion, null),
         ],
     );

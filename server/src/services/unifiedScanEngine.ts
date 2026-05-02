@@ -255,13 +255,23 @@ export async function runUnifiedScan(
         runners.runIntelligence(request),
     ]);
 
-    // Resolve results with safe fallbacks
-    const legacy = legacyResult.status === 'fulfilled'
-        ? legacyResult.value
-        : buildFailedPlaceholder(request.url, request.tier, 'legacy_pipeline_failed');
-    const intelligence = intelligenceResult.status === 'fulfilled'
-        ? intelligenceResult.value
-        : buildFailedPlaceholder(request.url, request.tier, 'intelligence_pipeline_failed');
+    if (legacyResult.status !== 'fulfilled' || intelligenceResult.status !== 'fulfilled') {
+        const legacyError = legacyResult.status === 'rejected'
+            ? (legacyResult.reason instanceof Error ? legacyResult.reason.message : String(legacyResult.reason))
+            : null;
+        const intelligenceError = intelligenceResult.status === 'rejected'
+            ? (intelligenceResult.reason instanceof Error ? intelligenceResult.reason.message : String(intelligenceResult.reason))
+            : null;
+
+        throw new Error(
+            `[UnifiedScanEngine] Shadow mode requires real outputs from both pipelines; ` +
+            `legacy_failed=${Boolean(legacyError)} intelligence_failed=${Boolean(intelligenceError)} ` +
+            `legacy_error=${legacyError ?? 'none'} intelligence_error=${intelligenceError ?? 'none'}`,
+        );
+    }
+
+    const legacy = legacyResult.value;
+    const intelligence = intelligenceResult.value;
 
     // Compute divergence (does not block response)
     const comparison = comparePipelineOutputs(legacy, intelligence);
@@ -292,29 +302,5 @@ export async function runUnifiedScan(
         comparison,
         execution_ms: Date.now() - start,
         pipeline_version: 'shadow',
-    };
-}
-
-// ── Internal utility ──────────────────────────────────────────────────────────
-
-function buildFailedPlaceholder(
-    url: string,
-    tier: CanonicalTier,
-    errorCode: string,
-): IntelligenceAnalysisResponse {
-    return {
-        url,
-        analyzed_at: new Date().toISOString(),
-        tier,
-        processing_time_ms: 0,
-        is_cached: false,
-        overall_ai_visibility_score: 0,
-        citation_readiness_score: 0,
-        trust_score: 0,
-        entity_clarity_score: 0,
-        citation_readiness: null,
-        trust_layer: null,
-        entity_graph: null,
-        _error: errorCode,
     };
 }

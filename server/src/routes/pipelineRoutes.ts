@@ -140,15 +140,15 @@ router.post('/:id/approve', async (req: Request, res: Response) => {
       });
     }
 
-    // For now, approve transitions the run to completed
-    // In future phases, this would trigger PR generation or auto-apply
+    // Approval is a terminal state for this pipeline path.
+    // Do not report an "applying" phase unless an actual apply executor runs.
     const { getPool } = await import('../services/postgresql.js');
     await getPool().query(
-      `UPDATE pipeline_runs SET status = 'applying', updated_at = NOW() WHERE id = $1`,
+      `UPDATE pipeline_runs SET status = 'completed', updated_at = NOW() WHERE id = $1`,
       [runId],
     );
 
-    return res.json({ success: true, status: 'applying' });
+    return res.json({ success: true, status: 'completed' });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Failed to approve pipeline run';
     return res.status(500).json({ error: message });
@@ -168,9 +168,9 @@ router.post('/:id/rescan', async (req: Request, res: Response) => {
     const run = await getPipelineRun(runId, userId);
     if (!run) return res.status(404).json({ error: 'Pipeline run not found' });
 
-    if (!['completed', 'applying'].includes(run.status)) {
+    if (!['completed'].includes(run.status)) {
       return res.status(409).json({
-        error: 'Run must be completed or applying before rescanning',
+        error: 'Run must be completed before rescanning',
         current_status: run.status,
       });
     }

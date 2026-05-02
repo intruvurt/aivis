@@ -241,7 +241,7 @@ export default function AnswerPresencePage() {
           <UpgradeWall
             feature="Answer Presence Engine"
             description="Unlock evidence-linked citation diagnostics and remediation pathways."
-            requiredTier="starter"
+            requiredTier="alignment"
           />
 
           {/* AI Platforms */}

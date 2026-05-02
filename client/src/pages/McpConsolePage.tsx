@@ -365,7 +365,7 @@ export default function McpConsolePage() {
           <UpgradeWall
             feature="MCP Server Console"
             description="Connect AI agents like Claude and Cursor to AiVIS.biz via Model Context Protocol. Run audits, query analytics, and pull reports - all from your agent's toolbox."
-            requiredTier="starter"
+            requiredTier="alignment"
             icon={<Bot className="h-6 w-6" />}
           />
         </div>

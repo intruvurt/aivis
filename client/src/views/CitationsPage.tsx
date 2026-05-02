@@ -383,7 +383,7 @@ export default function CitationsPage() {
             <UpgradeWall
               feature="Citation & Authority Testing"
               description="Test whether AI platforms cite your brand and track mention quality across ChatGPT, Perplexity, and Claude."
-              requiredTier="starter"
+              requiredTier="alignment"
               icon={<Quote className="w-12 h-12 text-white/80" />}
               featurePreview={[
                 'Live query testing across ChatGPT, Perplexity, Claude, and Gemini',

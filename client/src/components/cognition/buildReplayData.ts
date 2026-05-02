@@ -7,7 +7,7 @@
  * This is the bridge between the cognition data model and the replay store.
  */
 
-import type { CognitionData } from './types';
+import type { CognitionData, CognitionCommit } from './types';
 import type { CommitNode, CommitDiff } from '../../stores/replayStore';
 
 export function buildReplayData(cog: CognitionData): {
@@ -50,7 +50,7 @@ export function buildReplayData(cog: CognitionData): {
  * scanning-phase CognitionCommit[] produced by buildScanningCommits().
  */
 export function buildScanReplayNodes(
-  commits: ReturnType<typeof import('./buildCognitionData')['buildScanningCommits']>,
+  commits: CognitionCommit[],
 ): CommitNode[] {
   return commits.map((c, i) => ({
     hash: c.id,

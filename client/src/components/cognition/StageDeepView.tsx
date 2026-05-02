@@ -63,13 +63,56 @@ function summarizeRejectionReasons(
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
 }
 
+function formatPayloadPreview(payload?: Record<string, unknown>): string {
+  if (!payload) return '';
+  const interestingKeys = [
+    'bytes',
+    'estimated_nodes',
+    'chunks',
+    'candidate_chunks',
+    'accepted_chunks',
+    'rejected_chunks',
+    'resolved_entities',
+    'overall_score',
+    'score',
+    'cites',
+    'entities',
+  ] as const;
+  const parts: string[] = [];
+  for (const key of interestingKeys) {
+    const value = payload[key];
+    if (value == null) continue;
+    if (typeof value === 'number' || typeof value === 'string') {
+      parts.push(`${key.replace(/_/g, ' ')} ${value}`);
+    }
+  }
+  return parts.slice(0, 3).join(' · ');
+}
+
 function formatTimelineLabel(entry: TimelineEvent): string {
   if (entry.event.type === 'PIPELINE_STAGE') {
     const progress =
       typeof entry.event.progress === 'number'
         ? ` · ${Math.round(entry.event.progress * 100)}%`
         : '';
-    return `${entry.event.stage.replace(/_/g, ' ')}${progress}`;
+    const payload = formatPayloadPreview(entry.event.payload);
+    return `${entry.event.stage.replace(/_/g, ' ')}${progress}${payload ? ` · ${payload}` : ''}`;
+  }
+  if (entry.event.type === 'HTML_FETCHED') {
+    return `html fetched · ${Math.max(1, Math.round(entry.event.bytes / 1024))}kb`;
+  }
+  if (entry.event.type === 'DOM_PARSED') {
+    return `dom parsed · ${entry.event.nodes} nodes`;
+  }
+  if (entry.event.type === 'CITE_FOUND') {
+    const key = entry.event.cite.evidence_key || 'evidence';
+    return `cite found · ${key}`;
+  }
+  if (entry.event.type === 'ENTITY_EXTRACTED') {
+    return `entity extracted · ${entry.event.entity.name} (${entry.event.entity.type})`;
+  }
+  if (entry.event.type === 'INTERPRETATION') {
+    return `interpretation · ${entry.event.message.slice(0, 72)}`;
   }
   if (entry.event.type === 'ERROR') {
     return `${entry.event.stage}: ${entry.event.message}`;

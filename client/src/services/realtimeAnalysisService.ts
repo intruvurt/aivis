@@ -5,7 +5,7 @@
  */
 
 import { RealtimeChannel } from '@supabase/supabase-js';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../utils/supabase';
 
 export interface PipelineStage {
   name: 'fetch' | 'parse' | 'entities' | 'score' | 'cache';

@@ -111,6 +111,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/answer-presence", labelKey: "sidebar.answerPresence", iconName: "Eye", minTier: "alignment" },
             { to: "/app/brand-integrity", labelKey: "sidebar.brandIntegrity", iconName: "Shield", minTier: "alignment" },
             { to: "/app/pipeline", labelKey: "sidebar.pipeline", iconName: "Wrench", minTier: "alignment" },
+            { to: "/app/agent-crew", labelKey: "sidebar.agentCrew", iconName: "Cpu", minTier: "signal" },
             { to: "/app/forensic-workbench", labelKey: "sidebar.forensicWorkbench", iconName: "Activity", minTier: "alignment" },
             { to: "/app/reverse-engineer", labelKey: "sidebar.reverseEngineer", iconName: "ArrowLeftRight", minTier: "alignment" },
         ],
@@ -282,6 +283,24 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
             primaryActionPath: "/app/score-fix",
             primaryActionLabel: "Open Score Fix",
             minTier: "alignment",
+        },
+    },
+    {
+        match: "exact",
+        path: "/app/agent-crew",
+        guide: {
+            title: "Agent Crew Mission Control",
+            section: "Extensions",
+            summary: "Operate Scout, Architect, Publisher, and Auditor workflows with evidence-linked controls.",
+            nextStep: "Start with discovery targets, then route approved drafts into publication and citation auditing.",
+            instructions: [
+                "Run discovery on high-intent clusters.",
+                "Review forensic drafts in HITL queue.",
+                "Approve and track citation-hit deltas.",
+            ],
+            primaryActionPath: "/app/help",
+            primaryActionLabel: "Open Workflow FAQ",
+            minTier: "signal",
         },
     },
     {

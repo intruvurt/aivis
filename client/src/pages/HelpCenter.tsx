@@ -179,6 +179,31 @@ const CATEGORIES: HelpCategory[] = [
     description: 'Competitors, citations, reverse engineer, keywords, reports.',
     articles: [
       {
+        q: 'What is the Agent Crew Growth tier?',
+        a: 'Growth is a mission-control workflow tier for evidence-first operations: Scout (discovery), Architect (forensic drafting), Publisher (approved distribution), and Auditor (citation-hit verification). It is designed for teams that need continuous entity authority operations, not one-off audits.',
+        tags: ['agent crew', 'growth tier', 'mission control', 'entity authority'],
+      },
+      {
+        q: 'What is included in Growth vs Signal?',
+        a: 'Signal emphasizes monitoring and diagnostics. Growth adds autonomous workflow execution with human-in-the-loop review, tone presets (forensic/consultative/custom), and citation-hit audit loops that append immutable evidence events.',
+        tags: ['growth', 'signal', 'tier', 'hitl', 'tone'],
+      },
+      {
+        q: 'How does human approval work before publishing?',
+        a: 'Drafts are written to the review queue with evidence links. Approvers can approve, edit, or reject. Every state change is logged so teams can audit who approved what and why before any external post occurs.',
+        tags: ['review queue', 'approve', 'edit', 'reject', 'audit log'],
+      },
+      {
+        q: 'How does AiVIS prevent agent drift and hallucinated claims?',
+        a: 'The orchestrator requires evidence-backed inputs from ledger/registry data. Drafts are constrained to forensic prompt policies, and the auditor layer records cited vs uncited outcomes with deterministic evidence hashes.',
+        tags: ['drift', 'hallucination', 'evidence', 'ledger', 'auditor'],
+      },
+      {
+        q: 'How is the $1k-$4k pricing justified operationally?',
+        a: 'The Growth tier replaces repeated manual work across discovery research, technical drafting, quality control, and post-publication verification. Value is measured by verified citation velocity and resolved entity gaps, not vanity traffic metrics.',
+        tags: ['pricing', 'roi', 'citation velocity', 'entity gaps'],
+      },
+      {
         q: 'How does competitor tracking work?',
         a: 'Add up to 1 (Alignment), 10 (Signal), or 5 (Score Fix) competitor URLs. Compare AI visibility scores side-by-side. See where competitors outperform you and what to prioritize.',
         tags: ['competitor', 'compare', 'tracking'],

@@ -1456,21 +1456,27 @@ But most AEO tools stop at observation. They tell you whether your content appea
 
 Tracking whether you showed up in an answer is like tracking whether it rained. Useful to know. Does nothing to help you build a roof.
 
-**The Five Pressure Points**
+**The Seven Pressure Points**
 
-AiVIS.biz audits five dimensions that determine whether AI systems will use your content:
+AiVIS.biz audits seven dimensions that determine whether AI systems will use your content:
 
-Crawlability - can machines reach and parse your content without obstruction? Blocked resources, JavaScript-rendered content that fails to hydrate, broken canonical tags, malformed sitemaps - these prevent AI systems from ever seeing your content in the first place.
+1) Technical crawlability - can machines reach and parse your content without obstruction? Blocked resources, JavaScript-rendered content that fails to hydrate, broken canonical tags, malformed sitemaps - these prevent AI systems from ever seeing your content in the first place.
 
-Extractability - once machines reach your content, can they extract structured meaning from it? JSON-LD schema, clean heading hierarchies, semantic HTML, entity relationships, FAQ blocks - these determine whether an AI system can pull discrete facts from your page rather than treating it as an opaque blob of text.
+2) Schema and structured data integrity - are Organization, WebPage, FAQ/HowTo, and related entity graphs present, valid, and consistent? This is the attribution layer that lets answer engines map claims to your entity.
 
-Trust - does your content carry the signals that AI systems use to evaluate reliability? Author entities, E-E-A-T signals, citation presence, factual claim consistency, cross-reference alignment - these determine whether extracted information gets promoted or discarded during answer synthesis.
+3) Content depth and factual density - does the page provide specific, verifiable claims rather than generic marketing language? Higher factual density improves retrieval confidence and citation selection.
 
-Scoring consistency - does the audit produce stable, reproducible results? AiVIS.biz's Triple-Check Pipeline runs three independent AI models in sequence. The second model critiques the first. The third validates the final result. The output you see is not one model's opinion. It is a consensus.
+4) AI readability and extractability - once machines reach your content, can they extract structured meaning from it? Clean heading hierarchies, semantic HTML, entity relationships, and answer-ready blocks determine whether an AI system can pull discrete facts from your page rather than treating it as an opaque blob of text.
 
-Operational follow-through - does the platform actually help you fix what it finds? Score Fix generates real GitHub pull requests with evidence-linked code changes. Not a checklist. Not a PDF recommendations report. Actual patches pushed to your repository with audit trail references.
+5) Trust and authority signals - does your content carry the signals AI systems use to evaluate reliability? Author entities, E-E-A-T indicators, citation presence, factual consistency, and cross-reference alignment determine whether extracted information gets promoted or discarded during synthesis.
 
-No other platform audits all five.
+6) Scoring consistency - does the audit produce stable, reproducible results? AiVIS.biz's Triple-Check Pipeline runs three independent AI models in sequence. The second model critiques the first. The third validates the final result. The output you see is not one model's opinion. It is a consensus.
+
+7) Operational follow-through - does the platform actually help you fix what it finds? Score Fix generates real GitHub pull requests with evidence-linked code changes. Not a checklist. Not a PDF recommendations report. Actual patches pushed to your repository with audit trail references.
+
+This seven-dimension model aligns with the platform score architecture and keeps recommendations traceable to evidence.
+
+No other platform audits all seven.
 
 **Triple-Check Is Not a Marketing Gimmick**
 

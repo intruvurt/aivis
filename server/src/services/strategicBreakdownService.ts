@@ -7,6 +7,7 @@ import type {
     CitationStateBand,
 } from '../../../shared/types.js';
 import { AIVIS_MASTER_SYSTEM_PROFILE } from '../constants/masterSystemProfile.js';
+import type { AiVisDimensions } from '../types/score.js';
 
 type BuildStrategicBreakdownInput = {
     visibilityScore: number;
@@ -135,12 +136,14 @@ export function buildStrategicBreakdown(
     const minSources = AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.minimum_sources_required;
     const sourceRequirementMet = monitorSignalsCount >= minSources;
 
-    const moduleScores = {
-        ai_citation_readiness: Math.round((avgEngine + input.visibilityScore) / 2),
-        entity_authority: pickCategoryScore(input.categoryGrades, /entity|trust|authority/i, input.visibilityScore),
-        content_completeness: pickCategoryScore(input.categoryGrades, /content|readability|heading/i, input.visibilityScore),
-        schema_readiness: pickCategoryScore(input.categoryGrades, /schema|structured/i, input.visibilityScore),
-        technical_health: pickCategoryScore(input.categoryGrades, /technical|security|meta|open graph/i, input.visibilityScore),
+    const moduleScores: AiVisDimensions = {
+        schema_structured_data: pickCategoryScore(input.categoryGrades, /schema|structured/i, input.visibilityScore),
+        content_depth: pickCategoryScore(input.categoryGrades, /content|depth/i, input.visibilityScore),
+        technical_trust: pickCategoryScore(input.categoryGrades, /technical|crawl|index|trust/i, input.visibilityScore),
+        meta_tags_open_graph: pickCategoryScore(input.categoryGrades, /meta|open graph/i, input.visibilityScore),
+        ai_readability: pickCategoryScore(input.categoryGrades, /readability|citability|extract/i, input.visibilityScore),
+        heading_structure: pickCategoryScore(input.categoryGrades, /heading|h1|h2|h3/i, input.visibilityScore),
+        security_trust: pickCategoryScore(input.categoryGrades, /security|authority|entity|trust/i, input.visibilityScore),
     };
 
     const monitorStage: StrategicOperatingStage = {

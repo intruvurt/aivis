@@ -3881,6 +3881,14 @@ function sitemapMeta(p) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
+const INDEXED_PUBLIC_ASSETS = [
+  {
+    path: '/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf',
+    changefreq: 'yearly',
+    priority: '0.8',
+  },
+];
+
 const sitemapEntries = routes
   .filter((r) => !SITEMAP_SKIP.has(r.path))
   .map((r) => {
@@ -3888,10 +3896,16 @@ const sitemapEntries = routes
     return `  <url><loc>https://aivis.biz${r.path}</loc><lastmod>${today}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
   });
 
+const assetSitemapEntries = INDEXED_PUBLIC_ASSETS.map(
+  (asset) =>
+    `  <url><loc>https://aivis.biz${asset.path}</loc><lastmod>${today}</lastmod><changefreq>${asset.changefreq}</changefreq><priority>${asset.priority}</priority></url>`
+);
+
 const sitemapXml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ...sitemapEntries,
+  ...assetSitemapEntries,
   '</urlset>',
 ].join('\n');
 
@@ -3943,7 +3957,10 @@ const _coreSitemapRoutes = _sitemapRoutes.filter(
   (r) => !_blogSitemapRoutes.includes(r) && !_keywordSitemapRoutes.includes(r)
 );
 
-const coreSitemapXml = buildUrlset(_coreSitemapRoutes.map(toSitemapEntry));
+const coreSitemapXml = buildUrlset([
+  ..._coreSitemapRoutes.map(toSitemapEntry),
+  ...assetSitemapEntries,
+]);
 const blogSitemapXml = buildUrlset(_blogSitemapRoutes.map(toSitemapEntry));
 const keywordSitemapXml = buildUrlset(_keywordSitemapRoutes.map(toSitemapEntry));
 
@@ -3998,6 +4015,7 @@ const ROBOTS_DISALLOW = [
 const publicRoutes = routes
   .map((r) => r.path)
   .filter((p) => !ROBOTS_DISALLOW.some((d) => p === d || p.startsWith(d)));
+const indexedAssetRoutes = INDEXED_PUBLIC_ASSETS.map((asset) => asset.path);
 
 // Group routes by category for readability
 const routeGroups = [
@@ -4044,6 +4062,9 @@ const robotsLines = [
   '# ── Core pages ──',
   ...core.sort().map((p) => `Allow: ${p}`),
   ...other.sort().map((p) => `Allow: ${p}`),
+  '',
+  '# ── Indexed static assets ──',
+  ...indexedAssetRoutes.map((p) => `Allow: ${p}`),
   '',
   '# ── Tools ──',
   ...tools.sort().map((p) => `Allow: ${p}`),

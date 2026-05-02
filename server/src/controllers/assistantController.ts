@@ -763,11 +763,13 @@ MASTER SYSTEM PROFILE:
 - Tagline: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.tagline}
 - Primary question: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.primary_question}
 - Canonical weighted modules:
-  - AI Citation Readiness (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.ai_citation_readiness}%)
-  - Entity Authority (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.entity_authority}%)
-  - Content Completeness (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.content_completeness}%)
-  - Schema Readiness (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.schema_readiness}%)
-  - Technical Health (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.technical_health}%)
+  - Schema & Structured Data (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.schema_structured_data}%)
+  - Content Depth (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.content_depth}%)
+  - Technical Trust (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.technical_trust}%)
+  - Meta Tags & Open Graph (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.meta_tags_open_graph}%)
+  - AI Readability (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.ai_readability}%)
+  - Heading Structure (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.heading_structure}%)
+  - Security & Trust (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.security_trust}%)
 - Required live sources: minimum ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.minimum_sources_required} of ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.canonical_sources.length} canonical signals per execution.
 - Canonical source set: ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.canonical_sources.join(', ')}
 - Output modes:

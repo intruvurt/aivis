@@ -233,7 +233,7 @@ function buildDiagnosticFlags(flags: string[]): string {
 // ── Prompt Builders ───────────────────────────────────────────────────────────
 
 function buildAuditPrimaryPrompt(args: AuditPrimaryArgs): string {
-    const weights = AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights;
+  const weights = AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights;
 
     return `${args.tierPromptPrefix}Evidence-backed DEEP site analysis for AI-extractable citation readiness and interpretability.
 Platform audit for ${args.targetUrl} (${args.hostname}).
@@ -242,7 +242,7 @@ Base ALL findings on the evidence below. Be DETERMINISTICALLY honest - most site
 MASTER SYSTEM CONTRACT (mandatory):
 - Primary question: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.primary_question}
 - This is not rank tracking. Evaluate citation probability and corrective action readiness.
-- Weighted modules: AI Citation Readiness (${weights.ai_citation_readiness}%) / Entity Authority (${weights.entity_authority}%) / Content Completeness (${weights.content_completeness}%) / Schema Readiness (${weights.schema_readiness}%) / Technical Health (${weights.technical_health}%)
+- Weighted modules: Schema & Structured Data (${weights.schema_structured_data}%) / Content Depth (${weights.content_depth}%) / Technical Trust (${weights.technical_trust}%) / Meta Tags & Open Graph (${weights.meta_tags_open_graph}%) / AI Readability (${weights.ai_readability}%) / Heading Structure (${weights.heading_structure}%) / Security & Trust (${weights.security_trust}%)
 - Confidence discipline: if fewer than ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.minimum_sources_required} independent signal classes are present, cap confidence and explain coverage gaps clearly.
 - Hard-blocker rule: a single hard blocker (robots block, no schema, no crawlable body text) caps the composite score at 40 regardless of other signal strength.
 
@@ -387,7 +387,7 @@ Return ONLY valid JSON (no fences, no prose):
 
 CITE LEDGER rules:
 - cite_ledger_score must equal visibility_score exactly.
-- All 6 dimensions must be present with correct weights (25/22/20/15/10/8).
+- All canonical dimensions must be present with weights matching the master system profile.
 - brag_entries must cover every failing dimension with a real [ev_*] citation.
 - top_fixes must be exactly 5 entries ordered high to low impact.
 - hard_blockers must be an empty array if none apply.

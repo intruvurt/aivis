@@ -37,7 +37,7 @@ import {
   type ReplayMode,
 } from '../lib/replayEngine';
 import { useReplayStore } from '../stores/replayStore';
-import type { CognitionData } from '../components/cognition/types';
+import type { CognitionData, CognitionNode, CognitionEdge } from '../components/cognition/types';
 import type { AnalysisResponse, ScanEvent } from '@shared/types';
 import '../styles/forensic-grid.css';
 import '../styles/cognition-replay.css';
@@ -78,6 +78,263 @@ function nodeMatchesAnyToken(label: string, tokens: string[]): boolean {
     if (!t) return false;
     return normalized.includes(` ${t} `) || normalized.includes(t);
   });
+}
+
+const PIPELINE_STEP_KEYS = [
+  'dns',
+  'crawl',
+  'extract',
+  'schema',
+  'technical',
+  'security',
+  'ai1',
+  'ai2',
+  'ai3',
+  'compile',
+  'finalize',
+  'complete',
+] as const;
+
+type CanonicalPipelineStep = (typeof PIPELINE_STEP_KEYS)[number];
+
+function normalizeScanStep(step: string): CanonicalPipelineStep {
+  const normalized = (step || '').toLowerCase().trim();
+  if ((PIPELINE_STEP_KEYS as readonly string[]).includes(normalized)) {
+    return normalized as CanonicalPipelineStep;
+  }
+  if (/dns|resolve/.test(normalized)) return 'dns';
+  if (/crawl|fetch|ingest/.test(normalized)) return 'crawl';
+  if (/extract|chunk|parse|signal/.test(normalized)) return 'extract';
+  if (/schema|entity/.test(normalized)) return 'schema';
+  if (/technical|trust|edge|graph/.test(normalized)) return 'technical';
+  if (/security|risk/.test(normalized)) return 'security';
+  if (/ai.?1|embed/.test(normalized)) return 'ai1';
+  if (/ai.?2|claim/.test(normalized)) return 'ai2';
+  if (/ai.?3|validat|gate/.test(normalized)) return 'ai3';
+  if (/compile|score/.test(normalized)) return 'compile';
+  if (/final|report|complete/.test(normalized)) return 'finalize';
+  return 'dns';
+}
+
+function stepIndexFor(step: string): number {
+  const idx = PIPELINE_STEP_KEYS.indexOf(normalizeScanStep(step));
+  return idx < 0 ? 0 : idx;
+}
+
+function mapTimelineStageToStep(stage: string): CanonicalPipelineStep {
+  switch (stage) {
+    case 'ingesting':
+      return 'crawl';
+    case 'chunking':
+    case 'chunked':
+      return 'extract';
+    case 'embedding':
+      return 'ai1';
+    case 'entity_resolving':
+    case 'entity_resolved':
+      return 'schema';
+    case 'claim_writing':
+      return 'ai2';
+    case 'edge_building':
+    case 'edge_generation':
+      return 'technical';
+    case 'scoring':
+      return 'compile';
+    case 'ingestion_complete':
+    case 'complete':
+      return 'finalize';
+    default:
+      return 'extract';
+  }
+}
+
+type LiveTelemetry = {
+  htmlBytes: number | null;
+  domNodes: number | null;
+  chunkCount: number;
+  cites: number;
+  entities: number;
+  stages: number;
+  lastStage: string | null;
+};
+
+function buildLiveTimelineGraph(
+  timelineEvents: TimelineEvent[],
+  scanStep: string
+): { nodes: CognitionNode[]; edges: CognitionEdge[]; telemetry: LiveTelemetry } {
+  const currentStepIndex = stepIndexFor(scanStep);
+  const nodes: CognitionNode[] = [];
+  const edges: CognitionEdge[] = [];
+  const seenNodeIds = new Set<string>();
+  const seenEdgeIds = new Set<string>();
+  const telemetry: LiveTelemetry = {
+    htmlBytes: null,
+    domNodes: null,
+    chunkCount: 0,
+    cites: 0,
+    entities: 0,
+    stages: 0,
+    lastStage: null,
+  };
+
+  const addNode = (node: CognitionNode) => {
+    if (seenNodeIds.has(node.id)) return;
+    if (node.revealedAtStep > currentStepIndex) return;
+    seenNodeIds.add(node.id);
+    nodes.push(node);
+  };
+
+  const addEdge = (edge: CognitionEdge) => {
+    if (edge.revealedAtStep > currentStepIndex) return;
+    const edgeKey = `${edge.source}=>${edge.target}`;
+    if (seenEdgeIds.has(edgeKey)) return;
+    seenEdgeIds.add(edgeKey);
+    edges.push(edge);
+  };
+
+  const stageNodeIdByStep = new Map<CanonicalPipelineStep, string>();
+  const ensureStageNode = (step: CanonicalPipelineStep) => {
+    const existing = stageNodeIdByStep.get(step);
+    if (existing) return existing;
+    const id = `tl-stage-${step}`;
+    stageNodeIdByStep.set(step, id);
+    addNode({
+      id,
+      label: `${step} stage`,
+      type: 'category',
+      confidence: 0.64,
+      status: stepIndexFor(step) <= currentStepIndex ? 'confirmed' : 'uncertain',
+      radius: 7,
+      revealedAtStep: stepIndexFor(step),
+      sources: 1,
+    });
+    return id;
+  };
+
+  for (const entry of timelineEvents) {
+    const event = entry.event;
+    if (event.type === 'PIPELINE_STAGE') {
+      const step = mapTimelineStageToStep(event.stage);
+      telemetry.stages += 1;
+      telemetry.lastStage = event.stage;
+      const stageId = ensureStageNode(step);
+      const payload = (event.payload ?? {}) as Record<string, unknown>;
+      const chunks = Number(payload.chunks ?? payload.accepted_chunks ?? 0);
+      if (Number.isFinite(chunks) && chunks > telemetry.chunkCount) telemetry.chunkCount = chunks;
+      if (Number.isFinite(Number(payload.bytes))) telemetry.htmlBytes = Number(payload.bytes);
+      if (Number.isFinite(Number(payload.estimated_nodes))) {
+        telemetry.domNodes = Number(payload.estimated_nodes);
+      }
+      continue;
+    }
+
+    if (event.type === 'HTML_FETCHED') {
+      telemetry.htmlBytes = event.bytes;
+      const crawlNodeId = `tl-html-${Math.round(event.bytes / 1024)}`;
+      addNode({
+        id: crawlNodeId,
+        label: `html ${Math.max(1, Math.round(event.bytes / 1024))}kb`,
+        type: 'claim',
+        confidence: 0.62,
+        status: 'confirmed',
+        radius: 5,
+        revealedAtStep: stepIndexFor('crawl'),
+        sources: 1,
+      });
+      addEdge({
+        source: crawlNodeId,
+        target: ensureStageNode('crawl'),
+        strength: 0.52,
+        revealedAtStep: stepIndexFor('crawl'),
+      });
+      continue;
+    }
+
+    if (event.type === 'DOM_PARSED') {
+      telemetry.domNodes = event.nodes;
+      const domNodeId = `tl-dom-${event.nodes}`;
+      addNode({
+        id: domNodeId,
+        label: `dom nodes ${event.nodes}`,
+        type: 'claim',
+        confidence: 0.58,
+        status: 'uncertain',
+        radius: 5,
+        revealedAtStep: stepIndexFor('extract'),
+        sources: 1,
+      });
+      addEdge({
+        source: domNodeId,
+        target: ensureStageNode('extract'),
+        strength: 0.48,
+        revealedAtStep: stepIndexFor('extract'),
+      });
+      continue;
+    }
+
+    if (event.type === 'CITE_FOUND') {
+      telemetry.cites += 1;
+      if (telemetry.cites > 14) continue;
+      const sourceLabel =
+        normalizeToken(event.cite.evidence_key).replace(/\s+/g, '-') || 'evidence';
+      const citeId = `tl-cite-${sourceLabel}-${telemetry.cites}`;
+      addNode({
+        id: citeId,
+        label: `cite ${sourceLabel}`,
+        type: 'query',
+        confidence: Math.max(0.4, Math.min(1, event.cite.reliability_score ?? 0.72)),
+        status: 'confirmed',
+        radius: 6,
+        revealedAtStep: stepIndexFor('extract'),
+        sources: 1,
+      });
+      addEdge({
+        source: citeId,
+        target: ensureStageNode('extract'),
+        strength: 0.66,
+        revealedAtStep: stepIndexFor('extract'),
+      });
+      continue;
+    }
+
+    if (event.type === 'ENTITY_EXTRACTED') {
+      telemetry.entities += 1;
+      if (telemetry.entities > 14) continue;
+      const entityId = `tl-entity-${normalizeToken(event.entity.name).replace(/\s+/g, '-') || telemetry.entities}`;
+      addNode({
+        id: entityId,
+        label: event.entity.name,
+        type: 'entity',
+        confidence: Math.max(0.35, Math.min(1, event.entity.confidence || 0.55)),
+        status: event.entity.confidence >= 0.68 ? 'confirmed' : 'uncertain',
+        radius: 7,
+        revealedAtStep: stepIndexFor('schema'),
+        sources: 1,
+      });
+      addEdge({
+        source: entityId,
+        target: ensureStageNode('schema'),
+        strength: 0.62,
+        revealedAtStep: stepIndexFor('schema'),
+      });
+      continue;
+    }
+  }
+
+  if (nodes.length === 0) {
+    addNode({
+      id: 'tl-heartbeat',
+      label: 'crawl stream pending',
+      type: 'entity',
+      confidence: 0.32,
+      status: 'pending',
+      radius: 6,
+      revealedAtStep: 0,
+      sources: 0,
+    });
+  }
+
+  return { nodes, edges, telemetry };
 }
 
 // ── URL validation (mirrors AnalyzePage) ─────────────────────────────────────
@@ -320,9 +577,16 @@ function CognitionOverlay({
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [replayMode, setLocalReplayMode] = useState<ReplayMode>('LIVE');
+  const normalizedScanStep = useMemo(() => normalizeScanStep(scanStep), [scanStep]);
+  const liveTimeline = useMemo(
+    () => buildLiveTimelineGraph(timelineEvents, normalizedScanStep),
+    [timelineEvents, normalizedScanStep]
+  );
 
   // Stage-primary desktop layout: user can select a stage to inspect
-  const [selectedStage, setSelectedStage] = useState<ScanStage>(pipelineStepToStage(scanStep));
+  const [selectedStage, setSelectedStage] = useState<ScanStage>(
+    pipelineStepToStage(normalizedScanStep)
+  );
   const [showStableNodes, setShowStableNodes] = useState(false);
   const [actionMode, setActionMode] = useState<ActionMode>('all');
 
@@ -330,9 +594,9 @@ function CognitionOverlay({
   const userOverrodeStageRef = useRef(false);
   useEffect(() => {
     if (!userOverrodeStageRef.current) {
-      setSelectedStage(pipelineStepToStage(scanStep));
+      setSelectedStage(pipelineStepToStage(normalizedScanStep));
     }
-  }, [scanStep]);
+  }, [normalizedScanStep]);
   // When scan completes, unlock override so stage auto-advances to 'score'
   useEffect(() => {
     if (result) {
@@ -353,6 +617,7 @@ function CognitionOverlay({
 
   // Track last synced step to avoid redundant store writes
   const syncedStepRef = useRef<string>('');
+  const syncedTimelineSeqRef = useRef<number>(-1);
   const syncedResultRef = useRef<string>('');
 
   // ── Sync local mode state from engine singleton ────────────────────────────
@@ -371,19 +636,48 @@ function CognitionOverlay({
   // ── Scanning phase: populate store + set live graph from placeholder data ──
   useEffect(() => {
     if (!scanning || result) return;
-    if (scanStep === syncedStepRef.current) return;
-    syncedStepRef.current = scanStep;
+    const latestTimelineSeq = timelineEvents[timelineEvents.length - 1]?.seq ?? -1;
+    if (
+      normalizedScanStep === syncedStepRef.current &&
+      latestTimelineSeq === syncedTimelineSeqRef.current
+    ) {
+      return;
+    }
+    syncedStepRef.current = normalizedScanStep;
+    syncedTimelineSeqRef.current = latestTimelineSeq;
 
-    graphEventBus.emit('step', scanStep);
+    graphEventBus.emit('step', normalizedScanStep);
 
-    const commits = buildScanningCommits(scanStep);
+    const commits = buildScanningCommits(normalizedScanStep);
     if (commits.length === 0) return;
 
-    const scanningData = buildScanningCognitionData(scanStep);
-    setCognData(scanningData);
+    const scanningData = buildScanningCognitionData(normalizedScanStep);
+    const mergedNodes = [...scanningData.nodes];
+    const mergedNodeIds = new Set(mergedNodes.map((n) => n.id));
+    for (const node of liveTimeline.nodes) {
+      if (mergedNodeIds.has(node.id)) continue;
+      mergedNodeIds.add(node.id);
+      mergedNodes.push(node);
+    }
+
+    const mergedEdges = [...scanningData.edges];
+    const mergedEdgeIds = new Set(mergedEdges.map((e) => `${e.source}=>${e.target}`));
+    for (const edge of liveTimeline.edges) {
+      const edgeId = `${edge.source}=>${edge.target}`;
+      if (mergedEdgeIds.has(edgeId)) continue;
+      mergedEdgeIds.add(edgeId);
+      mergedEdges.push(edge);
+    }
+
+    const mergedScanningData: CognitionData = {
+      ...scanningData,
+      nodes: mergedNodes,
+      edges: mergedEdges,
+    };
+    setCognData(mergedScanningData);
 
     // Load engine with scanning placeholder data
-    replayEngine.load(scanningData);
+    replayEngine.load(mergedScanningData);
 
     const nodes = buildScanReplayNodes(commits);
     loadCommits('scanning', nodes, {});
@@ -391,7 +685,7 @@ function CognitionOverlay({
     if (replayMode === 'LIVE') {
       useReplayStore.getState().setCursorSeq(nodes[nodes.length - 1].seq);
     }
-  }, [scanning, scanStep, result, loadCommits, replayMode]);
+  }, [scanning, normalizedScanStep, result, loadCommits, replayMode, timelineEvents, liveTimeline]);
 
   // ── Complete phase: populate engine + store with real analysis data ────────
   useEffect(() => {
@@ -567,10 +861,25 @@ function CognitionOverlay({
     scoreFocusTokens,
   ]);
 
-  const focusedNodes = useMemo(
-    () => visibleNodes.filter((n) => stageFilteredNodeIds.has(n.id)),
-    [visibleNodes, stageFilteredNodeIds]
-  );
+  const focusedNodes = useMemo(() => {
+    const filtered = visibleNodes.filter((n) => stageFilteredNodeIds.has(n.id));
+    if (filtered.length > 0) return filtered;
+    if (scanning && !result) {
+      return [
+        {
+          id: 'scan-heartbeat',
+          label: 'crawl stream pending',
+          type: 'entity',
+          confidence: 0.3,
+          status: 'pending',
+          radius: 6,
+          revealedAtStep: 0,
+          sources: 0,
+        } as CognitionNode,
+      ];
+    }
+    return filtered;
+  }, [visibleNodes, stageFilteredNodeIds, scanning, result]);
 
   const focusedEdges = useMemo(
     () =>
@@ -911,6 +1220,40 @@ function CognitionOverlay({
         )}
       </div>
 
+      {scanning && !result && (
+        <div
+          className="absolute left-3 top-24 rounded-md border px-3 py-2 font-mono"
+          style={{
+            borderColor: 'rgba(6,182,212,0.35)',
+            background: 'rgba(2,18,28,0.72)',
+            color: 'rgba(224,242,254,0.92)',
+            zIndex: 11,
+            maxWidth: 360,
+          }}
+        >
+          <div className="text-[10px] tracking-wide uppercase text-cyan-200/75">
+            Live Crawl Data
+          </div>
+          <div className="mt-1 text-[11px] text-cyan-100/90">
+            html{' '}
+            {liveTimeline.telemetry.htmlBytes != null
+              ? `${Math.max(1, Math.round(liveTimeline.telemetry.htmlBytes / 1024))}kb`
+              : '…'}
+            {' · '}dom{' '}
+            {liveTimeline.telemetry.domNodes != null ? liveTimeline.telemetry.domNodes : '…'}
+            {' · '}chunks {liveTimeline.telemetry.chunkCount || 0}
+          </div>
+          <div className="mt-0.5 text-[11px] text-cyan-100/80">
+            cites {liveTimeline.telemetry.cites}
+            {' · '}entities {liveTimeline.telemetry.entities}
+            {' · '}events {timelineEvents.length}
+          </div>
+          <div className="mt-0.5 text-[10px] text-cyan-100/60">
+            stage {liveTimeline.telemetry.lastStage?.replace(/_/g, ' ') || normalizedScanStep}
+          </div>
+        </div>
+      )}
+
       {/* LIVE / REPLAY mode badge */}
       <div
         className="absolute top-2 left-1/2 -translate-x-1/2 pointer-events-none"
@@ -1193,7 +1536,7 @@ function CognitionOverlay({
         stageMode
         stageRail={
           <ScanStageTimeline
-            currentStep={scanStep}
+            currentStep={normalizedScanStep}
             complete={!!result}
             progressPercent={progressPercent}
             selectedStage={selectedStage}

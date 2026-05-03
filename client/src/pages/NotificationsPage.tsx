@@ -405,7 +405,7 @@ export default function NotificationsPage() {
                       </div>
                       <p className="text-sm text-white/80 mt-1">{payload.diff_reason}</p>
                       <p className="text-xs text-white/55 mt-1">
-                        Score {payload.previous_score.toFixed(1)} -> {payload.new_score.toFixed(1)} •
+                        Score {payload.previous_score.toFixed(1)} {"->"} {payload.new_score.toFixed(1)} •
                         Estimated citation probability impact {payload.citation_probability_delta_estimate.toFixed(1)}%
                       </p>
                       <div className="mt-3 flex flex-wrap gap-2">

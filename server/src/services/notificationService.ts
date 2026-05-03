@@ -31,6 +31,7 @@ const EVENT_CATEGORY_MAP: Record<string, NotificationCategory> = {
   deploy_verification_completed: 'scan_results',
   deploy_verification_failed: 'scan_results',
   agent_task_completed: 'scan_results',
+  forensic_alert: 'scan_results',
   credit_spent: 'billing',
   credit_added: 'billing',
   plan_upgraded: 'billing',

@@ -285,6 +285,7 @@ export const openrouterPrompt = async (
   abortSignal?: AbortSignal,
   responseSchema?: unknown,
   plugins?: Array<Record<string, unknown>>,
+  tools?: Array<Record<string, unknown>>,
 ): Promise<any> => {
   if (!OPEN_ROUTER_API_KEY) {
     throw new Error(
@@ -330,9 +331,10 @@ export const openrouterPrompt = async (
         json_schema: responseSchema,
       };
     }
-    // Always send an explicit plugins field so workspace-level default plugins
-    // cannot auto-attach unless a caller intentionally opts in.
+    // Always send explicit tools/plugins so workspace-level defaults cannot
+    // auto-attach unless a caller intentionally opts in.
     requestBody.plugins = Array.isArray(plugins) ? plugins : [];
+    requestBody.tools = Array.isArray(tools) ? tools : [];
 
     const effectiveTimeout = timeoutMs && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS;
     const response = await axios.post(

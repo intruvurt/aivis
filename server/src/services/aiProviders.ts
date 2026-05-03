@@ -206,6 +206,7 @@ interface CallAIProviderArgs {
     responseFormat?: 'json_object' | 'text' | 'json_schema';
     responseSchema?: unknown;
     plugins?: Array<Record<string, unknown>>;
+    tools?: Array<Record<string, unknown>>;
     /**
      * Hard wall-clock timeout for this AI call (ms).
      * Defaults are chosen to keep the overall /api/analyze request under proxy limits.
@@ -335,7 +336,8 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
           timeoutMs,
           ac.signal,
           args.opts?.responseSchema,
-          args.opts?.plugins
+          args.opts?.plugins,
+          args.opts?.tools
         ),
         timeoutMs,
         `OpenRouter(${args.model})`,

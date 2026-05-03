@@ -14,6 +14,7 @@
 import { getPool } from '../postgresql.js';
 import type { EvidenceItem } from './evidenceLedger.js';
 import { normalizeTrackedUrl } from '../../utils/normalizeUrl.js';
+import { evaluateAndCreateForensicAlerts } from '../forensicAlertService.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1255,4 +1256,14 @@ export async function persistScoreSnapshot(
       snapshot.scoreVersion, frameworkDetected ?? null,
     ],
   );
+
+  // Observer hook: score commit -> deterministic forensic alert event evaluation.
+  await evaluateAndCreateForensicAlerts({
+    auditRunId,
+    userId,
+    normalizedUrl,
+    snapshot,
+  }).catch((err: any) => {
+    console.warn(`[rule-engine] forensic alert evaluation failed: ${err?.message || err}`);
+  });
 }

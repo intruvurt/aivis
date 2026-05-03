@@ -15,6 +15,7 @@ import {
   WalletCards,
   ShieldCheck,
   ArrowLeft,
+  Building2,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import apiFetch from '../utils/api';
@@ -108,6 +109,7 @@ const TIER_ICONS: Record<string, ReactNode> = {
       decoding="async"
     />
   ),
+  agency: <Building2 className="w-6 h-6" />,
 };
 
 const TIER_COLORS: Record<string, { gradient: string; border: string; glow: string }> =
@@ -118,6 +120,7 @@ const TIER_POSITIONING: Record<string, string> = {
   starter: 'Structural layer: inspect entity-level mismatches and evidence traces.',
   alignment: 'Temporal layer: track interpretation drift and cross-scan changes.',
   signal: 'Infrastructure layer: operate the ledger with automation and APIs.',
+  agency: 'Operations layer: multi-client citation registries, white-label ledger reports.',
   scorefix: 'Remediation layer: continuously repair gaps with evidence-linked actions.',
 };
 
@@ -126,6 +129,7 @@ const TIER_AUDIENCE: Record<string, string> = {
   starter: 'For teams investigating entity-level interpretation loss',
   alignment: 'For teams monitoring temporal interpretation drift',
   signal: 'For teams operating AI visibility infrastructure',
+  agency: 'For digital agencies, VaaS operators, and multi-client consultancies',
   scorefix: 'For teams running continuous evidence-linked repairs',
 };
 
@@ -134,6 +138,7 @@ const TIER_LAYER_LABELS: Record<string, string> = {
   starter: 'Structural Layer',
   alignment: 'Temporal Layer',
   signal: 'Infrastructure Layer',
+  agency: 'Operations Layer',
   scorefix: 'Remediation Layer',
 };
 
@@ -142,6 +147,7 @@ const TIER_CORE_QUESTION: Record<string, string> = {
   starter: 'Why is AI skipping me?',
   alignment: 'Who is displacing me over time?',
   signal: 'Can I automate and control this?',
+  agency: 'How do I run this at scale across clients?',
   scorefix: 'Fix the gaps now — automatically.',
 };
 
@@ -226,6 +232,18 @@ const TIER_COPY: Record<
     ],
     cta: 'Get Signal',
   },
+  agency: {
+    headline: 'Multi-client citation operations layer.',
+    body: 'Agency turns the citation engine into a managed service: bulk scanning across clients, org-level registries, and white-label ledger reports at scale.',
+    includes: [
+      '500 scans/month across unlimited projects',
+      'Up to 50 competitors tracked per account',
+      'White-label ledger reports and custom domain',
+      'Org-level citation registry and agency dashboard',
+      'Bulk fix workflows and embed widgets',
+    ],
+    cta: 'Get Agency',
+  },
   scorefix: {
     headline: 'Continuous remediation and repair layer.',
     body: 'Score Fix closes the loop with recurring remediation. Evidence gaps produce repair actions, then verification confirms whether citation probability improved.',
@@ -302,8 +320,21 @@ const TIER_SUMMARY: Record<
     ],
     bestFor: 'Best for orgs running AI visibility as an ongoing operating function.',
   },
+  agency: {
+    label: 'Stage 5: Operations at Scale',
+    outcome:
+      'Runs citation intelligence as a managed multi-client operation with org-level registries.',
+    extractability:
+      'Designed for agencies and VaaS operators managing AI visibility across multiple client domains.',
+    evidence: [
+      'Org-level citation registry aggregates',
+      'Bulk scan and competitor tracking across clients',
+      'White-label ledger report exports',
+    ],
+    bestFor: 'Best for digital agencies, consultancies, and VaaS operators.',
+  },
   scorefix: {
-    label: 'Stage 5: Remediation Loop',
+    label: 'Stage 6: Remediation Loop',
     outcome:
       'Automates repair workflows, then verifies post-fix citation outcomes against prior evidence.',
     extractability:
@@ -381,7 +412,14 @@ const PRICING_FAQ_ITEMS = [
   },
 ] as const;
 
-const REFERENCE_TIER_ORDER = ['observer', 'starter', 'alignment', 'signal', 'scorefix'] as const;
+const REFERENCE_TIER_ORDER = [
+  'observer',
+  'starter',
+  'alignment',
+  'signal',
+  'agency',
+  'scorefix',
+] as const;
 
 function buildReferencePricingTiers(): TierPricing[] {
   return REFERENCE_TIER_ORDER.map((key) => {
@@ -559,6 +597,16 @@ function enrichTiersForDisplay(sourceTiers: TierPricing[]): TierPricing[] {
         /workflow automation|signal\+/i
       );
       ensureFeature('Bix AI assistant (30 messages/day)', /bix ai assistant/i);
+    }
+
+    if (tier.key === 'agency') {
+      ensureFeature('Everything in Signal, plus:', /everything in signal/i);
+      ensureFeature('White-label ledger reports and custom domain', /white.label|custom domain/i);
+      ensureFeature(
+        'Agency dashboard and org-level citation registry',
+        /agency dashboard|org.level/i
+      );
+      ensureFeature('Bulk fix workflows and embed widgets', /bulk fix|embed widget/i);
     }
 
     if (tier.key === 'scorefix') {

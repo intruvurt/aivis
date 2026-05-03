@@ -157,7 +157,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What tier do I need?',
-        a: 'Starter, Alignment, Signal, or Score Fix. Observer users see an upgrade prompt. Exact pricing and limits are shown on the live Pricing page. The authority check endpoint is POST /api/citations/authority-check.',
+        a: 'Alignment, Signal, or Score Fix. Starter and Observer users see an upgrade prompt. Exact pricing and limits are shown on the live Pricing page. The authority check endpoint is POST /api/citations/authority-check.',
         tags: ['tier', 'paid', 'alignment', 'signal', 'scorefix', 'pricing'],
       },
       {
@@ -179,14 +179,9 @@ const CATEGORIES: HelpCategory[] = [
     description: 'Competitors, citations, reverse engineer, keywords, reports.',
     articles: [
       {
-        q: 'What is the Agent Crew Growth tier?',
-        a: 'Growth is a mission-control workflow tier for evidence-first operations: Scout (discovery), Architect (forensic drafting), Publisher (approved distribution), and Auditor (citation-hit verification). It is designed for teams that need continuous entity authority operations, not one-off audits.',
-        tags: ['agent crew', 'growth tier', 'mission control', 'entity authority'],
-      },
-      {
-        q: 'What is included in Growth vs Signal?',
-        a: 'Signal emphasizes monitoring and diagnostics. Growth adds autonomous workflow execution with human-in-the-loop review, tone presets (forensic/consultative/custom), and citation-hit audit loops that append immutable evidence events.',
-        tags: ['growth', 'signal', 'tier', 'hitl', 'tone'],
+        q: 'What is the Agent Crew pipeline?',
+        a: 'Agent Crew is a Signal+ workflow pipeline with three execution modes: audit (citation audit), velocity (accelerated evidence sweep), and growth (autonomous entity-authority operations). It is not a separate billing tier — access requires Signal or higher. The pipeline includes four agent roles: Scout (discovery), Architect (forensic drafting), Publisher (approved distribution), and Auditor (citation-hit verification).',
+        tags: ['agent crew', 'pipeline', 'mission control', 'entity authority', 'signal'],
       },
       {
         q: 'How does human approval work before publishing?',
@@ -199,13 +194,8 @@ const CATEGORIES: HelpCategory[] = [
         tags: ['drift', 'hallucination', 'evidence', 'ledger', 'auditor'],
       },
       {
-        q: 'How is the $1k-$4k pricing justified operationally?',
-        a: 'The Growth tier replaces repeated manual work across discovery research, technical drafting, quality control, and post-publication verification. Value is measured by verified citation velocity and resolved entity gaps, not vanity traffic metrics.',
-        tags: ['pricing', 'roi', 'citation velocity', 'entity gaps'],
-      },
-      {
         q: 'How does competitor tracking work?',
-        a: 'Add up to 1 (Alignment), 10 (Signal), or 5 (Score Fix) competitor URLs. Compare AI visibility scores side-by-side. See where competitors outperform you and what to prioritize.',
+        a: 'Add up to 1 (Alignment), 10 (Signal), or 10 (Score Fix) competitor URLs. Compare AI visibility scores side-by-side. See where competitors outperform you and what to prioritize.',
         tags: ['competitor', 'compare', 'tracking'],
       },
       {
@@ -215,7 +205,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is citation testing?',
-        a: 'Signal and Score Fix feature. Generates realistic search queries, then tests them across ChatGPT, Perplexity, Claude, and Google AI to see if your brand is mentioned in the responses.',
+        a: 'Available on Starter and higher. Generates realistic search queries, then tests them across ChatGPT, Perplexity, Claude, and Google AI to see if your brand is mentioned in the responses.',
         tags: ['citation', 'test', 'signal', 'scorefix', 'chatgpt', 'perplexity'],
       },
       {
@@ -275,7 +265,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What are hard-blocker caps?',
-        a: 'If critical evidence is missing, the pipeline caps your overall score regardless of other signals. Missing robots.txt caps at 30, blocked AI crawlers at 35, no title tag at 40, no organization schema or JSON-LD at 50. These caps reflect the reality that AI engines cannot cite what they cannot access or identify.',
+        a: 'If critical evidence is missing, the pipeline caps your overall score regardless of other signals. Blocked AI crawlers (GPTBot/ClaudeBot/PerplexityBot) cap at 60, no title tag caps at 70, missing robots.txt caps at 80, missing Organization schema caps at 75, missing JSON-LD caps at 75. These caps reflect the reality that AI engines cannot cite what they cannot access or identify. Multiple hard blockers stack — the lowest applicable cap wins.',
         tags: ['hard-blocker', 'cap', 'robots', 'schema', 'title', 'ceiling'],
       },
       {
@@ -294,7 +284,7 @@ const CATEGORIES: HelpCategory[] = [
     articles: [
       {
         q: 'What are the tiers?',
-        a: 'Observer, Starter, Alignment, Signal, and Score Fix tiers are available. Plan limits and pricing are live-configured and always shown on the Pricing page. Starter, Alignment, Signal, and Score Fix are subscription tiers.',
+        a: 'Observer (free), Starter, Alignment, Signal, Agency, and Score Fix tiers are available. Plan limits and pricing are live-configured and always shown on the Pricing page. Starter, Alignment, Signal, Agency, and Score Fix are subscription tiers.',
         tags: ['pricing', 'tiers', 'plans', 'cost'],
       },
       {

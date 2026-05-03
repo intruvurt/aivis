@@ -91,4 +91,9 @@ export const TIER_BRAND_PALETTE = {
     border: 'border-amber-300/45',
     glow: 'shadow-amber-500/30',
   },
+  agency: {
+    gradient: 'from-violet-400 via-purple-400 to-indigo-400',
+    border: 'border-violet-300/45',
+    glow: 'shadow-violet-500/30',
+  },
 } as const;

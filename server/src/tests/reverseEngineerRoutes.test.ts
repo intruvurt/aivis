@@ -162,8 +162,8 @@ describe('Reverse Engineer (Prompt Intelligence) Routes', () => {
         .post('/api/reverse-engineer/decompile')
         .send({ answer: 'A long enough test answer for decompilation analysis here.' });
 
-      expect(res.status).toBe(500);
-      expect(res.body.error).toBe('Analysis failed');
+      expect(res.status).toBe(503);
+      expect(res.body.code).toBe('AI_PROVIDER_UNAVAILABLE');
     });
   });
 

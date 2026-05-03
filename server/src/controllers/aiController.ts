@@ -3,6 +3,7 @@ import { Audit } from "../models/Audit.js";
 import type { Request, Response } from "express";
 import { analyzeWithFailover } from "../config/aiProviders.js";
 import { normalizeEvidenceArray } from "../utils/evidence.js";
+import { sendAiError } from "../utils/aiErrorResponse.js";
 
 export const analyzeWebsite = async (req: Request, res: Response) => {
   try {
@@ -123,10 +124,12 @@ Format your response as JSON with this structure:
       await audit.save();
     }
 
-    res.status(500).json({
-      success: false,
-      error: 'Analysis failed. Please try again.',
-      statusCode: 500
-    });
+    return sendAiError(
+      res,
+      error,
+      'Analysis failed. Please try again.',
+      'AI_ANALYZE_FAILED',
+      { success: false, statusCode: 500 }
+    );
   }
 };

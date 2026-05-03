@@ -757,6 +757,7 @@ export default function App() {
             <Route path="/ai-visibility-engineering/:slug" element={<EvidencePageTemplate />} />
 
             <Route path="/badge" element={<BadgeEmbedPage />} />
+            <Route path="/ai-site-crawl" element={<AiSiteCrawlPage />} />
             <Route path="/login" element={<Navigate to="/auth?mode=signin" replace />} />
             <Route path="/register" element={<Navigate to="/auth?mode=signup" replace />} />
           </Route>
@@ -856,7 +857,7 @@ export default function App() {
           <Route path="/answer-presence" element={<Navigate to="/app/answer-presence" replace />} />
           <Route path="/brand-integrity" element={<Navigate to="/app/brand-integrity" replace />} />
           <Route path="/score-fix" element={<Navigate to="/app/score-fix" replace />} />
-          <Route path="/site-crawl" element={<Navigate to="/app/site-crawl" replace />} />
+          <Route path="/site-crawl" element={<Navigate to="/ai-site-crawl" replace />} />
           <Route path="/pipeline" element={<Navigate to="/app/pipeline" replace />} />
           <Route
             path="/forensic-workbench"

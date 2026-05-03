@@ -227,7 +227,6 @@ export interface SiteCrawlSummary {
 }
 
 // ── AI Visibility Site Crawl (/api/analyze/site-crawl) ──────────────────────
-
 export interface AiCrawlPage {
   url: string;
   depth: number;
@@ -238,6 +237,8 @@ export interface AiCrawlPage {
   links_discovered: number;
   scrape_method?: string;
   visibility_score: number;
+  rule_score?: number;
+  top_failing_rules?: string[];
   nist_rmf_profile: Record<string, unknown> | null;
   nist_profile_source: 'audit_cache' | 'none';
   issues: string[];
@@ -288,6 +289,64 @@ export function startAiSiteCrawl(payload: {
   return apiFetch<{ success: boolean; data: AiSiteCrawlResult }>('/api/analyze/site-crawl', {
     method: 'POST',
     body: JSON.stringify(payload),
+  });
+}
+
+export interface SiteCrawlJobStartResponse {
+  success: boolean;
+  status: string;
+  job_id: string;
+  root_url: string;
+  input_source: string;
+  page_cap: number;
+  concurrency: number;
+  message: string;
+}
+
+export interface SiteCrawlJobProgress {
+  job_id: string;
+  total: number;
+  completed: number;
+  failed: number;
+  skipped: number;
+  running: number;
+  pending: number;
+  percent: number;
+  eta_seconds: number | null;
+  avg_score: number | null;
+  lowest_scoring: Array<{ url: string; score: number }>;
+  top_issues: Array<{ rule: string; count: number }>;
+}
+
+export function startSiteCrawlJob(payload: {
+  rootUrl: string;
+  inputSource?: 'sitemap' | 'deep_discovery' | 'csv' | 'json' | 'txt';
+  pageCap?: number;
+  options?: Record<string, unknown>;
+  urls?: string[];
+}) {
+  return apiFetch<SiteCrawlJobStartResponse>('/api/site-crawl/start', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getSiteCrawlJobProgress(jobId: string) {
+  return apiFetch<SiteCrawlJobProgress>(`/api/site-crawl/${encodeURIComponent(jobId)}/progress`, {
+    method: 'GET',
+  });
+}
+
+export function getSiteCrawlJobReport(jobId: string) {
+  return apiFetch<{ success: boolean; report: Record<string, unknown> | null }>(
+    `/api/site-crawl/${encodeURIComponent(jobId)}/report`,
+    { method: 'GET' }
+  );
+}
+
+export function cancelSiteCrawlJob(jobId: string) {
+  return apiFetch<{ success: boolean }>(`/api/site-crawl/${encodeURIComponent(jobId)}/cancel`, {
+    method: 'POST',
   });
 }
 

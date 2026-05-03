@@ -3,6 +3,7 @@ import { PROMPT_SCHEMAS, PROMPT_STAGES } from "../constants/promptTemplates.js";
 import { AnalysisAuditLogModel } from "../models/AnalysisAuditLog.js";
 import { EvidenceModel } from "../models/Evidence.js";
 import type { Request, Response } from "express";
+import { sendAiError } from "../utils/aiErrorResponse.js";
 
 export async function runAnalysisPipeline(req: Request, res: Response) {
   const { extractedFacts, evidenceSummaries } = req.body;
@@ -163,10 +164,12 @@ export async function runAnalysisPipeline(req: Request, res: Response) {
       // createdAt: new Date() // removed, not in type
     });
     
-    res.status(500).json({ 
-      success: false,
-      error: 'Analysis failed. Please try again.',
-      statusCode: 500
-    });
+    return sendAiError(
+      res,
+      error,
+      'Analysis failed. Please try again.',
+      'AI_ORCHESTRATOR_FAILED',
+      { success: false, statusCode: 500 }
+    );
   }
 }

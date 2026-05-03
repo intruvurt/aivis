@@ -144,7 +144,7 @@ describe('POST /api/content/generate-fix', () => {
     expect(res.body.explanation).toContain('AI visibility');
   });
 
-  it('returns 500 when AI provider call fails', async () => {
+  it('returns explicit upstream provider failure contract when AI call fails', async () => {
     mockCallAIProvider.mockRejectedValue(new Error('provider down'));
 
     const app = makeApp();
@@ -153,8 +153,9 @@ describe('POST /api/content/generate-fix', () => {
       .post('/api/content/generate-fix')
       .send({ action: { title: 'Fix something' } });
 
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(502);
     expect(res.body.success).toBe(false);
+    expect(res.body.code).toBe('AI_PROVIDER_FAILURE');
   });
 
   it('allows signal and scorefix tiers', async () => {

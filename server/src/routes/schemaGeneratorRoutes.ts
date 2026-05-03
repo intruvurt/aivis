@@ -6,6 +6,7 @@ import { meetsMinimumTier } from '../../../shared/types.js';
 import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import { callAIProvider, PROVIDERS } from '../services/aiProviders.js';
 import { sanitizePromptInput as sanitizeInput } from '../utils/sanitize.js';
+import { sendAiError } from '../utils/aiErrorResponse.js';
 
 const router = express.Router();
 
@@ -71,56 +72,61 @@ router.use((req: Request, res: Response, next) => {
  *   { schemas: { organization, webPage, article?, faqPage? } }
  */
 router.post('/generate', async (req: Request, res: Response) => {
-  const { url, pageTitle, description, topics, recommendations } = req.body as {
-    url?: string;
-    pageTitle?: string;
-    description?: string;
-    topics?: string[];
-    recommendations?: string[];
-  };
-
-  if (!url || typeof url !== 'string') {
-    return res.status(400).json({ success: false, error: 'url is required' });
-  }
-
-  const apiKey = getApiKey();
-  if (!apiKey) {
-    return res.status(500).json({ success: false, error: 'AI provider key not configured' });
-  }
-
-  // Build base schemas deterministically - no AI needed
-  let hostname = '';
   try {
-    hostname = new URL(url).hostname;
-  } catch {
-    hostname = url;
-  }
+    const { url, pageTitle, description, topics, recommendations } = req.body as {
+      url?: string;
+      pageTitle?: string;
+      description?: string;
+      topics?: string[];
+      recommendations?: string[];
+    };
 
-  const organizationSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: pageTitle || hostname,
-    url: url,
-    ...(description ? { description } : {}),
-  };
+    if (!url || typeof url !== 'string') {
+      return res.status(400).json({ success: false, error: 'url is required' });
+    }
 
-  const webPageSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: pageTitle || hostname,
-    url: url,
-    ...(description ? { description } : {}),
-    ...(topics && topics.length > 0
-      ? { keywords: topics.slice(0, 10).join(', ') }
-      : {}),
-  };
+    const apiKey = getApiKey();
+    if (!apiKey) {
+      return res.status(503).json({
+        success: false,
+        error: 'AI provider unavailable: key not configured',
+        code: 'AI_PROVIDER_UNAVAILABLE',
+      });
+    }
 
-  // AI-generated FAQPage from audit recommendations
-  let faqPageSchema: object | null = null;
+    // Build base schemas deterministically - no AI needed
+    let hostname = '';
+    try {
+      hostname = new URL(url).hostname;
+    } catch {
+      hostname = url;
+    }
 
-  if (recommendations && recommendations.length >= 2) {
-    const topRecs = recommendations.slice(0, 6);
-    const prompt = `You are a JSON-LD schema specialist. Given these website improvement recommendations, generate a FAQPage schema.
+    const organizationSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: pageTitle || hostname,
+      url: url,
+      ...(description ? { description } : {}),
+    };
+
+    const webPageSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: pageTitle || hostname,
+      url: url,
+      ...(description ? { description } : {}),
+      ...(topics && topics.length > 0
+        ? { keywords: topics.slice(0, 10).join(', ') }
+        : {}),
+    };
+
+    // AI-generated FAQPage from audit recommendations
+    let faqPageSchema: object | null = null;
+
+    if (recommendations && recommendations.length >= 2) {
+      const topRecs = recommendations.slice(0, 6);
+      const prompt = `You are a JSON-LD schema specialist. Given these website improvement recommendations, generate a FAQPage schema.
 
 Page URL: ${sanitizeInput(url, 200)}
 Recommendations:
@@ -148,39 +154,45 @@ Rules:
 - Answers must be 1-2 sentences, factual, and based on the recommendation text
 - Return ONLY valid JSON, no markdown, no extra commentary`;
 
-    try {
-      const rawFaq = await withDeadline(
-        callAIProvider({
-          provider: PROVIDERS[0].provider,
-          model: PROVIDERS[0].model,
-          prompt,
-          apiKey,
-          opts: { max_tokens: 1200 },
-        }),
-        'FAQ Schema generation',
-      );
-      faqPageSchema = parseJsonResponse<object>(rawFaq);
-    } catch (err: any) {
-      // FAQ generation is best-effort - don't fail the whole request
-      console.warn('[SchemaGenerator] FAQ generation failed (non-fatal):', err?.message);
+      try {
+        const rawFaq = await withDeadline(
+          callAIProvider({
+            provider: PROVIDERS[0].provider,
+            model: PROVIDERS[0].model,
+            prompt,
+            apiKey,
+            opts: { max_tokens: 1200 },
+          }),
+          'FAQ Schema generation',
+        );
+        faqPageSchema = parseJsonResponse<object>(rawFaq);
+      } catch (err: any) {
+        // FAQ generation is best-effort - don't fail the whole request
+        console.warn('[SchemaGenerator] FAQ generation failed (non-fatal):', err?.message);
+      }
     }
+
+    const schemas: Record<string, object> = {
+      organization: organizationSchema,
+      webPage: webPageSchema,
+    };
+
+    if (faqPageSchema) {
+      schemas.faqPage = faqPageSchema;
+    }
+
+    return res.json({
+      success: true,
+      schemas,
+      generatedAt: new Date().toISOString(),
+      sourceUrl: url,
+    });
+  } catch (err: any) {
+    console.error('[SchemaGenerator] generate error:', err?.message);
+    return sendAiError(res, err, 'Schema generation failed. Please try again.', 'SCHEMA_GENERATION_FAILED', {
+      success: false,
+    });
   }
-
-  const schemas: Record<string, object> = {
-    organization: organizationSchema,
-    webPage: webPageSchema,
-  };
-
-  if (faqPageSchema) {
-    schemas.faqPage = faqPageSchema;
-  }
-
-  return res.json({
-    success: true,
-    schemas,
-    generatedAt: new Date().toISOString(),
-    sourceUrl: url,
-  });
 });
 
 export default router;

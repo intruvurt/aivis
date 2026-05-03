@@ -23,6 +23,7 @@ import { textMentionsBrand } from '../services/searchDisambiguation.js';
 import { getFingerprint } from '../services/entityFingerprint.js';
 import { isUrlscanAvailable, scanAndEnrich } from '../services/urlscanService.js';
 import { ensureDefaultWorkspaceForUser } from '../services/tenantService.js';
+import { sendAiError } from '../utils/aiErrorResponse.js';
 
 type CompetitorSuggestion = {
   nickname: string;
@@ -1086,7 +1087,7 @@ export async function generateCompetitorFixes(req: Request, res: Response) {
     });
   } catch (err: any) {
     console.error('[Competitors] Generate fix error:', err);
-    return res.status(500).json({ error: 'Failed to generate fixes' });
+    return sendAiError(res, err, 'Failed to generate fixes', 'COMPETITOR_FIX_GENERATION_FAILED');
   }
 }
 

@@ -407,7 +407,10 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
       // ignore backoff set failures
     }
 
-    throw new Error(`AI provider failed for model ${args.model}`);
+    const compact = String(errorMsg || '')
+      .replace(/\s+/g, ' ')
+      .slice(0, 240);
+    throw new Error(`AI provider failed for model ${args.model}: ${compact}`);
   }
 }
 

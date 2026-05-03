@@ -340,10 +340,7 @@ export default function App() {
 
           {/* ═══ Public Marketing Shell ═══ */}
           <Route element={<PublicLayout />}>
-            <Route
-              path="/"
-              element={isAuthenticated ? <Navigate to="/app" replace /> : <Landing />}
-            />
+            <Route path="/" element={<Landing />} />
             <Route path="/landing" element={<Landing />} />
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/auth" element={<AuthRouteGate />} />
@@ -838,8 +835,13 @@ export default function App() {
           <Route path="/audit/:id" element={<LegacyAuditRedirect />} />
 
           {/* ═══ Legacy redirects: old paths → /app/* ═══ */}
-          <Route path="/analyze" element={<Navigate to="/app/scan" replace />} />
-          <Route path="/dashboard" element={<Navigate to="/app/scan" replace />} />
+          <Route path="/analyze" element={<Navigate to="/" replace />} />
+          <Route
+            path="/dashboard"
+            element={
+              isAuthenticated ? <Navigate to="/app/scan" replace /> : <Navigate to="/auth?mode=signin" replace />
+            }
+          />
           <Route path="/analytics" element={<Navigate to="/app/analytics" replace />} />
           <Route path="/evidence" element={<Navigate to="/app/evidence" replace />} />
           <Route path="/keywords" element={<Navigate to="/app/keywords" replace />} />

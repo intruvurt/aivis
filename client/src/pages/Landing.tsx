@@ -2417,6 +2417,8 @@ const Landing = () => {
               billingCycle={billingCycle}
               onBillingCycleChange={setBillingCycle}
               onPayment={handlePayment}
+              isAuthenticated={isAuthenticated}
+              onSignInToUnlock={() => navigate('/auth?mode=signup&redirect=/app/scan')}
               onRescan={() => {
                 setLandingPhase('idle');
                 setPreviewResult(null);
@@ -2595,6 +2597,8 @@ interface MismatchConversionEngineProps {
   billingCycle: 'monthly' | 'annual';
   onBillingCycleChange: (c: 'monthly' | 'annual') => void;
   onPayment: (tier: string) => void;
+  isAuthenticated: boolean;
+  onSignInToUnlock: () => void;
   onRescan: () => void;
 }
 
@@ -2605,6 +2609,8 @@ function MismatchConversionEngine({
   billingCycle,
   onBillingCycleChange,
   onPayment,
+  isAuthenticated,
+  onSignInToUnlock,
   onRescan,
 }: MismatchConversionEngineProps) {
   const [lockedDepthVisible, setLockedDepthVisible] = useState(false);
@@ -2617,6 +2623,21 @@ function MismatchConversionEngine({
 
   return (
     <>
+      {!isAuthenticated && (
+        <section className="py-5 bg-black border-t border-[color:var(--border)]">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+            <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <p className="text-sm text-emerald-100">
+                First scan complete. Create your free Observer account to save this result and unlock
+                additional monthly scans.
+              </p>
+              <button className="dt-btn-primary" onClick={onSignInToUnlock}>
+                Unlock full audit
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
       {/* ── 1. Ledger snapshot bar ── */}
       <section className="py-6 bg-[linear-gradient(180deg,#0b100d_0%,#080c0a_100%)] border-t border-[color:var(--border)]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">

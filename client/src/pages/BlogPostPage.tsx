@@ -4,7 +4,12 @@ import { ArrowLeft, Award, Clock, ExternalLink, Folder, Tag } from 'lucide-react
 import { usePageMeta } from '../hooks/usePageMeta';
 import ConversionCTA from '../components/ConversionCTA';
 import { getBlogBySlug, getRelatedPosts } from '../content/blogs';
-import { buildArticleSchema, buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
+import {
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildWebPageSchema,
+} from '../lib/seoSchema';
 
 /** Parse markdown links [text](url) and bold **text** into React elements */
 function renderInlineMarkdown(text: string): React.ReactNode {
@@ -52,6 +57,197 @@ function renderInlineMarkdown(text: string): React.ReactNode {
   }
 
   return elements.length <= 1 ? (elements[0] ?? text) : <>{elements}</>;
+}
+
+/** Full content block renderer — supports ## H2, ### H3, :::summary, tables, ordered/unordered lists */
+function renderContentBlocks(raw: string): React.ReactNode[] {
+  const blocks = raw
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+
+  return blocks.map((block, index) => {
+    // ## H2 heading
+    if (block.startsWith('## ')) {
+      return (
+        <h2
+          key={index}
+          className="mt-8 mb-3 text-2xl font-bold text-white border-b border-white/10 pb-2"
+        >
+          {renderInlineMarkdown(block.slice(3).trim())}
+        </h2>
+      );
+    }
+
+    // # H1 — render as H2 in article context (generated posts use single #)
+    if (block.startsWith('# ') && !block.startsWith('## ')) {
+      return (
+        <h2
+          key={index}
+          className="mt-8 mb-3 text-2xl font-bold text-white border-b border-white/10 pb-2"
+        >
+          {renderInlineMarkdown(block.slice(2).trim())}
+        </h2>
+      );
+    }
+
+    // ### H3 heading
+    if (block.startsWith('### ')) {
+      return (
+        <h3 key={index} className="mt-6 mb-2 text-xl font-semibold text-orange-200">
+          {renderInlineMarkdown(block.slice(4).trim())}
+        </h3>
+      );
+    }
+
+    // :::summary ... ::: — Quick Summary box
+    if (block.startsWith(':::summary')) {
+      const inner = block.replace(/^:::summary\s*\n?/, '').replace(/\s*:::$/, '');
+      const items = inner
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => l.startsWith('- '))
+        .map((l) => l.slice(2));
+      return (
+        <div key={index} className="my-6 rounded-2xl border border-cyan-400/25 bg-cyan-950/25 p-5">
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-400/80">
+            Quick Summary
+          </p>
+          <ul className="space-y-2">
+            {items.map((item, j) => (
+              <li key={j} className="flex items-start gap-2 text-sm text-cyan-100/85">
+                <span className="mt-0.5 flex-shrink-0 text-cyan-400">▸</span>
+                <span>{renderInlineMarkdown(item)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+
+    // Markdown table: pipe chars with a |---| separator row
+    if (block.includes('|') && /\|[-: ]+\|/.test(block)) {
+      const tableLines = block
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => l.startsWith('|') && l.endsWith('|'));
+      if (tableLines.length >= 3) {
+        const headers = tableLines[0]
+          .split('|')
+          .map((c) => c.trim())
+          .filter(Boolean);
+        const bodyRows = tableLines.slice(2).map((row) =>
+          row
+            .split('|')
+            .map((c) => c.trim())
+            .filter(Boolean)
+        );
+        return (
+          <div key={index} className="my-5 overflow-x-auto rounded-xl border border-white/10">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-white/[0.06]">
+                  {headers.map((h, j) => (
+                    <th key={j} className="px-4 py-3 text-left font-semibold text-white/90">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {bodyRows.map((row, j) => (
+                  <tr key={j} className={j % 2 === 0 ? '' : 'bg-white/[0.02]'}>
+                    {row.map((cell, k) => (
+                      <td
+                        key={k}
+                        className="px-4 py-2.5 text-white/72 border-t border-white/[0.06]"
+                      >
+                        {renderInlineMarkdown(cell)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      }
+    }
+
+    // Ordered list: multiple lines starting with digit.
+    const orderedLines = block
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => /^\d+\.\s/.test(l));
+    if (orderedLines.length > 1) {
+      return (
+        <ol
+          key={index}
+          className="my-4 list-decimal space-y-2 pl-5 text-white/75 marker:text-orange-400"
+        >
+          {orderedLines.map((item, j) => (
+            <li key={j}>{renderInlineMarkdown(item.replace(/^\d+\.\s+/, ''))}</li>
+          ))}
+        </ol>
+      );
+    }
+
+    // Divider
+    if (/^---$/.test(block)) {
+      return <hr key={index} className="my-6 border-white/10" />;
+    }
+
+    // Blockquote
+    if (block.startsWith('> ') || (/^["\u201c].+["\u201d]$/.test(block) && block.length < 260)) {
+      return (
+        <blockquote
+          key={index}
+          className="rounded-r-2xl border-l-4 border-orange-400/60 bg-orange-950/18 px-4 py-3 italic text-white/85"
+        >
+          {renderInlineMarkdown(block.replace(/^>\s*/, ''))}
+        </blockquote>
+      );
+    }
+
+    // Unordered list
+    if (block.includes('\n- ') || block.startsWith('- ')) {
+      const items = block
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.startsWith('- '))
+        .map((line) => line.replace(/^-\s+/, ''));
+      if (items.length > 0) {
+        return (
+          <ul key={index} className="list-disc space-y-2 pl-5 text-white/75 marker:text-orange-400">
+            {items.map((item) => (
+              <li key={item}>{renderInlineMarkdown(item)}</li>
+            ))}
+          </ul>
+        );
+      }
+    }
+
+    // Legacy short heading detection (single-line, title-cased or numbered label)
+    const isSingleLine = !block.includes('\n');
+    const isLegacyHeading =
+      isSingleLine &&
+      (/^\d+\./.test(block) ||
+        (/^[A-Z][^\n]{0,100}$/.test(block) && block.split(' ').length <= 14));
+    if (isLegacyHeading) {
+      return (
+        <h3 key={index} className="pt-2 text-xl font-semibold text-white">
+          {renderInlineMarkdown(block)}
+        </h3>
+      );
+    }
+
+    // Paragraph
+    return (
+      <p key={index} className="text-white/75">
+        {renderInlineMarkdown(block)}
+      </p>
+    );
+  });
 }
 
 const categoryLabels: Record<string, string> = {
@@ -123,6 +319,7 @@ export default function BlogPostPage() {
         { name: 'Blogs', path: '/blogs' },
         { name: entry.title, path: entry.path },
       ]),
+      ...(entry.faqItems?.length ? [buildFaqSchema(entry.faqItems, { path: entry.path })] : []),
     ],
   });
 
@@ -256,6 +453,58 @@ export default function BlogPostPage() {
               ) : null}
             </div>
           )}
+
+          {entry.faqItems?.length ? (
+            <section className="mb-7" itemScope itemType="https://schema.org/FAQPage">
+              <h2 className="mb-4 text-lg font-semibold text-white">Frequently Asked Questions</h2>
+              <div className="space-y-4">
+                {entry.faqItems.map((faq, i) => (
+                  <div
+                    key={i}
+                    className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
+                    itemScope
+                    itemProp="mainEntity"
+                    itemType="https://schema.org/Question"
+                  >
+                    <h3 itemProp="name" className="mb-2 font-semibold text-white/90">
+                      {faq.question}
+                    </h3>
+                    <div itemScope itemProp="acceptedAnswer" itemType="https://schema.org/Answer">
+                      <p itemProp="text" className="text-sm leading-relaxed text-white/68">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {entry.faqItems?.length ? (
+            <section className="mb-7" itemScope itemType="https://schema.org/FAQPage">
+              <h2 className="mb-4 text-lg font-semibold text-white">Frequently Asked Questions</h2>
+              <div className="space-y-4">
+                {entry.faqItems.map((faq, i) => (
+                  <div
+                    key={i}
+                    className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
+                    itemScope
+                    itemProp="mainEntity"
+                    itemType="https://schema.org/Question"
+                  >
+                    <h3 itemProp="name" className="mb-2 font-semibold text-white/90">
+                      {faq.question}
+                    </h3>
+                    <div itemScope itemProp="acceptedAnswer" itemType="https://schema.org/Answer">
+                      <p itemProp="text" className="text-sm leading-relaxed text-white/68">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           <div className="mb-7 rounded-3xl border border-orange-900/40 bg-orange-950/18 p-5">
             <div className="flex items-start gap-4">

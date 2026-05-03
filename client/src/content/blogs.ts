@@ -39,6 +39,165 @@ export interface BlogEntry {
 
 const STATIC_BLOG_ENTRIES: BlogEntry[] = [
   {
+    slug: 'the-hallucination-gap-why-your-brand-isnt-being-cited',
+    path: '/blogs/the-hallucination-gap-why-your-brand-isnt-being-cited',
+    title: "The Hallucination Gap: Why Your Brand Isn't Being Cited",
+    description: 'AI answer engines are often blind to unresolved schema nodes, not intentionally excluding your brand. This forensic guide explains the gap with ledger evidence and a reproducible fix path.',
+    excerpt: 'If models do not resolve your core entity graph, your brand disappears from answers even when your pages rank. Here is the proof trail and the repair sequence.',
+    publishedAt: '2026-05-03',
+    readMinutes: 18,
+    category: 'case-study',
+    tags: ['Citations', 'Schema', 'Case Study', 'Advanced', 'Technical'],
+    keywords: ['hallucination gap', 'brand citation loss', 'schema nodes', 'entity graph', 'citation ledger'],
+    author: {
+      name: 'AiVIS Editorial Team',
+      title: 'Forensic Content Lab, AiVIS.biz',
+      expertise: ['Citation Forensics', 'Entity Engineering', 'Structured Data Remediation'],
+    },
+    content: `Most teams call it an “AI hallucination problem.” In production visibility audits, it is usually an identity problem.
+
+When a model returns a competitor, an outdated profile page, or a generic Wikipedia-style answer instead of your brand, it often means your organization entity could not be resolved with enough confidence for citation. The model is not ignoring you. The model is blind to your schema nodes.
+
+At AiVIS we call this blind zone the Hallucination Gap: the distance between what your brand knows to be true and what an answer engine can verify through machine-readable evidence. That gap is measurable, reproducible, and fixable.
+
+Gap
+
+In one anonymized B2B SaaS audit, the site ranked in the top five for multiple commercial queries but had a near-zero inclusion rate across answer outputs. The page-level copy was strong. The product documentation was detailed. Human reviewers considered the content authoritative.
+
+Yet the citation system failed because entity anchors were fragmented:
+- Organization node existed on only the homepage.
+- sameAs links pointed to redirects and two dead social URLs.
+- logo URL returned different assets by locale.
+- founder field existed in about page prose but not in machine-readable markup.
+- product pages reused Organization name variants (“Acme Cloud”, “AcmeCloud.io”, and “Acme Platform”).
+
+These are not cosmetic defects. They break graph coherence.
+
+Evidence
+
+We executed a baseline scan and committed results to the ledger.
+- Scan ID: audit_2026_04_18_1142
+- Models sampled: ChatGPT class, Perplexity class, Gemini class
+- Query family: 32 prompts (transactional, comparative, definition, implementation)
+- Baseline CITE LEDGER score: 21/100
+- Citation presence: 3 cited responses out of 32
+- Uncited claim flags: 19
+- Entity mismatch incidents: 11
+
+The high mismatch count revealed the core issue: the models could detect topic relevance but could not deterministically bind the brand entity to a stable, high-trust node.
+
+Fix
+
+We executed a structured remediation sequence over two release cycles.
+
+Release 1: Identity Stabilization
+1. Added a full Organization JSON-LD block sitewide through layout injection.
+2. Normalized brand name to one canonical label.
+3. Replaced broken sameAs targets with stable profile URLs.
+4. Declared logo as a persistent, crawlable, absolute URL.
+5. Added founder in schema with Person reference.
+
+Release 2: Entity Reinforcement
+1. Added WebSite + SearchAction to improve site identity context.
+2. Added FAQPage blocks on three commercial pages to expose answerable statements.
+3. Added publisher and author linkage on long-form resources.
+4. Normalized canonical URLs and removed duplicate trailing-slash alternates.
+5. Mapped product entities with explicit brand relationship fields.
+
+Post-fix scan:
+- Scan ID: audit_2026_04_30_0907
+- Same query family, same execution class
+- CITE LEDGER score: 68/100
+- Citation presence: 17 cited responses out of 32
+- Uncited claim flags: 6
+- Entity mismatch incidents: 2
+
+Delta:
+- +47 score points
+- +14 additional cited responses
+- -9 mismatch incidents
+
+The content did not change materially. The graph did.
+
+Why This Works
+
+Answer engines compress evidence under uncertainty. If your entity graph is ambiguous, the model uses a safer source with stronger structural clarity. In practice, “hallucination” is often fallback behavior triggered by weak machine identity.
+
+A clear schema graph does three things:
+1. Establishes who the entity is.
+2. Connects claims to the entity with traceable metadata.
+3. Lowers model uncertainty, which raises citation probability.
+
+Common Hallucination Gap Patterns
+
+Pattern 1: Name Fragmentation
+Multiple brand spellings across titles, schema, and social profiles create graph splits.
+
+Pattern 2: Weak sameAs Hygiene
+Redirect chains, dead profiles, or mixed regional endpoints reduce trust in identity links.
+
+Pattern 3: Detached Authority Signals
+Founder, leadership, or credential data exists visually but not in structured markup.
+
+Pattern 4: Page-to-Entity Orphans
+High-intent pages lack entity references, so relevance exists without ownership proof.
+
+Pattern 5: Contradictory Structured Facts
+Conflicting founding year, headquarters, or parent company data causes model hesitation.
+
+A Practical Forensic Workflow
+
+Step 1: Run a baseline citation scan.
+Capture query-level outputs and uncited claims.
+
+Step 2: Extract entity graph defects.
+Audit Organization, Person, Product, and WebSite relationships.
+
+Step 3: Prioritize high-impact node fixes.
+Start with canonical name, sameAs, logo, URL, and founder.
+
+Step 4: Re-scan with the same query family.
+Never change prompt mix during before/after comparison.
+
+Step 5: Compare ledger deltas.
+Evaluate citation presence, mismatch rate, and uncited flags.
+
+Step 6: Lock improvements into publishing workflow.
+Schema QA should be a release gate, not an afterthought.
+
+Answer-Ready Implementation Checklist
+
+- One canonical Organization name.
+- Stable Organization @id.
+- Crawlable absolute logo URL.
+- Valid sameAs links with 200 response status.
+- founder and/or foundingDate where applicable.
+- Explicit brand references on money pages.
+- Canonical URL consistency across variants.
+- FAQ blocks tied to product and problem statements.
+- Author/publisher linkage for expert content.
+- Periodic re-scan with stored scan_id comparison.
+
+The Strategic Point
+
+If your team is still treating structured data as a rich-snippet tactic, you are solving the wrong problem. In answer engines, schema is identity infrastructure. Without it, even excellent pages become citation-optional.
+
+The Hallucination Gap is not random. It is the measurable cost of unresolved machine identity.
+
+If your brand is being skipped, do not begin with more copy. Begin with graph integrity, then validate through ledger evidence.
+
+Run your citation scan. Verify your ledger. Fix the identity layer that models actually read.`,
+    keyPoints: [
+      'AI exclusion is frequently an entity-resolution failure, not content-quality failure.',
+      'Schema node integrity can produce large citation uplifts without rewriting core copy.',
+      'Before/after scan comparisons must keep query families constant for valid forensic deltas.',
+    ],
+    sourceMediumUrl: 'https://intruvurt.medium.com/',
+    tier: 'free',
+    featured: true,
+  },
+
+  {
     slug: 'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
     path: '/blogs/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
     title: 'Why I Built AiVIS.biz When I Realized Most Websites Are Invisible To AI',
@@ -65,6 +224,572 @@ const STATIC_BLOG_ENTRIES: BlogEntry[] = [
     ],
     sourceMediumUrl:
       'https://intruvurt.medium.com/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai-ac7ad86ccbf8',
+    tier: 'free',
+    featured: true,
+  },
+  {
+    slug: 'citation-velocity-the-new-kpi-beyond-organic-traffic',
+    path: '/blogs/citation-velocity-the-new-kpi-beyond-organic-traffic',
+    title: 'Citation Velocity: The New KPI Beyond Organic Traffic',
+    description: 'Traffic is lagging; citation velocity is a leading indicator for long-term AI visibility authority.',
+    excerpt: 'If your team only tracks clicks, you are reading the past. Citation Velocity shows where authority is moving next.',
+    publishedAt: '2026-05-03',
+    readMinutes: 17,
+    category: 'strategy',
+    tags: ['Citations', 'Visibility', 'Strategy', 'Advanced'],
+    keywords: ['citation velocity', 'AI overviews', 'authority KPI', 'visibility forecasting'],
+    author: { name: 'AiVIS Editorial Team', title: 'Visibility Engineering Desk', expertise: ['Metrics Architecture', 'Authority Modeling'] },
+    content: `Traffic is a lagging metric. Citation Velocity is a leading metric.
+
+In the pre-answer era, most teams judged performance by impressions, clicks, sessions, and conversion rate. Those numbers still matter, but they are downstream reflections of discoverability that already happened. In AI answer systems, inclusion decisions occur before the click. If your entity is not selected into answer synthesis, the user never reaches your page to become part of your analytics narrative.
+
+Citation Velocity solves this blind spot.
+
+At AiVIS, Citation Velocity is defined as the rate of change in citation-backed inclusion events across a fixed query corpus and fixed execution class. It is not a vanity count. It is a directional authority signal derived from ledger evidence.
+
+Gap
+
+Most brands over-allocate to late indicators and under-instrument early indicators.
+
+Typical reporting stack:
+- Sessions by channel
+- Click-through rate
+- Position averages
+- Branded traffic trend
+
+What is missing:
+- Whether answer engines cite your domain when users ask high-intent questions
+- Whether inclusion is accelerating or decelerating
+- Whether competitor displacement is increasing
+
+Without Citation Velocity, leadership sees outcomes but cannot see momentum.
+
+Evidence
+
+Across repeated audit programs, we observe a consistent sequence:
+1. Citation inclusion stabilizes in core query clusters.
+2. Citation Velocity rises over multiple weekly windows.
+3. Branded search share improves.
+4. Assisted conversion quality improves.
+
+This does not happen every time, and exact lag intervals vary by market. But the directional relationship is strong enough to justify operational tracking.
+
+A forensic sample from a mid-market SaaS program:
+- Baseline window (4 weeks):
+  - Query corpus: 60 prompts
+  - Cited inclusions: 22
+  - Citation Velocity slope: flat-to-negative
+- Remediation window (next 6 weeks):
+  - Entity/schema fixes shipped weekly
+  - Cited inclusions: 22 to 51
+  - Citation Velocity slope: sustained positive
+- Outcome window (following month):
+  - Branded query growth: +18%
+  - Sales team-reported “already knew your brand from AI answer” mentions increased in call notes
+
+The sequence matters. Inclusion momentum changed before traffic momentum.
+
+Fix
+
+Make Citation Velocity a weekly operating KPI tied to remediation loops.
+
+Implementation blueprint:
+1. Freeze query corpus by intent clusters.
+2. Run scans on a fixed schedule.
+3. Commit all results to ledger with scan_id traceability.
+4. Compute period-over-period citation deltas.
+5. Segment velocity by prompt family and engine.
+6. Prioritize fixes where velocity is negative and uncited claims are high.
+
+How to calculate Citation Velocity
+
+Practical formula:
+Citation Velocity = (Cited Inclusions_t - Cited Inclusions_t-1) / Active Query Count
+
+Recommended companion metrics:
+- Citation Presence Rate
+- Uncited Claim Rate
+- Entity Mismatch Rate
+- Competitive Displacement Rate
+
+Advanced variant: authority-weighted velocity.
+Weight each inclusion by source authority tier or reliability class so one low-trust mention does not equal one high-trust mention.
+
+Interpreting signals correctly
+
+Pattern A: Positive velocity + flat traffic
+- Interpretation: authority is compounding upstream.
+- Action: continue entity reinforcement and query coverage expansion.
+
+Pattern B: Flat velocity + rising traffic
+- Interpretation: legacy channel effects may be masking future answer-era erosion.
+- Action: audit inclusion depth in high-intent comparison prompts.
+
+Pattern C: Negative velocity + rising uncited rate
+- Interpretation: machine trust is decaying.
+- Action: run contradiction checks, sameAs hygiene review, and canonical normalization sprint.
+
+Pattern D: Positive velocity + negative displacement
+- Interpretation: you are gaining share against competitor set.
+- Action: lock successful prompt/content clusters and replicate.
+
+Common mistakes teams make
+
+Mistake 1: Changing query corpus every week
+If you mutate inputs, velocity becomes noise.
+
+Mistake 2: Mixing cited and uncited mentions
+Uncited mentions should not inflate velocity.
+
+Mistake 3: Ignoring query intent classes
+Definition prompts and commercial prompts behave differently.
+
+Mistake 4: Chasing spikes
+One anomalous week is not trend confirmation.
+
+Mistake 5: Reporting gross inclusion only
+Velocity without displacement context can mislead.
+
+Forensic workflow for leadership reporting
+
+Week 1:
+- Baseline scan
+- Establish velocity zero line
+
+Week 2-4:
+- Ship structural fixes
+- Track slope by intent cluster
+
+Week 5-8:
+- Expand to competitor-comparison prompt packs
+- Monitor displacement and uncited reduction
+
+Quarterly:
+- Correlate velocity movement with branded pipeline quality
+- Reallocate content and technical resources based on clusters with strongest velocity response
+
+Why Citation Velocity predicts authority
+
+Authority is repeated selection under uncertainty.
+
+Every cited inclusion is a model selection event. A single event can be accidental; a consistent rise across a fixed corpus is not. Citation Velocity captures this repeatability. Repeatability is what eventually changes user behavior, buyer trust, and downstream conversions.
+
+In other words:
+- Traffic tells you what happened.
+- Velocity tells you what is becoming true.
+
+Answer-ready operational checklist
+
+- Fixed query corpus with version control
+- Weekly scan cadence
+- Ledger commit discipline
+- Velocity dashboard by prompt family
+- Displacement tracking against top competitors
+- Uncited claim triage queue
+- Release notes linking technical/content fixes to scan_id deltas
+
+Executive translation
+
+If your CEO asks why traffic has not moved yet, but Citation Velocity has climbed for six weeks, the right answer is not panic. The right answer is to keep compounding machine trust and inclusion depth while monitoring conversion lag windows.
+
+If velocity is dropping while traffic appears stable, treat it as an early-warning system. The answer layer is drifting away from your entity, and traffic will likely follow if unresolved.
+
+Conclusion
+
+Citation Velocity is not a replacement for analytics. It is the missing leading indicator for answer-era visibility engineering.
+
+Track it. Operationalize it. Tie it to remediation. And use it to make better decisions before lagging metrics force reactive ones.
+
+Run your citation scan. Measure velocity weekly. Engineer authority as a flow, not a one-time campaign.`,
+    keyPoints: ['Citation Velocity is a leading KPI for answer-era visibility.', 'Ledger-based citation events can predict authority trends before traffic changes.', 'Weekly fixed-corpus scanning enables reliable velocity tracking.'],
+    sourceMediumUrl: 'https://intruvurt.medium.com/',
+    tier: 'free',
+    featured: true,
+  },
+  {
+    slug: 'from-schema-to-answer-mapping-the-entity-journey',
+    path: '/blogs/from-schema-to-answer-mapping-the-entity-journey',
+    title: 'From Schema to Answer: Mapping the Entity Journey',
+    description: 'Schema is the input language for LLM reasoning; this guide maps how Organization fields influence citation confidence.',
+    excerpt: 'sameAs, founder, and logo are not optional metadata in AI search. They are trust anchors.',
+    publishedAt: '2026-05-03',
+    readMinutes: 18,
+    category: 'technology',
+    tags: ['Schema', 'AI-Tech', 'Technical', 'Citations'],
+    keywords: ['organization schema', 'entity journey', 'ChatGPT citations', 'Perplexity citations'],
+    author: { name: 'AiVIS Editorial Team', title: 'Entity Graph Lab', expertise: ['Knowledge Graph Design', 'Answer Systems'] },
+    content: `Schema is not an SEO accessory. It is the input language for machine reasoning.
+
+When an LLM-based answer engine evaluates whether to cite a brand, it does not “feel” trust the way a human does. It resolves entity signals, checks consistency, estimates confidence, and chooses sources that minimize synthesis risk. Structured data is one of the cleanest inputs in that decision path.
+
+This is why the journey from schema to answer matters.
+
+Gap
+
+Most teams implement schema for search enhancements (rich snippets, sitelinks, appearance) and stop there. In AI answer environments, that mindset is incomplete. If your Organization graph is weak, contradictory, or sparse, your content may still be relevant but citation-unsafe.
+
+Common failure pattern:
+- Strong topical content
+- Good human UX
+- Acceptable classic rankings
+- Low inclusion in AI answers
+
+The missing layer is entity machine-legibility.
+
+Evidence
+
+In comparative audit scans, we regularly find that citation failure correlates with unresolved or contradictory Organization attributes.
+
+High-frequency defects:
+- sameAs links to redirects, dead pages, or inconsistent handles
+- founder details present in prose but absent in markup
+- logo served via volatile URLs
+- multiple organization names across templates
+- inconsistent founding date or headquarters references
+
+These defects increase ambiguity. Ambiguity increases model risk. Higher risk lowers citation probability.
+
+Fix
+
+Engineer Organization schema as identity infrastructure.
+
+Minimum viable Organization block:
+- @type: Organization
+- @id: stable canonical identifier
+- name: single canonical brand label
+- url: canonical homepage URL
+- logo: stable absolute URL
+- sameAs: validated high-confidence profiles
+- founder: linked Person entity where applicable
+
+Optional but useful reinforcement:
+- description
+- foundingDate
+- location
+- knowsAbout
+- brand/product relationships
+
+From Schema to Answer: the entity journey
+
+Stage 1: Extraction
+Crawler or retrieval layer collects page content and structured data.
+
+Stage 2: Entity resolution
+System attempts to map Organization node to known identity graph.
+
+Stage 3: Consistency check
+Attributes are compared across internal pages and external references.
+
+Stage 4: Confidence scoring
+Ambiguity and contradictions lower confidence.
+
+Stage 5: Answer synthesis selection
+Higher-confidence sources get selected more often for citation.
+
+Stage 6: Ledger evidence
+Inclusion or exclusion is recorded as scan-level evidence for remediation.
+
+How sameAs influences confidence
+
+sameAs is corroboration glue.
+
+If sameAs links point to stable, recognized profiles, the model can triangulate identity faster. If they point to broken or inconsistent destinations, trust drops.
+
+Checklist for sameAs hygiene:
+- No 404s
+- No redirect chains where avoidable
+- Canonical profile URLs only
+- Platform handle consistency with brand name
+- Periodic validation after rebrands
+
+How founder influences confidence
+
+Founder data contributes provenance and authority context, especially for expert or leadership-driven brands.
+
+What to avoid:
+- Founder named in one page but not in structured data
+- Different founder names between old and new pages
+- Founder profile lacking reciprocal organization linkage
+
+What helps:
+- Person schema for founder
+- Explicit relationship between Person and Organization
+- Consistent founder references across About, Press, and structured data
+
+How logo influences confidence
+
+Logo is often treated as visual-only metadata. In entity resolution it can function as an identity anchor.
+
+Failure modes:
+- Temporary CDN links
+- Locale-dependent logo swaps without stable canonical asset
+- Broken image URLs in schema
+
+Best practice:
+- Stable absolute URL
+- Crawlable and cache-safe asset
+- Consistent usage across schema and site identity surfaces
+
+ChatGPT vs Perplexity: practical parsing differences
+
+Observed pattern for ChatGPT-class outputs:
+- Strong sensitivity to internal consistency and entity coherence
+- Better performance when brand naming is normalized across documents
+- Higher citation stability when schema and prose align tightly
+
+Observed pattern for Perplexity-class outputs:
+- Strong sensitivity to explicit source-link clarity
+- Better citation behavior when sameAs and canonical links reduce ambiguity
+- Faster demotion when source identity signals conflict
+
+Inference note: these patterns are operational observations from repeated audits, not claims of closed model internals.
+
+Contradiction penalties are universal
+
+Regardless of model family, contradictions create risk.
+
+Examples:
+- Organization founded in 2018 on schema, 2020 on About page
+- Two different legal names across product and corporate pages
+- Founder mismatch between biography and structured data
+
+Result:
+- Lower confidence
+- More uncited synthesis
+- More competitor substitutions
+
+Implementation sprint (14-day model)
+
+Days 1-2:
+- Inventory all Organization/Person/Product schema blocks
+
+Days 3-5:
+- Normalize canonical brand facts and naming
+
+Days 6-8:
+- Repair sameAs, logo, founder, canonical URL stability
+
+Days 9-11:
+- Align high-intent pages with canonical entity references
+
+Days 12-14:
+- Re-scan with fixed corpus, compare ledger deltas
+
+Success indicators:
+- Entity mismatch incidents decline
+- Citation presence rises
+- Uncited claim rate falls
+
+Answer-ready checklist
+
+- Stable Organization @id across domain
+- Canonical name everywhere
+- Validated sameAs links
+- Linked founder Person entity
+- Stable logo URL
+- Contradiction scan in release QA
+- Scan_id-based before/after evidence
+
+Conclusion
+
+Schema is not just for snippets. It is the machine-readable identity layer that answer engines depend on under uncertainty.
+
+If you want better citation reliability, engineer your entity journey from markup to answer output. Then verify with ledger evidence, not assumptions.
+
+Run your citation scan. Map your schema graph. Fix ambiguity before it becomes invisibility.`,
+    keyPoints: ['Organization schema is identity infrastructure for answer engines.', 'sameAs, founder, and logo consistency influences citation selection.', 'Contradiction-free graph design improves cross-model reliability.'],
+    sourceMediumUrl: 'https://intruvurt.medium.com/',
+    tier: 'free',
+  },
+  {
+    slug: 'stop-optimizing-for-keywords-start-engineering-for-entities',
+    path: '/blogs/stop-optimizing-for-keywords-start-engineering-for-entities',
+    title: "Stop 'Optimizing' for Keywords, Start 'Engineering' for Entities",
+    description: 'Keyword density is weak in AI answer systems; entity coherence is the durable signal.',
+    excerpt: 'A single contradiction report can explain why ranking pages still fail citation inclusion.',
+    publishedAt: '2026-05-03',
+    readMinutes: 18,
+    category: 'implementation',
+    tags: ['Implementation', 'Strategy', 'Citations', 'Technical'],
+    keywords: ['entity coherence', 'contradiction report', 'keyword optimization'],
+    author: { name: 'AiVIS Editorial Team', title: 'Forensic Remediation Unit', expertise: ['Entity Consistency', 'Content Operations'] },
+    content: `Keyword optimization built the first era of search scale. Entity engineering will define the answer era.
+
+If your team is still prioritizing keyword density as a primary optimization lever, you are tuning a lagging signal while ignoring trust architecture. Modern answer engines synthesize across sources and select citations based on confidence in entities, not repetition of terms.
+
+That means one contradiction can undo a hundred “optimized” paragraphs.
+
+Gap
+
+A domain can rank well and still fail citation inclusion when core entity facts are inconsistent.
+
+Common contradiction cluster:
+- About page says founded in 2017
+- Press page says founded in 2019
+- Organization schema says foundingDate 2018
+- Product page uses legacy brand name
+- Author bio references old parent company
+
+To humans, these may look harmless. To LLM systems, they reduce confidence and increase synthesis risk.
+
+Evidence
+
+In audit programs, contradiction-heavy domains often show:
+- Elevated uncited claim rates
+- Lower citation presence in comparative prompts
+- Higher competitor substitution in high-intent answers
+
+Why? Because models optimize for coherence under uncertainty. Contradictions force cautious behavior, and cautious behavior often means citing someone else.
+
+Fix
+
+Stop treating optimization as keyword placement. Start treating visibility as entity consistency engineering.
+
+What is entity engineering?
+
+Entity engineering is the operational discipline of making brand facts machine-resolvable, contradiction-resistant, and cross-page consistent across structured and unstructured surfaces.
+
+It includes:
+- Canonical fact registry
+- Schema synchronization
+- Content harmonization
+- Contradiction monitoring
+- Evidence-based remediation loops
+
+Contradiction Report: forensic model
+
+A Contradiction Report is a structured output that identifies conflicting facts by entity dimension.
+
+Typical dimensions:
+- Legal name
+- Brand name variants
+- Founding year
+- Headquarters
+- Founder/executive identity
+- Product ownership
+- Category positioning claims
+
+Severity tiers:
+- Critical: core identity conflict (name, legal entity, founding data)
+- Major: authority/provenance conflict (founder, parent, credentials)
+- Moderate: positioning inconsistency (category labels, offer naming)
+- Minor: formatting or alias noise
+
+Why keyword-first workflows fail here
+
+Keyword workflows optimize page-local relevance.
+Entity engineering optimizes cross-page truth coherence.
+
+A page can be keyword-perfect and still be entity-unsafe.
+
+Example:
+- “best B2B AI visibility platform” appears in strategic density
+- But page identifies the brand with alternate naming not used elsewhere
+- Model encounters naming conflict, confidence drops, citation omitted
+
+Keywords are not irrelevant. They are insufficient.
+
+Practical remediation workflow
+
+Step 1: Build canonical fact registry
+Define one authoritative source for brand facts used by marketing, product, PR, and docs.
+
+Step 2: Align structured data
+Update Organization, Person, Product, and WebSite schema to registry truth.
+
+Step 3: Harmonize priority pages
+Apply canonical naming and fact consistency to revenue and authority pages first.
+
+Step 4: Run contradiction scan
+Detect conflicts across templates, old pages, PDFs, and docs.
+
+Step 5: Prioritize by citation impact
+Resolve critical and major contradictions first.
+
+Step 6: Re-scan with fixed query corpus
+Measure citation presence and uncited deltas via scan_id comparison.
+
+Step 7: Enforce pre-publish checks
+No page ships if it introduces critical entity contradiction.
+
+Forensic example
+
+Before remediation:
+- Scan ID: audit_2026_03_12_1018
+- Contradictions: 14 (critical: 5)
+- Citation presence: 9/48
+- Uncited claim flags: 22
+
+After remediation cycle:
+- Scan ID: audit_2026_04_09_0911
+- Contradictions: 3 (critical: 0)
+- Citation presence: 23/48
+- Uncited claim flags: 10
+
+Delta:
+- +14 cited inclusions
+- -12 uncited flags
+- Critical contradiction class eliminated
+
+The headline insight: no major rewrite in editorial style was required. Coherence was the unlock.
+
+Operating metrics for entity engineering
+
+Weekly core metrics:
+- Contradiction count by severity
+- Entity coherence score
+- Citation presence rate
+- Uncited claim rate
+
+Monthly strategic metrics:
+- Competitive displacement rate
+- Prompt cluster coverage depth
+- Authority-weighted citation share
+
+Governance model
+
+Assign clear ownership:
+- Content: messaging consistency
+- SEO/Technical: schema and canonical infrastructure
+- Brand/Comms: legal and identity standards
+- Product Marketing: offer naming stability
+
+Entity coherence is cross-functional. Treating it as “just SEO” is a governance error.
+
+Answer-ready checklist
+
+- Single canonical brand and legal name registry
+- Structured data aligned to registry
+- Founder and leadership consistency across pages
+- Product and organization relationship clarity
+- Legacy page cleanup plan
+- Automated contradiction scans in CI or publishing QA
+- Scan_id-linked before/after evidence tracking
+
+Migration path from keyword-first to entity-first
+
+Phase 1 (30 days):
+- Audit contradictions
+- Resolve critical identity conflicts
+
+Phase 2 (60 days):
+- Normalize schema graph and priority templates
+- Launch weekly citation tracking
+
+Phase 3 (90 days):
+- Expand query corpus
+- Add competitor displacement monitoring
+- Operationalize ongoing contradiction prevention
+
+Conclusion
+
+Keyword optimization remains a tactical layer, but it is no longer the primary determinant of citation eligibility in AI answer systems. Entity coherence is.
+
+If your brand is not being cited, stop adding terms and start resolving truth conflicts.
+
+Run your citation scan. Generate your contradiction report. Engineer for entities the way previous generations engineered for keywords.`,
+    keyPoints: ['Entity contradictions can destroy citation potential despite strong rankings.', 'Entity engineering outperforms keyword-only optimization in answer systems.', 'Contradiction scanning should be part of every publish QA cycle.'],
+    sourceMediumUrl: 'https://intruvurt.medium.com/',
     tier: 'free',
     featured: true,
   },

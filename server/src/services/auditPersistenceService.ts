@@ -220,7 +220,11 @@ export async function persistAuditRecord(args: {
       result: args.result,
     });
   } catch (datasetErr: any) {
-    console.warn('[persistAudit] dataset generation failed (non-fatal):', datasetErr?.message);
+    if (datasetErr?.code === '42P01') {
+      console.info('[persistAudit] dataset generation skipped (table unavailable):', datasetErr?.message);
+    } else {
+      console.warn('[persistAudit] dataset generation failed (non-fatal):', datasetErr?.message);
+    }
   }
 
   return auditId;

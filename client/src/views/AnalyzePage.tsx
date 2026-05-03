@@ -867,7 +867,12 @@ const AnalyzePage: React.FC = () => {
                 : 'Service temporarily unavailable. Please try again shortly.')
           );
         if (response.status === 502 || response.status === 405)
-          throw new Error('API server is currently unavailable. Please try again in a moment.');
+          throw new Error(
+            errorData?.error ||
+              (errorData?.code
+                ? `Service temporarily unavailable (${errorData.code}). Please try again shortly.`
+                : 'API server is currently unavailable. Please try again in a moment.')
+          );
         throw new Error(
           errorData?.error || `Analysis failed with status ${response.status}. Please try again.`
         );

@@ -481,6 +481,7 @@ The practical implication: schema changes that improve internal consistency bene
     ],
     sourceMediumUrl: 'https://intruvurt.medium.com/',
     tier: 'free',
+  },
   {
     slug: 'stop-optimizing-for-keywords-start-engineering-for-entities',
     path: '/blogs/stop-optimizing-for-keywords-start-engineering-for-entities',

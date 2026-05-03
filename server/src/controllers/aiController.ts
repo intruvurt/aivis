@@ -5,6 +5,48 @@ import { analyzeWithFailover } from "../config/aiProviders.js";
 import { normalizeEvidenceArray } from "../utils/evidence.js";
 import { sendAiError } from "../utils/aiErrorResponse.js";
 
+function extractAiJsonPayload(rawData: unknown) {
+  const responseText = typeof rawData === 'string' ? rawData.trim() : '';
+
+  if (!responseText) {
+    throw new Error('AI provider returned empty data. Pipeline aborted.');
+  }
+
+  const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    throw new Error(`AI returned non-JSON data. Pipeline aborted. Payload preview: ${responseText.slice(0, 300)}`);
+  }
+
+  try {
+    return JSON.parse(jsonMatch[0]);
+  } catch (parseError: any) {
+    console.error('AI Response Content:', responseText);
+    throw new Error(`AI returned malformed JSON. Pipeline aborted. ${parseError?.message || ''}`.trim());
+  }
+}
+
+function validateAnalysisData(analysisData: any) {
+  if (!analysisData || typeof analysisData !== 'object') {
+    throw new Error('AI returned an invalid analysis object.');
+  }
+
+  if (!Number.isFinite(analysisData.overallScore) || analysisData.overallScore < 0 || analysisData.overallScore > 100) {
+    throw new Error(`AI returned invalid score: ${String(analysisData.overallScore)}`);
+  }
+
+  if (!['visible', 'partially-visible', 'invisible'].includes(String(analysisData.visibilityStatus || ''))) {
+    throw new Error(`AI returned invalid visibility status: ${String(analysisData.visibilityStatus)}`);
+  }
+
+  if (typeof analysisData.summary !== 'string' || !analysisData.summary.trim()) {
+    throw new Error('AI returned an empty summary.');
+  }
+
+  if (!Array.isArray(analysisData.evidence)) {
+    throw new Error('AI returned invalid evidence payload.');
+  }
+}
+
 export const analyzeWebsite = async (req: Request, res: Response) => {
   try {
     const { auditId } = req.body;
@@ -26,6 +68,8 @@ export const analyzeWebsite = async (req: Request, res: Response) => {
     const startTime = Date.now();
 
     const prompt = `Analyze the following website for AI search visibility: ${audit.url}
+
+  CRITICAL: RETURN ONLY A RAW JSON STRING. NO MARKDOWN. NO CODE FENCES. NO PREAMBLE. NO EXPLANATORY TEXT.
 
 Please provide a comprehensive analysis with the following structure:
 
@@ -65,30 +109,8 @@ Format your response as JSON with this structure:
 
     const processingTime = Date.now() - startTime;
 
-    let analysisData;
-    try {
-      const jsonMatch = aiResponse.data.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        analysisData = JSON.parse(jsonMatch[0]);
-      } else {
-        throw new Error("No JSON found in response");
-      }
-    } catch (parseError) {
-      analysisData = {
-        overallScore: 50,
-        visibilityStatus: "unknown",
-        summary: aiResponse.data.substring(0, 500),
-        evidence: [
-          {
-            category: "Analysis",
-            finding: "AI analysis completed",
-            evidence: aiResponse.data.substring(0, 200),
-            impact: "medium",
-            recommendation: "Review the full analysis for detailed insights"
-          }
-        ]
-      };
-    }
+    const analysisData = extractAiJsonPayload(aiResponse?.data);
+    validateAnalysisData(analysisData);
 
     const verificationTimestamp = new Date().toISOString();
 

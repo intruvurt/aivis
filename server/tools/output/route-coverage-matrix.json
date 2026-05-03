@@ -1,0 +1,5923 @@
+{
+  "generatedAt": "2026-05-03T05:34:57.798Z",
+  "count": 511,
+  "rows": [
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 108,
+      "method": "GET",
+      "routePath": "/capabilities",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 132,
+      "method": "GET",
+      "routePath": "/workflows",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 144,
+      "method": "POST",
+      "routePath": "/workflows",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 160,
+      "method": "GET",
+      "routePath": "/workflows/:workflowId/events",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 175,
+      "method": "POST",
+      "routePath": "/discovery/run",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 190,
+      "method": "POST",
+      "routePath": "/drafts/generate",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 205,
+      "method": "GET",
+      "routePath": "/drafts",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 218,
+      "method": "GET",
+      "routePath": "/drafts/:draftId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 233,
+      "method": "POST",
+      "routePath": "/drafts/:draftId/approve",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 251,
+      "method": "POST",
+      "routePath": "/drafts/:draftId/reject",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 269,
+      "method": "POST",
+      "routePath": "/drafts/:draftId/publish",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 284,
+      "method": "POST",
+      "routePath": "/citation-hits/check",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": true
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 299,
+      "method": "GET",
+      "routePath": "/credentials",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 311,
+      "method": "POST",
+      "routePath": "/credentials/connect",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentCrewRoutes.ts",
+      "line": 332,
+      "method": "DELETE",
+      "routePath": "/credentials/:platform",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentRoutes.ts",
+      "line": 23,
+      "method": "GET",
+      "routePath": "/tasks",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentRoutes.ts",
+      "line": 37,
+      "method": "POST",
+      "routePath": "/tasks",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agentRoutes.ts",
+      "line": 57,
+      "method": "DELETE",
+      "routePath": "/tasks/:id",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 87,
+      "method": "GET",
+      "routePath": "/:slug",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 176,
+      "method": "POST",
+      "routePath": "/:slug/request-otp",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 232,
+      "method": "POST",
+      "routePath": "/:slug/sign",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 289,
+      "method": "GET",
+      "routePath": "/:slug/verify",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 331,
+      "method": "GET",
+      "routePath": "/:slug/export",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 373,
+      "method": "POST",
+      "routePath": "/:slug/create-invite",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 397,
+      "method": "GET",
+      "routePath": "/:slug/referral-stats",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 412,
+      "method": "GET",
+      "routePath": "/r/:code",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 435,
+      "method": "POST",
+      "routePath": "/:slug/extend",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 483,
+      "method": "POST",
+      "routePath": "/seed",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 727,
+      "method": "POST",
+      "routePath": "/:slug/invoices",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 757,
+      "method": "GET",
+      "routePath": "/:slug/invoices",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 783,
+      "method": "POST",
+      "routePath": "/:slug/invoices/:invoiceId/pay",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/agreementRoutes.ts",
+      "line": 859,
+      "method": "POST",
+      "routePath": "/:slug/invoices/:invoiceId/capture",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/aiOrchestratorRoutes.ts",
+      "line": 8,
+      "method": "POST",
+      "routePath": "/analyze",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/aiRoutes.ts",
+      "line": 8,
+      "method": "POST",
+      "routePath": "/analyze",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyticsGatewayRoutes.ts",
+      "line": 27,
+      "method": "GET",
+      "routePath": "/analytics/events",
+      "middlewares": [
+        "validateEventPayload"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyticsGatewayRoutes.ts",
+      "line": 62,
+      "method": "POST",
+      "routePath": "/analytics/query",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyticsGatewayRoutes.ts",
+      "line": 95,
+      "method": "GET",
+      "routePath": "/analytics/health",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyticsRoutes.ts",
+      "line": 53,
+      "method": "GET",
+      "routePath": "/health",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyticsRoutes.ts",
+      "line": 72,
+      "method": "GET",
+      "routePath": "/events/count",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyticsRoutes.ts",
+      "line": 134,
+      "method": "GET",
+      "routePath": "/visitors",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyticsRoutes.ts",
+      "line": 189,
+      "method": "GET",
+      "routePath": "/engagement",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyticsRoutes.ts",
+      "line": 258,
+      "method": "GET",
+      "routePath": "/retention",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyticsRoutes.ts",
+      "line": 317,
+      "method": "GET",
+      "routePath": "/product-metrics",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyticsRoutes.ts",
+      "line": 394,
+      "method": "POST",
+      "routePath": "/query",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyzeCompilerRoutes.ts",
+      "line": 16,
+      "method": "POST",
+      "routePath": "/compiler",
+      "middlewares": [
+        "authRequired",
+        "workspaceRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyzeCompilerRoutes.ts",
+      "line": 59,
+      "method": "GET",
+      "routePath": "/compiler/:jobId",
+      "middlewares": [
+        "authRequired",
+        "workspaceRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyzeCompilerRoutes.ts",
+      "line": 70,
+      "method": "POST",
+      "routePath": "/compiler/:jobId/publish",
+      "middlewares": [
+        "authRequired",
+        "workspaceRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/analyzeCompilerRoutes.ts",
+      "line": 82,
+      "method": "POST",
+      "routePath": "/compiler/:jobId/rescan",
+      "middlewares": [
+        "authRequired",
+        "workspaceRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditQueueRoutes.ts",
+      "line": 11,
+      "method": "POST",
+      "routePath": "/audit",
+      "middlewares": [
+        "authRequired",
+        "workspaceRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditQueueRoutes.ts",
+      "line": 52,
+      "method": "GET",
+      "routePath": "/audit/progress/:jobId",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditRoutes.ts",
+      "line": 14,
+      "method": "POST",
+      "routePath": "/",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditRoutes.ts",
+      "line": 23,
+      "method": "GET",
+      "routePath": "/",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditRoutes.ts",
+      "line": 24,
+      "method": "GET",
+      "routePath": "/:id",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditRoutes.ts",
+      "line": 25,
+      "method": "PUT",
+      "routePath": "/:id",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditTraceSessionRoutes.ts",
+      "line": 26,
+      "method": "GET",
+      "routePath": "/audit/session/latest",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditTraceSessionRoutes.ts",
+      "line": 81,
+      "method": "GET",
+      "routePath": "/audit/session/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditTraceSessionRoutes.ts",
+      "line": 118,
+      "method": "GET",
+      "routePath": "/audit/session/:id/replay",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditTraceSessionRoutes.ts",
+      "line": 167,
+      "method": "GET",
+      "routePath": "/audit/session/latest/replay",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditTraceSessionRoutes.ts",
+      "line": 228,
+      "method": "GET",
+      "routePath": "/audit/ledger/:traceId/projection",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditTraceSessionRoutes.ts",
+      "line": 263,
+      "method": "GET",
+      "routePath": "/audit/ledger/:traceId/events",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditTraceSessionRoutes.ts",
+      "line": 291,
+      "method": "GET",
+      "routePath": "/audit/ledger/:traceId/verify",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/auditTraceSessionRoutes.ts",
+      "line": 310,
+      "method": "GET",
+      "routePath": "/audit/ledger/diff",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 193,
+      "method": "GET",
+      "routePath": "/google",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 228,
+      "method": "GET",
+      "routePath": "/google/callback",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 331,
+      "method": "GET",
+      "routePath": "/github",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 363,
+      "method": "GET",
+      "routePath": "/github/connect",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 401,
+      "method": "GET",
+      "routePath": "/github/callback",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 540,
+      "method": "POST",
+      "routePath": "/register",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 558,
+      "method": "POST",
+      "routePath": "/signup",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 582,
+      "method": "POST",
+      "routePath": "/login",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 589,
+      "method": "POST",
+      "routePath": "/signin",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 592,
+      "method": "GET",
+      "routePath": "/verify-email",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 595,
+      "method": "POST",
+      "routePath": "/resend-verification",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 605,
+      "method": "GET",
+      "routePath": "/me",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 606,
+      "method": "GET",
+      "routePath": "/profile",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 607,
+      "method": "POST",
+      "routePath": "/logout",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 611,
+      "method": "PUT",
+      "routePath": "/profile",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 614,
+      "method": "PUT",
+      "routePath": "/change-password",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 644,
+      "method": "GET",
+      "routePath": "/referral/me",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 645,
+      "method": "GET",
+      "routePath": "/referral/validate",
+      "middlewares": [
+        "validateReferral"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": true
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 646,
+      "method": "POST",
+      "routePath": "/referral/validate",
+      "middlewares": [
+        "validateReferral"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": true
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 649,
+      "method": "POST",
+      "routePath": "/forgot-password",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 658,
+      "method": "POST",
+      "routePath": "/reset-password",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 666,
+      "method": "POST",
+      "routePath": "/reset-password/confirm",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 676,
+      "method": "GET",
+      "routePath": "/data-export",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/authRoutes.ts",
+      "line": 724,
+      "method": "DELETE",
+      "routePath": "/account",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 80,
+      "method": "POST",
+      "routePath": "/tokens",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 102,
+      "method": "GET",
+      "routePath": "/tokens",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 113,
+      "method": "DELETE",
+      "routePath": "/tokens/:provider",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 128,
+      "method": "GET",
+      "routePath": "/github/repos",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 165,
+      "method": "GET",
+      "routePath": "/github/branches",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 201,
+      "method": "GET",
+      "routePath": "/github/tree",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 240,
+      "method": "POST",
+      "routePath": "/jobs",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 324,
+      "method": "GET",
+      "routePath": "/jobs",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 337,
+      "method": "GET",
+      "routePath": "/jobs/:id",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 351,
+      "method": "GET",
+      "routePath": "/jobs/:id/diffs",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 386,
+      "method": "POST",
+      "routePath": "/jobs/:id/approve",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 402,
+      "method": "POST",
+      "routePath": "/jobs/:id/reject",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 422,
+      "method": "POST",
+      "routePath": "/jobs/:id/cancel",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoScoreFixRoutes.ts",
+      "line": 450,
+      "method": "GET",
+      "routePath": "/status",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoVisibilityFixRoutes.ts",
+      "line": 18,
+      "method": "POST",
+      "routePath": "/plan",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/autoVisibilityFixRoutes.ts",
+      "line": 41,
+      "method": "POST",
+      "routePath": "/verify",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/badgeRoutes.ts",
+      "line": 34,
+      "method": "GET",
+      "routePath": "/img",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/badgeRoutes.ts",
+      "line": 69,
+      "method": "GET",
+      "routePath": "/click",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/badgeRoutes.ts",
+      "line": 96,
+      "method": "GET",
+      "routePath": "/stats",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/badgeRoutes.ts",
+      "line": 146,
+      "method": "GET",
+      "routePath": "/embed",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/brand.ts",
+      "line": 10,
+      "method": "GET",
+      "routePath": "/:tenant_id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/brand.ts",
+      "line": 13,
+      "method": "GET",
+      "routePath": "/",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/brand.ts",
+      "line": 15,
+      "method": "POST",
+      "routePath": "/",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/brand.ts",
+      "line": 29,
+      "method": "PUT",
+      "routePath": "/:tenant_id",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/brand.ts",
+      "line": 42,
+      "method": "DELETE",
+      "routePath": "/:tenant_id",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 95,
+      "method": "POST",
+      "routePath": "/authority-check",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": true
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 96,
+      "method": "GET",
+      "routePath": "/identity",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 99,
+      "method": "POST",
+      "routePath": "/generate-queries",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 102,
+      "method": "POST",
+      "routePath": "/test",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 105,
+      "method": "GET",
+      "routePath": "/test/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 108,
+      "method": "GET",
+      "routePath": "/test/:id/export.csv",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 111,
+      "method": "GET",
+      "routePath": "/tests",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 114,
+      "method": "GET",
+      "routePath": "/prompt-ledger",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 121,
+      "method": "POST",
+      "routePath": "/query-packs",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 124,
+      "method": "GET",
+      "routePath": "/query-packs",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 127,
+      "method": "GET",
+      "routePath": "/query-packs/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 130,
+      "method": "PUT",
+      "routePath": "/query-packs/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 133,
+      "method": "DELETE",
+      "routePath": "/query-packs/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 136,
+      "method": "POST",
+      "routePath": "/query-packs/:id/execute",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 143,
+      "method": "GET",
+      "routePath": "/test/:testId/evidence",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 146,
+      "method": "PUT",
+      "routePath": "/evidence/:id/curate",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 149,
+      "method": "GET",
+      "routePath": "/evidence/:id/rev-cite",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 156,
+      "method": "POST",
+      "routePath": "/niche-ranking",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 159,
+      "method": "GET",
+      "routePath": "/niche-rankings",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 162,
+      "method": "GET",
+      "routePath": "/niche-ranking/latest",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 165,
+      "method": "GET",
+      "routePath": "/niche-ranking/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 172,
+      "method": "POST",
+      "routePath": "/schedule",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 175,
+      "method": "GET",
+      "routePath": "/schedule",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 178,
+      "method": "GET",
+      "routePath": "/schedule/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 181,
+      "method": "PATCH",
+      "routePath": "/schedule/:id/toggle",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 184,
+      "method": "PATCH",
+      "routePath": "/schedule/:id/interval",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 187,
+      "method": "DELETE",
+      "routePath": "/schedule/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 195,
+      "method": "GET",
+      "routePath": "/intelligence/overview",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 198,
+      "method": "GET",
+      "routePath": "/trend",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 201,
+      "method": "GET",
+      "routePath": "/competitor-share",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 204,
+      "method": "GET",
+      "routePath": "/consistency-matrix",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 207,
+      "method": "GET",
+      "routePath": "/drop-alerts",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 208,
+      "method": "POST",
+      "routePath": "/drop-alerts/:id/dismiss",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 211,
+      "method": "GET",
+      "routePath": "/co-occurrences",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 212,
+      "method": "POST",
+      "routePath": "/co-occurrences",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 219,
+      "method": "POST",
+      "routePath": "/rank-score",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 222,
+      "method": "GET",
+      "routePath": "/rank-score/snapshot",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 225,
+      "method": "GET",
+      "routePath": "/rank-score/history",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citations.ts",
+      "line": 232,
+      "method": "POST",
+      "routePath": "/existence",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citeLedger.ts",
+      "line": 59,
+      "method": "GET",
+      "routePath": "/entities",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citeLedger.ts",
+      "line": 72,
+      "method": "GET",
+      "routePath": "/drift/:entityId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citeLedger.ts",
+      "line": 97,
+      "method": "GET",
+      "routePath": "/run/:auditRunId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citeLedger.ts",
+      "line": 120,
+      "method": "GET",
+      "routePath": "/entity/:entityId/summary",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/citeLedger.ts",
+      "line": 140,
+      "method": "GET",
+      "routePath": "/jobs/:entityId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/cloudflareRoutes.ts",
+      "line": 14,
+      "method": "POST",
+      "routePath": "/ingest",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/cloudflareRoutes.ts",
+      "line": 39,
+      "method": "GET",
+      "routePath": "/signals",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/cloudflareRoutes.ts",
+      "line": 55,
+      "method": "GET",
+      "routePath": "/history",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/cloudflareRoutes.ts",
+      "line": 71,
+      "method": "GET",
+      "routePath": "/trust",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/cloudflareRoutes.ts",
+      "line": 106,
+      "method": "POST",
+      "routePath": "/brand-protection/submit",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/competitors.ts",
+      "line": 40,
+      "method": "GET",
+      "routePath": "/",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/competitors.ts",
+      "line": 43,
+      "method": "GET",
+      "routePath": "/suggestions",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/competitors.ts",
+      "line": 46,
+      "method": "POST",
+      "routePath": "/auto-discover",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/competitors.ts",
+      "line": 49,
+      "method": "POST",
+      "routePath": "/",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/competitors.ts",
+      "line": 52,
+      "method": "DELETE",
+      "routePath": "/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/competitors.ts",
+      "line": 55,
+      "method": "GET",
+      "routePath": "/comparison",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/competitors.ts",
+      "line": 58,
+      "method": "POST",
+      "routePath": "/generate-fix",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/competitors.ts",
+      "line": 61,
+      "method": "PATCH",
+      "routePath": "/:id/scan",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/competitors.ts",
+      "line": 64,
+      "method": "PATCH",
+      "routePath": "/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/complianceRoutes.ts",
+      "line": 10,
+      "method": "GET",
+      "routePath": "/policy",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/complianceRoutes.ts",
+      "line": 43,
+      "method": "GET",
+      "routePath": "/consent",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/complianceRoutes.ts",
+      "line": 60,
+      "method": "POST",
+      "routePath": "/consent",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/complianceRoutes.ts",
+      "line": 108,
+      "method": "GET",
+      "routePath": "/audit-logs",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/complianceRoutes.ts",
+      "line": 176,
+      "method": "GET",
+      "routePath": "/export",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/contentRoutes.ts",
+      "line": 95,
+      "method": "POST",
+      "routePath": "/generate-fix",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/contentRoutes.ts",
+      "line": 223,
+      "method": "POST",
+      "routePath": "/prompt-answer-pack",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/contentRoutes.ts",
+      "line": 398,
+      "method": "POST",
+      "routePath": "/prompt-intelligence-report",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/datasetRoutes.ts",
+      "line": 44,
+      "method": "GET",
+      "routePath": "/verticals",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/datasetRoutes.ts",
+      "line": 47,
+      "method": "GET",
+      "routePath": "/summary",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/datasetRoutes.ts",
+      "line": 48,
+      "method": "GET",
+      "routePath": "/entries",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/datasetRoutes.ts",
+      "line": 49,
+      "method": "POST",
+      "routePath": "/ingest",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/datasetRoutes.ts",
+      "line": 50,
+      "method": "POST",
+      "routePath": "/annotate/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/datasetRoutes.ts",
+      "line": 51,
+      "method": "POST",
+      "routePath": "/synthesize",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/datasetRoutes.ts",
+      "line": 52,
+      "method": "POST",
+      "routePath": "/audit/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/datasetRoutes.ts",
+      "line": 53,
+      "method": "POST",
+      "routePath": "/audit/batch",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/datasetRoutes.ts",
+      "line": 54,
+      "method": "PATCH",
+      "routePath": "/review/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/datasetRoutes.ts",
+      "line": 55,
+      "method": "GET",
+      "routePath": "/proof/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/datasetRoutes.ts",
+      "line": 56,
+      "method": "DELETE",
+      "routePath": "/entries/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/deterministicLoopRoutes.ts",
+      "line": 20,
+      "method": "GET",
+      "routePath": "/determinism/checks",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/deterministicLoopRoutes.ts",
+      "line": 35,
+      "method": "POST",
+      "routePath": "/fix/apply",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/deterministicLoopRoutes.ts",
+      "line": 84,
+      "method": "POST",
+      "routePath": "/analysis/rerun",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 48,
+      "method": "GET",
+      "routePath": "/fingerprint",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 49,
+      "method": "PUT",
+      "routePath": "/fingerprint",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 52,
+      "method": "GET",
+      "routePath": "/blocklist",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 53,
+      "method": "POST",
+      "routePath": "/blocklist",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 54,
+      "method": "DELETE",
+      "routePath": "/blocklist/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 57,
+      "method": "POST",
+      "routePath": "/detect-collisions",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 58,
+      "method": "POST",
+      "routePath": "/accept-blocklist",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 61,
+      "method": "GET",
+      "routePath": "/anchor-score",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 62,
+      "method": "GET",
+      "routePath": "/audit-runs",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 65,
+      "method": "POST",
+      "routePath": "/ingest",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 66,
+      "method": "GET",
+      "routePath": "/:id/health",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 67,
+      "method": "POST",
+      "routePath": "/:id/audit",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 68,
+      "method": "POST",
+      "routePath": "/:id/diagnose",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 69,
+      "method": "POST",
+      "routePath": "/:id/clarify",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 70,
+      "method": "POST",
+      "routePath": "/:id/reinforce",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 71,
+      "method": "POST",
+      "routePath": "/:id/simulate",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/entity.ts",
+      "line": 72,
+      "method": "POST",
+      "routePath": "/:id/publish",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/exportRoutes.ts",
+      "line": 143,
+      "method": "POST",
+      "routePath": "/pdf/:auditId",
+      "middlewares": [
+        "authRequired",
+        "enforceFeature"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/exportRoutes.ts",
+      "line": 187,
+      "method": "GET",
+      "routePath": "/html/:auditId",
+      "middlewares": [
+        "authRequired",
+        "enforceFeature"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/exportRoutes.ts",
+      "line": 255,
+      "method": "GET",
+      "routePath": "/json/:auditId",
+      "middlewares": [
+        "authRequired",
+        "enforceFeature"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/exportRoutes.ts",
+      "line": 295,
+      "method": "GET",
+      "routePath": "/csv/:auditId",
+      "middlewares": [
+        "authRequired",
+        "enforceFeature"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/exportRoutes.ts",
+      "line": 398,
+      "method": "POST",
+      "routePath": "/share/:auditId",
+      "middlewares": [
+        "authRequired",
+        "enforceFeature"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/exportRoutes.ts",
+      "line": 470,
+      "method": "GET",
+      "routePath": "/shared/:token",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 299,
+      "method": "GET",
+      "routePath": "/usage",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 350,
+      "method": "POST",
+      "routePath": "/page-validation",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 375,
+      "method": "GET",
+      "routePath": "/page-validation/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 402,
+      "method": "GET",
+      "routePath": "/audits",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 443,
+      "method": "GET",
+      "routePath": "/audits/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 470,
+      "method": "GET",
+      "routePath": "/analytics",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 557,
+      "method": "GET",
+      "routePath": "/competitors",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 581,
+      "method": "GET",
+      "routePath": "/evidence/:auditId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 630,
+      "method": "GET",
+      "routePath": "/benchmarks",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 652,
+      "method": "GET",
+      "routePath": "/benchmarks/compare",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 676,
+      "method": "GET",
+      "routePath": "/project/:projectId/timeline",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 709,
+      "method": "POST",
+      "routePath": "/audit/run",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 776,
+      "method": "GET",
+      "routePath": "/audit/results/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 820,
+      "method": "POST",
+      "routePath": "/remediate/fixpack",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 869,
+      "method": "POST",
+      "routePath": "/monitor/track-velocity",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 902,
+      "method": "POST",
+      "routePath": "/audit",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 951,
+      "method": "GET",
+      "routePath": "/audit/:taskId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 979,
+      "method": "GET",
+      "routePath": "/widgets",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 990,
+      "method": "POST",
+      "routePath": "/widgets",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/externalApiV1.ts",
+      "line": 1009,
+      "method": "DELETE",
+      "routePath": "/widgets/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureFlagsRoutes.ts",
+      "line": 55,
+      "method": "POST",
+      "routePath": "/flags/evaluate",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureFlagsRoutes.ts",
+      "line": 97,
+      "method": "POST",
+      "routePath": "/flags/evaluate-batch",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureFlagsRoutes.ts",
+      "line": 143,
+      "method": "GET",
+      "routePath": "/person/:userId",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureFlagsRoutes.ts",
+      "line": 219,
+      "method": "PATCH",
+      "routePath": "/person/:userId",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureFlagsRoutes.ts",
+      "line": 265,
+      "method": "GET",
+      "routePath": "/cohorts",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureFlagsRoutes.ts",
+      "line": 314,
+      "method": "GET",
+      "routePath": "/cohorts/:userId/membership",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureFlagsRoutes.ts",
+      "line": 388,
+      "method": "POST",
+      "routePath": "/cohorts/stats",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 183,
+      "method": "GET",
+      "routePath": "/notifications/stream",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 240,
+      "method": "GET",
+      "routePath": "/status",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 397,
+      "method": "GET",
+      "routePath": "/private-exposure-scan/packaging",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 406,
+      "method": "POST",
+      "routePath": "/private-exposure-scan",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 453,
+      "method": "GET",
+      "routePath": "/truth-history",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 473,
+      "method": "GET",
+      "routePath": "/notifications",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 497,
+      "method": "POST",
+      "routePath": "/notifications/:id/read",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 521,
+      "method": "POST",
+      "routePath": "/notifications/read-all",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 541,
+      "method": "GET",
+      "routePath": "/notifications/preferences",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 564,
+      "method": "PUT",
+      "routePath": "/notifications/preferences",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 592,
+      "method": "GET",
+      "routePath": "/alerts",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 607,
+      "method": "POST",
+      "routePath": "/alerts/:id/acknowledge",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 628,
+      "method": "POST",
+      "routePath": "/alerts/:id/resolve",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 649,
+      "method": "GET",
+      "routePath": "/alerts/remediation-queue",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 663,
+      "method": "GET",
+      "routePath": "/alerts/settings",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 675,
+      "method": "GET",
+      "routePath": "/alerts/readiness",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 684,
+      "method": "PUT",
+      "routePath": "/alerts/settings",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 728,
+      "method": "POST",
+      "routePath": "/admin/notifications/publish",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 761,
+      "method": "POST",
+      "routePath": "/admin/notifications/schedule",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 799,
+      "method": "GET",
+      "routePath": "/admin/notifications/scheduled",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 813,
+      "method": "POST",
+      "routePath": "/admin/notifications/scheduled/:id/publish-now",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 831,
+      "method": "POST",
+      "routePath": "/admin/notifications/scheduled/:id/cancel",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 846,
+      "method": "GET",
+      "routePath": "/credits/ledger",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 901,
+      "method": "GET",
+      "routePath": "/scheduled-rescans",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 910,
+      "method": "POST",
+      "routePath": "/scheduled-rescans",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 941,
+      "method": "PATCH",
+      "routePath": "/scheduled-rescans/:id",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 952,
+      "method": "DELETE",
+      "routePath": "/scheduled-rescans/:id",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 962,
+      "method": "GET",
+      "routePath": "/deploy-verifications",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 972,
+      "method": "POST",
+      "routePath": "/deploy-verifications",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1009,
+      "method": "POST",
+      "routePath": "/deploy-verifications/:id/run-now",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1024,
+      "method": "POST",
+      "routePath": "/deploy-verifications/:id/cancel",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1039,
+      "method": "GET",
+      "routePath": "/deploy-hooks",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1048,
+      "method": "POST",
+      "routePath": "/deploy-hooks",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1067,
+      "method": "PATCH",
+      "routePath": "/deploy-hooks/:id",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1082,
+      "method": "DELETE",
+      "routePath": "/deploy-hooks/:id",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1096,
+      "method": "GET",
+      "routePath": "/api-keys",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1105,
+      "method": "POST",
+      "routePath": "/api-keys",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1118,
+      "method": "PATCH",
+      "routePath": "/api-keys/:id",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1130,
+      "method": "DELETE",
+      "routePath": "/api-keys/:id",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1144,
+      "method": "GET",
+      "routePath": "/webhooks",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1153,
+      "method": "GET",
+      "routePath": "/webhooks/catalog",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1161,
+      "method": "POST",
+      "routePath": "/webhooks",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1175,
+      "method": "PATCH",
+      "routePath": "/webhooks/:id",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1212,
+      "method": "DELETE",
+      "routePath": "/webhooks/:id",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1226,
+      "method": "GET",
+      "routePath": "/report-deliveries",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1235,
+      "method": "POST",
+      "routePath": "/report-deliveries",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1254,
+      "method": "PATCH",
+      "routePath": "/report-deliveries/:id",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1274,
+      "method": "DELETE",
+      "routePath": "/report-deliveries/:id",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1284,
+      "method": "POST",
+      "routePath": "/webhooks/:id/test",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1302,
+      "method": "POST",
+      "routePath": "/analytics/measurement-event",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1359,
+      "method": "GET",
+      "routePath": "/branding",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1368,
+      "method": "PUT",
+      "routePath": "/branding",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1392,
+      "method": "DELETE",
+      "routePath": "/branding",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1401,
+      "method": "POST",
+      "routePath": "/exports/report-pdf-session",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1467,
+      "method": "POST",
+      "routePath": "/exports/generate-pdf",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1520,
+      "method": "POST",
+      "routePath": "/niche-discovery",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1556,
+      "method": "GET",
+      "routePath": "/niche-discovery",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1570,
+      "method": "GET",
+      "routePath": "/niche-discovery/:id",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/featureRoutes.ts",
+      "line": 1585,
+      "method": "POST",
+      "routePath": "/niche-discovery/:id/schedule",
+      "middlewares": [
+        "enforceFeature"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/fixpackCorrelationRoutes.ts",
+      "line": 43,
+      "method": "GET",
+      "routePath": "/fixpack-correlation/stats",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/fixpackCorrelationRoutes.ts",
+      "line": 61,
+      "method": "GET",
+      "routePath": "/fixpack-correlation",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/fixpackCorrelationRoutes.ts",
+      "line": 80,
+      "method": "GET",
+      "routePath": "/fixpack-correlation/timeline",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/forensicWorkbenchRoutes.ts",
+      "line": 28,
+      "method": "GET",
+      "routePath": "/overview",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/freeToolsRoutes.ts",
+      "line": 64,
+      "method": "POST",
+      "routePath": "/schema-validator",
+      "middlewares": [
+        "validateToolUrl"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": true
+    },
+    {
+      "file": "src/routes/freeToolsRoutes.ts",
+      "line": 287,
+      "method": "POST",
+      "routePath": "/robots-checker",
+      "middlewares": [
+        "validateToolUrl"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": true
+    },
+    {
+      "file": "src/routes/freeToolsRoutes.ts",
+      "line": 400,
+      "method": "POST",
+      "routePath": "/content-extractability",
+      "middlewares": [
+        "validateToolUrl"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": true
+    },
+    {
+      "file": "src/routes/freeToolsRoutes.ts",
+      "line": 547,
+      "method": "GET",
+      "routePath": "/dns",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/freeToolsRoutes.ts",
+      "line": 592,
+      "method": "POST",
+      "routePath": "/language-checker",
+      "middlewares": [
+        "validateToolUrl"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": true
+    },
+    {
+      "file": "src/routes/githubAppRoutes.ts",
+      "line": 91,
+      "method": "POST",
+      "routePath": "/webhook",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/githubAppRoutes.ts",
+      "line": 185,
+      "method": "GET",
+      "routePath": "/callback",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/githubAppRoutes.ts",
+      "line": 247,
+      "method": "GET",
+      "routePath": "/status",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/githubAppRoutes.ts",
+      "line": 287,
+      "method": "GET",
+      "routePath": "/install-url",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/githubAppRoutes.ts",
+      "line": 304,
+      "method": "GET",
+      "routePath": "/repos",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/githubAppRoutes.ts",
+      "line": 328,
+      "method": "GET",
+      "routePath": "/branches",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/githubAppRoutes.ts",
+      "line": 363,
+      "method": "DELETE",
+      "routePath": "/installation",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/graphRoutes.ts",
+      "line": 38,
+      "method": "GET",
+      "routePath": "/resolutions/:scanId",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/graphRoutes.ts",
+      "line": 66,
+      "method": "POST",
+      "routePath": "/resolve/:scanId",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/graphRoutes.ts",
+      "line": 95,
+      "method": "GET",
+      "routePath": "/export/:scanId",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/graphRoutes.ts",
+      "line": 124,
+      "method": "GET",
+      "routePath": "/relationships/:entity",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/graphRoutes.ts",
+      "line": 156,
+      "method": "GET",
+      "routePath": "/visibility-events/:entity",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/graphRoutes.ts",
+      "line": 185,
+      "method": "GET",
+      "routePath": "/content-pages/:entity",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/graphRoutes.ts",
+      "line": 220,
+      "method": "POST",
+      "routePath": "/feedback/:scanId",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/graphRoutes.ts",
+      "line": 297,
+      "method": "GET",
+      "routePath": "/conflicts/:scanId",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/graphRoutes.ts",
+      "line": 327,
+      "method": "GET",
+      "routePath": "/subject-resolution/:subjectId",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/gscRoutes.ts",
+      "line": 37,
+      "method": "GET",
+      "routePath": "/oauth/start",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/gscRoutes.ts",
+      "line": 50,
+      "method": "GET",
+      "routePath": "/oauth/callback",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/gscRoutes.ts",
+      "line": 116,
+      "method": "GET",
+      "routePath": "/properties",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": true
+    },
+    {
+      "file": "src/routes/gscRoutes.ts",
+      "line": 133,
+      "method": "POST",
+      "routePath": "/properties/sync",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/gscRoutes.ts",
+      "line": 145,
+      "method": "POST",
+      "routePath": "/properties/:id/select",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/gscRoutes.ts",
+      "line": 158,
+      "method": "GET",
+      "routePath": "/properties/selected",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/gscRoutes.ts",
+      "line": 172,
+      "method": "POST",
+      "routePath": "/snapshot",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/gscRoutes.ts",
+      "line": 188,
+      "method": "GET",
+      "routePath": "/snapshot/status",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/gscRoutes.ts",
+      "line": 206,
+      "method": "POST",
+      "routePath": "/plan",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/gscRoutes.ts",
+      "line": 223,
+      "method": "POST",
+      "routePath": "/execute",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/healthRoutes.ts",
+      "line": 59,
+      "method": "GET",
+      "routePath": "/health-extended",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/healthRoutes.ts",
+      "line": 100,
+      "method": "POST",
+      "routePath": "/admin/maintenance/trigger",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/healthRoutes.ts",
+      "line": 120,
+      "method": "GET",
+      "routePath": "/admin/diagnostics",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/heatmapRoutes.ts",
+      "line": 20,
+      "method": "GET",
+      "routePath": "/",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 35,
+      "method": "POST",
+      "routePath": "/scan",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 36,
+      "method": "POST",
+      "routePath": "/entities/resolve",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 37,
+      "method": "POST",
+      "routePath": "/visibility/gaps",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 38,
+      "method": "POST",
+      "routePath": "/pages/spec",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 39,
+      "method": "POST",
+      "routePath": "/pages/compile",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 40,
+      "method": "POST",
+      "routePath": "/schema/bind",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": true
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 41,
+      "method": "POST",
+      "routePath": "/graph/link",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 44,
+      "method": "POST",
+      "routePath": "/scan/:jobId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 45,
+      "method": "POST",
+      "routePath": "/entities/resolve/:jobId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 46,
+      "method": "POST",
+      "routePath": "/visibility/gaps/:jobId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 47,
+      "method": "POST",
+      "routePath": "/pages/spec/:jobId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 48,
+      "method": "POST",
+      "routePath": "/pages/compile/:jobId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 49,
+      "method": "POST",
+      "routePath": "/schema/bind/:jobId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": true
+    },
+    {
+      "file": "src/routes/internalCompilerRoutes.ts",
+      "line": 50,
+      "method": "POST",
+      "routePath": "/graph/link/:jobId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 661,
+      "method": "GET",
+      "routePath": "/",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 675,
+      "method": "GET",
+      "routePath": "/tools",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 689,
+      "method": "POST",
+      "routePath": "/call",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 749,
+      "method": "GET",
+      "routePath": "/async/:auditId/status",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 825,
+      "method": "POST",
+      "routePath": "/scan-url",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 882,
+      "method": "GET",
+      "routePath": "/audits/:auditId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 955,
+      "method": "POST",
+      "routePath": "/export-report",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 1003,
+      "method": "GET",
+      "routePath": "/exports/:token",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 1052,
+      "method": "GET",
+      "routePath": "/history",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 1101,
+      "method": "POST",
+      "routePath": "/compare",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 1165,
+      "method": "POST",
+      "routePath": "/citation-test",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 1214,
+      "method": "POST",
+      "routePath": "/remediation-plan",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 1294,
+      "method": "GET",
+      "routePath": "/methodology",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": true
+    },
+    {
+      "file": "src/routes/mcpServer.ts",
+      "line": 1334,
+      "method": "GET",
+      "routePath": "/usage",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mentions.ts",
+      "line": 41,
+      "method": "POST",
+      "routePath": "/scan",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mentions.ts",
+      "line": 44,
+      "method": "POST",
+      "routePath": "/ingest/rss",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mentions.ts",
+      "line": 47,
+      "method": "POST",
+      "routePath": "/ingest/url",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mentions.ts",
+      "line": 50,
+      "method": "GET",
+      "routePath": "/history",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mentions.ts",
+      "line": 53,
+      "method": "GET",
+      "routePath": "/timeline",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mentions.ts",
+      "line": 56,
+      "method": "GET",
+      "routePath": "/kpi",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mentions.ts",
+      "line": 59,
+      "method": "GET",
+      "routePath": "/kpi/history",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mentions.ts",
+      "line": 66,
+      "method": "POST",
+      "routePath": "/juice",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mentions.ts",
+      "line": 69,
+      "method": "GET",
+      "routePath": "/juice/snapshot",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mentions.ts",
+      "line": 72,
+      "method": "GET",
+      "routePath": "/juice/history",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mentions.ts",
+      "line": 75,
+      "method": "GET",
+      "routePath": "/influence/summary",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/mentions.ts",
+      "line": 78,
+      "method": "GET",
+      "routePath": "/influence/entity/:entityId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/oauthRoutes.ts",
+      "line": 54,
+      "method": "POST",
+      "routePath": "/clients",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/oauthRoutes.ts",
+      "line": 107,
+      "method": "GET",
+      "routePath": "/clients",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/oauthRoutes.ts",
+      "line": 124,
+      "method": "DELETE",
+      "routePath": "/clients/:id",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/oauthRoutes.ts",
+      "line": 141,
+      "method": "GET",
+      "routePath": "/authorize",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/oauthRoutes.ts",
+      "line": 189,
+      "method": "POST",
+      "routePath": "/authorize",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/oauthRoutes.ts",
+      "line": 247,
+      "method": "POST",
+      "routePath": "/token",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/oauthRoutes.ts",
+      "line": 327,
+      "method": "POST",
+      "routePath": "/revoke",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/openApiSpec.ts",
+      "line": 982,
+      "method": "GET",
+      "routePath": "/openapi.json",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/orgRoutes.ts",
+      "line": 61,
+      "method": "GET",
+      "routePath": "/",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/orgRoutes.ts",
+      "line": 86,
+      "method": "GET",
+      "routePath": "/:orgId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/orgRoutes.ts",
+      "line": 113,
+      "method": "GET",
+      "routePath": "/:orgId/branding",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/orgRoutes.ts",
+      "line": 125,
+      "method": "PUT",
+      "routePath": "/:orgId/branding",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/orgRoutes.ts",
+      "line": 152,
+      "method": "GET",
+      "routePath": "/:orgId/members",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/orgRoutes.ts",
+      "line": 178,
+      "method": "GET",
+      "routePath": "/:orgId/widgets",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/orgRoutes.ts",
+      "line": 190,
+      "method": "POST",
+      "routePath": "/:orgId/widgets",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/orgRoutes.ts",
+      "line": 210,
+      "method": "DELETE",
+      "routePath": "/:orgId/widgets/:tokenId",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/orgRoutes.ts",
+      "line": 226,
+      "method": "GET",
+      "routePath": "/benchmarks",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/orgRoutes.ts",
+      "line": 237,
+      "method": "GET",
+      "routePath": "/benchmarks/compare",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paymentRoutes.ts",
+      "line": 34,
+      "method": "GET",
+      "routePath": "/pricing",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paymentRoutes.ts",
+      "line": 37,
+      "method": "POST",
+      "routePath": "/webhook",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paymentRoutes.ts",
+      "line": 71,
+      "method": "POST",
+      "routePath": "/stripe",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paymentRoutes.ts",
+      "line": 72,
+      "method": "POST",
+      "routePath": "/checkout",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paymentRoutes.ts",
+      "line": 73,
+      "method": "POST",
+      "routePath": "/scan-pack/checkout",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paymentRoutes.ts",
+      "line": 74,
+      "method": "GET",
+      "routePath": "/scan-pack/status",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paymentRoutes.ts",
+      "line": 77,
+      "method": "POST",
+      "routePath": "/portal",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paymentRoutes.ts",
+      "line": 80,
+      "method": "GET",
+      "routePath": "/subscription",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paymentRoutes.ts",
+      "line": 83,
+      "method": "POST",
+      "routePath": "/start-trial",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paypalRoutes.ts",
+      "line": 40,
+      "method": "GET",
+      "routePath": "/status",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paypalRoutes.ts",
+      "line": 46,
+      "method": "POST",
+      "routePath": "/checkout",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paypalRoutes.ts",
+      "line": 93,
+      "method": "GET",
+      "routePath": "/capture",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paypalRoutes.ts",
+      "line": 127,
+      "method": "GET",
+      "routePath": "/activate",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/paypalRoutes.ts",
+      "line": 160,
+      "method": "POST",
+      "routePath": "/webhook",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/pipelineRoutes.ts",
+      "line": 34,
+      "method": "POST",
+      "routePath": "/run",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/pipelineRoutes.ts",
+      "line": 88,
+      "method": "GET",
+      "routePath": "/",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/pipelineRoutes.ts",
+      "line": 106,
+      "method": "GET",
+      "routePath": "/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/pipelineRoutes.ts",
+      "line": 125,
+      "method": "POST",
+      "routePath": "/:id/approve",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/pipelineRoutes.ts",
+      "line": 160,
+      "method": "POST",
+      "routePath": "/:id/rescan",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/pipelineRoutes.ts",
+      "line": 188,
+      "method": "GET",
+      "routePath": "/:id/uplift",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/portfolioRoutes.ts",
+      "line": 47,
+      "method": "GET",
+      "routePath": "/overview",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/portfolioRoutes.ts",
+      "line": 54,
+      "method": "GET",
+      "routePath": "/projects",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/portfolioRoutes.ts",
+      "line": 61,
+      "method": "POST",
+      "routePath": "/projects",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/portfolioRoutes.ts",
+      "line": 76,
+      "method": "POST",
+      "routePath": "/run-daily",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/portfolioRoutes.ts",
+      "line": 83,
+      "method": "GET",
+      "routePath": "/tasks",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/portfolioRoutes.ts",
+      "line": 90,
+      "method": "PATCH",
+      "routePath": "/tasks/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/portfolioRoutes.ts",
+      "line": 109,
+      "method": "POST",
+      "routePath": "/bulk-fix",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/portfolioRoutes.ts",
+      "line": 130,
+      "method": "GET",
+      "routePath": "/bulk-fix/:jobId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/queryScanRoutes.ts",
+      "line": 39,
+      "method": "POST",
+      "routePath": "/query-scan",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/queryScanRoutes.ts",
+      "line": 80,
+      "method": "POST",
+      "routePath": "/events/query",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/queryScanRoutes.ts",
+      "line": 122,
+      "method": "GET",
+      "routePath": "/query/:slug/insights",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/realtimeVisibilityRoutes.ts",
+      "line": 12,
+      "method": "POST",
+      "routePath": "/start",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/realtimeVisibilityRoutes.ts",
+      "line": 39,
+      "method": "GET",
+      "routePath": "/stream/:runId",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/realtimeVisibilityRoutes.ts",
+      "line": 87,
+      "method": "GET",
+      "routePath": "/history",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/reverseEngineerApi.ts",
+      "line": 149,
+      "method": "POST",
+      "routePath": "/decompile",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/reverseEngineerApi.ts",
+      "line": 167,
+      "method": "POST",
+      "routePath": "/ghost",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/reverseEngineerApi.ts",
+      "line": 185,
+      "method": "POST",
+      "routePath": "/model-diff",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/reverseEngineerApi.ts",
+      "line": 203,
+      "method": "POST",
+      "routePath": "/simulate",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/reverseEngineerApi.ts",
+      "line": 228,
+      "method": "POST",
+      "routePath": "/rewrite",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/schemaGeneratorRoutes.ts",
+      "line": 74,
+      "method": "POST",
+      "routePath": "/generate",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/scoreFixRoutes.ts",
+      "line": 29,
+      "method": "POST",
+      "routePath": "/run",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/scoreFixRoutes.ts",
+      "line": 80,
+      "method": "GET",
+      "routePath": "/ledger-sync",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/scoreFixRoutes.ts",
+      "line": 132,
+      "method": "GET",
+      "routePath": "/pr-status",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/selfHealingRoutes.ts",
+      "line": 33,
+      "method": "GET",
+      "routePath": "/preferences",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/selfHealingRoutes.ts",
+      "line": 49,
+      "method": "PUT",
+      "routePath": "/preferences",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/selfHealingRoutes.ts",
+      "line": 73,
+      "method": "GET",
+      "routePath": "/events",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/selfHealingRoutes.ts",
+      "line": 89,
+      "method": "POST",
+      "routePath": "/run-now",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/selfHealingRoutes.ts",
+      "line": 96,
+      "method": "GET",
+      "routePath": "/timeline",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/selfHealingRoutes.ts",
+      "line": 113,
+      "method": "GET",
+      "routePath": "/fix-rankings",
+      "middlewares": [
+        "workspaceRequired"
+      ],
+      "hasAuth": false,
+      "hasWorkspaceGate": true,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/selfHealingRoutes.ts",
+      "line": 139,
+      "method": "GET",
+      "routePath": "/alerts/subscriptions",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/selfHealingRoutes.ts",
+      "line": 145,
+      "method": "PUT",
+      "routePath": "/alerts/subscriptions",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/selfHealingRoutes.ts",
+      "line": 177,
+      "method": "DELETE",
+      "routePath": "/alerts/subscriptions/:channel",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/selfHealingRoutes.ts",
+      "line": 189,
+      "method": "POST",
+      "routePath": "/alerts/test",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/selfHealingRoutes.ts",
+      "line": 211,
+      "method": "GET",
+      "routePath": "/notifications",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/selfHealingRoutes.ts",
+      "line": 220,
+      "method": "POST",
+      "routePath": "/notifications/read",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/simulationRoutes.ts",
+      "line": 40,
+      "method": "POST",
+      "routePath": "/",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/simulationRoutes.ts",
+      "line": 114,
+      "method": "GET",
+      "routePath": "/drift",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/sonarBenchmarkRoutes.ts",
+      "line": 41,
+      "method": "GET",
+      "routePath": "/benchmark",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/sonarBenchmarkRoutes.ts",
+      "line": 63,
+      "method": "GET",
+      "routePath": "/benchmark/industries",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/sonarBenchmarkRoutes.ts",
+      "line": 84,
+      "method": "GET",
+      "routePath": "/benchmark/:industry",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/sonarBenchmarkRoutes.ts",
+      "line": 106,
+      "method": "GET",
+      "routePath": "/domain/:domain",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/sonarBenchmarkRoutes.ts",
+      "line": 129,
+      "method": "GET",
+      "routePath": "/queries",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/ssfrRoutes.ts",
+      "line": 17,
+      "method": "GET",
+      "routePath": "/:auditId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/ssfrRoutes.ts",
+      "line": 54,
+      "method": "GET",
+      "routePath": "/:auditId/fixpacks",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/ssfrRoutes.ts",
+      "line": 85,
+      "method": "POST",
+      "routePath": "/:auditId/fixpacks/:fixpackId/verify",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/ssfrRoutes.ts",
+      "line": 118,
+      "method": "POST",
+      "routePath": "/:auditId/reverify",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/ssfrRoutes.ts",
+      "line": 148,
+      "method": "GET",
+      "routePath": "/:auditId/summary",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/supportRoutes.ts",
+      "line": 16,
+      "method": "POST",
+      "routePath": "/tickets",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/supportRoutes.ts",
+      "line": 17,
+      "method": "POST",
+      "routePath": "/escalations/sensitive-snippet",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/supportRoutes.ts",
+      "line": 18,
+      "method": "GET",
+      "routePath": "/tickets",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/supportRoutes.ts",
+      "line": 19,
+      "method": "GET",
+      "routePath": "/tickets/stream",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/supportRoutes.ts",
+      "line": 20,
+      "method": "GET",
+      "routePath": "/tickets/:id",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/supportRoutes.ts",
+      "line": 21,
+      "method": "POST",
+      "routePath": "/tickets/:id/reply",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/supportRoutes.ts",
+      "line": 22,
+      "method": "PATCH",
+      "routePath": "/tickets/:id/close",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/trackingRoutes.ts",
+      "line": 48,
+      "method": "POST",
+      "routePath": "/projects",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/trackingRoutes.ts",
+      "line": 76,
+      "method": "POST",
+      "routePath": "/projects/:projectId/runs",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/trackingRoutes.ts",
+      "line": 103,
+      "method": "GET",
+      "routePath": "/runs/:runId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/trackingRoutes.ts",
+      "line": 118,
+      "method": "GET",
+      "routePath": "/runs/:runId/insights",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/trackingRoutes.ts",
+      "line": 134,
+      "method": "GET",
+      "routePath": "/runs/:runId/entity-clarity",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/trackingRoutes.ts",
+      "line": 149,
+      "method": "GET",
+      "routePath": "/projects/:projectId/runs",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/trackingRoutes.ts",
+      "line": 183,
+      "method": "GET",
+      "routePath": "/runs/:runId/competitors",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/trackingRoutes.ts",
+      "line": 200,
+      "method": "GET",
+      "routePath": "/runs/:runId/ner",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/trialRoutes.ts",
+      "line": 11,
+      "method": "POST",
+      "routePath": "/start",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/trialRoutes.ts",
+      "line": 29,
+      "method": "GET",
+      "routePath": "/status",
+      "middlewares": [
+        "authRequired"
+      ],
+      "hasAuth": true,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/v1Routes.ts",
+      "line": 52,
+      "method": "POST",
+      "routePath": "/audit",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/v1Routes.ts",
+      "line": 95,
+      "method": "GET",
+      "routePath": "/audit/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/v1Routes.ts",
+      "line": 136,
+      "method": "GET",
+      "routePath": "/audit/progress/:id",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/v1Routes.ts",
+      "line": 188,
+      "method": "POST",
+      "routePath": "/fix",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/v1Routes.ts",
+      "line": 233,
+      "method": "POST",
+      "routePath": "/pr",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/v1Routes.ts",
+      "line": 290,
+      "method": "GET",
+      "routePath": "/projects",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/v1Routes.ts",
+      "line": 306,
+      "method": "POST",
+      "routePath": "/projects",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/v1Routes.ts",
+      "line": 342,
+      "method": "GET",
+      "routePath": "/timeline/:projectId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/v1WebhookRoutes.ts",
+      "line": 25,
+      "method": "POST",
+      "routePath": "/github",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/v1WebhookRoutes.ts",
+      "line": 83,
+      "method": "POST",
+      "routePath": "/deploy",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/webMcp.ts",
+      "line": 955,
+      "method": "GET",
+      "routePath": "/manifest",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/webMcp.ts",
+      "line": 983,
+      "method": "GET",
+      "routePath": "/tools",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/webMcp.ts",
+      "line": 1001,
+      "method": "POST",
+      "routePath": "/tools/:toolName",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/webhooks.ts",
+      "line": 43,
+      "method": "POST",
+      "routePath": "/stripe",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workerProgressRoutes.ts",
+      "line": 21,
+      "method": "GET",
+      "routePath": "/all",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workerProgressRoutes.ts",
+      "line": 36,
+      "method": "GET",
+      "routePath": "/:workerId/progress",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workerProgressRoutes.ts",
+      "line": 49,
+      "method": "GET",
+      "routePath": "/:workerId/metrics",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workerProgressRoutes.ts",
+      "line": 70,
+      "method": "POST",
+      "routePath": "/:workerId/reset",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workspaceRoutes.ts",
+      "line": 51,
+      "method": "GET",
+      "routePath": "/",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workspaceRoutes.ts",
+      "line": 61,
+      "method": "POST",
+      "routePath": "/",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workspaceRoutes.ts",
+      "line": 95,
+      "method": "GET",
+      "routePath": "/:workspaceId/members",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workspaceRoutes.ts",
+      "line": 109,
+      "method": "POST",
+      "routePath": "/:workspaceId/members",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workspaceRoutes.ts",
+      "line": 179,
+      "method": "PATCH",
+      "routePath": "/:workspaceId/members/:userId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workspaceRoutes.ts",
+      "line": 215,
+      "method": "DELETE",
+      "routePath": "/:workspaceId/members/:userId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workspaceRoutes.ts",
+      "line": 245,
+      "method": "PATCH",
+      "routePath": "/:workspaceId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workspaceRoutes.ts",
+      "line": 274,
+      "method": "POST",
+      "routePath": "/:workspaceId/invites",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workspaceRoutes.ts",
+      "line": 370,
+      "method": "DELETE",
+      "routePath": "/:workspaceId/invites/:inviteId",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workspaceRoutes.ts",
+      "line": 397,
+      "method": "GET",
+      "routePath": "/:workspaceId/invites",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workspaceRoutes.ts",
+      "line": 412,
+      "method": "GET",
+      "routePath": "/:workspaceId/activity",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    },
+    {
+      "file": "src/routes/workspaceRoutes.ts",
+      "line": 442,
+      "method": "POST",
+      "routePath": "/invites/:token/accept",
+      "middlewares": [],
+      "hasAuth": false,
+      "hasWorkspaceGate": false,
+      "hasRateLimit": false,
+      "hasValidation": false
+    }
+  ]
+}

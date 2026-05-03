@@ -371,6 +371,12 @@ function readBoundedMsEnv(name: string, fallback: number, min: number, max: numb
 }
 
 const PROXY_HARD_LIMIT_MS = 60_000;
+const ANALYZE_ROUTE_TIMEOUT_MS = readBoundedMsEnv(
+  "ANALYZE_ROUTE_TIMEOUT_MS",
+  55_000,
+  20_000,
+  PROXY_HARD_LIMIT_MS - 1_000,
+);
 const PIPELINE_DEADLINE_MS = readBoundedMsEnv(
   'PIPELINE_DEADLINE_MS',
   52_000,
@@ -12657,13 +12663,20 @@ app.post(
     let analyzeLockKey = "";
     let meteringDegraded = false;
 
-    req.setTimeout(PROXY_HARD_LIMIT_MS);
-    res.setTimeout(PROXY_HARD_LIMIT_MS);
-
     const requestId =
       ((req.body as any)?.requestId as string) ||
       (req.headers["x-request-id"] as string) ||
       `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+    req.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS);
+    res.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS, () => {
+      if (res.headersSent) return;
+      return res.status(408).json({
+        error: "Analysis timed out before completion",
+        code: "ANALYZE_TIMEOUT",
+        request_id: requestId,
+      });
+    });
 
     try {
       const ownerUserId = String(
@@ -16465,14 +16478,21 @@ app.post(
   usageGate,
   incrementUsage,
   async (req: Request, res: Response) => {
-    req.setTimeout(PROXY_HARD_LIMIT_MS);
-    res.setTimeout(PROXY_HARD_LIMIT_MS);
-
     const startTime = Date.now();
     const requestId =
       ((req.body as any)?.requestId as string) ||
       (req.headers["x-request-id"] as string) ||
       `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+    req.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS);
+    res.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS, () => {
+      if (res.headersSent) return;
+      return res.status(408).json({
+        error: "Upload analysis timed out before completion",
+        code: "UPLOAD_ANALYZE_TIMEOUT",
+        request_id: requestId,
+      });
+    });
 
     try {
       const ownerUserId = String(

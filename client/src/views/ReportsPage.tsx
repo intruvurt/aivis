@@ -1101,8 +1101,12 @@ export default function ReportsPage() {
   function openReauditProgressStream(requestId: string) {
     closeReauditProgressStream();
 
-    const sseUrl = `${API_URL}/api/audit/progress/${encodeURIComponent(requestId)}`;
-    const source = new EventSource(sseUrl, { withCredentials: true });
+    const sseUrl = new URL(
+      `${API_URL}/api/audit/progress/${encodeURIComponent(requestId)}`,
+      window.location.origin
+    );
+    if (token) sseUrl.searchParams.set('authToken', token);
+    const source = new EventSource(sseUrl.toString(), { withCredentials: true });
     reauditProgressSourceRef.current = source;
 
     source.onmessage = (evt) => {

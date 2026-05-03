@@ -607,8 +607,12 @@ const AnalyzePage: React.FC = () => {
 
   function openProgressStream(requestId: string) {
     closeProgressStream();
-    const sseUrl = `${API_URL}/api/audit/progress/${encodeURIComponent(requestId)}`;
-    const es = new EventSource(sseUrl, { withCredentials: true });
+    const sseUrl = new URL(
+      `${API_URL}/api/audit/progress/${encodeURIComponent(requestId)}`,
+      window.location.origin
+    );
+    if (token) sseUrl.searchParams.set('authToken', token);
+    const es = new EventSource(sseUrl.toString(), { withCredentials: true });
     progressSourceRef.current = es;
     es.onmessage = (evt) => {
       try {
@@ -856,7 +860,12 @@ const AnalyzePage: React.FC = () => {
         if (response.status === 500)
           throw new Error('Server error occurred. Please try again in a moment.');
         if (response.status === 503)
-          throw new Error('Service temporarily unavailable. Please try again shortly.');
+          throw new Error(
+            errorData?.error ||
+              (errorData?.code
+                ? `Service temporarily unavailable (${errorData.code}). Please try again shortly.`
+                : 'Service temporarily unavailable. Please try again shortly.')
+          );
         if (response.status === 502 || response.status === 405)
           throw new Error('API server is currently unavailable. Please try again in a moment.');
         throw new Error(

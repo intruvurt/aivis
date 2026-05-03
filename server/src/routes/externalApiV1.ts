@@ -20,6 +20,7 @@ import {
   compileFixpack,
   trackCitationVelocity,
 } from '../services/visibilityCompilerService.js';
+import { sendAiError } from '../utils/aiErrorResponse.js';
 
 const router = Router();
 
@@ -768,7 +769,7 @@ router.post('/audit/run', requireScope('write:audits'), async (req: Request, res
       },
     });
   } catch (err: any) {
-    return res.status(500).json({ success: false, error: String(err?.message || 'Audit run failed') });
+    return sendAiError(res, err, 'Audit run failed', 'EXTERNAL_AUDIT_RUN_FAILED', { success: false });
   }
 });
 
@@ -810,7 +811,9 @@ router.get('/audit/results/:id', requireScope('read:audits'), async (req: Reques
       },
     });
   } catch (err: any) {
-    return res.status(500).json({ success: false, error: String(err?.message || 'Failed to load audit results') });
+    return sendAiError(res, err, 'Failed to load audit results', 'EXTERNAL_AUDIT_RESULTS_FAILED', {
+      success: false,
+    });
   }
 });
 
@@ -857,7 +860,9 @@ router.post('/remediate/fixpack', requireScope('write:audits'), async (req: Requ
 
     return res.status(201).json({ success: true, data: fixpack });
   } catch (err: any) {
-    return res.status(500).json({ success: false, error: String(err?.message || 'Fixpack generation failed') });
+    return sendAiError(res, err, 'Fixpack generation failed', 'EXTERNAL_FIXPACK_FAILED', {
+      success: false,
+    });
   }
 });
 
@@ -883,7 +888,9 @@ router.post('/monitor/track-velocity', requireScope('read:analytics'), async (re
       },
     });
   } catch (err: any) {
-    return res.status(500).json({ success: false, error: String(err?.message || 'Velocity tracking failed') });
+    return sendAiError(res, err, 'Velocity tracking failed', 'EXTERNAL_VELOCITY_TRACKING_FAILED', {
+      success: false,
+    });
   }
 });
 

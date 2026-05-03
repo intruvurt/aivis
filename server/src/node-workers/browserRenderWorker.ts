@@ -1,4 +1,5 @@
 import { ingestSourceRecord } from './ingestPipeline.js';
+import { sanitizeHtmlForAi } from './renderedHtmlSanitizer.js';
 
 export async function ingestRenderedDocument(params: {
     url: string;
@@ -15,7 +16,7 @@ export async function ingestRenderedDocument(params: {
     return ingestSourceRecord({
         url: params.url,
         source: params.source,
-        html: params.renderedHtml,
+        html: sanitizeHtmlForAi(params.renderedHtml),
         timestamp: params.timestamp,
         engagement: params.engagement,
     });

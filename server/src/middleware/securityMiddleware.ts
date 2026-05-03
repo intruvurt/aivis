@@ -196,6 +196,44 @@ function requestWantsMarkdown(req?: Request): boolean {
   return /(^|,|\s|;)text\/markdown(\s*;|\s|,|$)/i.test(accept);
 }
 
+function requestWantsAIDensityHtml(req?: Request): boolean {
+  const userAgent = String(req?.get("user-agent") || "");
+  return /gptbot|chatgpt-user|claudebot|perplexitybot|ccbot|anthropic-ai/i.test(userAgent);
+}
+
+function sanitizeHtmlForAIDensity(html: string): string {
+  const $ = cheerio.load(html, { decodeEntities: false });
+
+  $("script").each((_, el) => {
+    const type = String($(el).attr("type") || "").toLowerCase();
+    if (type !== "application/ld+json") {
+      $(el).remove();
+    }
+  });
+
+  $("link[rel='stylesheet'], style, noscript").remove();
+  $("nav, footer, aside, form, iframe").remove();
+  $("[role='navigation'], [aria-label='breadcrumb'], .breadcrumb").remove();
+  $("[class*='ad-'], [id*='ad-'], [class*='ads'], [id*='ads'], [class*='cookie'], [id*='cookie'], [class*='newsletter'], [id*='newsletter'], [class*='modal'], [id*='modal']").remove();
+
+  let main = $("main").first();
+  if (!main.length) main = $("article").first();
+  if (!main.length) main = $("body");
+
+  const h1 = main.find("h1").first();
+  if (h1.length) {
+    const firstPara = h1.nextAll("p").first();
+    const text = firstPara.text().trim();
+    if (!text || text.split(/\s+/).length < 40) {
+      h1.after(`<section data-ai-summary="true" aria-label="Key summary"><p><strong>Summary:</strong> This page provides core facts, definitions, and evidence first. Key points, specifications, and pricing details are listed below in structured sections.</p></section>`);
+    }
+  }
+
+  const preservedHead = $("head").html() || "";
+  const mainHtml = main.html() || $("body").html() || "";
+  return `<!doctype html><html lang="en"><head>${preservedHead}</head><body><main data-render="semantic-document">${mainHtml}</main></body></html>`;
+}
+
 function estimateMarkdownTokens(markdown: string): number {
   const normalized = String(markdown || "").trim();
   if (!normalized) return 0;
@@ -269,6 +307,11 @@ export async function sendHtmlWithNonce(
   // Inject nonce="..." into every <script …> opener with proper spacing
   // Matches <script followed by space or > and replaces with <script nonce="..." (preserving the space/bracket)
   html = html.replace(/<script(\s|>)/gi, `<script nonce="${nonce}"$1`);
+
+  if (requestWantsAIDensityHtml(req)) {
+    html = sanitizeHtmlForAIDensity(html);
+    res.setHeader("Vary", "User-Agent");
+  }
 
   if (requestWantsMarkdown(req)) {
     const markdown = htmlToAgentMarkdown(html);

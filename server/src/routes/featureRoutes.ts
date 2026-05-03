@@ -95,6 +95,7 @@ import {
   listRemediationQueue,
   getAlertDeliverySettings,
   upsertAlertDeliverySettings,
+  getForensicAlertsRealtimeReadiness,
 } from '../services/forensicAlertService.js';
 
 const router = Router();
@@ -670,6 +671,16 @@ router.get('/alerts/settings', async (req: Request, res: Response) => {
   }
 });
 
+
+router.get('/alerts/readiness', async (_req: Request, res: Response) => {
+  try {
+    const readiness = await getForensicAlertsRealtimeReadiness();
+    return res.json({ success: true, data: { readiness } });
+  } catch (_err: any) {
+    return internalServerError(res, 'Failed to load forensic alert readiness');
+  }
+});
+
 router.put('/alerts/settings', async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
@@ -687,6 +698,22 @@ router.put('/alerts/settings', async (req: Request, res: Response) => {
         typeof body.slackCriticalEnabled === 'boolean' ? body.slackCriticalEnabled : undefined,
       slackWarningEnabled:
         typeof body.slackWarningEnabled === 'boolean' ? body.slackWarningEnabled : undefined,
+      webhookUrl:
+        typeof body.webhookUrl === 'string' || body.webhookUrl === null
+          ? body.webhookUrl
+          : undefined,
+      webhookCriticalEnabled:
+        typeof body.webhookCriticalEnabled === 'boolean' ? body.webhookCriticalEnabled : undefined,
+      webhookWarningEnabled:
+        typeof body.webhookWarningEnabled === 'boolean' ? body.webhookWarningEnabled : undefined,
+      emailRecipient:
+        typeof body.emailRecipient === 'string' || body.emailRecipient === null
+          ? body.emailRecipient
+          : undefined,
+      emailCriticalEnabled:
+        typeof body.emailCriticalEnabled === 'boolean' ? body.emailCriticalEnabled : undefined,
+      emailWarningEnabled:
+        typeof body.emailWarningEnabled === 'boolean' ? body.emailWarningEnabled : undefined,
     });
 
     return res.json({ success: true, data: { settings } });

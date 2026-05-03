@@ -1033,6 +1033,17 @@ async function checkAndIncrementUsage(
   return { allowed: true, used, limit };
 }
 
+async function rollbackUsageIncrement(userId: string): Promise<void> {
+  const pool = getPool();
+  const today = new Date().toISOString().slice(0, 10);
+  await pool.query(
+    `UPDATE assistant_usage
+        SET messages = GREATEST(messages - 1, 0)
+      WHERE user_id = $1 AND date = $2`,
+    [userId, today],
+  );
+}
+
 /* ────────────────────────────────────────────────────────────────────────────
  * POST /api/assistant - main handler
  * Body: { message: string, history?: {role,content}[], pageContext?: string }
@@ -1063,7 +1074,9 @@ export async function handleAssistantMessage(req: Request, res: Response) {
 
     // ── Rate-limit check ──
     const usage = await checkAndIncrementUsage(user.id, tier);
+    let usageIncremented = true;
     if (!usage.allowed) {
+      usageIncremented = false;
       return res.status(429).json({
         error: `Daily message limit reached (${usage.limit} messages/day for ${tier} tier). Upgrade for more.`,
         code: 'ASSISTANT_LIMIT_REACHED',
@@ -1251,6 +1264,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
     // Observer: free -> paid -> ollama
     // Alignment/Signal: paid -> free -> ollama
     let aiResponse: string | null = null;
+    let lastProviderFailure: string | null = null;
     const providerChain = getAssistantProviderChain(tier);
     const ASSISTANT_TOTAL_BUDGET_MS = 20_000;
     const assistantDeadline = Date.now() + ASSISTANT_TOTAL_BUDGET_MS;
@@ -1289,6 +1303,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
           aiResponse = aiResponse.trim();
           // Reject JSON blobs (criteria objects, error payloads, etc.) - try next model
           if (looksLikeNonConversationalResponse(aiResponse)) {
+            lastProviderFailure = `${model.model} returned a non-conversational JSON payload`;
             console.warn(`[Assistant] Model ${model.model} returned non-conversational JSON; trying next provider`);
             aiResponse = null;
             continue;
@@ -1296,20 +1311,36 @@ export async function handleAssistantMessage(req: Request, res: Response) {
           break;
         }
 
+        lastProviderFailure = `${model.model} returned an empty response`;
         console.warn(`[Assistant] Empty response from ${model.model}; trying next provider`);
         aiResponse = null;
       } catch (modelErr: any) {
-        console.warn(`[Assistant] Model ${model.model} failed: ${modelErr.message}`);
+        lastProviderFailure = typeof modelErr?.message === 'string'
+          ? modelErr.message
+          : `Unknown failure from ${model.model}`;
+        console.warn(`[Assistant] Model ${model.model} failed: ${lastProviderFailure}`);
       }
     }
 
     if (!aiResponse || looksLikeNonConversationalResponse(aiResponse)) {
-      return res.json({
-        success: true,
-        reply: getDeterministicFallbackReply(message),
-        fallback_mode: true,
+      if (usageIncremented) {
+        try {
+          await rollbackUsageIncrement(user.id);
+          usageIncremented = false;
+        } catch (rollbackErr: any) {
+          console.warn('[Assistant] Failed to roll back usage after provider failure:', rollbackErr?.message);
+        }
+      }
+
+      return res.status(502).json({
+        success: false,
+        error: 'Provider Failure',
+        details:
+          lastProviderFailure ||
+          'All configured assistant providers failed before returning a conversational response.',
+        code: 'ASSISTANT_PROVIDER_FAILURE',
         usage: {
-          used: usage.used,
+          used: Math.max(0, usage.used - 1),
           limit: usage.limit,
         },
       });

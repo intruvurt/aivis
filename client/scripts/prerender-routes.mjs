@@ -1960,6 +1960,118 @@ function updateTag(html, regex, replacement) {
   return regex.test(html) ? html.replace(regex, replacement) : html;
 }
 
+function upsertRobotsMeta(html, content) {
+  const robotsRegex = /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i;
+  const robotsTag = `<meta name="robots" content="${content}" />`;
+  if (robotsRegex.test(html)) {
+    return html.replace(robotsRegex, robotsTag);
+  }
+  return html.replace('</head>', `  ${robotsTag}\n</head>`);
+}
+
+const CANONICAL_ALIAS_PATHS = new Map([
+  ['/schema-validator', '/tools/schema-validator'],
+  ['/robots-checker', '/tools/robots-checker'],
+  ['/content-extractability', '/tools/content-extractability'],
+  ['/language-checker', '/tools/language-checker'],
+  ['/server-headers', '/tools/server-headers'],
+]);
+
+const NOINDEX_EXACT_PATHS = new Set([
+  '/payment-success',
+  '/payment-canceled',
+  '/profile',
+  '/settings',
+  '/billing',
+  '/notifications',
+  '/admin',
+  '/share/audits',
+  '/verify-license',
+  '/badge',
+]);
+
+const NOINDEX_VARIANT_PREFIXES = ['/compare', '/platforms', '/problems', '/signals', '/industries'];
+
+const ENABLE_STRICT_INDEX_ALLOWLIST = true;
+const INDEX_ALLOWLIST_PATTERNS = [
+  '/',
+  '/landing',
+  '/pricing',
+  '/analyze',
+  '/faq',
+  '/guide',
+  '/workflow',
+  '/methodology',
+  '/white-paper',
+  '/insights',
+  '/blogs',
+  '/blogs/*',
+  '/about',
+  '/press',
+  '/audit-methodology',
+  '/entity-resolution-audit',
+  '/indexation-audit',
+  '/semantic-consistency-audit',
+  '/citation-likelihood-audit',
+  '/structured-data-audit',
+  '/distributed-signals-audit',
+  '/ai-parsability-audit',
+  '/trust-vectors-audit',
+  '/what-is-*',
+  '/observer-tier',
+  '/starter-tier',
+  '/alignment-tier',
+  '/signal-tier',
+  '/scorefix-tier',
+  '/dataset',
+  '/tools/schema-validator',
+  '/tools/robots-checker',
+  '/tools/content-extractability',
+  '/tools/language-checker',
+  '/tools/server-headers',
+  '/changelog',
+  '/privacy',
+  '/terms',
+  '/disclosures',
+  '/security',
+  '/partnership-terms',
+];
+
+function normalizeRoutePath(pathname) {
+  if (!pathname || pathname === '/') return '/';
+  return pathname.replace(/\/+$/, '') || '/';
+}
+
+function resolveCanonicalPath(pathname) {
+  const normalizedPath = normalizeRoutePath(pathname);
+  return CANONICAL_ALIAS_PATHS.get(normalizedPath) || normalizedPath;
+}
+
+function wildcardPatternToRegExp(pattern) {
+  const escaped = pattern
+    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*/g, '.*');
+  return new RegExp(`^${escaped}$`);
+}
+
+function isAllowlistedIndexPath(pathname) {
+  if (!ENABLE_STRICT_INDEX_ALLOWLIST) return true;
+  const normalizedPath = normalizeRoutePath(pathname);
+  return INDEX_ALLOWLIST_PATTERNS.some((pattern) => wildcardPatternToRegExp(pattern).test(normalizedPath));
+}
+
+function isVariantPath(pathname) {
+  return NOINDEX_VARIANT_PREFIXES.some((prefix) => pathname.startsWith(`${prefix}/`));
+}
+
+function shouldNoindexPath(pathname) {
+  const normalizedPath = normalizeRoutePath(pathname);
+  if (resolveCanonicalPath(normalizedPath) !== normalizedPath) return true;
+  if (NOINDEX_EXACT_PATHS.has(normalizedPath)) return true;
+  if (isVariantPath(normalizedPath)) return true;
+  return false;
+}
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll('&', '&amp;')
@@ -3442,7 +3554,12 @@ function prerenderHtml(route) {
     return `<!-- prerendered-route:${route.path} -->\n${withInjectedHead}`;
   }
 
-  const canonicalUrl = `https://aivis.biz${route.path === '/' ? '' : route.path}`;
+  const canonicalPath = resolveCanonicalPath(route.path);
+  const canonicalUrl = `https://aivis.biz${canonicalPath === '/' ? '' : canonicalPath}`;
+  const noindex = shouldNoindexPath(route.path);
+  const robotsContent = noindex
+    ? 'noindex, follow'
+    : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
   const ogTitle = route.ogTitle || route.title;
   const normalizedDescription = normalizeMetaDescription(route.description);
   const ogDescription = normalizeMetaDescription(route.ogDescription || route.description);
@@ -3508,6 +3625,7 @@ function prerenderHtml(route) {
     /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
     `<meta name="twitter:description" content="${ogDescription}" />`
   );
+  html = upsertRobotsMeta(html, robotsContent);
 
   // Use negative lookahead to prevent crossing </script> boundaries.
   // The old regex used [\s\S]*? which consumed SoftwareApplication, Organization,
@@ -3656,7 +3774,7 @@ function validateJsonLd(html, routePath) {
 
 /** Validates that each route has a unique canonical URL. Prevents collapse. */
 function validateCanonicals(htmlByRoute) {
-  const canonicalMap = new Map(); // canonical -> [routes]
+  const canonicalMap = new Map(); // canonical -> [{ route, noindex }]
   const errors = [];
 
   for (const [route, html] of htmlByRoute.entries()) {
@@ -3667,18 +3785,22 @@ function validateCanonicals(htmlByRoute) {
       continue;
     }
     const canonical = canonMatch[1];
+    const robotsMatch = html.match(/<meta\s+name="robots"\s+content="([^"]*)"\s*\/?>/i);
+    const robotsContent = (robotsMatch?.[1] || '').toLowerCase();
+    const noindex = robotsContent.includes('noindex');
 
     if (!canonicalMap.has(canonical)) {
       canonicalMap.set(canonical, []);
     }
-    canonicalMap.get(canonical).push(route);
+    canonicalMap.get(canonical).push({ route, noindex });
   }
 
   // Check for duplicates
-  for (const [canonical, routes] of canonicalMap.entries()) {
-    if (routes.length > 1) {
+  for (const [canonical, entries] of canonicalMap.entries()) {
+    const indexableEntries = entries.filter((entry) => !entry.noindex);
+    if (indexableEntries.length > 1) {
       errors.push(
-        `  DUPLICATE CANONICAL: "${canonical}" appears in ${routes.length} routes: ${routes.join(', ')}`
+        `  DUPLICATE CANONICAL: "${canonical}" appears in ${indexableEntries.length} indexable routes: ${indexableEntries.map((entry) => entry.route).join(', ')}`
       );
     }
   }
@@ -3900,12 +4022,21 @@ const INDEXED_PUBLIC_ASSETS = [
   },
 ];
 
-const sitemapEntries = routes
-  .filter((r) => !SITEMAP_SKIP.has(r.path))
-  .map((r) => {
-    const { priority, changefreq } = sitemapMeta(r.path);
-    return `  <url><loc>https://aivis.biz${r.path}</loc><lastmod>${today}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
-  });
+const indexableSitemapPaths = Array.from(
+  new Set(
+    routes
+      .map((route) => normalizeRoutePath(route.path))
+      .filter((routePath) => !SITEMAP_SKIP.has(routePath))
+      .filter((routePath) => !shouldNoindexPath(routePath))
+      .filter((routePath) => isAllowlistedIndexPath(routePath))
+      .map((routePath) => resolveCanonicalPath(routePath))
+  )
+);
+
+const sitemapEntries = indexableSitemapPaths.map((routePath) => {
+  const { priority, changefreq } = sitemapMeta(routePath);
+  return `  <url><loc>https://aivis.biz${routePath}</loc><lastmod>${today}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
+});
 
 const assetSitemapEntries = INDEXED_PUBLIC_ASSETS.map(
   (asset) =>
@@ -3957,7 +4088,7 @@ function toSitemapEntry(r) {
 }
 
 // Bucket routes by content type (same SITEMAP_SKIP applies)
-const _sitemapRoutes = routes.filter((r) => !SITEMAP_SKIP.has(r.path));
+const _sitemapRoutes = indexableSitemapPaths.map((routePath) => ({ path: routePath }));
 const _blogSitemapRoutes = _sitemapRoutes.filter(
   (r) => r.path === '/blogs' || r.path.startsWith('/blogs/')
 );

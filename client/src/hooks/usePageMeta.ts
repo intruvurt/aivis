@@ -24,7 +24,7 @@ interface PageMeta {
   ogImage?: string;
   /** Full document.title override - bypasses the "SITE_NAME | title" format. Use for homepage where title length (30-60 chars) matters for scoring. */
   fullTitle?: string;
-  /** Set true to add noindex,nofollow robots meta tag */
+  /** Set true to add noindex,follow robots meta tag */
   noIndex?: boolean;
 }
 
@@ -203,7 +203,7 @@ export function usePageMeta({
 
     // Robots (noindex support)
     if (noIndex) {
-      setMeta('robots', 'noindex,nofollow');
+      setMeta('robots', 'noindex, follow');
     } else {
       setMeta('robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
     }

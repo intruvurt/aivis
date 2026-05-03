@@ -54,7 +54,21 @@ export interface AlertDeliverySettings {
   slack_webhook_url: string | null;
   slack_critical_enabled: boolean;
   slack_warning_enabled: boolean;
+  webhook_url: string | null;
+  webhook_critical_enabled: boolean;
+  webhook_warning_enabled: boolean;
+  email_recipient: string | null;
+  email_critical_enabled: boolean;
+  email_warning_enabled: boolean;
   updated_at: string;
+}
+
+export interface ForensicAlertsRealtimeReadiness {
+  rls_enabled: boolean;
+  select_policy_count: number;
+  publication_exists: boolean;
+  publication_includes_table: boolean;
+  status: 'ready' | 'degraded';
 }
 
 let ensureTablesPromise: Promise<void> | null = null;
@@ -83,6 +97,151 @@ function buildSuggestedAction(triggerType: TriggerType, payload: ForensicAlertPa
     return 'Run citation remediation to recover missing mentions and compare competitor sources.';
   }
   return `Review score drift in ${payload.module} and apply the top evidence-backed fix.`;
+}
+
+function formatList(items: string[], max = 4): string {
+  if (!items.length) return 'none';
+  const head = items.slice(0, max);
+  const suffix = items.length > max ? ` (+${items.length - max} more)` : '';
+  return `${head.join(', ')}${suffix}`;
+}
+
+function extractDomain(input: string | null | undefined): string | null {
+  const raw = String(input || '').trim();
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw.startsWith('http') ? raw : `https://${raw}`);
+    return parsed.hostname.replace(/^www\./i, '').toLowerCase();
+  } catch {
+    return raw.replace(/^www\./i, '').toLowerCase();
+  }
+}
+
+function shouldDispatchBySeverity(
+  severity: Severity,
+  criticalEnabled: boolean,
+  warningEnabled: boolean,
+): boolean {
+  if (severity === 'CRITICAL') return criticalEnabled;
+  if (severity === 'WARNING') return warningEnabled;
+  return false;
+}
+
+async function getCitedDomainCounts(scanId: string): Promise<Map<string, number>> {
+  const pool = getPool();
+  const domainMap = new Map<string, number>();
+
+  const { rows } = await pool
+    .query(
+      `SELECT COALESCE(NULLIF(TRIM(LOWER(cs.domain)), ''), NULLIF(TRIM(LOWER(cs.url)), '')) AS domain,
+              COUNT(*)::int AS cnt
+       FROM citation_ledger cl
+       LEFT JOIN citation_sources cs ON cs.id = cl.source_id
+       WHERE cl.scan_id = $1
+         AND cl.cited = TRUE
+       GROUP BY 1`,
+      [scanId],
+    )
+    .catch(() => ({ rows: [] as Array<{ domain: string | null; cnt: number }> }));
+
+  for (const row of rows as Array<{ domain: string | null; cnt: number }>) {
+    const domain = extractDomain(row.domain);
+    if (!domain) continue;
+    domainMap.set(domain, Number(row.cnt || 0));
+  }
+
+  return domainMap;
+}
+
+async function getLegacyLedgerRowCount(auditRunId: string): Promise<number> {
+  const pool = getPool();
+  const { rows } = await pool
+    .query(`SELECT COUNT(*)::int AS cnt FROM cite_ledger WHERE audit_run_id = $1`, [auditRunId])
+    .catch(() => ({ rows: [{ cnt: 0 }] }));
+  return Number(rows[0]?.cnt || 0);
+}
+
+async function buildCitationSourceDeltaReason(
+  currentAuditRunId: string,
+  priorAuditRunId: string,
+): Promise<string> {
+  const [currentDomains, priorDomains] = await Promise.all([
+    getCitedDomainCounts(currentAuditRunId),
+    getCitedDomainCounts(priorAuditRunId),
+  ]);
+
+  const currentKeys = Array.from(currentDomains.keys());
+  const priorKeys = Array.from(priorDomains.keys());
+
+  if (currentKeys.length || priorKeys.length) {
+    const gained = currentKeys.filter((d) => !priorDomains.has(d));
+    const lost = priorKeys.filter((d) => !currentDomains.has(d));
+    return `Citation source delta from ledger: cited domains ${priorKeys.length} -> ${currentKeys.length}; gained [${formatList(gained)}], lost [${formatList(lost)}].`;
+  }
+
+  const [legacyCurrentCount, legacyPriorCount] = await Promise.all([
+    getLegacyLedgerRowCount(currentAuditRunId),
+    getLegacyLedgerRowCount(priorAuditRunId),
+  ]);
+
+  return `Ledger delta fallback: cite_ledger rows ${legacyPriorCount} -> ${legacyCurrentCount}; citation_ledger source domains unavailable for this audit pair.`;
+}
+
+async function ensureForensicAlertsRealtimeReadiness(): Promise<void> {
+  const pool = getPool();
+
+  await pool.query(`ALTER TABLE forensic_alerts REPLICA IDENTITY FULL`).catch(() => undefined);
+  await pool.query(`ALTER TABLE forensic_alerts ENABLE ROW LEVEL SECURITY`).catch(() => undefined);
+
+  await pool
+    .query(`
+      DO $$
+      BEGIN
+        IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'auth')
+           AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated')
+        THEN
+          IF NOT EXISTS (
+            SELECT 1 FROM pg_policies
+            WHERE schemaname = 'public'
+              AND tablename = 'forensic_alerts'
+              AND policyname = 'forensic_alerts_select_authenticated'
+          ) THEN
+            CREATE POLICY forensic_alerts_select_authenticated
+              ON public.forensic_alerts
+              FOR SELECT
+              TO authenticated
+              USING (auth.uid() = user_id);
+          END IF;
+        END IF;
+
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+          IF NOT EXISTS (
+            SELECT 1 FROM pg_policies
+            WHERE schemaname = 'public'
+              AND tablename = 'forensic_alerts'
+              AND policyname = 'forensic_alerts_select_service_role'
+          ) THEN
+            CREATE POLICY forensic_alerts_select_service_role
+              ON public.forensic_alerts
+              FOR SELECT
+              TO service_role
+              USING (true);
+          END IF;
+        END IF;
+      END
+      $$
+    `)
+    .catch(() => undefined);
+
+  const pubRows = await pool
+    .query(`SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime' LIMIT 1`)
+    .catch(() => ({ rows: [] as Array<Record<string, unknown>> }));
+
+  if (pubRows.rows.length > 0) {
+    await pool
+      .query(`ALTER PUBLICATION supabase_realtime ADD TABLE public.forensic_alerts`)
+      .catch(() => undefined);
+  }
 }
 
 async function ensureTables(): Promise<void> {
@@ -151,10 +310,37 @@ async function ensureTables(): Promise<void> {
         slack_webhook_url TEXT,
         slack_critical_enabled BOOLEAN NOT NULL DEFAULT FALSE,
         slack_warning_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+        webhook_url TEXT,
+        webhook_critical_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+        webhook_warning_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+        email_recipient TEXT,
+        email_critical_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+        email_warning_enabled BOOLEAN NOT NULL DEFAULT FALSE,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         PRIMARY KEY (user_id, workspace_id)
       )
     `);
+
+    await pool.query(
+      `ALTER TABLE forensic_alert_delivery_settings ADD COLUMN IF NOT EXISTS webhook_url TEXT`,
+    );
+    await pool.query(
+      `ALTER TABLE forensic_alert_delivery_settings ADD COLUMN IF NOT EXISTS webhook_critical_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
+    );
+    await pool.query(
+      `ALTER TABLE forensic_alert_delivery_settings ADD COLUMN IF NOT EXISTS webhook_warning_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
+    );
+    await pool.query(
+      `ALTER TABLE forensic_alert_delivery_settings ADD COLUMN IF NOT EXISTS email_recipient TEXT`,
+    );
+    await pool.query(
+      `ALTER TABLE forensic_alert_delivery_settings ADD COLUMN IF NOT EXISTS email_critical_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
+    );
+    await pool.query(
+      `ALTER TABLE forensic_alert_delivery_settings ADD COLUMN IF NOT EXISTS email_warning_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
+    );
+
+    await ensureForensicAlertsRealtimeReadiness();
   })();
 
   return ensureTablesPromise;
@@ -164,10 +350,11 @@ async function getLatestPriorSnapshot(
   userId: string,
   normalizedUrl: string,
   currentAuditId: string,
-): Promise<{ final_score: number; schema_score: number; citation_score: number } | null> {
+): Promise<{ audit_id: string; final_score: number; schema_score: number; citation_score: number } | null> {
   const pool = getPool();
   const { rows } = await pool.query(
     `SELECT
+       audit_id,
        COALESCE(final_score, visibility_score, 0)::float AS final_score,
        COALESCE(schema_score, 0)::float AS schema_score,
        COALESCE(citation_score, 0)::float AS citation_score
@@ -207,9 +394,9 @@ async function hasRecentOpenAlert(
 async function dispatchSlackAlert(settings: AlertDeliverySettings, alert: ForensicAlertRecord): Promise<void> {
   if (!settings.slack_webhook_url || !settings.slack_webhook_url.startsWith('https://')) return;
 
-  if (alert.severity === 'CRITICAL' && !settings.slack_critical_enabled) return;
-  if (alert.severity === 'WARNING' && !settings.slack_warning_enabled) return;
-  if (alert.severity === 'INFO') return;
+  if (!shouldDispatchBySeverity(alert.severity, settings.slack_critical_enabled, settings.slack_warning_enabled)) {
+    return;
+  }
 
   const payload = alert.payload;
   const text = [
@@ -233,6 +420,75 @@ async function dispatchSlackAlert(settings: AlertDeliverySettings, alert: Forens
   }
 }
 
+async function dispatchWebhookAlert(settings: AlertDeliverySettings, alert: ForensicAlertRecord): Promise<void> {
+  if (!settings.webhook_url || !settings.webhook_url.startsWith('https://')) return;
+  if (!shouldDispatchBySeverity(alert.severity, settings.webhook_critical_enabled, settings.webhook_warning_enabled)) {
+    return;
+  }
+
+  const res = await fetch(settings.webhook_url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'User-Agent': 'AiVIS-ForensicAlertService/1.0',
+    },
+    body: JSON.stringify({
+      alert,
+      ts: new Date().toISOString(),
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Webhook alert dispatch failed with status ${res.status}`);
+  }
+}
+
+async function dispatchEmailAlert(settings: AlertDeliverySettings, alert: ForensicAlertRecord): Promise<void> {
+  const to = String(settings.email_recipient || '').trim();
+  if (!to) return;
+  if (!shouldDispatchBySeverity(alert.severity, settings.email_critical_enabled, settings.email_warning_enabled)) {
+    return;
+  }
+
+  const apiKey = String(process.env.RESEND_API_KEY || '').trim();
+  if (!apiKey.startsWith('re_')) {
+    return;
+  }
+
+  const fromEmail = process.env.FROM_EMAIL || 'AiVIS.biz <noreply@mailer.aivis.biz>';
+  const payload = alert.payload;
+  const subject = `[AiVIS] ${alert.severity} ${alert.trigger_type.replace(/_/g, ' ')}`;
+  const text = [
+    `${alert.severity} ${alert.trigger_type}`,
+    `URL: ${alert.url}`,
+    `Module: ${payload.module}`,
+    `Score: ${payload.previous_score} -> ${payload.new_score}`,
+    `Reason: ${payload.diff_reason}`,
+    `Estimated Citation Probability Impact: ${payload.citation_probability_delta_estimate}%`,
+  ].join('\n');
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: fromEmail,
+      to,
+      subject,
+      text,
+      html: `<pre style=\"font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap\">${text.replace(/</g, '&lt;')}</pre>`,
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Email alert dispatch failed with status ${res.status}`);
+  }
+}
+
 export async function evaluateAndCreateForensicAlerts(args: {
   auditRunId: string;
   userId: string;
@@ -244,15 +500,16 @@ export async function evaluateAndCreateForensicAlerts(args: {
 
   let resolvedWorkspaceId: string | null = args.workspaceId ?? null;
   if (!resolvedWorkspaceId) {
-    const workspaceProbe = await getPool().query(
-      `SELECT workspace_id FROM audits WHERE id = $1 LIMIT 1`,
-      [args.auditRunId],
-    ).catch(() => ({ rows: [] as Array<{ workspace_id: string | null }> }));
+    const workspaceProbe = await getPool()
+      .query(`SELECT workspace_id FROM audits WHERE id = $1 LIMIT 1`, [args.auditRunId])
+      .catch(() => ({ rows: [] as Array<{ workspace_id: string | null }> }));
     resolvedWorkspaceId = workspaceProbe.rows[0]?.workspace_id ?? null;
   }
 
   const prior = await getLatestPriorSnapshot(args.userId, args.normalizedUrl, args.auditRunId);
   if (!prior) return;
+
+  const sourceDeltaReason = await buildCitationSourceDeltaReason(args.auditRunId, prior.audit_id);
 
   const previousFinal = Number(prior.final_score || 0);
   const previousSchema = Number(prior.schema_score || 0);
@@ -277,7 +534,7 @@ export async function evaluateAndCreateForensicAlerts(args: {
         module: 'Overall Visibility',
         previous_score: previousFinal,
         new_score: newFinal,
-        diff_reason: `Composite score regressed by ${overallDrop.toFixed(1)} points.`,
+        diff_reason: `Composite score regressed by ${overallDrop.toFixed(1)} points. ${sourceDeltaReason}`,
         citation_probability_delta_estimate: estimateCitationProbabilityDelta(previousFinal, newFinal),
       },
     });
@@ -291,7 +548,7 @@ export async function evaluateAndCreateForensicAlerts(args: {
         module: 'Schema_Structured_Data',
         previous_score: previousSchema,
         new_score: newSchema,
-        diff_reason: "Schema score dropped to 0. High probability of missing or invalid structured data (for example missing sameAs or Organization graph integrity).",
+        diff_reason: `Schema score dropped to 0. High probability of missing or invalid structured data (for example missing sameAs or Organization graph integrity). ${sourceDeltaReason}`,
         citation_probability_delta_estimate: estimateCitationProbabilityDelta(previousSchema, newSchema),
       },
     });
@@ -306,7 +563,7 @@ export async function evaluateAndCreateForensicAlerts(args: {
         module: 'Citation Signals',
         previous_score: previousCitation,
         new_score: newCitation,
-        diff_reason: `Citation signal score regressed by ${citationDrop.toFixed(1)} points.`,
+        diff_reason: `Citation signal score regressed by ${citationDrop.toFixed(1)} points. ${sourceDeltaReason}`,
         citation_probability_delta_estimate: estimateCitationProbabilityDelta(previousCitation, newCitation),
       },
     });
@@ -316,9 +573,7 @@ export async function evaluateAndCreateForensicAlerts(args: {
 
   const pool = getPool();
 
-  const settings = await getAlertDeliverySettings(args.userId, resolvedWorkspaceId).catch(
-    () => null,
-  );
+  const settings = await getAlertDeliverySettings(args.userId, resolvedWorkspaceId).catch(() => null);
 
   for (const candidate of alertCandidates) {
     const skip = await hasRecentOpenAlert(args.userId, args.normalizedUrl, candidate.triggerType);
@@ -379,6 +634,12 @@ export async function evaluateAndCreateForensicAlerts(args: {
     if (settings) {
       dispatchSlackAlert(settings, alert).catch((err: any) => {
         console.warn(`[forensic-alert] Slack dispatch failed: ${err?.message || err}`);
+      });
+      dispatchWebhookAlert(settings, alert).catch((err: any) => {
+        console.warn(`[forensic-alert] Webhook dispatch failed: ${err?.message || err}`);
+      });
+      dispatchEmailAlert(settings, alert).catch((err: any) => {
+        console.warn(`[forensic-alert] Email dispatch failed: ${err?.message || err}`);
       });
     }
   }
@@ -538,6 +799,12 @@ export async function getAlertDeliverySettings(
       slack_webhook_url: null,
       slack_critical_enabled: false,
       slack_warning_enabled: false,
+      webhook_url: null,
+      webhook_critical_enabled: false,
+      webhook_warning_enabled: false,
+      email_recipient: null,
+      email_critical_enabled: false,
+      email_warning_enabled: false,
       updated_at: new Date().toISOString(),
     };
   }
@@ -551,42 +818,106 @@ export async function upsertAlertDeliverySettings(args: {
   slackWebhookUrl?: string | null;
   slackCriticalEnabled?: boolean;
   slackWarningEnabled?: boolean;
+  webhookUrl?: string | null;
+  webhookCriticalEnabled?: boolean;
+  webhookWarningEnabled?: boolean;
+  emailRecipient?: string | null;
+  emailCriticalEnabled?: boolean;
+  emailWarningEnabled?: boolean;
 }): Promise<AlertDeliverySettings> {
   await ensureTables();
 
   const current = await getAlertDeliverySettings(args.userId, args.workspaceId);
-  const nextWebhook =
+
+  const nextSlackWebhook =
     typeof args.slackWebhookUrl === 'string'
       ? args.slackWebhookUrl.trim() || null
       : current.slack_webhook_url;
 
-  if (nextWebhook && !nextWebhook.startsWith('https://')) {
+  if (nextSlackWebhook && !nextSlackWebhook.startsWith('https://')) {
     throw new Error('Slack webhook URL must be https');
   }
 
-  const nextCritical =
+  const nextSlackCritical =
     typeof args.slackCriticalEnabled === 'boolean'
       ? args.slackCriticalEnabled
       : current.slack_critical_enabled;
 
-  const nextWarning =
+  const nextSlackWarning =
     typeof args.slackWarningEnabled === 'boolean'
       ? args.slackWarningEnabled
       : current.slack_warning_enabled;
 
+  const nextWebhook =
+    typeof args.webhookUrl === 'string' ? args.webhookUrl.trim() || null : current.webhook_url;
+
+  if (nextWebhook && !nextWebhook.startsWith('https://')) {
+    throw new Error('Webhook URL must be https');
+  }
+
+  const nextWebhookCritical =
+    typeof args.webhookCriticalEnabled === 'boolean'
+      ? args.webhookCriticalEnabled
+      : current.webhook_critical_enabled;
+
+  const nextWebhookWarning =
+    typeof args.webhookWarningEnabled === 'boolean'
+      ? args.webhookWarningEnabled
+      : current.webhook_warning_enabled;
+
+  const nextEmailRecipient =
+    typeof args.emailRecipient === 'string'
+      ? args.emailRecipient.trim() || null
+      : current.email_recipient;
+
+  if (nextEmailRecipient && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmailRecipient)) {
+    throw new Error('Email recipient must be valid');
+  }
+
+  const nextEmailCritical =
+    typeof args.emailCriticalEnabled === 'boolean'
+      ? args.emailCriticalEnabled
+      : current.email_critical_enabled;
+
+  const nextEmailWarning =
+    typeof args.emailWarningEnabled === 'boolean'
+      ? args.emailWarningEnabled
+      : current.email_warning_enabled;
+
   const pool = getPool();
   const { rows } = await pool.query(
     `INSERT INTO forensic_alert_delivery_settings
-       (user_id, workspace_id, slack_webhook_url, slack_critical_enabled, slack_warning_enabled, updated_at)
-     VALUES ($1, $2, $3, $4, $5, NOW())
+       (user_id, workspace_id, slack_webhook_url, slack_critical_enabled, slack_warning_enabled,
+        webhook_url, webhook_critical_enabled, webhook_warning_enabled,
+        email_recipient, email_critical_enabled, email_warning_enabled,
+        updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW())
      ON CONFLICT (user_id, workspace_id)
      DO UPDATE SET
        slack_webhook_url = EXCLUDED.slack_webhook_url,
        slack_critical_enabled = EXCLUDED.slack_critical_enabled,
        slack_warning_enabled = EXCLUDED.slack_warning_enabled,
+       webhook_url = EXCLUDED.webhook_url,
+       webhook_critical_enabled = EXCLUDED.webhook_critical_enabled,
+       webhook_warning_enabled = EXCLUDED.webhook_warning_enabled,
+       email_recipient = EXCLUDED.email_recipient,
+       email_critical_enabled = EXCLUDED.email_critical_enabled,
+       email_warning_enabled = EXCLUDED.email_warning_enabled,
        updated_at = NOW()
      RETURNING *`,
-    [args.userId, args.workspaceId, nextWebhook, nextCritical, nextWarning],
+    [
+      args.userId,
+      args.workspaceId,
+      nextSlackWebhook,
+      nextSlackCritical,
+      nextSlackWarning,
+      nextWebhook,
+      nextWebhookCritical,
+      nextWebhookWarning,
+      nextEmailRecipient,
+      nextEmailCritical,
+      nextEmailWarning,
+    ],
   );
 
   return rows[0] as AlertDeliverySettings;

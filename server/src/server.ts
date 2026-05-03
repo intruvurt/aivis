@@ -689,7 +689,10 @@ const STRICT_LIVE_SOFT_FAIL_ENABLED =
   String(process.env.STRICT_LIVE_SOFT_FAIL_ENABLED ?? "true").toLowerCase() !==
   "false";
 const ALLOW_DETERMINISTIC_AUDIT_FALLBACK =
-  String(process.env.ALLOW_DETERMINISTIC_AUDIT_FALLBACK ?? "false").toLowerCase() ===
+  String(process.env.ALLOW_DETERMINISTIC_AUDIT_FALLBACK ?? "true").toLowerCase() ===
+  "true";
+const ANALYZE_METERING_FAILFAST_ENABLED =
+  String(process.env.ANALYZE_METERING_FAILFAST_ENABLED ?? "false").toLowerCase() ===
   "true";
 const inflightAnalyzeLocks = new Map<string, number>();
 
@@ -10272,10 +10275,12 @@ app.get(
   "/api/audit/progress/:requestId",
   async (req: Request, res: Response) => {
     const { requestId } = req.params as { requestId: string };
+    const queryAuthToken =
+      typeof req.query.authToken === "string" ? req.query.authToken.trim() : "";
 
     let viewerUserId = "";
     try {
-      const token = getRequestAuthToken(req);
+      const token = getRequestAuthToken(req) || queryAuthToken;
       if (!token) {
         return res
           .status(401)
@@ -12613,6 +12618,7 @@ app.post(
   async (req: Request, res: Response) => {
     const startTime = Date.now();
     let analyzeLockKey = "";
+    let meteringDegraded = false;
 
     req.setTimeout(PROXY_HARD_LIMIT_MS);
     res.setTimeout(PROXY_HARD_LIMIT_MS);
@@ -12900,6 +12906,7 @@ app.post(
             cached: true,
             processing_time_ms: Date.now() - startTime,
             request_id: requestId,
+            ...(meteringDegraded ? { metering_degraded: true } : {}),
             ...(cachedAuditId ? { audit_id: cachedAuditId } : {}),
             ...(cachedNistProfile ? { nist_rmf_profile: cachedNistProfile } : {}),
             text_summary: cachedTextSummary,
@@ -12931,11 +12938,17 @@ app.post(
             `[${requestId}] CRITICAL: Metering write failed:`,
             meterErr?.message || meterErr,
           );
-          return res.status(503).json({
-            error: "Usage metering temporarily unavailable. Please try again.",
-            code: "METERING_UNAVAILABLE",
-            request_id: requestId,
-          });
+          if (ANALYZE_METERING_FAILFAST_ENABLED) {
+            return res.status(503).json({
+              error: "Usage metering temporarily unavailable. Please try again.",
+              code: "METERING_UNAVAILABLE",
+              request_id: requestId,
+            });
+          }
+          meteringDegraded = true;
+          console.warn(
+            `[${requestId}] Continuing analyze in metering-degraded mode (set ANALYZE_METERING_FAILFAST_ENABLED=true to restore hard fail-fast)`,
+          );
         }
       }
 
@@ -15127,6 +15140,7 @@ For each recommendation:
         const partialPayload = {
           ...partial,
           request_id: requestId,
+          ...(meteringDegraded ? { metering_degraded: true } : {}),
           text_summary: generateTextSummary(
             partial as any,
             getTextSummaryDepth(normalizedRequestTier as CanonicalTier),
@@ -15986,6 +16000,7 @@ For each recommendation:
       const fullPayload = {
         ...result,
         request_id: requestId,
+        ...(meteringDegraded ? { metering_degraded: true } : {}),
         ...(dbAuditId ? { audit_id: dbAuditId } : {}),
         ...(!dbAuditId ? { _persist_warning: "audit_not_saved" } : {}),
         ...(competitorHint ? { competitor_hint: competitorHint } : {}),

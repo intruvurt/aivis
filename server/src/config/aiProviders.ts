@@ -330,9 +330,9 @@ export const openrouterPrompt = async (
         json_schema: responseSchema,
       };
     }
-    if (Array.isArray(plugins) && plugins.length > 0) {
-      requestBody.plugins = plugins;
-    }
+    // Always send an explicit plugins field so workspace-level default plugins
+    // cannot auto-attach unless a caller intentionally opts in.
+    requestBody.plugins = Array.isArray(plugins) ? plugins : [];
 
     const effectiveTimeout = timeoutMs && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS;
     const response = await axios.post(

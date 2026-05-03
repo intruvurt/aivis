@@ -24,6 +24,7 @@ import { enforceEffectiveTier } from '../services/entitlementGuard.js';
 import { processQueuedAudit } from '../services/mcpAuditProcessor.js';
 import { ensureDefaultWorkspaceForUser } from '../services/tenantService.js';
 import { computeCitationRankScore } from '../services/citationRankScoreService.js';
+import { sendAiError } from '../utils/aiErrorResponse.js';
 
 const router = Router();
 
@@ -794,7 +795,11 @@ router.get('/async/:auditId/status', async (req: Request, res: Response) => {
       error: audit.status === 'error' ? 'Audit failed (see logs)' : null,
     }));
   } catch (err: any) {
-    return res.status(500).json(envFail(err.message));
+    return sendAiError(res, err, err?.message || 'Scan request failed', 'MCP_SCAN_URL_FAILED', {
+      ok: false,
+      data: null,
+      meta: { ts: new Date().toISOString() },
+    });
   }
 });
 
@@ -864,7 +869,11 @@ router.post('/scan-url', async (req: Request, res: Response) => {
       queued_at: new Date().toISOString(),
     }));
   } catch (err: any) {
-    return res.status(500).json(envFail(err.message));
+    return sendAiError(res, err, err?.message || 'Citation test failed', 'MCP_CITATION_TEST_FAILED', {
+      ok: false,
+      data: null,
+      meta: { ts: new Date().toISOString() },
+    });
   }
 });
 

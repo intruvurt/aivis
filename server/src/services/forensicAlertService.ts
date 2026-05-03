@@ -244,6 +244,59 @@ async function ensureForensicAlertsRealtimeReadiness(): Promise<void> {
   }
 }
 
+
+
+export async function getForensicAlertsRealtimeReadiness(): Promise<ForensicAlertsRealtimeReadiness> {
+  await ensureTables();
+  const pool = getPool();
+
+  const [rlsRow, policyRow, publicationRow, publicationTableRow] = await Promise.all([
+    pool
+      .query(
+        `SELECT COALESCE(c.relrowsecurity, false) AS enabled
+         FROM pg_class c
+         INNER JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE n.nspname = 'public' AND c.relname = 'forensic_alerts'
+         LIMIT 1`,
+      )
+      .catch(() => ({ rows: [{ enabled: false }] })),
+    pool
+      .query(
+        `SELECT COUNT(*)::int AS cnt
+         FROM pg_policies
+         WHERE schemaname = 'public'
+           AND tablename = 'forensic_alerts'
+           AND cmd = 'SELECT'`,
+      )
+      .catch(() => ({ rows: [{ cnt: 0 }] })),
+    pool
+      .query(`SELECT 1 AS ok FROM pg_publication WHERE pubname = 'supabase_realtime' LIMIT 1`)
+      .catch(() => ({ rows: [] as Array<{ ok: number }> })),
+    pool
+      .query(
+        `SELECT 1 AS ok
+         FROM pg_publication_tables
+         WHERE pubname = 'supabase_realtime'
+           AND schemaname = 'public'
+           AND tablename = 'forensic_alerts'
+         LIMIT 1`,
+      )
+      .catch(() => ({ rows: [] as Array<{ ok: number }> })),
+  ]);
+
+  const rlsEnabled = Boolean(rlsRow.rows?.[0]?.enabled);
+  const selectPolicyCount = Number(policyRow.rows?.[0]?.cnt || 0);
+  const publicationExists = publicationRow.rows.length > 0;
+  const publicationIncludesTable = publicationTableRow.rows.length > 0;
+
+  return {
+    rls_enabled: rlsEnabled,
+    select_policy_count: selectPolicyCount,
+    publication_exists: publicationExists,
+    publication_includes_table: publicationIncludesTable,
+    status: rlsEnabled && selectPolicyCount > 0 && publicationExists && publicationIncludesTable ? 'ready' : 'degraded',
+  };
+}
 async function ensureTables(): Promise<void> {
   if (ensureTablesPromise) return ensureTablesPromise;
 

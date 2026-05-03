@@ -4,7 +4,10 @@ import { getRedis } from '../infra/redis.js';
 import { normalizeTrackedUrl } from '../utils/normalizeUrl.js';
 import { hashSha256Hex } from '../utils/urlHash.js';
 
-type CacheValue = Record<string, any> & { analyzed_at?: string };
+type CacheValue = Record<string, any> & {
+  analyzed_at?: string;
+  cache_status?: string;
+};
 
 const CACHE_TTL = 7 * 24 * 60 * 60; // 7 days in seconds
 const CACHE_STALE_AFTER_MS = 24 * 60 * 60 * 1000;
@@ -55,8 +58,21 @@ export class AnalysisCacheService {
       try {
         const cached = await redis.get(identity.redisKey);
         if (cached) {
+          const parsed = JSON.parse(cached) as CacheValue;
+          const analyzedAtMs = new Date(String(parsed.analyzed_at || '')).getTime();
+          const cacheStatus = String(parsed.cache_status || '').trim().toLowerCase();
+          const isStale =
+            cacheStatus === 'stale' ||
+            cacheStatus === 'expired' ||
+            cacheStatus === 'invalidated' ||
+            (Number.isFinite(analyzedAtMs) && analyzedAtMs <= Date.now() - CACHE_STALE_AFTER_MS);
+
+          if (isStale) {
+            await redis.del(identity.redisKey);
+          } else {
           console.log(`[Cache] Redis hit: ${identity.canonicalKey}`);
-          return JSON.parse(cached);
+            return parsed;
+          }
         }
       } catch (error: any) {
         console.error('[Cache] Redis get error:', error.message);
@@ -149,7 +165,13 @@ export class AnalysisCacheService {
     const redis = getRedisClient();
     if (redis) {
       try {
-        await redis.setex(identity.redisKey, CACHE_TTL, JSON.stringify(value));
+        const analyzedAt = value.analyzed_at || new Date().toISOString();
+        const redisValue: CacheValue = {
+          ...value,
+          analyzed_at: analyzedAt,
+          cache_status: 'fresh',
+        };
+        await redis.setex(identity.redisKey, CACHE_TTL, JSON.stringify(redisValue));
         console.log(`[Cache] Redis stored: ${identity.canonicalKey}`);
       } catch (error: any) {
         console.error('[Cache] Redis set error:', error.message);

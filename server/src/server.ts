@@ -12545,6 +12545,89 @@ app.get(
   },
 );
 
+  app.get(
+    "/api/analyze/timeline/:scanId/stream",
+    ipRateLimit({ maxRequests: 90, windowMs: 3_600_000 }),
+    async (req: Request, res: Response) => {
+      const rawScanId = String(req.params.scanId || "").trim();
+      if (!rawScanId) {
+        return res.status(400).json({ error: "scanId is required" });
+      }
+
+      const limit = Math.max(
+        1,
+        Math.min(1000, Number(req.query.limit || 300) || 300),
+      );
+      let lastSeq = Math.max(-1, Number(req.query.fromSeq || -1) || -1);
+      let closed = false;
+
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-store, no-transform");
+      res.setHeader("Connection", "keep-alive");
+      res.setHeader("X-Accel-Buffering", "no");
+      res.flushHeaders?.();
+
+      const writeEvent = (eventName: string, payload: Record<string, unknown>) => {
+        if (closed) return;
+        res.write(`event: ${eventName}\n`);
+        res.write(`data: ${JSON.stringify(payload)}\n\n`);
+      };
+
+      const cleanup = () => {
+        if (closed) return;
+        closed = true;
+        clearInterval(pollTimer);
+        clearInterval(heartbeatTimer);
+      };
+
+      const flushNewEvents = async () => {
+        const events = await readScanEvents(rawScanId, limit);
+        const nextEvents = events.filter((event) => event.seq > lastSeq);
+        if (nextEvents.length === 0) return;
+
+        lastSeq = nextEvents[nextEvents.length - 1].seq;
+        writeEvent("timeline", {
+          success: true,
+          scanId: rawScanId,
+          count: nextEvents.length,
+          events: nextEvents,
+        });
+
+        for (let index = nextEvents.length - 1; index >= 0; index -= 1) {
+          const terminalEvent = nextEvents[index]?.event?.type;
+          if (terminalEvent === "SCAN_COMPLETED" || terminalEvent === "ERROR") {
+            writeEvent("complete", {
+              success: true,
+              scanId: rawScanId,
+              seq: lastSeq,
+              terminalEvent,
+            });
+            cleanup();
+            res.end();
+            break;
+          }
+        }
+      };
+
+      writeEvent("connected", { success: true, scanId: rawScanId, fromSeq: lastSeq });
+
+      const heartbeatTimer = setInterval(() => {
+        if (closed) return;
+        res.write(": ping\n\n");
+      }, 10_000);
+
+      const pollTimer = setInterval(() => {
+        void flushNewEvents();
+      }, 700);
+
+      void flushNewEvents();
+
+      req.on("close", () => {
+        cleanup();
+      });
+    },
+  );
+
 app.get(
   "/api/analyze/stream",
   ipRateLimit({ maxRequests: 30, windowMs: 3_600_000 }),
@@ -12905,6 +12988,43 @@ app.post(
           console.log(
             `[${requestId}] Cache hit for ${cacheKey} (score: ${cachedScore})`,
           );
+          const cachedFallbackMode =
+            typeof (cached as any).fallback_mode === "string" &&
+            (cached as any).fallback_mode.trim().length > 0
+              ? (cached as any).fallback_mode.trim()
+              : undefined;
+          const cachedWarnings = [
+            typeof (cached as any).scrape_warning === "string"
+              ? (cached as any).scrape_warning
+              : "",
+            typeof (cached as any).thin_content_warning === "string"
+              ? (cached as any).thin_content_warning
+              : "",
+          ].filter(Boolean);
+          const cachedMode = cachedFallbackMode
+            ? "deterministic-fallback"
+            : cachedWarnings.length > 0
+              ? "scrape-only"
+              : "live";
+          const cachedWithIntegrity = {
+            ...cached,
+            analysis_integrity:
+              (cached as any).analysis_integrity ||
+              buildAnalysisIntegrity({
+                mode: cachedMode,
+                evidenceManifest: (cached as any).evidence_manifest,
+                modelCount: Number((cached as any).model_count || 1),
+                tripleCheckEnabled: Boolean(
+                  (cached as any).triple_check_enabled,
+                ),
+                recommendationEvidenceSummary: (cached as any)
+                  .recommendation_evidence_summary,
+                normalizedTargetUrl: targetUrl,
+                fallbackMode: cachedFallbackMode,
+                warnings: cachedWarnings,
+              }),
+          };
+
           let cachedAuditId: string | null = null;
           try {
             const userId = (req as any).user?.id;
@@ -12915,7 +13035,7 @@ app.post(
                 workspaceId,
                 url: targetUrl,
                 visibilityScore: Number((cached as any).visibility_score || 0),
-                result: cached as Record<string, unknown>,
+                result: cachedWithIntegrity as Record<string, unknown>,
                 tierAtAnalysis: normalizedRequestTier,
               });
             }
@@ -12925,24 +13045,6 @@ app.post(
               cacheInsertErr?.message,
             );
           }
-
-          const cachedWithIntegrity = {
-            ...cached,
-            analysis_integrity:
-              (cached as any).analysis_integrity ||
-              buildAnalysisIntegrity({
-                mode: "live",
-                evidenceManifest: (cached as any).evidence_manifest,
-                modelCount: Number((cached as any).model_count || 1),
-                tripleCheckEnabled: Boolean(
-                  (cached as any).triple_check_enabled,
-                ),
-                recommendationEvidenceSummary: (cached as any)
-                  .recommendation_evidence_summary,
-                normalizedTargetUrl: targetUrl,
-                warnings: [],
-              }),
-          };
           const cachedTextSummary = generateTextSummary(
             cachedWithIntegrity as any,
             getTextSummaryDepth(normalizedRequestTier as CanonicalTier),

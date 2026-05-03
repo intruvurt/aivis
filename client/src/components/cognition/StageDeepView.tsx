@@ -443,6 +443,15 @@ function ScorePanel({ result }: { result: AnalysisResponse | null }) {
   if (!result) return <Row k="status" v="computing score…" />;
 
   const score = result.visibility_score;
+  const engineValues = Object.values(result.ai_platform_scores ?? {}).filter(
+    (value): value is number => typeof value === 'number' && Number.isFinite(value)
+  );
+  const platformAverage =
+    typeof result.strategic_breakdown?.citation_state?.average_engine_score === 'number'
+      ? Math.round(result.strategic_breakdown.citation_state.average_engine_score)
+      : engineValues.length > 0
+        ? Math.round(engineValues.reduce((sum, value) => sum + value, 0) / engineValues.length)
+        : null;
   const scoreColor =
     score >= 65 ? 'var(--fl-truth)' : score >= 40 ? 'var(--fl-warning)' : 'var(--fl-conflict)';
   const scoreStatus: 'pass' | 'warn' | 'fail' =
@@ -464,6 +473,13 @@ function ScorePanel({ result }: { result: AnalysisResponse | null }) {
         </div>
         <div className="fl-verdict-ring__meta">
           <Row k="score" v={score} status={scoreStatus} />
+          {platformAverage != null && (
+            <Row
+              k="platform avg"
+              v={`${platformAverage}/100`}
+              status={platformAverage >= 65 ? 'pass' : platformAverage >= 40 ? 'warn' : 'fail'}
+            />
+          )}
           {rubric?.reliability_index_0_100 != null && (
             <Row k="reliability" v={`${rubric.reliability_index_0_100}%`} />
           )}

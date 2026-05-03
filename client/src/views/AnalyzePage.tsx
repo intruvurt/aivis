@@ -387,6 +387,8 @@ const AnalyzePage: React.FC = () => {
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const progressSourceRef = useRef<EventSource | null>(null);
+  const timelineSourceRef = useRef<EventSource | null>(null);
+  const timelineStreamAliveRef = useRef(false);
   const latestTimelineSeqRef = useRef<number>(-1);
   const pendingAutostartRef = useRef(false);
   const sseAliveRef = useRef(false);
@@ -489,8 +491,26 @@ const AnalyzePage: React.FC = () => {
       } catch {
         /* no-op */
       }
+      try {
+        timelineSourceRef.current?.close();
+      } catch {
+        /* no-op */
+      }
     };
   }, []);
+
+  useEffect(() => {
+    const scanId = result?.timeline_scan_id || progress.requestId;
+    if (!loading || !scanId) {
+      closeTimelineStream();
+      return;
+    }
+
+    openTimelineStream(scanId);
+    return () => {
+      closeTimelineStream();
+    };
+  }, [loading, progress.requestId, result?.timeline_scan_id]);
 
   useEffect(() => {
     const scanId = result?.timeline_scan_id || progress.requestId;
@@ -499,33 +519,14 @@ const AnalyzePage: React.FC = () => {
     let cancelled = false;
     const syncTimeline = async () => {
       try {
+        if (loading && timelineStreamAliveRef.current) return;
         const response = await apiFetch(
           `${API_URL}/api/analyze/timeline/${encodeURIComponent(scanId)}?limit=300`
         );
         if (!response.ok) return;
         const payload = await sanitizeResponseJson<TimelineResponse>(response);
         if (cancelled || !Array.isArray(payload.events)) return;
-        setTimelineEvents((prev) => {
-          const prevLastSeq = prev[prev.length - 1]?.seq ?? -1;
-          const nextLastSeq = payload.events[payload.events.length - 1]?.seq ?? -1;
-          if (prev.length === payload.events.length && prevLastSeq === nextLastSeq) return prev;
-          return payload.events;
-        });
-        const latestStageEvent = [...payload.events]
-          .reverse()
-          .find((e) => e.event.type === 'PIPELINE_STAGE');
-        const latestSeq = payload.events[payload.events.length - 1]?.seq ?? -1;
-        if (latestSeq > latestTimelineSeqRef.current) latestTimelineSeqRef.current = latestSeq;
-        if (loading && latestStageEvent?.event.type === 'PIPELINE_STAGE') {
-          const mapped = mapTimelineStageToProgress(latestStageEvent.event.stage);
-          sseAliveRef.current = true;
-          setProgress((prev) => ({
-            requestId: prev.requestId || scanId,
-            step:
-              mapped.percent >= prev.percent || prev.step === 'starting' ? mapped.step : prev.step,
-            percent: Math.max(prev.percent, mapped.percent),
-          }));
-        }
+        applyTimelineEvents(payload.events, payload.scanId || scanId);
       } catch {
         /* best-effort */
       }
@@ -603,6 +604,93 @@ const AnalyzePage: React.FC = () => {
       /* no-op */
     }
     progressSourceRef.current = null;
+  }
+
+  function closeTimelineStream() {
+    timelineStreamAliveRef.current = false;
+    try {
+      timelineSourceRef.current?.close();
+    } catch {
+      /* no-op */
+    }
+    timelineSourceRef.current = null;
+  }
+
+  function applyTimelineEvents(events: TimelineEvent[], scanId?: string | null) {
+    if (!Array.isArray(events) || events.length === 0) return;
+
+    setTimelineEvents((prev) => {
+      const merged = [...prev];
+      const seenIds = new Set(prev.map((event) => event.id));
+      const seenSeqs = new Set(prev.map((event) => event.seq));
+      let changed = false;
+
+      for (const event of events) {
+        if (seenIds.has(event.id) || seenSeqs.has(event.seq)) continue;
+        seenIds.add(event.id);
+        seenSeqs.add(event.seq);
+        merged.push(event);
+        changed = true;
+      }
+
+      if (!changed) return prev;
+
+      merged.sort((left, right) => left.seq - right.seq);
+      const latestSeq = merged[merged.length - 1]?.seq ?? -1;
+      if (latestSeq > latestTimelineSeqRef.current) latestTimelineSeqRef.current = latestSeq;
+      return merged;
+    });
+
+    const latestStageEvent = [...events]
+      .reverse()
+      .find((event) => event.event.type === 'PIPELINE_STAGE');
+
+    if (loading && latestStageEvent?.event.type === 'PIPELINE_STAGE') {
+      const mapped = mapTimelineStageToProgress(latestStageEvent.event.stage);
+      sseAliveRef.current = true;
+      setProgress((prev) => ({
+        requestId: prev.requestId || scanId || null,
+        step: mapped.percent >= prev.percent || prev.step === 'starting' ? mapped.step : prev.step,
+        percent: Math.max(prev.percent, mapped.percent),
+      }));
+    }
+  }
+
+  function openTimelineStream(scanId: string) {
+    if (typeof window === 'undefined' || typeof EventSource === 'undefined') return;
+
+    closeTimelineStream();
+    const timelineUrl = new URL(
+      `${API_URL}/api/analyze/timeline/${encodeURIComponent(scanId)}/stream`,
+      window.location.origin
+    );
+    timelineUrl.searchParams.set('limit', '300');
+    timelineUrl.searchParams.set('fromSeq', String(Math.max(-1, latestTimelineSeqRef.current)));
+
+    const es = new EventSource(timelineUrl.toString());
+    timelineSourceRef.current = es;
+
+    es.addEventListener('connected', () => {
+      timelineStreamAliveRef.current = true;
+    });
+
+    es.addEventListener('timeline', (evt) => {
+      try {
+        const payload = JSON.parse((evt as MessageEvent).data) as TimelineResponse;
+        timelineStreamAliveRef.current = true;
+        applyTimelineEvents(payload.events ?? [], payload.scanId);
+      } catch {
+        /* ignore malformed frames */
+      }
+    });
+
+    es.addEventListener('complete', () => {
+      closeTimelineStream();
+    });
+
+    es.onerror = () => {
+      closeTimelineStream();
+    };
   }
 
   function openProgressStream(requestId: string) {
@@ -1036,6 +1124,8 @@ const AnalyzePage: React.FC = () => {
   };
 
   const handleResetToIdle = () => {
+    closeProgressStream();
+    closeTimelineStream();
     setResult(null);
     setError(null);
     setTimelineEvents([]);

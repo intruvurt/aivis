@@ -40,6 +40,19 @@ function KeywordPageContent({
   meta: (typeof CLUSTER_META)[KeywordCluster];
   basePath: string;
 }) {
+  const fallbackFaqs = [
+    {
+      question: `What does this ${meta.label.toLowerCase()} page diagnose?`,
+      answer: `This route explains the extractability gap behind ${page.title} and maps it to corrective actions that increase citation probability.`,
+    },
+    {
+      question: 'What should I do after reading this route?',
+      answer:
+        'Run a live AiVIS audit on the target URL, confirm which blocker appears in your evidence trail, then implement the highest-priority fix and re-audit.',
+    },
+  ];
+  const mergedFaqs = page.faqs.length > 0 ? page.faqs : fallbackFaqs;
+
   usePageMeta({
     title: page.metaTitle,
     description: page.metaDescription,
@@ -50,7 +63,7 @@ function KeywordPageContent({
         { name: meta.label, path: meta.basePath },
         { name: page.title, path: basePath },
       ]),
-      ...(page.faqs.length > 0 ? [buildFaqSchema(page.faqs)] : []),
+      buildFaqSchema(mergedFaqs, { path: basePath }),
     ],
   });
 
@@ -140,6 +153,18 @@ function KeywordPageContent({
                   {page.title}
                 </h1>
                 <p className="text-base text-white/65 leading-relaxed max-w-3xl">{page.hook}</p>
+                <div className="mt-5 rounded-lg border border-white/10 bg-white/[0.03] p-4">
+                  <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#c8a96e]">
+                    Route Summary
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-white/75">
+                    This route covers {page.primaryKeyword} and {page.secondaryKeyword} with a
+                    gap-to-fix structure designed for machine extraction and citation workflows.
+                  </p>
+                  <p className="mt-1 text-xs text-white/45">
+                    Canonical: https://aivis.biz{basePath}
+                  </p>
+                </div>
               </div>
 
               {page.sections.map((section, i) => (
@@ -161,18 +186,38 @@ function KeywordPageContent({
                 </section>
               ))}
 
-              {page.faqs.length > 0 && (
+              {mergedFaqs.length > 0 && (
                 <section className="mt-10 mb-10">
-                  <h2 className="text-xl sm:text-2xl font-semibold mb-4">
-                    Frequently Asked Questions
-                  </h2>
+                  <h2 className="text-xl sm:text-2xl font-semibold mb-4">Route FAQ</h2>
                   <div className="space-y-2">
-                    {page.faqs.map((faq, i) => (
+                    {mergedFaqs.map((faq, i) => (
                       <FaqAccordion key={i} question={faq.question} answer={faq.answer} />
                     ))}
                   </div>
                 </section>
               )}
+
+              <section className="mt-10 mb-10 rounded-xl border border-white/10 bg-[#141417] p-5 sm:p-6">
+                <h2 className="text-base font-semibold text-white/85">Citation Sources</h2>
+                <ul className="mt-3 space-y-2 text-sm text-white/70">
+                  {[
+                    'https://aivis.biz/methodology',
+                    'https://aivis.biz/faq',
+                    'https://schema.org',
+                  ].map((source) => (
+                    <li key={source}>
+                      <a
+                        href={source}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline decoration-white/20 underline-offset-2 hover:text-white"
+                      >
+                        {source}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
 
               {page.internalLinks.length > 0 && (
                 <section className="mt-10 mb-10">

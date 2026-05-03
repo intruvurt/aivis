@@ -857,6 +857,11 @@ const AnalyzePage: React.FC = () => {
           throw new Error(
             errorData?.error || 'Rate limit exceeded. Please wait a moment and try again.'
           );
+        if (response.status === 408)
+          throw new Error(
+            errorData?.error ||
+              'Analysis timed out before completion. Please retry; a second pass is often faster.'
+          );
         if (response.status === 500)
           throw new Error('Server error occurred. Please try again in a moment.');
         if (response.status === 503)

@@ -67,7 +67,6 @@ export default function PublicReportPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [audit, setAudit] = useState<PublicAuditResponse | null>(null);
-  const [apiSource, setApiSource] = useState<'same-origin' | 'configured-fallback' | null>(null);
   const [leadEmail, setLeadEmail] = useState('');
   const [leadCaptured, setLeadCaptured] = useState(false);
   const [softGateOpen, setSoftGateOpen] = useState(false);
@@ -185,7 +184,6 @@ export default function PublicReportPage() {
 
           const data = (await res.json()) as PublicAuditResponse;
           if (data?.result) {
-            setApiSource(endpoint === tokenPath ? 'same-origin' : 'configured-fallback');
             setAudit(data);
             return;
           }
@@ -220,6 +218,75 @@ export default function PublicReportPage() {
     () => Math.min(100, Math.max(0, (audit?.visibility_score || 0) + 19)),
     [audit?.visibility_score]
   );
+
+  // Platform citation readiness average
+  const platformScores = useMemo(() => {
+    const ps = reportResult?.ai_platform_scores;
+    if (!ps) return null;
+    return {
+      chatgpt: ps.chatgpt,
+      perplexity: ps.perplexity,
+      google_ai: ps.google_ai,
+      claude: ps.claude,
+      average: Math.round((ps.chatgpt + ps.perplexity + ps.google_ai + ps.claude) / 4),
+    };
+  }, [reportResult]);
+
+  // Category grade average (what the module cards show)
+  const categoryAvg = useMemo(() => {
+    const grades = reportResult?.category_grades;
+    if (!Array.isArray(grades) || grades.length === 0) return null;
+    const sum = grades.reduce((acc, g) => acc + (g.score ?? 0), 0);
+    return Math.round(sum / grades.length);
+  }, [reportResult]);
+
+  // Delta between module display average and actual final score
+  const scoreDelta = useMemo(() => {
+    if (categoryAvg == null || !audit) return null;
+    return categoryAvg - audit.visibility_score;
+  }, [categoryAvg, audit]);
+
+  // Top BRAG blocker title (highest severity finding)
+  const topBragBlocker = useMemo(() => {
+    const findings = reportResult?.brag_validation?.findings;
+    if (!Array.isArray(findings) || findings.length === 0) return null;
+    const severityOrder = ['critical', 'high', 'medium', 'low', 'info'];
+    const sorted = [...findings].sort(
+      (a, b) => severityOrder.indexOf(a.severity) - severityOrder.indexOf(b.severity)
+    );
+    return sorted[0] ?? null;
+  }, [reportResult]);
+
+  // BRAG deduction breakdown — maps severity → points
+  const BRAG_SEVERITY_WEIGHTS: Record<string, number> = {
+    critical: 15,
+    high: 8,
+    medium: 4,
+    low: 1.5,
+    info: 0,
+  };
+
+  const bragDeductions = useMemo(() => {
+    const findings = reportResult?.brag_validation?.findings;
+    if (!Array.isArray(findings) || findings.length === 0) return null;
+    const rows = findings
+      .filter((f) => (BRAG_SEVERITY_WEIGHTS[f.severity] ?? 0) > 0)
+      .map((f) => ({
+        title: f.title,
+        severity: f.severity,
+        points: BRAG_SEVERITY_WEIGHTS[f.severity] ?? 0,
+        is_hard_blocker: f.is_hard_blocker,
+      }))
+      .sort((a, b) => b.points - a.points);
+    const totalDeducted = rows.reduce((s, r) => s + r.points, 0);
+    return { rows, totalDeducted };
+  }, [reportResult]);
+
+  // Deterministic fallback mode detection
+  const isDeterministicFallback =
+    reportResult?.analysis_integrity?.mode === 'deterministic-fallback';
+  const integrityWarnings = reportResult?.analysis_integrity?.warnings ?? [];
+  const analysisMode = reportResult?.analysis_integrity?.mode ?? null;
 
   useEffect(() => {
     try {
@@ -319,9 +386,16 @@ export default function PublicReportPage() {
           <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-4">
             <p className="text-sm leading-7 text-white/70">
               Score:{' '}
-              <span className="font-semibold text-white">{audit?.visibility_score ?? '-'}</span> ·
-              Verdict: <span className="font-semibold text-white">Readable, not citable</span> · Top
-              blocker:{' '}
+              <span className="font-semibold text-white">{audit?.visibility_score ?? '-'}</span>
+              {platformScores && (
+                <>
+                  {' '}
+                  · Platform avg:{' '}
+                  <span className="font-semibold text-white">{platformScores.average}</span>
+                </>
+              )}{' '}
+              · Verdict: <span className="font-semibold text-white">Readable, not citable</span> ·
+              Top blocker:{' '}
               <span className="font-semibold text-white">
                 {topBlocker || 'Entity clarity and trust structure'}
               </span>
@@ -392,11 +466,186 @@ export default function PublicReportPage() {
                   </div>
                 </div>
               )}
-              {apiSource === 'configured-fallback' && (
-                <p className="text-xs text-amber-300/90">
-                  Report API source: configured fallback endpoint
+            </div>
+
+            {/* ── Score Intelligence Panel ── */}
+            <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5 space-y-4">
+              <h2 className="text-base font-semibold text-white/90">
+                Why this score is {audit.visibility_score}
+              </h2>
+
+              {/* Deterministic fallback warning */}
+              {isDeterministicFallback && (
+                <div className="rounded-xl border border-amber-500/25 bg-amber-500/8 px-4 py-3 flex items-start gap-3">
+                  <span className="text-amber-400 text-base mt-0.5">⚠</span>
+                  <div>
+                    <p className="text-sm font-medium text-amber-300">
+                      Provider scoring timed out — deterministic fallback active
+                    </p>
+                    <p className="text-xs text-white/55 mt-1">
+                      Conservative scoring can produce a result 10–20 points below what a live AI
+                      run would return. Re-audit when the pipeline is healthy to get a
+                      model-grounded score.
+                    </p>
+                  </div>
+                </div>
+              )}
+              {!isDeterministicFallback && analysisMode && (
+                <p className="text-xs text-white/40 uppercase tracking-wide">
+                  Scoring mode: {analysisMode}
                 </p>
               )}
+
+              {/* Extra integrity warnings */}
+              {integrityWarnings.length > 0 && (
+                <ul className="space-y-1">
+                  {integrityWarnings.map((w, i) => (
+                    <li key={i} className="text-xs text-amber-200/70 flex items-start gap-2">
+                      <span className="text-amber-400 shrink-0">›</span>
+                      {w}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {/* Module average vs final score delta */}
+              {scoreDelta != null && Math.abs(scoreDelta) >= 10 && (
+                <div className="rounded-xl border border-violet-400/20 bg-violet-500/8 px-4 py-3">
+                  <p className="text-sm font-medium text-violet-200">
+                    Module average ({categoryAvg}) vs final score ({audit.visibility_score}) —{' '}
+                    {Math.abs(scoreDelta)}-point gap
+                  </p>
+                  <p className="text-xs text-white/55 mt-1">
+                    The category cards measure sub-signal quality in isolation using a weighted
+                    formula. The final score is calculated separately by the BRAG gate: it starts at
+                    100 and subtracts points for every validated finding. Those are two different
+                    scoring systems. High module scores do not cancel BRAG deductions.
+                  </p>
+                </div>
+              )}
+
+              {/* BRAG deduction breakdown */}
+              {bragDeductions && bragDeductions.rows.length > 0 && (
+                <div>
+                  <p className="text-xs uppercase tracking-wide text-white/40 mb-2">
+                    BRAG gate deductions — 100 − {Math.round(bragDeductions.totalDeducted)} ={' '}
+                    {audit.visibility_score}
+                  </p>
+                  <div className="rounded-xl border border-white/8 overflow-hidden">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-white/8 bg-white/3">
+                          <th className="text-left px-3 py-2 text-[10px] uppercase tracking-wide text-white/40 font-medium">
+                            Finding
+                          </th>
+                          <th className="text-center px-3 py-2 text-[10px] uppercase tracking-wide text-white/40 font-medium w-20">
+                            Severity
+                          </th>
+                          <th className="text-right px-3 py-2 text-[10px] uppercase tracking-wide text-white/40 font-medium w-16">
+                            −pts
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {bragDeductions.rows.map((row, i) => {
+                          const severityColor =
+                            row.severity === 'critical'
+                              ? 'text-red-400'
+                              : row.severity === 'high'
+                                ? 'text-orange-300'
+                                : row.severity === 'medium'
+                                  ? 'text-amber-300'
+                                  : 'text-white/40';
+                          return (
+                            <tr key={i} className="border-b border-white/5 last:border-0">
+                              <td className="px-3 py-2.5 text-white/75 text-xs leading-snug">
+                                {row.title}
+                                {row.is_hard_blocker && (
+                                  <span className="ml-2 text-[9px] uppercase tracking-wide text-red-400/80 border border-red-500/20 rounded px-1">
+                                    blocker
+                                  </span>
+                                )}
+                              </td>
+                              <td
+                                className={`px-3 py-2.5 text-center text-[11px] font-semibold ${severityColor}`}
+                              >
+                                {row.severity}
+                              </td>
+                              <td className="px-3 py-2.5 text-right font-mono text-sm text-red-300/90 font-semibold">
+                                −{row.points}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                      <tfoot>
+                        <tr className="border-t border-white/10 bg-white/3">
+                          <td colSpan={2} className="px-3 py-2 text-xs text-white/50">
+                            Total deducted
+                          </td>
+                          <td className="px-3 py-2 text-right font-mono text-sm text-red-300 font-bold">
+                            −{Math.round(bragDeductions.totalDeducted)}
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                  <p className="text-xs text-white/35 mt-2">
+                    Fix any finding above to recover those points. Critical findings = 15 pts each,
+                    High = 8, Medium = 4.
+                  </p>
+                </div>
+              )}
+
+              {/* Platform citation readiness */}
+              {platformScores && (
+                <div>
+                  <p className="text-xs uppercase tracking-wide text-white/40 mb-2">
+                    Platform citation readiness
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
+                    {(
+                      [
+                        { key: 'chatgpt', label: 'ChatGPT' },
+                        { key: 'perplexity', label: 'Perplexity' },
+                        { key: 'google_ai', label: 'Google AI' },
+                        { key: 'claude', label: 'Claude' },
+                      ] as const
+                    ).map(({ key, label }) => {
+                      const s = platformScores[key];
+                      const color =
+                        s >= 70 ? 'text-emerald-300' : s >= 50 ? 'text-amber-300' : 'text-red-300';
+                      return (
+                        <div
+                          key={key}
+                          className="rounded-lg border border-white/8 bg-black/20 px-3 py-2 text-center"
+                        >
+                          <p className="text-[10px] text-white/45 uppercase tracking-wide">
+                            {label}
+                          </p>
+                          <p className={`text-xl font-bold mt-0.5 ${color}`}>{s}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 flex items-center justify-between">
+                    <span className="text-xs text-white/55">Platform average</span>
+                    <span className="text-sm font-semibold text-white">
+                      {platformScores.average}/100
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Pages analyzed */}
+              <div className="rounded-xl border border-white/8 bg-white/3 px-4 py-3">
+                <p className="text-xs uppercase tracking-wide text-white/40 mb-1">Pages analyzed</p>
+                <p className="text-sm text-white/80 font-medium break-all">{audit.url}</p>
+                <p className="text-xs text-white/40 mt-1">
+                  1 page · submitted URL only. AiVIS analyzes the exact URL you submit. For
+                  multi-page coverage, re-submit each target page individually.
+                </p>
+              </div>
             </div>
 
             <div className="rounded-2xl border border-violet-400/20 bg-violet-500/10 p-5">

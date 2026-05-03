@@ -24,6 +24,20 @@ const ROUTE_DEADLINE_MS = 45_000;
 router.use(authRequired);
 router.use(usageGate);
 
+// Provider preflight so users get explicit errors instead of opaque 500s.
+router.use((_req: Request, res: Response, next) => {
+  const hasProviderKey = !!(process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY);
+  const enforceInThisEnv = process.env.NODE_ENV === 'production';
+  if (enforceInThisEnv && !hasProviderKey) {
+    return res.status(503).json({
+      success: false,
+      error: 'Reverse Engineer is temporarily unavailable: AI provider key is not configured.',
+      code: 'AI_PROVIDER_UNAVAILABLE',
+    });
+  }
+  next();
+});
+
 // Tier gate: Alignment+ only (reverse engineer uses paid AI models)
 router.use((req: Request, res: Response, next) => {
   const user = (req as any).user;
@@ -79,8 +93,47 @@ function withRouteDeadline(
       await handler(req, res);
     } catch (err: any) {
       if (!res.headersSent) {
-        console.error(`[ReverseEngineer] ${label} error:`, err.message);
-        res.status(500).json({ success: false, error: 'Analysis failed' });
+        const message = String(err?.message || 'Unknown error');
+        console.error(`[ReverseEngineer] ${label} error:`, message);
+
+        if (/timed out/i.test(message)) {
+          return res.status(504).json({
+            success: false,
+            error: `${label} timed out. Please try again.`,
+            code: 'REVERSE_ENGINEER_TIMEOUT',
+          });
+        }
+
+        if (/AI provider key not configured/i.test(message)) {
+          return res.status(503).json({
+            success: false,
+            error: 'Reverse Engineer provider is unavailable.',
+            code: 'AI_PROVIDER_UNAVAILABLE',
+          });
+        }
+
+        if (/Blocked SSRF target|private|localhost|forbidden|invalid url/i.test(message)) {
+          return res.status(400).json({
+            success: false,
+            error: message,
+            code: 'INVALID_TARGET_URL',
+          });
+        }
+
+        if (/AI provider failed for model|openrouter|deepseek|ollama/i.test(message)) {
+          return res.status(502).json({
+            success: false,
+            error: 'Upstream AI provider failed to process this request. Try again shortly.',
+            code: 'AI_PROVIDER_FAILURE',
+            detail: message.slice(0, 220),
+          });
+        }
+
+        return res.status(500).json({
+          success: false,
+          error: 'Analysis failed',
+          code: 'REVERSE_ENGINEER_FAILED',
+        });
       }
     } finally {
       clearTimeout(timer);

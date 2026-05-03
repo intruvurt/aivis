@@ -1,13 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier, TIER_LIMITS, uiTierFromCanonical } from '@shared/types';
-import type { CanonicalTier } from '@shared/types';
+import React, { useState, useCallback } from 'react';
+import { TIER_LIMITS } from '@shared/types';
 import { usePageMeta } from '../hooks/usePageMeta';
-import UpgradeWall from '../components/UpgradeWall';
 import FeatureInstruction from '../components/FeatureInstruction';
 import { NistRmfProfileCard } from '../components/NistRmfProfileCard';
-import { startAiSiteCrawl } from '../api';
 import type { AiSiteCrawlResult, AiCrawlPage } from '../api';
 import {
   Globe,
@@ -18,10 +13,13 @@ import {
   Brain,
   AlertTriangle,
   CheckCircle2,
-  Loader2,
   TrendingUp,
   Network,
   Zap,
+  Lock,
+  Sparkles,
+  ListChecks,
+  Wrench,
 } from 'lucide-react';
 import Spinner from '../components/Spinner';
 
@@ -43,6 +41,19 @@ function scoreBar(score: number) {
   if (score >= 65) return 'ui-accent-bg-bar';
   if (score >= 40) return 'ui-accent-bg-bar';
   return 'bg-red-500';
+}
+
+function scoreWidthClass(score: number) {
+  if (score >= 90) return 'w-full';
+  if (score >= 80) return 'w-5/6';
+  if (score >= 70) return 'w-4/5';
+  if (score >= 60) return 'w-3/4';
+  if (score >= 50) return 'w-2/3';
+  if (score >= 40) return 'w-1/2';
+  if (score >= 30) return 'w-2/5';
+  if (score >= 20) return 'w-1/3';
+  if (score >= 10) return 'w-1/4';
+  return 'w-1/6';
 }
 
 /* ── Aggregate stat card ──────────────────────────────── */
@@ -120,8 +131,7 @@ function PageRow({ page }: { page: AiCrawlPage }) {
               <p className="text-xs text-white/50 mb-1">Visibility Score</p>
               <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
                 <div
-                  className={`h-full ${scoreBar(page.visibility_score)} transition-all`}
-                  style={{ width: `${page.visibility_score}%` }}
+                  className={`h-full ${scoreBar(page.visibility_score)} ${scoreWidthClass(page.visibility_score)} transition-all`}
                 />
               </div>
             </div>
@@ -145,7 +155,76 @@ function PageRow({ page }: { page: AiCrawlPage }) {
               </div>
             </div>
           )}
+          <div className="grid grid-cols-2 gap-2">
+            <div
+              className={`flex items-center gap-3 rounded p-2 border ${scoreBg(page.visibility_score)}`}
+            >
+              <div className="flex-1">
+                <p className="text-[10px] text-white/40 mb-1">
+                  {page.nist_profile_source === 'audit_cache'
+                    ? 'Cached audit score'
+                    : 'Visibility score'}
+                </p>
+                <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full ${scoreBar(page.visibility_score)} ${scoreWidthClass(page.visibility_score)} transition-all`}
+                  />
+                </div>
+              </div>
+              <span className={`text-xl font-bold ${scoreColor(page.visibility_score)}`}>
+                {Math.round(page.visibility_score)}
+              </span>
+            </div>
+            {page.rule_score != null && (
+              <div
+                className={`flex items-center gap-3 rounded p-2 border ${scoreBg(page.rule_score)}`}
+              >
+                <div className="flex-1">
+                  <p className="text-[10px] text-white/40 mb-1">Evidence score (live)</p>
+                  <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full ${scoreBar(page.rule_score)} ${scoreWidthClass(page.rule_score)} transition-all`}
+                    />
+                  </div>
+                </div>
+                <span className={`text-xl font-bold ${scoreColor(page.rule_score)}`}>
+                  {Math.round(page.rule_score)}
+                </span>
+              </div>
+            )}
+          </div>
 
+          {page.top_failing_rules && page.top_failing_rules.length > 0 && (
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-white/30 mb-1">
+                Top failing rules
+              </p>
+              <div className="space-y-1">
+                {page.top_failing_rules.map((rule) => (
+                  <div key={rule} className="flex items-center gap-2 text-xs text-white/60">
+                    <span className="text-red-400">✗</span>
+                    <span>{rule}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {page.issues.length > 0 && (
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-white/30 mb-1">SEO issues</p>
+              <div className="flex flex-wrap gap-1">
+                {page.issues.map((issue) => (
+                  <span
+                    key={issue}
+                    className="px-2 py-0.5 text-[10px] rounded bg-red-500/10 text-red-300 border border-red-500/20"
+                  >
+                    {issue}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
           {page.nist_rmf_profile && (
             <div className="mt-2">
               <p className="text-[10px] uppercase tracking-wider text-white/30 mb-2">
@@ -314,12 +393,7 @@ function CrawlResult({ data, onReset }: { data: AiSiteCrawlResult; onReset: () =
 /* ── Main page ────────────────────────────────────────── */
 
 export default function AiSiteCrawlPage() {
-  const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuthStore();
-  const userTier = (user?.tier || 'observer') as CanonicalTier;
-  const uiTier = uiTierFromCanonical(userTier);
-  const hasAccess = meetsMinimumTier(uiTier, 'alignment');
-  const limits = TIER_LIMITS[userTier] || TIER_LIMITS.observer;
+  const limits = TIER_LIMITS.alignment;
 
   usePageMeta({
     title: 'AI Visibility Site Crawl',
@@ -338,74 +412,83 @@ export default function AiSiteCrawlPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AiSiteCrawlResult | null>(null);
 
-  useEffect(() => {
-    if (!isAuthenticated) navigate('/auth?mode=signin');
-  }, [isAuthenticated, navigate]);
-
   const handleSubmit = useCallback(
-    async (e: React.FormEvent) => {
+    (e: React.FormEvent) => {
       e.preventDefault();
-      if (!url.trim() || loading) return;
-      setError(null);
-      setLoading(true);
+      if (!url.trim()) return;
       setResult(null);
-
-      try {
-        const res = await startAiSiteCrawl({
-          url: url.trim(),
-          maxPages,
-          maxDepth,
-          discoveryMethod,
-        });
-        if (res.success) {
-          setResult(res.data);
-        } else {
-          setError((res as any).error || 'Crawl failed');
-        }
-      } catch (err: any) {
-        setError(err?.message || 'Failed to start AI site crawl');
-      } finally {
-        setLoading(false);
-      }
+      setLoading(false);
+      setError(
+        'Launch is temporarily disabled while QA, rollout hardening, and operator playbooks are finalized.'
+      );
     },
-    [url, maxPages, maxDepth, discoveryMethod, loading]
+    [url]
   );
-
-  if (!isAuthenticated) return null;
-
-  if (!hasAccess) {
-    return (
-      <UpgradeWall
-        requiredTier="alignment"
-        feature="AI Visibility Site Crawl"
-        description="Multi-page AI citation analysis and NIST trust profiling require Alignment or higher."
-      />
-    );
-  }
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-500/15 via-sky-500/10 to-transparent p-5">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-cyan-200/90 mb-2">
+          <Sparkles className="h-3.5 w-3.5" />
+          Public Preview
+        </div>
         <h1 className="flex items-center gap-2 text-xl font-semibold text-white">
           <Globe className="h-5 w-5 text-cyan-400" />
           AI Visibility Site Crawl
         </h1>
         <p className="text-sm text-white/50 mt-1">
-          Multi-page AI citation readiness analysis with NIST AI RMF trust profiles and navigation
-          graph.
+          Multi-page citation-readiness pipeline is now publicly visible. Crawl execution is locked
+          until final QA sign-off.
         </p>
+        <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs text-amber-200">
+          <Lock className="h-3.5 w-3.5" />
+          Launch controls are disabled until further notice.
+        </div>
       </div>
 
       <FeatureInstruction
-        headline="How AI Site Crawl works"
+        headline="How The Main Crawl System Works"
         steps={[
-          'Enter your root domain — the crawler discovers pages via sitemap, navigation links, or both.',
-          'Each page is scored for AI citation readiness and, where audits exist, a NIST trust profile is retrieved.',
-          'Aggregate scores and top remediation actions are surfaced so you know where to act first.',
-          'Re-run after fixing issues to track improvement over time.',
+          'Discovery stage: URL inventory from sitemap, navigation links, and deep-path fallbacks.',
+          'Queue stage: each URL becomes a page job with deterministic retry and stalled-page recovery.',
+          'Scoring stage: evidence-led readiness scoring per page, with remediation-ready issue labels.',
+          'Rollup stage: batch progress, low-score pages, top recurring issues, and operator-grade reporting.',
         ]}
-        benefit="See AI visibility gaps across your entire site, not just one URL, with NIST trust coverage."
+        benefit="You can review the complete flow, controls, and expected outputs now, before launch enablement."
       />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+          <p className="text-xs uppercase tracking-wider text-white/40 mb-2 flex items-center gap-2">
+            <ListChecks className="h-3.5 w-3.5" />
+            QA Checklist
+          </p>
+          <ul className="space-y-2 text-sm text-white/70">
+            <li>Worker retry behavior validated across timeout and rate-limit scenarios.</li>
+            <li>Discovery quality benchmarked against sitemap + nav parity expectations.</li>
+            <li>Progress telemetry, rollups, and edge-case error messaging verified.</li>
+          </ul>
+        </div>
+        <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+          <p className="text-xs uppercase tracking-wider text-white/40 mb-2 flex items-center gap-2">
+            <Wrench className="h-3.5 w-3.5" />
+            Operator How-To
+          </p>
+          <ul className="space-y-2 text-sm text-white/70">
+            <li>Set crawl root and select discovery mode based on site architecture.</li>
+            <li>Tune max pages and depth against observed crawl budget and tier cap.</li>
+            <li>Prioritize lowest pages first, then re-run to verify score recovery.</li>
+          </ul>
+        </div>
+        <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+          <p className="text-xs uppercase tracking-wider text-white/40 mb-2">Tier Planning</p>
+          <div className="space-y-1 text-sm text-white/70">
+            <p>Alignment cap: {TIER_LIMITS.alignment.pagesPerScan} pages</p>
+            <p>Signal cap: {TIER_LIMITS.signal.pagesPerScan} pages</p>
+            <p>Agency cap: {TIER_LIMITS.agency.pagesPerScan} pages</p>
+          </div>
+        </div>
+      </div>
 
       {!result && (
         <form
@@ -487,21 +570,17 @@ export default function AiSiteCrawlPage() {
 
           <button
             type="submit"
-            disabled={loading || !url.trim()}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            disabled
+            title="Temporarily disabled during final QA and rollout hardening"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-600/40 text-white/80 text-sm font-medium cursor-not-allowed border border-cyan-400/30"
           >
-            {loading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Crawling…
-              </>
-            ) : (
-              <>
-                <Globe className="h-4 w-4" />
-                Start AI Site Crawl
-              </>
-            )}
+            <Lock className="h-4 w-4" />
+            Start AI Site Crawl (Disabled)
           </button>
+          <p className="text-xs text-white/40">
+            This page is intentionally open for visibility and readiness review, while execution is
+            held until launch authorization.
+          </p>
         </form>
       )}
 

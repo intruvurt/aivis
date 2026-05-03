@@ -69,6 +69,7 @@ import {
   recordMentionTrendSnapshot,
   computeMentionQuality,
 } from '../services/citationIntelligenceService.js';
+import { sendAiError } from '../utils/aiErrorResponse.js';
 import type {
   CitationMentionTrend,
   CitationCompetitorShareEntry,
@@ -1741,7 +1742,12 @@ export async function authorityGranularCheck(req: Request, res: Response) {
     return res.json({ success: true, report: payload });
   } catch (err: any) {
     console.error('[Citations] Authority granular check error:', err);
-    return res.status(500).json({ error: 'Failed to run authority granular check' });
+    return sendAiError(
+      res,
+      err,
+      'Failed to run authority granular check',
+      'AUTHORITY_CHECK_FAILED'
+    );
   }
 }
 
@@ -1759,7 +1765,10 @@ export async function generateTestQueries(req: Request, res: Response) {
 
     const apiKey = getServerApiKey();
     if (!apiKey) {
-      return res.status(500).json({ error: 'AI provider key not configured' });
+      return res.status(503).json({
+        error: 'AI provider unavailable: key not configured',
+        code: 'AI_PROVIDER_UNAVAILABLE',
+      });
     }
 
     const queryBundle = await buildCitationQueryBundle({
@@ -1786,7 +1795,7 @@ export async function generateTestQueries(req: Request, res: Response) {
     });
   } catch (err: any) {
     console.error('[Citations] Generate queries error:', err);
-    return res.status(500).json({ error: 'Failed to generate queries' });
+    return sendAiError(res, err, 'Failed to generate queries', 'CITATION_QUERY_GENERATION_FAILED');
   }
 }
 
@@ -1862,7 +1871,10 @@ export async function startCitationTest(req: Request, res: Response) {
 
     const apiKey = getServerApiKey();
     if (!apiKey) {
-      return res.status(500).json({ error: 'AI provider key not configured' });
+      return res.status(503).json({
+        error: 'AI provider unavailable: key not configured',
+        code: 'AI_PROVIDER_UNAVAILABLE',
+      });
     }
 
     const pool = getPool();
@@ -1894,7 +1906,7 @@ export async function startCitationTest(req: Request, res: Response) {
     });
   } catch (err: any) {
     console.error('[Citations] Start test error:', err);
-    return res.status(500).json({ error: 'Failed to start citation test' });
+    return sendAiError(res, err, 'Failed to start citation test', 'CITATION_TEST_START_FAILED');
   }
 }
 
@@ -2686,7 +2698,10 @@ export async function executeQueryPack(req: Request, res: Response) {
 
     const apiKey = getServerApiKey();
     if (!apiKey) {
-      return res.status(500).json({ error: 'AI provider key not configured' });
+      return res.status(503).json({
+        error: 'AI provider unavailable: key not configured',
+        code: 'AI_PROVIDER_UNAVAILABLE',
+      });
     }
 
     // Create citation test
@@ -2730,7 +2745,7 @@ export async function executeQueryPack(req: Request, res: Response) {
     });
   } catch (err: any) {
     console.error('[Citations] Execute pack error:', err);
-    return res.status(500).json({ error: 'Failed to execute query pack' });
+    return sendAiError(res, err, 'Failed to execute query pack', 'QUERY_PACK_EXECUTION_FAILED');
   }
 }
 

@@ -15,6 +15,10 @@ const MAX_USER_INPUT_CHARS = 10_000;
 
 const getApiKey = () => process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
 
+export function isReverseEngineerConfigured(): boolean {
+  return !!getApiKey();
+}
+
 /**
  * Sanitize and delimit user content for safe prompt inclusion.
  * Truncates to max length and wraps in XML-style delimiters so

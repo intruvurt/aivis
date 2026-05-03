@@ -13,6 +13,7 @@ import { createTask, type AgentTaskType } from '../services/agentTaskService.js'
 import { isSafeExternalUrl } from '../middleware/securityMiddleware.js';
 import { getBranding } from '../services/brandingService.js';
 import { AIVIS_MASTER_SYSTEM_PROFILE } from '../constants/masterSystemProfile.js';
+import { sendAiError } from '../utils/aiErrorResponse.js';
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Daily message limits per tier
@@ -1325,9 +1326,11 @@ export async function handleAssistantMessage(req: Request, res: Response) {
     });
   } catch (error: any) {
     console.error('[Assistant] Error:', error.message);
-    return res.status(500).json({
-      error: 'Assistant temporarily unavailable. Please try again.',
-      code: 'ASSISTANT_ERROR',
-    });
+    return sendAiError(
+      res,
+      error,
+      'Assistant temporarily unavailable. Please try again.',
+      'ASSISTANT_ERROR'
+    );
   }
 }

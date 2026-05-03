@@ -198,7 +198,7 @@ describe('Citation Routes', () => {
       expect(res.body.error).toContain('URL');
     });
 
-    it('returns 500 when API key is missing', async () => {
+    it('returns 503 when API key is missing', async () => {
       delete process.env.OPENROUTER_API_KEY;
       delete process.env.OPEN_ROUTER_API_KEY;
 
@@ -207,8 +207,8 @@ describe('Citation Routes', () => {
         .post('/api/citations/generate-queries')
         .send({ url: 'https://example.com' });
 
-      expect(res.status).toBe(500);
-      expect(res.body.error).toContain('AI provider key not configured');
+      expect(res.status).toBe(503);
+      expect(res.body.code).toBe('AI_PROVIDER_UNAVAILABLE');
     });
 
     it('handles AI generation failure gracefully', async () => {
@@ -219,8 +219,8 @@ describe('Citation Routes', () => {
         .post('/api/citations/generate-queries')
         .send({ url: 'https://example.com' });
 
-      expect(res.status).toBe(500);
-      expect(res.body.error).toContain('generate');
+      expect(res.status).toBe(502);
+      expect(res.body.code).toBe('AI_PROVIDER_FAILURE');
     });
   });
 

@@ -6,6 +6,7 @@ import { meetsMinimumTier } from '../../../shared/types.js';
 import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import { callAIProvider, PROVIDERS } from '../services/aiProviders.js';
 import { sanitizePromptInput as sanitizeInput } from '../utils/sanitize.js';
+import { sendAiError } from '../utils/aiErrorResponse.js';
 
 const router = express.Router();
 
@@ -112,7 +113,11 @@ router.post('/generate-fix', async (req: Request, res: Response) => {
 
   const apiKey = getApiKey();
   if (!apiKey) {
-    return res.status(500).json({ success: false, error: 'AI provider key not configured' });
+    return res.status(503).json({
+      success: false,
+      error: 'AI provider unavailable: key not configured',
+      code: 'AI_PROVIDER_UNAVAILABLE',
+    });
   }
 
   const category = (action.category || 'content').toLowerCase();
@@ -203,7 +208,9 @@ Return ONLY the implementation and the Explanation paragraph. No other commentar
   } catch (err: any) {
     console.error('[ContentRoutes] generate-fix error:', err?.message);
     if (!res.headersSent) {
-      return res.status(500).json({ success: false, error: 'Fix generation failed. Please try again.' });
+      return sendAiError(res, err, 'Fix generation failed. Please try again.', 'CONTENT_FIX_FAILED', {
+        success: false,
+      });
     }
   }
 });
@@ -239,7 +246,11 @@ router.post('/prompt-answer-pack', async (req: Request, res: Response) => {
 
   const apiKey = getApiKey();
   if (!apiKey) {
-    return res.status(500).json({ success: false, error: 'AI provider key not configured' });
+    return res.status(503).json({
+      success: false,
+      error: 'AI provider unavailable: key not configured',
+      code: 'AI_PROVIDER_UNAVAILABLE',
+    });
   }
 
   const safeUrl = sanitizeInput(url, 400);
@@ -371,7 +382,9 @@ Rules:
     });
   } catch (err: any) {
     console.error('[ContentRoutes] prompt-answer-pack error:', err?.message);
-    return res.status(500).json({ success: false, error: 'Failed to generate prompt answer pack.' });
+    return sendAiError(res, err, 'Failed to generate prompt answer pack.', 'PROMPT_ANSWER_PACK_FAILED', {
+      success: false,
+    });
   }
 });
 
@@ -404,7 +417,11 @@ router.post('/prompt-intelligence-report', async (req: Request, res: Response) =
 
   const apiKey = getApiKey();
   if (!apiKey) {
-    return res.status(500).json({ success: false, error: 'AI provider key not configured' });
+    return res.status(503).json({
+      success: false,
+      error: 'AI provider unavailable: key not configured',
+      code: 'AI_PROVIDER_UNAVAILABLE',
+    });
   }
 
   const safeUrl = sanitizeInput(url, 400);
@@ -618,7 +635,13 @@ Return strict JSON only with this exact shape:
     });
   } catch (err: any) {
     console.error('[ContentRoutes] prompt-intelligence-report error:', err?.message);
-    return res.status(500).json({ success: false, error: 'Failed to generate prompt intelligence report.' });
+    return sendAiError(
+      res,
+      err,
+      'Failed to generate prompt intelligence report.',
+      'PROMPT_INTELLIGENCE_REPORT_FAILED',
+      { success: false }
+    );
   }
 });
 

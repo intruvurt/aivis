@@ -288,6 +288,7 @@ import forensicWorkbenchRoutes from "./routes/forensicWorkbenchRoutes.js";
 import featureFlagsRoutes from "./routes/featureFlagsRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 import auditTraceSessionRoutes from "./routes/auditTraceSessionRoutes.js";
+import siteCrawlRouter from "./routes/siteCrawlRouter.js";
 import {
   startTrialExpiryLoop,
   stopTrialExpiryLoop,
@@ -2324,6 +2325,7 @@ app.use("/api/billing", paymentRoutes);
 app.use("/api/stripe", paymentRoutes);
 app.use("/api/paypal", paypalRoutes);
 app.use("/api/queue", auditQueueRoutes);
+app.use("/api/site-crawl", siteCrawlRouter);
 app.use("/api/analyze", analyzeCompilerRoutes);
 app.use("/internal", internalCompilerRoutes);
 app.use("/api/workers", workerProgressRoutes);
@@ -6078,18 +6080,21 @@ type SiteCrawlPageResult = {
   nist_profile_source?: "audit_cache" | "none";
   issues: string[];
   error?: string;
+  rule_score?: number;
+  top_failing_rules?: string[];
 };
 
+// Page caps match TIER_LIMITS.pagesPerScan; budgetMs must stay under server.requestTimeout (300s)
 const SITE_CRAWL_BUDGETS: Record<
   CanonicalTier,
   { maxPages: number; maxDepth: number; budgetMs: number; parallelism: number }
 > = {
-  observer: { maxPages: 1, maxDepth: 1, budgetMs: 12_000, parallelism: 1 },
-  starter: { maxPages: 2, maxDepth: 1, budgetMs: 18_000, parallelism: 1 },
-  alignment: { maxPages: 5, maxDepth: 2, budgetMs: 30_000, parallelism: 2 },
-  signal: { maxPages: 10, maxDepth: 2, budgetMs: 45_000, parallelism: 2 },
-  agency: { maxPages: 25, maxDepth: 3, budgetMs: 75_000, parallelism: 4 },
-  scorefix: { maxPages: 10, maxDepth: 2, budgetMs: 45_000, parallelism: 2 },
+  observer:  { maxPages: 3,   maxDepth: 2, budgetMs:  45_000, parallelism: 1 },
+  starter:   { maxPages: 10,  maxDepth: 2, budgetMs:  90_000, parallelism: 2 },
+  alignment: { maxPages: 35,  maxDepth: 3, budgetMs: 240_000, parallelism: 3 },
+  signal:    { maxPages: 75,  maxDepth: 3, budgetMs: 280_000, parallelism: 4 },
+  agency:    { maxPages: 150, maxDepth: 4, budgetMs: 290_000, parallelism: 5 },
+  scorefix:  { maxPages: 35,  maxDepth: 3, budgetMs: 240_000, parallelism: 3 },
 };
 
 function computeVisibilityFromDiagnostics(
@@ -6119,6 +6124,7 @@ app.post(
   requireWorkspacePermission("audit:run"),
   heavyActionLimiter,
   usageGate,
+  incrementUsage,
   async (req: Request, res: Response) => {
     const startedAtMs = Date.now();
 
@@ -6215,7 +6221,19 @@ app.post(
       };
 
       const rootScrape = await scrapeWebsite(rootUrl, { tier: canonicalTier });
-      const rootLinks = extractSameHostLinks(rootScrape.data.html || "", rootUrl, rootHost);
+      // Merge HTML-parsed links with nav-context internalAnchors for better discovery
+      const rootHtmlLinks = extractSameHostLinks(rootScrape.data.html || "", rootUrl, rootHost);
+      const rootNavLinks = (rootScrape.data.links?.internalAnchors || [])
+        .filter((a: any) => a.context === "nav" || a.context === "header")
+        .map((a: any) => {
+          try {
+            const resolved = new URL(a.href, rootUrl);
+            if (resolved.hostname !== rootHost) return "";
+            return normalizeCrawlUrl(resolved.toString());
+          } catch { return ""; }
+        })
+        .filter((u: string): u is string => !!u);
+      const rootLinks = [...new Set([...rootHtmlLinks, ...rootNavLinks])];
       const rootSitemapUrls = (rootScrape.data.sitemap?.sitemapUrls || [])
         .map((u) => {
           try {
@@ -6266,7 +6284,24 @@ app.post(
 
           const latestAudit = await fetchLatestAuditForUrl(current.url);
           const visibilityScore = Number(latestAudit?.visibility_score);
-          const fallbackVisibilityScore = computeVisibilityFromDiagnostics(diagnostics);
+
+          // Run evidence extraction + rule engine for a real evidence-backed score
+          let evidenceScore: number = computeVisibilityFromDiagnostics(diagnostics);
+          let topFailingRules: string[] = [];
+          try {
+            const pageEvidence = extractEvidenceFromScrapedData(randomUUID(), scraped);
+            const pageRuleResults = evaluateRules(pageEvidence.items, pageEvidence.contradictions.length);
+            const pageRuleSnapshot = computeRuleScore(pageRuleResults, pageEvidence.items, pageEvidence.contradictions.length);
+            evidenceScore = pageRuleSnapshot.finalScore ?? evidenceScore;
+            topFailingRules = pageRuleResults
+              .filter((r: any) => r.status === "fail" || r.status === "error")
+              .sort((a: any, b: any) => (b.score_impact || 0) - (a.score_impact || 0))
+              .slice(0, 5)
+              .map((r: any) => String(r.rule_id || r.label || "").trim())
+              .filter(Boolean);
+          } catch {
+            // evidence extraction is best-effort; fall through to diagnostic score
+          }
 
           return {
             page: {
@@ -6280,7 +6315,9 @@ app.post(
               scrape_method: scraped.scrapeMethod,
               visibility_score: Number.isFinite(visibilityScore)
                 ? visibilityScore
-                : fallbackVisibilityScore,
+                : evidenceScore,
+              rule_score: evidenceScore,
+              top_failing_rules: topFailingRules,
               nist_rmf_profile:
                 latestAudit?.nist_rmf_profile && typeof latestAudit.nist_rmf_profile === "object"
                   ? (latestAudit.nist_rmf_profile as Record<string, unknown>)
@@ -12954,9 +12991,9 @@ app.post(
 
       const apiKey = getServerApiKey();
       if (!apiKey)
-        return res.status(500).json({
-          error: "AI provider key not configured",
-          code: "MISSING_AI_KEY",
+        return res.status(503).json({
+          error: "AI provider unavailable: key not configured",
+          code: "AI_PROVIDER_UNAVAILABLE",
           request_id: requestId,
         });
 
@@ -16683,9 +16720,9 @@ app.post(
 
       const apiKey = getServerApiKey();
       if (!apiKey) {
-        return res.status(500).json({
-          error: "AI provider key not configured",
-          code: "MISSING_AI_KEY",
+        return res.status(503).json({
+          error: "AI provider unavailable: key not configured",
+          code: "AI_PROVIDER_UNAVAILABLE",
           request_id: requestId,
         });
       }

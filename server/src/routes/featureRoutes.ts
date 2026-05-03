@@ -89,6 +89,13 @@ import { runPrivateExposureScan } from '../services/privateExposureScanService.j
 import { listAuditTruthHistory } from '../services/auditTruthService.js';
 import { getUserMilestones, getNextMilestones } from '../services/milestoneService.js';
 import { getToolUsageSummary } from '../services/toolCreditGate.js';
+import {
+  listForensicAlerts,
+  updateForensicAlertStatus,
+  listRemediationQueue,
+  getAlertDeliverySettings,
+  upsertAlertDeliverySettings,
+} from '../services/forensicAlertService.js';
 
 const router = Router();
 
@@ -576,6 +583,118 @@ router.put('/notifications/preferences', async (req: Request, res: Response) => 
       });
     }
     return internalServerError(res, 'Failed to save notification preferences');
+  }
+});
+
+// ── Forensic Alert Center (event-driven state transitions) ─────────────────
+
+router.get('/alerts', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.id;
+    const workspaceId = req.workspace?.id || null;
+    const status = String(req.query?.status || 'ALL').toUpperCase() as 'UNREAD' | 'ACKNOWLEDGED' | 'RESOLVED' | 'ALL';
+    const severity = String(req.query?.severity || 'ALL').toUpperCase() as 'CRITICAL' | 'WARNING' | 'INFO' | 'ALL';
+    const limit = Math.max(1, Math.min(200, Number(req.query?.limit || 80)));
+
+    const alerts = await listForensicAlerts({ userId, workspaceId, status, severity, limit });
+    return res.json({ success: true, data: { alerts } });
+  } catch (err: any) {
+    return internalServerError(res, 'Failed to load forensic alerts');
+  }
+});
+
+router.post('/alerts/:id/acknowledge', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.id;
+    const workspaceId = req.workspace?.id || null;
+    const alertId = String(req.params.id || '').trim();
+    if (!alertId) return res.status(400).json({ success: false, error: 'Alert id is required' });
+
+    const updated = await updateForensicAlertStatus({
+      userId,
+      workspaceId,
+      alertId,
+      status: 'ACKNOWLEDGED',
+    });
+
+    if (!updated) return res.status(404).json({ success: false, error: 'Alert not found' });
+    return res.json({ success: true, data: { alert: updated } });
+  } catch (err: any) {
+    return internalServerError(res, 'Failed to acknowledge alert');
+  }
+});
+
+router.post('/alerts/:id/resolve', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.id;
+    const workspaceId = req.workspace?.id || null;
+    const alertId = String(req.params.id || '').trim();
+    if (!alertId) return res.status(400).json({ success: false, error: 'Alert id is required' });
+
+    const updated = await updateForensicAlertStatus({
+      userId,
+      workspaceId,
+      alertId,
+      status: 'RESOLVED',
+    });
+
+    if (!updated) return res.status(404).json({ success: false, error: 'Alert not found' });
+    return res.json({ success: true, data: { alert: updated } });
+  } catch (err: any) {
+    return internalServerError(res, 'Failed to resolve alert');
+  }
+});
+
+router.get('/alerts/remediation-queue', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.id;
+    const workspaceId = req.workspace?.id || null;
+    const status = String(req.query?.status || 'OPEN').toUpperCase() as 'OPEN' | 'DONE' | 'ALL';
+    const limit = Math.max(1, Math.min(200, Number(req.query?.limit || 100)));
+
+    const queue = await listRemediationQueue({ userId, workspaceId, status, limit });
+    return res.json({ success: true, data: { queue } });
+  } catch (err: any) {
+    return internalServerError(res, 'Failed to load remediation queue');
+  }
+});
+
+router.get('/alerts/settings', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.id;
+    const workspaceId = req.workspace?.id || null;
+    const settings = await getAlertDeliverySettings(userId, workspaceId);
+    return res.json({ success: true, data: { settings } });
+  } catch (err: any) {
+    return internalServerError(res, 'Failed to load alert settings');
+  }
+});
+
+router.put('/alerts/settings', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.id;
+    const workspaceId = req.workspace?.id || null;
+
+    const body = req.body || {};
+    const settings = await upsertAlertDeliverySettings({
+      userId,
+      workspaceId,
+      slackWebhookUrl:
+        typeof body.slackWebhookUrl === 'string' || body.slackWebhookUrl === null
+          ? body.slackWebhookUrl
+          : undefined,
+      slackCriticalEnabled:
+        typeof body.slackCriticalEnabled === 'boolean' ? body.slackCriticalEnabled : undefined,
+      slackWarningEnabled:
+        typeof body.slackWarningEnabled === 'boolean' ? body.slackWarningEnabled : undefined,
+    });
+
+    return res.json({ success: true, data: { settings } });
+  } catch (err: any) {
+    return res.status(400).json({
+      success: false,
+      error: err?.message || 'Failed to save alert settings',
+    });
   }
 });
 

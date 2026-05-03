@@ -7,6 +7,7 @@ import { useAuthStore } from "../stores/authStore";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { getNotificationDestination } from "../hooks/useNotifications";
 import NotificationPreferencesPanel from "../components/NotificationPreferencesPanel";
+import { getSupabaseClient, isSupabaseConfigured } from "../utils/supabase";
 
 type NotificationItem = {
   id: string;
@@ -21,6 +22,31 @@ type NotificationItem = {
 
 type ScopeFilter = "all" | "account" | "platform";
 
+type ForensicAlert = {
+  alert_id: string;
+  scan_id: string | null;
+  severity: "CRITICAL" | "WARNING" | "INFO";
+  trigger_type: "SCORE_DRIFT" | "CITATION_LOSS" | "SCHEMA_INVALIDATION";
+  payload: {
+    module: string;
+    previous_score: number;
+    new_score: number;
+    diff_reason: string;
+    citation_probability_delta_estimate: number;
+  };
+  status: "UNREAD" | "ACKNOWLEDGED" | "RESOLVED";
+  created_at: string;
+};
+
+type RemediationQueueItem = {
+  id: string;
+  alert_id: string;
+  queue_status: "OPEN" | "DONE";
+  suggested_action: string;
+  route_hint: string | null;
+  metadata?: Record<string, unknown> | null;
+};
+
 export default function NotificationsPage() {
   const navigate = useNavigate();
   const token = useAuthStore((s) => s.token);
@@ -34,6 +60,10 @@ export default function NotificationsPage() {
   const [creditOnly, setCreditOnly] = useState(false);
   const [working, setWorking] = useState(false);
   const [showPrefs, setShowPrefs] = useState(false);
+  const [alerts, setAlerts] = useState<ForensicAlert[]>([]);
+  const [queue, setQueue] = useState<RemediationQueueItem[]>([]);
+  const [alertsLoading, setAlertsLoading] = useState(true);
+  const [alertsError, setAlertsError] = useState<string | null>(null);
 
   usePageMeta({
     title: "Notifications",
@@ -86,9 +116,127 @@ export default function NotificationsPage() {
     }
   }, [isAuthenticated, token]);
 
+  const fetchAlertCenter = useCallback(async () => {
+    if (!isAuthenticated) {
+      setAlerts([]);
+      setQueue([]);
+      setAlertsLoading(false);
+      return;
+    }
+
+    setAlertsLoading(true);
+    setAlertsError(null);
+
+    try {
+      const base = (API_URL || "").replace(/\/+$/, "");
+
+      const [alertsRes, queueRes] = await Promise.all([
+        fetch(`${base}/api/features/alerts?limit=80&status=ALL`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          credentials: "include",
+        }),
+        fetch(`${base}/api/features/alerts/remediation-queue?status=OPEN&limit=80`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          credentials: "include",
+        }),
+      ]);
+
+      if (!alertsRes.ok) {
+        throw new Error(`Unable to load alerts (${alertsRes.status})`);
+      }
+      if (!queueRes.ok) {
+        throw new Error(`Unable to load remediation queue (${queueRes.status})`);
+      }
+
+      const alertsPayload = (await alertsRes.json().catch(() => ({}))) as {
+        data?: { alerts?: ForensicAlert[] };
+      };
+      const queuePayload = (await queueRes.json().catch(() => ({}))) as {
+        data?: { queue?: RemediationQueueItem[] };
+      };
+
+      setAlerts(Array.isArray(alertsPayload?.data?.alerts) ? alertsPayload.data!.alerts! : []);
+      setQueue(Array.isArray(queuePayload?.data?.queue) ? queuePayload.data!.queue! : []);
+    } catch (err: any) {
+      setAlertsError(err?.message || "Failed to load alert center");
+      setAlerts([]);
+      setQueue([]);
+    } finally {
+      setAlertsLoading(false);
+    }
+  }, [isAuthenticated, token]);
+
   useEffect(() => {
     void fetchNotifications();
   }, [fetchNotifications]);
+
+  useEffect(() => {
+    void fetchAlertCenter();
+  }, [fetchAlertCenter]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (!isSupabaseConfigured) return;
+
+    let channel: ReturnType<ReturnType<typeof getSupabaseClient>["channel"]> | null = null;
+    try {
+      const client = getSupabaseClient();
+      channel = client
+        .channel("alerts-center")
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "forensic_alerts" },
+          () => {
+            void fetchAlertCenter();
+          },
+        )
+        .subscribe();
+    } catch {
+      channel = null;
+    }
+
+    return () => {
+      if (channel) {
+        try {
+          getSupabaseClient().removeChannel(channel);
+        } catch {
+          // no-op
+        }
+      }
+    };
+  }, [isAuthenticated, fetchAlertCenter]);
+
+  const updateAlertStatus = useCallback(
+    async (alertId: string, action: "acknowledge" | "resolve") => {
+      if (!isAuthenticated) return;
+
+      try {
+        const base = (API_URL || "").replace(/\/+$/, "");
+        const res = await fetch(`${base}/api/features/alerts/${encodeURIComponent(alertId)}/${action}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          credentials: "include",
+        });
+
+        if (!res.ok) return;
+        await fetchAlertCenter();
+      } catch {
+        // no-op
+      }
+    },
+    [isAuthenticated, token, fetchAlertCenter],
+  );
 
   const markRead = useCallback(
     async (id: string) => {
@@ -171,6 +319,162 @@ export default function NotificationsPage() {
     >
 
       <div className="space-y-4">
+        <div className="rounded-xl border border-amber-300/20 bg-amber-500/5 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold text-white">Alert Center</h3>
+              <p className="text-xs text-white/60 mt-1">
+                Event-driven forensic alerts from score transitions, citation loss, and schema invalidation.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                void fetchAlertCenter();
+              }}
+              className="px-3 py-1.5 rounded-lg text-xs border border-white/10 bg-charcoal-light text-white/75 hover:text-white inline-flex items-center gap-1.5"
+            >
+              <RefreshCw className="w-3.5 h-3.5" /> Refresh alerts
+            </button>
+          </div>
+
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
+            <div className="rounded-lg border border-red-300/30 bg-red-500/10 px-3 py-2">
+              <p className="text-[11px] uppercase tracking-wide text-red-200/80">Critical</p>
+              <p className="text-xl font-semibold text-white">
+                {alerts.filter((a) => a.severity === "CRITICAL" && a.status !== "RESOLVED").length}
+              </p>
+            </div>
+            <div className="rounded-lg border border-amber-300/30 bg-amber-500/10 px-3 py-2">
+              <p className="text-[11px] uppercase tracking-wide text-amber-200/80">Warning</p>
+              <p className="text-xl font-semibold text-white">
+                {alerts.filter((a) => a.severity === "WARNING" && a.status !== "RESOLVED").length}
+              </p>
+            </div>
+            <div className="rounded-lg border border-cyan-300/30 bg-cyan-500/10 px-3 py-2">
+              <p className="text-[11px] uppercase tracking-wide text-cyan-200/80">Remediation Queue</p>
+              <p className="text-xl font-semibold text-white">{queue.filter((q) => q.queue_status === "OPEN").length}</p>
+            </div>
+          </div>
+
+          <div className="mt-4 rounded-xl border border-white/10 bg-charcoal p-2">
+            {alertsLoading ? (
+              <p className="px-4 py-8 text-sm text-white/60">Loading forensic alerts…</p>
+            ) : alertsError ? (
+              <p className="px-4 py-8 text-sm text-red-300">{alertsError}</p>
+            ) : alerts.length === 0 ? (
+              <p className="px-4 py-8 text-sm text-white/60">No forensic alerts yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {alerts.map((alert) => {
+                  const ts = new Date(alert.created_at);
+                  const createdLabel = Number.isNaN(ts.getTime()) ? "Unknown time" : ts.toLocaleString();
+                  const payload = alert.payload || {
+                    module: "Unknown",
+                    previous_score: 0,
+                    new_score: 0,
+                    diff_reason: "",
+                    citation_probability_delta_estimate: 0,
+                  };
+
+                  return (
+                    <div
+                      key={alert.alert_id}
+                      className="rounded-xl border border-white/10 bg-charcoal-light/30 px-4 py-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-sm font-semibold text-white">
+                          {alert.trigger_type.replace(/_/g, " ")} • {payload.module}
+                        </p>
+                        <div className="flex items-center gap-2 text-[11px]">
+                          <span
+                            className={`px-2 py-0.5 rounded-full border ${
+                              alert.severity === "CRITICAL"
+                                ? "border-red-300/40 text-red-200"
+                                : alert.severity === "WARNING"
+                                  ? "border-amber-300/40 text-amber-200"
+                                  : "border-cyan-300/40 text-cyan-200"
+                            }`}
+                          >
+                            {alert.severity}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full border border-white/20 text-white/70">
+                            {alert.status}
+                          </span>
+                        </div>
+                      </div>
+                      <p className="text-sm text-white/80 mt-1">{payload.diff_reason}</p>
+                      <p className="text-xs text-white/55 mt-1">
+                        Score {payload.previous_score.toFixed(1)} -> {payload.new_score.toFixed(1)} •
+                        Estimated citation probability impact {payload.citation_probability_delta_estimate.toFixed(1)}%
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {alert.status === "UNREAD" && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void updateAlertStatus(alert.alert_id, "acknowledge");
+                            }}
+                            className="px-2.5 py-1 rounded-md border border-cyan-300/40 bg-cyan-500/10 text-cyan-100 text-xs"
+                          >
+                            Acknowledge
+                          </button>
+                        )}
+                        {alert.status !== "RESOLVED" && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void updateAlertStatus(alert.alert_id, "resolve");
+                            }}
+                            className="px-2.5 py-1 rounded-md border border-emerald-300/40 bg-emerald-500/10 text-emerald-100 text-xs"
+                          >
+                            Mark resolved
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigate(`/app/score-fix?alert=${encodeURIComponent(alert.alert_id)}`);
+                          }}
+                          className="px-2.5 py-1 rounded-md border border-amber-300/40 bg-amber-500/10 text-amber-100 text-xs"
+                        >
+                          Apply Recommended Fix
+                        </button>
+                        <p className="text-[11px] text-white/45 ml-auto">{createdLabel}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {queue.length > 0 && (
+            <div className="mt-4 rounded-xl border border-white/10 bg-charcoal p-3">
+              <p className="text-xs font-semibold text-white/80 mb-2">Remediation Queue</p>
+              <div className="space-y-2">
+                {queue.slice(0, 5).map((item) => (
+                  <div key={item.id} className="rounded-lg border border-white/10 bg-charcoal-light/30 px-3 py-2">
+                    <p className="text-xs text-white/90">{item.suggested_action}</p>
+                    <div className="mt-2 flex justify-between items-center">
+                      <span className="text-[11px] text-white/50">Status: {item.queue_status}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigate(`/app/score-fix?alert=${encodeURIComponent(item.alert_id)}`);
+                        }}
+                        className="text-[11px] px-2 py-1 rounded border border-cyan-300/30 text-cyan-200 bg-cyan-500/10"
+                      >
+                        Open fix flow
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* ── Notification Preferences (collapsible) ──────────────── */}
         {showPrefs && (
           <div className="rounded-xl border border-white/10 bg-charcoal p-5">

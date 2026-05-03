@@ -64,6 +64,8 @@ export function getNotificationDestination(item: NotificationItem): string | nul
     case "credit_added":
     case "credit_spent":
       return "/app/settings";
+    case "forensic_alert":
+      return "/app/notifications";
     default:
       return null;
   }

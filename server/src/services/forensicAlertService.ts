@@ -244,6 +244,59 @@ async function ensureForensicAlertsRealtimeReadiness(): Promise<void> {
   }
 }
 
+
+
+export async function getForensicAlertsRealtimeReadiness(): Promise<ForensicAlertsRealtimeReadiness> {
+  await ensureTables();
+  const pool = getPool();
+
+  const [rlsRow, policyRow, publicationRow, publicationTableRow] = await Promise.all([
+    pool
+      .query(
+        `SELECT COALESCE(c.relrowsecurity, false) AS enabled
+         FROM pg_class c
+         INNER JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE n.nspname = 'public' AND c.relname = 'forensic_alerts'
+         LIMIT 1`,
+      )
+      .catch(() => ({ rows: [{ enabled: false }] })),
+    pool
+      .query(
+        `SELECT COUNT(*)::int AS cnt
+         FROM pg_policies
+         WHERE schemaname = 'public'
+           AND tablename = 'forensic_alerts'
+           AND cmd = 'SELECT'`,
+      )
+      .catch(() => ({ rows: [{ cnt: 0 }] })),
+    pool
+      .query(`SELECT 1 AS ok FROM pg_publication WHERE pubname = 'supabase_realtime' LIMIT 1`)
+      .catch(() => ({ rows: [] as Array<{ ok: number }> })),
+    pool
+      .query(
+        `SELECT 1 AS ok
+         FROM pg_publication_tables
+         WHERE pubname = 'supabase_realtime'
+           AND schemaname = 'public'
+           AND tablename = 'forensic_alerts'
+         LIMIT 1`,
+      )
+      .catch(() => ({ rows: [] as Array<{ ok: number }> })),
+  ]);
+
+  const rlsEnabled = Boolean(rlsRow.rows?.[0]?.enabled);
+  const selectPolicyCount = Number(policyRow.rows?.[0]?.cnt || 0);
+  const publicationExists = publicationRow.rows.length > 0;
+  const publicationIncludesTable = publicationTableRow.rows.length > 0;
+
+  return {
+    rls_enabled: rlsEnabled,
+    select_policy_count: selectPolicyCount,
+    publication_exists: publicationExists,
+    publication_includes_table: publicationIncludesTable,
+    status: rlsEnabled && selectPolicyCount > 0 && publicationExists && publicationIncludesTable ? 'ready' : 'degraded',
+  };
+}
 async function ensureTables(): Promise<void> {
   if (ensureTablesPromise) return ensureTablesPromise;
 
@@ -338,6 +391,29 @@ async function ensureTables(): Promise<void> {
     );
     await pool.query(
       `ALTER TABLE forensic_alert_delivery_settings ADD COLUMN IF NOT EXISTS email_warning_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
+    );
+
+    await pool.query(`
+      WITH ranked AS (
+        SELECT
+          ctid,
+          ROW_NUMBER() OVER (
+            PARTITION BY user_id
+            ORDER BY updated_at DESC NULLS LAST, ctid DESC
+          ) AS rn
+        FROM forensic_alert_delivery_settings
+        WHERE workspace_id IS NULL
+      )
+      DELETE FROM forensic_alert_delivery_settings f
+      USING ranked r
+      WHERE f.ctid = r.ctid
+        AND r.rn > 1
+    `).catch(() => undefined);
+
+    await pool.query(
+      `CREATE UNIQUE INDEX IF NOT EXISTS idx_forensic_alert_delivery_user_null_workspace
+       ON forensic_alert_delivery_settings (user_id)
+       WHERE workspace_id IS NULL`,
     );
 
     await ensureForensicAlertsRealtimeReadiness();
@@ -885,6 +961,62 @@ export async function upsertAlertDeliverySettings(args: {
       : current.email_warning_enabled;
 
   const pool = getPool();
+
+  if (args.workspaceId === null) {
+    const { rows } = await pool.query(
+      `UPDATE forensic_alert_delivery_settings
+          SET slack_webhook_url = $2,
+              slack_critical_enabled = $3,
+              slack_warning_enabled = $4,
+              webhook_url = $5,
+              webhook_critical_enabled = $6,
+              webhook_warning_enabled = $7,
+              email_recipient = $8,
+              email_critical_enabled = $9,
+              email_warning_enabled = $10,
+              updated_at = NOW()
+        WHERE user_id = $1 AND workspace_id IS NULL
+        RETURNING *`,
+      [
+        args.userId,
+        nextSlackWebhook,
+        nextSlackCritical,
+        nextSlackWarning,
+        nextWebhook,
+        nextWebhookCritical,
+        nextWebhookWarning,
+        nextEmailRecipient,
+        nextEmailCritical,
+        nextEmailWarning,
+      ],
+    );
+
+    if (rows.length) return rows[0] as AlertDeliverySettings;
+
+    const inserted = await pool.query(
+      `INSERT INTO forensic_alert_delivery_settings
+         (user_id, workspace_id, slack_webhook_url, slack_critical_enabled, slack_warning_enabled,
+          webhook_url, webhook_critical_enabled, webhook_warning_enabled,
+          email_recipient, email_critical_enabled, email_warning_enabled,
+          updated_at)
+       VALUES ($1, NULL, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW())
+       RETURNING *`,
+      [
+        args.userId,
+        nextSlackWebhook,
+        nextSlackCritical,
+        nextSlackWarning,
+        nextWebhook,
+        nextWebhookCritical,
+        nextWebhookWarning,
+        nextEmailRecipient,
+        nextEmailCritical,
+        nextEmailWarning,
+      ],
+    );
+    return inserted.rows[0] as AlertDeliverySettings;
+  }
+
   const { rows } = await pool.query(
     `INSERT INTO forensic_alert_delivery_settings
        (user_id, workspace_id, slack_webhook_url, slack_critical_enabled, slack_warning_enabled,

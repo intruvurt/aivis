@@ -14390,6 +14390,20 @@ For each recommendation:
 
       let aiAnalysis: any;
       let aiFallbackWarning: string | null = null;
+      const aiProviderFailureTrace: string[] = [];
+
+      const traceAiProviderFailure = (
+        stage: "ai1" | "ai2" | "ai3",
+        provider: string,
+        model: string,
+        detail: unknown,
+      ) => {
+        const compact = String(detail || "unknown")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 220);
+        aiProviderFailureTrace.push(`${stage}:${provider}:${model}:${compact}`);
+      };
 
       try {
         let ai1Raw: string | null = null;
@@ -14476,6 +14490,12 @@ For each recommendation:
                   reason: classifyProviderFailureReason(lastErr.message),
                   requestId,
                 });
+                traceAiProviderFailure(
+                  "ai1",
+                  prov.provider,
+                  prov.model,
+                  lastErr.message,
+                );
               } else {
                 lastErr = new Error(
                   `AI1 ${prov.model} JSON parse failed: ${(parsed as any).error}`,
@@ -14487,6 +14507,12 @@ For each recommendation:
                   reason: classifyProviderFailureReason(lastErr.message),
                   requestId,
                 });
+                traceAiProviderFailure(
+                  "ai1",
+                  prov.provider,
+                  prov.model,
+                  lastErr.message,
+                );
               }
             } else {
               lastErr = new Error(`AI1 ${prov.model} returned null`);
@@ -14497,6 +14523,12 @@ For each recommendation:
                 reason: classifyProviderFailureReason(lastErr.message),
                 requestId,
               });
+              traceAiProviderFailure(
+                "ai1",
+                prov.provider,
+                prov.model,
+                lastErr.message,
+              );
             }
           } catch (provErr: any) {
             if (activeDeadlineTimer) {
@@ -14511,6 +14543,12 @@ For each recommendation:
               reason: classifyProviderFailureReason(provErr?.message || provErr),
               requestId,
             });
+            traceAiProviderFailure(
+              "ai1",
+              prov.provider,
+              prov.model,
+              provErr?.message || provErr,
+            );
             // If pipeline deadline exhausted, no point trying more providers
             const errMsg = String(provErr?.message || "").toLowerCase();
             if (
@@ -14602,6 +14640,7 @@ For each recommendation:
               "Strict live mode rejected provider-incomplete scoring output. Retry when AI providers are healthy for full live pipeline execution.",
             code: "LIVE_AI_PIPELINE_REQUIRED",
             request_id: requestId,
+            provider_failures: aiProviderFailureTrace.slice(-8),
           });
         }
         scrapeWarning = aiFallbackWarning;
@@ -14618,6 +14657,7 @@ For each recommendation:
           request_id: requestId,
           provider_phase: "ai_analysis",
           details: aiFallbackWarning,
+          provider_failures: aiProviderFailureTrace.slice(-8),
         });
       }
 
@@ -15263,6 +15303,7 @@ For each recommendation:
             fallbackMode: "partial-analysis-failure",
             warnings: [
               "AI provider budget exceeded before provider-backed scoring completed",
+              ...aiProviderFailureTrace.slice(-5),
             ],
           }),
           citation_parity_audit: deterministicCitationParityAudit,

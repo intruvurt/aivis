@@ -320,6 +320,53 @@ function clampPercent(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
 
+function getAnalysisCoverageState(result: AnalysisResponse) {
+  const integrityWarnings = result.analysis_integrity?.warnings ?? [];
+  const fallbackMode =
+    typeof result.analysis_integrity?.fallback_mode === 'string' &&
+    result.analysis_integrity.fallback_mode.trim().length > 0
+      ? result.analysis_integrity.fallback_mode.trim()
+      : undefined;
+  const mode = result.analysis_integrity?.mode;
+
+  const hasAnswerPresenceData =
+    Boolean(result.answer_presence) &&
+    ((result.answer_presence?.evidence?.length ?? 0) > 0 ||
+      (result.answer_presence?.gaps?.length ?? 0) > 0 ||
+      Number(result.answer_presence?.queries_tested ?? 0) > 0);
+
+  const hasBragData =
+    Boolean(result.brag_validation) &&
+    ((result.brag_validation?.findings?.length ?? 0) > 0 ||
+      Boolean(result.brag_validation?.root_hash) ||
+      Boolean(result.brag_validation?.audit_id));
+
+  const hasEvidencePlan = (result.evidence_fix_plan?.issues?.length ?? 0) > 0;
+
+  const degraded =
+    mode === 'deterministic-fallback' ||
+    mode === 'scrape-only' ||
+    Boolean(fallbackMode) ||
+    integrityWarnings.length > 0 ||
+    Boolean(result.scrape_warning) ||
+    Boolean(result.thin_content_warning);
+
+  const missingSections = [
+    !hasEvidencePlan ? 'evidence-backed issues' : '',
+    !hasBragData ? 'BRAG validation chain' : '',
+    !hasAnswerPresenceData ? 'AI answer-presence simulation' : '',
+  ].filter(Boolean);
+
+  return {
+    degraded,
+    integrityWarnings,
+    fallbackMode,
+    mode,
+    missingSections,
+    shouldWarnAboutMissingEvidence: degraded && missingSections.length > 0,
+  };
+}
+
 function buildVisibilityDiagnosisModel(result: AnalysisResponse): VisibilityDiagnosisModel {
   const extractionTokenLimit = 16000;
   const words = Number(result.content_analysis?.word_count || 0);
@@ -1541,17 +1588,49 @@ function PlainSummary({
         </motion.div>
       )}
 
-      {topFixes.length === 0 && hardBlockers.length === 0 && (
+      {analysisCoverage.shouldWarnAboutMissingEvidence && (
         <motion.div
-          className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-5"
+          className="rounded-xl border border-amber-500/20 bg-amber-500/[0.05] p-5"
           variants={summaryItem}
         >
-          <p className="text-sm text-emerald-200/80">
-            No critical blockers found. This site is well-positioned for AI citation. Minor
-            improvements may still raise the score.
+          <p className="text-[10px] font-bold uppercase tracking-widest text-amber-300/80 mb-3">
+            Analysis Coverage Warning
           </p>
+          <p className="text-sm text-amber-100/85 leading-relaxed">
+            This run returned a partial evidence bundle. Empty sections below do not mean the site
+            is clear; they mean the audit did not return the full module output for{' '}
+            {analysisCoverage.missingSections.join(', ')}.
+          </p>
+          {(analysisCoverage.integrityWarnings.length > 0 || analysisCoverage.fallbackMode) && (
+            <div className="mt-3 space-y-1.5">
+              {analysisCoverage.integrityWarnings.map((warning, index) => (
+                <p key={`${warning}-${index}`} className="text-xs text-amber-100/70">
+                  {warning}
+                </p>
+              ))}
+              {analysisCoverage.fallbackMode && (
+                <p className="text-xs text-amber-100/70">
+                  Runtime fallback: {analysisCoverage.fallbackMode}
+                </p>
+              )}
+            </div>
+          )}
         </motion.div>
       )}
+
+      {topFixes.length === 0 &&
+        hardBlockers.length === 0 &&
+        !analysisCoverage.shouldWarnAboutMissingEvidence && (
+          <motion.div
+            className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-5"
+            variants={summaryItem}
+          >
+            <p className="text-sm text-emerald-200/80">
+              No critical blockers found. This site is well-positioned for AI citation. Minor
+              improvements may still raise the score.
+            </p>
+          </motion.div>
+        )}
 
       <motion.div variants={summaryItem}>
         <AuditTouchpointsBlock
@@ -1765,6 +1844,7 @@ export default function ScanResultScreen({
             : 0;
         })();
   const touchpoints = useMemo(() => collectAuditTouchpoints(result), [result]);
+  const analysisCoverage = useMemo(() => getAnalysisCoverageState(result), [result]);
 
   // Export handler — download JSON report
   const handleExport = () => {
@@ -2441,6 +2521,21 @@ export default function ScanResultScreen({
               ) : (
                 <UpgradeGate feature="Evidence-backed issues" />
               )}
+            </Section>
+          )}
+
+          {analysisCoverage.shouldWarnAboutMissingEvidence && issues.length === 0 && (
+            <Section
+              icon={AlertTriangle}
+              title="Evidence Coverage Gap"
+              badge={analysisCoverage.mode || 'partial result'}
+            >
+              <div className="rounded-lg border border-amber-500/20 bg-amber-500/[0.04] px-4 py-4">
+                <p className="text-sm text-amber-100/85 leading-relaxed">
+                  The backend did not return a complete evidence-backed issue set for this run.
+                  Missing modules: {analysisCoverage.missingSections.join(', ')}.
+                </p>
+              </div>
             </Section>
           )}
 

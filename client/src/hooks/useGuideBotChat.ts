@@ -26,6 +26,7 @@ export interface AssistantApiResponse {
   fallback_mode?: boolean;
   code?: string;
   error?: string;
+  details?: string;
   used?: number;
   limit?: number;
   action?: {
@@ -163,7 +164,8 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
           } else if (res.status === 404) {
             setError('Guide service endpoint is not available right now.');
           } else {
-            setError(parsed.error || 'Something went wrong. Try again.');
+            const detailedError = [parsed.error, parsed.details].filter(Boolean).join(': ');
+            setError(detailedError || 'Something went wrong. Try again.');
           }
           return false;
         }

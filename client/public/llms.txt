@@ -133,10 +133,11 @@ AiVIS is not an SEO rank tracker. It is not a backlink tool. It is not a promise
 - Founder: Ryan Mason
 - Headquarters: Georgia, United States
 - SameAs:
+	- https://orcid.org/0009-0008-3844-4738
 	- https://github.com/dobleduche
 	- https://x.com/dobleduche
 	- https://linkedin.com/in/web4aidev
-	- https://www.producthunt.com/@doble_duche
+	- https://www.producthunt.com/@intruvurt
 	- https://dobleduche.substack.com/
 	- https://intruvurt.medium.com/
 

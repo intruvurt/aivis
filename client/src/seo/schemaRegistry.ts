@@ -84,6 +84,7 @@ export const landingSchema = {
         'https://twitter.com/dobleduche',
         'https://bsky.app/profile/intruvurt.bsky.social',
         'https://www.linkedin.com/in/web4aidev',
+        'https://orcid.org/0009-0008-3844-4738',
         'https://dobleduche.substack.com/',
         'https://github.com/dobleduche',
         'https://github.com/dobleduche/brag',
@@ -99,7 +100,11 @@ export const landingSchema = {
       name: 'Ryan Mason',
       jobTitle: 'Founder, CTO',
       url: 'https://aivis.biz',
-      sameAs: ['https://twitter.com/dobleduche', 'https://linkedin.com/in/web4aidev'],
+      sameAs: [
+        'https://twitter.com/dobleduche',
+        'https://linkedin.com/in/web4aidev',
+        'https://orcid.org/0009-0008-3844-4738',
+      ],
       worksFor: { '@id': SHARED_IDS.org },
     },
 

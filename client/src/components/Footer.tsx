@@ -27,7 +27,7 @@ export default function Footer() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* ── Main grid ── */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-4 lg:grid-cols-6">
           {/* Brand column */}
           <div className="col-span-2 sm:col-span-4 lg:col-span-2 lg:pr-8">
             <div className="flex items-center gap-2.5 mb-4">

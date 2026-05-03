@@ -3361,33 +3361,44 @@ function renderRouteBody(route, canonicalUrl) {
   const description = escapeHtml(normalizeMetaDescription(route.description, 220));
   const routeLabel = escapeHtml(route.path === '/' ? 'home page' : route.path.replace(/^\//, ''));
   const enrichment = routeSpecificEnrichment[route.path];
-  const tldr = enrichment?.tldr
-    ? escapeHtml(enrichment.tldr)
-    : 'AiVIS.biz evaluates whether answer engines can parse, trust, and cite page content with evidence-backed scoring and implementation-ready fixes. This route is prerendered with canonical metadata for machine readability and stable indexing.';
+  const tldr = enrichment?.tldr ? escapeHtml(enrichment.tldr) : description;
   const detailSections = enrichment?.sections || [
     {
-      heading: 'Route context',
-      id: 'route-context',
+      heading: 'Page intent',
+      id: 'page-intent',
       paragraphs: [
-        `The ${route.path === '/' ? 'home page' : route.path.replace(/^\//, '')} route supports the broader AiVIS.biz visibility workflow by giving users a stable location for route-specific guidance, product context, and machine-readable metadata. When crawlers or answer engines fetch this URL, they should receive clear page purpose, canonical references, and enough plain-language context to understand how the page fits into AI visibility operations.`,
-        'This matters because thin pages with only a title and one sentence often underperform in machine interpretation. AiVIS.biz prerender pages now provide concise but explicit route summaries, route purpose, and operational context to improve extractability across search, answer engines, and link unfurl previews.',
+        `This prerendered snapshot describes the ${route.path === '/' ? 'home page' : route.path.replace(/^\//, '')} route for crawlers and answer engines that do not execute client-side JavaScript.`,
+        `Primary purpose: ${route.description}`,
       ],
     },
     {
-      heading: 'AI visibility signals',
-      id: 'signals',
+      heading: 'Canonical reference',
+      id: 'canonical-reference',
+      paragraphs: [
+        `Canonical URL: ${canonicalUrl}`,
+        `Route key: ${route.path === '/' ? 'home' : route.path.replace(/^\//, '')}`,
+      ],
+    },
+    {
+      heading: 'Related source-of-truth pages',
+      id: 'source-of-truth',
       listItems: [
-        'Clear heading hierarchy and unambiguous intent mapping.',
-        'Structured metadata consistency across title, description, Open Graph, and canonical URL.',
-        'Entity and schema clarity for citation-readiness in answer engines.',
-        'Actionable audit loops: baseline scan, implementation, and re-audit verification.',
+        'https://aivis.biz/about-aivis',
+        'https://aivis.biz/methodology',
+        'https://aivis.biz/faq',
+        'https://aivis.biz/pricing',
       ],
     },
     {
-      heading: 'What this page covers',
-      id: 'next-step',
+      heading: 'Citation sources',
+      id: 'citation-sources',
+      listItems: ['https://aivis.biz/methodology', 'https://aivis.biz/faq', 'https://schema.org'],
+    },
+    {
+      heading: 'Media dependency policy',
+      id: 'media-dependency-policy',
       paragraphs: [
-        'Every AiVIS.biz route is structured to give crawlers and answer engines enough plain-language context to understand its role in the audit workflow. Pages carry canonical metadata, heading hierarchy, and operational summaries so that even without JavaScript execution, the purpose and scope of each section remains clear and indexable.',
+        'Critical route content in prerender output is text-first and does not depend on third-party hotlinked images to remain extractable.',
       ],
     },
   ];

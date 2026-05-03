@@ -12,7 +12,7 @@
  *  8. Bottom bar    — Re-scan | Export PDF | Upgrade CTA
  */
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -81,6 +81,12 @@ type VisibilityDiagnosisModel = {
     graphEdges: Array<{ from: string; to: string }>;
     strategyLines: string[];
   };
+};
+
+type AuditLocationHint = {
+  url: string;
+  locator: string;
+  source: string;
 };
 
 function getCurrentQuarterSlug(date = new Date()): string {
@@ -441,6 +447,174 @@ function buildVisibilityDiagnosisModel(result: AnalysisResponse): VisibilityDiag
       strategyLines,
     },
   };
+}
+
+const URL_FIELDS = [
+  'url',
+  'source_url',
+  'target_url',
+  'normalized_url',
+  'canonical_url',
+  'evidence_url',
+];
+const LOCATOR_FIELDS = ['selector_or_locator', 'selector', 'locator', 'xpath', 'fix_path'];
+
+function toNormalizedHttpUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!/^https?:\/\//i.test(trimmed)) return null;
+  try {
+    return new URL(trimmed).toString();
+  } catch {
+    return null;
+  }
+}
+
+function isPrimaryHost(url: string, host: string): boolean {
+  try {
+    return new URL(url).hostname === host;
+  } catch {
+    return false;
+  }
+}
+
+function collectAuditTouchpoints(result: AnalysisResponse): {
+  touchedPages: string[];
+  locationHints: AuditLocationHint[];
+} {
+  const touchedPages = new Set<string>();
+  const hintDedup = new Set<string>();
+  const locationHints: AuditLocationHint[] = [];
+  const primaryHost = (() => {
+    try {
+      return new URL(result.url).hostname;
+    } catch {
+      return '';
+    }
+  })();
+
+  const rootUrl = toNormalizedHttpUrl(result.url);
+  if (rootUrl) touchedPages.add(rootUrl);
+
+  function addHint(url: string, locator: string, source: string) {
+    const cleanLocator = locator.trim();
+    if (!cleanLocator) return;
+    const key = `${url}::${cleanLocator}::${source}`;
+    if (hintDedup.has(key)) return;
+    hintDedup.add(key);
+    locationHints.push({ url, locator: cleanLocator, source });
+  }
+
+  const visited = new Set<unknown>();
+  let explored = 0;
+  const MAX_NODES = 3500;
+
+  function visit(node: unknown, sourcePath: string) {
+    if (!node || explored >= MAX_NODES) return;
+    if (typeof node !== 'object') return;
+    if (visited.has(node)) return;
+    visited.add(node);
+    explored += 1;
+
+    if (Array.isArray(node)) {
+      for (let i = 0; i < node.length; i += 1) {
+        visit(node[i], `${sourcePath}[${i}]`);
+      }
+      return;
+    }
+
+    const record = node as Record<string, unknown>;
+    const locators: string[] = [];
+
+    for (const locatorField of LOCATOR_FIELDS) {
+      const raw = record[locatorField];
+      if (typeof raw === 'string') {
+        locators.push(raw);
+      } else if (Array.isArray(raw)) {
+        raw.forEach((entry) => {
+          if (typeof entry === 'string') locators.push(entry);
+        });
+      }
+    }
+
+    for (const urlField of URL_FIELDS) {
+      const raw = record[urlField];
+      const url = toNormalizedHttpUrl(raw);
+      if (!url) continue;
+      if (primaryHost && !isPrimaryHost(url, primaryHost)) continue;
+
+      touchedPages.add(url);
+      if (locators.length > 0) {
+        locators
+          .slice(0, 4)
+          .forEach((locator) => addHint(url, locator, `${sourcePath}.${urlField}`));
+      }
+    }
+
+    for (const [key, value] of Object.entries(record)) {
+      visit(value, `${sourcePath}.${key}`);
+    }
+  }
+
+  visit(result, 'result');
+
+  return {
+    touchedPages: Array.from(touchedPages).sort((a, b) => a.localeCompare(b)),
+    locationHints: locationHints.slice(0, 24),
+  };
+}
+
+function AuditTouchpointsBlock({
+  touchedPages,
+  locationHints,
+}: {
+  touchedPages: string[];
+  locationHints: AuditLocationHint[];
+}) {
+  return (
+    <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
+      <p className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-3">
+        Pages Touched In This Audit
+      </p>
+      <p className="text-sm text-white/65 mb-3">
+        {touchedPages.length} route{touchedPages.length === 1 ? '' : 's'} detected from the audit
+        payload.
+      </p>
+      <div className="space-y-1.5 mb-4">
+        {touchedPages.slice(0, 12).map((url) => (
+          <div key={url} className="text-xs text-white/75 break-all">
+            {url}
+          </div>
+        ))}
+        {touchedPages.length > 12 && (
+          <p className="text-xs text-white/40">+{touchedPages.length - 12} additional routes</p>
+        )}
+      </div>
+
+      <p className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2">
+        Fix Location Hints
+      </p>
+      {locationHints.length === 0 ? (
+        <p className="text-xs text-white/45">
+          No selector-level locator was returned for this run. Re-run with deeper crawl settings or
+          use Site Crawl for page-by-page locator output.
+        </p>
+      ) : (
+        <div className="space-y-2">
+          {locationHints.slice(0, 10).map((hint, idx) => (
+            <div
+              key={`${hint.url}-${hint.locator}-${idx}`}
+              className="rounded-lg border border-white/10 bg-white/[0.02] p-2.5"
+            >
+              <p className="text-[11px] text-white/70 break-all">{hint.url}</p>
+              <p className="text-xs text-[#dfffe9]/80 mt-1 font-mono break-all">{hint.locator}</p>
+              <p className="text-[10px] text-white/35 mt-1">Source: {hint.source}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 // ─── Engine citation chip ─────────────────────────────────────────────────────
@@ -1083,6 +1257,8 @@ function PlainSummary({
   competitorGaps,
   canSeeCompetitorInsights,
   onOpenTechnical,
+  platformAverageScore,
+  touchpoints,
 }: {
   score: number;
   band: ReturnType<typeof getScoreBand>;
@@ -1100,6 +1276,8 @@ function PlainSummary({
   }>;
   canSeeCompetitorInsights: boolean;
   onOpenTechnical: () => void;
+  platformAverageScore: number;
+  touchpoints: ReturnType<typeof collectAuditTouchpoints>;
 }) {
   const summaryStagger = {
     hidden: { opacity: 0 },
@@ -1140,7 +1318,6 @@ function PlainSummary({
     .slice(0, 5);
 
   const engineEntries = Object.entries(engines) as [string, number][];
-
   const moduleMap = {
     citation: 0,
     entity: 0,
@@ -1201,6 +1378,12 @@ function PlainSummary({
           <p className="mt-3 text-xs text-white/55">
             Citation probability outcome based on extraction, trust, and evidence consistency.
           </p>
+          <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-white/35">
+              Platform Average
+            </span>
+            <span className="text-sm font-semibold text-white">{platformAverageScore}/100</span>
+          </div>
         </div>
 
         <div className="rounded-xl border border-white/12 bg-white/[0.02] p-5 md:col-span-2">
@@ -1369,6 +1552,13 @@ function PlainSummary({
           </p>
         </motion.div>
       )}
+
+      <motion.div variants={summaryItem}>
+        <AuditTouchpointsBlock
+          touchedPages={touchpoints.touchedPages}
+          locationHints={touchpoints.locationHints}
+        />
+      </motion.div>
     </motion.div>
   );
 }
@@ -1565,6 +1755,16 @@ export default function ScanResultScreen({
   const domain = getDomain(result.url ?? '');
   const ts = fmtTimestamp(result.analyzed_at);
   const visibilityDiagnosis = buildVisibilityDiagnosisModel(result);
+  const platformAverageScore =
+    typeof strategic?.citation_state?.average_engine_score === 'number'
+      ? Math.round(strategic.citation_state.average_engine_score)
+      : (() => {
+          const entries = Object.entries(engines);
+          return entries.length > 0
+            ? Math.round(entries.reduce((acc, [, val]) => acc + val, 0) / entries.length)
+            : 0;
+        })();
+  const touchpoints = useMemo(() => collectAuditTouchpoints(result), [result]);
 
   // Export handler — download JSON report
   const handleExport = () => {
@@ -1789,6 +1989,8 @@ export default function ScanResultScreen({
             competitorGaps={result.answer_presence?.gaps ?? []}
             canSeeCompetitorInsights={canSeeBrag}
             onOpenTechnical={() => setViewMode('technical')}
+            platformAverageScore={platformAverageScore}
+            touchpoints={touchpoints}
           />
           {divergence && divergence.direction !== 'aligned' && (
             <CitationDivergenceCard divergence={divergence} />
@@ -2340,6 +2542,17 @@ export default function ScanResultScreen({
               )}
             </Section>
           )}
+
+          <Section
+            icon={Compass}
+            title="Audit Coverage & Fix Locations"
+            badge={`${touchpoints.touchedPages.length} routes`}
+          >
+            <AuditTouchpointsBlock
+              touchedPages={touchpoints.touchedPages}
+              locationHints={touchpoints.locationHints}
+            />
+          </Section>
         </>
       )}
       {/* End of technical sections */}

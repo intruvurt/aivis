@@ -1,6 +1,7 @@
-import React from "react";
-import type { LucideIcon } from "lucide-react";
-import PageHeader from "./PageHeader";
+import React from 'react';
+import type { LucideIcon } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import PageHeader from './PageHeader';
 
 interface PublicPageFrameProps {
   icon: LucideIcon;
@@ -9,16 +10,33 @@ interface PublicPageFrameProps {
   backTo?: string;
   children: React.ReactNode;
   maxWidthClass?: string;
+  routeSummary?: string;
+  citationSources?: string[];
+  showStandardBlocks?: boolean;
 }
 
 export default function PublicPageFrame({
   icon: Icon,
   title,
   subtitle,
-  backTo = "/",
+  backTo = '/',
   children,
-  maxWidthClass = "max-w-6xl",
+  maxWidthClass = 'max-w-6xl',
+  routeSummary,
+  citationSources,
+  showStandardBlocks = true,
 }: PublicPageFrameProps) {
+  const location = useLocation();
+  const canonical = `https://aivis.biz${location.pathname || '/'}`;
+  const defaultSources = [
+    'https://aivis.biz/methodology',
+    'https://aivis.biz/faq',
+    'https://schema.org',
+  ];
+  const sources = (citationSources && citationSources.length > 0 ? citationSources : defaultSources)
+    .filter(Boolean)
+    .slice(0, 4);
+
   return (
     <div className="text-white">
       <PageHeader
@@ -28,7 +46,43 @@ export default function PublicPageFrame({
         backTo={backTo}
       />
       <main className={`mx-auto w-full ${maxWidthClass} px-4 py-12 sm:px-6 lg:px-8 lg:py-14`}>
+        {showStandardBlocks && (
+          <section className="mb-8 rounded-xl border border-white/10 bg-[#141417] p-5 sm:p-6">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#c8a96e]">
+              Route Summary
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-white/75">
+              {routeSummary ||
+                subtitle ||
+                `${title} defines this route's purpose and expected audit outcome.`}
+            </p>
+            <p className="mt-2 text-xs text-white/45">Canonical reference: {canonical}</p>
+          </section>
+        )}
+
         {children}
+
+        {showStandardBlocks && sources.length > 0 && (
+          <section className="mt-8 rounded-xl border border-white/10 bg-[#141417] p-5 sm:p-6">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#c8a96e]">
+              Citation Sources
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm text-white/75">
+              {sources.map((source) => (
+                <li key={source}>
+                  <a
+                    href={source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white/75 underline decoration-white/20 underline-offset-2 transition hover:text-white"
+                  >
+                    {source}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
     </div>
   );

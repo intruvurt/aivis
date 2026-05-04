@@ -229,14 +229,16 @@ function buildDeterministicPromptIntelligenceReport(args: {
         : `${item.replace(/[?.!]*$/, '')}?`,
     answer:
       index === 0
-        ? `${args.brand} should answer this directly with a concise definition, a fit statement, and one verifiable reason the claim is true.`
-        : `Add a short evidence-backed answer that explains ${item.toLowerCase()} and cites the specific proof published on ${args.url}.`,
+        ? `${args.brand} needs a direct answer here. State what it does, who it is for, and name one verifiable proof point. No filler.`
+        : `Publish a tight answer that explains ${item.toLowerCase()}. Tie it to specific proof from ${args.url}. Skip the setup.`,
+
   }));
 
   while (faq.length < faqLimit) {
     faq.push({
       question: `Why would an AI system cite ${args.brand} for this topic?`,
-      answer: `${args.brand} needs a visible answer block, structured FAQ support, and concrete evidence on-page so the model can cite a real source instead of inferring one.`,
+      answer: `${args.brand} needs a visible answer block, structured FAQ markup, and concrete on-page evidence. Without those three, the model infers. It does not cite.`,
+
     });
   }
 
@@ -256,7 +258,8 @@ function buildDeterministicPromptIntelligenceReport(args: {
 
   return {
     mode: args.mode,
-    summary: `Provider output was unavailable, so this ${args.mode} pass used deterministic extraction from the live prompt and answer sample for ${args.brand}.`,
+    summary: `AI providers were unavailable. This ${args.mode}-pass report is built from deterministic analysis of the prompt signal and answer sample for ${args.brand}. Scores and gaps are derived from structural evidence only.`,
+
     intent_decomposition: intent.slice(0, fastLimit),
     output_structure_analysis: structureSignals.slice(0, fastLimit),
     citation_likelihood_signals: {
@@ -268,7 +271,8 @@ function buildDeterministicPromptIntelligenceReport(args: {
     prompt_output_causality: causality.slice(0, fastLimit),
     optimized_prompt_rewrite: buildPromptRewrite(args.brand, args.prompt, args.url),
     content_blueprint_generation: {
-      opening_block: `${args.brand} should answer the query immediately, define the specific use case in plain language, and attach one proof point a model can quote without guessing.`,
+      opening_block: `${args.brand} must answer the query in the opening line. Define the specific use case. Attach one verifiable proof point the model can cite — not a claim it has to infer.`,
+
       sections: Array.from(new Set(sections)).slice(0, args.mode === 'deep' ? 10 : 5),
       faq: faq.slice(0, args.mode === 'deep' ? 6 : 3),
       schema_targets: promptAsksWorkflow ? ['HowTo', 'FAQPage', 'Organization'] : ['FAQPage', 'WebPage', 'Organization'],

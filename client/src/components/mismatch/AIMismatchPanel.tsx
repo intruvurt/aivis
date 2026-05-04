@@ -276,18 +276,10 @@ function MismatchSummaryBar({
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
-        {segments.map((segment) => (
-          <div
-            key={segment.key}
-            className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2"
-          >
-            <p className="text-[10px] uppercase tracking-wider text-white/45">{segment.label}</p>
-            <p className="text-sm font-bold text-white">{segment.value}</p>
-          </div>
-        ))}
+      <div className="mt-3 text-xs text-white/45">
+        Overall mismatch score: {mismatchScore}/100. This score is weighted by severity, so one
+        missing/distorted entity can move the total more than several weak ones.
       </div>
-      <div className="mt-3 text-xs text-white/45">Overall mismatch score: {mismatchScore}/100</div>
     </div>
   );
 }

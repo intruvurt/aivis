@@ -116,7 +116,9 @@ export default function PromptIntelligencePage() {
   const { token, isAuthenticated, user } = useAuthStore();
   const effectiveTheme = useEffectiveTheme();
   const isLightTheme = effectiveTheme === 'light';
-  const latestResult = useAnalysisStore((s) => s.result);
+  const latestResult = useAnalysisStore(
+    (s: ReturnType<typeof useAnalysisStore.getState>) => s.result
+  );
 
   usePageMeta({
     title: 'Prompt Intelligence - AI Query Analysis',
@@ -163,6 +165,96 @@ export default function PromptIntelligencePage() {
   const [runningFastPass, setRunningFastPass] = useState(false);
   const [runningDeepPass, setRunningDeepPass] = useState(false);
   const [promptReport, setPromptReport] = useState<PromptIntelligenceReport | null>(null);
+  const [hasFastPassReport, setHasFastPassReport] = useState(false);
+
+  const visiblePrompts = useMemo(() => {
+    if (!Array.isArray(queryResults)) return [] as string[];
+    return queryResults
+      .map((item) => {
+        if (typeof item === 'string') return item;
+        if (typeof item?.query === 'string') return item.query;
+        if (typeof item?.text === 'string') return item.text;
+        return '';
+      })
+      .filter(Boolean)
+      .slice(0, 12);
+  }, [queryResults]);
+
+  const runPromptExtraction = useCallback(
+    async (
+      mode: 'fast' | 'deep',
+      options?: { promptOverride?: string; normalizedUrl?: string; silent?: boolean }
+    ) => {
+      const normalized = options?.normalizedUrl || normalizePublicUrlInput(urlInput.trim());
+      if (!normalized || !token) return false;
+
+      const activePrompt =
+        options?.promptOverride ||
+        selectedPrompt ||
+        promptMapping[0]?.prompt ||
+        visiblePrompts[0] ||
+        (typeof queryResults?.[0] === 'string' ? queryResults[0] : '');
+
+      if (!activePrompt) {
+        if (!options?.silent) {
+          setError('Run prompt analysis first so the extraction engine has a prompt target.');
+        }
+        return false;
+      }
+
+      if (mode === 'deep' && !hasFastPassReport) {
+        if (!options?.silent) {
+          setError('Run fast pass first before deep optimization.');
+        }
+        return false;
+      }
+
+      if (mode === 'fast') setRunningFastPass(true);
+      else setRunningDeepPass(true);
+
+      if (!options?.silent) setError(null);
+
+      try {
+        const response = await apiFetch(`${API_URL}/api/content/prompt-intelligence-report`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            url: normalized,
+            prompt: activePrompt,
+            answer: answerSample.trim() || undefined,
+            mode,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to run ${mode} pass extraction`);
+        }
+
+        const payload = await response.json();
+        setPromptReport(payload?.report || null);
+        if (mode === 'fast') setHasFastPassReport(true);
+        return true;
+      } catch (err: any) {
+        if (!options?.silent) {
+          setError(err?.message || `Failed to run ${mode} pass extraction`);
+        }
+        return false;
+      } finally {
+        if (mode === 'fast') setRunningFastPass(false);
+        else setRunningDeepPass(false);
+      }
+    },
+    [
+      urlInput,
+      token,
+      selectedPrompt,
+      promptMapping,
+      visiblePrompts,
+      queryResults,
+      answerSample,
+      hasFastPassReport,
+    ]
+  );
 
   const handleAnalyze = useCallback(
     async (event?: React.FormEvent) => {
@@ -174,6 +266,7 @@ export default function PromptIntelligencePage() {
       setError(null);
       setAnswerPack(null);
       setPromptReport(null);
+      setHasFastPassReport(false);
       try {
         const response = await apiFetch(`${API_URL}/api/citations/generate-queries`, {
           method: 'POST',
@@ -200,7 +293,16 @@ export default function PromptIntelligencePage() {
           (typeof queries[0] === 'string'
             ? queries[0]
             : queries[0]?.query || queries[0]?.text || '');
-        setSelectedPrompt(typeof firstPrompt === 'string' ? firstPrompt : '');
+        const resolvedPrompt = typeof firstPrompt === 'string' ? firstPrompt : '';
+        setSelectedPrompt(resolvedPrompt);
+
+        if (resolvedPrompt) {
+          await runPromptExtraction('fast', {
+            promptOverride: resolvedPrompt,
+            normalizedUrl: normalized,
+            silent: true,
+          });
+        }
 
         if (meetsMinimumTier(userTier, 'signal')) {
           const ledgerResponse = await apiFetch(
@@ -222,21 +324,8 @@ export default function PromptIntelligencePage() {
         setLoading(false);
       }
     },
-    [urlInput, token, userTier]
+    [urlInput, token, userTier, runPromptExtraction]
   );
-
-  const visiblePrompts = useMemo(() => {
-    if (!Array.isArray(queryResults)) return [] as string[];
-    return queryResults
-      .map((item) => {
-        if (typeof item === 'string') return item;
-        if (typeof item?.query === 'string') return item.query;
-        if (typeof item?.text === 'string') return item.text;
-        return '';
-      })
-      .filter(Boolean)
-      .slice(0, 12);
-  }, [queryResults]);
 
   const ledgerState = useMemo(() => {
     const map = new Map<string, 'appearing' | 'missing'>();
@@ -308,65 +397,9 @@ export default function PromptIntelligencePage() {
 
   const handleRunPromptExtraction = useCallback(
     async (mode: 'fast' | 'deep') => {
-      const normalized = normalizePublicUrlInput(urlInput.trim());
-      if (!normalized || !token) return;
-
-      const activePrompt =
-        selectedPrompt ||
-        promptMapping[0]?.prompt ||
-        visiblePrompts[0] ||
-        (typeof queryResults?.[0] === 'string' ? queryResults[0] : '');
-
-      if (!activePrompt) {
-        setError('Run prompt analysis first so the extraction engine has a prompt target.');
-        return;
-      }
-
-      if (mode === 'deep' && !promptReport) {
-        setError('Run fast pass first before deep optimization.');
-        return;
-      }
-
-      if (mode === 'fast') setRunningFastPass(true);
-      else setRunningDeepPass(true);
-
-      setError(null);
-
-      try {
-        const response = await apiFetch(`${API_URL}/api/content/prompt-intelligence-report`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({
-            url: normalized,
-            prompt: activePrompt,
-            answer: answerSample.trim() || undefined,
-            mode,
-          }),
-        });
-
-        if (!response.ok) {
-          throw new Error(`Failed to run ${mode} pass extraction`);
-        }
-
-        const payload = await response.json();
-        setPromptReport(payload?.report || null);
-      } catch (err: any) {
-        setError(err?.message || `Failed to run ${mode} pass extraction`);
-      } finally {
-        if (mode === 'fast') setRunningFastPass(false);
-        else setRunningDeepPass(false);
-      }
+      await runPromptExtraction(mode);
     },
-    [
-      urlInput,
-      token,
-      selectedPrompt,
-      promptMapping,
-      visiblePrompts,
-      queryResults,
-      answerSample,
-      promptReport,
-    ]
+    [runPromptExtraction]
   );
 
   if (!hasAccess) {
@@ -481,6 +514,21 @@ export default function PromptIntelligencePage() {
               </div>
             )}
 
+            <div className="p-3 rounded-xl border border-slate-700 bg-slate-900/70 text-sm text-white/75">
+              Prompt source:{' '}
+              <span className="font-semibold text-white">
+                {isFallback ? 'Template fallback' : 'AI-generated pack'}
+              </span>{' '}
+              | Fast pass:{' '}
+              <span className="font-semibold text-white">
+                {hasFastPassReport ? 'Ready' : 'Pending'}
+              </span>{' '}
+              | Deep pass:{' '}
+              <span className="font-semibold text-white">
+                {hasFastPassReport ? 'Unlocked' : 'Locked until fast pass completes'}
+              </span>
+            </div>
+
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                 <ListChecks className="w-5 h-5 ui-accent-text-strong" />
@@ -567,8 +615,8 @@ export default function PromptIntelligencePage() {
                 4. Prompt Intelligence Extraction Engine (Fast + Deep)
               </h2>
               <p className="text-sm text-white/60 mb-4">
-                Run a fast extraction pass for immediate diagnosis, then a deep optimization pass to
-                produce a prompt rewrite and content blueprint connected to citation outcomes.
+                Fast pass auto-runs after analysis for immediate diagnosis. Deep optimization
+                unlocks only after a completed fast pass report.
               </p>
 
               <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3 mb-4">
@@ -601,7 +649,7 @@ export default function PromptIntelligencePage() {
                 <button
                   type="button"
                   onClick={() => handleRunPromptExtraction('deep')}
-                  disabled={runningFastPass || runningDeepPass || !promptReport}
+                  disabled={runningFastPass || runningDeepPass || !hasFastPassReport}
                   className="px-4 py-2.5 rounded-xl bg-[color:var(--accent-primary)] text-white font-semibold hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2"
                 >
                   {runningDeepPass ? (

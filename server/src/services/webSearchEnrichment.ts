@@ -201,7 +201,7 @@ export async function enrichPromptIntelligenceWithWebSearch(args: {
         );
         const pass1Parse = safeJsonParse<RetrievalResult>(String(pass1Content || '{}'));
         if (!pass1Parse.ok) {
-            const parseError = pass1Parse.error;
+            const parseError = 'error' in pass1Parse ? pass1Parse.error : 'unknown parse error';
             console.warn('[WebSearchEnrichment] Pass 1 (retrieval) parse failed:', parseError);
         } else {
             retrievalResult = pass1Parse.value;

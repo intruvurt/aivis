@@ -145,7 +145,7 @@ describe('POST /api/content/generate-fix', () => {
   });
 
   it('returns explicit upstream provider failure contract when AI call fails', async () => {
-    mockCallAIProvider.mockRejectedValue(new Error('provider down'));
+    mockCallAIProvider.mockRejectedValue(new Error('AI provider failed: service unavailable'));
 
     const app = makeApp();
 

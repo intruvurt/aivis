@@ -1,0 +1,1124 @@
+
+[1m[46m RUN [49m[22m [36mv4.0.18 [39m[90mC:/Users/Ma$e/Desktop/aivis/aivis/server[39m
+
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mEvent Schema Contracts[2m > [22mshould define all core event types in schema[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mEvent Schema Contracts[2m > [22mshould have valid payload descriptions for all events[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mEvent Schema Contracts[2m > [22mshould map each event to scoring signals[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mEvent Schema Contracts[2m > [22mshould validate each event payload structure[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mEvent Schema Contracts[2m > [22mshould reject unknown event types[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mPostHog API Key Scope Contract[2m > [22mshould define minimal required scopes[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mPostHog API Key Scope Contract[2m > [22mshould include query scope (required)[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mPostHog API Key Scope Contract[2m > [22mshould include event definition scope (required)[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mPostHog API Key Scope Contract[2m > [22mshould NOT include dangerous scopes[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mAnalytics Gateway Contracts[2m > [22mshould reject forbidden query filters[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mAnalytics Gateway Contracts[2m > [22mshould validate query types[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mDeterministic Contract Integrity[2m > [22mshould define all deterministic event stages[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mDeterministic Contract Integrity[2m > [22mshould enforce stage progression order[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mAPI Response Contracts[2m > [22mshould validate determinism check response shape[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mAPI Response Contracts[2m > [22mshould validate analytics gateway health check response[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mAPI Response Contracts[2m > [22mshould validate fix plan response shape[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mAPI Response Contracts[2m > [22mshould validate rerun response shape[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mError Response Contracts[2m > [22mshould have consistent error response shape[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mError Response Contracts[2m > [22mshould use consistent error codes[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mProduction Readiness Checklist[2m > [22mshould have deterministic event schema documented[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mProduction Readiness Checklist[2m > [22mshould have API gateway security enforced[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mProduction Readiness Checklist[2m > [22mshould have minimal API key scopes defined[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e.test.ts[2m > [22mE2E Contract Validation[2m > [22mProduction Readiness Checklist[2m > [22mshould have all required event types defined[32m 0[2mms[22m[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mUser Authentication[2m > [22mshould sign up a new user[33m 1368[2mms[22m[39m
+[31m   ΓåÆ expected 400 to be 201 // Object.is equality[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mUser Authentication[2m > [22mshould log in existing user[33m 437[2mms[22m[39m
+[31m   ΓåÆ expected 401 to be 200 // Object.is equality[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mUser Authentication[2m > [22mshould verify user profile after login[32m 148[2mms[22m[39m
+[31m   ΓåÆ expected 401 to be 200 // Object.is equality[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mUser Authentication[2m > [22mshould reject login with wrong password[32m 248[2mms[22m[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mScan Creation & Analysis[2m > [22mshould create a new scan for valid URL[32m 77[2mms[22m[39m
+[31m   ΓåÆ expected 401 to be 200 // Object.is equality[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mScan Creation & Analysis[2m > [22mshould retrieve scan results[33m 2141[2mms[22m[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mScan Creation & Analysis[2m > [22mshould reject scan with invalid URL[32m 142[2mms[22m[39m
+[31m   ΓåÆ expected 401 to be 400 // Object.is equality[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mScan Creation & Analysis[2m > [22mshould enforce usage limits for observer tier[33m 307[2mms[22m[39m
+[31m   ΓåÆ expected 401 to be 200 // Object.is equality[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mAnalytics & Event Tracking[2m > [22mshould capture scan_started event[32m 147[2mms[22m[39m
+[31m   ΓåÆ expected [ 200, 201 ] to include 401[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mAnalytics & Event Tracking[2m > [22mshould capture scan_completed event[32m 108[2mms[22m[39m
+[31m   ΓåÆ expected [ 200, 201 ] to include 401[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mAnalytics & Event Tracking[2m > [22mshould query event analytics[32m 83[2mms[22m[39m
+[31m   ΓåÆ expected 401 to be 200 // Object.is equality[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mAnalytics & Event Tracking[2m > [22mshould get analytics health status[32m 139[2mms[22m[39m
+[31m   ΓåÆ expected 'ok' to be +0 // Object.is equality[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mFeature Flags[2m > [22mshould evaluate server-side feature flag[32m 119[2mms[22m[39m
+[31m   ΓåÆ expected 401 to be 200 // Object.is equality[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mFeature Flags[2m > [22mshould evaluate multiple feature flags[32m 96[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/pipelineRoutesSmokeTest.test.ts[2m > [22mPOST /api/pipeline/:id/approve[2m > [22mtransitions an awaiting_approval run to completed, not applying[33m 1890[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/pipelineRoutesSmokeTest.test.ts[2m > [22mPOST /api/pipeline/:id/approve[2m > [22mrejects a run that is not awaiting_approval[32m 92[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mPerson Analytics & Properties[2m > [22mshould get person properties[32m 272[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/pipelineRoutesSmokeTest.test.ts[2m > [22mPOST /api/pipeline/:id/approve[2m > [22mreturns 404 for an unknown run[32m 38[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/pipelineRoutesSmokeTest.test.ts[2m > [22mPOST /api/pipeline/:id/approve[2m > [22mreturns 401 when no auth[32m 53[2mms[22m[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mPerson Analytics & Properties[2m > [22mshould update person properties[32m 112[2mms[22m[39m
+[31m   ΓåÆ expected [ 200, 204 ] to include 401[39m
+ [32mΓ£ô[39m src/tests/pipelineRoutesSmokeTest.test.ts[2m > [22mPOST /api/pipeline/:id/rescan ΓÇö status gating[2m > [22mallows rescan on a completed run[32m 52[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/pipelineRoutesSmokeTest.test.ts[2m > [22mPOST /api/pipeline/:id/rescan ΓÇö status gating[2m > [22mrejects rescan when status is applying (removed status)[32m 79[2mms[22m[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mPerson Analytics & Properties[2m > [22mshould track person event engagement[32m 102[2mms[22m[39m
+[31m   ΓåÆ expected [ 200, 201 ] to include 401[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mCohort Analysis[2m > [22mshould list available cohorts[32m 80[2mms[22m[39m
+stderr | src/tests/pipelineRoutesSmokeTest.test.ts > runUnifiedScan ΓÇö shadow mode no-fake-data enforcement > returns both real results when both pipelines succeed in shadow mode
+[UnifiedScanEngine] Shadow divergence ABOVE threshold for https://example.com: score=0.120, delta=5, entity_mismatch=0.5
+
+ [32mΓ£ô[39m src/tests/pipelineRoutesSmokeTest.test.ts[2m > [22mPOST /api/pipeline/:id/rescan ΓÇö status gating[2m > [22mrejects rescan when status is awaiting_approval[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/pipelineRoutesSmokeTest.test.ts[2m > [22mrunUnifiedScan ΓÇö shadow mode no-fake-data enforcement[2m > [22mthrows when the legacy pipeline fails, rather than returning synthetic data[32m 59[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/pipelineRoutesSmokeTest.test.ts[2m > [22mrunUnifiedScan ΓÇö shadow mode no-fake-data enforcement[2m > [22mthrows when the intelligence pipeline fails, rather than returning synthetic data[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/pipelineRoutesSmokeTest.test.ts[2m > [22mrunUnifiedScan ΓÇö shadow mode no-fake-data enforcement[2m > [22mthrows when both pipelines fail and includes both errors in the message[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/pipelineRoutesSmokeTest.test.ts[2m > [22mrunUnifiedScan ΓÇö shadow mode no-fake-data enforcement[2m > [22mreturns both real results when both pipelines succeed in shadow mode[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/pipelineRoutesSmokeTest.test.ts[2m > [22mrunUnifiedScan ΓÇö shadow mode no-fake-data enforcement[2m > [22mdoes NOT call runUnifiedScan with shadow mode if forceShadow is false and tier is below alignment[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mCohort Analysis[2m > [22mshould check cohort membership[32m 93[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mCohort Analysis[2m > [22mshould query cohort statistics[32m 82[2mms[22m[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mTeam & Workspace Management[2m > [22mshould fetch user workspaces[32m 138[2mms[22m[39m
+[31m   ΓåÆ expected 401 to be 200 // Object.is equality[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mTeam & Workspace Management[2m > [22mshould invite team member[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mTeam & Workspace Management[2m > [22mshould list workspace members[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mTeam & Workspace Management[2m > [22mshould list team audits[32m 139[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mTool Features & Usage[2m > [22mshould use reverse engineer tool[32m 148[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mTool Features & Usage[2m > [22mshould compare competitor sites[32m 159[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mTool Features & Usage[2m > [22mshould check server headers[32m 133[2mms[22m[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mTool Features & Usage[2m > [22mshould validate schema markup[32m 208[2mms[22m[39m
+[31m   ΓåÆ expected undefined to be defined[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mExport & Reporting[2m > [22mshould export audit as JSON[32m 107[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mExport & Reporting[2m > [22mshould generate PDF report[32m 247[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mExport & Reporting[2m > [22mshould export team analytics[32m 80[2mms[22m[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mUser Settings & Preferences[2m > [22mshould update user profile[32m 139[2mms[22m[39m
+[31m   ΓåÆ expected 404 to be 204 // Object.is equality[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mUser Settings & Preferences[2m > [22mshould update notification preferences[32m 183[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mUser Settings & Preferences[2m > [22mshould change password[32m 90[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mUI Button & Component Interactions[2m > [22mshould respond to scan button click[32m 95[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22marbitrate()[2m > [22mrejects AI output containing hallucination marker phrase[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22marbitrate()[2m > [22mrejects empty AI output[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22marbitrate()[2m > [22mrejects whitespace-only AI output[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22marbitrate()[2m > [22mclassifies as UNCITED when no citation sources provided[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22marbitrate()[2m > [22mclassifies as UNCITED when all citations returned false[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22marbitrate()[2m > [22mclassifies as CONFIRMED with one high-confidence citation[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22marbitrate()[2m > [22mclassifies as PROBABLE with SERP boost but no citations[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22marbitrate()[2m > [22mclassifies as PROBABLE with 2+ positive mentions but no citations[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22marbitrate()[2m > [22mclassifies as DISPUTED when negative mentions dominate confirmed citation[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22marbitrate()[2m > [22mincludes signal counts in result[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22marbitrateBatch()[2m > [22mfilters out REJECTED results[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22marbitrateBatch()[2m > [22mreturns empty array when all signals are rejected[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22maggregateConfidenceScore()[2m > [22mreturns 0 for empty results[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22maggregateConfidenceScore()[2m > [22mweights CONFIRMED results higher than UNCITED[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22maggregateConfidenceScore()[2m > [22mREJECTED results contribute 0 weight (ignored in aggregate)[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22massertNoScoreWithoutEvidence()[2m > [22mdoes not throw when all non-zero scores are ledger-approved[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/truthArbiterService.test.ts[2m > [22mTruthArbiterService[2m > [22massertNoScoreWithoutEvidence()[2m > [22mthrows when a REJECTED result has non-zero confidence_score[32m 1[2mms[22m[39m
+ [31m├ù[39m src/tests/e2e-user-flows.test.ts[2m > [22mUI Button & Component Interactions[2m > [22mshould handle export button click[32m 83[2mms[22m[39m
+[31m   ΓåÆ expected [ 200, 404 ] to include 401[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mUI Button & Component Interactions[2m > [22mshould handle share button click[32m 75[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mUI Button & Component Interactions[2m > [22mshould handle upgrade button click[32m 73[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mUI Button & Component Interactions[2m > [22mshould handle form submission errors gracefully[32m 129[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mReal Data Persistence[2m > [22mshould persist audit results to database[32m 155[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/e2e-user-flows.test.ts[2m > [22mReal Data Persistence[2m > [22mshould persist user profile changes[32m 280[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mtier gating[2m > [22mblocks observer tier with 403[33m 467[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mtier gating[2m > [22mallows alignment tier[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mtier gating[2m > [22mallows signal tier[32m 75[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mPOST /api/reverse-engineer/decompile[2m > [22mrejects answer shorter than 20 chars[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mPOST /api/reverse-engineer/decompile[2m > [22mrejects missing answer[32m 63[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mPOST /api/reverse-engineer/decompile[2m > [22mreturns decomposition on success[32m 11[2mms[22m[39m
+stderr | src/tests/reverseEngineerRoutes.test.ts > Reverse Engineer (Prompt Intelligence) Routes > POST /api/reverse-engineer/decompile > handles AI failure gracefully
+[ReverseEngineer] Decompile error: AI provider key not configured
+
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mPOST /api/reverse-engineer/decompile[2m > [22mhandles AI failure gracefully[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mPOST /api/reverse-engineer/ghost[2m > [22mrejects query shorter than 3 chars[32m 57[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mPOST /api/reverse-engineer/ghost[2m > [22mgenerates blueprint on success[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mPOST /api/reverse-engineer/model-diff[2m > [22mcompares model preferences[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mPOST /api/reverse-engineer/simulate[2m > [22mrejects missing URL[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mPOST /api/reverse-engineer/simulate[2m > [22mscrapes page and simulates visibility[32m 61[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mPOST /api/reverse-engineer/rewrite[2m > [22mrejects content shorter than 30 chars[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mPOST /api/reverse-engineer/rewrite[2m > [22mrewrites content with voice preset[32m 53[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mPOST /api/reverse-engineer/rewrite[2m > [22mdefaults to authoritative preset for invalid choice[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/reverseEngineerRoutes.test.ts[2m > [22mReverse Engineer (Prompt Intelligence) Routes[2m > [22mcredit gating[2m > [22mblocks when credits exhausted[32m 62[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/nicheDiscovery.test.ts[2m > [22mNiche Discovery Routes[2m > [22mtier gating[2m > [22mblocks observer (no niche discovery feature)[32m 200[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/nicheDiscovery.test.ts[2m > [22mNiche Discovery Routes[2m > [22mtier gating[2m > [22mallows alignment tier[32m 84[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/nicheDiscovery.test.ts[2m > [22mNiche Discovery Routes[2m > [22mPOST /api/features/niche-discovery[2m > [22mrequires query parameter[32m 31[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/nicheDiscovery.test.ts[2m > [22mNiche Discovery Routes[2m > [22mPOST /api/features/niche-discovery[2m > [22mrejects overly long query[32m 14[2mms[22m[39m
+stderr | src/tests/nicheDiscovery.test.ts > Niche Discovery Routes > POST /api/features/niche-discovery > handles service crash gracefully
+[NicheDiscovery] Error: DB connection lost
+
+ [32mΓ£ô[39m src/tests/nicheDiscovery.test.ts[2m > [22mNiche Discovery Routes[2m > [22mPOST /api/features/niche-discovery[2m > [22mpasses workspace context to runDiscovery[32m 77[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/nicheDiscovery.test.ts[2m > [22mNiche Discovery Routes[2m > [22mPOST /api/features/niche-discovery[2m > [22mreturns 422 when discovery finds no URLs[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/nicheDiscovery.test.ts[2m > [22mNiche Discovery Routes[2m > [22mPOST /api/features/niche-discovery[2m > [22mhandles service crash gracefully[32m 107[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/nicheDiscovery.test.ts[2m > [22mNiche Discovery Routes[2m > [22mGET /api/features/niche-discovery[2m > [22mlists past discovery jobs[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/nicheDiscovery.test.ts[2m > [22mNiche Discovery Routes[2m > [22mGET /api/features/niche-discovery/:id[2m > [22mreturns a specific job[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/nicheDiscovery.test.ts[2m > [22mNiche Discovery Routes[2m > [22mGET /api/features/niche-discovery/:id[2m > [22mreturns 404 for missing job[32m 63[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/nicheDiscovery.test.ts[2m > [22mNiche Discovery Routes[2m > [22mPOST /api/features/niche-discovery/:id/schedule[2m > [22mrejects empty urls array[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/nicheDiscovery.test.ts[2m > [22mNiche Discovery Routes[2m > [22mPOST /api/features/niche-discovery/:id/schedule[2m > [22mschedules selected URLs[32m 25[2mms[22m[39m
+ [31m├ù[39m src/tests/featureStatusRoute.test.ts[2m > [22mGET /api/features/status[2m > [22mreturns live feature availability, counts, and generatedAt for signal tier[32m 222[2mms[22m[39m
+[31m   ΓåÆ expected { pagesPerScan: 100, ΓÇª(6) } to deeply equal { pagesPerScan: 15, ΓÇª(6) }[39m
+ [31m├ù[39m src/tests/featureStatusRoute.test.ts[2m > [22mGET /api/features/status[2m > [22mreturns unavailable state for observer tier without calling feature services[32m 32[2mms[22m[39m
+[31m   ΓåÆ expected 'signal' to be 'observer' // Object.is equality[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mminimal depth (observer)[2m > [22mreturns exactly 2 findings[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mminimal depth (observer)[2m > [22mfindings have empty fix strings[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mminimal depth (observer)[2m > [22msets depth to minimal[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mminimal depth (observer)[2m > [22mclosing nudges upgrade[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mminimal depth (observer)[2m > [22mintro mentions the domain[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mminimal depth (observer)[2m > [22mpriority order matches finding count[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mstandard depth (alignment)[2m > [22mreturns all findings[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mstandard depth (alignment)[2m > [22mfindings have non-empty fix strings[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mstandard depth (alignment)[2m > [22mtruncates long fixes to roughly 3 sentences[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mstandard depth (alignment)[2m > [22msets depth to standard[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mstandard depth (alignment)[2m > [22mintro mentions technical strengths[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mstandard depth (alignment)[2m > [22mintro mentions weak categories[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mstandard depth (alignment)[2m > [22mclosing does not mention upgrade[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mstandard depth (alignment)[2m > [22mpriority order lists all findings[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mfull depth (signal/scorefix)[2m > [22mreturns all findings with full implementation[32m 165[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mfull depth (signal/scorefix)[2m > [22msets depth to full[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mscore band text variations[2m > [22mcritical score mentions AI systems cannot trust[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mscore band text variations[2m > [22mneeds_improvement mentions gaps[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mscore band text variations[2m > [22mgood score mentions solid fundamentals[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22mscore band text variations[2m > [22mexcellent score acknowledges quality[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22medge cases[2m > [22mhandles zero recommendations gracefully[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22medge cases[2m > [22mhandles missing URL[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22medge cases[2m > [22mhandles missing category_grades[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22medge cases[2m > [22mfindings sorted by priority (high first)[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/textSummaryGenerator.test.ts[2m > [22mtextSummaryGenerator[2m > [22medge cases[2m > [22mreturns a well-formed TextSummary shape for all depths[32m 2[2mms[22m[39m
+[90mstdout[2m | src/tests/citationsRoutes.test.ts
+[22m[39m[Redis] no REDIS_URL or REDIS_HOST configured - running without Redis
+
+stderr | src/tests/citationsRoutes.test.ts
+[AI Providers]  OpenRouter API key not configured - OpenRouter features will be unavailable
+
+[90mstdout[2m | src/tests/citationsRoutes.test.ts
+[22m[39m[AI Providers]  DeepSeek native API key not configured (using OpenRouter fallback)
+[AI Providers]  Ollama base URL not configured
+
+[90mstdout[2m | src/tests/competitorsRoutes.test.ts
+[22m[39m[AI Providers]  DeepSeek native API key not configured (using OpenRouter fallback)
+[AI Providers]  Ollama base URL not configured
+
+stderr | src/tests/competitorsRoutes.test.ts
+[AI Providers]  OpenRouter API key not configured - OpenRouter features will be unavailable
+
+[90mstdout[2m | src/tests/featureRoutesAccess.test.ts
+[22m[39m[Redis] no REDIS_URL or REDIS_HOST configured - running without Redis
+
+[90mstdout[2m | src/tests/competitorsRoutes.test.ts
+[22m[39m[urlscan.io]  API key not configured - urlscan features unavailable
+
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > tier gating > blocks observer tier with 403
+[workspaceRequired] failed: Cannot destructure property 'rows' of '(intermediate value)' as it is undefined.
+
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > tier gating > allows alignment tier
+[workspaceRequired] failed: Cannot destructure property 'rows' of '(intermediate value)' as it is undefined.
+
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > tier gating > allows signal tier
+[workspaceRequired] failed: Cannot destructure property 'rows' of '(intermediate value)' as it is undefined.
+
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mtier gating[2m > [22mblocks observer tier with 403[32m 166[2mms[22m[39m
+[31m   ΓåÆ expected 500 to be 403 // Object.is equality[39m
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mtier gating[2m > [22mallows alignment tier[32m 76[2mms[22m[39m
+[31m   ΓåÆ expected 500 to be 200 // Object.is equality[39m
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > GET /api/competitors/ (listCompetitors) > returns competitors list on success
+[workspaceRequired] failed: Cannot destructure property 'rows' of '(intermediate value)' as it is undefined.
+
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mtier gating[2m > [22mallows signal tier[32m 37[2mms[22m[39m
+[31m   ΓåÆ expected 500 to be 200 // Object.is equality[39m
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > GET /api/competitors/ (listCompetitors) > handles SQL errors gracefully
+[workspaceRequired] failed: column "monitoring_enabled" does not exist
+
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > GET /api/competitors/suggestions > returns niche suggestions without query param
+[workspaceRequired] failed: Cannot destructure property 'rows' of '(intermediate value)' as it is undefined.
+
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > GET /api/competitors/suggestions > returns suggestions for a specific niche
+[workspaceRequired] failed: Cannot destructure property 'rows' of '(intermediate value)' as it is undefined.
+
+stderr | src/tests/featureRoutesAccess.test.ts
+[Email] ΓÜá∩╕Å  RESEND_API_KEY is missing or invalid - all emails will be logged to console only. Set a valid Resend API key (starts with re_) for production email delivery.
+
+[90mstdout[2m | src/tests/featureRoutesAccess.test.ts
+[22m[39m[Email] FROM: "AiVIS | AI Visibility Audit | Evidence-Backed Scores "<noreply@mailer.aivis.biz> | FRONTEND_URL: https://aivis.biz | DEV_MODE: false | API_KEY_SET: false
+
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > POST /api/competitors/ (createCompetitor) > rejects missing URL
+[workspaceRequired] failed: Cannot destructure property 'rows' of '(intermediate value)' as it is undefined.
+
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mGET /api/competitors/ (listCompetitors)[2m > [22mreturns competitors list on success[32m 107[2mms[22m[39m
+[31m   ΓåÆ expected 500 to be 200 // Object.is equality[39m
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mGET /api/competitors/ (listCompetitors)[2m > [22mhandles SQL errors gracefully[32m 37[2mms[22m[39m
+[31m   ΓåÆ expected 'Failed to resolve workspace context' to be 'Failed to fetch competitors' // Object.is equality[39m
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mGET /api/competitors/suggestions[2m > [22mreturns niche suggestions without query param[32m 18[2mms[22m[39m
+[31m   ΓåÆ expected 500 to be 200 // Object.is equality[39m
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mGET /api/competitors/suggestions[2m > [22mreturns suggestions for a specific niche[32m 15[2mms[22m[39m
+[31m   ΓåÆ expected 500 to be 200 // Object.is equality[39m
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > POST /api/competitors/ (createCompetitor) > rejects missing nickname
+[workspaceRequired] failed: Cannot destructure property 'rows' of '(intermediate value)' as it is undefined.
+
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > POST /api/competitors/ (createCompetitor) > rejects private/localhost URLs
+[workspaceRequired] failed: Cannot destructure property 'rows' of '(intermediate value)' as it is undefined.
+
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > POST /api/competitors/ (createCompetitor) > creates competitor successfully
+[workspaceRequired] failed: Invalid value "undefined" for header "X-Workspace-Id"
+
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mPOST /api/competitors/ (createCompetitor)[2m > [22mrejects missing URL[32m 259[2mms[22m[39m
+[31m   ΓåÆ expected 500 to be 400 // Object.is equality[39m
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mPOST /api/competitors/ (createCompetitor)[2m > [22mrejects missing nickname[32m 30[2mms[22m[39m
+[31m   ΓåÆ expected 500 to be 400 // Object.is equality[39m
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mPOST /api/competitors/ (createCompetitor)[2m > [22mrejects private/localhost URLs[32m 23[2mms[22m[39m
+[31m   ΓåÆ expected [ 400, 201 ] to include 500[39m
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > POST /api/competitors/ (createCompetitor) > enforces tier competitor limit
+[workspaceRequired] failed: Cannot destructure property 'rows' of '(intermediate value)' as it is undefined.
+
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > DELETE /api/competitors/:id > deletes existing competitor
+[workspaceRequired] failed: Cannot read properties of undefined (reading 'length')
+
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mPOST /api/competitors/ (createCompetitor)[2m > [22mcreates competitor successfully[32m 59[2mms[22m[39m
+[31m   ΓåÆ expected 500 to be 201 // Object.is equality[39m
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mPOST /api/competitors/ (createCompetitor)[2m > [22menforces tier competitor limit[32m 17[2mms[22m[39m
+[31m   ΓåÆ expected 500 to be 403 // Object.is equality[39m
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mDELETE /api/competitors/:id[2m > [22mdeletes existing competitor[32m 14[2mms[22m[39m
+[31m   ΓåÆ expected 500 to be 200 // Object.is equality[39m
+stderr | src/tests/competitorsRoutes.test.ts > Competitor Routes > DELETE /api/competitors/:id > returns 404 for non-existent competitor
+[workspaceRequired] failed: Cannot read properties of undefined (reading 'length')
+
+ [31m├ù[39m src/tests/competitorsRoutes.test.ts[2m > [22mCompetitor Routes[2m > [22mDELETE /api/competitors/:id[2m > [22mreturns 404 for non-existent competitor[32m 92[2mms[22m[39m
+[31m   ΓåÆ expected 500 to be 404 // Object.is equality[39m
+ [32mΓ£ô[39m src/tests/featureRoutesAccess.test.ts[2m > [22mfeatureRoutes tier gating + workspace scoping[2m > [22mscheduled rescans[2m > [22mblocks observer tier with 403[32m 109[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/featureRoutesAccess.test.ts[2m > [22mfeatureRoutes tier gating + workspace scoping[2m > [22mscheduled rescans[2m > [22mallows signal tier and passes user/workspace to service[32m 49[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/featureRoutesAccess.test.ts[2m > [22mfeatureRoutes tier gating + workspace scoping[2m > [22mapi keys[2m > [22mblocks observer tier with 403[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/featureRoutesAccess.test.ts[2m > [22mfeatureRoutes tier gating + workspace scoping[2m > [22mapi keys[2m > [22mcreates API key for signal tier with workspace context[32m 150[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mtier gating[2m > [22mblocks observer from generate-queries with 403[32m 267[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/featureRoutesAccess.test.ts[2m > [22mfeatureRoutes tier gating + workspace scoping[2m > [22mwebhooks[2m > [22mblocks observer tier with 403[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/featureRoutesAccess.test.ts[2m > [22mfeatureRoutes tier gating + workspace scoping[2m > [22mwebhooks[2m > [22mtoggles webhook for signal tier using workspace scope[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/featureRoutesAccess.test.ts[2m > [22mfeatureRoutes tier gating + workspace scoping[2m > [22mmeasurement protocol events[2m > [22mblocks observer tier with 403[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/featureRoutesAccess.test.ts[2m > [22mfeatureRoutes tier gating + workspace scoping[2m > [22mmeasurement protocol events[2m > [22maccepts valid event for signal tier[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/featureRoutesAccess.test.ts[2m > [22mfeatureRoutes tier gating + workspace scoping[2m > [22mbranding (white-label)[2m > [22mblocks observer tier with 403[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/featureRoutesAccess.test.ts[2m > [22mfeatureRoutes tier gating + workspace scoping[2m > [22mbranding (white-label)[2m > [22mupdates branding for signal tier with workspace context[32m 57[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mtier gating[2m > [22mallows alignment tier to generate-queries[33m 800[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mtier gating[2m > [22mallows signal tier to generate-queries[32m 72[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mtier gating[2m > [22mblocks observer from citation tests[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mPOST /api/citations/generate-queries[2m > [22mrequires URL in body[32m 11[2mms[22m[39m
+stderr | src/tests/citationsRoutes.test.ts > Citation Routes > POST /api/citations/generate-queries > handles AI generation failure gracefully
+[Citations] Generate queries error: Error: OpenRouter rate limited
+    at C:/Users/Ma$e/Desktop/aivis/aivis/server/src/tests/citationsRoutes.test.ts:215:49
+    at file:///C:/Users/Ma$e/Desktop/aivis/aivis/server/node_modules/@vitest/runner/dist/index.js:145:11
+    at file:///C:/Users/Ma$e/Desktop/aivis/aivis/server/node_modules/@vitest/runner/dist/index.js:915:26
+    at file:///C:/Users/Ma$e/Desktop/aivis/aivis/server/node_modules/@vitest/runner/dist/index.js:1243:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///C:/Users/Ma$e/Desktop/aivis/aivis/server/node_modules/@vitest/runner/dist/index.js:1209:10)
+    at file:///C:/Users/Ma$e/Desktop/aivis/aivis/server/node_modules/@vitest/runner/dist/index.js:1653:37
+    at Traces.$ (file:///C:/Users/Ma$e/Desktop/aivis/aivis/server/node_modules/vitest/dist/chunks/traces.CCmnQaNT.js:142:27)
+    at trace (file:///C:/Users/Ma$e/Desktop/aivis/aivis/server/node_modules/vitest/dist/chunks/test.B8ej_ZHS.js:239:21)
+    at runTest (file:///C:/Users/Ma$e/Desktop/aivis/aivis/server/node_modules/@vitest/runner/dist/index.js:1653:12)
+
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mPOST /api/citations/generate-queries[2m > [22mreturns 503 when API key is missing[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mPOST /api/citations/generate-queries[2m > [22mhandles AI generation failure gracefully[32m 108[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mPOST /api/citations/test (startCitationTest)[2m > [22mrequires URL and queries[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mPOST /api/citations/test (startCitationTest)[2m > [22mcreates citation test successfully[32m 70[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mPOST /api/citations/test (startCitationTest)[2m > [22mrejects invalid URL[32m 14[2mms[22m[39m
+stderr | src/tests/citationsRoutes.test.ts > Citation Routes > GET /api/citations/tests (listCitationTests) > handles empty results
+[CitationTest ct_123] Error: TypeError: Cannot read properties of undefined (reading 'mention_rate')
+    at runCitationTestAsync (C:/Users/Ma$e/Desktop/aivis/aivis/server/src/controllers/citations.controllers.ts:2133:17)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mGET /api/citations/tests (listCitationTests)[2m > [22mreturns test list with pagination[32m 76[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mGET /api/citations/tests (listCitationTests)[2m > [22mhandles empty results[32m 47[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mGET /api/citations/test/:id[2m > [22mreturns test result[32m 79[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mGET /api/citations/test/:id[2m > [22mreturns 404 for non-existent test[32m 10[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mPOST /api/citations/rank-score[2m > [22mauto-generates top20 queries when queries are omitted[32m 38[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationsRoutes.test.ts[2m > [22mCitation Routes[2m > [22mPOST /api/citations/rank-score[2m > [22mrejects more than 20 explicitly provided queries[32m 20[2mms[22m[39m
+[90mstdout[2m | src/tests/autoScoreFixModes.test.ts[2m > [22m[2mAutoScoreFixService ΓÇö mode enforcement[2m > [22m[2mdry_run returns serialised plan without creating a DB job
+[22m[39m[Redis] no REDIS_URL or REDIS_HOST configured - running without Redis
+
+ [32mΓ£ô[39m src/tests/citationLedgerImmutability.test.ts[2m > [22mAuditEvidenceEntry ΓÇö truth contract[2m > [22mvalid source_type values match the canonical set[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationLedgerImmutability.test.ts[2m > [22mAuditEvidenceEntry ΓÇö truth contract[2m > [22mevery valid source_type is in the canonical set[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationLedgerImmutability.test.ts[2m > [22mAuditEvidenceEntry ΓÇö truth contract[2m > [22mrequired fields are present in a minimal AuditEvidenceEntry shape[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationLedgerImmutability.test.ts[2m > [22mAuditEvidenceEntry ΓÇö truth contract[2m > [22mconfidence_score is within valid 0ΓÇô100 range[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationLedgerImmutability.test.ts[2m > [22mAuditEvidenceEntry ΓÇö truth contract[2m > [22mentry with score > 0 must have a source_url (No-Score-Without-Evidence rule)[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationLedgerImmutability.test.ts[2m > [22mCiteEntry ΓÇö citation stream contract[2m > [22mCiteEntry has required citation_id and created_at fields[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationLedgerImmutability.test.ts[2m > [22mCiteEntry ΓÇö citation stream contract[2m > [22mcited=false entries are valid (uncited is tracked in ledger, not suppressed)[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationLedgerImmutability.test.ts[2m > [22mLedger hash stability[2m > [22mproduces identical hash for identical evidence content[32m 9[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/citationLedgerImmutability.test.ts[2m > [22mLedger hash stability[2m > [22mproduces different hash for different evidence content[32m 2[2mms[22m[39m
+ [2m[90mΓåô[39m[22m src/tests/e2e_auth.test.ts[2m > [22mEnd-to-End Auth/API Flow[2m > [22mHealth Check[2m > [22mshould return server running status
+ [2m[90mΓåô[39m[22m src/tests/e2e_auth.test.ts[2m > [22mEnd-to-End Auth/API Flow[2m > [22mUser Registration[2m > [22mshould register a new user successfully
+ [2m[90mΓåô[39m[22m src/tests/e2e_auth.test.ts[2m > [22mEnd-to-End Auth/API Flow[2m > [22mUser Registration[2m > [22mshould not register user with duplicate email
+ [2m[90mΓåô[39m[22m src/tests/e2e_auth.test.ts[2m > [22mEnd-to-End Auth/API Flow[2m > [22mUser Registration[2m > [22mshould validate required fields
+ [2m[90mΓåô[39m[22m src/tests/e2e_auth.test.ts[2m > [22mEnd-to-End Auth/API Flow[2m > [22mUser Login[2m > [22mshould login with valid credentials
+ [2m[90mΓåô[39m[22m src/tests/e2e_auth.test.ts[2m > [22mEnd-to-End Auth/API Flow[2m > [22mUser Login[2m > [22mshould reject invalid credentials
+ [2m[90mΓåô[39m[22m src/tests/e2e_auth.test.ts[2m > [22mEnd-to-End Auth/API Flow[2m > [22mUser Login[2m > [22mshould reject non-existent user
+ [2m[90mΓåô[39m[22m src/tests/e2e_auth.test.ts[2m > [22mEnd-to-End Auth/API Flow[2m > [22mProtected Routes[2m > [22mshould access profile with valid token
+ [2m[90mΓåô[39m[22m src/tests/e2e_auth.test.ts[2m > [22mEnd-to-End Auth/API Flow[2m > [22mProtected Routes[2m > [22mshould reject access without token
+ [2m[90mΓåô[39m[22m src/tests/e2e_auth.test.ts[2m > [22mEnd-to-End Auth/API Flow[2m > [22mProtected Routes[2m > [22mshould reject access with invalid token
+ [2m[90mΓåô[39m[22m src/tests/e2e_auth.test.ts[2m > [22mEnd-to-End Auth/API Flow[2m > [22mProfile Management[2m > [22mshould update user profile
+ [2m[90mΓåô[39m[22m src/tests/e2e_auth.test.ts[2m > [22mEnd-to-End Auth/API Flow[2m > [22mProfile Management[2m > [22mshould change password successfully
+ [2m[90mΓåô[39m[22m src/tests/e2e_auth.test.ts[2m > [22mEnd-to-End Auth/API Flow[2m > [22mContact Information[2m > [22mshould verify support email is configured
+stderr | src/tests/autoScoreFixModes.test.ts > AutoScoreFixService ΓÇö mode enforcement > dry_run returns serialised plan without creating a DB job
+[AI Providers]  OpenRouter API key not configured - OpenRouter features will be unavailable
+[90mstdout[2m | src/tests/autoScoreFixModes.test.ts[2m > [22m[2mAutoScoreFixService ΓÇö mode enforcement[2m > [22m[2mdry_run returns serialised plan without creating a DB job
+[22m[39m[AI Providers]  DeepSeek native API key not configured (using OpenRouter fallback)
+[AI Providers]  Ollama base URL not configured
+
+
+ [31m├ù[39m src/tests/autoScoreFixModes.test.ts[2m > [22mAutoScoreFixService ΓÇö mode enforcement[2m > [22mdry_run returns serialised plan without creating a DB job[33m 6268[2mms[22m[39m
+[31m   ΓåÆ Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[90mstdout[2m | src/tests/autoScoreFixModes.test.ts[2m > [22m[2mAutoScoreFixService ΓÇö mode enforcement[2m > [22m[2mdefaults to dry_run when mode is omitted
+[22m[39m[AI Provider] OpenRouter model=openai/gpt-5-mini, max_tokens=1200, timeoutMs=45000
+
+stderr | src/tests/autoScoreFixModes.test.ts > AutoScoreFixService ΓÇö mode enforcement > defaults to dry_run when mode is omitted
+[AI Provider] Error provider=openrouter model=openai/gpt-5-mini: OpenRouter API key not configured. Please add OPEN_ROUTER_API_KEY to the root .env file or use Ollama instead.
+[AI Provider] Marking openrouter:openai/gpt-5-mini unhealthy for 30s due to error: OpenRouter API key not configured. Please add OPEN_ROUTER_API_KEY to the root .env file or use Ollama instead.
+
+ [31m├ù[39m src/tests/autoScoreFixModes.test.ts[2m > [22mAutoScoreFixService ΓÇö mode enforcement[2m > [22mdefaults to dry_run when mode is omitted[32m 298[2mms[22m[39m
+[31m   ΓåÆ AI provider failed for model openai/gpt-5-mini: OpenRouter API key not configured. Please add OPEN_ROUTER_API_KEY to the root .env file or use Ollama instead.[39m
+ [32mΓ£ô[39m src/tests/autoScoreFixModes.test.ts[2m > [22mAutoScoreFixService ΓÇö mode enforcement[2m > [22mrejects production_pr for observer tier[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/autoScoreFixModes.test.ts[2m > [22mAutoScoreFixService ΓÇö mode enforcement[2m > [22mrejects production_pr for starter tier[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/autoScoreFixModes.test.ts[2m > [22mAutoScoreFixService ΓÇö mode enforcement[2m > [22mrejects production_pr when override token is missing[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/autoScoreFixModes.test.ts[2m > [22mAutoScoreFixService ΓÇö mode enforcement[2m > [22mrejects production_pr when override token does not match stored token[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/autoScoreFixModes.test.ts[2m > [22mAutoScoreFixService ΓÇö mode enforcement[2m > [22mstaging_pr proceeds without override token enforcement[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/schemaGeneratorRoutes.test.ts[2m > [22mPOST /api/schema-generator/generate[2m > [22mreturns 403 for observer tier[32m 140[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/schemaGeneratorRoutes.test.ts[2m > [22mPOST /api/schema-generator/generate[2m > [22mreturns 400 when url is missing[32m 69[2mms[22m[39m
+stderr | src/tests/schemaGeneratorRoutes.test.ts > POST /api/schema-generator/generate > returns schemas without FAQ when AI call fails (graceful degradation)
+[SchemaGenerator] FAQ generation failed (non-fatal): AI timeout
+
+ [32mΓ£ô[39m src/tests/schemaGeneratorRoutes.test.ts[2m > [22mPOST /api/schema-generator/generate[2m > [22mreturns Organization + WebPage schemas without AI when no recommendations[32m 131[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/schemaGeneratorRoutes.test.ts[2m > [22mPOST /api/schema-generator/generate[2m > [22mgenerates FAQPage schema via AI when recommendations are provided[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/schemaGeneratorRoutes.test.ts[2m > [22mPOST /api/schema-generator/generate[2m > [22mreturns schemas without FAQ when AI call fails (graceful degradation)[32m 98[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/schemaGeneratorRoutes.test.ts[2m > [22mPOST /api/schema-generator/generate[2m > [22mallows signal tier users[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/schemaGeneratorRoutes.test.ts[2m > [22mPOST /api/schema-generator/generate[2m > [22mallows scorefix tier users[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/schemaGeneratorRoutes.test.ts[2m > [22mPOST /api/schema-generator/generate[2m > [22mincludes topics as keywords in WebPage schema[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/contentRoutes.test.ts[2m > [22mPOST /api/content/generate-fix[2m > [22mreturns 403 for observer tier[32m 238[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/contentRoutes.test.ts[2m > [22mPOST /api/content/generate-fix[2m > [22mreturns 400 when action.title is missing[32m 155[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/contentRoutes.test.ts[2m > [22mPOST /api/content/generate-fix[2m > [22mreturns 400 when action is missing entirely[32m 116[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/contentRoutes.test.ts[2m > [22mPOST /api/content/generate-fix[2m > [22mgenerates a content fix for a schema category[32m 81[2mms[22m[39m
+stderr | src/tests/contentRoutes.test.ts > POST /api/content/generate-fix > returns explicit upstream provider failure contract when AI call fails
+[ContentRoutes] generate-fix error: provider down
+
+ [32mΓ£ô[39m src/tests/contentRoutes.test.ts[2m > [22mPOST /api/content/generate-fix[2m > [22mgenerates markdown for a content category[32m 35[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/contentRoutes.test.ts[2m > [22mPOST /api/content/generate-fix[2m > [22mgenerates text for a technical category[32m 13[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/contentRoutes.test.ts[2m > [22mPOST /api/content/generate-fix[2m > [22mreturns default explanation when AI does not include one[32m 41[2mms[22m[39m
+ [31m├ù[39m src/tests/contentRoutes.test.ts[2m > [22mPOST /api/content/generate-fix[2m > [22mreturns explicit upstream provider failure contract when AI call fails[32m 133[2mms[22m[39m
+[31m   ΓåÆ expected 500 to be 502 // Object.is equality[39m
+ [32mΓ£ô[39m src/tests/contentRoutes.test.ts[2m > [22mPOST /api/content/generate-fix[2m > [22mallows signal and scorefix tiers[32m 136[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/scoringEngine.benchmark.test.ts[2m > [22mscoreEvidence benchmark suite[2m > [22mkeeps site_1_high_readiness within expected range[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/scoringEngine.benchmark.test.ts[2m > [22mscoreEvidence benchmark suite[2m > [22mkeeps site_2_schema_missing within expected range[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/scoringEngine.benchmark.test.ts[2m > [22mscoreEvidence benchmark suite[2m > [22mkeeps site_3_mixed_quality within expected range[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/scoringEngine.benchmark.test.ts[2m > [22mscoreEvidence benchmark suite[2m > [22mis deterministic across repeated runs for the same evidence set[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/scoringEngine.benchmark.test.ts[2m > [22mscoreEvidence benchmark suite[2m > [22muses mathematically correct confidence-weighted averaging[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/scoringEngine.benchmark.test.ts[2m > [22mscoreEvidence benchmark suite[2m > [22mchooses highest-confidence evidence for duplicate evidence keys[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/scoringEngine.benchmark.test.ts[2m > [22mscoreEvidence benchmark suite[2m > [22mapplies white-paper schema-zero cap at 52[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/scoringEngine.benchmark.test.ts[2m > [22mscoreEvidence benchmark suite[2m > [22mchanges score when evidence changes materially[32m 1[2mms[22m[39m
+stderr | src/tests/scheduledRescanService.test.ts > scheduledRescanService > treats a null internal audit result as a failure and schedules a retry
+[rescan] Failed rescan for aivis.biz: Internal scheduled rescan did not produce an audit record
+
+ [32mΓ£ô[39m src/tests/scheduledRescanService.test.ts[2m > [22mscheduledRescanService[2m > [22mnormalizes bare domains when creating a scheduled rescan[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/scheduledRescanService.test.ts[2m > [22mscheduledRescanService[2m > [22mtreats a null internal audit result as a failure and schedules a retry[32m 6[2mms[22m[39m
+[90mstdout[2m | src/tests/referralCredits.test.ts
+[22m[39m[Redis] no REDIS_URL or REDIS_HOST configured - running without Redis
+
+ [32mΓ£ô[39m src/tests/referralCredits.test.ts[2m > [22msettleReferralCreditsIfEligible[2m > [22mdoes not grant credits before 5 audits for observer users[32m 9[2mms[22m[39m
+ [31m├ù[39m src/tests/referralCredits.test.ts[2m > [22msettleReferralCreditsIfEligible[2m > [22mgrants base reward once referred user reaches 5 audits[32m 128[2mms[22m[39m
+[31m   ΓåÆ Cannot read properties of undefined (reading 'rows')[39m
+ [31m├ù[39m src/tests/referralCredits.test.ts[2m > [22msettleReferralCreditsIfEligible[2m > [22mgrants triple reward when referred user is paid even below 5 audits[32m 2[2mms[22m[39m
+[31m   ΓåÆ Cannot read properties of undefined (reading 'rows')[39m
+ [32mΓ£ô[39m src/tests/complianceRoutes.test.ts[2m > [22mCompliance routes[2m > [22mGET /api/compliance/policy[2m > [22mreturns policy data without auth[32m 109[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/complianceRoutes.test.ts[2m > [22mCompliance routes[2m > [22mGET /api/compliance/consent[2m > [22mreturns consent records for authenticated user[32m 66[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/complianceRoutes.test.ts[2m > [22mCompliance routes[2m > [22mGET /api/compliance/consent[2m > [22mreturns 500 on DB error[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/complianceRoutes.test.ts[2m > [22mCompliance routes[2m > [22mPOST /api/compliance/consent[2m > [22mrecords a valid consent[32m 198[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/complianceRoutes.test.ts[2m > [22mCompliance routes[2m > [22mPOST /api/compliance/consent[2m > [22mrejects missing consentType[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/complianceRoutes.test.ts[2m > [22mCompliance routes[2m > [22mPOST /api/compliance/consent[2m > [22mrejects invalid status[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/complianceRoutes.test.ts[2m > [22mCompliance routes[2m > [22mPOST /api/compliance/consent[2m > [22mrejects unsupported consentType[32m 98[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/complianceRoutes.test.ts[2m > [22mCompliance routes[2m > [22mPOST /api/compliance/consent[2m > [22maccepts all valid consent types[32m 137[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/complianceRoutes.test.ts[2m > [22mCompliance routes[2m > [22mPOST /api/compliance/consent[2m > [22maccepts all valid status values[32m 86[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/apiKeyServiceValidation.test.ts[2m > [22mvalidateApiKey[2m > [22mreturns invalid when key format is wrong[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/apiKeyServiceValidation.test.ts[2m > [22mvalidateApiKey[2m > [22mreturns invalid when key hash lookup misses[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/apiKeyServiceValidation.test.ts[2m > [22mvalidateApiKey[2m > [22mreturns tier_blocked when user tier has no API access[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/apiKeyServiceValidation.test.ts[2m > [22mvalidateApiKey[2m > [22mreturns expired when key expiry is in the past[32m 1[2mms[22m[39m
+ [31m├ù[39m src/tests/apiKeyServiceValidation.test.ts[2m > [22mvalidateApiKey[2m > [22mreturns ok result for active key and updates last_used_at[32m 20[2mms[22m[39m
+[31m   ΓåÆ expected { ok: true, keyId: 'key_1', ΓÇª(4) } to deeply equal { ok: true, keyId: 'key_1', ΓÇª(3) }[39m
+ [32mΓ£ô[39m src/tests/providerFailureTelemetry.test.ts[2m > [22mproviderFailureTelemetry[2m > [22mincrements grouped counters by stage/provider/model/reason[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/providerFailureTelemetry.test.ts[2m > [22mproviderFailureTelemetry[2m > [22mclassifies common provider failure reasons[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/analyzeCachePolicy.test.ts[2m > [22mdecideAnalyzeCacheUsage[2m > [22maccepts healthy cache payload for observer tier[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/analyzeCachePolicy.test.ts[2m > [22mdecideAnalyzeCacheUsage[2m > [22mrejects cache for paid tiers so they always run live analysis[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/analyzeCachePolicy.test.ts[2m > [22mdecideAnalyzeCacheUsage[2m > [22mrejects cache when a prior partial-analysis failure marker is present[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/analyzeCachePolicy.test.ts[2m > [22mdecideAnalyzeCacheUsage[2m > [22mrejects cache when legacy deterministic-timeout marker is present[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/analyzeCachePolicy.test.ts[2m > [22mdecideAnalyzeCacheUsage[2m > [22mrejects cache when scrape warning exists[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/analyzeCachePolicy.test.ts[2m > [22mdecideAnalyzeCacheUsage[2m > [22mrejects cache when the payload is stale[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/contactUtils.test.ts[2m > [22mcontactUtils[2m > [22mextracts a single email and phone from html[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/contactUtils.test.ts[2m > [22mcontactUtils[2m > [22mhandles multiple contacts and dedupes[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/contactUtils.test.ts[2m > [22mcontactUtils[2m > [22mreturns empty arrays on empty input[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/externalApiV1Auth.test.ts[2m > [22mexternalApiV1 auth behavior[2m > [22mreturns 401 when authorization header is missing[32m 85[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/externalApiV1Auth.test.ts[2m > [22mexternalApiV1 auth behavior[2m > [22mreturns 403 with FEATURE_LOCKED when key tier is blocked[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/externalApiV1Auth.test.ts[2m > [22mexternalApiV1 auth behavior[2m > [22mreturns 401 API_KEY_EXPIRED when key is expired[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/tests/externalApiV1Auth.test.ts[2m > [22mexternalApiV1 auth behavior[2m > [22mallows valid key and returns usage payload[32m 29[2mms[22m[39m
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 39 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  src/tests/apiKeyServiceValidation.test.ts > validateApiKey > returns ok result for active key and updates last_used_at
+AssertionError: expected { ok: true, keyId: 'key_1', ΓÇª(4) } to deeply equal { ok: true, keyId: 'key_1', ΓÇª(3) }
+
+- Expected
++ Received
+
+@@ -3,8 +3,9 @@
+    "ok": true,
+    "scopes": [
+      "read:audits",
+      "read:analytics",
+    ],
++   "tier": "signal",
+    "userId": "user_1",
+    "workspaceId": "ws_1",
+  }
+
+ Γ¥» src/tests/apiKeyServiceValidation.test.ts:89:20
+     87|     const result = await validateApiKey('avis_valid_key');
+     88| 
+     89|     expect(result).toEqual({
+       |                    ^
+     90|       ok: true,
+     91|       keyId: 'key_1',
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/39]ΓÄ»
+
+ FAIL  src/tests/autoScoreFixModes.test.ts > AutoScoreFixService ΓÇö mode enforcement > dry_run returns serialised plan without creating a DB job
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ Γ¥» src/tests/autoScoreFixModes.test.ts:90:5
+     88|     });
+     89| 
+     90|     it('dry_run returns serialised plan without creating a DB job', asΓÇª
+       |     ^
+     91|         const { submitAutoScoreFixJob } = await import('../services/auΓÇª
+     92|         const result = await submitAutoScoreFixJob({ ...BASE_INPUT, moΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[2/39]ΓÄ»
+
+ FAIL  src/tests/autoScoreFixModes.test.ts > AutoScoreFixService ΓÇö mode enforcement > defaults to dry_run when mode is omitted
+Error: AI provider failed for model openai/gpt-5-mini: OpenRouter API key not configured. Please add OPEN_ROUTER_API_KEY to the root .env file or use Ollama instead.
+ Γ¥» callAIProvider src/services/aiProviders.ts:418:11
+    416|       .replace(/\s+/g, ' ')
+    417|       .slice(0, 240);
+    418|     throw new Error(`AI provider failed for model ${args.model}: ${comΓÇª
+       |           ^
+    419|   }
+    420| }
+ Γ¥» generateFixPlan src/services/autoScoreFixService.ts:384:15
+ Γ¥» generateHybridFixPlan src/services/autoScoreFixService.ts:529:19
+ Γ¥» submitAutoScoreFixJob src/services/autoScoreFixService.ts:812:18
+ Γ¥» src/tests/autoScoreFixModes.test.ts:101:24
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[3/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > tier gating > blocks observer tier with 403
+AssertionError: expected 500 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 500
+
+ Γ¥» src/tests/competitorsRoutes.test.ts:67:26
+     65|       const app = makeApp();
+     66|       const res = await request(app).get('/api/competitors/');
+     67|       expect(res.status).toBe(403);
+       |                          ^
+     68|       expect(res.body.code).toBe('TIER_INSUFFICIENT');
+     69|     });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[4/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > tier gating > allows alignment tier
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ Γ¥» src/tests/competitorsRoutes.test.ts:76:26
+     74|       const app = makeApp();
+     75|       const res = await request(app).get('/api/competitors/');
+     76|       expect(res.status).toBe(200);
+       |                          ^
+     77|       expect(res.body.success).toBe(true);
+     78|     });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[5/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > tier gating > allows signal tier
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ Γ¥» src/tests/competitorsRoutes.test.ts:85:26
+     83|       const app = makeApp();
+     84|       const res = await request(app).get('/api/competitors/');
+     85|       expect(res.status).toBe(200);
+       |                          ^
+     86|     });
+     87|   });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[6/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > GET /api/competitors/ (listCompetitors) > returns competitors list on success
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ Γ¥» src/tests/competitorsRoutes.test.ts:117:26
+    115|       const res = await request(app).get('/api/competitors/');
+    116| 
+    117|       expect(res.status).toBe(200);
+       |                          ^
+    118|       expect(res.body.success).toBe(true);
+    119|       expect(res.body.competitors).toHaveLength(1);
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[7/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > GET /api/competitors/ (listCompetitors) > handles SQL errors gracefully
+AssertionError: expected 'Failed to resolve workspace context' to be 'Failed to fetch competitors' // Object.is equality
+
+Expected: "Failed to fetch competitors"
+Received: "Failed to resolve workspace context"
+
+ Γ¥» src/tests/competitorsRoutes.test.ts:130:30
+    128| 
+    129|       expect(res.status).toBe(500);
+    130|       expect(res.body.error).toBe('Failed to fetch competitors');
+       |                              ^
+    131|     });
+    132|   });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[8/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > GET /api/competitors/suggestions > returns niche suggestions without query param
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ Γ¥» src/tests/competitorsRoutes.test.ts:139:26
+    137|       const res = await request(app).get('/api/competitors/suggestionsΓÇª
+    138| 
+    139|       expect(res.status).toBe(200);
+       |                          ^
+    140|       expect(res.body.success).toBe(true);
+    141|       expect(res.body.niches).toBeDefined();
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[9/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > GET /api/competitors/suggestions > returns suggestions for a specific niche
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ Γ¥» src/tests/competitorsRoutes.test.ts:149:26
+    147|       const res = await request(app).get('/api/competitors/suggestionsΓÇª
+    148| 
+    149|       expect(res.status).toBe(200);
+       |                          ^
+    150|       expect(res.body.success).toBe(true);
+    151|       expect(res.body.selected_niche).toBe('saas-productivity');
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[10/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > POST /api/competitors/ (createCompetitor) > rejects missing URL
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ Γ¥» src/tests/competitorsRoutes.test.ts:163:26
+    161|         .send({ nickname: 'NoUrl' });
+    162| 
+    163|       expect(res.status).toBe(400);
+       |                          ^
+    164|       expect(res.body.error).toContain('URL');
+    165|     });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[11/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > POST /api/competitors/ (createCompetitor) > rejects missing nickname
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ Γ¥» src/tests/competitorsRoutes.test.ts:173:26
+    171|         .send({ url: 'https://example.com' });
+    172| 
+    173|       expect(res.status).toBe(400);
+       |                          ^
+    174|       expect(res.body.error).toContain('nickname');
+    175|     });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[12/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > POST /api/competitors/ (createCompetitor) > rejects private/localhost URLs
+AssertionError: expected [ 400, 201 ] to include 500
+ Γ¥» src/tests/competitorsRoutes.test.ts:185:26
+    183|       // normalizePublicHttpUrl should reject localhost in production
+    184|       // In test (NODE_ENV=test), it may or may not reject - depends oΓÇª
+    185|       expect([400, 201]).toContain(res.status);
+       |                          ^
+    186|     });
+    187| 
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[13/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > POST /api/competitors/ (createCompetitor) > creates competitor successfully
+AssertionError: expected 500 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 500
+
+ Γ¥» src/tests/competitorsRoutes.test.ts:211:26
+    209|         .send({ url: 'https://example.com', nickname: 'Example' });
+    210| 
+    211|       expect(res.status).toBe(201);
+       |                          ^
+    212|       expect(res.body.success).toBe(true);
+    213|       expect(res.body.competitor.nickname).toBe('Example');
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[14/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > POST /api/competitors/ (createCompetitor) > enforces tier competitor limit
+AssertionError: expected 500 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 500
+
+ Γ¥» src/tests/competitorsRoutes.test.ts:225:26
+    223|         .send({ url: 'https://example.com', nickname: 'Example' });
+    224| 
+    225|       expect(res.status).toBe(403);
+       |                          ^
+    226|       expect(res.body.code).toBe('COMPETITOR_LIMIT_REACHED');
+    227|     });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[15/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > DELETE /api/competitors/:id > deletes existing competitor
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ Γ¥» src/tests/competitorsRoutes.test.ts:237:26
+    235|       const res = await request(app).delete('/api/competitors/c1');
+    236| 
+    237|       expect(res.status).toBe(200);
+       |                          ^
+    238|       expect(res.body.success).toBe(true);
+    239|     });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[16/39]ΓÄ»
+
+ FAIL  src/tests/competitorsRoutes.test.ts > Competitor Routes > DELETE /api/competitors/:id > returns 404 for non-existent competitor
+AssertionError: expected 500 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 500
+
+ Γ¥» src/tests/competitorsRoutes.test.ts:247:26
+    245|       const res = await request(app).delete('/api/competitors/nonexistΓÇª
+    246| 
+    247|       expect(res.status).toBe(404);
+       |                          ^
+    248|     });
+    249|   });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[17/39]ΓÄ»
+
+ FAIL  src/tests/contentRoutes.test.ts > POST /api/content/generate-fix > returns explicit upstream provider failure contract when AI call fails
+AssertionError: expected 500 to be 502 // Object.is equality
+
+- Expected
++ Received
+
+- 502
++ 500
+
+ Γ¥» src/tests/contentRoutes.test.ts:156:24
+    154|       .send({ action: { title: 'Fix something' } });
+    155| 
+    156|     expect(res.status).toBe(502);
+       |                        ^
+    157|     expect(res.body.success).toBe(false);
+    158|     expect(res.body.code).toBe('AI_PROVIDER_FAILURE');
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[18/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > User Authentication > should sign up a new user
+AssertionError: expected 400 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 400
+
+ Γ¥» src/tests/e2e-user-flows.test.ts:44:28
+     42|         });
+     43| 
+     44|         expect(res.status).toBe(200 | 201);
+       |                            ^
+     45|         const data = await res.json();
+     46|         expect(data.token).toBeDefined();
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[19/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > User Authentication > should log in existing user
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ Γ¥» src/tests/e2e-user-flows.test.ts:63:28
+     61|         });
+     62| 
+     63|         expect(res.status).toBe(200);
+       |                            ^
+     64|         const data = await res.json();
+     65|         expect(data.token).toBeDefined();
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[20/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > User Authentication > should verify user profile after login
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ Γ¥» src/tests/e2e-user-flows.test.ts:74:28
+     72|         });
+     73| 
+     74|         expect(res.status).toBe(200);
+       |                            ^
+     75|         const data = await res.json();
+     76|         expect(data.email).toBe(testUserEmail);
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[21/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > Scan Creation & Analysis > should create a new scan for valid URL
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ Γ¥» src/tests/e2e-user-flows.test.ts:128:28
+    126|         });
+    127| 
+    128|         expect(res.status).toBe(200);
+       |                            ^
+    129|         const data = await res.json();
+    130|         expect(data.success).toBe(true);
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[22/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > Scan Creation & Analysis > should reject scan with invalid URL
+AssertionError: expected 401 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 401
+
+ Γ¥» src/tests/e2e-user-flows.test.ts:162:28
+    160|         });
+    161| 
+    162|         expect(res.status).toBe(400);
+       |                            ^
+    163|     });
+    164| 
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[23/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > Scan Creation & Analysis > should enforce usage limits for observer tier
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ Γ¥» src/tests/e2e-user-flows.test.ts:180:36
+    178| 
+    179|             if (i < 3) {
+    180|                 expect(res.status).toBe(200);
+       |                                    ^
+    181|             } else {
+    182|                 expect(res.status).toBe(429 | 403); // Rate limit or qΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[24/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > Analytics & Event Tracking > should capture scan_started event
+AssertionError: expected [ 200, 201 ] to include 401
+ Γ¥» src/tests/e2e-user-flows.test.ts:210:28
+    208|         });
+    209| 
+    210|         expect([200, 201]).toContain(res.status);
+       |                            ^
+    211|     });
+    212| 
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[25/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > Analytics & Event Tracking > should capture scan_completed event
+AssertionError: expected [ 200, 201 ] to include 401
+ Γ¥» src/tests/e2e-user-flows.test.ts:232:28
+    230|         });
+    231| 
+    232|         expect([200, 201]).toContain(res.status);
+       |                            ^
+    233|     });
+    234| 
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[26/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > Analytics & Event Tracking > should query event analytics
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ Γ¥» src/tests/e2e-user-flows.test.ts:249:28
+    247|         });
+    248| 
+    249|         expect(res.status).toBe(200);
+       |                            ^
+    250|         const data = await res.json();
+    251|         expect(data.events || data.count).toBeDefined();
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[27/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > Analytics & Event Tracking > should get analytics health status
+AssertionError: expected 'ok' to be +0 // Object.is equality
+
+- Expected: 
+0
+
++ Received: 
+"ok"
+
+ Γ¥» src/tests/e2e-user-flows.test.ts:261:29
+    259|         expect(res.status).toBe(200);
+    260|         const data = await res.json();
+    261|         expect(data.status).toBe('operational' | 'degraded');
+       |                             ^
+    262|     });
+    263| });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[28/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > Feature Flags > should evaluate server-side feature flag
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ Γ¥» src/tests/e2e-user-flows.test.ts:288:28
+    286|         );
+    287| 
+    288|         expect(res.status).toBe(200);
+       |                            ^
+    289|         const data = await res.json();
+    290|         expect(typeof data.enabled).toBe('boolean');
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[29/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > Person Analytics & Properties > should update person properties
+AssertionError: expected [ 200, 204 ] to include 401
+ Γ¥» src/tests/e2e-user-flows.test.ts:358:28
+    356|         );
+    357| 
+    358|         expect([200, 204]).toContain(res.status);
+       |                            ^
+    359|     });
+    360| 
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[30/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > Person Analytics & Properties > should track person event engagement
+AssertionError: expected [ 200, 201 ] to include 401
+ Γ¥» src/tests/e2e-user-flows.test.ts:379:28
+    377|         });
+    378| 
+    379|         expect([200, 201]).toContain(res.status);
+       |                            ^
+    380|     });
+    381| });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[31/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > Team & Workspace Management > should fetch user workspaces
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ Γ¥» src/tests/e2e-user-flows.test.ts:449:28
+    447|         });
+    448| 
+    449|         expect(res.status).toBe(200);
+       |                            ^
+    450|         const data = await res.json();
+    451|         expect(Array.isArray(data.data)).toBe(true);
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[32/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > Tool Features & Usage > should validate schema markup
+AssertionError: expected undefined to be defined
+ Γ¥» src/tests/e2e-user-flows.test.ts:595:33
+    593|         if (res.status === 200) {
+    594|             const data = await res.json();
+    595|             expect(data.schema).toBeDefined();
+       |                                 ^
+    596|         }
+    597|     });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[33/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > User Settings & Preferences > should update user profile
+AssertionError: expected 404 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 404
+
+ Γ¥» src/tests/e2e-user-flows.test.ts:676:28
+    674|         });
+    675| 
+    676|         expect(res.status).toBe(200 | 204);
+       |                            ^
+    677|     });
+    678| 
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[34/39]ΓÄ»
+
+ FAIL  src/tests/e2e-user-flows.test.ts > UI Button & Component Interactions > should handle export button click
+AssertionError: expected [ 200, 404 ] to include 401
+ Γ¥» src/tests/e2e-user-flows.test.ts:758:28
+    756|         ).catch(() => ({ status: 404 }));
+    757| 
+    758|         expect([200, 404]).toContain(res.status);
+       |                            ^
+    759|     });
+    760| 
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[35/39]ΓÄ»
+
+ FAIL  src/tests/featureStatusRoute.test.ts > GET /api/features/status > returns live feature availability, counts, and generatedAt for signal tier
+AssertionError: expected { pagesPerScan: 100, ΓÇª(6) } to deeply equal { pagesPerScan: 15, ΓÇª(6) }
+
+- Expected
++ Received
+
+  {
+-   "competitors": 8,
++   "competitors": 10,
+    "hasApiAccess": true,
+    "hasExports": true,
+    "hasReportHistory": true,
+    "hasScheduledRescans": true,
+    "hasShareableLink": true,
+-   "pagesPerScan": 15,
++   "pagesPerScan": 100,
+  }
+
+ Γ¥» src/tests/featureStatusRoute.test.ts:197:40
+    195|     expect(typeof res.body.data.generatedAt).toBe('string');
+    196|     expect(res.body.data.tier).toBe('signal');
+    197|     expect(res.body.data.capabilities).toEqual({
+       |                                        ^
+    198|       pagesPerScan: 15,
+    199|       competitors: 8,
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[36/39]ΓÄ»
+
+ FAIL  src/tests/featureStatusRoute.test.ts > GET /api/features/status > returns unavailable state for observer tier without calling feature services
+AssertionError: expected 'signal' to be 'observer' // Object.is equality
+
+Expected: "observer"
+Received: "signal"
+
+ Γ¥» src/tests/featureStatusRoute.test.ts:247:32
+    245|     expect(res.status).toBe(200);
+    246|     expect(res.body.success).toBe(true);
+    247|     expect(res.body.data.tier).toBe('observer');
+       |                                ^
+    248|     expect(res.body.data.capabilities).toEqual({
+    249|       pagesPerScan: 1,
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[37/39]ΓÄ»
+
+ FAIL  src/tests/referralCredits.test.ts > settleReferralCreditsIfEligible > grants base reward once referred user reaches 5 audits
+ FAIL  src/tests/referralCredits.test.ts > settleReferralCreditsIfEligible > grants triple reward when referred user is paid even below 5 audits
+TypeError: Cannot read properties of undefined (reading 'rows')
+ Γ¥» src/services/referralCredits.ts:252:22
+    250|     );
+    251| 
+    252|     if (!finalizeRes.rows[0]?.id) {
+       |                      ^
+    253|       throw new Error('Failed to finalize referral credit grant');
+    254|     }
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[38/39]ΓÄ»
+
+
+[2m Test Files [22m [1m[31m7 failed[39m[22m[2m | [22m[1m[32m17 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (25)[39m
+[2m      Tests [22m [1m[31m39 failed[39m[22m[2m | [22m[1m[32m224 passed[39m[22m[2m | [22m[33m13 skipped[39m[90m (276)[39m
+[2m   Start at [22m 13:53:56
+[2m   Duration [22m 58.53s[2m (transform 31.86s, setup 2.99s, import 78.41s, tests 26.38s, environment 60ms)[22m
+

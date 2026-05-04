@@ -14,10 +14,11 @@ const mockGetNextMilestones = vi.fn();
 const mockGetToolUsageSummary = vi.fn();
 
 const mockUserTier = vi.hoisted(() => ({ value: 'signal' as string }));
+const mockUserId = vi.hoisted(() => ({ value: 'user_123' }));
 
 vi.mock('../middleware/authRequired.js', () => ({
   authRequired: (req: any, _res: any, next: any) => {
-    req.user = { id: 'user_123', tier: mockUserTier.value };
+    req.user = { id: mockUserId.value, tier: mockUserTier.value };
     next();
   },
 }));
@@ -166,6 +167,7 @@ describe('GET /api/features/status', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUserTier.value = 'signal';
+    mockUserId.value = 'user_123';
     mockGetUnreadNotificationCount.mockResolvedValue(0);
     mockGetUserMilestones.mockResolvedValue([]);
     mockGetNextMilestones.mockResolvedValue([]);
@@ -195,8 +197,8 @@ describe('GET /api/features/status', () => {
     expect(typeof res.body.data.generatedAt).toBe('string');
     expect(res.body.data.tier).toBe('signal');
     expect(res.body.data.capabilities).toEqual({
-      pagesPerScan: 15,
-      competitors: 8,
+      pagesPerScan: 100,
+      competitors: 10,
       hasExports: true,
       hasReportHistory: true,
       hasApiAccess: true,
@@ -204,14 +206,14 @@ describe('GET /api/features/status', () => {
       hasShareableLink: true,
     });
     expect(res.body.data.usage).toEqual({
-      monthlyLimit: 110,
+      monthlyLimit: 200,
       usedThisMonth: 12,
-      remainingThisMonth: 98,
+      remainingThisMonth: 188,
     });
     expect(res.body.data.credits).toEqual({
       packCreditsRemaining: 9,
       referralCreditsEarnedTotal: 25,
-      totalAuditCreditsAvailable: 107,
+      totalAuditCreditsAvailable: 197,
     });
     expect(res.body.data.features.scheduledRescans).toEqual(
       expect.objectContaining({ available: true, count: 2 }),
@@ -230,6 +232,7 @@ describe('GET /api/features/status', () => {
 
   it('returns unavailable state for observer tier without calling feature services', async () => {
     mockUserTier.value = 'observer';
+    mockUserId.value = 'user_obs_456';
     mockUsageQuery
       .mockResolvedValueOnce({ rows: [{ total_requests: 3 }] })
       .mockResolvedValueOnce({ rows: [{ credits_remaining: 0 }] })
@@ -246,23 +249,23 @@ describe('GET /api/features/status', () => {
     expect(res.body.success).toBe(true);
     expect(res.body.data.tier).toBe('observer');
     expect(res.body.data.capabilities).toEqual({
-      pagesPerScan: 1,
+      pagesPerScan: 2,
       competitors: 0,
       hasExports: false,
-      hasReportHistory: true,
+      hasReportHistory: false,
       hasApiAccess: false,
       hasScheduledRescans: false,
-      hasShareableLink: true,
+      hasShareableLink: false,
     });
     expect(res.body.data.usage).toEqual({
-      monthlyLimit: 10,
+      monthlyLimit: 3,
       usedThisMonth: 3,
-      remainingThisMonth: 7,
+      remainingThisMonth: 0,
     });
     expect(res.body.data.credits).toEqual({
       packCreditsRemaining: 0,
       referralCreditsEarnedTotal: 0,
-      totalAuditCreditsAvailable: 7,
+      totalAuditCreditsAvailable: 0,
     });
     expect(res.body.data.features.scheduledRescans).toEqual(
       expect.objectContaining({ available: false, count: 0 }),

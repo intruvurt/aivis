@@ -92,6 +92,7 @@ describe('validateApiKey', () => {
       userId: 'user_1',
       workspaceId: 'ws_1',
       scopes: ['read:audits', 'read:analytics'],
+      tier: 'signal',
     });
     expect(mockQuery).toHaveBeenCalledTimes(2);
   });

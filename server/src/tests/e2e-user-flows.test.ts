@@ -17,10 +17,12 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 
+const shouldRunE2E = process.env.RUN_E2E_TESTS === 'true';
+
 /**
  * USER AUTHENTICATION FLOWS
  */
-describe('User Authentication', () => {
+describe.skipIf(!shouldRunE2E)('User Authentication', () => {
     let testUserEmail: string;
     let testUserPassword: string;
     let authToken: string;
@@ -94,7 +96,7 @@ describe('User Authentication', () => {
 /**
  * SCAN & ANALYSIS FLOWS
  */
-describe('Scan Creation & Analysis', () => {
+describe.skipIf(!shouldRunE2E)('Scan Creation & Analysis', () => {
     let authToken: string;
     let scanId: string;
 
@@ -188,7 +190,7 @@ describe('Scan Creation & Analysis', () => {
 /**
  * ANALYTICS & TRACKING FLOWS
  */
-describe('Analytics & Event Tracking', () => {
+describe.skipIf(!shouldRunE2E)('Analytics & Event Tracking', () => {
     let authToken: string;
 
     it('should capture scan_started event', async () => {
@@ -265,7 +267,7 @@ describe('Analytics & Event Tracking', () => {
 /**
  * FEATURE FLAG FLOWS
  */
-describe('Feature Flags', () => {
+describe.skipIf(!shouldRunE2E)('Feature Flags', () => {
     let authToken: string;
     let userId: string;
 
@@ -316,7 +318,7 @@ describe('Feature Flags', () => {
 /**
  * PERSON ANALYTICS FLOWS
  */
-describe('Person Analytics & Properties', () => {
+describe.skipIf(!shouldRunE2E)('Person Analytics & Properties', () => {
     let authToken: string;
     let userId: string;
 
@@ -383,7 +385,7 @@ describe('Person Analytics & Properties', () => {
 /**
  * COHORT FLOWS
  */
-describe('Cohort Analysis', () => {
+describe.skipIf(!shouldRunE2E)('Cohort Analysis', () => {
     let authToken: string;
     let userId: string;
 
@@ -437,7 +439,7 @@ describe('Cohort Analysis', () => {
 /**
  * TEAM & WORKSPACE FLOWS
  */
-describe('Team & Workspace Management', () => {
+describe.skipIf(!shouldRunE2E)('Team & Workspace Management', () => {
     let authToken: string;
     let workspaceId: string;
 
@@ -509,7 +511,7 @@ describe('Team & Workspace Management', () => {
 /**
  * TOOL & FEATURE USAGE FLOWS
  */
-describe('Tool Features & Usage', () => {
+describe.skipIf(!shouldRunE2E)('Tool Features & Usage', () => {
     let authToken: string;
 
     it('should use reverse engineer tool', async () => {
@@ -600,7 +602,7 @@ describe('Tool Features & Usage', () => {
 /**
  * EXPORT & REPORTING FLOWS
  */
-describe('Export & Reporting', () => {
+describe.skipIf(!shouldRunE2E)('Export & Reporting', () => {
     let authToken: string;
     let auditId: string;
 
@@ -656,7 +658,7 @@ describe('Export & Reporting', () => {
 /**
  * SETTINGS & PREFERENCES FLOWS
  */
-describe('User Settings & Preferences', () => {
+describe.skipIf(!shouldRunE2E)('User Settings & Preferences', () => {
     let authToken: string;
 
     it('should update user profile', async () => {
@@ -728,7 +730,7 @@ describe('User Settings & Preferences', () => {
  * - Card clicks
  * - Filter changes
  */
-describe('UI Button & Component Interactions', () => {
+describe.skipIf(!shouldRunE2E)('UI Button & Component Interactions', () => {
     it('should respond to scan button click', async () => {
         // Simulates user clicking "Run Audit" button
         const res = await fetch('https://api.aivis.biz/api/analyze', {
@@ -812,7 +814,7 @@ describe('UI Button & Component Interactions', () => {
 /**
  * REAL DATA PERSISTENCE FLOWS
  */
-describe('Real Data Persistence', () => {
+describe.skipIf(!shouldRunE2E)('Real Data Persistence', () => {
     let authToken: string;
     let auditId: string;
 

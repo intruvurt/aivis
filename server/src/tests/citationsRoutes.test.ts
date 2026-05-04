@@ -98,6 +98,19 @@ vi.mock('../services/platformDirectSearch.js', () => ({
   searchPlatformDirect: vi.fn().mockResolvedValue([]),
 }));
 
+vi.mock('../services/entityFingerprint.js', () => ({
+  getFingerprint: vi.fn().mockResolvedValue(null),
+  getBlocklist: vi.fn().mockResolvedValue([]),
+  isEntityRelevant: vi.fn().mockReturnValue(true),
+  recordAuditRun: vi.fn().mockResolvedValue(undefined),
+  computeAnchorScore: vi.fn().mockReturnValue(0),
+  matchesBlocklist: vi.fn().mockReturnValue({ blocked: false }),
+}));
+
+vi.mock('../services/googleKnowledgeGraph.js', () => ({
+  resolveEntityFromKG: vi.fn().mockResolvedValue(null),
+}));
+
 /* ── Import routes AFTER mocks ────────────────────────────────────────────── */
 
 import citationRoutes from '../routes/citations.js';
@@ -114,12 +127,21 @@ function makeApp() {
 describe('Citation Routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Stub fetch so background runCitationTestAsync (fetchPageBrandSignals) completes immediately
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, text: async () => '' }));
     authState.userId = 'user_cite_1';
     authState.tier = 'signal';
     // Default: mock environment with API key
     process.env.OPENROUTER_API_KEY = 'test-key-for-citations';
     // Default: all pool.query calls return empty rows
     mockQuery.mockResolvedValue({ rows: [] });
+    // Default: background runCitationTestAsync should complete quickly without crashing
+    mockTestMultipleQueries.mockResolvedValue([]);
+    mockCalculateCitationSummary.mockReturnValue({ mention_rate: 100, total_queries: 0, mentioned_count: 0, avg_position: 0, platforms: {} });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   describe('tier gating', () => {
@@ -236,11 +258,22 @@ describe('Citation Routes', () => {
     });
 
     it('creates citation test successfully', async () => {
-      // Mock: gateToolAction (already mocked globally)
-      // Mock: monthly usage check then INSERT citation test
-      mockQuery
-        .mockResolvedValueOnce({ rows: [{ count: '0' }] })
-        .mockResolvedValueOnce({ rows: [{ id: 'ct_123' }] });
+      // Use mockImplementation to route queries deterministically so the background
+      // runCitationTestAsync calls don't consume once-values from subsequent tests.
+      let usageCheckDone = false;
+      let insertDone = false;
+      mockQuery.mockImplementation((sql: string) => {
+        if (!usageCheckDone && typeof sql === 'string' && sql.includes('COUNT(*)')) {
+          usageCheckDone = true;
+          return Promise.resolve({ rows: [{ count: '0' }] });
+        }
+        if (!insertDone && typeof sql === 'string' && sql.includes('INSERT INTO citation_tests')) {
+          insertDone = true;
+          return Promise.resolve({ rows: [{ id: 'ct_123' }] });
+        }
+        // Background: UPDATE running/completed, SELECT audits, SELECT competitors, etc.
+        return Promise.resolve({ rows: [] });
+      });
 
       const app = makeApp();
       const res = await request(app)
@@ -303,16 +336,23 @@ describe('Citation Routes', () => {
 
   describe('GET /api/citations/test/:id', () => {
     it('returns test result', async () => {
-      mockQuery.mockResolvedValueOnce({
-        rows: [{
-          id: 'ct_1',
-          url: 'https://example.com',
-          status: 'completed',
-          results: [],
-          summary: { total_queries: 5, mention_rate: 0.4 },
-          created_at: '2025-01-01',
-          completed_at: '2025-01-01',
-        }],
+      // Use mockImplementation to handle both background and foreground queries deterministically.
+      // Background queries (UPDATE/SELECT from prior test's runCitationTestAsync) all get empty rows.
+      // The foreground SELECT * FROM citation_tests query gets the test row.
+      const testRow = {
+        id: 'ct_1',
+        url: 'https://example.com',
+        status: 'completed',
+        results: [],
+        summary: { total_queries: 5, mention_rate: 0.4 },
+        created_at: '2025-01-01',
+        completed_at: '2025-01-01',
+      };
+      mockQuery.mockImplementation((sql: string) => {
+        if (typeof sql === 'string' && sql.includes('SELECT * FROM citation_tests')) {
+          return Promise.resolve({ rows: [testRow] });
+        }
+        return Promise.resolve({ rows: [] });
       });
 
       const app = makeApp();

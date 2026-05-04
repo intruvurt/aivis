@@ -88,6 +88,25 @@ function normalizePromptValue(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+type EvidenceOrigin = 'ai' | 'deterministic';
+
+function EvidenceOriginBadge({ origin, detail }: { origin: EvidenceOrigin; detail?: string }) {
+  const tone =
+    origin === 'deterministic'
+      ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+      : 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text';
+  const label = origin === 'deterministic' ? 'Deterministic fallback template' : 'AI model output';
+
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${tone}`}
+      title={detail || label}
+    >
+      {detail || label}
+    </span>
+  );
+}
+
 const PROMPT_INTELLIGENCE_FAQ = [
   {
     question: 'What is Prompt Intelligence?',
@@ -166,6 +185,9 @@ export default function PromptIntelligencePage() {
   const [runningDeepPass, setRunningDeepPass] = useState(false);
   const [promptReport, setPromptReport] = useState<PromptIntelligenceReport | null>(null);
   const [hasFastPassReport, setHasFastPassReport] = useState(false);
+
+  const promptEvidenceOrigin: EvidenceOrigin = isFallback ? 'deterministic' : 'ai';
+  const reportEvidenceOrigin: EvidenceOrigin = 'ai';
 
   const visiblePrompts = useMemo(() => {
     if (!Array.isArray(queryResults)) return [] as string[];
@@ -544,19 +566,22 @@ export default function PromptIntelligencePage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <p className="text-sm text-white">{prompt}</p>
-                        {status === 'appearing' ? (
-                          <span className="inline-flex items-center gap-1 ui-accent-text text-xs font-semibold">
-                            <CheckCircle2 className="w-4 h-4" /> Appearing
-                          </span>
-                        ) : status === 'missing' ? (
-                          <span className="inline-flex items-center gap-1 text-rose-300 text-xs font-semibold">
-                            <XCircle className="w-4 h-4" /> Missing
-                          </span>
-                        ) : (
-                          <span className="text-white/40 text-xs font-semibold">
-                            Not yet verified
-                          </span>
-                        )}
+                        <div className="flex flex-col items-end gap-1">
+                          <EvidenceOriginBadge origin={promptEvidenceOrigin} />
+                          {status === 'appearing' ? (
+                            <span className="inline-flex items-center gap-1 ui-accent-text text-xs font-semibold">
+                              <CheckCircle2 className="w-4 h-4" /> Appearing
+                            </span>
+                          ) : status === 'missing' ? (
+                            <span className="inline-flex items-center gap-1 text-rose-300 text-xs font-semibold">
+                              <XCircle className="w-4 h-4" /> Missing
+                            </span>
+                          ) : (
+                            <span className="text-white/40 text-xs font-semibold">
+                              Not yet verified
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   );
@@ -668,18 +693,34 @@ export default function PromptIntelligencePage() {
                       <p className="text-xs uppercase tracking-wider ui-accent-text">
                         {promptReport.mode.toUpperCase()} PASS REPORT
                       </p>
-                      <span className="text-xs text-white/70">
-                        Confidence {promptReport.confidence}%
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <EvidenceOriginBadge
+                          origin={reportEvidenceOrigin}
+                          detail={
+                            isFallback
+                              ? 'AI model output from deterministic prompt pack'
+                              : 'AI model output'
+                          }
+                        />
+                        <span className="text-xs text-white/70">
+                          Confidence {promptReport.confidence}%
+                        </span>
+                      </div>
                     </div>
                     <p className="text-sm text-white/90">{promptReport.summary}</p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
-                      <p className="text-xs uppercase tracking-wider text-white/60 mb-2">
-                        1. Intent decomposition
-                      </p>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="text-xs uppercase tracking-wider text-white/60">
+                          1. Intent decomposition
+                        </p>
+                        <EvidenceOriginBadge
+                          origin={reportEvidenceOrigin}
+                          detail="AI model output"
+                        />
+                      </div>
                       {promptReport.intent_decomposition.map((item, idx) => (
                         <p key={`intent-${idx}`} className="text-sm text-white/85">
                           • {item}
@@ -687,9 +728,15 @@ export default function PromptIntelligencePage() {
                       ))}
                     </div>
                     <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
-                      <p className="text-xs uppercase tracking-wider text-white/60 mb-2">
-                        2. Output structure analysis
-                      </p>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="text-xs uppercase tracking-wider text-white/60">
+                          2. Output structure analysis
+                        </p>
+                        <EvidenceOriginBadge
+                          origin={reportEvidenceOrigin}
+                          detail="AI model output"
+                        />
+                      </div>
                       {promptReport.output_structure_analysis.map((item, idx) => (
                         <p key={`structure-${idx}`} className="text-sm text-white/85">
                           • {item}
@@ -697,9 +744,15 @@ export default function PromptIntelligencePage() {
                       ))}
                     </div>
                     <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
-                      <p className="text-xs uppercase tracking-wider text-white/60 mb-2 inline-flex items-center gap-1">
-                        <Gauge className="w-3.5 h-3.5" /> 3. Citation likelihood signals
-                      </p>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="text-xs uppercase tracking-wider text-white/60 inline-flex items-center gap-1">
+                          <Gauge className="w-3.5 h-3.5" /> 3. Citation likelihood signals
+                        </p>
+                        <EvidenceOriginBadge
+                          origin={reportEvidenceOrigin}
+                          detail="AI model output"
+                        />
+                      </div>
                       <p className="text-xl font-bold ui-accent-text mb-2">
                         {promptReport.citation_likelihood_signals.score}/100
                       </p>
@@ -715,9 +768,15 @@ export default function PromptIntelligencePage() {
                       ))}
                     </div>
                     <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
-                      <p className="text-xs uppercase tracking-wider text-white/60 mb-2">
-                        4. Pattern signature extraction
-                      </p>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="text-xs uppercase tracking-wider text-white/60">
+                          4. Pattern signature extraction
+                        </p>
+                        <EvidenceOriginBadge
+                          origin={reportEvidenceOrigin}
+                          detail="AI model output"
+                        />
+                      </div>
                       {promptReport.pattern_signature_extraction.map((item, idx) => (
                         <p key={`pattern-${idx}`} className="text-sm text-white/85">
                           • {item}
@@ -725,9 +784,15 @@ export default function PromptIntelligencePage() {
                       ))}
                     </div>
                     <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3 md:col-span-2">
-                      <p className="text-xs uppercase tracking-wider text-white/60 mb-2">
-                        5. Prompt to output causality
-                      </p>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="text-xs uppercase tracking-wider text-white/60">
+                          5. Prompt to output causality
+                        </p>
+                        <EvidenceOriginBadge
+                          origin={reportEvidenceOrigin}
+                          detail="AI model output"
+                        />
+                      </div>
                       {promptReport.prompt_output_causality.map((item, idx) => (
                         <p key={`causality-${idx}`} className="text-sm text-white/85">
                           • {item}
@@ -735,17 +800,29 @@ export default function PromptIntelligencePage() {
                       ))}
                     </div>
                     <div className="rounded-xl border ui-accent-border-soft ui-accent-bg-subtle p-3 md:col-span-2">
-                      <p className="text-xs uppercase tracking-wider ui-accent-text mb-2">
-                        6. Optimized prompt rewrite
-                      </p>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="text-xs uppercase tracking-wider ui-accent-text">
+                          6. Optimized prompt rewrite
+                        </p>
+                        <EvidenceOriginBadge
+                          origin={reportEvidenceOrigin}
+                          detail="AI model output"
+                        />
+                      </div>
                       <p className="text-sm text-white/90">
                         {promptReport.optimized_prompt_rewrite}
                       </p>
                     </div>
                     <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3 md:col-span-2">
-                      <p className="text-xs uppercase tracking-wider text-white/60 mb-2">
-                        7. Content blueprint generation
-                      </p>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="text-xs uppercase tracking-wider text-white/60">
+                          7. Content blueprint generation
+                        </p>
+                        <EvidenceOriginBadge
+                          origin={reportEvidenceOrigin}
+                          detail="AI model output"
+                        />
+                      </div>
                       <p className="text-sm text-white/90 mb-2">
                         {promptReport.content_blueprint_generation.opening_block}
                       </p>
@@ -768,9 +845,15 @@ export default function PromptIntelligencePage() {
                       )}
                     </div>
                     <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3 md:col-span-2">
-                      <p className="text-xs uppercase tracking-wider text-white/60 mb-2">
-                        Corrective action graph
-                      </p>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="text-xs uppercase tracking-wider text-white/60">
+                          Corrective action graph
+                        </p>
+                        <EvidenceOriginBadge
+                          origin={reportEvidenceOrigin}
+                          detail="AI model output"
+                        />
+                      </div>
                       {promptReport.action_graph.map((row, idx) => (
                         <p key={`action-${idx}`} className="text-sm text-white/85">
                           • [{row.owner} / {row.impact}] {row.action}

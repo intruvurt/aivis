@@ -200,10 +200,11 @@ export async function enrichPromptIntelligenceWithWebSearch(args: {
             ],
         );
         const pass1Parse = safeJsonParse<RetrievalResult>(String(pass1Content || '{}'));
-        if (pass1Parse.ok) {
+        if (!pass1Parse.ok) {
+            const parseError = pass1Parse.error;
+            console.warn('[WebSearchEnrichment] Pass 1 (retrieval) parse failed:', parseError);
+        } else {
             retrievalResult = pass1Parse.value;
-        } else if (!pass1Parse.ok) {
-            console.warn('[WebSearchEnrichment] Pass 1 (retrieval) parse failed:', pass1Parse.error);
         }
     } catch (err: any) {
         console.warn('[WebSearchEnrichment] Pass 1 (retrieval) failed (non-fatal):', err?.message || err);

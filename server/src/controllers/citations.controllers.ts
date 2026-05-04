@@ -434,6 +434,10 @@ type CitationQueryBundle = {
   };
   coverageDiagnostics: PromptCoverageDiagnostics;
   promptMapping: PromptMappingHint[];
+  /** GSC-verified queries — present only when user has an active GSC connection */
+  gscVerified: string[];
+  /** Gap queries: high-impression / low-CTR terms from GSC — entity visible but not cited */
+  gscGaps: string[];
 };
 
 async function buildCitationQueryBundle(params: {
@@ -514,7 +518,7 @@ async function buildCitationQueryBundle(params: {
       .slice(0, 14);
   }
 
-  const generated = await generateQueries(identity.normalized_url, content, params.count, params.apiKey);
+  const generated = await generateQueries(identity.normalized_url, content, params.count, params.apiKey, params.userId);
 
   const workerQueries = Array.isArray(workerEnrichmentPayload?.brand_queries)
     ? workerEnrichmentPayload.brand_queries.map((query) => String(query || '').trim()).filter(Boolean)
@@ -558,6 +562,8 @@ async function buildCitationQueryBundle(params: {
       : { enabled: false },
     coverageDiagnostics,
     promptMapping: buildPromptMappingHints(prioritized),
+    gscVerified: generated.gscVerified ?? [],
+    gscGaps: generated.gscGaps ?? [],
   };
 }
 
@@ -1792,6 +1798,8 @@ export async function generateTestQueries(req: Request, res: Response) {
       worker_enrichment: queryBundle.workerEnrichment,
       coverage_diagnostics: queryBundle.coverageDiagnostics,
       prompt_mapping: queryBundle.promptMapping,
+      gsc_verified: queryBundle.gscVerified,
+      gsc_gaps: queryBundle.gscGaps,
     });
   } catch (err: any) {
     console.error('[Citations] Generate queries error:', err);

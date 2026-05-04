@@ -27,6 +27,24 @@ import {
 } from '../services/publishingCredentialService.js';
 
 const router = Router();
+
+// ── DISABLED: Agent Crew is in closed beta ────────────────────────────────────
+// All routes return 503 until internal testing is complete.
+// Remove this middleware block when ready to enable for Signal tier.
+router.use((_req: Request, res: Response) => {
+  res.status(503).json({
+    success: false,
+    status: 'coming_soon',
+    feature: 'agent_crew',
+    message: 'Agent Crew workflows are in final testing. Full access opens to Signal tier users in the next release.',
+    roadmap: {
+      eta: 'upcoming',
+      tier: 'signal',
+      mode: 'closed_beta',
+    },
+  });
+});
+
 router.use(authRequired);
 router.use(workspaceRequired);
 

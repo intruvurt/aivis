@@ -1,29 +1,144 @@
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Bot,
-  Search,
-  FileText,
-  CheckCircle2,
-  Radar,
-  ShieldCheck,
-  Download,
-  ArrowRight,
-} from 'lucide-react';
+import { Bot, FlaskConical, Search, FileText, CheckCircle2, Radar, Lock } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 
-type ComplianceWarning = {
-  type: 'TONE_CHECK' | 'BRAND_SAFETY' | 'REGULATORY_REVIEW';
-  message: string;
-};
+const agents = [
+  { name: 'Scout', icon: Search, desc: 'Discovers high-intent threads and drift opportunities.' },
+  {
+    name: 'Architect',
+    icon: FileText,
+    desc: 'Builds evidence-linked forensic drafts from ledger data.',
+  },
+  {
+    name: 'Publisher',
+    icon: CheckCircle2,
+    desc: 'Ships only human-approved responses and logs provenance.',
+  },
+  {
+    name: 'Auditor',
+    icon: Radar,
+    desc: 'Runs citation-hit verification and tracks velocity deltas.',
+  },
+];
 
-type ForensicSection = {
-  id: string;
-  header: string;
-  content: string;
-  brag_evidence_refs: string[];
-  confidence_score: number;
-};
+export default function AgentCrewPage() {
+  usePageMeta({
+    title: 'Agent Crew Mission Control | AiVIS',
+    description:
+      'Engineering-grade review inbox with forensic evidence mapping and human-in-the-loop governance. Coming soon for Signal tier.',
+    path: '/app/agent-crew',
+  });
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8 text-white">
+      {/* Header */}
+      <div className="rounded-2xl border border-white/15 bg-white/[0.03] p-6">
+        <div className="flex items-center gap-3">
+          <Bot className="w-6 h-6 text-amber-300" />
+          <h1 className="text-2xl font-semibold">Agent Crew Mission Control</h1>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-300/15 text-amber-200 border border-amber-300/30">
+            <FlaskConical className="w-3 h-3" /> Closed Beta
+          </span>
+        </div>
+        <p className="mt-3 text-white/70">
+          Engineering dashboard for Growth-tier review: evidence first, HITL enforced, ledger
+          traceable.
+        </p>
+      </div>
+
+      {/* Maintenance Banner */}
+      <div className="mt-6 rounded-2xl border border-amber-300/40 bg-amber-300/[0.07] p-6">
+        <div className="flex items-start gap-4">
+          <div className="w-10 h-10 rounded-xl bg-amber-300/20 flex items-center justify-center flex-shrink-0">
+            <Lock className="w-5 h-5 text-amber-300" />
+          </div>
+          <div>
+            <h2 className="text-lg font-semibold text-amber-200">
+              Agent Crew is in closed beta testing
+            </h2>
+            <p className="mt-2 text-white/75 text-sm leading-relaxed max-w-2xl">
+              The 4-agent pipeline (Scout → Architect → Publisher → Auditor) is undergoing final
+              integration testing. Human-in-the-loop approval queues, ledger provenance, and
+              citation-velocity verification are being validated before full release.
+            </p>
+            <p className="mt-3 text-white/60 text-sm">
+              Full access opens to <span className="text-amber-200 font-medium">Signal tier</span>{' '}
+              users in the next release. Alignment tier users will receive waitlist priority.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link
+                to="/pricing"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold text-sm"
+              >
+                View Signal Tier
+              </Link>
+              <Link
+                to="/app/audits"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/20 text-sm"
+              >
+                Back to Audits
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Agent roster preview — non-functional, informational only */}
+      <div className="mt-8">
+        <h2 className="text-sm font-medium text-white/50 uppercase tracking-widest mb-4">
+          What Agent Crew will do
+        </h2>
+        <div className="grid md:grid-cols-4 gap-4">
+          {agents.map((agent) => {
+            const Icon = agent.icon;
+            return (
+              <div
+                key={agent.name}
+                className="rounded-xl border border-white/10 bg-white/[0.02] p-4 opacity-60"
+              >
+                <div className="flex items-center gap-2 font-medium">
+                  <Icon className="w-4 h-4 text-amber-300/70" />
+                  {agent.name}
+                </div>
+                <p className="mt-2 text-sm text-white/60">{agent.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Roadmap context */}
+      <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.02] p-4">
+        <h3 className="text-sm font-semibold text-white/70 uppercase tracking-widest mb-3">
+          Release roadmap
+        </h3>
+        <ul className="space-y-2 text-sm text-white/60">
+          <li className="flex items-start gap-2">
+            <span className="w-2 h-2 rounded-full bg-green-400 mt-1.5 flex-shrink-0" />
+            Scout + Architect pipeline built and tested internally
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="w-2 h-2 rounded-full bg-green-400 mt-1.5 flex-shrink-0" />
+            Ledger provenance and BRAG evidence chain verified
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="w-2 h-2 rounded-full bg-amber-300 mt-1.5 flex-shrink-0" />
+            Publisher HITL approval queue — final integration testing
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="w-2 h-2 rounded-full bg-amber-300 mt-1.5 flex-shrink-0" />
+            Auditor citation-velocity verification — in progress
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="w-2 h-2 rounded-full bg-white/20 mt-1.5 flex-shrink-0" />
+            Signal tier rollout — upcoming release
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+}
 
 type LedgerEvidence = {
   brag_id: string;

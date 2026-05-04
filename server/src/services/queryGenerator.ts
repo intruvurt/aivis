@@ -1,12 +1,17 @@
 import { callAIProvider, ALIGNMENT_PRIMARY, FREE_PROVIDERS } from './aiProviders.js';
 import { renderPrompt } from './promptRegistry.js';
 import { enrichPromptIntelligenceWithWebSearch } from './webSearchEnrichment.js';
+import { enrichWithGscQueries, type GscQueryEnrichment } from './gscQueryEnrichment.js';
 
 export interface GeneratedQueries {
   queries: string[];
   industry: string;
   topics: string[];
   fallback?: boolean;
+  /** GSC-verified queries that seeded this result, if GSC was connected */
+  gscVerified?: string[];
+  /** Gap queries: high-impression / low-CTR terms from GSC — entity visible but not cited */
+  gscGaps?: string[];
 }
 
 /**
@@ -30,7 +35,9 @@ export async function generateQueries(
     webVitalsScore?: number;
   },
   count: number = 50,
-  apiKey: string
+  apiKey: string,
+  /** If provided, GSC query data for this user is pulled as a deterministic prefill layer */
+  userId?: string,
 ): Promise<GeneratedQueries> {
   const brandName = content.brandName || extractBrandFromUrl(url);
   const topics = content.topics || content.keywords || [];
@@ -48,6 +55,34 @@ export async function generateQueries(
     ? content.keywordIntelligence.map((item) => String(item?.keyword || '').trim()).filter(Boolean).slice(0, 8)
     : [];
 
+  // ── GSC deterministic prefill ─────────────────────────────────────────────
+  // Pull real search queries from GSC before touching the AI chain.
+  // These are verified signals: the entity already ranks/appears for them.
+  // Gap queries expose where it appears but doesn't convert — prime citation gaps.
+  let gscEnrichment: GscQueryEnrichment | null = null;
+  if (userId) {
+    gscEnrichment = await enrichWithGscQueries({ userId, url, brandName }).catch((err: unknown) => {
+      console.warn('[QueryGenerator] GSC prefill failed (non-fatal):', (err as any)?.message || err);
+      return null;
+    });
+    if (gscEnrichment?.meta.source === 'live_gsc') {
+      console.log(
+        `[QueryGenerator] GSC prefill: ${gscEnrichment.verifiedQueries.length} verified, ` +
+        `${gscEnrichment.naturalLanguageExpansions.length} NL expansions, ` +
+        `${gscEnrichment.gapQueries.length} gap queries from ${gscEnrichment.meta.siteUrl}`,
+      );
+    }
+  }
+
+  // Seed the prompt context with GSC-verified queries so the AI produces tighter,
+  // evidence-anchored variants rather than inferring from page copy alone.
+  const gscSeedQueries = gscEnrichment
+    ? [
+        ...gscEnrichment.verifiedQueries.slice(0, 12),
+        ...gscEnrichment.naturalLanguageExpansions.slice(0, 8),
+      ]
+    : [];
+
   const promptConfig = renderPrompt('citations.query_pack', {
     count,
     brandName,
@@ -62,6 +97,7 @@ export async function generateQueries(
     faqCount: content.faqCount || 0,
     podcastCount: content.podcastCount || 0,
     webVitalsScore: content.webVitalsScore || 0,
+    gscSeedQueries,
   });
 
   // Primary: use ALIGNMENT_PRIMARY (GPT-5 Nano) — reliable JSON output
@@ -91,7 +127,7 @@ export async function generateQueries(
 
       if (!Array.isArray(parsed.queries) || parsed.queries.length === 0) continue;
 
-      // Optional enrichment layer only. This never replaces deterministic audit scoring.
+      // Optional web-search enrichment layer — never used as deterministic scoring truth.
       const enrichment = await enrichPromptIntelligenceWithWebSearch({
         brandName,
         url,
@@ -99,10 +135,19 @@ export async function generateQueries(
         count: Math.min(count, 20),
       }).catch(() => null);
 
+      // Merge priority order:
+      // 1. GSC verified queries (real traffic — highest signal)
+      // 2. GSC NL expansions (question-form variants of real queries)
+      // 3. AI-generated queries (inferred from page content)
+      // 4. GSC gap queries (high-impression / low-CTR — citation opportunities)
+      // 5. Web search enrichment (external signal)
       const mergedQueries = Array.from(
         new Set([
+          ...(gscEnrichment?.verifiedQueries ?? []),
+          ...(gscEnrichment?.naturalLanguageExpansions ?? []),
           ...parsed.queries.map((q: unknown) => String(q || '').trim()),
-          ...(enrichment?.discoveredQueries || []),
+          ...(gscEnrichment?.gapQueries ?? []),
+          ...(enrichment?.discoveredQueries ?? []),
         ].filter(Boolean))
       );
 
@@ -111,6 +156,8 @@ export async function generateQueries(
         industry: parsed.industry || 'Unknown',
         topics: parsed.topics || topics,
         fallback: false,
+        gscVerified: gscEnrichment?.verifiedQueries ?? [],
+        gscGaps: gscEnrichment?.gapQueries ?? [],
       };
     } catch (err: any) {
       console.error(`[QueryGenerator] Model ${model} failed:`, err?.message || err);
@@ -118,6 +165,27 @@ export async function generateQueries(
   }
 
   console.warn('[QueryGenerator] All models failed — using template fallback');
+
+  // Even on full AI failure, surface GSC-prefilled queries if available
+  if (gscEnrichment?.meta.source === 'live_gsc' && gscEnrichment.verifiedQueries.length > 0) {
+    const fallback = generateFallbackQueries(brandName, url, topics, count);
+    const merged = Array.from(
+      new Set([
+        ...gscEnrichment.verifiedQueries,
+        ...gscEnrichment.naturalLanguageExpansions,
+        ...fallback.queries,
+        ...gscEnrichment.gapQueries,
+      ].filter(Boolean))
+    ).slice(0, count);
+    return {
+      ...fallback,
+      queries: merged,
+      fallback: true,
+      gscVerified: gscEnrichment.verifiedQueries,
+      gscGaps: gscEnrichment.gapQueries,
+    };
+  }
+
   return { ...generateFallbackQueries(brandName, url, topics, count), fallback: true };
 }
 

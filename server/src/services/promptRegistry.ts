@@ -79,6 +79,8 @@ type QueryPackArgs = {
     faqCount: number;
     podcastCount: number;
     webVitalsScore: number;
+    /** GSC-verified queries that real users type for this URL — use as seed anchors */
+    gscSeedQueries?: string[];
 };
 
 export type TypedQueryPackArgs = {
@@ -526,6 +528,10 @@ function buildQueryPackPrompt(args: QueryPackArgs): string {
     const highlightList = args.quotableHighlights.join(' | ') || 'N/A';
     const themeList = args.recommendationThemes.join(', ') || 'N/A';
 
+    const gscBlock = Array.isArray(args.gscSeedQueries) && args.gscSeedQueries.length > 0
+        ? `\nGSC VERIFIED SEED QUERIES (real queries that already drive traffic to this URL — anchor your output to these, expand with variants, do not duplicate them verbatim):\n${args.gscSeedQueries.map((q, i) => `${i + 1}. ${q}`).join('\n')}`
+        : '';
+
     return `You are an enterprise search-query strategist building a real citation test pack.
 Generate ${args.count} realistic search queries that people would ask AI assistants (ChatGPT, Perplexity, Claude, Google AI) where "${args.brandName}" or the site "${args.url}" SHOULD legitimately appear as a cited source.
 
@@ -541,7 +547,7 @@ BRAND CONTEXT:
 - Remediation / feature themes: ${themeList}
 - FAQ count: ${args.faqCount}
 - Podcast count: ${args.podcastCount}
-- Web Vitals score: ${args.webVitalsScore}
+- Web Vitals score: ${args.webVitalsScore}${gscBlock}
 
 QUERY GROUPS (distribute queries across all 8):
 1. Direct entity and brand discovery

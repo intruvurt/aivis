@@ -63,14 +63,25 @@ const CATEGORY_EVIDENCE_KEYS: Record<ScoringCategory, string[]> = {
     'title_tag', 'meta_description', 'og_tags',
     'twitter_card', 'lang_attribute',
   ],
+  // hreflang removed — irrelevant for English-only sites and creates systematic
+  // score depression for monolingual publishers. internal_links replaces it:
+  // site-wide internal linking structure is a universal technical quality signal.
   technical_seo: [
-    'robots_txt', 'sitemap', 'canonical_url', 'performance', 'hreflang',
+    'robots_txt', 'sitemap', 'canonical_url', 'performance', 'internal_links',
   ],
+  // faq_schema added as third key: FAQPage markup creates machine-readable Q&A
+  // pairs that AI models extract directly for citation. Its presence is the
+  // single strongest individual AI-readability signal beyond crawler access.
   ai_readability: [
-    'llms_txt', 'ai_crawler_access',
+    'llms_txt', 'ai_crawler_access', 'faq_schema',
   ],
+  // Decoupled from schema_structured_data: same_as_links and author_entity
+  // already contribute to the schema category. Reusing them here was creating
+  // a double-penalty for the same missing element across two dimensions.
+  // Link profile signals are the correct trust proxy — they measure external
+  // credibility through the diversity and balance of the site's link graph.
   security_trust: [
-    'same_as_links', 'author_entity', 'link_diversity',
+    'link_diversity', 'external_links', 'internal_links',
   ],
 };
 
@@ -102,6 +113,7 @@ const EVIDENCE_FIX_CLASS: Record<string, FixClass> = {
   hreflang: 'TECHNICAL_CONFIG_PATCH',
   llms_txt: 'LLMS_TXT_CREATE',
   ai_crawler_access: 'CRAWLABILITY_REPAIR',
+  faq_schema: 'SCHEMA_INSERT',
   internal_links: 'INTERNAL_LINK_PATCH',
   link_diversity: 'INTERNAL_LINK_PATCH',
 };

@@ -147,7 +147,7 @@ async function withTimeout<T>(
 /*                                MAIN PIPELINE                               */
 /* -------------------------------------------------------------------------- */
 
-const DEFAULT_PIPELINE_DEADLINE_MS = 52_000;
+const DEFAULT_PIPELINE_DEADLINE_MS = 63_000;
 const DEFAULT_FLUSH_BUFFER_MS = 6_000;
 
 export async function runForensicPipeline(

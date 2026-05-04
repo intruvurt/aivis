@@ -374,16 +374,16 @@ function readBoundedMsEnv(name: string, fallback: number, min: number, max: numb
   return Math.max(min, Math.min(max, Math.round(raw)));
 }
 
-const PROXY_HARD_LIMIT_MS = 60_000;
+const PROXY_HARD_LIMIT_MS = 75_000;
 const ANALYZE_ROUTE_TIMEOUT_MS = readBoundedMsEnv(
   "ANALYZE_ROUTE_TIMEOUT_MS",
-  55_000,
+  66_000,
   20_000,
   PROXY_HARD_LIMIT_MS - 1_000,
 );
 const PIPELINE_DEADLINE_MS = readBoundedMsEnv(
   'PIPELINE_DEADLINE_MS',
-  52_000,
+  63_000,
   20_000,
   PROXY_HARD_LIMIT_MS - 1_000,
 );

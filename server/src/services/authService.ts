@@ -50,7 +50,7 @@ class AuthService {
         id: newUser.id,
         name: newUser.name ?? '',
         email: newUser.email ?? '',
-        tier: newUser.tier || 'free',
+      tier: newUser.tier || 'observer',
       },
     };
   }
@@ -81,7 +81,7 @@ class AuthService {
         id: user.id,
         name: user.name ?? '',
         email: user.email ?? '',
-        tier: user.tier || 'free',
+      tier: user.tier || 'observer',
       },
     };
   }

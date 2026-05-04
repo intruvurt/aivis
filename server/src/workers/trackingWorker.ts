@@ -69,12 +69,12 @@ async function processTrackingJob(data: TrackingJobData): Promise<void> {
       await Promise.all(
         batch.map(async (queryRow) => {
           // ── 3. Backpressure ──────────────────────────────────────────────
-          // Jobs enqueued for signal/enterprise tenants get BullMQ priority 1
+          // Jobs enqueued for signal/agency tenants get BullMQ priority 1
           // (P0); standard tenants get priority 3 (P1).  From the worker's
           // perspective we yield the event loop between non-critical batches
           // so a long-running standard job does not starve a P0 job waiting
           // for a free concurrency slot.
-          const isP0 = data.tenantTier === 'signal' || data.tenantTier === 'enterprise';
+          const isP0 = data.tenantTier === 'signal' || data.tenantTier === 'agency';
           if (!isP0 && completed > 0) {
             await new Promise<void>((resolve) => setImmediate(resolve));
           }

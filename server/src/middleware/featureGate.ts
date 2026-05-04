@@ -269,15 +269,17 @@ export function checkLimit(limitKey: 'pagesPerScan' | 'competitors', requestedVa
 }
 
 /**
- * Determine which tier unlocks a specific feature
+ * Determine which tier unlocks a specific feature.
+ * Walks canonical tiers in ascending order and returns the first that grants access.
  */
 function getUpgradeTierForFeature(feature: GatedFeature): string {
-  // Check alignment tier first
-  if (hasFeatureAccess('alignment', feature)) {
-    return 'alignment';
+  const tierOrder: CanonicalTier[] = ['starter', 'alignment', 'signal', 'agency', 'scorefix'];
+  for (const tier of tierOrder) {
+    if (hasFeatureAccess(tier, feature)) {
+      return tier;
+    }
   }
-  // Otherwise it requires signal
-  return 'signal';
+  return 'signal'; // fallback
 }
 
 /**
@@ -305,12 +307,8 @@ export function enforceFeatureGate(requiredTier: CanonicalTier) {
 
     const userTier: CanonicalTier = req.user.tier;
 
-    // Use canonical tier comparison, never string matching
-    const tierHierarchy: CanonicalTier[] = ['observer', 'alignment', 'signal', 'scorefix'];
-    const userTierIndex = tierHierarchy.indexOf(userTier);
-    const requiredTierIndex = tierHierarchy.indexOf(requiredTier);
-
-    if (userTierIndex < requiredTierIndex) {
+    // Delegate to shared/types.ts TIER_HIERARCHY — canonical, all tiers covered
+    if (!meetsMinimumTier(userTier, requiredTier)) {
       return res.status(403).json({
         error: 'Feature not available for your plan',
         requiredTier,

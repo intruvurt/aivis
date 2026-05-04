@@ -31,8 +31,8 @@ export function getTrackingQueue(): Queue<TrackingJobData> | null {
 export async function enqueueTrackingRun(data: TrackingJobData): Promise<string> {
   const queue = getTrackingQueue();
   if (!queue) throw new Error('Tracking queue unavailable - Redis not configured');
-  // P0 (priority 1) for signal/enterprise; P1 (priority 3) for everything else.
-  const bullPriority = (data.tenantTier === 'signal' || data.tenantTier === 'enterprise') ? 1 : 3;
+  // P0 (priority 1) for signal/agency; P1 (priority 3) for everything else.
+  const bullPriority = (data.tenantTier === 'signal' || data.tenantTier === 'agency') ? 1 : 3;
   const job = await queue.add('run-tracking', data, {
     jobId: `tracking:${data.runId}`,
     priority: bullPriority,

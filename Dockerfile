@@ -19,6 +19,8 @@ COPY . .
 
 ENV NODE_ENV=production
 ENV VITE_BUILD=true
+# Increase Node heap for Vite chunk-rendering phase (1100+ modules needs > default 512 MB)
+ENV NODE_OPTIONS=--max-old-space-size=4096
 
 RUN npm --prefix client run build \
     && npm --prefix server run build:server

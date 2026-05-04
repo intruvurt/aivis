@@ -202,7 +202,7 @@ export async function enrichPromptIntelligenceWithWebSearch(args: {
         const pass1Parse = safeJsonParse<RetrievalResult>(String(pass1Content || '{}'));
         if (pass1Parse.ok) {
             retrievalResult = pass1Parse.value;
-        } else {
+        } else if (!pass1Parse.ok) {
             console.warn('[WebSearchEnrichment] Pass 1 (retrieval) parse failed:', pass1Parse.error);
         }
     } catch (err: any) {
@@ -266,7 +266,8 @@ export async function enrichPromptIntelligenceWithWebSearch(args: {
 
         const parseResult = safeJsonParse<PromptEnrichment>(String(pass2Content || '{}'));
         if (!parseResult.ok) {
-            console.warn('[WebSearchEnrichment] Pass 2 (synthesis) parse failed:', parseResult.error);
+            const errorResult = parseResult as { ok: false; error: string };
+            console.warn('[WebSearchEnrichment] Pass 2 (synthesis) parse failed:', errorResult.error);
             return null;
         }
         const parsed = parseResult.value;

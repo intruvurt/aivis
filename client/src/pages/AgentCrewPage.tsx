@@ -68,7 +68,7 @@ const sampleDraft: ContentDraft = {
   metadata: {
     intent: 'Addressing entity drift in Perplexity',
     target_query: 'how to manage fintech compliance for AI',
-    predicted_citation_velocity_lift: 0.45,   // evidenceScorer: momentum_score delta
+    predicted_citation_velocity_lift: 0.45, // evidenceScorer: momentum_score delta
   },
   forensic_content: {
     title: 'A Technical Guide to AI-Ready Fintech Compliance',
@@ -260,8 +260,15 @@ const sampleDraft: ContentDraft = {
   ],
   compliance_warnings: [
     { type: 'TONE_CHECK', message: 'Avoid marketing fluff; use forensic language.' },
-    { type: 'EVIDENCE_DENSITY', message: 'Sections sec_03–sec_06 require live ledger query results before publication.' },
-    { type: 'CLAIM_SPECIFICITY', message: 'Replace generic threshold references with scan_id-linked evidence IDs before committing.' },
+    {
+      type: 'EVIDENCE_DENSITY',
+      message: 'Sections sec_03–sec_06 require live ledger query results before publication.',
+    },
+    {
+      type: 'CLAIM_SPECIFICITY',
+      message:
+        'Replace generic threshold references with scan_id-linked evidence IDs before committing.',
+    },
   ],
 };
 
@@ -322,17 +329,20 @@ export default function AgentCrewPage() {
       {/* Header */}
       <div className="rounded-2xl border border-white/15 bg-white/[0.03] p-6">
         <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Bot className="w-6 h-6 text-amber-300" />
-          <h1 className="text-2xl font-semibold">Agent Crew Mission Control</h1>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-300/15 text-amber-200 border border-amber-300/30">
-            <FlaskConical className="w-3 h-3" /> Closed Beta
-          </span>
-        </div>
+          <div className="flex items-center gap-3">
+            <Bot className="w-6 h-6 text-amber-300" />
+            <h1 className="text-2xl font-semibold">Agent Crew Mission Control</h1>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-300/15 text-amber-200 border border-amber-300/30">
+              <FlaskConical className="w-3 h-3" /> Closed Beta
+            </span>
+          </div>
           <div className="flex items-center gap-4 text-sm">
             <div className="flex items-center gap-1.5 text-green-400">
               <TrendingUp className="w-4 h-4" />
-              <span className="font-mono">+{sampleDraft.metadata.predicted_citation_velocity_lift * 100}% velocity lift predicted</span>
+              <span className="font-mono">
+                +{sampleDraft.metadata.predicted_citation_velocity_lift * 100}% velocity lift
+                predicted
+              </span>
             </div>
             <div className="flex items-center gap-1.5 text-amber-300">
               <AlertTriangle className="w-4 h-4" />
@@ -454,16 +464,16 @@ export default function AgentCrewPage() {
       </section>
 
       {/* CTAs */}
-              <div className="flex items-center justify-between">
-                <div className="text-xs text-white/60 font-mono">
-                  {sampleDraft.draft_id} · {sampleDraft.status} · cluster:{' '}
-                  {sampleDraft.topic_cluster}
-                </div>
-                <div className="flex items-center gap-1 text-xs text-cyan-300 font-mono">
-                  <CheckCircle className="w-3 h-3" />
-                  {sampleDraft.evidence_ledger_snapshot.length} evidence refs
-                </div>
-              </div>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="text-xs text-white/60 font-mono">
+            {sampleDraft.draft_id} · {sampleDraft.status} · cluster: {sampleDraft.topic_cluster}
+          </div>
+          <div className="flex items-center gap-1 text-xs text-cyan-300 font-mono">
+            <CheckCircle className="w-3 h-3" />
+            {sampleDraft.evidence_ledger_snapshot.length} evidence refs
+          </div>
+        </div>
         <Link to="/help" className="px-4 py-2 rounded-lg border border-white/20">
           Read Agent Crew FAQ
         </Link>

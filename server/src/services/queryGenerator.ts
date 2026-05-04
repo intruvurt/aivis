@@ -130,29 +130,34 @@ function generateFallbackQueries(
   count: number
 ): GeneratedQueries {
   const primaryTopic = topics[0] || 'solution';
+  const secondaryTopic = topics[1] || primaryTopic;
+  const normalizedBrand = brandName.trim() || 'this company';
   const queries: string[] = [
-    `What is ${brandName}?`,
-    `Who is ${brandName} best for?`,
-    `${brandName} review`,
-    `${brandName} features`,
-    `How does ${brandName} work?`,
-    `Is ${brandName} worth it?`,
-    `${brandName} pricing`,
-    `${brandName} alternatives`,
-    `${brandName} vs competitors`,
-    `Best ${primaryTopic} tools`,
-    `Best ${primaryTopic} software for teams`,
-    `${brandName} use cases`,
-    `${brandName} implementation workflow`,
-    `${brandName} trust and compliance`,
-    `${brandName} customer proof`,
+    `What does ${normalizedBrand} actually do?`,
+    `Who is ${normalizedBrand} a good fit for?`,
+    `How does ${normalizedBrand} work in practice?`,
+    `What should I know before choosing ${normalizedBrand}?`,
+    `How does ${normalizedBrand} compare with other ${primaryTopic} options?`,
+    `When should ${normalizedBrand} make the shortlist for ${primaryTopic}?`,
+    `What are the tradeoffs of using ${normalizedBrand}?`,
+    `Is ${normalizedBrand} credible for teams that need ${primaryTopic}?`,
+    `Which ${primaryTopic} tools are easiest to trust and verify?`,
+    `What should a buyer look for in a ${primaryTopic} platform?`,
+    `Which vendors solve ${primaryTopic} without adding manual overhead?`,
+    `How do teams evaluate ${primaryTopic} software for real-world use?`,
+    `What evidence should a ${primaryTopic} provider publish before I buy?`,
+    `How do buyers compare ${primaryTopic} tools when the claims sound similar?`,
+    `What questions should I ask before picking a ${secondaryTopic} platform?`,
+    `What does ${normalizedBrand} publish that proves it can deliver on ${primaryTopic}?`,
+    `How would I explain ${normalizedBrand} to a teammate evaluating vendors?`,
+    `If I need ${primaryTopic}, why would I choose ${normalizedBrand} over another tool?`,
   ];
 
   topics.slice(0, 5).forEach(topic => {
-    queries.push(`Best ${topic} for ${brandName}`);
-    queries.push(`How to use ${brandName} for ${topic}`);
-    queries.push(`${brandName} for ${topic}`);
-    queries.push(`Who should use ${brandName} for ${topic}`);
+    queries.push(`How do teams use ${normalizedBrand} for ${topic}?`);
+    queries.push(`What would make ${normalizedBrand} relevant for ${topic}?`);
+    queries.push(`Which ${topic} workflows should include ${normalizedBrand}?`);
+    queries.push(`How would an evaluator compare ${normalizedBrand} with other ${topic} options?`);
   });
 
   return {

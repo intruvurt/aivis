@@ -84,6 +84,15 @@ interface PromptIntelligenceReport {
   confidence: number;
 }
 
+interface PromptIntelligenceReportResponse {
+  success: boolean;
+  report: PromptIntelligenceReport | null;
+  origin?: 'ai' | 'deterministic';
+  originDetail?: string;
+  fallback_mode?: string;
+  generatedAt?: string;
+}
+
 function normalizePromptValue(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, ' ');
 }
@@ -184,10 +193,12 @@ export default function PromptIntelligencePage() {
   const [runningFastPass, setRunningFastPass] = useState(false);
   const [runningDeepPass, setRunningDeepPass] = useState(false);
   const [promptReport, setPromptReport] = useState<PromptIntelligenceReport | null>(null);
+  const [promptReportOrigin, setPromptReportOrigin] = useState<EvidenceOrigin>('ai');
+  const [promptReportOriginDetail, setPromptReportOriginDetail] = useState<string | undefined>();
   const [hasFastPassReport, setHasFastPassReport] = useState(false);
 
   const promptEvidenceOrigin: EvidenceOrigin = isFallback ? 'deterministic' : 'ai';
-  const reportEvidenceOrigin: EvidenceOrigin = 'ai';
+  const reportEvidenceOrigin: EvidenceOrigin = promptReportOrigin;
 
   const visiblePrompts = useMemo(() => {
     if (!Array.isArray(queryResults)) return [] as string[];
@@ -252,8 +263,10 @@ export default function PromptIntelligencePage() {
           throw new Error(`Failed to run ${mode} pass extraction`);
         }
 
-        const payload = await response.json();
+        const payload = (await response.json()) as PromptIntelligenceReportResponse;
         setPromptReport(payload?.report || null);
+        setPromptReportOrigin(payload?.origin === 'deterministic' ? 'deterministic' : 'ai');
+        setPromptReportOriginDetail(payload?.originDetail);
         if (mode === 'fast') setHasFastPassReport(true);
         return true;
       } catch (err: any) {
@@ -696,11 +709,7 @@ export default function PromptIntelligencePage() {
                       <div className="flex items-center gap-2">
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
-                          detail={
-                            isFallback
-                              ? 'AI model output from deterministic prompt pack'
-                              : 'AI model output'
-                          }
+                          detail={promptReportOriginDetail}
                         />
                         <span className="text-xs text-white/70">
                           Confidence {promptReport.confidence}%
@@ -718,7 +727,7 @@ export default function PromptIntelligencePage() {
                         </p>
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
-                          detail="AI model output"
+                          detail={promptReportOriginDetail}
                         />
                       </div>
                       {promptReport.intent_decomposition.map((item, idx) => (
@@ -734,7 +743,7 @@ export default function PromptIntelligencePage() {
                         </p>
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
-                          detail="AI model output"
+                          detail={promptReportOriginDetail}
                         />
                       </div>
                       {promptReport.output_structure_analysis.map((item, idx) => (
@@ -750,7 +759,7 @@ export default function PromptIntelligencePage() {
                         </p>
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
-                          detail="AI model output"
+                          detail={promptReportOriginDetail}
                         />
                       </div>
                       <p className="text-xl font-bold ui-accent-text mb-2">
@@ -774,7 +783,7 @@ export default function PromptIntelligencePage() {
                         </p>
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
-                          detail="AI model output"
+                          detail={promptReportOriginDetail}
                         />
                       </div>
                       {promptReport.pattern_signature_extraction.map((item, idx) => (
@@ -790,7 +799,7 @@ export default function PromptIntelligencePage() {
                         </p>
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
-                          detail="AI model output"
+                          detail={promptReportOriginDetail}
                         />
                       </div>
                       {promptReport.prompt_output_causality.map((item, idx) => (
@@ -806,7 +815,7 @@ export default function PromptIntelligencePage() {
                         </p>
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
-                          detail="AI model output"
+                          detail={promptReportOriginDetail}
                         />
                       </div>
                       <p className="text-sm text-white/90">
@@ -820,7 +829,7 @@ export default function PromptIntelligencePage() {
                         </p>
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
-                          detail="AI model output"
+                          detail={promptReportOriginDetail}
                         />
                       </div>
                       <p className="text-sm text-white/90 mb-2">
@@ -851,7 +860,7 @@ export default function PromptIntelligencePage() {
                         </p>
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
-                          detail="AI model output"
+                          detail={promptReportOriginDetail}
                         />
                       </div>
                       {promptReport.action_graph.map((row, idx) => (

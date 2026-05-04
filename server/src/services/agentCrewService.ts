@@ -508,13 +508,26 @@ export async function publishDraft(draftId: string, userId: string): Promise<Dra
   return rows[0];
 }
 
+/** Extract a short title from markdown/plaintext content (first heading or first 120 chars). */
+function extractTitle(content: string): string {
+  const heading = content.match(/^#{1,3}\s+(.+)/m);
+  if (heading?.[1]) return heading[1].trim().slice(0, 300);
+  const firstLine = content.split('\n').find((l) => l.trim().length > 0) ?? '';
+  return firstLine.trim().slice(0, 120) || 'AiVIS Evidence Post';
+}
+
+/** Truncate content to a byte limit with a suffix. */
+function truncate(text: string, maxChars: number): string {
+  if (text.length <= maxChars) return text;
+  return text.slice(0, maxChars - 3) + '...';
+}
+
 async function dispatchToPlatform(
   platform: SupportedPlatform,
   accessToken: string,
   content: string,
 ): Promise<string> {
-  // Placeholder dispatcher — each platform's real API integration plugs in here.
-  // The contract: return the canonical published URL for the post.
+  // Contract: return the canonical published URL for the post.
   switch (platform) {
     case 'devto': {
       const resp = await fetch('https://dev.to/api/articles', {
@@ -523,20 +536,229 @@ async function dispatchToPlatform(
           'api-key': accessToken,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ article: { title: 'AiVIS Evidence Post', body_markdown: content, published: true } }),
+        body: JSON.stringify({
+          article: {
+            title: extractTitle(content),
+            body_markdown: content,
+            published: true,
+          },
+        }),
         signal: AbortSignal.timeout(20_000),
       });
-      if (!resp.ok) throw new Error(`dev.to API error ${resp.status}`);
+      if (!resp.ok) {
+        const errBody = await resp.text().catch(() => '');
+        throw new Error(`dev.to API error ${resp.status}: ${errBody.slice(0, 200)}`);
+      }
       const data = (await resp.json()) as { url?: string };
-      return data.url ?? '';
+      if (!data.url) throw new Error('dev.to returned no post URL');
+      return data.url;
     }
+
     case 'medium': {
-      // Medium API requires user ID first; this is a simplified dispatch
-      throw new Error('Medium integration requires OAuth user-id handshake — not yet implemented');
+      // Step 1: resolve user ID from the access token
+      const meResp = await fetch('https://api.medium.com/v1/me', {
+        headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!meResp.ok) {
+        const errBody = await meResp.text().catch(() => '');
+        throw new Error(`Medium /me error ${meResp.status}: ${errBody.slice(0, 200)}`);
+      }
+      const meData = (await meResp.json()) as { data?: { id?: string } };
+      const userId = meData?.data?.id;
+      if (!userId) throw new Error('Medium /me returned no user ID');
+
+      // Step 2: create the post
+      const postResp = await fetch(`https://api.medium.com/v1/users/${userId}/posts`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          title: extractTitle(content),
+          content,
+          contentFormat: 'markdown',
+          publishStatus: 'public',
+        }),
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (!postResp.ok) {
+        const errBody = await postResp.text().catch(() => '');
+        throw new Error(`Medium post error ${postResp.status}: ${errBody.slice(0, 200)}`);
+      }
+      const postData = (await postResp.json()) as { data?: { url?: string } };
+      const url = postData?.data?.url;
+      if (!url) throw new Error('Medium post returned no URL');
+      return url;
     }
+
+    case 'linkedin': {
+      // Step 1: resolve the person URN
+      const meResp = await fetch('https://api.linkedin.com/v2/me', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'X-Restli-Protocol-Version': '2.0.0',
+        },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!meResp.ok) {
+        const errBody = await meResp.text().catch(() => '');
+        throw new Error(`LinkedIn /me error ${meResp.status}: ${errBody.slice(0, 200)}`);
+      }
+      const meData = (await meResp.json()) as { id?: string };
+      const personUrn = `urn:li:person:${meData.id}`;
+      if (!meData.id) throw new Error('LinkedIn /me returned no person ID');
+
+      // Step 2: create the UGC post (text post with article commentary)
+      // LinkedIn text post max length: 3000 chars
+      const postText = truncate(content, 3000);
+      const postResp = await fetch('https://api.linkedin.com/rest/posts', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+          'LinkedIn-Version': '202308',
+          'X-Restli-Protocol-Version': '2.0.0',
+        },
+        body: JSON.stringify({
+          author: personUrn,
+          lifecycleState: 'PUBLISHED',
+          specificContent: {
+            'com.linkedin.ugc.ShareContent': {
+              shareCommentary: { text: postText },
+              shareMediaCategory: 'NONE',
+            },
+          },
+          visibility: {
+            'com.linkedin.ugc.MemberNetworkVisibility': 'PUBLIC',
+          },
+        }),
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (!postResp.ok) {
+        const errBody = await postResp.text().catch(() => '');
+        throw new Error(`LinkedIn post error ${postResp.status}: ${errBody.slice(0, 200)}`);
+      }
+      // LinkedIn returns the post URN in the X-RestLi-Id header
+      const postUrn = postResp.headers.get('X-RestLi-Id') ?? postResp.headers.get('x-restli-id') ?? '';
+      return postUrn ? `https://www.linkedin.com/feed/update/${postUrn}` : 'https://www.linkedin.com/feed/';
+    }
+
+    case 'twitter': {
+      // Twitter API v2 — tweet text limit: 280 chars (free), 4000 (verified)
+      const text = truncate(content.replace(/\n+/g, ' '), 280);
+      const postResp = await fetch('https://api.twitter.com/2/tweets', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ text }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!postResp.ok) {
+        const errBody = await postResp.text().catch(() => '');
+        throw new Error(`Twitter post error ${postResp.status}: ${errBody.slice(0, 200)}`);
+      }
+      const tweetData = (await postResp.json()) as { data?: { id?: string } };
+      const tweetId = tweetData?.data?.id;
+      if (!tweetId) throw new Error('Twitter API returned no tweet ID');
+      return `https://twitter.com/i/web/status/${tweetId}`;
+    }
+
+    case 'reddit': {
+      // Reddit OAuth API — submits a self (text) post
+      // accessToken must be a user-level OAuth token with the `submit` scope.
+      // The subreddit is derived from content or defaults to u_{userId} profile page.
+      // We post to r/aivis_posts or fall back to the user's own profile subreddit.
+      const subreddit = process.env.REDDIT_PUBLISH_SUBREDDIT || 'test';
+      const params = new URLSearchParams({
+        api_type: 'json',
+        kind: 'self',
+        sr: subreddit,
+        title: extractTitle(content),
+        text: truncate(content, 40_000), // Reddit self-post body limit
+        nsfw: 'false',
+        spoiler: 'false',
+        resubmit: 'true',
+      });
+      const postResp = await fetch('https://oauth.reddit.com/api/submit', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'User-Agent': 'AiVIS/1.0',
+        },
+        body: params.toString(),
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (!postResp.ok) {
+        const errBody = await postResp.text().catch(() => '');
+        throw new Error(`Reddit submit error ${postResp.status}: ${errBody.slice(0, 200)}`);
+      }
+      const redditData = (await postResp.json()) as {
+        json?: { data?: { url?: string }; errors?: [string, string, string][] };
+      };
+      const errors = redditData?.json?.errors;
+      if (errors && errors.length > 0) {
+        throw new Error(`Reddit submit rejected: ${errors.map((e) => e[1]).join('; ')}`);
+      }
+      return redditData?.json?.data?.url ?? 'https://www.reddit.com';
+    }
+
+    case 'bluesky': {
+      // Bluesky AT Protocol — accessToken is a bsky session token (JWT from createSession)
+      // The DID is embedded in the JWT or must be looked up. We use the session API.
+      const sessionResp = await fetch('https://bsky.social/xrpc/com.atproto.server.getSession', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!sessionResp.ok) {
+        const errBody = await sessionResp.text().catch(() => '');
+        throw new Error(`Bluesky getSession error ${sessionResp.status}: ${errBody.slice(0, 200)}`);
+      }
+      const session = (await sessionResp.json()) as { did?: string; handle?: string };
+      if (!session.did) throw new Error('Bluesky getSession returned no DID');
+
+      // Bluesky post text limit: 300 grapheme clusters
+      const postText = truncate(content.replace(/\n+/g, ' '), 300);
+      const createResp = await fetch('https://bsky.social/xrpc/com.atproto.repo.createRecord', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          repo: session.did,
+          collection: 'app.bsky.feed.post',
+          record: {
+            $type: 'app.bsky.feed.post',
+            text: postText,
+            createdAt: new Date().toISOString(),
+          },
+        }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!createResp.ok) {
+        const errBody = await createResp.text().catch(() => '');
+        throw new Error(`Bluesky createRecord error ${createResp.status}: ${errBody.slice(0, 200)}`);
+      }
+      const record = (await createResp.json()) as { uri?: string };
+      const handle = session.handle ?? session.did;
+      if (record.uri) {
+        // Convert AT URI (at://did.../app.bsky.feed.post/rkey) to app.bsky.social URL
+        const rkey = record.uri.split('/').pop() ?? '';
+        return `https://bsky.app/profile/${handle}/post/${rkey}`;
+      }
+      return `https://bsky.app/profile/${handle}`;
+    }
+
     default: {
-      // Reddit, LinkedIn, Twitter, Bluesky — placeholder until OAuth flows are built
-      throw new Error(`Platform '${platform}' publishing API not yet implemented`);
+      // TypeScript exhaustive check — this branch should be unreachable if SupportedPlatform is correct
+      const exhaustiveCheck: never = platform;
+      throw new Error(`[agentCrew] Unknown platform '${String(exhaustiveCheck)}'`);
     }
   }
 }

@@ -65,10 +65,11 @@ export async function generateQueries(
   });
 
   // Primary: use ALIGNMENT_PRIMARY (GPT-5 Nano) — reliable JSON output
-  // Secondary: fallback to first free provider (Gemma 4 31B)
+  // Secondary: iterate FREE_PROVIDERS chain before falling back to templates.
+  // FREE_PROVIDERS is ordered: non-Google models first (guardrail-safe), Google last.
   const modelsToTry = [
     { model: ALIGNMENT_PRIMARY.model, endpoint: ALIGNMENT_PRIMARY.endpoint },
-    { model: FREE_PROVIDERS[0].model, endpoint: FREE_PROVIDERS[0].endpoint },
+    ...FREE_PROVIDERS.slice(0, 4).map((p) => ({ model: p.model, endpoint: p.endpoint })),
   ];
 
   for (const { model, endpoint } of modelsToTry) {

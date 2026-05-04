@@ -397,7 +397,10 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
       try {
         const candidate = /^https?:\/\//i.test(targetUrl) ? targetUrl : `https://${targetUrl}`;
         targetDomain = new URL(candidate).hostname.replace(/^www\./, '').toLowerCase();
-      } catch { /* ignore malformed */ }
+      } catch (urlErr: unknown) {
+        // Malformed URL string — skip domain extraction; targetDomain stays empty
+        console.debug('[competitors] Malformed targetUrl, skipping domain extract:', (urlErr as any)?.message);
+      }
 
       if (targetDomain) {
         try {

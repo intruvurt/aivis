@@ -344,6 +344,14 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_analysis_cache_url_hash ON analysis_cache(url_hash)`,
             `CREATE INDEX IF NOT EXISTS idx_analysis_cache_status_expires ON analysis_cache(status, expires_at)`,
             `ALTER TABLE analysis_cache DROP COLUMN IF EXISTS analyzed_at_timestamp`,
+            `CREATE TABLE IF NOT EXISTS extraction_cache (
+              url_hash CHAR(64) PRIMARY KEY,
+              url TEXT NOT NULL,
+              data JSONB NOT NULL,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              CONSTRAINT chk_extraction_cache_url_hash_format CHECK (url_hash ~ '^[0-9a-f]{64}$')
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_extraction_created_at ON extraction_cache(created_at DESC)`,
             `DROP INDEX IF EXISTS idx_user_sessions_token`,
             `ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS session_token_hash VARCHAR(128)`,
             `ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS session_token_last4 VARCHAR(4)`,

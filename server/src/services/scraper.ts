@@ -7,10 +7,13 @@ import { randomUUID } from 'crypto';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { isCfBrowserRunAvailable, cfFetchContent } from './cfBrowserRun.js';
 import { scrapeGeekflare, isGeekflareAvailable } from './geekflareService.js';
+import { getPool } from './postgresql.js';
+import { hashNormalizedUrl } from '../utils/urlHash.js';
 import type { CanonicalTier, ScrapeMethod, BragScrapeInfo, BragPipelineStep } from '../../../shared/types.js';
 
 export interface ScrapeWebsiteOptions {
   tier?: CanonicalTier | string;
+  ignoreCache?: boolean;
 }
 
 type ScrapeExecutionTier = CanonicalTier | 'agency';
@@ -104,6 +107,67 @@ const MAX_HTML_CAPTURE_CHARS = 250_000;
 const MAX_BODY_CAPTURE_CHARS = 50_000;
 const MAX_JSONLD_BLOCK_CHARS = 80_000;
 const MAX_SITEMAP_CHARS = 50_000;
+const EXTRACTION_CACHE_TTL_HOURS = Math.max(1, Number(process.env.EXTRACTION_CACHE_TTL_HOURS || 24));
+
+type ExtractionCacheRow = {
+  data: unknown;
+};
+
+function isScrapeMethod(value: unknown): value is ScrapeMethod {
+  return (
+    value === 'http_fetch' ||
+    value === 'python_nlp' ||
+    value === 'cf_browser_run' ||
+    value === 'geekflare_scrape'
+  );
+}
+
+async function getCachedOrFreshExtraction(targetUrl: string, ignoreCache = false): Promise<ScrapeResult | null> {
+  if (ignoreCache) return null;
+
+  const urlHash = hashNormalizedUrl(targetUrl);
+  const ttlHours = EXTRACTION_CACHE_TTL_HOURS;
+
+  try {
+    const res = await getPool().query<ExtractionCacheRow>(
+      `SELECT data
+         FROM extraction_cache
+        WHERE url_hash = $1
+          AND created_at > NOW() - ($2 || ' hours')::interval
+        LIMIT 1`,
+      [urlHash, ttlHours],
+    );
+
+    if (!res.rows.length) return null;
+
+    const parsed = res.rows[0]?.data as ScrapeResult | null;
+    if (!parsed || typeof parsed !== 'object' || !parsed.data) return null;
+
+    return parsed;
+  } catch (err: any) {
+    console.warn(`[Scraper] extraction cache read failed (non-fatal): ${err?.message || err}`);
+    return null;
+  }
+}
+
+async function upsertExtractionCache(targetUrl: string, payload: ScrapeResult): Promise<void> {
+  const urlHash = hashNormalizedUrl(targetUrl);
+
+  try {
+    await getPool().query(
+      `INSERT INTO extraction_cache (url_hash, url, data, created_at)
+       VALUES ($1, $2, $3::jsonb, NOW())
+       ON CONFLICT (url_hash)
+       DO UPDATE SET
+         url = EXCLUDED.url,
+         data = EXCLUDED.data,
+         created_at = NOW()`,
+      [urlHash, targetUrl, JSON.stringify(payload)],
+    );
+  } catch (err: any) {
+    console.warn(`[Scraper] extraction cache upsert failed (non-fatal): ${err?.message || err}`);
+  }
+}
 
 export type StructuredData = {
   jsonLdCount: number;
@@ -1096,6 +1160,30 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
   }
 
   const parsedUrl = new URL(inputUrl);
+
+  const cachedExtraction = await getCachedOrFreshExtraction(parsedUrl.href, Boolean(opts?.ignoreCache));
+  if (cachedExtraction) {
+    const cachedMethod: ScrapeMethod = isScrapeMethod(cachedExtraction.scrapeMethod)
+      ? cachedExtraction.scrapeMethod
+      : 'http_fetch';
+    pipelineSteps.push({
+      method: cachedMethod,
+      attempted: false,
+      success: true,
+      duration_ms: Date.now() - startTime,
+      word_count: Number(cachedExtraction.data?.wordCount || 0),
+      note: `cache_hit_${EXTRACTION_CACHE_TTL_HOURS}h`,
+    });
+    console.log(`[Scraper] Cache hit: ${parsedUrl.href} (ttl=${EXTRACTION_CACHE_TTL_HOURS}h)`);
+    return attachBrag(
+      {
+        ...cachedExtraction,
+        url: cachedExtraction.url || parsedUrl.href,
+      },
+      cachedMethod,
+    );
+  }
+
   console.log(`[Scraper] Starting scrape: ${parsedUrl.href} (brag=${bragId.slice(0, 8)})`);
 
   // Budget tuned to keep /api/analyze under proxy limits (raised for 3-method pipeline).
@@ -1598,13 +1686,21 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     }
 
     const pageLoadMs = Date.now() - startTime;
-    return attachBrag({
+    const finalized = attachBrag({
       ...bestCandidate.result,
       data: {
         ...bestCandidate.result.data,
         pageLoadMs,
       },
     }, bestCandidate.method);
+
+    await upsertExtractionCache(parsedUrl.href, {
+      url: finalized.url,
+      scrapeMethod: finalized.scrapeMethod,
+      data: finalized.data,
+    });
+
+    return finalized;
   }
 
   if (profile.allowThinHttpFallback && thinHttpResult) {
@@ -1612,13 +1708,21 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     const thinResult = thinHttpResult as ScrapeResult;
     console.warn(`[Scraper] Falling back to thin HTTP evidence for ${tier}`);
     appendStepNote('http_fetch', 'thin_http_fallback');
-    return attachBrag({
+    const finalized = attachBrag({
       url: thinResult.url,
       data: {
         ...thinResult.data,
         pageLoadMs,
       },
     }, 'http_fetch');
+
+    await upsertExtractionCache(parsedUrl.href, {
+      url: finalized.url,
+      scrapeMethod: finalized.scrapeMethod,
+      data: finalized.data,
+    });
+
+    return finalized;
   }
 
   throw new Error(`Failed to scrape website for tier ${tier}`);

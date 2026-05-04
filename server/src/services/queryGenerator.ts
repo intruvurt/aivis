@@ -12,6 +12,10 @@ export interface GeneratedQueries {
   gscVerified?: string[];
   /** Gap queries: high-impression / low-CTR terms from GSC — entity visible but not cited */
   gscGaps?: string[];
+  /** Competitor pages surfaced by the web-search enrichment plugin — feed into citation parity audit */
+  competitorPages?: string[];
+  /** Citation patterns (e.g. topic-framing strings) observed in competitor AI answers */
+  citationPatterns?: string[];
 }
 
 /**
@@ -158,6 +162,8 @@ export async function generateQueries(
         fallback: false,
         gscVerified: gscEnrichment?.verifiedQueries ?? [],
         gscGaps: gscEnrichment?.gapQueries ?? [],
+        competitorPages: enrichment?.competitorPages ?? [],
+        citationPatterns: enrichment?.citationPatterns ?? [],
       };
     } catch (err: any) {
       console.error(`[QueryGenerator] Model ${model} failed:`, err?.message || err);

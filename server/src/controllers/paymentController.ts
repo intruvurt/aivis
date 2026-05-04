@@ -1111,7 +1111,7 @@ async function handleSubscriptionUpdated(subscription: any) {
       metadata: { tier: newTierKey },
     }).catch((err: any) => { console.warn('[Subscription Updated] Notification failed:', err?.message); });
   } else if (['past_due', 'canceled', 'unpaid', 'incomplete_expired'].includes(subscription.status) && userId) {
-    await updateUserTier(userId, 'free', null, null);
+    await updateUserTier(userId, 'observer', null, null);
     // Also clear trial state
     await getPool().query(
       `UPDATE users SET trial_ends_at = NULL, updated_at = NOW() WHERE id = $1`,
@@ -1155,12 +1155,12 @@ async function handleSubscriptionDeleted(subscription: any) {
       priceId: priceId || null,
       currentPeriodEnd: null,
     });
-    await updateUserTier(userId, 'free', null, null);
+    await updateUserTier(userId, 'observer', null, null);
     await getPool().query(
       `UPDATE users SET trial_ends_at = NULL, updated_at = NOW() WHERE id = $1`,
       [userId]
     );
-    console.log(`[Subscription Deleted] User ${userId} downgraded to free tier`);
+    console.log(`[Subscription Deleted] User ${userId} downgraded to observer tier`);
 
     createUserNotification({
       userId,
@@ -1253,7 +1253,7 @@ async function handleInvoicePaymentFailed(invoice: any) {
     // so users don't retain paid features indefinitely on a failed subscription.
     const attemptCount = typeof invoice.attempt_count === 'number' ? invoice.attempt_count : 1;
     if (attemptCount >= 3) {
-      await updateUserTier(userId, 'free', null, null);
+      await updateUserTier(userId, 'observer', null, null);
       console.warn(`[Invoice Failed] User ${userId} downgraded to observer after ${attemptCount} failed payment attempts`);
       createUserNotification({
         userId,

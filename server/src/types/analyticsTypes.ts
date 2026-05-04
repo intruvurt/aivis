@@ -247,6 +247,7 @@ export interface TierFeatureGates {
     alignment: string[];
     signal: string[];
     agency: string[];
+    scorefix: string[];
 }
 
 export const TIER_FEATURE_GATES: TierFeatureGates = {
@@ -258,7 +259,7 @@ export const TIER_FEATURE_GATES: TierFeatureGates = {
         'basic_scan',
         'search_visibility',
         'competitor_tracking',
-        'api_access',
+        // api_access is alignment+ (TIER_LIMITS.starter.hasApiAccess = false)
     ],
     alignment: [
         'basic_scan',
@@ -292,9 +293,27 @@ export const TIER_FEATURE_GATES: TierFeatureGates = {
         'triple_model_reasoning',
         'custom_queries',
         'serp_signals',
+        // white_label excluded: TIER_LIMITS.agency.hasWhiteLabel = false (signal only)
+        'team_collaboration',
+        'auto_scorefix',
+    ],
+    scorefix: [
+        'basic_scan',
+        'search_visibility',
+        'competitor_tracking',
+        'api_access',
+        'advanced_analytics',
+        'citation_testing',
+        'scheduled_rescans',
+        'triple_model_reasoning',
+        'custom_queries',
+        'serp_signals',
         'white_label',
         'team_collaboration',
         'auto_scorefix',
+        'continuous_ledger_repair',
+        'ledger_watch_mode',
+        'evidence_delta_tracking',
     ],
 };
 

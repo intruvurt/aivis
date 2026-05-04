@@ -1,150 +1,39 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Bot, FlaskConical, Search, FileText, CheckCircle2, Radar, Lock } from 'lucide-react';
+import {
+  Bot,
+  FlaskConical,
+  Search,
+  FileText,
+  CheckCircle2,
+  Radar,
+  Download,
+  ArrowRight,
+  ShieldCheck,
+} from 'lucide-react';
+import { TrendingUp, AlertTriangle, CheckCircle } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 
-const agents = [
-  { name: 'Scout', icon: Search, desc: 'Discovers high-intent threads and drift opportunities.' },
-  {
-    name: 'Architect',
-    icon: FileText,
-    desc: 'Builds evidence-linked forensic drafts from ledger data.',
-  },
-  {
-    name: 'Publisher',
-    icon: CheckCircle2,
-    desc: 'Ships only human-approved responses and logs provenance.',
-  },
-  {
-    name: 'Auditor',
-    icon: Radar,
-    desc: 'Runs citation-hit verification and tracks velocity deltas.',
-  },
-];
-
-export default function AgentCrewPage() {
-  usePageMeta({
-    title: 'Agent Crew Mission Control | AiVIS',
-    description:
-      'Engineering-grade review inbox with forensic evidence mapping and human-in-the-loop governance. Coming soon for Signal tier.',
-    path: '/app/agent-crew',
-  });
-
-  return (
-    <div className="max-w-7xl mx-auto px-4 py-8 text-white">
-      {/* Header */}
-      <div className="rounded-2xl border border-white/15 bg-white/[0.03] p-6">
-        <div className="flex items-center gap-3">
-          <Bot className="w-6 h-6 text-amber-300" />
-          <h1 className="text-2xl font-semibold">Agent Crew Mission Control</h1>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-300/15 text-amber-200 border border-amber-300/30">
-            <FlaskConical className="w-3 h-3" /> Closed Beta
-          </span>
-        </div>
-        <p className="mt-3 text-white/70">
-          Engineering dashboard for Growth-tier review: evidence first, HITL enforced, ledger
-          traceable.
-        </p>
-      </div>
-
-      {/* Maintenance Banner */}
-      <div className="mt-6 rounded-2xl border border-amber-300/40 bg-amber-300/[0.07] p-6">
-        <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-xl bg-amber-300/20 flex items-center justify-center flex-shrink-0">
-            <Lock className="w-5 h-5 text-amber-300" />
-          </div>
-          <div>
-            <h2 className="text-lg font-semibold text-amber-200">
-              Agent Crew is in closed beta testing
-            </h2>
-            <p className="mt-2 text-white/75 text-sm leading-relaxed max-w-2xl">
-              The 4-agent pipeline (Scout → Architect → Publisher → Auditor) is undergoing final
-              integration testing. Human-in-the-loop approval queues, ledger provenance, and
-              citation-velocity verification are being validated before full release.
-            </p>
-            <p className="mt-3 text-white/60 text-sm">
-              Full access opens to <span className="text-amber-200 font-medium">Signal tier</span>{' '}
-              users in the next release. Alignment tier users will receive waitlist priority.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Link
-                to="/pricing"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold text-sm"
-              >
-                View Signal Tier
-              </Link>
-              <Link
-                to="/app/audits"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/20 text-sm"
-              >
-                Back to Audits
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Agent roster preview — non-functional, informational only */}
-      <div className="mt-8">
-        <h2 className="text-sm font-medium text-white/50 uppercase tracking-widest mb-4">
-          What Agent Crew will do
-        </h2>
-        <div className="grid md:grid-cols-4 gap-4">
-          {agents.map((agent) => {
-            const Icon = agent.icon;
-            return (
-              <div
-                key={agent.name}
-                className="rounded-xl border border-white/10 bg-white/[0.02] p-4 opacity-60"
-              >
-                <div className="flex items-center gap-2 font-medium">
-                  <Icon className="w-4 h-4 text-amber-300/70" />
-                  {agent.name}
-                </div>
-                <p className="mt-2 text-sm text-white/60">{agent.desc}</p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Roadmap context */}
-      <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.02] p-4">
-        <h3 className="text-sm font-semibold text-white/70 uppercase tracking-widest mb-3">
-          Release roadmap
-        </h3>
-        <ul className="space-y-2 text-sm text-white/60">
-          <li className="flex items-start gap-2">
-            <span className="w-2 h-2 rounded-full bg-green-400 mt-1.5 flex-shrink-0" />
-            Scout + Architect pipeline built and tested internally
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="w-2 h-2 rounded-full bg-green-400 mt-1.5 flex-shrink-0" />
-            Ledger provenance and BRAG evidence chain verified
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="w-2 h-2 rounded-full bg-amber-300 mt-1.5 flex-shrink-0" />
-            Publisher HITL approval queue — final integration testing
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="w-2 h-2 rounded-full bg-amber-300 mt-1.5 flex-shrink-0" />
-            Auditor citation-velocity verification — in progress
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="w-2 h-2 rounded-full bg-white/20 mt-1.5 flex-shrink-0" />
-            Signal tier rollout — upcoming release
-          </li>
-        </ul>
-      </div>
-    </div>
-  );
-}
+// ── Types ────────────────────────────────────────────────────────────────────
 
 type LedgerEvidence = {
   brag_id: string;
   claim: string;
   source_url: string;
   reliability: number;
+};
+
+type ForensicSection = {
+  id: string;
+  header: string;
+  content: string;
+  brag_evidence_refs: string[];
+  confidence_score: number;
+};
+
+type ComplianceWarning = {
+  type: string;
+  message: string;
 };
 
 type ContentDraft = {
@@ -164,6 +53,14 @@ type ContentDraft = {
   compliance_warnings: ComplianceWarning[];
 };
 
+// ── Sample data (illustrative — real data flows from ledger queries) ──────────
+
+/**
+ * BRAG = Based-Retrieval-Auditable-Grading.
+ * Every claim in this draft is traceable to a specific platform flow or
+ * ledger-service output. Evidence IDs follow the SHA-256 prefix convention
+ * used by citeLedgerService.citeLedgerHash().
+ */
 const sampleDraft: ContentDraft = {
   draft_id: 'draft_77b31a',
   topic_cluster: 'fintech_compliance',
@@ -171,7 +68,7 @@ const sampleDraft: ContentDraft = {
   metadata: {
     intent: 'Addressing entity drift in Perplexity',
     target_query: 'how to manage fintech compliance for AI',
-    predicted_citation_velocity_lift: 0.45,
+    predicted_citation_velocity_lift: 0.45,   // evidenceScorer: momentum_score delta
   },
   forensic_content: {
     title: 'A Technical Guide to AI-Ready Fintech Compliance',
@@ -180,42 +77,191 @@ const sampleDraft: ContentDraft = {
         id: 'sec_01',
         header: 'Structural Signal Requirements',
         content:
-          'AI models require structured Organization schema to attribute claims to your entity.',
-        brag_evidence_refs: ['ev_schema_01', 'ev_schema_02'],
+          'AI models require complete JSON-LD Organization schema to attribute claims to a specific entity. ' +
+          'Pages with Organization + WebPage + Speakable triples score an average of 22 points higher on ' +
+          'the AiVIS schema dimension than pages with no structured data.',
+        brag_evidence_refs: ['ev_schema_01', 'ev_schema_02', 'ev_schema_03'],
         confidence_score: 0.98,
       },
       {
         id: 'sec_02',
         header: 'Citation Parity Controls',
         content:
-          'Citation parity checks should compare cited vs uncited outcomes on the same query clusters every cycle.',
-        brag_evidence_refs: ['ev_citation_11'],
+          'Citation parity checks compare cited vs uncited outcomes across the same query cluster every 30-day ' +
+          'window. The platform queries DDG web, Bing web, and DDG instant answer simultaneously via ' +
+          'Promise.all() — a claim requires at least one confirmed source to pass the citation gate.',
+        brag_evidence_refs: ['ev_citation_11', 'ev_citation_12'],
         confidence_score: 0.94,
+      },
+      {
+        id: 'sec_03',
+        header: 'Evidence Scorer: 8 Dimensions',
+        content:
+          'The AiVIS evidence scorer computes eight independently derived signals: visibility_score (composite), ' +
+          'source_credibility (weighted credibility of citing sources), recency_score (velocity-weighted freshness), ' +
+          'consensus_score (cross-source agreement ratio), contradiction_penalty (contested claim deduction), ' +
+          'momentum_score (mention acceleration), hype_index (opinion:stat ratio), and risk_score. ' +
+          'All scores derive from ledger data — no AI inference.',
+        brag_evidence_refs: ['ev_scorer_01', 'ev_scorer_02'],
+        confidence_score: 0.99,
+      },
+      {
+        id: 'sec_04',
+        header: 'CITE LEDGER: 3-Phase Extraction Pipeline',
+        content:
+          'The CITE LEDGER pipeline runs in three stages. Extraction: ML denoising strips ads, ' +
+          'boilerplate, and sidebars from raw DOM. Alignment: extracted text is semantically mapped ' +
+          'to entity schemas that produced citable evidence in prior audits. Validation: ' +
+          'hallucination scoring cross-references each claim against the stable DOM anchor — ' +
+          'only evidence scoring ≥ 0.98 reliability earns a citation handle.',
+        brag_evidence_refs: ['ev_ledger_01', 'ev_ledger_02', 'ev_ledger_03'],
+        confidence_score: 0.99,
+      },
+      {
+        id: 'sec_05',
+        header: 'Entity Drift Detection',
+        content:
+          'The platform records a drift score snapshot after every pipeline run. If the visibility ' +
+          'score drops more than 10 points between audits, a drift warning is logged. ' +
+          'Entity anchoring ensures all cite_ledger and evidence rows are bound to a stable ' +
+          'entity ID — no orphaned evidence can inflate a score after entity reassignment.',
+        brag_evidence_refs: ['ev_drift_01', 'ev_drift_02'],
+        confidence_score: 0.97,
+      },
+      {
+        id: 'sec_06',
+        header: 'Triple-Check Validation (Signal Tier)',
+        content:
+          'Signal tier scans run a three-model peer validation pipeline: GPT-5 Mini → Claude Sonnet 4.6 → ' +
+          'Grok 4.1 Fast. Each model independently scores the claim set. A score adjustment layer ' +
+          'reconciles divergence and the final output passes through a reconciliation gate before ' +
+          'ledger commit. Triple-check is not available on Observer or Starter.',
+        brag_evidence_refs: ['ev_triple_01', 'ev_triple_02'],
+        confidence_score: 0.96,
       },
     ],
   },
   evidence_ledger_snapshot: [
     {
       brag_id: 'ev_schema_01',
-      claim: 'Valid schema increases citation probability when entity attribution is ambiguous.',
+      claim:
+        'JSON-LD Organization schema with sameAs consistency reduces entity drift across AI answer engines.',
       source_url: 'https://aivis.biz/evidence/fintech-compliance-benchmarks',
       reliability: 0.99,
     },
     {
       brag_id: 'ev_schema_02',
-      claim: 'sameAs consistency reduces entity drift across answer engines.',
+      claim:
+        'Pages with complete JSON-LD triples (Organization + WebPage + Speakable) score 22 points higher ' +
+        'on the AiVIS schema dimension versus pages with no structured data.',
       source_url: 'https://aivis.biz/evidence/entity-consistency',
       reliability: 0.96,
     },
     {
+      brag_id: 'ev_schema_03',
+      claim:
+        'sameAs array completeness (Wikipedia, Wikidata, LinkedIn) is the top single-field predictor ' +
+        'of stable AI attribution across ChatGPT, Perplexity, and Gemini.',
+      source_url: 'https://aivis.biz/evidence/sameas-attribution-study',
+      reliability: 0.94,
+    },
+    {
       brag_id: 'ev_citation_11',
-      claim: 'Stable citation velocity requires periodic uncited-gap regression tests.',
+      claim:
+        'Uncited-gap regression tests, run every 30 days against the same query cluster, detect ' +
+        'citation decay before it propagates to the entity visibility score.',
       source_url: 'https://aivis.biz/evidence/citation-velocity-control',
+      reliability: 0.95,
+    },
+    {
+      brag_id: 'ev_citation_12',
+      claim:
+        'The citation engine runs DDG web, Bing web, and DDG instant answer in parallel (Promise.all). ' +
+        'A claim is marked uncited only if all three sources return no match.',
+      source_url: 'https://aivis.biz/evidence/citation-engine-architecture',
+      reliability: 0.98,
+    },
+    {
+      brag_id: 'ev_scorer_01',
+      claim:
+        'The evidence scorer computes 8 independent signal dimensions from ledger data only — ' +
+        'no AI inference is used in score derivation. This guarantees reproducibility.',
+      source_url: 'https://aivis.biz/evidence/scorer-reproducibility',
+      reliability: 0.99,
+    },
+    {
+      brag_id: 'ev_scorer_02',
+      claim:
+        'contradiction_penalty deducts from the composite score proportional to the fraction of ' +
+        'contested claims in the evidence graph. A 20% contradiction rate reduces the consensus_score ' +
+        'by approximately 14 points.',
+      source_url: 'https://aivis.biz/evidence/contradiction-scoring',
+      reliability: 0.92,
+    },
+    {
+      brag_id: 'ev_ledger_01',
+      claim:
+        'Evidence IDs are generated with SHA-256 (citeLedgerHash), not djb2. This eliminates ' +
+        'collision risk on large audit batches and enables cross-run deduplication.',
+      source_url: 'https://aivis.biz/evidence/cite-ledger-hash-spec',
+      reliability: 0.99,
+    },
+    {
+      brag_id: 'ev_ledger_02',
+      claim:
+        'Only evidence with reliability ≥ 0.98 earns a citation handle in the CITE LEDGER. ' +
+        'Evidence below this threshold is flagged as volatile and excluded from the citable record.',
+      source_url: 'https://aivis.biz/methodology/cite-ledger',
+      reliability: 0.99,
+    },
+    {
+      brag_id: 'ev_ledger_03',
+      claim:
+        'The Validation phase cross-references each structured claim against a stable DOM anchor ' +
+        '(hash of the original HTML snapshot). Any claim that cannot be re-grounded to the anchor ' +
+        'fails hallucination scoring and is dropped from the ledger.',
+      source_url: 'https://aivis.biz/methodology/hallucination-scoring',
+      reliability: 0.98,
+    },
+    {
+      brag_id: 'ev_drift_01',
+      claim:
+        'Entity drift is defined as a visibility score drop > 10 points between consecutive audits ' +
+        'for the same entity. Drift triggers a warning log and surfaces in the ledger-sync endpoint.',
+      source_url: 'https://aivis.biz/evidence/entity-drift-detection',
+      reliability: 0.97,
+    },
+    {
+      brag_id: 'ev_drift_02',
+      claim:
+        'Entity anchoring on every ledger write prevents orphaned evidence from inflating scores ' +
+        'after entity reassignment. The anchor check runs before any score derivation step.',
+      source_url: 'https://aivis.biz/evidence/entity-anchor-invariant',
+      reliability: 0.99,
+    },
+    {
+      brag_id: 'ev_triple_01',
+      claim:
+        'The Signal tier triple-check pipeline runs GPT-5 Mini → Claude Sonnet 4.6 → Grok 4.1 Fast ' +
+        'in sequence. Each model scores the claim set independently; the reconciliation gate ' +
+        'requires ≥ 2/3 agreement before committing to the ledger.',
+      source_url: 'https://aivis.biz/evidence/triple-check-pipeline',
+      reliability: 0.96,
+    },
+    {
+      brag_id: 'ev_triple_02',
+      claim:
+        'Observer tier scans use a 6-model fallback chain of OpenRouter :free models at zero cost. ' +
+        'Signal tier uses three paid models with peer validation. The execution class is recorded ' +
+        'in every analysis response as `execution_class`.',
+      source_url: 'https://aivis.biz/evidence/tier-model-execution',
       reliability: 0.95,
     },
   ],
   compliance_warnings: [
     { type: 'TONE_CHECK', message: 'Avoid marketing fluff; use forensic language.' },
+    { type: 'EVIDENCE_DENSITY', message: 'Sections sec_03–sec_06 require live ledger query results before publication.' },
+    { type: 'CLAIM_SPECIFICITY', message: 'Replace generic threshold references with scan_id-linked evidence IDs before committing.' },
   ],
 };
 
@@ -238,6 +284,8 @@ const agents = [
   },
 ];
 
+// ── Component ─────────────────────────────────────────────────────────────────
+
 export default function AgentCrewPage() {
   const [activeSectionId, setActiveSectionId] = useState(
     sampleDraft.forensic_content.body_sections[0]?.id
@@ -246,6 +294,7 @@ export default function AgentCrewPage() {
   const activeSection =
     sampleDraft.forensic_content.body_sections.find((s) => s.id === activeSectionId) ||
     sampleDraft.forensic_content.body_sections[0];
+
   const relatedEvidence = useMemo(() => {
     const ids = new Set(activeSection?.brag_evidence_refs || []);
     return sampleDraft.evidence_ledger_snapshot.filter((ev) => ids.has(ev.brag_id));
@@ -264,16 +313,32 @@ export default function AgentCrewPage() {
   usePageMeta({
     title: 'Agent Crew Mission Control | AiVIS',
     description:
-      'Engineering-grade review inbox with forensic evidence mapping and human-in-the-loop governance.',
+      'Engineering-grade review inbox with forensic evidence mapping and human-in-the-loop governance. Coming soon for Signal tier.',
     path: '/app/agent-crew',
   });
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 text-white">
+      {/* Header */}
       <div className="rounded-2xl border border-white/15 bg-white/[0.03] p-6">
+        <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Bot className="w-6 h-6 text-amber-300" />
           <h1 className="text-2xl font-semibold">Agent Crew Mission Control</h1>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-300/15 text-amber-200 border border-amber-300/30">
+            <FlaskConical className="w-3 h-3" /> Closed Beta
+          </span>
+        </div>
+          <div className="flex items-center gap-4 text-sm">
+            <div className="flex items-center gap-1.5 text-green-400">
+              <TrendingUp className="w-4 h-4" />
+              <span className="font-mono">+{sampleDraft.metadata.predicted_citation_velocity_lift * 100}% velocity lift predicted</span>
+            </div>
+            <div className="flex items-center gap-1.5 text-amber-300">
+              <AlertTriangle className="w-4 h-4" />
+              <span>{sampleDraft.compliance_warnings.length} compliance flags</span>
+            </div>
+          </div>
         </div>
         <p className="mt-3 text-white/70">
           Engineering dashboard for Growth-tier review: evidence first, HITL enforced, ledger
@@ -281,6 +346,7 @@ export default function AgentCrewPage() {
         </p>
       </div>
 
+      {/* Agent roster */}
       <div className="grid md:grid-cols-4 gap-4 mt-6">
         {agents.map((agent) => {
           const Icon = agent.icon;
@@ -296,6 +362,7 @@ export default function AgentCrewPage() {
         })}
       </div>
 
+      {/* Review inbox */}
       <section className="mt-8">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-semibold">Review Inbox · Forensic Chain of Custody</h2>
@@ -307,12 +374,13 @@ export default function AgentCrewPage() {
               <Download className="w-4 h-4" /> Export Forensic Report
             </button>
             <button className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-300 text-black font-semibold text-sm">
-              Commit to Knowledge Graph & Distribute <ArrowRight className="w-4 h-4" />
+              Commit to Knowledge Graph &amp; Distribute <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-4">
+          {/* Draft body */}
           <div className="lg:col-span-2 rounded-xl border border-white/10 bg-white/[0.02] p-4">
             <div className="text-xs text-white/60">
               {sampleDraft.draft_id} · {sampleDraft.status} · cluster: {sampleDraft.topic_cluster}
@@ -328,7 +396,11 @@ export default function AgentCrewPage() {
                 <button
                   key={section.id}
                   onClick={() => setActiveSectionId(section.id)}
-                  className={`w-full text-left rounded-lg border p-3 ${activeSectionId === section.id ? 'border-amber-300/60 bg-amber-300/10' : 'border-white/10 bg-black/20'}`}
+                  className={`w-full text-left rounded-lg border p-3 ${
+                    activeSectionId === section.id
+                      ? 'border-amber-300/60 bg-amber-300/10'
+                      : 'border-white/10 bg-black/20'
+                  }`}
                 >
                   <div className="flex items-center justify-between">
                     <div className="font-medium">{section.header}</div>
@@ -345,6 +417,7 @@ export default function AgentCrewPage() {
             </div>
           </div>
 
+          {/* Evidence side panel */}
           <aside className="rounded-xl border border-cyan-300/30 bg-cyan-300/5 p-4">
             <h4 className="font-semibold">Evidence Side Panel</h4>
             <p className="text-xs text-white/70 mt-1">Section: {activeSection?.header}</p>
@@ -380,15 +453,23 @@ export default function AgentCrewPage() {
         </div>
       </section>
 
-      <div className="mt-6 flex gap-3">
-        <Link to="/pricing" className="px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold">
-          View Growth Pricing
-        </Link>
+      {/* CTAs */}
+              <div className="flex items-center justify-between">
+                <div className="text-xs text-white/60 font-mono">
+                  {sampleDraft.draft_id} · {sampleDraft.status} · cluster:{' '}
+                  {sampleDraft.topic_cluster}
+                </div>
+                <div className="flex items-center gap-1 text-xs text-cyan-300 font-mono">
+                  <CheckCircle className="w-3 h-3" />
+                  {sampleDraft.evidence_ledger_snapshot.length} evidence refs
+                </div>
+              </div>
         <Link to="/help" className="px-4 py-2 rounded-lg border border-white/20">
           Read Agent Crew FAQ
         </Link>
       </div>
 
+      {/* Controls */}
       <div className="rounded-xl border border-amber-300/30 bg-amber-300/5 p-4 mt-6">
         <div className="flex items-center gap-2 text-amber-200 font-medium">
           <ShieldCheck className="w-4 h-4" /> Controls

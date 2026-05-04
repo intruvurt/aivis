@@ -438,6 +438,10 @@ type CitationQueryBundle = {
   gscVerified: string[];
   /** Gap queries: high-impression / low-CTR terms from GSC — entity visible but not cited */
   gscGaps: string[];
+  /** Competitor pages surfaced by web-search enrichment — fed into citation parity audit */
+  competitorPages: string[];
+  /** Citation patterns observed in competitor AI answers */
+  citationPatterns: string[];
 };
 
 async function buildCitationQueryBundle(params: {
@@ -564,6 +568,8 @@ async function buildCitationQueryBundle(params: {
     promptMapping: buildPromptMappingHints(prioritized),
     gscVerified: generated.gscVerified ?? [],
     gscGaps: generated.gscGaps ?? [],
+    competitorPages: generated.competitorPages ?? [],
+    citationPatterns: generated.citationPatterns ?? [],
   };
 }
 
@@ -1800,6 +1806,8 @@ export async function generateTestQueries(req: Request, res: Response) {
       prompt_mapping: queryBundle.promptMapping,
       gsc_verified: queryBundle.gscVerified,
       gsc_gaps: queryBundle.gscGaps,
+      competitor_pages: queryBundle.competitorPages,
+      citation_patterns: queryBundle.citationPatterns,
     });
   } catch (err: any) {
     console.error('[Citations] Generate queries error:', err);
@@ -3671,6 +3679,8 @@ export async function runCitationRankScoreHandler(req: Request, res: Response) {
           worker_enrichment: generatedQueryContext.workerEnrichment,
           coverage_diagnostics: generatedQueryContext.coverageDiagnostics,
           prompt_mapping: generatedQueryContext.promptMapping,
+          competitor_pages: generatedQueryContext.competitorPages,
+          citation_patterns: generatedQueryContext.citationPatterns,
         }
         : undefined,
     });

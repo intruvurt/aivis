@@ -113,7 +113,6 @@ const EVIDENCE_FIX_CLASS: Record<string, FixClass> = {
   hreflang: 'TECHNICAL_CONFIG_PATCH',
   llms_txt: 'LLMS_TXT_CREATE',
   ai_crawler_access: 'CRAWLABILITY_REPAIR',
-  faq_schema: 'SCHEMA_INSERT',
   internal_links: 'INTERNAL_LINK_PATCH',
   link_diversity: 'INTERNAL_LINK_PATCH',
 };

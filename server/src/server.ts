@@ -211,6 +211,10 @@ import {
   stopScheduledPlatformNotificationLoop,
 } from "./services/scheduledPlatformNotifications.js";
 import {
+  startExtractionCacheCleanupLoop,
+  stopExtractionCacheCleanupLoop,
+} from "./services/extractionCacheCleanupService.js";
+import {
   renderPlatformNewsletterEmail,
   sendPlatformNewsletterEmail,
   renderBroadcastEmail,
@@ -13145,6 +13149,8 @@ app.post(
       try {
         scraped = await scrapeWebsite(targetUrl, {
           tier: normalizedRequestTier as CanonicalTier,
+          // Paid/manual force-refresh requests bypass extraction cache.
+          ignoreCache: forceRefresh,
         });
         // Ledger: crawl complete
         fireLedgerEvent(ledger.crawlComplete({
@@ -19253,6 +19259,7 @@ async function shutdown(signal: string) {
   stopMcpAuditLoop();
   stopNewsletterLoop();
   stopExportQueueWorker();
+  stopExtractionCacheCleanupLoop();
 
   // Close HTTP server first so no new connections are accepted while we drain.
   if (_httpServer) {
@@ -19543,6 +19550,16 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   } else {
     console.warn(
       "[Startup] Export queue worker skipped" +
+        (!databaseReady ? " (database unavailable)" : " (RUN_BACKGROUND_LOOPS=false)"),
+    );
+  }
+
+  // ── Extraction cache cleanup loop ────────────────────────────────────────
+  if (databaseReady && runBackgroundLoops) {
+    startExtractionCacheCleanupLoop();
+  } else {
+    console.warn(
+      "[Startup] Extraction cache cleanup skipped" +
         (!databaseReady ? " (database unavailable)" : " (RUN_BACKGROUND_LOOPS=false)"),
     );
   }

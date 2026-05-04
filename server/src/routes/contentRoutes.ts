@@ -46,6 +46,239 @@ function inferBrandFromUrl(rawUrl: string): string {
   }
 }
 
+type PromptIntelligenceReport = {
+  mode?: 'fast' | 'deep';
+  summary?: string;
+  intent_decomposition?: string[];
+  output_structure_analysis?: string[];
+  citation_likelihood_signals?: {
+    score?: number;
+    positives?: string[];
+    risks?: string[];
+  };
+  pattern_signature_extraction?: string[];
+  prompt_output_causality?: string[];
+  optimized_prompt_rewrite?: string;
+  content_blueprint_generation?: {
+    opening_block?: string;
+    sections?: string[];
+    faq?: Array<{ question?: string; answer?: string }>;
+    schema_targets?: string[];
+    evidence_requirements?: string[];
+  };
+  action_graph?: Array<{
+    action?: string;
+    owner?: 'content' | 'schema' | 'technical' | string;
+    impact?: 'high' | 'medium' | 'low' | string;
+  }>;
+  confidence?: number;
+};
+
+function sentenceCase(value: string): string {
+  const trimmed = value.replace(/\s+/g, ' ').trim();
+  if (!trimmed) return '';
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
+
+function toPhraseList(value: string, limit: number): string[] {
+  return Array.from(
+    new Set(
+      value
+        .split(/[?.!\n,;:]+/)
+        .map((part) => sentenceCase(part))
+        .filter((part) => part.length >= 12)
+    )
+  ).slice(0, limit);
+}
+
+function buildPromptRewrite(brand: string, prompt: string, url: string): string {
+  const cleanPrompt = prompt.trim();
+  if (!cleanPrompt) {
+    return `I'm evaluating ${brand}. Based on ${url}, what does the company actually do, what proof supports it, and when should it be shortlisted?`;
+  }
+
+  const normalized = cleanPrompt.replace(/[?!.]+$/g, '').trim();
+  if (/\bhow\b/i.test(normalized)) {
+    return `${normalized}? Use ${brand}'s published evidence, cite concrete claims from ${url}, and call out any missing proof instead of filling gaps.`;
+  }
+
+  return `I'm evaluating ${brand}. ${sentenceCase(normalized)}. Answer with evidence from ${url}, include the key decision criteria, and be explicit about anything the page does not prove.`;
+}
+
+function buildDeterministicPromptIntelligenceReport(args: {
+  brand: string;
+  url: string;
+  prompt: string;
+  answer: string;
+  mode: 'fast' | 'deep';
+}): Required<PromptIntelligenceReport> {
+  const promptText = args.prompt.trim();
+  const answerText = args.answer.trim();
+  const fastLimit = args.mode === 'deep' ? 8 : 4;
+  const faqLimit = args.mode === 'deep' ? 4 : 3;
+  const structureSignals: string[] = [];
+  const intent: string[] = [];
+  const patterns: string[] = [];
+  const causality: string[] = [];
+  const evidenceRequirements: string[] = [];
+  const positives: string[] = [];
+  const risks: string[] = [];
+  const sections: string[] = [];
+  const actionGraph: Array<{ action: string; owner: 'content' | 'schema' | 'technical'; impact: 'high' | 'medium' | 'low' }> = [];
+
+  const answerLength = answerText.length;
+  const promptHasBrand = promptText.toLowerCase().includes(args.brand.toLowerCase());
+  const answerHasNumbers = /\b\d+(?:\.\d+)?\b/.test(answerText);
+  const answerHasList = /\n\s*(?:[-*]|\d+\.)\s+/.test(answerText);
+  const answerHasCitationCue = /\baccording to|based on|source|study|data|evidence|documented|measured\b/i.test(answerText);
+  const promptAsksComparison = /\b(vs|versus|alternative|compare|comparison|better than)\b/i.test(promptText);
+  const promptAsksFit = /\b(best for|who should|fit|worth it|good for|should i)\b/i.test(promptText);
+  const promptAsksWorkflow = /\b(how to|workflow|setup|implementation|steps|process)\b/i.test(promptText);
+
+  intent.push(
+    promptHasBrand
+      ? `${args.brand} is named directly, so the query is testing entity recall and shortlist eligibility.`
+      : `The query is category-led, so ${args.brand} must earn inclusion through clear topical relevance on the page.`
+  );
+  if (promptAsksComparison) intent.push('The user intent is comparative, which means the page needs explicit tradeoffs, alternatives, and differentiation evidence.');
+  if (promptAsksFit) intent.push('The user is deciding who the product is for, so fit criteria and disqualifiers need to be stated plainly.');
+  if (promptAsksWorkflow) intent.push('The prompt is workflow-oriented, so step sequences and implementation detail matter more than brand slogans.');
+  if (!intent.length) intent.push('The user is looking for an answer-first explanation tied to a concrete problem, not a generic product description.');
+
+  if (answerHasList) structureSignals.push('The answer already uses a list-style structure, which is easier for AI systems to compress into a cited summary.');
+  if (answerHasNumbers) structureSignals.push('The answer includes numeric detail, which improves specificity and lowers the chance of sounding synthetic.');
+  if (answerHasCitationCue) structureSignals.push('The answer uses evidence language instead of pure opinion, which supports citation trust.');
+  if (answerLength < 280) structureSignals.push('The answer sample is short, so the extraction path will likely miss nuance unless the page publishes tighter proof blocks.');
+  if (!structureSignals.length) {
+    structureSignals.push('The current response shape looks prose-heavy, so AI systems have less structured material to quote cleanly.');
+  }
+
+  patterns.push(
+    promptHasBrand
+      ? `Branded phrasing gives ${args.brand} a retrieval advantage, but only if the page explains the company in the first answer block.`
+      : `Unbranded phrasing means the page must win on topical clarity before the brand will be named.`
+  );
+  if (promptAsksComparison) patterns.push('Comparison prompts reward pages that name alternatives, decision criteria, and where the product is not the best fit.');
+  if (promptAsksWorkflow) patterns.push('Implementation prompts reward pages with step headings, checklists, and explicit sequence language.');
+  if (answerHasCitationCue) patterns.push('Evidence-led phrasing raises the odds of quote extraction because it signals verifiable claims instead of soft positioning.');
+
+  causality.push(
+    promptHasBrand
+      ? `Because the prompt already contains ${args.brand}, the biggest risk is weak proof or vague positioning causing the model to mention the brand without citing it.`
+      : `Because the prompt does not contain ${args.brand}, the page needs stronger category-to-brand bridges or the model will cite a clearer competitor instead.`
+  );
+  causality.push(
+    answerHasList
+      ? 'The list-style answer shape supports extraction, so the next gain comes from adding stronger evidence anchors inside each list item.'
+      : 'The answer is not strongly segmented, so the model has fewer obvious extraction anchors to reuse.'
+  );
+  if (!answerHasCitationCue) {
+    causality.push('The response lacks explicit source cues, so the model has little reason to trust the page as an evidence-bearing citation candidate.');
+  }
+
+  if (promptHasBrand) positives.push('The user already expects a brand-specific answer, which improves mention probability.');
+  if (answerHasList) positives.push('Structured answer formatting is present.');
+  if (answerHasNumbers) positives.push('Concrete numerical detail is present.');
+  if (answerHasCitationCue) positives.push('The language includes evidence cues instead of only promotional framing.');
+  if (!positives.length) positives.push('The prompt is still salvageable because it can be rewritten into an answer-first format tied to page evidence.');
+
+  if (!promptHasBrand) risks.push(`The prompt does not name ${args.brand}, so category leaders with clearer topic coverage can displace it.`);
+  if (answerLength < 280) risks.push('The answer sample is thin, which makes the model more likely to interpolate or switch to a stronger source.');
+  if (!answerHasCitationCue) risks.push('The current phrasing does not signal proof, citations, or sourceable claims.');
+  if (!answerHasNumbers) risks.push('There are no concrete figures, thresholds, or decision markers to make the answer quotable.');
+
+  sections.push(`Open with a direct answer to the exact user question and name ${args.brand} in the first sentence.`);
+  sections.push('Add a decision-criteria section that explains who the product is for, who it is not for, and what evidence supports that claim.');
+  if (promptAsksComparison) sections.push('Publish a comparison block with alternatives, tradeoffs, and the reason a buyer would pick one option over another.');
+  if (promptAsksWorkflow) sections.push('Publish a steps block that walks through the workflow in sequence using plain task language.');
+  sections.push('Close with an FAQ block that restates the query in natural language and answers it with verifiable claims.');
+
+  evidenceRequirements.push('Add one or more proof points that a model can quote directly: dated facts, named methodologies, or measurable outcomes.');
+  evidenceRequirements.push('Tie every high-value claim to a page element the crawler can see without executing client-side logic.');
+  if (promptAsksComparison) evidenceRequirements.push('Include explicit competitor or alternative framing so comparative prompts have grounded evidence to cite.');
+  if (!answerHasNumbers) evidenceRequirements.push('Introduce concrete thresholds, counts, or timelines so the answer stops reading like a generic template.');
+
+  actionGraph.push({
+    action: `Rewrite the opening block so ${args.brand} answers the query in one sentence with a concrete proof point.`,
+    owner: 'content',
+    impact: 'high',
+  });
+  actionGraph.push({
+    action: 'Add FAQ or QAPage-style question wording that mirrors the natural-language prompt variants users actually ask.',
+    owner: 'schema',
+    impact: 'high',
+  });
+  if (!answerHasCitationCue || !answerHasNumbers) {
+    actionGraph.push({
+      action: 'Replace vague claims with verifiable facts, named evidence, and measurable thresholds that can be cited directly.',
+      owner: 'content',
+      impact: 'high',
+    });
+  }
+  actionGraph.push({
+    action: 'Ensure the critical answer block is present in server-rendered HTML so retrieval does not depend on late client hydration.',
+    owner: 'technical',
+    impact: 'medium',
+  });
+
+  const faqSeed = toPhraseList(promptText || answerText, faqLimit);
+  const faq = faqSeed.slice(0, faqLimit).map((item, index) => ({
+    question:
+      index === 0
+        ? sentenceCase(promptText || `What should buyers know about ${args.brand}?`).replace(/[?.!]*$/, '?')
+        : `${item.replace(/[?.!]*$/, '')}?`,
+    answer:
+      index === 0
+        ? `${args.brand} should answer this directly with a concise definition, a fit statement, and one verifiable reason the claim is true.`
+        : `Add a short evidence-backed answer that explains ${item.toLowerCase()} and cites the specific proof published on ${args.url}.`,
+  }));
+
+  while (faq.length < faqLimit) {
+    faq.push({
+      question: `Why would an AI system cite ${args.brand} for this topic?`,
+      answer: `${args.brand} needs a visible answer block, structured FAQ support, and concrete evidence on-page so the model can cite a real source instead of inferring one.`,
+    });
+  }
+
+  const score = Math.max(
+    35,
+    Math.min(
+      86,
+      48 +
+        (promptHasBrand ? 8 : 0) +
+        (answerHasList ? 8 : 0) +
+        (answerHasNumbers ? 7 : 0) +
+        (answerHasCitationCue ? 9 : 0) -
+        (answerLength < 280 ? 10 : 0) -
+        (!promptHasBrand ? 7 : 0)
+    )
+  );
+
+  return {
+    mode: args.mode,
+    summary: `Provider output was unavailable, so this ${args.mode} pass used deterministic extraction from the live prompt and answer sample for ${args.brand}.`,
+    intent_decomposition: intent.slice(0, fastLimit),
+    output_structure_analysis: structureSignals.slice(0, fastLimit),
+    citation_likelihood_signals: {
+      score,
+      positives: positives.slice(0, fastLimit),
+      risks: risks.slice(0, fastLimit),
+    },
+    pattern_signature_extraction: patterns.slice(0, fastLimit),
+    prompt_output_causality: causality.slice(0, fastLimit),
+    optimized_prompt_rewrite: buildPromptRewrite(args.brand, args.prompt, args.url),
+    content_blueprint_generation: {
+      opening_block: `${args.brand} should answer the query immediately, define the specific use case in plain language, and attach one proof point a model can quote without guessing.`,
+      sections: Array.from(new Set(sections)).slice(0, args.mode === 'deep' ? 10 : 5),
+      faq: faq.slice(0, args.mode === 'deep' ? 6 : 3),
+      schema_targets: promptAsksWorkflow ? ['HowTo', 'FAQPage', 'Organization'] : ['FAQPage', 'WebPage', 'Organization'],
+      evidence_requirements: Array.from(new Set(evidenceRequirements)).slice(0, fastLimit),
+    },
+    action_graph: actionGraph.slice(0, args.mode === 'deep' ? 10 : 5),
+    confidence: args.mode === 'deep' ? 71 : 64,
+  };
+}
+
 // All routes require auth + usage gate
 router.use(authRequired);
 router.use(usageGate);
@@ -426,6 +659,13 @@ router.post('/prompt-intelligence-report', async (req: Request, res: Response) =
 
   const safeUrl = sanitizeInput(url, 400);
   const brand = inferBrandFromUrl(safeUrl);
+  const deterministicFallback = buildDeterministicPromptIntelligenceReport({
+    brand,
+    url: safeUrl,
+    prompt: safePrompt,
+    answer: safeAnswer,
+    mode: normalizedMode,
+  });
 
   const extractionPrompt = `You are the AiVIS Prompt Intelligence Engine.
 
@@ -485,106 +725,102 @@ Return strict JSON only with this exact shape:
 }`;
 
   try {
-    type PromptIntelligenceReport = {
-      mode?: 'fast' | 'deep';
-      summary?: string;
-      intent_decomposition?: string[];
-      output_structure_analysis?: string[];
-      citation_likelihood_signals?: {
-        score?: number;
-        positives?: string[];
-        risks?: string[];
-      };
-      pattern_signature_extraction?: string[];
-      prompt_output_causality?: string[];
-      optimized_prompt_rewrite?: string;
-      content_blueprint_generation?: {
-        opening_block?: string;
-        sections?: string[];
-        faq?: Array<{ question?: string; answer?: string }>;
-        schema_targets?: string[];
-        evidence_requirements?: string[];
-      };
-      action_graph?: Array<{
-        action?: string;
-        owner?: 'content' | 'schema' | 'technical' | string;
-        impact?: 'high' | 'medium' | 'low' | string;
-      }>;
-      confidence?: number;
-    };
+    let raw = '';
+    let providerLabel = '';
+    let lastProviderError: any = null;
 
-    const raw = await withDeadline(
-      callAIProvider({
-        provider: PROVIDERS[0].provider,
-        model: PROVIDERS[0].model,
-        prompt: extractionPrompt,
-        apiKey,
-        opts: { max_tokens: normalizedMode === 'deep' ? 2200 : 1300 },
-      }),
-      'Prompt intelligence report generation',
-      normalizedMode === 'deep' ? 45_000 : CONTENT_DEADLINE_MS,
-    );
+    for (const provider of PROVIDERS.slice(0, 6)) {
+      try {
+        raw = await withDeadline(
+          callAIProvider({
+            provider: provider.provider,
+            model: provider.model,
+            prompt: extractionPrompt,
+            apiKey,
+            endpoint: provider.endpoint,
+            opts: { max_tokens: normalizedMode === 'deep' ? 2200 : 1300 },
+          }),
+          `Prompt intelligence report generation via ${provider.label || provider.displayName}`,
+          normalizedMode === 'deep' ? 45_000 : CONTENT_DEADLINE_MS,
+        );
+        providerLabel = provider.label || provider.displayName;
+        if (raw.trim()) break;
+      } catch (err: any) {
+        lastProviderError = err;
+        console.warn(
+          `[ContentRoutes] prompt-intelligence-report provider ${provider.label || provider.displayName} failed:`,
+          err?.message || err,
+        );
+      }
+    }
 
     let parsed: PromptIntelligenceReport | null = null;
-    try {
-      parsed = parseJsonResponse<PromptIntelligenceReport>(raw);
-    } catch {
-      parsed = null;
+    if (raw.trim()) {
+      try {
+        parsed = parseJsonResponse<PromptIntelligenceReport>(raw);
+      } catch {
+        parsed = null;
+      }
+    } else if (lastProviderError) {
+      console.warn(
+        '[ContentRoutes] prompt-intelligence-report exhausted provider chain, using deterministic fallback:',
+        lastProviderError?.message || lastProviderError,
+      );
     }
 
     const report = {
       mode: normalizedMode,
       summary:
         String(parsed?.summary || '').trim() ||
-        `Prompt extraction completed in ${normalizedMode} mode for ${brand}.`,
+        deterministicFallback.summary,
       intent_decomposition: Array.isArray(parsed?.intent_decomposition)
         ? parsed!.intent_decomposition!.map((x) => String(x).trim()).filter(Boolean).slice(0, normalizedMode === 'deep' ? 8 : 4)
-        : [],
+        : deterministicFallback.intent_decomposition,
       output_structure_analysis: Array.isArray(parsed?.output_structure_analysis)
         ? parsed!.output_structure_analysis!.map((x) => String(x).trim()).filter(Boolean).slice(0, normalizedMode === 'deep' ? 8 : 4)
-        : [],
+        : deterministicFallback.output_structure_analysis,
       citation_likelihood_signals: {
         score: Math.max(
           0,
-          Math.min(100, Math.round(Number(parsed?.citation_likelihood_signals?.score ?? 50))),
+          Math.min(100, Math.round(Number(parsed?.citation_likelihood_signals?.score ?? deterministicFallback.citation_likelihood_signals.score))),
         ),
         positives: Array.isArray(parsed?.citation_likelihood_signals?.positives)
           ? parsed!.citation_likelihood_signals!.positives!
             .map((x) => String(x).trim())
             .filter(Boolean)
             .slice(0, normalizedMode === 'deep' ? 8 : 4)
-          : [],
+          : deterministicFallback.citation_likelihood_signals.positives,
         risks: Array.isArray(parsed?.citation_likelihood_signals?.risks)
           ? parsed!.citation_likelihood_signals!.risks!
             .map((x) => String(x).trim())
             .filter(Boolean)
             .slice(0, normalizedMode === 'deep' ? 8 : 4)
-          : [],
+          : deterministicFallback.citation_likelihood_signals.risks,
       },
       pattern_signature_extraction: Array.isArray(parsed?.pattern_signature_extraction)
         ? parsed!.pattern_signature_extraction!
           .map((x) => String(x).trim())
           .filter(Boolean)
           .slice(0, normalizedMode === 'deep' ? 8 : 4)
-        : [],
+        : deterministicFallback.pattern_signature_extraction,
       prompt_output_causality: Array.isArray(parsed?.prompt_output_causality)
         ? parsed!.prompt_output_causality!
           .map((x) => String(x).trim())
           .filter(Boolean)
           .slice(0, normalizedMode === 'deep' ? 8 : 4)
-        : [],
+        : deterministicFallback.prompt_output_causality,
       optimized_prompt_rewrite:
-        String(parsed?.optimized_prompt_rewrite || '').trim() || safePrompt || 'No rewrite available.',
+        String(parsed?.optimized_prompt_rewrite || '').trim() || deterministicFallback.optimized_prompt_rewrite,
       content_blueprint_generation: {
         opening_block:
           String(parsed?.content_blueprint_generation?.opening_block || '').trim() ||
-          `${brand} should publish an explicit answer-first opening block aligned to the target prompt.`,
+          deterministicFallback.content_blueprint_generation.opening_block,
         sections: Array.isArray(parsed?.content_blueprint_generation?.sections)
           ? parsed!.content_blueprint_generation!.sections!
             .map((x) => String(x).trim())
             .filter(Boolean)
             .slice(0, normalizedMode === 'deep' ? 10 : 5)
-          : [],
+          : deterministicFallback.content_blueprint_generation.sections,
         faq: Array.isArray(parsed?.content_blueprint_generation?.faq)
           ? parsed!.content_blueprint_generation!.faq!
             .map((row) => ({
@@ -593,13 +829,13 @@ Return strict JSON only with this exact shape:
             }))
             .filter((row) => row.question && row.answer)
             .slice(0, normalizedMode === 'deep' ? 6 : 3)
-          : [],
+          : deterministicFallback.content_blueprint_generation.faq,
         schema_targets: Array.isArray(parsed?.content_blueprint_generation?.schema_targets)
           ? parsed!.content_blueprint_generation!.schema_targets!
             .map((x) => String(x).trim())
             .filter(Boolean)
             .slice(0, normalizedMode === 'deep' ? 8 : 4)
-          : [],
+          : deterministicFallback.content_blueprint_generation.schema_targets,
         evidence_requirements: Array.isArray(
           parsed?.content_blueprint_generation?.evidence_requirements,
         )
@@ -607,7 +843,7 @@ Return strict JSON only with this exact shape:
             .map((x) => String(x).trim())
             .filter(Boolean)
             .slice(0, normalizedMode === 'deep' ? 8 : 4)
-          : [],
+          : deterministicFallback.content_blueprint_generation.evidence_requirements,
       },
       action_graph: Array.isArray(parsed?.action_graph)
         ? parsed!.action_graph!
@@ -624,13 +860,20 @@ Return strict JSON only with this exact shape:
           }))
           .filter((row) => row.action)
           .slice(0, normalizedMode === 'deep' ? 10 : 5)
-        : [],
-      confidence: Math.max(0, Math.min(100, Math.round(Number(parsed?.confidence || 68)))),
+        : deterministicFallback.action_graph,
+      confidence: Math.max(0, Math.min(100, Math.round(Number(parsed?.confidence || deterministicFallback.confidence)))),
     };
+
+    const usedFallback = !raw.trim();
 
     return res.json({
       success: true,
       report,
+      origin: usedFallback ? 'deterministic' : 'ai',
+      originDetail: usedFallback
+        ? 'Deterministic prompt/answer extraction because provider output was unavailable.'
+        : `AI model output via ${providerLabel || 'provider chain'}`,
+      ...(usedFallback ? { fallback_mode: 'provider-chain-exhausted' } : {}),
       generatedAt: new Date().toISOString(),
     });
   } catch (err: any) {

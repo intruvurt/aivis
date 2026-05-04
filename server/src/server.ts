@@ -19580,11 +19580,17 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
       const targetUrl = normalized.url;
       const user = await getUserById(userId);
-      if (!user) return null;
+      if (!user) {
+        console.error(`[rescan-internal] user not found userId=${userId} url=${url}`);
+        return null;
+      }
 
       const tier = (user.tier || "observer") as CanonicalTier;
       const sd = await scrapeWebsite(targetUrl, { tier });
-      if (!sd) return null;
+      if (!sd) {
+        console.error(`[rescan-internal] scrape returned null url=${targetUrl}`);
+        return null;
+      }
       const providers =
         tier === "signal" || tier === "scorefix"
           ? PROVIDERS.slice(0, 3)
@@ -19594,7 +19600,10 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
       const apiKey =
         process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || "";
-      if (!apiKey) return null;
+      if (!apiKey) {
+        console.error(`[rescan-internal] OPENROUTER_API_KEY not set, skipping rescan url=${targetUrl}`);
+        return null;
+      }
 
       // Minimal single-model analysis for scheduled rescans
       const provider = providers[0];
@@ -19608,9 +19617,15 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         opts: { max_tokens: 5000, timeoutMs: 30_000 },
       });
 
-      if (!aiResult) return null;
+      if (!aiResult) {
+        console.error(`[rescan-internal] AI provider returned null provider=${provider.provider} model=${provider.model} url=${targetUrl}`);
+        return null;
+      }
       const parsed = safeJsonParse<any>(aiResult);
-      if (!parsed.ok) return null;
+      if (!parsed.ok) {
+        console.error(`[rescan-internal] AI response JSON parse failed url=${targetUrl} raw=${String(aiResult).slice(0, 200)}`);
+        return null;
+      }
 
       const data = parsed.value;
       const score =

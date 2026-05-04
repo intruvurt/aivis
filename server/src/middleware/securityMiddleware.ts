@@ -202,7 +202,7 @@ function requestWantsAIDensityHtml(req?: Request): boolean {
 }
 
 function sanitizeHtmlForAIDensity(html: string): string {
-  const $ = cheerio.load(html, { decodeEntities: false });
+  const $ = cheerio.load(html);
 
   $("script").each((_, el) => {
     const type = String($(el).attr("type") || "").toLowerCase();

@@ -145,23 +145,18 @@ export const ALIGNMENT_PRIMARY: AiProvider = {
 };
 
 // ── Free model providers (Observer tier - $0.00 per scan) ──
-// Ordered by JSON-output reliability. Large instruct models first.
-// These must be widely-available OpenRouter :free models - avoid niche/unstable ones.
-// Verified against OpenRouter /models?q=:free on 2026-04-09.
+// Ordered by guardrail compatibility first, then JSON-output reliability.
+// Google/Gemma :free models are placed last — they 404 on accounts with strict
+// OpenRouter data-policy settings (https://openrouter.ai/settings/privacy).
+// Non-Google providers (NVIDIA, MiniMax, OpenAI-OSS) are tried first.
+// Verified against OpenRouter /models?q=:free on 2026-05-04.
 export const FREE_PROVIDERS: AiProvider[] = [
   {
     provider: 'openrouter',
-    model: 'google/gemma-4-31b-it:free',
+    model: 'openai/gpt-oss-120b:free',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Gemma 4 31B (Free)',
-    label: 'Gemma 4 31B',
-  },
-  {
-    provider: 'openrouter',
-    model: 'google/gemma-4-26b-a4b-it:free',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Gemma 4 26B MoE (Free)',
-    label: 'Gemma 4 26B MoE',
+    displayName: 'GPT-OSS 120B (Free)',
+    label: 'GPT-OSS 120B',
   },
   {
     provider: 'openrouter',
@@ -184,12 +179,20 @@ export const FREE_PROVIDERS: AiProvider[] = [
     displayName: 'Nemotron 3 Nano 30B (Free)',
     label: 'Nemotron 3 Nano 30B',
   },
+  // Google Gemma :free models — placed last; require lenient data-policy settings
   {
     provider: 'openrouter',
-    model: 'openai/gpt-oss-120b:free',
+    model: 'google/gemma-4-31b-it:free',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'GPT-OSS 120B (Free)',
-    label: 'GPT-OSS 120B',
+    displayName: 'Gemma 4 31B (Free)',
+    label: 'Gemma 4 31B',
+  },
+  {
+    provider: 'openrouter',
+    model: 'google/gemma-4-26b-a4b-it:free',
+    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    displayName: 'Gemma 4 26B MoE (Free)',
+    label: 'Gemma 4 26B MoE',
   },
 ];
 

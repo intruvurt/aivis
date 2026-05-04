@@ -178,7 +178,9 @@ export async function consumePackCredits(
           reason: normalizedReason,
           ...(metadata || {}),
         },
-      }).catch(() => { });
+      }).catch((err: unknown) => {
+        console.warn('[scanPackCredits] credit_spent notification failed (non-fatal):', (err as any)?.message || err);
+      });
 
       return { consumed: true, remaining };
     })
@@ -298,7 +300,9 @@ export async function grantPackCreditsFromCheckoutSession(args: {
         stripeSessionId: args.stripeSessionId,
         bonusPercent,
       },
-    }).catch(() => { });
+    }).catch((err: unknown) => {
+      console.warn('[scanPackCredits] credits_granted notification failed (non-fatal):', (err as any)?.message || err);
+    });
 
     return {
       granted: true,

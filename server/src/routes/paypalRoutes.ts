@@ -106,7 +106,9 @@ router.get('/capture', authRequired, async (req: Request, res: Response) => {
           title: 'Payment received',
           message: `Your PayPal payment for ${result.tier} has been processed successfully.`,
         });
-      } catch {}
+      } catch (notifErr: unknown) {
+        console.warn('[PayPal] Payment notification failed (non-fatal):', (notifErr as any)?.message || notifErr);
+      }
     }
 
     return res.json({
@@ -139,7 +141,9 @@ router.get('/activate', authRequired, async (req: Request, res: Response) => {
           title: 'Subscription activated',
           message: `Your ${result.tier} subscription via PayPal is now active.`,
         });
-      } catch {}
+      } catch (notifErr: unknown) {
+        console.warn('[PayPal] Subscription notification failed (non-fatal):', (notifErr as any)?.message || notifErr);
+      }
     }
 
     return res.json({

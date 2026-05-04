@@ -170,7 +170,9 @@ export function tieredRateLimit(route: RouteKey = 'api_default') {
 
     if (!result.allowed) {
       res.setHeader('Retry-After', Math.ceil(result.retryAfterMs / 1000));
-      logRateLimitEvent(userId, req.ip ?? null, route, tier, true).catch(() => { });
+      logRateLimitEvent(userId, req.ip ?? null, route, tier, true).catch((err: unknown) => {
+        console.warn('[tieredRateLimiter] logRateLimitEvent failed (non-fatal):', (err as any)?.message || err);
+      });
       res.status(429).json({
         error: 'Rate limit reached. Please retry shortly.',
         code: 'RATE_LIMIT_EXCEEDED',

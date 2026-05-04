@@ -610,7 +610,11 @@ export function startAuditWorkerLoop() {
     while (active < concurrency) {
       active += 1;
       runSingleJob()
-        .catch(() => { })
+        .catch((err: unknown) => {
+          // runSingleJob has its own try/catch; this catches only unexpected throws
+          // that escaped the inner handler (e.g. pool exhaustion during failAuditJob).
+          console.error('[AuditWorker] Unexpected job loop error:', (err as any)?.message || err);
+        })
         .finally(() => {
           active = Math.max(0, active - 1);
         });

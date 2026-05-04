@@ -70,7 +70,7 @@ export class AnalysisCacheService {
           if (isStale) {
             await redis.del(identity.redisKey);
           } else {
-          console.log(`[Cache] Redis hit: ${identity.canonicalKey}`);
+            console.log(`[Cache] Redis hit: ${identity.canonicalKey}`);
             return parsed;
           }
         }

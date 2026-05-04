@@ -173,7 +173,9 @@ export async function persistAuditRecord(args: {
 
   // --- Step 3: Check milestones in background (non-critical) ---
   try {
-    checkAuditMilestones(args.userId).catch(() => {});
+    checkAuditMilestones(args.userId).catch((err: unknown) => {
+      console.warn('[persistAudit] checkAuditMilestones non-critical error:', (err as any)?.message || err);
+    });
 
     // Score improvement check: compare to prior audit for same URL
     const priorScoreRes = await pool.query(
@@ -184,13 +186,18 @@ export async function persistAuditRecord(args: {
     );
     if (priorScoreRes.rows.length > 0) {
       const prevScore = Number(priorScoreRes.rows[0].visibility_score || 0);
-      checkScoreImprovementMilestone(args.userId, prevScore, args.visibilityScore).catch(() => {});
+      checkScoreImprovementMilestone(args.userId, prevScore, args.visibilityScore).catch((err: unknown) => {
+        console.warn('[persistAudit] checkScoreImprovementMilestone non-critical error:', (err as any)?.message || err);
+      });
     }
 
     // Track benchmark score improvements (public proof data)
-    trackScoreImprovement(args.userId, args.url, auditId, args.visibilityScore).catch(() => {});
-  } catch {
-    // Milestones are non-critical
+    trackScoreImprovement(args.userId, args.url, auditId, args.visibilityScore).catch((err: unknown) => {
+      console.warn('[persistAudit] trackScoreImprovement non-critical error:', (err as any)?.message || err);
+    });
+  } catch (err: unknown) {
+    // Milestones are non-critical; log but do not rethrow
+    console.warn('[persistAudit] Milestone block unexpected error:', (err as any)?.message || err);
   }
 
   if (args.workspaceId) {

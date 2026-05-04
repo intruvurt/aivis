@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "engines": {
-    "node": ">=22.22.2"
+    "node": ">=20 <24"
   },
   "scripts": {
     "dev": "vite",
@@ -71,7 +71,6 @@
     "@vitejs/plugin-react": "^4.7.0",
     "@vitest/ui": "^4.0.18",
     "autoprefixer": "^10.4.27",
-    "cypress": "^15.14.1",
     "eslint": "^9.9.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react": "^7.37.5",
@@ -85,6 +84,9 @@
     "vite": "^7.3.2",
     "vite-plugin-compression": "^0.5.1",
     "vitest": "^4.0.18"
+  },
+  "optionalDependencies": {
+    "cypress": "^15.14.1"
   },
   "overrides": {
     "undici": "^7.3.0",

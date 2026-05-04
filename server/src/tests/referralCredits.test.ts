@@ -48,11 +48,13 @@ describe('settleReferralCreditsIfEligible', () => {
   it('grants base reward once referred user reaches 5 audits', async () => {
     setupEligibilityQueries({ tier: 'observer', audits: 5 });
     queryMock
-      .mockResolvedValueOnce({ rows: [{ id: 'attr_1' }] })
-      .mockResolvedValueOnce({ rows: [] })
-      .mockResolvedValueOnce({ rows: [] })
-      .mockResolvedValueOnce({ rows: [{ id: 'attr_1' }] })
-      .mockResolvedValueOnce({ rows: [] });
+      .mockResolvedValueOnce({ rows: [{ id: 'attr_1' }] })  // UPDATE granting
+      .mockResolvedValueOnce({ rows: [] })                    // INSERT scan_pack_credits referrer
+      .mockResolvedValueOnce({ rows: [] })                    // INSERT credit_ledger referrer (appendCreditLedgerEvent)
+      .mockResolvedValueOnce({ rows: [] })                    // INSERT scan_pack_credits referred
+      .mockResolvedValueOnce({ rows: [] })                    // INSERT credit_ledger referred (appendCreditLedgerEvent)
+      .mockResolvedValueOnce({ rows: [{ id: 'attr_1' }] })  // UPDATE status = 'granted' RETURNING id
+      .mockResolvedValueOnce({ rowCount: 2 });                // INSERT referral_credit_ledger
 
     const result = await settleReferralCreditsIfEligible('referred_1');
 
@@ -72,11 +74,13 @@ describe('settleReferralCreditsIfEligible', () => {
   it('grants triple reward when referred user is paid even below 5 audits', async () => {
     setupEligibilityQueries({ tier: 'signal', audits: 2 });
     queryMock
-      .mockResolvedValueOnce({ rows: [{ id: 'attr_1' }] })
-      .mockResolvedValueOnce({ rows: [] })
-      .mockResolvedValueOnce({ rows: [] })
-      .mockResolvedValueOnce({ rows: [{ id: 'attr_1' }] })
-      .mockResolvedValueOnce({ rows: [] });
+      .mockResolvedValueOnce({ rows: [{ id: 'attr_1' }] })  // UPDATE granting
+      .mockResolvedValueOnce({ rows: [] })                    // INSERT scan_pack_credits referrer
+      .mockResolvedValueOnce({ rows: [] })                    // INSERT credit_ledger referrer (appendCreditLedgerEvent)
+      .mockResolvedValueOnce({ rows: [] })                    // INSERT scan_pack_credits referred
+      .mockResolvedValueOnce({ rows: [] })                    // INSERT credit_ledger referred (appendCreditLedgerEvent)
+      .mockResolvedValueOnce({ rows: [{ id: 'attr_1' }] })  // UPDATE status = 'granted' RETURNING id
+      .mockResolvedValueOnce({ rowCount: 2 });                // INSERT referral_credit_ledger
 
     const result = await settleReferralCreditsIfEligible('referred_1');
 

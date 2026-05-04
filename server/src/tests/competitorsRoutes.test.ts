@@ -39,6 +39,33 @@ vi.mock('../services/milestoneService.js', () => ({
   checkCompetitorMilestones: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock('../middleware/workspaceRequired.js', () => ({
+  workspaceRequired: (req: any, _res: any, next: any) => {
+    req.workspace = { id: 'ws_test_1', name: 'Test Workspace', role: 'owner', isDefault: true };
+    req.organization = { id: 'org_test_1', name: 'Test Org' };
+    next();
+  },
+}));
+
+vi.mock('../services/tenantService.js', () => ({
+  ensureDefaultWorkspaceForUser: vi.fn().mockResolvedValue({
+    workspaceId: 'ws_test_1',
+    workspaceName: 'Test Workspace',
+    organizationId: 'org_test_1',
+    organizationName: 'Test Org',
+    membershipRole: 'owner',
+    isDefaultWorkspace: true,
+  }),
+  resolveWorkspaceForUser: vi.fn().mockResolvedValue({
+    workspaceId: 'ws_test_1',
+    workspaceName: 'Test Workspace',
+    organizationId: 'org_test_1',
+    organizationName: 'Test Org',
+    membershipRole: 'owner',
+    isDefaultWorkspace: true,
+  }),
+}));
+
 /* ── Import routes AFTER mocks ────────────────────────────────────────────── */
 
 import competitorRoutes from '../routes/competitors.js';

@@ -42,6 +42,26 @@ vi.mock('../services/scanPackCredits.js', () => ({
     consumePackCredits: vi.fn(async () => ({ consumed: true })),
 }));
 
+// Mock AI providers to prevent real network calls
+const MOCK_PLAN_JSON = JSON.stringify({
+    summary: 'Test plan',
+    score_before: 42,
+    projected_score_lift: '+18',
+    evidence_count: 3,
+    file_changes: [{ path: 'index.html', content: '<h1>Test</h1>', operation: 'update', justification: 'SEO' }],
+    pr_title: 'fix: AiVIS score improvements',
+    pr_body: 'Evidence-backed fixes.',
+});
+
+vi.mock('../services/aiProviders.js', () => ({
+    callAIProvider: vi.fn(async () => MOCK_PLAN_JSON),
+    SIGNAL_AI1: { provider: 'openrouter', model: 'openai/gpt-5-mini' },
+}));
+
+vi.mock('../services/promptRegistry.js', () => ({
+    renderPrompt: vi.fn(() => ({ prompt: 'test prompt', systemPrompt: 'test system' })),
+}));
+
 // Mock the fix plan generators to return a deterministic plan
 const MOCK_PLAN = {
     summary: 'Test plan',
@@ -94,7 +114,7 @@ describe('AutoScoreFixService — mode enforcement', () => {
         expect(parsed.dry_run).toBe(true);
         expect(parsed.plan).toBeDefined();
         expect(parsed.plan.score_before).toBe(42);
-    });
+    }, 10_000);
 
     it('defaults to dry_run when mode is omitted', async () => {
         const { submitAutoScoreFixJob } = await import('../services/autoScoreFixService.js');

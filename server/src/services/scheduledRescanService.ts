@@ -10,6 +10,7 @@ import { buildScoreChangeReason, detectSubstantialChange } from './changeDetecti
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { createUserNotification } from './notificationService.js';
 import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
+import { computeFrontierPriority, getFrontierQueue } from '../infra/queues/frontierQueue.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -61,6 +62,156 @@ const FREQUENCY_MS: Record<string, number> = {
   biweekly: 14 * 24 * 60 * 60 * 1000,
   monthly: 30 * 24 * 60 * 60 * 1000,
 };
+
+const DEFAULT_DISCOVERY_SEED_DOMAINS = [
+  'aivis.biz',
+  'babypenguin.ai',
+  'perplexity.ai',
+  'openai.com',
+];
+
+function parseDiscoverySeedDomains(): string[] {
+  const raw = String(process.env.COMPETITOR_DISCOVERY_SEED_DOMAINS || '').trim();
+  if (!raw) return DEFAULT_DISCOVERY_SEED_DOMAINS;
+
+  const parsed = raw
+    .split(',')
+    .map((d) => d.trim().toLowerCase())
+    .filter(Boolean)
+    .slice(0, 50);
+
+  return parsed.length > 0 ? parsed : DEFAULT_DISCOVERY_SEED_DOMAINS;
+}
+
+function toCanonicalDomain(value: string): string {
+  const candidate = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  return new URL(candidate).hostname.replace(/^www\./i, '').toLowerCase();
+}
+
+async function enqueueFrontierCandidate(url: string, source: 'seed' | 'competitor', topic?: string): Promise<void> {
+  const frontier = getFrontierQueue();
+  const priority = computeFrontierPriority({
+    source,
+    intent: source === 'competitor' ? 0.82 : 0.65,
+    freshness: 0.7,
+    authority: source === 'competitor' ? 0.78 : 0.68,
+    depth: source === 'competitor' ? 0.2 : 0.35,
+  });
+
+  await frontier.enqueue({
+    url,
+    source,
+    priority,
+    topic: topic || null,
+    confidence: source === 'competitor' ? 0.85 : 0.7,
+    metadata: {
+      producer: 'scheduledRescanService',
+      source,
+    },
+  });
+}
+
+async function fetchDueCompetitorCandidates(pool: ReturnType<typeof getPool>): Promise<any[]> {
+  const { rows } = await pool.query(
+    `SELECT ct.*, u.tier
+     FROM competitor_tracking ct
+     JOIN users u ON u.id = ct.user_id
+     WHERE ct.monitoring_enabled = TRUE
+       AND ct.workspace_id IS NOT NULL
+       AND (ct.next_monitor_at IS NULL OR ct.next_monitor_at <= NOW())
+     ORDER BY COALESCE(ct.next_monitor_at, ct.created_at) ASC
+     LIMIT 10`
+  );
+  return rows;
+}
+
+async function bootstrapCompetitorSeeds(pool: ReturnType<typeof getPool>): Promise<number> {
+  let inserted = 0;
+  const seedDomains = parseDiscoverySeedDomains();
+
+  const { rows: users } = await pool.query(`
+    SELECT DISTINCT
+      u.id AS user_id,
+      u.tier,
+      u.website,
+      w.id AS workspace_id
+    FROM users u
+    LEFT JOIN workspaces w ON w.created_by_user_id = u.id AND w.is_default = TRUE
+    WHERE u.website IS NOT NULL
+      AND u.website != ''
+      AND u.tier IN ('alignment','signal','agency','scorefix')
+      AND w.id IS NOT NULL
+    LIMIT 50
+  `);
+
+  for (const user of users) {
+    try {
+      const tier = uiTierFromCanonical((user.tier || 'observer') as CanonicalTier | LegacyTier);
+      const maxCompetitors = Number(TIER_LIMITS[tier]?.competitors ?? 0);
+      if (maxCompetitors <= 0) continue;
+
+      const userDomain = toCanonicalDomain(String(user.website || ''));
+      if (!userDomain) continue;
+
+      const { rows: countRows } = await pool.query(
+        `SELECT COUNT(*) AS cnt FROM competitor_tracking WHERE user_id = $1`,
+        [user.user_id],
+      );
+      const currentCount = parseInt(countRows[0]?.cnt || '0', 10);
+      let slotsAvailable = maxCompetitors - currentCount;
+      if (slotsAvailable <= 0) continue;
+
+      const { rows: trackedRows } = await pool.query(
+        `SELECT canonical_domain, competitor_url FROM competitor_tracking WHERE user_id = $1`,
+        [user.user_id],
+      );
+      const trackedDomains = new Set<string>();
+      for (const t of trackedRows) {
+        if (typeof t.canonical_domain === 'string' && t.canonical_domain.trim()) {
+          trackedDomains.add(String(t.canonical_domain).toLowerCase());
+          continue;
+        }
+        try {
+          trackedDomains.add(toCanonicalDomain(String(t.competitor_url || '')));
+        } catch {
+          // skip malformed existing row
+        }
+      }
+      trackedDomains.add(userDomain);
+
+      for (const seedDomain of seedDomains) {
+        if (slotsAvailable <= 0) break;
+        const canonical = toCanonicalDomain(seedDomain);
+        if (!canonical || trackedDomains.has(canonical)) continue;
+
+        const competitorUrl = `https://${canonical}`;
+        const nickname = canonical.split('.')[0] || canonical;
+
+        const result = await pool.query(
+          `INSERT INTO competitor_tracking
+             (user_id, competitor_url, nickname, monitoring_enabled, next_monitor_at,
+              canonical_domain, auto_discovered, workspace_id)
+           VALUES ($1, $2, $3, TRUE, NOW(), $4, TRUE, $5)
+           ON CONFLICT (user_id, competitor_url) DO NOTHING`,
+          [user.user_id, competitorUrl, nickname, canonical, user.workspace_id],
+        );
+
+        if ((result.rowCount ?? 0) > 0) {
+          trackedDomains.add(canonical);
+          slotsAvailable--;
+          inserted++;
+          await enqueueFrontierCandidate(competitorUrl, 'seed', 'competitor-bootstrap').catch(() => {
+            // frontier queue is best-effort and must not block bootstrap
+          });
+        }
+      }
+    } catch {
+      // non-fatal per-user bootstrap
+    }
+  }
+
+  return inserted;
+}
 
 // ── CRUD operations ──────────────────────────────────────────────────────────
 
@@ -376,16 +527,24 @@ export async function processDueCompetitorAutopilot(
   let processed = 0;
 
   try {
-    const { rows: dueRows } = await pool.query(
-      `SELECT ct.*, u.tier
-       FROM competitor_tracking ct
-       JOIN users u ON u.id = ct.user_id
-       WHERE ct.monitoring_enabled = TRUE
-         AND ct.workspace_id IS NOT NULL
-         AND ct.next_monitor_at <= NOW()
-       ORDER BY ct.next_monitor_at ASC
-       LIMIT 10`
-    );
+    let dueRows = await fetchDueCompetitorCandidates(pool);
+
+    if (dueRows.length === 0) {
+      const discovered = await processCompetitorAutoDiscovery();
+      if (discovered > 0) {
+        console.log(`[competitor-autopilot] Bootstrap via auto-discovery added=${discovered}`);
+      }
+
+      dueRows = await fetchDueCompetitorCandidates(pool);
+      if (dueRows.length === 0) {
+        const seeded = await bootstrapCompetitorSeeds(pool);
+        if (seeded > 0) {
+          console.log(`[competitor-autopilot] Bootstrap via seed domains added=${seeded}`);
+        }
+        dueRows = await fetchDueCompetitorCandidates(pool);
+      }
+    }
+
     console.log(`[competitor-autopilot] Cycle candidates=${dueRows.length}`);
 
     for (const row of dueRows) {
@@ -637,6 +796,9 @@ export async function processCompetitorAutoDiscovery(): Promise<number> {
             inserted++;
             addedForUser++;
             toAdd--;
+            await enqueueFrontierCandidate(String(c.url || ''), 'competitor', 'competitor-auto-discovery').catch(() => {
+              // frontier queue is best-effort and must not block auto-discovery
+            });
           } catch { /* skip duplicates */ }
         }
 

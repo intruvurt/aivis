@@ -960,6 +960,11 @@ export default function PromptIntelligencePage() {
                     <div className="mt-2 space-y-1">
                       {answerPack.quick_summary.bullets.map((bullet, idx) => (
                         <p key={`summary-${idx}`} className="text-sm text-white/85">• {bullet}</p>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border ui-accent-border-soft ui-accent-bg-subtle p-3">
                     <p className="text-xs uppercase tracking-wider ui-accent-text">Title</p>
                     <p className="mt-1 text-sm text-white font-semibold">{answerPack.title}</p>
                   </div>

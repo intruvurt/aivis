@@ -25,6 +25,7 @@ import { useAnalysisStore } from '../stores/analysisStore';
 import { usePageMeta } from '../hooks/usePageMeta';
 import UpgradeWall from '../components/UpgradeWall';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
+import PromptIntelCompactMonitor from '../components/PromptIntelCompactMonitor';
 import PageQASection from '../components/PageQASection';
 import { normalizePublicUrlInput } from '../utils/targetKey';
 import apiFetch from '../utils/api';
@@ -621,6 +622,8 @@ export default function PromptIntelligencePage() {
                 })}
               </div>
             </section>
+
+            <PromptIntelCompactMonitor url={normalizePublicUrlInput(urlInput)} />
 
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">

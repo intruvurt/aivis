@@ -56,164 +56,115 @@
       }
     </script>
 
-    <!-- Enhanced Error Monitor Script with Response Body -->
+    <!-- Debug-only network monitor. Disabled by default in normal runtime. -->
     <script>
-      // Send message to parent
-      function sendToParent(type, message, details) {
-        if (window.parent && window.parent !== window) {
-          var data = {
-            type: type,
-            message: message,
-            timestamp: new Date().toISOString(),
-            details: details,
-          };
-          window.parent.postMessage(data, '*');
+      (function () {
+        function monitorEnabled() {
+          try {
+            var params = new URLSearchParams(window.location.search || '');
+            var forcedByQuery = params.get('aivis_debug_monitor') === '1';
+            var forcedByFlag = window.__AIVIS_DEBUG_MONITOR__ === true;
+            var localHost =
+              window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            return forcedByQuery || forcedByFlag || localHost;
+          } catch (_err) {
+            return false;
+          }
         }
-      }
 
-      // Override console methods
-      var originalConsole = {
-        log: console.log,
-        error: console.error,
-      };
+        if (!monitorEnabled()) return;
 
-      console.log = function () {
-        originalConsole.log.apply(console, arguments);
-        var message = Array.prototype.slice.call(arguments).join(' ');
-        sendToParent('console.log', message);
-      };
+        function sendToParent(type, message, details) {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              {
+                type: type,
+                message: message,
+                timestamp: new Date().toISOString(),
+                details: details,
+              },
+              '*'
+            );
+          }
+        }
 
-      console.error = function () {
-        originalConsole.error.apply(console, arguments);
-        var message = Array.prototype.slice.call(arguments).join(' ');
-        sendToParent('console.error', message);
-      };
+        function setupNetworkMonitoring() {
+          if (window.__networkMonitorInitialized) return;
+          window.__networkMonitorInitialized = true;
 
-      // Monitor ALL network requests with response body
-      function setupNetworkMonitoring() {
-        if (window.__networkMonitorInitialized) return;
-        window.__networkMonitorInitialized = true;
+          // Intercept XMLHttpRequest
+          var originalXHROpen = XMLHttpRequest.prototype.open;
+          var originalXHRSend = XMLHttpRequest.prototype.send;
 
-        console.log('Setting up network monitoring with response body...');
+          XMLHttpRequest.prototype.open = function (method, url) {
+            this._monitorMethod = method;
+            this._monitorUrl = url;
+            return originalXHROpen.apply(this, arguments);
+          };
 
-        // 1. Intercept XMLHttpRequest (covers most HTTP requests)
-        var originalXHROpen = XMLHttpRequest.prototype.open;
-        var originalXHRSend = XMLHttpRequest.prototype.send;
+          XMLHttpRequest.prototype.send = function () {
+            var xhr = this;
 
-        XMLHttpRequest.prototype.open = function (method, url) {
-          this._monitorMethod = method;
-          this._monitorUrl = url;
-          return originalXHROpen.apply(this, arguments);
-        };
-
-        XMLHttpRequest.prototype.send = function () {
-          var xhr = this;
-
-          xhr.addEventListener('load', function () {
-            if (xhr.status >= 400) {
-              var responseText = '';
-              try {
-                responseText = xhr.responseText;
-                // Try to parse as JSON for better formatting
-                var responseData = JSON.parse(responseText);
-                responseText = JSON.stringify(responseData, null, 2);
-              } catch (e) {
-                // If not JSON, use as-is
-                responseText = xhr.responseText;
+            xhr.addEventListener('load', function () {
+              if (xhr.status >= 400) {
+                sendToParent(
+                  'network.error',
+                  'HTTP ' + xhr.status + ': ' + xhr.statusText + ' - ' + xhr._monitorUrl,
+                  {
+                    url: xhr._monitorUrl,
+                    method: xhr._monitorMethod,
+                    status: xhr.status,
+                    statusText: xhr.statusText,
+                    responseHeaders: xhr.getAllResponseHeaders(),
+                  }
+                );
               }
+            });
 
-              var message = 'HTTP ' + xhr.status + ': ' + xhr.statusText + ' - ' + xhr._monitorUrl;
-              var details = {
+            xhr.addEventListener('error', function () {
+              sendToParent('network.error', 'Network Error: ' + xhr._monitorUrl, {
                 url: xhr._monitorUrl,
                 method: xhr._monitorMethod,
-                status: xhr.status,
-                statusText: xhr.statusText,
-                responseBody: responseText,
-                responseHeaders: xhr.getAllResponseHeaders(),
-              };
-
-              sendToParent('network.error', message, details);
-            }
-          });
-
-          xhr.addEventListener('error', function () {
-            var message = 'Network Error: ' + xhr._monitorUrl;
-            var details = {
-              url: xhr._monitorUrl,
-              method: xhr._monitorMethod,
-              error: 'Network request failed',
-            };
-            sendToParent('network.error', message, details);
-          });
-
-          return originalXHRSend.apply(this, arguments);
-        };
-
-        // 2. Intercept fetch API with response body
-        var originalFetch = window.fetch;
-        window.fetch = function (url, options) {
-          var method = (options && options.method) || 'GET';
-
-          return originalFetch(url, options)
-            .then(function (response) {
-              if (!response.ok) {
-                // Clone response to read body
-                var responseClone = response.clone();
-                return responseClone.text().then(function (responseText) {
-                  var parsedResponse = '';
-                  try {
-                    var responseData = JSON.parse(responseText);
-                    parsedResponse = JSON.stringify(responseData, null, 2);
-                  } catch (e) {
-                    parsedResponse = responseText;
-                  }
-
-                  var message =
-                    'HTTP ' + response.status + ': ' + response.statusText + ' - ' + url;
-                  var details = {
-                    url: url,
-                    method: method,
-                    status: response.status,
-                    statusText: response.statusText,
-                    responseBody: parsedResponse,
-                    responseHeaders: Object.fromEntries(response.headers.entries()),
-                  };
-
-                  // Log to console as well for immediate devtool visibility
-                  try {
-                    console.error('Network Error Detected:', message, details);
-                  } catch (e) {}
-                  sendToParent('network.error', message, details);
-                  return response;
-                });
-              }
-              return response;
-            })
-            .catch(function (error) {
-              var message = 'Fetch Error: ' + error.message + ' - ' + url;
-              var details = {
-                url: url,
-                method: method,
-                error: error.message,
-              };
-              sendToParent('network.error3', message, details);
-              throw error;
+                error: 'Network request failed',
+              });
             });
-        };
 
-        console.log('Network monitoring with response body setup complete');
-      }
+            return originalXHRSend.apply(this, arguments);
+          };
 
-      // Setup network monitoring immediately
-      setupNetworkMonitoring();
+          // Intercept fetch API
+          var originalFetch = window.fetch;
+          window.fetch = function (url, options) {
+            var method = (options && options.method) || 'GET';
+            return originalFetch(url, options)
+              .then(function (response) {
+                if (!response.ok) {
+                  sendToParent(
+                    'network.error',
+                    'HTTP ' + response.status + ': ' + response.statusText + ' - ' + url,
+                    {
+                      url: String(url),
+                      method: method,
+                      status: response.status,
+                      statusText: response.statusText,
+                    }
+                  );
+                }
+                return response;
+              })
+              .catch(function (error) {
+                sendToParent('network.error', 'Fetch Error: ' + error.message + ' - ' + url, {
+                  url: String(url),
+                  method: method,
+                  error: error.message,
+                });
+                throw error;
+              });
+          };
+        }
 
-      // Also setup when DOM is ready
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', setupNetworkMonitoring);
-      }
-
-      // And when window loads
-      window.addEventListener('load', setupNetworkMonitoring);
+        setupNetworkMonitoring();
+      })();
     </script>
 
     <script>

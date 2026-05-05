@@ -1,9 +1,9 @@
 {
   "compilerOptions": {
-    "target": "ES2024",
+    "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ES2024"],
+    "lib": ["ES2022"],
     "types": ["node"],
     "strict": true,
     "noImplicitAny": true,
@@ -12,14 +12,13 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
     "jsx": "preserve",
-    "baseUrl": ".",
     "paths": {
       "@shared/*": ["../shared/*"]
     },
     "outDir": "dist",
     "rootDir": ".."
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "../shared/**/*.ts"],
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "workers/**/*.ts", "../shared/**/*.ts"],
   "exclude": [
     "node_modules",
     "dist",

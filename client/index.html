@@ -7,7 +7,7 @@
       (function () {
         try {
           var path = window.location.pathname || '';
-          var gaEnabled = '%VITE_GA_ENABLED%' !== 'false';
+          var gaEnabled = window.__AIVIS_GA_ENABLED__ !== false;
           var isAppRoute =
             path === '/auth' ||
             path.startsWith('/auth/') ||
@@ -44,7 +44,7 @@
       (function () {
         try {
           var path = window.location.pathname || '';
-          var clarityEnabled = '%VITE_CLARITY_ENABLED%' !== 'false';
+          var clarityEnabled = window.__AIVIS_CLARITY_ENABLED__ !== false;
           var isAppRoute =
             path === '/auth' ||
             path.startsWith('/auth/') ||

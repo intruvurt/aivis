@@ -102,7 +102,7 @@ async function enqueueFrontierCandidate(url: string, source: 'seed' | 'competito
     url,
     source,
     priority,
-    topic: topic || null,
+    topic: topic || undefined,
     confidence: source === 'competitor' ? 0.85 : 0.7,
     metadata: {
       producer: 'scheduledRescanService',

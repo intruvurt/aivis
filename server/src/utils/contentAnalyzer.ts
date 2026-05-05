@@ -4,7 +4,7 @@ import { buildEvidence } from "./evidence.js";
  * Stage 6: Content Clarity - Assess content structure and clarity
  */
 export const analyzeContentClarity = (extractedData: any, url: string) => {
-  const evidence = [];
+  const evidence: ReturnType<typeof buildEvidence>[] = [];
   const headingValues = Object.values(extractedData.headings || {}) as string[][];
   const flattenedHeadings = headingValues.flat().filter((heading): heading is string => typeof heading === 'string');
   const contentData = {

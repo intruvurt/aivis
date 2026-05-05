@@ -105,7 +105,7 @@ async function checkGatesWired(): Promise<Check> {
             { path: '../src/workers/auditWorker.ts', gate: 'runProductionHardChecks' },
         ];
 
-        const missing = [];
+        const missing: string[] = [];
 
         for (const file of filesToCheck) {
             try {
@@ -151,7 +151,7 @@ async function checkAnalyticsWired(): Promise<Check> {
             'app.use.*analytics',
         ];
 
-        const missing = [];
+        const missing: string[] = [];
         if (!content.includes('analyticsGatewayRoutes')) {
             missing.push('analyticsGatewayRoutes import');
         }

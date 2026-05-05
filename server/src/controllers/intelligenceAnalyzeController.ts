@@ -21,7 +21,7 @@ import type { CanonicalTier } from "../../../shared/types.js";
 import { uiTierFromCanonical, getTierLimits, meetsMinimumTier } from "../../../shared/types.js";
 import { lookupDomainAgeYears } from "../lib/utils/domainAge.js";
 import { arbitrate, type SignalLayer } from "../services/truthArbiterService.js";
-import { runCitationEvolutionEngine, enforceCitationIntegrity } from "../services/citationEvolutionEngine.js";
+import { runCitationEvolutionEngine, enforceCitationIntegrity, type CitationEvolutionResult } from "../services/citationEvolutionEngine.js";
 
 export async function intelligenceAnalyzeHandler(
   req: Request,
@@ -293,7 +293,7 @@ export async function intelligenceAnalyzeHandler(
     // CITATION EVOLUTION ENGINE — gap detection + action graph (alignment+)
     // ====================================================================
 
-    let citationEvolution = null;
+    let citationEvolution: CitationEvolutionResult | null = null;
     if (meetsMinimumTier(tier, 'alignment')) {
       try {
         citationEvolution = runCitationEvolutionEngine(analysis, {

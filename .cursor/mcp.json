@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "cloudflare-workers-bindings": {
+      "url": "https://workers-bindings.mcp.cloudflare.com"
+    },
+    "cloudflare-kv": {
+      "url": "https://kv.mcp.cloudflare.com"
+    },
+    "cloudflare-docs": {
+      "url": "https://docs.mcp.cloudflare.com"
+    },
+    "cloudflare-observability": {
+      "url": "https://observability.mcp.cloudflare.com"
+    }
+  }
+}

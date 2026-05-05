@@ -883,12 +883,12 @@ Return strict JSON only with this exact shape:
         positives: normalizeStringArray(
           parsed?.citation_likelihood_signals?.positives,
           normalizedMode === 'deep' ? 8 : 4,
-          deterministicFallback.citation_likelihood_signals.positives,
+          deterministicFallback.citation_likelihood_signals.positives ?? [],
         ),
         risks: normalizeStringArray(
           parsed?.citation_likelihood_signals?.risks,
           normalizedMode === 'deep' ? 8 : 4,
-          deterministicFallback.citation_likelihood_signals.risks,
+          deterministicFallback.citation_likelihood_signals.risks ?? [],
         ),
       },
       pattern_signature_extraction: normalizeStringArray(
@@ -910,7 +910,7 @@ Return strict JSON only with this exact shape:
         sections: normalizeStringArray(
           parsed?.content_blueprint_generation?.sections,
           normalizedMode === 'deep' ? 10 : 5,
-          deterministicFallback.content_blueprint_generation.sections,
+          deterministicFallback.content_blueprint_generation.sections ?? [],
         ),
         faq: Array.isArray(parsed?.content_blueprint_generation?.faq)
           ? parsed!.content_blueprint_generation!.faq!
@@ -924,12 +924,12 @@ Return strict JSON only with this exact shape:
         schema_targets: normalizeStringArray(
           parsed?.content_blueprint_generation?.schema_targets,
           normalizedMode === 'deep' ? 8 : 4,
-          deterministicFallback.content_blueprint_generation.schema_targets,
+          deterministicFallback.content_blueprint_generation.schema_targets ?? [],
         ),
         evidence_requirements: normalizeStringArray(
           parsed?.content_blueprint_generation?.evidence_requirements,
           normalizedMode === 'deep' ? 8 : 4,
-          deterministicFallback.content_blueprint_generation.evidence_requirements,
+          deterministicFallback.content_blueprint_generation.evidence_requirements ?? [],
         ),
       },
       action_graph: Array.isArray(parsed?.action_graph)

@@ -165,6 +165,10 @@ import {
   stopRescanLoop,
 } from "./services/scheduledRescanService.js";
 import {
+  startFrontierRecoveryLoop,
+  stopFrontierRecoveryLoop,
+} from "./infra/queues/frontierQueue.js";
+import {
   startCitationRevalidationLoop,
   stopCitationRevalidationLoop,
 } from "./services/citationRevalidationService.js";
@@ -19331,6 +19335,7 @@ async function shutdown(signal: string) {
   console.log(`[${signal}] Shutting down — stopping background loops`);
   stopTrialExpiryLoop();
   stopRescanLoop();
+  stopFrontierRecoveryLoop();
   stopCitationRevalidationLoop();
   stopScheduledPlatformNotificationLoop();
   stopAllAutoScoreFixLoops();
@@ -19942,6 +19947,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       },
     });
     startCompetitorAutopilotLoop(analyzeInternally);
+    startFrontierRecoveryLoop();
     startNewsletterLoop();
     startAutoScoreFixWorkerLoop();
     startAutoScoreFixExpiryLoop();

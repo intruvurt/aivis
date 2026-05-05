@@ -234,6 +234,16 @@ const CATEGORIES: HelpCategory[] = [
         tags: ['mentions', 'brand', 'tracking', 'reddit', 'hacker news', 'mastodon'],
       },
       {
+        q: 'What is the best 2026 SEO/AEO learning path that actually moves rankings?',
+        a: 'Use a practical sequence: (1) finish a modern SEO + AI fundamentals course, (2) implement one evidence-backed sprint on your own site each week, (3) verify movement with Prompt Intelligence and citation timeline data, and (4) keep only tactics that produce ledger-backed citation gains. High-signal programs are those that teach technical audits, content structuring for LLM retrieval, schema implementation, and measurement loops—not vanity metrics. Build around real prompts, entity clarity, and repeated scan → fix → verify cycles.',
+        tags: ['course', 'learning', 'seo', 'aeo', 'prompt intelligence', 'rankings', '2026'],
+      },
+      {
+        q: 'Can AiVIS act as a full SEO/AEO training system for teams?',
+        a: 'Yes. Teams can treat the Help Center + Guides + Prompt Intelligence as a practical curriculum: week 1 baseline audit, week 2 schema and entity fixes, week 3 prompt-coverage expansion, week 4 citation stability verification. Repeat monthly. This keeps training tied to traceable scan evidence instead of generic theory and helps teams prioritize changes that improve AI citation inclusion.',
+        tags: ['training', 'curriculum', 'team enablement', 'help center', 'guides', 'citation stability'],
+      },
+      {
         q: 'What is keyword intelligence?',
         a: 'Keyword Intelligence extracts topical keywords from your audit results and shows how they relate to AI visibility. It identifies primary topics, semantic clusters, and content gaps. Use it to align your content strategy with what AI models look for.',
         tags: ['keywords', 'intelligence', 'topical', 'semantic', 'content'],

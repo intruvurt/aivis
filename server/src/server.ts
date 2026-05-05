@@ -18867,7 +18867,6 @@ app.get("/robots.txt", (_req, res) => {
       `Sitemap: ${siteUrl}/sitemap-core.xml`,
       `Sitemap: ${siteUrl}/sitemap-blogs.xml`,
       `Sitemap: ${siteUrl}/sitemap-keywords.xml`,
-      `Sitemap: ${siteUrl}/sitemap-entities.xml`,
       `Sitemap: ${siteUrl}/sitemap-public-audits.xml`,
       "",
       "User-agent: GPTBot",
@@ -19077,7 +19076,6 @@ app.get("/sitemap-index.xml", (_req, res) => {
     "sitemap-core.xml",
     "sitemap-blogs.xml",
     "sitemap-keywords.xml",
-    "sitemap-entities.xml",
     "sitemap-public-audits.xml",
   ];
   const entries = subMaps.map((s) => `  <sitemap><loc>${siteUrl}/${s}</loc><lastmod>${today}</lastmod></sitemap>`).join("\n");

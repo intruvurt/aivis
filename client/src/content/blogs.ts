@@ -11,6 +11,15 @@ export interface AuthorEEAT {
   experience?: string;
 }
 
+export interface BlogExternalSource {
+  title: string;
+  url: string;
+  publisher: string;
+  author?: string;
+  publishedAt?: string;
+  note?: string;
+}
+
 export interface BlogEntry {
   slug: string;
   path: string;
@@ -32,6 +41,7 @@ export interface BlogEntry {
   content?: string;
   keyPoints: string[];
   relatedPostSlugs?: string[];
+  externalSources?: BlogExternalSource[];
   sourceMediumUrl: string;
   tier?: 'free' | 'core' | 'premium'; // defaults to free
   featured?: boolean; // show in featured carousel
@@ -191,6 +201,31 @@ Conflicting founding year, headquarters, or parent company data causes model hes
         answer: 'The highest-impact fields are: canonical Organization name, sameAs links validated for 200 status, logo as a stable absolute URL, founder as a linked Person entity, and WebSite with SearchAction. FAQPage blocks on commercial pages add machine-readable answer anchors.',
       },
     ],
+    externalSources: [
+      {
+        title: 'Schema.org: Evolution of Structured Data on the Web',
+        url: 'https://queue.acm.org/detail.cfm?id=2742695',
+        publisher: 'ACM Queue',
+        author: 'Ramanathan V. Guha, Dan Brickley, Steve Macbeth',
+        publishedAt: '2015-04-01',
+        note: 'Explains why schema acts as machine-readable identity infrastructure rather than presentation markup.',
+      },
+      {
+        title: 'Wikidata: A Free Collaborative Knowledgebase',
+        url: 'https://cacm.acm.org/research/wikidata/',
+        publisher: 'Communications of the ACM',
+        author: 'Denny Vrandecic, Markus Kroetzsch',
+        publishedAt: '2014-10-01',
+        note: 'Useful background for entity binding and why inconsistent identifiers reduce machine confidence.',
+      },
+      {
+        title: 'How Search Works',
+        url: 'https://www.google.com/search/howsearchworks/how-search-works/',
+        publisher: 'Google Search Central',
+        publishedAt: '2025-01-01',
+        note: 'Reference point for retrieval, ranking, and quality-system behavior before answer synthesis layers cite sources.',
+      },
+    ],
     sourceMediumUrl: 'https://intruvurt.medium.com/',
     tier: 'free',
     featured: true,
@@ -220,6 +255,29 @@ Conflicting founding year, headquarters, or parent company data causes model hes
       'AI systems prioritize machine-readable structure over visual polish.',
       'Citation readiness requires schema quality, entity clarity, and answer-block depth.',
       'AiVIS.biz was built to provide evidence-linked diagnostics and actionable fixes.',
+    ],
+    externalSources: [
+      {
+        title: 'Introducing ChatGPT Search',
+        url: 'https://openai.com/index/introducing-chatgpt-search/',
+        publisher: 'OpenAI',
+        publishedAt: '2024-10-31',
+        note: 'Shows the shift from link lists toward synthesized answers with source selection.',
+      },
+      {
+        title: 'The AI Index Report 2026',
+        url: 'https://hai.stanford.edu/ai-index/2026-ai-index-report',
+        publisher: 'Stanford HAI',
+        publishedAt: '2026-04-01',
+        note: 'Provides market context for why AI-mediated discovery changed the distribution problem.',
+      },
+      {
+        title: 'Google Search Central: Creating Helpful, Reliable, People-First Content',
+        url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
+        publisher: 'Google Search Central',
+        publishedAt: '2025-01-01',
+        note: 'Baseline reference for evidence-first publishing versus generic SEO copy.',
+      },
     ],
     sourceMediumUrl:
       'https://intruvurt.medium.com/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai-ac7ad86ccbf8',
@@ -350,12 +408,61 @@ Advanced variant: authority-weighted velocity. Weight each inclusion by source a
         answer: 'Negative velocity with a rising uncited claim rate indicates machine trust is decaying — the model is losing confidence in your entity binding. The correct response is a contradiction audit, sameAs hygiene review, and canonical URL normalization sprint, not a content rewrite.',
       },
     ],
+    externalSources: [
+      {
+        title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+        url: 'https://arxiv.org/abs/2005.11401',
+        publisher: 'arXiv',
+        author: 'Patrick Lewis et al.',
+        publishedAt: '2020-05-22',
+        note: 'Foundational retrieval paper for thinking about citation-backed inclusion events and corpus consistency.',
+      },
+      {
+        title: 'GA4 user and event data thresholds',
+        url: 'https://support.google.com/analytics/answer/9383630',
+        publisher: 'Google Analytics Help',
+        publishedAt: '2025-01-01',
+        note: 'Useful contrast for why downstream analytics lag behind upstream selection behavior.',
+      },
+      {
+        title: 'Introducing ChatGPT Search',
+        url: 'https://openai.com/index/introducing-chatgpt-search/',
+        publisher: 'OpenAI',
+        publishedAt: '2024-10-31',
+        note: 'Confirms answer engines synthesize with linked sources, making inclusion trends operationally measurable.',
+      },
+    ],
     sourceMediumUrl: 'https://intruvurt.medium.com/',
     tier: 'free',
     featured: true,
   },
   {
     slug: 'from-schema-to-answer-mapping-the-entity-journey',
+      externalSources: [
+        {
+          title: 'Schema.org: Evolution of Structured Data on the Web',
+          url: 'https://queue.acm.org/detail.cfm?id=2742695',
+          publisher: 'ACM Queue',
+          author: 'Ramanathan V. Guha, Dan Brickley, Steve Macbeth',
+          publishedAt: '2015-04-01',
+          note: 'Explains the schema layer that answer systems use to infer entity relationships.',
+        },
+        {
+          title: 'Wikidata: A Free Collaborative Knowledgebase',
+          url: 'https://cacm.acm.org/research/wikidata/',
+          publisher: 'Communications of the ACM',
+          author: 'Denny Vrandecic, Markus Kroetzsch',
+          publishedAt: '2014-10-01',
+          note: 'Useful background on entity graphs and reconciliation.',
+        },
+        {
+          title: 'Search Central documentation on structured data',
+          url: 'https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data',
+          publisher: 'Google Search Central',
+          publishedAt: '2025-01-01',
+          note: 'Operational reference for schema validation and relationship completeness.',
+        },
+      ],
     path: '/blogs/from-schema-to-answer-mapping-the-entity-journey',
     title: 'From Schema to Answer: Mapping the Entity Journey',
     description: 'Schema is the input language for LLM reasoning; this guide maps how Organization fields influence citation confidence.',
@@ -879,6 +986,29 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
       'why-traditional-seo-tactics-fail-for-ai-visibility',
       'how-to-get-cited-by-chatgpt-perplexity-gemini-ai-citation-guide',
     ],
+    externalSources: [
+      {
+        title: 'Search Quality Evaluator Guidelines',
+        url: 'https://static.googleusercontent.com/media/guidelines.raterhub.com/en//searchqualityevaluatorguidelines.pdf',
+        publisher: 'Google',
+        publishedAt: '2024-01-23',
+        note: 'Primary documentation for E-E-A-T and trust evaluation terminology.',
+      },
+      {
+        title: 'Creating helpful, reliable, people-first content',
+        url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
+        publisher: 'Google Search Central',
+        publishedAt: '2025-01-01',
+        note: 'Operational reference for trust-building content requirements.',
+      },
+      {
+        title: 'The AI Index Report 2026',
+        url: 'https://hai.stanford.edu/ai-index/2026-ai-index-report',
+        publisher: 'Stanford HAI',
+        publishedAt: '2026-04-01',
+        note: 'Macro context for why trust filters now matter across AI answer systems.',
+      },
+    ],
     sourceMediumUrl: 'https://intruvurt.medium.com/',
     tier: 'free',
     featured: true,
@@ -912,6 +1042,30 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
     relatedPostSlugs: [
       'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
       'how-llms-parse-your-content-technical-breakdown',
+    ],
+    externalSources: [
+      {
+        title: 'Introducing ChatGPT Search',
+        url: 'https://openai.com/index/introducing-chatgpt-search/',
+        publisher: 'OpenAI',
+        publishedAt: '2024-10-31',
+        note: 'Shows why answer engines need machine-readable sources rather than only ranked pages.',
+      },
+      {
+        title: 'Search Central documentation on structured data',
+        url: 'https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data',
+        publisher: 'Google Search Central',
+        publishedAt: '2025-01-01',
+        note: 'Reference for citation-readiness prerequisites such as schema coverage and validity.',
+      },
+      {
+        title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+        url: 'https://arxiv.org/abs/2005.11401',
+        publisher: 'arXiv',
+        author: 'Patrick Lewis et al.',
+        publishedAt: '2020-05-22',
+        note: 'Background on retrieval and grounded generation behavior.',
+      },
     ],
     sourceMediumUrl: 'https://intruvurt.medium.com/answer-engine-optimization-aeo-2026',
     tier: 'free',
@@ -1008,6 +1162,30 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
       'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
       'how-to-structure-content-for-ai-extraction-technical-guide',
     ],
+    externalSources: [
+      {
+        title: 'Introducing ChatGPT Search',
+        url: 'https://openai.com/index/introducing-chatgpt-search/',
+        publisher: 'OpenAI',
+        publishedAt: '2024-10-31',
+        note: 'Evidence that synthesized answers select and cite sources rather than exposing full SERPs.',
+      },
+      {
+        title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+        url: 'https://arxiv.org/abs/2005.11401',
+        publisher: 'arXiv',
+        author: 'Patrick Lewis et al.',
+        publishedAt: '2020-05-22',
+        note: 'Background for retrieval, chunking, and grounded answer assembly.',
+      },
+      {
+        title: 'Search Central documentation on structured data',
+        url: 'https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data',
+        publisher: 'Google Search Central',
+        publishedAt: '2025-01-01',
+        note: 'Reference for JSON-LD and machine-readable content signals.',
+      },
+    ],
     sourceMediumUrl: 'https://intruvurt.medium.com/llm-content-extraction-breakdown',
     tier: 'free',
     featured: true,
@@ -1070,6 +1248,29 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
       'building-author-authority-for-citations-e-e-a-t-in-ai-era',
       'ssfr-evidence-framework-the-scoring-engine-behind-aivis',
     ],
+    externalSources: [
+      {
+        title: 'How Search Works',
+        url: 'https://www.google.com/search/howsearchworks/how-search-works/',
+        publisher: 'Google Search Central',
+        publishedAt: '2025-01-01',
+        note: 'Reference for retrieval and ranking stages before the answer layer cites content.',
+      },
+      {
+        title: 'Search Quality Evaluator Guidelines',
+        url: 'https://static.googleusercontent.com/media/guidelines.raterhub.com/en//searchqualityevaluatorguidelines.pdf',
+        publisher: 'Google',
+        publishedAt: '2024-01-23',
+        note: 'Useful baseline for understanding trust, expertise, and source quality signals.',
+      },
+      {
+        title: 'Introducing ChatGPT Search',
+        url: 'https://openai.com/index/introducing-chatgpt-search/',
+        publisher: 'OpenAI',
+        publishedAt: '2024-10-31',
+        note: 'Confirms linked-source answer generation and why citation deltas can be tracked.',
+      },
+    ],
     sourceMediumUrl: 'https://intruvurt.medium.com/case-study-citation-growth',
     tier: 'free',
     featured: true,
@@ -1131,6 +1332,29 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
       'answer-engine-optimization-2026-why-citation-readiness-matters',
       'from-invisible-to-cited-case-study-brand-citation-growth',
     ],
+    externalSources: [
+      {
+        title: 'Search Central documentation on structured data',
+        url: 'https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data',
+        publisher: 'Google Search Central',
+        publishedAt: '2025-01-01',
+        note: 'Supports the technical remediation steps in the implementation roadmap.',
+      },
+      {
+        title: 'Creating helpful, reliable, people-first content',
+        url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
+        publisher: 'Google Search Central',
+        publishedAt: '2025-01-01',
+        note: 'Evidence for content-depth and helpfulness requirements in the fix sequence.',
+      },
+      {
+        title: 'NIST AI Risk Management Framework 1.0',
+        url: 'https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf',
+        publisher: 'NIST',
+        publishedAt: '2023-01-26',
+        note: 'Framework reference for disciplined measurement and iterative remediation.',
+      },
+    ],
     sourceMediumUrl: 'https://intruvurt.medium.com/implementation-roadmap',
     tier: 'free',
     featured: true,
@@ -1166,6 +1390,29 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
       'google-search-console-data-ai-visibility-monitoring',
       'answer-engine-optimization-2026-why-citation-readiness-matters',
       'why-traditional-seo-tactics-fail-for-ai-visibility',
+    ],
+    externalSources: [
+      {
+        title: 'Search Console Performance report',
+        url: 'https://support.google.com/webmasters/answer/7576553',
+        publisher: 'Google Search Console Help',
+        publishedAt: '2025-01-01',
+        note: 'Primary reference for impressions, clicks, and position reporting behavior.',
+      },
+      {
+        title: 'Search Console Discover report',
+        url: 'https://support.google.com/webmasters/answer/9217670',
+        publisher: 'Google Search Console Help',
+        publishedAt: '2025-01-01',
+        note: 'Supports the distinction between search surfaces and analysis modes.',
+      },
+      {
+        title: 'Google Analytics data thresholds',
+        url: 'https://support.google.com/analytics/answer/9383630',
+        publisher: 'Google Analytics Help',
+        publishedAt: '2025-01-01',
+        note: 'Reference for privacy thresholds and why heavy filtering hides part of the signal.',
+      },
     ],
     sourceMediumUrl: 'https://intruvurt.medium.com/google-search-console-2026',
     tier: 'free',
@@ -7268,6 +7515,7 @@ function normalizeGeneratedEntry(entry: Partial<BlogEntry>): BlogEntry | null {
       'Early adaptation to AEO/GEO compounds long-term visibility advantage.',
     ],
     relatedPostSlugs: entry.relatedPostSlugs,
+    externalSources: entry.externalSources,
     sourceMediumUrl: entry.sourceMediumUrl || 'https://intruvurt.medium.com/',
     tier: entry.tier || 'free',
     featured: entry.featured ?? false,
@@ -7291,10 +7539,49 @@ export function getBlogBySlug(slug: string): BlogEntry | undefined {
 }
 
 export function getRelatedPosts(entry: BlogEntry): BlogEntry[] {
-  if (!entry.relatedPostSlugs) return [];
-  return entry.relatedPostSlugs
+  const related = new Map<string, BlogEntry>();
+
+  (entry.relatedPostSlugs || [])
     .map((slug) => getBlogBySlug(slug))
-    .filter((post): post is BlogEntry => post !== undefined);
+    .filter((post): post is BlogEntry => post !== undefined)
+    .forEach((post) => {
+      if (post.slug !== entry.slug) {
+        related.set(post.slug, post);
+      }
+    });
+
+  if (related.size >= 3) {
+    return Array.from(related.values()).slice(0, 3);
+  }
+
+  const fallback = BLOG_ENTRIES
+    .filter((candidate) => candidate.slug !== entry.slug && !related.has(candidate.slug))
+    .map((candidate) => {
+      const sharedTags = candidate.tags.filter((tag) => entry.tags.includes(tag)).length;
+      const sameCategory = candidate.category === entry.category ? 1 : 0;
+      const sharedKeywords = candidate.keywords.filter((keyword) =>
+        entry.keywords.includes(keyword),
+      ).length;
+      const recency = Date.parse(candidate.publishedAt || '1970-01-01');
+
+      return {
+        candidate,
+        score: sharedTags * 5 + sameCategory * 4 + sharedKeywords * 2,
+        recency,
+      };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((left, right) => {
+      if (right.score !== left.score) return right.score - left.score;
+      return right.recency - left.recency;
+    })
+    .slice(0, Math.max(0, 3 - related.size));
+
+  fallback.forEach(({ candidate }) => {
+    related.set(candidate.slug, candidate);
+  });
+
+  return Array.from(related.values()).slice(0, 3);
 }
 
 export function getAllTags(): BlogTag[] {

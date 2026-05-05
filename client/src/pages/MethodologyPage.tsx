@@ -479,6 +479,46 @@ const failureModes = [
   },
 ] as const;
 
+const METHODOLOGY_LONGFORM_SECTIONS = [
+  {
+    eyebrow: 'Scoring logic',
+    title: 'Why the methodology measures extractability instead of generic website quality',
+    paragraphs: [
+      'AiVIS does not try to be a universal website grader. The methodology is intentionally narrow: it measures whether an answer engine can reach a page, identify the publishing entity, segment the content into extractable sections, and trust the result enough to cite it. That focus matters because a page can be beautiful, fast, and commercially persuasive while still failing the machine path that governs answer inclusion. The scoring system is designed to surface those hidden failure points rather than reward general polish.',
+      'That is why the weighted dimensions are evidence-backed and operationally distinct. Structured data measures whether the page exposes a machine-readable identity. Content depth measures whether the topic is developed enough to become a strong source representation. AI readability measures whether the claims are surfaced in bounded, quotable sections. Technical SEO measures whether access and canonical governance are in place. Meta quality and heading structure complete the picture by checking whether the page states what it is about in a consistent way. Each dimension exists because it corresponds to a different place where citation probability can break.',
+      'A methodology page should state that plainly. The score is not a moral judgment about content and it is not a promise of future ranking. It is a structural estimate of answer-era readiness based on observable evidence. The more clearly this page explains that contract, the easier it is for users to interpret the number correctly and the less likely they are to confuse an extractability score with a full-funnel performance metric.',
+    ],
+  },
+  {
+    eyebrow: 'Evidence discipline',
+    title: 'How BRAG and the ledger keep findings reproducible instead of impressionistic',
+    paragraphs: [
+      'The methodological risk in this category is over-interpretation. It is easy to look at a weak page, imagine why a model might ignore it, and package that intuition as an audit finding. AiVIS is built to avoid that trap. BRAG requires every finding to map back to a crawl-observable artifact and a deduction path that can be explained to another reviewer. The ledger then stores the result against a scan ID so the user can compare before and after states without changing the terms of measurement. That is what makes the output defensible instead of merely plausible.',
+      'This discipline matters most when a fix does not involve rewriting content. If the score improves after a schema repair, canonical normalization, or robots adjustment, the user needs to be able to show that the delta came from a real structural change rather than scoring drift. The ledger is what allows that. It preserves the evidence state, the query family, and the output context needed to explain why the same page looked different after a controlled remediation cycle. Without that record, a methodology page would just describe weights and formulas while leaving the proof burden unresolved.',
+      'A strong methodology page therefore explains not only what is measured but also how uncertainty is constrained. Findings originate from observed fields. Deductions are classified by severity. Composite bands summarize readiness, but they never replace the underlying evidence. That relationship between raw observations, deductions, and the final score is the core methodological promise AiVIS makes. If that promise is not explicit on this page, the product looks less rigorous than the system actually is.',
+    ],
+  },
+  {
+    eyebrow: 'Practical interpretation',
+    title:
+      'How teams should use the score after the audit instead of treating it like a vanity number',
+    paragraphs: [
+      'The right way to use the AiVIS score is as a triage tool. A blocked page should trigger structural repair before any promotional work. A partial page should trigger evidence-led content improvement and schema reinforcement. A ready page should trigger monitoring, cluster expansion, and comparative testing against adjacent query families. The score becomes useful when it helps a team choose the next corrective action with less debate and less wasted motion. It becomes misleading only when it is detached from the remediation path that created it.',
+      'That is why the methodology emphasizes bands, failure patterns, and explicit fix guidance alongside the formula. Teams need to know what a low score usually means in practice. Does it mean the page is inaccessible to crawlers? Does it mean the entity graph is inconsistent? Does it mean the topic is underdeveloped, the headings are flat, or the page reads like narrative rather than extractable answers? Those distinctions change what should happen in the next sprint. A methodology page that only shows weights is incomplete because it does not help teams interpret the result as an action plan.',
+      'The deeper explanation also reduces a common misuse: comparing scores across unrelated page types without context. A homepage, an about page, a knowledge article, and a product comparison page serve different roles. The methodology is most useful when users compare like with like, monitor deltas over time, and read the evidence behind each deduction. This page should keep reinforcing that disciplined interpretation so the score remains a decision tool rather than a vanity KPI.',
+    ],
+  },
+  {
+    eyebrow: 'Limits of the system',
+    title: 'What the methodology can prove, what it cannot prove, and why that distinction matters',
+    paragraphs: [
+      'AiVIS can prove whether a page exposes the structural conditions that make citation more likely. It can prove whether known crawlers are blocked, whether schema is absent or malformed, whether headings are fragmented, whether content is too shallow, and whether the answer surface is missing. It can also show whether a scan produced citation presence or absence under a defined query family. Those are meaningful claims because they map to evidence and because they can be repeated under similar conditions.',
+      'AiVIS cannot prove that any one model will always cite a page on every future query. Citation remains conditional on user intent, competing sources, model updates, and retrieval behavior outside the page itself. The methodology page needs to say that clearly because overclaiming would undermine the evidence standard that makes the rest of the framework credible. A rigorous system describes its boundary conditions as precisely as it describes its strengths.',
+      'Those limits do not weaken the methodology. They make it more useful. When users understand exactly what the score covers, they can pair it with the right surrounding workflow: fixed query packs, controlled rescans, evidence-linked releases, and periodic comparison against competitor sets. The methodology then becomes what it should be: a disciplined measurement framework for increasing citation probability, not a magical prediction engine.',
+    ],
+  },
+] as const;
+
 /* ─── Component ──────────────────────────────────────────────────────── */
 
 export default function MethodologyPage() {
@@ -1120,6 +1160,43 @@ export default function MethodologyPage() {
               checking is a structural assessment, not a legal review.
             </p>
           </article>
+        </div>
+      </section>
+
+      <section className="mt-12">
+        <div className="rounded-[28px] border border-white/10 bg-white/[0.03] p-6 md:p-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300/72">
+            Extended methodology brief
+          </p>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white">
+            How to read the score, trust the evidence, and use the framework correctly
+          </h2>
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-white/60">
+            These sections expand the public explanation of the scoring model: what is measured, how
+            findings stay reproducible, how teams should interpret a result, and where the framework
+            intentionally stops making claims.
+          </p>
+
+          <div className="mt-6 grid gap-5">
+            {METHODOLOGY_LONGFORM_SECTIONS.map((section) => (
+              <article
+                key={section.title}
+                className="rounded-3xl border border-white/10 bg-black/20 p-5 md:p-6"
+              >
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300/70">
+                  {section.eyebrow}
+                </p>
+                <h3 className="mt-2 text-xl font-semibold text-white">{section.title}</h3>
+                <div className="mt-4 space-y-4">
+                  {section.paragraphs.map((paragraph) => (
+                    <p key={paragraph} className="text-sm leading-7 text-white/64">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 

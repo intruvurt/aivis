@@ -69,5 +69,31 @@ The answer depends on where your buyers actually ask questions, not on which AI 
 
 ---
 
+---
+
+<!-- QA_GATE: constraints_present=true -->
+
+## [CONSTRAINTS] When does AI system prioritization by industry produce incorrect targeting decisions?
+
+**Correctness conditions:**
+
+- Industry-to-AI-system mapping is valid for general B2B and B2C categories; for highly specialized verticals (defense, clinical research, government procurement), citation system behavior may differ due to regulatory content filters
+- The prioritization guidance assumes you are targeting end-user-facing AI systems (ChatGPT, Perplexity, Gemini); for developer-facing or enterprise API contexts, model behavior and citation patterns differ
+- Usage share data for AI systems changes faster than SEO tool data; re-evaluate system priorities at minimum quarterly based on current category usage patterns
+
+**Edge cases:**
+
+- For multi-geography businesses, AI system market share differs significantly by region; Perplexity dominates in some US segments, while Gemini and Copilot have higher share in enterprise and international markets — prioritize by audience geography, not global averages
+- In regulated industries (finance, healthcare), AI systems may apply safety filters that suppress citations from entities that have not established regulatory authority signals; standard citation optimization may be insufficient without compliance-specific content signals
+- New AI systems with rapidly growing adoption (e.g., new entrants with significant funding or platform distribution) may have higher strategic priority than their current usage share suggests; include share-of-growth analysis, not just share-of-current-usage
+
+**Failure conditions:**
+
+- Optimizing only for ChatGPT while ignoring Perplexity and Gemini will underweight the citation surface for audiences who use multiple AI systems; multi-system citation coverage is required for full visibility
+- Industry classification errors (miscategorizing your domain's primary audience) will produce incorrect system prioritization; verify your category assignment against actual customer data
+- Treating AI system prioritization as a one-time decision rather than a quarterly review will cause systematic citation gaps as AI market share evolves
+
+---
+
 _Sub-page 6 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_

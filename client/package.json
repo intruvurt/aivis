@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build:validate": "node ./scripts/validate-route-intelligence.mjs",
+    "audit:content": "node ./scripts/audit-content-standards.mjs",
     "build:app": "vite build",
     "build:prerender": "node ./scripts/prerender-routes.mjs",
     "build": "npm run build:validate && npm run build:app && npm run build:prerender",

@@ -239,6 +239,45 @@ const HOMEPAGE_PROOF_SECTIONS = [
   },
 ] as const;
 
+const HOMEPAGE_EDITORIAL_SECTIONS = [
+  {
+    eyebrow: 'Detection gap',
+    title: 'Why public websites disappear before an answer engine ever considers citing them',
+    paragraphs: [
+      'Most websites are not excluded because they lack opinions, design polish, or publishing volume. They are excluded because the machine never receives a stable representation of what the page is, who owns it, or which claims can be quoted without adding risk. In practical audits, that failure shows up as a chain of small defects: the homepage declares one entity name, product pages use another, schema exists on one template but disappears on the next, and the most commercially important pages lead with marketing framing instead of a direct answer. The result is not a subtle ranking loss. The result is that the page never becomes a trusted candidate when an answer engine compresses sources into a short response.',
+      'This is the first operating principle behind AiVIS. We are not trying to predict whether a page feels authoritative to a human reviewer in isolation. We are measuring whether a page survives the machine path that happens before the answer is generated: crawl access, render visibility, entity resolution, section extraction, claim compression, and citation selection. If any one of those stages fails, the user never sees your source. That is why a strong SEO page can still vanish inside ChatGPT, Claude, Perplexity, or Google AI Overviews. Ranking among links and being selected into an answer are related surfaces, but they are not the same decision.',
+      'The homepage needs to state that explicitly because generic AI visibility tools often blur the line. AiVIS does not report a vague awareness score. It ties every visible claim to either a citation state or a corrective action path. If the crawler cannot reach a page, that is recorded as an access issue. If the model can read the page but cannot resolve who published it, that is recorded as an entity issue. If the page is readable but weakly segmented, that becomes an extractability issue. The point is not to create more metrics. The point is to isolate the exact reason a source fails to make it into the answer set so the remediation path is defensible instead of speculative.',
+    ],
+  },
+  {
+    eyebrow: 'Evidence model',
+    title: 'What the CITE LEDGER records that traditional reporting stacks usually miss',
+    paragraphs: [
+      'Traditional reporting systems are good at describing what happened after a click. They show sessions, channel mix, bounce rate, conversion paths, and sometimes search impressions. They are weak at describing what happened before a source was eligible to receive the click. AiVIS fills that blind spot by storing answer-era evidence: whether the page was crawlable, whether a structured identity was present, whether key claims were extractable in bounded sections, whether the model cited the domain, and whether uncited claims appeared in the answer even when the domain was relevant. That evidence matters because visibility has moved upstream.',
+      'CITE LEDGER exists to make those upstream events reproducible. A visibility claim without a traceable ledger entry is easy to say and hard to verify. A visibility claim anchored to a stable scan ID, a query family, observed source states, and model outputs can be reviewed, compared, and challenged. That is the standard this page should communicate. When AiVIS says a page is citation-ready, it means the page cleared a set of observable gates. When AiVIS says a page is missing from AI answers, it means the system can show the reason and the next action: strengthen schema relationships, remove contradictory naming, deepen the answer block, expose freshness markers, or open crawler access.',
+      'That ledger discipline also changes how teams prioritize work. Instead of debating abstract best practices, a team can see which defects are costing selection probability now. Maybe the fastest win is fixing broken sameAs links. Maybe it is shipping FAQ blocks onto product pages that already have topical authority. Maybe it is cleaning a duplicated H1 pattern that fragments the outline every time the content is rendered. Those are not cosmetic changes. They are machine-interface changes. The homepage needs enough detail to explain that AiVIS measures this interface directly and that the proof is stored in a form teams can reuse across audits, remediation cycles, and before versus after comparisons.',
+    ],
+  },
+  {
+    eyebrow: 'Corrective path',
+    title: 'How remediation works when the problem is structural rather than promotional',
+    paragraphs: [
+      'A large share of AI visibility failure is structural. That means the correct fix is often not to publish another article or buy another backlink campaign. It is to make the existing source easier to parse, easier to trust, and easier to quote. AiVIS is built around that reality. The output is not a generic recommendation list. It is a corrective path ordered by evidence weight. If robots.txt blocks GPTBot or ClaudeBot, that fix outranks cosmetic metadata edits because nothing else matters until the crawler can reach the page. If Organization schema is inconsistent across templates, that fix outranks rewriting an already clear paragraph because the model cannot confidently bind the page to one entity.',
+      'The best remediation paths are narrow. They change the smallest number of fields needed to move the highest-impact decision point. A canonical name normalization can repair entity fragmentation across a whole site. Adding publisher, author, and FAQPage markup to a high-intent page can turn descriptive prose into extraction-ready blocks. Consolidating a flat heading structure into a clear H1-H2-H3 outline can materially improve how the page is segmented during chunking. These are the kinds of changes AiVIS should surface because they improve citation probability without forcing the team into unnecessary rewrites or vanity work.',
+      'This is also why the homepage frames every CTA around an outcome. The user is not here to admire a dashboard. The user is here to determine whether answer systems cite them, why they do not, and what to change next. If the site copy does not connect directly to that loop, it weakens the product story. The long-form body on this page needs to keep reinforcing the same invariant the backend uses: every insight either describes a citation state or points to a corrective action path that can increase citation probability on the next scan.',
+    ],
+  },
+  {
+    eyebrow: 'Operating standard',
+    title: 'What a stronger AI visibility operating model looks like after the first audit',
+    paragraphs: [
+      'The first audit should not be treated as a report card. It should be treated as the baseline for an operating loop. Once a team knows which pages are blocked, which claims are uncited, and which entities are weakly bound, the next step is to convert those findings into a repeatable release discipline. That means publishing with schema QA, checking whether key commercial pages begin with direct answers, validating that author and publisher identity remain stable across templates, and rescanning on a consistent cadence so the team can compare deltas instead of reacting to isolated anecdotes from individual prompts.',
+      'A stronger operating model also means separating signal classes. Some fixes improve access. Some improve identity. Some improve extractability. Some improve citation trust by making claims easier to verify externally. AiVIS exists to keep those classes separate so teams do not waste time on the wrong layer. If a page fails because it is invisible to the crawler, the fix belongs to access. If the page is visible but the model confuses brand variants, the fix belongs to entity clarity. If the page is readable but still not cited, the fix may belong to content structure or missing proof signals. Treating all of those problems as generic content marketing is what causes drift and stalled remediation.',
+      'The homepage should therefore read like a working standard rather than a slogan page. It should explain the shift from rankings to answer selection, define the evidence system that records those states, describe the fix path in concrete terms, and show that AiVIS is built to close the loop instead of merely visualizing it. That is the standard required if this page is going to be quoted, cited, or reused by machines and by the humans deciding whether to trust the product.',
+    ],
+  },
+] as const;
+
 const DEFAULT_MISMATCH_DATA: MismatchData = {
   url: 'https://example.com',
   scannedAt: new Date().toISOString(),
@@ -2407,6 +2446,102 @@ const Landing = () => {
                       </div>
                     </div>
                   </Link>
+                </div>
+              </div>
+            </section>
+
+            <section
+              style={{
+                padding: 'var(--space-8) 0',
+                background: 'var(--bg-base)',
+                borderBottom: '1px solid var(--border-default)',
+              }}
+            >
+              <div style={{ maxWidth: 820, margin: '0 auto', padding: '0 var(--space-5)' }}>
+                <div style={{ maxWidth: 720, margin: '0 auto var(--space-6)' }}>
+                  <p
+                    style={{
+                      fontSize: 'var(--text-xs)',
+                      fontFamily: 'var(--font-mono)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.08em',
+                      color: 'var(--accent-primary)',
+                      marginBottom: 'var(--space-2)',
+                    }}
+                  >
+                    Evidence-backed explanation
+                  </p>
+                  <h2
+                    style={{
+                      fontSize: 'var(--text-2xl)',
+                      fontWeight: 'var(--fw-medium)',
+                      color: 'var(--text-primary)',
+                      marginBottom: 'var(--space-3)',
+                    }}
+                    data-speakable
+                  >
+                    Home page brief: what AiVIS measures, why websites disappear, and what to fix
+                    first
+                  </h2>
+                  <p
+                    style={{
+                      fontSize: 'var(--text-sm)',
+                      color: 'var(--text-secondary)',
+                      lineHeight: 'var(--lh-base)',
+                    }}
+                  >
+                    The sections below expand the public operating model: where citation failure
+                    begins, what the ledger records, how structural remediation works, and what a
+                    repeatable answer-era workflow looks like after the baseline scan.
+                  </p>
+                </div>
+
+                <div style={{ display: 'grid', gap: 'var(--space-5)' }}>
+                  {HOMEPAGE_EDITORIAL_SECTIONS.map((section) => (
+                    <article
+                      key={section.title}
+                      className="dt-card"
+                      style={{ padding: 'var(--space-5)' }}
+                    >
+                      <p
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          fontFamily: 'var(--font-mono)',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.08em',
+                          color: 'var(--accent-primary)',
+                          marginBottom: 'var(--space-2)',
+                        }}
+                      >
+                        {section.eyebrow}
+                      </p>
+                      <h3
+                        style={{
+                          fontSize: 'var(--text-xl)',
+                          fontWeight: 'var(--fw-medium)',
+                          color: 'var(--text-primary)',
+                          marginBottom: 'var(--space-4)',
+                          lineHeight: 1.2,
+                        }}
+                      >
+                        {section.title}
+                      </h3>
+                      <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
+                        {section.paragraphs.map((paragraph) => (
+                          <p
+                            key={paragraph}
+                            style={{
+                              fontSize: 'var(--text-sm)',
+                              color: 'var(--text-secondary)',
+                              lineHeight: 'var(--lh-base)',
+                            }}
+                          >
+                            {paragraph}
+                          </p>
+                        ))}
+                      </div>
+                    </article>
+                  ))}
                 </div>
               </div>
             </section>

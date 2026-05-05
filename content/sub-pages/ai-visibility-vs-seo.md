@@ -71,5 +71,31 @@ SEO optimizes for click-through from a ranked list of results; AI visibility det
 
 ---
 
+---
+
+<!-- QA_GATE: constraints_present=true -->
+
+## [CONSTRAINTS] When does the SEO-to-AI-visibility comparison break down or produce incorrect conclusions?
+
+**Correctness conditions:**
+
+- This page's claims hold when the target AI systems are retrieval-augmented (e.g., Perplexity, ChatGPT with search, Bing Chat); for closed LLMs with training-only knowledge, entity clarity signals apply but real-time citation verification does not
+- The FAQPage schema benefit (2.1× citation frequency) assumes the schema is valid, crawlable, and resolves against a live URL
+- The 41% gap figure is scoped to query/URL pairs where the same query was used for both the Google ranking test and the AI citation test; cross-query comparisons are not valid
+
+**Edge cases:**
+
+- Domains with extremely high brand authority (Wikipedia-level) may appear in AI answers without schema markup; the guidance here applies to sub-enterprise domains
+- AI citation behavior differs by model: GPT-4o cites URLs; Claude typically does not; Perplexity cites sources inline — test results are model-specific
+- A page optimized exclusively for featured snippets may score well in AI extraction even without schema markup if the content is short, structured, and single-intent
+
+**Failure conditions:**
+
+- Applying SEO tactics (keyword density, meta descriptions, link-building) to the AI visibility problem without adding schema or answer-block structure will produce no measurable AI citation improvement
+- FAQPage schema alone does not guarantee AI citation if the underlying content is ambiguous, multi-topic, or exceeds extractable length limits for the target AI system
+- Citation test results decay over time as models are retrained; re-test at minimum quarterly
+
+---
+
 _Sub-page 4 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (3/3 external citations)_

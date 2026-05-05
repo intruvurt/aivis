@@ -1,0 +1,98 @@
+
+> aivis-cite-ledger@1.0.0 audit:content
+> node ./scripts/audit-content-standards.mjs
+
+
+Blog Content Audit
+------------------
+Total blogs checked: 63
+Passing blogs: 0
+Failing blogs: 63
+- the-hallucination-gap-why-your-brand-isnt-being-cited [static] :: words=937, lead=71, internal=3, external=3
+- why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai [static] :: words=0, lead=0, internal=3, external=3
+- citation-velocity-the-new-kpi-beyond-organic-traffic [static] :: words=915, lead=64, internal=3, external=3
+- from-schema-to-answer-mapping-the-entity-journey [static] :: words=934, lead=64, internal=3, external=3
+- stop-optimizing-for-keywords-start-engineering-for-entities [static] :: words=815, lead=16, internal=3, external=0
+- before-you-build-another-saas-run-this-30-second-reality-check [static] :: words=0, lead=0, internal=3, external=0
+- google-doesnt-trust-you-yet-heres-the-eeat-blueprint-that-changes-that [static] :: words=819, lead=14, internal=3, external=3
+- answer-engine-optimization-2026-why-citation-readiness-matters [static] :: words=0, lead=0, internal=3, external=3
+- why-traditional-seo-tactics-fail-for-ai-visibility [static] :: words=0, lead=0, internal=3, external=0
+- building-author-authority-for-citations-e-e-a-t-in-ai-era [static] :: words=0, lead=0, internal=3, external=0
+- how-llms-parse-your-content-technical-breakdown [static] :: words=0, lead=0, internal=3, external=3
+- geo-adaptive-ai-ranking-location-intelligence-shapes-answers [static] :: words=0, lead=0, internal=3, external=0
+- from-invisible-to-cited-case-study-brand-citation-growth [static] :: words=0, lead=0, internal=3, external=3
+- google-search-console-data-ai-visibility-monitoring [static] :: words=0, lead=0, internal=3, external=0
+- 7-step-implementation-roadmap-audit-to-live-citations-30-days [static] :: words=0, lead=0, internal=3, external=3
+- google-search-console-2026-what-actually-matters-now [static] :: words=0, lead=0, internal=3, external=3
+- the-river-changed-direction-why-ai-answer-engines-rewrote-the-web [static] :: words=1230, lead=9, internal=3, external=0
+- webmcp-is-the-protocol-seo-aeo-geo-never-had [static] :: words=1330, lead=8, internal=3, external=0
+- aivis-api-access-explained-build-on-the-visibility-layer [static] :: words=1436, lead=22, internal=3, external=1
+- aivis-platform-source-of-truth-every-feature-and-tool-explained [static] :: words=1717, lead=16, internal=3, external=0
+- why-aivis-is-different-from-every-other-seo-aeo-platform [static] :: words=1564, lead=6, internal=3, external=0
+- ai-visibility-tools-2026-what-semrush-ahrefs-moz-cant-measure [static] :: words=2167, lead=27, internal=4, external=0
+- how-to-get-cited-by-chatgpt-perplexity-gemini-ai-citation-guide [static] :: words=1793, lead=51, internal=4, external=0
+- how-aivis-works-under-the-hood-full-technical-breakdown [static] :: words=1583, lead=41, internal=3, external=1
+- why-agencies-and-smbs-are-switching-to-aivis-for-real-visibility [static] :: words=1600, lead=54, internal=3, external=0
+- team-workspaces-how-aivis-handles-multi-client-agency-operations [static] :: words=984, lead=66, internal=3, external=0
+- citation-testing-explained-how-to-verify-ai-models-can-find-you [static] :: words=1134, lead=28, internal=3, external=1
+- competitor-tracking-find-the-structural-gaps-and-win [static] :: words=754, lead=40, internal=3, external=1
+- brand-mention-tracking-where-ai-discovers-new-sources [static] :: words=940, lead=65, internal=3, external=1
+- ssfr-evidence-framework-the-scoring-engine-behind-aivis [static] :: words=1001, lead=27, internal=3, external=1
+- score-fix-autopr-how-ai-opens-pull-requests-to-fix-your-visibility [static] :: words=774, lead=23, internal=3, external=1
+- reverse-engineering-competitors-decompile-ghost-audit-simulate [static] :: words=563, lead=11, internal=3, external=1
+- free-tools-schema-validator-robots-checker-content-extractability [static] :: words=748, lead=34, internal=3, external=3
+- scheduled-rescans-and-autopilot-monitoring-set-it-and-track-it [static] :: words=675, lead=47, internal=3, external=1
+- cannot-access-before-initialization-react-vite-production-tdz-fix [static] :: words=57, lead=35, internal=3, external=0
+- bix-boundaries-in-excess-how-guidebot-redefines-ai-platform-assistants [static] :: words=342, lead=41, internal=3, external=0
+- how-mcp-audit-workflows-change-everything-for-dev-teams [static] :: words=632, lead=29, internal=3, external=0
+- team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing [static] :: words=617, lead=12, internal=3, external=0
+- webmcp-third-party-tool-calling-aivis-the-headless-audit-engine [static] :: words=882, lead=6, internal=3, external=0
+- your-website-is-not-competing-for-clicks-anymore [static] :: words=0, lead=0, internal=3, external=0
+- your-website-can-rank-and-still-disappear [static] :: words=813, lead=37, internal=3, external=0
+- aivis-starter-tier-evidence-backed-ai-audits-from-15 [static] :: words=624, lead=71, internal=3, external=0
+- why-every-ai-visibility-audit-needs-an-evidence-trail [static] :: words=208, lead=42, internal=3, external=0
+- choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment [static] :: words=825, lead=22, internal=3, external=0
+- the-quiet-shift-why-websites-now-need-to-be-read-by-ai [static] :: words=1714, lead=12, internal=3, external=0
+- brand-authority-mention-tracking-entity-clarity-ai [static] :: words=687, lead=20, internal=3, external=0
+- zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site [static] :: words=1338, lead=72, internal=3, external=0
+- why-ai-doesnt-cite-websites [static] :: words=1282, lead=6, internal=3, external=0
+- ai-citation-tracking-real-probabilistic-fix-2026 [static] :: words=346, lead=50, internal=3, external=0
+- mention-juice-score-source-credibility-ai-visibility-2026 [static] :: words=214, lead=34, internal=3, external=0
+- mcp-query-validation-evidence-id-extraction-ai-rank-2026 [static] :: words=10, lead=2, internal=3, external=0
+- google-crawler-ip-ranges-moved-what-broke-and-how-to-fix-it [static] :: words=19, lead=19, internal=3, external=0
+- why-aivis-is-built-on-evidence-not-opinions [static] :: words=1325, lead=60, internal=3, external=1
+- when-ai-speaks-are-you-inside-the-answer [static] :: words=1005, lead=8, internal=3, external=0
+- ten-ways-to-get-cited-by-ai-systems [static] :: words=1283, lead=13, internal=3, external=0
+- fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores [static] :: words=239, lead=37, internal=3, external=0
+- sonar-benchmark-2026-citation-velocity-across-industries [static] :: words=1083, lead=32, internal=4, external=0
+- the-visibility-ledger-every-ai-answer-is-a-data-point [static] :: words=841, lead=38, internal=3, external=0
+- answer-engine-optimization-is-not-the-new-seo-its-the-big-brother [generated] :: words=1004, lead=35, internal=3, external=0
+- startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era [generated] :: words=1281, lead=25, internal=3, external=0
+- the-old-saas-model-was-simple [generated] :: words=1321, lead=2, internal=3, external=0
+- meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage [generated] :: words=1540, lead=19, internal=3, external=0
+- your-real-competitors-arent-who-you-think [generated] :: words=1088, lead=8, internal=3, external=0
+
+Key Public Page Audit
+---------------------
+Pages checked: 9
+Passing pages: 0
+Failing pages: 9
+- home :: approxWords=1026 :: src/pages/Landing.tsx
+- about :: approxWords=1267 :: src/pages/AboutPage.tsx
+- methodology :: approxWords=1058 :: src/pages/MethodologyPage.tsx
+- benchmark :: approxWords=116 :: src/pages/AiVisibilityPlatformBenchmark2026Page.tsx
+- benchmark-alt :: approxWords=193 :: src/pages/AiVisibilityBenchmark.tsx
+- feature-workflow :: approxWords=237 :: src/pages/PlatformWorkflowPage.tsx
+- tool-schema-validator :: approxWords=469 :: src/pages/SchemaValidatorPage.tsx
+- tool-content-extractability :: approxWords=621 :: src/pages/ContentExtractabilityPage.tsx
+- tool-robots-checker :: approxWords=420 :: src/pages/RobotsCheckerPage.tsx
+
+Drift Audit
+-----------
+PASS :: prepublish QA script variants are in sync
+
+Thresholds
+- Blogs: 2200+ words, 60-80 word lead, 3 internal links, 2+ external sources
+- Key public pages: 2000+ approximate visible words
+
+FAIL :: content standards gaps detected

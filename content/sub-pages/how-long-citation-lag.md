@@ -69,5 +69,31 @@ The lag between a structural change on your site and a citation state change in 
 
 ---
 
+---
+
+<!-- QA_GATE: constraints_present=true -->
+
+## [CONSTRAINTS] When does the citation lag timeline not apply?
+
+**Correctness conditions:**
+
+- The 30–90 day re-indexing estimate applies to RAG-augmented systems (Perplexity, ChatGPT search, Bing Chat) that crawl the live web; it does not apply to closed-weight models (e.g., Claude without search, base GPT-4) where changes only take effect after a full model retrain cycle (typically 6–18 months)
+- The timeline assumes your changes are crawlable: valid HTTP 200 status, no `noindex` directives, no robots.txt exclusions, and no JavaScript rendering that blocks structured data extraction
+- Schema propagation assumes the schema is deployed at root page level or at the specific URL submitted to the citation test; schema on subpages does not automatically propagate entity signals to the root domain
+
+**Edge cases:**
+
+- Breaking changes (URL change, domain migration, brand rename) reset the citation clock; the 30–90 day window restarts from the point the new canonical URL is indexed, not from when you initiated the change
+- During periods of high AI system retraining activity (model version releases), citation patterns can shift faster or slower than the expected window; monitor citation test results directly rather than relying on calendar-based estimates
+- For new domains with no prior citation history, the initial citation acquisition lag can exceed 90 days because entity disambiguation must be resolved before any citation is recorded
+
+**Failure conditions:**
+
+- Expecting immediate citation gain after schema deployment is the most common measurement error; run a follow-up citation test no sooner than 30 days post-deployment
+- If the AI system is operating in a "training only" mode (no live web retrieval), no amount of on-page change will produce a citation result; identify the retrieval mode of the target AI system before investing in optimizations
+- Schema errors that invalidate the structured data (missing required fields, incorrect `@type` values) will prevent any citation signal propagation regardless of how long you wait
+
+---
+
 _Sub-page 3 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_

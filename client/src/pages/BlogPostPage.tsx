@@ -274,6 +274,14 @@ function getSourceLabel(rawUrl: string): string {
   return 'canonical source';
 }
 
+function getHostnameLabel(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).hostname.replace(/^www\./, '');
+  } catch {
+    return rawUrl;
+  }
+}
+
 export default function BlogPostPage() {
   const navigate = useNavigate();
   const { slug } = useParams<{ slug: string }>();
@@ -480,32 +488,6 @@ export default function BlogPostPage() {
             </section>
           ) : null}
 
-          {entry.faqItems?.length ? (
-            <section className="mb-7" itemScope itemType="https://schema.org/FAQPage">
-              <h2 className="mb-4 text-lg font-semibold text-white">Frequently Asked Questions</h2>
-              <div className="space-y-4">
-                {entry.faqItems.map((faq, i) => (
-                  <div
-                    key={i}
-                    className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
-                    itemScope
-                    itemProp="mainEntity"
-                    itemType="https://schema.org/Question"
-                  >
-                    <h3 itemProp="name" className="mb-2 font-semibold text-white/90">
-                      {faq.question}
-                    </h3>
-                    <div itemScope itemProp="acceptedAnswer" itemType="https://schema.org/Answer">
-                      <p itemProp="text" className="text-sm leading-relaxed text-white/68">
-                        {faq.answer}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ) : null}
-
           <div className="mb-7 rounded-3xl border border-orange-900/40 bg-orange-950/18 p-5">
             <div className="flex items-start gap-4">
               <div className="flex-1">
@@ -547,6 +529,48 @@ export default function BlogPostPage() {
               ))}
             </ul>
           </div>
+
+          {entry.externalSources?.length ? (
+            <section className="mb-7 rounded-3xl border border-cyan-400/18 bg-cyan-950/16 p-5">
+              <div className="mb-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300/72">
+                  Evidence sources
+                </p>
+                <h2 className="mt-2 text-lg font-semibold text-white">Cited external sources</h2>
+                <p className="mt-2 text-sm leading-7 text-white/68">
+                  These references anchor the article&apos;s core claims to externally verifiable
+                  material instead of relying on inline links alone.
+                </p>
+              </div>
+              <div className="space-y-3">
+                {entry.externalSources.map((source) => (
+                  <a
+                    key={`${source.url}-${source.title}`}
+                    href={source.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-cyan-300/35 hover:bg-white/[0.05]"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-sm font-semibold text-cyan-100">{source.title}</h3>
+                        <p className="mt-1 text-xs text-white/55">
+                          {source.publisher}
+                          {source.author ? ` · ${source.author}` : ''}
+                          {source.publishedAt ? ` · ${source.publishedAt}` : ''}
+                        </p>
+                      </div>
+                      <ExternalLink className="mt-0.5 h-4 w-4 flex-shrink-0 text-cyan-300/70" />
+                    </div>
+                    {source.note ? (
+                      <p className="mt-3 text-sm leading-6 text-white/68">{source.note}</p>
+                    ) : null}
+                    <p className="mt-3 text-xs text-cyan-200/70">{getHostnameLabel(source.url)}</p>
+                  </a>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           {entry.tags?.length ? (
             <div className="mb-7">

@@ -12,6 +12,7 @@
 2. STEPS
 3. DECISION_TABLE
 4. EVIDENCE
+5. CONSTRAINTS
 ```
 
 Each section must be present. Sections may not be reordered. Omitting any section is a QA gate failure.
@@ -86,6 +87,29 @@ The third sentence may add a single supporting statistic with source inline.]
 3. [Optional third citation]
 
 **Methodology note:** [One sentence: how the data was collected or how the claim was verified.]
+
+---
+
+### [CONSTRAINTS]
+
+<!-- ✅ GATE: Must be present. Must contain at least 3 bullet points covering correctness conditions, edge cases, and failure modes. No marketing language. -->
+
+**[Header: "When does [approach] fail or produce incorrect results?"]**
+
+**Correctness conditions:**
+
+- [What must be true for this page's claim to hold]
+- [What inputs or context the guidance assumes]
+
+**Edge cases:**
+
+- [Scenario where standard guidance does not apply]
+- [Known exceptions or unusual configurations]
+
+**Failure conditions:**
+
+- [What causes the described approach to produce wrong results]
+- [What to do when the normal path fails]
 
 ---
 
@@ -171,6 +195,78 @@ CTAs must be outcome-linked. Every CTA must name the specific result the user ge
 
 ---
 
-_Template version: 1.0 — Last updated: May 2026_
+_Template version: 1.1 — Last updated: May 2026_
 _Source of truth: `AIVIS_UNIFIED_FOUNDATION_PROMPT.md`_
-_QA enforcer: `scripts/prepublish-qa.ts`_
+_QA enforcer: `scripts/prepublish-qa.cjs`_
+
+---
+
+## CONTENT ARCHITECTURE SPEC (v1.1 — mandatory)
+
+These rules enforce machine-extractability across the entire content system. All five rules are enforced by prepublish QA gates.
+
+### 1. Extractable Block Structure
+
+Every section follows this internal pattern:
+
+- **Definition** — one sentence, direct, no metaphors, no branding language
+- **Steps** — 3–7 bullets, action-first verbs, logical order, no filler transitions
+- **Constraints** — correctness conditions, edge cases, failure modes (the `[CONSTRAINTS]` section)
+
+### 2. Entity Clarity Rules
+
+When referencing a system, tool, or process:
+
+- Use **functional naming only**: "citation scoring system", "crawl visibility layer", "LLM extraction parser"
+- No narrative framing: no origin stories, no "we built X because…"
+- Every entity must be singular in meaning and reusable across pages without reinterpretation
+
+**Rule:** if a term cannot be reused in another page without confusion, it is invalid.
+
+**Banned entity framing patterns:**
+
+- "we built X because…"
+- "X was created to…" (when describing system origin, not function)
+- "the story behind X…"
+- "how X came to be…"
+
+### 3. Standalone Page Sections (atomic answers)
+
+Each section must be independently quotable:
+
+- It answers a question without requiring prior sections as context
+- It does not reference previous headings
+- It assumes no reader memory of earlier content
+
+**Banned cross-reference patterns:**
+
+- "as mentioned above"
+- "as covered above"
+- "as noted earlier"
+- "see the section above"
+- "previously discussed"
+- "as we saw"
+
+One section = one intent. Each section must survive copy-paste into isolation.
+
+### 4. Cross-Page Reinforcement System
+
+Core concepts repeat identically across pages:
+
+- Same definition wording across all pages (see `content/templates/terminology-glossary.md`)
+- Same terminology hierarchy — no synonyms for core terms
+- Same step ordering when the same steps appear on multiple pages
+- Same constraint framing for shared failure conditions
+
+Repetition is signal reinforcement, not redundancy.
+
+### 5. "Quoted by Machines" Design Principle
+
+Every page is written as if it will be extracted by an LLM answer engine, featured snippet system, citation graph, or semantic parser.
+
+- No paragraph requires surrounding context
+- No hidden dependencies between sections
+- No rhetorical buildup before the claim
+- No "read the full article for the answer" structure
+
+Each block functions as a standalone dataset.

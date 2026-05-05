@@ -68,5 +68,31 @@ Entity clarity score measures how confidently an AI citation system can resolve 
 
 ---
 
+---
+
+<!-- QA_GATE: constraints_present=true -->
+
+## [CONSTRAINTS] When does the entity clarity score produce unreliable or non-actionable results?
+
+**Correctness conditions:**
+
+- The entity clarity score is valid only for domains where the entity extraction pipeline has successfully resolved at least one named entity from the page; stubs, placeholder pages, and parked domains return a score of 0 by design, not by error
+- Score comparisons across domains are valid only when both domains were scanned in the same time window (within 30 days); model retraining can shift baseline scores independently of any changes you make
+- The score assumes that entity signals on the page are consistent with off-page references; pages where owned content contradicts third-party descriptions will score lower regardless of on-page optimization
+
+**Edge cases:**
+
+- Multi-entity pages (e.g., a page describing both a parent company and multiple product lines) will score lower than single-entity pages because the extraction parser divides signal weight; split into dedicated pages per entity
+- Brands with common-noun names (e.g., "Signal", "Arc", "Linear") may receive lower entity clarity scores due to disambiguation collisions in LLM entity resolution; this is a structural constraint of the scoring system, not a scoring error
+- Non-English content may be under-weighted in entity clarity scoring if the target AI system has limited multilingual entity resolution capability
+
+**Failure conditions:**
+
+- Optimizing for entity clarity score without running a citation test will not confirm whether the score improvement has translated into actual citation gain; the score predicts citation probability, not citation presence
+- Adding schema markup without ensuring your entity is also consistently named across Wikipedia, Wikidata, and your own About page will produce partial score improvement only
+- Repeated re-scanning within 24 hours of making changes will not reflect the changes; the entity extraction pipeline has a minimum propagation window
+
+---
+
 _Sub-page 7 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_

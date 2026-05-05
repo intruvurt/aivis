@@ -143,6 +143,7 @@ const SonarBenchmarkPage = React.lazy(() => import('./views/SonarBenchmarkPage')
 const VisibilityLedgerInsightsPage = React.lazy(
   () => import('./pages/VisibilityLedgerInsightsPage')
 );
+const ExtractableAnswerUnitsPage = React.lazy(() => import('./pages/ExtractableAnswerUnitsPage'));
 
 /* ── Taxonomy pages (About → Methodology → Evidence) ── */
 const AboutAivisPage = React.lazy(() => import('./pages/taxonomy/AboutAivisPage'));
@@ -716,6 +717,30 @@ export default function App() {
             <Route path="/blogs/:slug" element={<BlogPostPage />} />
             <Route path="/aeo-playbook-2026" element={<AEOPlaybook2026 />} />
             <Route path="/geo-ai-ranking-2026" element={<GeoAIRanking2026 />} />
+
+            {/* Extractable answer-unit pages */}
+            <Route path="/why-ai-doesnt-cite-your-site" element={<ExtractableAnswerUnitsPage />} />
+            <Route path="/how-llms-choose-sources" element={<ExtractableAnswerUnitsPage />} />
+            <Route
+              path="/ai-citation-readiness-explained"
+              element={<ExtractableAnswerUnitsPage />}
+            />
+            <Route
+              path="/how-to-optimize-for-ai-answers"
+              element={<ExtractableAnswerUnitsPage />}
+            />
+            <Route path="/ai-visibility-score" element={<ExtractableAnswerUnitsPage />} />
+            <Route path="/llm-seo-vs-traditional-seo" element={<ExtractableAnswerUnitsPage />} />
+            <Route path="/why-structured-content-wins" element={<ExtractableAnswerUnitsPage />} />
+            <Route path="/how-to-get-cited-by-ai" element={<ExtractableAnswerUnitsPage />} />
+            <Route
+              path="/ai-content-structure-checklist"
+              element={<ExtractableAnswerUnitsPage />}
+            />
+            <Route
+              path="/does-google-indexing-affect-ai-visibility"
+              element={<ExtractableAnswerUnitsPage />}
+            />
             <Route
               path="/conversational-query-playbook-2026"
               element={<ConversationalQueryPlaybook2026 />}
@@ -839,7 +864,11 @@ export default function App() {
           <Route
             path="/dashboard"
             element={
-              isAuthenticated ? <Navigate to="/app/scan" replace /> : <Navigate to="/auth?mode=signin" replace />
+              isAuthenticated ? (
+                <Navigate to="/app/scan" replace />
+              ) : (
+                <Navigate to="/auth?mode=signin" replace />
+              )
             }
           />
           <Route path="/analytics" element={<Navigate to="/app/analytics" replace />} />

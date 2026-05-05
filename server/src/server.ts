@@ -48,6 +48,7 @@ import ScoreFixRoutes from "./routes/scoreFixRoutes.js";
 import reverseEngineerApi from "./routes/reverseEngineerApi.js";
 import schemaGeneratorRoutes from "./routes/schemaGeneratorRoutes.js";
 import contentRoutes from "./routes/contentRoutes.js";
+import promptIntelligenceMonitorRoutes from "./routes/promptIntelligenceMonitorRoutes.js";
 import { queryScanRoutes } from "./routes/queryScanRoutes.js";
 import workerProgressRoutes from "./routes/workerProgressRoutes.js";
 import {
@@ -106,6 +107,7 @@ import {
   renderPdfFromHtml,
 } from "./services/reportPdfService.js";
 import { scrapeWebsite } from "./services/scraper.js";
+import { isFirecrawlAvailable, getQueueStatus as getFirecrawlQueueStatus, healthCheck as firecrawlHealthCheck } from "./services/firecrawlService.js";
 import {
   PROVIDERS,
   FREE_PROVIDERS,
@@ -2645,6 +2647,7 @@ app.use("/api/github-app", githubAppRoutes);
 app.use("/api/reverse-engineer", reverseEngineerApi);
 app.use("/api/schema-generator", schemaGeneratorRoutes);
 app.use("/api/content", contentRoutes);
+app.use("/api/prompt-intelligence", promptIntelligenceMonitorRoutes);
 app.post(
   "/api/assistant",
   authRequired,
@@ -12742,6 +12745,7 @@ app.post(
   authRequired,
   workspaceRequired,
   requireWorkspacePermission("audit:run"),
+  tieredRateLimit("analyze"),
   heavyActionLimiter,
   enforceDeterminismGate,
   usageGate,
@@ -16475,6 +16479,8 @@ For each recommendation:
             // Fire-and-forget: attaches answer_presence to apiResponse
             if (scraped?.data?.html || scraped?.data?.body) {
               const domain = (() => { try { return new URL(targetUrl).hostname; } catch { return targetUrl; } })();
+              // Mark answer_presence as pending; set to ready when complete
+              (fullPayload as Record<string, unknown>).answer_presence_status = 'pending';
               backgroundWithTimeout(
                 `answer-presence:${requestId}`,
                 runAnswerPresenceAnalysis({
@@ -16484,8 +16490,15 @@ For each recommendation:
                   brandName: (fullPayload as Record<string, unknown>)?.brand_entities
                     ? ((fullPayload as Record<string, unknown>).brand_entities as string[])[0]
                     : undefined,
+                  scrapeResult: scraped,
                 }).then((result) => {
                   (fullPayload as Record<string, unknown>).answer_presence = result;
+                  (fullPayload as Record<string, unknown>).answer_presence_status = 'ready';
+
+                  // Attach SPA visibility report if present (invisible instrumentation layer)
+                  if ((result as any).spa_visibility_report) {
+                    (fullPayload as Record<string, unknown>).spa_visibility_report = (result as any).spa_visibility_report;
+                  }
 
                   // Compute citation divergence: gap between on-page technical
                   // score and actual off-page citation behaviour.
@@ -16505,6 +16518,9 @@ For each recommendation:
                   console.log(
                     `[${requestId}] Answer presence: ${result.mentions_found}/${result.queries_tested} queries mentioned, score=${result.answer_presence_score}`,
                   );
+                }).catch((err) => {
+                  (fullPayload as Record<string, unknown>).answer_presence_status = 'failed';
+                  console.error(`[${requestId}] Answer presence failed:`, err?.message || err);
                 }),
               );
             }
@@ -16623,6 +16639,7 @@ app.post(
   authRequired,
   workspaceRequired,
   requireWorkspacePermission("audit:run"),
+  tieredRateLimit("analyze"),
   heavyActionLimiter,
   usageGate,
   incrementUsage,
@@ -18564,6 +18581,9 @@ app.get("/api/admin/health-deep", adminLimiter, async (req, res) => {
     const processUptimeSeconds = Math.max(0, Math.floor(process.uptime()));
     const memory = process.memoryUsage();
 
+    // Firecrawl queue status
+    const firecrawlStatus = await firecrawlHealthCheck();
+
     return res.json({
       success: true,
       status: "ok",
@@ -18586,6 +18606,7 @@ app.get("/api/admin/health-deep", adminLimiter, async (req, res) => {
         latency_ms: dbLatencyMs,
       },
       schema_readiness: schemaReadiness,
+      firecrawl: firecrawlStatus,
       latency_ms: Date.now() - startedAt,
     });
   } catch (e: any) {

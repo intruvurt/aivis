@@ -60,6 +60,7 @@
     "mammoth": "^1.11.0",
     "node-cron": "^4.2.1",
     "nodemailer": "^8.0.1",
+    "p-queue": "^8.1.1",
     "passport": "^0.7.0",
     "passport-github2": "^0.1.12",
     "passport-google-oauth20": "^2.0.0",

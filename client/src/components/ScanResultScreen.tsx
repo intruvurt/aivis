@@ -35,6 +35,9 @@ import {
   BookOpen,
   Code2,
   Eye,
+  Activity,
+  Loader,
+  AlertCircle,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { AnalysisResponse, CitationDivergenceSignal } from '@shared/types';
@@ -271,6 +274,19 @@ function atLeast(tier: Tier, required: Tier) {
   return tierRank(tier) >= tierRank(required);
 }
 
+const TIER_LABELS: Record<Tier, string> = {
+  observer: 'Observer',
+  starter: 'Starter',
+  alignment: 'Alignment',
+  signal: 'Signal',
+  agency: 'Agency',
+  scorefix: 'Scorefix',
+};
+
+function tierLabel(tier: Tier): string {
+  return TIER_LABELS[tier] ?? tier;
+}
+
 /** Parse "18-32%" or "25%" into a midpoint integer */
 function parseImpactPts(raw?: string, priority?: string): number {
   if (raw) {
@@ -318,6 +334,11 @@ function getBandTextClass(score: number): string {
 
 function clampPercent(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function fmtMetric(value: number | undefined, digits = 1): string {
+  if (typeof value !== 'number' || Number.isNaN(value)) return '0.0';
+  return value.toFixed(digits);
 }
 
 function getAnalysisCoverageState(result: AnalysisResponse) {
@@ -1725,11 +1746,13 @@ function Section({
   icon: Icon,
   title,
   badge,
+  access,
   children,
 }: {
   icon: React.FC<{ className?: string }>;
   title: string;
   badge?: string;
+  access?: { requiredTier: Tier; unlocked: boolean };
   children: React.ReactNode;
 }) {
   return (
@@ -1737,11 +1760,27 @@ function Section({
       <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[color:var(--border)] bg-[rgba(17,24,20,0.72)]">
         <Icon className="h-4 w-4 text-[#22ff6e] shrink-0" />
         <span className="text-sm font-semibold text-white/90 tracking-tight">{title}</span>
-        {badge && (
-          <span className="ml-auto text-[10px] font-medium text-white/35 bg-white/5 border border-white/10 rounded px-1.5 py-0.5">
-            {badge}
-          </span>
-        )}
+        <div className="ml-auto flex items-center gap-2">
+          {access && (
+            <span
+              className={[
+                'text-[10px] font-semibold rounded px-1.5 py-0.5 border',
+                access.unlocked
+                  ? 'text-emerald-200 bg-emerald-500/10 border-emerald-400/30'
+                  : 'text-amber-100 bg-amber-500/10 border-amber-400/30',
+              ].join(' ')}
+            >
+              {access.unlocked
+                ? `Unlocked ${tierLabel(access.requiredTier)}+`
+                : `Locked until ${tierLabel(access.requiredTier)}`}
+            </span>
+          )}
+          {badge && (
+            <span className="text-[10px] font-medium text-white/35 bg-white/5 border border-white/10 rounded px-1.5 py-0.5">
+              {badge}
+            </span>
+          )}
+        </div>
       </div>
       <div className="min-w-0 p-4">{children}</div>
     </div>
@@ -1750,11 +1789,19 @@ function Section({
 
 // ─── Upgrade gate ─────────────────────────────────────────────────────────────
 
-function UpgradeGate({ feature }: { feature: string }) {
+function UpgradeGate({
+  feature,
+  requiredTier = 'alignment',
+}: {
+  feature: string;
+  requiredTier?: Tier;
+}) {
   return (
     <div className="flex flex-col items-center gap-3 py-6 text-center">
       <Lock className="h-6 w-6 text-white/20" />
-      <p className="text-sm text-white/40">{feature} available on Alignment+</p>
+      <p className="text-sm text-white/40">
+        {feature} available on {tierLabel(requiredTier)}+
+      </p>
       <Link
         to="/pricing"
         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[linear-gradient(135deg,#22ff6e,#b3ff61)] text-[#08110c] text-sm font-semibold hover:brightness-110 transition-all"
@@ -1784,6 +1831,44 @@ export default function ScanResultScreen({
   const canSeeIssues = atLeast(tier, 'alignment');
   const canSeeFixes = atLeast(tier, 'starter');
   const canSeeBrag = atLeast(tier, 'alignment');
+  const featureUnlocks: Array<{ key: string; label: string; required: Tier; unlocked: boolean }> = [
+    {
+      key: 'dimensions',
+      label: 'Dimension Breakdown',
+      required: 'starter',
+      unlocked: canSeeDimensions,
+    },
+    {
+      key: 'issues',
+      label: 'Evidence Issues',
+      required: 'alignment',
+      unlocked: canSeeIssues,
+    },
+    {
+      key: 'fixes',
+      label: 'Priority Fix Engine',
+      required: 'starter',
+      unlocked: canSeeFixes,
+    },
+    {
+      key: 'brag',
+      label: 'BRAG Evidence Chain',
+      required: 'alignment',
+      unlocked: canSeeBrag,
+    },
+    {
+      key: 'behavior',
+      label: 'AI Behavior Simulation',
+      required: 'alignment',
+      unlocked: canSeeBrag,
+    },
+    {
+      key: 'competitors',
+      label: 'Competitor Citation Analysis',
+      required: 'alignment',
+      unlocked: canSeeBrag,
+    },
+  ];
 
   // AI engine scores
   const engines = result.ai_platform_scores ?? {
@@ -1926,17 +2011,19 @@ export default function ScanResultScreen({
     <div className="max-w-full overflow-x-clip space-y-4 pb-28">
       {/* ─── 1. TOP BAR ─────────────────────────────────────────────────── */}
       <div className="max-w-full rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] px-4 py-3 flex flex-wrap items-center gap-3 shadow-[0_16px_32px_rgba(0,0,0,0.22)]">
-        {/* URL anchor */}
-        <div className="flex items-center gap-2 min-w-0 flex-1">
+        {/* Audited page anchor */}
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-white/45 mb-1">Audited Page</p>
           <a
             href={result.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-sm font-mono text-white/60 hover:text-[#22ff6e] transition-colors truncate"
+            className="inline-flex max-w-full items-center gap-1.5 text-sm font-mono text-white/75 hover:text-[#22ff6e] transition-colors"
           >
-            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-white/30" />
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-white/35" />
             <span className="truncate">{result.url}</span>
           </a>
+          <p className="text-[11px] text-white/35 mt-1">Host: {domain}</p>
         </div>
 
         <div className="flex min-w-0 items-center gap-3 flex-wrap justify-end">
@@ -1961,6 +2048,36 @@ export default function ScanResultScreen({
               {(result.processing_time_ms / 1000).toFixed(1)}s
             </span>
           )}
+        </div>
+      </div>
+
+      <div className="max-w-full rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.9)] px-4 py-3 shadow-[0_12px_24px_rgba(0,0,0,0.18)]">
+        <div className="flex flex-wrap items-center gap-2 mb-2">
+          <span className="text-xs font-semibold text-white/80">Tier unlock state</span>
+          <span className="text-[11px] text-white/40">Current: {tierLabel(tier)}</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          {featureUnlocks.map((item) => (
+            <div
+              key={item.key}
+              className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 flex items-start justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <p className="text-xs text-white/80 leading-snug">{item.label}</p>
+                <p className="text-[10px] text-white/40">Requires {tierLabel(item.required)}+</p>
+              </div>
+              <span
+                className={[
+                  'text-[10px] font-semibold px-2 py-1 rounded border whitespace-nowrap',
+                  item.unlocked
+                    ? 'border-emerald-400/35 text-emerald-300 bg-emerald-500/10'
+                    : 'border-amber-400/30 text-amber-200 bg-amber-500/10',
+                ].join(' ')}
+              >
+                {item.unlocked ? 'UNLOCKED' : 'LOCKED'}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -2089,6 +2206,7 @@ export default function ScanResultScreen({
           <Section
             icon={Eye}
             title="Visibility Diagnosis"
+            access={{ requiredTier: 'observer', unlocked: true }}
             badge={diagnosisTab === 'inference' ? 'LIVE-FIRE AUDIT' : 'MARKET AUTHORITY AUDIT'}
           >
             <div className="space-y-4">
@@ -2318,6 +2436,7 @@ export default function ScanResultScreen({
             <Section
               icon={Compass}
               title="Strategic Engine Model"
+              access={{ requiredTier: 'observer', unlocked: true }}
               badge={strategic.citation_state.overall.toUpperCase()}
             >
               <div className="space-y-4">
@@ -2475,6 +2594,7 @@ export default function ScanResultScreen({
             <Section
               icon={TrendingUp}
               title="Score Breakdown by Dimension"
+              access={{ requiredTier: 'starter', unlocked: canSeeDimensions }}
               badge={`${dims.length} categories`}
             >
               {canSeeDimensions ? (
@@ -2499,7 +2619,7 @@ export default function ScanResultScreen({
                       <div className="h-7 bg-white/10 rounded w-1/2" />
                     </div>
                   ))}
-                  <UpgradeGate feature="Full dimension breakdown" />
+                  <UpgradeGate feature="Full dimension breakdown" requiredTier="starter" />
                 </div>
               )}
             </Section>
@@ -2510,6 +2630,7 @@ export default function ScanResultScreen({
             <Section
               icon={AlertTriangle}
               title="Issues — Severity Triage"
+              access={{ requiredTier: 'alignment', unlocked: canSeeIssues }}
               badge={`${issues.length} issues`}
             >
               {canSeeIssues ? (
@@ -2519,7 +2640,7 @@ export default function ScanResultScreen({
                   ))}
                 </div>
               ) : (
-                <UpgradeGate feature="Evidence-backed issues" />
+                <UpgradeGate feature="Evidence-backed issues" requiredTier="alignment" />
               )}
             </Section>
           )}
@@ -2528,6 +2649,7 @@ export default function ScanResultScreen({
             <Section
               icon={AlertTriangle}
               title="Evidence Coverage Gap"
+              access={{ requiredTier: 'alignment', unlocked: canSeeIssues }}
               badge={analysisCoverage.mode || 'partial result'}
             >
               <div className="rounded-lg border border-amber-500/20 bg-amber-500/[0.04] px-4 py-4">
@@ -2541,7 +2663,12 @@ export default function ScanResultScreen({
 
           {/* ─── 6. FIX LIST ─────────────────────────────────────────────────── */}
           {fixes.length > 0 && (
-            <Section icon={Zap} title="Priority Fix Engine" badge={`${fixes.length} ranked fixes`}>
+            <Section
+              icon={Zap}
+              title="Priority Fix Engine"
+              access={{ requiredTier: 'starter', unlocked: canSeeFixes }}
+              badge={`${fixes.length} ranked fixes`}
+            >
               {canSeeFixes ? (
                 <div className="space-y-2">
                   {fixes.map((rec, i) => (
@@ -2554,7 +2681,10 @@ export default function ScanResultScreen({
                   ))}
                 </div>
               ) : (
-                <UpgradeGate feature="Ranked fix engine with point estimates" />
+                <UpgradeGate
+                  feature="Ranked fix engine with point estimates"
+                  requiredTier="starter"
+                />
               )}
             </Section>
           )}
@@ -2564,6 +2694,7 @@ export default function ScanResultScreen({
             <Section
               icon={Shield}
               title="BRAG Evidence — Verified Findings"
+              access={{ requiredTier: 'alignment', unlocked: canSeeBrag }}
               badge={`${bragFindings.length} findings · ${result.brag_validation?.root_hash ? 'chain verified' : 'unverified'}`}
             >
               {canSeeBrag ? (
@@ -2596,7 +2727,7 @@ export default function ScanResultScreen({
                   </div>
                 </>
               ) : (
-                <UpgradeGate feature="BRAG evidence chain (Alignment+)" />
+                <UpgradeGate feature="BRAG evidence chain" requiredTier="alignment" />
               )}
             </Section>
           )}
@@ -2608,6 +2739,7 @@ export default function ScanResultScreen({
               <Section
                 icon={Eye}
                 title="AI Behavior Simulation"
+                access={{ requiredTier: 'alignment', unlocked: canSeeBrag }}
                 badge={`${result.answer_presence.queries_tested} queries tested`}
               >
                 {canSeeBrag ? (
@@ -2616,10 +2748,160 @@ export default function ScanResultScreen({
                     gaps={result.answer_presence.gaps ?? []}
                   />
                 ) : (
-                  <UpgradeGate feature="AI behavior simulation (Alignment+)" />
+                  <UpgradeGate feature="AI behavior simulation" requiredTier="alignment" />
                 )}
               </Section>
             )}
+
+          {/* ─── 8a. CRAWL EXECUTION STATUS ───────────────────────────────────── */}
+          {result.answer_presence_status && (
+            <Section
+              icon={Activity}
+              title="Crawl Execution Status"
+              access={{ requiredTier: 'alignment', unlocked: true }}
+              badge={
+                result.answer_presence_status === 'pending'
+                  ? 'In Progress'
+                  : result.answer_presence_status === 'ready'
+                    ? 'Complete'
+                    : 'Failed'
+              }
+            >
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-white/[0.025] border border-white/8">
+                  {result.answer_presence_status === 'pending' && (
+                    <>
+                      <Loader className="w-4 h-4 text-amber-400 animate-spin" />
+                      <div className="flex-1">
+                        <p className="text-sm text-white/80">Background analysis in progress...</p>
+                        <p className="text-xs text-white/50 mt-1">
+                          Answer presence synthesis metrics are being computed.
+                        </p>
+                      </div>
+                    </>
+                  )}
+                  {result.answer_presence_status === 'ready' && (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      <div className="flex-1">
+                        <p className="text-sm text-white/80">All analysis complete</p>
+                        <p className="text-xs text-white/50 mt-1">
+                          Answer presence and synthesis metrics are ready below.
+                        </p>
+                      </div>
+                    </>
+                  )}
+                  {result.answer_presence_status === 'failed' && (
+                    <>
+                      <AlertCircle className="w-4 h-4 text-red-400" />
+                      <div className="flex-1">
+                        <p className="text-sm text-white/80">Analysis encountered an error</p>
+                        <p className="text-xs text-white/50 mt-1">
+                          The background synthesis task could not complete. Please retry.
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <div className="text-xs text-white/40 px-3">
+                  Pipeline: Scrape → Entity Extraction → Answer Presence Testing → Synthesis Metrics
+                </div>
+              </div>
+            </Section>
+          )}
+
+          {/* ─── 8b. SYNTHESIS INCLUSION METRICS ───────────────────────────── */}
+          {result.answer_presence?.synthesis_inclusion && (
+            <Section
+              icon={TrendingUp}
+              title="Synthesis Inclusion Metrics"
+              access={{ requiredTier: 'alignment', unlocked: canSeeBrag }}
+              badge={`AI visibility ${fmtMetric(result.answer_presence.synthesis_inclusion.ai_visibility_score)} / 100`}
+            >
+              {canSeeBrag ? (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    {[
+                      {
+                        key: 'bmr',
+                        label: 'Brand Mention Rate',
+                        value: result.answer_presence.synthesis_inclusion.brand_mention_rate,
+                      },
+                      {
+                        key: 'coverage',
+                        label: 'Prompt Coverage',
+                        value: result.answer_presence.synthesis_inclusion.prompt_coverage,
+                      },
+                      {
+                        key: 'sov',
+                        label: 'AI Share of Voice',
+                        value: result.answer_presence.synthesis_inclusion.ai_share_of_voice,
+                      },
+                      {
+                        key: 'citationShare',
+                        label: 'Citation Share',
+                        value: result.answer_presence.synthesis_inclusion.citation_share,
+                      },
+                      {
+                        key: 'context',
+                        label: 'Contextual Citation Density',
+                        value:
+                          result.answer_presence.synthesis_inclusion.contextual_citation_density,
+                      },
+                      {
+                        key: 'sentiment',
+                        label: 'Sentiment Alignment',
+                        value: result.answer_presence.synthesis_inclusion.sentiment_alignment_score,
+                      },
+                      {
+                        key: 'accuracy',
+                        label: 'Information Accuracy',
+                        value:
+                          result.answer_presence.synthesis_inclusion.information_accuracy_score,
+                      },
+                      {
+                        key: 'visibility',
+                        label: 'AI Visibility Score',
+                        value: result.answer_presence.synthesis_inclusion.ai_visibility_score,
+                      },
+                    ].map((item) => (
+                      <div
+                        key={item.key}
+                        className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2"
+                      >
+                        <p className="text-[10px] uppercase tracking-[0.16em] text-white/45">
+                          {item.label}
+                        </p>
+                        <p className="mt-1 text-base font-semibold text-white/90">
+                          {fmtMetric(item.value)}
+                          <span className="text-xs text-white/45 ml-1">/ 100</span>
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
+                    <p className="text-[10px] uppercase tracking-[0.16em] text-white/45 mb-1">
+                      Weighted Formula
+                    </p>
+                    <p className="text-xs text-white/70">
+                      AI Visibility Score = BMR ×{' '}
+                      {fmtMetric(result.answer_presence.synthesis_inclusion.score_weights.bmr, 2)} +
+                      SOV ×{' '}
+                      {fmtMetric(result.answer_presence.synthesis_inclusion.score_weights.sov, 2)} +
+                      Accuracy ×{' '}
+                      {fmtMetric(
+                        result.answer_presence.synthesis_inclusion.score_weights.accuracy,
+                        2
+                      )}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <UpgradeGate feature="Synthesis inclusion metrics" requiredTier="alignment" />
+              )}
+            </Section>
+          )}
 
           {/* ─── 9. COMPETITOR CITATION THEFT ───────────────────────────────── */}
           {result.answer_presence?.gaps?.some(
@@ -2628,12 +2910,13 @@ export default function ScanResultScreen({
             <Section
               icon={TrendingUp}
               title="Competitor Citation Theft"
+              access={{ requiredTier: 'alignment', unlocked: canSeeBrag }}
               badge="queries where competitors win"
             >
               {canSeeBrag ? (
                 <CompetitorCitationTheft gaps={result.answer_presence.gaps ?? []} />
               ) : (
-                <UpgradeGate feature="Competitor citation analysis (Alignment+)" />
+                <UpgradeGate feature="Competitor citation analysis" requiredTier="alignment" />
               )}
             </Section>
           )}
@@ -2641,6 +2924,7 @@ export default function ScanResultScreen({
           <Section
             icon={Compass}
             title="Audit Coverage & Fix Locations"
+            access={{ requiredTier: 'observer', unlocked: true }}
             badge={`${touchpoints.touchedPages.length} routes`}
           >
             <AuditTouchpointsBlock

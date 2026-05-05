@@ -4167,7 +4167,6 @@ const sitemapIndexXml = [
   `  <sitemap><loc>${SITEMAP_BASE}/sitemap-core.xml</loc><lastmod>${today}</lastmod></sitemap>`,
   `  <sitemap><loc>${SITEMAP_BASE}/sitemap-blogs.xml</loc><lastmod>${today}</lastmod></sitemap>`,
   `  <sitemap><loc>${SITEMAP_BASE}/sitemap-keywords.xml</loc><lastmod>${today}</lastmod></sitemap>`,
-  `  <sitemap><loc>${SITEMAP_BASE}/sitemap-entities.xml</loc><lastmod>${today}</lastmod></sitemap>`,
   '</sitemapindex>',
 ].join('\n');
 
@@ -4298,7 +4297,6 @@ const robotsLines = [
   'Sitemap: https://aivis.biz/sitemap-core.xml',
   'Sitemap: https://aivis.biz/sitemap-blogs.xml',
   'Sitemap: https://aivis.biz/sitemap-keywords.xml',
-  'Sitemap: https://aivis.biz/sitemap-entities.xml',
   '',
   '# AI crawlers — allow full access',
   'User-agent: GPTBot',

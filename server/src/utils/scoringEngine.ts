@@ -2,11 +2,12 @@
  * Scoring Engine - Calculate category and overall scores based on evidence
  */
 
-// ── AiVIS CITE LEDGER Six-Dimension Scoring Framework ────────────────────────
-// Canonical formula (aeo-page-auditor skill):
-//   Composite = (Content Depth × 0.25) + (Schema Coverage × 0.22) +
-//               (AI Readability × 0.20) + (Metadata Quality × 0.15) +
-//               (Heading Structure × 0.10) + (Technical SEO × 0.08)
+// ── AiVIS CITE LEDGER Canonical Seven-Dimension Scoring Framework ─────────────
+// Aligned with services/scoringEngine.ts, UI/FAQ, and masterSystemProfile:
+//   Composite = (Schema & Structured Data × 0.20) + (Content Depth × 0.18) +
+//               (Technical SEO × 0.15) + (Meta Tags & OG × 0.15) +
+//               (AI Readability × 0.12) + (Heading Structure × 0.10) +
+//               (Security & Trust × 0.10)
 //
 // Hard-blocker rule: if Schema Coverage = 0, composite is capped at 52.
 //
@@ -24,6 +25,8 @@ export type ScoreResult = {
   metadataQuality: number;
   headingStructure: number;
   technicalSeo: number;
+  securityTrust: number;
+  // Legacy aliases kept for backward compat
   crawlability: number;
   indexability: number;
   schemaPresence: number;
@@ -37,13 +40,14 @@ export type ScoreResult = {
 
 export const calculateScores = (allEvidence: any[], discoveryData: any, technicalData: any, contentData: any): ScoreResult => {
   const scores: ScoreResult = {
-    // Six canonical dimensions
+    // Seven canonical dimensions (aligned with services/scoringEngine.ts)
     contentDepth: 0,
     schemaCoverage: 0,
     aiReadability: 0,
     metadataQuality: 0,
     headingStructure: 0,
     technicalSeo: 0,
+    securityTrust: 0,
     // Legacy aliases kept for backward compat — derived from canonical dims
     crawlability: 0,
     indexability: 0,
@@ -128,23 +132,33 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
     if (headingDensity >= 0.8 && headingDensity <= 1.5) headingStructure += 10;
     scores.headingStructure = Math.min(100, headingStructure);
 
-    // ── Dimension 6: Technical SEO (weight 8%) ────────────────────────────
+    // ── Dimension 6: Technical SEO (weight 15%) ─────────────────────────
     let technicalSeo = 0;
-    if (discoveryData.robotsTxt) technicalSeo += 20;
-    if (discoveryData.sitemap) technicalSeo += 15;
+    if (discoveryData.robotsTxt) technicalSeo += 25;
+    if (discoveryData.sitemap) technicalSeo += 25;
     if (discoveryData.hasLlmsTxt) technicalSeo += 25;
-    if (technicalData.https.enforced) technicalSeo += 20;
-    if (contentData.hasTrustLinks) technicalSeo += 20; // links to about/privacy/terms
+    if (technicalData.canonical?.present) technicalSeo += 15;
+    if (technicalData.meta?.titleLength > 0) technicalSeo += 10;
     scores.technicalSeo = Math.min(100, technicalSeo);
 
-    // ── Composite score ───────────────────────────────────────────────────
+    // ── Dimension 7: Security & Trust (weight 10%) ───────────────────────
+    let securityTrust = 0;
+    if (technicalData.https?.enforced) securityTrust += 40;
+    if (contentData.hasContact) securityTrust += 25;
+    if (contentData.hasTrustLinks) securityTrust += 25; // links to about/privacy/terms
+    if ((contentData.externalLinks ?? 0) > 2) securityTrust += 10;
+    scores.securityTrust = Math.min(100, securityTrust);
+
+    // ── Composite score — canonical 7-dim weights ─────────────────────────
+    // Aligned with services/scoringEngine.ts and UI/FAQ published weights.
     let composite =
-      scores.contentDepth    * 0.25 +
-      scores.schemaCoverage  * 0.22 +
-      scores.aiReadability   * 0.20 +
-      scores.metadataQuality * 0.15 +
-      scores.headingStructure * 0.10 +
-      scores.technicalSeo    * 0.08;
+      scores.schemaCoverage   * 0.20 +  // Schema & Structured Data
+      scores.contentDepth     * 0.18 +  // Content Depth
+      scores.technicalSeo     * 0.15 +  // Technical SEO
+      scores.metadataQuality  * 0.15 +  // Meta Tags & OG
+      scores.aiReadability    * 0.12 +  // AI Readability
+      scores.headingStructure * 0.10 +  // Heading Structure
+      scores.securityTrust    * 0.10;   // Security & Trust
 
     // Hard-blocker: no schema = cap at 52
     if (scores.schemaCoverage === 0) composite = Math.min(52, composite);
@@ -159,13 +173,12 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
     else { scores.grade = 'F'; scores.gradeTier = 'Invisible'; }
 
     // ── Legacy alias backfill ─────────────────────────────────────────────
-    scores.schemaPresence  = scores.schemaCoverage;
-    scores.contentClarity  = scores.contentDepth;
-    scores.aiReadability   = scores.aiReadability;
+    scores.schemaPresence   = scores.schemaCoverage;
+    scores.contentClarity   = scores.contentDepth;
     scores.technicalHygiene = scores.technicalSeo;
-    scores.crawlability    = scores.technicalSeo;
-    scores.indexability    = scores.metadataQuality;
-    scores.entityTrust     = Math.round(
+    scores.crawlability     = scores.technicalSeo;
+    scores.indexability     = scores.metadataQuality;
+    scores.entityTrust      = Math.round(
       (scores.schemaCoverage * 0.5) + (scores.contentDepth * 0.3) + (scores.headingStructure * 0.2)
     );
 

@@ -116,7 +116,21 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/reverse-engineer", labelKey: "sidebar.reverseEngineer", iconName: "ArrowLeftRight", minTier: "alignment" },
         ],
     },
-    // ── 5. SETTINGS: identity, billing, operator access ───────────────────
+    // ── 5. ALOE ENGINE: closed-loop AI visibility automation ──────────────
+    {
+        key: "aloe",
+        titleKey: "sidebar.aloe",
+        iconClass: "text-[#f4b860]",
+        iconBg: "bg-[#f4b860]/10",
+        items: [
+            { to: "/app/aloe", labelKey: "sidebar.aloeDashboard", iconName: "Zap", minTier: "alignment" },
+            { to: "/app/aloe/gaps", labelKey: "sidebar.aloeGaps", iconName: "Brain", minTier: "alignment" },
+            { to: "/app/aloe/auto-optimize", labelKey: "sidebar.aloeAutoOptimize", iconName: "Activity", minTier: "alignment" },
+            { to: "/app/aloe/pages", labelKey: "sidebar.aloePages", iconName: "BarChart3", minTier: "alignment" },
+            { to: "/app/aloe/edge", labelKey: "sidebar.aloeEdge", iconName: "Layers", minTier: "alignment" },
+        ],
+    },
+    // ── 6. SETTINGS: identity, billing, operator access ───────────────────
     {
         key: "account",
         titleKey: "sidebar.account",

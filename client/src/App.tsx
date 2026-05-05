@@ -42,6 +42,12 @@ const AiSiteCrawlPage = React.lazy(() => import('./views/AiSiteCrawlPage'));
 const PipelinePage = React.lazy(() => import('./views/PipelinePage'));
 const DatasetStudioPage = React.lazy(() => import('./views/DatasetStudioPage'));
 const ForensicWorkbenchPage = React.lazy(() => import('./views/ForensicWorkbenchPage'));
+const ALOEDashboardPage = React.lazy(() => import('./views/ALOEDashboardPage'));
+const ALOEGapIntelligencePage = React.lazy(() => import('./views/ALOEGapIntelligencePage'));
+const ALOEAutoOptimizationPage = React.lazy(() => import('./views/ALOEAutoOptimizationPage'));
+const ALOEPageLevelPage = React.lazy(() => import('./views/ALOEPageLevelPage'));
+const ALOEEdgeInjectionPage = React.lazy(() => import('./views/ALOEEdgeInjectionPage'));
+const SEOAuditPage = React.lazy(() => import('./views/SEOAuditPage'));
 
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 const Profile = React.lazy(() => import('./pages/Profile'));
@@ -839,6 +845,12 @@ export default function App() {
             <Route path="content-extractability" element={<ContentExtractabilityPage />} />
             <Route path="language-checker" element={<LanguageCheckerPage />} />
             <Route path="domain-rating" element={<DomainRatingPage />} />
+            <Route path="aloe" element={<ALOEDashboardPage />} />
+            <Route path="aloe/gaps" element={<ALOEGapIntelligencePage />} />
+            <Route path="aloe/auto-optimize" element={<ALOEAutoOptimizationPage />} />
+            <Route path="aloe/pages" element={<ALOEPageLevelPage />} />
+            <Route path="aloe/edge" element={<ALOEEdgeInjectionPage />} />
+            <Route path="seo-audit" element={<SEOAuditPage />} />
             <Route path="profile" element={<Profile />} />
             <Route path="referrals" element={<ReferralsPage />} />
             <Route path="settings" element={<SettingsPage />} />

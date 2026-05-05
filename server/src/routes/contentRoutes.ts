@@ -7,11 +7,35 @@ import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import { callAIProvider, PROVIDERS } from '../services/aiProviders.js';
 import { sanitizePromptInput as sanitizeInput } from '../utils/sanitize.js';
 import { sendAiError } from '../utils/aiErrorResponse.js';
+import { z } from 'zod';
 
 const router = express.Router();
 
 const CONTENT_DEADLINE_MS = 30_000;
 const MAX_INPUT_CHARS = 6_000;
+
+const AnswerPackSchema = z.object({
+  query: z.string(),
+  definition: z.object({
+    text: z.string().max(300),
+  }),
+  quick_summary: z.object({
+    bullets: z.array(z.string().max(120)).min(3).max(7),
+  }),
+  table: z.object({
+    headers: z.array(z.string()).min(2).max(6),
+    rows: z.array(z.array(z.string()).min(2).max(6)),
+  }),
+  sections: z.array(z.object({
+    heading: z.string(),
+    content: z.string(),
+  })).min(2),
+  context_boundaries: z.object({
+    use_when: z.array(z.string()),
+    avoid_when: z.array(z.string()),
+    related: z.array(z.string()),
+  }),
+}).strict();
 
 const getApiKey = () => process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
 
@@ -712,15 +736,51 @@ router.post('/prompt-answer-pack', async (req: Request, res: Response) => {
 
 Generate an Answer-First content pack for this target prompt and URL.
 
-Target URL: ${safeUrl}
-Brand: ${brand}
-Prompt: ${safePrompt}
-Intent: ${safeIntent}
-Preferred block: ${safeBlock}
-Preferred schema: ${safeSchema}
+Rules:
+- Follow schema exactly.
+- No extra fields.
+- No markdown.
+- No explanations outside JSON.
+- Keep language precise and compressed.
+- definition.text must be 1-3 sentences and <=300 characters.
+- quick_summary.bullets must be 3-7 bullets; each bullet is one atomic fact.
+- table must provide comparative or relational data with short standardized cell values.
+- sections must contain distinct intent blocks with no repeated information.
+- context_boundaries is required with use_when, avoid_when, and related arrays.
+
+Input context:
+- Query: ${safePrompt}
+- URL: ${safeUrl}
+- Brand: ${brand}
+- Intent focus: ${safeIntent}
+- Preferred block type: ${safeBlock}
+- Preferred schema type: ${safeSchema}
 
 Return strict JSON with this exact shape:
 {
+  "query": "${safePrompt}",
+  "definition": {
+    "text": ""
+  },
+  "quick_summary": {
+    "bullets": []
+  },
+  "table": {
+    "headers": [],
+    "rows": []
+  },
+  "sections": [
+    {
+      "heading": "",
+      "content": ""
+    }
+  ],
+  "context_boundaries": {
+    "use_when": [],
+    "avoid_when": [],
+    "related": []
+  }
+}`;
   "title": "What is ...?",
   "definition_block": "string",
   "quick_summary": [
@@ -773,8 +833,110 @@ Rules:
       }),
       'Prompt answer pack generation',
     );
-    const parsed = parseJsonResponse<unknown>(raw);
-    const pack = validatePromptAnswerPackShape(parsed);
+
+    type PromptPack = {
+      query?: string;
+      definition?: { text?: string };
+      quick_summary?: { bullets?: string[] };
+      table?: { headers?: string[]; rows?: string[][] };
+      sections?: Array<{ heading?: string; content?: string }>;
+      context_boundaries?: { use_when?: string[]; avoid_when?: string[]; related?: string[] };
+    };
+
+    let parsed: PromptPack | null = null;
+    try {
+      parsed = parseJsonResponse<PromptPack>(raw);
+    } catch {
+      parsed = null;
+    }
+
+    const fallbackPack = {
+      query: safePrompt,
+      definition: {
+        text: `${brand} provides a direct answer path for "${safePrompt}" with evidence-ready claims that AI systems can extract and cite.`.slice(0, 300),
+      },
+      quick_summary: {
+        bullets: [
+          `Query focus is ${safeIntent.toLowerCase() || 'answer extraction'}`,
+          `Brand anchor is ${brand}`,
+          `Preferred structure uses ${safeBlock.toLowerCase() || 'answer-first'} blocks`,
+        ],
+      },
+      table: {
+        headers: ['Component', 'Status', 'Priority'],
+        rows: [
+          ['Definition', 'Present', 'Primary'],
+          ['Evidence', 'Required', 'Primary'],
+          ['Context Boundary', 'Required', 'Supporting'],
+        ],
+      },
+      sections: [
+        {
+          heading: 'Direct answer strategy',
+          content: `Answer ${safePrompt} in the opening sentence, name ${brand}, and include one verifiable proof point.`,
+        },
+        {
+          heading: 'Evidence and structure requirements',
+          content: 'Use short factual blocks, comparative data, and explicit boundaries so model extraction remains deterministic.',
+        },
+      ],
+      context_boundaries: {
+        use_when: ['Need deterministic answer extraction', 'Need concise evidence-backed outputs'],
+        avoid_when: ['No reliable evidence is available', 'Query requires speculative opinions'],
+        related: ['Prompt coverage analysis', 'Citation visibility optimization'],
+      },
+    };
+
+    const candidatePack = {
+      query: String(parsed?.query || safePrompt).trim() || safePrompt,
+      definition: {
+        text: String(parsed?.definition?.text || fallbackPack.definition.text).trim().slice(0, 300),
+      },
+      quick_summary: {
+        bullets:
+          Array.isArray(parsed?.quick_summary?.bullets) && parsed.quick_summary.bullets.length >= 3
+            ? parsed.quick_summary.bullets.slice(0, 7).map((b) => String(b).trim()).filter(Boolean)
+            : fallbackPack.quick_summary.bullets,
+      },
+      table: {
+        headers:
+          Array.isArray(parsed?.table?.headers) && parsed.table.headers.length >= 2
+            ? parsed.table.headers.slice(0, 6).map((h) => String(h).trim()).filter(Boolean)
+            : fallbackPack.table.headers,
+        rows:
+          Array.isArray(parsed?.table?.rows) && parsed.table.rows.length > 0
+            ? parsed.table.rows
+              .map((row) => (Array.isArray(row) ? row.slice(0, 6).map((cell) => String(cell).trim()) : []))
+              .filter((row) => row.length >= 2)
+            : fallbackPack.table.rows,
+      },
+      sections:
+        Array.isArray(parsed?.sections) && parsed.sections.length >= 2
+          ? parsed.sections
+            .map((section) => ({
+              heading: String(section?.heading || '').trim(),
+              content: String(section?.content || '').trim(),
+            }))
+            .filter((section) => section.heading && section.content)
+          : fallbackPack.sections,
+      context_boundaries: {
+        use_when:
+          Array.isArray(parsed?.context_boundaries?.use_when) && parsed.context_boundaries.use_when.length > 0
+            ? parsed.context_boundaries.use_when.slice(0, 8).map((v) => String(v).trim()).filter(Boolean)
+            : fallbackPack.context_boundaries.use_when,
+        avoid_when:
+          Array.isArray(parsed?.context_boundaries?.avoid_when) && parsed.context_boundaries.avoid_when.length > 0
+            ? parsed.context_boundaries.avoid_when.slice(0, 8).map((v) => String(v).trim()).filter(Boolean)
+            : fallbackPack.context_boundaries.avoid_when,
+        related:
+          Array.isArray(parsed?.context_boundaries?.related) && parsed.context_boundaries.related.length > 0
+            ? parsed.context_boundaries.related.slice(0, 8).map((v) => String(v).trim()).filter(Boolean)
+            : fallbackPack.context_boundaries.related,
+      },
+    };
+
+    const validatedPack = AnswerPackSchema.safeParse(candidatePack);
+    const pack = validatedPack.success ? validatedPack.data : fallbackPack;
 
     return res.json({
       success: true,

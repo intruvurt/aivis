@@ -46,7 +46,7 @@ function sanitizeResult(result: unknown, fallbackUrl = ''): AnalysisResponse | n
   if (!isObjectRecord(result)) return null;
 
   return {
-    ...(result as AnalysisResponse),
+    ...(result as unknown as AnalysisResponse),
     url: typeof result.url === 'string' && result.url.trim() ? result.url : fallbackUrl,
   } as AnalysisResponse;
 }

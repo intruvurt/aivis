@@ -47,6 +47,11 @@ export default function TimelineControls() {
   const trackWrapRef = useRef<HTMLDivElement | null>(null);
   const [hoverPreview, setHoverPreview] = useState<{ index: number; leftPct: number } | null>(null);
 
+  // Derived values hoisted above any hook that references them in dep arrays — prevents TDZ
+  const currentIdx = commits.findIndex((c) => c.seq === cursor.seq);
+  const currentCommit = currentIdx >= 0 ? commits[currentIdx] : null;
+  const fillPct = maxSeq > 0 ? (cursor.seq / maxSeq) * 100 : 0;
+
   useEffect(() => {
     const el = trackWrapRef.current;
     if (!el) return;
@@ -71,10 +76,6 @@ export default function TimelineControls() {
     },
     [commits, setCursorSeq]
   );
-
-  const currentIdx = commits.findIndex((c) => c.seq === cursor.seq);
-  const currentCommit = currentIdx >= 0 ? commits[currentIdx] : null;
-  const fillPct = maxSeq > 0 ? (cursor.seq / maxSeq) * 100 : 0;
 
   const derivePreviewFromClientX = useCallback(
     (clientX: number): { index: number; leftPct: number } | null => {

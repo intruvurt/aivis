@@ -320,7 +320,7 @@ export default function WhitePaperPage() {
             </div>
             <h1 className="text-2xl font-medium text-white leading-tight">{PAGE_TITLE}</h1>
             <p className="text-sm text-white/55 mt-2">
-              This page now serves the real white paper PDF directly.
+              Public access to the full PDF, with browser-native viewing opened in a separate tab.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -342,12 +342,46 @@ export default function WhitePaperPage() {
           </div>
         </header>
 
-        <section className="rounded-xl border border-white/10 overflow-hidden bg-black/20">
-          <iframe
-            title="AiVIS White Paper PDF"
-            src={WHITE_PAPER_PDF_PATH}
-            className="w-full h-[82vh] min-h-[720px]"
-          />
+        <section className="rounded-xl border border-white/10 bg-black/20 p-8">
+          <div className="mx-auto max-w-3xl">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-8">
+              <div className="text-[11px] uppercase tracking-[0.24em] text-white/45">
+                Access Path
+              </div>
+              <h2 className="mt-3 text-xl font-medium text-white">
+                Open the white paper in your browser PDF viewer
+              </h2>
+              <p className="mt-3 text-sm leading-6 text-white/65">
+                Inline framing is disabled under the current security policy, so the PDF is served
+                through direct navigation instead of an embedded viewer. Use the actions above to
+                open the document in a new tab or download a local copy.
+              </p>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <a
+                  href={WHITE_PAPER_PDF_PATH}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-xl border border-white/15 bg-white/[0.02] px-4 py-4 transition-colors hover:border-[#22ff6e] hover:text-[#22ff6e]"
+                >
+                  <div className="text-sm font-medium text-white">Browser viewer</div>
+                  <div className="mt-1 text-xs text-white/55">
+                    Opens the canonical PDF URL in a separate tab.
+                  </div>
+                </a>
+                <a
+                  href={WHITE_PAPER_PDF_PATH}
+                  download
+                  className="rounded-xl border border-[#22ff6e]/30 bg-[#22ff6e]/10 px-4 py-4 transition-colors hover:border-[#22ff6e] hover:bg-[#22ff6e]/15"
+                >
+                  <div className="text-sm font-medium text-white">Direct download</div>
+                  <div className="mt-1 text-xs text-white/60">
+                    Saves the source PDF without relying on a frame preview.
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
         </section>
       </article>
     </PublicPageFrame>

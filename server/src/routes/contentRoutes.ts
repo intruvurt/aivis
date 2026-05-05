@@ -781,46 +781,6 @@ Return strict JSON with this exact shape:
     "related": []
   }
 }`;
-  "title": "What is ...?",
-  "definition_block": "string",
-  "quick_summary": [
-    {"pillar": "Extraction Readiness", "description": "string"},
-    {"pillar": "Answer-First Content", "description": "string"},
-    {"pillar": "Schema Attribution", "description": "string"}
-  ],
-  "how_ai_citation_works_table": [
-    {"metric": "Primary Goal", "traditional_seo": "Clicks/Traffic", "ai_visibility": "Citation/Synthesis"},
-    {"metric": "Data Format", "traditional_seo": "Long-form articles", "ai_visibility": "Atomic data chunks"},
-    {"metric": "Ranking", "traditional_seo": "Blue link position", "ai_visibility": "Presence in answer block"}
-  ],
-  "optimization_steps": ["string", "string", "string"],
-  "why_this_structure_succeeds": ["string", "string", "string", "string"],
-  "faq": [{"question": "string", "answer": "string"}],
-  "schema": {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": []},
-  "implementation_notes": ["string", "string"],
-  "confidence": 0
-}
-
-Hard requirements:
-- Lead with the direct answer in definition_block. Keep it concise (<= 100 words).
-- The definition must answer the target query immediately; avoid filler intros and keyword padding.
-- Keep one-query focus only. Do not broaden into unrelated subtopics.
-- Keep quick_summary exactly three pillars using the names shown above.
-- Keep the citation table exactly three rows and preserve the metric names.
-- optimization_steps must include:
-  1) definition block first paragraph guidance
-  2) question-based H2 guidance
-  3) FAQPage schema guidance
-- why_this_structure_succeeds must explain extraction behavior and citation probability.
-- Use clean extraction blocks: direct answers, lists/steps, and bounded paragraphs.
-
-Rules:
-- Produce implementation-ready, publishable content only.
-- Make all claims concrete and citation-oriented; avoid fluff.
-- Keep entity naming consistent with the provided brand.
-- Ensure schema aligns with FAQ content and is valid JSON-LD.
-- Set confidence to an integer 0-100.
-- Return JSON only.`;
 
   try {
     const raw = await withDeadline(

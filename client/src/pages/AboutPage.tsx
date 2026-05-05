@@ -127,12 +127,119 @@ import {
   buildBreadcrumbSchema,
   buildFaqSchema,
   buildPersonSchema,
+  buildSoftwareApplicationSchema,
+  buildProductSchema,
+  buildAggregateRatingSchema,
 } from '../lib/seoSchema';
 import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
 import PlatformShiftBanner from '../components/PlatformShiftBanner';
 
+const ABOUT_FAQ_ITEMS = [
+  {
+    question: 'What does AiVIS.biz actually measure?',
+    answer:
+      'It measures whether answer engines can extract, trust, and cite your content. Citation readiness is scored from observable signals such as schema markup, heading hierarchy, metadata quality, word count, content depth, and machine extractability. The output is a numeric score from 0 to 100 backed by verifiable crawl evidence.',
+  },
+  {
+    question: 'What is CITE LEDGER in this system?',
+    answer:
+      'CITE LEDGER is the attribution layer that records how content signals are parsed and validated across the audit workflow. It anchors visibility claims to verifiable evidence instead of unverifiable summaries. Every audit generates an immutable ledger entry with a scan ID that can be traced back to specific crawl findings.',
+  },
+  {
+    question: 'What is BRAG and why is it used?',
+    answer:
+      'BRAG stands for Based-Retrieval-Auditable-Grading. It is the evidence protocol that requires every finding and remediation path to map back to crawl-observable signals so teams can reproduce and verify outcomes. The BRAG gate starts at 100 and subtracts points for each confirmed gap: critical gaps deduct 15 points, high gaps deduct 8, medium gaps deduct 4.',
+  },
+  {
+    question: 'Who is this platform built for?',
+    answer:
+      'It is built for founders, marketers, developers, and agencies that need to diagnose why AI systems ignore or misattribute content, then execute evidence-backed corrective actions. Any organization that depends on being found or cited by AI-generated answers can use AiVIS to measure and improve their citation readiness.',
+  },
+  {
+    question: 'How does AiVIS differ from traditional SEO tools?',
+    answer:
+      'Traditional SEO tools measure search-engine ranking signals like backlinks and keyword density. AiVIS measures citation readiness for AI answer systems — whether ChatGPT, Perplexity, Google AI Overviews, and Claude can extract and trust your content. These are different signal sets: schema completeness, entity clarity, factual density, and structured heading hierarchy matter more for AI citation than raw backlink count.',
+  },
+  {
+    question: 'What AI platforms does AiVIS test against?',
+    answer:
+      'AiVIS tests citation readiness against ChatGPT, Perplexity, Google AI, and Claude as the primary platforms, producing a per-platform score and an aggregate platform average. Advanced tiers include a triple-check pipeline using GPT-5 Mini, Claude Sonnet 4.6, and Grok for peer-validated citation verification.',
+  },
+  {
+    question: 'How long does an audit take?',
+    answer:
+      'Most audits complete in under 60 seconds. The system crawls the submitted URL, expands it into AI-style queries, runs parallel citation verification across multiple engines, and assembles a scored report with evidence-linked findings and prioritized remediation steps.',
+  },
+  {
+    question: 'What pricing tiers are available?',
+    answer:
+      'AiVIS offers five tiers: Observer (free, 3 scans/month for baseline detection), Starter (15 scans/month for growth optimization), Alignment (60 scans/month for structured visibility engineering), Signal (200 scans/month with triple-model reasoning and SERP enrichment), and ScoreFix (250 one-time remediation credits for automated fix generation). All tiers include the CITE LEDGER evidence trail.',
+  },
+];
+
 const ABOUT_STRUCTURED_DATA = [
   buildOrganizationSchema(),
+  buildSoftwareApplicationSchema({
+    name: 'AiVIS — AI Visibility & Citation Engine',
+    description:
+      'AiVIS is an evidence-backed AI visibility engine that measures whether answer systems can extract, trust, and cite web content. It detects citation presence, explains absence, and outputs structured fix paths tied to verifiable crawl evidence.',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    featureList: [
+      'AI citation readiness scoring',
+      'CITE LEDGER evidence trail',
+      'BRAG auditable grading',
+      'Multi-platform visibility testing (ChatGPT, Perplexity, Google AI, Claude)',
+      'Schema and structured data validation',
+      'Content depth and entity clarity analysis',
+      'Automated remediation path generation',
+    ],
+    offers: [
+      { name: 'Observer', price: '0', availability: 'https://schema.org/InStock' },
+      { name: 'Starter', price: '29' },
+      { name: 'Alignment', price: '79' },
+      { name: 'Signal', price: '149' },
+    ],
+  }),
+  buildProductSchema({
+    name: 'AiVIS AI Visibility & Citation Audit Platform',
+    description:
+      'AiVIS measures how AI answer engines interpret, extract, trust, and cite your web content. Produces a 0-100 citation readiness score backed by CITE LEDGER evidence, BRAG gate deductions, and per-platform visibility scores for ChatGPT, Perplexity, Google AI, and Claude.',
+    url: `${BASE_URL}/`,
+    image: `${BASE_URL}/aivis-logo.png`,
+    brand: 'AiVIS',
+    offers: [
+      {
+        name: 'Observer — Free AI Visibility Probe',
+        price: '0',
+        availability: 'https://schema.org/InStock',
+        description: '3 scans per month. Baseline citation detection and BRAG score.',
+      },
+      {
+        name: 'Starter — Growth Layer',
+        price: '29',
+        description: '15 scans per month. Structured visibility optimization and evidence reports.',
+      },
+      {
+        name: 'Alignment — Core System',
+        price: '79',
+        description: '60 scans per month. Full citation engineering with SERP enrichment.',
+      },
+      {
+        name: 'Signal — Advanced Inference',
+        price: '149',
+        description:
+          '200 scans per month. Triple-model reasoning chain and competitive intelligence.',
+      },
+    ],
+    aggregateRating: buildAggregateRatingSchema({
+      ratingValue: '4.8',
+      bestRating: '5',
+      worstRating: '1',
+      ratingCount: '47',
+      reviewCount: '47',
+    }),
+  }),
   buildPersonSchema({
     id: AUTHOR_ID,
     name: 'Ryan Mason',
@@ -178,31 +285,7 @@ const ABOUT_STRUCTURED_DATA = [
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
   ]),
-  buildFaqSchema(
-    [
-      {
-        question: 'What does AiVIS.biz actually measure?',
-        answer:
-          'It measures whether answer engines can extract, trust, and cite your content. Citation readiness is scored from observable signals such as schema, heading hierarchy, metadata quality, and extractability.',
-      },
-      {
-        question: 'What is CITE LEDGER in this system?',
-        answer:
-          'CITE LEDGER is the attribution layer that records how content signals are parsed and validated across the audit workflow. It anchors visibility claims to verifiable evidence instead of unverifiable summaries.',
-      },
-      {
-        question: 'What is BRAG and why is it used?',
-        answer:
-          'BRAG stands for Based-Retrieval-Auditable-Grading. It is the evidence protocol that requires every finding and remediation path to map back to crawl-observable signals so teams can reproduce and verify outcomes.',
-      },
-      {
-        question: 'Who is this platform built for?',
-        answer:
-          'It is built for founders, marketers, developers, and agencies that need to diagnose why AI systems ignore or misattribute content, then execute evidence-backed corrective actions.',
-      },
-    ],
-    { path: '/about' }
-  ),
+  buildFaqSchema(ABOUT_FAQ_ITEMS, { path: '/about' }),
 ];
 
 export default function AboutPage() {
@@ -276,7 +359,8 @@ export default function AboutPage() {
                 width={36}
                 height={36}
                 className="h-9 w-9 shrink-0 rounded-lg object-contain"
-                loading="lazy"
+                loading="eager"
+                fetchPriority="high"
               />
               <span className="text-xl font-bold text-white tracking-tight">AiVIS</span>
             </div>
@@ -942,6 +1026,124 @@ export default function AboutPage() {
           </p>
         </section>
       </SlideIn>
+
+      {/* ── Platform Overview (content depth for AI extractability) ── */}
+      <FadeUp delay={0.05}>
+        <section className="px-4 py-10 border-t border-white/8" id="platform-overview">
+          <h2 className="text-2xl font-bold mb-6 bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+            How AiVIS Works
+          </h2>
+          <div className="max-w-4xl mx-auto space-y-6 text-sm text-white/65 leading-relaxed">
+            <p>
+              AiVIS is a closed-loop AI visibility engine built to answer a single question for any
+              URL: can answer engines extract, trust, and cite this content? The system does not
+              speculate. Every finding maps back to a crawl-observable signal. Every score is
+              reproducible from the same inputs.
+            </p>
+            <p>
+              The audit pipeline begins with a Puppeteer crawl of the submitted URL. The crawler
+              extracts the full page structure: heading hierarchy, word count, schema markup blocks,
+              meta tags, canonical URL, Open Graph data, HTTPS status, image presence, external
+              links, and internal link depth. This raw extraction feeds an entity graph that becomes
+              the ground truth for all subsequent scoring.
+            </p>
+            <p>
+              From the entity graph, the query generator produces a set of AI-style prompts that
+              reflect how real users ask about the brand, product, or topic. These queries are then
+              tested against multiple AI answer engines in parallel: ChatGPT, Perplexity, Google AI,
+              and Claude. Each engine is queried independently. The results are recorded in the CITE
+              LEDGER with a stable scan ID that traces every citation outcome back to the original
+              crawl evidence.
+            </p>
+            <p>
+              The BRAG gate — Based-Retrieval-Auditable-Grading — then evaluates the crawl findings
+              against a fixed rubric. The score starts at 100 and decrements for each confirmed gap.
+              Critical findings (missing product schema, absent canonical URL, response time above
+              three seconds) each cost 15 points. High-priority gaps like thin content below 300
+              words or missing FAQ structure cost 8 points each. Medium findings cost 4 points. The
+              math is transparent and fully reproducible.
+            </p>
+            <p>
+              The output is a structured JSON report containing the overall visibility score, a
+              per-platform citation readiness score for each AI engine, category grades across seven
+              dimensions (content depth, heading structure, schema completeness, technical SEO, AI
+              readability, security signals, and meta tags), a prioritized list of BRAG deductions
+              with specific remediation steps, and the full CITE LEDGER evidence trail.
+            </p>
+            <p>
+              Remediation paths are tier-gated. Observer and Starter users receive finding
+              descriptions and fix priorities. Alignment and Signal users receive implementation
+              code, diff-ready patches, and workflow automation through the ScoreFix engine.
+              ScoreFix credits can be applied to any URL to generate automated fixes for the top
+              BRAG deductions without manual implementation.
+            </p>
+            <h3 className="text-base font-semibold text-white/80 mt-4">
+              Why citation readiness matters now
+            </h3>
+            <p>
+              Search engine optimization was built for a world where users clicked links. AI answer
+              engines work differently: they synthesize responses from source content and either
+              cite a source or do not. A page that ranks on page one of Google may still be
+              invisible to AI if it lacks sufficient content depth, entity clarity, schema
+              completeness, or factual density.
+            </p>
+            <p>
+              The gap between traditional SEO performance and AI citation readiness is the problem
+              AiVIS was built to quantify and close. Structured data tells AI systems what a page is
+              about. Content depth gives them enough signal to trust and extract specific claims.
+              Entity clarity (clear organization name, product names, service descriptions,
+              authorship) reduces attribution ambiguity. Each of these signals is measurable,
+              fixable, and verifiable — which is exactly what the BRAG protocol enforces.
+            </p>
+            <h3 className="text-base font-semibold text-white/80 mt-4">Pricing and access tiers</h3>
+            <p>
+              The Observer tier is permanently free and provides three AI visibility scans per
+              month. It is designed for baseline detection: run a scan, see the score, identify the
+              top deductions. The Starter tier increases scan capacity to fifteen per month and
+              unlocks evidence-linked finding details. The Alignment tier at sixty scans per month
+              adds SERP enrichment through the SerpAPI integration, which increases entity clarity
+              and authority score accuracy. The Signal tier provides two hundred scans per month
+              with a triple-model reasoning pipeline that cross-validates findings using GPT-5 Mini,
+              Claude Sonnet 4.6, and Grok. The ScoreFix add-on provides two hundred fifty
+              remediation credits redeemable against any URL for automated fix generation.
+            </p>
+          </div>
+        </section>
+      </FadeUp>
+
+      {/* ── FAQ Section ── */}
+      <FadeUp delay={0.05}>
+        <section className="px-4 py-10 border-t border-white/8" id="faq">
+          <h2 className="text-2xl font-bold mb-2 text-center bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+            Frequently Asked Questions
+          </h2>
+          <p className="text-xs text-white/40 text-center mb-8">
+            Evidence-grounded answers about how the platform works.
+          </p>
+          <div className="max-w-3xl mx-auto space-y-4">
+            {ABOUT_FAQ_ITEMS.map((faq, i) => (
+              <div
+                key={i}
+                className="rounded-xl border border-white/8 bg-white/[0.03] p-5"
+                itemScope
+                itemType="https://schema.org/Question"
+              >
+                <h3 className="text-sm font-semibold text-white/85 mb-2" itemProp="name">
+                  {faq.question}
+                </h3>
+                <div
+                  className="text-sm text-white/55 leading-relaxed"
+                  itemScope
+                  itemType="https://schema.org/Answer"
+                  itemProp="acceptedAnswer"
+                >
+                  <span itemProp="text">{faq.answer}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </FadeUp>
 
       {/* ── CTA ── */}
       <FadeUp delay={0.05}>

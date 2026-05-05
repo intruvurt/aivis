@@ -4,6 +4,9 @@ import { getRedis } from '../infra/redis.js';
 const SCAN_STREAM_MAXLEN = 2000;
 const SCAN_STREAM_TTL_SECONDS = 60 * 60 * 6; // 6 hours
 
+const memoryScanEvents = new Map<string, ScanTimelineEvent[]>();
+const memoryScanExpiry = new Map<string, number>();
+
 function buildScanStreamKey(scanId: string): string {
   return `scan:${scanId}:events`;
 }
@@ -18,6 +21,15 @@ function parseFieldPairs(fields: string[]): Record<string, string> {
   return out;
 }
 
+function cleanupExpiredMemoryStreams(now = Date.now()): void {
+  for (const [key, expiresAt] of memoryScanExpiry.entries()) {
+    if (expiresAt <= now) {
+      memoryScanExpiry.delete(key);
+      memoryScanEvents.delete(key);
+    }
+  }
+}
+
 export interface ScanTimelineEvent {
   id: string;
   seq: number;
@@ -30,10 +42,28 @@ export async function appendScanEvent(
   seq: number,
   event: ScanEvent,
 ): Promise<void> {
-  const redis = getRedis();
-  if (!redis) return;
+  const now = Date.now();
+  cleanupExpiredMemoryStreams(now);
 
+  const redis = getRedis();
   const key = buildScanStreamKey(scanId);
+
+  if (!redis) {
+    const current = memoryScanEvents.get(key) ?? [];
+    current.push({
+      id: `mem-${scanId}-${seq}-${now}`,
+      seq,
+      timestamp: now,
+      event,
+    });
+    if (current.length > SCAN_STREAM_MAXLEN) {
+      current.splice(0, current.length - SCAN_STREAM_MAXLEN);
+    }
+    memoryScanEvents.set(key, current);
+    memoryScanExpiry.set(key, now + SCAN_STREAM_TTL_SECONDS * 1000);
+    return;
+  }
+
   try {
     await redis.xadd(
       key,
@@ -59,10 +89,18 @@ export async function readScanEvents(
   scanId: string,
   limit = 300,
 ): Promise<ScanTimelineEvent[]> {
-  const redis = getRedis();
-  if (!redis) return [];
+  const now = Date.now();
+  cleanupExpiredMemoryStreams(now);
 
+  const redis = getRedis();
   const key = buildScanStreamKey(scanId);
+
+  if (!redis) {
+    const rows = memoryScanEvents.get(key) ?? [];
+    const bounded = rows.slice(-Math.max(1, Math.min(1000, limit)));
+    return [...bounded].sort((a, b) => a.seq - b.seq);
+  }
+
   try {
     const rows = await redis.xrevrange(key, '+', '-', 'COUNT', limit);
     const parsed = rows

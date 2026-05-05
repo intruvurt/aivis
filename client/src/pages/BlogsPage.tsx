@@ -146,6 +146,7 @@ export default function BlogsPage() {
       title="AiVIS.biz Insights"
       subtitle="Enterprise blog on AI visibility, extractability, and citations."
       maxWidthClass="max-w-6xl"
+      showStandardBlocks={false}
     >
       {/* Featured carousel */}
       {featuredPosts.length > 0 && !hasActiveFilters && (

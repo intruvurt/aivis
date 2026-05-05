@@ -69,5 +69,31 @@ Yes, but with a specific constraint: a brand with no backlinks can appear in AI 
 
 ---
 
+---
+
+<!-- QA_GATE: constraints_present=true -->
+
+## [CONSTRAINTS] When does the "no backlinks needed" claim not hold?
+
+**Correctness conditions:**
+
+- The claim that AI citation is achievable without backlinks holds for RAG-augmented systems that retrieve based on entity clarity and query relevance, not domain authority; it does not hold for systems that use backlink-weighted domain trust as a retrieval filter
+- Schema-based entity signals are necessary but may be insufficient for categories with established dominant players — backlinks and third-party citations remain tie-breakers when entity clarity is equal across competitors
+- This guidance applies to new or low-authority domains; established domains with existing backlink profiles can leverage both signals simultaneously
+
+**Edge cases:**
+
+- In highly competitive or regulated categories (finance, healthcare, legal), AI systems apply additional authority filters that correlate with backlink profiles, certifications, and institutional citations; schema alone is insufficient in these verticals
+- If the target AI system uses a PageRank-weighted retrieval index (some versions of Bing Chat), backlinks remain a relevant input even when schema is present
+- For branded query citation ("what is [Brand]?"), authority signals matter less than entity disambiguation; for category query citation ("best [product type]"), authority signals weigh more heavily
+
+**Failure conditions:**
+
+- Deploying schema without any off-site entity corroboration (no press mentions, no third-party references, no directory listings) will produce a minimal entity clarity score that limits citation probability
+- Assuming zero backlinks is a permanent viable strategy ignores citation graph dynamics: as competitor citation counts grow, the relative weight of your entity in retrieval drops without external reinforcement
+- Schema deployed on pages with thin content (< 300 words, no evidence section) will not satisfy AI extraction quality thresholds even if the markup itself is valid
+
+---
+
 _Sub-page 8 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_

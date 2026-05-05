@@ -41,6 +41,24 @@ function loadBlogContentMap() {
     if (!m) return [];
     return [...m[1].matchAll(/'([^']*)'/g)].map((x) => x[1]);
   }
+  function extractExternalSources(block) {
+    const m = block.match(/externalSources:\s*\[([\s\S]*?)\]\s*,/);
+    if (!m) return [];
+
+    return [...m[1].matchAll(/\{([\s\S]*?)\}/g)]
+      .map((entry) => {
+        const sourceBlock = entry[1];
+        return {
+          title: extractField(sourceBlock, 'title'),
+          url: extractField(sourceBlock, 'url'),
+          publisher: extractField(sourceBlock, 'publisher'),
+          author: extractField(sourceBlock, 'author'),
+          publishedAt: extractField(sourceBlock, 'publishedAt'),
+          note: extractField(sourceBlock, 'note'),
+        };
+      })
+      .filter((source) => source.title && source.url);
+  }
   function extractAuthorName(block) {
     const m = block.match(/author:\s*\{[^}]*?name:\s*'([^']*)'/s);
     return m ? m[1] : 'AiVIS.biz Team';
@@ -66,6 +84,7 @@ function loadBlogContentMap() {
         map.set(e.slug, {
           excerpt: e.excerpt || e.description || '',
           keyPoints: e.keyPoints || [],
+          externalSources: e.externalSources || [],
           authorName: e.author?.name || 'AiVIS.biz Team',
           publishedAt: e.publishedAt || '',
           readMinutes: e.readMinutes || 5,
@@ -102,6 +121,7 @@ function loadBlogContentMap() {
         map.set(slug, {
           excerpt: extractField(block, 'excerpt') || extractField(block, 'description'),
           keyPoints: extractStringArray(block, 'keyPoints'),
+          externalSources: extractExternalSources(block),
           authorName: extractAuthorName(block),
           publishedAt: extractField(block, 'publishedAt'),
           readMinutes: extractNumber(block, 'readMinutes') || 5,
@@ -2048,16 +2068,16 @@ function resolveCanonicalPath(pathname) {
 }
 
 function wildcardPatternToRegExp(pattern) {
-  const escaped = pattern
-    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-    .replace(/\*/g, '.*');
+  const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
   return new RegExp(`^${escaped}$`);
 }
 
 function isAllowlistedIndexPath(pathname) {
   if (!ENABLE_STRICT_INDEX_ALLOWLIST) return true;
   const normalizedPath = normalizeRoutePath(pathname);
-  return INDEX_ALLOWLIST_PATTERNS.some((pattern) => wildcardPatternToRegExp(pattern).test(normalizedPath));
+  return INDEX_ALLOWLIST_PATTERNS.some((pattern) =>
+    wildcardPatternToRegExp(pattern).test(normalizedPath)
+  );
 }
 
 function isVariantPath(pathname) {
@@ -3374,6 +3394,30 @@ function renderBlogBody(route, canonicalUrl) {
 				</section>`
     : '';
 
+  const externalSourcesHtml = meta.externalSources?.length
+    ? `<section aria-labelledby="article-sources" style="margin:24px 0;">
+          <h2 id="article-sources" style="font-size:20px;margin:0 0 12px;">Cited external sources</h2>
+          <div style="display:grid;gap:12px;">
+            ${meta.externalSources
+              .map(
+                (
+                  source
+                ) => `<a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer" style="display:block;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:14px 16px;text-decoration:none;background:rgba(255,255,255,0.03);color:#e5eefb;">
+                  <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+                    <div>
+                      <p style="margin:0 0 4px;font-size:15px;font-weight:600;color:#f8fafc;">${escapeHtml(source.title)}</p>
+                      <p style="margin:0;color:#94a3b8;font-size:12px;">${escapeHtml(source.publisher)}${source.author ? ` · ${escapeHtml(source.author)}` : ''}${source.publishedAt ? ` · ${escapeHtml(source.publishedAt)}` : ''}</p>
+                    </div>
+                    <span style="color:#7dd3fc;font-size:12px;white-space:nowrap;">Open source</span>
+                  </div>
+                  ${source.note ? `<p style="margin:10px 0 0;color:#cbd5e1;font-size:13px;">${escapeHtml(source.note)}</p>` : ''}
+                </a>`
+              )
+              .join('')}
+          </div>
+        </section>`
+    : '';
+
   const contentHtml = meta.contentPreview
     ? `<section aria-labelledby="article-body" style="margin:24px 0;">
 					<h2 id="article-body" style="font-size:20px;margin:0 0 12px;">Article</h2>
@@ -3396,6 +3440,7 @@ function renderBlogBody(route, canonicalUrl) {
 				</header>
 				${keyPointsHtml}
 				${contentHtml}
+        ${externalSourcesHtml}
 				<footer style="margin-top:24px;padding-top:16px;border-top:1px solid rgba(0,0,0,0.08);">
 					${tagsHtml}
 					<p style="margin:8px 0 0;color:#6b7280;font-size:13px;">Published on <a href="https://aivis.biz/blogs" style="color:#1d4ed8;">AiVIS.biz Blogs</a> · <a href="${canonicalUrl}" style="color:#1d4ed8;">${canonicalUrl}</a></p>

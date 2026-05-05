@@ -24,6 +24,7 @@ const REQUIRED_SECTIONS_IN_ORDER = [
   "STEPS",
   "DECISION_TABLE",
   "EVIDENCE",
+  "CONSTRAINTS",
 ];
 
 const BANNED_HEADER_PATTERNS = [
@@ -59,6 +60,26 @@ const BANNED_CTA_PATTERNS = [
 ];
 
 const CITATION_PLACEHOLDER = /\[CITATION REQUIRED\]/;
+
+const BANNED_CROSS_REFERENCE_PATTERNS = [
+  /as mentioned above/i,
+  /as covered above/i,
+  /as noted earlier/i,
+  /see the section above/i,
+  /previously discussed/i,
+  /as we saw/i,
+  /as discussed above/i,
+  /refer to the .{0,30} section above/i,
+];
+
+const BANNED_NARRATIVE_FRAMING_PATTERNS = [
+  /we built .{0,40} because/i,
+  /was created .{0,20} because/i,
+  /how .{0,30} came to be/i,
+  /the story behind/i,
+  /origin story/i,
+  /we created .{0,40} because/i,
+];
 
 // ── Parsers ───────────────────────────────────────────────────────────────────
 
@@ -347,6 +368,65 @@ function gateNoBannedHeaders(content) {
   };
 }
 
+function gateConstraintsPresent(body) {
+  const section = extractSectionContent(body, "CONSTRAINTS");
+  if (!section) {
+    return {
+      gate: "constraints_present",
+      passed: false,
+      message:
+        "[CONSTRAINTS] section not found — add correctness conditions, edge cases, and failure modes",
+    };
+  }
+  const bullets = section.match(/^[-*]\s+/gm) || [];
+  if (bullets.length < 3) {
+    return {
+      gate: "constraints_present",
+      passed: false,
+      message: `CONSTRAINTS has ${bullets.length} bullet(s) — minimum is 3 (correctness conditions, edge cases, failure modes)`,
+    };
+  }
+  return {
+    gate: "constraints_present",
+    passed: true,
+    message: `CONSTRAINTS present with ${bullets.length} bullet points`,
+  };
+}
+
+function gateNoCrossReferenceLanguage(body) {
+  for (const pattern of BANNED_CROSS_REFERENCE_PATTERNS) {
+    if (pattern.test(body)) {
+      return {
+        gate: "no_cross_reference_language",
+        passed: false,
+        message: `Cross-reference language detected: matches /${pattern.source}/. Each section must be standalone — no references to prior sections.`,
+      };
+    }
+  }
+  return {
+    gate: "no_cross_reference_language",
+    passed: true,
+    message: "No cross-reference language detected",
+  };
+}
+
+function gateNoNarrativeFraming(body) {
+  for (const pattern of BANNED_NARRATIVE_FRAMING_PATTERNS) {
+    if (pattern.test(body)) {
+      return {
+        gate: "no_narrative_framing",
+        passed: false,
+        message: `Narrative/origin framing detected: matches /${pattern.source}/. Use functional naming only — no origin stories.`,
+      };
+    }
+  }
+  return {
+    gate: "no_narrative_framing",
+    passed: true,
+    message: "No narrative framing detected",
+  };
+}
+
 function gateCtaOutcomeLinked(body) {
   for (const pattern of BANNED_CTA_PATTERNS) {
     if (pattern.test(body)) {
@@ -379,10 +459,13 @@ function validateFile(filePath) {
     gateStepsPresent(body),
     gateDecisionTablePresent(body),
     gateEvidencePresent(body),
+    gateConstraintsPresent(body),
     gateExternalCitationsMinimum(body, requiredCitations),
     gateCitationFormatValid(body),
     gateNoBannedHeaders(body),
     gateCtaOutcomeLinked(body),
+    gateNoCrossReferenceLanguage(body),
+    gateNoNarrativeFraming(body),
   ];
 
   return {

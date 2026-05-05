@@ -68,5 +68,31 @@ Yes, but not through the mechanism SEO practitioners typically describe. AI cita
 
 ---
 
+---
+
+<!-- QA_GATE: constraints_present=true -->
+
+## [CONSTRAINTS] When does schema markup not produce a citation improvement?
+
+**Correctness conditions:**
+
+- Schema markup improves citation probability when the target AI system uses web retrieval and processes structured data; it has no effect on closed-weight models running on training data alone
+- The effectiveness of schema changes is measurable only if the URL is crawlable, indexed, and served with a valid HTTP 200 status; schema deployed behind authentication walls or on non-indexed URLs will not propagate
+- Schema must be technically valid (passes Google Rich Results Test or equivalent) and semantically accurate (the `@type`, `name`, and `description` fields must match the entity accurately); invalid or inaccurate schema can reduce citation probability
+
+**Edge cases:**
+
+- For entities already cited at high frequency, schema fixes may not produce a measurable citation increase because citation probability is already near ceiling — schema is most impactful for entities with low baseline citation rates (< 20%)
+- Duplicate or conflicting schema blocks on the same page (e.g., two `Organization` blocks with different `name` values) create entity ambiguity that can suppress citation even when both blocks are individually valid
+- Schema added via Google Tag Manager or similar tag management systems may not be parsed by all AI crawlers; server-rendered or statically embedded schema is more reliably processed
+
+**Failure conditions:**
+
+- Adding schema without fixing underlying content quality (thin content, contradictory claims, no evidence section) will produce a partial signal improvement that does not cross the citation threshold for competitive queries
+- Schema fixes that only address `Organization` type without adding `FAQPage`, `HowTo`, or `Article` schema miss the answer-extraction signals that most directly influence AI citation behavior
+- Expecting citation improvement from schema alone on pages that lack external citation corroboration (third-party mentions, backlinks, directory listings) will not close citation gaps against competitors with stronger authority profiles
+
+---
+
 _Sub-page 2 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_

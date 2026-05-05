@@ -85,6 +85,30 @@ In AiVIS scans of 500+ domains (April 2026, n=512), 74% of brands that scored be
 
 ---
 
+<!-- QA_GATE: constraints_present=true -->
+
+## [CONSTRAINTS] When does the brand AI visibility framework produce incorrect or non-actionable diagnoses?
+
+**Correctness conditions:**
+
+- The diagnosis framework applies to RAG-augmented AI systems with live web retrieval; for closed-weight models (no search), the same signals apply but changes only take effect after a model retraining cycle (6–18 months), not within 30–90 days
+- Schema contradiction detection requires that both your owned content and third-party references are crawlable by the citation extraction pipeline; content behind authentication, paywalls, or `noindex` directives is excluded from the analysis
+- Entity co-citation analysis (cross-source consistency scoring) requires a minimum of 3 external references to produce a reliable signal; entities with fewer than 3 indexed external references receive a structurally suppressed score that reflects data scarcity, not diagnostic failure
+
+**Edge cases:**
+
+- Dominant-brand entities (Fortune 500, Wikipedia-present, high press volume) are likely already cited at ceiling frequency; for these entities, the framework identifies citation quality and framing issues rather than presence gaps
+- Entities operating in regulated verticals (healthcare, legal, financial services) face additional AI system safety filters that citation optimization alone cannot overcome; compliance-specific content signals are required alongside standard schema fixes
+- Brands with recent name changes, mergers, or domain migrations may return incorrect baseline scores until entity disambiguation resolves; allow one full re-indexing cycle after the change before treating the score as actionable
+
+**Failure conditions:**
+
+- Optimizing for schema and entity clarity without confirming crawlability will produce zero citation improvement; verify HTTP 200 status, robots.txt permissions, and valid sitemap submission before deploying any schema changes
+- Treating a single AiVIS score as a stable baseline without re-scanning after AI system updates will produce incorrect trend analysis; re-baseline scores after major model version releases
+- Fixing on-page signals without addressing off-page entity corroboration (Wikipedia, Crunchbase, press mentions, knowledge graph entries) will produce partial score improvement that plateaus below citation threshold for competitive queries
+
+---
+
 ## Related Questions (Sub-Pages Queued)
 
 The following pages answer one specific decision question each and are queued for production.

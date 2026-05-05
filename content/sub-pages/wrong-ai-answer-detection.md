@@ -69,5 +69,31 @@ AI systems generate incorrect claims about brands when the training data or retr
 
 ---
 
+---
+
+<!-- QA_GATE: constraints_present=true -->
+
+## [CONSTRAINTS] When does wrong AI answer detection fail or produce incomplete results?
+
+**Correctness conditions:**
+
+- Detection accuracy is highest for factual errors (wrong founding date, incorrect pricing, wrong product description) that can be verified against a single authoritative source; it is lower for subjective or contested claims where no single source of truth exists
+- The detection pipeline compares AI output against your owned content and known third-party citations; errors that originate from sources not in the crawled index will not be detected
+- Detection tests must be run against the specific AI system version that produced the error; different model versions of the same system (e.g., GPT-4o vs. GPT-4 Turbo) may produce different answers for identical queries
+
+**Edge cases:**
+
+- AI systems that paraphrase or summarize rather than directly cite may produce technically accurate summaries with misleading framing; the detection pipeline flags factual errors, not tone or emphasis distortions — manual review is required for framing analysis
+- For entities with very low citation frequency, a "wrong answer" may not be reproducible across test runs because the AI system generates different responses for the same query when entity confidence is low
+- Errors introduced by third-party sources that the AI system trusts (Wikipedia, news publications) cannot be corrected by changing your owned content alone; you must also update or flag the originating third-party source
+
+**Failure conditions:**
+
+- Submitting a correction to an AI system via a feedback form does not guarantee the error will be corrected in the live system; feedback loops for AI answer correction are asynchronous and not publicly documented
+- Correcting the error on your website without also updating schema, removing the incorrect text from indexed pages, and waiting for re-crawl will leave the error source active in the AI retrieval pipeline
+- Assuming a detected error was corrected after deploying a fix, without running a follow-up citation test, is the primary cause of persistent wrong-answer recurrence
+
+---
+
 _Sub-page 10 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_

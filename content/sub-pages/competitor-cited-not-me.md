@@ -66,5 +66,31 @@ AI citation systems favor entities with a stronger combination of knowledge-anch
 
 ---
 
+---
+
+<!-- QA_GATE: constraints_present=true -->
+
+## [CONSTRAINTS] When does the competitor citation gap analysis produce misleading results?
+
+**Correctness conditions:**
+
+- Competitor gap analysis is only valid when the same queries are tested against both your domain and the competitor's domain using identical test conditions (same AI system, same query phrasing, same time window)
+- The guidance assumes your competitor's advantage is structural (schema, entity clarity, anchor content) rather than brand-size driven; for category-dominant brands, gap analysis identifies the ceiling, not an actionable fix path
+- Schema audits must be run against the live rendered page, not the source HTML, to account for JavaScript-injected schema
+
+**Edge cases:**
+
+- If a competitor is cited because their brand is referenced on high-authority third-party pages (Wikipedia, press coverage), schema improvements alone will not close the gap — off-site entity reinforcement is also required
+- In rapidly evolving query spaces (new AI regulations, product launches), citation patterns can shift within weeks; a competitor gap identified today may close or widen before you implement changes
+- Some competitors may appear in AI answers via product review aggregators or comparison pages they do not control; auditing only owned content will miss these citation pathways
+
+**Failure conditions:**
+
+- Copying a competitor's schema without adapting it to your entity's specific attributes will not transfer their citation advantage; schema must describe your entity accurately
+- Running gap analysis on branded queries (competitor's name vs. your name) is not a valid proxy for general category citation performance
+- If the competitor's cited content is on a subdomain or third-party platform, improving your root domain's schema will not replicate the gap closure
+
+---
+
 _Sub-page 1 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_

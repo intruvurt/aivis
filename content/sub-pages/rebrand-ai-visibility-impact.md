@@ -69,5 +69,31 @@ A full rebrand with domain migration will typically cause a 60–90% drop in AI 
 
 ---
 
+---
+
+<!-- QA_GATE: constraints_present=true -->
+
+## [CONSTRAINTS] When does the rebrand citation recovery timeline not apply?
+
+**Correctness conditions:**
+
+- The rebrand recovery guidance assumes a clean migration: 301 redirects from all old URLs, canonical tags updated on all pages, schema updated to reflect the new entity name and URL on all owned pages simultaneously
+- Recovery estimates apply to RAG-augmented AI systems with live web retrieval; for closed-weight models, citation recovery follows retraining cycles (6–18 months) regardless of on-page changes
+- The guidance assumes the old brand name is not actively used elsewhere (e.g., a different company adopts the old name after your rebrand) — entity disambiguation collisions reset the clock independently
+
+**Edge cases:**
+
+- Partial rebrands where the old name still appears on some pages create an entity disambiguation conflict; the AI citation system may split citation probability between the old and new name, reducing both
+- If the old brand had significant citation volume (many AI answers referenced the old name), the new name starts with zero citation weight even with perfect technical migration — expect a full citation rebuild window of 90–180 days
+- Domain migrations (changing the root domain, not just the brand name) trigger a full re-indexing cycle for all AI systems; recovery requires re-establishing entity signals on the new domain from scratch
+
+**Failure conditions:**
+
+- Updating the website without updating off-site references (Crunchbase, LinkedIn, press kit, Wikipedia) leaves the AI entity graph anchored to the old name; schema changes alone will not resolve the conflict
+- Using the old brand name as a `sameAs` alias immediately after rebrand can extend the disambiguation window; only add the old name as an alias after the new name has established independent citation history
+- Monitoring only Google search visibility post-rebrand and ignoring AI citation tests will miss citation losses that do not surface in search console data
+
+---
+
 _Sub-page 9 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_

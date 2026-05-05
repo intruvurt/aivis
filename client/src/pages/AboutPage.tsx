@@ -177,6 +177,36 @@ const ABOUT_FAQ_ITEMS = [
   },
 ];
 
+const ABOUT_LONGFORM_SECTIONS = [
+  {
+    eyebrow: 'Why this exists',
+    title: 'AiVIS was built to measure the part of visibility most teams still cannot see',
+    paragraphs: [
+      'The product exists because a growing share of discovery no longer begins with a click through ten blue links. Users ask a model for an answer, the model compresses a source set, and the winning domains are selected before the visit ever happens. Most software built for marketing teams still reports what happened after the visit. That leaves a blind spot where citation loss, entity confusion, and extraction failure can compound quietly for months. AiVIS was built to close that blind spot with evidence rather than intuition.',
+      'That matters because the failure mode is usually misdiagnosed. Teams see a drop in demand capture or notice that competitors keep getting quoted by answer engines, then assume the solution is more content volume or another ranking campaign. In many cases the issue is more fundamental: the site does not expose a stable organization entity, product pages do not contain bounded answer blocks, authorship is visually present but not machine-readable, or important claims are spread across prose that compresses poorly. These are visibility engineering problems, not publishing cadence problems.',
+      'The About page should make that mission explicit. AiVIS is not a general analytics dashboard and it is not a cosmetic AI SEO layer. It is a closed-loop visibility engine built to detect whether an entity is cited, explain why it is not cited, and map the shortest corrective path back to a scan ID and observed evidence. The company story is inseparable from that operating principle, because the platform only matters if it helps teams turn invisible sources into citable ones through reproducible fixes.',
+    ],
+  },
+  {
+    eyebrow: 'How the team works',
+    title: 'The product and research posture are evidence-led by design',
+    paragraphs: [
+      'AiVIS uses an evidence-led posture because this category is crowded with generic claims. Pages say they improve discoverability, strengthen authority, or increase visibility, but they often stop short of explaining what was measured and how the recommendation was derived. The internal standard here is narrower. A finding only belongs in the product if it can be traced to something the system observed: a rendered section, a JSON-LD node, a robots directive, a canonical URL, a citation outcome, or an external source relationship. The same rule should shape how the company describes itself in public.',
+      'That is why the platform vocabulary stays anchored to CITE LEDGER, BRAG, entity clarity, extractability, and corrective action paths. These are not branding flourishes. They are the core abstractions that let a user move from diagnosis to remediation without hand-waving. If a page receives a low score because schema is missing, that should be visible. If a page receives a middling score because its sections are shallow or contradictory, that should also be visible. Evidence-first language is the only way to preserve trust when the product is making claims about machine behavior that users cannot inspect manually at scale.',
+      'The team model follows the same logic. Product, engineering, and content all work against the same source of truth: the server-side pipeline that records scan evidence and assembles outputs without breaking response shape. The About page needs enough depth to show that this is intentional. AiVIS is designed so the backend remains authoritative, the UI projects system truth, and remediation advice is tied back to the evidence that triggered it. That architecture is part of the company story because it is how the platform avoids becoming another unverifiable reporting layer.',
+    ],
+  },
+  {
+    eyebrow: 'What trust looks like',
+    title: 'Trust on this page means clear ownership, constrained claims, and usable contact paths',
+    paragraphs: [
+      'About pages often fail the same trust test they are supposed to satisfy. They hide ownership behind vague team language, make security claims without evidence, or scatter contact routes until the entity behind the product is harder to verify than the product itself. AiVIS should do the opposite. This page should explain who operates the platform, which principles shape the product, and how a user can route support or feedback through a clear contact path without pretending to expose infrastructure that does not exist. Clarity is part of the trust signal.',
+      'That also means being careful with what is not claimed. If a compliance program is live, it can be referenced. If it is not, the page should say so or omit it. If security controls are implemented, the wording should describe the control rather than imply a certification that has not been earned. This kind of restraint matters because answer engines and human evaluators increasingly converge on the same question: is this source precise, accountable, and internally consistent. Overstated About pages are not just a brand problem; they are a machine trust problem.',
+      'The long-form explanation on this page therefore supports the same citation outcome the product is designed to improve. Clear ownership, constrained claims, and a direct support route reduce ambiguity for both humans and machines. They make the AiVIS entity easier to resolve and easier to trust. That is the real purpose of a strong About page in an answer-engine environment: not to sound impressive, but to remove ambiguity that would otherwise make the product less citable.',
+    ],
+  },
+] as const;
+
 const ABOUT_STRUCTURED_DATA = [
   buildOrganizationSchema(),
   buildSoftwareApplicationSchema({
@@ -876,6 +906,50 @@ export default function AboutPage() {
                 </ul>
               </motion.div>
             ))}
+          </div>
+        </section>
+      </FadeUp>
+
+      <FadeUp delay={0.05}>
+        <section className="px-4 py-10 border-y border-white/8 bg-white/[0.02] -mx-4 sm:-mx-6 lg:-mx-8 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-4xl">
+            <div className="mx-auto max-w-2xl text-center mb-8">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-cyan-300/70 mb-2">
+                Public operating brief
+              </p>
+              <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+                What this company page needs to prove in the answer-engine era
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/58">
+                These sections explain why AiVIS exists, how the product team keeps claims tied to
+                evidence, and what trust signals matter on a public entity page.
+              </p>
+            </div>
+
+            <div className="grid gap-5">
+              {ABOUT_LONGFORM_SECTIONS.map((section, index) => (
+                <motion.article
+                  key={section.title}
+                  className="rounded-2xl border border-white/8 bg-white/[0.03] p-5 sm:p-6"
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.06 }}
+                >
+                  <p className="text-[11px] uppercase tracking-[0.22em] text-cyan-300/70 mb-2">
+                    {section.eyebrow}
+                  </p>
+                  <h3 className="text-xl font-semibold text-white/92 mb-4">{section.title}</h3>
+                  <div className="space-y-4">
+                    {section.paragraphs.map((paragraph) => (
+                      <p key={paragraph} className="text-sm leading-relaxed text-white/62">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                </motion.article>
+              ))}
+            </div>
           </div>
         </section>
       </FadeUp>

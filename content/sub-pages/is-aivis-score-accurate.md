@@ -68,5 +68,31 @@ The AiVIS score is derived exclusively from the citation ledger: verifiable reco
 
 ---
 
+---
+
+<!-- QA_GATE: constraints_present=true -->
+
+## [CONSTRAINTS] When does the AiVIS score not accurately reflect real-world AI citation state?
+
+**Correctness conditions:**
+
+- The AiVIS score reflects citation state at the time of the scan; it is a point-in-time measurement, not a continuous monitor — re-scan at minimum monthly to track changes
+- Score accuracy is highest for RAG-augmented AI systems where the citation source is a live web result; accuracy is lower for closed-weight models where citation is inferred from training data, not from a live retrieval event
+- The score assumes the scanned URL is the canonical entity page; scanning a blog post, press release, or campaign landing page will return a score for that URL, not for the domain's overall entity visibility
+
+**Edge cases:**
+
+- Domains with very low traffic (< 1,000 monthly sessions) may have insufficient external reference signals for the scoring engine to resolve entity clarity above a baseline threshold; the score will be structurally suppressed until external mentions accumulate
+- If an entity appears in AI answers only via paraphrasing (the AI names your brand without citing a URL), the citation detection pipeline will record this as a partial match, not a full citation — the score will be lower than actual brand presence would suggest
+- For multi-product companies where different products have distinct citation histories, a single root domain scan averages across all products; request product-level scans for granular accuracy
+
+**Failure conditions:**
+
+- Using the AiVIS score as a proxy for search ranking or domain authority will produce incorrect conclusions; it is a citation probability signal, not a ranking signal
+- Comparing AiVIS scores across fundamentally different entity types (e.g., a B2B SaaS brand vs. a media publication) is not valid; citation probability benchmarks differ by entity category
+- A score improvement after schema deployment does not guarantee citation gain; the score must be validated with a direct citation test against target AI systems
+
+---
+
 _Sub-page 5 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_

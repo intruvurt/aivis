@@ -1076,6 +1076,20 @@ export interface AnalysisResponse {
    */
   answer_presence?: AnswerPresenceResult;
   /**
+   * Execution state for answer_presence background task:
+   * - 'pending': task is running in background (may poll for completion)
+   * - 'ready': task completed, answer_presence field is populated
+   * - 'failed': task failed, check warnings in analysis_integrity
+   */
+  answer_presence_status?: 'pending' | 'ready' | 'failed';
+  /**
+   * SPA (JavaScript-rendered) content visibility instrumentation.
+   * Invisible measurement layer that tracks synthesis inclusion for dynamic content.
+   * Evidence-backed assessment of whether JS-rendered content aligns with citation behavior.
+   * Populated only if page is detected as SPA-heavy.
+   */
+  spa_visibility_report?: Record<string, unknown>;
+  /**
    * Probabilistic claim resolution result.
    * Aggregates atomic claims from all signal layers (AI models, SERP, scrape),
    * resolves conflicts via softmax rather than collapsing on contradiction,
@@ -1097,6 +1111,12 @@ export interface AnalysisResponse {
   citation_divergence?: CitationDivergenceSignal;
   /** NIST AI RMF Trustworthiness Profile (tier >= alignment only) */
   nist_rmf_profile?: NistRmfProfile;
+  /**
+   * CorrelationConsensus — Bayesian entity match confidence and pre-sanitization
+   * evidence trail. Shows what raw entity aliases/associations were found before
+   * resolving to the canonical entity, with BF score confirming the match.
+   */
+  entity_correlation?: CorrelationConsensusResult;
 }
 
 export function isValidAnalysisResponse(obj: unknown): obj is AnalysisResponse {
@@ -1482,6 +1502,60 @@ export interface TrustLayerOutput extends EngineOutputBase {
   };
 }
 
+/* ========================= CorrelationConsensus (Bayesian entity matching) ========================= */
+
+export type BFStrength =
+  | 'extreme'
+  | 'very_strong'
+  | 'strong'
+  | 'moderate'
+  | 'anecdotal'
+  | 'inconclusive'
+  | 'mismatch';
+
+export type BFVerdict = 'verified' | 'suggestive' | 'inconclusive' | 'mismatch';
+
+export interface CorrelationEvidenceItem {
+  source_type: string;
+  raw_value: string;
+  matched: boolean;
+  bf_contribution: number;
+  rationale: string;
+}
+
+export interface PreSanitizationAssociation {
+  raw_value: string;
+  source: string;
+  disposition: 'accepted_as_canonical' | 'accepted_as_alias' | 'rejected' | 'noise';
+  rejection_reason?: string;
+}
+
+export interface PreSanitizationTrail {
+  total_candidates_found: number;
+  accepted_canonical: string;
+  accepted_aliases: string[];
+  rejected: string[];
+  associations: PreSanitizationAssociation[];
+  sanitization_summary: string;
+}
+
+export interface CorrelationConsensusResult {
+  candidate_entity: string;
+  bayes_factor: number;
+  association_strength: number;
+  weighted_consensus_score: number;
+  bf_strength: BFStrength;
+  verdict: BFVerdict;
+  confidence: number;
+  stop_searching: boolean;
+  auto_verify: boolean;
+  requires_manual_review: boolean;
+  divergence_warning?: string;
+  pre_sanitization_trail: PreSanitizationTrail;
+  evidence: CorrelationEvidenceItem[];
+  computed_at: string;
+}
+
 export interface EntityGraphOutput extends EngineOutputBase {
   data: {
     entity_clarity_score: number;
@@ -1501,6 +1575,8 @@ export interface EntityGraphOutput extends EngineOutputBase {
       leadership_consistent: boolean;
       department_clarity: string;
     };
+    /** CorrelationConsensus: Bayesian entity match confidence and pre-sanitization trail */
+    correlation_consensus?: CorrelationConsensusResult;
     entities?: unknown[];
     recommendations?: string[];
     [key: string]: unknown;
@@ -1740,7 +1816,7 @@ export interface BragValidationResult {
 /* ── BRAG Scrape Method Pipeline ────────────────────────────────────────── */
 
 /** Scrape method used to collect evidence for the audit */
-export type ScrapeMethod = 'http_fetch' | 'python_nlp' | 'cf_browser_run' | 'geekflare_scrape';
+export type ScrapeMethod = 'http_fetch' | 'python_nlp' | 'cf_browser_run' | 'geekflare_scrape' | 'firecrawl';
 
 // ── Answer Presence Pipeline ─────────────────────────────────────────────────
 
@@ -1760,6 +1836,47 @@ export interface QueryEvidence {
   snippet?: string;
   /** 0.0–1.0 confidence in this citation observation */
   citation_strength: number;
+  /** Number of search results inspected for this query */
+  results_inspected?: number;
+  /** Number of inspected results that referenced the audited brand */
+  brand_mentions_in_results?: number;
+  /** Number of inspected results that referenced competitor brands/domains */
+  competitor_mentions_in_results?: number;
+  /** Number of inspected citations owned by the audited domain */
+  citations_owned?: number;
+  /** Total number of inspected citations considered for ownership share */
+  citations_total?: number;
+  /** Whether the mention occurred in direct proximity to category intent */
+  contextual_hit?: boolean;
+  /** Rule-based polarity signal for the matched snippet */
+  sentiment?: 'positive' | 'neutral' | 'negative';
+  /** Binary pass/fail for value-proposition accuracy in detected snippet */
+  accuracy_pass?: boolean;
+}
+
+export interface SynthesisInclusionMetrics {
+  /** (answers containing brand / total answers) * 100 */
+  brand_mention_rate: number;
+  /** (unique prompts with brand mention / prompts tested) * 100 */
+  prompt_coverage: number;
+  /** (your mentions / total mentions across your brand + competitors) * 100 */
+  ai_share_of_voice: number;
+  /** (citations owned by your domain / total owned+competitor citations) * 100 */
+  citation_share: number;
+  /** How often brand is mentioned in category-context prompts */
+  contextual_citation_density: number;
+  /** 0-100 sentiment alignment score from observed snippets */
+  sentiment_alignment_score: number;
+  /** 0-100 binary pass-rate for value proposition/spec accuracy */
+  information_accuracy_score: number;
+  /** Weighted composite for synthesis-inclusion visibility */
+  ai_visibility_score: number;
+  /** Weights used in AI visibility score composition */
+  score_weights: {
+    bmr: number;
+    sov: number;
+    accuracy: number;
+  };
 }
 
 /** A detected absence in AI/search visibility */
@@ -1857,6 +1974,8 @@ export interface AnswerPresenceResult {
   authority_alignment_score: number;
   /** 0-100: composite presence score derived from evidence */
   answer_presence_score: number;
+  /** Synthesis Inclusion metrics aligned to modern AI answer visibility measurement */
+  synthesis_inclusion: SynthesisInclusionMetrics;
 }
 
 /* ── NIST AI RMF Trustworthiness Profile ────────────────────────────────── */
@@ -1922,6 +2041,7 @@ export const SCRAPE_METHOD_LABELS: Readonly<Record<ScrapeMethod, string>> = {
   python_nlp: 'Python NLP',
   cf_browser_run: 'CF Browser Run',
   geekflare_scrape: 'Geekflare JS Scrape',
+  firecrawl: 'Firecrawl Full-Page Extract',
 };
 
 export const SCRAPE_METHOD_BADGE_COLORS: Readonly<Record<ScrapeMethod, { bg: string; text: string; border: string }>> = {
@@ -1929,6 +2049,7 @@ export const SCRAPE_METHOD_BADGE_COLORS: Readonly<Record<ScrapeMethod, { bg: str
   python_nlp: { bg: '#1e1b4b', text: '#a5b4fc', border: '#6366f1' },
   cf_browser_run: { bg: '#7c2d12', text: '#fdba74', border: '#f97316' },
   geekflare_scrape: { bg: '#1e3a5f', text: '#93c5fd', border: '#3b82f6' },
+  firecrawl: { bg: '#1e293b', text: '#e2e8f0', border: '#64748b' },
 };
 
 /** Pipeline execution order for scrape methods */

@@ -49,6 +49,10 @@ type TimelineEvent = {
   event: ScanEvent;
 };
 
+function isScanEventLike(value: unknown): value is ScanEvent {
+  return !!value && typeof value === 'object' && typeof (value as { type?: unknown }).type === 'string';
+}
+
 // ── Score color ───────────────────────────────────────────────────────────────
 
 function scoreColor(s: number): string {
@@ -148,6 +152,40 @@ function mapTimelineStageToStep(stage: string): CanonicalPipelineStep {
   }
 }
 
+function buildTimelineFlash(event: unknown): string | null {
+  if (!isScanEventLike(event)) return null;
+
+  if (event.type === 'HTML_FETCHED') {
+    const kb = Math.max(1, Math.round((event.bytes || 0) / 1024));
+    return `Fetched ${kb}kb HTML payload`;
+  }
+
+  if (event.type === 'DOM_PARSED') {
+    return `Parsed DOM tree with ${event.nodes} nodes`;
+  }
+
+  if (event.type === 'PIPELINE_STAGE') {
+    const stage = String(event.stage || '')
+      .replace(/_/g, ' ')
+      .trim();
+    if (!stage) return null;
+    return `Stage advanced: ${stage}`;
+  }
+
+  if (event.type === 'ENTITY_EXTRACTED') {
+    const name = String(event.entity?.name || '').trim();
+    if (!name) return null;
+    return `Entity detected: ${name}`;
+  }
+
+  if (event.type === 'CITE_FOUND') {
+    const key = String(event.cite?.evidence_key || 'evidence').replace(/[_-]+/g, ' ');
+    return `Citation signal surfaced: ${key}`;
+  }
+
+  return null;
+}
+
 type LiveTelemetry = {
   htmlBytes: number | null;
   domNodes: number | null;
@@ -212,7 +250,9 @@ function buildLiveTimelineGraph(
   };
 
   for (const entry of timelineEvents) {
-    const event = entry.event;
+    const event = entry?.event;
+    if (!isScanEventLike(event)) continue;
+
     if (event.type === 'PIPELINE_STAGE') {
       const step = mapTimelineStageToStep(event.stage);
       telemetry.stages += 1;
@@ -582,6 +622,30 @@ function CognitionOverlay({
     () => buildLiveTimelineGraph(timelineEvents, normalizedScanStep),
     [timelineEvents, normalizedScanStep]
   );
+  const scanFlashes = useMemo(() => {
+    const fromTimeline = timelineEvents
+      .slice(-24)
+      .map((entry) => buildTimelineFlash(entry?.event))
+      .filter((line): line is string => !!line);
+
+    const unique: string[] = [];
+    const seen = new Set<string>();
+    for (const line of fromTimeline) {
+      if (seen.has(line)) continue;
+      seen.add(line);
+      unique.push(line);
+    }
+
+    if (unique.length > 0) return unique.slice(-8);
+
+    return [
+      `Stage advanced: ${normalizedScanStep.replace(/_/g, ' ')}`,
+      'Collecting crawl and extractability evidence',
+      'Resolving entity and citation confidence signals',
+    ];
+  }, [timelineEvents, normalizedScanStep]);
+  const [flashIndex, setFlashIndex] = useState(0);
+  const [typedFlash, setTypedFlash] = useState('');
 
   // Stage-primary desktop layout: user can select a stage to inspect
   const [selectedStage, setSelectedStage] = useState<ScanStage>(
@@ -592,6 +656,38 @@ function CognitionOverlay({
 
   // Follow active pipeline stage until user overrides
   const userOverrodeStageRef = useRef(false);
+  useEffect(() => {
+    if (!scanning || !!result) return;
+    if (scanFlashes.length <= 1) return;
+
+    const rotateTimer = window.setInterval(() => {
+      setFlashIndex((prev) => (prev + 1) % scanFlashes.length);
+    }, 2400);
+
+    return () => window.clearInterval(rotateTimer);
+  }, [scanning, result, scanFlashes]);
+
+  useEffect(() => {
+    if (!scanning || !!result) {
+      setTypedFlash('');
+      return;
+    }
+
+    const activeMessage = scanFlashes[flashIndex % Math.max(scanFlashes.length, 1)] || '';
+    let charIndex = 0;
+    setTypedFlash('');
+
+    const typeTimer = window.setInterval(() => {
+      charIndex += 1;
+      setTypedFlash(activeMessage.slice(0, charIndex));
+      if (charIndex >= activeMessage.length) {
+        window.clearInterval(typeTimer);
+      }
+    }, 18);
+
+    return () => window.clearInterval(typeTimer);
+  }, [scanning, result, scanFlashes, flashIndex]);
+
   useEffect(() => {
     if (!userOverrodeStageRef.current) {
       setSelectedStage(pipelineStepToStage(normalizedScanStep));
@@ -1250,6 +1346,10 @@ function CognitionOverlay({
           </div>
           <div className="mt-0.5 text-[10px] text-cyan-100/60">
             stage {liveTimeline.telemetry.lastStage?.replace(/_/g, ' ') || normalizedScanStep}
+          </div>
+          <div className="mt-1 text-[10px] text-cyan-100/75 font-mono min-h-[16px]">
+            {typedFlash}
+            <span className="ml-0.5 animate-pulse">▋</span>
           </div>
         </div>
       )}

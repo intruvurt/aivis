@@ -141,6 +141,27 @@ const QUERY_COVERAGE_MAP = [
   'What schema does ChatGPT use to cite websites',
 ] as const;
 
+const STABLE_PHRASE_LINES = [
+  'AI citation readiness is the likelihood that a website will be selected and cited by AI systems.',
+  'If content cannot be quoted cleanly, it will not be cited.',
+  'LLMs select answers, not pages.',
+] as const;
+
+const ANCHOR_SECTIONS = [
+  {
+    heading: 'What AI citation readiness means',
+    body: 'It is the probability that your page can be extracted, trusted, and reused in generated answers. This depends on direct definitions, bounded sections, and structure that can be quoted without rewrite.',
+  },
+  {
+    heading: 'Why sites are ignored by AI',
+    body: 'Long intros, mixed intent, keyword padding, and slow-loading sections dilute relevance. When one page tries to explain everything, models struggle to isolate a reusable answer block.',
+  },
+  {
+    heading: 'How AiVIS fixes it',
+    body: 'AiVIS audits extractability and citation risk, then maps evidence-linked fixes so each section becomes easier to quote, easier to validate, and easier to cite in answer engines.',
+  },
+] as const;
+
 const TRUST_SOURCES = [
   { label: 'Schema.org documentation', href: 'https://schema.org/' },
   {
@@ -979,6 +1000,7 @@ const Landing = () => {
     ],
     [t]
   );
+  const anchorFaq = useMemo(() => heroQuickAnswers.slice(0, 3), [heroQuickAnswers]);
 
   // ── Scan state machine ──────────────────────────────────────────────────────
   // idle → scanning → result
@@ -1094,7 +1116,7 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    Find out why AI isn't citing your site.
+                    AI Citation Readiness Platform
                   </h1>
                   <p
                     style={{
@@ -1105,8 +1127,10 @@ const Landing = () => {
                       margin: '0 auto var(--space-7)',
                     }}
                   >
-                    Enter any URL. Get a 0–100 visibility score with evidence-linked findings in
-                    seconds.
+                    AiVIS is a platform that measures how likely a website is to be cited by AI
+                    systems and identifies structural gaps that reduce visibility in generated
+                    answers. It gives you a score, evidence, and corrective actions tied to one
+                    query intent.
                   </p>
                 </>
               )}
@@ -1265,16 +1289,90 @@ const Landing = () => {
                       marginBottom: 'var(--space-4)',
                     }}
                   >
-                    {t('landing.quickAnswers.heading', 'Common questions answered')}
+                    Citation Anchor: definition + gateway
                   </h2>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                      gap: 'var(--space-4)',
+                      marginBottom: 'var(--space-5)',
+                    }}
+                  >
+                    {ANCHOR_SECTIONS.map((item) => (
+                      <article key={item.heading}>
+                        <h3
+                          style={{
+                            fontSize: 'var(--text-sm)',
+                            fontWeight: 'var(--fw-medium)',
+                            color: 'var(--text-primary)',
+                            marginBottom: 'var(--space-2)',
+                          }}
+                        >
+                          {item.heading}
+                        </h3>
+                        <p
+                          style={{
+                            fontSize: 'var(--text-sm)',
+                            color: 'var(--text-secondary)',
+                            lineHeight: 'var(--lh-sm)',
+                          }}
+                          data-speakable
+                        >
+                          {item.body}
+                        </p>
+                      </article>
+                    ))}
+                  </div>
+
+                  <div
+                    style={{
+                      marginBottom: 'var(--space-5)',
+                      padding: 'var(--space-4)',
+                      border: '1px solid var(--border-default)',
+                      borderRadius: 'var(--radius-md)',
+                      background: 'var(--bg-base)',
+                    }}
+                  >
+                    {STABLE_PHRASE_LINES.map((line) => (
+                      <p
+                        key={line}
+                        style={{
+                          fontSize: 'var(--text-sm)',
+                          color: 'var(--text-primary)',
+                          lineHeight: 'var(--lh-sm)',
+                          marginBottom: 'var(--space-2)',
+                        }}
+                        data-speakable
+                      >
+                        {line}
+                      </p>
+                    ))}
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: 'var(--space-3)',
+                        marginTop: 'var(--space-2)',
+                      }}
+                    >
+                      <Link to="/ai-citation-readiness-explained" className="dt-link">
+                        AI citation readiness
+                      </Link>
+                      <Link to="/how-llms-choose-sources" className="dt-link">
+                        how LLMs choose sources
+                      </Link>
+                    </div>
+                  </div>
+
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                    {heroQuickAnswers.map((item) => (
+                    {anchorFaq.map((item) => (
                       <article key={item.q}>
                         <span
                           className="dt-badge"
                           style={{ marginBottom: 'var(--space-2)', display: 'inline-block' }}
                         >
-                          {t('landing.quickAnswers.badge', 'Direct answer')}
+                          FAQ
                         </span>
                         <h3
                           style={{
@@ -1821,7 +1919,7 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    What aivis.biz can prove that generic AI visibility pages usually cannot
+                    What can AiVIS.biz prove that generic AI visibility pages usually cannot?
                   </h2>
                   <p
                     style={{
@@ -2628,8 +2726,8 @@ function MismatchConversionEngine({
           <div className="max-w-4xl mx-auto px-4 sm:px-6">
             <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <p className="text-sm text-emerald-100">
-                First scan complete. Create your free Observer account to save this result and unlock
-                additional monthly scans.
+                First scan complete. Create your free Observer account to save this result and
+                unlock additional monthly scans.
               </p>
               <button className="dt-btn-primary" onClick={onSignInToUnlock}>
                 Unlock full audit

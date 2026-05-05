@@ -3500,6 +3500,42 @@ export async function getConsistencyMatrixHandler(req: Request, res: Response) {
   return res.json({ matrix });
 }
 
+
+
+/** GET /citations/consistency-matrix/export.csv?url= - export matrix rows as CSV (alignment+) */
+export async function exportConsistencyMatrixCsvHandler(req: Request, res: Response) {
+  const user = (req as any).user;
+  if (!user?.id) return res.status(401).json({ error: 'Unauthorized' });
+
+  const rawUrl = String((req.query as any).url || '');
+  if (!rawUrl) return res.status(400).json({ error: 'url query param required' });
+  const url = normalizeAuditTargetKey(rawUrl);
+
+  const matrix: ConsistencyMatrixCell[] = await buildConsistencyMatrix(user.id, url).catch(() => []);
+  const escapeCsv = (value: unknown) => {
+    const s = String(value ?? '');
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+
+  const rows = matrix.map((cell) => [
+    escapeCsv(url),
+    escapeCsv(cell.query),
+    escapeCsv(cell.platform),
+    escapeCsv(cell.mentioned),
+    escapeCsv(cell.position),
+    escapeCsv(cell.excerpt),
+  ].join(','));
+
+  const csv = [
+    'url,query,platform,mentioned,position,excerpt',
+    ...rows,
+  ].join('\n');
+
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="consistency-matrix-${Date.now()}.csv"`);
+  return res.status(200).send(csv);
+}
+
 /** GET /citations/drop-alerts?url= - citation drop alerts (signal) */
 export async function getDropAlertsHandler(req: Request, res: Response) {
   const user = (req as any).user;

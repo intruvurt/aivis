@@ -37,6 +37,7 @@
       "links": [
         { "label": "About", "to": "/about" },
         { "label": "Press", "to": "/press" },
+        { "label": "White Paper", "to": "/white-paper" },
         { "label": "Privacy", "to": "/privacy" },
         { "label": "Terms", "to": "/terms" },
         { "label": "Disclosures", "to": "/disclosures" }

@@ -8,6 +8,7 @@ import { hasFeatureAccess } from '../middleware/featureGate.js';
 import { getUserById } from '../models/User.js';
 import { buildScoreChangeReason, detectSubstantialChange } from './changeDetectionService.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
+import { createUserNotification } from './notificationService.js';
 import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -473,6 +474,24 @@ export async function processDueCompetitorAutopilot(
           ]
         );
 
+        // Surface actionable competitor movement in-app so this is not console-only automation.
+        await createUserNotification({
+          userId: String(row.user_id),
+          eventType: 'competitor_monitoring_change',
+          title: 'Competitor movement detected',
+          message: `Change detected for ${row.competitor_url}. ${auditId ? 'A new comparison scan was generated.' : 'Monitoring evidence was updated.'}`,
+          metadata: {
+            competitor_url: row.competitor_url,
+            competitor_id: row.id,
+            workspace_id: row.workspace_id,
+            audit_id: auditId,
+            changed_signals: check.evidence.changed_signals || [],
+            score_change_reason: scoreReason || null,
+          },
+        }).catch((notifyErr: any) => {
+          console.warn(`[competitor-autopilot] notification failed for ${row.competitor_url}: ${notifyErr?.message || notifyErr}`);
+        });
+
         processed++;
       } catch (err: any) {
         const retry = new Date(Date.now() + 60 * 60 * 1000);
@@ -526,6 +545,7 @@ export async function processCompetitorAutoDiscovery(): Promise<number> {
 
     for (const user of users) {
       try {
+        let addedForUser = 0;
         const tier = uiTierFromCanonical((user.tier || 'observer') as CanonicalTier | LegacyTier);
         const maxCompetitors = Number(TIER_LIMITS[tier]?.competitors ?? 0);
         if (maxCompetitors === 0) continue;
@@ -615,8 +635,25 @@ export async function processCompetitorAutoDiscovery(): Promise<number> {
             );
             trackedDomains.add(domain);
             inserted++;
+            addedForUser++;
             toAdd--;
           } catch { /* skip duplicates */ }
+        }
+
+        if (addedForUser > 0) {
+          await createUserNotification({
+            userId: String(user.user_id),
+            eventType: 'competitor_auto_discovery',
+            title: 'New competitors auto-discovered',
+            message: `AiVIS auto-added ${addedForUser} competitor${addedForUser > 1 ? 's' : ''} for continuous monitoring.`,
+            metadata: {
+              added_count: addedForUser,
+              workspace_id: user.workspace_id || null,
+              source: 'competitor_auto_discovery',
+            },
+          }).catch((notifyErr: any) => {
+            console.warn(`[competitor-discovery] notification failed for user ${user.user_id}: ${notifyErr?.message || notifyErr}`);
+          });
         }
       } catch (err: any) {
         console.warn(`[competitor-discovery] Failed for user ${user.user_id}: ${err?.message}`);

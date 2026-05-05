@@ -743,6 +743,9 @@ router.delete('/account', authRequired, async (req: any, res) => {
     await client.query('DELETE FROM trial_email_log WHERE user_id = $1', [userId]);
     await client.query('DELETE FROM rate_limit_events WHERE user_id = $1', [userId]);
     await client.query('DELETE FROM verification_runs WHERE user_id = $1', [userId]);
+    await client.query('DELETE FROM user_notification_preferences WHERE user_id = $1', [userId]);
+    await client.query('DELETE FROM notification_reads WHERE user_id = $1', [userId]);
+    await client.query('DELETE FROM notifications WHERE user_id = $1', [userId]);
     // github_app_installations uses VARCHAR user_id - no FK cascade
     await client.query('DELETE FROM github_app_installations WHERE user_id = $1', [userId]);
 
@@ -775,6 +778,7 @@ router.delete('/account', authRequired, async (req: any, res) => {
     await client.query('DELETE FROM audit_score_timeline WHERE user_id = $1', [userId]);
     await client.query('DELETE FROM alert_subscriptions WHERE user_id = $1', [userId]);
     await client.query('DELETE FROM alert_notifications WHERE user_id = $1', [userId]);
+    await client.query('DELETE FROM competitor_tracking WHERE user_id = $1', [userId]);
     await client.query('DELETE FROM fix_outcomes WHERE user_id = $1', [userId]);
     // badge_events uses ON DELETE SET NULL - explicitly remove user's badge events
     await client.query('DELETE FROM badge_events WHERE badge_owner_id = $1', [userId]);

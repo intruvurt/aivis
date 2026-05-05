@@ -1,27 +1,31 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { Fingerprint, ArrowRight, BookOpen, Shield, Database } from "lucide-react";
-import { usePageMeta } from "../../hooks/usePageMeta";
-import PublicPageFrame from "../../components/PublicPageFrame";
-import { BRAG_ACRONYM, BRAG_EXPANSION, BRAG_TRAIL_LABEL } from "@shared/types";
-import { buildWebPageSchema, buildBreadcrumbSchema, buildTaxonomySchema } from "../../lib/seoSchema";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Fingerprint, ArrowRight, BookOpen, Shield, Database } from 'lucide-react';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import PublicPageFrame from '../../components/PublicPageFrame';
+import { BRAG_ACRONYM, BRAG_EXPANSION, BRAG_TRAIL_LABEL } from '@shared/types';
+import {
+  buildWebPageSchema,
+  buildBreadcrumbSchema,
+  buildTaxonomySchema,
+} from '../../lib/seoSchema';
 
 export default function AboutAivisPage() {
   usePageMeta({
-    title: "About AiVIS — Canonical Identity Definition",
+    title: 'About AiVIS — Canonical Identity Definition',
     description:
-      "AiVIS.biz is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG (Based-Retrieval-Auditable-Grading), an evidence-linked registry that ties each audit finding to verifiable on-page signals. Together, these systems define citation readiness by quantifying extractability, entity clarity, and trust alignment, producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers, based on traceable evidence from source content.",
-    path: "/about-aivis",
+      'Canonical identity definition for AiVIS: an evidence-backed citation visibility engine that ties every insight to verifiable crawl signals and corrective action paths.',
+    path: '/about-aivis',
     structuredData: [
       buildWebPageSchema({
-        name: "About AiVIS — Canonical Identity Definition",
+        name: 'About AiVIS — Canonical Identity Definition',
         description:
-          "AiVIS.biz is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™ and BRAG (Based-Retrieval-Auditable-Grading), producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers.",
-        path: "/about-aivis",
+          'Canonical definition of AiVIS as an evidence-backed citation visibility system with traceable diagnostics and remediation paths.',
+        path: '/about-aivis',
       }),
       buildBreadcrumbSchema([
-        { name: "Home", path: "/" },
-        { name: "About AiVIS", path: "/about-aivis" },
+        { name: 'Home', path: '/' },
+        { name: 'About AiVIS', path: '/about-aivis' },
       ]),
       buildTaxonomySchema(),
     ],
@@ -37,11 +41,9 @@ export default function AboutAivisPage() {
       <section className="mb-12">
         <h2 className="text-2xl font-bold text-white mb-4">What AiVIS Is</h2>
         <p className="text-slate-300 leading-relaxed text-lg">
-          AiVIS is an evidence-backed AI visibility auditing system. It measures whether AI answer
-          engines can structurally understand, trust, and cite a given web page. Every visibility
-          score, every recommendation, and every finding is derived from the Cite Ledger — a
-          verifiable evidence chain where each entry links to the previous, ensuring full
-          traceability. The system enforces a single invariant: no evidence, no claim.
+          AiVIS is a deterministic citation visibility engine. It measures whether answer systems
+          can parse, trust, and cite a page, then links each conclusion to proof. The core invariant
+          is simple: no evidence, no claim.
         </p>
       </section>
 
@@ -52,12 +54,10 @@ export default function AboutAivisPage() {
           <h2 className="text-xl font-bold text-white">Cite Ledger</h2>
         </div>
         <p className="text-slate-300 leading-relaxed mb-4">
-          CITE LEDGER is a structured attribution system developed by AiVIS that tracks how AI
-          models interpret, reference, and cite web content across answer engines like ChatGPT,
-          Perplexity, Google AI Overviews, and Claude. Every validated finding is recorded in a
-          sequential, verifiable evidence chain where each entry carries a {BRAG_ACRONYM} ID,
-          content fingerprint, and traceability link connecting it to its predecessor. The genesis entry uses a fixed
-          zero bytes as its predecessor.
+          CITE LEDGER is the attribution record for extraction and citation behavior across answer
+          engines. Every validated finding is written to a sequential chain with a {BRAG_ACRONYM}
+          ID, source fingerprint, and predecessor link. The genesis entry starts from a fixed
+          zero-value predecessor.
         </p>
         <p className="text-slate-400 text-sm">
           If a finding cannot be traced to a Cite Ledger entry, it does not exist in system logic.
@@ -79,9 +79,8 @@ export default function AboutAivisPage() {
         <p className="text-slate-300 leading-relaxed mb-4">
           {BRAG_ACRONYM} stands for {BRAG_EXPANSION}. Every audit finding carries a deterministic
           BRAG ID ({`BRAG-{source}-{sha256_12}`}) that traces back to the evidence keys that
-          produced it. BRAG Evidence Trails map how citations connect across systems, how drift is
-          measured over time, and how each finding's confidence score is computed from the underlying
-          evidence manifest.
+          produced it. Evidence Trails show citation relationships, detect drift, and explain how
+          confidence was computed from the underlying manifest.
         </p>
         <Link
           to="/methodology/brag-evidence-trails"
@@ -97,34 +96,78 @@ export default function AboutAivisPage() {
         <ul className="space-y-3 text-slate-300">
           <li className="flex items-start gap-3">
             <span className="text-red-400 mt-1">✕</span>
-            <span>AiVIS is not an SEO tool. It does not optimize for traditional search rankings.</span>
+            <span>
+              It is not an SEO rank tracker. It audits citation readiness for answer engines.
+            </span>
           </li>
           <li className="flex items-start gap-3">
             <span className="text-red-400 mt-1">✕</span>
-            <span>AiVIS is not a content generator. It does not produce marketing copy or AI-written articles.</span>
+            <span>
+              It is not a content generator. It does not produce marketing copy or articles.
+            </span>
           </li>
           <li className="flex items-start gap-3">
             <span className="text-red-400 mt-1">✕</span>
-            <span>AiVIS is not a vanity metric dashboard. Every score traces to a verifiable evidence chain.</span>
+            <span>It is not a vanity dashboard. Every score must map to verifiable evidence.</span>
           </li>
         </ul>
       </section>
 
       {/* ─── Cross-layer links ───────────────────────────────────── */}
+      <section className="mb-8 rounded-xl border border-cyan-500/20 bg-cyan-500/[0.03] px-4 py-4">
+        <p className="text-xs uppercase tracking-wider text-cyan-300/80 mb-2">White Paper</p>
+        <p className="text-sm text-slate-300 mb-3">
+          Access the full citation-readiness framework in PDF format.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/15 transition-colors"
+          >
+            Open White Paper PDF
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
+          <a
+            href="/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf"
+            download
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/75 hover:bg-white/[0.08] transition-colors"
+          >
+            Download PDF
+          </a>
+        </div>
+      </section>
+
       <nav className="grid sm:grid-cols-3 gap-4" aria-label="Taxonomy navigation">
-        <Link to="/what-is-aivis" className="p-4 rounded-lg border border-white/10 hover:border-cyan-500/30 transition-colors group">
+        <Link
+          to="/what-is-aivis"
+          className="p-4 rounded-lg border border-white/10 hover:border-cyan-500/30 transition-colors group"
+        >
           <BookOpen className="w-4 h-4 text-blue-400 mb-2" />
-          <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">What Is AiVIS</div>
+          <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">
+            What Is AiVIS
+          </div>
           <div className="text-xs text-slate-500 mt-1">Simplified ingestion page</div>
         </Link>
-        <Link to="/why-aivis-exists" className="p-4 rounded-lg border border-white/10 hover:border-cyan-500/30 transition-colors group">
+        <Link
+          to="/why-aivis-exists"
+          className="p-4 rounded-lg border border-white/10 hover:border-cyan-500/30 transition-colors group"
+        >
           <Shield className="w-4 h-4 text-orange-400 mb-2" />
-          <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">Why AiVIS Exists</div>
+          <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">
+            Why AiVIS Exists
+          </div>
           <div className="text-xs text-slate-500 mt-1">Problem space justification</div>
         </Link>
-        <Link to="/methodology/cite-ledger" className="p-4 rounded-lg border border-white/10 hover:border-cyan-500/30 transition-colors group">
+        <Link
+          to="/methodology/cite-ledger"
+          className="p-4 rounded-lg border border-white/10 hover:border-cyan-500/30 transition-colors group"
+        >
           <Database className="w-4 h-4 text-cyan-400 mb-2" />
-          <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">Cite Ledger Methodology</div>
+          <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">
+            Cite Ledger Methodology
+          </div>
           <div className="text-xs text-slate-500 mt-1">How truth is generated</div>
         </Link>
       </nav>

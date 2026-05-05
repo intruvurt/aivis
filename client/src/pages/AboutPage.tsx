@@ -16,6 +16,7 @@ import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PublicPageFrame from '../components/PublicPageFrame';
+import { appInputSurfaceClass, appTextareaSurfaceClass } from '../lib/formStyles';
 
 /** Scroll-triggered slide-in */
 function SlideIn({
@@ -169,9 +170,9 @@ const ABOUT_STRUCTURED_DATA = [
   }),
   buildWebPageSchema({
     path: '/about',
-    name: 'About AiVIS.biz - AI Visibility Audit & Remediation Platform',
+    name: 'About AiVIS - AI Citation Audit & Remediation Platform',
     description:
-      'AiVIS.biz is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™ and BRAG (Based-Retrieval-Auditable-Grading), producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers.',
+      'AiVIS is an evidence-backed visibility engine that measures whether answer systems can extract, trust, and cite web content, then ties every claim to verifiable crawl evidence.',
   }),
   buildBreadcrumbSchema([
     { name: 'Home', path: '/' },
@@ -182,22 +183,22 @@ const ABOUT_STRUCTURED_DATA = [
       {
         question: 'What does AiVIS.biz actually measure?',
         answer:
-          'AiVIS.biz measures whether AI answer engines can extract, trust, and cite web content. It evaluates citation readiness using evidence-linked findings tied to observable structural signals such as schema, heading hierarchy, metadata quality, and content extractability.',
+          'It measures whether answer engines can extract, trust, and cite your content. Citation readiness is scored from observable signals such as schema, heading hierarchy, metadata quality, and extractability.',
       },
       {
-        question: 'What is CITE LEDGER in the AiVIS.biz system?',
+        question: 'What is CITE LEDGER in this system?',
         answer:
           'CITE LEDGER is the attribution layer that records how content signals are parsed and validated across the audit workflow. It anchors visibility claims to verifiable evidence instead of unverifiable summaries.',
       },
       {
-        question: 'What is BRAG and why does AiVIS.biz use it?',
+        question: 'What is BRAG and why is it used?',
         answer:
           'BRAG stands for Based-Retrieval-Auditable-Grading. It is the evidence protocol that requires every finding and remediation path to map back to crawl-observable signals so teams can reproduce and verify outcomes.',
       },
       {
-        question: 'Who is AiVIS.biz built for?',
+        question: 'Who is this platform built for?',
         answer:
-          'AiVIS.biz is built for founders, marketers, developers, and agencies that need to diagnose why AI systems ignore or misattribute their content and then apply evidence-backed corrective actions.',
+          'It is built for founders, marketers, developers, and agencies that need to diagnose why AI systems ignore or misattribute content, then execute evidence-backed corrective actions.',
       },
     ],
     { path: '/about' }
@@ -206,21 +207,47 @@ const ABOUT_STRUCTURED_DATA = [
 
 export default function AboutPage() {
   const prefersReducedMotion = useReducedMotion();
+  const [contactIntent, setContactIntent] = useState<'support' | 'feedback'>('support');
+  const [contactName, setContactName] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [contactTopic, setContactTopic] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [contactDraftOpened, setContactDraftOpened] = useState(false);
+
+  const handleContactSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const trimmedTopic =
+      contactTopic.trim() || (contactIntent === 'support' ? 'Support request' : 'Product feedback');
+    const subject = `[${contactIntent === 'support' ? 'Support' : 'Feedback'}] ${trimmedTopic}`;
+    const body = [
+      `Intent: ${contactIntent}`,
+      `Name: ${contactName.trim() || 'Not provided'}`,
+      `Reply email: ${contactEmail.trim() || 'Not provided'}`,
+      '',
+      'Context:',
+      contactMessage.trim() || 'Please add details before sending.',
+    ].join('\n');
+
+    window.location.href = `mailto:support@aivis.biz?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setContactDraftOpened(true);
+  };
+
   usePageMeta({
-    title: 'About AiVIS.biz | AI Visibility Audit & Fix Platform',
+    title: 'About AiVIS | AI Visibility Audit & Fix Platform',
     description:
-      'AiVIS.biz is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG (Based-Retrieval-Auditable-Grading), an evidence-linked registry that ties each audit finding to verifiable on-page signals. Together, these systems define citation readiness by quantifying extractability, entity clarity, and trust alignment, producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers, based on traceable evidence from source content.',
+      'AiVIS is an evidence-backed visibility engine that detects citation presence, explains absence, and maps corrective actions to traceable crawl evidence across answer engines.',
     path: '/about',
-    ogTitle: 'About AiVIS.biz – AI Visibility Audit & Fix Platform',
+    ogTitle: 'About AiVIS - AI Visibility Audit & Fix Platform',
     ogDescription:
-      'AiVIS.biz is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™ and BRAG (Based-Retrieval-Auditable-Grading), producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers.',
+      'AiVIS measures citation readiness with evidence-linked diagnostics and remediation paths so teams can improve citation probability with traceable fixes.',
     structuredData: ABOUT_STRUCTURED_DATA,
   });
   return (
     <PublicPageFrame
       icon={Info}
-      title="About AiVIS.biz"
-      subtitle="AiVIS.biz is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content."
+      title="About AiVIS"
+      subtitle="Evidence-backed visibility infrastructure for citation diagnostics and corrective action planning."
       backTo="/"
       maxWidthClass="max-w-6xl"
     >
@@ -251,25 +278,19 @@ export default function AboutPage() {
                 className="h-9 w-9 shrink-0 rounded-lg object-contain"
                 loading="lazy"
               />
-              <span className="text-xl font-bold text-white tracking-tight">AiVIS.biz</span>
+              <span className="text-xl font-bold text-white tracking-tight">AiVIS</span>
             </div>
           </FadeUp>
           <FadeUp delay={0.1}>
             <h1 className="text-3xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-white via-white/90 to-white/70 bg-clip-text text-transparent">
-              About AiVIS.biz
+              About AiVIS
             </h1>
           </FadeUp>
           <FadeUp delay={0.15}>
             <p className="text-base md:text-lg text-white/65 max-w-2xl mx-auto leading-relaxed">
-              AiVIS.biz is an AI visibility and entity authority system founded in 2026 that
-              measures how AI systems interpret, trust and cite web content. It operates through
-              CITE LEDGER™, a structured attribution layer that records parsing, validation, and
-              citation behavior across answer engines and BRAG (Based-Retrieval-Auditable-Grading),
-              an evidence-linked registry that ties each audit finding to verifiable on-page
-              signals. Together, these systems define citation readiness by quantifying
-              extractability, entity clarity, and trust alignment, producing a verifiable record of
-              how a brand is extracted, attributed and cited within AI-generated answers, based on
-              traceable evidence from source content.
+              The platform runs a deterministic citation workflow: detect what answer engines can
+              cite, isolate why they cannot, and output fix paths tied to verifiable on-page
+              evidence. CITE LEDGER records the proof trail. BRAG enforces reproducible grading.
             </p>
           </FadeUp>
           <FadeUp delay={0.2}>
@@ -314,12 +335,10 @@ export default function AboutPage() {
         </section>
       </SlideIn>
 
-      {/* ── Why AiVIS.biz exists ── */}
+      {/* ── Why this platform exists ── */}
       <SlideIn from="left" delay={0.05}>
         <section className="mx-auto max-w-2xl px-4 py-8 text-center">
-          <p className="text-lg text-white/80 font-semibold mb-3">
-            AiVIS.biz exists for one reason.
-          </p>
+          <p className="text-lg text-white/80 font-semibold mb-3">It exists for one reason.</p>
           <p className="text-base text-white/65 leading-relaxed mb-3">
             To show what AI can actually read, trust and cite from your site.
           </p>
@@ -340,7 +359,7 @@ export default function AboutPage() {
             Not because they were bad. Because they were unclear to machines.
           </p>
           <p className="text-xs text-white/30 mt-3">
-            AiVIS.biz is a product of{' '}
+            AiVIS is a product of{' '}
             <span className="text-white/45 font-medium">Intruvurt Labs, LLC</span> — incorporated in
             the State of Georgia, United States.
           </p>
@@ -464,22 +483,21 @@ export default function AboutPage() {
                   ))}
                 </div>
 
-                <div className="flex flex-wrap gap-2 text-xs">
-                  {[
-                    'hello@aivis.biz',
-                    'founder@aivis.biz',
-                    'partners@aivis.biz',
-                    'sales@aivis.biz',
-                    'support@aivis.biz',
-                  ].map((e) => (
-                    <a
-                      key={e}
-                      href={`mailto:${e}`}
-                      className="rounded-full border border-white/8 bg-white/[0.03] px-2.5 py-1 text-white/50 hover:text-white/70 transition"
-                    >
-                      {e}
-                    </a>
-                  ))}
+                <div className="rounded-xl border border-blue-400/10 bg-blue-500/[0.05] p-3">
+                  <p className="text-xs uppercase tracking-[0.18em] text-blue-200/60 mb-2">
+                    Contact routing
+                  </p>
+                  <p className="text-sm text-white/55 leading-relaxed">
+                    Founder, support, and product feedback requests route through one contact queue
+                    to keep the public entity footprint clean and consistent.
+                  </p>
+                  <a
+                    href="#contact-support"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-blue-300/20 px-3 py-1.5 text-xs text-blue-100/80 transition hover:border-blue-300/35 hover:text-white"
+                  >
+                    Contact support or send feedback
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </a>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-white/8 flex flex-wrap gap-1.5">
@@ -532,21 +550,21 @@ export default function AboutPage() {
                   builders.
                 </p>
 
-                <div className="flex flex-wrap gap-2 text-xs mb-3">
-                  {['kimsupport@aivis.biz', 'marketing@aivis.biz'].map((e) => (
-                    <a
-                      key={e}
-                      href={`mailto:${e}`}
-                      className="rounded-full border border-white/8 bg-white/[0.03] px-2.5 py-1 text-white/50 hover:text-white/70 transition"
-                    >
-                      {e}
-                    </a>
-                  ))}
+                <div className="rounded-xl border border-cyan-400/10 bg-cyan-500/[0.04] p-3">
+                  <p className="text-xs uppercase tracking-[0.18em] text-cyan-200/60 mb-2">
+                    Outreach routing
+                  </p>
+                  <p className="text-sm text-white/55 leading-relaxed">
+                    Marketing questions, campaign feedback, and partnership coordination are routed
+                    through the same contextual contact form below instead of exposing multiple
+                    public inboxes.
+                  </p>
                   <a
-                    href="tel:+1-706-907-5299"
-                    className="rounded-full border border-white/8 bg-white/[0.03] px-2.5 py-1 text-white/50 hover:text-white/70 transition"
+                    href="#contact-support"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-cyan-300/20 px-3 py-1.5 text-xs text-cyan-100/80 transition hover:border-cyan-300/35 hover:text-white"
                   >
-                    +1-706-907-5299
+                    Open contact form
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </a>
                 </div>
 
@@ -570,6 +588,157 @@ export default function AboutPage() {
           </div>
         </section>
       </SlideIn>
+
+      <FadeUp delay={0.08}>
+        <section className="py-10" id="contact-support">
+          <div className="mx-auto max-w-4xl rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-6">
+            <div className="grid gap-6 lg:grid-cols-[0.9fr,1.1fr] lg:items-start">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white/45">
+                  <FileText className="h-3.5 w-3.5" />
+                  Routed contact
+                </div>
+                <h2 className="mt-4 text-2xl font-bold bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+                  Support or feedback, one clean path
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-white/60">
+                  Public entity pages should show clear ownership and a usable contact path, not a
+                  pile of inbox aliases. This form drafts a structured email to the central support
+                  queue and labels it by intent.
+                </p>
+                <div className="mt-5 space-y-3 rounded-xl border border-white/8 bg-black/20 p-4 text-sm text-white/55">
+                  <div className="flex items-start gap-2.5">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+                    <p>Support issues and product feedback both route to support@aivis.biz.</p>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+                    <p>
+                      Phone contact stays in the footer only to avoid duplicating contact identity
+                      on this page.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+                    <p>
+                      Messages open as a prefilled draft so the sender can review and send from
+                      their own client.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <form
+                onSubmit={handleContactSubmit}
+                className="space-y-4 rounded-xl border border-white/8 bg-black/20 p-4 sm:p-5"
+              >
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { value: 'support' as const, label: 'Support' },
+                    { value: 'feedback' as const, label: 'Feedback' },
+                  ].map((option) => {
+                    const active = contactIntent === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => setContactIntent(option.value)}
+                        className={`rounded-full px-3 py-1.5 text-xs transition ${
+                          active
+                            ? 'border border-cyan-300/30 bg-cyan-400/10 text-cyan-100'
+                            : 'border border-white/10 bg-white/[0.03] text-white/55 hover:text-white/80'
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block text-sm text-white/70">
+                    <span className="mb-1.5 block text-xs uppercase tracking-[0.16em] text-white/40">
+                      Name
+                    </span>
+                    <input
+                      type="text"
+                      value={contactName}
+                      onChange={(event) => setContactName(event.target.value)}
+                      placeholder="Your name"
+                      className={`w-full rounded-xl px-4 py-3 text-sm ${appInputSurfaceClass}`}
+                    />
+                  </label>
+                  <label className="block text-sm text-white/70">
+                    <span className="mb-1.5 block text-xs uppercase tracking-[0.16em] text-white/40">
+                      Reply email
+                    </span>
+                    <input
+                      type="email"
+                      value={contactEmail}
+                      onChange={(event) => setContactEmail(event.target.value)}
+                      placeholder="you@example.com"
+                      className={`w-full rounded-xl px-4 py-3 text-sm ${appInputSurfaceClass}`}
+                    />
+                  </label>
+                </div>
+
+                <label className="block text-sm text-white/70">
+                  <span className="mb-1.5 block text-xs uppercase tracking-[0.16em] text-white/40">
+                    Topic
+                  </span>
+                  <input
+                    type="text"
+                    value={contactTopic}
+                    onChange={(event) => setContactTopic(event.target.value)}
+                    placeholder={
+                      contactIntent === 'support'
+                        ? 'Issue, question, or blocker'
+                        : 'Idea, correction, or product feedback'
+                    }
+                    className={`w-full rounded-xl px-4 py-3 text-sm ${appInputSurfaceClass}`}
+                  />
+                </label>
+
+                <label className="block text-sm text-white/70">
+                  <span className="mb-1.5 block text-xs uppercase tracking-[0.16em] text-white/40">
+                    Context
+                  </span>
+                  <textarea
+                    value={contactMessage}
+                    onChange={(event) => setContactMessage(event.target.value)}
+                    placeholder={
+                      contactIntent === 'support'
+                        ? 'What happened, where it happened, and what you expected instead.'
+                        : 'What should change, what you noticed, and why it matters.'
+                    }
+                    rows={6}
+                    className={`w-full resize-y rounded-xl px-4 py-3 text-sm ${appTextareaSurfaceClass}`}
+                  />
+                </label>
+
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs text-white/40">
+                    This opens a drafted email to support@aivis.biz with the context above.
+                  </p>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-400/10 px-4 py-3 text-sm font-medium text-cyan-50 transition hover:border-cyan-300/35 hover:bg-cyan-400/15"
+                  >
+                    Create {contactIntent} draft
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {contactDraftOpened ? (
+                  <p className="rounded-xl border border-emerald-400/15 bg-emerald-500/[0.06] px-4 py-3 text-sm text-emerald-100/80">
+                    Draft opened. Review it in your mail client, then send when ready.
+                  </p>
+                ) : null}
+              </form>
+            </div>
+          </div>
+        </section>
+      </FadeUp>
 
       {/* ── What the system evaluates ── */}
       <FadeUp delay={0.05}>
@@ -698,8 +867,8 @@ export default function AboutPage() {
             Recognition
           </h2>
           <p className="text-sm text-white/60 leading-relaxed max-w-3xl">
-            In 2026, AiVIS.biz was nominated for TechCrunch Startup Battlefield Top 200 &mdash; an
-            early signal that the problem of AI visibility and the way we are solving it are
+            In 2026, the platform was nominated for TechCrunch Startup Battlefield Top 200 &mdash;
+            an early signal that the problem of AI visibility and the way we are solving it are
             starting to get recognized.
           </p>
         </section>
@@ -714,7 +883,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto">
             {[
               { icon: HelpCircle, label: 'Help Center', to: '/help', desc: 'FAQs & docs' },
-              { icon: BookOpen, label: 'Guide', to: '/guide', desc: 'How to use AiVIS.biz' },
+              { icon: BookOpen, label: 'Guide', to: '/guide', desc: 'How to use the platform' },
               { icon: BarChart3, label: 'Methodology', to: '/methodology', desc: 'How we score' },
               { icon: FileText, label: 'FAQ', to: '/faq', desc: 'Quick answers' },
             ].map((link, i) => (
@@ -737,6 +906,24 @@ export default function AboutPage() {
                 </Link>
               </motion.div>
             ))}
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <a
+              href="/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-cyan-400/30 bg-cyan-500/10 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/15 transition-colors"
+            >
+              White Paper PDF
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href="/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf"
+              download
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 bg-white/[0.04] text-white/70 text-xs font-medium hover:bg-white/[0.08] transition-colors"
+            >
+              Download PDF
+            </a>
           </div>
         </section>
       </FadeUp>
@@ -764,7 +951,7 @@ export default function AboutPage() {
               If your site isn&apos;t being cited, it&apos;s already being replaced.
             </p>
             <p className="text-base text-white/55 mb-6">
-              AiVIS.biz shows why &mdash; and gives you a way to fix it.
+              It shows why &mdash; and gives you a path to fix it.
             </p>
             <a
               href="/analyze"
@@ -780,7 +967,7 @@ export default function AboutPage() {
       {/* Footer */}
       <footer className="px-4 py-8 border-t border-white/8">
         <p className="text-[10px] text-white/35 text-center leading-relaxed">
-          AiVIS.biz &bull; Fix how AI systems interpret and cite your website
+          AiVIS &bull; Fix how AI systems interpret and cite your website
           <br />
           US Federal Registration Pending &bull; Security posture from live controls only
         </p>

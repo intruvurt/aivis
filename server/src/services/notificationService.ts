@@ -8,6 +8,8 @@ export type NotificationEventType =
   | 'scheduled_rescan_completed'
   | 'scheduled_rescan_failed'
   | 'scheduled_rescan_skipped'
+  | 'competitor_monitoring_change'
+  | 'competitor_auto_discovery'
   | 'credit_spent'
   | 'credit_added'
   | 'platform_event';
@@ -24,6 +26,8 @@ const EVENT_CATEGORY_MAP: Record<string, NotificationCategory> = {
   scheduled_rescan_completed: 'scan_results',
   scheduled_rescan_failed: 'scan_results',
   scheduled_rescan_skipped: 'scan_results',
+  competitor_monitoring_change: 'scan_results',
+  competitor_auto_discovery: 'scan_results',
   auto_score_fix_rescan_completed: 'scan_results',
   auto_score_fix_rescan_failed: 'scan_results',
   auto_score_fix_rescan_scheduled: 'scan_results',

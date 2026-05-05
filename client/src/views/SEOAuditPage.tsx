@@ -7,6 +7,7 @@
  */
 
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Search,
   CheckCircle2,
@@ -336,9 +337,9 @@ export default function SEOAuditPage() {
               well on technical SEO but still be invisible to AI answer engines if its content lacks
               quotable structure, entity clarity, or sufficient evidence density. Run a full AI
               visibility audit from the{' '}
-              <a href="/app/analyze" className="text-[#f4b860] hover:underline">
+              <Link to="/app/analyze" className="text-[#f4b860] hover:underline">
                 Analyze
-              </a>{' '}
+              </Link>{' '}
               page to see both dimensions together.
             </p>
           </div>

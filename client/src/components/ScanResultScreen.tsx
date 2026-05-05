@@ -2628,6 +2628,38 @@ export default function ScanResultScreen({
             </Section>
           )}
 
+          {/* ─── 4b. SCORE METHODOLOGY ──────────────────────────────────────── */}
+          {dims.length > 0 && (
+            <details className="rounded-xl border border-white/8 bg-[#0d111c]/60 px-5 py-3 group">
+              <summary className="cursor-pointer select-none flex items-center justify-between text-[11px] font-mono text-white/45 tracking-wide uppercase list-none hover:text-white/70 transition-colors">
+                <span>How this score is calculated</span>
+                <span className="group-open:rotate-180 transition-transform text-white/30">▾</span>
+              </summary>
+              <div className="mt-3 space-y-2">
+                <p className="text-[11px] text-white/45 font-mono leading-relaxed">
+                  Every audit produces one deterministic score — same page state, same result every
+                  time. Seven evidence-backed dimensions are each tested independently and weighted
+                  by their impact on AI citation probability.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 mt-2">
+                  {Object.entries(DIMENSION_WEIGHTS).map(([dim, w]) => (
+                    <div
+                      key={dim}
+                      className="flex items-center justify-between text-[11px] font-mono py-0.5 border-b border-white/5"
+                    >
+                      <span className="text-white/55">{dim}</span>
+                      <span className="text-white/30">{w}%</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[10px] text-white/25 font-mono mt-1">
+                  A score below 53 with zero schema coverage is automatically capped — schema is a
+                  prerequisite for AI citation.
+                </p>
+              </div>
+            </details>
+          )}
+
           {/* ─── 5. ISSUES TRIAGE ───────────────────────────────────────────── */}
           {issues.length > 0 && (
             <Section

@@ -2,8 +2,7 @@
 import express, { Request, Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { usageGate } from '../middleware/usageGate.js';
-import { meetsMinimumTier } from '../../../shared/types.js';
-import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
+import { requireTier } from '../middleware/tierGate.js';
 import { callAIProvider, PROVIDERS } from '../services/aiProviders.js';
 import { sanitizePromptInput as sanitizeInput } from '../utils/sanitize.js';
 import { sendAiError } from '../utils/aiErrorResponse.js';
@@ -13,6 +12,12 @@ const router = express.Router();
 
 const CONTENT_DEADLINE_MS = 30_000;
 const MAX_INPUT_CHARS = 6_000;
+const MAX_PROVIDER_ATTEMPTS = 6;
+const API_KEY = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+
+if (!API_KEY) {
+  console.warn('[ContentRoutes] OPENROUTER_API_KEY/OPEN_ROUTER_API_KEY is not configured. AI-backed content routes will return 503.');
+}
 
 const AnswerPackSchema = z.object({
   query: z.string(),
@@ -36,8 +41,6 @@ const AnswerPackSchema = z.object({
     related: z.array(z.string()),
   }),
 }).strict();
-
-const getApiKey = () => process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
 
 function withDeadline<T>(promise: Promise<T>, label: string, ms = CONTENT_DEADLINE_MS): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -64,221 +67,36 @@ function inferBrandFromUrl(rawUrl: string): string {
   try {
     const parsed = new URL(/^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`);
     const root = (parsed.hostname || '').replace(/^www\./i, '').split('.')[0] || '';
-    return root ? root.charAt(0).toUpperCase() + root.slice(1) : 'The page';
+    if (root) return root.charAt(0).toUpperCase() + root.slice(1);
   } catch {
-    return 'The page';
-  }
-}
-
-type StrictPromptAnswerPack = {
-  title: string;
-  definition_block: string;
-  quick_summary: Array<{ pillar: string; description: string }>;
-  how_ai_citation_works_table: Array<{
-    metric: string;
-    traditional_seo: string;
-    ai_visibility: string;
-  }>;
-  optimization_steps: [string, string, string];
-  why_this_structure_succeeds: [string, string, string, string];
-  faq: Array<{ question: string; answer: string }>;
-  schema: Record<string, unknown>;
-  implementation_notes: string[];
-  confidence: number;
-};
-
-function schemaInvalid(message: string): Error {
-  return new Error(`PROMPT_ANSWER_PACK_SCHEMA_INVALID: ${message}`);
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === 'object' && !Array.isArray(value);
-}
-
-function readRequiredString(value: unknown, path: string): string {
-  if (typeof value !== 'string') throw schemaInvalid(`${path} must be a string`);
-  const trimmed = value.trim();
-  if (!trimmed) throw schemaInvalid(`${path} must be non-empty`);
-  return trimmed;
-}
-
-function countWords(text: string): number {
-  return text.split(/\s+/).filter(Boolean).length;
-}
-
-function validatePromptAnswerPackShape(payload: unknown): StrictPromptAnswerPack {
-  if (!isPlainObject(payload)) throw schemaInvalid('root payload must be an object');
-
-  const title = readRequiredString(payload.title, 'title');
-  const definitionBlock = readRequiredString(payload.definition_block, 'definition_block');
-  const definitionWordCount = countWords(definitionBlock);
-  if (definitionWordCount > 100) {
-    throw schemaInvalid('definition_block must be 100 words or fewer');
+    // Fall through to raw-url fallback below.
   }
 
-  if (!Array.isArray(payload.quick_summary)) {
-    throw schemaInvalid('quick_summary must be an array');
-  }
-  if (payload.quick_summary.length !== 3) {
-    throw schemaInvalid('quick_summary must contain exactly 3 items');
-  }
-  const requiredPillars = ['Extraction Readiness', 'Answer-First Content', 'Schema Attribution'];
-  const quickSummary = payload.quick_summary.map((item, index) => {
-    if (!isPlainObject(item)) throw schemaInvalid(`quick_summary[${index}] must be an object`);
-    const pillar = readRequiredString(item.pillar, `quick_summary[${index}].pillar`);
-    const description = readRequiredString(item.description, `quick_summary[${index}].description`);
-    if (pillar !== requiredPillars[index]) {
-      throw schemaInvalid(
-        `quick_summary[${index}].pillar must be \"${requiredPillars[index]}\"`,
-      );
-    }
-    return { pillar, description };
+  const fromRaw = String(rawUrl || '')
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+    .split(/[/?#]/)[0]
+    .split('.')[0]
+    .replace(/[^a-zA-Z0-9-]/g, '');
+
+  return fromRaw ? fromRaw.charAt(0).toUpperCase() + fromRaw.slice(1) : 'Unknown brand';
+}
+
+function requireApiKey(res: Response): string | null {
+  if (API_KEY) return API_KEY;
+  res.status(503).json({
+    success: false,
+    error: 'AI provider unavailable: key not configured',
+    code: 'AI_PROVIDER_UNAVAILABLE',
   });
+  return null;
+}
 
-  if (!Array.isArray(payload.how_ai_citation_works_table)) {
-    throw schemaInvalid('how_ai_citation_works_table must be an array');
-  }
-  if (payload.how_ai_citation_works_table.length !== 3) {
-    throw schemaInvalid('how_ai_citation_works_table must contain exactly 3 rows');
-  }
-  const requiredMetrics = ['Primary Goal', 'Data Format', 'Ranking'];
-  const citationTable = payload.how_ai_citation_works_table.map((row, index) => {
-    if (!isPlainObject(row)) {
-      throw schemaInvalid(`how_ai_citation_works_table[${index}] must be an object`);
-    }
-    const metric = readRequiredString(row.metric, `how_ai_citation_works_table[${index}].metric`);
-    if (metric !== requiredMetrics[index]) {
-      throw schemaInvalid(
-        `how_ai_citation_works_table[${index}].metric must be \"${requiredMetrics[index]}\"`,
-      );
-    }
-    return {
-      metric,
-      traditional_seo: readRequiredString(
-        row.traditional_seo,
-        `how_ai_citation_works_table[${index}].traditional_seo`,
-      ),
-      ai_visibility: readRequiredString(
-        row.ai_visibility,
-        `how_ai_citation_works_table[${index}].ai_visibility`,
-      ),
-    };
-  });
-
-  if (!Array.isArray(payload.optimization_steps) || payload.optimization_steps.length !== 3) {
-    throw schemaInvalid('optimization_steps must contain exactly 3 items');
-  }
-  const optimizationSteps = payload.optimization_steps.map((step, index) =>
-    readRequiredString(step, `optimization_steps[${index}]`),
-  );
-  if (!/definition block|first paragraph|first 100 words/i.test(optimizationSteps[0])) {
-    throw schemaInvalid('optimization_steps[0] must include definition-first guidance');
-  }
-  if (!/h2|question-based|question/i.test(optimizationSteps[1])) {
-    throw schemaInvalid('optimization_steps[1] must include question-based H2 guidance');
-  }
-  if (!/faqpage|faq schema|structured faq/i.test(optimizationSteps[2])) {
-    throw schemaInvalid('optimization_steps[2] must include FAQPage schema guidance');
-  }
-
-  if (
-    !Array.isArray(payload.why_this_structure_succeeds) ||
-    payload.why_this_structure_succeeds.length !== 4
-  ) {
-    throw schemaInvalid('why_this_structure_succeeds must contain exactly 4 items');
-  }
-  const reasons = payload.why_this_structure_succeeds.map((value, index) =>
-    readRequiredString(value, `why_this_structure_succeeds[${index}]`),
-  );
-
-  if (!Array.isArray(payload.faq) || payload.faq.length < 2) {
-    throw schemaInvalid('faq must contain at least 2 items');
-  }
-  const faq = payload.faq.map((item, index) => {
-    if (!isPlainObject(item)) throw schemaInvalid(`faq[${index}] must be an object`);
-    return {
-      question: readRequiredString(item.question, `faq[${index}].question`),
-      answer: readRequiredString(item.answer, `faq[${index}].answer`),
-    };
-  });
-
-  if (!isPlainObject(payload.schema)) {
-    throw schemaInvalid('schema must be an object');
-  }
-  const schemaContext = readRequiredString(payload.schema['@context'], 'schema.@context');
-  if (schemaContext !== 'https://schema.org') {
-    throw schemaInvalid('schema.@context must be "https://schema.org"');
-  }
-  const schemaType = readRequiredString(payload.schema['@type'], 'schema.@type');
-  if (schemaType !== 'FAQPage') {
-    throw schemaInvalid('schema.@type must be "FAQPage"');
-  }
-  if (!Array.isArray(payload.schema.mainEntity) || payload.schema.mainEntity.length === 0) {
-    throw schemaInvalid('schema.mainEntity must contain at least one entry');
-  }
-  const schemaMainEntity = payload.schema.mainEntity as unknown[];
-  schemaMainEntity.forEach((entity, index) => {
-    if (!isPlainObject(entity)) {
-      throw schemaInvalid(`schema.mainEntity[${index}] must be an object`);
-    }
-
-    const questionType = readRequiredString(
-      entity['@type'],
-      `schema.mainEntity[${index}].@type`,
-    );
-    if (questionType !== 'Question') {
-      throw schemaInvalid(`schema.mainEntity[${index}].@type must be "Question"`);
-    }
-
-    readRequiredString(entity.name, `schema.mainEntity[${index}].name`);
-
-    if (!isPlainObject(entity.acceptedAnswer)) {
-      throw schemaInvalid(`schema.mainEntity[${index}].acceptedAnswer must be an object`);
-    }
-
-    const acceptedType = readRequiredString(
-      entity.acceptedAnswer['@type'],
-      `schema.mainEntity[${index}].acceptedAnswer.@type`,
-    );
-    if (acceptedType !== 'Answer') {
-      throw schemaInvalid(
-        `schema.mainEntity[${index}].acceptedAnswer.@type must be "Answer"`,
-      );
-    }
-
-    readRequiredString(
-      entity.acceptedAnswer.text,
-      `schema.mainEntity[${index}].acceptedAnswer.text`,
-    );
-  });
-
-  if (!Array.isArray(payload.implementation_notes) || payload.implementation_notes.length < 2) {
-    throw schemaInvalid('implementation_notes must contain at least 2 items');
-  }
-  const implementationNotes = payload.implementation_notes.map((note, index) =>
-    readRequiredString(note, `implementation_notes[${index}]`),
-  );
-
-  if (!Number.isInteger(payload.confidence)) {
-    throw schemaInvalid('confidence must be an integer');
-  }
-  const confidence = Number(payload.confidence);
-  if (confidence < 0 || confidence > 100) {
-    throw schemaInvalid('confidence must be between 0 and 100');
-  }
-
-  return {
-    title,
-    definition_block: definitionBlock,
-    quick_summary: quickSummary,
-    how_ai_citation_works_table: citationTable,
-    optimization_steps: [optimizationSteps[0], optimizationSteps[1], optimizationSteps[2]],
-    why_this_structure_succeeds: [reasons[0], reasons[1], reasons[2], reasons[3]],
-    faq,
-    schema: payload.schema,
-    implementation_notes: implementationNotes,
-    confidence,
-  };
+function normalizeStringArray(value: unknown, limit: number, fallback: string[]): string[] {
+  return Array.isArray(value)
+    ? value.map((x) => String(x).trim()).filter(Boolean).slice(0, limit)
+    : fallback;
 }
 
 type PromptIntelligenceReport = {
@@ -521,21 +339,7 @@ function buildDeterministicPromptIntelligenceReport(args: {
 // All routes require auth + usage gate
 router.use(authRequired);
 router.use(usageGate);
-
-// Tier gate: Alignment+ only
-router.use((req: Request, res: Response, next) => {
-  const user = (req as any).user;
-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
-  if (!meetsMinimumTier(userTier, 'alignment')) {
-    return res.status(403).json({
-      success: false,
-      error: 'Generate Fix requires an Alignment or higher plan.',
-      code: 'TIER_INSUFFICIENT',
-      requiredTier: 'alignment',
-    });
-  }
-  next();
-});
+router.use(requireTier('alignment'));
 
 /**
  * POST /api/content/generate-fix
@@ -583,14 +387,8 @@ router.post('/generate-fix', async (req: Request, res: Response) => {
     return res.status(400).json({ success: false, error: 'action.title is required' });
   }
 
-  const apiKey = getApiKey();
-  if (!apiKey) {
-    return res.status(503).json({
-      success: false,
-      error: 'AI provider unavailable: key not configured',
-      code: 'AI_PROVIDER_UNAVAILABLE',
-    });
-  }
+  const apiKey = requireApiKey(res);
+  if (!apiKey) return;
 
   const category = (action.category || 'content').toLowerCase();
   const isSchema = category.includes('schema') || category.includes('json');
@@ -716,14 +514,8 @@ router.post('/prompt-answer-pack', async (req: Request, res: Response) => {
     return res.status(400).json({ success: false, error: 'prompt is required' });
   }
 
-  const apiKey = getApiKey();
-  if (!apiKey) {
-    return res.status(503).json({
-      success: false,
-      error: 'AI provider unavailable: key not configured',
-      code: 'AI_PROVIDER_UNAVAILABLE',
-    });
-  }
+  const apiKey = requireApiKey(res);
+  if (!apiKey) return;
 
   const safeUrl = sanitizeInput(url, 400);
   const safePrompt = sanitizeInput(prompt, 600);
@@ -782,6 +574,8 @@ Return strict JSON with this exact shape:
   }
 }`;
 
+  let packParseFailed = false;
+
   try {
     const raw = await withDeadline(
       callAIProvider({
@@ -806,8 +600,10 @@ Return strict JSON with this exact shape:
     let parsed: PromptPack | null = null;
     try {
       parsed = parseJsonResponse<PromptPack>(raw);
-    } catch {
+    } catch (parseErr: unknown) {
+      console.warn('[ContentRoutes] prompt-answer-pack parse failed, falling back to deterministic pack:', (parseErr as Error)?.message || parseErr);
       parsed = null;
+      packParseFailed = true;
     }
 
     const fallbackPack = {
@@ -897,22 +693,21 @@ Return strict JSON with this exact shape:
 
     const validatedPack = AnswerPackSchema.safeParse(candidatePack);
     const pack = validatedPack.success ? validatedPack.data : fallbackPack;
+    const packZodFailed = !validatedPack.success && !packParseFailed;
 
     return res.json({
       success: true,
       pack,
       generatedAt: new Date().toISOString(),
+      _telemetry: {
+        provider: PROVIDERS[0].label || PROVIDERS[0].displayName,
+        providerAttempts: 1,
+        parseFallback: packParseFailed || packZodFailed,
+        parseFallbackReason: packParseFailed ? 'json-parse-failed' : packZodFailed ? 'zod-validation-failed' : null,
+      },
     });
   } catch (err: any) {
     console.error('[ContentRoutes] prompt-answer-pack error:', err?.message);
-    if (String(err?.message || '').startsWith('PROMPT_ANSWER_PACK_SCHEMA_INVALID:')) {
-      return res.status(502).json({
-        success: false,
-        error: 'AI provider returned malformed AnswerPack schema',
-        code: 'PROMPT_ANSWER_PACK_SCHEMA_INVALID',
-        detail: String(err.message).replace('PROMPT_ANSWER_PACK_SCHEMA_INVALID:', '').trim(),
-      });
-    }
     return sendAiError(res, err, 'Failed to generate prompt answer pack.', 'PROMPT_ANSWER_PACK_FAILED', {
       success: false,
     });
@@ -946,14 +741,8 @@ router.post('/prompt-intelligence-report', async (req: Request, res: Response) =
     return res.status(400).json({ success: false, error: 'prompt or answer is required' });
   }
 
-  const apiKey = getApiKey();
-  if (!apiKey) {
-    return res.status(503).json({
-      success: false,
-      error: 'AI provider unavailable: key not configured',
-      code: 'AI_PROVIDER_UNAVAILABLE',
-    });
-  }
+  const apiKey = requireApiKey(res);
+  if (!apiKey) return;
 
   const safeUrl = sanitizeInput(url, 400);
   const brand = inferBrandFromUrl(safeUrl);
@@ -1026,8 +815,11 @@ Return strict JSON only with this exact shape:
     let raw = '';
     let providerLabel = '';
     let lastProviderError: any = null;
+    let attemptCount = 0;
+    let parseFailed = false;
 
-    for (const provider of PROVIDERS.slice(0, 6)) {
+    for (const provider of PROVIDERS.slice(0, MAX_PROVIDER_ATTEMPTS)) {
+      attemptCount++;
       try {
         raw = await withDeadline(
           callAIProvider({
@@ -1056,8 +848,10 @@ Return strict JSON only with this exact shape:
     if (raw.trim()) {
       try {
         parsed = parseJsonResponse<PromptIntelligenceReport>(raw);
-      } catch {
+      } catch (parseErr: unknown) {
+        console.warn('[ContentRoutes] prompt-intelligence-report parse failed, using deterministic fallback:', (parseErr as Error)?.message || parseErr);
         parsed = null;
+        parseFailed = true;
       }
     } else if (lastProviderError) {
       console.warn(
@@ -1071,54 +865,53 @@ Return strict JSON only with this exact shape:
       summary:
         String(parsed?.summary || '').trim() ||
         deterministicFallback.summary,
-      intent_decomposition: Array.isArray(parsed?.intent_decomposition)
-        ? parsed!.intent_decomposition!.map((x) => String(x).trim()).filter(Boolean).slice(0, normalizedMode === 'deep' ? 8 : 4)
-        : deterministicFallback.intent_decomposition,
-      output_structure_analysis: Array.isArray(parsed?.output_structure_analysis)
-        ? parsed!.output_structure_analysis!.map((x) => String(x).trim()).filter(Boolean).slice(0, normalizedMode === 'deep' ? 8 : 4)
-        : deterministicFallback.output_structure_analysis,
+      intent_decomposition: normalizeStringArray(
+        parsed?.intent_decomposition,
+        normalizedMode === 'deep' ? 8 : 4,
+        deterministicFallback.intent_decomposition,
+      ),
+      output_structure_analysis: normalizeStringArray(
+        parsed?.output_structure_analysis,
+        normalizedMode === 'deep' ? 8 : 4,
+        deterministicFallback.output_structure_analysis,
+      ),
       citation_likelihood_signals: {
         score: Math.max(
           0,
           Math.min(100, Math.round(Number(parsed?.citation_likelihood_signals?.score ?? deterministicFallback.citation_likelihood_signals.score))),
         ),
-        positives: Array.isArray(parsed?.citation_likelihood_signals?.positives)
-          ? parsed!.citation_likelihood_signals!.positives!
-            .map((x) => String(x).trim())
-            .filter(Boolean)
-            .slice(0, normalizedMode === 'deep' ? 8 : 4)
-          : deterministicFallback.citation_likelihood_signals.positives,
-        risks: Array.isArray(parsed?.citation_likelihood_signals?.risks)
-          ? parsed!.citation_likelihood_signals!.risks!
-            .map((x) => String(x).trim())
-            .filter(Boolean)
-            .slice(0, normalizedMode === 'deep' ? 8 : 4)
-          : deterministicFallback.citation_likelihood_signals.risks,
+        positives: normalizeStringArray(
+          parsed?.citation_likelihood_signals?.positives,
+          normalizedMode === 'deep' ? 8 : 4,
+          deterministicFallback.citation_likelihood_signals.positives,
+        ),
+        risks: normalizeStringArray(
+          parsed?.citation_likelihood_signals?.risks,
+          normalizedMode === 'deep' ? 8 : 4,
+          deterministicFallback.citation_likelihood_signals.risks,
+        ),
       },
-      pattern_signature_extraction: Array.isArray(parsed?.pattern_signature_extraction)
-        ? parsed!.pattern_signature_extraction!
-          .map((x) => String(x).trim())
-          .filter(Boolean)
-          .slice(0, normalizedMode === 'deep' ? 8 : 4)
-        : deterministicFallback.pattern_signature_extraction,
-      prompt_output_causality: Array.isArray(parsed?.prompt_output_causality)
-        ? parsed!.prompt_output_causality!
-          .map((x) => String(x).trim())
-          .filter(Boolean)
-          .slice(0, normalizedMode === 'deep' ? 8 : 4)
-        : deterministicFallback.prompt_output_causality,
+      pattern_signature_extraction: normalizeStringArray(
+        parsed?.pattern_signature_extraction,
+        normalizedMode === 'deep' ? 8 : 4,
+        deterministicFallback.pattern_signature_extraction,
+      ),
+      prompt_output_causality: normalizeStringArray(
+        parsed?.prompt_output_causality,
+        normalizedMode === 'deep' ? 8 : 4,
+        deterministicFallback.prompt_output_causality,
+      ),
       optimized_prompt_rewrite:
         String(parsed?.optimized_prompt_rewrite || '').trim() || deterministicFallback.optimized_prompt_rewrite,
       content_blueprint_generation: {
         opening_block:
           String(parsed?.content_blueprint_generation?.opening_block || '').trim() ||
           deterministicFallback.content_blueprint_generation.opening_block,
-        sections: Array.isArray(parsed?.content_blueprint_generation?.sections)
-          ? parsed!.content_blueprint_generation!.sections!
-            .map((x) => String(x).trim())
-            .filter(Boolean)
-            .slice(0, normalizedMode === 'deep' ? 10 : 5)
-          : deterministicFallback.content_blueprint_generation.sections,
+        sections: normalizeStringArray(
+          parsed?.content_blueprint_generation?.sections,
+          normalizedMode === 'deep' ? 10 : 5,
+          deterministicFallback.content_blueprint_generation.sections,
+        ),
         faq: Array.isArray(parsed?.content_blueprint_generation?.faq)
           ? parsed!.content_blueprint_generation!.faq!
             .map((row) => ({
@@ -1128,20 +921,16 @@ Return strict JSON only with this exact shape:
             .filter((row) => row.question && row.answer)
             .slice(0, normalizedMode === 'deep' ? 6 : 3)
           : deterministicFallback.content_blueprint_generation.faq,
-        schema_targets: Array.isArray(parsed?.content_blueprint_generation?.schema_targets)
-          ? parsed!.content_blueprint_generation!.schema_targets!
-            .map((x) => String(x).trim())
-            .filter(Boolean)
-            .slice(0, normalizedMode === 'deep' ? 8 : 4)
-          : deterministicFallback.content_blueprint_generation.schema_targets,
-        evidence_requirements: Array.isArray(
+        schema_targets: normalizeStringArray(
+          parsed?.content_blueprint_generation?.schema_targets,
+          normalizedMode === 'deep' ? 8 : 4,
+          deterministicFallback.content_blueprint_generation.schema_targets,
+        ),
+        evidence_requirements: normalizeStringArray(
           parsed?.content_blueprint_generation?.evidence_requirements,
-        )
-          ? parsed!.content_blueprint_generation!.evidence_requirements!
-            .map((x) => String(x).trim())
-            .filter(Boolean)
-            .slice(0, normalizedMode === 'deep' ? 8 : 4)
-          : deterministicFallback.content_blueprint_generation.evidence_requirements,
+          normalizedMode === 'deep' ? 8 : 4,
+          deterministicFallback.content_blueprint_generation.evidence_requirements,
+        ),
       },
       action_graph: Array.isArray(parsed?.action_graph)
         ? parsed!.action_graph!
@@ -1173,6 +962,13 @@ Return strict JSON only with this exact shape:
         : `AI model output via ${providerLabel || 'provider chain'}`,
       ...(usedFallback ? { fallback_mode: 'provider-chain-exhausted' } : {}),
       generatedAt: new Date().toISOString(),
+      _telemetry: {
+        provider: providerLabel || null,
+        providerAttempts: attemptCount,
+        parseFallback: parseFailed,
+        parseFallbackReason: parseFailed ? 'json-parse-failed' : null,
+        providerChainExhausted: usedFallback,
+      },
     });
   } catch (err: any) {
     console.error('[ContentRoutes] prompt-intelligence-report error:', err?.message);

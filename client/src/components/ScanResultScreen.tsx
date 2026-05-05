@@ -1326,6 +1326,7 @@ function PlainSummary({
   canSeeCompetitorInsights,
   onOpenTechnical,
   platformAverageScore,
+  analysisCoverage,
   touchpoints,
 }: {
   score: number;
@@ -1345,6 +1346,7 @@ function PlainSummary({
   canSeeCompetitorInsights: boolean;
   onOpenTechnical: () => void;
   platformAverageScore: number;
+  analysisCoverage: ReturnType<typeof getAnalysisCoverageState>;
   touchpoints: ReturnType<typeof collectAuditTouchpoints>;
 }) {
   const summaryStagger = {
@@ -2187,6 +2189,7 @@ export default function ScanResultScreen({
             canSeeCompetitorInsights={canSeeBrag}
             onOpenTechnical={() => setViewMode('technical')}
             platformAverageScore={platformAverageScore}
+            analysisCoverage={analysisCoverage}
             touchpoints={touchpoints}
           />
           {divergence && divergence.direction !== 'aligned' && (

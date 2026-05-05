@@ -48,12 +48,16 @@ interface PromptCoverageDiagnostics {
 }
 
 interface PromptAnswerPack {
-  definition_block: string;
-  steps: string[];
-  faq: Array<{ question: string; answer: string }>;
-  schema: Record<string, unknown>;
-  implementation_notes: string[];
-  confidence: number;
+  query: string;
+  definition: { text: string };
+  quick_summary: { bullets: string[] };
+  table: { headers: string[]; rows: string[][] };
+  sections: Array<{ heading: string; content: string }>;
+  context_boundaries: {
+    use_when: string[];
+    avoid_when: string[];
+    related: string[];
+  };
 }
 
 interface PromptIntelligenceReport {
@@ -918,40 +922,40 @@ export default function PromptIntelligencePage() {
               {answerPack && (
                 <div className="space-y-4">
                   <div className="rounded-xl border ui-accent-border-soft ui-accent-bg-subtle p-3">
-                    <p className="text-xs uppercase tracking-wider ui-accent-text">
-                      Definition Block
-                    </p>
-                    <p className="mt-1 text-sm text-white">{answerPack.definition_block}</p>
+                    <p className="text-xs uppercase tracking-wider ui-accent-text">Definition</p>
+                    <p className="mt-1 text-sm text-white">{answerPack.definition.text}</p>
                   </div>
 
                   <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
-                    <p className="text-xs uppercase tracking-wider text-white/60">Steps</p>
+                    <p className="text-xs uppercase tracking-wider text-white/60">Quick Summary</p>
                     <div className="mt-2 space-y-1">
-                      {answerPack.steps.map((step, idx) => (
-                        <p key={`step-${idx}`} className="text-sm text-white/85">
-                          {idx + 1}. {step}
-                        </p>
+                      {answerPack.quick_summary.bullets.map((bullet, idx) => (
+                        <p key={`summary-${idx}`} className="text-sm text-white/85">• {bullet}</p>
                       ))}
                     </div>
                   </div>
 
                   <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
-                    <p className="text-xs uppercase tracking-wider text-white/60">FAQ + Schema</p>
-                    <div className="mt-2 space-y-2">
-                      {answerPack.faq.map((item, idx) => (
-                        <div key={`faq-${idx}`}>
-                          <p className="text-sm text-white font-medium">Q: {item.question}</p>
-                          <p className="text-sm text-white/75">A: {item.answer}</p>
-                        </div>
-                      ))}
-                    </div>
+                    <p className="text-xs uppercase tracking-wider text-white/60">Structured Table</p>
                     <pre className="mt-3 text-xs ui-accent-text-soft bg-black/30 border border-white/10 rounded-lg p-3 overflow-x-auto">
-                      {JSON.stringify(answerPack.schema, null, 2)}
+                      {JSON.stringify(answerPack.table, null, 2)}
                     </pre>
                   </div>
 
+                  <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
+                    <p className="text-xs uppercase tracking-wider text-white/60">Sections</p>
+                    <div className="mt-2 space-y-2">
+                      {answerPack.sections.map((item, idx) => (
+                        <div key={`section-${idx}`}>
+                          <p className="text-sm text-white font-medium">{item.heading}</p>
+                          <p className="text-sm text-white/75">{item.content}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
                   <p className="text-xs text-white/50">
-                    Generation confidence: {answerPack.confidence}%
+                    Use when: {answerPack.context_boundaries.use_when.join(' • ')}
                   </p>
                 </div>
               )}

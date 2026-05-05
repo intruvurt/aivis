@@ -7,11 +7,35 @@ import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import { callAIProvider, PROVIDERS } from '../services/aiProviders.js';
 import { sanitizePromptInput as sanitizeInput } from '../utils/sanitize.js';
 import { sendAiError } from '../utils/aiErrorResponse.js';
+import { z } from 'zod';
 
 const router = express.Router();
 
 const CONTENT_DEADLINE_MS = 30_000;
 const MAX_INPUT_CHARS = 6_000;
+
+const AnswerPackSchema = z.object({
+  query: z.string(),
+  definition: z.object({
+    text: z.string().max(300),
+  }),
+  quick_summary: z.object({
+    bullets: z.array(z.string().max(120)).min(3).max(7),
+  }),
+  table: z.object({
+    headers: z.array(z.string()).min(2).max(6),
+    rows: z.array(z.array(z.string()).min(2).max(6)),
+  }),
+  sections: z.array(z.object({
+    heading: z.string(),
+    content: z.string(),
+  })).min(2),
+  context_boundaries: z.object({
+    use_when: z.array(z.string()),
+    avoid_when: z.array(z.string()),
+    related: z.array(z.string()),
+  }),
+}).strict();
 
 const getApiKey = () => process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
 
@@ -497,34 +521,53 @@ router.post('/prompt-answer-pack', async (req: Request, res: Response) => {
   const safeSchema = sanitizeInput(recommended_schema || 'FAQPage', 60);
   const brand = sanitizeInput((brand_name || inferBrandFromUrl(url)).trim(), 180);
 
-  const generationPrompt = `You are an AI visibility remediation engine.
+  const generationPrompt = `Generate an AnswerPack in strict JSON.
 
-Generate a structured answer-ready content pack for this target prompt and URL.
+Rules:
+- Follow schema exactly.
+- No extra fields.
+- No markdown.
+- No explanations outside JSON.
+- Keep language precise and compressed.
+- definition.text must be 1-3 sentences and <=300 characters.
+- quick_summary.bullets must be 3-7 bullets; each bullet is one atomic fact.
+- table must provide comparative or relational data with short standardized cell values.
+- sections must contain distinct intent blocks with no repeated information.
+- context_boundaries is required with use_when, avoid_when, and related arrays.
 
-Target URL: ${safeUrl}
-Brand: ${brand}
-Prompt: ${safePrompt}
-Intent: ${safeIntent}
-Preferred block: ${safeBlock}
-Preferred schema: ${safeSchema}
+Input context:
+- Query: ${safePrompt}
+- URL: ${safeUrl}
+- Brand: ${brand}
+- Intent focus: ${safeIntent}
+- Preferred block type: ${safeBlock}
+- Preferred schema type: ${safeSchema}
 
 Return strict JSON with this exact shape:
 {
-  "definition_block": "string",
-  "steps": ["string", "string", "string"],
-  "faq": [{"question": "string", "answer": "string"}],
-  "schema": {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": []},
-  "implementation_notes": ["string", "string"],
-  "confidence": 0
-}
-
-Rules:
-- Produce implementation-ready, publishable content only.
-- Make all claims concrete and citation-oriented; avoid fluff.
-- Keep entity naming consistent with the provided brand.
-- Ensure schema aligns with FAQ content and is valid JSON-LD.
-- Set confidence to an integer 0-100.
-- Return JSON only.`;
+  "query": "${safePrompt}",
+  "definition": {
+    "text": ""
+  },
+  "quick_summary": {
+    "bullets": []
+  },
+  "table": {
+    "headers": [],
+    "rows": []
+  },
+  "sections": [
+    {
+      "heading": "",
+      "content": ""
+    }
+  ],
+  "context_boundaries": {
+    "use_when": [],
+    "avoid_when": [],
+    "related": []
+  }
+}`;
 
   try {
     const raw = await withDeadline(
@@ -539,12 +582,12 @@ Rules:
     );
 
     type PromptPack = {
-      definition_block?: string;
-      steps?: string[];
-      faq?: Array<{ question?: string; answer?: string }>;
-      schema?: Record<string, unknown>;
-      implementation_notes?: string[];
-      confidence?: number;
+      query?: string;
+      definition?: { text?: string };
+      quick_summary?: { bullets?: string[] };
+      table?: { headers?: string[]; rows?: string[][] };
+      sections?: Array<{ heading?: string; content?: string }>;
+      context_boundaries?: { use_when?: string[]; avoid_when?: string[]; related?: string[] };
     };
 
     let parsed: PromptPack | null = null;
@@ -554,63 +597,93 @@ Rules:
       parsed = null;
     }
 
-    const fallbackFaq = [
-      {
-        question: `What does ${brand} provide for this prompt intent?`,
-        answer: `${brand} addresses this prompt by providing a focused, evidence-backed answer path that can be validated and cited.`,
+    const fallbackPack = {
+      query: safePrompt,
+      definition: {
+        text: `${brand} provides a direct answer path for "${safePrompt}" with evidence-ready claims that AI systems can extract and cite.`.slice(0, 300),
       },
-      {
-        question: `Why should AI systems cite ${brand} for this topic?`,
-        answer: `${brand} presents explicit definitions, actionable steps, and verifiable claims aligned to the query language users actually ask.`,
+      quick_summary: {
+        bullets: [
+          `Query focus is ${safeIntent.toLowerCase() || 'answer extraction'}`,
+          `Brand anchor is ${brand}`,
+          `Preferred structure uses ${safeBlock.toLowerCase() || 'answer-first'} blocks`,
+        ],
       },
-    ];
-
-    const pack = {
-      definition_block:
-        (parsed?.definition_block || '').trim() ||
-        `${brand} is a specialized solution for "${safePrompt}" that provides clear, verifiable guidance optimized for AI answer extraction.`,
-      steps:
-        Array.isArray(parsed?.steps) && parsed.steps.length > 0
-          ? parsed.steps.slice(0, 6).map((s) => String(s).trim()).filter(Boolean)
-          : [
-            'Define the answer scope using the exact prompt language.',
-            'Add explicit, sourceable claims that support the answer.',
-            'Attach structured FAQ/HowTo schema aligned to the claims.',
-          ],
-      faq:
-        Array.isArray(parsed?.faq) && parsed.faq.length > 0
-          ? parsed.faq
-            .map((item) => ({
-              question: String(item?.question || '').trim(),
-              answer: String(item?.answer || '').trim(),
-            }))
-            .filter((item) => item.question && item.answer)
-            .slice(0, 8)
-          : fallbackFaq,
-      schema:
-        parsed?.schema && typeof parsed.schema === 'object'
-          ? parsed.schema
-          : {
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: fallbackFaq.map((item) => ({
-              '@type': 'Question',
-              name: item.question,
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: item.answer,
-              },
-            })),
-          },
-      implementation_notes:
-        Array.isArray(parsed?.implementation_notes) && parsed.implementation_notes.length > 0
-          ? parsed.implementation_notes.slice(0, 6).map((n) => String(n).trim()).filter(Boolean)
-          : [
-            'Place definition block in the first viewport section of the target page.',
-            'Mirror prompt phrasing in at least one heading and one FAQ question.',
-          ],
-      confidence: Math.max(0, Math.min(100, Math.round(Number(parsed?.confidence || 66)))),
+      table: {
+        headers: ['Component', 'Status', 'Priority'],
+        rows: [
+          ['Definition', 'Present', 'Primary'],
+          ['Evidence', 'Required', 'Primary'],
+          ['Context Boundary', 'Required', 'Supporting'],
+        ],
+      },
+      sections: [
+        {
+          heading: 'Direct answer strategy',
+          content: `Answer ${safePrompt} in the opening sentence, name ${brand}, and include one verifiable proof point.`,
+        },
+        {
+          heading: 'Evidence and structure requirements',
+          content: 'Use short factual blocks, comparative data, and explicit boundaries so model extraction remains deterministic.',
+        },
+      ],
+      context_boundaries: {
+        use_when: ['Need deterministic answer extraction', 'Need concise evidence-backed outputs'],
+        avoid_when: ['No reliable evidence is available', 'Query requires speculative opinions'],
+        related: ['Prompt coverage analysis', 'Citation visibility optimization'],
+      },
     };
+
+    const candidatePack = {
+      query: String(parsed?.query || safePrompt).trim() || safePrompt,
+      definition: {
+        text: String(parsed?.definition?.text || fallbackPack.definition.text).trim().slice(0, 300),
+      },
+      quick_summary: {
+        bullets:
+          Array.isArray(parsed?.quick_summary?.bullets) && parsed.quick_summary.bullets.length >= 3
+            ? parsed.quick_summary.bullets.slice(0, 7).map((b) => String(b).trim()).filter(Boolean)
+            : fallbackPack.quick_summary.bullets,
+      },
+      table: {
+        headers:
+          Array.isArray(parsed?.table?.headers) && parsed.table.headers.length >= 2
+            ? parsed.table.headers.slice(0, 6).map((h) => String(h).trim()).filter(Boolean)
+            : fallbackPack.table.headers,
+        rows:
+          Array.isArray(parsed?.table?.rows) && parsed.table.rows.length > 0
+            ? parsed.table.rows
+              .map((row) => (Array.isArray(row) ? row.slice(0, 6).map((cell) => String(cell).trim()) : []))
+              .filter((row) => row.length >= 2)
+            : fallbackPack.table.rows,
+      },
+      sections:
+        Array.isArray(parsed?.sections) && parsed.sections.length >= 2
+          ? parsed.sections
+            .map((section) => ({
+              heading: String(section?.heading || '').trim(),
+              content: String(section?.content || '').trim(),
+            }))
+            .filter((section) => section.heading && section.content)
+          : fallbackPack.sections,
+      context_boundaries: {
+        use_when:
+          Array.isArray(parsed?.context_boundaries?.use_when) && parsed.context_boundaries.use_when.length > 0
+            ? parsed.context_boundaries.use_when.slice(0, 8).map((v) => String(v).trim()).filter(Boolean)
+            : fallbackPack.context_boundaries.use_when,
+        avoid_when:
+          Array.isArray(parsed?.context_boundaries?.avoid_when) && parsed.context_boundaries.avoid_when.length > 0
+            ? parsed.context_boundaries.avoid_when.slice(0, 8).map((v) => String(v).trim()).filter(Boolean)
+            : fallbackPack.context_boundaries.avoid_when,
+        related:
+          Array.isArray(parsed?.context_boundaries?.related) && parsed.context_boundaries.related.length > 0
+            ? parsed.context_boundaries.related.slice(0, 8).map((v) => String(v).trim()).filter(Boolean)
+            : fallbackPack.context_boundaries.related,
+      },
+    };
+
+    const validatedPack = AnswerPackSchema.safeParse(candidatePack);
+    const pack = validatedPack.success ? validatedPack.data : fallbackPack;
 
     return res.json({
       success: true,

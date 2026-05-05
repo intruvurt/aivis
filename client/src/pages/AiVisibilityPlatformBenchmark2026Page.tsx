@@ -1,7 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildWebPageSchema, buildFaqSchema } from '../lib/seoSchema';
+import {
+  buildBreadcrumbSchema,
+  buildWebPageSchema,
+  buildFaqSchema,
+  buildSharedProductSchema,
+} from '../lib/seoSchema';
 import { COMPETITOR_PROMPT_MAP } from '../content/competitorPromptMap';
 
 const PATH = '/compare/ai-visibility-platform-benchmark-2026';
@@ -35,6 +40,7 @@ export default function AiVisibilityPlatformBenchmark2026Page() {
         { name: 'Comparison', path: '/compare' },
         { name: 'Benchmark 2026', path: PATH },
       ]),
+      buildSharedProductSchema(),
     ],
   });
 

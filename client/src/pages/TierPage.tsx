@@ -10,7 +10,12 @@ import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2, Sparkles, Zap } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PublicPageFrame from '../components/PublicPageFrame';
-import { buildWebPageSchema, buildBreadcrumbSchema, ORGANIZATION_ID } from '../lib/seoSchema';
+import {
+  buildWebPageSchema,
+  buildBreadcrumbSchema,
+  ORGANIZATION_ID,
+  buildSharedProductSchema,
+} from '../lib/seoSchema';
 import { TIER_PAGES_CONFIG } from '../data/sitemapExpansions';
 
 const TIER_COLOR: Record<string, { accent: string; border: string; bg: string }> = {
@@ -54,6 +59,7 @@ export default function TierPage({ slug }: Props) {
             { name: 'Pricing', path: '/pricing' },
             { name: tier.tier, path: tier.path },
           ]),
+          buildSharedProductSchema(),
         ]
       : undefined,
   });

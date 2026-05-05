@@ -12,6 +12,7 @@ import {
     buildWebSiteSchema,
     buildHowToSchema,
     buildFaqSchema,
+    buildSharedProductSchema,
 } from '../lib/seoSchema';
 import {
     BRAND,
@@ -197,5 +198,5 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         }),
     ];
 
-    return schemas;
+    return [...schemas, buildSharedProductSchema()];
 }

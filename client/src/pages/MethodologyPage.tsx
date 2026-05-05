@@ -21,6 +21,7 @@ import {
   buildFaqSchema,
   buildTechArticleSchema,
   buildHowToSchema,
+  buildSharedProductSchema,
 } from '../lib/seoSchema';
 import { API_URL } from '../config';
 import { useTranslation } from 'react-i18next';
@@ -618,6 +619,7 @@ export default function MethodologyPage() {
         methodologyFaq.map((item) => ({ question: item.question, answer: item.answer })),
         { path: '/methodology' }
       ),
+      buildSharedProductSchema(),
     ],
   });
 

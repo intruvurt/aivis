@@ -19,6 +19,7 @@ import {
   buildBreadcrumbSchema,
   buildTechArticleSchema,
   buildWebPageSchema,
+  buildSharedProductSchema,
 } from '../lib/seoSchema';
 import PublicPageFrame from '../components/PublicPageFrame';
 import SubtlePagination from '../components/SubtlePagination';
@@ -947,6 +948,7 @@ export default function ApiDocsPage() {
         { name: 'Home', path: '/' },
         { name: 'API Docs', path: '/api-docs' },
       ]),
+      buildSharedProductSchema(),
     ],
   });
 

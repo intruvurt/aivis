@@ -2,7 +2,7 @@ import React from 'react';
 import { CheckCircle2, XCircle, Minus, ArrowRight } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { Link } from 'react-router-dom';
-import { buildBreadcrumbSchema } from '../lib/seoSchema';
+import { buildBreadcrumbSchema, buildSharedProductSchema } from '../lib/seoSchema';
 
 export default function CompareSemrushPage() {
   usePageMeta({
@@ -65,6 +65,7 @@ export default function CompareSemrushPage() {
         { name: 'Comparison', path: '/compare' },
         { name: 'AiVIS.biz vs Semrush', path: '/compare/aivis-vs-semrush' },
       ]),
+      buildSharedProductSchema(),
     ],
   });
 

@@ -1,7 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildTechArticleSchema, buildFaqSchema } from '../lib/seoSchema';
+import {
+  buildBreadcrumbSchema,
+  buildTechArticleSchema,
+  buildFaqSchema,
+  buildSharedProductSchema,
+} from '../lib/seoSchema';
 
 const PATH = '/research/ai-citation-patterns-2026';
 const TITLE = 'Original Research: AI Citation Patterns 2026';
@@ -70,6 +75,7 @@ export default function OriginalResearchCitationPatterns2026Page() {
         { name: 'Insights', path: '/insights' },
         { name: 'Original Research', path: PATH },
       ]),
+      buildSharedProductSchema(),
     ],
   });
 

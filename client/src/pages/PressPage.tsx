@@ -8,6 +8,7 @@ import {
   buildBreadcrumbSchema,
   buildOrganizationSchema,
   buildFaqSchema,
+  buildSharedProductSchema,
 } from '../lib/seoSchema';
 
 const PRESS_FAQ = [
@@ -39,6 +40,7 @@ const PRESS_STRUCTURED_DATA = [
     { name: 'Press', path: '/press' },
   ]),
   buildFaqSchema(PRESS_FAQ, { path: '/press' }),
+  buildSharedProductSchema(),
 ];
 
 const FEATURED_POSTS = [

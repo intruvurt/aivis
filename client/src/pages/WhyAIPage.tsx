@@ -10,7 +10,11 @@ import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2, FileText } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PublicPageFrame from '../components/PublicPageFrame';
-import { buildArticleSchema, buildBreadcrumbSchema } from '../lib/seoSchema';
+import {
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+  buildSharedProductSchema,
+} from '../lib/seoSchema';
 import { WHY_AI_PAGES } from '../data/sitemapExpansions';
 
 interface Props {
@@ -38,6 +42,7 @@ export default function WhyAIPage({ slug }: Props) {
             { name: 'Resources', path: '/resources' },
             { name: page.topic, path: page.path },
           ]),
+          buildSharedProductSchema(),
         ]
       : undefined,
   });

@@ -2,7 +2,12 @@ import React, { useMemo, useState } from 'react';
 import { ChevronDown, HelpCircle, Search } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PublicPageFrame from '../components/PublicPageFrame';
-import { buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import {
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildWebPageSchema,
+  buildSharedProductSchema,
+} from '../lib/seoSchema';
 
 interface FAQItem {
   question: string;
@@ -795,6 +800,7 @@ export default function FAQ() {
         { name: 'Home', path: '/' },
         { name: 'FAQ', path: '/faq' },
       ]),
+      buildSharedProductSchema(),
     ],
   });
 

@@ -3,7 +3,12 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { useSwipeGesture } from '../hooks/useSwipeGesture';
 import { Link, useNavigate } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import {
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildWebPageSchema,
+  buildSharedProductSchema,
+} from '../lib/seoSchema';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PUBLIC_APP_ORIGIN } from '../config';
 import Spinner from '../components/Spinner';
@@ -241,7 +246,14 @@ const CATEGORIES: HelpCategory[] = [
       {
         q: 'Can AiVIS act as a full SEO/AEO training system for teams?',
         a: 'Yes. Teams can treat the Help Center + Guides + Prompt Intelligence as a practical curriculum: week 1 baseline audit, week 2 schema and entity fixes, week 3 prompt-coverage expansion, week 4 citation stability verification. Repeat monthly. This keeps training tied to traceable scan evidence instead of generic theory and helps teams prioritize changes that improve AI citation inclusion.',
-        tags: ['training', 'curriculum', 'team enablement', 'help center', 'guides', 'citation stability'],
+        tags: [
+          'training',
+          'curriculum',
+          'team enablement',
+          'help center',
+          'guides',
+          'citation stability',
+        ],
       },
       {
         q: 'What is keyword intelligence?',
@@ -1187,6 +1199,7 @@ export default function HelpCenter() {
         { name: 'Home', path: '/' },
         { name: 'Help Center', path: '/help' },
       ]),
+      buildSharedProductSchema(),
     ],
   });
 

@@ -3,7 +3,7 @@ import { CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { SITE_NAME } from '../config/constants';
 import { Link } from 'react-router-dom';
-import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seoSchema';
+import { buildBreadcrumbSchema, buildFaqSchema, buildSharedProductSchema } from '../lib/seoSchema';
 
 const REAUDIT_FAQ = [
   {
@@ -37,6 +37,7 @@ export default function CompareReauditPage() {
         { name: 'Comparison', path: '/compare' },
         { name: 'AiVIS.biz vs Reaudit', path: '/compare/aivis-vs-reaudit' },
       ]),
+      buildSharedProductSchema(),
     ],
   });
 

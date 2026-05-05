@@ -23,6 +23,11 @@ import useFeatureStatus from '../hooks/useFeatureStatus';
 import AdvancedFeaturesPanel from '../components/AdvancedFeaturesPanel';
 import { TIER_LIMITS, uiTierFromCanonical } from '../../../shared/types';
 import { usePageMeta } from '../hooks/usePageMeta';
+import {
+  buildWebPageSchema,
+  buildBreadcrumbSchema,
+  buildSharedProductSchema,
+} from '../lib/seoSchema';
 
 type EndpointCheck = {
   key: string;
@@ -45,6 +50,19 @@ export default function IntegrationsHubPage() {
     description:
       'Explore AiVIS.biz integrations, automation endpoints, and connected workflows for analytics and operations.',
     path: '/integrations',
+    structuredData: [
+      buildWebPageSchema({
+        path: '/integrations',
+        name: 'AiVIS.biz Integrations Hub',
+        description:
+          'API access, webhook automation, scheduled rescans, OAuth 2.0, and MCP Server for AI visibility and citation readiness workflows.',
+      }),
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Integrations', path: '/integrations' },
+      ]),
+      buildSharedProductSchema(),
+    ],
   });
 
   const { token, user, isAuthenticated } = useAuthStore();

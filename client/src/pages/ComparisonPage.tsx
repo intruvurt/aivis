@@ -6,6 +6,7 @@ import {
   buildItemListSchema,
   buildWebPageSchema,
   buildFaqSchema,
+  buildSharedProductSchema,
 } from '../lib/seoSchema';
 import { PROMPT_FAMILIES } from '../content/competitorPromptMap';
 
@@ -114,6 +115,7 @@ export default function ComparisonPage() {
         { name: 'Home', path: '/' },
         { name: 'Comparison', path: '/compare' },
       ]),
+      buildSharedProductSchema(),
     ],
   });
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { CheckCircle2, XCircle, Minus, ArrowRight } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { Link } from 'react-router-dom';
-import { buildBreadcrumbSchema } from '../lib/seoSchema';
+import { buildBreadcrumbSchema, buildSharedProductSchema } from '../lib/seoSchema';
 
 export default function CompareRankScalePage() {
   usePageMeta({
@@ -49,6 +49,7 @@ export default function CompareRankScalePage() {
         { name: 'Comparison', path: '/compare' },
         { name: 'AiVIS.biz vs RankScale', path: '/compare/aivis-vs-rankscale' },
       ]),
+      buildSharedProductSchema(),
     ],
   });
 

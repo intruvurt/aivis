@@ -37,6 +37,7 @@ import {
   getCitationIntelligenceOverviewHandler,
   getCompetitorShareHandler,
   getConsistencyMatrixHandler,
+  exportConsistencyMatrixCsvHandler,
   getDropAlertsHandler,
   dismissDropAlertHandler,
   getCoOccurrencesHandler,
@@ -202,6 +203,7 @@ router.get('/competitor-share', requireAlignmentOrHigher, getCompetitorShareHand
 
 // Cross-platform consistency matrix (alignment+)
 router.get('/consistency-matrix', requireAlignmentOrHigher, getConsistencyMatrixHandler);
+router.get('/consistency-matrix/export.csv', requireAlignmentOrHigher, exportConsistencyMatrixCsvHandler);
 
 // Drop alerts -- list and dismiss (signal)
 router.get('/drop-alerts', requireSignal, getDropAlertsHandler);

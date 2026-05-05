@@ -189,7 +189,13 @@
     "entityDriftAlerts": "Entity Drift Alerts",
     "citationLossAlerts": "Citation Loss Alerts",
     "hallucinationAlerts": "Hallucination Alerts",
-    "systemUtilities": "SYSTEM UTILITIES"
+    "systemUtilities": "SYSTEM UTILITIES",
+    "aloe": "ALOE ENGINE",
+    "aloeDashboard": "ALOE Dashboard",
+    "aloeGaps": "Gap Intelligence",
+    "aloeAutoOptimize": "Auto-Optimize",
+    "aloePages": "Page Extractability",
+    "aloeEdge": "Edge Injection"
   },
   "settings": {
     "title": "Settings",

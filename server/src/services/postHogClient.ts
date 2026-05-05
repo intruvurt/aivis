@@ -97,7 +97,7 @@ export class FeatureFlagService implements FeatureFlagClient {
     async evaluateBatch(userId: string, flagKeys: string[]): Promise<Record<string, boolean>> {
         // First check cache for all flags
         const cached = new Map<string, boolean>();
-        const uncached = [];
+        const uncached: string[] = [];
 
         for (const key of flagKeys) {
             const cacheKey = `${userId}:${key}`;

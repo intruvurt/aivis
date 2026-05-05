@@ -16,7 +16,7 @@ import Redis from "ioredis";
 import * as crypto from "crypto";
 
 // ── Config ────────────────────────────────────────────────────────────────────
-const REDIS_URL = process.env.REDIS_URL || "redis://redis:6379";
+const REDIS_URL = process.env.REDIS_URL || ;
 const STREAM_KEY = process.env.STREAM_KEY || "aivis_stream";
 const CONSUMER_GROUP = "workers-feedback";
 const CONSUMER_ID = `feedback-${process.env.HOSTNAME || "local"}-${process.pid}`;

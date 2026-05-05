@@ -2010,7 +2010,7 @@ const NOINDEX_EXACT_PATHS = new Set([
   '/badge',
 ]);
 
-const NOINDEX_VARIANT_PREFIXES = ['/compare', '/platforms', '/problems', '/signals', '/industries'];
+const NOINDEX_VARIANT_PREFIXES = [];
 
 const ENABLE_STRICT_INDEX_ALLOWLIST = true;
 const INDEX_ALLOWLIST_PATTERNS = [
@@ -2026,6 +2026,16 @@ const INDEX_ALLOWLIST_PATTERNS = [
   '/insights',
   '/blogs',
   '/blogs/*',
+  '/compare',
+  '/compare/*',
+  '/platforms',
+  '/platforms/*',
+  '/problems',
+  '/problems/*',
+  '/signals',
+  '/signals/*',
+  '/industries',
+  '/industries/*',
   '/about',
   '/press',
   '/audit-methodology',

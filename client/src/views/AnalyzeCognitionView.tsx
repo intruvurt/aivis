@@ -50,7 +50,9 @@ type TimelineEvent = {
 };
 
 function isScanEventLike(value: unknown): value is ScanEvent {
-  return !!value && typeof value === 'object' && typeof (value as { type?: unknown }).type === 'string';
+  return (
+    !!value && typeof value === 'object' && typeof (value as { type?: unknown }).type === 'string'
+  );
 }
 
 // ── Score color ───────────────────────────────────────────────────────────────
@@ -674,18 +676,29 @@ function CognitionOverlay({
     }
 
     const activeMessage = scanFlashes[flashIndex % Math.max(scanFlashes.length, 1)] || '';
-    let charIndex = 0;
+    const TYPE_INTERVAL_MS = 34;
+    let rafId = 0;
+    let lastChars = -1;
+    const startTs = performance.now();
     setTypedFlash('');
 
-    const typeTimer = window.setInterval(() => {
-      charIndex += 1;
-      setTypedFlash(activeMessage.slice(0, charIndex));
-      if (charIndex >= activeMessage.length) {
-        window.clearInterval(typeTimer);
-      }
-    }, 18);
+    const tick = (now: number) => {
+      const elapsed = Math.max(0, now - startTs);
+      const nextChars = Math.min(activeMessage.length, Math.floor(elapsed / TYPE_INTERVAL_MS) + 1);
 
-    return () => window.clearInterval(typeTimer);
+      if (nextChars !== lastChars) {
+        lastChars = nextChars;
+        setTypedFlash(activeMessage.slice(0, nextChars));
+      }
+
+      if (nextChars < activeMessage.length) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+
+    return () => window.cancelAnimationFrame(rafId);
   }, [scanning, result, scanFlashes, flashIndex]);
 
   useEffect(() => {

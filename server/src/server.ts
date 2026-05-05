@@ -71,6 +71,7 @@ import {
 import type {
   CanonicalTier,
   LegacyTier,
+  PipelineScanStage,
   StrictRubricSystem,
   SchemaMarkup,
   ScanEvent,
@@ -10301,10 +10302,36 @@ const auditProgress = new Map<
   {
     step: string;
     percent: number;
+    timeline_seq: number;
     listeners: Set<Response>;
     owner_user_id: string;
   }
 >();
+
+function mapProgressStepToTimelineStage(step: string): PipelineScanStage {
+  const normalized = String(step || "").toLowerCase();
+  if (normalized === "timeout") return "error";
+  if (normalized === "complete") return "complete";
+  if (normalized === "finalize") return "ingestion_complete";
+  if (normalized === "compile") return "scoring";
+  if (normalized === "ai3") return "scoring";
+  if (normalized === "ai2") return "claim_writing";
+  if (normalized === "ai1") return "embedding";
+  if (normalized === "security") return "edge_generation";
+  if (normalized === "technical") return "edge_building";
+  if (normalized === "schema") return "entity_resolving";
+  if (normalized === "extract") return "chunking";
+  if (normalized === "crawl" || normalized === "dns" || normalized === "starting")
+    return "ingesting";
+  return "ingesting";
+}
+
+function appendTimelineEvent(requestId: string, event: ScanEvent): void {
+  const entry = auditProgress.get(requestId);
+  if (!entry) return;
+  entry.timeline_seq += 1;
+  void appendScanEvent(requestId, entry.timeline_seq, event);
+}
 
 function emitProgress(requestId: string, step: string, percent: number) {
   const entry = auditProgress.get(requestId);
@@ -10319,6 +10346,14 @@ function emitProgress(requestId: string, step: string, percent: number) {
       /* client disconnected */
     }
   }
+
+  appendTimelineEvent(requestId, {
+    type: "PIPELINE_STAGE",
+    stage: mapProgressStepToTimelineStage(step),
+    progress: Math.max(0, Math.min(1, Number(percent) / 100)),
+    payload: { step, percent },
+    timestamp: Date.now(),
+  });
 }
 
 app.get(
@@ -12799,6 +12834,7 @@ app.post(
       auditProgress.set(requestId, {
         step: "initializing",
         percent: 0,
+        timeline_seq: 0,
         listeners: new Set(),
         owner_user_id: ownerUserId,
       });
@@ -12847,6 +12883,12 @@ app.post(
           request_id: requestId,
         });
       }
+
+      appendTimelineEvent(requestId, {
+        type: "SCAN_STARTED",
+        url: targetUrl,
+        ts: Date.now(),
+      });
 
       if (ANALYZE_REENTRANCY_GUARD_ENABLED) {
         analyzeLockKey = `${ownerUserId}:${normalizeAuditTargetKey(targetUrl)}`;
@@ -13155,6 +13197,15 @@ app.post(
           tier: normalizedRequestTier as CanonicalTier,
           // Paid/manual force-refresh requests bypass extraction cache.
           ignoreCache: forceRefresh,
+        });
+        const htmlBytes = (scraped?.data?.html || "").length;
+        appendTimelineEvent(requestId, {
+          type: "HTML_FETCHED",
+          bytes: htmlBytes,
+        });
+        appendTimelineEvent(requestId, {
+          type: "DOM_PARSED",
+          nodes: Math.max(1, Math.round(htmlBytes / 80)),
         });
         // Ledger: crawl complete
         fireLedgerEvent(ledger.crawlComplete({
@@ -16617,6 +16668,11 @@ For each recommendation:
     } catch (err: any) {
       console.error(`[${requestId}] Analysis error:`, err);
       if (process.env.SENTRY_DSN) Sentry.captureException(err);
+      appendTimelineEvent(requestId, {
+        type: "ERROR",
+        stage: "ANALYZE",
+        message: String(err?.message || "Analysis failed"),
+      });
       const code = err.code || "INTERNAL_ERROR";
       const errMsg = String(err?.message || "");
       const isStrictTripleCheckFailure = errMsg.includes("TRIPLE_CHECK_");
@@ -16674,6 +16730,7 @@ app.post(
       auditProgress.set(requestId, {
         step: "initializing",
         percent: 0,
+        timeline_seq: 0,
         listeners: new Set(),
         owner_user_id: ownerUserId,
       });

@@ -130,6 +130,18 @@ type TimelineResponse = {
   count: number;
   events: TimelineEvent[];
 };
+
+function isTimelineEventLike(value: unknown): value is TimelineEvent {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Partial<TimelineEvent> & { event?: { type?: unknown } };
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.seq === 'number' &&
+    typeof candidate.timestamp === 'number' &&
+    !!candidate.event &&
+    typeof candidate.event.type === 'string'
+  );
+}
 type ApiFetchOptions = Parameters<typeof apiFetch>[1];
 type AnalysisResultWithTextSummary = AnalysisResponse & { text_summary?: TextSummary };
 type AnalyzeSubmitInput = { kind: 'url'; url: string } | { kind: 'upload'; files: File[] };
@@ -619,13 +631,16 @@ const AnalyzePage: React.FC = () => {
   function applyTimelineEvents(events: TimelineEvent[], scanId?: string | null) {
     if (!Array.isArray(events) || events.length === 0) return;
 
+    const validEvents = events.filter((event): event is TimelineEvent => isTimelineEventLike(event));
+    if (validEvents.length === 0) return;
+
     setTimelineEvents((prev) => {
       const merged = [...prev];
       const seenIds = new Set(prev.map((event) => event.id));
       const seenSeqs = new Set(prev.map((event) => event.seq));
       let changed = false;
 
-      for (const event of events) {
+      for (const event of validEvents) {
         if (seenIds.has(event.id) || seenSeqs.has(event.seq)) continue;
         seenIds.add(event.id);
         seenSeqs.add(event.seq);
@@ -641,7 +656,7 @@ const AnalyzePage: React.FC = () => {
       return merged;
     });
 
-    const latestStageEvent = [...events]
+    const latestStageEvent = [...validEvents]
       .reverse()
       .find((event) => event.event.type === 'PIPELINE_STAGE');
 

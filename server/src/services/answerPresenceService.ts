@@ -21,6 +21,8 @@
 
 import * as cheerio from 'cheerio';
 import type { AnswerPresenceResult, QueryEvidence, GapItem } from '../../../shared/types.js';
+import type { ScrapeResult } from './scraper.js';
+import { generateSpaVisibilityReport } from './spaVisibilityInstrumentation.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -42,6 +44,29 @@ interface GeneratedQuery {
   rationale: string;
 }
 
+const GENERIC_HOSTS = new Set([
+  'wikipedia.org',
+  'reddit.com',
+  'youtube.com',
+  'linkedin.com',
+  'facebook.com',
+  'x.com',
+  'twitter.com',
+  'instagram.com',
+  'duckduckgo.com',
+  'bing.com',
+  'google.com',
+  'yelp.com',
+  'g2.com',
+  'trustpilot.com',
+]);
+
+interface VisibilityWeights {
+  bmr: number;
+  sov: number;
+  accuracy: number;
+}
+
 // ─── Sanitize ─────────────────────────────────────────────────────────────────
 
 /**
@@ -54,6 +79,79 @@ function sanitizeName(raw: string): string {
     .replace(/\s{2,}/g, ' ')
     .trim()
     .slice(0, 60);
+}
+
+function toRootDomain(domain: string): string {
+  const cleaned = domain.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+  const parts = cleaned.split('.').filter(Boolean);
+  if (parts.length <= 2) return cleaned;
+  return parts.slice(-2).join('.');
+}
+
+function extractHost(url: string): string {
+  const raw = (url || '').trim();
+  if (!raw) return '';
+  try {
+    const withProto = raw.startsWith('http://') || raw.startsWith('https://') ? raw : `https://${raw}`;
+    return new URL(withProto).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+function classifySentiment(snippet: string): 'positive' | 'neutral' | 'negative' {
+  const text = snippet.toLowerCase();
+  if (!text) return 'neutral';
+
+  const positive = ['best', 'trusted', 'leader', 'reliable', 'top', 'recommended', 'excellent', 'secure'];
+  const negative = ['scam', 'unreliable', 'bad', 'poor', 'problem', 'issue', 'complaint', 'unsafe'];
+
+  const p = positive.reduce((acc, token) => acc + (text.includes(token) ? 1 : 0), 0);
+  const n = negative.reduce((acc, token) => acc + (text.includes(token) ? 1 : 0), 0);
+
+  if (n > p) return 'negative';
+  if (p > n) return 'positive';
+  return 'neutral';
+}
+
+function isContextualQuery(query: GeneratedQuery): boolean {
+  if (query.intent === 'intent' || query.intent === 'comparative') return true;
+  const q = query.text.toLowerCase();
+  return /best|tools|software|platform|solution|alternative|compare|vs|how to/.test(q);
+}
+
+function getVisibilityWeights(): VisibilityWeights {
+  const bmr = Number(process.env.AIVIS_SYNTHESIS_WEIGHT_BMR ?? 0.35);
+  const sov = Number(process.env.AIVIS_SYNTHESIS_WEIGHT_SOV ?? 0.35);
+  const accuracy = Number(process.env.AIVIS_SYNTHESIS_WEIGHT_ACCURACY ?? 0.30);
+  const total = bmr + sov + accuracy;
+  if (!Number.isFinite(total) || total <= 0) {
+    return { bmr: 0.35, sov: 0.35, accuracy: 0.30 };
+  }
+  return {
+    bmr: bmr / total,
+    sov: sov / total,
+    accuracy: accuracy / total,
+  };
+}
+
+function evaluateAccuracy(snippet: string | undefined, valueSignals: string[]): boolean {
+  if (!snippet) return false;
+  const text = snippet.toLowerCase();
+  if (!text) return false;
+
+  const contradictory = ['scam', 'fake', 'unverified', 'not found', 'unknown'];
+  if (contradictory.some((token) => text.includes(token))) return false;
+
+  const tokens = valueSignals
+    .map((v) => v.toLowerCase().trim())
+    .filter((v) => v.length >= 4)
+    .flatMap((v) => v.split(/\s+/))
+    .filter((t) => t.length >= 4)
+    .slice(0, 16);
+
+  if (tokens.length === 0) return true;
+  return tokens.some((token) => text.includes(token));
 }
 
 // ─── STEP 1: Identity Extraction ─────────────────────────────────────────────
@@ -293,11 +391,12 @@ async function testOneQuery(
   query: GeneratedQuery,
   brandName: string,
   targetDomain: string,
+  valueSignals: string[],
 ): Promise<QueryEvidence> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12_000);
   const nameLower = brandName.toLowerCase();
-  const domainLower = targetDomain.toLowerCase();
+  const domainLower = toRootDomain(targetDomain);
 
   try {
     const searchUrl = `https://duckduckgo.com/html/?q=${encodeURIComponent(query.text)}`;
@@ -326,20 +425,41 @@ async function testOneQuery(
     let position: number | undefined;
     let snippet: string | undefined;
     let citation_strength = 0;
+    let brandMentionsInResults = 0;
+    let competitorMentionsInResults = 0;
+    let citationsOwned = 0;
+    let competitorCitations = 0;
 
     for (let i = 0; i < results.length; i++) {
       const r = results[i];
       const combined = `${r.title} ${r.url} ${r.snippet}`.toLowerCase();
+      const host = extractHost(r.url);
+      const hostRoot = toRootDomain(host);
+      const isOwnedCitation = !!hostRoot && (hostRoot === domainLower || hostRoot.endsWith(`.${domainLower}`));
+      const isGeneric = !!hostRoot && [...GENERIC_HOSTS].some((g) => hostRoot === g || hostRoot.endsWith(`.${g}`));
 
-      if (combined.includes(nameLower) || combined.includes(domainLower)) {
-        mentioned = true;
-        position = i + 1;
-        snippet = r.snippet.slice(0, 120);
-        // Higher citation strength for better position (top 3 = strong)
-        citation_strength = Math.max(0.1, 1 - i * 0.1);
-        break;
+      if (isOwnedCitation) citationsOwned += 1;
+      else if (hostRoot && !isGeneric) competitorCitations += 1;
+
+      const brandHit = combined.includes(nameLower) || combined.includes(domainLower);
+      if (brandHit) {
+        brandMentionsInResults += 1;
+        if (!mentioned) {
+          mentioned = true;
+          position = i + 1;
+          snippet = r.snippet.slice(0, 180);
+          // Higher citation strength for better position (top 3 = strong)
+          citation_strength = Math.max(0.1, 1 - i * 0.1);
+        }
+      } else if (hostRoot && !isGeneric && !isOwnedCitation) {
+        competitorMentionsInResults += 1;
       }
     }
+
+    const citationsTotal = citationsOwned + competitorCitations;
+    const contextualHit = mentioned && isContextualQuery(query);
+    const sentiment = mentioned ? classifySentiment(snippet || '') : 'neutral';
+    const accuracyPass = mentioned ? evaluateAccuracy(snippet, valueSignals) : false;
 
     return {
       query: query.text,
@@ -349,6 +469,14 @@ async function testOneQuery(
       ...(position !== undefined ? { position } : {}),
       ...(snippet !== undefined ? { snippet } : {}),
       citation_strength,
+      results_inspected: results.length,
+      brand_mentions_in_results: brandMentionsInResults,
+      competitor_mentions_in_results: competitorMentionsInResults,
+      citations_owned: citationsOwned,
+      citations_total: citationsTotal,
+      contextual_hit: contextualHit,
+      sentiment,
+      accuracy_pass: accuracyPass,
     };
   } catch {
     return {
@@ -357,10 +485,78 @@ async function testOneQuery(
       source: 'duckduckgo',
       mentioned: false,
       citation_strength: 0,
+      results_inspected: 0,
+      brand_mentions_in_results: 0,
+      competitor_mentions_in_results: 0,
+      citations_owned: 0,
+      citations_total: 0,
+      contextual_hit: false,
+      sentiment: 'neutral',
+      accuracy_pass: false,
     };
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function computeSynthesisInclusionMetrics(
+  evidence: QueryEvidence[],
+  queriesTested: number,
+  mentionsFound: number,
+): AnswerPresenceResult['synthesis_inclusion'] {
+  const totalResults = evidence.reduce((acc, item) => acc + (item.results_inspected ?? 0), 0);
+  const brandResultMentions = evidence.reduce((acc, item) => acc + (item.brand_mentions_in_results ?? 0), 0);
+  const competitorResultMentions = evidence.reduce(
+    (acc, item) => acc + (item.competitor_mentions_in_results ?? 0),
+    0,
+  );
+
+  const citationsOwned = evidence.reduce((acc, item) => acc + (item.citations_owned ?? 0), 0);
+  const citationsTotal = evidence.reduce((acc, item) => acc + (item.citations_total ?? 0), 0);
+
+  const contextualHits = evidence.filter((item) => item.contextual_hit && item.mentioned).length;
+  const mentionedItems = evidence.filter((item) => item.mentioned);
+  const accuracyPasses = mentionedItems.filter((item) => item.accuracy_pass).length;
+
+  const sentimentValues: number[] = mentionedItems.map((item) => {
+    if (item.sentiment === 'positive') return 1;
+    if (item.sentiment === 'negative') return -1;
+    return 0;
+  });
+  const avgSentiment = sentimentValues.length > 0
+    ? sentimentValues.reduce<number>((sum, v) => sum + v, 0) / sentimentValues.length
+    : -1;
+
+  const brandMentionRate = totalResults > 0 ? (brandResultMentions / totalResults) * 100 : 0;
+  const promptCoverage = queriesTested > 0 ? (mentionsFound / queriesTested) * 100 : 0;
+  const aiShareOfVoiceBase = brandResultMentions + competitorResultMentions;
+  const aiShareOfVoice = aiShareOfVoiceBase > 0 ? (brandResultMentions / aiShareOfVoiceBase) * 100 : 0;
+  const citationShare = citationsTotal > 0 ? (citationsOwned / citationsTotal) * 100 : 0;
+  const contextualCitationDensity = mentionsFound > 0 ? (contextualHits / mentionsFound) * 100 : 0;
+  const sentimentAlignmentScore = Math.max(0, Math.min(100, ((avgSentiment + 1) / 2) * 100));
+  const informationAccuracyScore = mentionedItems.length > 0 ? (accuracyPasses / mentionedItems.length) * 100 : 0;
+
+  const weights = getVisibilityWeights();
+  const aiVisibilityScoreRaw =
+    brandMentionRate * weights.bmr +
+    aiShareOfVoice * weights.sov +
+    informationAccuracyScore * weights.accuracy;
+
+  return {
+    brand_mention_rate: Math.round(brandMentionRate * 100) / 100,
+    prompt_coverage: Math.round(promptCoverage * 100) / 100,
+    ai_share_of_voice: Math.round(aiShareOfVoice * 100) / 100,
+    citation_share: Math.round(citationShare * 100) / 100,
+    contextual_citation_density: Math.round(contextualCitationDensity * 100) / 100,
+    sentiment_alignment_score: Math.round(sentimentAlignmentScore * 100) / 100,
+    information_accuracy_score: Math.round(informationAccuracyScore * 100) / 100,
+    ai_visibility_score: Math.round(aiVisibilityScoreRaw * 100) / 100,
+    score_weights: {
+      bmr: Math.round(weights.bmr * 1000) / 1000,
+      sov: Math.round(weights.sov * 1000) / 1000,
+      accuracy: Math.round(weights.accuracy * 1000) / 1000,
+    },
+  };
 }
 
 // ─── STEP 5+6: Authority Mapping + Gap Detection ──────────────────────────────
@@ -480,6 +676,8 @@ export interface AnswerPresenceOpts {
   html: string;
   /** Optional brand name override (from user input or AI extraction) */
   brandName?: string;
+  /** Optional scrape result for SPA visibility instrumentation */
+  scrapeResult?: ScrapeResult;
 }
 
 /**
@@ -493,8 +691,8 @@ export interface AnswerPresenceOpts {
  */
 export async function runAnswerPresenceAnalysis(
   opts: AnswerPresenceOpts,
-): Promise<AnswerPresenceResult> {
-  const { url: _url, domain, html, brandName } = opts;
+): Promise<AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> }> {
+  const { url: _url, domain, html, brandName, scrapeResult } = opts;
 
   // STEP 1: Identity extraction
   const identity = extractIdentity(html, domain);
@@ -504,6 +702,12 @@ export async function runAnswerPresenceAnalysis(
 
   // STEP 2: Query generation (deterministic, no randomness)
   const queries = generateQueries({ ...identity, primaryEntity: resolvedBrand });
+  const valueSignals = [
+    ...identity.h1Texts,
+    ...identity.repeatedPhrases,
+    ...identity.schemaTypes,
+    resolvedBrand,
+  ].filter(Boolean);
 
   // STEP 3: Parallel answer testing — all queries in one Promise.all
   // Cap concurrency at 6 to be respectful to search engines
@@ -513,7 +717,7 @@ export async function runAnswerPresenceAnalysis(
   for (let i = 0; i < queries.length; i += CONCURRENCY) {
     const batch = queries.slice(i, i + CONCURRENCY);
     const results = await Promise.all(
-      batch.map((q) => testOneQuery(q, resolvedBrand, domain)),
+      batch.map((q) => testOneQuery(q, resolvedBrand, domain, valueSignals)),
     );
     evidence.push(...results);
   }
@@ -525,8 +729,31 @@ export async function runAnswerPresenceAnalysis(
 
   // STEP 7: Evidence-grounded scoring
   const scores = computeScores(evidence, gaps, identity);
+  const synthesis = computeSynthesisInclusionMetrics(
+    evidence,
+    queries.length,
+    evidence.filter((e) => e.mentioned).length,
+  );
 
-  return {
+  // Invisible visibility layer: Generate SPA visibility report if scrape result provided
+  let spaReport: Record<string, unknown> | undefined;
+  if (scrapeResult) {
+    try {
+      const report = generateSpaVisibilityReport(
+        scrapeResult,
+        identity.primaryEntity,
+        synthesis,
+      );
+      spaReport = report as unknown as Record<string, unknown>;
+      console.info(
+        `[AnswerPresence] SPA visibility: ${report.is_spa ? 'detected' : 'not detected'}, alignment=${report.alignment_status}`
+      );
+    } catch (err: any) {
+      console.warn(`[AnswerPresence] SPA visibility report failed (non-fatal): ${err?.message || err}`);
+    }
+  }
+
+  const result: AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> } = {
     primary_entity: identity.primaryEntity,
     aliases: identity.aliases,
     queries_tested: queries.length,
@@ -534,5 +761,12 @@ export async function runAnswerPresenceAnalysis(
     evidence,
     gaps,
     ...scores,
+    synthesis_inclusion: synthesis,
   };
+
+  if (spaReport) {
+    result.spa_visibility_report = spaReport;
+  }
+
+  return result;
 }

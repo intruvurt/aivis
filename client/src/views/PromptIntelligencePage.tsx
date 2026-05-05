@@ -25,6 +25,7 @@ import { useAnalysisStore } from '../stores/analysisStore';
 import { usePageMeta } from '../hooks/usePageMeta';
 import UpgradeWall from '../components/UpgradeWall';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
+import PromptIntelCompactMonitor from '../components/PromptIntelCompactMonitor';
 import PageQASection from '../components/PageQASection';
 import { normalizePublicUrlInput } from '../utils/targetKey';
 import apiFetch from '../utils/api';
@@ -58,6 +59,20 @@ interface PromptAnswerPack {
     avoid_when: string[];
     related: string[];
   };
+  title: string;
+  definition_block: string;
+  quick_summary: Array<{ pillar: string; description: string }>;
+  how_ai_citation_works_table: Array<{
+    metric: string;
+    traditional_seo: string;
+    ai_visibility: string;
+  }>;
+  optimization_steps: string[];
+  why_this_structure_succeeds: string[];
+  faq: Array<{ question: string; answer: string }>;
+  schema: Record<string, unknown>;
+  implementation_notes: string[];
+  confidence: number;
 }
 
 interface PromptIntelligenceReport {
@@ -422,7 +437,19 @@ export default function PromptIntelligencePage() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to generate answer-ready content');
+        let message = 'Failed to generate answer-ready content';
+        try {
+          const errPayload = await response.json();
+          if (typeof errPayload?.error === 'string' && errPayload.error.trim()) {
+            message = errPayload.error.trim();
+          }
+          if (typeof errPayload?.detail === 'string' && errPayload.detail.trim()) {
+            message = `${message}: ${errPayload.detail.trim()}`;
+          }
+        } catch {
+          // Ignore JSON parse failures and keep default message.
+        }
+        throw new Error(message);
       }
 
       const payload = await response.json();
@@ -605,6 +632,8 @@ export default function PromptIntelligencePage() {
                 })}
               </div>
             </section>
+
+            <PromptIntelCompactMonitor url={normalizePublicUrlInput(urlInput)} />
 
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
@@ -931,6 +960,69 @@ export default function PromptIntelligencePage() {
                     <div className="mt-2 space-y-1">
                       {answerPack.quick_summary.bullets.map((bullet, idx) => (
                         <p key={`summary-${idx}`} className="text-sm text-white/85">• {bullet}</p>
+                    <p className="text-xs uppercase tracking-wider ui-accent-text">Title</p>
+                    <p className="mt-1 text-sm text-white font-semibold">{answerPack.title}</p>
+                  </div>
+
+                  <div className="rounded-xl border ui-accent-border-soft ui-accent-bg-subtle p-3">
+                    <p className="text-xs uppercase tracking-wider ui-accent-text">
+                      Definition Block
+                    </p>
+                    <p className="mt-1 text-sm text-white">{answerPack.definition_block}</p>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
+                    <p className="text-xs uppercase tracking-wider text-white/60">
+                      Quick Summary: The Three Pillars
+                    </p>
+                    <div className="mt-2 space-y-1">
+                      {answerPack.quick_summary.map((item, idx) => (
+                        <div
+                          key={`pillar-${idx}`}
+                          className="rounded-lg border border-slate-700 bg-slate-900/40 p-2"
+                        >
+                          <p className="text-sm text-white font-medium">{item.pillar}</p>
+                          <p className="text-sm text-white/80">{item.description}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
+                    <p className="text-xs uppercase tracking-wider text-white/60">
+                      How AI Citation Works
+                    </p>
+                    <div className="mt-2 overflow-x-auto">
+                      <table className="min-w-full text-xs sm:text-sm text-white/80">
+                        <thead className="text-left text-white/55 border-b border-slate-700">
+                          <tr>
+                            <th className="py-2 pr-4">Metric</th>
+                            <th className="py-2 pr-4">Traditional SEO</th>
+                            <th className="py-2">AI Visibility</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {answerPack.how_ai_citation_works_table.map((row, idx) => (
+                            <tr key={`citation-row-${idx}`} className="border-b border-slate-800">
+                              <td className="py-2 pr-4 text-white font-medium">{row.metric}</td>
+                              <td className="py-2 pr-4">{row.traditional_seo}</td>
+                              <td className="py-2 ui-accent-text">{row.ai_visibility}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
+                    <p className="text-xs uppercase tracking-wider text-white/60">
+                      How To Optimize For AI Citation
+                    </p>
+                    <div className="mt-2 space-y-1">
+                      {answerPack.optimization_steps.map((step, idx) => (
+                        <p key={`optimization-step-${idx}`} className="text-sm text-white/85">
+                          {idx + 1}. {step}
+                        </p>
                       ))}
                     </div>
                   </div>
@@ -944,6 +1036,20 @@ export default function PromptIntelligencePage() {
 
                   <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
                     <p className="text-xs uppercase tracking-wider text-white/60">Sections</p>
+                    <p className="text-xs uppercase tracking-wider text-white/60">
+                      Why This Structure Succeeds
+                    </p>
+                    <div className="mt-2 space-y-1">
+                      {answerPack.why_this_structure_succeeds.map((reason, idx) => (
+                        <p key={`structure-reason-${idx}`} className="text-sm text-white/85">
+                          • {reason}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
+                    <p className="text-xs uppercase tracking-wider text-white/60">FAQ + Schema</p>
                     <div className="mt-2 space-y-2">
                       {answerPack.sections.map((item, idx) => (
                         <div key={`section-${idx}`}>

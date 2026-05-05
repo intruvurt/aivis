@@ -90,13 +90,14 @@ Canonical tiers:
 
 - Focus: Engineer prompt patterns that improve citation probability.
 - Core message: Prompt families expose inclusion, exclusion, and displacement patterns.
+- Extraction backend (alignment+): Firecrawl + Geekflare + NLP triple extraction validates citation authority and answer block patterns.
 - Gate:
   - Diagnostic prompt insights at alignment+.
   - Advanced packs and validation loops at signal+.
 - Required outputs:
   - Gap: prompt clusters where inclusion fails.
-  - Evidence: per-cluster result traces and competitor displacement context.
-  - Fix: prompt and content alignment actions tied to tested patterns.
+  - Evidence: per-cluster result traces and competitor displacement context (extracted via full-page citation enrichment).
+  - Fix: prompt and content alignment actions tied to tested patterns and competitor answer block analysis.
 - CTA examples:
   - Test your prompt coverage.
   - Validate citation response patterns.

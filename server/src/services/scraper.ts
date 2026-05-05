@@ -7,8 +7,10 @@ import { randomUUID } from 'crypto';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { isCfBrowserRunAvailable, cfFetchContent } from './cfBrowserRun.js';
 import { scrapeGeekflare, isGeekflareAvailable } from './geekflareService.js';
+import { isFirecrawlAvailable, extractPage } from './firecrawlService.js';
 import { getPool } from './postgresql.js';
 import { hashNormalizedUrl } from '../utils/urlHash.js';
+import { getCachedOrFreshExtraction as getIngestPipelineCache } from './ingestPipeline.js';
 import type { CanonicalTier, ScrapeMethod, BragScrapeInfo, BragPipelineStep } from '../../../shared/types.js';
 
 export interface ScrapeWebsiteOptions {
@@ -68,7 +70,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
       };
     case 'alignment':
       return {
-        primaryMethods: ['geekflare_scrape', 'python_nlp'],
+        primaryMethods: ['firecrawl', 'geekflare_scrape', 'python_nlp'],
         confirmMethods: [],
         fallbackMethods: [],
         allowThinHttpFallback: false,
@@ -76,7 +78,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
       };
     case 'scorefix':
       return {
-        primaryMethods: ['cf_browser_run', 'geekflare_scrape', 'python_nlp'],
+        primaryMethods: ['cf_browser_run', 'firecrawl', 'geekflare_scrape', 'python_nlp'],
         confirmMethods: [],
         fallbackMethods: [],
         allowThinHttpFallback: false,
@@ -85,7 +87,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
     case 'agency':
     case 'signal':
       return {
-        primaryMethods: ['cf_browser_run', 'geekflare_scrape', 'python_nlp', 'http_fetch'],
+        primaryMethods: ['cf_browser_run', 'firecrawl', 'geekflare_scrape', 'python_nlp', 'http_fetch'],
         confirmMethods: [],
         fallbackMethods: [],
         allowThinHttpFallback: false,
@@ -118,34 +120,40 @@ function isScrapeMethod(value: unknown): value is ScrapeMethod {
     value === 'http_fetch' ||
     value === 'python_nlp' ||
     value === 'cf_browser_run' ||
-    value === 'geekflare_scrape'
+    value === 'geekflare_scrape' ||
+    value === 'firecrawl'
   );
 }
 
+/**
+ * Unified cache lookup via ingestPipeline with forceRefresh=true.
+ * This checks the extraction_cache table but does NOT trigger Firecrawl,
+ * allowing the scraper's multi-method pipeline to handle extraction.
+ * Returns cache result as ScrapeResult or null on miss.
+ */
 async function getCachedOrFreshExtraction(targetUrl: string, ignoreCache = false): Promise<ScrapeResult | null> {
   if (ignoreCache) return null;
 
-  const urlHash = hashNormalizedUrl(targetUrl);
-  const ttlHours = EXTRACTION_CACHE_TTL_HOURS;
-
   try {
+    // Query extraction_cache directly with same TTL logic as ingestPipeline
+    const urlHash = hashNormalizedUrl(targetUrl);
+    const ttlHours = EXTRACTION_CACHE_TTL_HOURS;
     const res = await getPool().query<ExtractionCacheRow>(
-      `SELECT data
-         FROM extraction_cache
-        WHERE url_hash = $1
-          AND created_at > NOW() - ($2 || ' hours')::interval
-        LIMIT 1`,
+      `SELECT data FROM extraction_cache
+       WHERE url_hash = $1
+         AND created_at > NOW() - ($2 || ' hours')::interval
+       LIMIT 1`,
       [urlHash, ttlHours],
     );
-
     if (!res.rows.length) return null;
 
-    const parsed = res.rows[0]?.data as ScrapeResult | null;
-    if (!parsed || typeof parsed !== 'object' || !parsed.data) return null;
+    const cached = res.rows[0]?.data;
+    if (!cached || typeof cached !== 'object') return null;
 
-    return parsed;
+    // Coerce cached record to ScrapeResult shape
+    return cached as ScrapeResult;
   } catch (err: any) {
-    console.warn(`[Scraper] extraction cache read failed (non-fatal): ${err?.message || err}`);
+    console.warn(`[Scraper] extraction cache lookup failed (non-fatal): ${err?.message || err}`);
     return null;
   }
 }
@@ -154,6 +162,7 @@ async function upsertExtractionCache(targetUrl: string, payload: ScrapeResult): 
   const urlHash = hashNormalizedUrl(targetUrl);
 
   try {
+    // Upsert to extraction_cache with same key strategy as ingestPipeline
     await getPool().query(
       `INSERT INTO extraction_cache (url_hash, url, data, created_at)
        VALUES ($1, $2, $3::jsonb, NOW())
@@ -164,6 +173,7 @@ async function upsertExtractionCache(targetUrl: string, payload: ScrapeResult): 
          created_at = NOW()`,
       [urlHash, targetUrl, JSON.stringify(payload)],
     );
+    console.info(`[Scraper] Cache upserted for ${targetUrl}`);
   } catch (err: any) {
     console.warn(`[Scraper] extraction cache upsert failed (non-fatal): ${err?.message || err}`);
   }
@@ -1598,6 +1608,52 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     }
   };
 
+  const runFirecrawlScrape = async (): Promise<void> => {
+    attemptedMethods.add('firecrawl');
+    const remaining = SCRAPE_BUDGET_MS - (Date.now() - startTime);
+    if (remaining <= 3000 || !isFirecrawlAvailable()) {
+      pipelineSteps.push({
+        method: 'firecrawl', attempted: false, success: false, duration_ms: 0, word_count: 0,
+        note: remaining <= 3000 ? 'budget_exhausted' : 'not_configured',
+      });
+      return;
+    }
+
+    const stepStart = Date.now();
+    try {
+      const enrichment = await extractPage(parsedUrl.href);
+      const body = enrichment.markdown.substring(0, MAX_BODY_CAPTURE_CHARS);
+      const wordCount = body.split(/\s+/).filter((word: string) => word.length > 0).length;
+      const result: ScrapeResult = {
+        url: parsedUrl.href,
+        data: {
+          title: enrichment.title || '',
+          body,
+          html: enrichment.html?.substring(0, MAX_HTML_CAPTURE_CHARS) || '',
+          wordCount,
+          ...(enrichment.description ? { meta: { description: enrichment.description } } : {}),
+        } as ScrapeResult['data'],
+      };
+      const usable = isScrapeResultUsable(result);
+      pipelineSteps.push({
+        method: 'firecrawl', attempted: true, success: usable,
+        duration_ms: Date.now() - stepStart, word_count: wordCount,
+        note: 'markdown_html_extraction',
+      });
+      if (usable) {
+        console.log(`[Scraper] Firecrawl produced ${wordCount} words`);
+        pushCandidate('firecrawl', result);
+      }
+    } catch (error: any) {
+      pipelineSteps.push({
+        method: 'firecrawl', attempted: true, success: false,
+        duration_ms: Date.now() - stepStart, word_count: 0,
+        note: (error?.message || String(error)).slice(0, 120),
+      });
+      console.log(`[Scraper] Firecrawl failed (${error?.message || error})`);
+    }
+  };
+
   const runCfBrowserRun = async (): Promise<void> => {
     attemptedMethods.add('cf_browser_run');
     const remaining = SCRAPE_BUDGET_MS - (Date.now() - startTime);
@@ -1649,6 +1705,10 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     }
     if (method === 'geekflare_scrape') {
       await runGeekflareScrape();
+      return;
+    }
+    if (method === 'firecrawl') {
+      await runFirecrawlScrape();
       return;
     }
     if (method === 'cf_browser_run') {

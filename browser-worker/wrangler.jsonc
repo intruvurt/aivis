@@ -1,31 +1,33 @@
 {
-  "name": "browser-worker",
-  "main": "src/index.js",
-  "workers_dev": true,
-  "preview_urls": true,
-  "compatibility_date": "2026-04-27",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
-  "observability": {
-    "enabled": true,
-    "head_sampling_rate": 1,
-    "logs": {
-      "enabled": true,
-      "head_sampling_rate": 1,
-      "persist": true,
-      "invocation_logs": true
-    },
-    "traces": {
-      "enabled": false,
-      "persist": true,
-      "head_sampling_rate": 1
-    }
-  },
-  "kv_namespaces": [
-    {
-      "id": "32a615ea1c4e4dee9f92dd77fbb7618b",
-      "binding": "browse_con"
-    }
-  ]
+	"name": "browser-worker",
+	"main": "src/index.js",
+	"workers_dev": true,
+	"preview_urls": true,
+	"compatibility_date": "2026-04-27",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 1,
+		"logs": {
+			"enabled": true,
+			"head_sampling_rate": 1,
+			"persist": true,
+			"invocation_logs": true,
+		},
+		"traces": {
+			"enabled": false,
+			"persist": true,
+			"head_sampling_rate": 1,
+		},
+	},
+	"kv_namespaces": [
+		{
+			"id": "32a615ea1c4e4dee9f92dd77fbb7618b",
+			"binding": "KV",
+		},
+		{
+			"id": "32a615ea1c4e4dee9f92dd77fbb7618b",
+			"binding": "browse_con",
+		},
+	],
 }

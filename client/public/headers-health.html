@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AiVIS Header Health</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #071018;
+        --panel: #0d1722;
+        --border: rgba(255, 255, 255, 0.12);
+        --text: #eef5fb;
+        --muted: rgba(238, 245, 251, 0.65);
+        --good: #22c55e;
+        --warn: #f59e0b;
+        --bad: #ef4444;
+        --accent: #6ee7ff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Consolas, 'SFMono-Regular', Menlo, monospace;
+        background:
+          radial-gradient(circle at top, rgba(110, 231, 255, 0.08), transparent 34%),
+          linear-gradient(180deg, #071018 0%, #04080d 100%);
+        color: var(--text);
+      }
+
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+      }
+
+      p {
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 18px 0 24px;
+      }
+
+      button,
+      a {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        padding: 10px 14px;
+        border-radius: 12px;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      button:hover,
+      a:hover {
+        border-color: rgba(110, 231, 255, 0.45);
+      }
+
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: rgba(13, 23, 34, 0.92);
+        padding: 18px;
+      }
+
+      .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 8px 0;
+      }
+
+      .status {
+        font-weight: 700;
+      }
+
+      .good {
+        color: var(--good);
+      }
+
+      .warn {
+        color: var(--warn);
+      }
+
+      .bad {
+        color: var(--bad);
+      }
+
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: rgba(0, 0, 0, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 12px;
+        color: #d7e7f4;
+        overflow: auto;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>AiVIS Header Health</h1>
+      <p>
+        Same-origin verification for deployed Cloudflare Pages headers. This checks the live host
+        for CSP drift on the HTML shell and the public white paper PDF.
+      </p>
+
+      <div class="actions">
+        <button id="refresh" type="button">Run checks</button>
+        <a href="/white-paper" target="_blank" rel="noopener noreferrer">Open white paper page</a>
+        <a
+          href="/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Open PDF</a
+        >
+      </div>
+
+      <div id="summary" class="card">Loading…</div>
+      <div id="results" class="grid"></div>
+    </main>
+
+    <script>
+      const checks = [
+        { label: 'HTML shell', path: '/' },
+        { label: 'White paper page', path: '/white-paper' },
+        {
+          label: 'White paper PDF',
+          path: '/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf',
+        },
+      ];
+
+      function hasToken(csp, directive, token) {
+        const match = csp.match(new RegExp(`${directive}[^;]*`, 'i'));
+        return !!(match && match[0].includes(token));
+      }
+
+      function classify(ok, unknown) {
+        if (unknown) return ['warn', 'unknown'];
+        return ok ? ['good', 'pass'] : ['bad', 'fail'];
+      }
+
+      async function inspect(check) {
+        const url = `${check.path}${check.path.includes('?') ? '&' : '?'}ts=${Date.now()}`;
+        const response = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+        const csp = response.headers.get('content-security-policy') || '';
+        const hsts = response.headers.get('strict-transport-security') || '';
+        const xfo = response.headers.get('x-frame-options') || '';
+
+        return {
+          label: check.label,
+          path: check.path,
+          status: response.status,
+          ok: response.ok,
+          csp,
+          hsts,
+          xfo,
+          checks: [
+            ['CSP present', !!csp, false],
+            ["frame-src includes 'self'", hasToken(csp, 'frame-src', "'self'"), !csp],
+            [
+              'frame-src includes Stripe',
+              hasToken(csp, 'frame-src', 'https://js.stripe.com'),
+              !csp,
+            ],
+            [
+              'frame-src includes Cloudflare challenge',
+              hasToken(csp, 'frame-src', 'https://challenges.cloudflare.com'),
+              !csp,
+            ],
+            ['script-src allows Clarity', /clarity\.ms/i.test(csp), !csp],
+            ['HSTS present', !!hsts, false],
+            ['X-Frame-Options DENY', xfo.toUpperCase() === 'DENY', false],
+          ],
+        };
+      }
+
+      function render(results) {
+        const summary = document.getElementById('summary');
+        const resultsEl = document.getElementById('results');
+        const failures = results.flatMap((result) =>
+          result.checks
+            .filter(([, ok, unknown]) => !ok && !unknown)
+            .map(([label]) => `${result.label}: ${label}`)
+        );
+
+        summary.innerHTML = failures.length
+          ? `<span class="status bad">FAIL</span><div class="muted" style="margin-top:8px;">${failures.join('<br />')}</div>`
+          : '<span class="status good">PASS</span><div class="muted" style="margin-top:8px;">Static host headers match expected CSP allowances for the monitored paths.</div>';
+
+        resultsEl.innerHTML = results
+          .map((result) => {
+            const rows = result.checks
+              .map(([label, ok, unknown]) => {
+                const [klass, text] = classify(ok, unknown);
+                return `<div class="row"><span>${label}</span><span class="status ${klass}">${text}</span></div>`;
+              })
+              .join('');
+
+            return `
+              <section class="card">
+                <div class="row"><strong>${result.label}</strong><span class="muted">${result.status} · ${result.path}</span></div>
+                ${rows}
+                <div class="muted" style="margin-top:12px;">CSP</div>
+                <pre>${result.csp || '(missing)'}</pre>
+              </section>
+            `;
+          })
+          .join('');
+      }
+
+      async function run() {
+        const summary = document.getElementById('summary');
+        summary.textContent = 'Running…';
+        try {
+          const results = [];
+          for (const check of checks) {
+            results.push(await inspect(check));
+          }
+          render(results);
+        } catch (error) {
+          summary.innerHTML = `<span class="status bad">ERROR</span><div class="muted" style="margin-top:8px;">${String(error && error.message ? error.message : error)}</div>`;
+          document.getElementById('results').innerHTML = '';
+        }
+      }
+
+      document.getElementById('refresh').addEventListener('click', run);
+      run();
+    </script>
+  </body>
+</html>

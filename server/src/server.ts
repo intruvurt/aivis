@@ -19446,10 +19446,6 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     runBackgroundLoopsRaw,
   );
 
-  // Bind HTTP early so platform health checks can succeed while startup tasks
-  // (migrations, readiness gates, background loop bootstrap) run in parallel.
-  startHttpServer();
-
   // ── Fail-fast: reject startup if critical env vars are missing ──────────
   const missingVars: string[] = [];
   if (!process.env.DATABASE_URL) missingVars.push("DATABASE_URL");
@@ -19483,6 +19479,9 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     }
   }
 
+  // ── Initialize database BEFORE binding HTTP server ─────────────────────────
+  // This ensures the pool is ready for authRequired and other DB-dependent 
+  // middleware before early health checks arrive.
   let databaseReady = false;
   try {
     await runMigrations();
@@ -19498,8 +19497,11 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     }
   } catch (err: any) {
     console.error("[Startup] Migration error (non-fatal):", err.message);
-    // Don't exit - server is already listening and can run in degraded mode.
+    // Don't exit - server will start in degraded mode
   }
+
+  // ── NOW bind HTTP server after database is ready ────────────────────────────
+  startHttpServer();
 
   const startupGateRaw = String(
     process.env.DETERMINISM_STARTUP_GATE || "",

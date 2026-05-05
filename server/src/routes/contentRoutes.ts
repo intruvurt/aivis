@@ -46,6 +46,217 @@ function inferBrandFromUrl(rawUrl: string): string {
   }
 }
 
+type StrictPromptAnswerPack = {
+  title: string;
+  definition_block: string;
+  quick_summary: Array<{ pillar: string; description: string }>;
+  how_ai_citation_works_table: Array<{
+    metric: string;
+    traditional_seo: string;
+    ai_visibility: string;
+  }>;
+  optimization_steps: [string, string, string];
+  why_this_structure_succeeds: [string, string, string, string];
+  faq: Array<{ question: string; answer: string }>;
+  schema: Record<string, unknown>;
+  implementation_notes: string[];
+  confidence: number;
+};
+
+function schemaInvalid(message: string): Error {
+  return new Error(`PROMPT_ANSWER_PACK_SCHEMA_INVALID: ${message}`);
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function readRequiredString(value: unknown, path: string): string {
+  if (typeof value !== 'string') throw schemaInvalid(`${path} must be a string`);
+  const trimmed = value.trim();
+  if (!trimmed) throw schemaInvalid(`${path} must be non-empty`);
+  return trimmed;
+}
+
+function countWords(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
+function validatePromptAnswerPackShape(payload: unknown): StrictPromptAnswerPack {
+  if (!isPlainObject(payload)) throw schemaInvalid('root payload must be an object');
+
+  const title = readRequiredString(payload.title, 'title');
+  const definitionBlock = readRequiredString(payload.definition_block, 'definition_block');
+  const definitionWordCount = countWords(definitionBlock);
+  if (definitionWordCount > 100) {
+    throw schemaInvalid('definition_block must be 100 words or fewer');
+  }
+
+  if (!Array.isArray(payload.quick_summary)) {
+    throw schemaInvalid('quick_summary must be an array');
+  }
+  if (payload.quick_summary.length !== 3) {
+    throw schemaInvalid('quick_summary must contain exactly 3 items');
+  }
+  const requiredPillars = ['Extraction Readiness', 'Answer-First Content', 'Schema Attribution'];
+  const quickSummary = payload.quick_summary.map((item, index) => {
+    if (!isPlainObject(item)) throw schemaInvalid(`quick_summary[${index}] must be an object`);
+    const pillar = readRequiredString(item.pillar, `quick_summary[${index}].pillar`);
+    const description = readRequiredString(item.description, `quick_summary[${index}].description`);
+    if (pillar !== requiredPillars[index]) {
+      throw schemaInvalid(
+        `quick_summary[${index}].pillar must be \"${requiredPillars[index]}\"`,
+      );
+    }
+    return { pillar, description };
+  });
+
+  if (!Array.isArray(payload.how_ai_citation_works_table)) {
+    throw schemaInvalid('how_ai_citation_works_table must be an array');
+  }
+  if (payload.how_ai_citation_works_table.length !== 3) {
+    throw schemaInvalid('how_ai_citation_works_table must contain exactly 3 rows');
+  }
+  const requiredMetrics = ['Primary Goal', 'Data Format', 'Ranking'];
+  const citationTable = payload.how_ai_citation_works_table.map((row, index) => {
+    if (!isPlainObject(row)) {
+      throw schemaInvalid(`how_ai_citation_works_table[${index}] must be an object`);
+    }
+    const metric = readRequiredString(row.metric, `how_ai_citation_works_table[${index}].metric`);
+    if (metric !== requiredMetrics[index]) {
+      throw schemaInvalid(
+        `how_ai_citation_works_table[${index}].metric must be \"${requiredMetrics[index]}\"`,
+      );
+    }
+    return {
+      metric,
+      traditional_seo: readRequiredString(
+        row.traditional_seo,
+        `how_ai_citation_works_table[${index}].traditional_seo`,
+      ),
+      ai_visibility: readRequiredString(
+        row.ai_visibility,
+        `how_ai_citation_works_table[${index}].ai_visibility`,
+      ),
+    };
+  });
+
+  if (!Array.isArray(payload.optimization_steps) || payload.optimization_steps.length !== 3) {
+    throw schemaInvalid('optimization_steps must contain exactly 3 items');
+  }
+  const optimizationSteps = payload.optimization_steps.map((step, index) =>
+    readRequiredString(step, `optimization_steps[${index}]`),
+  );
+  if (!/definition block|first paragraph|first 100 words/i.test(optimizationSteps[0])) {
+    throw schemaInvalid('optimization_steps[0] must include definition-first guidance');
+  }
+  if (!/h2|question-based|question/i.test(optimizationSteps[1])) {
+    throw schemaInvalid('optimization_steps[1] must include question-based H2 guidance');
+  }
+  if (!/faqpage|faq schema|structured faq/i.test(optimizationSteps[2])) {
+    throw schemaInvalid('optimization_steps[2] must include FAQPage schema guidance');
+  }
+
+  if (
+    !Array.isArray(payload.why_this_structure_succeeds) ||
+    payload.why_this_structure_succeeds.length !== 4
+  ) {
+    throw schemaInvalid('why_this_structure_succeeds must contain exactly 4 items');
+  }
+  const reasons = payload.why_this_structure_succeeds.map((value, index) =>
+    readRequiredString(value, `why_this_structure_succeeds[${index}]`),
+  );
+
+  if (!Array.isArray(payload.faq) || payload.faq.length < 2) {
+    throw schemaInvalid('faq must contain at least 2 items');
+  }
+  const faq = payload.faq.map((item, index) => {
+    if (!isPlainObject(item)) throw schemaInvalid(`faq[${index}] must be an object`);
+    return {
+      question: readRequiredString(item.question, `faq[${index}].question`),
+      answer: readRequiredString(item.answer, `faq[${index}].answer`),
+    };
+  });
+
+  if (!isPlainObject(payload.schema)) {
+    throw schemaInvalid('schema must be an object');
+  }
+  const schemaContext = readRequiredString(payload.schema['@context'], 'schema.@context');
+  if (schemaContext !== 'https://schema.org') {
+    throw schemaInvalid('schema.@context must be "https://schema.org"');
+  }
+  const schemaType = readRequiredString(payload.schema['@type'], 'schema.@type');
+  if (schemaType !== 'FAQPage') {
+    throw schemaInvalid('schema.@type must be "FAQPage"');
+  }
+  if (!Array.isArray(payload.schema.mainEntity) || payload.schema.mainEntity.length === 0) {
+    throw schemaInvalid('schema.mainEntity must contain at least one entry');
+  }
+  const schemaMainEntity = payload.schema.mainEntity as unknown[];
+  schemaMainEntity.forEach((entity, index) => {
+    if (!isPlainObject(entity)) {
+      throw schemaInvalid(`schema.mainEntity[${index}] must be an object`);
+    }
+
+    const questionType = readRequiredString(
+      entity['@type'],
+      `schema.mainEntity[${index}].@type`,
+    );
+    if (questionType !== 'Question') {
+      throw schemaInvalid(`schema.mainEntity[${index}].@type must be "Question"`);
+    }
+
+    readRequiredString(entity.name, `schema.mainEntity[${index}].name`);
+
+    if (!isPlainObject(entity.acceptedAnswer)) {
+      throw schemaInvalid(`schema.mainEntity[${index}].acceptedAnswer must be an object`);
+    }
+
+    const acceptedType = readRequiredString(
+      entity.acceptedAnswer['@type'],
+      `schema.mainEntity[${index}].acceptedAnswer.@type`,
+    );
+    if (acceptedType !== 'Answer') {
+      throw schemaInvalid(
+        `schema.mainEntity[${index}].acceptedAnswer.@type must be "Answer"`,
+      );
+    }
+
+    readRequiredString(
+      entity.acceptedAnswer.text,
+      `schema.mainEntity[${index}].acceptedAnswer.text`,
+    );
+  });
+
+  if (!Array.isArray(payload.implementation_notes) || payload.implementation_notes.length < 2) {
+    throw schemaInvalid('implementation_notes must contain at least 2 items');
+  }
+  const implementationNotes = payload.implementation_notes.map((note, index) =>
+    readRequiredString(note, `implementation_notes[${index}]`),
+  );
+
+  if (!Number.isInteger(payload.confidence)) {
+    throw schemaInvalid('confidence must be an integer');
+  }
+  const confidence = Number(payload.confidence);
+  if (confidence < 0 || confidence > 100) {
+    throw schemaInvalid('confidence must be between 0 and 100');
+  }
+
+  return {
+    title,
+    definition_block: definitionBlock,
+    quick_summary: quickSummary,
+    how_ai_citation_works_table: citationTable,
+    optimization_steps: [optimizationSteps[0], optimizationSteps[1], optimizationSteps[2]],
+    why_this_structure_succeeds: [reasons[0], reasons[1], reasons[2], reasons[3]],
+    faq,
+    schema: payload.schema,
+    implementation_notes: implementationNotes,
+    confidence,
+  };
+}
+
 type PromptIntelligenceReport = {
   mode?: 'fast' | 'deep';
   summary?: string;
@@ -499,7 +710,7 @@ router.post('/prompt-answer-pack', async (req: Request, res: Response) => {
 
   const generationPrompt = `You are an AI visibility remediation engine.
 
-Generate a structured answer-ready content pack for this target prompt and URL.
+Generate an Answer-First content pack for this target prompt and URL.
 
 Target URL: ${safeUrl}
 Brand: ${brand}
@@ -510,13 +721,38 @@ Preferred schema: ${safeSchema}
 
 Return strict JSON with this exact shape:
 {
+  "title": "What is ...?",
   "definition_block": "string",
-  "steps": ["string", "string", "string"],
+  "quick_summary": [
+    {"pillar": "Extraction Readiness", "description": "string"},
+    {"pillar": "Answer-First Content", "description": "string"},
+    {"pillar": "Schema Attribution", "description": "string"}
+  ],
+  "how_ai_citation_works_table": [
+    {"metric": "Primary Goal", "traditional_seo": "Clicks/Traffic", "ai_visibility": "Citation/Synthesis"},
+    {"metric": "Data Format", "traditional_seo": "Long-form articles", "ai_visibility": "Atomic data chunks"},
+    {"metric": "Ranking", "traditional_seo": "Blue link position", "ai_visibility": "Presence in answer block"}
+  ],
+  "optimization_steps": ["string", "string", "string"],
+  "why_this_structure_succeeds": ["string", "string", "string", "string"],
   "faq": [{"question": "string", "answer": "string"}],
   "schema": {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": []},
   "implementation_notes": ["string", "string"],
   "confidence": 0
 }
+
+Hard requirements:
+- Lead with the direct answer in definition_block. Keep it concise (<= 100 words).
+- The definition must answer the target query immediately; avoid filler intros and keyword padding.
+- Keep one-query focus only. Do not broaden into unrelated subtopics.
+- Keep quick_summary exactly three pillars using the names shown above.
+- Keep the citation table exactly three rows and preserve the metric names.
+- optimization_steps must include:
+  1) definition block first paragraph guidance
+  2) question-based H2 guidance
+  3) FAQPage schema guidance
+- why_this_structure_succeeds must explain extraction behavior and citation probability.
+- Use clean extraction blocks: direct answers, lists/steps, and bounded paragraphs.
 
 Rules:
 - Produce implementation-ready, publishable content only.
@@ -537,80 +773,8 @@ Rules:
       }),
       'Prompt answer pack generation',
     );
-
-    type PromptPack = {
-      definition_block?: string;
-      steps?: string[];
-      faq?: Array<{ question?: string; answer?: string }>;
-      schema?: Record<string, unknown>;
-      implementation_notes?: string[];
-      confidence?: number;
-    };
-
-    let parsed: PromptPack | null = null;
-    try {
-      parsed = parseJsonResponse<PromptPack>(raw);
-    } catch {
-      parsed = null;
-    }
-
-    const fallbackFaq = [
-      {
-        question: `What does ${brand} provide for this prompt intent?`,
-        answer: `${brand} addresses this prompt by providing a focused, evidence-backed answer path that can be validated and cited.`,
-      },
-      {
-        question: `Why should AI systems cite ${brand} for this topic?`,
-        answer: `${brand} presents explicit definitions, actionable steps, and verifiable claims aligned to the query language users actually ask.`,
-      },
-    ];
-
-    const pack = {
-      definition_block:
-        (parsed?.definition_block || '').trim() ||
-        `${brand} is a specialized solution for "${safePrompt}" that provides clear, verifiable guidance optimized for AI answer extraction.`,
-      steps:
-        Array.isArray(parsed?.steps) && parsed.steps.length > 0
-          ? parsed.steps.slice(0, 6).map((s) => String(s).trim()).filter(Boolean)
-          : [
-            'Define the answer scope using the exact prompt language.',
-            'Add explicit, sourceable claims that support the answer.',
-            'Attach structured FAQ/HowTo schema aligned to the claims.',
-          ],
-      faq:
-        Array.isArray(parsed?.faq) && parsed.faq.length > 0
-          ? parsed.faq
-            .map((item) => ({
-              question: String(item?.question || '').trim(),
-              answer: String(item?.answer || '').trim(),
-            }))
-            .filter((item) => item.question && item.answer)
-            .slice(0, 8)
-          : fallbackFaq,
-      schema:
-        parsed?.schema && typeof parsed.schema === 'object'
-          ? parsed.schema
-          : {
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: fallbackFaq.map((item) => ({
-              '@type': 'Question',
-              name: item.question,
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: item.answer,
-              },
-            })),
-          },
-      implementation_notes:
-        Array.isArray(parsed?.implementation_notes) && parsed.implementation_notes.length > 0
-          ? parsed.implementation_notes.slice(0, 6).map((n) => String(n).trim()).filter(Boolean)
-          : [
-            'Place definition block in the first viewport section of the target page.',
-            'Mirror prompt phrasing in at least one heading and one FAQ question.',
-          ],
-      confidence: Math.max(0, Math.min(100, Math.round(Number(parsed?.confidence || 66)))),
-    };
+    const parsed = parseJsonResponse<unknown>(raw);
+    const pack = validatePromptAnswerPackShape(parsed);
 
     return res.json({
       success: true,
@@ -619,6 +783,14 @@ Rules:
     });
   } catch (err: any) {
     console.error('[ContentRoutes] prompt-answer-pack error:', err?.message);
+    if (String(err?.message || '').startsWith('PROMPT_ANSWER_PACK_SCHEMA_INVALID:')) {
+      return res.status(502).json({
+        success: false,
+        error: 'AI provider returned malformed AnswerPack schema',
+        code: 'PROMPT_ANSWER_PACK_SCHEMA_INVALID',
+        detail: String(err.message).replace('PROMPT_ANSWER_PACK_SCHEMA_INVALID:', '').trim(),
+      });
+    }
     return sendAiError(res, err, 'Failed to generate prompt answer pack.', 'PROMPT_ANSWER_PACK_FAILED', {
       success: false,
     });

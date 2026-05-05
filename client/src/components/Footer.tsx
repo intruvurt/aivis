@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Lock, Shield, ExternalLink, Mail, Globe, Zap } from 'lucide-react';
+import { Lock, Shield, ExternalLink, Mail, Globe, Phone, Zap } from 'lucide-react';
 import { CloudflareBadge } from './CloudflareBadge';
 import footerLinksData from '../data/publicFooterLinks.json';
 
@@ -49,13 +49,22 @@ export default function Footer() {
               record of how a brand is extracted, attributed, and cited within AI-generated answers.
             </p>
             <div className="flex flex-col gap-2 text-xs text-[color:var(--text-muted)]">
-              <a
-                href="mailto:support@aivis.biz"
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#22ff6e]"
-              >
-                <Mail className="h-3.5 w-3.5" />
-                support@aivis.biz
-              </a>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <a
+                  href="mailto:support@aivis.biz"
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-[#22ff6e]"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  support@aivis.biz
+                </a>
+                <a
+                  href="tel:+1-706-907-5299"
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-[#22ff6e]"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  +1-706-907-5299
+                </a>
+              </div>
               <a
                 href="https://aivis.biz"
                 target="_blank"

@@ -7,6 +7,10 @@
 
 import * as cheerio from 'cheerio';
 import type { EntityGraphOutput } from '../../../../shared/types.js';
+import {
+  computeCorrelationConsensus,
+  type CorrelationSourceType,
+} from '../correlationConsensus.js';
 
 interface EntityEngineInput {
   html: string;
@@ -297,6 +301,130 @@ export async function runEntityGraphEngine(input: EntityEngineInput): Promise<En
       recommendations.push(`Fix name inconsistencies: ${variance_issues[0]}`);
     }
 
+    // --- CorrelationConsensus: build evidence signals from scraped page signals ---
+    const $cc = cheerio.load(input.html);
+
+    const evidenceSignals: Array<{
+      source_type: CorrelationSourceType;
+      raw_value: string;
+      matched: boolean;
+    }> = [];
+
+    const domainToken = input.domain.replace(/^www\./, '').split('.')[0].toLowerCase();
+    const canonicalLower = canonical.canonical_name.toLowerCase();
+    const canonicalWords = canonicalLower.split(/[\s\-_]+/);
+
+    // 1. og:site_name
+    const ogSite = $cc('meta[property="og:site_name"]').attr('content') ?? '';
+    if (ogSite) {
+      evidenceSignals.push({
+        source_type: 'og_site_name',
+        raw_value: ogSite,
+        matched:
+          ogSite.toLowerCase().includes(canonicalLower) ||
+          canonicalLower.includes(ogSite.toLowerCase()),
+      });
+    }
+
+    // 2. <title> tag
+    const titleText = $cc('title').first().text().trim();
+    if (titleText) {
+      evidenceSignals.push({
+        source_type: 'title_explicit',
+        raw_value: titleText,
+        matched: titleText.toLowerCase().includes(canonicalLower),
+      });
+    }
+
+    // 3. JSON-LD schema
+    const jsonLdBlocks = $cc('script[type="application/ld+json"]')
+      .map((_i, el) => $cc(el).html() ?? '')
+      .toArray();
+    let schemaMatched = false;
+    for (const block of jsonLdBlocks) {
+      try {
+        const parsed = JSON.parse(block) as Record<string, unknown>;
+        const nameInSchema = (
+          (parsed['name'] as string | undefined) ??
+          (parsed['legalName'] as string | undefined) ??
+          ''
+        ).toLowerCase();
+        if (
+          nameInSchema &&
+          (nameInSchema.includes(canonicalLower) || canonicalLower.includes(nameInSchema))
+        ) {
+          schemaMatched = true;
+          break;
+        }
+      } catch {
+        // malformed JSON-LD — skip
+      }
+    }
+    evidenceSignals.push({
+      source_type: 'schema_org',
+      raw_value: schemaMatched ? canonical.canonical_name : '',
+      matched: schemaMatched,
+    });
+
+    // 4. Domain token match
+    const domainMatchesCanonical = canonicalWords.some(
+      (w) => domainToken.includes(w) && w.length > 2
+    );
+    evidenceSignals.push({
+      source_type: 'domain_match',
+      raw_value: input.domain,
+      matched: domainMatchesCanonical,
+    });
+
+    // 5. Copyright notice
+    const fullPageText = $cc.text();
+    const hasCopyright = new RegExp(
+      `(?:copyright|\u00a9)[^\n]{0,40}${canonicalWords[0]}`,
+      'i'
+    ).test(fullPageText);
+    evidenceSignals.push({
+      source_type: 'html_copyright',
+      raw_value: hasCopyright ? canonical.canonical_name : '',
+      matched: hasCopyright,
+    });
+
+    // 6. Social handle links
+    const allHrefs: string[] = $cc('a[href]')
+      .map((_i, el) => $cc(el).attr('href') ?? '')
+      .toArray()
+      .filter(Boolean);
+
+    const socialChecks: Array<{ source_type: CorrelationSourceType; pattern: RegExp }> = [
+      { source_type: 'linkedin', pattern: /linkedin\.com\/(company|in)\//i },
+      { source_type: 'github', pattern: /github\.com\//i },
+      { source_type: 'twitter', pattern: /(?:twitter|x)\.com\//i },
+      { source_type: 'reddit', pattern: /reddit\.com\/(r|u)\//i },
+      { source_type: 'producthunt', pattern: /producthunt\.com\//i },
+      { source_type: 'devto', pattern: /dev\.to\//i },
+    ];
+    for (const check of socialChecks) {
+      if (allHrefs.some((href) => check.pattern.test(href))) {
+        const href = allHrefs.find((h) => check.pattern.test(h)) ?? '';
+        evidenceSignals.push({
+          source_type: check.source_type,
+          raw_value: href,
+          matched: true,
+        });
+      }
+    }
+
+    // Identify rejected candidates (mentions outside canonical group)
+    const acceptedSet = new Set([canonical.canonical_name, ...canonical.aliases]);
+    const rejectedCandidates = mentions.filter((m) => !acceptedSet.has(m));
+
+    const correlationResult = computeCorrelationConsensus({
+      candidate_entity: canonical.canonical_name,
+      evidence_signals: evidenceSignals,
+      all_raw_candidates: mentions,
+      canonical_aliases: canonical.aliases,
+      rejected_candidates: rejectedCandidates,
+    });
+
     return {
       status: 'success',
       timeMs: Date.now() - startTime,
@@ -310,7 +438,7 @@ export async function runEntityGraphEngine(input: EntityEngineInput): Promise<En
         },
         entity_mentions: {
           count: mentions.length,
-          consistency_ratio: consistency_ratio,
+          consistency_ratio,
           variance_issues: variance_issues.slice(0, 5),
         },
         organization_clarity: {
@@ -318,18 +446,19 @@ export async function runEntityGraphEngine(input: EntityEngineInput): Promise<En
           leadership_consistent: leadership.leadership_consistent,
           department_clarity: leadership.department_clarity,
         },
+        correlation_consensus: correlationResult,
         recommendations,
       },
     };
   } catch (error) {
+    console.error('[EntityEngine] error:', error);
     return {
       status: 'failed',
       timeMs: Date.now() - startTime,
-      errors: [String(error)],
       data: {
         entity_clarity_score: 0,
         primary_entity: {
-          canonical_name: 'Error',
+          canonical_name: 'Unknown',
           aliases: [],
           confidence: 0,
           primary_location: 'Unknown',

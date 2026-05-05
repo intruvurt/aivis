@@ -239,8 +239,9 @@ async function runSeoAudit(
       const count = scripts?.length ?? 0;
       const types: string[] = [];
       scripts?.each((_i, el) => {
+        if (!$) return;
         try {
-          const parsed = JSON.parse($(el).html() ?? '{}');
+          const parsed = JSON.parse($(el).html() ?? '{}') as { '@type'?: string | string[] };
           const t = parsed['@type'];
           if (t) types.push(Array.isArray(t) ? t.join(',') : String(t));
         } catch { /* skip */ }

@@ -1,211 +1,382 @@
-/**
+﻿/**
  * ScanningView.tsx
  *
- * SCANNING phase visualizer.
- * This is NOT a UI component — it is a live state emitter visualization.
- * Receives stage as prop; renders only what the machine says is true.
- * No cards. No layout variation. No sidebar.
+ * SCANNING phase visualizer — rich SSE-driven visual.
+ * Evidence popups, scraped-content flash cards, animated stage pipeline,
+ * gradient progress bar. All derived from ScanContext (no extra state).
  */
 
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import { SCAN_STAGE_ORDER, STAGE_LABEL } from '../../machines/scanMachine';
 import type { ScanStage } from '../../machines/scanMachine';
 import { useScan } from '../../context/ScanContext';
+import type { CiteEntry, EntityRef } from '../../../../shared/types';
 
 interface Props {
   stage: ScanStage;
   url: string;
 }
 
-// SSE event type → terminal prefix + color
-const PREFIX: Record<string, { label: string; color: string }> = {
-  ingesting: { label: '[ingest]', color: 'text-cyan-400' },
-  chunking: { label: '[chunk]', color: 'text-cyan-400' },
-  embedding: { label: '[embed]', color: 'text-violet-400' },
-  entity_resolving: { label: '[entity]', color: 'text-violet-400' },
-  edge_building: { label: '[graph]', color: 'text-emerald-400' },
-  scoring: { label: '[score]', color: 'text-amber-400' },
+// ── Stage metadata ────────────────────────────────────────────────────────────
+
+const STAGE_META: Record<ScanStage, { prefix: string; color: string; bg: string; glow: string }> = {
+  ingesting:        { prefix: '[ingest]',  color: 'text-cyan-400',    bg: 'bg-cyan-400/10',    glow: 'shadow-[0_0_14px_rgba(34,211,238,0.3)]' },
+  chunking:         { prefix: '[chunk]',   color: 'text-cyan-300',    bg: 'bg-cyan-300/10',    glow: 'shadow-[0_0_14px_rgba(103,232,249,0.25)]' },
+  embedding:        { prefix: '[embed]',   color: 'text-violet-400',  bg: 'bg-violet-400/10',  glow: 'shadow-[0_0_14px_rgba(167,139,250,0.3)]' },
+  entity_resolving: { prefix: '[entity]',  color: 'text-violet-300',  bg: 'bg-violet-300/10',  glow: 'shadow-[0_0_14px_rgba(196,181,253,0.25)]' },
+  edge_building:    { prefix: '[graph]',   color: 'text-emerald-400', bg: 'bg-emerald-400/10', glow: 'shadow-[0_0_14px_rgba(52,211,153,0.3)]' },
+  scoring:          { prefix: '[score]',   color: 'text-amber-400',   bg: 'bg-amber-400/10',   glow: 'shadow-[0_0_14px_rgba(251,191,36,0.3)]' },
 };
 
 const STAGE_DETAIL: Record<ScanStage, string> = {
-  ingesting: 'Fetching live page and validating URL safety. ',
-  chunking: 'Parsing content blocks and structural sections. ',
-  embedding: 'Extracting evidence keys and cite candidates. ',
-  entity_resolving: 'Resolving brand and entity references across sections. ',
-  edge_building: 'Linking entities, evidence, and citation graph paths. ',
-  scoring: 'Computing mismatch and visibility outcomes from evidence.',
+  ingesting:        'Fetching live page and validating URL safety.',
+  chunking:         'Parsing content blocks and structural sections.',
+  embedding:        'Extracting evidence keys and cite candidates.',
+  entity_resolving: 'Resolving brand and entity references across sections.',
+  edge_building:    'Linking entities, evidence, and citation graph edges.',
+  scoring:          'Computing mismatch and visibility outcomes from evidence.',
 };
 
-function formatTimelineMessage(entry: {
-  stage: ScanStage;
-  sourceType?: string;
-  progress?: number;
-}): string {
-  const progress = typeof entry.progress === 'number' ? `${Math.round(entry.progress * 100)}%` : '';
-  const source = entry.sourceType ? ` ${entry.sourceType.toLowerCase()}` : '';
-  return `${PREFIX[entry.stage]?.label ?? '[event]'} ${entry.stage}${source} ${progress}`.trim();
+// ── Source type → dot color ───────────────────────────────────────────────────
+
+const SOURCE_COLOR: Record<string, string> = {
+  crawl:        'bg-blue-500',
+  semantic:     'bg-emerald-500',
+  authority:    'bg-amber-500',
+  entity:       'bg-violet-500',
+  signal:       'bg-pink-500',
+  fact:         'bg-cyan-500',
+  source:       'bg-sky-500',
+  relationship: 'bg-rose-500',
+};
+
+function sourceColor(s: string | undefined): string {
+  return SOURCE_COLOR[(s ?? '').toLowerCase()] ?? 'bg-slate-500';
 }
+
+// ── Evidence popup types ──────────────────────────────────────────────────────
+
+type PopupKind = 'cite' | 'entity' | 'stage';
+
+interface EvidencePopup {
+  id: string;
+  kind: PopupKind;
+  label: string;
+  sub: string;
+  confidence?: number;
+  ts: number;
+}
+
+// ── Gradient progress bar ─────────────────────────────────────────────────────
+
+function ProgressBar({ value }: { value: number }) {
+  return (
+    <div className="relative w-full h-2 rounded-full bg-white/8 overflow-hidden">
+      <motion.div
+        className="h-full rounded-full"
+        style={{ background: 'linear-gradient(90deg, #22d3ee 0%, #a78bfa 55%, #34d399 100%)' }}
+        initial={{ width: '0%' }}
+        animate={{ width: `${value}%` }}
+        transition={{ duration: 0.55, ease: 'easeOut' }}
+      />
+      <motion.div
+        className="absolute inset-0 w-1/3 rounded-full"
+        style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent)' }}
+        animate={{ x: ['-100%', '400%'] }}
+        transition={{ duration: 1.8, repeat: Infinity, ease: 'linear', repeatDelay: 0.5 }}
+      />
+    </div>
+  );
+}
+
+// ── Evidence popup card (auto-expires after 3.8 s) ────────────────────────────
+
+function PopupCard({ popup, onDone }: { popup: EvidencePopup; onDone: (id: string) => void }) {
+  useEffect(() => {
+    const t = setTimeout(() => onDone(popup.id), 3800);
+    return () => clearTimeout(t);
+  }, [popup.id, onDone]);
+
+  const kindStyle: Record<PopupKind, { border: string; bg: string; badge: string; badgeText: string }> = {
+    cite:   { border: 'border-cyan-500/35',   bg: 'bg-cyan-500/5',   badge: 'CITE',   badgeText: 'text-cyan-400' },
+    entity: { border: 'border-violet-500/35', bg: 'bg-violet-500/5', badge: 'ENTITY', badgeText: 'text-violet-400' },
+    stage:  { border: 'border-white/10',      bg: 'bg-white/[0.03]', badge: 'STAGE',  badgeText: 'text-white/30' },
+  };
+  const st = kindStyle[popup.kind];
+
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 10, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -8, scale: 0.95, transition: { duration: 0.3 } }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
+      className={`rounded-xl border px-3 py-2 text-left ${st.border} ${st.bg}`}
+    >
+      <div className="flex items-center gap-2 mb-0.5">
+        <span className={`text-[9px] font-bold tracking-widest uppercase ${st.badgeText}`}>{st.badge}</span>
+        {popup.confidence !== undefined ? (
+          <span className="text-[9px] text-white/30 tabular-nums ml-auto">
+            {Math.round(popup.confidence * 100)}%
+          </span>
+        ) : (
+          <span className="text-[9px] text-white/20 ml-auto tabular-nums">
+            {new Date(popup.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+          </span>
+        )}
+      </div>
+      <p className="text-[11px] text-white/80 leading-snug line-clamp-2">{popup.label}</p>
+      {popup.sub && <p className="text-[10px] text-white/35 mt-0.5 truncate">{popup.sub}</p>}
+    </motion.div>
+  );
+}
+
+// ── Main component ────────────────────────────────────────────────────────────
 
 export function ScanningView({ stage, url }: Props) {
   const { state } = useScan();
-  const citeCount = state.phase === 'SCANNING' ? state.cites.length : 0;
-  const entityCount = state.phase === 'SCANNING' ? state.entities.length : 0;
-  const scoreValues =
-    state.phase === 'SCANNING'
-      ? [state.scores.crawl, state.scores.semantic, state.scores.authority].filter(
-          (v): v is number => typeof v === 'number'
-        )
-      : [];
-  const scoreLive =
-    scoreValues.length > 0
-      ? Math.round(scoreValues.reduce((sum, v) => sum + v, 0) / scoreValues.length)
-      : 0;
-  const stageProgress =
-    state.phase === 'SCANNING' ? Math.round((state.stageProgress || 0) * 100) : 0;
+
+  const cites: CiteEntry[]    = state.phase === 'SCANNING' ? state.cites    : [];
+  const entities: EntityRef[] = state.phase === 'SCANNING' ? state.entities : [];
+  const stageProgress = state.phase === 'SCANNING' ? Math.round((state.stageProgress || 0) * 100) : 0;
+  const scoreValues = state.phase === 'SCANNING'
+    ? [state.scores.crawl, state.scores.semantic, state.scores.authority].filter((v): v is number => typeof v === 'number')
+    : [];
+  const scoreLive = scoreValues.length > 0
+    ? Math.round(scoreValues.reduce((sum, v) => sum + v, 0) / scoreValues.length)
+    : 0;
   const currentIndex = SCAN_STAGE_ORDER.indexOf(stage);
-  const timeline = state.phase === 'SCANNING' ? state.timeline.slice(-5) : [];
-  const progressWidthClass =
-    stageProgress >= 95
-      ? 'w-full'
-      : stageProgress >= 75
-        ? 'w-3/4'
-        : stageProgress >= 50
-          ? 'w-1/2'
-          : stageProgress >= 25
-            ? 'w-1/4'
-            : stageProgress > 0
-              ? 'w-[8%]'
-              : 'w-0';
+
+  const totalStages = SCAN_STAGE_ORDER.length;
+  const overallProgress = Math.min(
+    100,
+    Math.round(((currentIndex + (stageProgress / 100)) / totalStages) * 100),
+  );
+
+  // ── Evidence popup queue ──────────────────────────────────────────────────
+  const [popups, setPopups] = useState<EvidencePopup[]>([]);
+  const seenCiteIds    = useRef(new Set<string>());
+  const seenEntityKeys = useRef(new Set<string>());
+  const lastStageRef   = useRef<ScanStage | null>(null);
+  const citeCountRef   = useRef(0);
+  const entityCountRef = useRef(0);
+
+  const removePopup = (id: string) => setPopups((prev) => prev.filter((p) => p.id !== id));
+  const pushPopup = (p: Omit<EvidencePopup, 'ts'>) =>
+    setPopups((prev) => [{ ...p, ts: Date.now() }, ...prev].slice(0, 6));
+
+  useEffect(() => {
+    if (cites.length <= citeCountRef.current) return;
+    const newCites = cites.slice(citeCountRef.current);
+    citeCountRef.current = cites.length;
+    for (const c of newCites.slice(-2)) {
+      if (seenCiteIds.current.has(c.id)) continue;
+      seenCiteIds.current.add(c.id);
+      pushPopup({
+        id: `cite-${c.id}`,
+        kind: 'cite',
+        label: c.extracted_signal || c.evidence_key || 'Evidence fragment found',
+        sub: c.source_type ? `source: ${c.source_type}` : '',
+        confidence: c.confidence_score,
+      });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cites.length]);
+
+  useEffect(() => {
+    if (entities.length <= entityCountRef.current) return;
+    const newEntities = entities.slice(entityCountRef.current);
+    entityCountRef.current = entities.length;
+    for (const e of newEntities.slice(-2)) {
+      const key = `${e.name}:${e.type}`;
+      if (seenEntityKeys.current.has(key)) continue;
+      seenEntityKeys.current.add(key);
+      pushPopup({
+        id: `entity-${key}-${Date.now()}`,
+        kind: 'entity',
+        label: e.name,
+        sub: e.type ? `type: ${e.type}` : '',
+        confidence: e.confidence,
+      });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entities.length]);
+
+  useEffect(() => {
+    if (stage === lastStageRef.current) return;
+    lastStageRef.current = stage;
+    pushPopup({
+      id: `stage-${stage}-${Date.now()}`,
+      kind: 'stage',
+      label: STAGE_DETAIL[stage],
+      sub: STAGE_META[stage].prefix,
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage]);
+
+  const tickerCites = cites.slice(-4).reverse();
 
   return (
-    <div className="w-full max-w-lg mx-auto mt-4">
-      {/* Terminal chrome */}
+    <div className="w-full max-w-lg mx-auto mt-4 space-y-3">
+
+      {/* ── Terminal shell ────────────────────────────────────────────────── */}
       <div className="rounded-2xl border border-white/10 bg-[#0d1117] overflow-hidden">
+
         {/* Titlebar */}
         <div className="flex items-center gap-2 px-4 py-2.5 border-b border-white/8 bg-[#111827]/60">
           <span className="w-2.5 h-2.5 rounded-full bg-red-500/60" />
           <span className="w-2.5 h-2.5 rounded-full bg-amber-400/60" />
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/60" />
-          <span className="ml-3 text-xs text-white/30 font-mono truncate">{url}</span>
-          <span className="ml-auto text-[10px] font-bold uppercase tracking-widest text-white/20">
+          <span className="ml-3 text-xs text-white/30 font-mono truncate max-w-[220px]">{url}</span>
+          <span className="ml-auto text-[10px] font-bold uppercase tracking-widest text-white/20 shrink-0">
             cite-ledger scan
           </span>
         </div>
 
-        {/* Stream output */}
-        <div className="p-4 font-mono text-sm space-y-2 min-h-[180px]">
-          {SCAN_STAGE_ORDER.slice(0, currentIndex + 1).map((s, i) => {
-            const pfx = PREFIX[s];
+        {/* Stage pipeline */}
+        <div className="p-4 font-mono text-sm space-y-1">
+          {SCAN_STAGE_ORDER.map((s, i) => {
+            const meta = STAGE_META[s];
             const isActive = s === stage;
-            const isDone = i < currentIndex;
+            const isDone   = i < currentIndex;
+            const isPending = i > currentIndex;
+            const dotColorClass = isDone
+              ? 'bg-emerald-400'
+              : isActive
+                ? meta.color.replace('text-', 'bg-')
+                : 'bg-white/15';
 
             return (
               <motion.div
                 key={s}
-                initial={{ opacity: 0, x: -6 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.25, delay: 0 }}
-                className="flex items-center gap-2"
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: isPending ? 0.22 : 1, x: 0 }}
+                transition={{ duration: 0.2, delay: i * 0.04 }}
+                className={`flex items-center gap-2 rounded-lg px-2 py-1 transition-all duration-300 ${
+                  isActive ? `${meta.bg} ${meta.glow}` : ''
+                }`}
               >
-                {/* Prefix */}
-                <span className={`shrink-0 ${pfx.color} ${isDone ? 'opacity-50' : ''}`}>
-                  {pfx.label}
+                <span className="relative flex h-2 w-2 shrink-0">
+                  {isActive && (
+                    <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-60 ${dotColorClass}`} />
+                  )}
+                  <span className={`relative inline-flex rounded-full h-2 w-2 ${dotColorClass}`} />
                 </span>
 
-                {/* Label */}
-                <span
-                  className={
-                    isDone ? 'text-white/30' : isActive ? 'text-white/85' : 'text-white/50'
-                  }
-                >
+                <span className={`shrink-0 text-[11px] ${meta.color} ${isDone ? 'opacity-35' : ''}`}>
+                  {meta.prefix}
+                </span>
+
+                <span className={`text-[12px] flex-1 ${isDone ? 'text-white/30' : isActive ? 'text-white/90' : 'text-white/40'}`}>
                   {STAGE_LABEL[s]}
                 </span>
 
-                {/* Live badge */}
-                {isActive && s === 'embedding' && citeCount > 0 && (
-                  <span className="text-xs text-cyan-400 tabular-nums">{citeCount} cites</span>
+                {isActive && s === 'embedding' && cites.length > 0 && (
+                  <motion.span key={cites.length} initial={{ scale: 1.35, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-[10px] text-cyan-400 tabular-nums font-bold">
+                    {cites.length} cites
+                  </motion.span>
                 )}
-                {isActive && s === 'entity_resolving' && entityCount > 0 && (
-                  <span className="text-xs text-violet-300 tabular-nums">
-                    {entityCount} entities
-                  </span>
+                {isActive && s === 'entity_resolving' && entities.length > 0 && (
+                  <motion.span key={entities.length} initial={{ scale: 1.35, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-[10px] text-violet-300 tabular-nums font-bold">
+                    {entities.length} entities
+                  </motion.span>
                 )}
                 {isActive && s === 'scoring' && scoreLive > 0 && (
-                  <span className="text-xs text-amber-300 tabular-nums">score {scoreLive}</span>
+                  <motion.span key={scoreLive} initial={{ scale: 1.35, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-[10px] text-amber-300 tabular-nums font-bold">
+                    score {scoreLive}
+                  </motion.span>
                 )}
 
-                {/* Done check */}
-                {isDone && <span className="text-emerald-400 ml-auto text-xs">✓</span>}
-
-                {/* Active spinner */}
+                {isDone && <span className="text-emerald-400 text-[11px] ml-auto">&#10003;</span>}
                 {isActive && (
-                  <svg
-                    className="w-3 h-3 text-white/40 animate-spin ml-auto"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    />
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                    />
+                  <svg className="w-3 h-3 text-white/40 animate-spin ml-auto shrink-0" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                   </svg>
                 )}
               </motion.div>
             );
           })}
+        </div>
 
-          <div className="pt-2 border-t border-white/10 mt-3 space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-white/55">
-              <span>stage progress</span>
-              <span className="tabular-nums">{stageProgress}%</span>
-            </div>
-            <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-              <div className={`h-full bg-cyan-400/80 transition-all ${progressWidthClass}`} />
-            </div>
+        {/* Gradient progress bar + stat counters */}
+        <div className="px-4 pb-4 space-y-2 border-t border-white/8 pt-3">
+          <div className="flex items-center justify-between text-[11px] text-white/35 mb-1 font-mono">
+            <span>pipeline progress</span>
+            <span className="tabular-nums">{overallProgress}%</span>
+          </div>
+          <ProgressBar value={overallProgress} />
 
-            <div className="grid grid-cols-3 gap-2 text-[11px]">
-              <div className="rounded-lg border border-white/10 px-2 py-1 text-white/70">
-                cites: <span className="tabular-nums text-cyan-300">{citeCount}</span>
-              </div>
-              <div className="rounded-lg border border-white/10 px-2 py-1 text-white/70">
-                entities: <span className="tabular-nums text-violet-300">{entityCount}</span>
-              </div>
-              <div className="rounded-lg border border-white/10 px-2 py-1 text-white/70">
-                score: <span className="tabular-nums text-amber-300">{scoreLive}</span>
-              </div>
+          <div className="grid grid-cols-3 gap-2 text-center pt-1">
+            <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 px-2 py-1.5">
+              <div className="text-[9px] text-white/25 uppercase tracking-widest mb-0.5">cites</div>
+              <motion.div key={cites.length} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="tabular-nums text-cyan-300 font-bold text-sm">
+                {cites.length}
+              </motion.div>
             </div>
-
-            <div className="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5 text-left">
-              <p className="text-[10px] text-white/40 uppercase tracking-widest mb-1">
-                current step
-              </p>
-              <p className="text-[11px] text-white/75 leading-relaxed">{STAGE_DETAIL[stage]}</p>
+            <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 px-2 py-1.5">
+              <div className="text-[9px] text-white/25 uppercase tracking-widest mb-0.5">entities</div>
+              <motion.div key={entities.length} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="tabular-nums text-violet-300 font-bold text-sm">
+                {entities.length}
+              </motion.div>
             </div>
-
-            {timeline.length > 0 && (
-              <div className="space-y-1 pt-1">
-                {timeline.map((entry, index) => (
-                  <div
-                    key={`${entry.timestamp}:${index}`}
-                    className="text-[11px] text-white/45 truncate"
-                  >
-                    {formatTimelineMessage(entry)}
-                  </div>
-                ))}
-              </div>
-            )}
+            <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-2 py-1.5">
+              <div className="text-[9px] text-white/25 uppercase tracking-widest mb-0.5">score</div>
+              <motion.div key={scoreLive} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="tabular-nums text-amber-300 font-bold text-sm">
+                {scoreLive > 0 ? scoreLive : '\u2014'}
+              </motion.div>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* ── Evidence popup stream ─────────────────────────────────────────── */}
+      <AnimatePresence mode="popLayout">
+        {popups.map((p) => (
+          <PopupCard key={p.id} popup={p} onDone={removePopup} />
+        ))}
+      </AnimatePresence>
+
+      {/* ── Live evidence ticker ──────────────────────────────────────────── */}
+      {tickerCites.length > 0 && (
+        <div className="rounded-xl border border-white/8 bg-[#0d1117]/80 overflow-hidden">
+          <div className="px-3 py-2 border-b border-white/8 flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+            <span className="text-[10px] text-white/25 uppercase tracking-widest font-mono">live evidence feed</span>
+            <span className="ml-auto text-[10px] text-white/20 tabular-nums">{cites.length} total</span>
+          </div>
+          <div className="divide-y divide-white/5">
+            <AnimatePresence initial={false}>
+              {tickerCites.map((c, idx) => (
+                <motion.div
+                  key={c.id}
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: Math.max(0.2, 1 - idx * 0.22), y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="flex items-center gap-2 px-3 py-2"
+                >
+                  <span className={`shrink-0 w-1.5 h-1.5 rounded-full ${sourceColor(c.source_type)}`} />
+                  <span className="text-[11px] text-white/70 flex-1 truncate font-mono">
+                    {c.extracted_signal || c.evidence_key || 'evidence fragment'}
+                  </span>
+                  {c.source_type && (
+                    <span className="shrink-0 text-[9px] px-1.5 py-0.5 rounded-full bg-white/8 text-white/45">
+                      {c.source_type}
+                    </span>
+                  )}
+                  {typeof c.confidence_score === 'number' && (
+                    <span className="shrink-0 text-[9px] text-white/25 tabular-nums">
+                      {Math.round(c.confidence_score * 100)}%
+                    </span>
+                  )}
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

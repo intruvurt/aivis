@@ -16387,8 +16387,7 @@ For each recommendation:
               userTier === "scorefix" ||
               userTier === "alignment" ||
               userTier === "starter" ||
-              userTier === "premium" ||
-              userTier === "elite");
+              userTier === "agency");
           if (canRank) {
             const brandEntities: string[] = Array.isArray(
               (result as any).brand_entities,

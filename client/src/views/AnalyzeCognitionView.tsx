@@ -484,9 +484,14 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
           backdropFilter: 'blur(8px)',
         }}
       >
-        {/* Micro-logo / system label */}
-        <div className="text-[11px] font-mono tracking-[0.22em] text-[color:var(--text-dim)] uppercase">
-          cognition map · v2
+        {/* System label */}
+        <div className="flex flex-col items-center gap-1 text-center">
+          <div className="text-[11px] font-mono tracking-[0.22em] text-[color:var(--text-dim)] uppercase">
+            AI Visibility Audit
+          </div>
+          <p className="text-[11px] text-white/45 font-mono">
+            See if AI answer engines cite you — and exactly why they don&apos;t
+          </p>
         </div>
 
         <div className="inline-flex rounded-md border border-white/15 overflow-hidden">
@@ -571,18 +576,10 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
           </p>
         )}
 
-        {/* Legend */}
-        <div className="flex items-center gap-6 mt-4">
-          {[
-            { color: '#22c55e', label: 'confirmed' },
-            { color: '#eab308', label: 'uncertain' },
-            { color: '#ef4444', label: 'conflict' },
-          ].map(({ color, label }) => (
-            <div key={label} className="flex items-center gap-1.5">
-              <span className="block w-1.5 h-1.5 rounded-full" style={{ background: color }} />
-              <span className="text-[10px] font-mono text-white/65">{label}</span>
-            </div>
-          ))}
+        {/* Score hint */}
+        <p className="text-[10px] font-mono text-white/30 text-center">
+          schema · content · trust · citations — 7 dimensions · scored out of 100
+        </p>)}
         </div>
       </div>
     </motion.div>

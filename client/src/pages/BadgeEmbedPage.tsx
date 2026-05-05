@@ -2,6 +2,11 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { Check, Copy, ExternalLink, Eye, MousePointerClick, Globe } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { usePageMeta } from '../hooks/usePageMeta';
+import {
+  buildBreadcrumbSchema,
+  buildWebPageSchema,
+  buildSharedProductSchema,
+} from '../lib/seoSchema';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 const SITE_URL = API_URL ? new URL(API_URL).origin : 'https://aivis.biz';
@@ -9,8 +14,22 @@ const SITE_URL = API_URL ? new URL(API_URL).origin : 'https://aivis.biz';
 export default function BadgeEmbedPage() {
   usePageMeta({
     title: 'Visibility Badge',
-    description: 'Embed the AiVIS.biz visibility badge on your website to signal AI citation readiness and track impressions.',
+    description:
+      'Embed the AiVIS.biz visibility badge on your website to signal AI citation readiness and track impressions.',
     path: '/badge',
+    structuredData: [
+      buildWebPageSchema({
+        path: '/badge',
+        name: 'Visibility Badge — AiVIS',
+        description:
+          'Embed the AiVIS.biz visibility badge on your website to signal AI citation readiness and track impressions.',
+      }),
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Visibility Badge', path: '/badge' },
+      ]),
+      buildSharedProductSchema(),
+    ],
   });
 
   const user = useAuthStore((s) => s.user);
@@ -31,7 +50,7 @@ export default function BadgeEmbedPage() {
   const snippet = useMemo(
     () =>
       `<!-- AiVIS.biz Visibility Badge -->\n<a href="${clickUrl}" target="_blank" rel="dofollow" title="AI Visibility Audit by AiVIS.biz">\n  <img src="${badgeImageUrl}" alt="Audited by AiVIS.biz – AI Visibility Audit" width="150" height="42" style="border:0;" loading="lazy" />\n</a>\n<img src="${trackPixelUrl}" alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none;" aria-hidden="true" />`,
-    [clickUrl, badgeImageUrl, trackPixelUrl],
+    [clickUrl, badgeImageUrl, trackPixelUrl]
   );
 
   const handleCopy = useCallback(async () => {
@@ -66,18 +85,25 @@ export default function BadgeEmbedPage() {
             AiVIS.biz Dofollow <span className="text-cyan-400">Backlink Badge</span>
           </h1>
           <p className="mt-3 text-sm text-gray-400 max-w-xl mx-auto">
-            Add a professionally designed badge to your website footer. You earn a
-            high-quality <span className="text-cyan-300 font-medium">dofollow backlink</span> to
-            boost your SEO while showing visitors your site is AI-visibility audited.
-            Every impression and click is tracked so you can measure referral impact.
+            Add a professionally designed badge to your website footer. You earn a high-quality{' '}
+            <span className="text-cyan-300 font-medium">dofollow backlink</span> to boost your SEO
+            while showing visitors your site is AI-visibility audited. Every impression and click is
+            tracked so you can measure referral impact.
           </p>
         </div>
 
         {/* Badge Preview */}
         <div className="rounded-xl border border-white/10 bg-charcoal-deep/50 p-6 mb-8">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">Preview</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">
+            Preview
+          </h2>
           <div className="flex items-center justify-center rounded-lg bg-[#0d0d10] border border-white/5 p-8">
-            <a href={clickUrl} target="_blank" rel="dofollow noopener" title="AI Visibility Audit by AiVIS.biz">
+            <a
+              href={clickUrl}
+              target="_blank"
+              rel="dofollow noopener"
+              title="AI Visibility Audit by AiVIS.biz"
+            >
               <img
                 src="/aivis-footer-badge-dofollow.png"
                 alt="Audited by AiVIS.biz – AI Visibility Audit"
@@ -107,15 +133,17 @@ export default function BadgeEmbedPage() {
             {snippet}
           </pre>
           <p className="mt-3 text-xs text-gray-500">
-            Paste this snippet into your website footer HTML. The badge links back to AiVIS.biz
-            with a <code className="text-cyan-400/80">rel="dofollow"</code> attribute and includes
-            a 1×1 tracking pixel for impression counting.
+            Paste this snippet into your website footer HTML. The badge links back to AiVIS.biz with
+            a <code className="text-cyan-400/80">rel="dofollow"</code> attribute and includes a 1×1
+            tracking pixel for impression counting.
           </p>
         </div>
 
         {/* How It Works */}
         <div className="rounded-xl border border-white/10 bg-charcoal-deep/50 p-6 mb-8">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">How It Works</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">
+            How It Works
+          </h2>
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="flex items-start gap-3">
               <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cyan-500/10">
@@ -191,10 +219,15 @@ export default function BadgeEmbedPage() {
 
                 {stats.top_domains.length > 0 && (
                   <div>
-                    <h3 className="text-xs font-medium text-gray-500 mb-2">Top Referring Domains</h3>
+                    <h3 className="text-xs font-medium text-gray-500 mb-2">
+                      Top Referring Domains
+                    </h3>
                     <div className="divide-y divide-white/5 rounded-lg border border-white/5 bg-[#0d0d10]">
                       {stats.top_domains.map((d) => (
-                        <div key={d.referrer_domain} className="flex items-center justify-between px-4 py-2 text-sm">
+                        <div
+                          key={d.referrer_domain}
+                          className="flex items-center justify-between px-4 py-2 text-sm"
+                        >
                           <span className="text-gray-300 truncate">{d.referrer_domain}</span>
                           <span className="text-xs text-gray-500 tabular-nums">{d.hits} hits</span>
                         </div>

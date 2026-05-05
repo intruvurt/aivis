@@ -2,12 +2,17 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildOrganizationRef, buildWebPageSchema } from '../lib/seoSchema';
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationRef,
+  buildWebPageSchema,
+  buildSharedProductSchema,
+} from '../lib/seoSchema';
 import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
 
 /**
  * Why AI Visibility Matters - Educational page explaining the shift from traditional search to AI search
- * 
+ *
  * Key data points (sourced):
  * - ChatGPT reached 100M users in 2 months (fastest ever) - Reuters, Feb 2023
  * - 58.5% of Google searches result in zero clicks - SparkToro/Datos, 2026
@@ -19,7 +24,8 @@ import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
 const WhyAIVisibility = () => {
   usePageMeta({
     title: 'Why AI Visibility',
-    description: 'AI answer engines are replacing traditional search. Learn why businesses must become AI-readable entities, not just searchable pages.',
+    description:
+      'AI answer engines are replacing traditional search. Learn why businesses must become AI-readable entities, not just searchable pages.',
     path: '/why-ai-visibility',
     ogTitle: 'Why AI Visibility Matters - The Search Revolution',
     structuredData: [
@@ -28,7 +34,8 @@ const WhyAIVisibility = () => {
         '@type': 'Article',
         '@id': 'https://aivis.biz/why-ai-visibility#article',
         headline: 'Why AI Visibility Matters - The Search Revolution Is Here',
-        description: 'AI answer engines are replacing traditional search. Your website either gets cited, or gets ignored.',
+        description:
+          'AI answer engines are replacing traditional search. Your website either gets cited, or gets ignored.',
         image: ['https://aivis.biz/aivis-cover.png'],
         author: {
           '@type': 'Person',
@@ -70,6 +77,7 @@ const WhyAIVisibility = () => {
         { name: 'Home', path: '/' },
         { name: 'Why AI Visibility', path: '/why-ai-visibility' },
       ]),
+      buildSharedProductSchema(),
     ],
   });
 
@@ -130,23 +138,28 @@ const WhyAIVisibility = () => {
   const whyGoogleDoesntCare = [
     {
       point: 'Ad revenue is protected',
-      detail: 'Google makes $200B+/year from ads. Zero-click searches still show ads above AI answers. Their business model is intact.',
+      detail:
+        'Google makes $200B+/year from ads. Zero-click searches still show ads above AI answers. Their business model is intact.',
     },
     {
       point: 'They own AI Overviews',
-      detail: 'Google is the one cannibalizing organic clicks with their own AI. If users stay on Google longer, they see more ads.',
+      detail:
+        'Google is the one cannibalizing organic clicks with their own AI. If users stay on Google longer, they see more ads.',
     },
     {
       point: 'Websites are training data',
-      detail: 'Google uses your content to train their AI, then serves answers directly. You\'re a supplier, not a customer.',
+      detail:
+        "Google uses your content to train their AI, then serves answers directly. You're a supplier, not a customer.",
     },
     {
       point: 'Search monopoly remains',
-      detail: '90%+ market share means Google sets the rules. They\'ve already pivoted, and AI Overviews are default behavior now.',
+      detail:
+        "90%+ market share means Google sets the rules. They've already pivoted, and AI Overviews are default behavior now.",
     },
     {
       point: 'Enterprise deals drive cloud revenue',
-      detail: 'Google\'s real growth is Google Cloud + Gemini API. Helping small websites get traffic isn\'t the priority.',
+      detail:
+        "Google's real growth is Google Cloud + Gemini API. Helping small websites get traffic isn't the priority.",
     },
   ];
 
@@ -171,7 +184,9 @@ const WhyAIVisibility = () => {
               </p>
             </div>
             <div className="mt-6 max-w-3xl mx-auto rounded-2xl border border-emerald-300/25 bg-emerald-500/10 px-5 py-4 text-left">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-emerald-100">The step-function change</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-emerald-100">
+                The step-function change
+              </h2>
               <p className="mt-2 text-sm leading-7 text-emerald-50/90">
                 {PLATFORM_NARRATIVE.disruption}
               </p>
@@ -200,7 +215,9 @@ const WhyAIVisibility = () => {
       {/* Stats Grid */}
       <section className="py-16 bg-[#323a4c]/30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl brand-title text-center mb-12 lonely-text">The Numbers Don't Lie</h2>
+          <h2 className="text-3xl brand-title text-center mb-12 lonely-text">
+            The Numbers Don't Lie
+          </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {stats.map((item, idx) => (
               <motion.div
@@ -230,7 +247,8 @@ const WhyAIVisibility = () => {
               How Search Has Changed
             </h2>
             <p className="text-white/55 text-center max-w-2xl mx-auto">
-              The paradigm shift from "search results" to "AI answers" changes everything about how websites get discovered.
+              The paradigm shift from "search results" to "AI answers" changes everything about how
+              websites get discovered.
             </p>
           </div>
 
@@ -271,7 +289,8 @@ const WhyAIVisibility = () => {
               Why Google Doesn't Care About Your Traffic
             </h2>
             <p className="text-white/55 text-center max-w-2xl mx-auto">
-              Google isn't fighting AI search, they're leading it. Understanding their incentives explains everything.
+              Google isn't fighting AI search, they're leading it. Understanding their incentives
+              explains everything.
             </p>
           </div>
 
@@ -303,11 +322,10 @@ const WhyAIVisibility = () => {
       <section className="py-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="lonely-text text-center mb-12">
-            <h2 className="text-3xl md:text-4xl brand-title mb-4">
-              What You Can Do About It
-            </h2>
+            <h2 className="text-3xl md:text-4xl brand-title mb-4">What You Can Do About It</h2>
             <p className="text-white/55 max-w-2xl mx-auto">
-              AI systems need to understand, trust, and cite your content. Here's what makes them do that.
+              AI systems need to understand, trust, and cite your content. Here's what makes them do
+              that.
             </p>
           </div>
 
@@ -363,7 +381,9 @@ const WhyAIVisibility = () => {
       {/* Sources Section */}
       <section className="py-16 bg-[#323a4c]/20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-center mb-8 lonely-text">Sources & Further Reading</h2>
+          <h2 className="text-2xl font-bold text-center mb-8 lonely-text">
+            Sources & Further Reading
+          </h2>
           <div className="bg-charcoal-light/30 border border-white/10 rounded-xl p-6">
             <ul className="space-y-3 text-sm text-white/55">
               <li>
@@ -430,7 +450,9 @@ const WhyAIVisibility = () => {
       <section className="py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-charcoal-light/30 border border-white/10 rounded-xl p-6">
-            <p className="text-xs uppercase tracking-wide text-white/80 font-semibold mb-2">Related Reading</p>
+            <p className="text-xs uppercase tracking-wide text-white/80 font-semibold mb-2">
+              Related Reading
+            </p>
             <h3 className="text-xl font-bold text-white mb-2">AI Visibility Auditing in 2026</h3>
             <p className="text-sm text-white/55 mb-4">
               Get the practical 2026 framework: AEO, geo-adaptive relevance, content infrastructure,
@@ -462,7 +484,8 @@ const WhyAIVisibility = () => {
               Ready to See How AI Views Your Site?
             </h2>
             <p className="text-white/55 max-w-xl mx-auto">
-              Run a free audit and get evidence-backed insights into how AI systems interpret and cite your website. No fluff, no invented scores, just facts.
+              Run a free audit and get evidence-backed insights into how AI systems interpret and
+              cite your website. No fluff, no invented scores, just facts.
             </p>
           </div>
           <Link
@@ -477,11 +500,36 @@ const WhyAIVisibility = () => {
       <section className="max-w-3xl mx-auto mt-12 px-6">
         <h3 className="text-lg font-semibold text-white/80 mb-4">Learn More</h3>
         <div className="flex flex-wrap gap-3">
-          <Link to="/methodology" className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition">Methodology</Link>
-          <Link to="/glossary" className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition">Glossary</Link>
-          <Link to="/pricing" className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition">Pricing</Link>
-          <Link to="/guide" className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition">Implementation Guide</Link>
-          <Link to="/insights" className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition">Playbooks & Insights</Link>
+          <Link
+            to="/methodology"
+            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+          >
+            Methodology
+          </Link>
+          <Link
+            to="/glossary"
+            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+          >
+            Glossary
+          </Link>
+          <Link
+            to="/pricing"
+            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+          >
+            Pricing
+          </Link>
+          <Link
+            to="/guide"
+            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+          >
+            Implementation Guide
+          </Link>
+          <Link
+            to="/insights"
+            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+          >
+            Playbooks & Insights
+          </Link>
         </div>
       </section>
     </div>

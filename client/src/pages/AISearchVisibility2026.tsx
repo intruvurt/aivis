@@ -1,7 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { buildArticleSchema, buildBreadcrumbSchema } from '../lib/seoSchema';
+import {
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+  buildSharedProductSchema,
+} from '../lib/seoSchema';
 
 const QA_PAIRS = [
   {
@@ -64,7 +68,8 @@ export default function AISearchVisibility2026() {
     structuredData: [
       {
         ...buildArticleSchema({
-          title: 'AI Visibility Auditing in 2026: Why Traditional SEO Is Collapsing and What Replaces It',
+          title:
+            'AI Visibility Auditing in 2026: Why Traditional SEO Is Collapsing and What Replaces It',
           description:
             'Search has shifted from page ranking to AI answer synthesis. Learn how to structure content for extractability, citations, and authority.',
           path: '/ai-search-visibility-2026',
@@ -82,6 +87,7 @@ export default function AISearchVisibility2026() {
         { name: 'Insights', path: '/insights' },
         { name: 'AI Visibility Auditing in 2026', path: '/ai-search-visibility-2026' },
       ]),
+      buildSharedProductSchema(),
     ],
   });
 
@@ -89,13 +95,16 @@ export default function AISearchVisibility2026() {
     <div className="text-white">
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <header className="mb-10 rounded-2xl border border-white/10/70 bg-charcoal-deep p-8">
-          <p className="text-xs font-semibold tracking-wide uppercase text-white/85 mb-3">2026 Playbook</p>
+          <p className="text-xs font-semibold tracking-wide uppercase text-white/85 mb-3">
+            2026 Playbook
+          </p>
           <h1 className="text-3xl md:text-4xl brand-title-lg leading-tight mb-4">
             AI Visibility Auditing in 2026
           </h1>
           <p className="text-white/75 leading-relaxed">
-            Traditional SEO mechanics are losing leverage. AI answer engines now prioritize structured understanding,
-            intent alignment, and extractable answer blocks. This guide explains the strategic shift and how to adapt.
+            Traditional SEO mechanics are losing leverage. AI answer engines now prioritize
+            structured understanding, intent alignment, and extractable answer blocks. This guide
+            explains the strategic shift and how to adapt.
           </p>
         </header>
 
@@ -126,11 +135,15 @@ export default function AISearchVisibility2026() {
         <section className="mb-10">
           <h2 className="text-2xl brand-title mb-4">AEO-Ready Q/A Blocks</h2>
           <p className="text-white/55 mb-5">
-            These concise blocks are structured for answer extraction, follow-up query handling, and AI citation clarity.
+            These concise blocks are structured for answer extraction, follow-up query handling, and
+            AI citation clarity.
           </p>
           <div className="space-y-4">
             {QA_PAIRS.map((item) => (
-              <article key={item.question} className="rounded-xl border border-white/10 bg-charcoal p-5">
+              <article
+                key={item.question}
+                className="rounded-xl border border-white/10 bg-charcoal p-5"
+              >
                 <h3 className="text-lg font-semibold text-white/85 mb-2">Q: {item.question}</h3>
                 <p className="text-white/75 leading-relaxed">A: {item.answer}</p>
               </article>
@@ -142,7 +155,9 @@ export default function AISearchVisibility2026() {
           <h2 className="text-2xl brand-title mb-4">Practical Implementation Framework</h2>
           <ol className="space-y-3 list-decimal list-inside text-white/75">
             {IMPLEMENTATION_STEPS.map((step) => (
-              <li key={step} className="leading-relaxed">{step}</li>
+              <li key={step} className="leading-relaxed">
+                {step}
+              </li>
             ))}
           </ol>
         </section>
@@ -150,16 +165,28 @@ export default function AISearchVisibility2026() {
         <section className="rounded-2xl border border-white/12/20 bg-charcoal/5 p-6">
           <h2 className="text-xl brand-title mb-3">Run This Strategy in AiVIS.biz</h2>
           <p className="text-white/75 mb-5">
-            Use AiVIS.biz to measure AI overview inclusion, citation frequency, and recommendation gaps so your content infrastructure
-            improves with every iteration.
+            Use AiVIS.biz to measure AI overview inclusion, citation frequency, and recommendation
+            gaps so your content infrastructure improves with every iteration.
           </p>
           <div className="mb-5 text-sm text-white/75">
             Continue with focused playbooks:{' '}
-            <Link to="/aeo-playbook-2026" className="text-white/85 hover:text-white/85 font-semibold">AEO Playbook 2026</Link>
-            {' '}·{' '}
-            <Link to="/geo-ai-ranking-2026" className="text-white/85 hover:text-white/85 font-semibold">Geo AI Ranking 2026</Link>
-            {' '}·{' '}
-            <Link to="/insights" className="text-white/85 hover:text-white/85 font-semibold">Insights Hub</Link>
+            <Link
+              to="/aeo-playbook-2026"
+              className="text-white/85 hover:text-white/85 font-semibold"
+            >
+              AEO Playbook 2026
+            </Link>{' '}
+            ·{' '}
+            <Link
+              to="/geo-ai-ranking-2026"
+              className="text-white/85 hover:text-white/85 font-semibold"
+            >
+              Geo AI Ranking 2026
+            </Link>{' '}
+            ·{' '}
+            <Link to="/insights" className="text-white/85 hover:text-white/85 font-semibold">
+              Insights Hub
+            </Link>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link

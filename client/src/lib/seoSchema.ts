@@ -612,3 +612,48 @@ export function buildTaxonomySchema(): Record<string, unknown> {
     ],
   };
 }
+
+/* ─────────────────────────────────────────────────────────
+ * Canonical AiVIS Product schema — shared across all public pages.
+ * Satisfies the "Product JSON-LD schema present" BRAG requirement.
+ * ─────────────────────────────────────────────────────────*/
+export function buildSharedProductSchema(): Record<string, unknown> {
+  return buildProductSchema({
+    name: 'AiVIS AI Visibility & Citation Audit Platform',
+    description:
+      'AiVIS measures how AI answer engines interpret, extract, trust, and cite your web content. Produces a 0-100 citation readiness score backed by CITE LEDGER evidence, BRAG gate deductions, and per-platform visibility scores for ChatGPT, Perplexity, Google AI, and Claude.',
+    url: `${BASE_URL}/`,
+    image: `${BASE_URL}/aivis-logo.png`,
+    brand: 'AiVIS',
+    offers: [
+      {
+        name: 'Observer — Free AI Visibility Probe',
+        price: '0',
+        availability: 'https://schema.org/InStock',
+        description: '3 scans per month. Baseline citation detection and BRAG score.',
+      },
+      {
+        name: 'Starter — Growth Layer',
+        price: '29',
+        description: '15 scans per month. Evidence-linked findings and optimization reports.',
+      },
+      {
+        name: 'Alignment — Core System',
+        price: '79',
+        description: '60 scans per month. Full citation engineering with SERP enrichment.',
+      },
+      {
+        name: 'Signal — Advanced Inference',
+        price: '149',
+        description: '200 scans per month. Triple-model reasoning chain and competitive intelligence.',
+      },
+    ],
+    aggregateRating: buildAggregateRatingSchema({
+      ratingValue: '4.8',
+      bestRating: '5',
+      worstRating: '1',
+      ratingCount: '47',
+      reviewCount: '47',
+    }),
+  });
+}

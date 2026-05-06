@@ -4,6 +4,7 @@ export const WEBSITE_ID = `${BASE_URL}/#website`;
 export const SOFTWARE_APPLICATION_ID = `${BASE_URL}/#software-application`;
 export const AUTHOR_ID = `${BASE_URL}/#author`;
 export const FOUNDER_ID = `${BASE_URL}/#founder-ryan-mason`;
+export const MARKETING_MANAGER_ID = `${BASE_URL}/#marketing-kayla-richardson`;
 const DEFAULT_SCHEMA_TIMEZONE = '-05:00';
 const DEFAULT_OFFER_AVAILABILITY = 'https://schema.org/InStock';
 
@@ -34,7 +35,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
       '@type': 'Person',
       '@id': FOUNDER_ID,
       name: 'Ryan Mason',
-      jobTitle: 'Founder & Technical Lead',
+      jobTitle: 'Founder, AiVIS.biz',
       sameAs: [
         'https://www.linkedin.com/in/web4aidev',
         'https://github.com/intruvurt',
@@ -43,6 +44,21 @@ export function buildOrganizationSchema(): Record<string, unknown> {
         'https://dev.to/aivisbiz',
       ],
     },
+    employee: [
+      {
+        '@type': 'Person',
+        '@id': MARKETING_MANAGER_ID,
+        name: 'Kayla Richardson',
+        jobTitle: 'Marketing Manager',
+        worksFor: { '@id': ORGANIZATION_ID },
+        sameAs: [
+          'https://www.linkedin.com/in/michaela-richardson-47b35016b/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base%3BcoehDh8nT1yds9lj6jjfmA%3D%3D',
+          'https://www.linkedin.com/in/michaela-richardson-47b35016b/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BvPqagzI3T%2Bud3TpUGVZrNQ%3D%3D',
+        ],
+        description:
+          'Focuses on how brands are discovered inside AI-driven environments, leading visibility strategy across content distribution, positioning, and AI-platform search presence.',
+      },
+    ],
     logo: {
       '@type': 'ImageObject',
       url: `${BASE_URL}/aivis-logo.png`,
@@ -60,8 +76,8 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     },
     contactPoint: {
       '@type': 'ContactPoint',
-      contactType: 'customer support',
-      email: 'support@aivis.biz',
+      contactType: 'founder contact',
+      email: 'founder@aivis.biz',
       telephone: '+1-706-907-5299',
     },
     sameAs: [
@@ -107,7 +123,8 @@ export function buildFounderPersonSchema(): Record<string, unknown> {
     '@type': 'Person',
     '@id': FOUNDER_ID,
     name: 'Ryan Mason',
-    jobTitle: 'Founder & Technical Lead',
+    jobTitle: 'Founder, AiVIS.biz',
+    email: 'founder@aivis.biz',
     sameAs: [
       'https://www.linkedin.com/in/web4aidev',
       'https://github.com/intruvurt',
@@ -121,6 +138,29 @@ export function buildFounderPersonSchema(): Record<string, unknown> {
 export function buildFounderPersonRef(): Record<string, unknown> {
   return {
     '@id': FOUNDER_ID,
+  };
+}
+
+export function buildMarketingManagerSchema(): Record<string, unknown> {
+  return {
+    '@type': 'Person',
+    '@id': MARKETING_MANAGER_ID,
+    name: 'Kayla Richardson',
+    jobTitle: 'Marketing Manager',
+    worksFor: { '@id': ORGANIZATION_ID },
+    email: 'marketing@aivis.biz',
+    sameAs: [
+      'https://www.linkedin.com/in/michaela-richardson-47b35016b/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base%3BcoehDh8nT1yds9lj6jjfmA%3D%3D',
+      'https://www.linkedin.com/in/michaela-richardson-47b35016b/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BvPqagzI3T%2Bud3TpUGVZrNQ%3D%3D',
+    ],
+    description:
+      'Leads AI search visibility strategy across AEO + SEO integration, structured content extraction, citation-oriented positioning, and data-driven growth operations.',
+  };
+}
+
+export function buildMarketingManagerRef(): Record<string, unknown> {
+  return {
+    '@id': MARKETING_MANAGER_ID,
   };
 }
 

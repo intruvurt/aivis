@@ -109,6 +109,10 @@ export type ExistenceProbeArgs = {
 /**
  * Canonical list of scorefix categories. Used by the primary audit prompt
  * and enforced server-side. Must stay in sync with the scoring engine.
+ *
+ * NOTE: 'technical_seo' maps to "Technical Trust" in all user-facing outputs.
+ * Do not expose "Technical SEO" label in prompts or UI. The dimension name is
+ * "Technical Trust" per the 7-dimension model.
  */
 const SCOREFIX_CATEGORIES = [
     'schema_structured_data',
@@ -180,12 +184,13 @@ const EVIDENCE_KEYS = [
 
 /** Required category_grades labels. Must match exactly across all prompt outputs. */
 const REQUIRED_CATEGORY_LABELS = [
-    'Content Depth & Quality',
-    'Heading Structure & H1',
     'Schema & Structured Data',
+    'Content Depth',
+    'Technical Trust',
     'Meta Tags & Open Graph',
-    'Technical SEO',
-    'AI Readability & Citability',
+    'AI Readability',
+    'Heading Structure',
+    'Security & Trust',
 ] as const;
 
 // ── Shared Writing Style Contract ─────────────────────────────────────────────
@@ -200,9 +205,9 @@ const WRITING_STYLE_CONTRACT = `WRITING STYLE (mandatory for all text fields):
 // ── JSON Output Schema (shared reference) ────────────────────────────────────
 
 const CITE_LEDGER_DIMENSION_SCHEMA = `{
-  "name": "<Content Depth|Schema Coverage|AI Readability|Metadata Quality|Heading Structure|Technical SEO>",
+  "name": "<Schema & Structured Data|Content Depth|Technical Trust|Meta Tags & Open Graph|AI Readability|Heading Structure|Security & Trust>",
   "score": <0-100>,
-  "weight": <25|22|20|15|10|8>,
+  "weight": <20|18|15|15|12|10|10>,
   "status": "pass|partial|fail",
   "evidence": ["<real page element or API signal>"],
   "issues": ["<specific missing or broken element>"],
@@ -244,7 +249,7 @@ Base ALL findings on the evidence below. Be DETERMINISTICALLY honest - most site
 MASTER SYSTEM CONTRACT (mandatory):
 - Primary question: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.primary_question}
 - This is not rank tracking. Evaluate citation probability and corrective action readiness.
-- Weighted modules: Schema & Structured Data (${weights.schema_structured_data}%) / Content Depth (${weights.content_depth}%) / Technical Trust (${weights.technical_trust}%) / Meta Tags & Open Graph (${weights.meta_tags_open_graph}%) / AI Readability (${weights.ai_readability}%) / Heading Structure (${weights.heading_structure}%) / Security & Trust (${weights.security_trust}%)
+- Weighted modules (7 dimensions — ALL REQUIRED): Schema & Structured Data (${weights.schema_structured_data}%) / Content Depth (${weights.content_depth}%) / Technical Trust (${weights.technical_trust}%) / Meta Tags & Open Graph (${weights.meta_tags_open_graph}%) / AI Readability (${weights.ai_readability}%) / Heading Structure (${weights.heading_structure}%) / Security & Trust (${weights.security_trust}%)
 - Confidence discipline: if fewer than ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.minimum_sources_required} independent signal classes are present, cap confidence and explain coverage gaps clearly.
 - Hard-blocker rule: a single hard blocker (robots block, no schema, no crawlable body text) caps the composite score at 40 regardless of other signal strength.
 
@@ -359,7 +364,15 @@ Return ONLY valid JSON (no fences, no prose):
   "cite_ledger": {
     "cite_ledger_score": <0-100 — must equal visibility_score>,
     "data_confidence": "high|medium|low",
-    "dimensions": [${CITE_LEDGER_DIMENSION_SCHEMA}],
+    "dimensions": [
+  ${CITE_LEDGER_DIMENSION_SCHEMA},
+  ${CITE_LEDGER_DIMENSION_SCHEMA},
+  ${CITE_LEDGER_DIMENSION_SCHEMA},
+  ${CITE_LEDGER_DIMENSION_SCHEMA},
+  ${CITE_LEDGER_DIMENSION_SCHEMA},
+  ${CITE_LEDGER_DIMENSION_SCHEMA},
+  ${CITE_LEDGER_DIMENSION_SCHEMA}
+],
     "brag_entries": [{
       "id": "CL-<deterministic 4-digit number>",
       "signal": "<signal name>",
@@ -387,13 +400,17 @@ Return ONLY valid JSON (no fences, no prose):
   }
 }
 
-CITE LEDGER rules:
+CITE LEDGER rules (STRICT ENFORCEMENT — no deviations):
+- All 7 dimensions MUST be present exactly once. Any missing dimension is a FAILURE condition.
+- Dimension names MUST match exactly: "Schema & Structured Data", "Content Depth", "Technical Trust", "Meta Tags & Open Graph", "AI Readability", "Heading Structure", "Security & Trust".
+- Weights MUST match exactly: 20, 18, 15, 15, 12, 10, 10. Any incorrect weight is a FAILURE condition.
+- Do NOT output legacy labels ("Technical SEO", "Metadata Quality", "Schema Coverage", "Content Depth & Quality", etc.). Legacy labels = automatic rejection.
 - cite_ledger_score must equal visibility_score exactly.
-- All canonical dimensions must be present with weights matching the master system profile.
 - brag_entries must cover every failing dimension with a real [ev_*] citation.
 - top_fixes must be exactly 5 entries ordered high to low impact.
 - hard_blockers must be an empty array if none apply.
-- If fewer than 3 API sources are provided set data_confidence to "low".`;
+- If fewer than 3 API sources are provided set data_confidence to "low".
+- VALIDATION GUARD: If the model produces fewer than 7 dimensions, the response is invalid. If any dimension is duplicated, the response is invalid. Do NOT fallback to older scoring models.`;
 }
 
 function buildAuditPeerReviewPrompt(args: AuditPeerReviewArgs): string {

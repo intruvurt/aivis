@@ -273,10 +273,10 @@ const ABOUT_STRUCTURED_DATA = [
   buildPersonSchema({
     id: AUTHOR_ID,
     name: 'Ryan Mason',
-    jobTitle: 'AI Visibility Engineer',
+    jobTitle: 'Founder, AiVIS.biz',
     url: `${BASE_URL}/about`,
     description:
-      'AiVIS.biz author profile for AI visibility engineering, machine readability, and citation-readiness strategy.',
+      'Founder profile for the AiVIS instrumentation layer focused on semantic telemetry, citation pathways, entity distortion, and corrective visibility infrastructure.',
     worksForId: ORGANIZATION_ID,
     knowsAbout: [
       'AI visibility',
@@ -284,11 +284,14 @@ const ABOUT_STRUCTURED_DATA = [
       'structured SEO',
       'machine readability',
       'AI citation readiness',
+      'semantic telemetry',
+      'citation pathway analysis',
+      'entity distortion detection',
     ],
     sameAs: [
       'https://linkedin.com/in/web4aidev',
       'https://orcid.org/0009-0008-3844-4738',
-      'https://twitter.com/intruvurt',
+      'https://twitter.com/aivis_biz',
       'https://www.reddit.com/user/intruvurt',
       'https://bluesky.com/intruvurt',
       'https://www.youtube.com/@mediatechmele',
@@ -342,7 +345,7 @@ export default function AboutPage() {
       contactMessage.trim() || 'Please add details before sending.',
     ].join('\n');
 
-    window.location.href = `mailto:support@aivis.biz?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:founder@aivis.biz?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setContactDraftOpened(true);
   };
 
@@ -545,17 +548,20 @@ export default function AboutPage() {
                   />
                   <div>
                     <h3 className="text-lg font-bold text-blue-200">Ryan Mason</h3>
-                    <p className="text-sm text-white/50">Founder & Head of AiVIS.biz</p>
+                    <p className="text-sm text-white/50">Founder, AiVIS.biz</p>
                   </div>
                 </div>
 
                 <p className="text-sm text-white/60 leading-relaxed mb-3">
-                  Leads vision and engineering. Deep expertise in citation architecture, machine
-                  readability and AI extractability.
+                  Builds systems that track and shape how reality is assembled inside AI outputs.
+                  Works at the layer beneath search, where entities are selected, cited, distorted,
+                  or forgotten.
                 </p>
                 <p className="text-sm text-white/55 leading-relaxed mb-4">
-                  Mission: help businesses survive the shift from searchable websites to AI-readable
-                  entities.
+                  AiVIS is not optimization. It is instrumentation: a semantic telemetry engine that
+                  measures presence inside LLM responses, tracks persistence and decay, maps
+                  citation pathways and authority formation, detects competitor displacement and
+                  identity drift, and closes the loop with automated correction.
                 </p>
 
                 <div className="flex flex-wrap gap-2 text-xs mb-3">
@@ -573,13 +579,13 @@ export default function AboutPage() {
                       label: 'EEAT article',
                       href: 'https://open.substack.com/pub/dobleduche/p/google-doesnt-trust-you-yet-the-eeat?r=iut19&utm_campaign=post-expanded-share&utm_medium=web',
                     },
-                    { label: 'X', href: 'https://twitter.com/intruvurt' },
+                    { label: 'X', href: 'https://twitter.com/aivis_biz' },
                     { label: 'Bluesky', href: 'https://bluesky.com/intruvurt' },
                     { label: 'Medium', href: 'https://medium.com/@dobleduche' },
                     { label: 'Dev.to', href: 'https://dev.to/aivisbiz' },
                     { label: 'YouTube', href: 'https://www.youtube.com/@mediatechmele' },
-                    { label: 'Reddit', href: 'https://www.reddit.com/user/intruvurt/' },
-                    { label: 'r/AiVIS.biz', href: 'https://www.reddit.com/user/renomase/' },
+                    { label: 'Reddit', href: 'https://www.reddit.com/user/intruvurt' },
+                    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/web4aidev' },
                     {
                       label: 'Stack Overflow',
                       href: 'https://stackoverflow.com/users/29677022/intruvurt',
@@ -602,24 +608,31 @@ export default function AboutPage() {
                     Contact routing
                   </p>
                   <p className="text-sm text-white/55 leading-relaxed">
-                    Founder, support, and product feedback requests route through one contact queue
-                    to keep the public entity footprint clean and consistent.
+                    Founder inquiries, platform questions, and product feedback route through a
+                    direct founder address to keep the public entity footprint explicit and clean.
                   </p>
+                  <a
+                    href="mailto:founder@aivis.biz"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-blue-300/20 px-3 py-1.5 text-xs text-blue-100/80 transition hover:border-blue-300/35 hover:text-white"
+                  >
+                    founder@aivis.biz
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </a>
                   <a
                     href="#contact-support"
                     className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-blue-300/20 px-3 py-1.5 text-xs text-blue-100/80 transition hover:border-blue-300/35 hover:text-white"
                   >
-                    Contact support or send feedback
+                    Open founder contact form
                     <ArrowRight className="h-3.5 w-3.5" />
                   </a>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-white/8 flex flex-wrap gap-1.5">
                   {[
-                    'Citation Parity',
-                    'Machine Readability',
-                    'AI Optimization',
-                    'Executive Analysis',
+                    'AI Search Visibility',
+                    'Structured Extraction',
+                    'Entity Clarity',
+                    'Cite Ledger & Registry',
                   ].map((t) => (
                     <span
                       key={t}
@@ -632,7 +645,7 @@ export default function AboutPage() {
               </div>
             </motion.div>
 
-            {/* L.L.M. */}
+            {/* Marketing lead */}
             <motion.div
               className="rounded-xl border border-white/10 bg-white/[0.04] overflow-hidden"
               whileHover={{ borderColor: 'rgba(6,182,212,0.2)' }}
@@ -642,37 +655,66 @@ export default function AboutPage() {
                 <div className="flex items-center gap-4 mb-4">
                   <img
                     src="/marketer.png"
-                    alt="L.L.M., AiVIS.biz Marketing"
+                    alt="Kayla Richardson, AiVIS.biz marketing manager"
                     width={56}
                     height={56}
                     className="w-14 h-14 rounded-full object-cover border border-cyan-400/20 shadow-lg shadow-cyan-500/10"
                     loading="lazy"
                   />
                   <div>
-                    <h3 className="text-lg font-bold text-cyan-200">L.L.M.</h3>
-                    <p className="text-sm text-white/50">Platform Marketing</p>
+                    <h3 className="text-lg font-bold text-cyan-200">Kayla Richardson</h3>
+                    <p className="text-sm text-white/50">Marketing Manager</p>
                     <p className="text-[10px] text-white/30">Atlanta, GA (UTC-5)</p>
                   </div>
                 </div>
 
                 <p className="text-sm text-white/60 leading-relaxed mb-3">
-                  Leads distribution, content marketing, and platform growth strategy. Drives
-                  organic reach through SEO, AEO, and community-led visibility campaigns.
+                  Leads AiVIS marketing strategy with a focus on how brands are discovered,
+                  interpreted, and surfaced across AI-driven search environments.
                 </p>
                 <p className="text-sm text-white/55 leading-relaxed mb-4">
-                  Handles outreach, content pipeline, and partnership coordination for agencies and
-                  builders.
+                  Owns positioning, campaign planning, and evidence-backed growth programs that
+                  connect citation outcomes to measurable demand.
                 </p>
+
+                <div className="flex flex-wrap gap-2 text-xs mb-3">
+                  {[
+                    {
+                      label: 'LinkedIn',
+                      href: 'https://www.linkedin.com/in/michaela-richardson-47b35016b/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base%3BcoehDh8nT1yds9lj6jjfmA%3D%3D',
+                    },
+                    {
+                      label: 'Google Marketing Cert',
+                      href: 'https://www.linkedin.com/in/michaela-richardson-47b35016b/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BvPqagzI3T%2Bud3TpUGVZrNQ%3D%3D',
+                    },
+                  ].map((l) => (
+                    <a
+                      key={l.label}
+                      href={l.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full border border-cyan-400/10 bg-cyan-500/8 px-2.5 py-1 text-cyan-200/75 hover:border-cyan-300/25 hover:text-white transition"
+                    >
+                      {l.label}
+                    </a>
+                  ))}
+                </div>
 
                 <div className="rounded-xl border border-cyan-400/10 bg-cyan-500/[0.04] p-3">
                   <p className="text-xs uppercase tracking-[0.18em] text-cyan-200/60 mb-2">
                     Outreach routing
                   </p>
                   <p className="text-sm text-white/55 leading-relaxed">
-                    Marketing questions, campaign feedback, and partnership coordination are routed
-                    through the same contextual contact form below instead of exposing multiple
-                    public inboxes.
+                    Marketing requests, campaign opportunities, and partnership outreach route to a
+                    dedicated inbox so support and product queues remain clean.
                   </p>
+                  <a
+                    href="mailto:marketing@aivis.biz"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-cyan-300/20 px-3 py-1.5 text-xs text-cyan-100/80 transition hover:border-cyan-300/35 hover:text-white"
+                  >
+                    marketing@aivis.biz
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </a>
                   <a
                     href="#contact-support"
                     className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-cyan-300/20 px-3 py-1.5 text-xs text-cyan-100/80 transition hover:border-cyan-300/35 hover:text-white"
@@ -713,17 +755,17 @@ export default function AboutPage() {
                   Routed contact
                 </div>
                 <h2 className="mt-4 text-2xl font-bold bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-                  Support or feedback, one clean path
+                  Founder contact, one clean path
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-white/60">
                   Public entity pages should show clear ownership and a usable contact path, not a
-                  pile of inbox aliases. This form drafts a structured email to the central support
-                  queue and labels it by intent.
+                  pile of inbox aliases. This form drafts a structured email to the founder inbox
+                  and labels it by intent.
                 </p>
                 <div className="mt-5 space-y-3 rounded-xl border border-white/8 bg-black/20 p-4 text-sm text-white/55">
                   <div className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-                    <p>Support issues and product feedback both route to support@aivis.biz.</p>
+                    <p>Founder questions and product feedback both route to founder@aivis.biz.</p>
                   </div>
                   <div className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
@@ -832,7 +874,7 @@ export default function AboutPage() {
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-xs text-white/40">
-                    This opens a drafted email to support@aivis.biz with the context above.
+                    This opens a drafted email to founder@aivis.biz with the context above.
                   </p>
                   <button
                     type="submit"

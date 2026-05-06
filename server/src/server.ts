@@ -95,6 +95,7 @@ import type { CitationStrength } from "../../shared/types.js";
 import { safeJsonParse } from "./lib/jsonUtils.js";
 import { AnalysisCacheService } from "./services/cacheService.js";
 import { renderPrompt } from "./services/promptRegistry.js";
+import { validateAuditResponseStrict } from "./services/auditResponseValidator.js";
 import {
   consumePackCredits,
   getAvailablePackCredits,
@@ -14645,7 +14646,10 @@ For each recommendation:
           emitProgress(requestId, "ai1", 50);
           throw lastErr;
         }
-        aiAnalysis = normalizeAnalysis(ai1ParseResult.value, evidenceBounds);
+        const parsedAiPayload = ai1ParseResult.value;
+        const validatedAiPayload = validateAuditResponseStrict(parsedAiPayload);
+
+        aiAnalysis = normalizeAnalysis(validatedAiPayload, evidenceBounds);
       } catch (aiErr: any) {
         const msg = String(aiErr?.message || "").toLowerCase();
         const isPipelineDeadline =
@@ -19722,7 +19726,8 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         return null;
       }
 
-      const data = parsed.value;
+      const parsedPayload = parsed.value;
+      const data = validateAuditResponseStrict(parsedPayload);
       const score =
         typeof data.visibility_score === "number"
           ? clampScore(data.visibility_score)

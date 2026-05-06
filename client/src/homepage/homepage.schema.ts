@@ -78,6 +78,24 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
             email: 'support@aivis.biz',
             telephone: '+1-706-907-5299',
         },
+        employee: [
+            {
+                '@type': 'Person',
+                '@id': 'https://aivis.biz/#marketing-kayla-richardson',
+                name: 'Kayla Richardson',
+                jobTitle: 'Marketing Manager',
+                worksFor: { '@id': ORGANIZATION_ID },
+            },
+        ],
+        department: {
+            '@type': 'Organization',
+            name: 'Marketing',
+            contactPoint: {
+                '@type': 'ContactPoint',
+                contactType: 'marketing',
+                email: 'marketing@aivis.biz',
+            },
+        },
         hasOfferCatalog: {
             '@type': 'OfferCatalog',
             name: 'AI Visibility Audit Services',

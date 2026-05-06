@@ -412,7 +412,8 @@ async function testOneQuery(
       return {
         query: query.text,
         intent: query.intent,
-        source: 'duckduckgo',
+        source: 'ddg_web',
+        search_identifier: 'ddg_web',
         mentioned: false,
         citation_strength: 0,
       };
@@ -429,6 +430,7 @@ async function testOneQuery(
     let competitorMentionsInResults = 0;
     let citationsOwned = 0;
     let competitorCitations = 0;
+    const competitorSources = new Map<string, number>();
 
     for (let i = 0; i < results.length; i++) {
       const r = results[i];
@@ -439,7 +441,10 @@ async function testOneQuery(
       const isGeneric = !!hostRoot && [...GENERIC_HOSTS].some((g) => hostRoot === g || hostRoot.endsWith(`.${g}`));
 
       if (isOwnedCitation) citationsOwned += 1;
-      else if (hostRoot && !isGeneric) competitorCitations += 1;
+      else if (hostRoot && !isGeneric) {
+        competitorCitations += 1;
+        competitorSources.set(hostRoot, (competitorSources.get(hostRoot) ?? 0) + 1);
+      }
 
       const brandHit = combined.includes(nameLower) || combined.includes(domainLower);
       if (brandHit) {
@@ -457,6 +462,10 @@ async function testOneQuery(
     }
 
     const citationsTotal = citationsOwned + competitorCitations;
+    const topCompetitorSources = [...competitorSources.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([domain]) => domain);
     const contextualHit = mentioned && isContextualQuery(query);
     const sentiment = mentioned ? classifySentiment(snippet || '') : 'neutral';
     const accuracyPass = mentioned ? evaluateAccuracy(snippet, valueSignals) : false;
@@ -464,7 +473,8 @@ async function testOneQuery(
     return {
       query: query.text,
       intent: query.intent,
-      source: 'duckduckgo',
+      source: 'ddg_web',
+      search_identifier: 'ddg_web',
       mentioned,
       ...(position !== undefined ? { position } : {}),
       ...(snippet !== undefined ? { snippet } : {}),
@@ -474,6 +484,7 @@ async function testOneQuery(
       competitor_mentions_in_results: competitorMentionsInResults,
       citations_owned: citationsOwned,
       citations_total: citationsTotal,
+      competitor_sources: topCompetitorSources,
       contextual_hit: contextualHit,
       sentiment,
       accuracy_pass: accuracyPass,
@@ -482,7 +493,8 @@ async function testOneQuery(
     return {
       query: query.text,
       intent: query.intent,
-      source: 'duckduckgo',
+      source: 'ddg_web',
+      search_identifier: 'ddg_web',
       mentioned: false,
       citation_strength: 0,
       results_inspected: 0,
@@ -490,6 +502,7 @@ async function testOneQuery(
       competitor_mentions_in_results: 0,
       citations_owned: 0,
       citations_total: 0,
+      competitor_sources: [],
       contextual_hit: false,
       sentiment: 'neutral',
       accuracy_pass: false,
@@ -571,12 +584,14 @@ function detectGaps(
 
   for (const q of queries) {
     const ev = evidenceByQuery.get(q.text);
+    const dominantSources = (ev?.competitor_sources ?? []).slice(0, 4);
     if (!ev || !ev.mentioned) {
       if (q.intent === 'direct') {
         gaps.push({
           type: 'entity_clarity',
           description: `Entity not found for direct query: "${q.text}"`,
           query: q.text,
+          ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
           action: 'Add structured schema.org entity markup and ensure brand name appears in title + h1',
         });
       } else if (q.intent === 'intent') {
@@ -584,6 +599,7 @@ function detectGaps(
           type: 'content',
           description: `Missing from category query: "${q.text}"`,
           query: q.text,
+          ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
           action: `Create content targeting "${q.text}" intent with clear entity attribution`,
         });
       } else if (q.intent === 'comparative') {
@@ -591,6 +607,7 @@ function detectGaps(
           type: 'citation',
           description: `Absent from comparative results: "${q.text}"`,
           query: q.text,
+          ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
           action: 'Build coverage on comparison/review sites for this query category',
         });
       } else {
@@ -598,6 +615,7 @@ function detectGaps(
           type: 'authority',
           description: `Not found for long-tail query: "${q.text}"`,
           query: q.text,
+          ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
           action: `Target "${q.text}" with supporting documentation or FAQ pages`,
         });
       }

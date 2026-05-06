@@ -2022,7 +2022,9 @@ export default function ScanResultScreen({
           <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">
             Guided onboarding · step 2 of 3
           </p>
-          <p className="mt-1 text-sm font-semibold text-[#fff3df]">Read your result, then launch Score Fix</p>
+          <p className="mt-1 text-sm font-semibold text-[#fff3df]">
+            Read your result, then launch Score Fix
+          </p>
           <p className="mt-1 text-xs leading-5 text-[#ffe5c1]/65">
             This page explains what blocked citation. When you are ready, continue to Score Fix to
             auto-apply remediation on your latest audit.

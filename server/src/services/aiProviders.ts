@@ -307,6 +307,8 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
     typeof args.opts?.timeoutMs === 'number'
       ? Math.max(1_000, args.opts.timeoutMs)
       : Number(process.env.AI_CALL_TIMEOUT_MS || 30_000);
+  const primaryAttemptTimeoutMs = Math.max(2_500, Math.floor(timeoutMs * 0.7));
+  const retryAttemptTimeoutMs = Math.max(2_000, timeoutMs - primaryAttemptTimeoutMs);
 
   const backoffKey = `${args.provider}:${args.model}`;
   if (isProviderInBackoff(args.provider, args.model)) {
@@ -325,27 +327,41 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
         `[AI Provider] OpenRouter model=${args.model}, max_tokens=${maxTokens}, timeoutMs=${timeoutMs}`
       );
 
-      // openrouterPrompt does the HTTP call internally; we hard-cap wall-clock time here
-      const result = await withTimeout(
-        openrouterPrompt(
-          prompt,
-          {},
-          0,
-          args.model,
-          maxTokens,
-          enforcedSystemPrompt,
-          args.opts?.temperature,
-          args.opts?.responseFormat,
-          timeoutMs,
-          ac.signal,
-          args.opts?.responseSchema,
-          args.opts?.plugins,
-          args.opts?.tools
-        ),
-        timeoutMs,
-        `OpenRouter(${args.model})`,
-        ac
-      );
+      const invokeOpenRouter = async (attemptMaxTokens: number, attemptTimeoutMs: number) =>
+        withTimeout(
+          openrouterPrompt(
+            prompt,
+            {},
+            0,
+            args.model,
+            attemptMaxTokens,
+            enforcedSystemPrompt,
+            args.opts?.temperature,
+            args.opts?.responseFormat,
+            attemptTimeoutMs,
+            ac.signal,
+            args.opts?.responseSchema,
+            args.opts?.plugins,
+            args.opts?.tools
+          ),
+          attemptTimeoutMs,
+          `OpenRouter(${args.model})`,
+          ac
+        );
+
+      let result: string;
+      try {
+        result = await invokeOpenRouter(maxTokens, primaryAttemptTimeoutMs);
+      } catch (err: any) {
+        const msg = String(err?.message || '').toLowerCase();
+        const isTimeout = msg.includes('timed out') || msg.includes('timeout');
+        if (!isTimeout || retryAttemptTimeoutMs < 2_000) throw err;
+        const retryMaxTokens = Math.max(512, Math.floor(maxTokens * 0.6));
+        console.warn(
+          `[AI Provider] OpenRouter timeout on ${args.model}; retrying with max_tokens=${retryMaxTokens}, timeoutMs=${retryAttemptTimeoutMs}`
+        );
+        result = await invokeOpenRouter(retryMaxTokens, retryAttemptTimeoutMs);
+      }
 
       return result;
     }
@@ -360,23 +376,38 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
         `[AI Provider] DeepSeek native model=${args.model}, max_tokens=${maxTokens}, timeoutMs=${timeoutMs}`
       );
 
-      const result = await withTimeout(
-        deepseekPrompt(
-          prompt,
-          {},
-          0,
-          args.model,
-          maxTokens,
-          enforcedSystemPrompt,
-          args.opts?.temperature,
-          deepseekResponseFormat,
-          timeoutMs,
-          ac.signal
-        ),
-        timeoutMs,
-        `DeepSeek(${args.model})`,
-        ac
-      );
+      const invokeDeepSeek = async (attemptMaxTokens: number, attemptTimeoutMs: number) =>
+        withTimeout(
+          deepseekPrompt(
+            prompt,
+            {},
+            0,
+            args.model,
+            attemptMaxTokens,
+            enforcedSystemPrompt,
+            args.opts?.temperature,
+            deepseekResponseFormat,
+            attemptTimeoutMs,
+            ac.signal
+          ),
+          attemptTimeoutMs,
+          `DeepSeek(${args.model})`,
+          ac
+        );
+
+      let result: string;
+      try {
+        result = await invokeDeepSeek(maxTokens, primaryAttemptTimeoutMs);
+      } catch (err: any) {
+        const msg = String(err?.message || '').toLowerCase();
+        const isTimeout = msg.includes('timed out') || msg.includes('timeout');
+        if (!isTimeout || retryAttemptTimeoutMs < 2_000) throw err;
+        const retryMaxTokens = Math.max(512, Math.floor(maxTokens * 0.6));
+        console.warn(
+          `[AI Provider] DeepSeek timeout on ${args.model}; retrying with max_tokens=${retryMaxTokens}, timeoutMs=${retryAttemptTimeoutMs}`
+        );
+        result = await invokeDeepSeek(retryMaxTokens, retryAttemptTimeoutMs);
+      }
 
       return result;
     }

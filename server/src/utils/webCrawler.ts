@@ -67,50 +67,103 @@ export const performDiscovery = async (baseUrl: string) => {
       }));
     }
 
-    // Fetch sitemap.xml
-    const sitemapUrl = `${baseUrl}/sitemap.xml`;
-    try {
-      const sitemapResponse = await axios.get(sitemapUrl, {
-        timeout: 10000,
-        validateStatus: (status) => status < 500
-      });
+    // Fetch sitemap documents (supports urlset and sitemapindex variants)
+    const robotsSitemaps = typeof discoveryData.robotsTxt === "string"
+      ? [...discoveryData.robotsTxt.matchAll(/Sitemap:\s*(.+)/gi)].map((m) => String(m[1] || "").trim())
+      : [];
+    const sitemapCandidates = [
+      ...robotsSitemaps,
+      `${baseUrl}/sitemap.xml`,
+      `${baseUrl}/sitemap-index.xml`,
+      `${baseUrl}/sitemap_index.xml`,
+    ].filter(Boolean);
 
-      if (sitemapResponse.status === 200 && sitemapResponse.data) {
-        discoveryData.sitemap = sitemapResponse.data;
-        
-        // Parse XML
-        const parser = new xml2js.Parser();
-        const result = await parser.parseStringPromise(sitemapResponse.data);
-        
-        if (result.urlset && result.urlset.url) {
-          discoveryData.urlCount = result.urlset.url.length;
+    const uniqueCandidates = [...new Set(sitemapCandidates)];
+    const parser = new xml2js.Parser();
+    let sitemapFound = false;
+
+    for (const sitemapUrl of uniqueCandidates) {
+      try {
+        const sitemapResponse = await axios.get(sitemapUrl, {
+          timeout: 10000,
+          validateStatus: (status) => status < 500
+        });
+
+        if (sitemapResponse.status !== 200 || !sitemapResponse.data) {
           evidence.push(buildEvidence({
-            proof: `sitemap.xml found with ${discoveryData.urlCount} URLs`,
+            proof: null,
             source: sitemapUrl,
-            verifiedBy: "XML Parser",
-            description: `Sitemap successfully parsed with ${discoveryData.urlCount} URL entries`
+            description: `sitemap not found (HTTP ${sitemapResponse.status})`
           }));
-        } else if (result.sitemapindex && result.sitemapindex.sitemap) {
-          const sitemapCount = result.sitemapindex.sitemap.length;
-          evidence.push(buildEvidence({
-            proof: `Sitemap index found with ${sitemapCount} sub-sitemaps`,
-            source: sitemapUrl,
-            verifiedBy: "XML Parser",
-            description: `Sitemap index contains ${sitemapCount} sitemap references`
-          }));
+          continue;
         }
-      } else {
+
+        const parsed = await parser.parseStringPromise(sitemapResponse.data);
+        discoveryData.sitemap = sitemapResponse.data;
+        sitemapFound = true;
+
+        if (parsed.urlset && Array.isArray(parsed.urlset.url)) {
+          discoveryData.urlCount = parsed.urlset.url.length;
+          evidence.push(buildEvidence({
+            proof: `Sitemap urlset found with ${discoveryData.urlCount} URLs`,
+            source: sitemapUrl,
+            verifiedBy: "XML Parser",
+            description: `Parsed sitemap urlset (${discoveryData.urlCount} URL entries)`
+          }));
+          break;
+        }
+
+        if (parsed.sitemapindex && Array.isArray(parsed.sitemapindex.sitemap)) {
+          const sitemapEntries = parsed.sitemapindex.sitemap;
+          let nestedUrlCount = 0;
+
+          for (const entry of sitemapEntries.slice(0, 8)) {
+            const nestedLoc = Array.isArray(entry?.loc) ? String(entry.loc[0] || "").trim() : "";
+            if (!nestedLoc) continue;
+            try {
+              const nestedResponse = await axios.get(nestedLoc, {
+                timeout: 10000,
+                validateStatus: (status) => status < 500
+              });
+              if (nestedResponse.status !== 200 || !nestedResponse.data) continue;
+              const nestedParsed = await parser.parseStringPromise(nestedResponse.data);
+              if (nestedParsed.urlset && Array.isArray(nestedParsed.urlset.url)) {
+                nestedUrlCount += nestedParsed.urlset.url.length;
+              }
+            } catch {
+              // Best effort: continue through remaining nested sitemaps.
+            }
+          }
+
+          discoveryData.urlCount = nestedUrlCount;
+          evidence.push(buildEvidence({
+            proof: `Sitemap index found with ${sitemapEntries.length} sub-sitemaps`,
+            source: sitemapUrl,
+            verifiedBy: "XML Parser",
+            description: `Resolved ${nestedUrlCount} URL entries across nested sitemap urlsets`
+          }));
+          break;
+        }
+
         evidence.push(buildEvidence({
           proof: null,
           source: sitemapUrl,
-          description: `sitemap.xml not found (HTTP ${sitemapResponse.status})`
+          description: "Sitemap XML parsed but no urlset/sitemapindex entries were recognized"
+        }));
+      } catch (error: unknown) {
+        evidence.push(buildEvidence({
+          proof: null,
+          source: sitemapUrl,
+          description: `Failed to fetch sitemap: ${errorMessage(error)}`
         }));
       }
-    } catch (error: unknown) {
+    }
+
+    if (!sitemapFound) {
       evidence.push(buildEvidence({
         proof: null,
-        source: sitemapUrl,
-        description: `Failed to fetch sitemap.xml: ${errorMessage(error)}`
+        source: `${baseUrl}/sitemap.xml`,
+        description: "No sitemap document was reachable from standard or robots-declared paths"
       }));
     }
 

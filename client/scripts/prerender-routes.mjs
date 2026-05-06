@@ -4163,11 +4163,11 @@ const keywordSitemapXml = buildUrlset(_keywordSitemapRoutes.map(toSitemapEntry))
 
 const sitemapIndexXml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
-  '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  `  <sitemap><loc>${SITEMAP_BASE}/sitemap-core.xml</loc><lastmod>${today}</lastmod></sitemap>`,
-  `  <sitemap><loc>${SITEMAP_BASE}/sitemap-blogs.xml</loc><lastmod>${today}</lastmod></sitemap>`,
-  `  <sitemap><loc>${SITEMAP_BASE}/sitemap-keywords.xml</loc><lastmod>${today}</lastmod></sitemap>`,
-  '</sitemapindex>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  `  <url><loc>${SITEMAP_BASE}/sitemap-core.xml</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`,
+  `  <url><loc>${SITEMAP_BASE}/sitemap-blogs.xml</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`,
+  `  <url><loc>${SITEMAP_BASE}/sitemap-keywords.xml</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`,
+  '</urlset>',
 ].join('\n');
 
 const _splitFiles = [
@@ -4199,7 +4199,6 @@ const ROBOTS_DISALLOW = [
   '/profile',
   '/settings',
   '/verify-email',
-
 ];
 
 const publicRoutes = routes

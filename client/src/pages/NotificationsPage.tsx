@@ -446,11 +446,11 @@ export default function NotificationsPage() {
                     diff_reason: '',
                     citation_probability_delta_estimate: 0,
                   };
-                  const explainer =
-                    FORENSIC_ALERT_EXPLANATIONS[alert.trigger_type] || {
-                      purpose: 'This alert marks a visibility change that may reduce citation probability.',
-                      nextAction: 'Review details and route to Score Fix if impact is meaningful.',
-                    };
+                  const explainer = FORENSIC_ALERT_EXPLANATIONS[alert.trigger_type] || {
+                    purpose:
+                      'This alert marks a visibility change that may reduce citation probability.',
+                    nextAction: 'Review details and route to Score Fix if impact is meaningful.',
+                  };
 
                   return (
                     <div

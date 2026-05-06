@@ -17,13 +17,14 @@ import { STREAM_TOPICS, processFullStreamingTick, produceQueryEvent } from '../s
 
 const router = Router();
 router.use(authRequired);
+type StreamTopic = (typeof STREAM_TOPICS)[keyof typeof STREAM_TOPICS];
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const streamProduceSchema = z.object({
   key: z.string().min(1).max(180).optional(),
   partitionKey: z.string().min(1).max(180).optional(),
-  value: z.record(z.unknown()),
-  headers: z.record(z.unknown()).optional(),
+  value: z.record(z.string(), z.unknown()),
+  headers: z.record(z.string(), z.unknown()).optional(),
 });
 
 const extractionIngestSchema = z.object({
@@ -42,7 +43,7 @@ const queryEventProduceSchema = z.object({
   competitorDomains: z.array(z.string().min(1)).optional(),
 });
 
-const PRODUCE_TOPIC_ALLOWLIST = new Set(Object.values(STREAM_TOPICS));
+const PRODUCE_TOPIC_ALLOWLIST = new Set<StreamTopic>(Object.values(STREAM_TOPICS));
 
 function getTenantScope(req: Request): string {
   return String((req as any).user?.tenantId || (req as any).user?.id || '').trim();
@@ -165,10 +166,11 @@ router.post('/ingest/extraction', async (req: Request, res: Response) => {
 
 router.post('/stream/topics/:topic/produce', async (req: Request, res: Response) => {
   try {
-    const topic = String(req.params.topic || '').trim();
-    if (!PRODUCE_TOPIC_ALLOWLIST.has(topic)) {
+    const topicParam = String(req.params.topic || '').trim();
+    if (!PRODUCE_TOPIC_ALLOWLIST.has(topicParam as StreamTopic)) {
       return res.status(403).json({ error: 'Topic not allowed for produce' });
     }
+    const topic = topicParam as StreamTopic;
 
     const tenantScope = getTenantScope(req);
     const actorId = getActorId(req);
@@ -260,7 +262,11 @@ router.post('/stream/pipeline/tick', async (req: Request, res: Response) => {
 
 router.get('/stream/topics/:topic/consume', async (req: Request, res: Response) => {
   try {
-    const topic = String(req.params.topic || '').trim();
+    const topicParam = String(req.params.topic || '').trim();
+    if (!PRODUCE_TOPIC_ALLOWLIST.has(topicParam as StreamTopic)) {
+      return res.status(403).json({ error: 'Topic not allowed for consume' });
+    }
+    const topic = topicParam as StreamTopic;
     const tenantScope = getTenantScope(req);
     if (!tenantScope) {
       return res.status(401).json({ error: 'Missing tenant context' });

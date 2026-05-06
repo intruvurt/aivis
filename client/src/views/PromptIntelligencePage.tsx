@@ -505,8 +505,12 @@ export default function PromptIntelligencePage() {
           </p>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-              <p className="text-[10px] uppercase tracking-[0.18em] text-white/45">Prompt coverage</p>
-              <p className="mt-1 text-lg font-semibold text-white">{coverageSummary.appearing}/{coverageSummary.total}</p>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-white/45">
+                Prompt coverage
+              </p>
+              <p className="mt-1 text-lg font-semibold text-white">
+                {coverageSummary.appearing}/{coverageSummary.total}
+              </p>
             </div>
             <div className="rounded-xl border border-white/10 bg-white/5 p-3">
               <p className="text-[10px] uppercase tracking-[0.18em] text-white/45">Missing</p>
@@ -975,7 +979,9 @@ export default function PromptIntelligencePage() {
                     <p className="text-xs uppercase tracking-wider text-white/60">Quick Summary</p>
                     <div className="mt-2 space-y-1">
                       {answerPack.quick_summary.bullets.map((bullet, idx) => (
-                        <p key={`summary-${idx}`} className="text-sm text-white/85">• {bullet}</p>
+                        <p key={`summary-${idx}`} className="text-sm text-white/85">
+                          • {bullet}
+                        </p>
                       ))}
                     </div>
                   </div>
@@ -1049,7 +1055,9 @@ export default function PromptIntelligencePage() {
                   </div>
 
                   <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
-                    <p className="text-xs uppercase tracking-wider text-white/60">Structured Table</p>
+                    <p className="text-xs uppercase tracking-wider text-white/60">
+                      Structured Table
+                    </p>
                     <pre className="mt-3 text-xs ui-accent-text-soft bg-black/30 border border-white/10 rounded-lg p-3 overflow-x-auto">
                       {JSON.stringify(answerPack.table, null, 2)}
                     </pre>

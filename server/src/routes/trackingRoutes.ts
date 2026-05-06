@@ -5,6 +5,7 @@ import { getPool } from '../services/postgresql.js';
 import {
     TRACKING_MAX_QUERIES,
     createTrackingProjectForUser,
+    buildTrackingQueryPlan,
     assertProjectTenantAccess,
     createRunForProject,
     getRunForUser,
@@ -16,6 +17,30 @@ import { enqueueTrackingRun } from '../infra/queues/trackingQueue.js';
 
 const router = Router();
 router.use(authRequired);
+
+/**
+ * POST /api/tracking/query-plan
+ * Build deterministic tracking query plan with pattern labels and search identifiers.
+ */
+router.post('/query-plan', injectTenantContext, async (req: Request, res: Response) => {
+    const { domain, seedQueries, competitorDomains, maxQueries } = req.body || {};
+
+    if (!domain || typeof domain !== 'string') {
+        return res.status(400).json({ error: 'domain is required' });
+    }
+
+    try {
+        const queryPlan = buildTrackingQueryPlan({
+            domain: domain.trim(),
+            seedQueries: Array.isArray(seedQueries) ? seedQueries : [],
+            competitorDomains: Array.isArray(competitorDomains) ? competitorDomains : [],
+            maxQueries: Number.isFinite(Number(maxQueries)) ? Number(maxQueries) : TRACKING_MAX_QUERIES,
+        });
+        return res.json(queryPlan);
+    } catch (err: any) {
+        return res.status(400).json({ error: err?.message || 'Failed to build query plan' });
+    }
+});
 
 /** Validate tenantId looks like a safe UUID before injecting into set_config. */
 function assertSafeTenantId(id: string): string {
@@ -48,12 +73,16 @@ async function injectTenantContext(req: Request, res: Response, next: NextFuncti
 router.post('/projects', injectTenantContext, async (req: Request, res: Response) => {
     const { domain, queries, competitorDomains } = req.body;
 
-    if (!domain || !Array.isArray(queries) || queries.length === 0) {
+    if (!domain) {
         return res.status(400).json({ error: 'Invalid project configuration' });
     }
 
+    const normalizedQueries = Array.isArray(queries)
+        ? queries.map((q) => String(q || '').trim()).filter(Boolean)
+        : [];
+
     // 50-Query Limit Enforcement 
-    if (queries.length > TRACKING_MAX_QUERIES) {
+    if (normalizedQueries.length > TRACKING_MAX_QUERIES) {
         return res.status(400).json({
             error: `Project exceeds 50-query limit for standard tracking.`,
             limit: TRACKING_MAX_QUERIES
@@ -62,7 +91,7 @@ router.post('/projects', injectTenantContext, async (req: Request, res: Response
 
     const project = await createTrackingProjectForUser((req as any).user.id, {
         domain: domain.trim(),
-        queries: queries.map(q => q.trim()).filter(Boolean),
+        queries: normalizedQueries,
         competitorDomains: competitorDomains || [],
     });
 

@@ -62,9 +62,11 @@ function GraphPlaceholder({ seq }: { seq: number }) {
 function CognitionTopBar({
   actions,
   label = 'Cognition Replay',
+  targetUrl,
 }: {
   actions?: React.ReactNode;
   label?: string;
+  targetUrl?: string;
 }) {
   const scanId = useReplayStore((s) => s.scanId);
   const commits = useReplayStore((s) => s.commits);
@@ -91,6 +93,12 @@ function CognitionTopBar({
   return (
     <>
       <span className="cr-topbar-label">{label}</span>
+
+      {targetUrl && (
+        <span className="cr-topbar-scanid" title={targetUrl}>
+          page <span className="cr-topbar-scanid-val">{targetUrl}</span>
+        </span>
+      )}
 
       {scanId && (
         <span className="cr-topbar-scanid" title={scanId}>
@@ -139,6 +147,8 @@ interface CognitionReplayProps {
   topBarActions?: React.ReactNode;
   /** Optional top bar label override */
   topBarLabel?: string;
+  /** URL currently being scanned/replayed */
+  targetUrl?: string;
 }
 
 export default function CognitionReplay({
@@ -150,6 +160,7 @@ export default function CognitionReplay({
   stagePanel,
   topBarActions,
   topBarLabel,
+  targetUrl,
 }: CognitionReplayProps) {
   const cursor = useReplayStore((s) => s.cursor);
 
@@ -161,7 +172,7 @@ export default function CognitionReplay({
   return (
     <MainGrid
       className={className}
-      topBar={<CognitionTopBar actions={topBarActions} label={topBarLabel} />}
+      topBar={<CognitionTopBar actions={topBarActions} label={topBarLabel} targetUrl={targetUrl} />}
       left={<CommitGraph />}
       center={center}
       right={<CommitInspector />}

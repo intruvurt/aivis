@@ -177,7 +177,9 @@ function SectionCard({
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           {eyebrow && (
-            <p className="mb-1 text-[10px] uppercase tracking-[0.28em] text-[#ffe5c1]/35">{eyebrow}</p>
+            <p className="mb-1 text-[10px] uppercase tracking-[0.28em] text-[#ffe5c1]/35">
+              {eyebrow}
+            </p>
           )}
           <h2 className="text-sm font-semibold text-[#fff3df]">{title}</h2>
         </div>
@@ -271,19 +273,19 @@ export default function ALOEDashboardPage() {
         ]);
 
         if (notificationsRes.status === 'fulfilled' && notificationsRes.value.ok && !cancelled) {
-          const payload = await notificationsRes.value.json().catch(() => ({} as any));
+          const payload = await notificationsRes.value.json().catch(() => ({}) as any);
           setLiveNotifications(
             Array.isArray(payload?.data?.notifications) ? payload.data.notifications : []
           );
         }
 
         if (alertsRes.status === 'fulfilled' && alertsRes.value.ok && !cancelled) {
-          const payload = await alertsRes.value.json().catch(() => ({} as any));
+          const payload = await alertsRes.value.json().catch(() => ({}) as any);
           setLiveForensicAlerts(Array.isArray(payload?.data?.alerts) ? payload.data.alerts : []);
         }
 
         if (pagesRes.status === 'fulfilled' && pagesRes.value.ok && !cancelled) {
-          const payload = await pagesRes.value.json().catch(() => ({} as any));
+          const payload = await pagesRes.value.json().catch(() => ({}) as any);
           setPageSummaries(Array.isArray(payload?.pages) ? payload.pages : []);
         }
 
@@ -297,21 +299,27 @@ export default function ALOEDashboardPage() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ url: normalizedUrl }),
           }),
-          apiFetch(`/api/citations/prompt-ledger?url=${encodeURIComponent(normalizedUrl)}&limit=120`),
+          apiFetch(
+            `/api/citations/prompt-ledger?url=${encodeURIComponent(normalizedUrl)}&limit=120`
+          ),
         ]);
 
         if (queriesRes.status !== 'fulfilled' || !queriesRes.value.ok || cancelled) return;
 
-        const queryPayload = await queriesRes.value.json().catch(() => ({} as any));
-        const mapping = Array.isArray(queryPayload?.prompt_mapping) ? queryPayload.prompt_mapping : [];
+        const queryPayload = await queriesRes.value.json().catch(() => ({}) as any);
+        const mapping = Array.isArray(queryPayload?.prompt_mapping)
+          ? queryPayload.prompt_mapping
+          : [];
         const queries = Array.isArray(queryPayload?.queries) ? queryPayload.queries : [];
 
         const ledgerState = new Map<string, boolean>();
         if (ledgerRes.status === 'fulfilled' && ledgerRes.value.ok) {
-          const ledgerPayload = await ledgerRes.value.json().catch(() => ({} as any));
+          const ledgerPayload = await ledgerRes.value.json().catch(() => ({}) as any);
           const prompts = Array.isArray(ledgerPayload?.prompts) ? ledgerPayload.prompts : [];
           for (const entry of prompts) {
-            const key = String(entry?.query || '').trim().toLowerCase();
+            const key = String(entry?.query || '')
+              .trim()
+              .toLowerCase();
             if (!key) continue;
             const mentioned = Boolean(entry?.mentioned);
             const prior = ledgerState.get(key);
@@ -323,14 +331,17 @@ export default function ALOEDashboardPage() {
         const rows: PromptRow[] = mapping.slice(0, 3).map((row: any, idx: number) => {
           const prompt = String(row?.prompt || '').trim();
           const state = ledgerState.get(prompt.toLowerCase());
-          const status: PromptRow['status'] = state === true ? 'top' : state === false ? 'missing' : 'partial';
+          const status: PromptRow['status'] =
+            state === true ? 'top' : state === false ? 'missing' : 'partial';
           return {
             id: `live-${idx}`,
             prompt: prompt || String(queries[idx]?.query || queries[idx] || `Prompt ${idx + 1}`),
             status,
             position: status === 'top' ? '#1' : status === 'partial' ? '#3' : '—',
             competitors: 0,
-            action: String(row?.reason || row?.recommended_block || 'Generate answer block and schema alignment'),
+            action: String(
+              row?.reason || row?.recommended_block || 'Generate answer block and schema alignment'
+            ),
           };
         });
 
@@ -447,7 +458,8 @@ export default function ALOEDashboardPage() {
               ? 'warning'
               : 'positive';
         const triggerLabel = String(alert.trigger_type || 'ALERT').replace(/_/g, ' ');
-        const detail = alert.payload?.diff_reason || `Module: ${alert.payload?.module || 'core pipeline'}`;
+        const detail =
+          alert.payload?.diff_reason || `Module: ${alert.payload?.module || 'core pipeline'}`;
         return {
           id: alert.alert_id,
           title: triggerLabel,
@@ -600,11 +612,7 @@ export default function ALOEDashboardPage() {
               value="Autonomous-ready"
               tone={hero.fixes_applied > 0 ? 'active' : 'pending'}
             />
-            <ControlPill
-              label="Weekly re-test"
-              value="Active"
-              tone="active"
-            />
+            <ControlPill label="Weekly re-test" value="Active" tone="active" />
             <ControlPill
               label="Edge deployment"
               value={hero.citation_rate >= 15 ? 'Connected' : 'Needs approval'}
@@ -666,7 +674,9 @@ export default function ALOEDashboardPage() {
           <SectionCard
             title="Visibility Trend"
             eyebrow="Centerpiece"
-            action={<span className="text-xs text-[#ffe5c1]/38">AI rankings graph replacement</span>}
+            action={
+              <span className="text-xs text-[#ffe5c1]/38">AI rankings graph replacement</span>
+            }
           >
             <ResponsiveContainer width="100%" height={196}>
               <LineChart data={displayTrend} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
@@ -693,21 +703,37 @@ export default function ALOEDashboardPage() {
                   labelStyle={{ color: '#ffe5c1' }}
                   itemStyle={{ color: '#f4b860' }}
                 />
-                <Line type="monotone" dataKey="score" stroke="#f4b860" strokeWidth={2.6} dot={false} />
+                <Line
+                  type="monotone"
+                  dataKey="score"
+                  stroke="#f4b860"
+                  strokeWidth={2.6}
+                  dot={false}
+                />
               </LineChart>
             </ResponsiveContainer>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-3">
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">Current state</p>
-                <p className="mt-1 text-lg font-semibold text-[#fff3df]">{hero.visibility_score}/100</p>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">
+                  Current state
+                </p>
+                <p className="mt-1 text-lg font-semibold text-[#fff3df]">
+                  {hero.visibility_score}/100
+                </p>
               </div>
               <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-3">
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">Citation share</p>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">
+                  Citation share
+                </p>
                 <p className="mt-1 text-lg font-semibold text-emerald-300">{hero.citation_rate}%</p>
               </div>
               <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-3">
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">Fix velocity</p>
-                <p className="mt-1 text-lg font-semibold text-cyan-300">{hero.fixes_applied} applied</p>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">
+                  Fix velocity
+                </p>
+                <p className="mt-1 text-lg font-semibold text-cyan-300">
+                  {hero.fixes_applied} applied
+                </p>
               </div>
             </div>
           </SectionCard>
@@ -757,13 +783,15 @@ export default function ALOEDashboardPage() {
                           <div className="mt-2 text-xs text-[#ffe5c1]/52">
                             {op.competitor_present ? (
                               <p>
-                                Competitor cited: <span className="text-cyan-300">{op.competitor_present}</span>
+                                Competitor cited:{' '}
+                                <span className="text-cyan-300">{op.competitor_present}</span>
                               </p>
                             ) : (
                               <p>Competitors: open field</p>
                             )}
                             <p className="mt-1">
-                              Fix available: <span className="text-[#ffe5c1]/78">{op.fix_strategy}</span>
+                              Fix available:{' '}
+                              <span className="text-[#ffe5c1]/78">{op.fix_strategy}</span>
                             </p>
                           </div>
                         </div>
@@ -830,7 +858,8 @@ export default function ALOEDashboardPage() {
                 ))}
               </div>
               <p className="mt-3 text-xs leading-5 text-[#ffe5c1]/50">
-                Click through to inspect full AI responses, highlight where you appear, and review the suggested AnswerPack.
+                Click through to inspect full AI responses, highlight where you appear, and review
+                the suggested AnswerPack.
               </p>
             </SectionCard>
 
@@ -848,17 +877,31 @@ export default function ALOEDashboardPage() {
             >
               <div className="grid gap-3 sm:grid-cols-2">
                 {gapBreakdown.map((item) => (
-                  <div key={item.key} className="rounded-2xl border border-white/8 bg-white/[0.03] p-3">
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">{item.label}</p>
+                  <div
+                    key={item.key}
+                    className="rounded-2xl border border-white/8 bg-white/[0.03] p-3"
+                  >
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">
+                      {item.label}
+                    </p>
                     <p className="mt-2 text-2xl font-semibold text-[#fff3df]">{item.count}</p>
-                    <p className="mt-1 text-xs text-[#ffe5c1]/48">pages or prompts need remediation</p>
+                    <p className="mt-1 text-xs text-[#ffe5c1]/48">
+                      pages or prompts need remediation
+                    </p>
                   </div>
                 ))}
               </div>
               <div className="mt-4 rounded-2xl border border-amber-400/16 bg-amber-400/7 p-3">
-                <p className="text-[10px] uppercase tracking-[0.22em] text-amber-300/80">Example insight</p>
-                <p className="mt-2 text-sm text-[#fff3df]">Your page does not provide a direct answer in the first 100 words.</p>
-                <p className="mt-1 text-xs text-[#ffe5c1]/52">Impact: low extraction probability. Fix: insert a definition block plus summary bullets.</p>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-amber-300/80">
+                  Example insight
+                </p>
+                <p className="mt-2 text-sm text-[#fff3df]">
+                  Your page does not provide a direct answer in the first 100 words.
+                </p>
+                <p className="mt-1 text-xs text-[#ffe5c1]/52">
+                  Impact: low extraction probability. Fix: insert a definition block plus summary
+                  bullets.
+                </p>
               </div>
             </SectionCard>
           </div>
@@ -884,7 +927,11 @@ export default function ALOEDashboardPage() {
             </Link>
           </SectionCard>
 
-          <SectionCard title="Page-Level View" eyebrow="Extractability" action={<Eye className="h-4 w-4 text-[#f4b860]" />}>
+          <SectionCard
+            title="Page-Level View"
+            eyebrow="Extractability"
+            action={<Eye className="h-4 w-4 text-[#f4b860]" />}
+          >
             <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
               <p className="text-3xl font-semibold text-[#fff3df]">{pageAverage}/100</p>
               <p className="mt-1 text-xs text-[#ffe5c1]/48">AI Extractability Score</p>
@@ -910,7 +957,11 @@ export default function ALOEDashboardPage() {
             </Link>
           </SectionCard>
 
-          <SectionCard title="Edge Injection" eyebrow="Power users" action={<Layers className="h-4 w-4 text-[#f4b860]" />}>
+          <SectionCard
+            title="Edge Injection"
+            eyebrow="Power users"
+            action={<Layers className="h-4 w-4 text-[#f4b860]" />}
+          >
             <div className="space-y-3 rounded-2xl border border-white/8 bg-white/[0.03] p-4 text-xs text-[#ffe5c1]/58">
               <p>Injected: Answer Block + FAQ</p>
               <p>Bots targeted: GPTBot, ClaudeBot, PerplexityBot</p>
@@ -924,7 +975,11 @@ export default function ALOEDashboardPage() {
             </Link>
           </SectionCard>
 
-          <SectionCard title="Alerts" eyebrow="What changed" action={<Bell className="h-4 w-4 text-[#f4b860]" />}>
+          <SectionCard
+            title="Alerts"
+            eyebrow="What changed"
+            action={<Bell className="h-4 w-4 text-[#f4b860]" />}
+          >
             <div className="space-y-3">
               {alerts.map((alert) => {
                 const toneClass =
@@ -939,7 +994,9 @@ export default function ALOEDashboardPage() {
                     to={alert.href}
                     className={`block rounded-2xl border p-3 transition-colors hover:border-[#f4b860]/28 ${toneClass}`}
                   >
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em]">{alert.title}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em]">
+                      {alert.title}
+                    </p>
                     <p className="mt-1 text-xs leading-5 opacity-80">{alert.detail}</p>
                   </Link>
                 );
@@ -947,7 +1004,11 @@ export default function ALOEDashboardPage() {
             </div>
           </SectionCard>
 
-          <SectionCard title="Seed Prompt Library" eyebrow="Research input" action={<Target className="h-4 w-4 text-[#f4b860]" />}>
+          <SectionCard
+            title="Seed Prompt Library"
+            eyebrow="Research input"
+            action={<Target className="h-4 w-4 text-[#f4b860]" />}
+          >
             <div className="space-y-2">
               {ALOE_SEED_PROMPTS.slice(0, 5).map((seed) => (
                 <div

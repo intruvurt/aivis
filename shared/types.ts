@@ -1846,6 +1846,10 @@ export interface QueryEvidence {
   citations_owned?: number;
   /** Total number of inspected citations considered for ownership share */
   citations_total?: number;
+  /** Canonical search identifier used for this evidence row (e.g. ddg_web, bing_web) */
+  search_identifier?: string;
+  /** Top competing domains surfaced for this query */
+  competitor_sources?: string[];
   /** Whether the mention occurred in direct proximity to category intent */
   contextual_hit?: boolean;
   /** Rule-based polarity signal for the matched snippet */

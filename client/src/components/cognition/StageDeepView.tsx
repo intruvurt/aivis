@@ -123,6 +123,48 @@ function formatTimelineLabel(entry: TimelineEvent): string {
   return entry.event.type.toLowerCase().replace(/_/g, ' ');
 }
 
+function collectEvidenceSnippets(result: AnalysisResponse): string[] {
+  const snippets = new Set<string>();
+
+  for (const highlight of result.content_highlights ?? []) {
+    const found = String(highlight.found || '').trim();
+    if (found.length >= 12) snippets.add(found);
+  }
+
+  for (const item of result.answer_presence?.evidence ?? []) {
+    const snippet = String(item.snippet || '').trim();
+    if (snippet.length >= 12) snippets.add(snippet);
+  }
+
+  const clarityExcerpt = String(result.domain_intelligence?.entity_clarity_excerpt || '').trim();
+  if (clarityExcerpt.length >= 12) snippets.add(clarityExcerpt);
+
+  return [...snippets].slice(0, 4);
+}
+
+function collectCompetitorSignals(result: AnalysisResponse): string[] {
+  const sources = new Set<string>();
+
+  for (const domain of result.domain_intelligence?.citation_domains ?? []) {
+    const normalized = String(domain || '').trim();
+    if (normalized) sources.add(normalized);
+  }
+
+  for (const gap of result.answer_presence?.gaps ?? []) {
+    for (const source of gap.dominant_sources ?? []) {
+      const normalized = String(source || '').trim();
+      if (normalized) sources.add(normalized);
+    }
+  }
+
+  for (const reason of result.competitor_hint?.match_reasons ?? []) {
+    const normalized = String(reason || '').trim();
+    if (normalized) sources.add(normalized);
+  }
+
+  return [...sources].slice(0, 8);
+}
+
 // ── Per-stage sub-panels ──────────────────────────────────────────────────────
 
 function ResolvePanel({ result }: { result: AnalysisResponse | null }) {
@@ -191,6 +233,8 @@ function ExtractPanel({ result }: { result: AnalysisResponse | null }) {
   const keywords = (result.topical_keywords ?? []).slice(0, 5);
   const ca = result.content_analysis as Record<string, unknown> | undefined;
   const wordCount = (ca?.word_count ?? ca?.wordCount) as number | undefined;
+  const snippets = collectEvidenceSnippets(result);
+  const competitors = collectCompetitorSignals(result);
   return (
     <>
       <SectionLabel>extraction</SectionLabel>
@@ -202,6 +246,24 @@ function ExtractPanel({ result }: { result: AnalysisResponse | null }) {
       <Row k="keywords" v={keywords.length > 0 ? keywords.join(', ') : 'none'} />
       {wordCount != null && (
         <Row k="word count" v={wordCount} status={wordCount >= 300 ? 'pass' : 'warn'} />
+      )}
+      <Row
+        k="competitor signals"
+        v={competitors.length > 0 ? competitors.slice(0, 4).join(', ') : 'none surfaced yet'}
+        status={competitors.length > 0 ? 'warn' : undefined}
+      />
+      {snippets.length > 0 && (
+        <>
+          <SectionLabel>evidence snippets</SectionLabel>
+          <div className="fl-deepview__timeline-list">
+            {snippets.map((snippet, index) => (
+              <div key={`snippet-${index}`} className="fl-deepview__timeline-row">
+                <span className="fl-deepview__timeline-seq">#{index + 1}</span>
+                <span className="fl-deepview__timeline-label">{snippet.slice(0, 180)}</span>
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </>
   );
@@ -500,6 +562,46 @@ function ScorePanel({ result }: { result: AnalysisResponse | null }) {
   );
 }
 
+function CompetitorPanel({ result }: { result: AnalysisResponse | null }) {
+  if (!result) return <Row k="status" v="building competitor graph…" />;
+
+  const competitorSignals = collectCompetitorSignals(result);
+  const comparativeGaps = (result.answer_presence?.gaps ?? []).filter(
+    (gap) => gap.type === 'citation'
+  );
+  const comparativeEvidence = (result.answer_presence?.evidence ?? []).filter(
+    (item) => item.intent === 'comparative'
+  );
+  const surfacedQueries = comparativeEvidence.slice(0, 3).map((item) => item.query);
+
+  return (
+    <>
+      <SectionLabel>competitor intelligence</SectionLabel>
+      <Row
+        k="sources"
+        v={
+          competitorSignals.length > 0
+            ? competitorSignals.slice(0, 5).join(', ')
+            : 'no competitor sources detected'
+        }
+        status={competitorSignals.length > 0 ? 'warn' : undefined}
+      />
+      <Row
+        k="comparative queries"
+        v={surfacedQueries.length > 0 ? surfacedQueries.join(' | ') : 'none tested yet'}
+      />
+      <Row
+        k="citation gaps"
+        v={comparativeGaps.length}
+        status={comparativeGaps.length > 0 ? 'warn' : 'pass'}
+      />
+      {comparativeGaps.slice(0, 3).map((gap, index) => (
+        <Row key={`comp-gap-${index}`} k={`gap ${index + 1}`} v={gap.description} status="warn" />
+      ))}
+    </>
+  );
+}
+
 function StrategicReplayPanel({
   result,
   replayCursorSeq,
@@ -631,6 +733,7 @@ function StrategicReplayPanel({
 export interface StageDeepViewProps {
   stage: ScanStage;
   result: AnalysisResponse | null;
+  targetUrl?: string;
   /** Conflicts from graph engine (CognitionReplay projected state) */
   graphConflicts: Array<{ id: string }>;
   timelineScanId?: string | null;
@@ -644,6 +747,7 @@ export interface StageDeepViewProps {
 export default function StageDeepView({
   stage,
   result,
+  targetUrl,
   graphConflicts,
   timelineScanId,
   timelineEvents,
@@ -651,15 +755,32 @@ export default function StageDeepView({
   replayCursorSeq,
   replayMaxSeq,
 }: StageDeepViewProps) {
+  const scannedPage = result?.url || targetUrl || null;
   return (
     <div className="fl-deepview" aria-label={`Stage details: ${stage}`}>
+      {scannedPage && (
+        <>
+          <SectionLabel>scan target</SectionLabel>
+          <Row k="page" v={scannedPage} />
+        </>
+      )}
       {stage === 'resolve' && <ResolvePanel result={result} />}
       {stage === 'fetch' && <FetchPanel result={result} />}
       {stage === 'extract' && <ExtractPanel result={result} />}
       {stage === 'schema' && <SchemaPanel result={result} />}
       {stage === 'trust' && <TrustPanel result={result} />}
+      {stage === 'competitor' && <CompetitorPanel result={result} />}
       {stage === 'conflict' && <ConflictPanel result={result} graphConflicts={graphConflicts} />}
       {stage === 'score' && <ScorePanel result={result} />}
+      {stage !== 'competitor' && result && (
+        <>
+          <SectionLabel>competitor snapshot</SectionLabel>
+          <Row
+            k="active sources"
+            v={collectCompetitorSignals(result).slice(0, 4).join(', ') || 'none'}
+          />
+        </>
+      )}
       <TimelinePanel
         timelineEvents={timelineEvents}
         timelineScanId={timelineScanId}

@@ -132,6 +132,14 @@ type TimelineResponse = {
   events: TimelineEvent[];
 };
 
+function findLatestTimelineStage(events: TimelineEvent[]): PipelineScanStage | null {
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const entry = events[index];
+    if (entry?.event?.type === 'PIPELINE_STAGE') return entry.event.stage;
+  }
+  return null;
+}
+
 function isTimelineEventLike(value: unknown): value is TimelineEvent {
   if (!value || typeof value !== 'object') return false;
   const candidate = value as Partial<TimelineEvent> & { event?: { type?: unknown } };
@@ -314,22 +322,23 @@ function mapTimelineStageToProgress(stage: PipelineScanStage): { step: string; p
     case 'chunking':
       return { step: 'extract', percent: 26 };
     case 'chunked':
-      return { step: 'extract', percent: 48 };
-    case 'embedding':
-      return { step: 'ai1', percent: 56 };
+      return { step: 'extract', percent: 34 };
     case 'entity_resolving':
-      return { step: 'schema', percent: 18 };
+      return { step: 'schema', percent: 42 };
     case 'entity_resolved':
-      return { step: 'schema', percent: 40 };
-    case 'claim_writing':
-      return { step: 'ai2', percent: 64 };
+      return { step: 'schema', percent: 50 };
     case 'edge_building':
+      return { step: 'technical', percent: 58 };
     case 'edge_generation':
-      return { step: 'technical', percent: 70 };
+      return { step: 'security', percent: 66 };
+    case 'embedding':
+      return { step: 'ai1', percent: 74 };
+    case 'claim_writing':
+      return { step: 'ai2', percent: 82 };
     case 'scoring':
-      return { step: 'technical', percent: 78 };
+      return { step: 'compile', percent: 90 };
     case 'ingestion_complete':
-      return { step: 'finalize', percent: 92 };
+      return { step: 'finalize', percent: 96 };
     case 'complete':
       return { step: 'complete', percent: 100 };
     case 'ingestion_failed':
@@ -561,24 +570,18 @@ const AnalyzePage: React.FC = () => {
 
   useEffect(() => {
     if (!loading) return;
+    if (timelineEvents.length > 0) return;
     const FALLBACK_SCHEDULE = [
       { step: 'dns', pct: 5 },
       { step: 'crawl', pct: 15 },
       { step: 'extract', pct: 25 },
       { step: 'schema', pct: 35 },
-      { step: 'technical', pct: 38 },
-      { step: 'security', pct: 42 },
-      { step: 'ai1', pct: 50 },
-      { step: 'ai2', pct: 60 },
-      { step: 'ai3', pct: 75 },
-      { step: 'compile', pct: 90 },
-      { step: 'finalize', pct: 92 },
     ];
     let idx = 0;
     const tick = window.setInterval(() => {
       if (sseAliveRef.current) return;
       setProgress((prev) => {
-        if (prev.percent >= 92 || prev.step === 'complete') return prev;
+        if (prev.percent >= 40 || prev.step === 'complete') return prev;
         const target = FALLBACK_SCHEDULE[idx];
         if (!target) return prev;
         idx = Math.min(idx + 1, FALLBACK_SCHEDULE.length - 1);
@@ -586,7 +589,7 @@ const AnalyzePage: React.FC = () => {
       });
     }, 3000);
     return () => window.clearInterval(tick);
-  }, [loading]);
+  }, [loading, timelineEvents.length]);
 
   useEffect(() => {
     if (!loading) {
@@ -633,7 +636,9 @@ const AnalyzePage: React.FC = () => {
   function applyTimelineEvents(events: TimelineEvent[], scanId?: string | null) {
     if (!Array.isArray(events) || events.length === 0) return;
 
-    const validEvents = events.filter((event): event is TimelineEvent => isTimelineEventLike(event));
+    const validEvents = events.filter((event): event is TimelineEvent =>
+      isTimelineEventLike(event)
+    );
     if (validEvents.length === 0) return;
 
     setTimelineEvents((prev) => {
@@ -667,7 +672,7 @@ const AnalyzePage: React.FC = () => {
       sseAliveRef.current = true;
       setProgress((prev) => ({
         requestId: prev.requestId || scanId || null,
-        step: mapped.percent >= prev.percent || prev.step === 'starting' ? mapped.step : prev.step,
+        step: mapped.step,
         percent: Math.max(prev.percent, mapped.percent),
       }));
     }
@@ -1059,11 +1064,26 @@ const AnalyzePage: React.FC = () => {
   };
 
   const canAnalyze = !!url.trim() && !validationError && !loading;
-  const stageMicrocopy = useMemo(() => getStageMicrocopy(progress.step), [progress.step]);
+  const latestTimelineStage = useMemo(
+    () => findLatestTimelineStage(timelineEvents),
+    [timelineEvents]
+  );
+  const timelineDerivedProgress = useMemo(
+    () => (latestTimelineStage ? mapTimelineStageToProgress(latestTimelineStage) : null),
+    [latestTimelineStage]
+  );
+  const effectiveReplayStep = useMemo(() => {
+    if (loading && timelineDerivedProgress) return timelineDerivedProgress.step;
+    return progress.step;
+  }, [loading, progress.step, timelineDerivedProgress]);
+  const stageMicrocopy = useMemo(
+    () => getStageMicrocopy(effectiveReplayStep),
+    [effectiveReplayStep]
+  );
 
   const pipelineStatuses = useMemo(() => {
     if (!loading) return null;
-    const activeStep = PIPELINE_KEYS.find((key) => key === progress.step);
+    const activeStep = PIPELINE_KEYS.find((key) => key === effectiveReplayStep);
     const activeIndex = activeStep ? PIPELINE_KEYS.indexOf(activeStep) : -1;
     return PIPELINE_STEPS.map((s, i) => ({
       ...s,
@@ -1076,7 +1096,7 @@ const AnalyzePage: React.FC = () => {
               ? ('active' as const)
               : ('pending' as const),
     }));
-  }, [loading, progress.step]);
+  }, [loading, effectiveReplayStep]);
 
   const normalizedPreview = useMemo(() => {
     if (!url.trim() || validationError) return null;
@@ -1188,7 +1208,7 @@ const AnalyzePage: React.FC = () => {
     return (
       <AnalyzeCognitionView
         loading={loading}
-        step={progress.step}
+        step={effectiveReplayStep}
         progressPercent={animatedProgressPercent}
         result={result}
         error={error}
@@ -1197,6 +1217,7 @@ const AnalyzePage: React.FC = () => {
           handleSubmit(input);
         }}
         onReset={handleResetToIdle}
+        activeUrl={url}
         timelineScanId={result?.timeline_scan_id || progress.requestId}
         timelineEvents={timelineEvents}
       />
@@ -1209,7 +1230,9 @@ const AnalyzePage: React.FC = () => {
       <>
         {onboardingStep === 'analyze' && (
           <div className="fixed bottom-6 right-6 z-50 max-w-sm rounded-2xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 p-4 shadow-2xl">
-            <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">Guided onboarding · step 1 of 3</p>
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">
+              Guided onboarding · step 1 of 3
+            </p>
             <p className="mt-2 text-sm font-semibold text-[#fff3df]">Analyze your first URL</p>
             <p className="mt-1 text-xs leading-5 text-[#ffe5c1]/65">
               Start here. Run an audit to generate your evidence trail. The next step will show you
@@ -1229,7 +1252,7 @@ const AnalyzePage: React.FC = () => {
         )}
         <AnalyzeCognitionView
           loading={false}
-          step={progress.step}
+          step={effectiveReplayStep}
           progressPercent={animatedProgressPercent}
           result={null}
           error={error}
@@ -1238,6 +1261,7 @@ const AnalyzePage: React.FC = () => {
             handleSubmit(input);
           }}
           onReset={handleResetToIdle}
+          activeUrl={url}
           timelineScanId={progress.requestId}
           timelineEvents={timelineEvents}
         />

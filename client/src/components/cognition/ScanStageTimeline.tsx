@@ -21,6 +21,7 @@ export const SCAN_STAGES = [
   { key: 'extract', label: 'extract' },
   { key: 'schema', label: 'schema' },
   { key: 'trust', label: 'trust' },
+  { key: 'competitor', label: 'competitor' },
   { key: 'conflict', label: 'conflict' },
   { key: 'score', label: 'score' },
 ] as const;
@@ -37,9 +38,11 @@ export function pipelineStepToStage(step: string): ScanStage {
       return 'fetch';
     case 'extract':
     case 'ai1':
-    case 'ai2':
-    case 'ai3':
       return 'extract';
+    case 'ai2':
+      return 'competitor';
+    case 'ai3':
+      return 'conflict';
     case 'schema':
       return 'schema';
     case 'technical':

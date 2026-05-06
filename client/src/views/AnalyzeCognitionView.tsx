@@ -142,8 +142,9 @@ function mapTimelineStageToStep(stage: string): CanonicalPipelineStep {
     case 'claim_writing':
       return 'ai2';
     case 'edge_building':
-    case 'edge_generation':
       return 'technical';
+    case 'edge_generation':
+      return 'security';
     case 'scoring':
       return 'compile';
     case 'ingestion_complete':
@@ -592,6 +593,7 @@ interface CognitionOverlayProps {
   scanStep: string;
   progressPercent: number;
   result: AnalysisResponse | null;
+  activeUrl?: string;
   onReset: () => void;
   onExitReplay?: () => void;
   timelineScanId?: string | null;
@@ -605,6 +607,7 @@ function CognitionOverlay({
   scanStep,
   progressPercent,
   result,
+  activeUrl,
   onReset,
   onExitReplay,
   timelineScanId,
@@ -1607,6 +1610,7 @@ function CognitionOverlay({
           CommitInspector, TimelineControls already wired to replayStore.
           We inject our EntityGraph as the center slot. */}
       <CognitionReplay
+        targetUrl={result?.url || activeUrl || ''}
         graphSlot={graphSlot}
         topBarLabel={scanning && !result ? 'Scan Live' : 'Cognition Replay'}
         topBarActions={
@@ -1658,6 +1662,7 @@ function CognitionOverlay({
               <StageDeepView
                 stage={selectedStage}
                 result={result}
+                targetUrl={result?.url || activeUrl || ''}
                 graphConflicts={conflicts}
                 timelineScanId={timelineScanId}
                 timelineEvents={timelineEvents}
@@ -1698,6 +1703,8 @@ export interface AnalyzeCognitionViewProps {
   onReset?: () => void;
   /** Optional replay exit action (e.g. switch back to results tab) */
   onExitReplay?: () => void;
+  /** Current target URL being scanned (used when result URL is not available yet) */
+  activeUrl?: string;
   timelineScanId?: string | null;
   timelineEvents: TimelineEvent[];
 }
@@ -1711,6 +1718,7 @@ export default function AnalyzeCognitionView({
   onSubmit,
   onReset,
   onExitReplay,
+  activeUrl,
   timelineScanId,
   timelineEvents,
 }: AnalyzeCognitionViewProps) {
@@ -1740,6 +1748,7 @@ export default function AnalyzeCognitionView({
           scanStep={step}
           progressPercent={Math.max(0, Math.min(100, Math.round(progressPercent ?? 0)))}
           result={result}
+          activeUrl={activeUrl}
           onReset={handleReset}
           onExitReplay={onExitReplay}
           timelineScanId={timelineScanId}

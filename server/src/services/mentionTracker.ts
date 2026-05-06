@@ -7,6 +7,7 @@ import { textMentionsBrand } from './searchDisambiguation.js';
 
 export interface MentionRow {
   source: string;
+  search_identifier?: string;
   url: string;
   title: string;
   snippet: string;
@@ -49,6 +50,28 @@ const SOURCE_AUTHORITY_WEIGHT: Record<string, number> = {
 };
 
 const DEFAULT_SOURCE_AUTHORITY_WEIGHT = 0.2;
+
+const SOURCE_SEARCH_IDENTIFIER: Record<string, string> = {
+  reddit: 'reddit_api',
+  hackernews: 'hn_api',
+  mastodon: 'mastodon_api',
+  ddg_dork: 'ddg_web',
+  bing_dork: 'bing_web',
+  google_news: 'google_news_rss',
+  github: 'github_search',
+  quora: 'bing_web',
+  producthunt: 'producthunt_web',
+  stackoverflow: 'bing_web',
+  wikipedia: 'wikipedia_api',
+  devto: 'devto_api',
+  medium: 'bing_web',
+  youtube: 'bing_web',
+  lobsters: 'lobsters_web',
+  bluesky: 'bluesky_api',
+  twitter: 'bing_web',
+  lemmy: 'lemmy_api',
+  github_discussions: 'github_search',
+};
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const FETCH_TIMEOUT = 12_000;
@@ -879,6 +902,7 @@ export async function trackBrandMentions(
       if (!row.url || seenUrls.has(row.url)) continue;
       const relevance = isMentionRelevant(row, brand, domain, entityAliases);
       if (!relevance.relevant) continue;
+      row.search_identifier = SOURCE_SEARCH_IDENTIFIER[source] || source;
       row.authority_weight = relevance.authorityWeight;
       row.relevance_score = relevance.score;
       row.relevance_reasons = relevance.reasons;

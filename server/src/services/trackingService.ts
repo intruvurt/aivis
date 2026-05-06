@@ -30,6 +30,28 @@ export type CreateTrackingProjectInput = {
   competitorDomains?: string[];
 };
 
+export type TrackingQueryPattern =
+  | 'entity_definition'
+  | 'entity_explanation'
+  | 'category_ranking'
+  | 'citation_evidence'
+  | 'competitor_comparison'
+  | 'trust_signal';
+
+export type StructuredTrackingQuery = {
+  query: string;
+  pattern: TrackingQueryPattern;
+  rationale: string;
+  search_identifiers: string[];
+  priority: number;
+};
+
+export type TrackingQueryPlan = {
+  domain: string;
+  seed_queries: string[];
+  generated_queries: StructuredTrackingQuery[];
+};
+
 function normalizeDomain(input: string): string {
   const raw = String(input || '').trim().toLowerCase();
   if (!raw) return '';
@@ -64,6 +86,131 @@ function normalizeDomains(domains: string[] = []): string[] {
     if (host) out.add(host);
   }
   return Array.from(out);
+}
+
+function inferEntityLabelFromDomain(domain: string): string {
+  const host = normalizeDomain(domain);
+  const root = host.split('.')[0] || host;
+  return root
+    .split(/[-_]/g)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
+function addPlannedQuery(
+  out: StructuredTrackingQuery[],
+  seen: Set<string>,
+  item: StructuredTrackingQuery,
+): void {
+  const cleaned = String(item.query || '').trim().replace(/\s+/g, ' ');
+  if (!cleaned) return;
+  const key = cleaned.toLowerCase();
+  if (seen.has(key)) return;
+  seen.add(key);
+  out.push({
+    ...item,
+    query: cleaned,
+    search_identifiers: Array.from(new Set(item.search_identifiers.filter(Boolean))),
+  });
+}
+
+export function buildTrackingQueryPlan(params: {
+  domain: string;
+  seedQueries?: string[];
+  competitorDomains?: string[];
+  maxQueries?: number;
+}): TrackingQueryPlan {
+  const domain = normalizeDomain(params.domain);
+  const seedQueries = normalizeQueryList(params.seedQueries || []);
+  const competitors = normalizeDomains(params.competitorDomains || []);
+  const maxQueries = Math.max(1, Math.min(params.maxQueries ?? TRACKING_MAX_QUERIES, TRACKING_MAX_QUERIES));
+
+  if (!domain) {
+    return {
+      domain: '',
+      seed_queries: seedQueries,
+      generated_queries: [],
+    };
+  }
+
+  const entityLabel = inferEntityLabelFromDomain(domain) || domain;
+  const categoryHint = entityLabel.toLowerCase().includes('ai') ? 'ai tools' : 'software';
+
+  const generated: StructuredTrackingQuery[] = [];
+  const seen = new Set<string>();
+
+  for (const q of seedQueries) {
+    addPlannedQuery(generated, seen, {
+      query: q,
+      pattern: 'citation_evidence',
+      rationale: 'Direct seed query from user context; preserve exact intent for traceability.',
+      search_identifiers: ['openrouter-gpt-4o-mini', 'openrouter-perplexity-sonar', 'ddg_web', 'bing_web'],
+      priority: 100,
+    });
+  }
+
+  addPlannedQuery(generated, seen, {
+    query: `what is ${entityLabel}`,
+    pattern: 'entity_definition',
+    rationale: 'Definition query measures baseline entity retrievability and mention inclusion.',
+    search_identifiers: ['openrouter-gpt-4o-mini', 'ddg_web'],
+    priority: 95,
+  });
+
+  addPlannedQuery(generated, seen, {
+    query: `${entityLabel} explained`,
+    pattern: 'entity_explanation',
+    rationale: 'Explanation query tests whether answer engines can describe the entity with context.',
+    search_identifiers: ['openrouter-perplexity-sonar', 'ddg_web'],
+    priority: 92,
+  });
+
+  addPlannedQuery(generated, seen, {
+    query: `best ${categoryHint} like ${entityLabel}`,
+    pattern: 'category_ranking',
+    rationale: 'Ranking/list query reveals competitor displacement in recommendation-style outputs.',
+    search_identifiers: ['openrouter-perplexity-sonar', 'bing_web'],
+    priority: 90,
+  });
+
+  addPlannedQuery(generated, seen, {
+    query: `${entityLabel} official site citation source`,
+    pattern: 'citation_evidence',
+    rationale: 'Evidence-focused query checks whether official domain appears as a citable source.',
+    search_identifiers: ['ddg_web', 'bing_web'],
+    priority: 88,
+  });
+
+  addPlannedQuery(generated, seen, {
+    query: `is ${entityLabel} trustworthy`,
+    pattern: 'trust_signal',
+    rationale: 'Trust query surfaces authority and credibility signals that impact citation probability.',
+    search_identifiers: ['openrouter-gpt-4o-mini', 'bing_web'],
+    priority: 84,
+  });
+
+  for (const competitor of competitors.slice(0, 8)) {
+    const competitorLabel = inferEntityLabelFromDomain(competitor) || competitor;
+    addPlannedQuery(generated, seen, {
+      query: `${entityLabel} vs ${competitorLabel}`,
+      pattern: 'competitor_comparison',
+      rationale: 'Direct comparison captures displacement and share-of-citation against known competitor.',
+      search_identifiers: ['openrouter-perplexity-sonar', 'bing_web', 'ddg_web'],
+      priority: 86,
+    });
+  }
+
+  const sliced = generated
+    .sort((a, b) => b.priority - a.priority)
+    .slice(0, maxQueries)
+    .map((row, idx) => ({ ...row, priority: maxQueries - idx }));
+
+  return {
+    domain,
+    seed_queries: seedQueries,
+    generated_queries: sliced,
+  };
 }
 
 function ensureQueryLimit(queries: string[]): void {
@@ -289,14 +436,20 @@ async function getOrCreateTenantForUser(client: PoolClient, userId: string, tena
   return createdTenantId;
 }
 
-export async function createTrackingProjectForUser(userId: string, input: CreateTrackingProjectInput): Promise<{ projectId: string; tenantId: string }> {
+export async function createTrackingProjectForUser(userId: string, input: CreateTrackingProjectInput): Promise<{ projectId: string; tenantId: string; queryPlan: TrackingQueryPlan }> {
   const normalizedDomain = normalizeDomain(input.domain);
   if (!normalizedDomain) throw new Error('Valid domain is required');
 
-  const queries = normalizeQueryList(input.queries || []);
-  ensureQueryLimit(queries);
-
   const competitorDomains = normalizeDomains(input.competitorDomains || []);
+  const queryPlan = buildTrackingQueryPlan({
+    domain: normalizedDomain,
+    seedQueries: input.queries || [],
+    competitorDomains,
+    maxQueries: TRACKING_MAX_QUERIES,
+  });
+
+  const queries = normalizeQueryList(queryPlan.generated_queries.map((q) => q.query));
+  ensureQueryLimit(queries);
 
   const client = await getPool().connect();
   try {
@@ -321,7 +474,7 @@ export async function createTrackingProjectForUser(userId: string, input: Create
     }
 
     await client.query('COMMIT');
-    return { projectId, tenantId };
+    return { projectId, tenantId, queryPlan };
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

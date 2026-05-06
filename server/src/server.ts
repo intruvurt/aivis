@@ -294,6 +294,7 @@ import agreementRoutes from "./routes/agreementRoutes.js";
 import paypalRoutes from "./routes/paypalRoutes.js";
 import badgeRoutes from "./routes/badgeRoutes.js";
 import trackingRoutes from "./routes/trackingRoutes.js";
+import visibilityIntelligenceRoutes from "./routes/visibilityIntelligenceRoutes.js";
 import datasetRoutes from "./routes/datasetRoutes.js";
 import fixpackCorrelationRoutes from "./routes/fixpackCorrelationRoutes.js";
 import sonarBenchmarkRoutes from "./routes/sonarBenchmarkRoutes.js";
@@ -2684,6 +2685,7 @@ app.use("/api", deterministicLoopRoutes);
 app.use("/api", analyticsGatewayRoutes);
 app.use("/api/cloudflare", cloudflareRoutes);
 app.use("/api/tracking", trackingRoutes);
+app.use("/api/visibility-intelligence", visibilityIntelligenceRoutes);
 app.use("/api/dataset", datasetRoutes);
 app.use("/api/dataset", fixpackCorrelationRoutes);
 app.use("/api/sonar", sonarBenchmarkRoutes);
@@ -14532,7 +14534,9 @@ For each recommendation:
                 apiKey,
                 endpoint: prov.endpoint,
                 opts: {
-                  max_tokens: isscorefixTier ? 5000 : 3000,
+                  max_tokens: Number(
+                    process.env.AI1_MAX_TOKENS || (isscorefixTier ? 4200 : 2400),
+                  ),
                   temperature: 0.1,
                   timeoutMs: effectiveBudgetMs,
                 },
@@ -19078,9 +19082,14 @@ app.get("/sitemap-index.xml", (_req, res) => {
     "sitemap-keywords.xml",
     "sitemap-public-audits.xml",
   ];
-  const entries = subMaps.map((s) => `  <sitemap><loc>${siteUrl}/${s}</loc><lastmod>${today}</lastmod></sitemap>`).join("\n");
+  const entries = subMaps
+    .map(
+      (s) =>
+        `  <url><loc>${siteUrl}/${s}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`,
+    )
+    .join("\n");
   return res.send(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</sitemapindex>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`,
   );
 });
 

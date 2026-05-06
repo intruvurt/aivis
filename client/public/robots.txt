@@ -1,6 +1,6 @@
-# AiVIS.biz — AI Visibility Audit | CITE LEDGER
+# AiVIS.biz — AI Visibility Audit | Evidence-Backed by CITE LEDGER
 # https://aivis.biz
-# Auto-generated 2026-05-05 — 374 public routes
+# Auto-generated 2026-05-06 — 380 public routes
 
 User-agent: *
 Allow: /
@@ -24,6 +24,7 @@ Allow: /ai-site-crawl
 Allow: /ai-visibility-engineering
 Allow: /ai-visibility-score
 Allow: /alignment-tier
+Allow: /analytics
 Allow: /analyze
 Allow: /answer-presence
 Allow: /api-docs
@@ -79,6 +80,7 @@ Allow: /for-seo-professionals
 Allow: /forensic-workbench
 Allow: /geo-ai-ranking-2026
 Allow: /glossary
+Allow: /gsc
 Allow: /guide
 Allow: /help
 Allow: /how-ai-answer-engines-cite-sources
@@ -101,6 +103,7 @@ Allow: /keywords
 Allow: /landing
 Allow: /language-checker
 Allow: /llm-seo-vs-traditional-seo
+Allow: /mcp
 Allow: /methodology
 Allow: /methodology/brag-evidence-trails
 Allow: /methodology/cite-ledger
@@ -117,6 +120,8 @@ Allow: /pricing
 Allow: /privacy
 Allow: /problems
 Allow: /prompt-intelligence
+Allow: /referrals
+Allow: /reports
 Allow: /research/ai-citation-patterns-2026
 Allow: /reverse-engineer
 Allow: /robots-checker
@@ -145,6 +150,7 @@ Allow: /structured-data-audit-for-content-creators
 Allow: /structured-data-audit-for-ecommerce
 Allow: /structured-data-audit-for-saas-companies
 Allow: /support
+Allow: /team
 Allow: /terms
 Allow: /triple-check-methodology
 Allow: /trust-vectors-audit
@@ -410,19 +416,12 @@ Disallow: /api/
 Disallow: /app/
 Disallow: /auth
 Disallow: /billing
-Disallow: /mcp
 Disallow: /notifications
 Disallow: /payment-canceled
 Disallow: /payment-success
 Disallow: /profile
-Disallow: /referrals
-Disallow: /report/
 Disallow: /settings
-Disallow: /team
 Disallow: /verify-email
-Disallow: /gsc
-Disallow: /analytics
-Disallow: /reports
 
 # Sub-sitemaps (for large-scale URL discovery):
 Sitemap: https://aivis.biz/sitemap-index.xml

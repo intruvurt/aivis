@@ -423,7 +423,9 @@ export default function ScoreFixPage() {
       </div>
       {onboardingStep === 'scorefix' && (
         <div className="rounded-2xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 p-4">
-          <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">Guided onboarding · step 3 of 3</p>
+          <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">
+            Guided onboarding · step 3 of 3
+          </p>
           <p className="mt-1 text-sm font-semibold text-[#fff3df]">Apply your first remediation</p>
           <p className="mt-1 text-xs leading-5 text-[#ffe5c1]/65">
             Score Fix converts evidence into action. Start the fix flow on your latest audit, then

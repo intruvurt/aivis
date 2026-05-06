@@ -173,10 +173,12 @@ export function validateCiteLedgerDimensions(
   if (parsedDimensions.length === 7) {
     const actualNames = parsedDimensions.map((d) => d.name);
     const expectedNames = Array.from(CANONICAL_DIMENSIONS);
+    const actualNameSet = new Set<string>(actualNames);
+    const expectedNameSet = new Set<string>(expectedNames);
 
     // Check if all canonical names are present (in any order)
-    const missingNames = expectedNames.filter((n) => !actualNames.includes(n));
-    const extraNames = actualNames.filter((n) => !expectedNames.includes(n));
+    const missingNames = expectedNames.filter((n) => !actualNameSet.has(n));
+    const extraNames = actualNames.filter((n) => !expectedNameSet.has(n));
 
     if (missingNames.length === 0 && extraNames.length === 0) {
       canonicalNamesMatch = true;

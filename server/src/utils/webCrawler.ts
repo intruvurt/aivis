@@ -14,7 +14,13 @@ function errorMessage(error: unknown): string {
  */
 export const performDiscovery = async (baseUrl: string) => {
   const evidence: unknown[] = [];
-  const discoveryData = {
+  const discoveryData: {
+    robotsTxt: string | null;
+    sitemap: string | null;
+    urlCount: number;
+    blockedPaths: string[];
+    allowedPaths: string[];
+  } = {
     robotsTxt: null,
     sitemap: null,
     urlCount: 0,

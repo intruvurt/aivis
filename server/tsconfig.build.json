@@ -47,6 +47,7 @@
     "src/routes/exportRoutes.ts",
     "src/routes/status.ts",
     "src/routes/statusUpdates.ts",
+    "src/services/AUDIT_VALIDATOR_INTEGRATION_GUIDE.ts",
     "src/models/Audit.tsx",
     "src/models/Brand.tsx",
     "src/models/Website.tsx",

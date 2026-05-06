@@ -191,7 +191,7 @@ export default function SiteCrawlPage() {
   const userTier = (user?.tier || 'observer') as CanonicalTier;
   const uiTier = uiTierFromCanonical(userTier);
   const hasAccess = meetsMinimumTier(uiTier, 'alignment');
-  const limits = TIER_LIMITS[userTier] || TIER_LIMITS.observer;
+  const limits = TIER_LIMITS[uiTier] || TIER_LIMITS.observer;
 
   usePageMeta({
     title: 'Site Crawl',

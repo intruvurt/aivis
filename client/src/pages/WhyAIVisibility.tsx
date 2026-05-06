@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { usePageMeta } from '../hooks/usePageMeta';
 import {
   buildBreadcrumbSchema,
+  buildFounderPersonSchema,
   buildOrganizationRef,
   buildWebPageSchema,
   buildSharedProductSchema,
@@ -38,9 +39,7 @@ const WhyAIVisibility = () => {
           'AI answer engines are replacing traditional search. Your website either gets cited, or gets ignored.',
         image: ['https://aivis.biz/aivis-cover.png'],
         author: {
-          '@type': 'Person',
-          '@id': 'https://aivis.biz/#author',
-          name: 'Ryan Mason',
+          ...buildFounderPersonSchema(),
           url: 'https://aivis.biz/about',
         },
         publisher: {

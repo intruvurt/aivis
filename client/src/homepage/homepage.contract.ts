@@ -21,10 +21,14 @@ export const BRAND = {
     slogan: 'AiVIS audits whether ChatGPT, Perplexity, Google AI Overviews, and Claude can read, trust, and cite your website using CITE LEDGER evidence trails.',
     author: {
         name: 'Ryan Mason',
-        twitter: '@dobleduche',
+        email: 'founder@aivis.biz',
+        twitter: '@aivis_biz',
+        tiktok: 'https://www.tiktok.com/@aivis_citeledger',
         linkedin: 'https://www.linkedin.com/in/web4aidev/',
-        github: 'https://github.com/dobleduche',
+        github: 'https://github.com/intruvurt',
         medium: 'https://intruvurt.medium.com/',
+        reddit: 'https://www.reddit.com/user/renomase/',
+        substack: 'https://dobleduche.substack.com/',
     },
 } as const;
 

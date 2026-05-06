@@ -15,6 +15,7 @@ import {
   type AnalysisExecutionClass,
   type AnalysisResponse,
   TIER_LIMITS,
+  uiTierFromCanonical,
   type CanonicalTier,
 } from '@shared/types';
 import { useAuthStore } from '../stores/authStore';
@@ -1049,7 +1050,9 @@ const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({ result }) => {
     }
   };
 
-  const tierKey = (user?.tier as CanonicalTier) || 'observer';
+  const tierKey = uiTierFromCanonical(
+    ((user?.tier as CanonicalTier) || 'observer') as CanonicalTier
+  );
   const hasExports = TIER_LIMITS[tierKey]?.hasExports !== false;
 
   if (!hasExports) {

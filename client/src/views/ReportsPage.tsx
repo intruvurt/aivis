@@ -33,7 +33,12 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
-import { meetsMinimumTier, type AnalysisResponse, type ScanEvent } from '@shared/types';
+import {
+  meetsMinimumTier,
+  uiTierFromCanonical,
+  type AnalysisResponse,
+  type ScanEvent,
+} from '@shared/types';
 
 import { useAuthStore } from '../stores/authStore';
 import { useAnalysisStore } from '../stores/analysisStore';
@@ -626,7 +631,7 @@ export default function ReportsPage() {
   });
 
   const hasAccess = isAuthenticated;
-  const userTier = ((user?.tier as any) || 'observer') as any;
+  const userTier = uiTierFromCanonical(user?.tier || 'observer');
   const canRunFixpack = meetsMinimumTier(userTier, 'alignment');
   const canExportReports = meetsMinimumTier(userTier, 'starter');
   const canUseQueuedExports = meetsMinimumTier(userTier, 'alignment');

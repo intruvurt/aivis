@@ -33,7 +33,7 @@ import { useAuthStore } from '../stores/authStore';
 import { useWorkspaceStore } from '../stores/workspaceStore';
 import useFeatureStatus from '../hooks/useFeatureStatus';
 import useNotifications, { getNotificationDestination } from '../hooks/useNotifications';
-import { TIER_LIMITS, meetsMinimumTier } from '@shared/types';
+import { TIER_LIMITS, meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
 import WhatsNewPanel from './WhatsNewPanel';
 import LanguageSwitcher from './LanguageSwitcher';
 import { CompetitorRadarIcon, AnswerDecompilerIcon } from './icons';
@@ -405,13 +405,7 @@ export default function TopNav() {
   const avatarUrl = getDisplayAvatarUrl(user);
   const initials = getIdentityInitials(user);
   const hasSession = isAuthenticated || !!token;
-  const tierKey =
-    user?.tier === 'alignment' ||
-    user?.tier === 'signal' ||
-    user?.tier === 'scorefix' ||
-    user?.tier === 'observer'
-      ? user.tier
-      : 'observer';
+  const tierKey = uiTierFromCanonical(user?.tier || 'observer');
   const tierLimits = TIER_LIMITS[tierKey] || TIER_LIMITS.observer;
   const monthlyScanTotal = Number(
     featureStatus?.usage?.monthlyLimit ?? tierLimits.scansPerMonth ?? 0
@@ -443,6 +437,16 @@ export default function TopNav() {
       mobileMenuBorder: 'border-[#22ff6e]/45',
       tierImage: '/observer.png',
     },
+    starter: {
+      label: 'Starter',
+      className:
+        'bg-[linear-gradient(135deg,rgba(34,255,110,0.14),rgba(255,184,48,0.08))] border border-[#22ff6e]/20 text-[#f0ffed]',
+      navActive: 'bg-[#22ff6e]/12 border border-[#22ff6e]/35 text-[#dfffe9]',
+      navHover: 'hover:bg-[#22ff6e]/8 hover:text-[#dfffe9]',
+      menuBorder: 'border-[#2d4038]',
+      mobileMenuBorder: 'border-[#22ff6e]/45',
+      tierImage: null,
+    },
     alignment: {
       label: 'Alignment',
       className:
@@ -462,6 +466,16 @@ export default function TopNav() {
       menuBorder: 'border-[#2d4038]',
       mobileMenuBorder: 'border-[#22ff6e]/45',
       tierImage: '/signal.png',
+    },
+    agency: {
+      label: 'Agency',
+      className:
+        'bg-[linear-gradient(135deg,rgba(236,72,153,0.18),rgba(168,85,247,0.18))] border border-[#ec4899]/25 text-[#fff0f8]',
+      navActive: 'bg-[#ec4899]/14 border border-[#ec4899]/35 text-[#ffd3ea]',
+      navHover: 'hover:bg-[#ec4899]/10 hover:text-[#ffd3ea]',
+      menuBorder: 'border-[#4a2540]',
+      mobileMenuBorder: 'border-[#ec4899]/45',
+      tierImage: null,
     },
     scorefix: {
       label: 'Score Fix',

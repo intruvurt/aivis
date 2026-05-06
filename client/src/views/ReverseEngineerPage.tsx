@@ -42,7 +42,7 @@ import toast from 'react-hot-toast';
 import { API_URL } from '../config';
 import UpgradeWall from '../components/UpgradeWall';
 import FeatureInstruction from '../components/FeatureInstruction';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { AnswerDecompilerIcon, ContentBlueprintIcon, AuditEngineIcon } from '../components/icons';
 import PageQASection from '../components/PageQASection';
@@ -1517,7 +1517,9 @@ function DecompileResult({ data }: { data: any }) {
         <div className="rounded-2xl border ui-accent-border-subtle bg-gradient-to-br from-[color:var(--accent-bg-subtle)] to-transparent p-5 sm:p-6">
           <div className="flex items-center gap-2 mb-3">
             <Wand2 className="h-5 w-5 ui-accent-text" />
-            <h3 className="text-base font-semibold ui-accent-text-faint">Reconstruction Blueprint</h3>
+            <h3 className="text-base font-semibold ui-accent-text-faint">
+              Reconstruction Blueprint
+            </h3>
           </div>
           <p className="text-xs text-white/50 mb-4">
             This is your build guide. Follow this to replicate the answer structure on your own
@@ -2962,8 +2964,9 @@ export default function ReverseEngineerPage() {
     ],
   });
 
-  const hasAccess = meetsMinimumTier(user?.tier || 'observer', 'alignment');
-  const isSignalTier = meetsMinimumTier(user?.tier || 'observer', 'signal');
+  const userTier = uiTierFromCanonical(user?.tier || 'observer');
+  const hasAccess = meetsMinimumTier(userTier, 'alignment');
+  const isSignalTier = meetsMinimumTier(userTier, 'signal');
 
   const [activeTool, setActiveTool] = useState<Tool>('decompile');
   const [input, setInput] = useState('');
@@ -3295,7 +3298,7 @@ export default function ReverseEngineerPage() {
                 <div className="text-xs uppercase tracking-wide text-white/45">Access</div>
                 <div className="mt-2 text-sm font-semibold text-white/85">
                   {isSignalTier
-                    ? user?.tier === 'scorefix'
+                    ? userTier === 'scorefix'
                       ? 'Score Fix advanced workflows'
                       : 'Signal advanced workflows'
                     : 'Alignment tier access'}

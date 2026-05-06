@@ -2,6 +2,7 @@ type EvidenceStrength = 'direct' | 'partial' | 'weak';
 
 export type Layer1Entity = {
   name: string;
+  raw_context: string;
   raw_text: string;
 };
 
@@ -34,6 +35,7 @@ export type ExtractionCitation = {
 export type ExtractionContract = {
   query_id: string;
   engine: string;
+  timestamp: number;
   entities: Layer1Entity[];
   citations: ExtractionCitation[];
   ranked_mentions: RankedMention[];
@@ -42,6 +44,7 @@ export type ExtractionContract = {
   valid_citations: ValidCitation[];
   rejected: RejectedCitation[];
   visibility_score: number;
+  coverage_density: number;
 };
 
 const GENERIC_TERMS = new Set([
@@ -125,7 +128,7 @@ function layer1EntityIsolation(text: string, candidates: string[]): Layer1Entity
     const regex = new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
     const match = normalized.match(regex);
     if (match) {
-      found.set(c.toLowerCase(), { name: c, raw_text: match[0] });
+      found.set(c.toLowerCase(), { name: c, raw_text: match[0], raw_context: match[0] });
     }
   }
 
@@ -135,7 +138,7 @@ function layer1EntityIsolation(text: string, candidates: string[]): Layer1Entity
     if (!root) continue;
     const display = displayFromRoot(root);
     if (!isGeneric(display)) {
-      found.set(display.toLowerCase(), { name: display, raw_text: root });
+      found.set(display.toLowerCase(), { name: display, raw_text: root, raw_context: root });
     }
   }
 
@@ -148,7 +151,7 @@ function layer1EntityIsolation(text: string, candidates: string[]): Layer1Entity
     if (tokens.length === 1 && tokens[0].length < 4) continue;
     if (tokens.every((token) => TITLE_CASE_STOPWORDS.has(token))) continue;
     if (isGeneric(raw)) continue;
-    found.set(raw.toLowerCase(), { name: raw, raw_text: raw });
+    found.set(raw.toLowerCase(), { name: raw, raw_text: raw, raw_context: raw });
   }
 
   return Array.from(found.values()).slice(0, 40);
@@ -310,9 +313,14 @@ export function extractStructuredEvidence(params: {
     ? Number((citations.length / ranked_mentions.length).toFixed(2))
     : 0;
 
+  const coverage_density = entities.length > 0
+    ? Number((citations.length / entities.length).toFixed(2))
+    : 0;
+
   return {
     query_id: params.queryId,
     engine: params.engine,
+    timestamp: Date.now(),
     entities,
     citations,
     ranked_mentions,
@@ -321,5 +329,6 @@ export function extractStructuredEvidence(params: {
     valid_citations,
     rejected,
     visibility_score,
+    coverage_density,
   };
 }

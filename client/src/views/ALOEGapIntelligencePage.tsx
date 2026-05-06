@@ -199,9 +199,34 @@ export default function ALOEGapIntelligencePage() {
     <AppPageFrame
       icon={Brain}
       title="Gap Intelligence"
-      subtitle="Evidence-backed breakdown of why AI does not cite your entity — and the exact fix path for each gap type"
+      subtitle="AiVIS command-center view of why AI does not cite your entity, with direct remediation paths by gap class"
       maxWidthClass="max-w-6xl"
     >
+      <section className="mb-6 overflow-hidden rounded-[24px] border border-[#f4b860]/20 bg-[linear-gradient(135deg,rgba(244,184,96,0.18),rgba(15,15,15,0.98)_42%,rgba(15,15,15,0.94)_100%)] p-5">
+        <p className="text-[10px] uppercase tracking-[0.28em] text-[#ffe5c1]/40">AiVIS gap command layer</p>
+        <h2 className="mt-2 text-2xl font-semibold text-[#fff3df]">Find what blocks citations, then trigger fixes</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-[#ffe5c1]/62">
+          Every gap below maps to a reason your entity is excluded from answer systems. Use this
+          page to prioritize by severity and execute correction steps without leaving the workflow.
+        </p>
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/40">Total gaps</p>
+            <p className="mt-1 text-lg font-semibold text-[#fff3df]">{data?.total_gaps ?? 0}</p>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/40">Critical classes</p>
+            <p className="mt-1 text-lg font-semibold text-rose-300">
+              {breakdown.filter((gap) => gap.severity === 'critical').length}
+            </p>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/40">Live source</p>
+            <p className="mt-1 text-sm font-semibold text-[#ffe5c1]/80">/api/aloe/gaps</p>
+          </div>
+        </div>
+      </section>
+
       {/* Summary bar */}
       {data && (
         <div className="flex items-center gap-3 mb-6 bg-[#0f0f0f] border border-[#f4b860]/15 rounded-2xl px-5 py-3">

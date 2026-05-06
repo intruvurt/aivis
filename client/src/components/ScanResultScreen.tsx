@@ -56,6 +56,9 @@ interface Props {
   onRerunAudit?: () => void;
   auditId?: string;
   analyzedAt?: string;
+  onboardingHintVisible?: boolean;
+  onOnboardingNext?: () => void;
+  onOnboardingDismiss?: () => void;
 }
 
 type DiagnosisTab = 'inference' | 'training';
@@ -1822,6 +1825,9 @@ export default function ScanResultScreen({
   onRerunAudit,
   auditId,
   analyzedAt,
+  onboardingHintVisible = false,
+  onOnboardingNext,
+  onOnboardingDismiss,
 }: Props) {
   const score = result.visibility_score ?? 0;
   const band = getScoreBand(score);
@@ -2011,6 +2017,34 @@ export default function ScanResultScreen({
 
   return (
     <div className="max-w-full overflow-x-clip space-y-4 pb-28">
+      {onboardingHintVisible && (
+        <div className="rounded-xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 px-4 py-3 shadow-[0_16px_32px_rgba(0,0,0,0.24)]">
+          <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">
+            Guided onboarding · step 2 of 3
+          </p>
+          <p className="mt-1 text-sm font-semibold text-[#fff3df]">Read your result, then launch Score Fix</p>
+          <p className="mt-1 text-xs leading-5 text-[#ffe5c1]/65">
+            This page explains what blocked citation. When you are ready, continue to Score Fix to
+            auto-apply remediation on your latest audit.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Link
+              to="/app/score-fix"
+              onClick={() => onOnboardingNext?.()}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#f4b860] px-3 py-1.5 text-xs font-semibold text-[#0f0f0f] hover:bg-[#ffe5c1]"
+            >
+              Go to Score Fix
+            </Link>
+            <button
+              type="button"
+              onClick={() => onOnboardingDismiss?.()}
+              className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#ffe5c1]/70 hover:text-[#fff3df]"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
       {/* ─── 1. TOP BAR ─────────────────────────────────────────────────── */}
       <div className="max-w-full rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] px-4 py-3 flex flex-wrap items-center gap-3 shadow-[0_16px_32px_rgba(0,0,0,0.22)]">
         {/* Audited page anchor */}

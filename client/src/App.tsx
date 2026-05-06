@@ -252,6 +252,20 @@ export default function App() {
     if (isHydrated && isAuthenticated) fetchWorkspaces();
   }, [isHydrated, isAuthenticated, fetchWorkspaces]);
 
+  useEffect(() => {
+    const updateRecaptchaClass = () => {
+      const compact = window.scrollY > 220;
+      document.body.classList.toggle('aivis-scroll-compact-recaptcha', compact);
+    };
+
+    updateRecaptchaClass();
+    window.addEventListener('scroll', updateRecaptchaClass, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateRecaptchaClass);
+      document.body.classList.remove('aivis-scroll-compact-recaptcha');
+    };
+  }, []);
+
   // Phase 1: Blank/Boot Loader while auth system initializes
   if (!isBootComplete) {
     return <AppBootLoader />;
@@ -358,6 +372,7 @@ export default function App() {
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/sample-report" element={<SampleReport />} />
+            <Route path="/app/sample-report" element={<Navigate to="/sample-report" replace />} />
             <Route path="/press" element={<PressPage />} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/guide" element={<GuidePage />} />
@@ -808,8 +823,9 @@ export default function App() {
               </ProtectedRoute>
             }
           >
-            {/* /app → scan entry */}
-            <Route index element={<Navigate to="/app/scan" replace />} />
+            {/* /app → command center home */}
+            <Route index element={<Navigate to="/app/home" replace />} />
+            <Route path="home" element={<ALOEDashboardPage />} />
             <Route path="scan" element={<AnalyzePage />} />
             <Route path="audits/:id" element={<AuditDetails />} />
             {/* Legacy analyze path — redirect to canonical scan route */}

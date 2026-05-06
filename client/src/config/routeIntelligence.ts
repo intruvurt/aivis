@@ -123,7 +123,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         iconClass: "text-[#f4b860]",
         iconBg: "bg-[#f4b860]/10",
         items: [
-            { to: "/app/aloe", labelKey: "sidebar.aloeDashboard", iconName: "Zap", minTier: "alignment" },
+            { to: "/app/home", labelKey: "sidebar.aloeDashboard", iconName: "Zap", minTier: "alignment" },
             { to: "/app/aloe/gaps", labelKey: "sidebar.aloeGaps", iconName: "Brain", minTier: "alignment" },
             { to: "/app/aloe/auto-optimize", labelKey: "sidebar.aloeAutoOptimize", iconName: "Activity", minTier: "alignment" },
             { to: "/app/aloe/pages", labelKey: "sidebar.aloePages", iconName: "BarChart3", minTier: "alignment" },

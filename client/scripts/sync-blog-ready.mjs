@@ -7,11 +7,11 @@ const sourcePath = path.resolve(repoRoot, 'blog-ready.html');
 const outputPath = path.resolve(clientRoot, 'src', 'content', 'blogReady.generated.ts');
 
 const DEFAULT_AUTHOR = {
-  name: 'R. Mason / Intruvurt Labs',
+  name: 'Ryan Mason',
   title: 'AI Visibility Research',
-  expertise: ['AI Search Strategy', 'Answer Engine Optimization', 'Machine Readability'],
-  credentials: ['Intruvurt Labs Editorial Team'],
-  experience: '8+ years in search and AI content systems',
+  expertise: ['Full-Stack Developer', 'AI Search Strategies', 'Python', 'Typescript', 'Blogger', 'Technical SEO', 'Answer Engine Optimization', 'Machine Readability', 'Cite Ledger', 'Evidenced-Linked registry','On-page auditor'],
+  credentials: ['AiVIS.biz Editorial Team'],
+  experience: '8+ years in search and AI content management systems',
 };
 
 function slugify(value) {

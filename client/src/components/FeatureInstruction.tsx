@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Lightbulb, ChevronDown, ChevronUp, type LucideIcon } from "lucide-react";
+import React, { useCallback, useState } from 'react';
+import { Lightbulb, ChevronDown, ChevronUp, type LucideIcon } from 'lucide-react';
 
 /* ────────────────────────────────────────────────────────────────────
  * FeatureInstruction — highlighted "How to use" banner for tool pages.
@@ -32,29 +32,29 @@ export default function FeatureInstruction({
   steps,
   benefit,
   icon: Icon = Lightbulb,
-  accentClass = "text-orange-400 border-orange-500/30 bg-orange-500/[0.06]",
+  accentClass = 'text-orange-400 border-orange-500/30 bg-orange-500/[0.06]',
   defaultCollapsed = false,
 }: FeatureInstructionProps) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
+  const toggle = useCallback(() => setCollapsed((prev) => !prev), []);
 
   return (
-    <div
-      className={`rounded-xl border px-4 py-3 sm:px-5 sm:py-4 ${accentClass} transition-all`}
-    >
+    <div className={`rounded-xl border px-4 py-3 sm:px-5 sm:py-4 ${accentClass} transition-all`}>
       {/* Header row — always visible */}
       <button
         type="button"
-        onClick={() => setCollapsed(!collapsed)}
-        className="flex w-full items-center gap-2 text-left"
+        onClick={toggle}
+        className="flex w-full items-center gap-2 text-left cursor-pointer"
+        aria-expanded={!collapsed}
       >
         <Icon className="h-4.5 w-4.5 shrink-0 opacity-90" />
-        <span className="flex-1 text-sm font-semibold tracking-tight text-white/90">
+        <span className="flex-1 text-sm font-semibold tracking-tight text-white/90 break-words">
           {headline}
         </span>
         {collapsed ? (
-          <ChevronDown className="h-4 w-4 text-white/40" />
+          <ChevronDown className="h-4 w-4 text-white/40 pointer-events-none" />
         ) : (
-          <ChevronUp className="h-4 w-4 text-white/40" />
+          <ChevronUp className="h-4 w-4 text-white/40 pointer-events-none" />
         )}
       </button>
 
@@ -63,7 +63,10 @@ export default function FeatureInstruction({
         <div className="mt-3 space-y-2.5">
           <ol className="list-none space-y-1.5 pl-0.5">
             {steps.map((step, i) => (
-              <li key={i} className="flex items-start gap-2 text-[13px] leading-relaxed text-white/70">
+              <li
+                key={i}
+                className="flex items-start gap-2 text-[13px] leading-relaxed text-white/70"
+              >
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-[10px] font-bold text-white/50">
                   {i + 1}
                 </span>
@@ -72,9 +75,7 @@ export default function FeatureInstruction({
             ))}
           </ol>
 
-          <p className="text-[12px] italic leading-relaxed text-white/50">
-            {benefit}
-          </p>
+          <p className="text-[12px] italic leading-relaxed text-white/50">{benefit}</p>
         </div>
       )}
     </div>
@@ -87,7 +88,7 @@ export default function FeatureInstruction({
  *   <InfoTip text="This score reflects cross-platform citation readiness." />
  * ────────────────────────────────────────────────────────────────── */
 
-export function InfoTip({ text, className = "" }: { text: string; className?: string }) {
+export function InfoTip({ text, className = '' }: { text: string; className?: string }) {
   const [show, setShow] = useState(false);
 
   return (
@@ -136,26 +137,28 @@ export function InfoTip({ text, className = "" }: { text: string; className?: st
 export function ButtonTooltip({
   tip,
   children,
-  position = "top",
+  position = 'top',
 }: {
   tip: string;
   children: React.ReactNode;
-  position?: "top" | "bottom" | "left" | "right";
+  position?: 'top' | 'bottom' | 'left' | 'right';
 }) {
   const [show, setShow] = useState(false);
 
   const posClasses: Record<string, string> = {
-    top: "bottom-full left-1/2 -translate-x-1/2 mb-2",
-    bottom: "top-full left-1/2 -translate-x-1/2 mt-2",
-    left: "right-full top-1/2 -translate-y-1/2 mr-2",
-    right: "left-full top-1/2 -translate-y-1/2 ml-2",
+    top: 'bottom-full left-1/2 -translate-x-1/2 mb-2',
+    bottom: 'top-full left-1/2 -translate-x-1/2 mt-2',
+    left: 'right-full top-1/2 -translate-y-1/2 mr-2',
+    right: 'left-full top-1/2 -translate-y-1/2 ml-2',
   };
 
   const caretClasses: Record<string, string> = {
-    top: "absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-[#1a1f2e]",
-    bottom: "absolute left-1/2 bottom-full -translate-x-1/2 border-4 border-transparent border-b-[#1a1f2e]",
-    left: "absolute left-full top-1/2 -translate-y-1/2 border-4 border-transparent border-l-[#1a1f2e]",
-    right: "absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[#1a1f2e]",
+    top: 'absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-[#1a1f2e]',
+    bottom:
+      'absolute left-1/2 bottom-full -translate-x-1/2 border-4 border-transparent border-b-[#1a1f2e]',
+    left: 'absolute left-full top-1/2 -translate-y-1/2 border-4 border-transparent border-l-[#1a1f2e]',
+    right:
+      'absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[#1a1f2e]',
   };
 
   return (

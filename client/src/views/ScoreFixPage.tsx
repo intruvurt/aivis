@@ -24,6 +24,7 @@ import {
   buildOrganizationRef,
   buildWebPageSchema,
 } from '../lib/seoSchema';
+import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../utils/onboardingTour';
 import UpgradeWall from '../components/UpgradeWall';
 import ScoreFixWizard from '../components/ScoreFixWizard';
 
@@ -262,6 +263,7 @@ export default function ScoreFixPage() {
   const [liveTargetUrl, setLiveTargetUrl] = useState('');
   const [liveVisibilityScore, setLiveVisibilityScore] = useState(0);
   const [scoreFixStatus, setScoreFixStatus] = useState<ScoreFixStatus | null>(null);
+  const [onboardingStep, setLocalOnboardingStep] = useState(() => getOnboardingStep());
 
   usePageMeta({
     title: PAGE_TITLE,
@@ -392,6 +394,16 @@ export default function ScoreFixPage() {
     ? 'Automation pipeline ready: queue worker and GitHub App are configured for PR execution.'
     : 'Automation pipeline not fully configured: remediation plans remain evidence-linked, but automatic PR execution requires Redis and GitHub App configuration.';
 
+  const finishOnboarding = () => {
+    setOnboardingStep('done');
+    setLocalOnboardingStep('done');
+  };
+
+  const skipOnboarding = () => {
+    dismissOnboarding();
+    setLocalOnboardingStep('done');
+  };
+
   return (
     <>
       <script
@@ -409,6 +421,32 @@ export default function ScoreFixPage() {
           Continuous Evidence Repair — always-on ledger monitoring, drift detection, and GitHub PRs
         </p>
       </div>
+      {onboardingStep === 'scorefix' && (
+        <div className="rounded-2xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 p-4">
+          <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">Guided onboarding · step 3 of 3</p>
+          <p className="mt-1 text-sm font-semibold text-[#fff3df]">Apply your first remediation</p>
+          <p className="mt-1 text-xs leading-5 text-[#ffe5c1]/65">
+            Score Fix converts evidence into action. Start the fix flow on your latest audit, then
+            mark onboarding complete.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={finishOnboarding}
+              className="rounded-lg bg-[#f4b860] px-3 py-1.5 text-xs font-semibold text-[#0f0f0f] hover:bg-[#ffe5c1]"
+            >
+              Finish onboarding
+            </button>
+            <button
+              type="button"
+              onClick={skipOnboarding}
+              className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#ffe5c1]/70 hover:text-[#fff3df]"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
       {!hasAccess ? (
         <div className="w-full py-16">
           <UpgradeWall

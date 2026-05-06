@@ -10,6 +10,7 @@ const NOTIFICATIONS_SSE_ENABLED =
   (import.meta.env.VITE_NOTIFICATIONS_SSE_ENABLED as string | undefined) !== "false";
 const NOTIFICATIONS_SSE_CROSS_ORIGIN =
   (import.meta.env.VITE_NOTIFICATIONS_SSE_CROSS_ORIGIN as string | undefined) === "true";
+const NOTIFICATION_SYNC_EVENT = "aivis:notifications:sync";
 
 function isSyntheticBrowserRun(): boolean {
   if (typeof navigator === "undefined") return false;
@@ -233,8 +234,9 @@ export default function useNotifications() {
 
       setNotifications((prev) => prev.map((item) => (item.id === id ? { ...item, is_read: true } : item)));
       setUnreadCount((prev) => Math.max(0, prev - 1));
+      window.dispatchEvent(new CustomEvent(NOTIFICATION_SYNC_EVENT, { detail: { unreadCount: Math.max(0, unreadCount - 1) } }));
     },
-    [isAuthenticated]
+    [isAuthenticated, unreadCount]
   );
 
   const markAllRead = useCallback(async () => {
@@ -250,12 +252,27 @@ export default function useNotifications() {
     // Clear the list entirely so the dropdown empties after mark-all-read
     setNotifications([]);
     setUnreadCount(0);
+    window.dispatchEvent(new CustomEvent(NOTIFICATION_SYNC_EVENT, { detail: { unreadCount: 0 } }));
   }, [isAuthenticated]);
 
   const dismissAll = useCallback(() => {
     setNotifications([]);
     setUnreadCount(0);
+    window.dispatchEvent(new CustomEvent(NOTIFICATION_SYNC_EVENT, { detail: { unreadCount: 0 } }));
   }, []);
+
+  useEffect(() => {
+    const onSync = (event: Event) => {
+      const custom = event as CustomEvent<{ unreadCount?: number }>;
+      if (typeof custom.detail?.unreadCount === "number") {
+        setUnreadCount(Math.max(0, custom.detail.unreadCount));
+      }
+      void fetchNotifications();
+    };
+
+    window.addEventListener(NOTIFICATION_SYNC_EVENT, onSync);
+    return () => window.removeEventListener(NOTIFICATION_SYNC_EVENT, onSync);
+  }, [fetchNotifications]);
 
   useEffect(() => {
     void fetchNotifications();

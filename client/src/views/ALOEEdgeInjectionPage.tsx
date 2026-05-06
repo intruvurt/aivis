@@ -179,7 +179,7 @@ export default function ALOEEdgeInjectionPage() {
     <AppPageFrame
       icon={Activity}
       title="Edge Injection"
-      subtitle="Deploy AnswerPacks and schema blocks at the edge — targeting specific AI crawlers for maximum citation uplift"
+      subtitle="Deploy AiVIS AnswerPacks and schema blocks at the edge, targeting specific AI crawlers for maximum citation uplift"
       maxWidthClass="max-w-5xl"
     >
       {loading ? (

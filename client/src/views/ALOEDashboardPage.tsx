@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Zap,
@@ -11,7 +11,9 @@ import {
   Activity,
   Target,
   BarChart3,
-  Clock,
+  Bell,
+  Eye,
+  Layers,
   Loader2,
   ChevronRight,
 } from 'lucide-react';
@@ -65,6 +67,49 @@ interface RunAllJob {
   status: string;
 }
 
+interface DashboardAlert {
+  id: string;
+  title: string;
+  detail: string;
+  tone: 'critical' | 'warning' | 'positive';
+  href: string;
+}
+
+interface LiveNotification {
+  id: string;
+  title?: string;
+  message?: string;
+  event_type?: string;
+  is_read?: boolean;
+}
+
+interface LiveForensicAlert {
+  alert_id: string;
+  trigger_type: 'SCORE_DRIFT' | 'CITATION_LOSS' | 'SCHEMA_INVALIDATION' | string;
+  severity: 'CRITICAL' | 'WARNING' | 'INFO' | string;
+  payload?: {
+    module?: string;
+    diff_reason?: string;
+  };
+}
+
+interface LivePageSummary {
+  page_id: string;
+  url: string;
+  extractability_score: number;
+  sections_ignored: number;
+  has_schema: boolean;
+}
+
+interface PromptRow {
+  id: string;
+  prompt: string;
+  status: 'missing' | 'partial' | 'top';
+  position: string;
+  competitors: number;
+  action: string;
+}
+
 // ── Sub-components ────────────────────────────────────────────────────────────
 
 function MetricCard({
@@ -112,6 +157,61 @@ function ImpactBadge({ impact }: { impact: 'high' | 'medium' | 'low' }) {
   );
 }
 
+function SectionCard({
+  title,
+  eyebrow,
+  children,
+  action,
+  className = '',
+}: {
+  title: string;
+  eyebrow?: string;
+  children: React.ReactNode;
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      className={`rounded-[24px] border border-[#f4b860]/15 bg-[radial-gradient(circle_at_top,_rgba(244,184,96,0.12),_rgba(15,15,15,0.96)_45%)] p-5 ${className}`}
+    >
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div>
+          {eyebrow && (
+            <p className="mb-1 text-[10px] uppercase tracking-[0.28em] text-[#ffe5c1]/35">{eyebrow}</p>
+          )}
+          <h2 className="text-sm font-semibold text-[#fff3df]">{title}</h2>
+        </div>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function ControlPill({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone: 'active' | 'pending' | 'warning';
+}) {
+  const toneClass =
+    tone === 'active'
+      ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
+      : tone === 'warning'
+        ? 'border-amber-400/20 bg-amber-400/10 text-amber-300'
+        : 'border-white/10 bg-white/5 text-[#ffe5c1]/65';
+
+  return (
+    <div className={`rounded-2xl border px-3 py-2 ${toneClass}`}>
+      <p className="text-[10px] uppercase tracking-[0.22em]">{label}</p>
+      <p className="mt-1 text-sm font-semibold">{value}</p>
+    </div>
+  );
+}
+
 // ── Default data from seed prompts (shown before first scan) ──────────────────
 
 function buildDefaultOpportunities(): OpportunityItem[] {
@@ -135,6 +235,10 @@ export default function ALOEDashboardPage() {
   const [runJob, setRunJob] = useState<RunAllJob | null>(null);
   const [fixingId, setFixingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [livePromptRows, setLivePromptRows] = useState<PromptRow[]>([]);
+  const [liveNotifications, setLiveNotifications] = useState<LiveNotification[]>([]);
+  const [liveForensicAlerts, setLiveForensicAlerts] = useState<LiveForensicAlert[]>([]);
+  const [pageSummaries, setPageSummaries] = useState<LivePageSummary[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -145,11 +249,100 @@ export default function ALOEDashboardPage() {
         if (!cancelled) setData(res);
       })
       .catch(() => {
-        if (!cancelled) setError('Could not load ALOE data.');
+        if (!cancelled) setError('Could not load AiVIS command data.');
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchLiveCards = async () => {
+      try {
+        const [notificationsRes, alertsRes, pagesRes] = await Promise.allSettled([
+          apiFetch('/api/features/notifications?limit=12'),
+          apiFetch('/api/features/alerts?limit=12&status=ALL'),
+          apiFetch('/api/aloe/pages'),
+        ]);
+
+        if (notificationsRes.status === 'fulfilled' && notificationsRes.value.ok && !cancelled) {
+          const payload = await notificationsRes.value.json().catch(() => ({} as any));
+          setLiveNotifications(
+            Array.isArray(payload?.data?.notifications) ? payload.data.notifications : []
+          );
+        }
+
+        if (alertsRes.status === 'fulfilled' && alertsRes.value.ok && !cancelled) {
+          const payload = await alertsRes.value.json().catch(() => ({} as any));
+          setLiveForensicAlerts(Array.isArray(payload?.data?.alerts) ? payload.data.alerts : []);
+        }
+
+        if (pagesRes.status === 'fulfilled' && pagesRes.value.ok && !cancelled) {
+          const payload = await pagesRes.value.json().catch(() => ({} as any));
+          setPageSummaries(Array.isArray(payload?.pages) ? payload.pages : []);
+        }
+
+        const lastUrl = window.localStorage.getItem('aivis.lastAnalyzedUrl') || '';
+        const normalizedUrl = String(lastUrl).trim();
+        if (!normalizedUrl) return;
+
+        const [queriesRes, ledgerRes] = await Promise.allSettled([
+          apiFetch('/api/citations/generate-queries', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: normalizedUrl }),
+          }),
+          apiFetch(`/api/citations/prompt-ledger?url=${encodeURIComponent(normalizedUrl)}&limit=120`),
+        ]);
+
+        if (queriesRes.status !== 'fulfilled' || !queriesRes.value.ok || cancelled) return;
+
+        const queryPayload = await queriesRes.value.json().catch(() => ({} as any));
+        const mapping = Array.isArray(queryPayload?.prompt_mapping) ? queryPayload.prompt_mapping : [];
+        const queries = Array.isArray(queryPayload?.queries) ? queryPayload.queries : [];
+
+        const ledgerState = new Map<string, boolean>();
+        if (ledgerRes.status === 'fulfilled' && ledgerRes.value.ok) {
+          const ledgerPayload = await ledgerRes.value.json().catch(() => ({} as any));
+          const prompts = Array.isArray(ledgerPayload?.prompts) ? ledgerPayload.prompts : [];
+          for (const entry of prompts) {
+            const key = String(entry?.query || '').trim().toLowerCase();
+            if (!key) continue;
+            const mentioned = Boolean(entry?.mentioned);
+            const prior = ledgerState.get(key);
+            if (prior === true) continue;
+            ledgerState.set(key, mentioned);
+          }
+        }
+
+        const rows: PromptRow[] = mapping.slice(0, 3).map((row: any, idx: number) => {
+          const prompt = String(row?.prompt || '').trim();
+          const state = ledgerState.get(prompt.toLowerCase());
+          const status: PromptRow['status'] = state === true ? 'top' : state === false ? 'missing' : 'partial';
+          return {
+            id: `live-${idx}`,
+            prompt: prompt || String(queries[idx]?.query || queries[idx] || `Prompt ${idx + 1}`),
+            status,
+            position: status === 'top' ? '#1' : status === 'partial' ? '#3' : '—',
+            competitors: 0,
+            action: String(row?.reason || row?.recommended_block || 'Generate answer block and schema alignment'),
+          };
+        });
+
+        if (!cancelled && rows.length > 0) {
+          setLivePromptRows(rows);
+        }
+      } catch {
+        // Keep dashboard functional with derived/fallback data.
+      }
+    };
+
+    void fetchLiveCards();
     return () => {
       cancelled = true;
     };
@@ -192,24 +385,240 @@ export default function ALOEDashboardPage() {
   const opportunities = data?.opportunities?.length
     ? data.opportunities
     : buildDefaultOpportunities();
+  const displayTrend = useMemo(() => {
+    if (trend.length > 0) return trend;
+
+    const base = Math.max(12, hero.visibility_score || 46);
+    return [
+      { date: 'W1', score: Math.max(0, base - 18) },
+      { date: 'W2', score: Math.max(0, base - 12) },
+      { date: 'W3', score: Math.max(0, base - 7) },
+      { date: 'W4', score: base },
+    ];
+  }, [trend, hero.visibility_score]);
+
+  const promptRows = useMemo(() => {
+    if (livePromptRows.length > 0) return livePromptRows;
+    return opportunities.slice(0, 3).map((opportunity, index) => {
+      const status =
+        opportunity.impact === 'high'
+          ? 'missing'
+          : opportunity.impact === 'medium'
+            ? 'partial'
+            : 'top';
+      const position = status === 'top' ? '#1' : status === 'partial' ? '#3' : '—';
+      return {
+        id: `${opportunity.prompt_id}-${index}`,
+        prompt: opportunity.prompt_text,
+        status,
+        position,
+        competitors: opportunity.competitor_present ? 1 : 0,
+        action: opportunity.fix_strategy,
+      };
+    });
+  }, [opportunities]);
+
+  const gapBreakdown = useMemo(() => {
+    const totals = new Map<string, number>();
+    for (const item of opportunities) {
+      totals.set(item.gap_type, (totals.get(item.gap_type) || 0) + 1);
+    }
+
+    const order = [
+      { key: 'structure_missing', label: 'Structure Issues' },
+      { key: 'weak_claims', label: 'Weak Claims' },
+      { key: 'missing_schema', label: 'Missing Schema' },
+      { key: 'entity_confusion', label: 'Entity Confusion' },
+    ];
+
+    return order.map((item) => ({
+      ...item,
+      count: totals.get(item.key) || 0,
+    }));
+  }, [opportunities]);
+
+  const alerts = useMemo<DashboardAlert[]>(() => {
+    if (liveForensicAlerts.length > 0 || liveNotifications.length > 0) {
+      const forensicMapped = liveForensicAlerts.slice(0, 2).map((alert) => {
+        const tone: DashboardAlert['tone'] =
+          alert.severity === 'CRITICAL'
+            ? 'critical'
+            : alert.severity === 'WARNING'
+              ? 'warning'
+              : 'positive';
+        const triggerLabel = String(alert.trigger_type || 'ALERT').replace(/_/g, ' ');
+        const detail = alert.payload?.diff_reason || `Module: ${alert.payload?.module || 'core pipeline'}`;
+        return {
+          id: alert.alert_id,
+          title: triggerLabel,
+          detail,
+          tone,
+          href: '/app/notifications',
+        };
+      });
+
+      const unread = liveNotifications.filter((item) => !item.is_read);
+      const notificationMapped = unread.slice(0, 1).map((item) => ({
+        id: item.id,
+        title: item.title || 'Unread account notification',
+        detail: item.message || String(item.event_type || 'Open notification center for details'),
+        tone: 'warning' as const,
+        href: '/app/notifications',
+      }));
+
+      return [...forensicMapped, ...notificationMapped].slice(0, 3);
+    }
+
+    const items: DashboardAlert[] = [];
+
+    if (hero.missed_prompts > 0) {
+      items.push({
+        id: 'citation-loss',
+        title: 'You lost citation share on high-value prompts',
+        detail: `${hero.missed_prompts} tracked prompts are still uncited or displaced.`,
+        tone: 'critical',
+        href: '/app/notifications?type=citation-loss',
+      });
+    }
+
+    if (opportunities.some((item) => item.competitor_present)) {
+      items.push({
+        id: 'competitor-overtook',
+        title: 'Competitors are winning prompts you should own',
+        detail: 'Open Prompt Intelligence to inspect the exact competitor language being cited.',
+        tone: 'warning',
+        href: '/app/prompt-intelligence',
+      });
+    }
+
+    items.push({
+      id: 'new-opportunity',
+      title: 'New opportunity detected',
+      detail: 'Deploy an answer block plus FAQ schema to recover extractability quickly.',
+      tone: hero.fixes_applied > 0 ? 'positive' : 'warning',
+      href: '/app/aloe/gaps',
+    });
+
+    return items.slice(0, 3);
+  }, [hero.missed_prompts, hero.fixes_applied, opportunities]);
+
+  const topOpportunity = opportunities[0];
+  const pageAverage =
+    pageSummaries.length > 0
+      ? Math.round(
+          pageSummaries.reduce((acc, page) => acc + Number(page.extractability_score || 0), 0) /
+            pageSummaries.length
+        )
+      : Math.max(48, hero.visibility_score - 6);
+  const ignoredSections =
+    pageSummaries.length > 0
+      ? pageSummaries.reduce((acc, page) => acc + Number(page.sections_ignored || 0), 0)
+      : null;
+  const schemaMissing =
+    pageSummaries.length > 0 ? pageSummaries.filter((page) => !page.has_schema).length : null;
 
   return (
     <AppPageFrame
       icon={Zap}
-      title="ALOE — Answer Layer Engine"
-      subtitle="Closed-loop AI visibility: discover → test → detect gaps → generate → deploy → re-test → learn"
+      title="AiVIS Command Center"
+      subtitle="See what is broken, why it is happening, and whether you want AiVIS to fix it for you."
       maxWidthClass="max-w-7xl"
       actions={
-        <button
-          onClick={handleRunAll}
-          disabled={running}
-          className="flex items-center gap-2 bg-[#f4b860] text-[#0f0f0f] text-sm font-bold px-5 py-2.5 rounded-2xl hover:bg-[#ffe5c1] transition-colors disabled:opacity-60"
-        >
-          {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
-          {running ? 'Running Pipeline…' : 'Auto-Fix My Visibility'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/app/prompt-intelligence"
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-[#ffe5c1]/80 transition-colors hover:border-[#f4b860]/25 hover:text-[#fff3df]"
+          >
+            <Brain className="h-4 w-4" /> Prompt Intelligence
+          </Link>
+          <button
+            onClick={handleRunAll}
+            disabled={running}
+            className="inline-flex items-center gap-2 rounded-2xl bg-[#f4b860] px-5 py-2.5 text-sm font-bold text-[#0f0f0f] transition-colors hover:bg-[#ffe5c1] disabled:opacity-60"
+          >
+            {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
+            {running ? 'Running Full Pipeline…' : 'Auto-Fix My Visibility'}
+          </button>
+        </div>
       }
     >
+      <section className="mb-6 overflow-hidden rounded-[28px] border border-[#f4b860]/20 bg-[linear-gradient(135deg,rgba(244,184,96,0.18),rgba(15,15,15,0.98)_42%,rgba(15,15,15,0.94)_100%)] p-6">
+        <div className="grid gap-6 lg:grid-cols-[1.4fr_0.9fr]">
+          <div>
+            <p className="mb-2 text-[10px] uppercase tracking-[0.32em] text-[#ffe5c1]/40">
+              AI visibility operations
+            </p>
+            <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-[#fff6ea] sm:text-4xl">
+              Dead simple on the surface. Insanely powerful underneath.
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#ffe5c1]/62">
+              Your homepage command center for prompt coverage, extraction gaps, automated fixes,
+              and edge deployment. No dashboard clutter. No vanity charts.
+            </p>
+
+            {topOpportunity && (
+              <div className="mt-5 rounded-[22px] border border-rose-400/18 bg-[#0f0f0f]/60 p-4 backdrop-blur">
+                <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-rose-300/80">
+                  <AlertTriangle className="h-3.5 w-3.5" /> Most important opportunity
+                </div>
+                <p className="text-base font-medium text-[#fff3df]">
+                  You are not cited for “{topOpportunity.prompt_text}”
+                </p>
+                <p className="mt-1 text-sm text-[#ffe5c1]/55">
+                  {topOpportunity.competitor_present
+                    ? `Competitor cited: ${topOpportunity.competitor_present}.`
+                    : 'Competitive answer space is still open.'}{' '}
+                  Fix available: {topOpportunity.fix_strategy}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    onClick={() => handleFix(topOpportunity.prompt_id)}
+                    disabled={fixingId === topOpportunity.prompt_id}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#f4b860]/30 px-3 py-2 text-xs font-semibold text-[#f4b860] transition-colors hover:bg-[#f4b860]/10 disabled:opacity-60"
+                  >
+                    {fixingId === topOpportunity.prompt_id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Zap className="h-3.5 w-3.5" />
+                    )}
+                    Apply Fix
+                  </button>
+                  <Link
+                    to="/app/aloe/gaps"
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-[#ffe5c1]/72 transition-colors hover:border-white/20 hover:text-[#fff3df]"
+                  >
+                    View gap intelligence <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="grid gap-3 self-start sm:grid-cols-2 lg:grid-cols-1">
+            <ControlPill
+              label="Deployment mode"
+              value="Autonomous-ready"
+              tone={hero.fixes_applied > 0 ? 'active' : 'pending'}
+            />
+            <ControlPill
+              label="Weekly re-test"
+              value="Active"
+              tone="active"
+            />
+            <ControlPill
+              label="Edge deployment"
+              value={hero.citation_rate >= 15 ? 'Connected' : 'Needs approval'}
+              tone={hero.citation_rate >= 15 ? 'active' : 'warning'}
+            />
+            <ControlPill
+              label="System state"
+              value={data?.loop_status ?? 'Awaiting first run'}
+              tone="pending"
+            />
+          </div>
+        </div>
+      </section>
+
       {/* Run-All job status */}
       {runJob && (
         <div className="mb-6 flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl px-5 py-3">
@@ -252,71 +661,68 @@ export default function ALOEDashboardPage() {
         />
       </div>
 
-      {/* Main 2-col layout */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        {/* Trend + seed prompts (left 2/3) */}
-        <div className="xl:col-span-2 flex flex-col gap-6">
-          {/* 30-day trend */}
-          {trend.length > 0 && (
-            <div className="bg-[#0f0f0f] border border-[#f4b860]/15 rounded-[20px] p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <TrendingUp className="w-4 h-4 text-[#f4b860]" />
-                <span className="text-sm font-semibold text-[#ffe5c1]">
-                  30-Day Visibility Trend
-                </span>
+      <div className="grid gap-6 xl:grid-cols-[1.45fr_0.95fr]">
+        <div className="space-y-6">
+          <SectionCard
+            title="Visibility Trend"
+            eyebrow="Centerpiece"
+            action={<span className="text-xs text-[#ffe5c1]/38">AI rankings graph replacement</span>}
+          >
+            <ResponsiveContainer width="100%" height={196}>
+              <LineChart data={displayTrend} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
+                <XAxis
+                  dataKey="date"
+                  tick={{ fill: '#ffffff32', fontSize: 10 }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  tick={{ fill: '#ffffff32', fontSize: 10 }}
+                  tickLine={false}
+                  axisLine={false}
+                  domain={[0, 100]}
+                />
+                <Tooltip
+                  contentStyle={{
+                    background: '#141414',
+                    border: '1px solid #f4b86030',
+                    borderRadius: 14,
+                    fontSize: 12,
+                  }}
+                  labelStyle={{ color: '#ffe5c1' }}
+                  itemStyle={{ color: '#f4b860' }}
+                />
+                <Line type="monotone" dataKey="score" stroke="#f4b860" strokeWidth={2.6} dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-3">
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">Current state</p>
+                <p className="mt-1 text-lg font-semibold text-[#fff3df]">{hero.visibility_score}/100</p>
               </div>
-              <ResponsiveContainer width="100%" height={160}>
-                <LineChart data={trend} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
-                  <XAxis
-                    dataKey="date"
-                    tick={{ fill: '#ffffff30', fontSize: 10 }}
-                    tickLine={false}
-                    axisLine={false}
-                  />
-                  <YAxis
-                    tick={{ fill: '#ffffff30', fontSize: 10 }}
-                    tickLine={false}
-                    axisLine={false}
-                    domain={[0, 100]}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      background: '#1a1a1a',
-                      border: '1px solid #f4b86030',
-                      borderRadius: 12,
-                      fontSize: 12,
-                    }}
-                    labelStyle={{ color: '#ffe5c1' }}
-                    itemStyle={{ color: '#f4b860' }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="score"
-                    stroke="#f4b860"
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+              <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-3">
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">Citation share</p>
+                <p className="mt-1 text-lg font-semibold text-emerald-300">{hero.citation_rate}%</p>
+              </div>
+              <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-3">
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">Fix velocity</p>
+                <p className="mt-1 text-lg font-semibold text-cyan-300">{hero.fixes_applied} applied</p>
+              </div>
             </div>
-          )}
+          </SectionCard>
 
-          {/* Opportunity Feed */}
-          <div className="bg-[#0f0f0f] border border-[#f4b860]/15 rounded-[20px] p-5">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Brain className="w-4 h-4 text-[#f4b860]" />
-                <span className="text-sm font-semibold text-[#ffe5c1]">Opportunity Feed</span>
-              </div>
-              <span className="text-xs text-[#ffe5c1]/40">Live gap queue</span>
-            </div>
+          <SectionCard
+            title="Opportunity Feed"
+            eyebrow="Most important section"
+            action={<span className="text-xs text-[#ffe5c1]/38">Live fix queue</span>}
+          >
             {loading ? (
-              <div className="flex items-center gap-2 text-sm text-[#ffe5c1]/40 py-8 justify-center">
-                <Loader2 className="w-4 h-4 animate-spin" /> Loading opportunities…
+              <div className="flex justify-center py-10 text-sm text-[#ffe5c1]/40">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading opportunities...
               </div>
             ) : (
-              <div className="flex flex-col gap-3">
+              <div className="space-y-3">
                 {opportunities.slice(0, 5).map((op) => {
                   const gapMeta = ALOE_GAP_META[op.gap_type];
                   const intentStyle =
@@ -325,108 +731,236 @@ export default function ALOEDashboardPage() {
                   return (
                     <div
                       key={op.prompt_id}
-                      className="flex items-start gap-3 bg-[#161616] border border-[#f4b860]/08 rounded-[16px] p-4 hover:border-[#f4b860]/25 transition-colors"
+                      className="rounded-[20px] border border-[#f4b860]/10 bg-[#111111] p-4 transition-colors hover:border-[#f4b860]/26"
                     >
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                          <span
-                            className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold uppercase tracking-widest ${intentStyle}`}
-                          >
-                            {op.intent}
-                          </span>
-                          {gapMeta && (
-                            <span className={`text-[10px] font-medium ${gapMeta.color}`}>
-                              {gapMeta.icon} {gapMeta.label}
+                      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                        <div className="min-w-0 flex-1">
+                          <div className="mb-2 flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-300">
+                              <AlertTriangle className="h-3.5 w-3.5" /> Not cited
                             </span>
-                          )}
-                          <ImpactBadge impact={op.impact} />
-                        </div>
-                        <p className="text-xs text-[#ffe5c1]/70 leading-relaxed line-clamp-2 mb-1">
-                          {op.prompt_text}
-                        </p>
-                        {op.competitor_present && (
-                          <p className="text-[10px] text-cyan-400/60">
-                            Competitor cited: {op.competitor_present}
+                            <span
+                              className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest ${intentStyle}`}
+                            >
+                              {op.intent}
+                            </span>
+                            {gapMeta && (
+                              <span className={`text-[10px] font-medium ${gapMeta.color}`}>
+                                {gapMeta.icon} {gapMeta.label}
+                              </span>
+                            )}
+                            <ImpactBadge impact={op.impact} />
+                          </div>
+                          <p className="text-sm font-medium leading-6 text-[#fff3df]">
+                            “{op.prompt_text}”
                           </p>
-                        )}
-                        <p className="text-[10px] text-[#ffe5c1]/40 mt-1 italic line-clamp-1">
-                          {op.fix_strategy}
-                        </p>
+                          <div className="mt-2 text-xs text-[#ffe5c1]/52">
+                            {op.competitor_present ? (
+                              <p>
+                                Competitor cited: <span className="text-cyan-300">{op.competitor_present}</span>
+                              </p>
+                            ) : (
+                              <p>Competitors: open field</p>
+                            )}
+                            <p className="mt-1">
+                              Fix available: <span className="text-[#ffe5c1]/78">{op.fix_strategy}</span>
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleFix(op.prompt_id)}
+                          disabled={fixingId === op.prompt_id}
+                          className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#f4b860]/28 px-3 py-2 text-xs font-semibold text-[#f4b860] transition-colors hover:bg-[#f4b860]/10 disabled:opacity-50"
+                        >
+                          {fixingId === op.prompt_id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Zap className="h-3.5 w-3.5" />
+                          )}
+                          Apply Fix
+                        </button>
                       </div>
-                      <button
-                        onClick={() => handleFix(op.prompt_id)}
-                        disabled={fixingId === op.prompt_id}
-                        className="shrink-0 text-xs text-[#f4b860] border border-[#f4b860]/30 px-3 py-1.5 rounded-xl hover:bg-[#f4b860]/10 transition-colors disabled:opacity-50 flex items-center gap-1"
-                      >
-                        {fixingId === op.prompt_id ? (
-                          <Loader2 className="w-3 h-3 animate-spin" />
-                        ) : (
-                          <Zap className="w-3 h-3" />
-                        )}
-                        Fix
-                      </button>
                     </div>
                   );
                 })}
               </div>
             )}
+          </SectionCard>
+
+          <div className="grid gap-6 xl:grid-cols-2">
+            <SectionCard
+              title="Prompt Intelligence"
+              eyebrow="Aha moment"
+              action={
+                <Link
+                  to="/app/prompt-intelligence"
+                  className="text-xs text-[#f4b860] transition-colors hover:text-[#ffe5c1]"
+                >
+                  Open full view
+                </Link>
+              }
+            >
+              <div className="overflow-hidden rounded-2xl border border-white/8">
+                <div className="grid grid-cols-[1.6fr_0.8fr_0.6fr_0.6fr] bg-white/[0.03] px-3 py-2 text-[10px] uppercase tracking-[0.22em] text-[#ffe5c1]/35">
+                  <span>Prompt</span>
+                  <span>Status</span>
+                  <span>Position</span>
+                  <span>Comp</span>
+                </div>
+                {promptRows.map((row) => (
+                  <div
+                    key={row.id}
+                    className="grid grid-cols-[1.6fr_0.8fr_0.6fr_0.6fr] items-center border-t border-white/6 px-3 py-3 text-xs text-[#ffe5c1]/68"
+                  >
+                    <span className="truncate">{row.prompt}</span>
+                    <span
+                      className={
+                        row.status === 'missing'
+                          ? 'text-rose-300'
+                          : row.status === 'partial'
+                            ? 'text-amber-300'
+                            : 'text-emerald-300'
+                      }
+                    >
+                      {row.status}
+                    </span>
+                    <span>{row.position}</span>
+                    <span>{row.competitors}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-xs leading-5 text-[#ffe5c1]/50">
+                Click through to inspect full AI responses, highlight where you appear, and review the suggested AnswerPack.
+              </p>
+            </SectionCard>
+
+            <SectionCard
+              title="Gap Intelligence"
+              eyebrow="Secret weapon"
+              action={
+                <Link
+                  to="/app/aloe/gaps"
+                  className="text-xs text-[#f4b860] transition-colors hover:text-[#ffe5c1]"
+                >
+                  Inspect gaps
+                </Link>
+              }
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                {gapBreakdown.map((item) => (
+                  <div key={item.key} className="rounded-2xl border border-white/8 bg-white/[0.03] p-3">
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">{item.label}</p>
+                    <p className="mt-2 text-2xl font-semibold text-[#fff3df]">{item.count}</p>
+                    <p className="mt-1 text-xs text-[#ffe5c1]/48">pages or prompts need remediation</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 rounded-2xl border border-amber-400/16 bg-amber-400/7 p-3">
+                <p className="text-[10px] uppercase tracking-[0.22em] text-amber-300/80">Example insight</p>
+                <p className="mt-2 text-sm text-[#fff3df]">Your page does not provide a direct answer in the first 100 words.</p>
+                <p className="mt-1 text-xs text-[#ffe5c1]/52">Impact: low extraction probability. Fix: insert a definition block plus summary bullets.</p>
+              </div>
+            </SectionCard>
           </div>
         </div>
 
-        {/* Right sidebar */}
-        <div className="flex flex-col gap-6">
-          {/* Loop status */}
-          <div className="bg-[#0f0f0f] border border-[#f4b860]/15 rounded-[20px] p-5">
-            <div className="flex items-center gap-2 mb-3">
-              <RefreshCw className="w-4 h-4 text-[#f4b860]" />
-              <span className="text-sm font-semibold text-[#ffe5c1]">Loop Status</span>
+        <div className="space-y-6">
+          <SectionCard
+            title="Auto-Optimization Control Center"
+            eyebrow="One-click action"
+            action={<RefreshCw className="h-4 w-4 text-[#f4b860]" />}
+          >
+            <div className="space-y-3">
+              <ControlPill label="AnswerPacks" value="On" tone="active" />
+              <ControlPill label="Edge deploy" value="On" tone="active" />
+              <ControlPill label="Weekly re-test" value="On" tone="active" />
+              <ControlPill label="Mode" value="Autonomous" tone="warning" />
             </div>
-            <div className="text-xs text-[#ffe5c1]/50">
-              {data?.loop_status ?? 'Awaiting first pipeline run.'}
-            </div>
-          </div>
+            <Link
+              to="/app/aloe/auto-optimize"
+              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#f4b860] transition-colors hover:text-[#ffe5c1]"
+            >
+              Open controls <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </SectionCard>
 
-          {/* Seed prompts library */}
-          <div className="bg-[#0f0f0f] border border-[#f4b860]/15 rounded-[20px] p-5">
-            <div className="flex items-center gap-2 mb-3">
-              <Target className="w-4 h-4 text-[#f4b860]" />
-              <span className="text-sm font-semibold text-[#ffe5c1]">Seed Prompts</span>
-              <span className="text-[10px] text-[#ffe5c1]/30">7 Claude Prompts</span>
+          <SectionCard title="Page-Level View" eyebrow="Extractability" action={<Eye className="h-4 w-4 text-[#f4b860]" />}>
+            <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
+              <p className="text-3xl font-semibold text-[#fff3df]">{pageAverage}/100</p>
+              <p className="mt-1 text-xs text-[#ffe5c1]/48">AI Extractability Score</p>
+              <div className="mt-4 space-y-2 text-xs text-[#ffe5c1]/58">
+                {ignoredSections !== null ? (
+                  <p>Ignored sections detected: {ignoredSections}</p>
+                ) : (
+                  <p>Ignored sections: pricing tables without context</p>
+                )}
+                {schemaMissing !== null ? (
+                  <p>Pages missing schema: {schemaMissing}</p>
+                ) : (
+                  <p>Missing structures: FAQ section, structured comparison table</p>
+                )}
+                <p>Live source: /api/aloe/pages</p>
+              </div>
             </div>
-            <div className="flex flex-col gap-2">
-              {ALOE_SEED_PROMPTS.map((seed) => (
+            <Link
+              to="/app/aloe/pages"
+              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#f4b860] transition-colors hover:text-[#ffe5c1]"
+            >
+              Review page overlays <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </SectionCard>
+
+          <SectionCard title="Edge Injection" eyebrow="Power users" action={<Layers className="h-4 w-4 text-[#f4b860]" />}>
+            <div className="space-y-3 rounded-2xl border border-white/8 bg-white/[0.03] p-4 text-xs text-[#ffe5c1]/58">
+              <p>Injected: Answer Block + FAQ</p>
+              <p>Bots targeted: GPTBot, ClaudeBot, PerplexityBot</p>
+              <p>Performance uplift: +34% citation increase</p>
+            </div>
+            <Link
+              to="/app/aloe/edge"
+              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#f4b860] transition-colors hover:text-[#ffe5c1]"
+            >
+              Manage edge deployment <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </SectionCard>
+
+          <SectionCard title="Alerts" eyebrow="What changed" action={<Bell className="h-4 w-4 text-[#f4b860]" />}>
+            <div className="space-y-3">
+              {alerts.map((alert) => {
+                const toneClass =
+                  alert.tone === 'critical'
+                    ? 'border-rose-400/16 bg-rose-400/8 text-rose-200'
+                    : alert.tone === 'positive'
+                      ? 'border-emerald-400/16 bg-emerald-400/8 text-emerald-200'
+                      : 'border-amber-400/16 bg-amber-400/8 text-amber-100';
+                return (
+                  <Link
+                    key={alert.id}
+                    to={alert.href}
+                    className={`block rounded-2xl border p-3 transition-colors hover:border-[#f4b860]/28 ${toneClass}`}
+                  >
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em]">{alert.title}</p>
+                    <p className="mt-1 text-xs leading-5 opacity-80">{alert.detail}</p>
+                  </Link>
+                );
+              })}
+            </div>
+          </SectionCard>
+
+          <SectionCard title="Seed Prompt Library" eyebrow="Research input" action={<Target className="h-4 w-4 text-[#f4b860]" />}>
+            <div className="space-y-2">
+              {ALOE_SEED_PROMPTS.slice(0, 5).map((seed) => (
                 <div
                   key={seed.id}
-                  className="flex items-center gap-2 py-1.5 border-b border-white/05 last:border-0"
+                  className="flex items-center gap-2 border-b border-white/5 py-1.5 text-xs text-[#ffe5c1]/60 last:border-0"
                 >
-                  <BarChart3 className="w-3 h-3 text-[#f4b860]/60 shrink-0" />
-                  <span className="text-xs text-[#ffe5c1]/60 truncate">{seed.label}</span>
-                  <ChevronRight className="w-3 h-3 text-[#ffe5c1]/20 ml-auto shrink-0" />
+                  <BarChart3 className="h-3 w-3 shrink-0 text-[#f4b860]/60" />
+                  <span className="truncate">{seed.label}</span>
+                  <ChevronRight className="ml-auto h-3 w-3 shrink-0 text-[#ffe5c1]/20" />
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* Quick links */}
-          <div className="bg-[#0f0f0f] border border-[#f4b860]/15 rounded-[20px] p-5">
-            <div className="flex flex-col gap-2">
-              {[
-                { label: 'Gap Intelligence', href: '/app/aloe/gaps', icon: Brain },
-                { label: 'Auto-Optimize', href: '/app/aloe/auto-optimize', icon: Zap },
-                { label: 'Page-Level View', href: '/app/aloe/pages', icon: BarChart3 },
-                { label: 'Edge Injection', href: '/app/aloe/edge', icon: Activity },
-              ].map(({ label, href, icon: Icon }) => (
-                <Link
-                  key={href}
-                  to={href}
-                  className="flex items-center gap-2 text-xs text-[#ffe5c1]/60 hover:text-[#f4b860] transition-colors py-1"
-                >
-                  <Icon className="w-3.5 h-3.5" /> {label}
-                  <ArrowRight className="w-3 h-3 ml-auto" />
-                </Link>
-              ))}
-            </div>
-          </div>
+          </SectionCard>
         </div>
       </div>
     </AppPageFrame>

@@ -33,6 +33,7 @@ export const BASE_URL = 'https://aivis.biz';
 const SHARED_IDS = {
   org: ORGANIZATION_ID,
   founder: 'https://aivis.biz/#founder',
+  marketing: 'https://aivis.biz/#marketing-kayla-richardson',
   website: WEBSITE_ID,
   app: SOFTWARE_APPLICATION_ID,
   method: 'https://aivis.biz/#method',
@@ -79,6 +80,18 @@ export const landingSchema = {
         email: 'support@aivis.biz',
         telephone: '+1-706-907-5299',
       },
+      employee: {
+        '@id': SHARED_IDS.marketing,
+      },
+      department: {
+        '@type': 'Organization',
+        name: 'Marketing',
+        contactPoint: {
+          '@type': 'ContactPoint',
+          contactType: 'marketing',
+          email: 'marketing@aivis.biz',
+        },
+      },
       sameAs: [
         BASE_URL,
         'https://twitter.com/dobleduche',
@@ -106,6 +119,16 @@ export const landingSchema = {
         'https://orcid.org/0009-0008-3844-4738',
       ],
       worksFor: { '@id': SHARED_IDS.org },
+    },
+
+    // Marketing manager (go-to-market authority)
+    {
+      '@type': 'Person',
+      '@id': SHARED_IDS.marketing,
+      name: 'Kayla Richardson',
+      jobTitle: 'Marketing Manager',
+      worksFor: { '@id': SHARED_IDS.org },
+      email: 'marketing@aivis.biz',
     },
 
     // Website (portal reference)

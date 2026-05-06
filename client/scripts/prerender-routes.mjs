@@ -2219,7 +2219,7 @@ function buildHomepageCoreSchemas(canonicalUrl) {
       'Intruvurt Labs builds AI visibility and citation readiness tools. AiVIS.biz is the flagship product, an evidence-backed audit platform that measures whether AI answer engines can extract, trust, and cite your website content.',
     foundingDate: '2026',
     sameAs: [
-      'https://twitter.com/intruvurt',
+      'https://twitter.com/aivis_biz',
       'https://www.linkedin.com/in/web4aidev',
       'https://github.com/dobleduche',
     ],

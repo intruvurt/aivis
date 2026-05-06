@@ -282,7 +282,7 @@ docs/          Architecture and integration documentation
       "logo": "https://aivis.biz/aivis-logo.png",
       "sameAs": [
         "https://aivis.biz",
-        "https://twitter.com/intruvurt",
+        "https://twitter.com/aivis_biz",
         "https://www.reddit.com/user/intruvurt",
         "https://www.linkedin.com/in/web4aidev"
       ],

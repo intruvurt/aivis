@@ -39,6 +39,7 @@ import ConversionCTA from '../components/ConversionCTA';
 import { normalizePublicUrlInput } from '../utils/targetKey';
 import PageQASection from '../components/PageQASection';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../utils/onboardingTour';
 
 // ---------------------------------------------------------------------------
 // Design tokens (amber palette, no green)
@@ -380,6 +381,7 @@ const AnalyzePage: React.FC = () => {
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
   const [showReplay, setShowReplay] = useState(false);
   const browsingPromptRef = useRef<HTMLDivElement>(null);
+  const [onboardingStep, setLocalOnboardingStep] = useState(() => getOnboardingStep());
 
   usePageMeta({
     title: 'Analyze',
@@ -1164,6 +1166,23 @@ const AnalyzePage: React.FC = () => {
 
   const userTier = (user?.tier as 'observer' | 'alignment' | 'signal' | 'scorefix') || 'observer';
 
+  useEffect(() => {
+    if (result && onboardingStep === 'analyze') {
+      setOnboardingStep('results');
+      setLocalOnboardingStep('results');
+    }
+  }, [result, onboardingStep]);
+
+  const handleDismissOnboarding = () => {
+    dismissOnboarding();
+    setLocalOnboardingStep('done');
+  };
+
+  const handleAdvanceToScoreFix = () => {
+    setOnboardingStep('scorefix');
+    setLocalOnboardingStep('scorefix');
+  };
+
   // ── Active scan → Cognition view ────────────────────────────────────────
   if (loading || (!result && showReplay)) {
     return (
@@ -1187,20 +1206,42 @@ const AnalyzePage: React.FC = () => {
   // ── No result → idle input view ─────────────────────────────────────────
   if (!result) {
     return (
-      <AnalyzeCognitionView
-        loading={false}
-        step={progress.step}
-        progressPercent={animatedProgressPercent}
-        result={null}
-        error={error}
-        onSubmit={(input: AnalyzeSubmitInput) => {
-          if (input.kind === 'url') setUrl(input.url);
-          handleSubmit(input);
-        }}
-        onReset={handleResetToIdle}
-        timelineScanId={progress.requestId}
-        timelineEvents={timelineEvents}
-      />
+      <>
+        {onboardingStep === 'analyze' && (
+          <div className="fixed bottom-6 right-6 z-50 max-w-sm rounded-2xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 p-4 shadow-2xl">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">Guided onboarding · step 1 of 3</p>
+            <p className="mt-2 text-sm font-semibold text-[#fff3df]">Analyze your first URL</p>
+            <p className="mt-1 text-xs leading-5 text-[#ffe5c1]/65">
+              Start here. Run an audit to generate your evidence trail. The next step will show you
+              how to read and act on the results.
+            </p>
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleDismissOnboarding}
+                className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#ffe5c1]/70 transition-colors hover:text-[#fff3df]"
+              >
+                Dismiss
+              </button>
+              <span className="text-[11px] text-[#f4b860]">Run audit to continue</span>
+            </div>
+          </div>
+        )}
+        <AnalyzeCognitionView
+          loading={false}
+          step={progress.step}
+          progressPercent={animatedProgressPercent}
+          result={null}
+          error={error}
+          onSubmit={(input: AnalyzeSubmitInput) => {
+            if (input.kind === 'url') setUrl(input.url);
+            handleSubmit(input);
+          }}
+          onReset={handleResetToIdle}
+          timelineScanId={progress.requestId}
+          timelineEvents={timelineEvents}
+        />
+      </>
     );
   }
 
@@ -1315,6 +1356,9 @@ const AnalyzePage: React.FC = () => {
               }}
               auditId={result.audit_id}
               analyzedAt={result.analyzed_at}
+              onboardingHintVisible={onboardingStep === 'results'}
+              onOnboardingNext={handleAdvanceToScoreFix}
+              onOnboardingDismiss={handleDismissOnboarding}
             />
           </motion.div>
         )}

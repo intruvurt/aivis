@@ -13,6 +13,7 @@ import {
   BarChart3,
   Sun,
   Moon,
+  X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../stores/authStore';
@@ -44,7 +45,27 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
   const initials = getIdentityInitials(user);
   const resolvedTheme = useResolvedTheme();
   const [themeAnnouncement, setThemeAnnouncement] = useState('');
+  const [showOnboardingHint, setShowOnboardingHint] = useState(false);
   const lastThemeRef = useRef<'light' | 'dark'>(resolvedTheme);
+
+  useEffect(() => {
+    if (!user) return;
+    try {
+      const dismissed = window.localStorage.getItem('aivis.onboarding.hint.dismissed.v1') === '1';
+      setShowOnboardingHint(!dismissed);
+    } catch {
+      setShowOnboardingHint(true);
+    }
+  }, [user]);
+
+  const dismissOnboardingHint = useCallback(() => {
+    setShowOnboardingHint(false);
+    try {
+      window.localStorage.setItem('aivis.onboarding.hint.dismissed.v1', '1');
+    } catch {
+      // ignore persistence errors
+    }
+  }, []);
 
   useEffect(() => {
     if (lastThemeRef.current !== resolvedTheme) {
@@ -243,25 +264,57 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
       </div>
 
       {/* Right - actions */}
-      <div className="flex items-center gap-1.5">
+      <div className="relative flex items-center gap-1.5">
         {/* Quick audit */}
-        <button
-          onClick={() => {
-            if (location.pathname === '/app/analyze') {
-              const urlInput = document.getElementById('url-input');
-              if (urlInput) {
-                urlInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                urlInput.focus();
+        <div className="relative hidden sm:block">
+          <button
+            onClick={() => {
+              if (location.pathname === '/app/analyze') {
+                const urlInput = document.getElementById('url-input');
+                if (urlInput) {
+                  urlInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  urlInput.focus();
+                }
+              } else {
+                navigate('/app/analyze');
               }
-            } else {
-              navigate('/app/analyze');
-            }
-          }}
-          className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[linear-gradient(135deg,#22ff6e,#b3ff61)] text-[#08110c] text-xs font-semibold hover:brightness-110 transition-colors border border-[#dfffe9]/30 shadow-[0_10px_24px_rgba(34,255,110,0.16)]"
-        >
-          <Search className="w-3.5 h-3.5" />
-          {t('topbar.runAudit', 'Run Audit')}
-        </button>
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[linear-gradient(135deg,#22ff6e,#b3ff61)] text-[#08110c] text-xs font-semibold hover:brightness-110 transition-colors border border-[#dfffe9]/30 shadow-[0_10px_24px_rgba(34,255,110,0.16)]"
+          >
+            <Search className="w-3.5 h-3.5" />
+            {t('topbar.runAudit', 'Run Audit')}
+          </button>
+
+          {showOnboardingHint && location.pathname !== '/app/analyze' && (
+            <div className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-[#22ff6e]/30 bg-[rgba(10,18,14,0.96)] p-3 shadow-xl shadow-black/35">
+              <button
+                type="button"
+                onClick={dismissOnboardingHint}
+                className="absolute right-2 top-2 text-white/50 hover:text-white transition-colors"
+                aria-label="Dismiss onboarding hint"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+              <p className="text-[10px] uppercase tracking-wider text-[#22ff6e]/85 font-semibold">
+                Start here
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-white/78">
+                Run your first audit by pasting a URL. You will immediately see what AI understood,
+                missed, and got wrong.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  dismissOnboardingHint();
+                  navigate('/app/analyze');
+                }}
+                className="mt-2 text-[11px] font-semibold text-[#22ff6e] hover:text-[#b3ff61] transition-colors"
+              >
+                Open first audit
+              </button>
+            </div>
+          )}
+        </div>
 
         {/* Documentation */}
         <button

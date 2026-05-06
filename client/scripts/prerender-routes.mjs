@@ -4118,9 +4118,9 @@ console.log(`[prerender] generated sitemap.xml (${sitemapEntries.length} URLs, l
 // faster when sitemaps are grouped by content type.
 //
 // Sub-sitemaps generated here:
-//   sitemap-core.xml      — landing, docs, tools, ontology, misc public pages
-//   sitemap-blogs.xml     — all /blogs/* routes
-//   sitemap-keywords.xml  — /compare /platforms /problems /signals /industries
+//   sitemap-core.xml      — landing, docs, tools, methodology, misc public pages
+//   sitemap-blogs.xml     — all /blogs/* routes, /white-paper
+//   sitemap-queries.xml  — /compare /platforms /problems /signals /industries
 //   sitemap-entities.xml  — dynamic DB-backed entities (served by the server)
 //
 // The index sits at /sitemap-index.xml and is the canonical discovery point
@@ -4193,19 +4193,13 @@ const ROBOTS_DISALLOW = [
   '/app/',
   '/auth',
   '/billing',
-  '/mcp',
   '/notifications',
   '/payment-canceled',
   '/payment-success',
   '/profile',
-  '/referrals',
-  '/report/',
   '/settings',
-  '/team',
   '/verify-email',
-  '/gsc',
-  '/analytics',
-  '/reports',
+
 ];
 
 const publicRoutes = routes
@@ -4248,7 +4242,7 @@ for (const p of publicRoutes) {
 }
 
 const robotsLines = [
-  '# AiVIS.biz — AI Visibility Audit | CITE LEDGER',
+  '# AiVIS.biz — AI Visibility Audit | Evidence-Backed by CITE LEDGER',
   '# https://aivis.biz',
   `# Auto-generated ${today} — ${publicRoutes.length} public routes`,
   '',

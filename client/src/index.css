@@ -765,6 +765,24 @@ html.light .aurora-sidebar-heading--utilities {
   isolation: isolate;
 }
 
+/* Keep reCAPTCHA legal badge visible but less intrusive across app pages. */
+.grecaptcha-badge {
+  transform: scale(0.84);
+  transform-origin: right bottom;
+  right: 8px !important;
+  bottom: 10px !important;
+  opacity: 0.76;
+  transition:
+    transform 220ms ease,
+    opacity 220ms ease;
+  z-index: 18 !important;
+}
+
+body.aivis-scroll-compact-recaptcha .grecaptcha-badge {
+  transform: scale(0.72) translateY(8px);
+  opacity: 0.32;
+}
+
 /* Subtle warm grid overlay ── */
 .aivis-theme-shell::before {
   content: '';

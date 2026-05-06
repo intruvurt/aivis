@@ -492,16 +492,32 @@ export default function PromptIntelligencePage() {
       className={`prompt-intelligence-page space-y-6 ${isLightTheme ? 'prompt-intelligence-page--light' : ''}`}
     >
       <div>
-        <div className="flex items-center gap-3 mb-2">
-          <h1 className="text-xl font-semibold text-white">Prompt Intelligence</h1>
-          <span className="ml-auto px-2 py-0.5 rounded-full ui-accent-bg-strong border ui-accent-border-soft ui-accent-text text-[10px] font-bold uppercase tracking-widest">
-            Alignment+
-          </span>
-        </div>
-        <p className="text-white/50 text-sm mb-8 max-w-2xl">
-          What people ask AI and why you do not show up. Map gaps, generate fixes, and improve
-          citation probability.
-        </p>
+        <section className="mb-8 overflow-hidden rounded-[24px] border border-white/10 bg-[linear-gradient(135deg,rgba(244,184,96,0.18),rgba(15,15,15,0.98)_42%,rgba(15,15,15,0.94)_100%)] p-5 sm:p-6">
+          <div className="flex flex-wrap items-center gap-3 mb-2">
+            <h1 className="text-xl font-semibold text-white">Prompt Intelligence Command Layer</h1>
+            <span className="ml-auto px-2 py-0.5 rounded-full ui-accent-bg-strong border ui-accent-border-soft ui-accent-text text-[10px] font-bold uppercase tracking-widest">
+              Alignment+
+            </span>
+          </div>
+          <p className="text-white/70 text-sm max-w-3xl">
+            What people ask AI and why you do not show up. Use this page as a deterministic prompt
+            operations surface: find blind spots, map cause to evidence, and launch remediation.
+          </p>
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+              <p className="text-[10px] uppercase tracking-[0.18em] text-white/45">Prompt coverage</p>
+              <p className="mt-1 text-lg font-semibold text-white">{coverageSummary.appearing}/{coverageSummary.total}</p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+              <p className="text-[10px] uppercase tracking-[0.18em] text-white/45">Missing</p>
+              <p className="mt-1 text-lg font-semibold text-rose-300">{coverageSummary.missing}</p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+              <p className="text-[10px] uppercase tracking-[0.18em] text-white/45">Untested</p>
+              <p className="mt-1 text-lg font-semibold text-white">{coverageSummary.untested}</p>
+            </div>
+          </div>
+        </section>
 
         <section className="mb-8 rounded-2xl border border-slate-700 bg-slate-900 p-5">
           <h2 className="text-base font-bold text-white mb-3 flex items-center gap-2">

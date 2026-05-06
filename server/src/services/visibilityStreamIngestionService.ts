@@ -1,4 +1,4 @@
-import { randomUUID } from 'crypto';
+import { randomUUID, createHmac } from 'crypto';
 import { getPool } from './postgresql.js';
 
 export type StreamRecord = {
@@ -13,6 +13,7 @@ export type StreamRecord = {
 };
 
 let offsetsTableEnsured = false;
+let idempotencyTableEnsured = false;
 
 async function ensureOffsetsTable(): Promise<void> {
   if (offsetsTableEnsured) return;
@@ -29,23 +30,80 @@ async function ensureOffsetsTable(): Promise<void> {
   offsetsTableEnsured = true;
 }
 
+async function ensureIdempotencyTable(): Promise<void> {
+  if (idempotencyTableEnsured) return;
+  const pool = getPool();
+  await pool.query(
+    `CREATE TABLE IF NOT EXISTS stream_idempotency_keys (
+      topic TEXT NOT NULL,
+      tenant_scope TEXT NOT NULL,
+      idempotency_digest TEXT NOT NULL,
+      stream_record_id UUID NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY(topic, tenant_scope, idempotency_digest)
+    )`,
+  );
+  idempotencyTableEnsured = true;
+}
+
 function sanitizeTopic(value: string): string {
   return String(value || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '-').slice(0, 120);
 }
 
+function digestToUuid(digest: string): string {
+  const h = digest.slice(0, 32).padEnd(32, '0');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+}
+
+function buildIdempotencyDigest(params: {
+  tenantScope: string;
+  actorId: string;
+  topic: string;
+  idempotencyKey: string;
+}): string {
+  const secret =
+    process.env.STREAM_IDEMPOTENCY_SECRET
+    || process.env.SESSION_SECRET
+    || process.env.JWT_SECRET
+    || 'aivis-stream-idempotency-secret';
+
+  const material = `${params.tenantScope}|${params.actorId}|${params.topic}|${params.idempotencyKey}`;
+  return createHmac('sha256', secret).update(material).digest('hex');
+}
+
 export async function produceStreamRecord(params: {
   topic: string;
+  tenantScope: string;
+  actorId: string;
+  idempotencyKey?: string;
   key?: string;
   partitionKey?: string;
   value: Record<string, unknown>;
   headers?: Record<string, unknown>;
 }): Promise<StreamRecord> {
   const topic = sanitizeTopic(params.topic);
+  const tenantScope = String(params.tenantScope || '').trim();
+  const actorId = String(params.actorId || '').trim();
   if (!topic) {
     throw new Error('Invalid topic');
   }
+  if (!tenantScope) {
+    throw new Error('tenantScope is required');
+  }
+  if (!actorId) {
+    throw new Error('actorId is required');
+  }
 
-  const recordId = randomUUID();
+  const digest = params.idempotencyKey
+    ? buildIdempotencyDigest({
+      tenantScope,
+      actorId,
+      topic,
+      idempotencyKey: String(params.idempotencyKey),
+    })
+    : null;
+
+  const recordId = digest ? digestToUuid(digest) : randomUUID();
   const producedAt = new Date().toISOString();
 
   const payload = {
@@ -53,6 +111,9 @@ export async function produceStreamRecord(params: {
     record_id: recordId,
     key: params.key || null,
     partition_key: params.partitionKey || null,
+    tenant_scope: tenantScope,
+    actor_id: actorId,
+    idempotency_digest: digest,
     headers: params.headers || {},
     value: params.value,
     produced_at: producedAt,
@@ -62,11 +123,38 @@ export async function produceStreamRecord(params: {
   const { rows } = await pool.query<{ id: string; created_at: string }>(
     `INSERT INTO scan_events (scan_id, event_type, payload)
      VALUES ($1::uuid, $2, $3::jsonb)
+     ON CONFLICT (scan_id) DO NOTHING
      RETURNING id, created_at`,
     [recordId, 'StreamEvent', JSON.stringify(payload)],
   );
 
-  const row = rows[0];
+  let row = rows[0];
+  if (!row) {
+    const existing = await pool.query<{ id: string; created_at: string }>(
+      `SELECT id, created_at
+       FROM scan_events
+       WHERE scan_id = $1::uuid
+         AND event_type = 'StreamEvent'
+       LIMIT 1`,
+      [recordId],
+    );
+    row = existing.rows[0];
+  }
+
+  if (!row) {
+    throw new Error('Unable to persist stream record');
+  }
+
+  if (digest) {
+    await ensureIdempotencyTable();
+    await pool.query(
+      `INSERT INTO stream_idempotency_keys (topic, tenant_scope, idempotency_digest, stream_record_id)
+       VALUES ($1, $2, $3, $4::uuid)
+       ON CONFLICT (topic, tenant_scope, idempotency_digest) DO NOTHING`,
+      [topic, tenantScope, digest, recordId],
+    );
+  }
+
   const cursor = `${row.created_at}|${row.id}`;
 
   return {
@@ -83,12 +171,15 @@ export async function produceStreamRecord(params: {
 
 export async function consumeStreamRecords(params: {
   topic: string;
+  tenantScope: string;
   limit?: number;
   afterCursor?: string;
   consumerGroup?: string;
 }): Promise<{ topic: string; records: StreamRecord[]; next_cursor: string | null }> {
   const topic = sanitizeTopic(params.topic);
+  const tenantScope = String(params.tenantScope || '').trim();
   if (!topic) throw new Error('Invalid topic');
+  if (!tenantScope) throw new Error('tenantScope is required');
 
   const limit = Math.max(1, Math.min(params.limit ?? 100, 1000));
   const pool = getPool();
@@ -112,12 +203,13 @@ export async function consumeStreamRecords(params: {
      FROM scan_events
      WHERE event_type = 'StreamEvent'
        AND payload->>'topic' = $1
+       AND payload->>'tenant_scope' = $5
        AND (
          $2::text = '' OR created_at > $2::timestamptz OR (created_at = $2::timestamptz AND id::text > $3)
        )
      ORDER BY created_at ASC, id ASC
      LIMIT $4`,
-    [topic, cursorTs || '', cursorId || '', limit],
+    [topic, cursorTs || '', cursorId || '', limit, tenantScope],
   );
 
   const records: StreamRecord[] = rows.map((row) => {

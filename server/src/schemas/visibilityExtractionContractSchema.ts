@@ -29,7 +29,12 @@ export const rejectedCitationSchema = z.object({
 export const extractionContractSchema = z.object({
   query_id: z.string().min(1),
   engine: z.string().min(1),
-  entities: z.array(z.object({ name: z.string().min(1), raw_text: z.string().min(1) })),
+  timestamp: z.number().int().nonnegative(),
+  entities: z.array(z.object({
+    name: z.string().min(1),
+    raw_text: z.string().min(1),
+    raw_context: z.string().min(1),
+  })),
   citations: z.array(extractionCitationSchema),
   ranked_mentions: z.array(rankedMentionSchema),
   missing_data_flags: z.array(z.string().min(1)),
@@ -37,6 +42,7 @@ export const extractionContractSchema = z.object({
   valid_citations: z.array(validCitationSchema),
   rejected: z.array(rejectedCitationSchema),
   visibility_score: z.number().min(0).max(1),
+  coverage_density: z.number().min(0).max(1),
 });
 
 export type ExtractionContractPayload = z.infer<typeof extractionContractSchema>;

@@ -12,6 +12,8 @@ import {
 } from '../services/visibilityIntelligenceService.js';
 import { extractionContractSchema } from '../schemas/visibilityExtractionContractSchema.js';
 import { consumeStreamRecords, produceStreamRecord } from '../services/visibilityStreamIngestionService.js';
+import { buildVisibilityGraphForDomain } from '../services/visibilityGraphService.js';
+import { STREAM_TOPICS, processFullStreamingTick, produceQueryEvent } from '../services/visibilityStreamPipelineService.js';
 
 const router = Router();
 router.use(authRequired);
@@ -31,6 +33,24 @@ const extractionIngestSchema = z.object({
   cluster: z.string().min(1).max(120),
   extraction: extractionContractSchema,
 });
+
+const queryEventProduceSchema = z.object({
+  text: z.string().min(1),
+  cluster: z.string().min(1).max(120).default('general_intent'),
+  domain: z.string().min(1),
+  brand: z.string().min(1),
+  competitorDomains: z.array(z.string().min(1)).optional(),
+});
+
+const PRODUCE_TOPIC_ALLOWLIST = new Set(Object.values(STREAM_TOPICS));
+
+function getTenantScope(req: Request): string {
+  return String((req as any).user?.tenantId || (req as any).user?.id || '').trim();
+}
+
+function getActorId(req: Request): string {
+  return String((req as any).user?.id || '').trim();
+}
 
 router.post('/query-engine/sensors', async (req: Request, res: Response) => {
   try {
@@ -146,6 +166,21 @@ router.post('/ingest/extraction', async (req: Request, res: Response) => {
 router.post('/stream/topics/:topic/produce', async (req: Request, res: Response) => {
   try {
     const topic = String(req.params.topic || '').trim();
+    if (!PRODUCE_TOPIC_ALLOWLIST.has(topic)) {
+      return res.status(403).json({ error: 'Topic not allowed for produce' });
+    }
+
+    const tenantScope = getTenantScope(req);
+    const actorId = getActorId(req);
+    if (!tenantScope || !actorId) {
+      return res.status(401).json({ error: 'Missing tenant or actor context' });
+    }
+
+    const idempotencyKey = String(req.headers['x-idempotency-key'] || '').trim();
+    if (!idempotencyKey) {
+      return res.status(400).json({ error: 'x-idempotency-key header is required' });
+    }
+
     const parsed = streamProduceSchema.safeParse(req.body || {});
     if (!parsed.success) {
       return res.status(422).json({
@@ -156,6 +191,9 @@ router.post('/stream/topics/:topic/produce', async (req: Request, res: Response)
 
     const record = await produceStreamRecord({
       topic,
+      tenantScope,
+      actorId,
+      idempotencyKey,
       ...parsed.data,
     });
     return res.status(202).json({ success: true, record });
@@ -164,18 +202,101 @@ router.post('/stream/topics/:topic/produce', async (req: Request, res: Response)
   }
 });
 
+router.get('/stream/topics', async (_req: Request, res: Response) => {
+  return res.json({
+    success: true,
+    topics: Object.values(STREAM_TOPICS),
+  });
+});
+
+router.post('/stream/pipeline/query', async (req: Request, res: Response) => {
+  try {
+    const tenantScope = getTenantScope(req);
+    const actorId = getActorId(req);
+    if (!tenantScope || !actorId) {
+      return res.status(401).json({ error: 'Missing tenant or actor context' });
+    }
+
+    const idempotencyKey = String(req.headers['x-idempotency-key'] || '').trim();
+    if (!idempotencyKey) {
+      return res.status(400).json({ error: 'x-idempotency-key header is required' });
+    }
+
+    const parsed = queryEventProduceSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(422).json({
+        error: 'Invalid QueryEvent payload',
+        issues: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+      });
+    }
+
+    const event = await produceQueryEvent({
+      ...parsed.data,
+      tenantScope,
+      actorId,
+      idempotencyKey,
+    });
+    return res.status(202).json({ success: true, topic: STREAM_TOPICS.queriesRaw, event });
+  } catch (err: any) {
+    return res.status(400).json({ error: err?.message || 'Failed to produce QueryEvent' });
+  }
+});
+
+router.post('/stream/pipeline/tick', async (req: Request, res: Response) => {
+  try {
+    const tenantScope = getTenantScope(req);
+    const actorId = getActorId(req);
+    if (!tenantScope || !actorId) {
+      return res.status(401).json({ error: 'Missing tenant or actor context' });
+    }
+
+    const maxPerStage = Math.max(1, Math.min(Number(req.body?.maxPerStage || 100), 1000));
+    const result = await processFullStreamingTick({ tenantScope, actorId }, maxPerStage);
+    return res.json({ success: true, ...result });
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'Streaming pipeline tick failed' });
+  }
+});
+
 router.get('/stream/topics/:topic/consume', async (req: Request, res: Response) => {
   try {
     const topic = String(req.params.topic || '').trim();
+    const tenantScope = getTenantScope(req);
+    if (!tenantScope) {
+      return res.status(401).json({ error: 'Missing tenant context' });
+    }
+
+    const requestedConsumerGroup = String(req.query.consumer_group || '').trim();
+    const scopedConsumerGroup = requestedConsumerGroup ? `${tenantScope}:${requestedConsumerGroup}` : undefined;
+
     const result = await consumeStreamRecords({
       topic,
+      tenantScope,
       limit: Number(req.query.limit || 100),
       afterCursor: String(req.query.after_cursor || ''),
-      consumerGroup: String(req.query.consumer_group || '').trim() || undefined,
+      consumerGroup: scopedConsumerGroup,
     });
     return res.json({ success: true, ...result });
   } catch (err: any) {
     return res.status(400).json({ error: err?.message || 'Failed to consume stream records' });
+  }
+});
+
+router.get('/graph/domain/:domain', async (req: Request, res: Response) => {
+  try {
+    const domain = String(req.params.domain || '').trim();
+    if (!domain) {
+      return res.status(400).json({ error: 'domain is required' });
+    }
+
+    const graph = await buildVisibilityGraphForDomain({
+      domain,
+      days: Number(req.query.days || 30),
+    });
+
+    return res.json({ success: true, ...graph });
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'Failed to build visibility graph' });
   }
 });
 

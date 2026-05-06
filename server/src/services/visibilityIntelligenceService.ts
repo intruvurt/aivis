@@ -5,6 +5,11 @@ import { extractStructuredEvidence } from './deterministicSignalExtractor.js';
 import { extractionContractSchema } from '../schemas/visibilityExtractionContractSchema.js';
 import type { ExtractionContractPayload } from '../schemas/visibilityExtractionContractSchema.js';
 import { computeVisibilityDrift } from './visibilityDriftMath.js';
+import {
+  evaluateRubric,
+  type TechnicalGateFlag,
+  type SpamFlagKey,
+} from '../schemas/googleSearchReadinessRubric.js';
 
 export type VisibilityEventName = 'QueryEvent' | 'RunEvent' | 'ExtractionEvent' | 'EvidenceEvent' | 'ScoreEvent';
 
@@ -279,9 +284,11 @@ export async function runVisibilityProbe(params: {
     query_id: query.query_id,
     domain,
     brand,
+    timestamp: extractionContract.timestamp,
     confidence_score: extraction.confidence,
     confidence_classification: confidence.label,
     share_of_answer: extractionContract.visibility_score,
+    coverage_density: extractionContract.coverage_density,
     valid_citation_count: extractionContract.valid_citations.length,
     rejected_entity_count: extractionContract.rejected.length,
   });
@@ -455,10 +462,48 @@ export async function ingestExtractionPayload(params: {
   cluster: string;
   extraction: unknown;
   actorUserId?: string;
-}): Promise<{ trace_id: string; query_id: string; persisted: boolean }> {
+  /** Optional technical gate failure detected upstream before ingest */
+  technicalGateFailureFlag?: TechnicalGateFlag;
+  /** Optional spam flags detected upstream before ingest */
+  spamFlagsTriggered?: SpamFlagKey[];
+  /** Optional pass/fail map for weighted signals — derived from extraction if omitted */
+  signalPassMap?: Partial<Record<string, boolean>>;
+}): Promise<{
+  trace_id: string;
+  query_id: string;
+  persisted: boolean;
+  rubric: ReturnType<typeof evaluateRubric>;
+}> {
   const contract = validateExtractionContractOrThrow(params.extraction);
   const domain = normalizeDomain(params.domain);
   const brand = normalizeText(params.brand || domain.split('.')[0] || 'brand');
+
+  // Derive signal pass map from contract if not provided by caller.
+  // These are heuristic approximations — callers with richer context should provide explicit maps.
+  const signalPassMap = params.signalPassMap ?? {
+    query_language_alignment: contract.entities.length >= 2,
+    structured_data_present: false, // requires HTML parse context; default pessimistic
+    descriptive_metadata: false,    // requires HTML parse context; default pessimistic
+    content_depth:
+      contract.coverage_density >= 0.30 &&
+      contract.entities.length >= 3,
+    crawlable_link_graph: false,    // requires HTML parse context; default pessimistic
+    alt_text_coverage: false,       // requires HTML parse context; default pessimistic
+  };
+
+  const rubric = evaluateRubric({
+    entityName: brand,
+    technicalGateFailureFlag: params.technicalGateFailureFlag,
+    spamFlagsTriggered: params.spamFlagsTriggered ?? [],
+    signalPassMap,
+    currentConfidence: contract.confidence,
+    coverageDensity: contract.coverage_density,
+  });
+
+  // Merge rubric missing_data_flags into the extraction contract's existing flags.
+  const allMissingFlags = Array.from(
+    new Set([...contract.missing_data_flags, ...rubric.missingDataFlags])
+  );
 
   await appendEvent(params.trace_id, EXTRACTION_EVENT_TYPE, {
     trace_id: params.trace_id,
@@ -470,6 +515,8 @@ export async function ingestExtractionPayload(params: {
     mentioned: contract.citations.some((row) => row.brand.toLowerCase() === brand.toLowerCase()),
     confidence: contract.confidence,
     extraction_contract: contract,
+    rubric_evaluation: rubric,
+    missing_data_flags: allMissingFlags,
   });
 
   await appendEvent(params.trace_id, EVIDENCE_EVENT_TYPE, {
@@ -484,21 +531,35 @@ export async function ingestExtractionPayload(params: {
     },
   });
 
+  // Use rubric-adjusted score for the ScoreEvent when rubric produced a lower cap.
+  const rubricAdjustedScore = rubric.hardRejected
+    ? 0
+    : Math.min(contract.visibility_score, rubric.finalVisibilityScore);
+
   await appendEvent(params.trace_id, SCORE_EVENT_TYPE, {
     trace_id: params.trace_id,
     query_id: contract.query_id,
     domain,
     brand,
+    timestamp: contract.timestamp,
     confidence_score: contract.confidence,
-    confidence_classification: contract.confidence >= 0.8 ? 'direct' : contract.confidence >= 0.55 ? 'paraphrased' : 'implied',
-    share_of_answer: contract.visibility_score,
+    confidence_classification:
+      contract.confidence >= 0.8 ? 'direct' : contract.confidence >= 0.55 ? 'paraphrased' : 'implied',
+    share_of_answer: rubricAdjustedScore,
+    coverage_density: contract.coverage_density,
     valid_citation_count: contract.valid_citations.length,
     rejected_entity_count: contract.rejected.length,
+    citation_eligible: rubric.citationEligible,
+    evidence_strength_cap: rubric.evidenceStrengthCap,
+    entity_clarity_boost: rubric.entityClarityBoost,
+    authority_score_boost: rubric.authorityScoreBoost,
+    corrective_actions: rubric.correctiveActions,
   });
 
   return {
     trace_id: params.trace_id,
     query_id: contract.query_id,
     persisted: true,
+    rubric,
   };
 }

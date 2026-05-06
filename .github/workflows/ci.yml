@@ -31,6 +31,8 @@ jobs:
             client/node_modules
             server/node_modules
           key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
+          restore-keys: |
+            node-modules-
 
       - name: Install root dependencies
         if: steps.cache.outputs.cache-hit != 'true'
@@ -56,6 +58,7 @@ jobs:
           node-version: 22.22.2
 
       - name: Restore node_modules
+        id: cache
         uses: actions/cache@v4
         with:
           path: |
@@ -63,6 +66,15 @@ jobs:
             client/node_modules
             server/node_modules
           key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
+          restore-keys: |
+            node-modules-
+
+      - name: Install dependencies on cache miss
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          npm --prefix client ci
+          npm --prefix server ci
 
       - name: Lint (root quality script)
         run: npm run quality:lint
@@ -79,6 +91,7 @@ jobs:
           node-version: 22.22.2
 
       - name: Restore node_modules
+        id: cache
         uses: actions/cache@v4
         with:
           path: |
@@ -86,6 +99,15 @@ jobs:
             client/node_modules
             server/node_modules
           key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
+          restore-keys: |
+            node-modules-
+
+      - name: Install dependencies on cache miss
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          npm --prefix client ci
+          npm --prefix server ci
 
       - name: Type check (root quality script)
         run: npm run quality:typecheck
@@ -102,6 +124,7 @@ jobs:
           node-version: 22.22.2
 
       - name: Restore node_modules
+        id: cache
         uses: actions/cache@v4
         with:
           path: |
@@ -109,6 +132,15 @@ jobs:
             client/node_modules
             server/node_modules
           key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
+          restore-keys: |
+            node-modules-
+
+      - name: Install dependencies on cache miss
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          npm --prefix client ci
+          npm --prefix server ci
 
       - name: Run client tests
         run: npm --prefix client test -- --run
@@ -124,6 +156,7 @@ jobs:
           node-version: 22.22.2
 
       - name: Restore node_modules
+        id: cache
         uses: actions/cache@v4
         with:
           path: |
@@ -131,13 +164,22 @@ jobs:
             client/node_modules
             server/node_modules
           key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
+          restore-keys: |
+            node-modules-
+
+      - name: Install dependencies on cache miss
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          npm --prefix client ci
+          npm --prefix server ci
 
       - name: Run server tests
         run: npm --prefix server test
 
   # ─── Build (mirrors Render build commands) ─────────────────────────────────
   build:
-    needs: [lint, typecheck]
+    needs: [lint, typecheck, test-client, test-server]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -147,6 +189,7 @@ jobs:
           node-version: 22.22.2
 
       - name: Restore node_modules
+        id: cache
         uses: actions/cache@v4
         with:
           path: |
@@ -154,6 +197,15 @@ jobs:
             client/node_modules
             server/node_modules
           key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
+          restore-keys: |
+            node-modules-
+
+      - name: Install dependencies on cache miss
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          npm --prefix client ci
+          npm --prefix server ci
 
       - name: Build client
         run: npm --prefix client run build
@@ -175,6 +227,7 @@ jobs:
           node-version: 22.22.2
 
       - name: Restore node_modules
+        id: cache
         uses: actions/cache@v4
         with:
           path: |
@@ -182,6 +235,15 @@ jobs:
             client/node_modules
             server/node_modules
           key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
+          restore-keys: |
+            node-modules-
+
+      - name: Install dependencies on cache miss
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          npm --prefix client ci
+          npm --prefix server ci
 
       - name: Audit root
         run: npm audit --audit-level=moderate || true

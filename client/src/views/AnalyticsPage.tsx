@@ -59,7 +59,7 @@ import { useAuthStore } from '../stores/authStore';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
 import UpgradeWall from '../components/UpgradeWall';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import FeatureInstruction, { InfoTip } from '../components/FeatureInstruction';
 import PageQASection from '../components/PageQASection';
@@ -226,7 +226,11 @@ const SECTION_COLORS: Record<string, { border: string; dot: string; text: string
   cyan: { border: 'rgba(34,211,238,0.35)', dot: 'bg-cyan-400', text: 'text-cyan-300' },
   indigo: { border: 'rgba(129,140,248,0.35)', dot: 'bg-indigo-400', text: 'text-indigo-300' },
   amber: { border: 'var(--accent-border-strong)', dot: 'ui-accent-bg-bar', text: 'ui-accent-text' },
-  emerald: { border: 'var(--accent-border-strong)', dot: 'ui-accent-bg-bar', text: 'ui-accent-text' },
+  emerald: {
+    border: 'var(--accent-border-strong)',
+    dot: 'ui-accent-bg-bar',
+    text: 'ui-accent-text',
+  },
   rose: { border: 'rgba(251,113,133,0.35)', dot: 'bg-rose-400', text: 'text-rose-300' },
 };
 function SectionTitle({
@@ -904,7 +908,11 @@ function ActionableInsights({
       border: 'rgba(52,211,153,0.20)',
       text: 'ui-accent-text-soft',
     },
-    amber: { bg: 'var(--accent-bg-soft)', border: 'var(--accent-border-soft)', text: 'ui-accent-text-soft' },
+    amber: {
+      bg: 'var(--accent-bg-soft)',
+      border: 'var(--accent-border-soft)',
+      text: 'ui-accent-text-soft',
+    },
     rose: { bg: 'rgba(251,113,133,0.08)', border: 'rgba(251,113,133,0.20)', text: 'text-rose-200' },
   };
 
@@ -988,7 +996,8 @@ export default function AnalyticsPage() {
     ],
   });
 
-  const hasAccess = meetsMinimumTier(user?.tier || 'observer', 'alignment');
+  const userTier = uiTierFromCanonical(user?.tier || 'observer');
+  const hasAccess = meetsMinimumTier(userTier, 'alignment');
 
   const [data, setData] = useState(EMPTY_ANALYTICS_DATA);
   const [platformMetrics, setPlatformMetrics] =
@@ -1752,12 +1761,16 @@ export default function AnalyticsPage() {
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 ui-accent-text-strong" />
                     <span className="text-sm text-white/70">Passes</span>
-                    <span className="text-lg font-bold ui-accent-text-strong">{data.totalPasses}</span>
+                    <span className="text-lg font-bold ui-accent-text-strong">
+                      {data.totalPasses}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 ui-accent-text-strong" />
                     <span className="text-sm text-white/70">Warnings</span>
-                    <span className="text-lg font-bold ui-accent-text-strong">{data.totalWarns}</span>
+                    <span className="text-lg font-bold ui-accent-text-strong">
+                      {data.totalWarns}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <XCircle className="w-4 h-4 text-rose-400" />

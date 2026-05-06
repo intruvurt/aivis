@@ -24,7 +24,7 @@ const PRESS_FAQ = [
   },
   {
     question: 'Where can journalists contact the team?',
-    answer: 'Press and media inquiries can be sent to hello@aivis.biz.',
+    answer: 'Press and media inquiries can be sent to founder@aivis.biz.',
   },
 ];
 
@@ -116,7 +116,7 @@ const MEDIA_KIT = [
   },
   { label: 'Headquarters', value: 'United States' },
   { label: 'Category', value: 'AI Visibility, AEO, Citation Readiness' },
-  { label: 'Press Contact', value: 'hello@aivis.biz' },
+  { label: 'Press Contact', value: 'founder@aivis.biz' },
 ];
 
 export default function PressPage() {
@@ -302,8 +302,8 @@ export default function PressPage() {
       <section className="mx-auto max-w-4xl py-12 text-center">
         <p className="text-white/55 text-sm">
           For press inquiries, contact{' '}
-          <a href="mailto:hello@aivis.biz" className="text-[#6A911E] hover:text-[#5A8018]">
-            hello@aivis.biz
+          <a href="mailto:founder@aivis.biz" className="text-[#6A911E] hover:text-[#5A8018]">
+            founder@aivis.biz
           </a>
         </p>
       </section>

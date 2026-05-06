@@ -7,7 +7,10 @@
 
 import {
     BASE_URL,
+    FOUNDER_ID,
+    FOUNDER_SAME_AS,
     ORGANIZATION_ID,
+    ORGANIZATION_SAME_AS,
     SOFTWARE_APPLICATION_ID,
     buildWebSiteSchema,
     buildHowToSchema,
@@ -72,12 +75,20 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         url: BRAND.domain,
         description:
             'AiVIS is an AI visibility and citation readiness platform that audits how AI answer engines read, interpret, and cite websites using CITE LEDGER and BRAG evidence-linked grading.',
+        founder: {
+            '@type': 'Person',
+            '@id': FOUNDER_ID,
+            name: 'Ryan Mason',
+            email: 'founder@aivis.biz',
+            sameAs: [...FOUNDER_SAME_AS],
+        },
         contactPoint: {
             '@type': 'ContactPoint',
-            contactType: 'customer support',
-            email: 'support@aivis.biz',
+            contactType: 'founder contact',
+            email: 'founder@aivis.biz',
             telephone: '+1-706-907-5299',
         },
+        sameAs: [...ORGANIZATION_SAME_AS],
         employee: [
             {
                 '@type': 'Person',

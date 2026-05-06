@@ -5,7 +5,7 @@ import { useAnalysisStore } from '../stores/analysisStore';
 import CompetitorManager from '../components/CompetitorManager';
 import CompetitorComparison from '../components/CompetitorComparison';
 import UpgradeWall from '../components/UpgradeWall';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
 import { ArrowRight, ChevronDown, Globe, Sparkles } from 'lucide-react';
 import { CompetitorRadarIcon } from '../components/icons';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -41,7 +41,8 @@ function normalizeUrlInput(raw: string): string {
 export default function CompetitorsPage() {
   const navigate = useNavigate();
   const { token, isAuthenticated, user } = useAuthStore();
-  const hasAccess = meetsMinimumTier(user?.tier || 'observer', 'alignment');
+  const userTier = uiTierFromCanonical(user?.tier || 'observer');
+  const hasAccess = meetsMinimumTier(userTier, 'alignment');
   const latestResult = useAnalysisStore((s) => s.result);
 
   usePageMeta({
@@ -187,8 +188,6 @@ export default function CompetitorsPage() {
     window.localStorage.setItem(COMPETITOR_TARGET_URL_KEY, scannedUrl);
     setRefreshKey((k) => k + 1);
   }
-
-  const userTier = user?.tier || 'observer';
 
   return (
     <div className="space-y-6">

@@ -5,6 +5,35 @@ export const SOFTWARE_APPLICATION_ID = `${BASE_URL}/#software-application`;
 export const AUTHOR_ID = `${BASE_URL}/#author`;
 export const FOUNDER_ID = `${BASE_URL}/#founder-ryan-mason`;
 export const MARKETING_MANAGER_ID = `${BASE_URL}/#marketing-kayla-richardson`;
+export const FOUNDER_SAME_AS = [
+  'https://linkedin.com/in/web4aidev',
+  'https://orcid.org/0009-0008-3844-4738',
+  'https://twitter.com/aivis_biz',
+  'https://www.tiktok.com/@aivis_citeledger',
+  'https://www.reddit.com/user/intruvurt',
+  'https://bluesky.com/intruvurt',
+  'https://www.youtube.com/@mediatechmele',
+  'https://www.reddit.com/user/renomase',
+  'https://intruvurt.blogspot.com',
+  'https://www.reddit.com/r/AiVIS',
+  'https://stackoverflow.com/users/29677022/intruvurt',
+  'https://intruvurt.medium.com',
+  'https://dobleduche.substack.com',
+  'https://dev.to/aivisbiz',
+  'https://github.com/dobleduche/brag',
+  'https://github.com/intruvurt',
+  'https://www.producthunt.com/@intruvurt',
+  'https://zenodo.org/me/requests/4060da09-2071-4e66-af0a-c9b7a242c139',
+] as const;
+export const ORGANIZATION_SAME_AS = [
+  BASE_URL,
+  'https://www.linkedin.com/in/web4aidev',
+  'https://github.com/intruvurt',
+  'https://www.tiktok.com/@aivis_citeledger',
+  'https://www.reddit.com/r/AiVIS.biz/',
+  'https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit',
+  'https://dev.to/aivisbiz',
+] as const;
 const DEFAULT_SCHEMA_TIMEZONE = '-05:00';
 const DEFAULT_OFFER_AVAILABILITY = 'https://schema.org/InStock';
 
@@ -36,13 +65,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
       '@id': FOUNDER_ID,
       name: 'Ryan Mason',
       jobTitle: 'Founder, AiVIS.biz',
-      sameAs: [
-        'https://www.linkedin.com/in/web4aidev',
-        'https://github.com/intruvurt',
-        'https://www.producthunt.com/@intruvurt',
-        'https://www.reddit.com/user/intruvurt',
-        'https://dev.to/aivisbiz',
-      ],
+      sameAs: [...FOUNDER_SAME_AS],
     },
     employee: [
       {
@@ -80,14 +103,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
       email: 'founder@aivis.biz',
       telephone: '+1-706-907-5299',
     },
-    sameAs: [
-      BASE_URL,
-      'https://www.linkedin.com/in/web4aidev',
-      'https://github.com/intruvurt',
-      'https://www.reddit.com/r/AiVIS.biz/',
-      'https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit',
-      'https://dev.to/aivisbiz',
-    ],
+    sameAs: [...ORGANIZATION_SAME_AS],
     knowsAbout: [
       'AI citation verification',
       'BRAG evidence framework',
@@ -125,13 +141,7 @@ export function buildFounderPersonSchema(): Record<string, unknown> {
     name: 'Ryan Mason',
     jobTitle: 'Founder, AiVIS.biz',
     email: 'founder@aivis.biz',
-    sameAs: [
-      'https://www.linkedin.com/in/web4aidev',
-      'https://github.com/intruvurt',
-      'https://www.producthunt.com/@intruvurt',
-      'https://www.reddit.com/user/intruvurt',
-      'https://dev.to/aivisbiz',
-    ],
+    sameAs: [...FOUNDER_SAME_AS],
   };
 }
 

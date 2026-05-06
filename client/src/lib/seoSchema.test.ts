@@ -10,9 +10,9 @@ describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
   it('should include founder profile URLs in Organization sameAs', () => {
     const orgSchema = buildOrganizationSchema();
     const sameAs = orgSchema.sameAs as string[];
-    
-    expect(sameAs).toContain('https://www.blogger.com/profile/08826677236640256910');
-    expect(sameAs).toContain('https://www.indiehackers.com/AiVIS_biz');
+
+    expect(sameAs).toContain('https://www.linkedin.com/in/web4aidev');
+    expect(sameAs).toContain('https://github.com/intruvurt');
   });
 
   it('should build founder Person schema with verified profile links', () => {
@@ -21,17 +21,18 @@ describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
     expect(founder['@type']).toBe('Person');
     expect(founder['@id']).toBe(FOUNDER_ID);
     expect(founder.name).toBe('Ryan Mason');
-    expect(founder.jobTitle).toBe('Founder & Technical Lead');
+    expect(founder.jobTitle).toBe('Founder, AiVIS.biz');
+    expect(founder.email).toBe('founder@aivis.biz');
   });
 
-  it('should include Blogger and Indie Hackers profiles in founder sameAs', () => {
+  it('should include stronger founder sameAs profiles', () => {
     const founder = buildFounderPersonSchema();
     const sameAs = founder.sameAs as string[];
-    
-    expect(sameAs).toContain('https://www.blogger.com/profile/08826677236640256910');
-    expect(sameAs).toContain('https://www.indiehackers.com/AiVIS_biz');
-    expect(sameAs).toContain('https://twitter.com/dobleduche');
+
+    expect(sameAs).toContain('https://twitter.com/aivis_biz');
     expect(sameAs).toContain('https://www.linkedin.com/in/web4aidev');
+    expect(sameAs).toContain('https://www.reddit.com/user/renomase');
+    expect(sameAs).toContain('https://github.com/intruvurt');
   });
 
   it('should have proper founder ID anchoring', () => {

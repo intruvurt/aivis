@@ -19,6 +19,9 @@
  */
 
 import {
+  FOUNDER_ID,
+  FOUNDER_SAME_AS,
+  ORGANIZATION_SAME_AS,
   ORGANIZATION_ID,
   SOFTWARE_APPLICATION_ID,
   WEBSITE_ID,
@@ -32,7 +35,7 @@ export const BASE_URL = 'https://aivis.biz';
 
 const SHARED_IDS = {
   org: ORGANIZATION_ID,
-  founder: 'https://aivis.biz/#founder',
+  founder: FOUNDER_ID,
   marketing: 'https://aivis.biz/#marketing-kayla-richardson',
   website: WEBSITE_ID,
   app: SOFTWARE_APPLICATION_ID,
@@ -65,6 +68,7 @@ export const landingSchema = {
       },
       founder: {
         '@type': 'Person',
+        '@id': SHARED_IDS.founder,
         name: 'Ryan Mason',
       },
       foundingDate: '2026-01-01',
@@ -76,8 +80,8 @@ export const landingSchema = {
       },
       contactPoint: {
         '@type': 'ContactPoint',
-        contactType: 'customer support',
-        email: 'support@aivis.biz',
+        contactType: 'founder contact',
+        email: 'founder@aivis.biz',
         telephone: '+1-706-907-5299',
       },
       employee: {
@@ -92,16 +96,7 @@ export const landingSchema = {
           email: 'marketing@aivis.biz',
         },
       },
-      sameAs: [
-        BASE_URL,
-        'https://twitter.com/dobleduche',
-        'https://bsky.app/profile/intruvurt.bsky.social',
-        'https://www.linkedin.com/in/web4aidev',
-        'https://orcid.org/0009-0008-3844-4738',
-        'https://dobleduche.substack.com/',
-        'https://github.com/dobleduche',
-        'https://github.com/dobleduche/brag',
-      ],
+      sameAs: [...ORGANIZATION_SAME_AS],
       areaServed: 'Worldwide',
       slogan: 'BRAG Evidence-Linked Scores — Get Cited Fixes',
     },
@@ -111,13 +106,10 @@ export const landingSchema = {
       '@type': 'Person',
       '@id': SHARED_IDS.founder,
       name: 'Ryan Mason',
-      jobTitle: 'Founder, CTO',
+      jobTitle: 'Founder, AiVIS.biz',
       url: 'https://aivis.biz',
-      sameAs: [
-        'https://twitter.com/dobleduche',
-        'https://linkedin.com/in/web4aidev',
-        'https://orcid.org/0009-0008-3844-4738',
-      ],
+      email: 'founder@aivis.biz',
+      sameAs: [...FOUNDER_SAME_AS],
       worksFor: { '@id': SHARED_IDS.org },
     },
 

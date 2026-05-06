@@ -35,7 +35,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity';
-import { meetsMinimumTier, type CanonicalTier } from '@shared/types';
+import { meetsMinimumTier, type CanonicalTier, uiTierFromCanonical } from '@shared/types';
 import { APP_NAV_GROUPS, formatTierGateLabel, type NavItem } from '../config/routeIntelligence';
 import { CloudflareBadge } from './CloudflareBadge';
 
@@ -95,7 +95,7 @@ function NavSection({
   iconBg: string;
 }) {
   const user = useAuthStore((s) => s.user);
-  const tier = (user?.tier ?? 'observer') as CanonicalTier;
+  const tier = uiTierFromCanonical((user?.tier ?? 'observer') as CanonicalTier);
   const { t } = useTranslation();
 
   return (

@@ -52,7 +52,7 @@ router.get('/benchmark', async (req: Request, res: Response) => {
     const report = await buildSonarBenchmark({ industry, limit });
     res.json({ ok: true, data: report });
   } catch (err: any) {
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: 'Failed to build benchmark report.' });
   }
 });
 
@@ -73,7 +73,7 @@ router.get('/benchmark/industries', async (_req: Request, res: Response) => {
       },
     });
   } catch (err: any) {
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: 'Failed to load industry summaries.' });
   }
 });
 
@@ -95,7 +95,7 @@ router.get('/benchmark/:industry', async (req: Request, res: Response) => {
     const report = await buildSonarBenchmark({ industry, limit: 200 });
     res.json({ ok: true, data: report });
   } catch (err: any) {
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: 'Failed to load industry benchmark.' });
   }
 });
 
@@ -118,7 +118,7 @@ router.get('/domain/:domain', async (req: Request, res: Response) => {
     }
     res.json({ ok: true, data: velocity });
   } catch (err: any) {
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: 'Failed to load domain velocity.' });
   }
 });
 
@@ -134,7 +134,7 @@ router.get('/queries', async (req: Request, res: Response) => {
     const patterns = await getSonarQueryPatterns(limit);
     res.json({ ok: true, data: patterns, count: patterns.length });
   } catch (err: any) {
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: 'Failed to load query patterns.' });
   }
 });
 

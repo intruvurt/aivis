@@ -181,7 +181,8 @@ const ABOUT_FAQ_ITEMS = [
 const ABOUT_LONGFORM_SECTIONS = [
   {
     eyebrow: 'Why this exists',
-    title: 'AiVIS was built to measure the part of visibility most teams still cannot see',
+    title:
+      'AiVIS Cite Ledger was built to measure the part of visibility most teams still cannot see',
     paragraphs: [
       'The product exists because a growing share of discovery no longer begins with a click through ten blue links. Users ask a model for an answer, the model compresses a source set, and the winning domains are selected before the visit ever happens. Most software built for marketing teams still reports what happened after the visit. That leaves a blind spot where citation loss, entity confusion, and extraction failure can compound quietly for months. AiVIS was built to close that blind spot with evidence rather than intuition.',
       'That matters because the failure mode is usually misdiagnosed. Teams see a drop in demand capture or notice that competitors keep getting quoted by answer engines, then assume the solution is more content volume or another ranking campaign. In many cases the issue is more fundamental: the site does not expose a stable organization entity, product pages do not contain bounded answer blocks, authorship is visually present but not machine-readable, or important claims are spread across prose that compresses poorly. These are visibility engineering problems, not publishing cadence problems.',
@@ -211,7 +212,7 @@ const ABOUT_LONGFORM_SECTIONS = [
 const ABOUT_STRUCTURED_DATA = [
   buildOrganizationSchema(),
   buildSoftwareApplicationSchema({
-    name: 'AiVIS — AI Visibility & Citation Engine',
+    name: 'AiVIS Cite Ledger — AI Visibility & Citation Engine',
     description:
       'AiVIS is an evidence-backed AI visibility engine that measures whether answer systems can extract, trust, and cite web content. It detects citation presence, explains absence, and outputs structured fix paths tied to verifiable crawl evidence.',
     applicationCategory: 'BusinessApplication',
@@ -233,12 +234,12 @@ const ABOUT_STRUCTURED_DATA = [
     ],
   }),
   buildProductSchema({
-    name: 'AiVIS AI Visibility & Citation Audit Platform',
+    name: 'AiVIS Cite Ledger AI Visibility & Citation Audit Platform',
     description:
-      'AiVIS measures how AI answer engines interpret, extract, trust, and cite your web content. Produces a 0-100 citation readiness score backed by CITE LEDGER evidence, BRAG gate deductions, and per-platform visibility scores for ChatGPT, Perplexity, Google AI, and Claude.',
+      'AiVIS Cite Ledger measures how AI answer engines interpret, extract, trust, and cite your web content. Produces a 0-100 citation readiness score backed by CITE LEDGER evidence, BRAG gate deductions, and per-platform visibility scores for ChatGPT, Perplexity, Google AI, and Claude.',
     url: `${BASE_URL}/`,
     image: `${BASE_URL}/aivis-logo.png`,
-    brand: 'AiVIS',
+    brand: 'AiVIS Cite Ledger',
     offers: [
       {
         name: 'Observer — Free AI Visibility Probe',
@@ -293,7 +294,7 @@ const ABOUT_STRUCTURED_DATA = [
   }),
   buildWebPageSchema({
     path: '/about',
-    name: 'About AiVIS - AI Citation Audit & Remediation Platform',
+    name: 'About AiVIS Cite Ledger - AI Citation Audit & Remediation Platform',
     description:
       'AiVIS is an evidence-backed visibility engine that measures whether answer systems can extract, trust, and cite web content, then ties every claim to verifiable crawl evidence.',
   }),
@@ -333,11 +334,11 @@ export default function AboutPage() {
   };
 
   usePageMeta({
-    title: 'About AiVIS | AI Visibility Audit & Fix Platform',
+    title: 'About AiVIS Cite Ledger | AI Visibility Audit & Fix Platform',
     description:
       'AiVIS is an evidence-backed visibility engine that detects citation presence, explains absence, and maps corrective actions to traceable crawl evidence across answer engines.',
     path: '/about',
-    ogTitle: 'About AiVIS - AI Visibility Audit & Fix Platform',
+    ogTitle: 'About AiVIS Cite Ledger - AI Visibility Audit & Fix Platform',
     ogDescription:
       'AiVIS measures citation readiness with evidence-linked diagnostics and remediation paths so teams can improve citation probability with traceable fixes.',
     structuredData: ABOUT_STRUCTURED_DATA,
@@ -345,7 +346,7 @@ export default function AboutPage() {
   return (
     <PublicPageFrame
       icon={Info}
-      title="About AiVIS"
+      title="About AiVIS Cite Ledger"
       subtitle="Evidence-backed visibility infrastructure for citation diagnostics and corrective action planning."
       backTo="/"
       maxWidthClass="max-w-6xl"
@@ -382,7 +383,9 @@ export default function AboutPage() {
                   loading="eager"
                   fetchPriority="high"
                 />
-                <span className="text-xl font-bold text-white tracking-tight">AiVIS</span>
+                <span className="text-xl font-bold text-white tracking-tight">
+                  AiVIS Cite Ledger
+                </span>
               </div>
             </FadeUp>
             <FadeUp delay={0.1}>
@@ -390,7 +393,7 @@ export default function AboutPage() {
                 id="about-hero-heading"
                 className="text-3xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-white via-white/90 to-white/70 bg-clip-text text-transparent"
               >
-                About AiVIS
+                About AiVIS Cite Ledger
               </h1>
             </FadeUp>
             <FadeUp delay={0.15}>

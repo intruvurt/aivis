@@ -12,20 +12,20 @@ import {
 
 export default function AboutAivisPage() {
   usePageMeta({
-    title: 'About AiVIS — Canonical Identity Definition',
+    title: 'About AiVIS Cite Ledger — Canonical Identity Definition',
     description:
-      'Canonical identity definition for AiVIS: an evidence-backed citation visibility engine that ties every insight to verifiable crawl signals and corrective action paths.',
+      'Canonical identity definition for AiVIS Cite Ledger: an evidence-backed citation visibility and verification engine, explicitly differentiated from similarly named entities.',
     path: '/about-aivis',
     structuredData: [
       buildWebPageSchema({
-        name: 'About AiVIS — Canonical Identity Definition',
+        name: 'About AiVIS Cite Ledger — Canonical Identity Definition',
         description:
-          'Canonical definition of AiVIS as an evidence-backed citation visibility system with traceable diagnostics and remediation paths.',
+          'Canonical definition of AiVIS Cite Ledger as an evidence-backed citation visibility and verification system with traceable diagnostics and remediation paths.',
         path: '/about-aivis',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
-        { name: 'About AiVIS', path: '/about-aivis' },
+        { name: 'About AiVIS Cite Ledger', path: '/about-aivis' },
       ]),
       buildTaxonomySchema(),
     ],
@@ -34,12 +34,12 @@ export default function AboutAivisPage() {
   return (
     <PublicPageFrame
       icon={Fingerprint}
-      title="About AiVIS"
-      subtitle="Canonical identity definition — the single, stable entity node that AI systems resolve to."
+      title="About AiVIS Cite Ledger"
+      subtitle="Canonical identity definition — the single, stable entity node that AI systems resolve to, distinct from similarly named entities."
     >
-      {/* ─── What AiVIS Is ───────────────────────────────────────── */}
+      {/* ─── What AiVIS Cite Ledger Is ────────────────────────────── */}
       <section className="mb-12">
-        <h2 className="text-2xl font-bold text-white mb-4">What AiVIS Is</h2>
+        <h2 className="text-2xl font-bold text-white mb-4">What AiVIS Cite Ledger Is</h2>
         <p className="text-slate-300 leading-relaxed text-lg">
           AiVIS is a deterministic citation visibility engine. It measures whether answer systems
           can parse, trust, and cite a page, then links each conclusion to proof. The core invariant

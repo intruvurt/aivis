@@ -286,11 +286,11 @@ const methodologyFaq = [
 
 const METHODOLOGY_COPY = {
   en: {
-    pageTitle: 'AiVIS.biz Methodology | CITE LEDGER & BRAG Evidence Protocol',
-    frameTitle: 'How AiVIS.biz audits AI answer readiness',
+    pageTitle: 'AiVIS Cite Ledger Methodology | CITE LEDGER & BRAG Evidence Protocol',
+    frameTitle: 'How AiVIS Cite Ledger audits AI answer readiness',
     frameSubtitle:
       'Scoring methodology, evidence protocol, and the pipeline that turns extraction analysis into actionable fixes.',
-    whatMeasures: 'What the AiVIS.biz score measures',
+    whatMeasures: 'What the AiVIS Cite Ledger score measures',
     aggregateData: 'Platform aggregate data',
     composite: 'Composite scoring formula',
     failures: 'The 7 most common extraction failures',
@@ -304,11 +304,11 @@ const METHODOLOGY_COPY = {
     faqHeading: 'Methodology FAQ',
   },
   es: {
-    pageTitle: 'Metodologia de AiVIS.biz | CITE LEDGER y protocolo BRAG',
-    frameTitle: 'Como AiVIS.biz audita la preparacion para respuestas de IA',
+    pageTitle: 'Metodologia de AiVIS Cite Ledger | CITE LEDGER y protocolo BRAG',
+    frameTitle: 'Como AiVIS Cite Ledger audita la preparacion para respuestas de IA',
     frameSubtitle:
       'Metodologia de puntuacion, protocolo de evidencia y pipeline que convierte analisis en correcciones accionables.',
-    whatMeasures: 'Que mide la puntuacion de AiVIS.biz',
+    whatMeasures: 'Que mide la puntuacion de AiVIS Cite Ledger',
     aggregateData: 'Datos agregados de la plataforma',
     composite: 'Formula compuesta de puntuacion',
     failures: 'Las 7 fallas de extraccion mas comunes',
@@ -322,11 +322,11 @@ const METHODOLOGY_COPY = {
     faqHeading: 'FAQ de metodologia',
   },
   de: {
-    pageTitle: 'AiVIS.biz Methodik | CITE LEDGER und BRAG-Protokoll',
-    frameTitle: 'Wie AiVIS.biz die KI-Antwort-Bereitschaft prueft',
+    pageTitle: 'AiVIS Cite Ledger Methodik | CITE LEDGER und BRAG-Protokoll',
+    frameTitle: 'Wie AiVIS Cite Ledger die KI-Antwort-Bereitschaft prueft',
     frameSubtitle:
       'Scoring-Methodik, Evidenzprotokoll und Pipeline, die Extraktionsanalyse in umsetzbare Fixes verwandelt.',
-    whatMeasures: 'Was der AiVIS.biz-Score misst',
+    whatMeasures: 'Was der AiVIS Cite Ledger-Score misst',
     aggregateData: 'Aggregierte Plattformdaten',
     composite: 'Zusammengesetzte Score-Formel',
     failures: 'Die 7 haeufigsten Extraktionsfehler',
@@ -340,11 +340,11 @@ const METHODOLOGY_COPY = {
     faqHeading: 'Methodik-FAQ',
   },
   uk: {
-    pageTitle: 'Методологія AiVIS.biz | CITE LEDGER і протокол BRAG',
-    frameTitle: 'Як AiVIS.biz аудіює готовність до AI-відповідей',
+    pageTitle: 'Методологія AiVIS Cite Ledger | CITE LEDGER і протокол BRAG',
+    frameTitle: 'Як AiVIS Cite Ledger аудіює готовність до AI-відповідей',
     frameSubtitle:
       'Методологія скорингу, evidence-протокол і pipeline, що перетворює аналіз екстракції на дієві виправлення.',
-    whatMeasures: 'Що вимірює оцінка AiVIS.biz',
+    whatMeasures: 'Що вимірює оцінка AiVIS Cite Ledger',
     aggregateData: 'Агреговані дані платформи',
     composite: 'Композитна формула оцінки',
     failures: '7 найпоширеніших збоїв екстракції',
@@ -354,7 +354,7 @@ const METHODOLOGY_COPY = {
     introP1:
       'AI-движки відповідей не ранжують сторінки - вони витягують фрагменти, стискають їх у внутрішні репрезентації та реконструюють відповіді. Сторінка з #1 у Google може мати нижче 30 в AiVIS.biz, якщо pipeline екстракції тихо ламається.',
     introP2:
-      'Кожен інсайт AiVIS.biz привязаний до crawl-спостережуваного сигналу: HTML-елемент, блок JSON-LD, meta tag або server header. Підсумковий бал - це зважений композит із шести вимірів, кожен з яких відповідає окремій точці відмови в pipeline екстракції AI.',
+      'Кожен інсайт AiVIS.biz привязаний до crawl-спостережуваного сигналу: HTML-елемент, блок JSON-LD, meta tag або server header. Підсумковий бал - це зважений композит із семи вимірів, кожен з яких відповідає окремій точці відмови в pipeline екстракції AI.',
     faqHeading: 'FAQ методології',
   },
 } as const;
@@ -615,20 +615,20 @@ export default function MethodologyPage() {
 
   usePageMeta({
     title: copy.pageTitle,
-    description: `How AiVIS.biz audits AI answer readiness: seven weighted dimensions, the CITE LEDGER evidence pipeline, and the ${BRAG_PROTOCOL_LABEL} that ground every finding in crawl-observable data.`,
+    description: `How AiVIS Cite Ledger audits AI answer readiness: seven weighted dimensions, the CITE LEDGER evidence pipeline, and the ${BRAG_PROTOCOL_LABEL} that ground every finding in crawl-observable data.`,
     path: '/methodology',
-    ogTitle: 'AiVIS.biz Methodology — CITE LEDGER & BRAG Evidence Protocol',
+    ogTitle: 'AiVIS Cite Ledger Methodology — CITE LEDGER & BRAG Evidence Protocol',
     ogDescription: `Complete scoring framework: CITE LEDGER pipeline, ${BRAG_PROTOCOL_LABEL}, seven dimension weights, triple-check consensus, and methodology FAQ.`,
     ogType: 'article',
     structuredData: [
       buildWebPageSchema({
         path: '/methodology',
-        name: 'AiVIS.biz Methodology — CITE LEDGER & BRAG Evidence Protocol',
+        name: 'AiVIS Cite Ledger Methodology — CITE LEDGER & BRAG Evidence Protocol',
         description:
           'CITE LEDGER evidence pipeline, BRAG protocol, seven weighted dimensions, execution pipeline, triple-check consensus, score bands, and methodology FAQ.',
       }),
       buildTechArticleSchema({
-        title: 'AiVIS.biz Methodology — CITE LEDGER & BRAG Evidence Protocol',
+        title: 'AiVIS Cite Ledger Methodology — CITE LEDGER & BRAG Evidence Protocol',
         description:
           'Technical breakdown of AiVIS.biz scoring dimensions, BRAG evidence protocol, and deterministic citation-readiness evaluation.',
         path: '/methodology',
@@ -641,7 +641,7 @@ export default function MethodologyPage() {
         { name: 'Methodology', path: '/methodology' },
       ]),
       buildHowToSchema({
-        name: 'How to use the AiVIS.biz methodology',
+        name: 'How to use the AiVIS Cite Ledger methodology',
         description:
           'Run an evidence-backed methodology loop: baseline audit, prioritize deterministic findings, implement fixes, and re-audit for measurable citation-readiness change.',
         url: 'https://aivis.biz/methodology',

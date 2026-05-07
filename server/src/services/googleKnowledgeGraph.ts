@@ -18,10 +18,16 @@ export interface KGLookupResult {
   raw_count: number;
 }
 
+export interface KGRequestOptions {
+  apiKey?: string | null;
+}
+
 const KG_ENDPOINT = 'https://kgsearch.googleapis.com/v1/entities:search';
 const KG_TIMEOUT_MS = 6000;
 
-function getKGApiKey(): string | null {
+function getKGApiKey(overrideKey?: string | null): string | null {
+  const fromOverride = String(overrideKey || '').trim();
+  if (fromOverride) return fromOverride;
   return process.env.GOOGLE_KG_KEY || process.env.GOOGLE_KG_API_KEY || null;
 }
 
@@ -31,9 +37,9 @@ function getKGApiKey(): string | null {
  */
 export async function searchKnowledgeGraph(
   query: string,
-  options?: { limit?: number; types?: string[]; languages?: string[] },
+  options?: { limit?: number; types?: string[]; languages?: string[] } & KGRequestOptions,
 ): Promise<KGLookupResult> {
-  const apiKey = getKGApiKey();
+  const apiKey = getKGApiKey(options?.apiKey);
   if (!apiKey || !query.trim()) {
     return { entities: [], query, raw_count: 0 };
   }
@@ -104,8 +110,9 @@ export async function searchKnowledgeGraph(
 export async function resolveEntityFromKG(
   brandName: string,
   canonicalDomain?: string,
+  requestOptions?: KGRequestOptions,
 ): Promise<KGEntity | null> {
-  const result = await searchKnowledgeGraph(brandName, { limit: 5 });
+  const result = await searchKnowledgeGraph(brandName, { limit: 5, apiKey: requestOptions?.apiKey });
   if (result.entities.length === 0) return null;
 
   // If we have a canonical domain, try to match by URL
@@ -137,10 +144,11 @@ export async function areDistinctEntities(
   domainA: string | undefined,
   brandB: string,
   domainB: string | undefined,
+  requestOptions?: KGRequestOptions,
 ): Promise<boolean | null> {
   const [entityA, entityB] = await Promise.all([
-    resolveEntityFromKG(brandA, domainA),
-    resolveEntityFromKG(brandB, domainB),
+    resolveEntityFromKG(brandA, domainA, requestOptions),
+    resolveEntityFromKG(brandB, domainB, requestOptions),
   ]);
 
   if (!entityA || !entityB) return null; // Can't determine
@@ -153,8 +161,9 @@ export async function areDistinctEntities(
 export async function findKGCollisions(
   brandName: string,
   canonicalDomain: string,
+  requestOptions?: KGRequestOptions,
 ): Promise<KGEntity[]> {
-  const result = await searchKnowledgeGraph(brandName, { limit: 8 });
+  const result = await searchKnowledgeGraph(brandName, { limit: 8, apiKey: requestOptions?.apiKey });
   if (result.entities.length <= 1) return [];
 
   const domainLower = canonicalDomain.toLowerCase().replace(/^www\./, '');

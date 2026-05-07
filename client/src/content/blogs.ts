@@ -50,6 +50,469 @@ export interface BlogEntry {
 
 const STATIC_BLOG_ENTRIES: BlogEntry[] = [
   {
+    slug: 'google-search-operators-citation-discovery-instruments',
+    path: '/blogs/google-search-operators-citation-discovery-instruments',
+    title: 'Google Search Operators Are Citation Discovery Instruments — Here Is How AiVIS Uses Them',
+    description: 'How site:, -site:, intitle:, inurl:, and OR operators function as source isolation filters, citation discovery operators, and competitor suppression controls inside AiVIS brand telemetry.',
+    excerpt: 'Most teams treat search operators as a Google power-user trick. In AiVIS, they are the core telemetry primitives — the exact mechanisms that decide which sources get scanned for citation evidence.',
+    publishedAt: '2026-05-07',
+    readMinutes: 8,
+    category: 'implementation',
+    tags: ['Implementation', 'Citations', 'Technical', 'AEO', 'Mentions'],
+    keywords: ['google search operators', 'site: operator', 'citation discovery', 'brand mention scanning', 'source isolation filter', 'corpus segmentation', 'competitor suppression', 'aivis telemetry'],
+    author: {
+      name: 'AiVIS Editorial Team',
+      title: 'Forensic Content Lab, AiVIS.biz',
+      expertise: ['Citation Discovery', 'Brand Telemetry', 'Source Isolation'],
+    },
+    content: `Search operators are not SEO tricks.
+
+They are corpus segmentation controls.
+
+The moment you add \`site:reddit.com\` to a query, you have isolated a corpus. You have told the retrieval engine: everything outside this perimeter is irrelevant to what I am measuring right now.
+
+That is how AiVIS brand mention scanning treats them — not as a power-user shortcut, but as the telemetry primitive that makes source-level citation evidence possible.
+
+## The four operator classes in AiVIS brand telemetry
+
+### 1. Source isolation filters
+
+\`site:domain.com\`
+
+Restricts the search corpus to one domain. When AiVIS scans Reddit for brand mentions, it is executing an implied \`site:reddit.com\` against a search engine with added query context.
+
+Use case: you want to know what one high-authority corpus says about your brand, free of noise from lower-authority sources.
+
+### 2. Citation discovery operators
+
+\`"exact phrase"\`
+
+Exact-match phrases find real citation evidence — not loose co-occurrence, not approximate paraphrases. When AiVIS dork searches run \`"YourBrand"\`, the quotes are mandatory. Without them, the retrieval is ambiguous and evidence is unreliable.
+
+\`intitle:keyword\` / \`inurl:keyword\`
+
+When the brand or product name appears in the title or URL of a result, that is a structural citation signal, not just a mention. These operators surface pages that have been written about your brand, not just pages that happen to reference it in passing.
+
+### 3. Competitor suppression filters
+
+\`-site:competitordomain.com\`
+
+Exclusion operators isolate your signal from competitor noise. In AiVIS, dork scans use \`-site:yourdomain.com\` by default — to find where others mention your brand, not where you mention yourself.
+
+You can extend this: adding \`-site:competitor.com\` removes their content from the result set entirely. What you see is not their ecosystem — it is neutral ground.
+
+### 4. Corpus segmentation controls
+
+\`OR\`
+
+Alternative terms let you cover entity variations in a single pass:
+
+\`("YourBrand" OR "YourBrand.io" OR "YourBrand HQ") site:linkedin.com\`
+
+This is how AiVIS alias expansion works. When a mention scanner builds entity aliases from your domain root and brand name, it is doing what \`OR\` does in a search operator — covering the probability distribution of how your entity might be named across sources.
+
+## How AiVIS currently uses these operators
+
+AiVIS brand mention scanning already executes operator-structured dork queries under the hood:
+
+- **DuckDuckGo dork**: \`"Brand" -site:yourdomain.com\` — finds external brand mentions, excludes self-reference
+- **Bing dork**: \`"Brand" -site:yourdomain.com\` — same corpus filter, different engine
+- **Quora via Bing**: \`site:quora.com "Brand"\` — source isolation to Quora alone
+- **Stack Overflow via Bing**: \`site:stackoverflow.com "Brand"\` — source isolation to Stack Overflow
+
+Each source scan is a controlled experiment. The operator structure is what makes the result set trustworthy.
+
+## Gap → Evidence → Fix
+
+### Gap
+Mention scans return high noise, irrelevant sources, or miss competitor-dominated result sets.
+
+### Evidence
+Unfiltered queries return results that include your own content, promotional posts, or competitor brand confusion.
+
+### Fix
+Apply source isolation filters per scan objective. For competitive discovery: exclude your own domain and competitor domains. For corpus-specific intelligence: restrict to one source with \`site:\`.
+
+## The operator vocabulary mapped to telemetry purpose
+
+| Operator | AiVIS telemetry function |
+|---|---|
+| \`site:reddit.com\` | Source isolation — Reddit corpus only |
+| \`-site:yourdomain.com\` | Self-exclusion — finds external citations |
+| \`"exact brand"\` | Citation discovery — verified brand evidence |
+| \`intitle:brand\` | Editorial signal — written about, not just mentioning |
+| \`inurl:brand\` | Structural signal — brand is the page subject |
+| \`OR\` | Alias expansion — covers entity name variations |
+| \`-site:competitor.com\` | Competitor suppression — neutral-source signal |
+
+## What to run right now
+
+If you want to manually pressure-test your brand citation surface, build these four dork queries:
+
+**1. External mention discovery**
+\`"YourBrand" -site:yourdomain.com\`
+
+**2. Authoritative corpus scan**
+\`"YourBrand" site:reddit.com\`
+\`"YourBrand" site:hackernews.com\`
+\`"YourBrand" site:linkedin.com\`
+
+**3. Competitor-suppressed neutral ground**
+\`("YourBrand" OR "YourAlias") -site:yourdomain.com -site:competitor1.com -site:competitor2.com\`
+
+**4. Title-level editorial signal**
+\`intitle:"YourBrand" -site:yourdomain.com\`
+
+These are the same structural patterns AiVIS runs in automated form. The difference is volume, persistence, and the ledger that stores what each scan found.
+
+## Source references
+
+- [Google Search operators reference](https://support.google.com/websearch/answer/2466433)
+- [DuckDuckGo search syntax](https://help.duckduckgo.com/duckduckgo-help-pages/results/syntax/)
+- [Bing advanced search keywords](https://support.microsoft.com/en-us/topic/advanced-search-keywords-ea595928-5d63-4a0b-9c6b-0b769865e78a)
+`,
+    keyPoints: [
+      'Search operators are corpus segmentation controls, not just power-user shortcuts.',
+      'site: isolates a single source corpus; -site: removes self-citation and competitor noise.',
+      'Exact-match quotes ("brand") are mandatory for reliable citation evidence, not loose co-occurrence.',
+      'intitle: and inurl: surface structural citations — pages written about your brand, not just mentioning it.',
+      'AiVIS already uses operator-structured dork queries internally; this explains the telemetry logic.',
+      'The OR operator maps to entity alias expansion — covering variant brand names in one scan pass.',
+    ],
+    relatedPostSlugs: [
+      'brand-mention-tracking-where-ai-discovers-new-sources',
+      'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
+      'citation-testing-explained-how-to-verify-ai-models-can-find-you',
+    ],
+    externalSources: [
+      {
+        title: 'Google Search operators reference',
+        url: 'https://support.google.com/websearch/answer/2466433',
+        publisher: 'Google Search Help',
+      },
+      {
+        title: 'DuckDuckGo search syntax',
+        url: 'https://help.duckduckgo.com/duckduckgo-help-pages/results/syntax/',
+        publisher: 'DuckDuckGo Help',
+      },
+      {
+        title: 'Bing advanced search keywords',
+        url: 'https://support.microsoft.com/en-us/topic/advanced-search-keywords-ea595928-5d63-4a0b-9c6b-0b769865e78a',
+        publisher: 'Microsoft Support',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blogs/google-search-operators-citation-discovery-instruments',
+    tier: 'free',
+    featured: true,
+    faqItems: [
+      {
+        question: 'Does AiVIS let me set custom search operators for my brand mention scans?',
+        answer: 'The core operator structure (exact-match quotes, -site: self-exclusion, per-source site: isolation) is applied automatically. Advanced operator configuration is available in the Brand Mention Tracker.',
+      },
+      {
+        question: 'Why use -site:yourdomain.com in a mention scan?',
+        answer: 'Without the exclusion, your own content appears in results. That is not a citation — it is a self-reference. Excluding your domain isolates evidence of what other sources say about you.',
+      },
+      {
+        question: 'What is the difference between a mention and a citation in this context?',
+        answer: 'A mention is any appearance of your brand text in a result. A citation specifically attributes a claim or answer to your brand as a source. intitle: and inurl: operators are stronger citation signals than loose text matches.',
+      },
+    ],
+  },
+  {
+    slug: 'how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation',
+    path: '/blogs/how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation',
+    title: 'How To Get a Google Knowledge Graph API Key in 3 Minutes (And Why It Changes Collision Accuracy)',
+    description: 'A fast, evidence-first setup guide for getting your Google Knowledge Graph API key and connecting it to AiVIS so entity collision scans stop mixing your brand with lookalikes.',
+    excerpt: 'Most teams lose citations because identity gets blurred. This is the exact KG key setup path, the official sources, and the first verification test to run after connecting.',
+    publishedAt: '2026-05-07',
+    readMinutes: 6,
+    category: 'implementation',
+    tags: ['Implementation', 'Citations', 'Technical', 'AEO', 'Schema'],
+    keywords: ['google knowledge graph api key', 'entity disambiguation', 'brand collision detection', 'aivis integration', 'kgsearch api'],
+    author: {
+      name: 'AiVIS Editorial Team',
+      title: 'Forensic Content Lab, AiVIS.biz',
+      expertise: ['Entity Disambiguation', 'Structured Data', 'Citation Reliability'],
+    },
+    content: `If your brand name is even slightly generic, this happens fast: AI systems pull mentions, but attribution drifts to a different company with the same or similar name.
+
+That is not a content problem. It is an identity resolution problem.
+
+The Google Knowledge Graph API gives the resolver a stronger external signal. In AiVIS, adding your own key improves collision discovery and reduces false entity matches in workflows where your brand competes with similarly named entities.
+
+## Gap -> Evidence -> Fix
+
+### Gap
+Your entity collision scan returns mixed clusters or uncertain matches.
+
+### Evidence
+You see high overlap names and weak confidence separators across query families.
+
+### Fix
+Connect a workspace-scoped Google Knowledge Graph API key and re-run collision scan using the same entity seed.
+
+## Exact setup path
+
+1. Open Google Cloud API Library for KG Search API.
+2. Enable the API for your project.
+3. Create an API key in Google Cloud Credentials.
+4. Restrict key usage to your required contexts.
+5. In AiVIS: Citations -> Entity Fingerprint -> Google Knowledge Graph API Key.
+6. Save key and run "Scan for collisions" again.
+
+## Source links (official)
+
+- [Google Knowledge Graph Search API overview](https://developers.google.com/knowledge-graph)
+- [Enable KG Search API](https://console.cloud.google.com/apis/library/kgsearch.googleapis.com)
+- [Google Cloud API key best practices](https://cloud.google.com/docs/authentication/api-keys)
+
+## First validation test after setup
+
+Run two scans with identical input:
+
+1. Before key connected
+2. After key connected
+
+Compare:
+
+- Number of collision clusters
+- Blocklist suggestion quality
+- Anchor score stability across repeat runs
+
+If collision suggestions get more specific and less noisy, the key is doing its job.
+
+## Related reading
+
+- [The hidden entity graph problem](https://aivis.biz/blogs/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you)
+- [GBP + topical authority + answer inclusion](https://aivis.biz/blogs/google-business-profile-topical-authority-and-ai-answer-inclusion)
+`,
+    keyPoints: [
+      'Entity collision is usually an identity-resolution issue, not a writing-quality issue.',
+      'Google KG API adds external entity signals that improve disambiguation quality.',
+      'AiVIS stores the KG key per user/workspace scope and uses it during collision workflows.',
+      'The right validation is before-vs-after on the same seed and query family.',
+      'Official source links should always be included when documenting credential setup.',
+    ],
+    relatedPostSlugs: [
+      'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
+      'google-business-profile-topical-authority-and-ai-answer-inclusion',
+      'the-hallucination-gap-why-your-brand-isnt-being-cited',
+    ],
+    externalSources: [
+      {
+        title: 'Knowledge Graph Search API',
+        url: 'https://developers.google.com/knowledge-graph',
+        publisher: 'Google Developers',
+      },
+      {
+        title: 'KG Search API in Google Cloud API Library',
+        url: 'https://console.cloud.google.com/apis/library/kgsearch.googleapis.com',
+        publisher: 'Google Cloud Console',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blogs/how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation',
+    tier: 'free',
+    featured: true,
+    faqItems: [
+      {
+        question: 'Can I use one KG key to read other users knowledge graph data in AiVIS?',
+        answer: 'No. Keys are stored per authenticated user/workspace scope and only applied to that scope during entity resolution paths.',
+      },
+      {
+        question: 'Do I need a KG key to use Entity Fingerprint?',
+        answer: 'No. The feature works without a key, but a key improves disambiguation quality and collision suggestion specificity.',
+      },
+    ],
+  },
+  {
+    slug: 'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
+    path: '/blogs/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
+    title: 'The Hidden Entity Graph Problem: Why AI Cites Competitors Instead of You',
+    description: 'A forensic breakdown of how mention velocity, profile consistency, GBP coverage, and topical authority determine whether AI systems cite your brand or route trust to competitors.',
+    excerpt: 'You did the content. They got the citation. The miss usually lives in entity graph coherence, not in headline writing. Here is how to prove it and fix it.',
+    publishedAt: '2026-05-07',
+    readMinutes: 10,
+    category: 'aeo',
+    tags: ['AEO', 'Citations', 'Authority', 'Advanced', 'Strategy'],
+    keywords: ['hidden entity graph', 'ai citation loss', 'brand authority graph', 'entity coherence', 'citation displacement'],
+    author: {
+      name: 'AiVIS Editorial Team',
+      title: 'Forensic Content Lab, AiVIS.biz',
+      expertise: ['Entity Forensics', 'Citation Diagnostics', 'Authority Engineering'],
+    },
+    content: `Your competitor did not win because their paragraph was prettier.
+
+They won because their entity was easier to resolve.
+
+That is the part most teams never instrument.
+
+## What the hidden graph actually is
+
+Every AI answer system builds a confidence graph before it cites. Not your analytics graph. Not your GA dashboard. A machine trust graph:
+
+- Name consistency across web properties
+- Stable identity references (site, profile, business records)
+- Topic-to-entity proximity across repeated mentions
+- External corroboration for claims
+
+When these signals split, citation confidence drops even if your page ranks.
+
+## Gap -> Evidence -> Fix
+
+### Gap
+You rank on query families but are absent from answer citations.
+
+### Evidence
+Citation tests show competitor inclusion while your entity appears only in uncited or low-confidence outputs.
+
+### Fix
+Repair entity coherence first: canonical naming, profile parity, structured identity links, and disambiguation reinforcement.
+
+## The four failure patterns we keep seeing
+
+1. **Profile inconsistency**
+Different names or category labels across LinkedIn, GBP, and site schema.
+
+2. **Mention without identity lock**
+You are discussed, but references do not tie back to one deterministic entity.
+
+3. **Weak local authority bridge**
+GBP exists but is disconnected from your broader topical evidence.
+
+4. **Topic breadth without depth**
+Many posts, low repeatability on one high-value intent cluster.
+
+## Fast remediation sequence
+
+1. Lock canonical brand naming across all properties.
+2. Add/verify Organization + WebSite + relevant page schemas.
+3. Align GBP attributes with the same category language used in core pages.
+4. Run mention scan and cluster by entity certainty.
+5. Re-test citation inclusion on the same query set.
+
+## Required source references
+
+- [Google Knowledge Graph Search API](https://developers.google.com/knowledge-graph)
+- [Google Business Profile policies and guidance](https://support.google.com/business)
+
+## Next reads
+
+- [How to get your KG API key](https://aivis.biz/blogs/how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation)
+- [GBP + topical authority + answer inclusion](https://aivis.biz/blogs/google-business-profile-topical-authority-and-ai-answer-inclusion)
+`,
+    keyPoints: [
+      'Citation displacement is often caused by entity confidence gaps, not pure content quality gaps.',
+      'Profile consistency and structured identity links are foundational for disambiguation.',
+      'GBP signal strength works best when tied to your canonical topical clusters.',
+      'Mention volume without entity-lock quality can still produce weak citation inclusion.',
+      'Run before-and-after citation tests on the same query set to verify causal lift.',
+    ],
+    relatedPostSlugs: [
+      'how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation',
+      'google-business-profile-topical-authority-and-ai-answer-inclusion',
+      'the-hallucination-gap-why-your-brand-isnt-being-cited',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blogs/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
+    tier: 'free',
+    featured: true,
+    faqItems: [
+      {
+        question: 'If my SEO rankings are good, why am I still not cited?',
+        answer: 'Rank and citation are separate systems. AI citation requires high entity confidence and extractable evidence, not just SERP position.',
+      },
+      {
+        question: 'What should I fix first: content volume or entity consistency?',
+        answer: 'Fix entity consistency first. More content on top of unresolved identity usually compounds ambiguity.',
+      },
+    ],
+  },
+  {
+    slug: 'google-business-profile-topical-authority-and-ai-answer-inclusion',
+    path: '/blogs/google-business-profile-topical-authority-and-ai-answer-inclusion',
+    title: 'Google Business Profile + Topical Authority: The Link Most AI Visibility Teams Miss',
+    description: 'Why GBP hygiene and topical authority must be engineered together to improve answer inclusion, citation stability, and local-intent trust signals in AI systems.',
+    excerpt: 'Most teams treat GBP as local SEO housekeeping. In AI visibility, it is an entity trust anchor that can amplify or suppress your citation probability.',
+    publishedAt: '2026-05-07',
+    readMinutes: 9,
+    category: 'strategy',
+    tags: ['Strategy', 'AEO', 'Authority', 'Citations', 'Visibility'],
+    keywords: ['google business profile ai citations', 'topical authority ai inclusion', 'local trust signals', 'entity trust anchor', 'answer inclusion'],
+    author: {
+      name: 'AiVIS Editorial Team',
+      title: 'Forensic Content Lab, AiVIS.biz',
+      expertise: ['Local Entity Signals', 'AEO Strategy', 'Citation Reliability'],
+    },
+    content: `Here is the uncomfortable truth.
+
+A clean Google Business Profile with weak topical proof will underperform.
+
+Strong topical pages with messy GBP signals will also underperform.
+
+AI inclusion happens when both layers agree on who you are and what you are authoritative about.
+
+## Gap -> Evidence -> Fix
+
+### Gap
+You are visible in branded or navigational contexts but absent in recommendation-style AI answers.
+
+### Evidence
+Citation tests show partial entity recognition but low inclusion in comparative and intent-heavy prompts.
+
+### Fix
+Synchronize GBP category/entity fields with your top topical clusters and enforce consistency across site schema + external profiles.
+
+## What to align right now
+
+1. **Primary category language**
+Match it to your main solution taxonomy.
+
+2. **Service narratives**
+Use the same terms in GBP services, core landing pages, and FAQ schema.
+
+3. **Evidence cadence**
+Publish proof-rich updates tied to the same entity and topic terms.
+
+4. **Citation tests by intent class**
+Split tests into local, comparative, and implementation intents.
+
+## Sources
+
+- [Google Business Profile Help](https://support.google.com/business)
+- [Google Knowledge Graph API](https://developers.google.com/knowledge-graph)
+
+## Continue the thread
+
+- [Hidden entity graph diagnosis](https://aivis.biz/blogs/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you)
+- [KG key acquisition guide](https://aivis.biz/blogs/how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation)
+`,
+    keyPoints: [
+      'GBP is not just local SEO metadata; it functions as an external identity anchor for AI trust.',
+      'Topical authority signals must mirror your GBP/category language to avoid entity drift.',
+      'Comparative-intent citation tests are the fastest way to detect trust leakage to competitors.',
+      'Authority grows when identity consistency and evidence cadence are engineered together.',
+      'Inclusion lift is measurable only when before/after tests use the same query classes.',
+    ],
+    relatedPostSlugs: [
+      'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
+      'how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation',
+      'why-every-ai-visibility-audit-needs-an-evidence-trail',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blogs/google-business-profile-topical-authority-and-ai-answer-inclusion',
+    tier: 'free',
+    featured: false,
+    faqItems: [
+      {
+        question: 'Does GBP alone improve AI citation inclusion?',
+        answer: 'Not reliably. GBP helps entity trust, but inclusion usually requires matching topical authority and structured on-site evidence.',
+      },
+      {
+        question: 'How often should we re-test after GBP updates?',
+        answer: 'Run a fresh citation test after each meaningful category/profile change and compare against a stable baseline query set.',
+      },
+    ],
+  },
+  {
     slug: 'the-hallucination-gap-why-your-brand-isnt-being-cited',
     path: '/blogs/the-hallucination-gap-why-your-brand-isnt-being-cited',
     title: "The Hallucination Gap: Why Your Brand Isn't Being Cited",
@@ -4972,9 +5435,9 @@ Read more about <a href="/blogs/choosing-the-right-ai-visibility-plan-observer-v
     path: '/blogs/why-every-ai-visibility-audit-needs-an-evidence-trail',
     title: 'Why Every AI Visibility Audit Needs an Evidence Trail',
     description:
-      'AI audits without evidence are opinions. The BRAG evidence framework links every recommendation to structural proof — here is why that matters and how it works.',
+      'If your audit cannot show receipts, it is not diagnostics. It is theater. This breakdown shows how BRAG ties every recommendation to traceable structural evidence.',
     excerpt:
-      'Most AI audit tools give you a score and a list of suggestions. AiVIS.biz gives you evidence IDs, verified counts, and benchmark scores that trace every recommendation back to structural proof.',
+      'A score alone cannot move teams. Evidence can. See how evidence IDs, verified counts, and benchmark deltas turn vague advice into fix-prioritized action.',
     publishedAt: '2026-04-10',
     readMinutes: 8,
     category: 'technology',
@@ -5050,6 +5513,7 @@ Read about <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15"
       'All AiVIS.biz tiers preserve core evidence (IDs, counts, benchmark). Paid tiers add the full manifest and deep artifacts.',
     ],
     relatedPostSlugs: [
+      'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
       'aivis-starter-tier-evidence-backed-ai-audits-from-15',
       'choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment',
       'how-aivis-works-under-the-hood-full-technical-breakdown',
@@ -5520,9 +5984,9 @@ If you want to know whether your brand is actually being mentioned, cited, and u
     path: '/blogs/zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site',
     title: 'Zero Trust for AI Visibility: Why You Cannot Assume AI Engines Can Find or Cite Your Site',
     description:
-      'The old content strategy ran on inherited trust. If you ranked, you were found. If you were found, you were cited. That model no longer applies to AI answer engines — and the gap is costing brands their visibility.',
+      'Stop assuming AI can find and trust your pages. Citation inclusion now follows zero-trust rules: verify entity, verify structure, verify evidence, repeat.',
     excerpt:
-      'AI citation does not inherit from Google ranking. This zero-trust audit framework shows the six signal layers every page must verify before it can be cited by ChatGPT, Perplexity, Claude, or Google AI Overview.',
+      'Ranking is legacy. Citation is verification. This framework shows the six layers you must harden before answer engines will include your brand reliably.',
     publishedAt: '2026-04-15',
     updatedAt: '2026-04-15',
     readMinutes: 11,
@@ -5553,6 +6017,7 @@ If you want to know whether your brand is actually being mentioned, cited, and u
       'Continuous verification via scheduled rescans and citation drop alerts prevents silent decay of AI visibility over time.',
     ],
     relatedPostSlugs: [
+      'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
       'answer-engine-optimization-2026-why-citation-readiness-matters',
       'why-traditional-seo-tactics-fail-for-ai-visibility',
       'building-author-authority-for-citations-e-e-a-t-in-ai-era',
@@ -5629,9 +6094,9 @@ Run your first AiVIS.biz audit to start the citation verification loop and find 
     path: '/blogs/why-ai-doesnt-cite-websites',
     title: 'After 968 Website Audits: Why AI Doesn\'t Cite Most Sites (And What Actually Fixes It)',
     description:
-      'After 968 audits, most sites fail AI visibility due to poor structure, not SEO. Learn why AI ignores content and how to fix it.',
+      '968 audits later, the pattern is blunt: most teams are SEO-clean but citation-blind. AI ignores pages with weak entity and extraction signals.',
     excerpt:
-      'Technical SEO scores high. Structured data and content structure score lowest. High-ranking pages still fail to appear in AI-generated answers. Here is what the data says — and what actually fixes it.',
+      'Good rankings, low inclusion. This dataset shows where citation systems break and which structural repairs move inclusion fastest.',
     publishedAt: '2026-04-15',
     updatedAt: '2026-04-15',
     readMinutes: 9,
@@ -5663,6 +6128,7 @@ Run your first AiVIS.biz audit to start the citation verification loop and find 
       'The path from SEO to AEO to GEO is structural, not technical — and most sites are still at step one.',
     ],
     relatedPostSlugs: [
+      'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
       'answer-engine-optimization-2026-why-citation-readiness-matters',
       'why-traditional-seo-tactics-fail-for-ai-visibility',
       'zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site',
@@ -7522,9 +7988,39 @@ function normalizeGeneratedEntry(entry: Partial<BlogEntry>): BlogEntry | null {
   };
 }
 
+const BLOG_STYLE_REFRESH: Record<string, Partial<Pick<BlogEntry, 'description' | 'excerpt' | 'keyPoints'>>> = {
+  'startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era': {
+    description: 'Startups are shipping content that ranks but does not get cited. This guide reframes growth for AI-era discoverability with a deterministic Gap -> Evidence -> Fix model.',
+    excerpt: 'If your startup is publishing but not appearing in AI answers, you do not have a traffic problem. You have an extraction and entity-confidence problem.',
+  },
+  'meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage': {
+    description: 'Most visibility tools score pages. AiVIS traces evidence, catches structural risk, and maps fixes that actually increase citation probability.',
+    excerpt: 'This is not another dashboard story. It is the engine narrative: detect the gap, produce evidence, ship the fix.',
+  },
+  'your-real-competitors-arent-who-you-think': {
+    description: 'Your real competitors in AI answers are the entities getting cited for your intent set, not the sites you track in legacy SERP tools.',
+    excerpt: 'If you are benchmarking only SERP neighbors, you are likely missing the actual citation winners taking your demand.',
+  },
+  'choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment': {
+    excerpt: 'Choose by execution need, not feature hype: probe visibility, diagnose with evidence, then scale remediation and citation verification.',
+  },
+  'aivis-starter-tier-evidence-backed-ai-audits-from-15': {
+    excerpt: 'Starter is where AI visibility stops being guesswork: full evidence manifests, implementation-grade outputs, and repeatable fix workflows.',
+  },
+};
+
 const normalizedGeneratedEntries = (BLOG_READY_GENERATED_ENTRIES as Array<Partial<BlogEntry>>)
   .map(normalizeGeneratedEntry)
-  .filter((entry): entry is BlogEntry => entry !== null);
+  .filter((entry): entry is BlogEntry => entry !== null)
+  .map((entry) => {
+    const refresh = BLOG_STYLE_REFRESH[entry.slug];
+    if (!refresh) return entry;
+    return {
+      ...entry,
+      ...refresh,
+      keyPoints: refresh.keyPoints || entry.keyPoints,
+    };
+  });
 
 const entryMap = new Map<string, BlogEntry>();
 STATIC_BLOG_ENTRIES.forEach((entry) => entryMap.set(entry.slug, entry));

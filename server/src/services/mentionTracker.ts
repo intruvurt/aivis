@@ -27,6 +27,25 @@ export interface MentionScanResult {
   scanned_at: string;
 }
 
+/**
+ * Source isolation and corpus segmentation controls for dork-based mention scans.
+ * Maps to Google/Bing/DDG advanced search operator syntax:
+ * - includeOnlySite  → site:domain.com   (restrict corpus to one domain)
+ * - excludeSites     → -site:domain.com  (competitor suppression / self-exclusion override)
+ * - exactPhrase      → "exact phrase"    (citation discovery — overrides brand name match)
+ * - additionalTerms  → OR-joined aliases  (alias expansion / corpus segmentation)
+ */
+export interface MentionOperatorConfig {
+  /** Restrict dork queries to this domain only (site: operator). */
+  includeOnlySite?: string;
+  /** Exclude these domains from dork results (-site: operator). Applied in addition to own domain. */
+  excludeSites?: string[];
+  /** Override the exact-match phrase used in dork queries. Defaults to the brand name. */
+  exactPhrase?: string;
+  /** Additional OR-joined terms appended to the dork query for alias expansion. */
+  additionalTerms?: string[];
+}
+
 const SOURCE_AUTHORITY_WEIGHT: Record<string, number> = {
   wikipedia: 1.0,
   reddit: 0.85,
@@ -323,9 +342,9 @@ async function scanMastodon(brand: string): Promise<MentionRow[]> {
 
 // ── Source: DuckDuckGo HTML dork ────────────────────────────────────────────
 
-async function scanDuckDuckGoDork(brand: string, domain: string): Promise<MentionRow[]> {
+async function scanDuckDuckGoDork(brand: string, domain: string, operatorConfig?: MentionOperatorConfig): Promise<MentionRow[]> {
   const rows: MentionRow[] = [];
-  const query = `"${brand}" -site:${domain}`;
+  const query = buildDorkQuery(brand, domain, operatorConfig);
   const url = `https://duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
   const res = await fetchWithTimeout(url);
   if (!res?.ok) return rows;
@@ -352,9 +371,9 @@ async function scanDuckDuckGoDork(brand: string, domain: string): Promise<Mentio
 
 // ── Source: Bing HTML dork ──────────────────────────────────────────────────
 
-async function scanBingDork(brand: string, domain: string): Promise<MentionRow[]> {
+async function scanBingDork(brand: string, domain: string, operatorConfig?: MentionOperatorConfig): Promise<MentionRow[]> {
   const rows: MentionRow[] = [];
-  const query = `"${brand}" -site:${domain}`;
+  const query = buildDorkQuery(brand, domain, operatorConfig);
   const url = `https://www.bing.com/search?q=${encodeURIComponent(query)}&count=20`;
   const res = await fetchWithTimeout(url);
   if (!res?.ok) return rows;
@@ -828,26 +847,28 @@ async function scanGitHubDiscussions(brand: string): Promise<MentionRow[]> {
 
 // ── Main tracker ────────────────────────────────────────────────────────────
 
+// Operator config is threaded from trackBrandMentions into dork sources at call time.
+// Non-dork sources do not use operator config.
 const ALL_SOURCES = [
-  { name: 'reddit', fn: (b: string, _d: string) => scanReddit(b) },
-  { name: 'hackernews', fn: (b: string, _d: string) => scanHackerNews(b) },
-  { name: 'mastodon', fn: (b: string, _d: string) => scanMastodon(b) },
-  { name: 'ddg_dork', fn: (b: string, d: string) => scanDuckDuckGoDork(b, d) },
-  { name: 'bing_dork', fn: (b: string, d: string) => scanBingDork(b, d) },
+  { name: 'reddit', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanReddit(b) },
+  { name: 'hackernews', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanHackerNews(b) },
+  { name: 'mastodon', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanMastodon(b) },
+  { name: 'ddg_dork', fn: (b: string, d: string, op?: MentionOperatorConfig) => scanDuckDuckGoDork(b, d, op) },
+  { name: 'bing_dork', fn: (b: string, d: string, op?: MentionOperatorConfig) => scanBingDork(b, d, op) },
   { name: 'google_news', fn: (b: string, _d: string) => scanGoogleNewsRss(b) },
-  { name: 'github', fn: (b: string, _d: string) => scanGitHub(b) },
-  { name: 'quora', fn: (b: string, _d: string) => scanQuora(b) },
-  { name: 'producthunt', fn: (b: string, _d: string) => scanProductHunt(b) },
-  { name: 'stackoverflow', fn: (b: string, _d: string) => scanStackOverflow(b) },
-  { name: 'wikipedia', fn: (b: string, _d: string) => scanWikipedia(b) },
-  { name: 'devto', fn: (b: string, _d: string) => scanDevTo(b) },
-  { name: 'medium', fn: (b: string, _d: string) => scanMedium(b) },
-  { name: 'youtube', fn: (b: string, _d: string) => scanYouTube(b) },
-  { name: 'lobsters', fn: (b: string, _d: string) => scanLobsters(b) },
-  { name: 'bluesky', fn: (b: string, _d: string) => scanBluesky(b) },
-  { name: 'twitter', fn: (b: string, _d: string) => scanTwitter(b) },
-  { name: 'lemmy', fn: (b: string, _d: string) => scanLemmy(b) },
-  { name: 'github_discussions', fn: (b: string, _d: string) => scanGitHubDiscussions(b) },
+  { name: 'github', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanGitHub(b) },
+  { name: 'quora', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanQuora(b) },
+  { name: 'producthunt', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanProductHunt(b) },
+  { name: 'stackoverflow', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanStackOverflow(b) },
+  { name: 'wikipedia', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanWikipedia(b) },
+  { name: 'devto', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanDevTo(b) },
+  { name: 'medium', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanMedium(b) },
+  { name: 'youtube', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanYouTube(b) },
+  { name: 'lobsters', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanLobsters(b) },
+  { name: 'bluesky', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanBluesky(b) },
+  { name: 'twitter', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanTwitter(b) },
+  { name: 'lemmy', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanLemmy(b) },
+  { name: 'github_discussions', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanGitHubDiscussions(b) },
 ] as const;
 
 export type MentionSource = typeof ALL_SOURCES[number]['name'];
@@ -866,6 +887,47 @@ function isMentionRelevant(row: MentionRow, brand: string, domain: string, alias
 }
 
 /**
+ * Build a dork query string with optional operator overrides.
+ * Applies source isolation (site:), competitor suppression (-site:),
+ * exact-phrase control, and alias expansion (OR terms).
+ */
+function buildDorkQuery(brand: string, domain: string, op?: MentionOperatorConfig): string {
+  const phrase = op?.exactPhrase ?? brand;
+  const parts: string[] = [`"${phrase}"`];
+
+  // Source isolation: restrict to one domain
+  if (op?.includeOnlySite) {
+    const safe = op.includeOnlySite.replace(/[^a-zA-Z0-9._-]/g, '');
+    if (safe) parts.push(`site:${safe}`);
+  } else {
+    // Default: self-exclusion
+    if (domain) parts.push(`-site:${domain}`);
+  }
+
+  // Competitor suppression: additional excluded domains
+  if (op?.excludeSites?.length) {
+    for (const excl of op.excludeSites.slice(0, 5)) {
+      const safe = excl.replace(/[^a-zA-Z0-9._-]/g, '');
+      if (safe) parts.push(`-site:${safe}`);
+    }
+  }
+
+  // Alias / OR expansion
+  if (op?.additionalTerms?.length) {
+    const orTerms = op.additionalTerms
+      .slice(0, 4)
+      .map((t) => `"${t.replace(/"/g, '')}"`);
+    if (orTerms.length === 1) {
+      parts.push(`OR ${orTerms[0]}`);
+    } else if (orTerms.length > 1) {
+      parts.push(`OR (${orTerms.join(' OR ')})`);
+    }
+  }
+
+  return parts.join(' ');
+}
+
+/**
  * Scan all free public sources for brand mentions.
  * Returns deduplicated results across all sources.
  */
@@ -873,6 +935,7 @@ export async function trackBrandMentions(
   brand: string,
   domain: string,
   sources?: MentionSource[],
+  operatorConfig?: MentionOperatorConfig,
 ): Promise<MentionScanResult> {
   const entityAliases = buildEntityAliases(brand, domain);
   const activeSources = sources
@@ -882,7 +945,7 @@ export async function trackBrandMentions(
   const settled = await Promise.allSettled(
     activeSources.map(async (s) => {
       try {
-        const rows = await s.fn(brand, domain);
+        const rows = await (s.fn as (b: string, d: string, op?: MentionOperatorConfig) => Promise<MentionRow[]>)(brand, domain, operatorConfig);
         return { source: s.name, rows };
       } catch {
         return { source: s.name, rows: [] };

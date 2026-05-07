@@ -14,6 +14,12 @@ import {
   getAuditRunHistory,
   addAutoBlocklistEntries,
 } from '../services/entityFingerprint.js';
+import {
+  deleteUserKgApiKey,
+  getUserKgApiKey,
+  getUserKgApiKeyStatus,
+  upsertUserKgApiKey,
+} from '../services/userKgKeyService.js';
 import { sanitizeHtmlServer } from '../middleware/securityMiddleware.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { scrapeWebsite } from '../services/scraper.js';
@@ -55,6 +61,53 @@ const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL 
   .replace(/\/+$/, '');
 
 // ─── Fingerprint ─────────────────────────────────────────────────────────────
+
+// GET /api/entity/kg-key
+export async function getKgKeyStatusHandler(req: Request, res: Response) {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    const status = await getUserKgApiKeyStatus(userId);
+    return res.json({ success: true, ...status });
+  } catch (err: any) {
+    console.error('[Entity] KG key status error:', err);
+    return res.status(500).json({ error: 'Failed to read KG key status' });
+  }
+}
+
+// PUT /api/entity/kg-key
+export async function upsertKgKeyHandler(req: Request, res: Response) {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    const rawKey = String(req.body?.api_key || req.body?.apiKey || '').trim();
+    if (!rawKey || rawKey.length < 20) {
+      return res.status(400).json({ error: 'api_key is required and must be valid' });
+    }
+
+    const result = await upsertUserKgApiKey(userId, rawKey);
+    return res.json({ success: true, configured: true, key_hint: result.keyHint, updated_at: result.updatedAt });
+  } catch (err: any) {
+    console.error('[Entity] KG key upsert error:', err);
+    return res.status(500).json({ error: 'Failed to save KG key' });
+  }
+}
+
+// DELETE /api/entity/kg-key
+export async function deleteKgKeyHandler(req: Request, res: Response) {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    await deleteUserKgApiKey(userId);
+    return res.json({ success: true, configured: false });
+  } catch (err: any) {
+    console.error('[Entity] KG key delete error:', err);
+    return res.status(500).json({ error: 'Failed to delete KG key' });
+  }
+}
 
 function getUserId(req: Request): string | null {
   return String((req as any).user?.id || '').trim() || null;
@@ -536,10 +589,13 @@ export async function detectCollisionsHandler(req: Request, res: Response) {
     }
 
     const fingerprint = await getFingerprint(userId);
+    const kgApiKey = await getUserKgApiKey(userId).catch(() => null);
+
     const result = await detectCollisions(
       String(brand_name).trim(),
       String(canonical_domain).trim().toLowerCase(),
       fingerprint || undefined,
+      kgApiKey || undefined,
     );
 
     return res.json({ success: true, ...result });

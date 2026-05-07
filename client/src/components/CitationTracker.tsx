@@ -18,6 +18,9 @@ import {
   History,
   Globe,
   Layers,
+  SlidersHorizontal,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type {
@@ -617,6 +620,12 @@ export default function CitationTracker({
   const [mentionTimeline, setMentionTimeline] = useState<BrandMentionTimelinePoint[] | null>(null);
   const [mentionShowHistory, setMentionShowHistory] = useState(false);
   const [mentionKPI, setMentionKPI] = useState<MentionKPIData | null>(null);
+  // Operator config (source isolation filters)
+  const [showOperatorFilters, setShowOperatorFilters] = useState(false);
+  const [opIncludeOnlySite, setOpIncludeOnlySite] = useState('');
+  const [opExcludeSites, setOpExcludeSites] = useState('');
+  const [opExactPhrase, setOpExactPhrase] = useState('');
+  const [opAdditionalTerms, setOpAdditionalTerms] = useState('');
 
   const canRunAuthorityCheck = meetsMinimumTier(userTier as any, 'alignment');
   const canTrackMentions = meetsMinimumTier(userTier as any, 'alignment');
@@ -1007,10 +1016,32 @@ export default function CitationTracker({
     try {
       setMentionLoading(true);
       setMentionResult(null);
+      // Build operator config from user-supplied filters
+      const operatorConfig: Record<string, unknown> = {};
+      const trimmedInclude = opIncludeOnlySite.trim();
+      const trimmedExclude = opExcludeSites.trim();
+      const trimmedPhrase = opExactPhrase.trim();
+      const trimmedTerms = opAdditionalTerms.trim();
+      if (trimmedInclude) operatorConfig.includeOnlySite = trimmedInclude;
+      if (trimmedExclude)
+        operatorConfig.excludeSites = trimmedExclude
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+      if (trimmedPhrase) operatorConfig.exactPhrase = trimmedPhrase;
+      if (trimmedTerms)
+        operatorConfig.additionalTerms = trimmedTerms
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
       const response = await apiFetch(`${API_URL}/api/mentions/scan`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ brand, domain }),
+        body: JSON.stringify({
+          brand,
+          domain,
+          ...(Object.keys(operatorConfig).length > 0 ? { operatorConfig } : {}),
+        }),
       });
       if (!response.ok) {
         const e = await response.json().catch(() => ({}));
@@ -1417,6 +1448,81 @@ export default function CitationTracker({
           </div>
         ) : (
           <>
+            {/* ── Operator Filters (source isolation / corpus segmentation) ── */}
+            <div className="mb-3">
+              <button
+                type="button"
+                onClick={() => setShowOperatorFilters((v) => !v)}
+                className="inline-flex items-center gap-1.5 text-[11px] text-white/50 hover:text-white/80 transition-colors"
+              >
+                <SlidersHorizontal className="w-3 h-3" />
+                Source operator filters
+                {showOperatorFilters ? (
+                  <ChevronUp className="w-3 h-3" />
+                ) : (
+                  <ChevronDown className="w-3 h-3" />
+                )}
+              </button>
+              {showOperatorFilters && (
+                <div className="mt-2 rounded-xl border border-white/10 bg-charcoal p-4 space-y-3">
+                  <p className="text-[10px] text-white/40 leading-relaxed">
+                    Applied to dork searches only (DDG + Bing). These become{' '}
+                    <code className="text-white/60">site:</code>,{' '}
+                    <code className="text-white/60">-site:</code>,{' '}
+                    <code className="text-white/60">"exact"</code>, and{' '}
+                    <code className="text-white/60">OR</code> operators in the query.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-wide text-white/40 mb-1">
+                        Restrict to domain <span className="text-white/25">(site:)</span>
+                      </label>
+                      <input
+                        value={opIncludeOnlySite}
+                        onChange={(e) => setOpIncludeOnlySite(e.target.value)}
+                        placeholder="e.g. reddit.com"
+                        className="w-full px-3 py-1.5 rounded-lg border border-white/10 bg-charcoal-deep text-white text-xs placeholder-white/30 focus:outline-none focus:border-white/25"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-wide text-white/40 mb-1">
+                        Exclude domains{' '}
+                        <span className="text-white/25">(-site:, comma-separated)</span>
+                      </label>
+                      <input
+                        value={opExcludeSites}
+                        onChange={(e) => setOpExcludeSites(e.target.value)}
+                        placeholder="e.g. medium.com, quora.com"
+                        className="w-full px-3 py-1.5 rounded-lg border border-white/10 bg-charcoal-deep text-white text-xs placeholder-white/30 focus:outline-none focus:border-white/25"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-wide text-white/40 mb-1">
+                        Exact phrase override <span className="text-white/25">("phrase")</span>
+                      </label>
+                      <input
+                        value={opExactPhrase}
+                        onChange={(e) => setOpExactPhrase(e.target.value)}
+                        placeholder="e.g. YourBrand AI tool"
+                        className="w-full px-3 py-1.5 rounded-lg border border-white/10 bg-charcoal-deep text-white text-xs placeholder-white/30 focus:outline-none focus:border-white/25"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-wide text-white/40 mb-1">
+                        Alias OR terms <span className="text-white/25">(comma-separated)</span>
+                      </label>
+                      <input
+                        value={opAdditionalTerms}
+                        onChange={(e) => setOpAdditionalTerms(e.target.value)}
+                        placeholder="e.g. YourBrand.io, YourBrand HQ"
+                        className="w-full px-3 py-1.5 rounded-lg border border-white/10 bg-charcoal-deep text-white text-xs placeholder-white/30 focus:outline-none focus:border-white/25"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="flex items-center gap-3 mb-4">
               <button
                 onClick={handleMentionScan}

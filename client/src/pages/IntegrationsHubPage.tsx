@@ -16,6 +16,8 @@ import {
   Lock,
   Bot,
   Zap,
+  BookOpen,
+  Link2,
 } from 'lucide-react';
 import { API_URL } from '../config';
 import { useAuthStore } from '../stores/authStore';
@@ -163,6 +165,13 @@ export default function IntegrationsHubPage() {
       key: 'mcp-server',
       label: 'MCP Server',
       path: '/api/mcp/tools',
+      method: 'GET',
+      status: 'idle',
+    },
+    {
+      key: 'entity-kg-key-status',
+      label: 'Entity KG Key Status',
+      path: '/api/entity/kg-key',
       method: 'GET',
       status: 'idle',
     },
@@ -336,6 +345,45 @@ export default function IntegrationsHubPage() {
             <div className="text-xs text-white/50 mt-1">
               Auth/tier gates count as “gated”, not failures
             </div>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-cyan-400/20 bg-cyan-500/[0.05] p-6 shadow-2xl sm:p-8">
+          <div className="flex items-center gap-2 mb-3">
+            <KeyRound className="h-4 w-4 text-cyan-200" />
+            <h2 className="text-lg brand-title text-cyan-100">Knowledge Graph Key Onboarding</h2>
+          </div>
+          <p className="text-sm leading-7 text-cyan-50/80 max-w-4xl">
+            Entity disambiguation quality improves when your workspace has its own Google Knowledge
+            Graph API key. Configure it in Entity Fingerprint, then re-run collision scan to
+            validate improvement.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <a
+              href="https://console.cloud.google.com/apis/library/kgsearch.googleapis.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white/80 hover:text-white hover:bg-white/[0.08] transition"
+            >
+              <Link2 className="h-3.5 w-3.5" />
+              Enable KG API
+            </a>
+            <a
+              href="https://developers.google.com/knowledge-graph"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white/80 hover:text-white hover:bg-white/[0.08] transition"
+            >
+              <Link2 className="h-3.5 w-3.5" />
+              Official documentation
+            </a>
+            <Link
+              to="/blogs/how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white/80 hover:text-white hover:bg-white/[0.08] transition"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              Setup guide
+            </Link>
           </div>
         </section>
 

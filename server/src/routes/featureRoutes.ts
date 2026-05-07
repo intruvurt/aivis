@@ -1604,8 +1604,15 @@ router.post('/niche-discovery/:id/schedule', enforceFeature('nicheDiscovery'), a
     return res.json({ success: true, ...result });
   } catch (err: any) {
     console.error('[NicheDiscovery] Schedule error:', err?.message);
-    if (err.message.includes('not found') || err.message.includes('not completed') || err.message.includes('not available')) {
-      return res.status(400).json({ success: false, error: err.message });
+    const message = String(err?.message || '').toLowerCase();
+    if (message.includes('not found')) {
+      return res.status(400).json({ success: false, error: 'Discovery job not found' });
+    }
+    if (message.includes('not completed')) {
+      return res.status(400).json({ success: false, error: 'Discovery job is not completed' });
+    }
+    if (message.includes('not available')) {
+      return res.status(400).json({ success: false, error: 'Scheduled rescans not available on your plan' });
     }
     return internalServerError(res, 'Failed to schedule discovered URLs');
   }

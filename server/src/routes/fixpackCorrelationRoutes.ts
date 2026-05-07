@@ -45,7 +45,7 @@ router.get('/fixpack-correlation/stats', async (_req: Request, res: Response) =>
     const stats = await getPublicCorrelationStats();
     res.json({ ok: true, data: stats });
   } catch (err: any) {
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: 'Failed to load correlation stats.' });
   }
 });
 
@@ -68,7 +68,7 @@ router.get('/fixpack-correlation', requireAlignmentOrHigher, async (req: Request
     const report = await computeFixpackCorrelation(effectiveUserId ?? undefined);
     res.json({ ok: true, data: report });
   } catch (err: any) {
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: 'Failed to compute fixpack correlation.' });
   }
 });
 
@@ -87,7 +87,7 @@ router.get('/fixpack-correlation/timeline', requireAlignmentOrHigher, async (req
     const timeline = await getFixpackTimeline(userId, url, limit);
     res.json({ ok: true, data: timeline });
   } catch (err: any) {
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: 'Failed to load fixpack timeline.' });
   }
 });
 

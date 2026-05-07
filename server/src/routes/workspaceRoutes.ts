@@ -352,16 +352,7 @@ router.post(
         return res.status(403).json({ success: false, error: 'Only owners/admins can invite' });
       }
       console.error('[workspace invite error]', err);
-      // Surface the DB/runtime error so the developer can diagnose exactly what failed
-      const detail = msg.includes('does not exist') || msg.includes('violates') || msg.includes('syntax')
-        ? msg.substring(0, 200)
-        : undefined;
-      return res.status(500).json({
-        success: false,
-        error: 'Failed to create invite',
-        code: 'INTERNAL_ERROR',
-        ...(detail ? { detail } : {}),
-      });
+      return internalServerError(res, 'Failed to create invite');
     }
   }
 );

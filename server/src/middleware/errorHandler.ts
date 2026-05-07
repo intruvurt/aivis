@@ -7,12 +7,17 @@ const errorHandler = (err: any, req: Request, res: Response, next: NextFunction)
   console.error('[ErrorHandler]', safeError);
 
   const statusCode = err.statusCode || 500;
-  const message = err.message || "Internal Server Error";
+  const isClientError = statusCode >= 400 && statusCode < 500;
+  const fallbackMessage = "Internal Server Error";
+  const message = isClientError
+    ? (err.message || fallbackMessage)
+    : (process.env.NODE_ENV === 'production' ? fallbackMessage : (err.message || fallbackMessage));
 
   res.status(statusCode).json({
     success: false,
     error: message,
-    statusCode: statusCode
+    statusCode: statusCode,
+    ...(process.env.NODE_ENV !== 'production' && err?.code ? { code: err.code } : {}),
   });
 };
 

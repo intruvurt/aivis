@@ -151,7 +151,12 @@ async function webMcpAuth(req: Request, res: Response, next: NextFunction) {
        WHERE wm.user_id = $1 AND w.is_default = TRUE LIMIT 1`,
       [rows[0].user_id],
     );
-    (req as any).mcpWorkspaceId = wsRows[0]?.id;
+    if (wsRows[0]?.id) {
+      (req as any).mcpWorkspaceId = wsRows[0].id;
+    } else {
+      const ctx = await ensureDefaultWorkspaceForUser(rows[0].user_id);
+      (req as any).mcpWorkspaceId = ctx.workspaceId;
+    }
     return next();
   }
 
@@ -191,6 +196,36 @@ async function webMcpAuth(req: Request, res: Response, next: NextFunction) {
     recordAuthFailure(clientIp);
     return res.status(401).json({ error: 'Token must start with avis_ (API key), avist_ (OAuth token), or be a valid session JWT' });
   }
+}
+
+async function resolveRequestedWorkspaceForUser(
+  userId: string,
+  currentWorkspaceId: string | undefined,
+  requestedWorkspaceId: unknown,
+): Promise<string> {
+  const requested = String(requestedWorkspaceId || '').trim();
+  if (!requested) {
+    if (!currentWorkspaceId) {
+      throw new Error('No workspace context available for this request');
+    }
+    return currentWorkspaceId;
+  }
+
+  const pool = getPool();
+  const { rows } = await pool.query(
+    `SELECT w.id
+     FROM workspaces w
+     JOIN workspace_members wm ON wm.workspace_id = w.id
+     WHERE w.id = $1 AND wm.user_id = $2
+     LIMIT 1`,
+    [requested, userId],
+  );
+
+  if (!rows.length) {
+    throw new Error('Requested workspace is not accessible for this user');
+  }
+
+  return requested;
 }
 
 // ── Tool registry ────────────────────────────────────────────────────────────
@@ -420,7 +455,11 @@ const executors: Record<string, ToolExecutor> = {
     const pool = getPool();
     const auditId = crypto.randomUUID();
     const forceRefresh = params.scan_mode === 'force_refresh';
-    const targetWs = params.project_id || workspaceId;
+    const targetWs = await resolveRequestedWorkspaceForUser(
+      userId,
+      workspaceId,
+      params.project_id,
+    );
 
     await pool.query(
       `INSERT INTO audits (id, user_id, workspace_id, url, status, goal, created_at)
@@ -602,10 +641,15 @@ const executors: Record<string, ToolExecutor> = {
   async get_visibility_history(params, userId, workspaceId) {
     const days = Math.min(Math.max(parseInt(params.days) || 90, 1), 365);
     const pool = getPool();
+    const targetWs = await resolveRequestedWorkspaceForUser(
+      userId,
+      workspaceId,
+      params.project_id,
+    );
 
     let query = `SELECT id, url, visibility_score, result, created_at FROM audits
        WHERE user_id = $1 AND workspace_id = $2 AND created_at >= NOW() - INTERVAL '1 day' * $3`;
-    const qParams: any[] = [userId, workspaceId, days];
+    const qParams: any[] = [userId, targetWs, days];
 
     if (params.url) {
       const normalized = normalizePublicHttpUrl(String(params.url));

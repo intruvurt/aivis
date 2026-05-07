@@ -737,8 +737,10 @@ router.post('/call', async (req: Request, res: Response) => {
     });
   } catch (err: any) {
     console.error('[mcp] /call error:', err?.message, err?.stack);
-    return res.status(500).json({
-      error: err?.message || 'Request failed. Please try again.',
+    const status =
+      String(err?.message || '').toLowerCase().includes('not found') ? 404 : 500;
+    return res.status(status).json({
+      error: 'Request failed. Please try again.',
       isError: true,
     });
   }

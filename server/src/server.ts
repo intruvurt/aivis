@@ -2349,7 +2349,15 @@ app.use("/api/queue", auditQueueRoutes);
 app.use("/api/site-crawl", siteCrawlRouter);
 app.use("/api/analyze", analyzeCompilerRoutes);
 app.use("/internal", internalCompilerRoutes);
-app.use("/api/workers", workerProgressRoutes);
+app.use(
+  "/api/workers",
+  authRequired,
+  (req, res, next) => {
+    if (!requireAdminKey(req, res)) return;
+    next();
+  },
+  workerProgressRoutes,
+);
 app.get("/api/pricing", getPricingInfo);
 // Agent pricing table — publicly accessible, machine-readable pricing for AI agents
 // Agents read this before initiating a session to pre-compute credit costs per action

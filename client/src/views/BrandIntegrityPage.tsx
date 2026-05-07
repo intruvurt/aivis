@@ -30,7 +30,11 @@ import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
 import { normalizePublicUrlInput } from '../utils/targetKey';
 import apiFetch from '../utils/api';
 import { API_URL } from '../config';
-import type { BrandMentionScanResponse } from '../../../shared/types';
+import type {
+  BrandMentionScanResponse,
+  BrandMentionTimelinePoint,
+  MentionKPIData,
+} from '../../../shared/types';
 import PageQASection from '../components/PageQASection';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 
@@ -223,6 +227,8 @@ export default function BrandIntegrityPage() {
   const [brandInput, setBrandInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [scanResult, setScanResult] = useState<BrandMentionScanResponse | null>(null);
+  const [mentionKPI, setMentionKPI] = useState<MentionKPIData | null>(null);
+  const [mentionTimeline, setMentionTimeline] = useState<BrandMentionTimelinePoint[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -248,6 +254,8 @@ export default function BrandIntegrityPage() {
       }
       setLoading(true);
       setError(null);
+      setMentionKPI(null);
+      setMentionTimeline(null);
       try {
         const res = await apiFetch(`${API_URL}/api/mentions/scan`, {
           method: 'POST',
@@ -261,6 +269,21 @@ export default function BrandIntegrityPage() {
         const data: BrandMentionScanResponse = await res.json();
         setScanResult(data);
         setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
+
+        // Load KPI + timeline in parallel (non-fatal — scan result already shown)
+        const encodedBrand = encodeURIComponent(brand);
+        const [tlRes, kpiRes] = await Promise.all([
+          apiFetch(`${API_URL}/api/mentions/timeline?brand=${encodedBrand}&days=30`),
+          apiFetch(`${API_URL}/api/mentions/kpi?brand=${encodedBrand}`),
+        ]);
+        if (tlRes.ok) {
+          const tlData = await tlRes.json();
+          setMentionTimeline(tlData.timeline || []);
+        }
+        if (kpiRes.ok) {
+          const kpiData = await kpiRes.json();
+          if (kpiData.kpi) setMentionKPI(kpiData.kpi);
+        }
       } catch (err: any) {
         setError(err.message || 'Something went wrong');
       } finally {
@@ -473,6 +496,147 @@ export default function BrandIntegrityPage() {
                 </p>
               </div>
             </div>
+
+            {/* KPI Dashboard */}
+            {mentionKPI && (
+              <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 mb-6 space-y-4">
+                <p className="text-[10px] uppercase tracking-widest text-white/40">KPI Dashboard</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="rounded-xl border border-slate-700 bg-slate-950 p-3 text-center">
+                    <p className="text-2xl font-bold text-white">{mentionKPI.volume}</p>
+                    <p className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">
+                      Total Mentions
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-700 bg-slate-950 p-3 text-center">
+                    <p
+                      className={`text-2xl font-bold ${mentionKPI.net_sentiment_score >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}
+                    >
+                      {mentionKPI.net_sentiment_score >= 0 ? '+' : ''}
+                      {mentionKPI.net_sentiment_score.toFixed(1)}%
+                    </p>
+                    <p className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">
+                      Net Sentiment
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-700 bg-slate-950 p-3 text-center">
+                    <p className="text-2xl font-bold text-white">
+                      {mentionKPI.source_count}
+                      <span className="text-sm text-white/40">/19</span>
+                    </p>
+                    <p className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">
+                      Sources Active
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-700 bg-slate-950 p-3 text-center">
+                    <p
+                      className={`text-2xl font-bold ${mentionKPI.brand_health_score >= 65 ? 'text-emerald-400' : mentionKPI.brand_health_score >= 40 ? 'text-amber-400' : 'text-rose-400'}`}
+                    >
+                      {Math.round(mentionKPI.brand_health_score)}
+                    </p>
+                    <p className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">
+                      Brand Health
+                    </p>
+                  </div>
+                </div>
+
+                {/* Sentiment bar */}
+                {mentionKPI.volume > 0 && (
+                  <div>
+                    <div className="flex justify-between text-[10px] text-white/45 mb-1">
+                      <span>
+                        Positive {mentionKPI.positive_count} (
+                        {Math.round((mentionKPI.positive_count / mentionKPI.volume) * 100)}%)
+                      </span>
+                      <span>Neutral {mentionKPI.neutral_count}</span>
+                      <span>
+                        Negative {mentionKPI.negative_count} (
+                        {Math.round((mentionKPI.negative_count / mentionKPI.volume) * 100)}%)
+                      </span>
+                    </div>
+                    <div className="flex h-2 rounded-full overflow-hidden gap-px">
+                      {mentionKPI.positive_count > 0 && (
+                        <div
+                          className="bg-emerald-500 rounded-full"
+                          style={{ flex: mentionKPI.positive_count }}
+                          title={`Positive: ${mentionKPI.positive_count}`}
+                        />
+                      )}
+                      {mentionKPI.neutral_count > 0 && (
+                        <div
+                          className="bg-white/30 rounded-full"
+                          style={{ flex: mentionKPI.neutral_count }}
+                          title={`Neutral: ${mentionKPI.neutral_count}`}
+                        />
+                      )}
+                      {mentionKPI.negative_count > 0 && (
+                        <div
+                          className="bg-rose-500 rounded-full"
+                          style={{ flex: mentionKPI.negative_count }}
+                          title={`Negative: ${mentionKPI.negative_count}`}
+                        />
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Top sources */}
+                {mentionKPI.top_sources.length > 0 && (
+                  <div>
+                    <p className="text-[10px] uppercase tracking-wide text-white/40 mb-2">
+                      Top Sources
+                    </p>
+                    <div className="space-y-1">
+                      {mentionKPI.top_sources.map((s) => {
+                        const pct =
+                          mentionKPI.volume > 0
+                            ? Math.round((s.count / mentionKPI.volume) * 100)
+                            : 0;
+                        return (
+                          <div key={s.source} className="flex items-center gap-2">
+                            <span className="text-[10px] text-white/60 w-28 shrink-0 capitalize">
+                              {s.source.replace('_', ' ')}
+                            </span>
+                            <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-white/40"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                            <span className="text-[10px] text-white/50 w-6 text-right">
+                              {s.count}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Timeline sparkline */}
+            {mentionTimeline && mentionTimeline.length > 0 && (
+              <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 mb-6">
+                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-2">
+                  Mentions — Last 30 days
+                </p>
+                <div className="flex items-end gap-[2px] h-12">
+                  {mentionTimeline.map((pt) => {
+                    const maxCount = Math.max(...mentionTimeline.map((p) => p.count), 1);
+                    const h = Math.max((pt.count / maxCount) * 100, 4);
+                    return (
+                      <div
+                        key={pt.date}
+                        className="flex-1 rounded-sm bg-white/20 hover:bg-white/40 transition-colors cursor-default"
+                        style={{ height: `${h}%` }}
+                        title={`${pt.date}: ${pt.count}`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Mentions list */}
             {scanResult.mentions && scanResult.mentions.length > 0 ? (

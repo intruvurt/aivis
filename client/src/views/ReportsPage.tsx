@@ -524,7 +524,7 @@ function getReauditNarrative(step: string, url: string): ReauditNarrative {
   }
   if (normalized.includes('technical')) {
     return {
-      eyebrow: 'Technical trust scoring',
+      eyebrow: 'Technical SEO and trust scoring',
       detail: [
         'Reviewing canonical signals, crawl accessibility, and answer-engine legibility.',
         'Inspecting transport and structural trust markers that influence citation confidence.',

@@ -51,7 +51,7 @@ export const HOMEPAGE_FAQ_ITEMS = [
     },
     {
         q: 'Who should use AiVIS and when?',
-        a: 'AiVIS is built for founders, marketing teams, content operators, and agencies that need measurable citation performance in answer engines. aivis.biz is most useful before launches, after major content or schema changes, and when competitors appear in AI answers more often than your brand. It is also valuable during lead plateaus when attribution visibility is unclear.',
+        a: 'AiVIS is built for founders, marketers, and agencies navigating the shift from ranking pages to becoming cited sources in AI answers. aivis.biz is most useful before launches, after major content or schema changes, and when competitors appear in AI answers more often than your brand. It is also valuable when attribution is unclear but answer-engine visibility is already affecting demand.',
     },
     {
         q: 'What is the most common citation blocker AiVIS finds?',
@@ -134,7 +134,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         alternateName: 'AiVIS.biz',
         url: 'https://aivis.biz',
         description:
-            'AiVIS audits whether AI answer engines including ChatGPT, Perplexity AI, Google AI Overviews, and Claude can read, trust, and cite your website. Every score is tied to real on-page evidence through CITE LEDGER and BRAG evidence identifiers.',
+            'AiVIS audits whether AI answer engines including ChatGPT, Perplexity AI, Google AI Overviews, and Claude can extract, trust, and cite your website. Every score is tied to live on-page evidence through CITE LEDGER and BRAG evidence identifiers, then mapped to prioritized fixes across content depth, schema, metadata, and AI readability.',
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Any',
         browserRequirements: 'Requires modern browser with JavaScript enabled',
@@ -175,7 +175,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         applicationCategory: 'UtilitiesApplication',
         url: 'https://aivis.biz',
         description:
-            'AI citation readiness auditing tool that scores websites on their ability to be extracted, attributed, and cited by AI answer engines including ChatGPT, Perplexity, Google AI Overviews, and Claude.',
+            'AI citation readiness auditing tool that measures whether websites can be extracted, trusted, and cited by AI answer engines including ChatGPT, Perplexity, Google AI Overviews, and Claude, then prioritizes evidence-linked fixes.',
         datePublished: publishedAt,
         dateModified: modifiedAt,
         offers: {

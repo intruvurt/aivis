@@ -194,7 +194,7 @@ const CATEGORIES: HelpCategory[] = [
         tags: ['review queue', 'approve', 'edit', 'reject', 'audit log'],
       },
       {
-        q: 'How does AiVIS prevent agent drift and hallucinated claims?',
+        q: 'How does AiVIS.biz prevent agent drift and hallucinated claims?',
         a: 'The orchestrator requires evidence-backed inputs from ledger/registry data. Drafts are constrained to forensic prompt policies, and the auditor layer records cited vs uncited outcomes with deterministic evidence hashes.',
         tags: ['drift', 'hallucination', 'evidence', 'ledger', 'auditor'],
       },
@@ -244,7 +244,7 @@ const CATEGORIES: HelpCategory[] = [
         tags: ['course', 'learning', 'seo', 'aeo', 'prompt intelligence', 'rankings', '2026'],
       },
       {
-        q: 'Can AiVIS act as a full SEO/AEO training system for teams?',
+        q: 'Can AiVIS.biz act as a full SEO/AEO training system for teams?',
         a: 'Yes. Teams can treat the Help Center + Guides + Prompt Intelligence as a practical curriculum: week 1 baseline audit, week 2 schema and entity fixes, week 3 prompt-coverage expansion, week 4 citation stability verification. Repeat monthly. This keeps training tied to traceable scan evidence instead of generic theory and helps teams prioritize changes that improve AI citation inclusion.',
         tags: [
           'training',
@@ -318,6 +318,11 @@ const CATEGORIES: HelpCategory[] = [
         q: 'How is usage enforced?',
         a: 'Server-side hard caps. Your tier limit is checked before every analysis request. When you hit your monthly limit, you see a message with the next reset time.',
         tags: ['usage', 'limit', 'cap', 'audits'],
+      },
+      {
+        q: 'How does the referral program work and where are the legal terms?',
+        a: 'Use /app/referrals to access your invite link, live reward values, and activation thresholds. Referral rewards are calculated from in-app constants and account status at redemption time. For legal and consent requirements, review /terms and /privacy before running referral campaigns.',
+        tags: ['referrals', 'invite', 'credits', 'legal', 'consent', 'terms', 'privacy'],
       },
     ],
   },
@@ -1185,7 +1190,7 @@ export default function HelpCenter() {
   usePageMeta({
     title: 'Help Center | AiVIS.biz — AI Answer Audit System',
     description:
-      'Answers to common questions about AI citation presence, what AiVIS is, how citation gaps work, action graphs, scoring, Score Fix, pricing, and platform workflow.',
+      'Answers to common questions about AI citation presence, what AiVIS.biz is, how citation gaps work, AiVIS Cite Ledger action graphs, scoring, Score Fix, pricing, referral terms, and platform workflow.',
     path: '/help',
     structuredData: [
       { ...buildFaqSchema(HELP_FAQ_ITEMS), '@id': `${PUBLIC_APP_ORIGIN}/help#faq` },
@@ -1543,6 +1548,17 @@ export default function HelpCenter() {
       </header>
 
       <main ref={tabContentRef} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Semantic Control Playbook Intro */}
+        <div className="mb-10 p-6 rounded-xl border border-white/10 bg-gradient-to-r from-white/[0.03] to-white/[0.01]">
+          <p className="text-sm text-white/75 leading-relaxed">
+            <span className="font-semibold text-cyan-400">Semantic Control Playbook:</span>{' '}
+            Traditional SEO measures clicks and rankings. AI visibility measures interpretation and
+            citation. This Help Center is your guide to understanding how AI models read, trust, and
+            cite your content—and what to do when they don't. Every section covers a dimension of
+            semantic control: from citation evidence collection to executable fixes.
+          </p>
+        </div>
+
         <AnimatePresence mode="wait">
           {/* ──────────────── Knowledge Base Tab ──────────────── */}
           {activeTab === 'knowledge' && (

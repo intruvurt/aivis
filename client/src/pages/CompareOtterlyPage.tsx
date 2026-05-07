@@ -56,6 +56,29 @@ export default function CompareOtterlyPage() {
       </p>
 
       <section className="mb-8 rounded-xl border border-indigo-200/60 dark:border-white/10 bg-indigo-50 dark:bg-white/[0.03] p-5">
+        <h2 className="text-lg font-bold text-indigo-700 dark:text-white mb-3">
+          Why Traditional Tools Miss Invisible AI Losses
+        </h2>
+        <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed mb-3">
+          Traditional competitive intelligence tools measure SEO outcomes: backlinks, keyword
+          rankings, domain authority. They excel at answering: "How does competitor X rank in
+          Google?" But they're fundamentally blind to a newer, more costly question: "Does ChatGPT,
+          Perplexity, or Claude recommend competitor X instead of us?"
+        </p>
+        <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed mb-3">
+          AI models don't rank documents like Google does. They interpret, rewrite, and choose who
+          to cite based on extractability, entity clarity, and trust signals. If you can't measure
+          it in that layer, you can't control it. Traditional tools measure downstream signals.
+          AiVIS.biz measures the upstream extraction layer where semantic control begins.
+        </p>
+        <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
+          This comparison explains what each platform measures — and where they operate on entirely
+          different levels. The brands that win treat AI visibility as infrastructure, not an
+          afterthought.
+        </p>
+      </section>
+
+      <section className="mb-8 rounded-xl border border-indigo-200/60 dark:border-white/10 bg-indigo-50 dark:bg-white/[0.03] p-5">
         <h2 className="text-xl font-bold text-indigo-700 dark:text-white mb-2">Quick answer</h2>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
           Otterly monitors mention visibility. AiVIS is built for answer-first citation recovery,

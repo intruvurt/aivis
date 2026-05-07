@@ -485,12 +485,12 @@ If you want a machine-facing baseline now, run a citation state scan on AiVIS.bi
 
 ## Related Questions (Sub-Pages Queued)
 
-1. How do we measure citation displacement by intent cluster?
-2. What causes schema-correct pages to remain uncited in AI answers?
-3. How should agencies report AI visibility improvements to clients?
-4. What is the difference between entity drift and citation decay?
-5. How often should AI visibility telemetry run in volatile categories?
-6. Which remediation actions most reliably improve citation inclusion?
+1. [How do we measure citation displacement by intent cluster?](../sub-pages/citation-displacement-by-intent-cluster.md)
+2. [What causes schema-correct pages to remain uncited in AI answers?](../sub-pages/schema-correct-pages-uncited-ai-answers.md)
+3. [How should agencies report AI visibility improvements to clients?](../sub-pages/agency-ai-visibility-reporting-to-clients.md)
+4. [What is the difference between entity drift and citation decay?](../sub-pages/entity-drift-vs-citation-decay.md)
+5. [How often should AI visibility telemetry run in volatile categories?](../sub-pages/ai-visibility-telemetry-frequency-volatile-categories.md)
+6. [Which remediation actions most reliably improve citation inclusion?](../sub-pages/remediation-actions-for-citation-inclusion.md)
 
 ---
 

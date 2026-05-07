@@ -681,6 +681,21 @@ export default function MethodologyPage() {
       maxWidthClass="max-w-5xl"
     >
       <main id="methodology-main-content" aria-label="Methodology content">
+        {/* Why Traditional Metrics Are Downstream */}
+        <div className="mb-10 p-6 rounded-xl border border-white/10 bg-white/[0.03]">
+          <p className="text-sm text-white/75 leading-relaxed">
+            <span className="font-semibold text-cyan-400">
+              Why Traditional Metrics Are Downstream:
+            </span>{' '}
+            Rankings, backlinks, and click-through rates measure search engine outcomes. This
+            methodology measures a different layer entirely: whether AI models can read, understand,
+            trust, and cite your content. If you can't measure semantic extraction and citation
+            probability, you can't control AI visibility. This page explains the evidence
+            collection, rule engine, and multi-model validation that make AiVIS.biz audits
+            deterministic and reproducible.
+          </p>
+        </div>
+
         <nav
           className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03] p-4"
           aria-label="Methodology sections"

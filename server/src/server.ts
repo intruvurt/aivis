@@ -19589,10 +19589,10 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     // Don't exit - server will start in degraded mode
   }
 
-  const startupGateRaw = String(
-    process.env.DETERMINISM_STARTUP_GATE || "",
-  ).trim().toLowerCase();
-  const startupGateEnabled = ["1", "true", "yes", "on"].includes(startupGateRaw);
+  const startupGateRaw = String(process.env.DETERMINISM_STARTUP_GATE || "").trim();
+  const startupGateEnabled = startupGateRaw
+    ? envFlagEnabled(startupGateRaw)
+    : NODE_ENV === "production";
   const startupGateHardFail = ["1", "true", "yes", "on"].includes(
     String(process.env.DETERMINISM_STARTUP_GATE_HARD_FAIL || "").trim().toLowerCase(),
   );
@@ -19643,17 +19643,15 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     }
   } else {
     console.log(
-      "[Startup] Determinism startup gate disabled (set DETERMINISM_STARTUP_GATE=true to enable)",
+      "[Startup] Determinism startup gate disabled",
     );
   }
 
-  // Bind HTTP server only after startup gates have had a chance to hard-fail.
-  startHttpServer();
-
   // Optional schema readiness gate
-  const schemaGateEnabled = ["1", "true", "yes", "on"].includes(
-    String(process.env.SCHEMA_READINESS_GATE || "").trim().toLowerCase(),
-  );
+  const schemaGateRaw = String(process.env.SCHEMA_READINESS_GATE || "").trim();
+  const schemaGateEnabled = schemaGateRaw
+    ? envFlagEnabled(schemaGateRaw)
+    : NODE_ENV === "production";
   const schemaGateHardFail = ["1", "true", "yes", "on"].includes(
     String(process.env.SCHEMA_READINESS_GATE_HARD_FAIL || "").trim().toLowerCase(),
   );
@@ -19700,9 +19698,12 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     }
   } else {
     console.log(
-      "[Startup] Schema readiness gate disabled (set SCHEMA_READINESS_GATE=true to enable)",
+      "[Startup] Schema readiness gate disabled",
     );
   }
+
+  // Bind HTTP server only after startup gates have had a chance to hard-fail.
+  startHttpServer();
 
   // Bootstrap scheduled citation ranking jobs from DB (non-blocking)
   if (databaseReady && runBackgroundLoops) {

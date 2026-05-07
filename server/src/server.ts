@@ -2417,6 +2417,28 @@ function inferEntityLabelFromAudit(auditRow: any): string {
   }
 }
 
+function hasTimeoutLikeAuditWarning(value: unknown): boolean {
+  return /timed?\s*out|timeout|deterministic[-\s]?fallback/i.test(String(value ?? ""));
+}
+
+function isBenchmarkEligiblePublicAuditResult(rawResult: unknown): boolean {
+  const result = rawResult && typeof rawResult === "object"
+    ? (rawResult as Record<string, unknown>)
+    : null;
+  if (!result) return false;
+
+  const integrity = result.analysis_integrity && typeof result.analysis_integrity === "object"
+    ? (result.analysis_integrity as Record<string, unknown>)
+    : null;
+  if (!integrity) return false;
+
+  if (String(integrity.mode || "").toLowerCase() !== "live") return false;
+  if (hasTimeoutLikeAuditWarning(integrity.fallback_mode)) return false;
+
+  const warnings = Array.isArray(integrity.warnings) ? integrity.warnings : [];
+  return !warnings.some(hasTimeoutLikeAuditWarning);
+}
+
 type PublicShareFeedItem = {
   auditId: string;
   entity: string;
@@ -2437,6 +2459,7 @@ async function buildPublicAuditShareFeed(limit: number): Promise<{
 }> {
   const pool = getPool();
   const safeLimit = Math.max(1, Math.min(limit, 250));
+  const sourceLimit = Math.max(safeLimit, Math.min(safeLimit * 4, 1000));
   const origin = FRONTEND_URL;
   const { rows } = await pool.query(
     `SELECT
@@ -2453,16 +2476,20 @@ async function buildPublicAuditShareFeed(limit: number): Promise<{
        AND COALESCE(a.visibility_score, 0) > 0
      ORDER BY a.created_at DESC
      LIMIT $1`,
-    [safeLimit],
+    [sourceLimit],
   );
+
+  const eligibleRows = rows
+    .filter((row: any) => isBenchmarkEligiblePublicAuditResult(row.result))
+    .slice(0, safeLimit);
 
   const generatedAt = new Date().toISOString();
   const avgScore =
-    rows.length > 0
-      ? rows.reduce((sum: number, row: any) => sum + Number(row.score || 0), 0) / rows.length
+    eligibleRows.length > 0
+      ? eligibleRows.reduce((sum: number, row: any) => sum + Number(row.score || 0), 0) / eligibleRows.length
       : 0;
 
-  const items: PublicShareFeedItem[] = rows.map((row: any) => {
+  const items: PublicShareFeedItem[] = eligibleRows.map((row: any) => {
     const score = Number(row.score || 0);
     const benchmarkDelta = Number((score - avgScore).toFixed(2));
     const benchmarkBand: PublicShareFeedItem["benchmarkBand"] =
@@ -2539,7 +2566,7 @@ app.get("/api/public/audit-share-feed", async (req, res) => {
         )
         .join("");
 
-      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>AiVIS Public Audit Share Feed</title>\n    <link>${xmlEscape(`${origin}/share/audits`)}</link>\n    <description>Successful public audit snapshots with benchmark-ready metadata.</description>\n    <language>en-us</language>\n    <lastBuildDate>${new Date(feed.generatedAt).toUTCString()}</lastBuildDate>${itemsXml}\n  </channel>\n</rss>`;
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>AiVIS Public Audit Share Feed</title>\n    <link>${xmlEscape(`${origin}/share/audits`)}</link>\n    <description>Successful live public audit snapshots with benchmark-ready metadata.</description>\n    <language>en-us</language>\n    <lastBuildDate>${new Date(feed.generatedAt).toUTCString()}</lastBuildDate>${itemsXml}\n  </channel>\n</rss>`;
 
       res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
       res.setHeader("Cache-Control", "public, max-age=300");
@@ -2552,7 +2579,7 @@ app.get("/api/public/audit-share-feed", async (req, res) => {
         "@type": "Dataset",
         name: "AiVIS Public Audit Share Dataset",
         description:
-          "Successful, publicly shared audit snapshots with evidence-linked benchmark context.",
+          "Successful, publicly shared live audit snapshots with evidence-linked benchmark context.",
         dateModified: feed.generatedAt,
         url: `${origin}/share/audits`,
         distribution: [
@@ -19089,11 +19116,11 @@ app.get("/sitemap-index.xml", (_req, res) => {
   const entries = subMaps
     .map(
       (s) =>
-        `  <url><loc>${siteUrl}/${s}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`,
+        `  <sitemap><loc>${siteUrl}/${s}</loc><lastmod>${today}</lastmod></sitemap>`,
     )
     .join("\n");
   return res.send(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</sitemapindex>\n`,
   );
 });
 

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -49,14 +49,17 @@ type ToolTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'scorefix';
 type ToolLink = {
   to: string;
   label: string;
+  labelKey?: string;
   icon: React.ComponentType<{ className?: string }>;
   desc: string;
+  descKey?: string;
   minTier: ToolTier;
   color: string; // accent color class for the icon chip
 };
 
 type ToolGroup = {
   heading: string;
+  headingKey?: string;
   accent: string; // heading text color
   links: ToolLink[];
 };
@@ -65,29 +68,36 @@ type ToolGroup = {
 const RESEARCH_GROUPS: ToolGroup[] = [
   {
     heading: 'Analysis',
+    headingKey: 'navGroups.analysis',
     accent: 'text-[#22ff6e]',
     links: [
       {
         to: '/app/analytics',
         label: 'Analytics',
+        labelKey: 'navItems.analytics',
         icon: BarChart3,
         desc: 'Score history & trends',
+        descKey: 'navItems.analyticsDesc',
         minTier: 'observer',
         color: 'text-[#22ff6e]',
       },
       {
         to: '/app/reports',
         label: 'Reports',
+        labelKey: 'navItems.reports',
         icon: FileText,
         desc: 'Saved audit reports',
+        descKey: 'navItems.reportsDesc',
         minTier: 'observer',
         color: 'text-[#c8ffd8]',
       },
       {
         to: '/app/site-crawl',
         label: 'Site Crawl',
+        labelKey: 'navItems.siteCrawl',
         icon: Layers,
         desc: 'Multi-page SEO crawl',
+        descKey: 'navItems.siteCrawlDesc',
         minTier: 'alignment',
         color: 'text-[#22ff6e]',
       },
@@ -95,29 +105,36 @@ const RESEARCH_GROUPS: ToolGroup[] = [
   },
   {
     heading: 'Research',
+    headingKey: 'navGroups.research',
     accent: 'text-emerald-400',
     links: [
       {
         to: '/app/keywords',
         label: 'Evidence Clusters',
+        labelKey: 'navItems.evidenceClusters',
         icon: Search,
         desc: 'Gap-led topic clusters',
+        descKey: 'navItems.evidenceClustersDesc',
         minTier: 'observer',
         color: 'text-emerald-400',
       },
       {
         to: '/app/niche-discovery',
         label: 'Niche Discovery',
+        labelKey: 'navItems.nicheDiscovery',
         icon: Globe,
         desc: 'Top 100 niche rankings',
+        descKey: 'navItems.nicheDiscoveryDesc',
         minTier: 'observer',
         color: 'text-emerald-300',
       },
       {
         to: '/app/competitors',
         label: 'Competitors',
+        labelKey: 'navItems.competitors',
         icon: CompetitorRadarIcon,
         desc: 'Side by side benchmarks',
+        descKey: 'navItems.competitorsDesc',
         minTier: 'alignment',
         color: 'text-emerald-500',
       },
@@ -129,45 +146,56 @@ const RESEARCH_GROUPS: ToolGroup[] = [
 const AI_TOOL_GROUPS: ToolGroup[] = [
   {
     heading: 'AI Intelligence',
+    headingKey: 'navGroups.aiIntelligence',
     accent: 'text-[#ffb830]',
     links: [
       {
         to: '/app/citations',
         label: 'Citations',
+        labelKey: 'navItems.citations',
         icon: Eye,
         desc: 'AI citation tracking',
+        descKey: 'navItems.citationsDesc',
         minTier: 'alignment',
         color: 'text-[#ffb830]',
       },
       {
         to: '/app/reverse-engineer',
         label: 'Reverse Engineer',
+        labelKey: 'navItems.reverseEngineer',
         icon: AnswerDecompilerIcon,
         desc: 'Deconstruct AI answers',
+        descKey: 'navItems.reverseEngineerDesc',
         minTier: 'alignment',
         color: 'text-[#ffd27a]',
       },
       {
         to: '/app/prompt-intelligence',
         label: 'Prompt Intelligence',
+        labelKey: 'navItems.promptIntelligence',
         icon: Brain,
         desc: 'AI query pattern analysis',
+        descKey: 'navItems.promptIntelligenceDesc',
         minTier: 'alignment',
         color: 'text-[#ffefc5]',
       },
       {
         to: '/app/answer-presence',
         label: 'Answer Presence',
+        labelKey: 'navItems.answerPresence',
         icon: Globe,
         desc: 'AI answer inclusion tracking',
+        descKey: 'navItems.answerPresenceDesc',
         minTier: 'alignment',
         color: 'text-[#22ff6e]',
       },
       {
         to: '/app/brand-integrity',
         label: 'Brand Integrity',
+        labelKey: 'navItems.brandIntegrity',
         icon: ShieldCheck,
         desc: 'Brand accuracy monitoring',
+        descKey: 'navItems.brandIntegrityDesc',
         minTier: 'alignment',
         color: 'text-emerald-400',
       },
@@ -175,21 +203,26 @@ const AI_TOOL_GROUPS: ToolGroup[] = [
   },
   {
     heading: 'Technical',
+    headingKey: 'navGroups.technical',
     accent: 'text-amber-400',
     links: [
       {
         to: '/tools/server-headers',
         label: 'Server Headers',
+        labelKey: 'navItems.serverHeaders',
         icon: Shield,
         desc: 'HTTP headers, cache, security',
+        descKey: 'navItems.serverHeadersDesc',
         minTier: 'observer',
         color: 'text-amber-400',
       },
       {
         to: '/app/score-fix',
         label: 'Score Fix',
+        labelKey: 'navItems.scoreFix',
         icon: FlaskConical,
         desc: 'Remediation workflows',
+        descKey: 'navItems.scoreFixDesc',
         minTier: 'scorefix',
         color: 'text-amber-500',
       },
@@ -197,21 +230,26 @@ const AI_TOOL_GROUPS: ToolGroup[] = [
   },
   {
     heading: 'Platform',
+    headingKey: 'navGroups.platform',
     accent: 'text-[#c8ffd8]',
     links: [
       {
         to: '/app/mcp',
         label: 'MCP Console',
+        labelKey: 'navItems.mcpConsole',
         icon: Cpu,
         desc: 'AI agent tool server',
+        descKey: 'navItems.mcpConsoleDesc',
         minTier: 'starter',
         color: 'text-[#c8ffd8]',
       },
       {
         to: '/app/gsc',
         label: 'Search Console',
+        labelKey: 'navItems.searchConsole',
         icon: BarChart3,
         desc: 'GSC performance intelligence',
+        descKey: 'navItems.searchConsoleDesc',
         minTier: 'alignment',
         color: 'text-emerald-400',
       },
@@ -227,43 +265,124 @@ const ALL_TOOL_LINKS: ToolLink[] = [...RESEARCH_LINKS, ...AI_TOOL_LINKS];
 type DocsLink = {
   to: string;
   label: string;
+  labelKey?: string;
   icon: React.ComponentType<{ className?: string }>;
   color: string;
 };
 
 const DOCS_LINKS: DocsLink[] = [
-  { to: '/guide', label: 'Guide', icon: BookOpen, color: 'text-[#c8ffd8]' },
-  { to: '/api-docs', label: 'API Docs', icon: Cpu, color: 'text-[#ffb830]' },
-  { to: '/blogs', label: 'Blog', icon: FileText, color: 'text-[#22ff6e]' },
-  { to: '/methodology', label: 'Methodology', icon: FlaskConical, color: 'text-[#ffd27a]' },
-  { to: '/help', label: 'Help Center', icon: HelpCircle, color: 'text-emerald-300' },
-  { to: '/compliance', label: 'Compliance & Security', icon: Shield, color: 'text-rose-300' },
-  { to: '/insights', label: 'Insights', icon: Eye, color: 'text-[#22ff6e]' },
-  { to: '/app/benchmarks', label: 'Benchmarks', icon: Target, color: 'text-[#ffb830]' },
-  { to: '/changelog', label: 'Changelog', icon: FileText, color: 'text-white/70' },
-  { to: '/compare', label: 'Compare', icon: BarChart3, color: 'text-indigo-300' },
+  { to: '/guide', label: 'Guide', labelKey: 'nav.guide', icon: BookOpen, color: 'text-[#c8ffd8]' },
+  {
+    to: '/api-docs',
+    label: 'API Docs',
+    labelKey: 'navItems.apiDocs',
+    icon: Cpu,
+    color: 'text-[#ffb830]',
+  },
+  {
+    to: '/blogs',
+    label: 'Blog',
+    labelKey: 'sidebar.blog',
+    icon: FileText,
+    color: 'text-[#22ff6e]',
+  },
+  {
+    to: '/methodology',
+    label: 'Methodology',
+    labelKey: 'nav.methodology',
+    icon: FlaskConical,
+    color: 'text-[#ffd27a]',
+  },
+  {
+    to: '/help',
+    label: 'Help Center',
+    labelKey: 'navItems.helpCenter',
+    icon: HelpCircle,
+    color: 'text-emerald-300',
+  },
+  {
+    to: '/compliance',
+    label: 'Compliance & Security',
+    labelKey: 'navItems.complianceSecurity',
+    icon: Shield,
+    color: 'text-rose-300',
+  },
+  {
+    to: '/insights',
+    label: 'Insights',
+    labelKey: 'navItems.insights',
+    icon: Eye,
+    color: 'text-[#22ff6e]',
+  },
+  {
+    to: '/app/benchmarks',
+    label: 'Benchmarks',
+    labelKey: 'sidebar.benchmarks',
+    icon: Target,
+    color: 'text-[#ffb830]',
+  },
+  {
+    to: '/changelog',
+    label: 'Changelog',
+    labelKey: 'navItems.changelog',
+    icon: FileText,
+    color: 'text-white/70',
+  },
+  {
+    to: '/compare',
+    label: 'Compare',
+    labelKey: 'navItems.compare',
+    icon: BarChart3,
+    color: 'text-indigo-300',
+  },
   {
     to: '/competitive-landscape',
     label: 'Competitive Landscape',
+    labelKey: 'navItems.competitiveLandscape',
     icon: Globe,
     color: 'text-teal-300',
   },
-  { to: '/integrations', label: 'Integrations', icon: Wrench, color: 'text-fuchsia-300' },
-  { to: '/app/workflow', label: 'Workflow', icon: Zap, color: 'text-amber-300' },
+  {
+    to: '/integrations',
+    label: 'Integrations',
+    labelKey: 'sidebar.integrations',
+    icon: Wrench,
+    color: 'text-fuchsia-300',
+  },
+  {
+    to: '/app/workflow',
+    label: 'Workflow',
+    labelKey: 'navItems.workflow',
+    icon: Zap,
+    color: 'text-amber-300',
+  },
 ];
 
 type UserMenuLink = {
   to: string;
   label: string;
+  labelKey?: string;
   icon: React.ComponentType<{ className?: string }>;
   color: string;
 };
 
 /** Extra links moved into the user menu for discoverability */
 const USER_EXTRA_LINKS: UserMenuLink[] = [
-  { to: '/about', label: 'About', icon: BookOpen, color: 'text-[#c8ffd8]' },
-  { to: '/support', label: 'Support', icon: Users, color: 'text-[#22ff6e]' },
-  { to: '/integrations', label: 'Integrations', icon: Target, color: 'text-[#ffb830]' },
+  { to: '/about', label: 'About', labelKey: 'nav.about', icon: BookOpen, color: 'text-[#c8ffd8]' },
+  {
+    to: '/support',
+    label: 'Support',
+    labelKey: 'navItems.support',
+    icon: Users,
+    color: 'text-[#22ff6e]',
+  },
+  {
+    to: '/integrations',
+    label: 'Integrations',
+    labelKey: 'sidebar.integrations',
+    icon: Target,
+    color: 'text-[#ffb830]',
+  },
 ];
 
 /* ── Compact workspace switcher ──────────────── */
@@ -505,6 +624,53 @@ export default function TopNav() {
   const isAiToolActive = AI_TOOL_LINKS.some((t) => location.pathname === t.to);
   const isDocsActive = DOCS_LINKS.some((l) => location.pathname === l.to);
 
+  const localize = useCallback(
+    (key: string | undefined, fallback: string) => (key ? t(key, fallback) : fallback),
+    [t]
+  );
+
+  const localizedResearchGroups = useMemo(
+    () =>
+      RESEARCH_GROUPS.map((group) => ({
+        ...group,
+        heading: localize(group.headingKey, group.heading),
+        links: group.links.map((link) => ({
+          ...link,
+          label: localize(link.labelKey, link.label),
+          desc: localize(link.descKey, link.desc),
+        })),
+      })),
+    [localize]
+  );
+
+  const localizedAiToolGroups = useMemo(
+    () =>
+      AI_TOOL_GROUPS.map((group) => ({
+        ...group,
+        heading: localize(group.headingKey, group.heading),
+        links: group.links.map((link) => ({
+          ...link,
+          label: localize(link.labelKey, link.label),
+          desc: localize(link.descKey, link.desc),
+        })),
+      })),
+    [localize]
+  );
+
+  const localizedDocsLinks = useMemo(
+    () => DOCS_LINKS.map((link) => ({ ...link, label: localize(link.labelKey, link.label) })),
+    [localize]
+  );
+
+  const localizedUserExtraLinks = useMemo(
+    () =>
+      USER_EXTRA_LINKS.map((link) => ({
+        ...link,
+        label: localize(link.labelKey, link.label),
+      })),
+    [localize]
+  );
+
   // Hover-intent handlers for desktop menus
   const openResearch = useCallback(() => {
     clearTimeout(researchTimeout.current);
@@ -562,7 +728,7 @@ export default function TopNav() {
         </div>
 
         {/* Center nav - desktop */}
-        <div className="hidden lg:flex flex-1 min-w-0 items-center justify-center px-2 xl:px-4">
+        <div className="hidden xl:flex flex-1 min-w-0 items-center justify-center px-2 xl:px-4">
           <div className="flex min-w-0 max-w-full items-center gap-1 text-sm font-medium whitespace-nowrap overflow-visible">
             {/* Home */}
             <Link
@@ -598,7 +764,7 @@ export default function TopNav() {
               >
                 <div className={`w-72 ${menuPanelClass}`}>
                   <div className={`p-1.5 ${dropdownScrollClass}`}>
-                    {RESEARCH_GROUPS.map((group, gi) => (
+                    {localizedResearchGroups.map((group, gi) => (
                       <div key={group.heading}>
                         {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
                         <p
@@ -674,7 +840,7 @@ export default function TopNav() {
               >
                 <div className={`w-72 ${menuPanelClass}`}>
                   <div className={`p-1.5 ${dropdownScrollClass}`}>
-                    {AI_TOOL_GROUPS.map((group, gi) => (
+                    {localizedAiToolGroups.map((group, gi) => (
                       <div key={group.heading}>
                         {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
                         <p
@@ -750,7 +916,7 @@ export default function TopNav() {
               >
                 <div className={`w-56 ${menuPanelClass}`}>
                   <div className={`p-1.5 ${dropdownScrollClass}`}>
-                    {DOCS_LINKS.map((link) => {
+                    {localizedDocsLinks.map((link) => {
                       const Icon = link.icon;
                       const isActive = location.pathname === link.to;
                       return (
@@ -853,7 +1019,7 @@ export default function TopNav() {
                 setMobileDocsOpen(false);
               }
             }}
-            className="lg:hidden p-2 text-white/65 hover:text-white transition-colors"
+            className="xl:hidden p-2 text-white/65 hover:text-white transition-colors"
             aria-label="Toggle menu"
             aria-expanded={mobileOpen ? 'true' : 'false'}
             aria-controls="mobile-nav-menu"
@@ -1081,7 +1247,7 @@ export default function TopNav() {
                         <p className="px-3 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/35">
                           Platform
                         </p>
-                        {USER_EXTRA_LINKS.map((link) => {
+                        {localizedUserExtraLinks.map((link) => {
                           const Icon = link.icon;
                           return (
                             <button
@@ -1172,7 +1338,7 @@ export default function TopNav() {
       {mobileOpen && (
         <div
           id="mobile-nav-menu"
-          className="lg:hidden border-t border-white/12 dark:border-white/10 bg-charcoal-deep dark:bg-charcoal-solid"
+          className="xl:hidden border-t border-white/12 dark:border-white/10 bg-charcoal-deep dark:bg-charcoal-solid"
         >
           <div className="px-4 py-3 space-y-1">
             {hasSession && tierTheme && (
@@ -1261,7 +1427,7 @@ export default function TopNav() {
                 <div
                   className={`mt-2 ml-3 pl-3 border-l-2 ${tierTheme.mobileMenuBorder} space-y-1`}
                 >
-                  {RESEARCH_GROUPS.map((group) => (
+                  {localizedResearchGroups.map((group) => (
                     <div key={group.heading}>
                       <p
                         className={`px-3 pt-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
@@ -1325,7 +1491,7 @@ export default function TopNav() {
                 <div
                   className={`mt-2 ml-3 pl-3 border-l-2 ${tierTheme.mobileMenuBorder} space-y-1`}
                 >
-                  {AI_TOOL_GROUPS.map((group) => (
+                  {localizedAiToolGroups.map((group) => (
                     <div key={group.heading}>
                       <p
                         className={`px-3 pt-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
@@ -1387,7 +1553,7 @@ export default function TopNav() {
 
               {mobileDocsOpen && (
                 <div className="mt-2 ml-3 pl-3 border-l-2 border-white/25 space-y-1">
-                  {DOCS_LINKS.map((link) => {
+                  {localizedDocsLinks.map((link) => {
                     const Icon = link.icon;
                     return (
                       <Link

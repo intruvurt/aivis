@@ -942,27 +942,38 @@ export default function PricingPage() {
           compareTitle: 'Plaene im Schnellvergleich',
           pricingQuestions: 'Preisfragen',
         }
-      : locale.startsWith('uk') || locale.startsWith('ua')
+      : locale.startsWith('fr')
         ? {
-            platformBadge: 'AiVIS - платформа AI Visibility Intelligence',
-            heroTitle: 'Рівні цитування для витягуваних відповідей',
+            platformBadge: 'AiVIS - Plateforme d intelligence de visibilite IA',
+            heroTitle: 'Niveaux de citation pour des reponses extractibles',
             heroBody:
-              'Кожен рівень поглиблює здатність виявляти, діагностувати, перевіряти та усувати прогалини цитування з трасованими доказами.',
-            quickAnswer: 'Швидка відповідь',
-            designedTitle: 'Створено для extraction цитувань, а не vanity-метрик',
-            compareTitle: 'Порівняння планів одним поглядом',
-            pricingQuestions: 'Питання щодо цін',
+              'Chaque niveau augmente la profondeur avec laquelle vous pouvez detecter, diagnostiquer, verifier et corriger les lacunes de citation avec des preuves tracables.',
+            quickAnswer: 'Reponse rapide',
+            designedTitle: 'Concu pour l extraction de citations, pas pour des metriques de vanite',
+            compareTitle: 'Comparez les plans en un coup d oeil',
+            pricingQuestions: 'Questions sur les prix',
           }
-        : {
-            platformBadge: 'AiVIS - AI Visibility Intelligence Platform',
-            heroTitle: 'Citation tiers built for extractable answers',
-            heroBody:
-              'Each tier increases how deeply you can detect, diagnose, verify, and remediate citation gaps with evidence you can trace.',
-            quickAnswer: 'Quick answer',
-            designedTitle: 'Designed for citation extraction, not vanity metrics',
-            compareTitle: 'Compare plans at a glance',
-            pricingQuestions: 'Pricing questions',
-          };
+        : locale.startsWith('uk') || locale.startsWith('ua')
+          ? {
+              platformBadge: 'AiVIS - платформа AI Visibility Intelligence',
+              heroTitle: 'Рівні цитування для витягуваних відповідей',
+              heroBody:
+                'Кожен рівень поглиблює здатність виявляти, діагностувати, перевіряти та усувати прогалини цитування з трасованими доказами.',
+              quickAnswer: 'Швидка відповідь',
+              designedTitle: 'Створено для extraction цитувань, а не vanity-метрик',
+              compareTitle: 'Порівняння планів одним поглядом',
+              pricingQuestions: 'Питання щодо цін',
+            }
+          : {
+              platformBadge: 'AiVIS - AI Visibility Intelligence Platform',
+              heroTitle: 'Citation tiers built for extractable answers',
+              heroBody:
+                'Each tier increases how deeply you can detect, diagnose, verify, and remediate citation gaps with evidence you can trace.',
+              quickAnswer: 'Quick answer',
+              designedTitle: 'Designed for citation extraction, not vanity metrics',
+              compareTitle: 'Compare plans at a glance',
+              pricingQuestions: 'Pricing questions',
+            };
 
   useEffect(() => {
     apiFetch('/api/public/benchmarks')

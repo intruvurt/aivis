@@ -374,69 +374,89 @@ export default function ExtractableAnswerUnitsPage() {
       showStandardBlocks={false}
       maxWidthClass="max-w-4xl"
     >
-      <article className="rounded-xl border border-white/10 bg-[#141417] p-6 sm:p-8">
-        <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">{page.h1}</h1>
-        <p className="mt-4 text-base leading-relaxed text-slate-200" data-speakable>
-          {page.directAnswer}
-        </p>
+      <main id="extractable-answer-main-content" aria-label="Extractable answer content">
+        <article
+          className="rounded-xl border border-white/10 bg-[#141417] p-6 sm:p-8"
+          aria-labelledby="extractable-answer-heading"
+        >
+          <h1
+            id="extractable-answer-heading"
+            className="text-3xl font-semibold tracking-tight text-white sm:text-4xl"
+          >
+            {page.h1}
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-slate-200" data-speakable>
+            {page.directAnswer}
+          </p>
 
-        <section className="mt-6 rounded-lg border border-white/10 bg-black/20 p-4">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.1em] text-[#c8a96e]">
-            Stable Definitions
-          </h2>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-300">
-            {STABLE_DEFINITIONS.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </section>
+          <section
+            className="mt-6 rounded-lg border border-white/10 bg-black/20 p-4"
+            aria-labelledby="stable-definitions-heading"
+          >
+            <h2
+              id="stable-definitions-heading"
+              className="text-sm font-semibold uppercase tracking-[0.1em] text-[#c8a96e]"
+            >
+              Stable Definitions
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-300">
+              {STABLE_DEFINITIONS.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
 
-        <div className="mt-8 space-y-8">
-          {page.sections.map((section) => (
-            <section key={section.heading}>
-              <h2 className="text-xl font-semibold text-white">{section.heading}</h2>
-              {section.type === 'steps' ? (
-                <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-300">
-                  {section.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ol>
-              ) : (
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-300">
-                  {section.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          ))}
-        </div>
-
-        <section className="mt-8">
-          <h2 className="text-xl font-semibold text-white">FAQ</h2>
-          <div className="mt-3 space-y-4">
-            {page.faq.map((item) => (
-              <div key={item.q} className="rounded-lg border border-white/10 bg-black/10 p-4">
-                <h3 className="text-base font-medium text-white">Q: {item.q}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">A: {item.a}</p>
-              </div>
+          <div className="mt-8 space-y-8">
+            {page.sections.map((section) => (
+              <section key={section.heading}>
+                <h2 className="text-xl font-semibold text-white">{section.heading}</h2>
+                {section.type === 'steps' ? (
+                  <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-300">
+                    {section.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ol>
+                ) : (
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-300">
+                    {section.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             ))}
           </div>
-        </section>
 
-        <section className="mt-8">
-          <h2 className="text-xl font-semibold text-white">Internal links</h2>
-          <ul className="mt-3 space-y-2 text-sm text-slate-300">
-            {page.links.map((link) => (
-              <li key={`${link.text}-${link.to}`}>
-                <Link to={link.to} className="text-[#d8bc8c] underline decoration-[#d8bc8c]/40">
-                  {link.text}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </article>
+          <section className="mt-8" aria-labelledby="extractable-faq-heading">
+            <h2 id="extractable-faq-heading" className="text-xl font-semibold text-white">
+              FAQ
+            </h2>
+            <div className="mt-3 space-y-4">
+              {page.faq.map((item) => (
+                <div key={item.q} className="rounded-lg border border-white/10 bg-black/10 p-4">
+                  <h3 className="text-base font-medium text-white">Q: {item.q}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-300">A: {item.a}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="mt-8" aria-labelledby="extractable-links-heading">
+            <h2 id="extractable-links-heading" className="text-xl font-semibold text-white">
+              Internal links
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm text-slate-300">
+              {page.links.map((link) => (
+                <li key={`${link.text}-${link.to}`}>
+                  <Link to={link.to} className="text-[#d8bc8c] underline decoration-[#d8bc8c]/40">
+                    {link.text}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </article>
+      </main>
     </PublicPageFrame>
   );
 }

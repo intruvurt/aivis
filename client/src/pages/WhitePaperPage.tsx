@@ -303,87 +303,97 @@ export default function WhitePaperPage() {
       title={PAGE_TITLE}
       subtitle="Evidence-backed citation readiness framework and public PDF"
     >
-      <article className="max-w-6xl mx-auto px-5 py-12">
-        <nav className="text-xs text-white/40 mb-8 flex items-center gap-1.5">
-          <Link to="/" className="hover:text-white/70 transition-colors">
-            Home
-          </Link>
-          <span>/</span>
-          <span className="text-white/60">White Paper</span>
-        </nav>
+      <main id="white-paper-main-content" aria-label="White paper content">
+        <article className="max-w-6xl mx-auto px-5 py-12" aria-labelledby="white-paper-heading">
+          <nav className="text-xs text-white/40 mb-8 flex items-center gap-1.5">
+            <Link to="/" className="hover:text-white/70 transition-colors">
+              Home
+            </Link>
+            <span>/</span>
+            <span className="text-white/60">White Paper</span>
+          </nav>
 
-        <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 mb-3">
-              <span className="dt-badge">White Paper</span>
-              <span className="text-xs text-white/40">v1.0 · May 2026</span>
-            </div>
-            <h1 className="text-2xl font-medium text-white leading-tight">{PAGE_TITLE}</h1>
-            <p className="text-sm text-white/55 mt-2">
-              Public access to the full PDF, with browser-native viewing opened in a separate tab.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <a
-              href={WHITE_PAPER_PDF_PATH}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2 rounded-lg border border-white/20 text-white/85 hover:border-[#22ff6e] hover:text-[#22ff6e] transition-colors text-sm"
-            >
-              Open PDF in New Tab
-            </a>
-            <a
-              href={WHITE_PAPER_PDF_PATH}
-              download
-              className="px-4 py-2 rounded-lg bg-[#22ff6e] text-black font-medium hover:brightness-110 transition text-sm"
-            >
-              Download PDF
-            </a>
-          </div>
-        </header>
-
-        <section className="rounded-xl border border-white/10 bg-black/20 p-8">
-          <div className="mx-auto max-w-3xl">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-8">
-              <div className="text-[11px] uppercase tracking-[0.24em] text-white/45">
-                Access Path
+          <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-2 mb-3">
+                <span className="dt-badge">White Paper</span>
+                <span className="text-xs text-white/40">v1.0 · May 2026</span>
               </div>
-              <h2 className="mt-3 text-xl font-medium text-white">
-                Open the white paper in your browser PDF viewer
-              </h2>
-              <p className="mt-3 text-sm leading-6 text-white/65">
-                Inline framing is disabled under the current security policy, so the PDF is served
-                through direct navigation instead of an embedded viewer. Use the actions above to
-                open the document in a new tab or download a local copy.
+              <h1
+                id="white-paper-heading"
+                className="text-2xl font-medium text-white leading-tight"
+              >
+                {PAGE_TITLE}
+              </h1>
+              <p className="text-sm text-white/55 mt-2">
+                Public access to the full PDF, with browser-native viewing opened in a separate tab.
               </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={WHITE_PAPER_PDF_PATH}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-lg border border-white/20 text-white/85 hover:border-[#22ff6e] hover:text-[#22ff6e] transition-colors text-sm"
+              >
+                Open PDF in New Tab
+              </a>
+              <a
+                href={WHITE_PAPER_PDF_PATH}
+                download
+                className="px-4 py-2 rounded-lg bg-[#22ff6e] text-black font-medium hover:brightness-110 transition text-sm"
+              >
+                Download PDF
+              </a>
+            </div>
+          </header>
 
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <a
-                  href={WHITE_PAPER_PDF_PATH}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-xl border border-white/15 bg-white/[0.02] px-4 py-4 transition-colors hover:border-[#22ff6e] hover:text-[#22ff6e]"
-                >
-                  <div className="text-sm font-medium text-white">Browser viewer</div>
-                  <div className="mt-1 text-xs text-white/55">
-                    Opens the canonical PDF URL in a separate tab.
-                  </div>
-                </a>
-                <a
-                  href={WHITE_PAPER_PDF_PATH}
-                  download
-                  className="rounded-xl border border-[#22ff6e]/30 bg-[#22ff6e]/10 px-4 py-4 transition-colors hover:border-[#22ff6e] hover:bg-[#22ff6e]/15"
-                >
-                  <div className="text-sm font-medium text-white">Direct download</div>
-                  <div className="mt-1 text-xs text-white/60">
-                    Saves the source PDF without relying on a frame preview.
-                  </div>
-                </a>
+          <section
+            className="rounded-xl border border-white/10 bg-black/20 p-8"
+            aria-labelledby="white-paper-access-heading"
+          >
+            <div className="mx-auto max-w-3xl">
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-8">
+                <div className="text-[11px] uppercase tracking-[0.24em] text-white/45">
+                  Access Path
+                </div>
+                <h2 id="white-paper-access-heading" className="mt-3 text-xl font-medium text-white">
+                  Open the white paper in your browser PDF viewer
+                </h2>
+                <p className="mt-3 text-sm leading-6 text-white/65">
+                  Inline framing is disabled under the current security policy, so the PDF is served
+                  through direct navigation instead of an embedded viewer. Use the actions above to
+                  open the document in a new tab or download a local copy.
+                </p>
+
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <a
+                    href={WHITE_PAPER_PDF_PATH}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-xl border border-white/15 bg-white/[0.02] px-4 py-4 transition-colors hover:border-[#22ff6e] hover:text-[#22ff6e]"
+                  >
+                    <div className="text-sm font-medium text-white">Browser viewer</div>
+                    <div className="mt-1 text-xs text-white/55">
+                      Opens the canonical PDF URL in a separate tab.
+                    </div>
+                  </a>
+                  <a
+                    href={WHITE_PAPER_PDF_PATH}
+                    download
+                    className="rounded-xl border border-[#22ff6e]/30 bg-[#22ff6e]/10 px-4 py-4 transition-colors hover:border-[#22ff6e] hover:bg-[#22ff6e]/15"
+                  >
+                    <div className="text-sm font-medium text-white">Direct download</div>
+                    <div className="mt-1 text-xs text-white/60">
+                      Saves the source PDF without relying on a frame preview.
+                    </div>
+                  </a>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
-      </article>
+          </section>
+        </article>
+      </main>
     </PublicPageFrame>
   );
 }

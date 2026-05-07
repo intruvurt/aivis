@@ -8,8 +8,11 @@ import { meetsMinimumTier } from '../../../shared/types.js';
 import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import type { Request, Response, NextFunction } from 'express';
 import {
+  deleteKgKeyHandler,
+  getKgKeyStatusHandler,
   getFingerprintHandler,
   upsertFingerprintHandler,
+  upsertKgKeyHandler,
   getBlocklistHandler,
   addBlocklistEntryHandler,
   removeBlocklistEntryHandler,
@@ -45,6 +48,10 @@ const requireAlignmentOrHigher = (req: Request, res: Response, next: NextFunctio
 };
 
 // ── Fingerprint CRUD ─────────────────────────────────────────────────────────
+router.get('/kg-key', requireAlignmentOrHigher, getKgKeyStatusHandler);
+router.put('/kg-key', requireAlignmentOrHigher, upsertKgKeyHandler);
+router.delete('/kg-key', requireAlignmentOrHigher, deleteKgKeyHandler);
+
 router.get('/fingerprint', requireAlignmentOrHigher, getFingerprintHandler);
 router.put('/fingerprint', requireAlignmentOrHigher, upsertFingerprintHandler);
 

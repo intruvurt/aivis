@@ -13,6 +13,7 @@ import type { SerpEvidenceInput, KgEvidenceInput } from './evidenceLedger.js';
 import { isSERPAvailable, fetchSERPSignals } from '../serpService.js';
 import { searchKnowledgeGraph } from '../googleKnowledgeGraph.js';
 import { isGeekflareAvailable, fetchGeekflareEnrichment, type GeekflareEnrichment } from '../geekflareService.js';
+import { getUserKgApiKey } from '../userKgKeyService.js';
 
 export interface RunAuditPipelineInput {
   scrapeResult: ScrapeResult;
@@ -54,6 +55,9 @@ export async function runAuditPipeline(
       try { return new URL(targetUrl).hostname.replace(/^www\./, ''); } catch { return ''; }
     })();
     const brand = input.brand?.trim() || hostname;
+    const userKgApiKey = input.userId
+      ? await getUserKgApiKey(input.userId).catch(() => null)
+      : null;
 
     let serpEvidence: SerpEvidenceInput | undefined;
     let kgEvidence: KgEvidenceInput | undefined;
@@ -64,8 +68,8 @@ export async function runAuditPipeline(
       isSERPAvailable() && brand
         ? fetchSERPSignals(brand, hostname)
         : Promise.resolve(null),
-      (process.env.GOOGLE_KG_KEY || process.env.GOOGLE_KG_API_KEY) && brand
-        ? searchKnowledgeGraph(brand, { limit: 3 })
+      (userKgApiKey || process.env.GOOGLE_KG_KEY || process.env.GOOGLE_KG_API_KEY) && brand
+        ? searchKnowledgeGraph(brand, { limit: 3, apiKey: userKgApiKey })
         : Promise.resolve(null),
       isObserverStarterTier && isGeekflareAvailable() && targetUrl
         ? fetchGeekflareEnrichment(targetUrl)

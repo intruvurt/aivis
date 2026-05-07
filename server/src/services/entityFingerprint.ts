@@ -581,13 +581,14 @@ export async function detectCollisions(
   brandName: string,
   canonicalDomain: string,
   fingerprint?: EntityFingerprint,
+  kgApiKey?: string,
 ): Promise<CollisionDetectionResult> {
   const collisions: CollisionCluster[] = [];
   const suggestedBlocks: Array<{ pattern: string; type: BlocklistEntryType; reason: string }> = [];
 
   try {
     // Phase 1: Google Knowledge Graph collision detection (if API key is set)
-    const kgCollisions = await findKGCollisions(brandName, canonicalDomain);
+    const kgCollisions = await findKGCollisions(brandName, canonicalDomain, { apiKey: kgApiKey });
     for (const kgEntity of kgCollisions) {
       const entityType = classifyKGEntity(kgEntity);
       const blocks: Array<{ pattern: string; type: BlocklistEntryType; reason: string }> = [];

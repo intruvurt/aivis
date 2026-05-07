@@ -9,6 +9,7 @@ import {
   computeMentionKPIs,
   saveMentionKPISnapshot,
   getMentionKPIHistory,
+  type MentionOperatorConfig,
 } from '../services/mentionTracker.js';
 import { buildEntityInfluenceGraph } from '../services/entityInfluenceGraph.js';
 import { ingestRssDocument } from '../node-workers/rssWorker.js';
@@ -32,9 +33,37 @@ export async function runMentionScan(req: Request, res: Response) {
     const userId = (req as any).user?.id;
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
-    const { brand, domain } = req.body || {};
+    const { brand, domain, operatorConfig } = req.body || {};
     if (!brand || typeof brand !== 'string' || brand.trim().length < 2) {
       return res.status(400).json({ error: 'brand is required (min 2 characters)' });
+    }
+
+    // Sanitize optional operator config (source isolation filters)
+    let safeOperatorConfig: MentionOperatorConfig | undefined;
+    if (operatorConfig && typeof operatorConfig === 'object' && !Array.isArray(operatorConfig)) {
+      const allowedSiteChars = /^[a-zA-Z0-9._-]+$/;
+      const built: MentionOperatorConfig = {};
+      if (typeof operatorConfig.includeOnlySite === 'string' && allowedSiteChars.test(operatorConfig.includeOnlySite)) {
+        built.includeOnlySite = operatorConfig.includeOnlySite.slice(0, 100);
+      }
+      if (typeof operatorConfig.exactPhrase === 'string') {
+        built.exactPhrase = operatorConfig.exactPhrase.replace(/['"]/g, '').slice(0, 100);
+      }
+      if (Array.isArray(operatorConfig.excludeSites)) {
+        const filtered = (operatorConfig.excludeSites as unknown[])
+          .filter((s): s is string => typeof s === 'string' && allowedSiteChars.test(s))
+          .slice(0, 5)
+          .map((s) => s.slice(0, 100));
+        if (filtered.length > 0) built.excludeSites = filtered;
+      }
+      if (Array.isArray(operatorConfig.additionalTerms)) {
+        const filtered = (operatorConfig.additionalTerms as unknown[])
+          .filter((t): t is string => typeof t === 'string')
+          .slice(0, 4)
+          .map((t) => t.replace(/[^\w\s.-]/g, '').slice(0, 80));
+        if (filtered.length > 0) built.additionalTerms = filtered;
+      }
+      if (Object.keys(built).length > 0) safeOperatorConfig = built;
     }
 
     // Tool credit gate
@@ -58,7 +87,7 @@ export async function runMentionScan(req: Request, res: Response) {
     const cleanBrand = brand.trim().slice(0, 100);
     const cleanDomain = (domain || '').trim().slice(0, 200).replace(/^https?:\/\//, '').replace(/\/+$/, '');
 
-    const result = await trackBrandMentions(cleanBrand, cleanDomain);
+    const result = await trackBrandMentions(cleanBrand, cleanDomain, undefined, safeOperatorConfig);
     const entityInfluence = await buildEntityInfluenceGraph(
       cleanBrand,
       result.entity_aliases,

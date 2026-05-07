@@ -37,6 +37,7 @@ import {
   matchesBlocklist,
 } from '../services/entityFingerprint.js';
 import { resolveEntityFromKG } from '../services/googleKnowledgeGraph.js';
+import { getUserKgApiKey } from '../services/userKgKeyService.js';
 import { runCitationEvolutionEngine } from '../services/citationEvolutionEngine.js';
 import { getLatestCloudflareSignal, deriveAiTrustScore, listCloudflareSignalHistory } from '../services/cloudflareMetricsService.js';
 import { fetchGeekflareEnrichment, isGeekflareAvailable } from '../services/geekflareService.js';
@@ -2078,7 +2079,8 @@ async function runCitationTestAsync(
     try { entityDomain = new URL(url).hostname.replace(/^www\./, ''); } catch { /* skip */ }
     let kgDescription = '';
     try {
-      const kgEntity = await resolveEntityFromKG(brandName, entityFp?.canonical_domain || entityDomain);
+      const userKgApiKey = await getUserKgApiKey(userId).catch(() => null);
+      const kgEntity = await resolveEntityFromKG(brandName, entityFp?.canonical_domain || entityDomain, { apiKey: userKgApiKey });
       if (kgEntity) {
         kgDescription = kgEntity.detailed_description || kgEntity.description || '';
         // Auto-populate KG ID on fingerprint if missing
@@ -3368,8 +3370,9 @@ export async function getCitationIntelligenceOverviewHandler(req: Request, res: 
       : {};
 
     const identity = await resolveCitationIdentity(user.id, url);
+    const userKgApiKey = await getUserKgApiKey(user.id).catch(() => null);
     const kgEntity = identity?.business_name
-      ? await resolveEntityFromKG(identity.business_name).catch(() => null)
+      ? await resolveEntityFromKG(identity.business_name, undefined, { apiKey: userKgApiKey }).catch(() => null)
       : null;
 
     const gscStatusRows = await pool.query(

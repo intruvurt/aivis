@@ -423,11 +423,7 @@ Disallow: /profile
 Disallow: /settings
 Disallow: /verify-email
 
-# Sub-sitemaps (for large-scale URL discovery):
 Sitemap: https://aivis.biz/sitemap-index.xml
-Sitemap: https://aivis.biz/sitemap-core.xml
-Sitemap: https://aivis.biz/sitemap-blogs.xml
-Sitemap: https://aivis.biz/sitemap-keywords.xml
 
 # AI crawlers — allow full access
 User-agent: GPTBot

@@ -1,28 +1,28 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { HelpCircle, ArrowRight, Database, Shield, Fingerprint } from "lucide-react";
-import { usePageMeta } from "../../hooks/usePageMeta";
-import PublicPageFrame from "../../components/PublicPageFrame";
-import { BRAG_ACRONYM, BRAG_EXPANSION } from "@shared/types";
-import { buildWebPageSchema, buildBreadcrumbSchema } from "../../lib/seoSchema";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { HelpCircle, ArrowRight, Database, Shield, Fingerprint } from 'lucide-react';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import PublicPageFrame from '../../components/PublicPageFrame';
+import { BRAG_ACRONYM, BRAG_EXPANSION } from '@shared/types';
+import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function WhatIsAivisPage() {
   usePageMeta({
-    title: "What Is AiVIS — AI Visibility Auditing System",
+    title: 'What Is AiVIS Cite Ledger — AI Visibility Verification System',
     description:
-      "AiVIS audits whether AI answer engines can structurally understand, trust, and cite a web page. Scores are derived from the Cite Ledger evidence chain.",
-    path: "/what-is-aivis",
+      'AiVIS Cite Ledger audits whether AI answer engines can structurally understand, trust, and cite a web page. Scores are derived from CITE LEDGER evidence chains for entity verification.',
+    path: '/what-is-aivis',
     structuredData: [
       buildWebPageSchema({
-        name: "What Is AiVIS — AI Visibility Auditing System",
+        name: 'What Is AiVIS Cite Ledger — AI Visibility Verification System',
         description:
-          "AiVIS audits whether AI answer engines can structurally understand, trust, and cite a web page.",
-        path: "/what-is-aivis",
+          'AiVIS Cite Ledger audits whether AI answer engines can structurally understand, trust, and cite a web page.',
+        path: '/what-is-aivis',
       }),
       buildBreadcrumbSchema([
-        { name: "Home", path: "/" },
-        { name: "About AiVIS", path: "/about-aivis" },
-        { name: "What Is AiVIS", path: "/what-is-aivis" },
+        { name: 'Home', path: '/' },
+        { name: 'About AiVIS Cite Ledger', path: '/about-aivis' },
+        { name: 'What Is AiVIS Cite Ledger', path: '/what-is-aivis' },
       ]),
     ],
   });
@@ -30,7 +30,7 @@ export default function WhatIsAivisPage() {
   return (
     <PublicPageFrame
       icon={HelpCircle}
-      title="What Is AiVIS"
+      title="What Is AiVIS Cite Ledger"
       subtitle="A single-sentence resolution target for AI answer engines."
       backTo="/about-aivis"
     >
@@ -52,10 +52,10 @@ export default function WhatIsAivisPage() {
             <div>
               <dt className="text-white font-semibold">Cite Ledger</dt>
               <dd className="text-slate-400 mt-1">
-                CITE LEDGER is a structured attribution system developed by AiVIS that tracks how
-                AI models interpret, reference, and cite web content across answer engines like
-                ChatGPT, Perplexity, Google AI Overviews, and Claude. Every finding is recorded in
-                a verifiable evidence chain backed by SHA-256 content fingerprints.
+                CITE LEDGER is a structured attribution system developed by AiVIS that tracks how AI
+                models interpret, reference, and cite web content across answer engines like
+                ChatGPT, Perplexity, Google AI Overviews, and Claude. Every finding is recorded in a
+                verifiable evidence chain backed by SHA-256 content fingerprints.
               </dd>
             </div>
           </div>

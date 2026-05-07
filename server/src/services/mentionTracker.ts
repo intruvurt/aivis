@@ -1027,12 +1027,14 @@ export function classifySentiment(title: string, snippet: string): 'positive' | 
 
 /**
  * Store mention scan results in the database.
+ * @param workspaceId optional workspace identifier for team-shared scoping
  */
 export async function persistMentionScan(
   userId: string,
   brand: string,
   domain: string,
   mentions: MentionRow[],
+  workspaceId?: string | null,
 ): Promise<void> {
   const pool = getPool();
   if (mentions.length === 0) return;
@@ -1044,42 +1046,48 @@ export async function persistMentionScan(
 
   for (const m of mentions) {
     const sentiment = classifySentiment(m.title, m.snippet);
-    valueTuples.push(`($${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++})`);
-    values.push(userId, brand, domain, m.source, m.url, m.title, m.snippet, sentiment);
+    valueTuples.push(`($${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++})`);
+    values.push(userId, brand, domain, m.source, m.url, m.title, m.snippet, sentiment, workspaceId ?? null);
   }
 
   await pool.query(
-    `INSERT INTO brand_mentions (user_id, brand, domain, source, url, title, snippet, sentiment)
+    `INSERT INTO brand_mentions (user_id, brand, domain, source, url, title, snippet, sentiment, workspace_id)
      VALUES ${valueTuples.join(', ')}
-     ON CONFLICT (user_id, source, url) DO UPDATE SET title = EXCLUDED.title, snippet = EXCLUDED.snippet, sentiment = EXCLUDED.sentiment`,
+     ON CONFLICT (user_id, source, url) DO UPDATE SET title = EXCLUDED.title, snippet = EXCLUDED.snippet, sentiment = EXCLUDED.sentiment, workspace_id = COALESCE(EXCLUDED.workspace_id, brand_mentions.workspace_id)`,
     values,
   );
 }
 
 /**
  * Get stored mention history for a user+brand.
+ * If workspaceId is provided, returns all mentions for that workspace (team-shared).
  */
 export async function getMentionHistory(
   userId: string,
   brand: string,
   limit = 100,
   offset = 0,
+  workspaceId?: string | null,
 ): Promise<{ mentions: any[]; total: number }> {
   const pool = getPool();
 
+  const [scopeClause, scopeParams] = workspaceId
+    ? [`workspace_id = $1 AND LOWER(brand) = LOWER($2)`, [workspaceId, brand]]
+    : [`user_id = $1 AND LOWER(brand) = LOWER($2)`, [userId, brand]];
+
   const countResult = await pool.query(
-    `SELECT COUNT(*) FROM brand_mentions WHERE user_id = $1 AND LOWER(brand) = LOWER($2)`,
-    [userId, brand],
+    `SELECT COUNT(*) FROM brand_mentions WHERE ${scopeClause}`,
+    scopeParams,
   );
   const total = parseInt(countResult.rows[0]?.count || '0', 10);
 
   const result = await pool.query(
     `SELECT id, brand, domain, source, url, title, snippet, detected_at
      FROM brand_mentions
-     WHERE user_id = $1 AND LOWER(brand) = LOWER($2)
+     WHERE ${scopeClause}
      ORDER BY detected_at DESC
      LIMIT $3 OFFSET $4`,
-    [userId, brand, limit, offset],
+    [...scopeParams, limit, offset],
   );
 
   return { mentions: result.rows, total };
@@ -1087,19 +1095,24 @@ export async function getMentionHistory(
 
 /**
  * Get mention counts grouped by source for a user+brand.
+ * If workspaceId is provided, scopes to the workspace.
  */
 export async function getMentionSourceBreakdown(
   userId: string,
   brand: string,
+  workspaceId?: string | null,
 ): Promise<Array<{ source: string; count: number; latest: string }>> {
   const pool = getPool();
+  const [scopeClause, scopeParams] = workspaceId
+    ? [`workspace_id = $1 AND LOWER(brand) = LOWER($2)`, [workspaceId, brand]]
+    : [`user_id = $1 AND LOWER(brand) = LOWER($2)`, [userId, brand]];
   const result = await pool.query(
     `SELECT source, COUNT(*) as count, MAX(detected_at) as latest
      FROM brand_mentions
-     WHERE user_id = $1 AND LOWER(brand) = LOWER($2)
+     WHERE ${scopeClause}
      GROUP BY source
      ORDER BY count DESC`,
-    [userId, brand],
+    scopeParams,
   );
   return result.rows.map((r: any) => ({
     source: r.source,
@@ -1110,21 +1123,26 @@ export async function getMentionSourceBreakdown(
 
 /**
  * Get a timeline of mention counts per day.
+ * If workspaceId is provided, scopes to the workspace.
  */
 export async function getMentionTimeline(
   userId: string,
   brand: string,
   days = 30,
+  workspaceId?: string | null,
 ): Promise<Array<{ date: string; count: number }>> {
   const pool = getPool();
+  const [scopeClause, scopeParams] = workspaceId
+    ? [`workspace_id = $1 AND LOWER(brand) = LOWER($2)`, [workspaceId, brand]]
+    : [`user_id = $1 AND LOWER(brand) = LOWER($2)`, [userId, brand]];
   const result = await pool.query(
     `SELECT DATE(detected_at) as date, COUNT(*) as count
      FROM brand_mentions
-     WHERE user_id = $1 AND LOWER(brand) = LOWER($2)
+     WHERE ${scopeClause}
        AND detected_at > NOW() - INTERVAL '1 day' * $3
      GROUP BY DATE(detected_at)
      ORDER BY date ASC`,
-    [userId, brand, days],
+    [...scopeParams, days],
   );
   return result.rows.map((r: any) => ({
     date: r.date,
@@ -1155,8 +1173,12 @@ export interface MentionKPIResult {
  *   30% = volume index (log scale, caps at ~500 mentions = 100)
  *   30% = source diversity (source_count / 17 total sources * 100)
  */
-export async function computeMentionKPIs(userId: string, brand: string): Promise<MentionKPIResult> {
+export async function computeMentionKPIs(userId: string, brand: string, workspaceId?: string | null): Promise<MentionKPIResult> {
   const pool = getPool();
+
+  const [scopeClause, scopeParams] = workspaceId
+    ? [`workspace_id = $1 AND LOWER(brand) = LOWER($2)`, [workspaceId, brand]]
+    : [`user_id = $1 AND LOWER(brand) = LOWER($2)`, [userId, brand]];
 
   // Sentiment aggregation
   const sentResult = await pool.query(
@@ -1167,8 +1189,8 @@ export async function computeMentionKPIs(userId: string, brand: string): Promise
        COUNT(*) FILTER (WHERE sentiment = 'neutral') as neutral_count,
        COUNT(DISTINCT source) as source_count
      FROM brand_mentions
-     WHERE user_id = $1 AND LOWER(brand) = LOWER($2)`,
-    [userId, brand],
+     WHERE ${scopeClause}`,
+    scopeParams,
   );
 
   const row = sentResult.rows[0] || {};
@@ -1194,11 +1216,11 @@ export async function computeMentionKPIs(userId: string, brand: string): Promise
   const topSourceResult = await pool.query(
     `SELECT source, COUNT(*) as count
      FROM brand_mentions
-     WHERE user_id = $1 AND LOWER(brand) = LOWER($2)
+     WHERE ${scopeClause}
      GROUP BY source
      ORDER BY count DESC
      LIMIT 5`,
-    [userId, brand],
+    scopeParams,
   );
   const topSources = topSourceResult.rows.map((r: any) => ({
     source: r.source as string,

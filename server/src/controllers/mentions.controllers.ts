@@ -87,6 +87,8 @@ export async function runMentionScan(req: Request, res: Response) {
     const cleanBrand = brand.trim().slice(0, 100);
     const cleanDomain = (domain || '').trim().slice(0, 200).replace(/^https?:\/\//, '').replace(/\/+$/, '');
 
+    const workspaceId = String(req.headers['x-workspace-id'] || '').trim() || null;
+
     const result = await trackBrandMentions(cleanBrand, cleanDomain, undefined, safeOperatorConfig);
     const entityInfluence = await buildEntityInfluenceGraph(
       cleanBrand,
@@ -98,7 +100,7 @@ export async function runMentionScan(req: Request, res: Response) {
     let persisted = 0;
     if (result.mentions.length > 0) {
       try {
-        await persistMentionScan(userId, cleanBrand, cleanDomain, result.mentions);
+        await persistMentionScan(userId, cleanBrand, cleanDomain, result.mentions, workspaceId);
         persisted = result.mentions.length;
       } catch (persistErr: any) {
         console.warn('[MentionScan] Persistence failed (non-fatal):', persistErr?.message);
@@ -136,10 +138,11 @@ export async function getMentionHistoryHandler(req: Request, res: Response) {
 
     const limit = Math.min(Math.max(parseInt(String(req.query.limit || '100'), 10) || 100, 1), 500);
     const offset = Math.max(parseInt(String(req.query.offset || '0'), 10) || 0, 0);
+    const workspaceId = String(req.headers['x-workspace-id'] || '').trim() || null;
 
     const [history, breakdown] = await Promise.all([
-      getMentionHistory(userId, brand, limit, offset),
-      getMentionSourceBreakdown(userId, brand),
+      getMentionHistory(userId, brand, limit, offset, workspaceId),
+      getMentionSourceBreakdown(userId, brand, workspaceId),
     ]);
 
     return res.json({
@@ -167,8 +170,9 @@ export async function getMentionTimelineHandler(req: Request, res: Response) {
     if (!brand) return res.status(400).json({ error: 'brand query param is required' });
 
     const days = Math.min(Math.max(parseInt(String(req.query.days || '30'), 10) || 30, 1), 365);
+    const workspaceId = String(req.headers['x-workspace-id'] || '').trim() || null;
 
-    const timeline = await getMentionTimeline(userId, brand, days);
+    const timeline = await getMentionTimeline(userId, brand, days, workspaceId);
 
     return res.json({
       success: true,
@@ -195,7 +199,9 @@ export async function getMentionKPIHandler(req: Request, res: Response) {
     const brand = String(req.query.brand || '').trim();
     if (!brand) return res.status(400).json({ error: 'brand query param is required' });
 
-    const kpis = await computeMentionKPIs(userId, brand);
+    const workspaceId = String(req.headers['x-workspace-id'] || '').trim() || null;
+
+    const kpis = await computeMentionKPIs(userId, brand, workspaceId);
 
     // Save daily snapshot (non-fatal)
     saveMentionKPISnapshot(userId, kpis).catch((err: any) =>

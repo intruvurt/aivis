@@ -350,899 +350,971 @@ export default function AboutPage() {
       backTo="/"
       maxWidthClass="max-w-6xl"
     >
-      {/* ── Hero ── */}
-      <section className="relative py-6 md:py-10 overflow-hidden">
-        {/* Animated gradient orbs */}
-        <motion.div
-          aria-hidden="true"
-          className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-cyan-500/8 blur-3xl pointer-events-none"
-          animate={prefersReducedMotion ? {} : { x: [0, 30, 0], y: [0, -20, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.div
-          aria-hidden="true"
-          className="absolute -bottom-16 -right-16 w-56 h-56 rounded-full bg-blue-500/8 blur-3xl pointer-events-none"
-          animate={prefersReducedMotion ? {} : { x: [0, -20, 0], y: [0, 15, 0] }}
-          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-        />
+      <main id="about-main-content" aria-label="About AiVIS content">
+        {/* ── Hero ── */}
+        <section
+          className="relative py-6 md:py-10 overflow-hidden"
+          aria-labelledby="about-hero-heading"
+        >
+          {/* Animated gradient orbs */}
+          <motion.div
+            aria-hidden="true"
+            className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-cyan-500/8 blur-3xl pointer-events-none"
+            animate={prefersReducedMotion ? {} : { x: [0, 30, 0], y: [0, -20, 0] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <motion.div
+            aria-hidden="true"
+            className="absolute -bottom-16 -right-16 w-56 h-56 rounded-full bg-blue-500/8 blur-3xl pointer-events-none"
+            animate={prefersReducedMotion ? {} : { x: [0, -20, 0], y: [0, 15, 0] }}
+            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+          />
 
-        <div className="relative text-center">
-          <FadeUp>
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <img
-                src="/aivis-logo.png"
-                alt="AiVIS.biz"
-                width={36}
-                height={36}
-                className="h-9 w-9 shrink-0 rounded-lg object-contain"
-                loading="eager"
-                fetchPriority="high"
-              />
-              <span className="text-xl font-bold text-white tracking-tight">AiVIS</span>
-            </div>
-          </FadeUp>
-          <FadeUp delay={0.1}>
-            <h1 className="text-3xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-white via-white/90 to-white/70 bg-clip-text text-transparent">
-              About AiVIS
-            </h1>
-          </FadeUp>
-          <FadeUp delay={0.15}>
-            <p className="text-base md:text-lg text-white/65 max-w-2xl mx-auto leading-relaxed">
-              The platform runs a deterministic citation workflow: detect what answer engines can
-              cite, isolate why they cannot, and output fix paths tied to verifiable on-page
-              evidence. CITE LEDGER records the proof trail. BRAG enforces reproducible grading.
-            </p>
-          </FadeUp>
-          <FadeUp delay={0.2}>
-            <div className="mt-5 max-w-2xl mx-auto text-left">
-              <PlatformShiftBanner
-                eyebrow="Founder edge"
-                title={PLATFORM_NARRATIVE.proofOfStruggle}
-                body={PLATFORM_NARRATIVE.disruption}
-                bullets={PLATFORM_NARRATIVE.demoSteps}
-                tone="amber"
-              />
-            </div>
-          </FadeUp>
-        </div>
-      </section>
-
-      {/* ── Animated Stats Strip ── */}
-      <section className="py-6 border-y border-white/8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto">
-          <AnimatedCounter end={9} label="Audit dimensions" delay={0} />
-          <AnimatedCounter end={3} label="AI model pipeline" delay={0.1} />
-          <AnimatedCounter end={15} suffix="+" label="Free data sources" delay={0.2} />
-          <AnimatedCounter end={100} label="Page SEO coverage" delay={0.3} />
-        </div>
-      </section>
-
-      {/* ── Hook ── */}
-      <SlideIn from="right" delay={0.05}>
-        <section className="mx-auto max-w-2xl px-4 py-10 text-center">
-          <p className="text-lg md:text-xl text-white/85 font-medium leading-relaxed mb-2">
-            Most websites are not broken.
-          </p>
-          <p className="text-lg md:text-xl text-white/85 font-medium leading-relaxed mb-4">
-            They just aren&apos;t understood.
-          </p>
-          <div className="inline-block h-px w-16 bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent mb-4" />
-          <p className="text-base text-white/55 leading-relaxed">
-            AI reads them, hesitates, and moves on. No error. No warning. Just silence.
-            <br />
-            That silence is where visibility is lost now.
-          </p>
-        </section>
-      </SlideIn>
-
-      {/* ── Why this platform exists ── */}
-      <SlideIn from="left" delay={0.05}>
-        <section className="mx-auto max-w-2xl px-4 py-8 text-center">
-          <p className="text-lg text-white/80 font-semibold mb-3">It exists for one reason.</p>
-          <p className="text-base text-white/65 leading-relaxed mb-3">
-            To show what AI can actually read, trust and cite from your site.
-          </p>
-          <p className="text-sm text-white/45 leading-relaxed">
-            Not what you think it says. Not what your SEO tool says. What the machine actually uses.
-          </p>
-        </section>
-      </SlideIn>
-
-      {/* ── Founder signal ── */}
-      <FadeUp delay={0.05}>
-        <section className="mx-auto max-w-2xl px-4 py-6 text-center border-b border-white/8 mb-2">
-          <p className="text-base text-white/70 leading-relaxed mb-2">
-            Built by a solo operator who kept seeing the same problem. Real businesses. Real
-            services. Invisible in AI answers.
-          </p>
-          <p className="text-sm text-white/45">
-            Not because they were bad. Because they were unclear to machines.
-          </p>
-          <p className="text-xs text-white/30 mt-3">
-            AiVIS is a product of{' '}
-            <span className="text-white/45 font-medium">Intruvurt Labs, LLC</span> — incorporated in
-            the State of Georgia, United States.
-          </p>
-        </section>
-      </FadeUp>
-
-      {/* ── Mission + Facts ── */}
-      <SlideIn from="left" delay={0.05}>
-        <section className="border-y border-white/8 bg-white/[0.03] px-4 py-10 sm:px-6 lg:px-8 -mx-4 sm:-mx-6 lg:-mx-8">
-          <div className="grid md:grid-cols-[1fr,auto] gap-8 items-start">
-            <div>
-              <h2 className="text-xl font-bold mb-3 bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-                Our Mission
-              </h2>
-              <p className="text-white/65 text-sm leading-relaxed mb-2">
-                We help organizations understand how AI and search engines see, extract, and cite
-                their digital presence. In an era where AI-generated content drives discovery,
-                citation readiness is competitive advantage.
-              </p>
-              <p className="text-white/55 text-sm leading-relaxed">
-                Every audit is a proof point. Every recommendation is actionable. Every citation is
-                verifiable.
-              </p>
-            </div>
-            <div className="flex md:flex-col gap-3">
-              {[
-                { label: 'Founded', value: 'Dec 2025' },
-                { label: 'Registration', value: 'US Federal Pending' },
-                { label: 'HQ', value: 'United States' },
-              ].map((f) => (
-                <div
-                  key={f.label}
-                  className="px-4 py-2.5 rounded-lg border border-white/8 bg-white/[0.04] min-w-[130px]"
-                >
-                  <p className="text-[10px] uppercase tracking-wider text-white/40 mb-0.5">
-                    {f.label}
-                  </p>
-                  <p className="text-sm font-medium text-white/75">{f.value}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      </SlideIn>
-
-      {/* ── Leadership ── */}
-      <SlideIn from="right" delay={0.05}>
-        <section className="py-10" id="leadership">
-          <h2 className="text-2xl font-bold mb-8 text-center bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-            Leadership
-          </h2>
-
-          <div className="max-w-4xl mx-auto grid gap-5 md:grid-cols-2">
-            {/* Founder */}
-            <motion.div
-              className="rounded-xl border border-white/10 bg-white/[0.04] overflow-hidden"
-              whileHover={{ borderColor: 'rgba(6,182,212,0.2)' }}
-              transition={{ duration: 0.2 }}
-            >
-              <div className="p-6">
-                <div className="flex items-center gap-4 mb-4">
-                  <img
-                    src="/founder.png"
-                    alt="Ryan Mason, AiVIS.biz founder"
-                    width={56}
-                    height={56}
-                    className="w-14 h-14 rounded-full object-cover border border-blue-400/20 shadow-lg shadow-blue-500/10"
-                    loading="lazy"
-                  />
-                  <div>
-                    <h3 className="text-lg font-bold text-blue-200">Ryan Mason</h3>
-                    <p className="text-sm text-white/50">Founder, AiVIS.biz</p>
-                  </div>
-                </div>
-
-                <p className="text-sm text-white/60 leading-relaxed mb-3">
-                  Builds systems that track and shape how reality is assembled inside AI outputs.
-                  Works at the layer beneath search, where entities are selected, cited, distorted,
-                  or forgotten.
-                </p>
-                <p className="text-sm text-white/55 leading-relaxed mb-4">
-                  AiVIS is not optimization. It is instrumentation: a semantic telemetry engine that
-                  measures presence inside LLM responses, tracks persistence and decay, maps
-                  citation pathways and authority formation, detects competitor displacement and
-                  identity drift, and closes the loop with automated correction.
-                </p>
-
-                <div className="flex flex-wrap gap-2 text-xs mb-3">
-                  {[
-                    { label: 'LinkedIn', href: 'https://linkedin.com/in/web4aidev' },
-                    { label: 'ORCID', href: 'https://orcid.org/0009-0008-3844-4738' },
-                    { label: 'GitHub', href: 'https://github.com/intruvurt' },
-                    { label: 'ProductHunt', href: 'https://www.producthunt.com/@intruvurt' },
-                    {
-                      label: 'Zenodo (in review)',
-                      href: 'https://zenodo.org/me/requests/4060da09-2071-4e66-af0a-c9b7a242c139#commentevent-bda796f2-0412-4307-9571-96ee7b39b200',
-                    },
-                    { label: 'Substack', href: 'https://substack.com/@dobleduche/posts' },
-                    {
-                      label: 'EEAT article',
-                      href: 'https://open.substack.com/pub/dobleduche/p/google-doesnt-trust-you-yet-the-eeat?r=iut19&utm_campaign=post-expanded-share&utm_medium=web',
-                    },
-                    { label: 'X', href: 'https://twitter.com/aivis_biz' },
-                    { label: 'TikTok', href: 'https://www.tiktok.com/@aivis_citeledger' },
-                    { label: 'Bluesky', href: 'https://bluesky.com/intruvurt' },
-                    { label: 'Medium', href: 'https://medium.com/@dobleduche' },
-                    { label: 'Dev.to', href: 'https://dev.to/aivisbiz' },
-                    { label: 'YouTube', href: 'https://www.youtube.com/@mediatechmele' },
-                    { label: 'Reddit', href: 'https://www.reddit.com/user/intruvurt' },
-                    {
-                      label: 'Stack Overflow',
-                      href: 'https://stackoverflow.com/users/29677022/intruvurt',
-                    },
-                  ].map((l) => (
-                    <a
-                      key={l.label}
-                      href={l.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-white/60 hover:border-white/20 hover:text-white transition"
-                    >
-                      {l.label}
-                    </a>
-                  ))}
-                </div>
-
-                <div className="rounded-xl border border-blue-400/10 bg-blue-500/[0.05] p-3">
-                  <p className="text-xs uppercase tracking-[0.18em] text-blue-200/60 mb-2">
-                    Contact routing
-                  </p>
-                  <p className="text-sm text-white/55 leading-relaxed">
-                    Founder inquiries, platform questions, and product feedback route through a
-                    direct founder address to keep the public entity footprint explicit and clean.
-                  </p>
-                  <a
-                    href="mailto:founder@aivis.biz"
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-blue-300/20 px-3 py-1.5 text-xs text-blue-100/80 transition hover:border-blue-300/35 hover:text-white"
-                  >
-                    founder@aivis.biz
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </a>
-                  <a
-                    href="#contact-support"
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-blue-300/20 px-3 py-1.5 text-xs text-blue-100/80 transition hover:border-blue-300/35 hover:text-white"
-                  >
-                    Open founder contact form
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-white/8 flex flex-wrap gap-1.5">
-                  {[
-                    'AI Search Visibility',
-                    'Structured Extraction',
-                    'Entity Clarity',
-                    'Cite Ledger & Registry',
-                  ].map((t) => (
-                    <span
-                      key={t}
-                      className="px-2 py-0.5 rounded-full text-[10px] bg-white/[0.04] border border-white/8 text-white/55"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
+          <div className="relative text-center">
+            <FadeUp>
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <img
+                  src="/aivis-logo.png"
+                  alt="AiVIS.biz"
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 shrink-0 rounded-lg object-contain"
+                  loading="eager"
+                  fetchPriority="high"
+                />
+                <span className="text-xl font-bold text-white tracking-tight">AiVIS</span>
               </div>
-            </motion.div>
-
-            {/* Marketing lead */}
-            <motion.div
-              className="rounded-xl border border-white/10 bg-white/[0.04] overflow-hidden"
-              whileHover={{ borderColor: 'rgba(6,182,212,0.2)' }}
-              transition={{ duration: 0.2 }}
-            >
-              <div className="p-6">
-                <div className="flex items-center gap-4 mb-4">
-                  <img
-                    src="/marketer.png"
-                    alt="Kayla Richardson, AiVIS.biz marketing manager"
-                    width={56}
-                    height={56}
-                    className="w-14 h-14 rounded-full object-cover border border-cyan-400/20 shadow-lg shadow-cyan-500/10"
-                    loading="lazy"
-                  />
-                  <div>
-                    <h3 className="text-lg font-bold text-cyan-200">Kayla Richardson</h3>
-                    <p className="text-sm text-white/50">Marketing Manager</p>
-                    <p className="text-[10px] text-white/30">Atlanta, GA (UTC-5)</p>
-                  </div>
-                </div>
-
-                <p className="text-sm text-white/60 leading-relaxed mb-3">
-                  Leads AiVIS marketing strategy with a focus on how brands are discovered,
-                  interpreted, and surfaced across AI-driven search environments.
-                </p>
-                <p className="text-sm text-white/55 leading-relaxed mb-4">
-                  Owns positioning, campaign planning, and evidence-backed growth programs that
-                  connect citation outcomes to measurable demand.
-                </p>
-
-                <div className="flex flex-wrap gap-2 text-xs mb-3">
-                  {[
-                    {
-                      label: 'LinkedIn',
-                      href: 'https://www.linkedin.com/in/michaela-richardson-47b35016b/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base%3BcoehDh8nT1yds9lj6jjfmA%3D%3D',
-                    },
-                    {
-                      label: 'Google Marketing Cert',
-                      href: 'https://www.linkedin.com/in/michaela-richardson-47b35016b/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BvPqagzI3T%2Bud3TpUGVZrNQ%3D%3D',
-                    },
-                  ].map((l) => (
-                    <a
-                      key={l.label}
-                      href={l.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-full border border-cyan-400/10 bg-cyan-500/8 px-2.5 py-1 text-cyan-200/75 hover:border-cyan-300/25 hover:text-white transition"
-                    >
-                      {l.label}
-                    </a>
-                  ))}
-                </div>
-
-                <div className="rounded-xl border border-cyan-400/10 bg-cyan-500/[0.04] p-3">
-                  <p className="text-xs uppercase tracking-[0.18em] text-cyan-200/60 mb-2">
-                    Outreach routing
-                  </p>
-                  <p className="text-sm text-white/55 leading-relaxed">
-                    Marketing requests, campaign opportunities, and partnership outreach route to a
-                    dedicated inbox so support and product queues remain clean.
-                  </p>
-                  <a
-                    href="mailto:marketing@aivis.biz"
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-cyan-300/20 px-3 py-1.5 text-xs text-cyan-100/80 transition hover:border-cyan-300/35 hover:text-white"
-                  >
-                    marketing@aivis.biz
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </a>
-                  <a
-                    href="#contact-support"
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-cyan-300/20 px-3 py-1.5 text-xs text-cyan-100/80 transition hover:border-cyan-300/35 hover:text-white"
-                  >
-                    Open contact form
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-white/8 flex flex-wrap gap-1.5">
-                  {[
-                    'Content Marketing',
-                    'AEO Strategy',
-                    'Community Growth',
-                    'Platform Distribution',
-                  ].map((t) => (
-                    <span
-                      key={t}
-                      className="px-2 py-0.5 rounded-full text-[10px] bg-cyan-500/8 border border-cyan-400/10 text-cyan-300/60"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-      </SlideIn>
-
-      <FadeUp delay={0.08}>
-        <section className="py-10" id="contact-support">
-          <div className="mx-auto max-w-4xl rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-6">
-            <div className="grid gap-6 lg:grid-cols-[0.9fr,1.1fr] lg:items-start">
-              <div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white/45">
-                  <FileText className="h-3.5 w-3.5" />
-                  Routed contact
-                </div>
-                <h2 className="mt-4 text-2xl font-bold bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-                  Founder contact, one clean path
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-white/60">
-                  Public entity pages should show clear ownership and a usable contact path, not a
-                  pile of inbox aliases. This form drafts a structured email to the founder inbox
-                  and labels it by intent.
-                </p>
-                <div className="mt-5 space-y-3 rounded-xl border border-white/8 bg-black/20 p-4 text-sm text-white/55">
-                  <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-                    <p>Founder questions and product feedback both route to founder@aivis.biz.</p>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-                    <p>
-                      Phone contact stays in the footer only to avoid duplicating contact identity
-                      on this page.
-                    </p>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-                    <p>
-                      Messages open as a prefilled draft so the sender can review and send from
-                      their own client.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <form
-                onSubmit={handleContactSubmit}
-                className="space-y-4 rounded-xl border border-white/8 bg-black/20 p-4 sm:p-5"
+            </FadeUp>
+            <FadeUp delay={0.1}>
+              <h1
+                id="about-hero-heading"
+                className="text-3xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-white via-white/90 to-white/70 bg-clip-text text-transparent"
               >
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { value: 'support' as const, label: 'Support' },
-                    { value: 'feedback' as const, label: 'Feedback' },
-                  ].map((option) => {
-                    const active = contactIntent === option.value;
-                    return (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={() => setContactIntent(option.value)}
-                        className={`rounded-full px-3 py-1.5 text-xs transition ${
-                          active
-                            ? 'border border-cyan-300/30 bg-cyan-400/10 text-cyan-100'
-                            : 'border border-white/10 bg-white/[0.03] text-white/55 hover:text-white/80'
-                        }`}
+                About AiVIS
+              </h1>
+            </FadeUp>
+            <FadeUp delay={0.15}>
+              <p className="text-base md:text-lg text-white/65 max-w-2xl mx-auto leading-relaxed">
+                The platform runs a deterministic citation workflow: detect what answer engines can
+                cite, isolate why they cannot, and output fix paths tied to verifiable on-page
+                evidence. CITE LEDGER records the proof trail. BRAG enforces reproducible grading.
+              </p>
+            </FadeUp>
+            <FadeUp delay={0.2}>
+              <div className="mt-5 max-w-2xl mx-auto text-left">
+                <PlatformShiftBanner
+                  eyebrow="Founder edge"
+                  title={PLATFORM_NARRATIVE.proofOfStruggle}
+                  body={PLATFORM_NARRATIVE.disruption}
+                  bullets={PLATFORM_NARRATIVE.demoSteps}
+                  tone="amber"
+                />
+              </div>
+            </FadeUp>
+          </div>
+        </section>
+
+        <nav className="px-4 pb-2" aria-label="About page sections">
+          <div className="mx-auto max-w-4xl rounded-xl border border-white/10 bg-white/[0.02] p-3">
+            <ul className="flex flex-wrap items-center justify-center gap-2 text-xs text-white/70">
+              <li>
+                <a
+                  href="#leadership"
+                  className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+                >
+                  Leadership and operator identity
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#platform-overview"
+                  className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+                >
+                  Platform methodology and scoring
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#contact-support"
+                  className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+                >
+                  Contact and support pathways
+                </a>
+              </li>
+              <li>
+                <a href="#faq" className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white">
+                  Answer-engine FAQ
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+
+        {/* ── Animated Stats Strip ── */}
+        <section className="py-6 border-y border-white/8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto">
+            <AnimatedCounter end={9} label="Audit dimensions" delay={0} />
+            <AnimatedCounter end={3} label="AI model pipeline" delay={0.1} />
+            <AnimatedCounter end={15} suffix="+" label="Free data sources" delay={0.2} />
+            <AnimatedCounter end={100} label="Page SEO coverage" delay={0.3} />
+          </div>
+        </section>
+
+        {/* ── Hook ── */}
+        <SlideIn from="right" delay={0.05}>
+          <section className="mx-auto max-w-2xl px-4 py-10 text-center">
+            <p className="text-lg md:text-xl text-white/85 font-medium leading-relaxed mb-2">
+              Most websites are not broken.
+            </p>
+            <p className="text-lg md:text-xl text-white/85 font-medium leading-relaxed mb-4">
+              They just aren&apos;t understood.
+            </p>
+            <div className="inline-block h-px w-16 bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent mb-4" />
+            <p className="text-base text-white/55 leading-relaxed">
+              AI reads them, hesitates, and moves on. No error. No warning. Just silence.
+              <br />
+              That silence is where visibility is lost now.
+            </p>
+          </section>
+        </SlideIn>
+
+        {/* ── Why this platform exists ── */}
+        <SlideIn from="left" delay={0.05}>
+          <section className="mx-auto max-w-2xl px-4 py-8 text-center">
+            <p className="text-lg text-white/80 font-semibold mb-3">It exists for one reason.</p>
+            <p className="text-base text-white/65 leading-relaxed mb-3">
+              To show what AI can actually read, trust and cite from your site.
+            </p>
+            <p className="text-sm text-white/45 leading-relaxed">
+              Not what you think it says. Not what your SEO tool says. What the machine actually
+              uses.
+            </p>
+          </section>
+        </SlideIn>
+
+        {/* ── Founder signal ── */}
+        <FadeUp delay={0.05}>
+          <section className="mx-auto max-w-2xl px-4 py-6 text-center border-b border-white/8 mb-2">
+            <p className="text-base text-white/70 leading-relaxed mb-2">
+              Built by a solo operator who kept seeing the same problem. Real businesses. Real
+              services. Invisible in AI answers.
+            </p>
+            <p className="text-sm text-white/45">
+              Not because they were bad. Because they were unclear to machines.
+            </p>
+            <p className="text-xs text-white/30 mt-3">
+              AiVIS is a product of{' '}
+              <span className="text-white/45 font-medium">Intruvurt Labs, LLC</span> — incorporated
+              in the State of Georgia, United States.
+            </p>
+          </section>
+        </FadeUp>
+
+        {/* ── Mission + Facts ── */}
+        <SlideIn from="left" delay={0.05}>
+          <section className="border-y border-white/8 bg-white/[0.03] px-4 py-10 sm:px-6 lg:px-8 -mx-4 sm:-mx-6 lg:-mx-8">
+            <div className="grid md:grid-cols-[1fr,auto] gap-8 items-start">
+              <div>
+                <h2 className="text-xl font-bold mb-3 bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+                  Our Mission
+                </h2>
+                <p className="text-white/65 text-sm leading-relaxed mb-2">
+                  We help organizations understand how AI and search engines see, extract, and cite
+                  their digital presence. In an era where AI-generated content drives discovery,
+                  citation readiness is competitive advantage.
+                </p>
+                <p className="text-white/55 text-sm leading-relaxed">
+                  Every audit is a proof point. Every recommendation is actionable. Every citation
+                  is verifiable.
+                </p>
+              </div>
+              <div className="flex md:flex-col gap-3">
+                {[
+                  { label: 'Founded', value: 'Dec 2025' },
+                  { label: 'Registration', value: 'US Federal Pending' },
+                  { label: 'HQ', value: 'United States' },
+                ].map((f) => (
+                  <div
+                    key={f.label}
+                    className="px-4 py-2.5 rounded-lg border border-white/8 bg-white/[0.04] min-w-[130px]"
+                  >
+                    <p className="text-[10px] uppercase tracking-wider text-white/40 mb-0.5">
+                      {f.label}
+                    </p>
+                    <p className="text-sm font-medium text-white/75">{f.value}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </SlideIn>
+
+        {/* ── Leadership ── */}
+        <SlideIn from="right" delay={0.05}>
+          <section className="py-10" id="leadership" aria-labelledby="leadership-heading">
+            <h2
+              id="leadership-heading"
+              className="text-2xl font-bold mb-8 text-center bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent"
+            >
+              Leadership
+            </h2>
+
+            <div className="max-w-4xl mx-auto grid gap-5 md:grid-cols-2">
+              {/* Founder */}
+              <motion.div
+                className="rounded-xl border border-white/10 bg-white/[0.04] overflow-hidden"
+                whileHover={{ borderColor: 'rgba(6,182,212,0.2)' }}
+                transition={{ duration: 0.2 }}
+              >
+                <div className="p-6">
+                  <div className="flex items-center gap-4 mb-4">
+                    <img
+                      src="/founder.png"
+                      alt="Ryan Mason, AiVIS.biz founder"
+                      width={56}
+                      height={56}
+                      className="w-14 h-14 rounded-full object-cover border border-blue-400/20 shadow-lg shadow-blue-500/10"
+                      loading="lazy"
+                    />
+                    <div>
+                      <h3 className="text-lg font-bold text-blue-200">Ryan Mason</h3>
+                      <p className="text-sm text-white/50">Founder, AiVIS.biz</p>
+                    </div>
+                  </div>
+
+                  <p className="text-sm text-white/60 leading-relaxed mb-3">
+                    Builds systems that track and shape how reality is assembled inside AI outputs.
+                    Works at the layer beneath search, where entities are selected, cited,
+                    distorted, or forgotten.
+                  </p>
+                  <p className="text-sm text-white/55 leading-relaxed mb-4">
+                    AiVIS is not optimization. It is instrumentation: a semantic telemetry engine
+                    that measures presence inside LLM responses, tracks persistence and decay, maps
+                    citation pathways and authority formation, detects competitor displacement and
+                    identity drift, and closes the loop with automated correction.
+                  </p>
+
+                  <div className="flex flex-wrap gap-2 text-xs mb-3">
+                    {[
+                      { label: 'LinkedIn', href: 'https://linkedin.com/in/web4aidev' },
+                      { label: 'ORCID', href: 'https://orcid.org/0009-0008-3844-4738' },
+                      { label: 'GitHub', href: 'https://github.com/intruvurt' },
+                      { label: 'ProductHunt', href: 'https://www.producthunt.com/@intruvurt' },
+                      {
+                        label: 'Zenodo (in review)',
+                        href: 'https://zenodo.org/me/requests/4060da09-2071-4e66-af0a-c9b7a242c139#commentevent-bda796f2-0412-4307-9571-96ee7b39b200',
+                      },
+                      { label: 'Substack', href: 'https://substack.com/@dobleduche/posts' },
+                      {
+                        label: 'EEAT article',
+                        href: 'https://open.substack.com/pub/dobleduche/p/google-doesnt-trust-you-yet-the-eeat?r=iut19&utm_campaign=post-expanded-share&utm_medium=web',
+                      },
+                      { label: 'X', href: 'https://twitter.com/aivis_biz' },
+                      { label: 'TikTok', href: 'https://www.tiktok.com/@aivis_citeledger' },
+                      { label: 'Bluesky', href: 'https://bluesky.com/intruvurt' },
+                      { label: 'Medium', href: 'https://medium.com/@dobleduche' },
+                      { label: 'Dev.to', href: 'https://dev.to/aivisbiz' },
+                      { label: 'YouTube', href: 'https://www.youtube.com/@mediatechmele' },
+                      { label: 'Reddit', href: 'https://www.reddit.com/user/intruvurt' },
+                      {
+                        label: 'Stack Overflow',
+                        href: 'https://stackoverflow.com/users/29677022/intruvurt',
+                      },
+                    ].map((l) => (
+                      <a
+                        key={l.label}
+                        href={l.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-white/60 hover:border-white/20 hover:text-white transition"
                       >
-                        {option.label}
-                      </button>
-                    );
-                  })}
+                        {l.label}
+                      </a>
+                    ))}
+                  </div>
+
+                  <div className="rounded-xl border border-blue-400/10 bg-blue-500/[0.05] p-3">
+                    <p className="text-xs uppercase tracking-[0.18em] text-blue-200/60 mb-2">
+                      Contact routing
+                    </p>
+                    <p className="text-sm text-white/55 leading-relaxed">
+                      Founder inquiries, platform questions, and product feedback route through a
+                      direct founder address to keep the public entity footprint explicit and clean.
+                    </p>
+                    <a
+                      href="mailto:founder@aivis.biz"
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-blue-300/20 px-3 py-1.5 text-xs text-blue-100/80 transition hover:border-blue-300/35 hover:text-white"
+                    >
+                      founder@aivis.biz
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </a>
+                    <a
+                      href="#contact-support"
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-blue-300/20 px-3 py-1.5 text-xs text-blue-100/80 transition hover:border-blue-300/35 hover:text-white"
+                    >
+                      Open founder contact form
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-white/8 flex flex-wrap gap-1.5">
+                    {[
+                      'AI Search Visibility',
+                      'Structured Extraction',
+                      'Entity Clarity',
+                      'Cite Ledger & Registry',
+                    ].map((t) => (
+                      <span
+                        key={t}
+                        className="px-2 py-0.5 rounded-full text-[10px] bg-white/[0.04] border border-white/8 text-white/55"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Marketing lead */}
+              <motion.div
+                className="rounded-xl border border-white/10 bg-white/[0.04] overflow-hidden"
+                whileHover={{ borderColor: 'rgba(6,182,212,0.2)' }}
+                transition={{ duration: 0.2 }}
+              >
+                <div className="p-6">
+                  <div className="flex items-center gap-4 mb-4">
+                    <img
+                      src="/marketer.png"
+                      alt="Kayla Richardson, AiVIS.biz marketing manager"
+                      width={56}
+                      height={56}
+                      className="w-14 h-14 rounded-full object-cover border border-cyan-400/20 shadow-lg shadow-cyan-500/10"
+                      loading="lazy"
+                    />
+                    <div>
+                      <h3 className="text-lg font-bold text-cyan-200">Kayla Richardson</h3>
+                      <p className="text-sm text-white/50">Marketing Manager</p>
+                      <p className="text-[10px] text-white/30">Atlanta, GA (UTC-5)</p>
+                    </div>
+                  </div>
+
+                  <p className="text-sm text-white/60 leading-relaxed mb-3">
+                    Leads AiVIS marketing strategy with a focus on how brands are discovered,
+                    interpreted, and surfaced across AI-driven search environments.
+                  </p>
+                  <p className="text-sm text-white/55 leading-relaxed mb-4">
+                    Owns positioning, campaign planning, and evidence-backed growth programs that
+                    connect citation outcomes to measurable demand.
+                  </p>
+
+                  <div className="flex flex-wrap gap-2 text-xs mb-3">
+                    {[
+                      {
+                        label: 'LinkedIn',
+                        href: 'https://www.linkedin.com/in/michaela-richardson-47b35016b/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base%3BcoehDh8nT1yds9lj6jjfmA%3D%3D',
+                      },
+                      {
+                        label: 'Google Marketing Cert',
+                        href: 'https://www.linkedin.com/in/michaela-richardson-47b35016b/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BvPqagzI3T%2Bud3TpUGVZrNQ%3D%3D',
+                      },
+                    ].map((l) => (
+                      <a
+                        key={l.label}
+                        href={l.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-full border border-cyan-400/10 bg-cyan-500/8 px-2.5 py-1 text-cyan-200/75 hover:border-cyan-300/25 hover:text-white transition"
+                      >
+                        {l.label}
+                      </a>
+                    ))}
+                  </div>
+
+                  <div className="rounded-xl border border-cyan-400/10 bg-cyan-500/[0.04] p-3">
+                    <p className="text-xs uppercase tracking-[0.18em] text-cyan-200/60 mb-2">
+                      Outreach routing
+                    </p>
+                    <p className="text-sm text-white/55 leading-relaxed">
+                      Marketing requests, campaign opportunities, and partnership outreach route to
+                      a dedicated inbox so support and product queues remain clean.
+                    </p>
+                    <a
+                      href="mailto:marketing@aivis.biz"
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-cyan-300/20 px-3 py-1.5 text-xs text-cyan-100/80 transition hover:border-cyan-300/35 hover:text-white"
+                    >
+                      marketing@aivis.biz
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </a>
+                    <a
+                      href="#contact-support"
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-cyan-300/20 px-3 py-1.5 text-xs text-cyan-100/80 transition hover:border-cyan-300/35 hover:text-white"
+                    >
+                      Open contact form
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-white/8 flex flex-wrap gap-1.5">
+                    {[
+                      'Content Marketing',
+                      'AEO Strategy',
+                      'Community Growth',
+                      'Platform Distribution',
+                    ].map((t) => (
+                      <span
+                        key={t}
+                        className="px-2 py-0.5 rounded-full text-[10px] bg-cyan-500/8 border border-cyan-400/10 text-cyan-300/60"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </section>
+        </SlideIn>
+
+        <FadeUp delay={0.08}>
+          <section className="py-10" id="contact-support" aria-labelledby="contact-support-heading">
+            <div className="mx-auto max-w-4xl rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-6">
+              <div className="grid gap-6 lg:grid-cols-[0.9fr,1.1fr] lg:items-start">
+                <div>
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white/45">
+                    <FileText className="h-3.5 w-3.5" />
+                    Routed contact
+                  </div>
+                  <h2
+                    id="contact-support-heading"
+                    className="mt-4 text-2xl font-bold bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent"
+                  >
+                    Founder contact, one clean path
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-white/60">
+                    Public entity pages should show clear ownership and a usable contact path, not a
+                    pile of inbox aliases. This form drafts a structured email to the founder inbox
+                    and labels it by intent.
+                  </p>
+                  <div className="mt-5 space-y-3 rounded-xl border border-white/8 bg-black/20 p-4 text-sm text-white/55">
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+                      <p>Founder questions and product feedback both route to founder@aivis.biz.</p>
+                    </div>
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+                      <p>
+                        Phone contact stays in the footer only to avoid duplicating contact identity
+                        on this page.
+                      </p>
+                    </div>
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+                      <p>
+                        Messages open as a prefilled draft so the sender can review and send from
+                        their own client.
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <form
+                  onSubmit={handleContactSubmit}
+                  className="space-y-4 rounded-xl border border-white/8 bg-black/20 p-4 sm:p-5"
+                >
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { value: 'support' as const, label: 'Support' },
+                      { value: 'feedback' as const, label: 'Feedback' },
+                    ].map((option) => {
+                      const active = contactIntent === option.value;
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          onClick={() => setContactIntent(option.value)}
+                          className={`rounded-full px-3 py-1.5 text-xs transition ${
+                            active
+                              ? 'border border-cyan-300/30 bg-cyan-400/10 text-cyan-100'
+                              : 'border border-white/10 bg-white/[0.03] text-white/55 hover:text-white/80'
+                          }`}
+                        >
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block text-sm text-white/70">
+                      <span className="mb-1.5 block text-xs uppercase tracking-[0.16em] text-white/40">
+                        Name
+                      </span>
+                      <input
+                        type="text"
+                        value={contactName}
+                        onChange={(event) => setContactName(event.target.value)}
+                        placeholder="Your name"
+                        className={`w-full rounded-xl px-4 py-3 text-sm ${appInputSurfaceClass}`}
+                      />
+                    </label>
+                    <label className="block text-sm text-white/70">
+                      <span className="mb-1.5 block text-xs uppercase tracking-[0.16em] text-white/40">
+                        Reply email
+                      </span>
+                      <input
+                        type="email"
+                        value={contactEmail}
+                        onChange={(event) => setContactEmail(event.target.value)}
+                        placeholder="you@example.com"
+                        className={`w-full rounded-xl px-4 py-3 text-sm ${appInputSurfaceClass}`}
+                      />
+                    </label>
+                  </div>
+
                   <label className="block text-sm text-white/70">
                     <span className="mb-1.5 block text-xs uppercase tracking-[0.16em] text-white/40">
-                      Name
+                      Topic
                     </span>
                     <input
                       type="text"
-                      value={contactName}
-                      onChange={(event) => setContactName(event.target.value)}
-                      placeholder="Your name"
+                      value={contactTopic}
+                      onChange={(event) => setContactTopic(event.target.value)}
+                      placeholder={
+                        contactIntent === 'support'
+                          ? 'Issue, question, or blocker'
+                          : 'Idea, correction, or product feedback'
+                      }
                       className={`w-full rounded-xl px-4 py-3 text-sm ${appInputSurfaceClass}`}
                     />
                   </label>
+
                   <label className="block text-sm text-white/70">
                     <span className="mb-1.5 block text-xs uppercase tracking-[0.16em] text-white/40">
-                      Reply email
+                      Context
                     </span>
-                    <input
-                      type="email"
-                      value={contactEmail}
-                      onChange={(event) => setContactEmail(event.target.value)}
-                      placeholder="you@example.com"
-                      className={`w-full rounded-xl px-4 py-3 text-sm ${appInputSurfaceClass}`}
+                    <textarea
+                      value={contactMessage}
+                      onChange={(event) => setContactMessage(event.target.value)}
+                      placeholder={
+                        contactIntent === 'support'
+                          ? 'What happened, where it happened, and what you expected instead.'
+                          : 'What should change, what you noticed, and why it matters.'
+                      }
+                      rows={6}
+                      className={`w-full resize-y rounded-xl px-4 py-3 text-sm ${appTextareaSurfaceClass}`}
                     />
                   </label>
-                </div>
 
-                <label className="block text-sm text-white/70">
-                  <span className="mb-1.5 block text-xs uppercase tracking-[0.16em] text-white/40">
-                    Topic
-                  </span>
-                  <input
-                    type="text"
-                    value={contactTopic}
-                    onChange={(event) => setContactTopic(event.target.value)}
-                    placeholder={
-                      contactIntent === 'support'
-                        ? 'Issue, question, or blocker'
-                        : 'Idea, correction, or product feedback'
-                    }
-                    className={`w-full rounded-xl px-4 py-3 text-sm ${appInputSurfaceClass}`}
-                  />
-                </label>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-xs text-white/40">
+                      This opens a drafted email to founder@aivis.biz with the context above.
+                    </p>
+                    <button
+                      type="submit"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-400/10 px-4 py-3 text-sm font-medium text-cyan-50 transition hover:border-cyan-300/35 hover:bg-cyan-400/15"
+                    >
+                      Create {contactIntent} draft
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
 
-                <label className="block text-sm text-white/70">
-                  <span className="mb-1.5 block text-xs uppercase tracking-[0.16em] text-white/40">
-                    Context
-                  </span>
-                  <textarea
-                    value={contactMessage}
-                    onChange={(event) => setContactMessage(event.target.value)}
-                    placeholder={
-                      contactIntent === 'support'
-                        ? 'What happened, where it happened, and what you expected instead.'
-                        : 'What should change, what you noticed, and why it matters.'
-                    }
-                    rows={6}
-                    className={`w-full resize-y rounded-xl px-4 py-3 text-sm ${appTextareaSurfaceClass}`}
-                  />
-                </label>
-
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs text-white/40">
-                    This opens a drafted email to founder@aivis.biz with the context above.
-                  </p>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-400/10 px-4 py-3 text-sm font-medium text-cyan-50 transition hover:border-cyan-300/35 hover:bg-cyan-400/15"
-                  >
-                    Create {contactIntent} draft
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                </div>
-
-                {contactDraftOpened ? (
-                  <p className="rounded-xl border border-emerald-400/15 bg-emerald-500/[0.06] px-4 py-3 text-sm text-emerald-100/80">
-                    Draft opened. Review it in your mail client, then send when ready.
-                  </p>
-                ) : null}
-              </form>
+                  {contactDraftOpened ? (
+                    <p className="rounded-xl border border-emerald-400/15 bg-emerald-500/[0.06] px-4 py-3 text-sm text-emerald-100/80">
+                      Draft opened. Review it in your mail client, then send when ready.
+                    </p>
+                  ) : null}
+                </form>
+              </div>
             </div>
-          </div>
-        </section>
-      </FadeUp>
+          </section>
+        </FadeUp>
 
-      {/* ── What the system evaluates ── */}
-      <FadeUp delay={0.05}>
-        <section className="px-4 py-10">
-          <h2 className="text-2xl font-bold mb-6 text-center bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-            What the system evaluates
-          </h2>
-          <div className="grid md:grid-cols-2 gap-5 max-w-4xl mx-auto">
-            {[
-              {
-                icon: Lightbulb,
-                title: 'Citation Auditing',
-                color: 'text-amber-400',
-                desc: 'Discover how AI platforms reference your organization, content, and authority.',
-                items: [
-                  'Multi-AI citation testing',
-                  'Query pack persistence',
-                  'Citation parity scoring',
-                ],
-              },
-              {
-                icon: Eye,
-                title: 'Visibility Scoring',
-                color: 'text-cyan-400',
-                desc: 'Unified score that measures machine readability, extractability, and citation-readiness.',
-                items: [
-                  'Schema.org completeness',
-                  'Content hierarchy validation',
-                  'Entity clarity scoring',
-                ],
-              },
-            ].map((feat, i) => (
-              <motion.div
-                key={feat.title}
-                className="p-5 rounded-xl border border-white/8 bg-white/[0.03]"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                whileHover={{ borderColor: 'rgba(255,255,255,0.15)' }}
-              >
-                <div className="flex items-center gap-2.5 mb-3">
-                  <feat.icon className={`w-5 h-5 ${feat.color}`} />
-                  <h3 className="text-base font-bold text-white/90">{feat.title}</h3>
-                </div>
-                <p className="text-sm text-white/55 mb-3">{feat.desc}</p>
-                <ul className="space-y-1 text-xs text-white/50">
-                  {feat.items.map((it) => (
-                    <li key={it}>&#x2713; {it}</li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-      </FadeUp>
-
-      <FadeUp delay={0.05}>
-        <section className="px-4 py-10 border-y border-white/8 bg-white/[0.02] -mx-4 sm:-mx-6 lg:-mx-8 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-4xl">
-            <div className="mx-auto max-w-2xl text-center mb-8">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-cyan-300/70 mb-2">
-                Public operating brief
-              </p>
-              <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-                What this company page needs to prove in the answer-engine era
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-white/58">
-                These sections explain why AiVIS exists, how the product team keeps claims tied to
-                evidence, and what trust signals matter on a public entity page.
-              </p>
-            </div>
-
-            <div className="grid gap-5">
-              {ABOUT_LONGFORM_SECTIONS.map((section, index) => (
-                <motion.article
-                  key={section.title}
-                  className="rounded-2xl border border-white/8 bg-white/[0.03] p-5 sm:p-6"
-                  initial={{ opacity: 0, y: 18 }}
+        {/* ── What the system evaluates ── */}
+        <FadeUp delay={0.05}>
+          <section className="px-4 py-10">
+            <h2 className="text-2xl font-bold mb-6 text-center bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+              What the system evaluates
+            </h2>
+            <div className="grid md:grid-cols-2 gap-5 max-w-4xl mx-auto">
+              {[
+                {
+                  icon: Lightbulb,
+                  title: 'Citation Auditing',
+                  color: 'text-amber-400',
+                  desc: 'Discover how AI platforms reference your organization, content, and authority.',
+                  items: [
+                    'Multi-AI citation testing',
+                    'Query pack persistence',
+                    'Citation parity scoring',
+                  ],
+                },
+                {
+                  icon: Eye,
+                  title: 'Visibility Scoring',
+                  color: 'text-cyan-400',
+                  desc: 'Unified score that measures machine readability, extractability, and citation-readiness.',
+                  items: [
+                    'Schema.org completeness',
+                    'Content hierarchy validation',
+                    'Entity clarity scoring',
+                  ],
+                },
+              ].map((feat, i) => (
+                <motion.div
+                  key={feat.title}
+                  className="p-5 rounded-xl border border-white/8 bg-white/[0.03]"
+                  initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: index * 0.06 }}
+                  transition={{ delay: i * 0.1 }}
+                  whileHover={{ borderColor: 'rgba(255,255,255,0.15)' }}
                 >
-                  <p className="text-[11px] uppercase tracking-[0.22em] text-cyan-300/70 mb-2">
-                    {section.eyebrow}
-                  </p>
-                  <h3 className="text-xl font-semibold text-white/92 mb-4">{section.title}</h3>
-                  <div className="space-y-4">
-                    {section.paragraphs.map((paragraph) => (
-                      <p key={paragraph} className="text-sm leading-relaxed text-white/62">
-                        {paragraph}
-                      </p>
-                    ))}
+                  <div className="flex items-center gap-2.5 mb-3">
+                    <feat.icon className={`w-5 h-5 ${feat.color}`} />
+                    <h3 className="text-base font-bold text-white/90">{feat.title}</h3>
                   </div>
-                </motion.article>
+                  <p className="text-sm text-white/55 mb-3">{feat.desc}</p>
+                  <ul className="space-y-1 text-xs text-white/50">
+                    {feat.items.map((it) => (
+                      <li key={it}>&#x2713; {it}</li>
+                    ))}
+                  </ul>
+                </motion.div>
               ))}
             </div>
-          </div>
-        </section>
-      </FadeUp>
+          </section>
+        </FadeUp>
 
-      {/* ── Security & Compliance ── */}
-      <SlideIn from="left" delay={0.05}>
-        <section className="px-4 py-10 bg-white/[0.03] border-y border-white/8 -mx-4 sm:-mx-6 lg:-mx-8 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold mb-2 text-center bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-            Security & Compliance
-          </h2>
-          <p className="text-xs text-white/40 text-center mb-6">
-            Live controls only. No unverified attestation claims.
-          </p>
-
-          <div className="grid md:grid-cols-3 gap-4 max-w-4xl mx-auto mb-6">
-            {[
-              {
-                icon: Shield,
-                title: 'SOC 2',
-                desc: 'No claim without a formal report available for review.',
-              },
-              {
-                icon: CheckCircle2,
-                title: 'VANTA Monitoring',
-                desc: 'Shown only when configured and wired to live backend.',
-              },
-              {
-                icon: GitBranch,
-                title: 'DRATA Evidence',
-                desc: 'Active only when evidence collection is actually configured.',
-              },
-            ].map((c, i) => (
-              <motion.div
-                key={c.title}
-                className="p-4 rounded-xl border border-white/8 bg-white/[0.03]"
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-              >
-                <c.icon className="w-5 h-5 text-white/50 mb-2" />
-                <h3 className="text-sm font-bold mb-1">{c.title}</h3>
-                <p className="text-xs text-white/50">{c.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-
-          <div className="p-4 rounded-xl border border-white/8 bg-white/[0.03] max-w-4xl mx-auto">
-            <h4 className="text-sm font-semibold mb-2 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-white/50" />
-              Enterprise Security Standards
-            </h4>
-            <div className="grid md:grid-cols-2 gap-1.5 text-xs text-white/55">
-              {[
-                'Passwords hashed before storage',
-                'Role-based access control (RBAC)',
-                'Detailed audit logging and forensics',
-                'Share tokens encrypted with AES-256-GCM',
-                'Data residency compliance (US)',
-                'No SOC 2 claim without proof',
-              ].map((s) => (
-                <span key={s}>&#x2713; {s}</span>
-              ))}
-            </div>
-          </div>
-        </section>
-      </SlideIn>
-
-      {/* ── Recognition ── */}
-      <FadeUp delay={0.05}>
-        <section className="px-4 py-8">
-          <h2 className="text-xl font-bold mb-3 bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-            Recognition
-          </h2>
-          <p className="text-sm text-white/60 leading-relaxed max-w-3xl">
-            In 2026, the platform was nominated for TechCrunch Startup Battlefield Top 200 &mdash;
-            an early signal that the problem of AI visibility and the way we are solving it are
-            starting to get recognized.
-          </p>
-        </section>
-      </FadeUp>
-
-      {/* ── Quick Links: Help, Guide, Support ── */}
-      <FadeUp delay={0.05}>
-        <section className="px-4 py-8 border-t border-white/8">
-          <h2 className="text-xl font-bold mb-4 text-center bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-            Resources & Support
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto">
-            {[
-              { icon: HelpCircle, label: 'Help Center', to: '/help', desc: 'FAQs & docs' },
-              { icon: BookOpen, label: 'Guide', to: '/guide', desc: 'How to use the platform' },
-              { icon: BarChart3, label: 'Methodology', to: '/methodology', desc: 'How we score' },
-              { icon: FileText, label: 'FAQ', to: '/faq', desc: 'Quick answers' },
-            ].map((link, i) => (
-              <motion.div
-                key={link.to}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.06 }}
-              >
-                <Link
-                  to={link.to}
-                  className="block p-4 rounded-xl border border-white/8 bg-white/[0.03] hover:border-cyan-400/20 hover:bg-white/[0.06] transition group text-center"
-                >
-                  <link.icon className="w-5 h-5 text-white/40 mx-auto mb-2 group-hover:text-cyan-400 transition" />
-                  <p className="text-sm font-medium text-white/75 group-hover:text-white transition">
-                    {link.label}
-                  </p>
-                  <p className="text-[10px] text-white/35 mt-0.5">{link.desc}</p>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <a
-              href="/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-cyan-400/30 bg-cyan-500/10 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/15 transition-colors"
-            >
-              White Paper PDF
-              <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-            <a
-              href="/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf"
-              download
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 bg-white/[0.04] text-white/70 text-xs font-medium hover:bg-white/[0.08] transition-colors"
-            >
-              Download PDF
-            </a>
-          </div>
-        </section>
-      </FadeUp>
-
-      {/* ── Proof ── */}
-      <SlideIn from="right" delay={0.05}>
-        <section className="mx-auto max-w-2xl px-4 py-8 text-center">
-          <p className="text-lg text-white/75 font-medium mb-2">
-            Most first scans land between C and D.
-          </p>
-          <p className="text-sm text-white/50 mb-2">
-            Not because the business is weak. Because structure, schema, and clarity are misaligned.
-          </p>
-          <p className="text-sm text-white/45">
-            The system exists to move that score with real fixes, not opinions.
-          </p>
-        </section>
-      </SlideIn>
-
-      {/* ── Platform Overview (content depth for AI extractability) ── */}
-      <FadeUp delay={0.05}>
-        <section className="px-4 py-10 border-t border-white/8" id="platform-overview">
-          <h2 className="text-2xl font-bold mb-6 bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-            How AiVIS Works
-          </h2>
-          <div className="max-w-4xl mx-auto space-y-6 text-sm text-white/65 leading-relaxed">
-            <p>
-              AiVIS is a closed-loop AI visibility engine built to answer a single question for any
-              URL: can answer engines extract, trust, and cite this content? The system does not
-              speculate. Every finding maps back to a crawl-observable signal. Every score is
-              reproducible from the same inputs.
-            </p>
-            <p>
-              The audit pipeline begins with a Puppeteer crawl of the submitted URL. The crawler
-              extracts the full page structure: heading hierarchy, word count, schema markup blocks,
-              meta tags, canonical URL, Open Graph data, HTTPS status, image presence, external
-              links, and internal link depth. This raw extraction feeds an entity graph that becomes
-              the ground truth for all subsequent scoring.
-            </p>
-            <p>
-              From the entity graph, the query generator produces a set of AI-style prompts that
-              reflect how real users ask about the brand, product, or topic. These queries are then
-              tested against multiple AI answer engines in parallel: ChatGPT, Perplexity, Google AI,
-              and Claude. Each engine is queried independently. The results are recorded in the CITE
-              LEDGER with a stable scan ID that traces every citation outcome back to the original
-              crawl evidence.
-            </p>
-            <p>
-              The BRAG gate — Based-Retrieval-Auditable-Grading — then evaluates the crawl findings
-              against a fixed rubric. The score starts at 100 and decrements for each confirmed gap.
-              Critical findings (missing product schema, absent canonical URL, response time above
-              three seconds) each cost 15 points. High-priority gaps like thin content below 300
-              words or missing FAQ structure cost 8 points each. Medium findings cost 4 points. The
-              math is transparent and fully reproducible.
-            </p>
-            <p>
-              The output is a structured JSON report containing the overall visibility score, a
-              per-platform citation readiness score for each AI engine, category grades across seven
-              dimensions (content depth, heading structure, schema completeness, technical SEO, AI
-              readability, security signals, and meta tags), a prioritized list of BRAG deductions
-              with specific remediation steps, and the full CITE LEDGER evidence trail.
-            </p>
-            <p>
-              Remediation paths are tier-gated. Observer and Starter users receive finding
-              descriptions and fix priorities. Alignment and Signal users receive implementation
-              code, diff-ready patches, and workflow automation through the ScoreFix engine.
-              ScoreFix credits can be applied to any URL to generate automated fixes for the top
-              BRAG deductions without manual implementation.
-            </p>
-            <h3 className="text-base font-semibold text-white/80 mt-4">
-              Why citation readiness matters now
-            </h3>
-            <p>
-              Search engine optimization was built for a world where users clicked links. AI answer
-              engines work differently: they synthesize responses from source content and either
-              cite a source or do not. A page that ranks on page one of Google may still be
-              invisible to AI if it lacks sufficient content depth, entity clarity, schema
-              completeness, or factual density.
-            </p>
-            <p>
-              The gap between traditional SEO performance and AI citation readiness is the problem
-              AiVIS was built to quantify and close. Structured data tells AI systems what a page is
-              about. Content depth gives them enough signal to trust and extract specific claims.
-              Entity clarity (clear organization name, product names, service descriptions,
-              authorship) reduces attribution ambiguity. Each of these signals is measurable,
-              fixable, and verifiable — which is exactly what the BRAG protocol enforces.
-            </p>
-            <h3 className="text-base font-semibold text-white/80 mt-4">Pricing and access tiers</h3>
-            <p>
-              The Observer tier is permanently free and provides three AI visibility scans per
-              month. It is designed for baseline detection: run a scan, see the score, identify the
-              top deductions. The Starter tier increases scan capacity to fifteen per month and
-              unlocks evidence-linked finding details. The Alignment tier at sixty scans per month
-              adds SERP enrichment through the SerpAPI integration, which increases entity clarity
-              and authority score accuracy. The Signal tier provides two hundred scans per month
-              with a triple-model reasoning pipeline that cross-validates findings using GPT-5 Mini,
-              Claude Sonnet 4.6, and Grok. The ScoreFix add-on provides two hundred fifty
-              remediation credits redeemable against any URL for automated fix generation.
-            </p>
-          </div>
-        </section>
-      </FadeUp>
-
-      {/* ── FAQ Section ── */}
-      <FadeUp delay={0.05}>
-        <section className="px-4 py-10 border-t border-white/8" id="faq">
-          <h2 className="text-2xl font-bold mb-2 text-center bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-            Frequently Asked Questions
-          </h2>
-          <p className="text-xs text-white/40 text-center mb-8">
-            Evidence-grounded answers about how the platform works.
-          </p>
-          <div className="max-w-3xl mx-auto space-y-4">
-            {ABOUT_FAQ_ITEMS.map((faq, i) => (
-              <div
-                key={i}
-                className="rounded-xl border border-white/8 bg-white/[0.03] p-5"
-                itemScope
-                itemType="https://schema.org/Question"
-              >
-                <h3 className="text-sm font-semibold text-white/85 mb-2" itemProp="name">
-                  {faq.question}
-                </h3>
-                <div
-                  className="text-sm text-white/55 leading-relaxed"
-                  itemScope
-                  itemType="https://schema.org/Answer"
-                  itemProp="acceptedAnswer"
-                >
-                  <span itemProp="text">{faq.answer}</span>
-                </div>
+        <FadeUp delay={0.05}>
+          <section className="px-4 py-10 border-y border-white/8 bg-white/[0.02] -mx-4 sm:-mx-6 lg:-mx-8 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-4xl">
+              <div className="mx-auto max-w-2xl text-center mb-8">
+                <p className="text-[11px] uppercase tracking-[0.22em] text-cyan-300/70 mb-2">
+                  Public operating brief
+                </p>
+                <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+                  What this company page needs to prove in the answer-engine era
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-white/58">
+                  These sections explain why AiVIS exists, how the product team keeps claims tied to
+                  evidence, and what trust signals matter on a public entity page.
+                </p>
               </div>
-            ))}
-          </div>
-        </section>
-      </FadeUp>
+
+              <div className="grid gap-5">
+                {ABOUT_LONGFORM_SECTIONS.map((section, index) => (
+                  <motion.article
+                    key={section.title}
+                    className="rounded-2xl border border-white/8 bg-white/[0.03] p-5 sm:p-6"
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.06 }}
+                  >
+                    <p className="text-[11px] uppercase tracking-[0.22em] text-cyan-300/70 mb-2">
+                      {section.eyebrow}
+                    </p>
+                    <h3 className="text-xl font-semibold text-white/92 mb-4">{section.title}</h3>
+                    <div className="space-y-4">
+                      {section.paragraphs.map((paragraph) => (
+                        <p key={paragraph} className="text-sm leading-relaxed text-white/62">
+                          {paragraph}
+                        </p>
+                      ))}
+                    </div>
+                  </motion.article>
+                ))}
+              </div>
+            </div>
+          </section>
+        </FadeUp>
+
+        {/* ── Security & Compliance ── */}
+        <SlideIn from="left" delay={0.05}>
+          <section className="px-4 py-10 bg-white/[0.03] border-y border-white/8 -mx-4 sm:-mx-6 lg:-mx-8 sm:px-6 lg:px-8">
+            <h2 className="text-2xl font-bold mb-2 text-center bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+              Security & Compliance
+            </h2>
+            <p className="text-xs text-white/40 text-center mb-6">
+              Live controls only. No unverified attestation claims.
+            </p>
+
+            <div className="grid md:grid-cols-3 gap-4 max-w-4xl mx-auto mb-6">
+              {[
+                {
+                  icon: Shield,
+                  title: 'SOC 2',
+                  desc: 'No claim without a formal report available for review.',
+                },
+                {
+                  icon: CheckCircle2,
+                  title: 'VANTA Monitoring',
+                  desc: 'Shown only when configured and wired to live backend.',
+                },
+                {
+                  icon: GitBranch,
+                  title: 'DRATA Evidence',
+                  desc: 'Active only when evidence collection is actually configured.',
+                },
+              ].map((c, i) => (
+                <motion.div
+                  key={c.title}
+                  className="p-4 rounded-xl border border-white/8 bg-white/[0.03]"
+                  initial={{ opacity: 0, y: 15 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.08 }}
+                >
+                  <c.icon className="w-5 h-5 text-white/50 mb-2" />
+                  <h3 className="text-sm font-bold mb-1">{c.title}</h3>
+                  <p className="text-xs text-white/50">{c.desc}</p>
+                </motion.div>
+              ))}
+            </div>
+
+            <div className="p-4 rounded-xl border border-white/8 bg-white/[0.03] max-w-4xl mx-auto">
+              <h4 className="text-sm font-semibold mb-2 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-white/50" />
+                Enterprise Security Standards
+              </h4>
+              <div className="grid md:grid-cols-2 gap-1.5 text-xs text-white/55">
+                {[
+                  'Passwords hashed before storage',
+                  'Role-based access control (RBAC)',
+                  'Detailed audit logging and forensics',
+                  'Share tokens encrypted with AES-256-GCM',
+                  'Data residency compliance (US)',
+                  'No SOC 2 claim without proof',
+                ].map((s) => (
+                  <span key={s}>&#x2713; {s}</span>
+                ))}
+              </div>
+            </div>
+          </section>
+        </SlideIn>
+
+        {/* ── Recognition ── */}
+        <FadeUp delay={0.05}>
+          <section className="px-4 py-8">
+            <h2 className="text-xl font-bold mb-3 bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+              Recognition
+            </h2>
+            <p className="text-sm text-white/60 leading-relaxed max-w-3xl">
+              In 2026, the platform was nominated for TechCrunch Startup Battlefield Top 200 &mdash;
+              an early signal that the problem of AI visibility and the way we are solving it are
+              starting to get recognized.
+            </p>
+          </section>
+        </FadeUp>
+
+        {/* ── Quick Links: Help, Guide, Support ── */}
+        <FadeUp delay={0.05}>
+          <section className="px-4 py-8 border-t border-white/8">
+            <h2 className="text-xl font-bold mb-4 text-center bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+              Resources & Support
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto">
+              {[
+                { icon: HelpCircle, label: 'Help Center', to: '/help', desc: 'FAQs & docs' },
+                { icon: BookOpen, label: 'Guide', to: '/guide', desc: 'How to use the platform' },
+                { icon: BarChart3, label: 'Methodology', to: '/methodology', desc: 'How we score' },
+                { icon: FileText, label: 'FAQ', to: '/faq', desc: 'Quick answers' },
+              ].map((link, i) => (
+                <motion.div
+                  key={link.to}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.06 }}
+                >
+                  <Link
+                    to={link.to}
+                    className="block p-4 rounded-xl border border-white/8 bg-white/[0.03] hover:border-cyan-400/20 hover:bg-white/[0.06] transition group text-center"
+                  >
+                    <link.icon className="w-5 h-5 text-white/40 mx-auto mb-2 group-hover:text-cyan-400 transition" />
+                    <p className="text-sm font-medium text-white/75 group-hover:text-white transition">
+                      {link.label}
+                    </p>
+                    <p className="text-[10px] text-white/35 mt-0.5">{link.desc}</p>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              <a
+                href="/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-cyan-400/30 bg-cyan-500/10 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/15 transition-colors"
+              >
+                White Paper PDF
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf"
+                download
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 bg-white/[0.04] text-white/70 text-xs font-medium hover:bg-white/[0.08] transition-colors"
+              >
+                Download PDF
+              </a>
+            </div>
+          </section>
+        </FadeUp>
+
+        {/* ── Proof ── */}
+        <SlideIn from="right" delay={0.05}>
+          <section className="mx-auto max-w-2xl px-4 py-8 text-center">
+            <p className="text-lg text-white/75 font-medium mb-2">
+              Most first scans land between C and D.
+            </p>
+            <p className="text-sm text-white/50 mb-2">
+              Not because the business is weak. Because structure, schema, and clarity are
+              misaligned.
+            </p>
+            <p className="text-sm text-white/45">
+              The system exists to move that score with real fixes, not opinions.
+            </p>
+          </section>
+        </SlideIn>
+
+        {/* ── Platform Overview (content depth for AI extractability) ── */}
+        <FadeUp delay={0.05}>
+          <section
+            className="px-4 py-10 border-t border-white/8"
+            id="platform-overview"
+            aria-labelledby="platform-overview-heading"
+          >
+            <h2
+              id="platform-overview-heading"
+              className="text-2xl font-bold mb-6 bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent"
+            >
+              How AiVIS Works
+            </h2>
+            <div className="max-w-4xl mx-auto space-y-6 text-sm text-white/65 leading-relaxed">
+              <p>
+                AiVIS is a closed-loop AI visibility engine built to answer a single question for
+                any URL: can answer engines extract, trust, and cite this content? The system does
+                not speculate. Every finding maps back to a crawl-observable signal. Every score is
+                reproducible from the same inputs.
+              </p>
+              <p>
+                The audit pipeline begins with a Puppeteer crawl of the submitted URL. The crawler
+                extracts the full page structure: heading hierarchy, word count, schema markup
+                blocks, meta tags, canonical URL, Open Graph data, HTTPS status, image presence,
+                external links, and internal link depth. This raw extraction feeds an entity graph
+                that becomes the ground truth for all subsequent scoring.
+              </p>
+              <p>
+                From the entity graph, the query generator produces a set of AI-style prompts that
+                reflect how real users ask about the brand, product, or topic. These queries are
+                then tested against multiple AI answer engines in parallel: ChatGPT, Perplexity,
+                Google AI, and Claude. Each engine is queried independently. The results are
+                recorded in the CITE LEDGER with a stable scan ID that traces every citation outcome
+                back to the original crawl evidence.
+              </p>
+              <p>
+                The BRAG gate — Based-Retrieval-Auditable-Grading — then evaluates the crawl
+                findings against a fixed rubric. The score starts at 100 and decrements for each
+                confirmed gap. Critical findings (missing product schema, absent canonical URL,
+                response time above three seconds) each cost 15 points. High-priority gaps like thin
+                content below 300 words or missing FAQ structure cost 8 points each. Medium findings
+                cost 4 points. The math is transparent and fully reproducible.
+              </p>
+              <p>
+                The output is a structured JSON report containing the overall visibility score, a
+                per-platform citation readiness score for each AI engine, category grades across
+                seven dimensions (content depth, heading structure, schema completeness, technical
+                SEO, AI readability, security signals, and meta tags), a prioritized list of BRAG
+                deductions with specific remediation steps, and the full CITE LEDGER evidence trail.
+              </p>
+              <p>
+                Remediation paths are tier-gated. Observer and Starter users receive finding
+                descriptions and fix priorities. Alignment and Signal users receive implementation
+                code, diff-ready patches, and workflow automation through the ScoreFix engine.
+                ScoreFix credits can be applied to any URL to generate automated fixes for the top
+                BRAG deductions without manual implementation.
+              </p>
+              <h3 className="text-base font-semibold text-white/80 mt-4">
+                Why citation readiness matters now
+              </h3>
+              <p>
+                Search engine optimization was built for a world where users clicked links. AI
+                answer engines work differently: they synthesize responses from source content and
+                either cite a source or do not. A page that ranks on page one of Google may still be
+                invisible to AI if it lacks sufficient content depth, entity clarity, schema
+                completeness, or factual density.
+              </p>
+              <p>
+                The gap between traditional SEO performance and AI citation readiness is the problem
+                AiVIS was built to quantify and close. Structured data tells AI systems what a page
+                is about. Content depth gives them enough signal to trust and extract specific
+                claims. Entity clarity (clear organization name, product names, service
+                descriptions, authorship) reduces attribution ambiguity. Each of these signals is
+                measurable, fixable, and verifiable — which is exactly what the BRAG protocol
+                enforces.
+              </p>
+              <h3 className="text-base font-semibold text-white/80 mt-4">
+                Pricing and access tiers
+              </h3>
+              <p>
+                The Observer tier is permanently free and provides three AI visibility scans per
+                month. It is designed for baseline detection: run a scan, see the score, identify
+                the top deductions. The Starter tier increases scan capacity to fifteen per month
+                and unlocks evidence-linked finding details. The Alignment tier at sixty scans per
+                month adds SERP enrichment through the SerpAPI integration, which increases entity
+                clarity and authority score accuracy. The Signal tier provides two hundred scans per
+                month with a triple-model reasoning pipeline that cross-validates findings using
+                GPT-5 Mini, Claude Sonnet 4.6, and Grok. The ScoreFix add-on provides two hundred
+                fifty remediation credits redeemable against any URL for automated fix generation.
+              </p>
+            </div>
+          </section>
+        </FadeUp>
+
+        {/* ── FAQ Section ── */}
+        <FadeUp delay={0.05}>
+          <section
+            className="px-4 py-10 border-t border-white/8"
+            id="faq"
+            aria-labelledby="about-faq-heading"
+            itemScope
+            itemType="https://schema.org/FAQPage"
+          >
+            <h2
+              id="about-faq-heading"
+              className="text-2xl font-bold mb-2 text-center bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent"
+            >
+              Frequently Asked Questions
+            </h2>
+            <p className="text-xs text-white/40 text-center mb-8">
+              Evidence-grounded answers about how the platform works.
+            </p>
+            <div className="max-w-3xl mx-auto space-y-4">
+              {ABOUT_FAQ_ITEMS.map((faq, i) => (
+                <article
+                  key={i}
+                  className="rounded-xl border border-white/8 bg-white/[0.03] p-5"
+                  itemScope
+                  itemType="https://schema.org/Question"
+                  itemProp="mainEntity"
+                >
+                  <h3 className="text-sm font-semibold text-white/85 mb-2" itemProp="name">
+                    {faq.question}
+                  </h3>
+                  <div
+                    className="text-sm text-white/55 leading-relaxed"
+                    itemScope
+                    itemType="https://schema.org/Answer"
+                    itemProp="acceptedAnswer"
+                  >
+                    <span itemProp="text">{faq.answer}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        </FadeUp>
+      </main>
 
       {/* ── CTA ── */}
       <FadeUp delay={0.05}>

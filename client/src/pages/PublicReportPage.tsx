@@ -41,6 +41,19 @@ type EvidenceTeaserItem = {
   trace_locked?: boolean;
 };
 
+function hasTimeoutWarning(warning: string): boolean {
+  return /timed?\s*out|timeout|deterministic[-\s]?fallback/i.test(String(warning || ''));
+}
+
+function isBenchmarkEligibleAudit(result: AnalysisResponse | null | undefined): boolean {
+  const integrity = result?.analysis_integrity;
+  if (!integrity || integrity.mode !== 'live') return false;
+  if (typeof integrity.fallback_mode === 'string' && hasTimeoutWarning(integrity.fallback_mode)) {
+    return false;
+  }
+  return !(integrity.warnings || []).some(hasTimeoutWarning);
+}
+
 function slugifyEntity(input: string): string {
   return String(input || '')
     .toLowerCase()
@@ -92,20 +105,31 @@ export default function PublicReportPage() {
         domain = audit.url;
       }
 
-      const structuredData = {
-        '@context': 'https://schema.org',
-        '@type': 'WebPage',
-        name: `AI Visibility Audit: ${domain}`,
-        description: `Evidence-backed AI visibility audit for ${domain}, scored ${audit.visibility_score}/100.`,
-        url: `https://aivis.biz${basePath}`,
-        datePublished: audit.created_at,
-        publisher: {
-          '@type': 'Organization',
-          name: 'AiVIS.biz',
-          url: 'https://aivis.biz',
+      const pageUrl = `https://aivis.biz${basePath}`;
+      const reviewId = `${pageUrl}#review`;
+      const benchmarkEligible = isBenchmarkEligibleAudit(audit.result);
+
+      const structuredData: Record<string, unknown>[] = [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          '@id': `${pageUrl}#webpage`,
+          name: `AI Visibility Audit: ${domain}`,
+          description: benchmarkEligible
+            ? `Evidence-backed AI visibility audit dataset snapshot for ${domain}, scored ${audit.visibility_score}/100 and eligible for benchmark or case-study citation.`
+            : `Evidence-backed AI visibility audit for ${domain}, scored ${audit.visibility_score}/100.`,
+          url: pageUrl,
+          datePublished: audit.created_at,
+          publisher: {
+            '@type': 'Organization',
+            name: 'AiVIS.biz',
+            url: 'https://aivis.biz',
+          },
+          mainEntity: { '@id': reviewId },
         },
-        mainEntity: {
+        {
           '@type': 'Review',
+          '@id': reviewId,
           reviewBody: `AI Visibility audit for ${domain} — scored ${audit.visibility_score} out of 100.`,
           author: { '@type': 'Organization', name: 'AiVIS.biz' },
           itemReviewed: { '@type': 'WebSite', url: audit.url, name: domain },
@@ -116,14 +140,73 @@ export default function PublicReportPage() {
             worstRating: 0,
           },
         },
-      };
+      ];
+
+      if (benchmarkEligible) {
+        structuredData.push(
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Dataset',
+            '@id': `${pageUrl}#dataset`,
+            name: `AiVIS Audit Dataset Snapshot: ${domain}`,
+            description:
+              'Evidence-backed public audit snapshot with benchmark framing, case-study context, and citation-readiness signals from a completed live audit.',
+            url: pageUrl,
+            creator: {
+              '@type': 'Organization',
+              name: 'AiVIS.biz',
+              url: 'https://aivis.biz',
+            },
+            publisher: {
+              '@type': 'Organization',
+              name: 'AiVIS.biz',
+              url: 'https://aivis.biz',
+            },
+            dateModified: audit.created_at,
+            isAccessibleForFree: true,
+            measurementMethod:
+              'Completed live AiVIS audit using BRAG validation, platform query execution, and evidence-linked score derivation.',
+            variableMeasured: [
+              'AI visibility score',
+              'Platform citation readiness scores',
+              'BRAG validation deductions',
+              'Recommendation evidence coverage',
+            ],
+            includedInDataCatalog: {
+              '@type': 'DataCatalog',
+              name: 'AiVIS Public Audit Share Feed',
+              url: 'https://aivis.biz/share/audits',
+            },
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'CreativeWork',
+            '@id': `${pageUrl}#case-study`,
+            name: `AI Visibility Case Study Snapshot: ${domain}`,
+            url: pageUrl,
+            datePublished: audit.created_at,
+            creator: {
+              '@type': 'Organization',
+              name: 'AiVIS.biz',
+              url: 'https://aivis.biz',
+            },
+            about: audit.url,
+            keywords: ['ai visibility', 'audit dataset', 'benchmark', 'case study', 'evidence'],
+            isBasedOn: { '@id': reviewId },
+          }
+        );
+      }
 
       return {
         title: `Report: ${domain} - Score ${audit.visibility_score}`,
-        description: `AI Visibility audit for ${domain} - scored ${audit.visibility_score}/100 on ${new Date(audit.created_at).toLocaleDateString()}.`,
+        description: benchmarkEligible
+          ? `Evidence-backed AI visibility audit for ${domain} - scored ${audit.visibility_score}/100 and published as a benchmark-ready public snapshot on ${new Date(audit.created_at).toLocaleDateString()}.`
+          : `AI Visibility audit for ${domain} - scored ${audit.visibility_score}/100 on ${new Date(audit.created_at).toLocaleDateString()}.`,
         path: basePath,
         ogTitle: `AI Visibility Report: ${domain} - ${audit.visibility_score}/100`,
-        ogDescription: `Evidence-backed AI visibility audit for ${domain}, generated by AiVIS.biz.`,
+        ogDescription: benchmarkEligible
+          ? `Evidence-backed audit dataset snapshot for ${domain}, generated by AiVIS.biz.`
+          : `Evidence-backed AI visibility audit for ${domain}, generated by AiVIS.biz.`,
         ogType: 'article' as const,
         structuredData,
       };
@@ -287,6 +370,7 @@ export default function PublicReportPage() {
     reportResult?.analysis_integrity?.mode === 'deterministic-fallback';
   const integrityWarnings = reportResult?.analysis_integrity?.warnings ?? [];
   const analysisMode = reportResult?.analysis_integrity?.mode ?? null;
+  const benchmarkEligible = useMemo(() => isBenchmarkEligibleAudit(reportResult), [reportResult]);
 
   useEffect(() => {
     try {
@@ -442,6 +526,47 @@ export default function PublicReportPage() {
                 Visibility Score:{' '}
                 <span className="font-semibold text-white">{audit.visibility_score}</span>
               </p>
+              <div
+                className={`rounded-xl border p-4 mt-1 ${
+                  benchmarkEligible
+                    ? 'border-emerald-500/25 bg-emerald-500/8'
+                    : 'border-amber-500/20 bg-amber-500/5'
+                }`}
+              >
+                <h2 className="text-sm font-semibold text-white">
+                  {benchmarkEligible
+                    ? 'Context-audit-aware evidence snapshot'
+                    : 'Public snapshot context'}
+                </h2>
+                <p className="mt-1 text-xs leading-6 text-white/65">
+                  {benchmarkEligible
+                    ? 'This public URL resolves the exact analyzed target, timestamp, evidence-backed score, and benchmark framing from a completed live audit. It is the citable version to reference in audit datasets, benchmark comparisons, and case-study evidence.'
+                    : 'This public URL is semantic and searchable, but it should not be treated as a benchmark or case-study citation target unless the audit completed in live mode without timeout fallback.'}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
+                  <a
+                    href="/share/audits"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-white/75 hover:bg-white/10"
+                  >
+                    Public feed
+                  </a>
+                  {benchmarkEligible && (
+                    <a
+                      href="/api/public/audit-share-feed?format=dataset"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1 text-emerald-200 hover:bg-emerald-500/15"
+                    >
+                      Dataset JSON
+                    </a>
+                  )}
+                  {analysisMode && (
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-white/55">
+                      Mode: {analysisMode}
+                    </span>
+                  )}
+                </div>
+              </div>
               {audit.redacted && (
                 <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 mt-1">
                   <div className="flex items-start gap-2">

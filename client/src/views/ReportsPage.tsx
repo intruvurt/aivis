@@ -360,6 +360,7 @@ function buildAuditShareMessage(
     `Visibility score: ${report.score}/100 (${context.band})`,
     `Analyzed: ${context.analyzedOn}`,
     `Recommended next step: ${context.action}.`,
+    'Context-aware public URL: opens the exact audit snapshot for evidence review and benchmark or case-study citation when the audit completed live.',
   ].join('\n');
 }
 
@@ -2533,6 +2534,19 @@ export default function ReportsPage() {
                 Share this short public link to open a view-only audit snapshot with citation
                 evidence and benchmark framing.
               </p>
+              <div className="rounded-xl border border-cyan-400/20 bg-cyan-500/10 p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-cyan-200/85">
+                  Context-audit-aware public URL
+                </p>
+                <p className="mt-1 text-xs leading-6 text-white/72">
+                  This custom public URL resolves to the exact target audit snapshot, preserving
+                  entity and host context for evidence review and for public benchmark or case-study
+                  references when the audit completed without timeout fallback.
+                </p>
+                <p className="mt-2 text-[11px] text-white/50">
+                  {share.scanLabel || 'Audit snapshot'} · {share.report.url}
+                </p>
+              </div>
               <p className="text-xs text-white/60">{formatShareExpiryLabel(share.expiresAt)}</p>
               <p className="text-xs text-white/55">
                 Public feed formats (RSS, knowledge nodes, dataset JSON):

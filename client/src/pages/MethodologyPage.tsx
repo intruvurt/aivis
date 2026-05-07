@@ -671,596 +671,673 @@ export default function MethodologyPage() {
       backTo="/"
       maxWidthClass="max-w-5xl"
     >
-      {/* ── Introduction ──────────────────────────────────────────────── */}
-      <section className="space-y-6">
-        {/* Answer-extractable direct definition */}
-        <div className="rounded-3xl border border-cyan-400/20 bg-cyan-400/[0.04] p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300/70 mb-3">
-            {copy.whatMeasures}
-          </p>
-          <p className="text-base leading-7 text-white/88 font-medium">{copy.introDefinition}</p>
-        </div>
-
-        <div className="space-y-4">
-          <p className="text-base leading-7 text-white/64">{copy.introP1}</p>
-          <p className="text-base leading-7 text-white/64">{copy.introP2}</p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-            <div className="flex items-center gap-2 text-sm font-medium text-white">
-              <ShieldCheck className="h-4 w-4 text-emerald-300" /> Evidence-grounded
-            </div>
-            <p className="mt-3 text-sm leading-6 text-white/64">
-              Every recommendation is tied back to crawl evidence. If AiVIS.biz cannot observe it on
-              the page, it does not claim it as a finding.
+      <main id="methodology-main-content" aria-label="Methodology content">
+        <nav
+          className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+          aria-label="Methodology sections"
+        >
+          <ul className="flex flex-wrap gap-2 text-xs text-white/70">
+            <li>
+              <a
+                href="#methodology-aggregate-data"
+                className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+              >
+                Aggregate data
+              </a>
+            </li>
+            <li>
+              <a
+                href="#methodology-composite-model"
+                className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+              >
+                Composite model
+              </a>
+            </li>
+            <li>
+              <a
+                href="#methodology-failures"
+                className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+              >
+                Failure modes
+              </a>
+            </li>
+            <li>
+              <a
+                href="#methodology-dimensions"
+                className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+              >
+                Dimension weights
+              </a>
+            </li>
+            <li>
+              <a
+                href="#methodology-protocol-pipeline"
+                className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+              >
+                Protocol and pipeline
+              </a>
+            </li>
+            <li>
+              <a
+                href="#methodology-score-bands"
+                className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+              >
+                Score bands
+              </a>
+            </li>
+            <li>
+              <a
+                href="#methodology-faq"
+                className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+              >
+                FAQ
+              </a>
+            </li>
+          </ul>
+        </nav>
+        {/* ── Introduction ──────────────────────────────────────────────── */}
+        <section className="space-y-6">
+          {/* Answer-extractable direct definition */}
+          <div className="rounded-3xl border border-cyan-400/20 bg-cyan-400/[0.04] p-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300/70 mb-3">
+              {copy.whatMeasures}
             </p>
-          </article>
-          <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-            <div className="flex items-center gap-2 text-sm font-medium text-white">
-              <Sparkles className="h-4 w-4 text-orange-300" /> Extraction-first
-            </div>
-            <p className="mt-3 text-sm leading-6 text-white/64">
-              A page can rank #1 in Google and score below 40 in AiVIS.biz. Traditional search
-              ranking and AI extraction fidelity are independent problems with independent fixes.
+            <p className="text-base leading-7 text-white/88 font-medium">{copy.introDefinition}</p>
+          </div>
+
+          <div className="space-y-4">
+            <p className="text-base leading-7 text-white/64">{copy.introP1}</p>
+            <p className="text-base leading-7 text-white/64">{copy.introP2}</p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+              <div className="flex items-center gap-2 text-sm font-medium text-white">
+                <ShieldCheck className="h-4 w-4 text-emerald-300" /> Evidence-grounded
+              </div>
+              <p className="mt-3 text-sm leading-6 text-white/64">
+                Every recommendation is tied back to crawl evidence. If AiVIS.biz cannot observe it
+                on the page, it does not claim it as a finding.
+              </p>
+            </article>
+            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+              <div className="flex items-center gap-2 text-sm font-medium text-white">
+                <Sparkles className="h-4 w-4 text-orange-300" /> Extraction-first
+              </div>
+              <p className="mt-3 text-sm leading-6 text-white/64">
+                A page can rank #1 in Google and score below 40 in AiVIS.biz. Traditional search
+                ranking and AI extraction fidelity are independent problems with independent fixes.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        {/* ── Platform aggregate data ───────────────────────────────────── */}
+        <section id="methodology-aggregate-data" className="mt-12 scroll-mt-24">
+          <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
+            <h2 className="text-2xl font-semibold tracking-tight text-white">
+              {copy.aggregateData}
+            </h2>
+            <span className="text-xs text-white/35 border border-white/10 rounded-full px-3 py-1">
+              Aggregate only · No individual data exposed
+            </span>
+          </div>
+          <p className="mb-5 text-sm leading-6 text-white/56">
+            These figures are computed from audits run through AiVIS.biz. They reflect structural
+            patterns across the full audited page set and are used to calibrate score band
+            thresholds and dimension weightings. Individual results vary significantly.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {platformStats.map((stat) => (
+              <div
+                key={stat.label}
+                className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
+              >
+                <p className="text-2xl font-bold text-cyan-300 tabular-nums">{stat.value}</p>
+                <p className="mt-1 text-sm font-semibold text-white">{stat.label}</p>
+                <p className="mt-1 text-xs text-white/45">{stat.note}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ── Composite formula ────────────────────────────────────────── */}
+        <section id="methodology-composite-model" className="mt-12 scroll-mt-24">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.composite}</h2>
+          <div className="mt-5 rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300/70">
+              Weighted model
             </p>
-          </article>
-        </div>
-      </section>
-
-      {/* ── Platform aggregate data ───────────────────────────────────── */}
-      <section className="mt-12">
-        <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
-          <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.aggregateData}</h2>
-          <span className="text-xs text-white/35 border border-white/10 rounded-full px-3 py-1">
-            Aggregate only · No individual data exposed
-          </span>
-        </div>
-        <p className="mb-5 text-sm leading-6 text-white/56">
-          These figures are computed from audits run through AiVIS.biz. They reflect structural
-          patterns across the full audited page set and are used to calibrate score band thresholds
-          and dimension weightings. Individual results vary significantly.
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {platformStats.map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
-            >
-              <p className="text-2xl font-bold text-cyan-300 tabular-nums">{stat.value}</p>
-              <p className="mt-1 text-sm font-semibold text-white">{stat.label}</p>
-              <p className="mt-1 text-xs text-white/45">{stat.note}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Composite formula ────────────────────────────────────────── */}
-      <section className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.composite}</h2>
-        <div className="mt-5 rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300/70">
-            Weighted model
-          </p>
-          <p className="mt-3 text-sm leading-7 text-white/66">
-            Score = Content Depth × 0.20 + Schema Coverage × 0.20 + AI Readability × 0.20 +
-            Technical SEO × 0.15 + Metadata Quality × 0.13 + Heading Structure × 0.12
-          </p>
-          <p className="mt-4 text-sm leading-7 text-white/54">
-            Each dimension is scored independently from 0 to 100 before weighting is applied.
-            Weights are calibrated from aggregate patterns across {calibrationAuditCountText} and
-            reflect each dimension's measured impact on AI extraction fidelity. Content, schema, and
-            readability carry the heaviest weights because they determine whether AI models can
-            extract, attribute, and accurately cite content.
-          </p>
-        </div>
-      </section>
-
-      {/* ── 7 most common extraction failures ───────────────────────── */}
-      <section className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.failures}</h2>
-        <p className="mt-3 text-sm leading-6 text-white/60">
-          Ranked by frequency across audited pages. Each failure mode suppresses AI citation
-          probability without affecting traditional search rankings — sites experiencing them rarely
-          know it until they audit.
-        </p>
-        <div className="mt-6 space-y-3">
-          {failureModes.map((mode) => (
-            <article
-              key={mode.rank}
-              className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
-            >
-              <div className="flex items-start gap-4">
-                <span className="text-xs font-mono font-bold text-white/22 shrink-0 pt-0.5 tabular-nums">
-                  {mode.rank}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h3 className="text-base font-semibold text-white">{mode.title}</h3>
-                    <span className="text-xs font-semibold text-amber-300/80 bg-amber-400/10 border border-amber-400/20 rounded-full px-2 py-0.5 shrink-0">
-                      {mode.stat}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-white/60">{mode.detail}</p>
-                  <p className="mt-2 text-xs leading-5 text-cyan-300/70">
-                    <span className="font-semibold text-cyan-300/90">Fix →</span> {mode.fix}
-                  </p>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Dimension weights ────────────────────────────────────────────── */}
-      <section className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.weights}</h2>
-        <p className="mt-3 text-base leading-7 text-white/60">
-          Each dimension targets a specific failure point in the AI extraction pipeline. Strong
-          performance across all six means AI models have everything they need to extract,
-          attribute, and reproduce your content accurately.
-        </p>
-        <div className="mt-6 grid gap-4">
-          {dimensions.map((dimension) => (
-            <article
-              key={dimension.name}
-              className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
-            >
-              <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <dimension.icon className="h-4 w-4 text-cyan-300/60" />
-                    <h3 className="text-lg font-semibold text-white">{dimension.name}</h3>
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-white/64">
-                    <span className="text-white/50 font-medium">Signals:</span> {dimension.signals}
-                  </p>
-                  <p className="mt-2 text-sm leading-6 text-white/54">
-                    <span className="text-white/50 font-medium">Why it matters:</span>{' '}
-                    {dimension.whyItMatters}
-                  </p>
-                </div>
-                <div className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-semibold text-cyan-200 shrink-0">
-                  {dimension.weight}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* ── BRAG protocol + Execution pipeline ───────────────────────── */}
-      <section className="mt-12 grid gap-10 lg:grid-cols-2">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-white">
-            {BRAG_TRAIL_LABEL} protocol
-          </h2>
-          <p className="mt-3 text-sm leading-7 text-white/56">
-            {BRAG_ACRONYM} ({BRAG_EXPANSION}) is the evidence framework that governs every AiVIS.biz
-            audit. It enforces a chain of traceability from raw page observation to final
-            recommendation — eliminating the gap between "best practice advice" and "evidence-backed
-            diagnosis."
-          </p>
-          <div className="mt-5 space-y-4">
-            {bragSteps.map((step) => (
-              <article
-                key={step.letter}
-                className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-orange-400/12 text-sm font-semibold text-orange-200">
-                    {step.letter}
-                  </span>
-                  <h3 className="text-base font-semibold text-white">{step.title}</h3>
-                </div>
-                <p className="mt-3 text-sm leading-6 text-white/64">{step.text}</p>
-              </article>
-            ))}
+            <p className="mt-3 text-sm leading-7 text-white/66">
+              Score = Content Depth × 0.20 + Schema Coverage × 0.20 + AI Readability × 0.20 +
+              Technical SEO × 0.15 + Metadata Quality × 0.13 + Heading Structure × 0.12
+            </p>
+            <p className="mt-4 text-sm leading-7 text-white/54">
+              Each dimension is scored independently from 0 to 100 before weighting is applied.
+              Weights are calibrated from aggregate patterns across {calibrationAuditCountText} and
+              reflect each dimension's measured impact on AI extraction fidelity. Content, schema,
+              and readability carry the heaviest weights because they determine whether AI models
+              can extract, attribute, and accurately cite content.
+            </p>
           </div>
-        </div>
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-white">Execution pipeline</h2>
-          <p className="mt-3 text-sm leading-7 text-white/56">
-            Every audit follows the same six-stage pipeline. The pipeline is deterministic through
-            stage 3 (crawl evidence only). Stages 4–5 introduce AI model analysis on paid tiers.
-            Stage 6 commits the result as an immutable baseline for future comparison.
+        </section>
+
+        {/* ── 7 most common extraction failures ───────────────────────── */}
+        <section id="methodology-failures" className="mt-12 scroll-mt-24">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.failures}</h2>
+          <p className="mt-3 text-sm leading-6 text-white/60">
+            Ranked by frequency across audited pages. Each failure mode suppresses AI citation
+            probability without affecting traditional search rankings — sites experiencing them
+            rarely know it until they audit.
           </p>
-          <div className="mt-5 space-y-4">
-            {pipelineSteps.map((step, index) => (
+          <div className="mt-6 space-y-3">
+            {failureModes.map((mode) => (
               <article
-                key={step.title}
-                className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
-              >
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/42">
-                  Step {index + 1}
-                </p>
-                <h3 className="mt-2 text-base font-semibold text-white">{step.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-white/64">{step.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── CITE LEDGER: from BRAG evidence to citable data ──────────── */}
-      <section id="cite-ledger" className="mt-12 scroll-mt-24">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">
-          CITE LEDGER — from BRAG evidence to citable data
-        </h2>
-        <p className="mt-3 text-base leading-7 text-white/64">
-          <strong className="text-white/88">CITE LEDGER</strong> is a structured attribution system
-          developed by AiVIS that tracks how AI models interpret, reference, and cite web content
-          across answer engines like ChatGPT, Perplexity, Google AI Overviews, and Claude. BRAG (
-          {BRAG_EXPANSION}) is the evidence protocol. CITE LEDGER is the structured record each
-          audit produces — the transformation layer that converts messy scraped content into
-          deterministic, citable ground truth. ML is not used as a generator. It operates as a{' '}
-          <em>deterministic filter</em>: its job is to reject any scraped evidence that does not
-          meet the structural requirements for a valid citation.
-        </p>
-
-        {/* Audit-Fix ML Feedback Loop */}
-        <div className="mt-6">
-          <h3 className="text-lg font-semibold text-white mb-2">The audit-fix ML feedback loop</h3>
-          <p className="text-sm leading-6 text-white/56 mb-5">
-            The ML model is trained on audit failures (where citations were rejected or incorrect)
-            and manual fixes (human corrections to data). Each phase transforms the data closer to
-            citation-ready state.
-          </p>
-          <div className="space-y-3">
-            {citeLedgerPhases.map((phase) => (
-              <article
-                key={phase.phase}
-                className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
-              >
-                <div className="flex flex-col gap-3 md:flex-row md:items-start md:gap-5">
-                  <div className="shrink-0">
-                    <span className="inline-flex rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-200">
-                      {phase.phase}
-                    </span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/45 mb-2">
-                      <span>
-                        <span className="font-medium text-white/55">Input:</span> {phase.input}
-                      </span>
-                      <span>
-                        <span className="font-medium text-white/55">Output:</span> {phase.output}
-                      </span>
-                    </div>
-                    <p className="text-sm leading-6 text-white/64">{phase.transformation}</p>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        {/* Evidence transformation */}
-        <div className="mt-8">
-          <h3 className="text-lg font-semibold text-white mb-2">
-            Transforming scraped evidence into citations
-          </h3>
-          <p className="text-sm leading-6 text-white/56 mb-5">
-            For data to be citable, it must transition from subjective interpretation to objective
-            reference. The pipeline enforces this through three layers.
-          </p>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-300/70 mb-2">
-                Upstream
-              </p>
-              <h4 className="text-base font-semibold text-white">Evidence capture</h4>
-              <p className="mt-2 text-sm leading-6 text-white/64">
-                The system captures the DOM snapshot and Computed CSS at the moment of extraction.
-                This evidence is non-negotiable and forms the permanent base layer of every CITE
-                LEDGER record.
-              </p>
-            </article>
-            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300/70 mb-2">
-                ML Auditor
-              </p>
-              <h4 className="text-base font-semibold text-white">Stability classification</h4>
-              <p className="mt-2 text-sm leading-6 text-white/64">
-                A classifier trained on citable vs. non-citable data evaluates DOM element
-                stability. If an element's ID or class varies too much across audit logs, the ML
-                flags it as volatile and requests a more stable anchor.
-              </p>
-            </article>
-            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300/70 mb-2">
-                Downstream
-              </p>
-              <h4 className="text-base font-semibold text-white">Reliability scoring</h4>
-              <p className="mt-2 text-sm leading-6 text-white/64">
-                ML generates a reliability score from 0.0 to 1.0. Only data scoring above 0.98 earns
-                a citation handle — a unique, auditable reference that resolves back to the original
-                rendered source.
-              </p>
-            </article>
-          </div>
-        </div>
-
-        {/* Implementation principles */}
-        <div className="mt-8">
-          <h3 className="text-lg font-semibold text-white mb-4">Pipeline principles</h3>
-          <div className="space-y-3">
-            {citeLedgerPrinciples.map((principle, i) => (
-              <article
-                key={principle.title}
+                key={mode.rank}
                 className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
               >
                 <div className="flex items-start gap-4">
                   <span className="text-xs font-mono font-bold text-white/22 shrink-0 pt-0.5 tabular-nums">
-                    {String(i + 1).padStart(2, '0')}
+                    {mode.rank}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <h4 className="text-base font-semibold text-white">{principle.title}</h4>
-                    <p className="mt-2 text-sm leading-6 text-white/64">{principle.text}</p>
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h3 className="text-base font-semibold text-white">{mode.title}</h3>
+                      <span className="text-xs font-semibold text-amber-300/80 bg-amber-400/10 border border-amber-400/20 rounded-full px-2 py-0.5 shrink-0">
+                        {mode.stat}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-white/60">{mode.detail}</p>
+                    <p className="mt-2 text-xs leading-5 text-cyan-300/70">
+                      <span className="font-semibold text-cyan-300/90">Fix →</span> {mode.fix}
+                    </p>
                   </div>
                 </div>
               </article>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* Callout */}
-        <div className="mt-6 rounded-3xl border border-cyan-400/20 bg-cyan-400/[0.04] p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300/70 mb-3">
-            Design constraint
+        {/* ── Dimension weights ────────────────────────────────────────────── */}
+        <section id="methodology-dimensions" className="mt-12 scroll-mt-24">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.weights}</h2>
+          <p className="mt-3 text-base leading-7 text-white/60">
+            Each dimension targets a specific failure point in the AI extraction pipeline. Strong
+            performance across all six means AI models have everything they need to extract,
+            attribute, and reproduce your content accurately.
           </p>
-          <p className="text-sm leading-7 text-white/80">
-            ML in the CITE LEDGER pipeline is a{' '}
-            <strong className="text-white">deterministic filter</strong>, not a generator. Its job
-            is to say "no" to any scraped evidence that does not perfectly align with the structure
-            required for a valid citation. By the time data reaches the user, it is not just scraped
-            information — it is a verified asset backed by the history of the system's audits and
-            fixes.
-          </p>
-        </div>
-      </section>
-
-      {/* ── How AI extracts a page ───────────────────────────────────── */}
-      <section className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">
-          How AI answer engines extract a page
-        </h2>
-        <div className="mt-5 space-y-5">
-          <p className="text-base leading-7 text-white/64">
-            AI and traditional search indexing are not the same pipeline. AI answer engines compress
-            pages into internal representations and reconstruct answers from those representations —
-            they do not surface links to keyword-matched pages. Each step below is a failure point
-            the AiVIS.biz score is designed to detect.
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-              <h3 className="text-base font-semibold text-white">1. Crawl and access</h3>
-              <p className="mt-3 text-sm leading-6 text-white/64">
-                The AI crawler (GPTBot, ClaudeBot, PerplexityBot) requests the page. If robots.txt
-                blocks the crawler, or if a WAF/CDN rate-limits the request, extraction never
-                begins. This is the most common and most silent failure mode.
-              </p>
-            </article>
-            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-              <h3 className="text-base font-semibold text-white">2. HTML parsing and rendering</h3>
-              <p className="mt-3 text-sm leading-6 text-white/64">
-                The crawler parses the HTML response. Client-side-only rendering (React, Vue,
-                Angular without SSR) produces an empty shell. The model receives no content.
-                Server-side rendering or static generation is required for extraction.
-              </p>
-            </article>
-            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-              <h3 className="text-base font-semibold text-white">3. Structured data extraction</h3>
-              <p className="mt-3 text-sm leading-6 text-white/64">
-                JSON-LD blocks are parsed to identify entities (Organization, Person, Article),
-                relationships, dates, and claims. This is the primary mechanism for entity
-                disambiguation — the model uses schema data to determine who published what and
-                when.
-              </p>
-            </article>
-            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-              <h3 className="text-base font-semibold text-white">4. Content compression</h3>
-              <p className="mt-3 text-sm leading-6 text-white/64">
-                The content is compressed into a latent representation — a dense vector that
-                captures the semantic fingerprint of the page. Pages with more specific,
-                evidence-dense claims produce stronger representations that compete better against
-                other sources on the same topic.
-              </p>
-            </article>
-            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-              <h3 className="text-base font-semibold text-white">5. Answer reconstruction</h3>
-              <p className="mt-3 text-sm leading-6 text-white/64">
-                When a user asks a question, the model retrieves relevant page representations and
-                reconstructs an answer. If the source page had clear, atomic claims with supporting
-                context, the reconstruction is faithful. If the source was vague, the model may
-                hallucinate or attribute the claim to a competing source.
-              </p>
-            </article>
-            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-              <h3 className="text-base font-semibold text-white">6. Citation attribution</h3>
-              <p className="mt-3 text-sm leading-6 text-white/64">
-                Citation-capable engines (Perplexity, ChatGPT with browsing, Gemini) link claims
-                back to source URLs. Pages with clear entity identity (Organization schema),
-                verifiable dates (datePublished), and structured claims attract more attributions
-                than unstructured content.
-              </p>
-            </article>
-          </div>
-          <p className="text-sm leading-7 text-white/50">
-            Every AiVIS.biz scoring dimension maps to a specific failure point in this extraction
-            chain. Content depth affects compression quality (step 4). Schema coverage affects
-            entity disambiguation (step 3). AI readability affects reconstruction fidelity (step 5).
-            Technical SEO affects access (step 1). Metadata affects classification (step 2). Heading
-            structure affects extraction segmentation (step 4).
-          </p>
-        </div>
-      </section>
-
-      {/* ── Score bands ──────────────────────────────────────────────── */}
-      <section className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Score bands</h2>
-        <p className="mt-3 text-base leading-7 text-white/60">
-          Score bands translate the 0–100 composite into actionable tiers, calibrated from aggregate
-          citation and extraction quality patterns across audited pages.
-        </p>
-        <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {scoreBands.map((tier) => (
-            <article
-              key={tier.badge}
-              className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
-            >
-              <div
-                className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${tier.tone}`}
-              >
-                {tier.badge}
-              </div>
-              <p className="mt-3 text-sm font-medium text-white">{tier.range}</p>
-              <p className="mt-2 text-sm leading-6 text-white/64">{tier.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* ── What AiVIS.biz does not measure ──────────────────────────────── */}
-      <section className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">
-          What AiVIS.biz does not measure
-        </h2>
-        <p className="mt-3 text-base leading-7 text-white/60">
-          AiVIS.biz does one thing: measure AI extraction readiness. It does not do the following.
-        </p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-            <h3 className="text-base font-semibold text-white/80">Not a rank tracker</h3>
-            <p className="mt-2 text-sm leading-6 text-white/56">
-              AiVIS.biz does not measure or predict position in traditional search engine result
-              pages. The score reflects AI extraction readiness, not Google ranking performance.
-            </p>
-          </article>
-          <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-            <h3 className="text-base font-semibold text-white/80">Not a backlink tool</h3>
-            <p className="mt-2 text-sm leading-6 text-white/56">
-              Backlink volume and domain authority are not inputs to the AiVIS.biz score. A page
-              with zero backlinks but excellent structured data and clear claims will outscore a
-              page with strong backlinks but invisible content.
-            </p>
-          </article>
-          <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-            <h3 className="text-base font-semibold text-white/80">Not a citation guarantee</h3>
-            <p className="mt-2 text-sm leading-6 text-white/56">
-              AiVIS.biz measures structural readiness for citation. Whether a specific AI model
-              cites a specific page depends on query relevance, competitive content, and
-              model-specific retrieval behavior — factors outside any audit tool's control.
-            </p>
-          </article>
-          <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-            <h3 className="text-base font-semibold text-white/80">Not a compliance audit</h3>
-            <p className="mt-2 text-sm leading-6 text-white/56">
-              AiVIS.biz does not provide legal, regulatory, or compliance advice. Schema validity
-              checking is a structural assessment, not a legal review.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section className="mt-12">
-        <div className="rounded-[28px] border border-white/10 bg-white/[0.03] p-6 md:p-8">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300/72">
-            Extended methodology brief
-          </p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white">
-            How to read the score, trust the evidence, and use the framework correctly
-          </h2>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-white/60">
-            These sections expand the public explanation of the scoring model: what is measured, how
-            findings stay reproducible, how teams should interpret a result, and where the framework
-            intentionally stops making claims.
-          </p>
-
-          <div className="mt-6 grid gap-5">
-            {METHODOLOGY_LONGFORM_SECTIONS.map((section) => (
+          <div className="mt-6 grid gap-4">
+            {dimensions.map((dimension) => (
               <article
-                key={section.title}
-                className="rounded-3xl border border-white/10 bg-black/20 p-5 md:p-6"
+                key={dimension.name}
+                className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
               >
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300/70">
-                  {section.eyebrow}
-                </p>
-                <h3 className="mt-2 text-xl font-semibold text-white">{section.title}</h3>
-                <div className="mt-4 space-y-4">
-                  {section.paragraphs.map((paragraph) => (
-                    <p key={paragraph} className="text-sm leading-7 text-white/64">
-                      {paragraph}
+                <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <dimension.icon className="h-4 w-4 text-cyan-300/60" />
+                      <h3 className="text-lg font-semibold text-white">{dimension.name}</h3>
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-white/64">
+                      <span className="text-white/50 font-medium">Signals:</span>{' '}
+                      {dimension.signals}
                     </p>
-                  ))}
+                    <p className="mt-2 text-sm leading-6 text-white/54">
+                      <span className="text-white/50 font-medium">Why it matters:</span>{' '}
+                      {dimension.whyItMatters}
+                    </p>
+                  </div>
+                  <div className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-semibold text-cyan-200 shrink-0">
+                    {dimension.weight}
+                  </div>
                 </div>
               </article>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── Methodology FAQ ─────────────────────────────────────────── */}
-      <section className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.faqHeading}</h2>
-        <div className="mt-5 space-y-3">
-          {methodologyFaq.map((item) => (
-            <details
-              key={item.question}
-              className="group rounded-3xl border border-white/10 bg-white/[0.03] p-5"
+        {/* ── BRAG protocol + Execution pipeline ───────────────────────── */}
+        <section
+          id="methodology-protocol-pipeline"
+          className="mt-12 grid gap-10 lg:grid-cols-2 scroll-mt-24"
+        >
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight text-white">
+              {BRAG_TRAIL_LABEL} protocol
+            </h2>
+            <p className="mt-3 text-sm leading-7 text-white/56">
+              {BRAG_ACRONYM} ({BRAG_EXPANSION}) is the evidence framework that governs every
+              AiVIS.biz audit. It enforces a chain of traceability from raw page observation to
+              final recommendation — eliminating the gap between "best practice advice" and
+              "evidence-backed diagnosis."
+            </p>
+            <div className="mt-5 space-y-4">
+              {bragSteps.map((step) => (
+                <article
+                  key={step.letter}
+                  className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-orange-400/12 text-sm font-semibold text-orange-200">
+                      {step.letter}
+                    </span>
+                    <h3 className="text-base font-semibold text-white">{step.title}</h3>
+                  </div>
+                  <p className="mt-3 text-sm leading-6 text-white/64">{step.text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight text-white">Execution pipeline</h2>
+            <p className="mt-3 text-sm leading-7 text-white/56">
+              Every audit follows the same six-stage pipeline. The pipeline is deterministic through
+              stage 3 (crawl evidence only). Stages 4–5 introduce AI model analysis on paid tiers.
+              Stage 6 commits the result as an immutable baseline for future comparison.
+            </p>
+            <div className="mt-5 space-y-4">
+              {pipelineSteps.map((step, index) => (
+                <article
+                  key={step.title}
+                  className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
+                >
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/42">
+                    Step {index + 1}
+                  </p>
+                  <h3 className="mt-2 text-base font-semibold text-white">{step.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-white/64">{step.text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── CITE LEDGER: from BRAG evidence to citable data ──────────── */}
+        <section id="cite-ledger" className="mt-12 scroll-mt-24">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">
+            CITE LEDGER — from BRAG evidence to citable data
+          </h2>
+          <p className="mt-3 text-base leading-7 text-white/64">
+            <strong className="text-white/88">CITE LEDGER</strong> is a structured attribution
+            system developed by AiVIS that tracks how AI models interpret, reference, and cite web
+            content across answer engines like ChatGPT, Perplexity, Google AI Overviews, and Claude.
+            BRAG ({BRAG_EXPANSION}) is the evidence protocol. CITE LEDGER is the structured record
+            each audit produces — the transformation layer that converts messy scraped content into
+            deterministic, citable ground truth. ML is not used as a generator. It operates as a{' '}
+            <em>deterministic filter</em>: its job is to reject any scraped evidence that does not
+            meet the structural requirements for a valid citation.
+          </p>
+
+          {/* Audit-Fix ML Feedback Loop */}
+          <div className="mt-6">
+            <h3 className="text-lg font-semibold text-white mb-2">
+              The audit-fix ML feedback loop
+            </h3>
+            <p className="text-sm leading-6 text-white/56 mb-5">
+              The ML model is trained on audit failures (where citations were rejected or incorrect)
+              and manual fixes (human corrections to data). Each phase transforms the data closer to
+              citation-ready state.
+            </p>
+            <div className="space-y-3">
+              {citeLedgerPhases.map((phase) => (
+                <article
+                  key={phase.phase}
+                  className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
+                >
+                  <div className="flex flex-col gap-3 md:flex-row md:items-start md:gap-5">
+                    <div className="shrink-0">
+                      <span className="inline-flex rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-200">
+                        {phase.phase}
+                      </span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/45 mb-2">
+                        <span>
+                          <span className="font-medium text-white/55">Input:</span> {phase.input}
+                        </span>
+                        <span>
+                          <span className="font-medium text-white/55">Output:</span> {phase.output}
+                        </span>
+                      </div>
+                      <p className="text-sm leading-6 text-white/64">{phase.transformation}</p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* Evidence transformation */}
+          <div className="mt-8">
+            <h3 className="text-lg font-semibold text-white mb-2">
+              Transforming scraped evidence into citations
+            </h3>
+            <p className="text-sm leading-6 text-white/56 mb-5">
+              For data to be citable, it must transition from subjective interpretation to objective
+              reference. The pipeline enforces this through three layers.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-300/70 mb-2">
+                  Upstream
+                </p>
+                <h4 className="text-base font-semibold text-white">Evidence capture</h4>
+                <p className="mt-2 text-sm leading-6 text-white/64">
+                  The system captures the DOM snapshot and Computed CSS at the moment of extraction.
+                  This evidence is non-negotiable and forms the permanent base layer of every CITE
+                  LEDGER record.
+                </p>
+              </article>
+              <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300/70 mb-2">
+                  ML Auditor
+                </p>
+                <h4 className="text-base font-semibold text-white">Stability classification</h4>
+                <p className="mt-2 text-sm leading-6 text-white/64">
+                  A classifier trained on citable vs. non-citable data evaluates DOM element
+                  stability. If an element's ID or class varies too much across audit logs, the ML
+                  flags it as volatile and requests a more stable anchor.
+                </p>
+              </article>
+              <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300/70 mb-2">
+                  Downstream
+                </p>
+                <h4 className="text-base font-semibold text-white">Reliability scoring</h4>
+                <p className="mt-2 text-sm leading-6 text-white/64">
+                  ML generates a reliability score from 0.0 to 1.0. Only data scoring above 0.98
+                  earns a citation handle — a unique, auditable reference that resolves back to the
+                  original rendered source.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          {/* Implementation principles */}
+          <div className="mt-8">
+            <h3 className="text-lg font-semibold text-white mb-4">Pipeline principles</h3>
+            <div className="space-y-3">
+              {citeLedgerPrinciples.map((principle, i) => (
+                <article
+                  key={principle.title}
+                  className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
+                >
+                  <div className="flex items-start gap-4">
+                    <span className="text-xs font-mono font-bold text-white/22 shrink-0 pt-0.5 tabular-nums">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-base font-semibold text-white">{principle.title}</h4>
+                      <p className="mt-2 text-sm leading-6 text-white/64">{principle.text}</p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* Callout */}
+          <div className="mt-6 rounded-3xl border border-cyan-400/20 bg-cyan-400/[0.04] p-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300/70 mb-3">
+              Design constraint
+            </p>
+            <p className="text-sm leading-7 text-white/80">
+              ML in the CITE LEDGER pipeline is a{' '}
+              <strong className="text-white">deterministic filter</strong>, not a generator. Its job
+              is to say "no" to any scraped evidence that does not perfectly align with the
+              structure required for a valid citation. By the time data reaches the user, it is not
+              just scraped information — it is a verified asset backed by the history of the
+              system's audits and fixes.
+            </p>
+          </div>
+        </section>
+
+        {/* ── How AI extracts a page ───────────────────────────────────── */}
+        <section id="methodology-score-bands" className="mt-12 scroll-mt-24">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">
+            How AI answer engines extract a page
+          </h2>
+          <div className="mt-5 space-y-5">
+            <p className="text-base leading-7 text-white/64">
+              AI and traditional search indexing are not the same pipeline. AI answer engines
+              compress pages into internal representations and reconstruct answers from those
+              representations — they do not surface links to keyword-matched pages. Each step below
+              is a failure point the AiVIS.biz score is designed to detect.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+                <h3 className="text-base font-semibold text-white">1. Crawl and access</h3>
+                <p className="mt-3 text-sm leading-6 text-white/64">
+                  The AI crawler (GPTBot, ClaudeBot, PerplexityBot) requests the page. If robots.txt
+                  blocks the crawler, or if a WAF/CDN rate-limits the request, extraction never
+                  begins. This is the most common and most silent failure mode.
+                </p>
+              </article>
+              <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+                <h3 className="text-base font-semibold text-white">
+                  2. HTML parsing and rendering
+                </h3>
+                <p className="mt-3 text-sm leading-6 text-white/64">
+                  The crawler parses the HTML response. Client-side-only rendering (React, Vue,
+                  Angular without SSR) produces an empty shell. The model receives no content.
+                  Server-side rendering or static generation is required for extraction.
+                </p>
+              </article>
+              <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+                <h3 className="text-base font-semibold text-white">
+                  3. Structured data extraction
+                </h3>
+                <p className="mt-3 text-sm leading-6 text-white/64">
+                  JSON-LD blocks are parsed to identify entities (Organization, Person, Article),
+                  relationships, dates, and claims. This is the primary mechanism for entity
+                  disambiguation — the model uses schema data to determine who published what and
+                  when.
+                </p>
+              </article>
+              <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+                <h3 className="text-base font-semibold text-white">4. Content compression</h3>
+                <p className="mt-3 text-sm leading-6 text-white/64">
+                  The content is compressed into a latent representation — a dense vector that
+                  captures the semantic fingerprint of the page. Pages with more specific,
+                  evidence-dense claims produce stronger representations that compete better against
+                  other sources on the same topic.
+                </p>
+              </article>
+              <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+                <h3 className="text-base font-semibold text-white">5. Answer reconstruction</h3>
+                <p className="mt-3 text-sm leading-6 text-white/64">
+                  When a user asks a question, the model retrieves relevant page representations and
+                  reconstructs an answer. If the source page had clear, atomic claims with
+                  supporting context, the reconstruction is faithful. If the source was vague, the
+                  model may hallucinate or attribute the claim to a competing source.
+                </p>
+              </article>
+              <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+                <h3 className="text-base font-semibold text-white">6. Citation attribution</h3>
+                <p className="mt-3 text-sm leading-6 text-white/64">
+                  Citation-capable engines (Perplexity, ChatGPT with browsing, Gemini) link claims
+                  back to source URLs. Pages with clear entity identity (Organization schema),
+                  verifiable dates (datePublished), and structured claims attract more attributions
+                  than unstructured content.
+                </p>
+              </article>
+            </div>
+            <p className="text-sm leading-7 text-white/50">
+              Every AiVIS.biz scoring dimension maps to a specific failure point in this extraction
+              chain. Content depth affects compression quality (step 4). Schema coverage affects
+              entity disambiguation (step 3). AI readability affects reconstruction fidelity (step
+              5). Technical SEO affects access (step 1). Metadata affects classification (step 2).
+              Heading structure affects extraction segmentation (step 4).
+            </p>
+          </div>
+        </section>
+
+        {/* ── Score bands ──────────────────────────────────────────────── */}
+        <section id="methodology-faq" className="mt-12 scroll-mt-24">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">Score bands</h2>
+          <p className="mt-3 text-base leading-7 text-white/60">
+            Score bands translate the 0–100 composite into actionable tiers, calibrated from
+            aggregate citation and extraction quality patterns across audited pages.
+          </p>
+          <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {scoreBands.map((tier) => (
+              <article
+                key={tier.badge}
+                className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
+              >
+                <div
+                  className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${tier.tone}`}
+                >
+                  {tier.badge}
+                </div>
+                <p className="mt-3 text-sm font-medium text-white">{tier.range}</p>
+                <p className="mt-2 text-sm leading-6 text-white/64">{tier.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ── What AiVIS.biz does not measure ──────────────────────────────── */}
+        <section className="mt-12">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">
+            What AiVIS.biz does not measure
+          </h2>
+          <p className="mt-3 text-base leading-7 text-white/60">
+            AiVIS.biz does one thing: measure AI extraction readiness. It does not do the following.
+          </p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+              <h3 className="text-base font-semibold text-white/80">Not a rank tracker</h3>
+              <p className="mt-2 text-sm leading-6 text-white/56">
+                AiVIS.biz does not measure or predict position in traditional search engine result
+                pages. The score reflects AI extraction readiness, not Google ranking performance.
+              </p>
+            </article>
+            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+              <h3 className="text-base font-semibold text-white/80">Not a backlink tool</h3>
+              <p className="mt-2 text-sm leading-6 text-white/56">
+                Backlink volume and domain authority are not inputs to the AiVIS.biz score. A page
+                with zero backlinks but excellent structured data and clear claims will outscore a
+                page with strong backlinks but invisible content.
+              </p>
+            </article>
+            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+              <h3 className="text-base font-semibold text-white/80">Not a citation guarantee</h3>
+              <p className="mt-2 text-sm leading-6 text-white/56">
+                AiVIS.biz measures structural readiness for citation. Whether a specific AI model
+                cites a specific page depends on query relevance, competitive content, and
+                model-specific retrieval behavior — factors outside any audit tool's control.
+              </p>
+            </article>
+            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+              <h3 className="text-base font-semibold text-white/80">Not a compliance audit</h3>
+              <p className="mt-2 text-sm leading-6 text-white/56">
+                AiVIS.biz does not provide legal, regulatory, or compliance advice. Schema validity
+                checking is a structural assessment, not a legal review.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section className="mt-12">
+          <div className="rounded-[28px] border border-white/10 bg-white/[0.03] p-6 md:p-8">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300/72">
+              Extended methodology brief
+            </p>
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white">
+              How to read the score, trust the evidence, and use the framework correctly
+            </h2>
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-white/60">
+              These sections expand the public explanation of the scoring model: what is measured,
+              how findings stay reproducible, how teams should interpret a result, and where the
+              framework intentionally stops making claims.
+            </p>
+
+            <div className="mt-6 grid gap-5">
+              {METHODOLOGY_LONGFORM_SECTIONS.map((section) => (
+                <article
+                  key={section.title}
+                  className="rounded-3xl border border-white/10 bg-black/20 p-5 md:p-6"
+                >
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300/70">
+                    {section.eyebrow}
+                  </p>
+                  <h3 className="mt-2 text-xl font-semibold text-white">{section.title}</h3>
+                  <div className="mt-4 space-y-4">
+                    {section.paragraphs.map((paragraph) => (
+                      <p key={paragraph} className="text-sm leading-7 text-white/64">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── Methodology FAQ ─────────────────────────────────────────── */}
+        <section className="mt-12">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.faqHeading}</h2>
+          <div className="mt-5 space-y-3">
+            {methodologyFaq.map((item) => (
+              <details
+                key={item.question}
+                className="group rounded-3xl border border-white/10 bg-white/[0.03] p-5"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-white">
+                  <span>{item.question}</span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-white/45 transition group-open:rotate-180" />
+                </summary>
+                <p className="mt-4 text-sm leading-7 text-white/64">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* ── Related resources ────────────────────────────────────────── */}
+        <section className="mt-12">
+          <h2 className="text-lg font-semibold text-white/80 mb-4">Related Resources</h2>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/triple-check-methodology"
+              className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-white">
-                <span>{item.question}</span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-white/45 transition group-open:rotate-180" />
-              </summary>
-              <p className="mt-4 text-sm leading-7 text-white/64">{item.answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Related resources ────────────────────────────────────────── */}
-      <section className="mt-12">
-        <h2 className="text-lg font-semibold text-white/80 mb-4">Related Resources</h2>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            to="/triple-check-methodology"
-            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
-          >
-            Triple-Check Methodology
-          </Link>
-          <Link
-            to="/compliance"
-            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
-          >
-            Compliance
-          </Link>
-          <Link
-            to="/glossary"
-            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
-          >
-            Glossary
-          </Link>
-          <Link
-            to="/pricing"
-            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
-          >
-            Pricing
-          </Link>
-          <Link
-            to="/problems"
-            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
-          >
-            Problem Diagnostics
-          </Link>
-          <Link
-            to="/guide"
-            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
-          >
-            Implementation Guide
-          </Link>
-        </div>
-      </section>
+              Triple-Check Methodology
+            </Link>
+            <Link
+              to="/compliance"
+              className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+            >
+              Compliance
+            </Link>
+            <Link
+              to="/glossary"
+              className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+            >
+              Glossary
+            </Link>
+            <Link
+              to="/pricing"
+              className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+            >
+              Pricing
+            </Link>
+            <Link
+              to="/problems"
+              className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+            >
+              Problem Diagnostics
+            </Link>
+            <Link
+              to="/guide"
+              className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+            >
+              Implementation Guide
+            </Link>
+          </div>
+        </section>
+      </main>
     </PublicPageFrame>
   );
 }

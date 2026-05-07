@@ -50,9 +50,11 @@ export default function WhyAIPage({ slug }: Props) {
   if (!page) {
     return (
       <PublicPageFrame icon={AlertCircle} title="Page Not Found" subtitle="" backTo="/">
-        <Link to="/" className="text-cyan-400 hover:underline mt-4 inline-block">
-          Back to home →
-        </Link>
+        <main id="why-ai-not-found-main-content" aria-label="Page not found content">
+          <Link to="/" className="text-cyan-400 hover:underline mt-4 inline-block">
+            Back to home →
+          </Link>
+        </main>
       </PublicPageFrame>
     );
   }
@@ -64,69 +66,73 @@ export default function WhyAIPage({ slug }: Props) {
       subtitle="AiVIS — Evidence-backed AI visibility research"
       backTo="/audit-methodology"
     >
-      {/* Direct answer */}
-      <section className="mb-8 p-5 rounded-xl border border-violet-500/30 bg-violet-500/[0.04]">
-        <p className="text-white text-base font-medium leading-relaxed">{page.directAnswer}</p>
-      </section>
+      <main id="why-ai-main-content" aria-label="Why AI content">
+        {/* Direct answer */}
+        <section className="mb-8 p-5 rounded-xl border border-violet-500/30 bg-violet-500/[0.04]">
+          <p className="text-white text-base font-medium leading-relaxed">{page.directAnswer}</p>
+        </section>
 
-      {/* Hub link */}
-      <p className="text-slate-400 text-sm mb-8">
-        This article is part of the{' '}
-        <Link to="/audit-methodology" className="text-violet-400 hover:underline font-medium">
-          AiVIS AI visibility audit methodology
-        </Link>{' '}
-        — the evidence framework for measuring and improving AI citation readiness.
-      </p>
+        {/* Hub link */}
+        <p className="text-slate-400 text-sm mb-8">
+          This article is part of the{' '}
+          <Link to="/audit-methodology" className="text-violet-400 hover:underline font-medium">
+            AiVIS AI visibility audit methodology
+          </Link>{' '}
+          — the evidence framework for measuring and improving AI citation readiness.
+        </p>
 
-      {/* Body */}
-      <section className="mb-10">
-        <p className="text-slate-300 leading-relaxed text-base">{page.body}</p>
-      </section>
+        {/* Body */}
+        <section className="mb-10">
+          <p className="text-slate-300 leading-relaxed text-base">{page.body}</p>
+        </section>
 
-      {/* Key points */}
-      <section className="mb-10">
-        <h2 className="text-xl font-bold text-white mb-5">Key Points: Why {page.topic} Matters</h2>
-        <ul className="space-y-4">
-          {page.keyPoints.map((point, i) => (
-            <li key={i} className="flex items-start gap-3">
-              <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-violet-400" />
-              <span className="text-slate-300 text-sm leading-relaxed">{point}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+        {/* Key points */}
+        <section className="mb-10">
+          <h2 className="text-xl font-bold text-white mb-5">
+            Key Points: Why {page.topic} Matters
+          </h2>
+          <ul className="space-y-4">
+            {page.keyPoints.map((point, i) => (
+              <li key={i} className="flex items-start gap-3">
+                <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-violet-400" />
+                <span className="text-slate-300 text-sm leading-relaxed">{point}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      {/* Related */}
-      <section className="mb-10">
-        <h2 className="text-xl font-bold text-white mb-4">Related Resources</h2>
-        <div className="flex flex-wrap gap-3">
-          {page.relatedPaths.map((rel) => (
-            <Link
-              key={rel.path}
-              to={rel.path}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:border-white/25 text-sm transition-colors"
-            >
-              {rel.label} <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          ))}
-        </div>
-      </section>
+        {/* Related */}
+        <section className="mb-10">
+          <h2 className="text-xl font-bold text-white mb-4">Related Resources</h2>
+          <div className="flex flex-wrap gap-3">
+            {page.relatedPaths.map((rel) => (
+              <Link
+                key={rel.path}
+                to={rel.path}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:border-white/25 text-sm transition-colors"
+              >
+                {rel.label} <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            ))}
+          </div>
+        </section>
 
-      {/* CTA */}
-      <section className="mt-10 p-5 rounded-xl border border-violet-500/30 bg-violet-500/[0.04] flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <div className="flex-1">
-          <p className="text-white font-medium">Measure your AI citation readiness now</p>
-          <p className="text-slate-400 text-sm mt-1">
-            Free 3-scan Observer tier — no credit card required.
-          </p>
-        </div>
-        <Link
-          to="/auth?mode=signup"
-          className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-violet-400 border border-violet-500/30 hover:bg-white/5 text-sm font-medium transition-colors"
-        >
-          Start free audit <ArrowRight className="w-4 h-4" />
-        </Link>
-      </section>
+        {/* CTA */}
+        <section className="mt-10 p-5 rounded-xl border border-violet-500/30 bg-violet-500/[0.04] flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="flex-1">
+            <p className="text-white font-medium">Measure your AI citation readiness now</p>
+            <p className="text-slate-400 text-sm mt-1">
+              Free 3-scan Observer tier — no credit card required.
+            </p>
+          </div>
+          <Link
+            to="/auth?mode=signup"
+            className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-violet-400 border border-violet-500/30 hover:bg-white/5 text-sm font-medium transition-colors"
+          >
+            Start free audit <ArrowRight className="w-4 h-4" />
+          </Link>
+        </section>
+      </main>
     </PublicPageFrame>
   );
 }

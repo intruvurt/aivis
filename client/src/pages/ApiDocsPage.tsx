@@ -959,121 +959,178 @@ export default function ApiDocsPage() {
       subtitle={copy.subtitle}
       maxWidthClass="max-w-6xl"
     >
-      <section className="space-y-6">
-        <div className="rounded-2xl border border-white/12 bg-charcoal-light/40 p-6 sm:p-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <Badge tone="emerald">
-              <BookOpen className="w-3.5 h-3.5" />
-              MDN-style reference
-            </Badge>
-            <Badge tone="cyan">
-              <FileJson className="w-3.5 h-3.5" />
-              OpenAPI-backed
-            </Badge>
-            <Badge tone="violet">
-              <KeyRound className="w-3.5 h-3.5" />
-              Multi-auth
-            </Badge>
+      <main id="api-docs-main-content" aria-label="API documentation content">
+        <section className="space-y-6">
+          <nav
+            className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-4"
+            aria-label="API documentation sections"
+          >
+            <ul className="flex flex-wrap gap-2 text-xs text-white/70">
+              <li>
+                <a
+                  href="#api-docs-concepts"
+                  className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+                >
+                  Concepts
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#api-docs-auth"
+                  className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+                >
+                  Authentication
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#api-docs-examples"
+                  className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+                >
+                  Examples
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#api-docs-errors"
+                  className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+                >
+                  Errors
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#api-docs-discovery"
+                  className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
+                >
+                  Discovery
+                </a>
+              </li>
+            </ul>
+          </nav>
+          <div className="rounded-2xl border border-white/12 bg-charcoal-light/40 p-6 sm:p-8">
+            <div className="flex flex-wrap items-center gap-3">
+              <Badge tone="emerald">
+                <BookOpen className="w-3.5 h-3.5" />
+                MDN-style reference
+              </Badge>
+              <Badge tone="cyan">
+                <FileJson className="w-3.5 h-3.5" />
+                OpenAPI-backed
+              </Badge>
+              <Badge tone="violet">
+                <KeyRound className="w-3.5 h-3.5" />
+                Multi-auth
+              </Badge>
+            </div>
+
+            <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight">{copy.h1}</h1>
+            <p className="mt-3 max-w-3xl text-white/78 leading-relaxed">{copy.intro}</p>
           </div>
 
-          <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight">{copy.h1}</h1>
-          <p className="mt-3 max-w-3xl text-white/78 leading-relaxed">{copy.intro}</p>
-        </div>
+          <div className="grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
+            <article
+              id="api-docs-concepts"
+              className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
+            >
+              <h2 className="text-xl font-semibold text-white">{copy.conceptsTitle}</h2>
+              <div className="mt-4 space-y-3 text-sm text-white/72 leading-relaxed">
+                <p>
+                  The external API is resource-oriented and evidence-first. Audits, analytics,
+                  usage, and validation records are returned in stable JSON envelopes so downstream
+                  systems can store results without inventing visibility claims.
+                </p>
+                <p>
+                  Authentication differs by surface. The external REST API uses workspace-scoped
+                  <code className="mx-1">avis_*</code> Bearer API keys. OAuth returns delegated
+                  <code className="mx-1">avist_*</code> access tokens. MCP and WebMCP accept both,
+                  and also accept the in-product session JWT for the first-party console.
+                </p>
+                <p>
+                  Tier enforcement remains server-authoritative. Signal is required for OAuth client
+                  registration, Starter is the baseline for MCP access, and higher-risk operations
+                  are further gated per tool or route.
+                </p>
+              </div>
+            </article>
 
-        <div className="grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
-          <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
-            <h2 className="text-xl font-semibold text-white">{copy.conceptsTitle}</h2>
-            <div className="mt-4 space-y-3 text-sm text-white/72 leading-relaxed">
-              <p>
-                The external API is resource-oriented and evidence-first. Audits, analytics, usage,
-                and validation records are returned in stable JSON envelopes so downstream systems
-                can store results without inventing visibility claims.
-              </p>
-              <p>
-                Authentication differs by surface. The external REST API uses workspace-scoped
-                <code className="mx-1">avis_*</code> Bearer API keys. OAuth returns delegated
-                <code className="mx-1">avist_*</code> access tokens. MCP and WebMCP accept both, and
-                also accept the in-product session JWT for the first-party console.
-              </p>
-              <p>
-                Tier enforcement remains server-authoritative. Signal is required for OAuth client
-                registration, Starter is the baseline for MCP access, and higher-risk operations are
-                further gated per tool or route.
-              </p>
+            <aside className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
+              <h2 className="text-xl font-semibold text-white">{copy.interfacesTitle}</h2>
+              <ul className="mt-4 space-y-3 text-sm">
+                {localizedInterfaces.map((section) => {
+                  const Icon = section.icon;
+                  return (
+                    <li key={section.id}>
+                      <a
+                        href={`#${section.id}`}
+                        className="flex items-start gap-3 rounded-xl border border-white/8 bg-charcoal/60 px-4 py-3 text-white/80 hover:text-white hover:border-white/18 transition-colors"
+                      >
+                        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+                        <span>
+                          <span className="block font-medium text-white">{section.title}</span>
+                          <span className="block mt-0.5 text-xs text-white/55 line-clamp-2">
+                            {section.description}
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </aside>
+          </div>
+
+          <article
+            id="api-docs-auth"
+            className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
+          >
+            <h2 className="text-xl font-semibold text-white">{copy.authTitle}</h2>
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
+              {[
+                {
+                  title: 'API key',
+                  detail:
+                    'Use Authorization: Bearer avis_* for the external REST API and MCP interfaces. Keys are workspace-bound and scope-limited.',
+                },
+                {
+                  title: 'OAuth access token',
+                  detail:
+                    'Use Authorization: Bearer avist_* for delegated app access and agent integrations that should not hold a raw API key.',
+                },
+                {
+                  title: 'Session authentication',
+                  detail:
+                    'Use the signed-in browser session for consent routes, OAuth client management, GitHub App status, and first-party consoles.',
+                },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  className="rounded-xl border border-white/10 bg-charcoal/70 p-4"
+                >
+                  <h3 className="text-sm font-semibold text-white">{item.title}</h3>
+                  <p className="mt-2 text-sm text-white/65 leading-relaxed">{item.detail}</p>
+                </div>
+              ))}
             </div>
           </article>
 
-          <aside className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
-            <h2 className="text-xl font-semibold text-white">{copy.interfacesTitle}</h2>
-            <ul className="mt-4 space-y-3 text-sm">
-              {localizedInterfaces.map((section) => {
-                const Icon = section.icon;
-                return (
-                  <li key={section.id}>
-                    <a
-                      href={`#${section.id}`}
-                      className="flex items-start gap-3 rounded-xl border border-white/8 bg-charcoal/60 px-4 py-3 text-white/80 hover:text-white hover:border-white/18 transition-colors"
-                    >
-                      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-                      <span>
-                        <span className="block font-medium text-white">{section.title}</span>
-                        <span className="block mt-0.5 text-xs text-white/55 line-clamp-2">
-                          {section.description}
-                        </span>
-                      </span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </aside>
-        </div>
-
-        <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
-          <h2 className="text-xl font-semibold text-white">{copy.authTitle}</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
-            {[
-              {
-                title: 'API key',
-                detail:
-                  'Use Authorization: Bearer avis_* for the external REST API and MCP interfaces. Keys are workspace-bound and scope-limited.',
-              },
-              {
-                title: 'OAuth access token',
-                detail:
-                  'Use Authorization: Bearer avist_* for delegated app access and agent integrations that should not hold a raw API key.',
-              },
-              {
-                title: 'Session authentication',
-                detail:
-                  'Use the signed-in browser session for consent routes, OAuth client management, GitHub App status, and first-party consoles.',
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-xl border border-white/10 bg-charcoal/70 p-4"
-              >
-                <h3 className="text-sm font-semibold text-white">{item.title}</h3>
-                <p className="mt-2 text-sm text-white/65 leading-relaxed">{item.detail}</p>
-              </div>
-            ))}
-          </div>
-        </article>
-
-        <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
-          <h2 className="text-xl font-semibold text-white">Examples</h2>
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-charcoal/70 p-4">
-              <h3 className="text-sm font-semibold text-white">List audits</h3>
-              <pre className="mt-3 overflow-x-auto rounded-lg border border-white/8 bg-charcoal px-3 py-3 text-xs text-white/85">
-                {`curl "https://api.aivis.biz/api/v1/audits?limit=25&offset=0" \\
+          <article
+            id="api-docs-examples"
+            className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
+          >
+            <h2 className="text-xl font-semibold text-white">Examples</h2>
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              <div className="rounded-xl border border-white/10 bg-charcoal/70 p-4">
+                <h3 className="text-sm font-semibold text-white">List audits</h3>
+                <pre className="mt-3 overflow-x-auto rounded-lg border border-white/8 bg-charcoal px-3 py-3 text-xs text-white/85">
+                  {`curl "https://api.aivis.biz/api/v1/audits?limit=25&offset=0" \\
   -H "Authorization: Bearer avis_your_api_key"`}
-              </pre>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-charcoal/70 p-4">
-              <h3 className="text-sm font-semibold text-white">MCP server configuration</h3>
-              <pre className="mt-3 overflow-x-auto rounded-lg border border-white/8 bg-charcoal px-3 py-3 text-xs text-white/85">
-                {`{
+                </pre>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-charcoal/70 p-4">
+                <h3 className="text-sm font-semibold text-white">MCP server configuration</h3>
+                <pre className="mt-3 overflow-x-auto rounded-lg border border-white/8 bg-charcoal px-3 py-3 text-xs text-white/85">
+                  {`{
   "mcpServers": {
     "aivis": {
       "url": "https://api.aivis.biz/api/mcp",
@@ -1083,121 +1140,128 @@ export default function ApiDocsPage() {
     }
   }
 }`}
-              </pre>
-            </div>
-          </div>
-        </article>
-
-        <SubtlePagination
-          page={interfacePage}
-          totalPages={interfaceTotalPages}
-          onPageChange={setInterfacePage}
-          itemLabel="API interface sections"
-        />
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`interfaces-page-${interfacePage}`}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="space-y-6"
-          >
-            {pagedInterfaces.map((section) => (
-              <InterfaceSection key={section.id} section={section} />
-            ))}
-          </motion.div>
-        </AnimatePresence>
-
-        <SubtlePagination
-          page={interfacePage}
-          totalPages={interfaceTotalPages}
-          onPageChange={setInterfacePage}
-          itemLabel="API interface sections"
-        />
-
-        <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
-          <h2 className="text-xl font-semibold text-white">Common error responses</h2>
-          <dl className="mt-4 space-y-3">
-            {commonErrors.map((error) => (
-              <div
-                key={error.code}
-                className="rounded-xl border border-white/10 bg-charcoal/70 p-4"
-              >
-                <dt className="text-sm font-semibold text-white">{error.code}</dt>
-                <dd className="mt-1 text-sm text-white/65 leading-relaxed">{error.detail}</dd>
+                </pre>
               </div>
-            ))}
-          </dl>
-        </article>
+            </div>
+          </article>
 
-        <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
-          <h2 className="text-xl font-semibold text-white">Specifications and discovery</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {[
-              {
-                icon: FileJson,
-                title: 'OpenAPI document',
-                text: '/api/v1/openapi.json publishes the machine-readable REST schema.',
-              },
-              {
-                icon: Waypoints,
-                title: 'MCP discovery',
-                text: '/.well-known/mcp.json publishes MCP discovery metadata.',
-              },
-              {
-                icon: Globe,
-                title: 'WebMCP discovery',
-                text: '/.well-known/webmcp.json publishes browser-native tool discovery metadata.',
-              },
-              {
-                icon: Lock,
-                title: 'OAuth flow',
-                text: 'Authorization Code grant with one-hour avist_* access tokens.',
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
+          <SubtlePagination
+            page={interfacePage}
+            totalPages={interfaceTotalPages}
+            onPageChange={setInterfacePage}
+            itemLabel="API interface sections"
+          />
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`interfaces-page-${interfacePage}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="space-y-6"
+            >
+              {pagedInterfaces.map((section) => (
+                <InterfaceSection key={section.id} section={section} />
+              ))}
+            </motion.div>
+          </AnimatePresence>
+
+          <SubtlePagination
+            page={interfacePage}
+            totalPages={interfaceTotalPages}
+            onPageChange={setInterfacePage}
+            itemLabel="API interface sections"
+          />
+
+          <article
+            id="api-docs-errors"
+            className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
+          >
+            <h2 className="text-xl font-semibold text-white">Common error responses</h2>
+            <dl className="mt-4 space-y-3">
+              {commonErrors.map((error) => (
                 <div
-                  key={item.title}
+                  key={error.code}
                   className="rounded-xl border border-white/10 bg-charcoal/70 p-4"
                 >
-                  <Icon className="h-4 w-4 text-cyan-300" />
-                  <h3 className="mt-3 text-sm font-semibold text-white">{item.title}</h3>
-                  <p className="mt-2 text-sm text-white/65 leading-relaxed">{item.text}</p>
+                  <dt className="text-sm font-semibold text-white">{error.code}</dt>
+                  <dd className="mt-1 text-sm text-white/65 leading-relaxed">{error.detail}</dd>
                 </div>
-              );
-            })}
-          </div>
-        </article>
+              ))}
+            </dl>
+          </article>
 
-        <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
-          <h2 className="text-xl font-semibold text-white">See also</h2>
-          <div className="mt-4 flex flex-wrap gap-3 text-sm">
-            <Link
-              to="/pricing#signal"
-              className="rounded-lg border border-white/12 bg-charcoal/70 px-4 py-2 text-white/80 hover:text-white hover:border-white/22 transition-colors"
-            >
-              Pricing and tier access
-            </Link>
-            <Link
-              to="/help"
-              className="rounded-lg border border-white/12 bg-charcoal/70 px-4 py-2 text-white/80 hover:text-white hover:border-white/22 transition-colors"
-            >
-              Help center
-            </Link>
-            <a
-              href="https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Howto/Write_an_api_reference"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-lg border border-white/12 bg-charcoal/70 px-4 py-2 text-white/80 hover:text-white hover:border-white/22 transition-colors"
-            >
-              MDN API reference guideline
-            </a>
-          </div>
-        </article>
-      </section>
+          <article
+            id="api-docs-discovery"
+            className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
+          >
+            <h2 className="text-xl font-semibold text-white">Specifications and discovery</h2>
+            <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              {[
+                {
+                  icon: FileJson,
+                  title: 'OpenAPI document',
+                  text: '/api/v1/openapi.json publishes the machine-readable REST schema.',
+                },
+                {
+                  icon: Waypoints,
+                  title: 'MCP discovery',
+                  text: '/.well-known/mcp.json publishes MCP discovery metadata.',
+                },
+                {
+                  icon: Globe,
+                  title: 'WebMCP discovery',
+                  text: '/.well-known/webmcp.json publishes browser-native tool discovery metadata.',
+                },
+                {
+                  icon: Lock,
+                  title: 'OAuth flow',
+                  text: 'Authorization Code grant with one-hour avist_* access tokens.',
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="rounded-xl border border-white/10 bg-charcoal/70 p-4"
+                  >
+                    <Icon className="h-4 w-4 text-cyan-300" />
+                    <h3 className="mt-3 text-sm font-semibold text-white">{item.title}</h3>
+                    <p className="mt-2 text-sm text-white/65 leading-relaxed">{item.text}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </article>
+
+          <article className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
+            <h2 className="text-xl font-semibold text-white">See also</h2>
+            <div className="mt-4 flex flex-wrap gap-3 text-sm">
+              <Link
+                to="/pricing#signal"
+                className="rounded-lg border border-white/12 bg-charcoal/70 px-4 py-2 text-white/80 hover:text-white hover:border-white/22 transition-colors"
+              >
+                Pricing and tier access
+              </Link>
+              <Link
+                to="/help"
+                className="rounded-lg border border-white/12 bg-charcoal/70 px-4 py-2 text-white/80 hover:text-white hover:border-white/22 transition-colors"
+              >
+                Help center
+              </Link>
+              <a
+                href="https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Howto/Write_an_api_reference"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg border border-white/12 bg-charcoal/70 px-4 py-2 text-white/80 hover:text-white hover:border-white/22 transition-colors"
+              >
+                MDN API reference guideline
+              </a>
+            </div>
+          </article>
+        </section>
+      </main>
     </PublicPageFrame>
   );
 }

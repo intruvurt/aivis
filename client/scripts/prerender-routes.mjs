@@ -4137,6 +4137,15 @@ function buildUrlset(urlLines) {
   ].join('\n');
 }
 
+function buildSitemapIndex(sitemapLines) {
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...sitemapLines,
+    '</sitemapindex>',
+  ].join('\n');
+}
+
 function toSitemapEntry(r) {
   const { priority, changefreq } = sitemapMeta(r.path);
   return `  <url><loc>${SITEMAP_BASE}${r.path}</loc><lastmod>${today}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
@@ -4161,14 +4170,11 @@ const coreSitemapXml = buildUrlset([
 const blogSitemapXml = buildUrlset(_blogSitemapRoutes.map(toSitemapEntry));
 const keywordSitemapXml = buildUrlset(_keywordSitemapRoutes.map(toSitemapEntry));
 
-const sitemapIndexXml = [
-  '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  `  <url><loc>${SITEMAP_BASE}/sitemap-core.xml</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`,
-  `  <url><loc>${SITEMAP_BASE}/sitemap-blogs.xml</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`,
-  `  <url><loc>${SITEMAP_BASE}/sitemap-keywords.xml</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`,
-  '</urlset>',
-].join('\n');
+const sitemapIndexXml = buildSitemapIndex([
+  `  <sitemap><loc>${SITEMAP_BASE}/sitemap-core.xml</loc><lastmod>${today}</lastmod></sitemap>`,
+  `  <sitemap><loc>${SITEMAP_BASE}/sitemap-blogs.xml</loc><lastmod>${today}</lastmod></sitemap>`,
+  `  <sitemap><loc>${SITEMAP_BASE}/sitemap-keywords.xml</loc><lastmod>${today}</lastmod></sitemap>`,
+]);
 
 const _splitFiles = [
   ['sitemap-core.xml', coreSitemapXml],

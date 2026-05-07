@@ -272,7 +272,7 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
     : uncappedScore;
 
   const hardBlockers = schemaCapTriggered
-    ? ['Schema Coverage is 0 - composite score capped at 52 per white-paper specification.']
+    ? ['Schema & Structured Data is 0 - composite score capped at 52 per white-paper specification.']
     : [];
 
   const guideReferences = getCitationGuideReferences().map((guide) => ({
@@ -289,7 +289,7 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
     hard_blockers: hardBlockers,
     score_cap: schemaCapTriggered ? WHITEPAPER_SCHEMA_ZERO_CAP : null,
     score_cap_reason: schemaCapTriggered
-      ? 'Schema Coverage hard-blocker: composite capped at 52'
+      ? 'Schema & Structured Data hard-blocker: composite capped at 52'
       : null,
     citation_reason_codes: Array.from(citationReasonCodes),
     guidance_references: guideReferences,

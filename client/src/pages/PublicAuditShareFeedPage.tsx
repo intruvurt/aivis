@@ -52,7 +52,7 @@ export default function PublicAuditShareFeedPage() {
   usePageMeta({
     title: 'Public Audit Share Feed',
     description:
-      'Public RSS + knowledge/dataset feed of successful AiVIS share snapshots with benchmark context.',
+      'Public RSS + knowledge/dataset feed of successful non-timeout AiVIS share snapshots with benchmark context.',
     path: '/share/audits',
   });
 
@@ -91,14 +91,15 @@ export default function PublicAuditShareFeedPage() {
     <PublicPageFrame
       icon={Network}
       title="Public Audit Share Feed"
-      subtitle="Only successful, publicly shared audit snapshots with benchmark and case-study context."
+      subtitle="Only successful, live, publicly shared audit snapshots with benchmark and case-study context."
       maxWidthClass="max-w-5xl"
     >
       <div className="space-y-4">
         <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-4 sm:p-5">
           <p className="text-sm text-white/70 leading-7">
             Feed outputs are aligned for external ingestion in three formats: RSS, knowledge nodes,
-            and schema Dataset JSON. Every entry maps to an active public share link.
+            and schema Dataset JSON. Every entry maps to an active public share link from a
+            completed live audit, excluding deterministic timeout fallbacks.
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
@@ -205,7 +206,7 @@ export default function PublicAuditShareFeedPage() {
 
           {feed && feed.nodes.length === 0 && (
             <div className="rounded-xl border border-white/10 bg-charcoal-deep p-5 text-sm text-white/65">
-              No successful public share links are available yet.
+              No successful live public share links are available yet.
             </div>
           )}
         </div>

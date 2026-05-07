@@ -9,8 +9,8 @@
  * 2. Content Depth (weight: 18)
  * 3. Technical Trust (weight: 15)
  * 4. Meta Tags & Open Graph (weight: 15)
- * 5. AI Readability (weight: 12)
- * 6. Heading Structure (weight: 10)
+ * 5. Heading Structure (weight: 10)
+ * 6. AI Readability (weight: 12)
  * 7. Security & Trust (weight: 10)
  */
 

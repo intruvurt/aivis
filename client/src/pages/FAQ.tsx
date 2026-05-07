@@ -825,42 +825,44 @@ export default function FAQ() {
       backTo="/"
       maxWidthClass="max-w-5xl"
     >
-      <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-white/48">
-          Search the FAQ
-        </label>
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/34" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Pricing, data retention, scoring, API access..."
-            className="w-full rounded-2xl border border-white/10 bg-white/[0.04] py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/32 focus:outline-none focus:ring-2 focus:ring-orange-400/70"
-          />
-        </div>
-      </section>
+      <main id="faq-main-content" aria-label="FAQ content">
+        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+          <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-white/48">
+            Search the FAQ
+          </label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/34" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Pricing, data retention, scoring, API access..."
+              className="w-full rounded-2xl border border-white/10 bg-white/[0.04] py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/32 focus:outline-none focus:ring-2 focus:ring-orange-400/70"
+            />
+          </div>
+        </section>
 
-      <div className="mt-8 space-y-10">
-        {filteredCategories.map((category) => (
-          <section key={category.id}>
-            <h2 className="text-xl font-semibold tracking-tight text-white">{category.label}</h2>
-            <div className="mt-4 space-y-3">
-              {category.items.map((item) => {
-                const key = `${category.id}:${item.question}`;
-                return (
-                  <AccordionItem
-                    key={key}
-                    item={item}
-                    panelId={`faq-panel-${category.id}-${item.question.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                    isOpen={Boolean(openMap[key])}
-                    onToggle={() => setOpenMap((prev) => ({ ...prev, [key]: !prev[key] }))}
-                  />
-                );
-              })}
-            </div>
-          </section>
-        ))}
-      </div>
+        <div className="mt-8 space-y-10">
+          {filteredCategories.map((category) => (
+            <section key={category.id}>
+              <h2 className="text-xl font-semibold tracking-tight text-white">{category.label}</h2>
+              <div className="mt-4 space-y-3">
+                {category.items.map((item) => {
+                  const key = `${category.id}:${item.question}`;
+                  return (
+                    <AccordionItem
+                      key={key}
+                      item={item}
+                      panelId={`faq-panel-${category.id}-${item.question.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+                      isOpen={Boolean(openMap[key])}
+                      onToggle={() => setOpenMap((prev) => ({ ...prev, [key]: !prev[key] }))}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      </main>
     </PublicPageFrame>
   );
 }

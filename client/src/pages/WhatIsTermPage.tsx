@@ -65,9 +65,11 @@ export default function WhatIsTermPage({ slug }: Props) {
   if (!entry) {
     return (
       <PublicPageFrame icon={AlertCircle} title="Term Not Found" subtitle="" backTo="/glossary">
-        <Link to="/glossary" className="text-cyan-400 hover:underline mt-4 inline-block">
-          View full glossary →
-        </Link>
+        <main id="term-not-found-main-content" aria-label="Term not found content">
+          <Link to="/glossary" className="text-cyan-400 hover:underline mt-4 inline-block">
+            View full glossary →
+          </Link>
+        </main>
       </PublicPageFrame>
     );
   }
@@ -79,54 +81,56 @@ export default function WhatIsTermPage({ slug }: Props) {
       subtitle="AiVIS AI Visibility Glossary — Evidence-backed definitions"
       backTo="/glossary"
     >
-      {/* Definition block — AEO direct answer */}
-      <section className="mb-8 p-5 rounded-xl border border-cyan-500/30 bg-cyan-500/[0.04]">
-        <p className="text-xs text-slate-500 uppercase tracking-wider mb-2">Definition</p>
-        <p className="text-white text-base font-medium leading-relaxed">{entry.definition}</p>
-      </section>
+      <main id="what-is-term-main-content" aria-label="Glossary term content">
+        {/* Definition block — AEO direct answer */}
+        <section className="mb-8 p-5 rounded-xl border border-cyan-500/30 bg-cyan-500/[0.04]">
+          <p className="text-xs text-slate-500 uppercase tracking-wider mb-2">Definition</p>
+          <p className="text-white text-base font-medium leading-relaxed">{entry.definition}</p>
+        </section>
 
-      {/* Hub link */}
-      <p className="text-slate-400 text-sm mb-8">
-        This term is part of the{' '}
-        <Link to="/audit-methodology" className="text-cyan-400 hover:underline font-medium">
-          AiVIS AI visibility audit methodology
-        </Link>
-        . Understanding it helps you improve your citation readiness score.
-      </p>
+        {/* Hub link */}
+        <p className="text-slate-400 text-sm mb-8">
+          This term is part of the{' '}
+          <Link to="/audit-methodology" className="text-cyan-400 hover:underline font-medium">
+            AiVIS AI visibility audit methodology
+          </Link>
+          . Understanding it helps you improve your citation readiness score.
+        </p>
 
-      {/* Elaboration */}
-      <section className="mb-10">
-        <h2 className="text-xl font-bold text-white mb-4">
-          Why Does {entry.term} Matter for AI Citation?
-        </h2>
-        <p className="text-slate-300 leading-relaxed">{entry.elaboration}</p>
-      </section>
+        {/* Elaboration */}
+        <section className="mb-10">
+          <h2 className="text-xl font-bold text-white mb-4">
+            Why Does {entry.term} Matter for AI Citation?
+          </h2>
+          <p className="text-slate-300 leading-relaxed">{entry.elaboration}</p>
+        </section>
 
-      {/* Related concepts */}
-      <section className="mb-10">
-        <h2 className="text-xl font-bold text-white mb-4">Related Concepts</h2>
-        <div className="flex flex-wrap gap-3">
-          {entry.relatedPaths.map((rel) => (
-            <Link
-              key={rel.path}
-              to={rel.path}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:border-white/25 text-sm transition-colors"
-            >
-              {rel.label} <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          ))}
+        {/* Related concepts */}
+        <section className="mb-10">
+          <h2 className="text-xl font-bold text-white mb-4">Related Concepts</h2>
+          <div className="flex flex-wrap gap-3">
+            {entry.relatedPaths.map((rel) => (
+              <Link
+                key={rel.path}
+                to={rel.path}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:border-white/25 text-sm transition-colors"
+              >
+                {rel.label} <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Glossary CTA */}
+        <div className="mt-8 text-center">
+          <Link
+            to="/glossary"
+            className="text-slate-500 hover:text-slate-300 text-sm transition-colors"
+          >
+            ← Browse the full AiVIS AI Visibility Glossary
+          </Link>
         </div>
-      </section>
-
-      {/* Glossary CTA */}
-      <div className="mt-8 text-center">
-        <Link
-          to="/glossary"
-          className="text-slate-500 hover:text-slate-300 text-sm transition-colors"
-        >
-          ← Browse the full AiVIS AI Visibility Glossary
-        </Link>
-      </div>
+      </main>
     </PublicPageFrame>
   );
 }

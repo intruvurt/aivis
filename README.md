@@ -266,6 +266,8 @@ content/       Long-form content and blog source
 docs/          Architecture and integration documentation
 ```
 
+Documentation index: `docs/README.md` (central docs map and remediation playbook navigation).
+
 ---
 
 ## Embedded Structured Data

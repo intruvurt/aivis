@@ -213,14 +213,24 @@ async function runSingleMigration(
 
 async function checkDatabaseInitialized(client: PoolClient): Promise<boolean> {
   try {
+    const requiredTables = [
+      "users",
+      "audits",
+      "analysis_cache",
+      "credit_ledger",
+      "scan_pack_credits",
+      "scans",
+      "entities",
+      "claims",
+      "cluster_members",
+    ];
     const result = await client.query(`
-      SELECT EXISTS (
-        SELECT 1 FROM information_schema.tables 
+      SELECT COUNT(*)::int AS present_count
+      FROM information_schema.tables 
         WHERE table_schema = 'public'
-          AND table_name = 'users'
-      ) as exists
-    `);
-    return result.rows[0]?.exists === true;
+          AND table_name = ANY($1::text[])
+    `, [requiredTables]);
+    return Number(result.rows[0]?.present_count || 0) === requiredTables.length;
   } catch {
     return false;
   }

@@ -12770,30 +12770,38 @@ let determinismGateCache: {
   report: Awaited<ReturnType<typeof runProductionHardChecks>>;
 } | null = null;
 
+const getDeterminismGateReport = async (): Promise<
+  Awaited<ReturnType<typeof runProductionHardChecks>>
+> => {
+  const now = Date.now();
+  const cached = determinismGateCache;
+  const ttlMs = Math.max(
+    5_000,
+    Number(process.env.DETERMINISM_GATE_CACHE_MS || 30_000),
+  );
+
+  const report =
+    cached && cached.expiresAt > now
+      ? cached.report
+      : await runProductionHardChecks();
+
+  if (!cached || cached.expiresAt <= now) {
+    determinismGateCache = {
+      report,
+      expiresAt: now + ttlMs,
+    };
+  }
+
+  return report;
+};
+
 const enforceDeterminismGate = async (
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
   try {
-    const now = Date.now();
-    const cached = determinismGateCache;
-    const ttlMs = Math.max(
-      5_000,
-      Number(process.env.DETERMINISM_GATE_CACHE_MS || 30_000),
-    );
-
-    const report =
-      cached && cached.expiresAt > now
-        ? cached.report
-        : await runProductionHardChecks();
-
-    if (!cached || cached.expiresAt <= now) {
-      determinismGateCache = {
-        report,
-        expiresAt: now + ttlMs,
-      };
-    }
+    const report = await getDeterminismGateReport();
 
     if (!report.ok) {
       return res.status(503).json({
@@ -12812,6 +12820,27 @@ const enforceDeterminismGate = async (
     });
   }
 };
+
+app.get(
+  "/api/determinism/verify",
+  ipRateLimit({ maxRequests: 20, windowMs: 60_000 }),
+  async (_req, res) => {
+    try {
+      const report = await getDeterminismGateReport();
+      return res.status(report.ok ? 200 : 503).json({
+        ok: report.ok,
+        checks: report.checks,
+        timestamp: new Date().toISOString(),
+      });
+    } catch (err: any) {
+      return res.status(503).json({
+        ok: false,
+        error: "determinism_verify_unavailable",
+        details: err?.message || "Failed to verify deterministic contract",
+      });
+    }
+  },
+);
 
 app.post(
   "/api/analyze",
@@ -19538,9 +19567,6 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     // Don't exit - server will start in degraded mode
   }
 
-  // ── NOW bind HTTP server after database is ready ────────────────────────────
-  startHttpServer();
-
   const startupGateRaw = String(
     process.env.DETERMINISM_STARTUP_GATE || "",
   ).trim().toLowerCase();
@@ -19556,10 +19582,11 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     const strictDeterminismEnabled = ["1", "true", "yes", "on"].includes(
       strictDeterminismRaw,
     );
+    const determinismHardFailEnabled = strictDeterminismEnabled || startupGateHardFail;
     try {
       const startupDeterminism = await runProductionHardChecks();
       if (!startupDeterminism.ok) {
-        if (strictDeterminismEnabled) {
+        if (determinismHardFailEnabled) {
           console.error(
             "[Startup] FATAL: Determinism gate failed. Refusing to start server.",
           );
@@ -19580,7 +19607,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         console.log("[Startup] Determinism gate passed");
       }
     } catch (err: any) {
-      if (strictDeterminismEnabled) {
+      if (determinismHardFailEnabled) {
         console.error(
           "[Startup] FATAL: Determinism gate unavailable. Refusing to start server.",
           err?.message || err,
@@ -19597,6 +19624,9 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       "[Startup] Determinism startup gate disabled (set DETERMINISM_STARTUP_GATE=true to enable)",
     );
   }
+
+  // Bind HTTP server only after startup gates have had a chance to hard-fail.
+  startHttpServer();
 
   // Optional schema readiness gate
   const schemaGateEnabled = ["1", "true", "yes", "on"].includes(

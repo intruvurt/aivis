@@ -4607,6 +4607,14 @@ let healthCache: HealthCacheEntry | null = null;
 const HEALTH_CACHE_TTL_MS = 5000; // Cache for 5 seconds
 
 async function computeHealthStatus() {
+  const exposeInternalHealth =
+    NODE_ENV !== "production" ||
+    ["1", "true", "yes", "on"].includes(
+      String(process.env.EXPOSE_INTERNAL_HEALTH || "")
+        .trim()
+        .toLowerCase(),
+    );
+
   let dbOk = false;
   let dbError: string | null = null;
 
@@ -4652,15 +4660,17 @@ async function computeHealthStatus() {
     deploy: DEPLOY_VERSION,
     uptime: process.uptime(),
     db: dbOk ? "connected" : "unreachable",
-    db_error: dbOk ? null : dbError,
+    db_error: exposeInternalHealth ? (dbOk ? null : dbError) : undefined,
     python_deep_analysis: pythonOk ? "connected" : "unavailable",
-    api_keys: {
-      openrouter: !!(
-        process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY
-      ),
-      deepseek: !!process.env.DEEPSEEK_API_KEY,
-      urlscan: !!process.env.URLSCAN_API_KEY,
-    },
+    api_keys: exposeInternalHealth
+      ? {
+          openrouter: !!(
+            process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY
+          ),
+          deepseek: !!process.env.DEEPSEEK_API_KEY,
+          urlscan: !!process.env.URLSCAN_API_KEY,
+        }
+      : undefined,
     memory: {
       used: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
       total: Math.round(process.memoryUsage().heapTotal / 1024 / 1024),
@@ -12825,6 +12835,18 @@ app.get(
   "/api/determinism/verify",
   ipRateLimit({ maxRequests: 20, windowMs: 60_000 }),
   async (_req, res) => {
+    const publicDeterminismVerifyEnabled = ["1", "true", "yes", "on"].includes(
+      String(process.env.PUBLIC_DETERMINISM_VERIFY || "")
+        .trim()
+        .toLowerCase(),
+    );
+    if (NODE_ENV === "production" && !publicDeterminismVerifyEnabled) {
+      return res.status(404).json({
+        ok: false,
+        error: "not_found",
+      });
+    }
+
     try {
       const report = await getDeterminismGateReport();
       return res.status(report.ok ? 200 : 503).json({

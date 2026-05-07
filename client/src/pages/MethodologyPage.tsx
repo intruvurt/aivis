@@ -33,7 +33,7 @@ const BRAG_PROTOCOL_LABEL = `${BRAG_TRAIL_LABEL} protocol`;
 const dimensions = [
   {
     name: 'Content Depth & Quality',
-    weight: '25 %',
+    weight: '18 %',
     icon: Layers,
     signals:
       'Word count, topical coverage breadth, factual claim density, evidence presence, explanatory depth, and originality of claims. AI models compress pages into latent representations — a page with shallow content produces a weak, easily overridden representation.',
@@ -42,7 +42,7 @@ const dimensions = [
   },
   {
     name: 'Schema & Structured Data',
-    weight: '22 %',
+    weight: '20 %',
     icon: FileCode2,
     signals:
       'JSON-LD presence, type appropriateness (Organization, Article, FAQ, Product, HowTo), relationship completeness, entity references, and schema validity. AiVIS.biz evaluates over 18 schema.org types.',
@@ -51,7 +51,7 @@ const dimensions = [
   },
   {
     name: 'AI Readability & Citability',
-    weight: '20 %',
+    weight: '12 %',
     icon: Search,
     signals:
       'Direct answer density, Q&A structure, extractable factual claims, concise phrasing, answer completeness, and resistance to hallucination triggers.',
@@ -60,7 +60,7 @@ const dimensions = [
   },
   {
     name: 'Technical SEO',
-    weight: '8 %',
+    weight: '15 %',
     icon: ShieldCheck,
     signals:
       'Robots.txt crawler access (GPTBot, ClaudeBot, PerplexityBot, Googlebot, Applebot-Extended), sitemap presence, canonical correctness, HTTPS enforcement, and crawl governance files including llms.txt.',
@@ -84,6 +84,15 @@ const dimensions = [
       'Single H1 presence, title-H1 alignment, heading hierarchy logic, section density, specificity of sub-headings, and question-oriented structure.',
     whyItMatters:
       'Headings are the primary structural signal for AI extraction. A page with a logical H1 → H2 → H3 hierarchy is parsed into a coherent outline; a flat or duplicated heading structure produces fragmented, unreliable extraction.',
+  },
+  {
+    name: 'Security & Trust',
+    weight: '10 %',
+    icon: CheckCircle2,
+    signals:
+      'HTTPS enforcement, mixed-content safety, certificate validity, and baseline trust signals that reduce citation risk during retrieval and rendering.',
+    whyItMatters:
+      'Answer systems avoid citing sources that look unstable or unsafe. Trust and transport integrity are direct inputs into whether your page is considered reliable enough to quote.',
   },
 ] as const;
 
@@ -291,7 +300,7 @@ const METHODOLOGY_COPY = {
     introP1:
       'AI answer engines do not rank pages - they extract fragments, compress them into internal representations, and reconstruct answers. A page that ranks #1 in Google may score below 30 in AiVIS.biz if the extraction pipeline fails silently.',
     introP2:
-      'Every AiVIS.biz finding traces back to a crawl-observable signal: an HTML element, JSON-LD block, meta tag, or server header. The audit score is a weighted composite across six dimensions, each targeting a distinct failure point in the AI extraction pipeline.',
+      'Every AiVIS.biz finding traces back to a crawl-observable signal: an HTML element, JSON-LD block, meta tag, or server header. The audit score is a weighted composite across seven dimensions, each targeting a distinct failure point in the AI extraction pipeline.',
     faqHeading: 'Methodology FAQ',
   },
   es: {
@@ -309,7 +318,7 @@ const METHODOLOGY_COPY = {
     introP1:
       'Los motores de respuesta de IA no posicionan paginas: extraen fragmentos, los comprimen en representaciones internas y reconstruyen respuestas. Una pagina que rankea #1 en Google puede puntuar por debajo de 30 en AiVIS.biz si el pipeline de extraccion falla en silencio.',
     introP2:
-      'Cada hallazgo de AiVIS.biz se rastrea a una senal observable en el rastreo: elemento HTML, bloque JSON-LD, meta tag o header del servidor. La puntuacion de auditoria es un compuesto ponderado de seis dimensiones, cada una enfocada en un punto de fallo distinto del pipeline de extraccion.',
+      'Cada hallazgo de AiVIS.biz se rastrea a una senal observable en el rastreo: elemento HTML, bloque JSON-LD, meta tag o header del servidor. La puntuacion de auditoria es un compuesto ponderado de siete dimensiones, cada una enfocada en un punto de fallo distinto del pipeline de extraccion.',
     faqHeading: 'FAQ de metodologia',
   },
   de: {
@@ -327,7 +336,7 @@ const METHODOLOGY_COPY = {
     introP1:
       'KI-Antwortsysteme ranken Seiten nicht - sie extrahieren Fragmente, komprimieren sie in interne Repräsentationen und rekonstruieren Antworten. Eine Seite mit Platz 1 bei Google kann in AiVIS.biz unter 30 liegen, wenn die Extraktionspipeline still scheitert.',
     introP2:
-      'Jeder AiVIS.biz-Befund laesst sich auf ein crawlbares Signal zurueckfuehren: HTML-Element, JSON-LD-Block, Meta-Tag oder Server-Header. Der Audit-Score ist ein gewichteter Composite ueber sechs Dimensionen, die jeweils einen eigenen Fehlerpunkt in der KI-Extraktion adressieren.',
+      'Jeder AiVIS.biz-Befund laesst sich auf ein crawlbares Signal zurueckfuehren: HTML-Element, JSON-LD-Block, Meta-Tag oder Server-Header. Der Audit-Score ist ein gewichteter Composite ueber sieben Dimensionen, die jeweils einen eigenen Fehlerpunkt in der KI-Extraktion adressieren.',
     faqHeading: 'Methodik-FAQ',
   },
   uk: {
@@ -606,17 +615,17 @@ export default function MethodologyPage() {
 
   usePageMeta({
     title: copy.pageTitle,
-    description: `How AiVIS.biz audits AI answer readiness: six weighted dimensions, the CITE LEDGER evidence pipeline, and the ${BRAG_PROTOCOL_LABEL} that ground every finding in crawl-observable data.`,
+    description: `How AiVIS.biz audits AI answer readiness: seven weighted dimensions, the CITE LEDGER evidence pipeline, and the ${BRAG_PROTOCOL_LABEL} that ground every finding in crawl-observable data.`,
     path: '/methodology',
     ogTitle: 'AiVIS.biz Methodology — CITE LEDGER & BRAG Evidence Protocol',
-    ogDescription: `Complete scoring framework: CITE LEDGER pipeline, ${BRAG_PROTOCOL_LABEL}, six dimension weights, triple-check consensus, and methodology FAQ.`,
+    ogDescription: `Complete scoring framework: CITE LEDGER pipeline, ${BRAG_PROTOCOL_LABEL}, seven dimension weights, triple-check consensus, and methodology FAQ.`,
     ogType: 'article',
     structuredData: [
       buildWebPageSchema({
         path: '/methodology',
         name: 'AiVIS.biz Methodology — CITE LEDGER & BRAG Evidence Protocol',
         description:
-          'CITE LEDGER evidence pipeline, BRAG protocol, six weighted dimensions, execution pipeline, triple-check consensus, score bands, and methodology FAQ.',
+          'CITE LEDGER evidence pipeline, BRAG protocol, seven weighted dimensions, execution pipeline, triple-check consensus, score bands, and methodology FAQ.',
       }),
       buildTechArticleSchema({
         title: 'AiVIS.biz Methodology — CITE LEDGER & BRAG Evidence Protocol',
@@ -809,15 +818,17 @@ export default function MethodologyPage() {
               Weighted model
             </p>
             <p className="mt-3 text-sm leading-7 text-white/66">
-              Score = Content Depth × 0.20 + Schema Coverage × 0.20 + AI Readability × 0.20 +
-              Technical SEO × 0.15 + Metadata Quality × 0.13 + Heading Structure × 0.12
+              Score = Schema & Structured Data × 0.20 + Content Depth & Quality × 0.18 + Technical
+              SEO × 0.15 + Meta Tags & Open Graph × 0.15 + AI Readability & Citability × 0.12 +
+              Heading Structure & H1 × 0.10 + Security & Trust × 0.10
             </p>
             <p className="mt-4 text-sm leading-7 text-white/54">
               Each dimension is scored independently from 0 to 100 before weighting is applied.
               Weights are calibrated from aggregate patterns across {calibrationAuditCountText} and
-              reflect each dimension's measured impact on AI extraction fidelity. Content, schema,
-              and readability carry the heaviest weights because they determine whether AI models
-              can extract, attribute, and accurately cite content.
+              reflect each dimension's measured impact on AI extraction fidelity. Schema and content
+              carry the highest influence, with technical and metadata quality reinforcing machine
+              trust, and readability, headings, and security controlling extraction stability at
+              answer time.
             </p>
           </div>
         </section>
@@ -863,7 +874,7 @@ export default function MethodologyPage() {
           <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.weights}</h2>
           <p className="mt-3 text-base leading-7 text-white/60">
             Each dimension targets a specific failure point in the AI extraction pipeline. Strong
-            performance across all six means AI models have everything they need to extract,
+            performance across all seven means AI models have everything they need to extract,
             attribute, and reproduce your content accurately.
           </p>
           <div className="mt-6 grid gap-4">

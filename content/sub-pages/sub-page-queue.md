@@ -1,23 +1,19 @@
 # Sub-Page Queue — AI Visibility Decision Questions
 
-Parent pillar: `content/pillar/why-is-my-brand-missing-from-ai-answers.md`
+Parent pillar: `content/pillar/rise-of-semantic-telemetry-and-death-of-traditional-visibility.md`
 Template: `content/templates/response-template.md`
 QA script: `scripts/prepublish-qa.ts`
 
 ---
 
-| #   | Slug                             | Primary Question                                                 | Status | External Citations | QA Gate | Target Publish |
-| --- | -------------------------------- | ---------------------------------------------------------------- | ------ | ------------------ | ------- | -------------- |
-| 1   | `competitor-cited-not-me`        | Why does my competitor appear in AI answers but I don't?         | draft  | 0/2 required       | BLOCKED | —              |
-| 2   | `schema-fix-citation-impact`     | Does fixing schema markup actually change AI citations?          | draft  | 0/2 required       | BLOCKED | —              |
-| 3   | `how-long-citation-lag`          | How long does it take for AI systems to pick up a change I made? | draft  | 0/2 required       | BLOCKED | —              |
-| 4   | `ai-visibility-vs-seo`           | What's the difference between AI visibility and SEO?             | draft  | 0/3 required       | BLOCKED | —              |
-| 5   | `is-aivis-score-accurate`        | Is my AI visibility score actually accurate?                     | draft  | 0/2 required       | BLOCKED | —              |
-| 6   | `which-ai-systems-matter`        | Which AI systems matter most for my industry?                    | draft  | 0/2 required       | BLOCKED | —              |
-| 7   | `entity-clarity-score-explained` | What does "entity clarity score" mean and why should I care?     | draft  | 0/2 required       | BLOCKED | —              |
-| 8   | `no-backlinks-ai-citation`       | Can a brand with no backlinks still appear in AI answers?        | draft  | 0/2 required       | BLOCKED | —              |
-| 9   | `rebrand-ai-visibility-impact`   | What happens to my AI visibility if I rebrand or change my URL?  | draft  | 0/2 required       | BLOCKED | —              |
-| 10  | `wrong-ai-answer-detection`      | How do I know if an AI answer about my brand is wrong?           | draft  | 0/2 required       | BLOCKED | —              |
+| #   | Slug                                                    | Primary Question                                                     | Status   | External Citations | QA Gate  | Target Publish |
+| --- | ------------------------------------------------------- | -------------------------------------------------------------------- | -------- | ------------------ | -------- | -------------- |
+| 1   | `citation-displacement-by-intent-cluster`               | How do I identify and fix citation displacement by intent cluster?   | approved | 2/2 verified       | APPROVED | READY          |
+| 2   | `schema-correct-pages-uncited-ai-answers`               | Why are schema-correct pages still uncited in AI answers?            | approved | 2/2 verified       | APPROVED | READY          |
+| 3   | `agency-ai-visibility-reporting-to-clients`             | How should agencies report AI visibility outcomes to clients?        | approved | 2/2 verified       | APPROVED | READY          |
+| 4   | `entity-drift-vs-citation-decay`                        | How do I distinguish entity drift from citation decay?               | approved | 2/2 verified       | APPROVED | READY          |
+| 5   | `ai-visibility-telemetry-frequency-volatile-categories` | How often should telemetry run for volatile categories?              | approved | 2/2 verified       | APPROVED | READY          |
+| 6   | `remediation-actions-for-citation-inclusion`            | Which remediation actions most reliably increase citation inclusion? | approved | 2/2 verified       | APPROVED | READY          |
 
 ---
 
@@ -56,15 +52,11 @@ A page is blocked from publish if ANY of these gates fail:
 
 Assign one writer/owner per sub-page. Owner is responsible for citation sourcing before QA run.
 
-| Sub-page                       | Owner | Assigned Date | Citation Sources Identified |
-| ------------------------------ | ----- | ------------- | --------------------------- |
-| competitor-cited-not-me        | —     | —             | —                           |
-| schema-fix-citation-impact     | —     | —             | —                           |
-| how-long-citation-lag          | —     | —             | —                           |
-| ai-visibility-vs-seo           | —     | —             | —                           |
-| is-aivis-score-accurate        | —     | —             | —                           |
-| which-ai-systems-matter        | —     | —             | —                           |
-| entity-clarity-score-explained | —     | —             | —                           |
-| no-backlinks-ai-citation       | —     | —             | —                           |
-| rebrand-ai-visibility-impact   | —     | —             | —                           |
-| wrong-ai-answer-detection      | —     | —             | —                           |
+| Sub-page                                              | Owner        | Assigned Date | Citation Sources Identified |
+| ----------------------------------------------------- | ------------ | ------------- | --------------------------- |
+| citation-displacement-by-intent-cluster               | content-team | completed     | 2 verified external sources |
+| schema-correct-pages-uncited-ai-answers               | content-team | completed     | 2 verified external sources |
+| agency-ai-visibility-reporting-to-clients             | content-team | completed     | 2 verified external sources |
+| entity-drift-vs-citation-decay                        | content-team | completed     | 2 verified external sources |
+| ai-visibility-telemetry-frequency-volatile-categories | content-team | completed     | 2 verified external sources |
+| remediation-actions-for-citation-inclusion            | content-team | completed     | 2 verified external sources |

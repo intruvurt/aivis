@@ -52,8 +52,8 @@ const STATIC_BLOG_ENTRIES: BlogEntry[] = [
   {
     slug: 'google-search-operators-citation-discovery-instruments',
     path: '/blogs/google-search-operators-citation-discovery-instruments',
-    title: 'Google Search Operators Are Citation Discovery Instruments — Here Is How AiVIS Uses Them',
-    description: 'How site:, -site:, intitle:, inurl:, and OR operators function as source isolation filters, citation discovery operators, and competitor suppression controls inside AiVIS brand telemetry.',
+    title: 'Google Search Operators Are Citation Discovery Instruments — Here Is How AiVIS.biz Uses Them',
+    description: 'How site:, -site:, intitle:, inurl:, and OR operators function as source isolation filters, citation discovery operators, and competitor suppression controls inside AiVIS.biz brand telemetry.',
     excerpt: 'Most teams treat search operators as a Google power-user trick. In AiVIS, they are the core telemetry primitives — the exact mechanisms that decide which sources get scanned for citation evidence.',
     publishedAt: '2026-05-07',
     readMinutes: 8,

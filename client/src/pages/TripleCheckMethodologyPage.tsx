@@ -309,6 +309,18 @@ export default function TripleCheckMethodologyPage() {
       backTo="/methodology"
       maxWidthClass="max-w-5xl"
     >
+      {/* Why Triple-Check Matters */}
+      <div className="mb-10 p-6 rounded-xl border border-white/10 bg-white/[0.03]">
+        <p className="text-sm text-white/75 leading-relaxed">
+          <span className="font-semibold text-cyan-400">Why Triple-Check Matters:</span> A single AI
+          model's audit can reflect that model's specific blindspots or training biases. Three
+          independent models—with different architectures, training data, and reasoning
+          patterns—provide consensus-based validation. This protocol ensures that every
+          recommendation is grounded in evidence captured from your actual page, not shaped by a
+          single model's interpretation.
+        </p>
+      </div>
+
       {/* ── Protocol summary ──────────────────────────────────────── */}
       <section className="space-y-6">
         <div

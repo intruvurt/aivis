@@ -84,6 +84,17 @@ export default function TierPage({ slug }: Props) {
       backTo="/pricing"
     >
       <main id="tier-main-content" aria-label="Tier details content">
+        {/* Infrastructure Context */}
+        <section className="mb-8 p-5 rounded-xl border border-white/10 bg-white/[0.03]">
+          <p className="text-sm text-slate-400 leading-relaxed">
+            Semantic telemetry isn't marketing. It's{' '}
+            <strong className="text-white">infrastructure</strong> for measuring and controlling how
+            AI systems interpret your brand. Each tier represents a scaling level of citation
+            evidence collection, analysis depth, and remediation automation. The brands that win
+            treat AI visibility as non-negotiable operational capability, not a tooling expense.
+          </p>
+        </section>
+
         {/* Direct answer */}
         <section className={`mb-8 p-5 rounded-xl border ${clr.border} ${clr.bg}`}>
           <p className="text-sm text-slate-400 mb-2">

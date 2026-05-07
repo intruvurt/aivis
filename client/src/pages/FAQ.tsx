@@ -25,21 +25,21 @@ const categories: FAQCategory[] = [
   // ── 0. Citation Intelligence Fundamentals ─────────────────────────────
   {
     id: 'citation-fundamentals',
-    label: 'What AiVIS Is — Citation Intelligence Fundamentals',
+    label: 'What AiVIS.biz Is — Citation Intelligence Fundamentals',
     items: [
       {
-        question: 'Is AiVIS an SEO tool?',
+        question: 'Is AiVIS.biz an SEO tool?',
         answer: [
-          'No. AiVIS is a citation intelligence system. It measures whether AI systems — ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews — actually cite your content when generating answers.',
-          'SEO tools measure search engine rankings, keyword positions, backlinks, and click traffic. AiVIS measures citation presence: whether your entity appears in AI-generated answers, which AI systems cite you, which queries trigger your citation, and which competitors displace you.',
-          'These are fundamentally different engineering problems. A site can rank #1 in Google and be completely absent from AI answers. AiVIS measures the second problem — the one SEO tools cannot see.',
+          'No. AiVIS.biz is a citation intelligence system. It measures whether AI systems — ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews — actually cite your content when generating answers.',
+          'SEO tools measure search engine rankings, keyword positions, backlinks, and click traffic. AiVIS.biz measures citation presence: whether your entity appears in AI-generated answers, which AI systems cite you, which queries trigger your citation, and which competitors displace you.',
+          'These are fundamentally different engineering problems. A site can rank #1 in Google and be completely absent from AI answers. AiVIS.biz measures the second problem — the one SEO tools cannot see.',
         ],
       },
       {
         question: 'Why is there no analytics dashboard showing traffic or engagement?',
         answer: [
-          'Because traffic and engagement are not what this system measures. AiVIS tracks citation presence, citation absence, the causes of absence, and the corrective actions that increase citation probability.',
-          "An analytics dashboard showing impressions, clicks, or bounce rates tells you how people interact with your site after they find it. AiVIS tells you whether AI systems find you at all — and why they don't when they don't.",
+          'Because traffic and engagement are not what this system measures. AiVIS.biz tracks citation presence, citation absence, the causes of absence, and the corrective actions that increase citation probability.',
+          "An analytics dashboard showing impressions, clicks, or bounce rates tells you how people interact with your site after they find it. AiVIS.biz tells you whether AI systems find you at all — and why they don't when they don't.",
           'The output is not a chart of engagement metrics. It is a citation state map: where you are cited, where you are absent, what is causing the absence, and what structured actions would change it.',
         ],
       },
@@ -56,7 +56,7 @@ const categories: FAQCategory[] = [
         answer: [
           'A citation gap is the state where a competitor appears in AI-generated answers for queries relevant to your category, but your entity does not. You are being displaced in the AI answer layer by another entity that has stronger citation signals.',
           "Citation gaps differ from keyword ranking gaps. A ranking gap means a competitor ranks above you for a search query. A citation gap means an AI system actively selected a competitor's content to answer a question in your domain — and your content was not considered, not extractable, or not trusted.",
-          'The citation gap output in AiVIS shows: which queries trigger your absence, which entities fill the gap, what structural differences explain the gap, and what actions would close it. Gaps are not discovered by checking rankings — they are discovered by probing AI answer systems directly.',
+          'The citation gap output in AiVIS Cite Ledger shows: which queries trigger your absence, which entities fill the gap, what structural differences explain the gap, and what actions would close it. Gaps are not discovered by checking rankings — they are discovered by probing AI answer systems directly.',
         ],
       },
       {
@@ -68,18 +68,18 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'Does AiVIS guarantee that I will be cited by AI systems?',
+        question: 'Does AiVIS.biz guarantee that I will be cited by AI systems?',
         answer: [
-          'No. AiVIS increases citation probability — it does not guarantee citation outcomes.',
-          'AI systems make independent retrieval decisions based on query context, competing content quality, model version, and factors that cannot be fully predetermined. What AiVIS does is identify and resolve the specific obstacles that currently prevent citation: access blocks, entity disambiguation failures, schema gaps, content extractability failures, and authority signal deficits.',
+          'No. AiVIS.biz increases citation probability — it does not guarantee citation outcomes.',
+          'AI systems make independent retrieval decisions based on query context, competing content quality, model version, and factors that cannot be fully predetermined. What AiVIS.biz does is identify and resolve the specific obstacles that currently prevent citation: access blocks, entity disambiguation failures, schema gaps, content extractability failures, and authority signal deficits.',
           'Once those obstacles are resolved, your content competes on equal footing with cited sources. The system cannot control AI model behavior — it can only ensure your content is in the best possible position to be selected.',
         ],
       },
       {
-        question: "What makes AiVIS different from SEO tools that claim to cover 'AI search'?",
+        question: "What makes AiVIS.biz different from SEO tools that claim to cover 'AI search'?",
         answer: [
           "The fundamental difference is what the system actually tests. Most tools that mention 'AI search' still measure traditional signals: keyword rankings, backlink counts, Core Web Vitals. They infer AI visibility from SEO proxy metrics.",
-          'AiVIS tests AI answer systems directly. It submits queries to actual AI systems and records what they cite. It checks whether AI crawlers can access your content. It verifies whether your entity signals are sufficient for attribution. It builds an action graph from diagnosed absence — not from inferred SEO weakness.',
+          'AiVIS.biz tests AI answer systems directly. It submits queries to actual AI systems and records what they cite. It checks whether AI crawlers can access your content. It verifies whether your entity signals are sufficient for attribution. It builds an action graph from diagnosed absence — not from inferred SEO weakness.',
           'The second difference is the citation ledger: a persistent, verifiable record of when AI systems cited your content, which queries triggered the citations, and how citation patterns change over time. No SEO tool has this because no SEO tool is testing AI answer systems at the response layer.',
         ],
       },
@@ -106,6 +106,14 @@ const categories: FAQCategory[] = [
           'An action graph is the structured output of the gap analysis stage. It is a plan: what is missing from your citation profile, why it is missing (the causal chain), what specific actions would address the cause, and what citation improvement is expected from each action.',
           'Unlike a recommendation list, an action graph is tied to evidence. Each node in the graph traces back to a specific citation absence in the ledger, a diagnosed cause (schema gap, access block, entity disambiguation failure, content extractability failure), a concrete action (add Organization JSON-LD, allow GPTBot in robots.txt, restructure FAQ content), and an expected outcome (citation probability increase for specific query types).',
           'Action graphs are produced after every scan and can be re-evaluated after fixes are applied. When fixes are verified, the corresponding absences resolve in the ledger and the action graph updates accordingly.',
+        ],
+      },
+      {
+        question: 'Where can I review referral rules, legal terms, and consent controls?',
+        answer: [
+          'Review referral mechanics in the referral workspace and associated policy pages: /app/referrals for current reward mechanics, /terms for legal terms of use, and /privacy for data handling and consent controls.',
+          'Referral rewards are governed by live in-app constants and account state, not static copy. The active reward values, audit thresholds, and paid multipliers displayed in the product are the authoritative values at the time of share and redemption.',
+          'Consent controls are managed through cookie preferences and policy disclosures. If you need support evidence for compliance review, use /help and request a support ticket with your account and workspace context.',
         ],
       },
       {
@@ -139,6 +147,16 @@ const categories: FAQCategory[] = [
           'The boundary between search engines, answer engines, and generative AI tools collapsed. By 2026, a single user query can be processed simultaneously by Google AI Overviews, ChatGPT browsing, Perplexity, Gemini, Claude, and platform-native AI summaries inside LinkedIn, Reddit, or Apple Intelligence. Each of those systems independently decides whether your website is a citable source — without coordinating with each other and without following any shared ranking standard.',
           'What this means practically: your site can rank #1 in Google and still be absent from every AI-generated answer about your own category. Conversely, a three-page startup with correct structured data and no backlinks can appear in ChatGPT product recommendations before an established competitor with ten years of domain authority.',
           "The core shift is architectural. Search engines ranked documents. Answer engines extract facts. The question is no longer 'how do I rank for this keyword?' — it is 'can an AI model extract a trusted, attributable answer fragment from my page?' Those are entirely different engineering problems.",
+        ],
+      },
+      {
+        question:
+          'I rank #1 in Google for my main keyword but AI systems cite my competitors instead. How is that possible?',
+        answer: [
+          "It's not just possible — it's becoming routine. Google ranking success and AI citation success are now decoupled engineering problems that require different solutions.",
+          "When you rank #1 in Google, you won the document relevance game: your page matched the query intent better than alternatives in Google's link-based ranking model. But AI systems ask different questions: Can they crawl your page at all? Can they extract a clean, attributed statement from it? Do they trust it more than the alternatives? Does it have structured data signaling its factual claims? Is it more extractable than a competitor's page?",
+          "You might rank #1 because of backlinks and Core Web Vitals, but an AI system might pass you over because: your content is stuck behind JavaScript that the crawler cannot render; your schema is missing or incorrect; your entity is ambiguous (no Organization markup or sameAs links); your claims are too vague or marketing-heavy to extract confidently; or a competitor's page is simply more machine-readable. None of those factors directly affect your Google ranking, but all of them affect your AI citation probability.",
+          'The gap explains why many established sites are invisible to AI — they optimized for 2019 search engine ranking signals, not for 2026 AI extraction and interpretation. Semantic telemetry is the infrastructure for measuring and closing this gap before it compounds invisibly.',
         ],
       },
       {
@@ -784,14 +802,14 @@ export default function FAQ() {
   usePageMeta({
     title: 'AiVIS.biz FAQ | Citation intelligence, plans, scoring, and platform answers',
     description:
-      'What AiVIS is, how citation gaps work, the citation ledger, action graphs, pricing, methodology, privacy, and scoring.',
+      'What AiVIS.biz is, how citation gaps work, the AiVIS Cite Ledger, action graphs, pricing, methodology, privacy, and scoring.',
     path: '/faq',
     structuredData: [
       buildWebPageSchema({
         path: '/faq',
         name: 'AiVIS.biz FAQ',
         description:
-          'What AiVIS is, how citation gaps work, the citation ledger, action graphs, pricing, methodology, privacy, and scoring.',
+          'What AiVIS.biz is, how citation gaps work, the AiVIS Cite Ledger, action graphs, pricing, methodology, privacy, and scoring.',
       }),
       buildFaqSchema(
         allItems.map((item) => ({ question: item.question, answer: item.answer.join(' ') }))

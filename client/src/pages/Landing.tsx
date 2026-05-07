@@ -1009,10 +1009,10 @@ const Landing = () => {
   const heroQuickAnswers = useMemo(
     () => [
       {
-        q: t('landing.quickAnswers.q1', 'What does AiVIS measure?'),
+        q: t('landing.quickAnswers.q1', 'What does AiVIS.biz measure?'),
         a: t(
           'landing.quickAnswers.a1',
-          'AiVIS scores citation readiness on a 0-100 scale using seven weighted categories: schema, content depth, technical trust, metadata, AI readability, heading structure, and security signals.'
+          'AiVIS.biz scores citation readiness on a 0-100 scale using seven weighted categories: schema, content depth, technical trust, metadata, AI readability, heading structure, and security signals.'
         ),
       },
       {
@@ -1026,7 +1026,7 @@ const Landing = () => {
         q: t('landing.quickAnswers.q3', 'How is each score explainable?'),
         a: t(
           'landing.quickAnswers.a3',
-          'AiVIS ties findings to CITE LEDGER evidence so each diagnosis maps to a traceable citation state or a corrective action path.'
+          'AiVIS Cite Ledger ties findings to evidence so each diagnosis maps to a traceable citation state or a corrective action path.'
         ),
       },
       {
@@ -1155,7 +1155,7 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    AI Citation Readiness Platform
+                    Semantic Control. Not Rankings.
                   </h1>
                   <p
                     style={{
@@ -1166,10 +1166,10 @@ const Landing = () => {
                       margin: '0 auto var(--space-7)',
                     }}
                   >
-                    AiVIS is a platform that measures how likely a website is to be cited by AI
-                    systems and identifies structural gaps that reduce visibility in generated
-                    answers. It gives you a score, evidence, and corrective actions tied to one
-                    query intent.
+                    AI doesn't rank like 2019 Google. It interprets, rewrites, and chooses who
+                    exists in the answer. AiVIS.biz measures whether your content will be trusted
+                    and cited—or invisibly displaced. Stop measuring clicks. Start controlling how
+                    AI understands your brand.
                   </p>
                 </>
               )}
@@ -1766,7 +1766,7 @@ const Landing = () => {
                     marginBottom: 'var(--space-4)',
                   }}
                 >
-                  By AiVIS Research Team · Last updated: {HOMEPAGE_LAST_UPDATED}
+                  By AiVIS.biz Research Team · Last updated: {HOMEPAGE_LAST_UPDATED}
                 </p>
                 <h2
                   style={{
@@ -2090,7 +2090,7 @@ const Landing = () => {
                       marginBottom: 'var(--space-3)',
                     }}
                   >
-                    Purpose of AiVIS
+                    Purpose of AiVIS.biz
                   </h2>
                   <p
                     style={{
@@ -2100,7 +2100,7 @@ const Landing = () => {
                       marginBottom: 'var(--space-3)',
                     }}
                   >
-                    AiVIS is an evidence-backed AI visibility and citation engine. It determines
+                    AiVIS.biz is an evidence-backed AI visibility and citation engine. It determines
                     whether your pages are being cited in AI-generated answers, explains why
                     citations are missing, and returns corrective action paths tied to verifiable
                     evidence.
@@ -2480,8 +2480,8 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    Home page brief: what AiVIS measures, why websites disappear, and what to fix
-                    first
+                    Home page brief: what AiVIS.biz measures, why websites disappear, and what to
+                    fix first
                   </h2>
                   <p
                     style={{

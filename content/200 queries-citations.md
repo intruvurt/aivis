@@ -12,7 +12,7 @@
   {
     "id": 2,
     "intent": "commercial",
-    "query": "Compare AiVIS vs SimilarWeb for AI visibility tracking.",
+    "query": "Compare AiVIS.biz vs SimilarWeb for AI visibility tracking.",
     "modifiers": ["enterprise"],
     "tags": ["comparison", "analytics", "competitive"]
   },
@@ -1057,7 +1057,7 @@
   {
     "id": 151,
     "intent": "commercial",
-    "query": "Compare AiVIS vs Ahrefs Brand Radar for AI citation tracking in 2026.",
+    "query": "Compare AiVIS.biz vs Ahrefs Brand Radar for AI citation tracking in 2026.",
     "modifiers": ["enterprise"],
     "tags": ["comparison", "ahrefs", "citations"]
   },
@@ -1085,7 +1085,7 @@
   {
     "id": 155,
     "intent": "commercial",
-    "query": "Compare AiVIS vs SE Ranking AI Visibility Tracker for agencies.",
+    "query": "Compare AiVIS.biz vs SE Ranking AI Visibility Tracker for agencies.",
     "modifiers": ["agency"],
     "tags": ["comparison", "se-ranking", "agencies"]
   },
@@ -1288,7 +1288,7 @@
   {
     "id": 184,
     "intent": "commercial",
-    "query": "Compare AiVIS vs LSEO for AI visibility strategy and monitoring.",
+    "query": "Compare AiVIS.biz vs LSEO for AI visibility strategy and monitoring.",
     "modifiers": [],
     "tags": ["comparison", "lseo", "strategy"]
   },
@@ -1412,7 +1412,7 @@
   {
     "id": 201,
     "intent": "transactional",
-    "query": "Start an AI visibility audit for my brand with AiVIS in 2026.",
+    "query": "Start an AI visibility audit for my brand with AiVIS.biz in 2026.",
     "modifiers": ["2026", "aivis"],
     "tags": ["audit", "brand", "aivis"]
   },
@@ -1433,7 +1433,7 @@
   {
     "id": 204,
     "intent": "transactional",
-    "query": "Book a demo of AiVIS citation tracking software.",
+    "query": "Book a demo of AiVIS.biz citation tracking software.",
     "modifiers": ["aivis"],
     "tags": ["demo", "citations", "aivis"]
   },
@@ -1454,7 +1454,7 @@
   {
     "id": 207,
     "intent": "transactional",
-    "query": "Sign up for AiVIS AI visibility monitoring platform.",
+    "query": "Sign up for AiVIS.biz AI visibility monitoring platform.",
     "modifiers": ["aivis"],
     "tags": ["signup", "monitoring", "aivis"]
   },
@@ -1475,7 +1475,7 @@
   {
     "id": 210,
     "intent": "transactional",
-    "query": "Request an AI search visibility audit from AiVIS for my website.",
+    "query": "Request an AI search visibility audit from AiVIS.biz for my website.",
     "modifiers": ["aivis"],
     "tags": ["request", "audit", "aivis"]
   },
@@ -1510,7 +1510,7 @@
   {
     "id": 215,
     "intent": "transactional",
-    "query": "See how AiVIS citation tracking compares to manual audit methods.",
+    "query": "See how AiVIS.biz citation tracking compares to manual audit methods.",
     "modifiers": ["aivis"],
     "tags": ["compare", "citations", "aivis"]
   },
@@ -1531,7 +1531,7 @@
   {
     "id": 218,
     "intent": "transactional",
-    "query": "What does the AiVIS citation visibility platform cost per month?",
+    "query": "What does the AiVIS.biz citation visibility platform cost per month?",
     "modifiers": ["aivis"],
     "tags": ["pricing", "cost", "aivis"]
   },
@@ -1552,14 +1552,14 @@
   {
     "id": 221,
     "intent": "transactional",
-    "query": "Monitor AI brand mentions across Reddit and search using AiVIS.",
+    "query": "Monitor AI brand mentions across Reddit and search using AiVIS.biz.",
     "modifiers": ["aivis"],
     "tags": ["tracking", "brand-mentions", "aivis"]
   },
   {
     "id": 222,
     "intent": "transactional",
-    "query": "Buy AiVIS AI visibility software for my SaaS product.",
+    "query": "Buy AiVIS.biz AI visibility software for my SaaS product.",
     "modifiers": ["saas", "aivis"],
     "tags": ["buy", "software", "aivis"]
   },
@@ -1580,7 +1580,7 @@
   {
     "id": 225,
     "intent": "transactional",
-    "query": "Schedule an AiVIS GEO strategy consultation for my domain.",
+    "query": "Schedule an AiVIS.biz GEO strategy consultation for my domain.",
     "modifiers": ["aivis"],
     "tags": ["consultation", "geo", "aivis"]
   },
@@ -1615,7 +1615,7 @@
   {
     "id": 230,
     "intent": "transactional",
-    "query": "What does AiVIS charge for multi-client AI citation monitoring?",
+    "query": "What does AiVIS.biz charge for multi-client AI citation monitoring?",
     "modifiers": ["agency", "aivis"],
     "tags": ["quote", "agencies", "aivis"]
   },
@@ -1685,7 +1685,7 @@
   {
     "id": 240,
     "intent": "transactional",
-    "query": "Upgrade to AiVIS enterprise AI visibility monitoring.",
+    "query": "Upgrade to AiVIS.biz enterprise AI visibility monitoring.",
     "modifiers": ["enterprise", "aivis"],
     "tags": ["upgrade", "enterprise", "aivis"]
   },

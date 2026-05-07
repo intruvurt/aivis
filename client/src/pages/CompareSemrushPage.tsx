@@ -90,7 +90,30 @@ export default function CompareSemrushPage() {
             These are different problems requiring different measurement layers. This page explains
             exactly where each tool excels and where the gap between them matters.
           </p>
-
+          {/* ── Why Traditional Tools Miss Invisible AI Losses ── */}
+          <section className="mb-10">
+            <h2 className="text-2xl font-bold mb-3 text-white">
+              Why Traditional Tools Miss Invisible AI Losses
+            </h2>
+            <p className="text-white/70 mb-4 leading-relaxed">
+              Traditional competitive intelligence tools measure SEO outcomes: backlinks, keyword
+              rankings, domain authority. They excel at answering: "How does competitor X rank in
+              Google?" But they're fundamentally blind to a newer, more costly question: "Does
+              ChatGPT, Perplexity, or Claude recommend competitor X instead of us?"
+            </p>
+            <p className="text-white/70 mb-4 leading-relaxed">
+              AI models don't rank documents like Google does. They interpret, rewrite, and choose
+              who to cite based on extractability, entity clarity, and trust signals. If you can't
+              measure it in that layer, you can't control it. Traditional tools measure downstream
+              signals. AiVIS.biz measures the upstream extraction layer where semantic control
+              begins.
+            </p>
+            <p className="text-white/70 leading-relaxed">
+              This comparison explains what each platform measures — and where they operate on
+              entirely different levels. The brands that win treat AI visibility as infrastructure,
+              not an afterthought.
+            </p>
+          </section>
           {/* ── What Semrush Measures ── */}
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3 text-white">What Semrush Measures</h2>

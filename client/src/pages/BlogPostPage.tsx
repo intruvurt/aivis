@@ -370,6 +370,17 @@ export default function BlogPostPage() {
           </h1>
           <p className="mb-6 text-lg leading-relaxed text-white/75">{entry.description}</p>
 
+          {/* Narrative Context: Part of the 2026 AI Search Shift */}
+          <div className="mb-8 p-6 rounded-xl border border-white/10 bg-white/[0.03]">
+            <p className="text-sm text-white/70 leading-relaxed">
+              <span className="font-semibold text-cyan-400">Part of the 2026 AI Search Shift:</span>{' '}
+              This article explores one dimension of a fundamental change: traditional SEO metrics
+              (rankings, clicks, backlinks) no longer predict AI citation. Most brands don't realize
+              they're invisibly losing to competitors in AI answer engines while ranking well in
+              Google. This gap compounds silently until semantic telemetry reveals it.
+            </p>
+          </div>
+
           {hasMirroredContent ? (
             <div className="mb-8 space-y-4 text-white/80 leading-relaxed">
               {entry.content

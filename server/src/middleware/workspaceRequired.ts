@@ -18,7 +18,9 @@ export async function workspaceRequired(req: Request, res: Response, next: NextF
       });
     }
 
-    const requestedWorkspaceId = String(req.headers['x-workspace-id'] || '').trim() || undefined;
+    const routeWorkspaceId = String((req.params as any)?.workspaceId || '').trim();
+    const headerWorkspaceId = String(req.headers['x-workspace-id'] || '').trim();
+    const requestedWorkspaceId = (routeWorkspaceId || headerWorkspaceId) || undefined;
 
     let ctx = await resolveWorkspaceForUser(userId, requestedWorkspaceId);
     if (!ctx) {

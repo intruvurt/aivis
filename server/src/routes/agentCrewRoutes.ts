@@ -110,12 +110,26 @@ function requireAgentTier(req: Request, res: Response): boolean {
 
 // ── Error handler helper ──────────────────────────────────────────────────────
 function handleCrewError(err: unknown, res: Response): void {
+  const sanitizeComplianceReason = (value: unknown): string => {
+    const raw = String(value || '').toLowerCase();
+    if (raw.includes('trace') || raw.includes('fabricat')) return 'evidence_traceability';
+    if (raw.includes('privacy') || raw.includes('pii') || raw.includes('dox')) return 'privacy_violation';
+    if (raw.includes('stat') || raw.includes('number') || raw.includes('unverified')) return 'unverified_statistics';
+    if (raw.includes('tone') || raw.includes('platform')) return 'tone_mismatch';
+    if (raw.includes('spam') || raw.includes('promotion')) return 'spam_signal';
+    return 'compliance_rejected';
+  };
+
   if (err instanceof CrewOwnershipError) {
     res.status(404).json({ success: false, error: 'Not found or access denied.' });
     return;
   }
   if (err instanceof CrewComplianceError) {
-    res.status(422).json({ success: false, error: err.message, reason: err.reason });
+    res.status(422).json({
+      success: false,
+      error: 'Compliance validation rejected this draft.',
+      reason: sanitizeComplianceReason(err.reason),
+    });
     return;
   }
   console.error('[agentCrewRoutes]', err);

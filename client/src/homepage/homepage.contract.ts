@@ -18,7 +18,7 @@ export const BRAND = {
     domain: 'https://aivis.biz',
     tagline: 'Know If AI Can Actually Cite Your Website',
     secondaryTagline: 'evidence-backed AI citation readiness auditing',
-    slogan: 'AiVIS audits whether ChatGPT, Perplexity, Google AI Overviews, and Claude can read, trust, and cite your website using CITE LEDGER evidence trails.',
+    slogan: 'AiVIS audits whether ChatGPT, Perplexity, Google AI Overviews, and Claude can extract, trust, and cite your website using CITE LEDGER evidence trails.',
     author: {
         name: 'Ryan Mason',
         email: 'founder@aivis.biz',
@@ -72,7 +72,7 @@ export const SCORE_RANGE = { min: 0, max: 100 } as const;
 
 export const META = {
     title: 'AI Visibility Audit & Citation Tracking | AiVIS',
-    description: `AiVIS is an evidence-backed AI visibility engine that audits whether answer systems can read, trust, and cite your website. ${CITE_LEDGER_DEFINITION} ${BRAG.expansion} powers audits for ChatGPT, Perplexity, Google AI Overviews, and Claude.`,
+    description: `AiVIS audits whether ChatGPT, Perplexity, Google AI Overviews, and Claude can extract, trust, and cite your website. ${CITE_LEDGER_DEFINITION} It measures content depth, schema, metadata, and AI readability, then prioritizes evidence-linked fixes with ${BRAG.expansion}.`,
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim — enforced at build time.
     keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis`,
     author: BRAND.name,
@@ -119,9 +119,9 @@ export const HERO = {
         'Score your citation readiness with traceable proof.',
     ] as const,
     subHeadline:
-        'AiVIS is an evidence-backed AI visibility engine that audits what answer engines can cite from your website.',
+        'AiVIS measures whether answer engines can extract, trust, and cite your brand, not whether a page merely ranks.',
     description:
-        'Every score is tied to CITE LEDGER evidence and BRAG identifiers from your live page.',
+        'The audit scores content depth, schema, metadata, and AI readability against live page evidence, then prioritizes the fixes most likely to improve citation readiness.',
     ctaText: 'Run your free audit',
     inputPlaceholder: 'yourdomain.com',
 } as const;

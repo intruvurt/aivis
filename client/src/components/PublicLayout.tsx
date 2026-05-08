@@ -7,11 +7,81 @@ import RouteGuideBar from './RouteGuideBar';
 import { getPublicRouteGuide } from '../config/routeIntelligence';
 import { useTheme } from '../stores/settingsStore';
 
+const BASE_URL = 'https://aivis.biz';
+
+function buildFallbackHeading(pathname: string): string {
+  if (pathname === '/') return 'AiVIS Home';
+  const label = pathname
+    .replace(/^\//, '')
+    .split('/')
+    .filter(Boolean)
+    .join(' ')
+    .replace(/-/g, ' ')
+    .trim();
+
+  if (!label) return 'AiVIS Page';
+  return label.replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
 export default function PublicLayout() {
   const location = useLocation();
   const routeGuide = getPublicRouteGuide(location.pathname);
   const theme = useTheme();
   const publicTheme = theme === 'system' ? 'light' : theme;
+  const mainRef = React.useRef<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    const normalizedPath =
+      location.pathname && location.pathname !== '/'
+        ? location.pathname.replace(/\/+$/, '')
+        : location.pathname;
+    const canonicalUrl =
+      !normalizedPath || normalizedPath === '/' ? BASE_URL : `${BASE_URL}${normalizedPath}`;
+
+    // Canonical safety net: only apply when a page did not set canonical.
+    const canonicalEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonicalEl || !canonicalEl.getAttribute('href')) {
+      const target = canonicalEl ?? document.createElement('link');
+      target.setAttribute('rel', 'canonical');
+      target.setAttribute('href', canonicalUrl);
+      if (!canonicalEl) document.head.appendChild(target);
+    }
+
+    const main = mainRef.current;
+    if (!main) return;
+
+    // H1 safety net: inject only when route output has no H1.
+    const priorFallback = main.querySelector('h1[data-aivis-fallback="true"]');
+    if (priorFallback) priorFallback.remove();
+
+    const realHeading = main.querySelector('h1:not([data-aivis-fallback="true"])');
+    if (!realHeading) {
+      const h1 = document.createElement('h1');
+      h1.setAttribute('data-aivis-fallback', 'true');
+      h1.className = 'sr-only';
+      h1.textContent = buildFallbackHeading(location.pathname);
+      main.prepend(h1);
+    }
+
+    // CITE LEDGER fallback: ensure script exists for route-level traceability.
+    const existingLedger = document.getElementById('cite-ledger') as HTMLScriptElement | null;
+    const fallbackPayload = {
+      page: location.pathname,
+      state: 'fallback',
+      generatedAt: new Date().toISOString(),
+    };
+
+    if (!existingLedger) {
+      const script = document.createElement('script');
+      script.id = 'cite-ledger';
+      script.type = 'application/json';
+      script.setAttribute('data-aivis-fallback', 'true');
+      script.textContent = JSON.stringify(fallbackPayload);
+      document.head.appendChild(script);
+    } else if (existingLedger.getAttribute('data-aivis-fallback') === 'true') {
+      existingLedger.textContent = JSON.stringify(fallbackPayload);
+    }
+  }, [location.pathname]);
 
   return (
     <div
@@ -24,7 +94,7 @@ export default function PublicLayout() {
         Skip to content
       </a>
       <TopNav />
-      <main id="main-content" className="flex-1 relative bg-mesh">
+      <main id="main-content" ref={mainRef} className="flex-1 relative bg-mesh">
         {routeGuide ? <RouteGuideBar guide={routeGuide} /> : null}
         <Outlet />
       </main>

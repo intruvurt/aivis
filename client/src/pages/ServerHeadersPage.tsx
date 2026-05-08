@@ -10,7 +10,6 @@ import FeatureInstruction from "../components/FeatureInstruction";
 import { checkServerHeaders } from "../api";
 import type { ServerHeadersCheckResult } from "../../../shared/types";
 import { useAnalysisStore } from "../stores/analysisStore";
-import PageQASection from "../components/PageQASection";
 import { buildFaqSchema, buildWebPageSchema } from "../lib/seoSchema";
 import "../styles/animations.css";
 

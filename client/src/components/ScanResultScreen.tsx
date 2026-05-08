@@ -924,12 +924,6 @@ function FixRow({
   pts: number;
 }) {
   const [open, setOpen] = useState(false);
-  const priorityColor =
-    rec.priority === 'high'
-      ? 'text-red-300'
-      : rec.priority === 'medium'
-        ? 'text-amber-300'
-        : 'text-white/40';
   const priorityBadge =
     rec.priority === 'high'
       ? 'text-red-300 bg-red-500/10 border-red-500/25'

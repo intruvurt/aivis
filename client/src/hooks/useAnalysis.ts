@@ -26,7 +26,7 @@ export function useAnalysis(options: UseAnalysisOptions) {
   /**
    * Event handler: receives pipeline events from realtime service
    */
-  const handlePipelineEvent = useCallback((event: PipelineEvent, pipelineState: PipelineState) => {
+  const handlePipelineEvent = useCallback((event: PipelineEvent, _pipelineState: PipelineState) => {
     const timestamp = new Date(event.timestamp).getTime();
 
     switch (event.type) {

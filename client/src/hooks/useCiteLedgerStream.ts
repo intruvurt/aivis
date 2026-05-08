@@ -7,11 +7,11 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import { useCiteLedgerStore } from '../store/citeLedgerStore';
-import type { CiteEntry, CiteSourceType } from '@shared/types';
+import type { CiteEntry } from '@shared/types';
 
 interface StreamMessage {
   type: 'cite:add' | 'score:update' | 'issue:add' | 'fix:add' | 'error' | 'complete';
-  payload: any;
+  payload: unknown;
 }
 
 export function useCiteLedgerStream(auditId: string | null) {
@@ -33,17 +33,18 @@ export function useCiteLedgerStream(auditId: string | null) {
   /**
    * Validate cite entry structure
    */
-  const validateCite = useCallback((cite: any): cite is CiteEntry => {
+  const validateCite = useCallback((cite: unknown): cite is CiteEntry => {
+    const value = cite as Partial<CiteEntry> | null;
     return (
-      cite &&
-      typeof cite.id === 'string' &&
-      typeof cite.url === 'string' &&
-      typeof cite.source_type === 'string' &&
-      typeof cite.raw_evidence === 'string' &&
-      typeof cite.extracted_signal === 'string' &&
-      typeof cite.confidence_score === 'number' &&
-      cite.confidence_score >= 0 &&
-      cite.confidence_score <= 1
+      !!value &&
+      typeof value.id === 'string' &&
+      typeof value.url === 'string' &&
+      typeof value.source_type === 'string' &&
+      typeof value.raw_evidence === 'string' &&
+      typeof value.extracted_signal === 'string' &&
+      typeof value.confidence_score === 'number' &&
+      value.confidence_score >= 0 &&
+      value.confidence_score <= 1
     );
   }, []);
 
@@ -186,7 +187,7 @@ export function useCiteLedgerStream(auditId: string | null) {
   /**
    * Reconnect with exponential backoff
    */
-  const reconnect = useCallback(() => {
+  const reconnect = useCallback(function reconnectInternal() {
     if (reconnectAttemptsRef.current >= MAX_RECONNECT_ATTEMPTS) {
       console.error('[CiteLedgerStream] Max reconnection attempts reached');
       setStreaming(false);
@@ -212,8 +213,8 @@ export function useCiteLedgerStream(auditId: string | null) {
         setStreaming(true);
       };
       wsRef.current.onmessage = handleMessage;
-      wsRef.current.onerror = () => reconnect();
-      wsRef.current.onclose = () => reconnect();
+      wsRef.current.onerror = reconnectInternal;
+      wsRef.current.onclose = reconnectInternal;
     }, delay);
   }, [auditId, setStreaming, handleMessage]);
 

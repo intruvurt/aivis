@@ -76,7 +76,6 @@ const formatUpdatedTime = (input: string | undefined): string | null => {
 };
 
 export default function useFeatureStatus() {
-  const token = useAuthStore((s) => s.token);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const logout = useAuthStore((s) => s.logout);
 

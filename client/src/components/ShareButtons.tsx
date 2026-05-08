@@ -3,7 +3,6 @@ import { Share2, Link2, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PUBLIC_APP_ORIGIN } from '../config';
 import apiFetch from '../utils/api';
-import { useSettingsStore } from '../stores/settingsStore';
 
 interface ShareButtonsProps {
   url: string;
@@ -214,7 +213,7 @@ export default function ShareButtons({
       return;
     }
 
-    const copyPayload = `${shareText}\n${shareUrl}`;
+    const copyPayload = `${shareLabel}: ${shareText}\n${shareUrl}`;
     const copied = await writeToClipboard(copyPayload);
     if (copied) {
       setCopied(true);
@@ -224,7 +223,9 @@ export default function ShareButtons({
       // Last-resort: prompt so user can copy manually
       try {
         window.prompt('Copy this link (Ctrl+C / Cmd+C):', shareUrl);
-      } catch {}
+      } catch {
+        // Ignore prompt failures in restricted environments.
+      }
     }
   }
 

@@ -8,7 +8,7 @@
  */
 
 import { create } from 'zustand';
-import type { CiteEntry, CiteSourceType, AuditWithCiteLedger } from '@shared/types';
+import type { CiteEntry, CiteSourceType } from '@shared/types';
 
 /**
  * UI State Shape - Everything keys off cites
@@ -109,7 +109,7 @@ const initialState = {
 /**
  * Zustand Store - Ledger enforced
  */
-export const useCiteLedgerStore = create<UIState>((set, get) => ({
+export const useCiteLedgerStore = create<UIState>((set) => ({
   ...initialState,
 
   /**
@@ -285,9 +285,6 @@ export const useCiteLedgerStore = create<UIState>((set, get) => ({
         console.warn('[CiteLedger] Invalid timeline index', index);
         return state;
       }
-
-      // Replay from beginning to target index
-      const targetTimestamp = state.timeline[index].timestamp;
 
       // Rebuild state up to this point
       const replayedState = {

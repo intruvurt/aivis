@@ -156,7 +156,6 @@ function isTimelineEventLike(value: unknown): value is TimelineEvent {
   );
 }
 type ApiFetchOptions = Parameters<typeof apiFetch>[1];
-type AnalysisResultWithTextSummary = AnalysisResponse & { text_summary?: TextSummary };
 type AnalyzeSubmitInput = { kind: 'url'; url: string } | { kind: 'upload'; files: File[] };
 type AuditExpectation = { icon: React.ElementType; label: string; detail: string };
 type ToolLauncher = { title: string; description: string; to: string; icon: React.ElementType };

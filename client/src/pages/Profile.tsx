@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import {
   Shield,
   Zap,
@@ -48,19 +48,11 @@ interface ReferralSummaryData {
 
 export default function ProfilePage() {
   const { isAuthenticated, user, token, logout } = useAuthStore();
-  const navigate = useNavigate();
   const location = useLocation();
   const [referralSummary, setReferralSummary] = useState<ReferralSummaryData | null>(null);
   const [inviteCopied, setInviteCopied] = useState(false);
   const [inviteCopyMessage, setInviteCopyMessage] = useState('');
   const { status: featureStatus, updatedAtLabel: featureStatusUpdatedAt } = useFeatureStatus();
-
-  if (!isAuthenticated || !user) {
-    const redirectTarget = `${location.pathname}${location.search}${location.hash}`;
-    return (
-      <Navigate to={`/auth?mode=signin&redirect=${encodeURIComponent(redirectTarget)}`} replace />
-    );
-  }
 
   const handleShareInvite = async () => {
     if (!referralSummary) return;
@@ -130,7 +122,7 @@ export default function ProfilePage() {
     };
   }, [token]);
 
-  const tierKey = uiTierFromCanonical((user.tier || 'observer') as CanonicalTier);
+  const tierKey = uiTierFromCanonical(((user?.tier as CanonicalTier) || 'observer') as CanonicalTier);
   const tierDisplay = getTierDisplayName(tierKey);
   const tierPositioning = getTierPositioning(tierKey);
   const tierAudience = getTierAudience(tierKey);
@@ -191,15 +183,22 @@ export default function ProfilePage() {
   const usagePct = usageLimit > 0 ? Math.min(100, Math.round((usageUsed / usageLimit) * 100)) : 0;
 
   const memberDays = useMemo(() => {
-    if (!user.created_at) return null;
+    if (!user?.created_at) return null;
     const diff = new Date().getTime() - new Date(user.created_at).getTime();
     return Math.max(1, Math.floor(diff / 86400000));
-  }, [user.created_at]);
+  }, [user?.created_at]);
 
   const initials = useMemo(() => {
-    return getIdentityInitials(user);
+    return user ? getIdentityInitials(user) : 'A';
   }, [user]);
-  const avatarUrl = useMemo(() => getDisplayAvatarUrl(user), [user]);
+  const avatarUrl = useMemo(() => (user ? getDisplayAvatarUrl(user) : null), [user]);
+
+  if (!isAuthenticated || !user) {
+    const redirectTarget = `${location.pathname}${location.search}${location.hash}`;
+    return (
+      <Navigate to={`/auth?mode=signin&redirect=${encodeURIComponent(redirectTarget)}`} replace />
+    );
+  }
 
   return (
     <ThemeScope scope="profile-page" className="space-y-6 text-white">

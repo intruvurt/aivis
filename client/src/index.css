@@ -24,8 +24,8 @@
 
   /* ── Typography — warm white, no green cast ── */
   --text: #f0ede8;
-  --text-dim: #8a8790;
-  --text-muted: #4a4852;
+  --text-dim: #c5c1cb;
+  --text-muted: #a6a1ad;
 
   /* ── Primary accent: amber/gold replaces lime green ── */
   --signal: #c8a96e;
@@ -168,8 +168,8 @@ html.light .aurora-sidebar-heading--utilities {
   --border: #e2d9cc;
   --border-bright: #cdc0aa;
   --text: #1a140a;
-  --text-dim: #5a4e3a;
-  --text-muted: #8a7a62;
+  --text-dim: #4e3f26;
+  --text-muted: #6a5737;
 
   /* Amber is darker/richer in light mode for contrast */
   --signal: #9c7630;

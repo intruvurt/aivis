@@ -2024,6 +2024,8 @@ const INDEX_ALLOWLIST_PATTERNS = [
   '/methodology',
   '/white-paper',
   '/insights',
+  '/blog',
+  '/blog/*',
   '/blogs',
   '/blogs/*',
   '/compare',
@@ -3381,7 +3383,7 @@ function contentToHtml(raw, limit = 2000) {
 
 // ── Blog-specific body renderer ──────────────────────────────────────
 function renderBlogBody(route, canonicalUrl) {
-  const slug = route.path.replace('/blogs/', '');
+  const slug = route.path.split('/').filter(Boolean).at(-1) || '';
   const meta = blogContentMap.get(slug);
   const title = escapeHtml(route.title);
   const description = escapeHtml(normalizeMetaDescription(route.description, 220));
@@ -3453,7 +3455,7 @@ function renderBlogBody(route, canonicalUrl) {
         ${externalSourcesHtml}
 				<footer style="margin-top:24px;padding-top:16px;border-top:1px solid rgba(0,0,0,0.08);">
 					${tagsHtml}
-					<p style="margin:8px 0 0;color:#6b7280;font-size:13px;">Published on <a href="https://aivis.biz/blogs" style="color:#1d4ed8;">AiVIS.biz Blogs</a> · <a href="${canonicalUrl}" style="color:#1d4ed8;">${canonicalUrl}</a></p>
+          <p style="margin:8px 0 0;color:#6b7280;font-size:13px;">Published on <a href="https://aivis.biz/blog" style="color:#1d4ed8;">AiVIS.biz Blogs</a> · <a href="${canonicalUrl}" style="color:#1d4ed8;">${canonicalUrl}</a></p>
 				</footer>
 			</article>
 			${PRERENDER_FOOTER}
@@ -3512,8 +3514,8 @@ function renderKeywordPageBody(route, canonicalUrl) {
 }
 
 function renderRouteBody(route, canonicalUrl) {
-  // Try blog-specific renderer for /blogs/* routes
-  if (route.path.startsWith('/blogs/')) {
+  // Try blog-specific renderer for /blog/* and /blogs/* routes
+  if (route.path.startsWith('/blog/') || route.path.startsWith('/blogs/')) {
     const blogBody = renderBlogBody(route, canonicalUrl);
     if (blogBody) return blogBody;
   }
@@ -3710,8 +3712,12 @@ function prerenderHtml(route) {
   }
 
   // Inject article open graph meta tags for blog posts (required for correct LinkedIn previews)
-  if (route.path.startsWith('/blogs/') && route.path !== '/blogs') {
-    const slug = route.path.replace('/blogs/', '');
+  if (
+    (route.path.startsWith('/blog/') || route.path.startsWith('/blogs/')) &&
+    route.path !== '/blog' &&
+    route.path !== '/blogs'
+  ) {
+    const slug = route.path.split('/').filter(Boolean).at(-1) || '';
     const blogMeta = blogContentMap.get(slug);
     if (blogMeta) {
       let articleMeta = '';
@@ -4052,11 +4058,12 @@ function sitemapMeta(p) {
   if (p === '/') return { priority: '1.0', changefreq: 'daily' };
   if (['/pricing', '/analyze', '/landing'].includes(p))
     return { priority: '0.9', changefreq: 'weekly' };
-  if (['/insights', '/blogs', '/changelog', '/press'].includes(p))
+  if (['/insights', '/blog', '/blogs', '/changelog', '/press'].includes(p))
     return { priority: '0.8', changefreq: 'weekly' };
   if (/^\/(platforms|problems|signals|industries)$/.test(p))
     return { priority: '0.7', changefreq: 'weekly' };
-  if (p.startsWith('/blogs/')) return { priority: '0.8', changefreq: 'monthly' };
+  if (p.startsWith('/blog/') || p.startsWith('/blogs/'))
+    return { priority: '0.8', changefreq: 'monthly' };
   if (['/privacy', '/terms', '/disclosures'].includes(p))
     return { priority: '0.3', changefreq: 'monthly' };
   if (['/compliance', '/server-headers', '/verify-license', '/badge'].includes(p))
@@ -4154,7 +4161,11 @@ function toSitemapEntry(r) {
 // Bucket routes by content type (same SITEMAP_SKIP applies)
 const _sitemapRoutes = indexableSitemapPaths.map((routePath) => ({ path: routePath }));
 const _blogSitemapRoutes = _sitemapRoutes.filter(
-  (r) => r.path === '/blogs' || r.path.startsWith('/blogs/')
+  (r) =>
+    r.path === '/blog' ||
+    r.path.startsWith('/blog/') ||
+    r.path === '/blogs' ||
+    r.path.startsWith('/blogs/')
 );
 const _keywordSitemapRoutes = _sitemapRoutes.filter((r) =>
   /^\/(compare|platforms|problems|signals|industries)(\/|$)/.test(r.path)
@@ -4237,7 +4248,7 @@ const other = [];
 
 for (const p of publicRoutes) {
   if (p.startsWith('/tools/')) tools.push(p);
-  else if (p.startsWith('/blogs/')) blogs.push(p);
+  else if (p.startsWith('/blog/') || p.startsWith('/blogs/')) blogs.push(p);
   else if (p.startsWith('/compare/')) compare.push(p);
   else if (p.startsWith('/platforms/')) platforms.push(p);
   else if (p.startsWith('/problems/')) problems.push(p);
@@ -4265,6 +4276,7 @@ const robotsLines = [
   ...tools.sort().map((p) => `Allow: ${p}`),
   '',
   '# ── Blogs ──',
+  'Allow: /blog',
   'Allow: /blogs',
   ...blogs.sort().map((p) => `Allow: ${p}`),
   '',

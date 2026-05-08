@@ -2,7 +2,7 @@
 export const BLOG_READY_GENERATED_ENTRIES = [
   {
     "slug": "answer-engine-optimization-is-not-the-new-seo-its-the-big-brother",
-    "path": "/blogs/answer-engine-optimization-is-not-the-new-seo-its-the-big-brother",
+    "path": "/blog/strategy/answer-engine-optimization-is-not-the-new-seo-its-the-big-brother",
     "title": "Answer Engine Optimization Is Not the \"New SEO\"-It’s the Big Brother",
     "description": "If you’ve scrolled through LinkedIn or attended a digital marketing conference in the last twelve months, you’ve seen the headlines plastered everywhere: \"SEO is Dead, Long Live AEO!\" or \"The Age of Answers Has Begun.\"",
     "excerpt": "If you’ve scrolled through LinkedIn or attended a digital marketing conference in the last twelve months, you’ve seen the headlines plastered everywhere: \"SEO is Dead, Lo",
@@ -55,7 +55,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
   },
   {
     "slug": "startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era",
-    "path": "/blogs/startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era",
+    "path": "/blog/strategy/startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era",
     "title": "Startups & SEO/AEO in 2026: A Strategic Guide for the AI-First Era",
     "description": "Here is a comprehensive guide tailored for startups, synthesizing the latest search results to answer your question about SEO and AEO in 2026 and beyond.",
     "excerpt": "Here is a comprehensive guide tailored for startups, synthesizing the latest search results to answer your question about SEO and AEO in 2026 and beyond.",
@@ -108,7 +108,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
   },
   {
     "slug": "the-old-saas-model-was-simple",
-    "path": "/blogs/the-old-saas-model-was-simple",
+    "path": "/blog/strategy/the-old-saas-model-was-simple",
     "title": "The old SaaS model was simple.",
     "description": "Build software.",
     "excerpt": "Build software.",
@@ -157,7 +157,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
   },
   {
     "slug": "meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage",
-    "path": "/blogs/meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage",
+    "path": "/blog/strategy/meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage",
     "title": "Meet AiVIS.biz: The First AI Visibility Platform That Audits Your Code for Secret Leakage",
     "description": "Here is the completely rewritten blog post that reframes \"exposure risk\" around hard security vulnerabilities rather than brand misinterpretation.",
     "excerpt": "Here is the completely rewritten blog post that reframes \"exposure risk\" around hard security vulnerabilities rather than brand misinterpretation.",
@@ -208,7 +208,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
   },
   {
     "slug": "your-real-competitors-arent-who-you-think",
-    "path": "/blogs/your-real-competitors-arent-who-you-think",
+    "path": "/blog/strategy/your-real-competitors-arent-who-you-think",
     "title": "your real competitors aren’t who you think",
     "description": "## your real competitors aren’t who you think",
     "excerpt": "## your real competitors aren’t who you think",

@@ -126,13 +126,15 @@ export function buildQueryPageMetadata(input: {
  */
 export function buildArticlePageMetadata(input: {
     slug: string;
+    category?: string;
     title: string;
     description: string;
     image?: string;
     datePublished: string;
     dateModified?: string;
 }): FullPageMetadata {
-    const canonical = `${BASE_URL}/blog/${input.slug}`;
+    const category = input.category && input.category.trim() ? input.category.trim() : 'strategy';
+    const canonical = `${BASE_URL}/blog/${category}/${input.slug}`;
 
     if (!validateCanonical(canonical)) {
         throw new Error(`Invalid article page canonical URL: ${canonical}`);
@@ -144,7 +146,7 @@ export function buildArticlePageMetadata(input: {
         image: input.image || `${BASE_URL}/og-image.png`,
         canonical,
         type: 'article',
-        route: `/blog/${input.slug}`,
+        route: `/blog/${category}/${input.slug}`,
 
         og_title: input.title,
         og_description: input.description,

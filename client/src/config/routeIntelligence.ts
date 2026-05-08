@@ -1121,6 +1121,30 @@ const PUBLIC_ROUTE_GUIDES: PublicRouteGuideRule[] = [
     },
     {
         match: "exact",
+        path: "/blog",
+        guide: {
+            title: "Blog Library",
+            section: "Resources",
+            summary: "Operational content on AI visibility systems, retrieval behavior, and implementation patterns.",
+            nextStep: "Pick one playbook and execute it in your current sprint.",
+            primaryActionPath: "/app/workflow",
+            primaryActionLabel: "Open Workflow",
+        },
+    },
+    {
+        match: "prefix",
+        path: "/blog/",
+        guide: {
+            title: "Article",
+            section: "Resources",
+            summary: "Actionable implementation article with direct relevance to evidence-first execution.",
+            nextStep: "Apply the documented steps to one live URL and verify score movement.",
+            primaryActionPath: "/app/scan",
+            primaryActionLabel: "Analyze URL",
+        },
+    },
+    {
+        match: "exact",
         path: "/blogs",
         guide: {
             title: "Blog Library",
@@ -1141,6 +1165,18 @@ const PUBLIC_ROUTE_GUIDES: PublicRouteGuideRule[] = [
             nextStep: "Apply the documented steps to one live URL and verify score movement.",
             primaryActionPath: "/app/scan",
             primaryActionLabel: "Analyze URL",
+        },
+    },
+    {
+        match: "exact",
+        path: "/media-kit",
+        guide: {
+            title: "Media Kit",
+            section: "Resources",
+            summary: "Official logo package and deterministic usage rules for press, social, and app icon surfaces.",
+            nextStep: "Use the primary symbol for small-size contexts and keep the legacy logo for long-form collateral.",
+            primaryActionPath: "/media-kit",
+            primaryActionLabel: "Open Media Kit",
         },
     },
     {

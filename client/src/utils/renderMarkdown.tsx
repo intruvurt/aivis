@@ -58,6 +58,27 @@ export default function renderMarkdown(text: string): React.ReactNode {
 
   const lines = normalized.split('\n');
   const elements: React.ReactNode[] = [];
+  let currentListType: 'ul' | 'ol' | null = null;
+  let currentListItems: React.ReactNode[] = [];
+
+  const flushList = () => {
+    if (!currentListType || currentListItems.length === 0) return;
+    if (currentListType === 'ul') {
+      elements.push(
+        <ul key={`ul-${elements.length}`} className="ml-4 list-disc space-y-1">
+          {currentListItems}
+        </ul>
+      );
+    } else {
+      elements.push(
+        <ol key={`ol-${elements.length}`} className="ml-4 list-decimal space-y-1">
+          {currentListItems}
+        </ol>
+      );
+    }
+    currentListType = null;
+    currentListItems = [];
+  };
 
   lines.forEach((line, i) => {
     // Bold **text**
@@ -85,8 +106,12 @@ export default function renderMarkdown(text: string): React.ReactNode {
     const content = parts.length > 0 ? parts : processLinks(processed, `${i}-full`);
 
     if (line.trim().startsWith('- ') || line.trim().startsWith('• ')) {
-      elements.push(
-        <li key={i} className="ml-4 list-disc text-white/75 text-sm leading-relaxed">
+      if (currentListType !== 'ul') {
+        flushList();
+        currentListType = 'ul';
+      }
+      currentListItems.push(
+        <li key={i} className="text-white/75 text-sm leading-relaxed">
           {typeof content === 'string' ? content : <>{content}</>}
         </li>
       );
@@ -94,12 +119,17 @@ export default function renderMarkdown(text: string): React.ReactNode {
       // Numbered list items (1. 2. 3.)
       const listText = line.trim().replace(/^\d+\.\s/, '');
       const numberedContent = parts.length > 0 ? parts : processLinks(listText, `${i}-num`);
-      elements.push(
-        <li key={i} className="ml-4 list-decimal text-white/75 text-sm leading-relaxed">
+      if (currentListType !== 'ol') {
+        flushList();
+        currentListType = 'ol';
+      }
+      currentListItems.push(
+        <li key={i} className="text-white/75 text-sm leading-relaxed">
           {typeof numberedContent === 'string' ? numberedContent : <>{numberedContent}</>}
         </li>
       );
     } else if (/^#{1,4}\s/.test(line.trim())) {
+      flushList();
       // Markdown headings - render as bold paragraph
       const headingText = line.trim().replace(/^#{1,4}\s+/, '');
       const headingContent = processLinks(headingText, `${i}-heading`);
@@ -109,8 +139,10 @@ export default function renderMarkdown(text: string): React.ReactNode {
         </p>
       );
     } else if (line.trim() === '') {
+      flushList();
       elements.push(<div key={i} className="h-2" />);
     } else {
+      flushList();
       elements.push(
         <p key={i} className="text-white/75 text-sm leading-relaxed">
           {typeof content === 'string' ? content : <>{content}</>}
@@ -118,6 +150,8 @@ export default function renderMarkdown(text: string): React.ReactNode {
       );
     }
   });
+
+  flushList();
 
   return <>{elements}</>;
 }

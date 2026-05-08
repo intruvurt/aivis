@@ -48,6 +48,30 @@ export interface BlogEntry {
   faqItems?: { question: string; answer: string }[];
 }
 
+export const BLOG_INDEX_PATH = '/blog';
+export const LEGACY_BLOG_INDEX_PATH = '/blogs';
+
+export function buildBlogPath(category: BlogCategory, slug: string): string {
+  return `${BLOG_INDEX_PATH}/${category}/${slug}`;
+}
+
+function normalizeSelfHostedSourceUrl(url: string, category: BlogCategory, slug: string): string {
+  try {
+    const parsed = new URL(url);
+    if (!parsed.hostname.includes('aivis.biz') && !parsed.hostname.includes('aivis.ing')) {
+      return url;
+    }
+
+    if (parsed.pathname.startsWith('/blogs/') || parsed.pathname.startsWith('/blog/')) {
+      return `https://aivis.biz${buildBlogPath(category, slug)}`;
+    }
+  } catch {
+    return url;
+  }
+
+  return url;
+}
+
 const STATIC_BLOG_ENTRIES: BlogEntry[] = [
   {
     slug: 'google-search-operators-citation-discovery-instruments',
@@ -7955,17 +7979,19 @@ function normalizeGeneratedEntry(entry: Partial<BlogEntry>): BlogEntry | null {
   if (wordCount < 800) return null;
 
   const readMinutes = Math.max(4, Math.ceil(wordCount / 220));
+  const category = entry.category || 'strategy';
+  const slug = entry.slug || '';
 
   return {
-    slug: entry.slug || '',
-    path: entry.path || '',
+    slug,
+    path: buildBlogPath(category, slug),
     title: entry.title || 'Untitled',
     description: entry.description || '',
     excerpt: entry.excerpt,
     publishedAt: entry.publishedAt || new Date().toISOString().slice(0, 10),
     updatedAt: entry.updatedAt,
     readMinutes,
-    category: entry.category || 'strategy',
+    category,
     tags: entry.tags && entry.tags.length > 0 ? entry.tags : ['AEO', 'Visibility', 'Advanced'],
     keywords: entry.keywords && entry.keywords.length > 0 ? entry.keywords : ['ai visibility', 'answer engines', 'structured content'],
     featuredImage: entry.featuredImage,
@@ -7982,7 +8008,11 @@ function normalizeGeneratedEntry(entry: Partial<BlogEntry>): BlogEntry | null {
     ],
     relatedPostSlugs: entry.relatedPostSlugs,
     externalSources: entry.externalSources,
-    sourceMediumUrl: entry.sourceMediumUrl || 'https://intruvurt.medium.com/',
+    sourceMediumUrl: normalizeSelfHostedSourceUrl(
+      entry.sourceMediumUrl || 'https://intruvurt.medium.com/',
+      category,
+      slug,
+    ),
     tier: entry.tier || 'free',
     featured: entry.featured ?? false,
   };
@@ -8023,7 +8053,13 @@ const normalizedGeneratedEntries = (BLOG_READY_GENERATED_ENTRIES as Array<Partia
   });
 
 const entryMap = new Map<string, BlogEntry>();
-STATIC_BLOG_ENTRIES.forEach((entry) => entryMap.set(entry.slug, entry));
+STATIC_BLOG_ENTRIES.forEach((entry) => {
+  entryMap.set(entry.slug, {
+    ...entry,
+    path: buildBlogPath(entry.category, entry.slug),
+    sourceMediumUrl: normalizeSelfHostedSourceUrl(entry.sourceMediumUrl, entry.category, entry.slug),
+  });
+});
 normalizedGeneratedEntries.forEach((entry) => {
   if (!entryMap.has(entry.slug)) entryMap.set(entry.slug, entry);
 });

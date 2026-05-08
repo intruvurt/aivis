@@ -370,13 +370,18 @@ async function persistSimulationRun(
 ): Promise<void> {
     try {
         const pool = getPool();
+        const runAt = new Date(result.run_at);
+        const minuteBucket = Number.isFinite(runAt.getTime())
+            ? Math.floor(runAt.getTime() / 60_000)
+            : Math.floor(Date.now() / 60_000);
+
         await pool.query(
             `INSERT INTO simulation_runs
          (id, user_id, workspace_id, url, primary_entity, scan_id,
-          run_at, aggregate_avp, average_overlap, avp_delta, models_used, query_count)
+          run_at, minute_bucket, aggregate_avp, average_overlap, avp_delta, models_used, query_count)
        VALUES
          (gen_random_uuid(), $1, $2, LOWER($3), $4, $5,
-          $6, $7, $8, $9, $10, $11)
+          $6, $7, $8, $9, $10, $11, $12)
        ON CONFLICT DO NOTHING`,
             [
                 userId,
@@ -385,6 +390,7 @@ async function persistSimulationRun(
                 result.primary_entity,
                 result.scan_id,
                 result.run_at,
+                minuteBucket,
                 result.aggregate_avp,
                 result.average_overlap,
                 result.avp_delta,

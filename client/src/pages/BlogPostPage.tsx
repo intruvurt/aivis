@@ -1,9 +1,10 @@
 import React from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Award, Clock, ExternalLink, Folder, Tag } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import ConversionCTA from '../components/ConversionCTA';
 import { getBlogBySlug, getRelatedPosts } from '../content/blogs';
+import NotFound from './NotFound';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
@@ -289,7 +290,7 @@ export default function BlogPostPage() {
   const relatedPosts = entry ? getRelatedPosts(entry) : [];
   const hasMirroredContent = Boolean(entry?.content?.trim());
 
-  if (!entry) return <Navigate to="/blogs" replace />;
+  if (!entry) return <NotFound />;
 
   const sourceLabel = getSourceLabel(entry.sourceMediumUrl);
   const hasExternalCanonicalSource = (() => {

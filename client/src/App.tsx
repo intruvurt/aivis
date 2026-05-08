@@ -376,7 +376,9 @@ export default function App() {
             <Route path="/press" element={<PressPage />} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/guide" element={<GuidePage />} />
+            <Route path="/score-fix" element={<ScoreFixPage />} />
             <Route path="/api-docs" element={<ApiDocsPage />} />
+            <Route path="/docs" element={<Navigate to="/api-docs" replace />} />
             <Route path="/help" element={<HelpCenter />} />
             <Route path="/app/agent-crew" element={<AgentCrewPage />} />
             <Route path="/support" element={<Navigate to="/help" replace />} />
@@ -735,6 +737,15 @@ export default function App() {
             <Route path="/ai-search-visibility-2026" element={<AISearchVisibility2026 />} />
             <Route path="/insights" element={<InsightsPage />} />
             <Route path="/blogs" element={<BlogsPage />} />
+            <Route
+              path="/blogs/answer-engine-optimization-is-not-the-new-seoits-the-big-brother"
+              element={
+                <Navigate
+                  to="/blogs/answer-engine-optimization-is-not-the-new-seo-its-the-big-brother"
+                  replace
+                />
+              }
+            />
             <Route path="/blogs/:slug" element={<BlogPostPage />} />
             <Route path="/aeo-playbook-2026" element={<AEOPlaybook2026 />} />
             <Route path="/geo-ai-ranking-2026" element={<GeoAIRanking2026 />} />
@@ -844,7 +855,7 @@ export default function App() {
             <Route path="prompt-intelligence" element={<PromptIntelligencePage />} />
             <Route path="answer-presence" element={<AnswerPresencePage />} />
             <Route path="brand-integrity" element={<BrandIntegrityPage />} />
-            <Route path="score-fix" element={<ScoreFixPage />} />
+            <Route path="score-fix" element={<Navigate to="/score-fix" replace />} />
             <Route path="site-crawl" element={<SiteCrawlPage />} />
             <Route path="ai-site-crawl" element={<AiSiteCrawlPage />} />
             <Route path="pipeline" element={<PipelinePage />} />
@@ -879,6 +890,7 @@ export default function App() {
             <Route path="agency" element={<AgencyPage />} />
             <Route path="badge" element={<BadgeEmbedPage />} />
             <Route path="api-docs" element={<ApiDocsPage />} />
+            <Route path="docs" element={<Navigate to="/api-docs" replace />} />
             <Route path="integrations" element={<IntegrationsHubPage />} />
             <Route path="help" element={<HelpCenter />} />
             <Route path="agent-crew" element={<AgentCrewPage />} />

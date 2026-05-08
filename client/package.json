@@ -15,6 +15,7 @@
     "build": "npm run build:validate && npm run build:app && npm run build:prerender",
     "preview": "vite preview",
     "blog:sync": "node ./scripts/sync-blog-ready.mjs",
+    "audit:blog-metadata": "node ./scripts/audit-blog-metadata-specificity.mjs",
     "mobile:assets": "npm exec --yes -- @capacitor/assets generate --assetPath resources",
     "mobile:prepare": "node ./scripts/mobile-prepare.cjs",
     "mobile:sync": "npm run build && npx cap sync",

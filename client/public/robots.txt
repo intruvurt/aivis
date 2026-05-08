@@ -204,7 +204,7 @@ Allow: /blogs/ai-visibility-tools-2026-what-semrush-ahrefs-moz-cant-measure
 Allow: /blogs/aivis-api-access-explained-build-on-the-visibility-layer
 Allow: /blogs/aivis-platform-source-of-truth-every-feature-and-tool-explained
 Allow: /blogs/answer-engine-optimization-2026-why-citation-readiness-matters
-Allow: /blogs/answer-engine-optimization-is-not-the-new-seoits-the-big-brother
+Allow: /blogs/answer-engine-optimization-is-not-the-new-seo-its-the-big-brother
 Allow: /blogs/before-you-build-another-saas-run-this-30-second-reality-check
 Allow: /blogs/bix-boundaries-in-excess-how-guidebot-redefines-ai-platform-assistants
 Allow: /blogs/brand-authority-mention-tracking-entity-clarity-ai

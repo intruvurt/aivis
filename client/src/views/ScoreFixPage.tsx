@@ -85,10 +85,10 @@ const deliverables = [
 ];
 
 const bestFor = [
-  'Products and brands that cannot afford to disappear from AI-generated answers',
-  'Dev teams that want automated GitHub PRs instead of manual content edits',
-  'SaaS teams with citation decay — presence that was once there and is now fading',
-  'Agencies managing AI visibility stability for multiple clients',
+  'Agencies running AI visibility operations across multiple client sites',
+  'Multi-brand or multi-domain teams that need one remediation layer across several properties',
+  'Operators that need 24/7 Brand Integrity and Protection with self-healing remediation',
+  'Teams closing competitor gaps where citation decay, entity drift, and schema regressions cannot sit unresolved',
 ];
 
 const proofCards = [
@@ -133,7 +133,7 @@ const faq = [
   },
   {
     q: 'Who is this for?',
-    a: 'Score Fix is for teams that cannot afford invisible citation decay — SaaS products, agencies, and service brands that need AI visibility stability maintained continuously, not checked once and forgotten.',
+    a: 'Score Fix is best for agencies, multi-site operators, and teams that need 24/7 Brand Integrity and Protection with self-healing remediation. For a single SaaS site, it is usually more system than you need unless competitor gap closure and continuous repair are business-critical.',
   },
   {
     q: 'Can Score Fix guarantee citations?',
@@ -154,9 +154,9 @@ const scoreModel = [
 
 const SITE_URL = 'https://aivis.biz';
 const PAGE_URL = `${SITE_URL}/score-fix`;
-const PAGE_TITLE = 'Score Fix | AiVIS.biz — Continuous Evidence Repair for AI Visibility';
+const PAGE_TITLE = 'Score Fix | AiVIS.biz — 24/7 Evidence Repair for Multi-Site AI Visibility';
 const PAGE_DESCRIPTION =
-  'Score Fix is the continuous evidence repair layer for AI-visible entities. Always-on ledger monitoring detects citation decay, entity drift, and schema breaks — then generates evidence-linked GitHub PRs to close the gap. 250 repair credits/month, $299/mo.';
+  'Score Fix is the 24/7 evidence repair layer for agencies, multi-site operators, and teams that need continuous Brand Integrity and Protection. It monitors citation decay, entity drift, and schema breaks, then generates evidence-linked GitHub PRs to close the gap.';
 const OG_IMAGE = `${SITE_URL}/og/aivis-score-fix.jpg`;
 
 const scoreFixFaqEntities = faq.map((item) => ({
@@ -185,14 +185,14 @@ const scoreFixJsonLd = {
       '@type': 'Service',
       '@id': `${PAGE_URL}#service`,
       name: 'Score Fix — Continuous Evidence Repair System',
-      serviceType: 'Continuous AI Visibility Maintenance and Automated GitHub PR Remediation',
+      serviceType: '24/7 AI Visibility Maintenance and Automated GitHub PR Remediation',
       description:
-        'An always-on evidence repair system that monitors the Citation Ledger every 6 hours, detects entity drift and citation decay, and generates evidence-linked GitHub PRs to maintain AI visibility integrity. 250 monthly repair credits, rollback protection, $299/mo.',
+        'An always-on evidence repair system for agencies, multi-site operators, and teams that need continuous Brand Integrity and Protection. It monitors the Citation Ledger every 6 hours, detects entity drift and citation decay, and generates evidence-linked GitHub PRs to maintain AI visibility integrity.',
       provider: buildOrganizationRef(),
       areaServed: 'Worldwide',
       audience: {
         '@type': 'Audience',
-        audienceType: 'Dev teams, SaaS teams, agencies, and service operators',
+        audienceType: 'Agencies, multi-site operators, enterprise dev teams, and service operators',
       },
       url: PAGE_URL,
     },
@@ -253,7 +253,7 @@ export default function ScoreFixPage() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const { status: featureStatus } = useFeatureStatus();
   const packCreditsBalance = Math.max(0, Number(featureStatus?.credits?.packCreditsRemaining ?? 0));
-  const hasAccess = isAuthenticated && packCreditsBalance > 0;
+  const canExecuteFixes = isAuthenticated && packCreditsBalance > 0;
   const [liveRecommendations, setLiveRecommendations] = useState<LiveRecommendation[]>([]);
   const [liveEvidenceById, setLiveEvidenceById] = useState<Record<string, LiveEvidenceItem>>({});
   const [liveEvidenceState, setLiveEvidenceState] = useState<
@@ -418,10 +418,11 @@ export default function ScoreFixPage() {
           Score Fix
         </h1>
         <p className="text-sm text-slate-400 mt-1">
-          Continuous Evidence Repair — always-on ledger monitoring, drift detection, and GitHub PRs
+          24/7 evidence repair for agencies, multi-site operators, and BI&P teams that need
+          self-healing remediation
         </p>
       </div>
-      {onboardingStep === 'scorefix' && (
+      {isAuthenticated && onboardingStep === 'scorefix' && (
         <div className="rounded-2xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 p-4">
           <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">
             Guided onboarding · step 3 of 3
@@ -449,565 +450,603 @@ export default function ScoreFixPage() {
           </div>
         </div>
       )}
-      {!hasAccess ? (
-        <div className="w-full py-16">
-          <UpgradeWall
-            feature="Score Fix"
-            description="Subscribe to Score Fix ($299/mo) to unlock the Continuous Evidence Repair System — 250 monthly credits, always-on ledger monitoring, citation decay detection, and evidence-linked GitHub PRs."
-            requiredTier="scorefix"
-            icon={<Sparkles className="w-12 h-12 ui-accent-text-strong" />}
-            featurePreview={[
-              'Ledger watch mode: evaluates citation presence and entity integrity every 6 hours',
-              'Auto-detects citation decay, broken schema @id continuity, and entity graph drift',
-              'Generates evidence-linked GitHub PRs and rolls back regressions automatically',
-            ]}
-          />
-        </div>
-      ) : (
-        <div className="space-y-6">
-          {/* ScoreFix Wizard — primary flow */}
-          {liveTargetUrl ? (
-            <ScoreFixWizard
-              token={token || ''}
-              auditSnapshot={{
-                audit_id: liveAuditId,
-                target_url: liveTargetUrl,
-                visibility_score: liveVisibilityScore,
-                recommendations: liveRecommendations.filter(
-                  (r): r is typeof r & { title: string } => typeof r.title === 'string'
-                ),
-                evidence_ledger: liveEvidenceById,
-              }}
-              packCreditsBalance={packCreditsBalance}
-              creditCost={10}
-            />
-          ) : liveEvidenceState === 'loading' ? (
-            <div className="flex items-center justify-center gap-2 py-20 text-white/40">
-              <span>Loading your latest audit…</span>
-            </div>
+      <div className="space-y-6">
+        <section className="rounded-[24px] border border-white/10 bg-white/5 p-4 shadow-2xl sm:p-6">
+          {canExecuteFixes ? (
+            liveTargetUrl ? (
+              <ScoreFixWizard
+                token={token || ''}
+                auditSnapshot={{
+                  audit_id: liveAuditId,
+                  target_url: liveTargetUrl,
+                  visibility_score: liveVisibilityScore,
+                  recommendations: liveRecommendations.filter(
+                    (r): r is typeof r & { title: string } => typeof r.title === 'string'
+                  ),
+                  evidence_ledger: liveEvidenceById,
+                }}
+                packCreditsBalance={packCreditsBalance}
+                creditCost={10}
+              />
+            ) : liveEvidenceState === 'loading' ? (
+              <div className="flex items-center justify-center gap-2 py-20 text-white/40">
+                <span>Loading your latest audit…</span>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-white/10 bg-white/5 p-10 text-center">
+                <p className="text-sm text-white/60">
+                  No audit found.{' '}
+                  <Link to="/app/scan" className="ui-accent-text underline">
+                    Run a fresh audit
+                  </Link>
+                  , then return here to apply fixes automatically.
+                </p>
+              </div>
+            )
           ) : (
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-10 text-center">
-              <p className="text-sm text-white/60">
-                No audit found.{' '}
-                <Link to="/app/analyze" className="ui-accent-text underline">
-                  Run an audit first
-                </Link>
-                , then return here to apply fixes automatically.
-              </p>
+            <div className="space-y-5">
+              <div className="rounded-2xl border ui-accent-border-soft ui-accent-bg-soft p-4 sm:p-5">
+                <p className="text-[11px] uppercase tracking-[0.22em] ui-accent-text-soft">
+                  Public product view · execution locked
+                </p>
+                <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">
+                  View the remediation system now. Unlock automated fixes only when the Score Fix
+                  tier is active.
+                </h2>
+                <p className="mt-3 max-w-4xl text-sm leading-7 ui-accent-text-faint sm:text-base">
+                  Score Fix is intentionally overbuilt for a single site. It is recommended when you
+                  manage multiple sites or clients, or when you need 24/7 Brand Integrity and
+                  Protection with self-healing remediation focused on competitor gap closure.
+                </p>
+              </div>
+              <UpgradeWall
+                feature="Score Fix"
+                description="Activate Score Fix to run the remediation workflow: 250 monthly credits, always-on ledger monitoring, citation decay detection, competitor gap closure, and evidence-linked GitHub PRs."
+                requiredTier="scorefix"
+                icon={<Sparkles className="w-12 h-12 ui-accent-text-strong" />}
+                featurePreview={[
+                  '24/7 ledger watch mode across citation presence, entity integrity, and schema continuity',
+                  'Self-healing remediation focused on competitor gap closure and citation decay recovery',
+                  'Evidence-linked GitHub PRs with regression detection and rollback flags',
+                ]}
+              />
             </div>
           )}
-          {/* Reference info for context */}
-          <motion.section
-            {...sectionFade}
-            className="relative overflow-hidden rounded-[24px] border border-white/10 bg-white/5 p-4 shadow-2xl sm:p-6 lg:p-7"
-          >
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(251,191,36,0.14),transparent_20%),radial-gradient(circle_at_15%_85%,rgba(168,85,247,0.12),transparent_22%)]" />
-            <div className="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-              <div>
-                <div className="inline-flex items-center gap-2 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1 text-xs font-medium tracking-[0.18em] ui-accent-text-soft">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  SCORE FIX
-                </div>
-                <h2 className="mt-3 max-w-4xl text-2xl font-semibold tracking-tight sm:text-3xl lg:text-4xl lg:leading-[1.08]">
-                  Score Fix AutoFix PR — Automated GitHub Remediation for Citation Readiness
-                </h2>
-                <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-300 sm:text-[15px]">
-                  Score Fix turns audit findings into evidence-linked remediation. When the
-                  automation pipeline is configured, it can open GitHub pull requests with schema
-                  patches, H1 rewrites, FAQ blocks, and structural improvements. Each remediation
-                  job costs 10-25 credits depending on complexity.
-                </p>
+        </section>
+        {/* Reference info for context */}
+        <motion.section
+          {...sectionFade}
+          className="relative overflow-hidden rounded-[24px] border border-white/10 bg-white/5 p-4 shadow-2xl sm:p-6 lg:p-7"
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(251,191,36,0.14),transparent_20%),radial-gradient(circle_at_15%_85%,rgba(168,85,247,0.12),transparent_22%)]" />
+          <div className="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1 text-xs font-medium tracking-[0.18em] ui-accent-text-soft">
+                <Sparkles className="h-3.5 w-3.5" />
+                SCORE FIX
+              </div>
+              <h2 className="mt-3 max-w-4xl text-2xl font-semibold tracking-tight sm:text-3xl lg:text-4xl lg:leading-[1.08]">
+                Score Fix AutoFix PR — Automated GitHub Remediation for Citation Readiness
+              </h2>
+              <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-300 sm:text-[15px]">
+                Score Fix turns audit findings into evidence-linked remediation for teams that need
+                continuous coverage, not occasional cleanup. When the automation pipeline is
+                configured, it can open GitHub pull requests with schema patches, H1 rewrites, FAQ
+                blocks, and structural improvements across active properties. Each remediation job
+                costs 10-25 credits depending on complexity.
+              </p>
 
-                <div
-                  className={`mt-4 rounded-2xl border px-4 py-3 text-sm leading-6 ${scoreFixPipelineReady ? 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-faint' : 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-faint'}`}
+              <div
+                className={`mt-4 rounded-2xl border px-4 py-3 text-sm leading-6 ${scoreFixPipelineReady ? 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-faint' : 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-faint'}`}
+              >
+                {scoreFixReadinessText}
+              </div>
+
+              {isAuthenticated && packCreditsBalance > 0 && (
+                <div className="flex items-center gap-1.5 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1.5 text-xs font-medium ui-accent-text-soft w-fit mb-4">
+                  <Sparkles className="h-3 w-3" />
+                  {packCreditsBalance} credit{packCreditsBalance !== 1 ? 's' : ''} remaining in your
+                  Score Fix pack
+                </div>
+              )}
+              {isAuthenticated && packCreditsBalance === 0 && (
+                <div className="flex items-center gap-1.5 rounded-full border ui-accent-border-strong ui-accent-bg-soft px-3 py-1.5 text-xs font-medium ui-accent-text-soft w-fit mb-4">
+                  <Sparkles className="h-3 w-3" />
+                  Score Fix credits: 0 — subscribe to Score Fix ($299/mo) to receive 250
+                  credits/month
+                </div>
+              )}
+              {!isAuthenticated && (
+                <div className="flex items-center gap-1.5 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1.5 text-xs font-medium ui-accent-text-soft w-fit mb-4">
+                  <Sparkles className="h-3 w-3" />
+                  Public preview is open. Activation is required only when you want Score Fix to
+                  execute repairs.
+                </div>
+              )}
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <Link
+                  to="/pricing?intent=score-fix&plan=score-fix&source=score-fix-page"
+                  className="inline-flex items-center rounded-xl bg-white px-4 py-3 text-sm font-medium text-black hover:bg-slate-100"
                 >
-                  {scoreFixReadinessText}
-                </div>
+                  Start Score Fix
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+                <Link
+                  to="/guide#audit-criteria&source=score-fix-page"
+                  className="inline-flex items-center rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white hover:bg-white/10"
+                >
+                  View audit criteria
+                </Link>
+              </div>
 
-                {packCreditsBalance > 0 && (
-                  <div className="flex items-center gap-1.5 rounded-full border ui-accent-border-soft ui-accent-bg-soft px-3 py-1.5 text-xs font-medium ui-accent-text-soft w-fit mb-4">
-                    <Sparkles className="h-3 w-3" />
-                    {packCreditsBalance} credit{packCreditsBalance !== 1 ? 's' : ''} remaining in
-                    your Score Fix pack
+              <div className="mt-6 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+                {[
+                  {
+                    icon: AuditEngineIcon,
+                    label: 'Goal',
+                    value: 'Continuous competitor gap closure',
+                  },
+                  { icon: Search, label: 'Focus', value: '24/7 BI&P remediation ops' },
+                  {
+                    icon: Workflow,
+                    label: 'Method',
+                    value: scoreFixPipelineReady
+                      ? 'Evidence to automated PR'
+                      : 'Evidence to PR-ready remediation plan',
+                  },
+                  {
+                    icon: ScoreFixIcon,
+                    label: 'Fit',
+                    value: 'Agencies, portfolios, multi-site teams',
+                  },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Card
+                      key={item.label}
+                      className="rounded-[18px] border-white/10 bg-slate-950/50 text-white shadow-xl"
+                    >
+                      <CardContent className="p-3">
+                        <div className="flex items-start gap-3">
+                          <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
+                            <Icon className="h-4 w-4 ui-accent-text" />
+                          </div>
+                          <div>
+                            <div className="text-xs uppercase tracking-[0.18em] text-slate-400">
+                              {item.label}
+                            </div>
+                            <div className="mt-1 text-sm font-medium leading-6 text-slate-100">
+                              {item.value}
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            </div>
+
+            <Card className="rounded-[22px] border-white/10 bg-slate-950/65 text-white shadow-2xl">
+              <CardContent className="p-4 sm:p-5">
+                <div className="mb-5 overflow-hidden rounded-2xl border border-white/10">
+                  <img
+                    src="/score-fix.png"
+                    alt="Score Fix remediation workflow preview"
+                    className="h-32 w-full object-cover object-center"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="flex items-center gap-3">
+                  <ContentBlueprintIcon className="h-5 w-5 ui-accent-text" />
+                  <BadgeCheck className="h-5 w-5 ui-accent-text" />
+                  <div>
+                    <div className="text-xs uppercase tracking-[0.18em] text-slate-400">
+                      Target score model
+                    </div>
+                    <div className="mt-1 text-lg font-semibold">
+                      Built for high-confidence page structure
+                    </div>
                   </div>
-                )}
-                {packCreditsBalance === 0 && (
-                  <div className="flex items-center gap-1.5 rounded-full border ui-accent-border-strong ui-accent-bg-soft px-3 py-1.5 text-xs font-medium ui-accent-text-soft w-fit mb-4">
-                    <Sparkles className="h-3 w-3" />
-                    Score Fix credits: 0 — subscribe to Score Fix ($299/mo) to receive 250
-                    credits/month
-                  </div>
-                )}
-                <div className="mt-5 flex flex-wrap gap-2.5">
-                  <Link
-                    to="/pricing?intent=score-fix&plan=score-fix&source=score-fix-page"
-                    className="inline-flex items-center rounded-xl bg-white px-4 py-3 text-sm font-medium text-black hover:bg-slate-100"
+                </div>
+                <div className="mt-5 space-y-3">
+                  {scoreModel.map(([label, score]) => (
+                    <div
+                      key={label}
+                      className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3"
+                    >
+                      <span className="text-sm text-slate-300">{label}</span>
+                      <span className="text-sm font-semibold text-white">{score}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-5 rounded-2xl border ui-accent-border-soft ui-accent-bg-soft p-4 text-sm leading-6 ui-accent-text-faint">
+                  Direct answer: a 90+ page is easy to identify, easy to summarize, easy to verify,
+                  and easy to connect to supporting evidence.
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </motion.section>
+
+        <motion.section {...sectionFade} className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+          <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
+            <CardContent className="p-4 sm:p-5">
+              <div className="flex items-center gap-3">
+                <AuditEngineIcon className="h-5 w-5 ui-accent-text" />
+                <ContentBlueprintIcon className="h-5 w-5 ui-accent-text" />
+                <h2 className="text-2xl brand-title">What Score Fix AutoFix PR does</h2>
+              </div>
+              <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
+                Score Fix AutoFix PR translates audit findings into remediation packages containing
+                schema patches, content rewrites, and structural fixes. When the automation pipeline
+                is ready, those packages can be opened as GitHub pull requests. Every change
+                references evidence IDs so you can verify exactly which audit signal drove it. It is
+                designed for operators who need an always-on repair loop, not a one-off cleanup
+                page.
+              </p>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {[
+                  scoreFixPipelineReady
+                    ? 'Generates PRs with schema patches'
+                    : 'Generates PR-ready schema patch sets',
+                  'Rewrites H1 and hero copy from audit evidence',
+                  'Adds FAQ blocks and answer sections',
+                  'Links evidence IDs to every change',
+                  'Adds internal links via topical anchors',
+                  scoreFixPipelineReady
+                    ? 'PR execution enabled by queue worker'
+                    : 'Automatic PR execution waits for queue worker setup',
+                ].map((item) => (
+                  <div
+                    key={item}
+                    className="flex items-start gap-3 rounded-2xl border border-white/10 bg-slate-950/55 p-4"
                   >
-                    Start Score Fix
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 ui-accent-text" />
+                    <span className="text-sm leading-6 text-slate-200">{item}</span>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
+            <CardContent className="p-4 sm:p-5">
+              <div className="flex items-center gap-3">
+                <ScoreFixIcon className="h-5 w-5 ui-accent-text" />
+                <AuditEngineIcon className="h-5 w-5 ui-accent-text" />
+                <h2 className="text-2xl brand-title">Best fit</h2>
+              </div>
+              <div className="mt-6 space-y-3">
+                {bestFor.map((item) => (
+                  <div
+                    key={item}
+                    className="rounded-2xl border border-white/10 bg-slate-950/55 px-4 py-3 text-sm leading-6 text-slate-200"
+                  >
+                    {item}
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 text-sm leading-6 text-slate-400">
+                If you run one site and only need periodic fixes, keep this as a later-stage
+                upgrade. If you manage clients, multiple domains, or always-on competitive pressure,
+                this is the correct remediation layer.
+              </p>
+            </CardContent>
+          </Card>
+        </motion.section>
+
+        <motion.section {...sectionFade} className="mt-6">
+          <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
+            <CardContent className="p-4 sm:p-5 lg:p-6">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
+                  <ClipboardList className="h-5 w-5 ui-accent-text" />
+                </div>
+                <h2 className="text-2xl brand-title">Blocker → Evidence → Fix → Expected lift</h2>
+              </div>
+              <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
+                This is the spine of the page. Each issue is named, each weakness is explained, and
+                each remediation path is tied to a practical reason it matters.
+              </p>
+
+              <div className="mt-6 hidden overflow-hidden rounded-[24px] border border-white/10 lg:block">
+                <div className="grid grid-cols-[1fr_1.1fr_1.1fr_0.9fr] bg-white/5 text-sm font-medium text-slate-200">
+                  <div className="border-r border-white/10 p-3">Blocker</div>
+                  <div className="border-r border-white/10 p-3">Evidence</div>
+                  <div className="border-r border-white/10 p-3">Fix</div>
+                  <div className="p-3">Expected lift</div>
+                </div>
+                {blockerRows.map((row, idx) => (
+                  <div
+                    key={row.blocker}
+                    className={`grid grid-cols-[1fr_1.1fr_1.1fr_0.9fr] ${idx !== blockerRows.length - 1 ? 'border-t border-white/10' : ''}`}
+                  >
+                    <div className="border-r border-white/10 bg-slate-950/55 p-3 text-sm font-medium text-white">
+                      {row.blocker}
+                    </div>
+                    <div className="border-r border-white/10 bg-slate-950/35 p-3 text-sm leading-6 text-slate-300">
+                      {row.evidence}
+                    </div>
+                    <div className="border-r border-white/10 bg-slate-950/35 p-3 text-sm leading-6 text-slate-300">
+                      {row.fix}
+                    </div>
+                    <div className="bg-slate-950/35 p-3 text-sm leading-6 text-slate-200">
+                      {row.lift}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 grid gap-4 lg:hidden">
+                {blockerRows.map((row) => (
+                  <div
+                    key={row.blocker}
+                    className="rounded-[20px] border border-white/10 bg-slate-950/55 p-4"
+                  >
+                    <h3 className="text-lg font-semibold">{row.blocker}</h3>
+                    <div className="mt-4 space-y-3 text-sm leading-6">
+                      <p>
+                        <span className="font-medium text-white">Evidence:</span>{' '}
+                        <span className="text-slate-300">{row.evidence}</span>
+                      </p>
+                      <p>
+                        <span className="font-medium text-white">Fix:</span>{' '}
+                        <span className="text-slate-300">{row.fix}</span>
+                      </p>
+                      <p>
+                        <span className="font-medium text-white">Expected lift:</span>{' '}
+                        <span className="text-slate-300">{row.lift}</span>
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.section>
+
+        <motion.section {...sectionFade} className="mt-6">
+          <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
+            <CardContent className="p-4 sm:p-5 lg:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-2xl brand-title">Live recommendation evidence linkage</h2>
+                <span className="text-xs px-2.5 py-1 rounded-full border border-white/10 bg-charcoal-light text-white/70">
+                  {liveEvidenceState === 'loading'
+                    ? 'Loading'
+                    : liveEvidenceState === 'ready'
+                      ? 'Live'
+                      : 'Unavailable'}
+                </span>
+              </div>
+              <p className="mt-3 text-sm leading-6 text-slate-300">
+                Score Fix recommendations are tied to evidence IDs from your latest stored audit
+                whenever available. This keeps remediation grounded in measured findings, not
+                generic copy edits.
+              </p>
+
+              {liveEvidenceState === 'loading' && (
+                <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/45 p-3 text-sm text-slate-300">
+                  Pulling your latest audit evidence…
+                </div>
+              )}
+
+              {liveEvidenceState !== 'loading' && liveEvidenceRows.length === 0 && (
+                <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/45 p-3 text-sm text-slate-300">
+                  No live audit evidence is available on this account yet. Run an audit, then return
+                  to map recommendations to evidence.
+                </div>
+              )}
+
+              {liveEvidenceRows.length > 0 && (
+                <div className="mt-4 grid gap-3">
+                  {liveEvidenceRows.map((row) => (
+                    <div
+                      key={row.key}
+                      className="rounded-xl border border-white/10 bg-slate-950/50 p-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-white">
+                          {row.recommendation.title || 'Recommendation'}
+                        </h3>
+                        <span className="text-[11px] text-slate-400 uppercase tracking-[0.14em]">
+                          {row.recommendation.priority || 'priority'}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs leading-5 text-slate-300">
+                        {row.recommendation.description ||
+                          row.recommendation.implementation ||
+                          'No description provided.'}
+                      </p>
+
+                      <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                        {(Array.isArray(row.recommendation.evidence_ids)
+                          ? row.recommendation.evidence_ids.slice(0, 3)
+                          : []
+                        ).map((id) => {
+                          const ev = liveEvidenceById[id];
+                          return (
+                            <div
+                              key={id}
+                              className="rounded-lg border border-white/10 bg-charcoal-light/40 px-2.5 py-2"
+                            >
+                              <div className="text-[11px] font-medium ui-accent-text-soft">
+                                {id}
+                              </div>
+                              <div className="text-[11px] text-slate-300 mt-0.5">
+                                {ev?.label || ev?.source || 'Evidence item'}
+                              </div>
+                              <div className="text-[11px] text-slate-400 mt-0.5">
+                                {String(ev?.value || ev?.status || 'Linked')}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </motion.section>
+
+        <motion.section {...sectionFade} className="mt-6 grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
+          <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
+            <CardContent className="p-4 sm:p-5">
+              <div className="flex items-center gap-3">
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
+                  <Link2 className="h-5 w-5 ui-accent-text" />
+                </div>
+                <h2 className="text-2xl brand-title">What each automated PR contains</h2>
+              </div>
+              <div className="mt-6 space-y-3">
+                {deliverables.map((item) => (
+                  <div
+                    key={item}
+                    className="flex items-start gap-3 rounded-2xl border border-white/10 bg-slate-950/55 p-4"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 ui-accent-text" />
+                    <span className="text-sm leading-6 text-slate-200">{item}</span>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
+            <CardContent className="p-4 sm:p-5">
+              <div className="flex items-center gap-3">
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
+                  <AuditEngineIcon className="h-5 w-5 ui-accent-text" />
+                </div>
+                <h2 className="text-2xl brand-title">Proof structure</h2>
+              </div>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                {proofCards.map((card) => (
+                  <div
+                    key={card.label}
+                    className="rounded-[20px] border border-white/10 bg-slate-950/55 p-4"
+                  >
+                    <div className="text-xs uppercase tracking-[0.18em] text-slate-400">
+                      {card.label}
+                    </div>
+                    <div className="mt-2 text-lg font-semibold text-white">{card.title}</div>
+                    <p className="mt-2 text-sm leading-6 text-slate-300">{card.text}</p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.section>
+
+        <motion.section {...sectionFade} className="mt-6 grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
+          <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
+            <CardContent className="p-4 sm:p-5">
+              <h2 className="text-2xl brand-title">Implementation checklist</h2>
+              <div className="mt-6 grid gap-3">
+                {[
+                  'Exact H1 aligned to service intent',
+                  'Hero copy with audience and outcome clarity',
+                  'Direct answer section near top of page',
+                  'Proof-backed claim sections',
+                  'Concise FAQ answers',
+                  'Schema aligned to visible copy',
+                  'Internal links to pricing, reports, methodology, and proof pages',
+                  'Freshness marker or last updated signal',
+                  'Clear remediation CTA',
+                ].map((item) => (
+                  <div
+                    key={item}
+                    className="rounded-2xl border border-white/10 bg-slate-950/55 px-4 py-3 text-sm leading-6 text-slate-200"
+                  >
+                    {item}
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
+            <CardContent className="p-4 sm:p-5">
+              <h2 className="text-2xl brand-title">FAQ for retrieval and buyer clarity</h2>
+              <div className="mt-6 space-y-4">
+                {faq.map((item) => (
+                  <div
+                    key={item.q}
+                    className="rounded-[20px] border border-white/10 bg-slate-950/55 p-4"
+                  >
+                    <h3 className="text-lg font-medium text-white">{item.q}</h3>
+                    <p className="mt-2 text-sm leading-7 text-slate-300">{item.a}</p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.section>
+
+        <motion.section {...sectionFade} className="mt-6">
+          <Card className="rounded-[22px] ui-accent-border-soft ui-accent-bg-soft text-white shadow-2xl">
+            <CardContent className="p-4 sm:p-5 lg:p-6">
+              <h2 className="text-2xl font-semibold tracking-tight ui-accent-text-faint">
+                Structured data and trust notes
+              </h2>
+              <p className="mt-4 max-w-5xl text-sm leading-7 ui-accent-text-faint sm:text-base">
+                Deploy Organization, WebSite, WebPage, Service, BreadcrumbList, and FAQPage schema
+                where appropriate. Keep all values aligned to what the page visibly says. Do not
+                claim entities, offers, or facts in JSON-LD that the page itself does not support.
+                For trust posture, reinforce methodology, evidence source clarity, and visible
+                last-updated signals.
+              </p>
+            </CardContent>
+          </Card>
+        </motion.section>
+
+        <motion.section {...sectionFade} className="mt-6">
+          <Card className="overflow-hidden rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
+            <CardContent className="relative p-4 sm:p-5 lg:p-6">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(251,191,36,0.16),transparent_22%),radial-gradient(circle_at_10%_90%,rgba(59,130,246,0.14),transparent_20%)]" />
+              <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                <div className="max-w-3xl">
+                  <div className="text-xs uppercase tracking-[0.18em] text-slate-300">
+                    Ready to fix the weak points
+                  </div>
+                  <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+                    Turn the audit into real page changes
+                  </h2>
+                  <p className="mt-3 text-sm leading-7 text-slate-200 sm:text-base">
+                    Score Fix is for operators who need stronger machine-readable clarity, trust
+                    posture, and evidence density maintained continuously. Connect your GitHub repo
+                    via MCP and let Score Fix generate the PRs automatically when drift or
+                    competitor gaps appear.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <Link
+                    to="/pricing?intent=score-fix&plan=score-fix&source=score-fix-cta-bottom"
+                    className="inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-medium bg-charcoal text-white border-2 border-black/85 hover:bg-charcoal-light transition-all duration-200"
+                  >
+                    Get Score Fix AutoFix PR
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                   <Link
-                    to="/guide#audit-criteria&source=score-fix-page"
-                    className="inline-flex items-center rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white hover:bg-white/10"
+                    to="/pricing?source=score-fix-compare"
+                    className="inline-flex items-center justify-center rounded-2xl border-2 border-black/85 bg-transparent hover:bg-charcoal-light text-white/80 px-5 py-3 text-sm transition-all duration-200"
                   >
-                    View audit criteria
+                    Compare audit tiers
                   </Link>
                 </div>
-
-                <div className="mt-6 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
-                  {[
-                    { icon: AuditEngineIcon, label: 'Goal', value: 'Automated PR generation' },
-                    { icon: Search, label: 'Focus', value: 'GitHub MCP remediation' },
-                    {
-                      icon: Workflow,
-                      label: 'Method',
-                      value: scoreFixPipelineReady
-                        ? 'Evidence to automated PR'
-                        : 'Evidence to PR-ready remediation plan',
-                    },
-                    { icon: ScoreFixIcon, label: 'Cost', value: '600-1008 code lines' },
-                  ].map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Card
-                        key={item.label}
-                        className="rounded-[18px] border-white/10 bg-slate-950/50 text-white shadow-xl"
-                      >
-                        <CardContent className="p-3">
-                          <div className="flex items-start gap-3">
-                            <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
-                              <Icon className="h-4 w-4 ui-accent-text" />
-                            </div>
-                            <div>
-                              <div className="text-xs uppercase tracking-[0.18em] text-slate-400">
-                                {item.label}
-                              </div>
-                              <div className="mt-1 text-sm font-medium leading-6 text-slate-100">
-                                {item.value}
-                              </div>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-                </div>
               </div>
+            </CardContent>
+          </Card>
+        </motion.section>
 
-              <Card className="rounded-[22px] border-white/10 bg-slate-950/65 text-white shadow-2xl">
-                <CardContent className="p-4 sm:p-5">
-                  <div className="mb-5 overflow-hidden rounded-2xl border border-white/10">
-                    <img
-                      src="/score-fix.png"
-                      alt="Score Fix remediation workflow preview"
-                      className="h-32 w-full object-cover object-center"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <ContentBlueprintIcon className="h-5 w-5 ui-accent-text" />
-                    <BadgeCheck className="h-5 w-5 ui-accent-text" />
-                    <div>
-                      <div className="text-xs uppercase tracking-[0.18em] text-slate-400">
-                        Target score model
-                      </div>
-                      <div className="mt-1 text-lg font-semibold">
-                        Built for high-confidence page structure
-                      </div>
-                    </div>
-                  </div>
-                  <div className="mt-5 space-y-3">
-                    {scoreModel.map(([label, score]) => (
-                      <div
-                        key={label}
-                        className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3"
-                      >
-                        <span className="text-sm text-slate-300">{label}</span>
-                        <span className="text-sm font-semibold text-white">{score}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-5 rounded-2xl border ui-accent-border-soft ui-accent-bg-soft p-4 text-sm leading-6 ui-accent-text-faint">
-                    Direct answer: a 90+ page is easy to identify, easy to summarize, easy to
-                    verify, and easy to connect to supporting evidence.
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </motion.section>
-
-          <motion.section {...sectionFade} className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-            <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
-              <CardContent className="p-4 sm:p-5">
-                <div className="flex items-center gap-3">
-                  <AuditEngineIcon className="h-5 w-5 ui-accent-text" />
-                  <ContentBlueprintIcon className="h-5 w-5 ui-accent-text" />
-                  <h2 className="text-2xl brand-title">What Score Fix AutoFix PR does</h2>
-                </div>
-                <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
-                  Score Fix AutoFix PR translates audit findings into remediation packages
-                  containing schema patches, content rewrites, and structural fixes. When the
-                  automation pipeline is ready, those packages can be opened as GitHub pull
-                  requests. Every change references evidence IDs so you can verify exactly which
-                  audit signal drove it.
-                </p>
-
-                <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {[
-                    scoreFixPipelineReady
-                      ? 'Generates PRs with schema patches'
-                      : 'Generates PR-ready schema patch sets',
-                    'Rewrites H1 and hero copy from audit evidence',
-                    'Adds FAQ blocks and answer sections',
-                    'Links evidence IDs to every change',
-                    'Adds internal links via topical anchors',
-                    scoreFixPipelineReady
-                      ? 'PR execution enabled by queue worker'
-                      : 'Automatic PR execution waits for queue worker setup',
-                  ].map((item) => (
-                    <div
-                      key={item}
-                      className="flex items-start gap-3 rounded-2xl border border-white/10 bg-slate-950/55 p-4"
-                    >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 ui-accent-text" />
-                      <span className="text-sm leading-6 text-slate-200">{item}</span>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
-              <CardContent className="p-4 sm:p-5">
-                <div className="flex items-center gap-3">
-                  <ScoreFixIcon className="h-5 w-5 ui-accent-text" />
-                  <AuditEngineIcon className="h-5 w-5 ui-accent-text" />
-                  <h2 className="text-2xl brand-title">Best fit</h2>
-                </div>
-                <div className="mt-6 space-y-3">
-                  {bestFor.map((item) => (
-                    <div
-                      key={item}
-                      className="rounded-2xl border border-white/10 bg-slate-950/55 px-4 py-3 text-sm leading-6 text-slate-200"
-                    >
-                      {item}
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.section>
-
-          <motion.section {...sectionFade} className="mt-6">
-            <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
-              <CardContent className="p-4 sm:p-5 lg:p-6">
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
-                    <ClipboardList className="h-5 w-5 ui-accent-text" />
-                  </div>
-                  <h2 className="text-2xl brand-title">Blocker → Evidence → Fix → Expected lift</h2>
-                </div>
-                <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
-                  This is the spine of the page. Each issue is named, each weakness is explained,
-                  and each remediation path is tied to a practical reason it matters.
-                </p>
-
-                <div className="mt-6 hidden overflow-hidden rounded-[24px] border border-white/10 lg:block">
-                  <div className="grid grid-cols-[1fr_1.1fr_1.1fr_0.9fr] bg-white/5 text-sm font-medium text-slate-200">
-                    <div className="border-r border-white/10 p-3">Blocker</div>
-                    <div className="border-r border-white/10 p-3">Evidence</div>
-                    <div className="border-r border-white/10 p-3">Fix</div>
-                    <div className="p-3">Expected lift</div>
-                  </div>
-                  {blockerRows.map((row, idx) => (
-                    <div
-                      key={row.blocker}
-                      className={`grid grid-cols-[1fr_1.1fr_1.1fr_0.9fr] ${idx !== blockerRows.length - 1 ? 'border-t border-white/10' : ''}`}
-                    >
-                      <div className="border-r border-white/10 bg-slate-950/55 p-3 text-sm font-medium text-white">
-                        {row.blocker}
-                      </div>
-                      <div className="border-r border-white/10 bg-slate-950/35 p-3 text-sm leading-6 text-slate-300">
-                        {row.evidence}
-                      </div>
-                      <div className="border-r border-white/10 bg-slate-950/35 p-3 text-sm leading-6 text-slate-300">
-                        {row.fix}
-                      </div>
-                      <div className="bg-slate-950/35 p-3 text-sm leading-6 text-slate-200">
-                        {row.lift}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-6 grid gap-4 lg:hidden">
-                  {blockerRows.map((row) => (
-                    <div
-                      key={row.blocker}
-                      className="rounded-[20px] border border-white/10 bg-slate-950/55 p-4"
-                    >
-                      <h3 className="text-lg font-semibold">{row.blocker}</h3>
-                      <div className="mt-4 space-y-3 text-sm leading-6">
-                        <p>
-                          <span className="font-medium text-white">Evidence:</span>{' '}
-                          <span className="text-slate-300">{row.evidence}</span>
-                        </p>
-                        <p>
-                          <span className="font-medium text-white">Fix:</span>{' '}
-                          <span className="text-slate-300">{row.fix}</span>
-                        </p>
-                        <p>
-                          <span className="font-medium text-white">Expected lift:</span>{' '}
-                          <span className="text-slate-300">{row.lift}</span>
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.section>
-
-          <motion.section {...sectionFade} className="mt-6">
-            <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
-              <CardContent className="p-4 sm:p-5 lg:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-2xl brand-title">Live recommendation evidence linkage</h2>
-                  <span className="text-xs px-2.5 py-1 rounded-full border border-white/10 bg-charcoal-light text-white/70">
-                    {liveEvidenceState === 'loading'
-                      ? 'Loading'
-                      : liveEvidenceState === 'ready'
-                        ? 'Live'
-                        : 'Unavailable'}
-                  </span>
-                </div>
-                <p className="mt-3 text-sm leading-6 text-slate-300">
-                  Score Fix recommendations are tied to evidence IDs from your latest stored audit
-                  whenever available. This keeps remediation grounded in measured findings, not
-                  generic copy edits.
-                </p>
-
-                {liveEvidenceState === 'loading' && (
-                  <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/45 p-3 text-sm text-slate-300">
-                    Pulling your latest audit evidence…
-                  </div>
-                )}
-
-                {liveEvidenceState !== 'loading' && liveEvidenceRows.length === 0 && (
-                  <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/45 p-3 text-sm text-slate-300">
-                    No live audit evidence is available on this account yet. Run an audit, then
-                    return to map recommendations to evidence.
-                  </div>
-                )}
-
-                {liveEvidenceRows.length > 0 && (
-                  <div className="mt-4 grid gap-3">
-                    {liveEvidenceRows.map((row) => (
-                      <div
-                        key={row.key}
-                        className="rounded-xl border border-white/10 bg-slate-950/50 p-3"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-sm font-semibold text-white">
-                            {row.recommendation.title || 'Recommendation'}
-                          </h3>
-                          <span className="text-[11px] text-slate-400 uppercase tracking-[0.14em]">
-                            {row.recommendation.priority || 'priority'}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-xs leading-5 text-slate-300">
-                          {row.recommendation.description ||
-                            row.recommendation.implementation ||
-                            'No description provided.'}
-                        </p>
-
-                        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                          {(Array.isArray(row.recommendation.evidence_ids)
-                            ? row.recommendation.evidence_ids.slice(0, 3)
-                            : []
-                          ).map((id) => {
-                            const ev = liveEvidenceById[id];
-                            return (
-                              <div
-                                key={id}
-                                className="rounded-lg border border-white/10 bg-charcoal-light/40 px-2.5 py-2"
-                              >
-                                <div className="text-[11px] font-medium ui-accent-text-soft">
-                                  {id}
-                                </div>
-                                <div className="text-[11px] text-slate-300 mt-0.5">
-                                  {ev?.label || ev?.source || 'Evidence item'}
-                                </div>
-                                <div className="text-[11px] text-slate-400 mt-0.5">
-                                  {String(ev?.value || ev?.status || 'Linked')}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </motion.section>
-
-          <motion.section {...sectionFade} className="mt-6 grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
-            <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
-              <CardContent className="p-4 sm:p-5">
-                <div className="flex items-center gap-3">
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
-                    <Link2 className="h-5 w-5 ui-accent-text" />
-                  </div>
-                  <h2 className="text-2xl brand-title">What each automated PR contains</h2>
-                </div>
-                <div className="mt-6 space-y-3">
-                  {deliverables.map((item) => (
-                    <div
-                      key={item}
-                      className="flex items-start gap-3 rounded-2xl border border-white/10 bg-slate-950/55 p-4"
-                    >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 ui-accent-text" />
-                      <span className="text-sm leading-6 text-slate-200">{item}</span>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
-              <CardContent className="p-4 sm:p-5">
-                <div className="flex items-center gap-3">
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
-                    <AuditEngineIcon className="h-5 w-5 ui-accent-text" />
-                  </div>
-                  <h2 className="text-2xl brand-title">Proof structure</h2>
-                </div>
-                <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                  {proofCards.map((card) => (
-                    <div
-                      key={card.label}
-                      className="rounded-[20px] border border-white/10 bg-slate-950/55 p-4"
-                    >
-                      <div className="text-xs uppercase tracking-[0.18em] text-slate-400">
-                        {card.label}
-                      </div>
-                      <div className="mt-2 text-lg font-semibold text-white">{card.title}</div>
-                      <p className="mt-2 text-sm leading-6 text-slate-300">{card.text}</p>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.section>
-
-          <motion.section {...sectionFade} className="mt-6 grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
-            <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
-              <CardContent className="p-4 sm:p-5">
-                <h2 className="text-2xl brand-title">Implementation checklist</h2>
-                <div className="mt-6 grid gap-3">
-                  {[
-                    'Exact H1 aligned to service intent',
-                    'Hero copy with audience and outcome clarity',
-                    'Direct answer section near top of page',
-                    'Proof-backed claim sections',
-                    'Concise FAQ answers',
-                    'Schema aligned to visible copy',
-                    'Internal links to pricing, reports, methodology, and proof pages',
-                    'Freshness marker or last updated signal',
-                    'Clear remediation CTA',
-                  ].map((item) => (
-                    <div
-                      key={item}
-                      className="rounded-2xl border border-white/10 bg-slate-950/55 px-4 py-3 text-sm leading-6 text-slate-200"
-                    >
-                      {item}
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
-              <CardContent className="p-4 sm:p-5">
-                <h2 className="text-2xl brand-title">FAQ for retrieval and buyer clarity</h2>
-                <div className="mt-6 space-y-4">
-                  {faq.map((item) => (
-                    <div
-                      key={item.q}
-                      className="rounded-[20px] border border-white/10 bg-slate-950/55 p-4"
-                    >
-                      <h3 className="text-lg font-medium text-white">{item.q}</h3>
-                      <p className="mt-2 text-sm leading-7 text-slate-300">{item.a}</p>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.section>
-
-          <motion.section {...sectionFade} className="mt-6">
-            <Card className="rounded-[22px] ui-accent-border-soft ui-accent-bg-soft text-white shadow-2xl">
-              <CardContent className="p-4 sm:p-5 lg:p-6">
-                <h2 className="text-2xl font-semibold tracking-tight ui-accent-text-faint">
-                  Structured data and trust notes
-                </h2>
-                <p className="mt-4 max-w-5xl text-sm leading-7 ui-accent-text-faint sm:text-base">
-                  Deploy Organization, WebSite, WebPage, Service, BreadcrumbList, and FAQPage schema
-                  where appropriate. Keep all values aligned to what the page visibly says. Do not
-                  claim entities, offers, or facts in JSON-LD that the page itself does not support.
-                  For trust posture, reinforce methodology, evidence source clarity, and visible
-                  last-updated signals.
-                </p>
-              </CardContent>
-            </Card>
-          </motion.section>
-
-          <motion.section {...sectionFade} className="mt-6">
-            <Card className="overflow-hidden rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
-              <CardContent className="relative p-4 sm:p-5 lg:p-6">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(251,191,36,0.16),transparent_22%),radial-gradient(circle_at_10%_90%,rgba(59,130,246,0.14),transparent_20%)]" />
-                <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="max-w-3xl">
-                    <div className="text-xs uppercase tracking-[0.18em] text-slate-300">
-                      Ready to fix the weak points
-                    </div>
-                    <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-                      Turn the audit into real page changes
-                    </h2>
-                    <p className="mt-3 text-sm leading-7 text-slate-200 sm:text-base">
-                      Score Fix is for pages that need stronger machine-readable clarity, trust
-                      posture, and evidence density. Connect your GitHub repo via MCP and let Score
-                      Fix generate the PRs automatically.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-3">
-                    <Link
-                      to="/pricing?intent=score-fix&plan=score-fix&source=score-fix-cta-bottom"
-                      className="inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-medium bg-charcoal text-white border-2 border-black/85 hover:bg-charcoal-light transition-all duration-200"
-                    >
-                      Get Score Fix AutoFix PR
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                    <Link
-                      to="/pricing?source=score-fix-compare"
-                      className="inline-flex items-center justify-center rounded-2xl border-2 border-black/85 bg-transparent hover:bg-charcoal-light text-white/80 px-5 py-3 text-sm transition-all duration-200"
-                    >
-                      Compare audit tiers
-                    </Link>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.section>
-
-          <footer className="px-1 pb-6 pt-8 text-sm text-slate-500">
-            Last updated: March 2026 · Evidence-validated remediation for enterprise white-label
-            delivery.
-          </footer>
-        </div>
-      )}
+        <footer className="px-1 pb-6 pt-8 text-sm text-slate-500">
+          Last updated: March 2026 · Evidence-validated remediation for enterprise white-label
+          delivery.
+        </footer>
+      </div>
     </>
   );
 }

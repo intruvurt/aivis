@@ -872,7 +872,7 @@ const routes = [
     ogType: 'article',
   },
   {
-    path: '/blogs/answer-engine-optimization-is-not-the-new-seoits-the-big-brother',
+    path: '/blogs/answer-engine-optimization-is-not-the-new-seo-its-the-big-brother',
     title:
       'Answer Engine Optimization Is Not the New SEO - It Is the Big Brother | AI Visibility Blogs',
     description:

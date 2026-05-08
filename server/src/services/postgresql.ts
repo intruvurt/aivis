@@ -4971,6 +4971,7 @@ export async function runMigrations(): Promise<void> {
         primary_entity  TEXT             NOT NULL,
         scan_id         UUID,
         run_at          TIMESTAMPTZ      NOT NULL DEFAULT NOW(),
+        minute_bucket   BIGINT,
         aggregate_avp   DOUBLE PRECISION NOT NULL DEFAULT 0,
         average_overlap DOUBLE PRECISION NOT NULL DEFAULT 0,
         avp_delta       DOUBLE PRECISION,
@@ -4979,8 +4980,32 @@ export async function runMigrations(): Promise<void> {
         created_at      TIMESTAMPTZ      NOT NULL DEFAULT NOW()
       )
     `);
+      _q(`ALTER TABLE simulation_runs ADD COLUMN IF NOT EXISTS minute_bucket BIGINT`);
+      _q(`
+        UPDATE simulation_runs
+        SET minute_bucket = FLOOR(EXTRACT(EPOCH FROM run_at) / 60)::BIGINT
+        WHERE minute_bucket IS NULL
+      `);
+      _q(`
+        WITH ranked AS (
+          SELECT
+            id,
+            ROW_NUMBER() OVER (
+              PARTITION BY user_id, LOWER(url), minute_bucket
+              ORDER BY run_at DESC, created_at DESC, id DESC
+            ) AS rn
+          FROM simulation_runs
+          WHERE minute_bucket IS NOT NULL
+        )
+        DELETE FROM simulation_runs s
+        USING ranked r
+        WHERE s.id = r.id
+          AND r.rn > 1
+      `);
+      _q(`DROP INDEX IF EXISTS simulation_runs_user_url_minute`);
+      _q(`DROP INDEX IF EXISTS simulation_runs_user_url_time`);
       _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS simulation_runs_user_url_minute ON simulation_runs (user_id, LOWER(url), date_trunc('minute', run_at))`,
+        `CREATE UNIQUE INDEX IF NOT EXISTS simulation_runs_user_url_minute_bucket ON simulation_runs (user_id, LOWER(url), minute_bucket) WHERE minute_bucket IS NOT NULL`,
       );
       _q(
         `CREATE INDEX IF NOT EXISTS simulation_runs_user_url_idx ON simulation_runs (user_id, LOWER(url), run_at DESC)`,

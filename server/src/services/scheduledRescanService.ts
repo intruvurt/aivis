@@ -226,7 +226,7 @@ export async function createScheduledRescan(
   if (!normalized.ok) {
     throw new Error(normalized.error);
   }
-  const nextRun = new Date(Date.now() + (FREQUENCY_MS[frequency] || FREQUENCY_MS.weekly));
+  const nextRun = new Date(new Date().getTime() + (FREQUENCY_MS[frequency] || FREQUENCY_MS.weekly));
 
   const { rows } = await pool.query(
     `INSERT INTO scheduled_rescans (user_id, workspace_id, url, frequency, next_run_at)
@@ -272,7 +272,7 @@ export async function updateScheduledRescan(
     vals.push(updates.frequency);
     paramIndex++;
     // Recalculate next_run_at based on new frequency
-    const nextRun = new Date(Date.now() + (FREQUENCY_MS[updates.frequency] || FREQUENCY_MS.weekly));
+    const nextRun = new Date(new Date().getTime() + (FREQUENCY_MS[updates.frequency] || FREQUENCY_MS.weekly));
     sets.push(`next_run_at = $${paramIndex}`);
     vals.push(nextRun.toISOString());
     paramIndex++;
@@ -384,7 +384,7 @@ export async function processDueRescans(
               ]
             );
           } else {
-            const skippedNextRun = new Date(Date.now() + (FREQUENCY_MS[row.frequency] || FREQUENCY_MS.weekly));
+            const skippedNextRun = new Date(new Date().getTime() + (FREQUENCY_MS[row.frequency] || FREQUENCY_MS.weekly));
             await pool.query(
               `UPDATE scheduled_rescans
              SET
@@ -435,7 +435,7 @@ export async function processDueRescans(
         const isOnce = row.frequency === 'once';
         const nextRunAt = isOnce
           ? new Date().toISOString()
-          : new Date(Date.now() + (FREQUENCY_MS[row.frequency] || FREQUENCY_MS.weekly)).toISOString();
+          : new Date(new Date().getTime() + (FREQUENCY_MS[row.frequency] || FREQUENCY_MS.weekly)).toISOString();
 
         let nextScore: number | null = null;
         const { rows: scoreRows } = await pool.query(
@@ -496,7 +496,7 @@ export async function processDueRescans(
         console.error(`[rescan] Failed rescan for ${row.url}: ${err.message}`);
         // Push next_run_at forward so we don't retry immediately
         const retryDelay = Math.min(FREQUENCY_MS[row.frequency] || FREQUENCY_MS.weekly, 60 * 60 * 1000); // retry in 1 hour max
-        const nextRetry = new Date(Date.now() + retryDelay);
+        const nextRetry = new Date(new Date().getTime() + retryDelay);
         await pool.query(
           `UPDATE scheduled_rescans SET next_run_at = $1, updated_at = NOW() WHERE id = $2`,
           [nextRetry.toISOString(), row.id]
@@ -565,7 +565,7 @@ export async function processDueCompetitorAutopilot(
           row.last_change_snapshot || null,
         );
 
-        const nextMonitor = new Date(Date.now() + (FREQUENCY_MS[row.monitor_frequency] || FREQUENCY_MS.daily));
+        const nextMonitor = new Date(new Date().getTime() + (FREQUENCY_MS[row.monitor_frequency] || FREQUENCY_MS.daily));
 
         if (!check.shouldAnalyze) {
           await pool.query(
@@ -653,7 +653,7 @@ export async function processDueCompetitorAutopilot(
 
         processed++;
       } catch (err: any) {
-        const retry = new Date(Date.now() + 60 * 60 * 1000);
+        const retry = new Date(new Date().getTime() + 60 * 60 * 1000);
         await pool.query(
           `UPDATE competitor_tracking SET next_monitor_at = $1, updated_at = NOW() WHERE id = $2`,
           [retry.toISOString(), row.id]

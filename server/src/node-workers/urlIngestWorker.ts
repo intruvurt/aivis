@@ -136,7 +136,7 @@ export async function ingestUrlForReplay(params: {
         url: normalizedUrl,
         source,
         text,
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     });
 
     return enqueueRawDocumentAndWait(event, params.timeoutMs || 30_000);

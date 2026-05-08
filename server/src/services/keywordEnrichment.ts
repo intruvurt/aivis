@@ -2,12 +2,14 @@
 // Enriches AI-extracted keywords with real search suggestion data from
 // DuckDuckGo autocomplete and Bing - completely free, no API keys.
 
+import { randomInt } from 'node:crypto';
+
 const BROWSER_UAS = [
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
 ];
 
-function pickUA(): string { return BROWSER_UAS[Math.floor(Math.random() * BROWSER_UAS.length)]; }
+function pickUA(): string { return BROWSER_UAS[randomInt(0, BROWSER_UAS.length)]; }
 
 // ── DDG autocomplete ────────────────────────────────────────────────────────
 

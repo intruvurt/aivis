@@ -143,7 +143,7 @@ export async function ocrPageImages(
   images: Array<{ src: string; alt: string }>,
   baseUrl: string,
 ): Promise<OcrPageResult> {
-  const start = Date.now();
+  const start = new Date().getTime();
 
   // Filter and resolve URLs
   const candidates = images
@@ -174,7 +174,7 @@ export async function ocrPageImages(
   return {
     images: results,
     totalOcrWords,
-    processingTimeMs: Date.now() - start,
+    processingTimeMs: new Date().getTime() - start,
   };
 }
 

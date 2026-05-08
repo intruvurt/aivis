@@ -112,12 +112,12 @@ const NOTIF_CACHE_TTL = 8_000;   // 8 s
 function readCache<T>(cache: Map<string, CacheEntry>, key: string, ttl: number): T | null {
   const entry = cache.get(key);
   if (!entry) return null;
-  if (Date.now() - entry.ts > ttl) { cache.delete(key); return null; }
+  if (new Date().getTime() - entry.ts > ttl) { cache.delete(key); return null; }
   return entry.data as T;
 }
 
 function writeCache<T>(cache: Map<string, CacheEntry>, key: string, data: T): void {
-  cache.set(key, { data, ts: Date.now() });
+  cache.set(key, { data, ts: new Date().getTime() });
 }
 
 /** Call after mutations that invalidate a user's cached data */
@@ -220,7 +220,7 @@ router.get('/notifications/stream', async (req: Request, res: Response) => {
     req.socket.setKeepAlive(true);
 
     // Initial SSE messages
-    res.write(`event: connected\ndata: ${JSON.stringify({ ts: Date.now() })}\n\n`);
+    res.write(`event: connected\ndata: ${JSON.stringify({ ts: new Date().getTime() })}\n\n`);
     res.write(`retry: 10000\n\n`);
 
     // Register client and cleanup handlers
@@ -315,8 +315,8 @@ router.get('/status', async (req: Request, res: Response) => {
 
     const trialEndsAt = trialResult?.rows?.[0]?.trial_ends_at ? new Date(trialResult.rows[0].trial_ends_at) : null;
     const trialUsed = Boolean(trialResult?.rows?.[0]?.trial_used);
-    const trialActive = trialEndsAt !== null && trialEndsAt.getTime() > Date.now();
-    const trialDaysRemaining = trialActive ? Math.max(0, Math.ceil((trialEndsAt!.getTime() - Date.now()) / (1000 * 60 * 60 * 24))) : 0;
+    const trialActive = trialEndsAt !== null && trialEndsAt.getTime() > new Date().getTime();
+    const trialDaysRemaining = trialActive ? Math.max(0, Math.ceil((trialEndsAt!.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))) : 0;
 
     const responsePayload = {
       success: true,
@@ -1323,7 +1323,7 @@ router.post('/analytics/measurement-event', enforceFeature('api'), async (req: R
       });
     }
 
-    const fallbackClientId = `${req.user!.id}.${Date.now()}`;
+    const fallbackClientId = `${req.user!.id}.${new Date().getTime()}`;
     const clientId = providedClientId || fallbackClientId;
 
     const result = await sendMeasurementEvent({

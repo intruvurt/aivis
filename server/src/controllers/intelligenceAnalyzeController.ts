@@ -10,6 +10,7 @@
  */
 
 import { Request, Response } from "express";
+import { randomUUID } from "crypto";
 import * as cheerio from "cheerio";
 import { scrapeWebsite } from "../services/scraper.js";
 import { runAnalysisEngines } from "../services/engines/engineComposer.js";
@@ -27,9 +28,9 @@ export async function intelligenceAnalyzeHandler(
   req: Request,
   res: Response,
 ): Promise<void> {
-  const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const requestId = `req_${new Date().getTime()}_${randomUUID().replace(/-/g, '').slice(0, 8)}`;
   const seqRef = { value: 1 };
-  const startTime = Date.now();
+  const startTime = new Date().getTime();
 
   try {
     // ====================================================================
@@ -321,7 +322,7 @@ export async function intelligenceAnalyzeHandler(
     // RESPONSE
     // ====================================================================
 
-    const responseTime = Date.now() - startTime;
+    const responseTime = new Date().getTime() - startTime;
 
     res.json({
       ...analysis,

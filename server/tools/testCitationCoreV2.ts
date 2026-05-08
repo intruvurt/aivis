@@ -8,10 +8,10 @@ import {
 async function main(): Promise<void> {
   const corePhrase = 'AiVIS evidence-backed AI visibility engine citation ledger';
   const doc: IngestedDocument = {
-    docId: `smoke-${Date.now()}`,
+    docId: `smoke-${new Date().getTime()}`,
     source: 'rss',
     url: 'https://example.com/posts/aivis-visibility-engine',
-    timestamp: Date.now(),
+    timestamp: new Date().getTime(),
     text: `${corePhrase}. ${corePhrase}. ${corePhrase}.`,
     engagement: { likes: 12, comments: 3, shares: 2 },
   };

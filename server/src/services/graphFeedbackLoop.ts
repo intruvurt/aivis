@@ -97,7 +97,7 @@ export interface FeedbackLoopResult {
 export async function runGraphFeedbackLoop(
     input: FeedbackLoopInput,
 ): Promise<FeedbackLoopResult> {
-    const startMs = Date.now();
+    const startMs = new Date().getTime();
     const errors: string[] = [];
 
     // Re-entrancy guard
@@ -208,7 +208,7 @@ export async function runGraphFeedbackLoop(
         pages_generated: pages.length,
         pages,
         errors,
-        duration_ms: Date.now() - startMs,
+        duration_ms: new Date().getTime() - startMs,
     };
 }
 

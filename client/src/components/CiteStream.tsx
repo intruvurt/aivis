@@ -30,7 +30,7 @@ export const CiteStream: React.FC = () => {
   // When cites change, create stream entries
   useEffect(() => {
     const newEntry: StreamEntry = {
-      timestamp: Date.now(),
+      timestamp: new Date().getTime(),
       cite_id: cites[cites.length - 1]?.id || '',
       source_type: cites[cites.length - 1]?.source_type || '',
       signal: cites[cites.length - 1]?.extracted_signal || '',

@@ -675,7 +675,7 @@ function sourceTypeDomainAuthority(
  * Freshness decays linearly from 1.0 to 0.0 over 365 days.
  */
 function computeFreshness(isoTimestamp: string): number {
-    const ageMs = Date.now() - new Date(isoTimestamp).getTime();
+    const ageMs = new Date().getTime() - new Date(isoTimestamp).getTime();
     const ageDays = ageMs / 86_400_000;
     return Math.max(0, 1 - ageDays / 365);
 }

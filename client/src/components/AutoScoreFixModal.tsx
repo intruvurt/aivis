@@ -120,7 +120,7 @@ const STATUS_LABELS: Record<JobStatus, { label: string; color: string }> = {
 };
 
 function timeLeft(expiresAt: string): string {
-  const diff = new Date(expiresAt).getTime() - Date.now();
+  const diff = new Date(expiresAt).getTime() - new Date().getTime();
   if (diff <= 0) return 'expired';
   const h = Math.floor(diff / 3_600_000);
   const m = Math.floor((diff % 3_600_000) / 60_000);

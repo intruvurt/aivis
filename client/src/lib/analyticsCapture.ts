@@ -43,7 +43,7 @@ function captureEvent(eventType: AnalyticsEventType, payload: Record<string, unk
     try {
         if (typeof window !== 'undefined' && window.posthog) {
             window.posthog.capture(eventType, {
-                timestamp: Date.now(),
+                timestamp: new Date().getTime(),
                 ...payload,
             });
         }

@@ -179,7 +179,7 @@ export class FrontierQueue {
     const redis = getRedis();
     if (!redis) return null;
 
-    const now = Date.now();
+    const now = new Date().getTime();
     const result = (await redis.eval(
       DEQUEUE_LUA,
       3,
@@ -242,7 +242,7 @@ export class FrontierQueue {
     const redis = getRedis();
     if (!redis) return 0;
 
-    const cutoff = Date.now() - timeoutMs;
+    const cutoff = new Date().getTime() - timeoutMs;
     const stuck = await redis.zrangebyscore(this.inflightKey, 0, cutoff);
     if (!Array.isArray(stuck) || stuck.length === 0) return 0;
 

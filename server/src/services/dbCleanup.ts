@@ -33,7 +33,7 @@ async function runCleanup(): Promise<void> {
   if (!isDatabaseAvailable()) return;
 
   const pool = getPool();
-  const start = Date.now();
+  const start = new Date().getTime();
   const stats = {
     sessions: 0, audits: 0, cache: 0, rateLimits: 0,
     notifications: 0, usageDaily: 0, agentTasks: 0,
@@ -148,7 +148,7 @@ async function runCleanup(): Promise<void> {
       stats.nicheJobs = njResult.rowCount ?? 0;
     } catch { /* table may not exist yet */ }
 
-    const elapsed = Date.now() - start;
+    const elapsed = new Date().getTime() - start;
     const total = stats.sessions + stats.audits + stats.cache + stats.rateLimits
       + stats.notifications + stats.usageDaily + stats.agentTasks
       + stats.rescans + stats.mentions + stats.nicheJobs;

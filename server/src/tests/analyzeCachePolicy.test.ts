@@ -75,7 +75,7 @@ describe('decideAnalyzeCacheUsage', () => {
       {
         visibility_score: 64,
         cache_tier: 'observer',
-        analyzed_at: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(),
+        analyzed_at: new Date(new Date().getTime() - 25 * 60 * 60 * 1000).toISOString(),
       },
       'observer',
     );

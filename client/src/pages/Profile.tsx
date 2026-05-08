@@ -192,7 +192,7 @@ export default function ProfilePage() {
 
   const memberDays = useMemo(() => {
     if (!user.created_at) return null;
-    const diff = Date.now() - new Date(user.created_at).getTime();
+    const diff = new Date().getTime() - new Date(user.created_at).getTime();
     return Math.max(1, Math.floor(diff / 86400000));
   }, [user.created_at]);
 

@@ -285,7 +285,7 @@ router.get('/retention', authRequired, async (req: Request, res: Response) => {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    date_from: new Date(Date.now() - daysCount * 24 * 60 * 60 * 1000).toISOString(),
+                    date_from: new Date(new Date().getTime() - daysCount * 24 * 60 * 60 * 1000).toISOString(),
                     target_event: 'scan_completed',
                     returning_event: 'scan_started',
                 }),

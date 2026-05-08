@@ -385,7 +385,7 @@ export async function generateFixPlan(input: AutoScoreFixJobInput): Promise<Auto
     provider: SIGNAL_AI1.provider,
     model: SIGNAL_AI1.model,
     prompt: promptConfig.prompt,
-    apiKey: process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '',
+    apiKey: process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '',
     opts: {
       systemPrompt: promptConfig.systemPrompt,
       max_tokens: 4000,
@@ -581,7 +581,7 @@ async function createGitHubPR(
   if (!baseSha) throw new Error('GitHub: could not read base branch SHA');
 
   // 2. Create fix branch
-  const fixBranch = `aivis-scorefix-${Date.now()}`;
+  const fixBranch = `aivis-scorefix-${new Date().getTime()}`;
   const createBranchRes = await fetch(`${baseUrl}/git/refs`, {
     method: 'POST',
     headers,
@@ -662,7 +662,7 @@ async function createGitLabMR(
     'User-Agent': 'AiVIS.biz-AutoScoreFix/1.0',
   };
 
-  const fixBranch = `aivis-scorefix-${Date.now()}`;
+  const fixBranch = `aivis-scorefix-${new Date().getTime()}`;
 
   // Create branch first
   const branchRes = await fetch(`${baseUrl}/repository/branches`, {
@@ -732,7 +732,7 @@ async function createBitbucketPR(
     'User-Agent': 'AiVIS.biz-AutoScoreFix/1.0',
   };
 
-  const fixBranch = `aivis-scorefix-${Date.now()}`;
+  const fixBranch = `aivis-scorefix-${new Date().getTime()}`;
 
   // Bitbucket: create branch + files via /src with form-data
   const formData = new FormData();
@@ -815,7 +815,7 @@ export async function submitAutoScoreFixJob(input: AutoScoreFixJobInput): Promis
 
   // staging_pr: target a dedicated staging branch instead of the user's base branch
   const effectiveBranch =
-    mode === 'staging_pr' ? `staging/aivis-preview-${Date.now()}` : input.repoBranch;
+    mode === 'staging_pr' ? `staging/aivis-preview-${new Date().getTime()}` : input.repoBranch;
 
   const adjustedInput: AutoScoreFixJobInput = { ...input, repoBranch: effectiveBranch, mode };
 
@@ -833,7 +833,7 @@ export async function submitAutoScoreFixJob(input: AutoScoreFixJobInput): Promis
   }
 
   // 2. Create job record (using adjusted branch for staging_pr)
-  const expiresAt = new Date(Date.now() + AUTO_SCORE_FIX_EXPIRY_HOURS * 60 * 60 * 1000);
+  const expiresAt = new Date(new Date().getTime() + AUTO_SCORE_FIX_EXPIRY_HOURS * 60 * 60 * 1000);
   const { rows } = await pool.query(
     `INSERT INTO auto_score_fix_jobs
        (user_id, workspace_id, audit_id, target_url, vcs_provider, repo_owner, repo_name, repo_branch,
@@ -1194,7 +1194,7 @@ async function loadAgentExecutionProfile(client: any, userId: string, workspaceI
   const unstableCount = Math.max(0, Number(row.unstable_count || 0));
   const avgScoreDelta = Number(row.avg_score_delta || 0);
   const avgMinutes = Number(row.avg_minutes || 0);
-  const updatedAtMs = Number(row.updated_at_ms || Date.now());
+  const updatedAtMs = Number(row.updated_at_ms || new Date().getTime());
 
   const successRate = total > 0 ? toUnitInterval(successCount / total) : 0.5;
   const avgPipelineQuality = total > 0 ? toUnitInterval((Math.max(-30, Math.min(30, avgScoreDelta)) + 30) / 60) : 0.5;
@@ -1259,7 +1259,7 @@ async function claimNextAutoScoreFixJobId(): Promise<string | null> {
     let chosen = rows[0] as AutoScoreFixClaimCandidate;
 
     if (!exchangeDisabled && rows.length > 1) {
-      const nowMs = Date.now();
+      const nowMs = new Date().getTime();
       const profileCache = new Map<string, AgentExecutionProfile>();
       const fairnessCache = new Map<string, number>();
 
@@ -1548,7 +1548,7 @@ export function startAutoScoreFixPostMergeLoop(
         }
 
         const scheduledFor = row.rescan_scheduled_for ? new Date(String(row.rescan_scheduled_for)).getTime() : 0;
-        if (!scheduledFor || Date.now() < scheduledFor) continue;
+        if (!scheduledFor || new Date().getTime() < scheduledFor) continue;
 
         const claimed = await pool.query(
           `UPDATE auto_score_fix_jobs

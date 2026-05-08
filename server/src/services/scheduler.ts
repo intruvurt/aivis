@@ -10,6 +10,7 @@
  * This prevents surprise rescans for users who never opted in.
  */
 import cron from "node-cron";
+import { randomInt } from "crypto";
 import { getPool } from "../services/postgresql.js";
 import { enqueueAuditJob } from "../infra/queues/auditQueue.js";
 import { emitBackboneEvent } from "./eventBackbone.js";
@@ -202,7 +203,7 @@ export function startScheduler(): void {
 
   // Run full project audit sweep every 6 hours
   cron.schedule("0 */6 * * *", () => {
-    const jitter = Math.floor(Math.random() * Math.max(1, SCHEDULER_CONFIG.jitterMs));
+    const jitter = randomInt(0, Math.max(1, SCHEDULER_CONFIG.jitterMs));
     setTimeout(() => {
       enqueueAllProjectsForAudit().catch((err) => {
         console.error("[Scheduler] Audit sweep failed:", err.message);

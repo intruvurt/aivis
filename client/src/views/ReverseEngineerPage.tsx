@@ -3220,7 +3220,7 @@ export default function ReverseEngineerPage() {
   const handleSaveToReports = () => {
     if (!result) return;
     const item: SavedReverseEngineerReport = {
-      id: `${activeTool}-${Date.now()}`,
+      id: `${activeTool}-${new Date().getTime()}`,
       tool: activeTool,
       input: primaryInput,
       secondaryInput: secondaryInput.trim() || undefined,

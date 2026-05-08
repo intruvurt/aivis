@@ -23,7 +23,7 @@ export function buildReplayData(cog: CognitionData): {
     confidence: c.confidence ?? 0.8,
     agentId: c.agent,
     // Spread commits over a synthetic wall-clock window so they feel organic
-    timestamp: Date.now() - (cog.commits.length - i) * 800,
+    timestamp: new Date().getTime() - (cog.commits.length - i) * 800,
   }));
 
   const diffs: Record<string, CommitDiff> = {};

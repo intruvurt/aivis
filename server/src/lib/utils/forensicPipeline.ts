@@ -158,7 +158,7 @@ export async function runForensicPipeline(
     signal?: AbortSignal;
   }
 ): Promise<PipelineResult> {
-  const startedAt = Date.now();
+  const startedAt = new Date().getTime();
   const deadlineMs = opts?.deadlineMs ?? DEFAULT_PIPELINE_DEADLINE_MS;
   const flushBufferMs = opts?.flushBufferMs ?? DEFAULT_FLUSH_BUFFER_MS;
 
@@ -196,11 +196,11 @@ export async function runForensicPipeline(
     },
   };
 
-  const timeLeft = () => Math.max(0, deadlineMs - (Date.now() - startedAt));
+  const timeLeft = () => Math.max(0, deadlineMs - (new Date().getTime() - startedAt));
 
   const finish = (): PipelineResult => {
     result.meta.finishedAt = new Date().toISOString();
-    result.meta.elapsedMs = Date.now() - startedAt;
+    result.meta.elapsedMs = new Date().getTime() - startedAt;
     return result;
   };
 

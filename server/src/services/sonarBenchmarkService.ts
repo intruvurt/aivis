@@ -244,7 +244,7 @@ export async function buildSonarBenchmark(
   }
 
   // Classify each domain + compute velocity
-  const now = Date.now();
+  const now = new Date().getTime();
   const domainRows: DomainCitationVelocity[] = [];
 
   for (const row of ledgerRows) {
@@ -440,7 +440,7 @@ export async function getDomainVelocity(domain: string): Promise<DomainCitationV
     const citationRate90d = computeRate(citationHits90d, totalProbes90d);
     const lastProbedAt = row.last_probed_at ? new Date(row.last_probed_at).toISOString() : null;
     const windowDays = lastProbedAt
-      ? Math.max(1, (Date.now() - new Date(lastProbedAt).getTime()) / (1000 * 86400))
+      ? Math.max(1, (new Date().getTime() - new Date(lastProbedAt).getTime()) / (1000 * 86400))
       : 30;
 
     const { rows: auditRows } = await pool.query(

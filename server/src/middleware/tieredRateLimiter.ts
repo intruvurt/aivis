@@ -59,7 +59,7 @@ let cleanupTimer: ReturnType<typeof setInterval> | null = null;
 function ensureCleanup(): void {
   if (cleanupTimer) return;
   cleanupTimer = setInterval(() => {
-    const now = Date.now();
+    const now = new Date().getTime();
     for (const [key, entry] of buckets) {
       // Remove entries idle for > 10 minutes
       if (now - entry.lastRefill > 10 * 60_000) {
@@ -76,7 +76,7 @@ function ensureCleanup(): void {
 function consumeToken(key: string, maxRequests: number, windowMs: number): { allowed: boolean; remaining: number; retryAfterMs: number } {
   ensureCleanup();
 
-  const now = Date.now();
+  const now = new Date().getTime();
   const refillRate = maxRequests / windowMs; // tokens per ms
 
   let entry = buckets.get(key);

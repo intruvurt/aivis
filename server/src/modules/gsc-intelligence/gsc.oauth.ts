@@ -74,7 +74,7 @@ export function buildOAuthState(userId: string): string {
   const payload = {
     userId,
     nonce: randomUUID(),
-    ts: Date.now(),
+    ts: new Date().getTime(),
   };
   const base = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const sig = signStatePayload(base, stateSecret);
@@ -91,7 +91,7 @@ export function verifyOAuthState(state: string): { userId: string } {
 
   const payload = JSON.parse(Buffer.from(base, 'base64url').toString('utf8')) as { userId?: string; ts?: number };
   if (!payload.userId || !payload.ts) throw new Error('OAuth state payload invalid');
-  if (Date.now() - payload.ts > 15 * 60 * 1000) throw new Error('OAuth state expired');
+  if (new Date().getTime() - payload.ts > 15 * 60 * 1000) throw new Error('OAuth state expired');
 
   return { userId: payload.userId };
 }
@@ -150,7 +150,7 @@ export async function exchangeCodeForTokens(code: string, req?: Request): Promis
   if (!data.refresh_token) throw new Error('Google token response missing refresh_token (re-consent required)');
 
   const expiresAt = Number.isFinite(Number(data.expires_in))
-    ? new Date(Date.now() + Number(data.expires_in) * 1000)
+    ? new Date(new Date().getTime() + Number(data.expires_in) * 1000)
     : null;
 
   return {
@@ -188,7 +188,7 @@ export async function refreshGoogleAccessToken(refreshToken: string): Promise<{ 
   if (!data.access_token) throw new Error('Google refresh response missing access_token');
 
   const expiresAt = Number.isFinite(Number(data.expires_in))
-    ? new Date(Date.now() + Number(data.expires_in) * 1000)
+    ? new Date(new Date().getTime() + Number(data.expires_in) * 1000)
     : null;
 
   return { accessToken: data.access_token, expiresAt };

@@ -94,10 +94,10 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
       }
 
       const userMsg: ChatMessage = {
-        id: `user-${Date.now()}`,
+        id: `user-${new Date().getTime()}`,
         role: 'user',
         content: text.trim(),
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
       };
 
       setMessages((prev) => [...prev, userMsg]);
@@ -180,10 +180,10 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
         setIsFallbackMode(!!data.fallback_mode);
 
         const assistantMsg: ChatMessage = {
-          id: `assistant-${Date.now()}`,
+          id: `assistant-${new Date().getTime()}`,
           role: 'assistant',
           content: normalizedReply,
-          timestamp: Date.now(),
+          timestamp: new Date().getTime(),
         };
 
         setMessages((prev) => [...prev, assistantMsg]);

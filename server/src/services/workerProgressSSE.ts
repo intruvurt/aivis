@@ -69,7 +69,7 @@ export class WorkerProgressTracker {
       messagesFailed: 0,
       pendingMessages: 0,
       dlqSize: 0,
-      lastUpdateAt: Date.now(),
+      lastUpdateAt: new Date().getTime(),
       uptime: 0,
     };
 
@@ -81,7 +81,7 @@ export class WorkerProgressTracker {
         'status',
         'running',
         'registered_at',
-        String(Date.now()),
+        String(new Date().getTime()),
       ]).catch(() => {});
     }
 
@@ -99,7 +99,7 @@ export class WorkerProgressTracker {
     const current = this.metrics.get(workerId);
     if (!current) return;
 
-    const updated = { ...current, ...updates, lastUpdateAt: Date.now() };
+    const updated = { ...current, ...updates, lastUpdateAt: new Date().getTime() };
     this.metrics.set(workerId, updated);
 
     // Persist to Redis
@@ -310,7 +310,7 @@ export function getAllWorkerProgress(_req: any, res: Response): void {
   const allMetrics = tracker.getAllMetrics();
 
   res.json({
-    timestamp: Date.now(),
+    timestamp: new Date().getTime(),
     workers: allMetrics,
     count: allMetrics.length,
   });

@@ -229,7 +229,7 @@ router.post('/authorize', authRequired, async (req: Request, res: Response) => {
     await pool.query(
       `INSERT INTO oauth_authorization_codes (code_hash, client_id, user_id, redirect_uri, scopes, expires_at)
        VALUES ($1, $2, $3, $4, $5, $6)`,
-      [codeHash, client_id, user.id, redirect_uri, JSON.stringify(grantedScopes), new Date(Date.now() + CODE_TTL_MS)]
+      [codeHash, client_id, user.id, redirect_uri, JSON.stringify(grantedScopes), new Date(new Date().getTime() + CODE_TTL_MS)]
     );
 
     const callback = new URL(redirect_uri);
@@ -302,7 +302,7 @@ router.post('/token', async (req: Request, res: Response) => {
     // Issue access token
     const accessToken = `avist_${generateSecret(32)}`;
     const tokenHash = hashSecret(accessToken);
-    const expiresAt = new Date(Date.now() + ACCESS_TOKEN_TTL_MS);
+    const expiresAt = new Date(new Date().getTime() + ACCESS_TOKEN_TTL_MS);
     const scopes: string[] = typeof authCode.scopes === 'string' ? JSON.parse(authCode.scopes) : authCode.scopes;
 
     await pool.query(

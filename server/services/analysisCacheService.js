@@ -22,7 +22,7 @@ export class AnalysisCacheService {
         `INSERT INTO analysis_cache (url, result, analyzed_at_timestamp, updated_at)
          VALUES ($1, $2, $3, NOW())
          ON CONFLICT (url) DO UPDATE SET result = $2, analyzed_at_timestamp = $3, updated_at = NOW()`,
-        [url, result, Date.now()]
+        [url, result, new Date().getTime()]
       );
     });
   }

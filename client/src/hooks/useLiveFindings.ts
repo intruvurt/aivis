@@ -24,7 +24,7 @@ const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 export function useLiveFindings() {
     const [findings, setFindings] = useState<LiveFindings | null>(
-        moduleCache && Date.now() - moduleCache.fetchedAt < CACHE_TTL_MS
+        moduleCache && new Date().getTime() - moduleCache.fetchedAt < CACHE_TTL_MS
             ? moduleCache.data
             : null,
     );
@@ -45,7 +45,7 @@ export function useLiveFindings() {
             .then((r) => r.json())
             .then((json) => {
                 if (json?.success && json?.insights) {
-                    moduleCache = { data: json.insights, fetchedAt: Date.now() };
+                    moduleCache = { data: json.insights, fetchedAt: new Date().getTime() };
                     setFindings(json.insights);
                 } else {
                     setError('no data');

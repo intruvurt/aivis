@@ -56,6 +56,10 @@ import {
 } from '../utils/scoreUtils';
 import { normalizePublicUrlInput } from '../utils/targetKey';
 
+function createRequestId(): string {
+  return `req_${new Date().getTime()}_${globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`;
+}
+
 interface Report {
   id: string;
   auditId?: string;
@@ -261,7 +265,7 @@ function formatShareExpiryLabel(expiresAt?: string): string {
   if (!expiresAt) return 'Expires based on your configured share-link policy.';
   const dt = new Date(expiresAt);
   if (Number.isNaN(dt.getTime())) return 'Expires based on your configured share-link policy.';
-  const diffMs = dt.getTime() - Date.now();
+  const diffMs = dt.getTime() - new Date().getTime();
   if (diffMs > 60 * 60 * 24 * 365 * 5 * 1000)
     return 'Expiration: never (long-lived public snapshot link).';
   if (diffMs <= 0) return `Expired: ${dt.toLocaleString()}`;
@@ -425,7 +429,7 @@ function isShareExpired(expiresAt?: string): boolean {
   if (!expiresAt) return false;
   const ms = new Date(expiresAt).getTime();
   if (!Number.isFinite(ms)) return false;
-  return ms <= Date.now();
+  return ms <= new Date().getTime();
 }
 
 const normalizeUrl = normalizePublicUrlInput;
@@ -1242,7 +1246,7 @@ export default function ReportsPage() {
         reauditLatestTimelineSeqRef.current = -1;
         reauditSseAliveRef.current = false;
 
-        const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const requestId = createRequestId();
         setReauditProgress({ requestId, step: 'starting', percent: 0 });
         openReauditProgressStream(requestId);
 
@@ -3253,7 +3257,7 @@ export default function ReportsPage() {
                             timestamp:
                               comparisonReport?.timestamp ||
                               baselineReport?.timestamp ||
-                              Date.now(),
+                              new Date().getTime(),
                           });
                         }}
                         className="inline-flex items-center justify-center gap-2 rounded-xl btn-cta-primary px-4 py-2.5 text-xs font-bold"

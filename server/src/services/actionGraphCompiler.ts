@@ -67,7 +67,7 @@ export interface VisibilityActionGraph {
 
 let actionCounter = 0;
 function makeActionId(type: ActionType): string {
-    return `act_${type}_${Date.now()}_${(++actionCounter).toString().padStart(4, '0')}`;
+    return `act_${type}_${new Date().getTime()}_${(++actionCounter).toString().padStart(4, '0')}`;
 }
 
 // ── Gap → Action mapping ─────────────────────────────────────────────────────

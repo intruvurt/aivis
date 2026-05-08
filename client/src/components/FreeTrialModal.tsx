@@ -105,7 +105,7 @@ export default function FreeTrialModal({ onClose }: Props) {
               <strong className="text-amber-300">$149/mo</strong> within 24–46 hours after your
               14-day trial ends on{' '}
               <strong className="text-amber-300">
-                {new Date(Date.now() + 14 * 86_400_000).toLocaleDateString('en-US', {
+                {new Date(new Date().getTime() + 14 * 86_400_000).toLocaleDateString('en-US', {
                   month: 'long',
                   day: 'numeric',
                   year: 'numeric',

@@ -179,7 +179,7 @@ export async function createOrRefreshPublicReportLink(args: {
   }
 
   // All share links are permanent — no expiration
-  const exp = Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 36500; // ~100 years
+  const exp = Math.floor(new Date().getTime() / 1000) + 60 * 60 * 24 * 36500; // ~100 years
   const token = signPublicReportToken({ auditId: args.auditId, exp });
   const expiresAt: string | null = null;
   const pool = getPool();

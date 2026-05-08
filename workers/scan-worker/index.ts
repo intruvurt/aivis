@@ -313,7 +313,7 @@ async function processAnalyzeCreated(event: Record<string, unknown>): Promise<vo
       job_id: event.job_id,
       type: "SCAN_DONE",
       payload,
-      ts: Date.now(),
+      ts: new Date().getTime(),
     })
   );
 

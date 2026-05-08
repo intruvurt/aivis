@@ -119,7 +119,7 @@ export async function scrapeWebsite(inputUrl) {
   }
 
   const url = urlObj.toString();
-  const started = Date.now();
+  const started = new Date().getTime();
 
   try {
     const response = await axios.get(url, {
@@ -138,7 +138,7 @@ export async function scrapeWebsite(inputUrl) {
       validateStatus: (status) => status >= 200 && status < 300,
     });
 
-    const responseTimeMs = Date.now() - started;
+    const responseTimeMs = new Date().getTime() - started;
 
     const html = response.data ?? "";
     const contentType = String(response.headers["content-type"] || "").toLowerCase();

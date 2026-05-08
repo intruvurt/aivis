@@ -194,7 +194,7 @@ export async function markParsed(jobId: string, urlHash: string, source: any, sn
 export async function markAnalyzed(jobId: string, urlHash: string, result: any, score?: number): Promise<void> {
   const visibilityScore = deriveVisibilityScore(result, score);
   const analyzedAt = new Date().toISOString();
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  const expiresAt = new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
   await safeQuery(
     `INSERT INTO analysis_results (url_hash, score, visibility_score, result, model_version, analyzed_at, expires_at, created_at, updated_at)

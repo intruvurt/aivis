@@ -50,6 +50,12 @@ function getRgb(n: CognitionNode): readonly [number, number, number] {
   return STATUS_RGB[n.status] ?? NODE_RGB[n.type] ?? [0.58, 0.635, 0.722];
 }
 
+function cryptoRandomUnit(): number {
+  const bytes = new Uint32Array(1);
+  globalThis.crypto.getRandomValues(bytes);
+  return bytes[0] / 0x1_0000_0000;
+}
+
 // ── GLSL –– edge pass ─────────────────────────────────────────────────────────
 const EDGE_VERT = `#version 300 es
 precision highp float;
@@ -221,14 +227,14 @@ export function EntityGraph({ nodes, edges, selectedNodeId, onNodeHover, onNodeC
         ex.radius = n.radius;
         return ex;
       }
-      const angle = Math.random() * Math.PI * 2;
-      const spread = 40 + Math.random() * 60;
+      const angle = cryptoRandomUnit() * Math.PI * 2;
+      const spread = 40 + cryptoRandomUnit() * 60;
       const sn: SimNode = {
         ...n,
         x: Math.cos(angle) * spread,
         y: Math.sin(angle) * spread,
-        vx: (Math.random() - 0.5) * 2,
-        vy: (Math.random() - 0.5) * 2,
+        vx: (cryptoRandomUnit() - 0.5) * 2,
+        vy: (cryptoRandomUnit() - 0.5) * 2,
       };
       return sn;
     });

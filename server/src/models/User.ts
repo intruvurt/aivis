@@ -83,7 +83,7 @@ async function hashPassword(password: string) {
  */
 export function generateVerificationToken(): { token: string; expires: Date } {
   const token = crypto.randomBytes(32).toString('hex');
-  const expires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+  const expires = new Date(new Date().getTime() + 24 * 60 * 60 * 1000); // 24 hours
   return { token, expires };
 }
 
@@ -331,7 +331,7 @@ export async function comparePassword(
 
 export function generatePasswordResetToken(): { token: string; expires: Date } {
   const token = crypto.randomBytes(32).toString('hex');
-  const expires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+  const expires = new Date(new Date().getTime() + 60 * 60 * 1000); // 1 hour
   return { token, expires };
 }
 

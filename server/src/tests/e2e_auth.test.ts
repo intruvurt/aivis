@@ -12,7 +12,7 @@ let User: any;
 
 describe.skipIf(!shouldRunE2E)('End-to-End Auth/API Flow', () => {
   let agent: SuperTest<Test>;
-  const testEmail = `e2euser_${Date.now()}@aivis.biz`;
+  const testEmail = `e2euser_${new Date().getTime()}@aivis.biz`;
   const testName = 'E2E Test User';
   const password = 'TestPassword123!';
   let authToken: string | undefined;

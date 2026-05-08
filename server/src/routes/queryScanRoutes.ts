@@ -128,7 +128,7 @@ router.get("/query/:slug/insights", async (req: Request, res: Response) => {
   res.json({
     slug,
     status: "ready",
-    timestamp: Date.now(),
+    timestamp: new Date().getTime(),
   });
 });
 

@@ -96,7 +96,7 @@ export default function ShareButtons({
     if (!expiresAt) return 'Expiration follows your current share-link policy.';
     const dt = new Date(expiresAt);
     if (Number.isNaN(dt.getTime())) return 'Expiration follows your current share-link policy.';
-    const diffMs = dt.getTime() - Date.now();
+    const diffMs = dt.getTime() - new Date().getTime();
     if (diffMs > 60 * 60 * 24 * 365 * 5 * 1000)
       return 'Link set to never expire (long-lived public snapshot).';
     if (diffMs <= 0) return `Link already expired at ${dt.toLocaleString()}.`;

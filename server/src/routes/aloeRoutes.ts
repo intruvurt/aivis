@@ -389,7 +389,7 @@ router.post('/autofix/run-all', async (req: Request, res: Response) => {
 
   if (!url) return res.status(400).json({ success: false, error: 'No URL provided and no prior audit found' });
 
-  const pipelineRunId = `aloe_run_${Date.now()}_${uid.slice(0, 8)}`;
+  const pipelineRunId = `aloe_run_${new Date().getTime()}_${uid.slice(0, 8)}`;
 
   const stages: string[] = [
     'Expand prompt universe',
@@ -430,7 +430,7 @@ router.post('/autofix/:id', async (req: Request, res: Response) => {
 
   // In a full implementation this would enqueue a fix job via the autoScoreFixService.
   // For now, return a well-typed job record so the client can poll for completion.
-  const jobId = `aloe_fix_${Date.now()}_${uid.slice(0, 8)}`;
+  const jobId = `aloe_fix_${new Date().getTime()}_${uid.slice(0, 8)}`;
 
   return res.json({
     success: true,

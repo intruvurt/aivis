@@ -87,7 +87,7 @@ export async function requestOtp(slug: string, party: 'a' | 'b'): Promise<{ ok: 
 
   const code = generateOtp();
   const codeHash = hashContent(code);
-  const expiresAt = new Date(Date.now() + OTP_TTL_MS).toISOString();
+  const expiresAt = new Date(new Date().getTime() + OTP_TTL_MS).toISOString();
   const email = party === 'a' ? agreement.party_a_email : agreement.party_b_email;
 
   await pool.query(
@@ -201,7 +201,7 @@ const REMINDER_MILESTONES = [45, 30, 14, 7];
 export function getExpiryInfo(agreement: AgreementRow): { days_until_expiry: number | null; expiry_warning: boolean; expiry_milestone: number | null } {
   if (!agreement.valid_until) return { days_until_expiry: null, expiry_warning: false, expiry_milestone: null };
 
-  const now = Date.now();
+  const now = new Date().getTime();
   const expiry = new Date(agreement.valid_until).getTime();
   const daysLeft = Math.ceil((expiry - now) / (1000 * 60 * 60 * 24));
 
@@ -301,7 +301,7 @@ export async function createAgreement(input: CreateAgreementInput): Promise<Agre
   const pool = getPool();
   const termsHash = hashContent(input.termsHtml);
   const deadlineHours = input.signingDeadlineHours ?? 24;
-  const deadline = new Date(Date.now() + deadlineHours * 60 * 60 * 1000).toISOString();
+  const deadline = new Date(new Date().getTime() + deadlineHours * 60 * 60 * 1000).toISOString();
   const accessToken = generateAccessToken();
 
   const { rows } = await pool.query(
@@ -396,7 +396,7 @@ export async function signAgreement(
   if (updated && updated.status === 'fully_signed') {
     // Lock the agreement
     const lockedHash = hashContent(buildLockPayload(updated));
-    const validUntil = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    const validUntil = new Date(new Date().getTime() + 365 * 24 * 60 * 60 * 1000).toISOString();
     await pool.query(
       `UPDATE partnership_agreements
        SET locked_at = NOW(), locked_hash = $1, valid_until = $2, updated_at = NOW()

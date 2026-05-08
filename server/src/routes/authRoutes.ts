@@ -96,7 +96,7 @@ function decodeOAuthState(raw: string): OAuthStatePayload | null {
   try {
     const parsed = JSON.parse(Buffer.from(base, 'base64url').toString('utf8')) as OAuthStatePayload;
     if (!parsed?.nonce || typeof parsed?.ts !== 'number') return null;
-    if (Date.now() - parsed.ts > 10 * 60 * 1000) return null;
+    if (new Date().getTime() - parsed.ts > 10 * 60 * 1000) return null;
     if (parsed.mode !== 'signin' && parsed.mode !== 'signup' && parsed.mode !== 'connect_github') return null;
     return parsed;
   } catch {
@@ -170,7 +170,7 @@ function pickSafeOAuthUser(user: any) {
 async function issueOAuthVerification(userId: string, email: string): Promise<boolean> {
   const pool = getPool();
   const token = randomBytes(32).toString('hex');
-  const expires = new Date(Date.now() + 30 * 60 * 1000);
+  const expires = new Date(new Date().getTime() + 30 * 60 * 1000);
 
   await pool.query(
     `UPDATE users
@@ -210,7 +210,7 @@ router.get('/google', async (req, res) => {
     ref: ref || undefined,
     redirect: redirect || undefined,
     nonce: randomBytes(12).toString('hex'),
-    ts: Date.now(),
+    ts: new Date().getTime(),
   });
 
   const callbackUrl = `${getApiBase(req)}/api/auth/google/callback`;
@@ -348,7 +348,7 @@ router.get('/github', async (req, res) => {
     ref: ref || undefined,
     redirect: redirect || undefined,
     nonce: randomBytes(12).toString('hex'),
-    ts: Date.now(),
+    ts: new Date().getTime(),
   });
 
   const callbackUrl = `${getApiBase(req)}/api/auth/github/callback`;
@@ -383,7 +383,7 @@ router.get('/github/connect', authRequired, async (req, res) => {
     redirect,
     userId,
     nonce: randomBytes(12).toString('hex'),
-    ts: Date.now(),
+    ts: new Date().getTime(),
   });
 
   const callbackUrl = `${getApiBase(req)}/api/auth/github/callback`;

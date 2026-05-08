@@ -107,7 +107,7 @@ export function useAnalysis(options: UseAnalysisOptions) {
     }
 
     // Paid tiers: subscribe to live stream
-    startTimeRef.current = Date.now();
+    startTimeRef.current = new Date().getTime();
     unsubscribeRef.current = realtimeAnalysis.subscribeToRun(
       runId,
       handlePipelineEvent,
@@ -146,7 +146,7 @@ export function useAnalysis(options: UseAnalysisOptions) {
 
   const scrubToFrame = useCallback((frame: number) => {
     const replayState = buildStateAtFrame(frame);
-    dispatch({ type: 'HYDRATE', payload: replayState, timestamp: Date.now() });
+    dispatch({ type: 'HYDRATE', payload: replayState, timestamp: new Date().getTime() });
   }, [buildStateAtFrame]);
 
   /**
@@ -165,7 +165,7 @@ export function useAnalysis(options: UseAnalysisOptions) {
       const tick = () => {
         scrubToFrame(currentFrame);
         if (currentFrame >= finalFrame) {
-          dispatch({ type: 'HYDRATE', payload: buildStateAtFrame(finalFrame), timestamp: Date.now() });
+          dispatch({ type: 'HYDRATE', payload: buildStateAtFrame(finalFrame), timestamp: new Date().getTime() });
           return;
         }
         currentFrame = Math.min(finalFrame, currentFrame + step);

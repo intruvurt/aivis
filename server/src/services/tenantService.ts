@@ -360,7 +360,7 @@ export async function createWorkspaceInvite(
   );
 
   const token = randomBytes(32).toString('hex');
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+  const expiresAt = new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
   const { rows } = await pool.query(
     `INSERT INTO workspace_invites (workspace_id, email, role, token, expires_at, invited_by)

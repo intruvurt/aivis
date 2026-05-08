@@ -1376,7 +1376,9 @@
         }
 
         function buildReloadUrl() {
-          return window.location.origin + window.location.pathname + '?boot=' + Date.now();
+          return (
+            window.location.origin + window.location.pathname + '?boot=' + new Date().getTime()
+          );
         }
 
         function extractErrorMessage(errorLike) {

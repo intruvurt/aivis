@@ -57,7 +57,7 @@ export async function createWidgetToken(args: {
 }): Promise<WidgetToken> {
   const token = 'wgt_' + randomBytes(20).toString('hex');
   const expiresAt = args.expiresInDays
-    ? new Date(Date.now() + args.expiresInDays * 86400 * 1000).toISOString()
+    ? new Date(new Date().getTime() + args.expiresInDays * 86400 * 1000).toISOString()
     : null;
 
   const { rows } = await getPool().query<WidgetToken>(

@@ -58,6 +58,10 @@ import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../util
 
 const normalizeUrl = normalizePublicUrlInput;
 
+function createRequestId(): string {
+  return `req_${new Date().getTime()}_${globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`;
+}
+
 const ANALYZE_FAQ = [
   {
     question: 'What is an AI visibility audit?',
@@ -825,7 +829,7 @@ const AnalyzePage: React.FC = () => {
       latestTimelineSeqRef.current = -1;
       setResultView('summary');
       sseAliveRef.current = false;
-      const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const requestId = createRequestId();
       setProgress({ requestId, step: 'starting', percent: 0 });
       openProgressStream(requestId);
       const encodedFiles = await Promise.all(
@@ -922,7 +926,7 @@ const AnalyzePage: React.FC = () => {
       latestTimelineSeqRef.current = -1;
       setResultView('summary');
       sseAliveRef.current = false;
-      const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const requestId = createRequestId();
       setProgress({ requestId, step: 'starting', percent: 0 });
       openProgressStream(requestId);
       const endpoint = `${API_URL}/api/analyze`;

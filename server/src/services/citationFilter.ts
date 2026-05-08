@@ -147,7 +147,7 @@ export function recordFixDelta(
     delta: newDelta,
     correction_count: (existing?.correction_count ?? 0) + 1,
     last_corrected_value: newValue.slice(0, 512),
-    last_corrected_at: Date.now(),
+    last_corrected_at: new Date().getTime(),
   });
 }
 
@@ -341,7 +341,7 @@ export function filterCitations(
       raw_evidence: rawValueStr,
       extracted_signal: `${item.evidence_key} — ${item.status}`,
       evidence_key: item.evidence_key,
-      timestamp: Date.now(),
+      timestamp: new Date().getTime(),
       reliability_score: scoreBreakdown.final,
       citation_handle,
       source_html_hash: htmlHash,

@@ -196,7 +196,7 @@ function emitStage(
     stage,
     progress,
     payload,
-    timestamp: Date.now(),
+    timestamp: new Date().getTime(),
   };
   // Fire-and-forget — ingestion should not block on SSE writes
   appendScanEvent(scanId, seq, event).catch((err: unknown) => {
@@ -217,7 +217,7 @@ function emitStage(
 export async function runGraphIngestion(
   input: GraphIngestionInput,
 ): Promise<GraphIngestionResult> {
-  const startMs = Date.now();
+  const startMs = new Date().getTime();
   const pool = getPool();
   const client = await pool.connect();
 
@@ -258,7 +258,7 @@ export async function runGraphIngestion(
       emitStage(input.scanId, input.seqRef, 'ingestion_failed', 1.0, {
         reason: 'python_ingest_returned_no_chunks',
       });
-      return { scanId, entityCount: 0, claimCount: 0, edgesGenerated: 0, durationMs: Date.now() - startMs };
+      return { scanId, entityCount: 0, claimCount: 0, edgesGenerated: 0, durationMs: new Date().getTime() - startMs };
     }
 
     emitStage(input.scanId, input.seqRef, 'chunked', 0.15, {
@@ -373,7 +373,7 @@ export async function runGraphIngestion(
       entities: entityNameToUuid.size,
       claims: insertedClaimIds.length,
       edges: edgesGenerated,
-      duration_ms: Date.now() - startMs,
+      duration_ms: new Date().getTime() - startMs,
     });
 
     return {
@@ -381,7 +381,7 @@ export async function runGraphIngestion(
       entityCount: entityNameToUuid.size,
       claimCount: insertedClaimIds.length,
       edgesGenerated,
-      durationMs: Date.now() - startMs,
+      durationMs: new Date().getTime() - startMs,
     };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
@@ -395,7 +395,7 @@ export async function runGraphIngestion(
         entityCount: 0,
         claimCount: 0,
         edgesGenerated: 0,
-        durationMs: Date.now() - startMs,
+        durationMs: new Date().getTime() - startMs,
       };
     }
     console.error('[graphIngest] pipeline error:', msg);

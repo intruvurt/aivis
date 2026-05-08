@@ -89,7 +89,7 @@ export interface EvidenceScorerResult {
 
 function recencyDecay(published_ms?: number): number {
     if (!published_ms) return 0.50;
-    const ageDays = (Date.now() - published_ms) / 86_400_000;
+    const ageDays = (new Date().getTime() - published_ms) / 86_400_000;
     if (ageDays < 7) return 1.00;
     if (ageDays < 30) return 0.85;
     if (ageDays < 90) return 0.70;
@@ -316,7 +316,7 @@ function scoreEntity(
  * and graph-level summary statistics.
  */
 export function scoreEvidence(graph: EvidenceGraph): EvidenceScorerResult {
-    const t0 = Date.now();
+    const t0 = new Date().getTime();
 
     const entity_scores: EntityScore[] = graph.entity_ranking.map(({ entity_id, label }) =>
         scoreEntity(entity_id, label, graph),
@@ -344,6 +344,6 @@ export function scoreEvidence(graph: EvidenceGraph): EvidenceScorerResult {
             uncited_ratio: claimCount === 0 ? 0 : graph.stats.uncited_count / claimCount,
             contested_ratio: claimCount === 0 ? 0 : graph.stats.contested_count / claimCount,
         },
-        execution_ms: Date.now() - t0,
+        execution_ms: new Date().getTime() - t0,
     };
 }

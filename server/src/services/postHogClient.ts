@@ -67,7 +67,7 @@ export class FeatureFlagService implements FeatureFlagClient {
         const cacheKey = `${userId}:${flagKey}`;
         const cached = this.flagCache.get(cacheKey);
 
-        if (cached && Date.now() - cached.time < this.cacheTtlMs) {
+        if (cached && new Date().getTime() - cached.time < this.cacheTtlMs) {
             return cached.value;
         }
 
@@ -87,7 +87,7 @@ export class FeatureFlagService implements FeatureFlagClient {
             );
         }
 
-        this.flagCache.set(cacheKey, { value: response.enabled, time: Date.now() });
+        this.flagCache.set(cacheKey, { value: response.enabled, time: new Date().getTime() });
         return response.enabled;
     }
 
@@ -103,7 +103,7 @@ export class FeatureFlagService implements FeatureFlagClient {
             const cacheKey = `${userId}:${key}`;
             const cachedFlag = this.flagCache.get(cacheKey);
 
-            if (cachedFlag && Date.now() - cachedFlag.time < this.cacheTtlMs) {
+            if (cachedFlag && new Date().getTime() - cachedFlag.time < this.cacheTtlMs) {
                 cached.set(key, cachedFlag.value);
             } else {
                 uncached.push(key);
@@ -136,7 +136,7 @@ export class FeatureFlagService implements FeatureFlagClient {
         const result = new Map(cached);
         for (const flag of response.flags) {
             const cacheKey = `${userId}:${flag.key}`;
-            this.flagCache.set(cacheKey, { value: flag.enabled, time: Date.now() });
+            this.flagCache.set(cacheKey, { value: flag.enabled, time: new Date().getTime() });
             result.set(flag.key, flag.enabled);
         }
 
@@ -155,7 +155,7 @@ export class FeatureFlagService implements FeatureFlagClient {
      */
     async getPersonProperties(userId: string): Promise<PersonPropertyValue> {
         const cached = this.personCache.get(userId);
-        if (cached && Date.now() - cached.time < this.cacheTtlMs) {
+        if (cached && new Date().getTime() - cached.time < this.cacheTtlMs) {
             return cached.value;
         }
 
@@ -172,7 +172,7 @@ export class FeatureFlagService implements FeatureFlagClient {
             );
         }
 
-        this.personCache.set(userId, { value: response.properties, time: Date.now() });
+        this.personCache.set(userId, { value: response.properties, time: new Date().getTime() });
         return response.properties;
     }
 
@@ -327,7 +327,7 @@ export class AnalyticsService implements AnalyticsClient {
         const cacheKey = `event_count:${event}:${days}`;
         const cached = this.metricsCache.get(cacheKey);
 
-        if (cached && Date.now() - cached.time < this.metricsCacheTtlMs) {
+        if (cached && new Date().getTime() - cached.time < this.metricsCacheTtlMs) {
             return cached.value;
         }
 
@@ -336,7 +336,7 @@ export class AnalyticsService implements AnalyticsClient {
             { method: 'GET' }
         );
 
-        this.metricsCache.set(cacheKey, { value: response.count, time: Date.now() });
+        this.metricsCache.set(cacheKey, { value: response.count, time: new Date().getTime() });
         return response.count;
     }
 
@@ -347,7 +347,7 @@ export class AnalyticsService implements AnalyticsClient {
         const cacheKey = `visitors:${days}`;
         const cached = this.metricsCache.get(cacheKey);
 
-        if (cached && Date.now() - cached.time < this.metricsCacheTtlMs) {
+        if (cached && new Date().getTime() - cached.time < this.metricsCacheTtlMs) {
             return cached.value;
         }
 
@@ -364,7 +364,7 @@ export class AnalyticsService implements AnalyticsClient {
             );
         }
 
-        this.metricsCache.set(cacheKey, { value: response.uniqueVisitors, time: Date.now() });
+        this.metricsCache.set(cacheKey, { value: response.uniqueVisitors, time: new Date().getTime() });
         return response.uniqueVisitors;
     }
 
@@ -375,7 +375,7 @@ export class AnalyticsService implements AnalyticsClient {
         const cacheKey = `engagement:${days}`;
         const cached = this.metricsCache.get(cacheKey);
 
-        if (cached && Date.now() - cached.time < this.metricsCacheTtlMs) {
+        if (cached && new Date().getTime() - cached.time < this.metricsCacheTtlMs) {
             return cached.value;
         }
 
@@ -400,7 +400,7 @@ export class AnalyticsService implements AnalyticsClient {
             {} as Record<string, number>
         );
 
-        this.metricsCache.set(cacheKey, { value: metrics, time: Date.now() });
+        this.metricsCache.set(cacheKey, { value: metrics, time: new Date().getTime() });
         return metrics;
     }
 
@@ -415,7 +415,7 @@ export class AnalyticsService implements AnalyticsClient {
         const cacheKey = `product_metrics:${days}`;
         const cached = this.metricsCache.get(cacheKey);
 
-        if (cached && Date.now() - cached.time < this.metricsCacheTtlMs) {
+        if (cached && new Date().getTime() - cached.time < this.metricsCacheTtlMs) {
             return cached.value;
         }
 
@@ -432,7 +432,7 @@ export class AnalyticsService implements AnalyticsClient {
             );
         }
 
-        this.metricsCache.set(cacheKey, { value: response.metrics, time: Date.now() });
+        this.metricsCache.set(cacheKey, { value: response.metrics, time: new Date().getTime() });
         return response.metrics;
     }
 

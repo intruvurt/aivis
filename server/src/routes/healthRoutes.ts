@@ -57,13 +57,13 @@ function getPoolStats(): PoolStats {
  * Extended health check with DB pool metrics (admin only)
  */
 router.get('/health-extended', authRequired, isAdmin, async (_req: Request, res: Response) => {
-  const startTime = Date.now();
+  const startTime = new Date().getTime();
   const pool = getPool();
   const poolStats = getPoolStats();
 
   try {
     await pool.query('SELECT 1');
-    const responseTimeMs = Date.now() - startTime;
+    const responseTimeMs = new Date().getTime() - startTime;
 
     const report: HealthReport = {
       status: poolStats.activeConnections > poolStats.totalConnections * 0.8 ? 'degraded' : 'healthy',
@@ -85,7 +85,7 @@ router.get('/health-extended', authRequired, isAdmin, async (_req: Request, res:
       database: {
         connected: false,
         poolStats,
-        responseTimeMs: Date.now() - startTime,
+        responseTimeMs: new Date().getTime() - startTime,
       },
     };
 
@@ -123,7 +123,7 @@ router.get('/admin/diagnostics', authRequired, isAdmin, async (_req: Request, re
     const poolStats = getPoolStats();
 
     // Quick DB query to measure latency
-    const dbStartTime = Date.now();
+    const dbStartTime = new Date().getTime();
     const { rows: countResult } = await pool.query(
       `SELECT 
         (SELECT COUNT(*) FROM users) as users_count,
@@ -133,7 +133,7 @@ router.get('/admin/diagnostics', authRequired, isAdmin, async (_req: Request, re
         (SELECT COUNT(*) FROM oauth_tokens WHERE revoked = false AND expires_at > NOW()) as active_oauth_tokens,
         (SELECT COUNT(*) FROM sessions WHERE expires_at > NOW()) as active_sessions`
     );
-    const dbLatencyMs = Date.now() - dbStartTime;
+    const dbLatencyMs = new Date().getTime() - dbStartTime;
 
     const diagnostics = {
       timestamp: new Date().toISOString(),

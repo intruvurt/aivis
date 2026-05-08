@@ -28,7 +28,7 @@ export function getCachedPythonAvailability(): boolean {
 }
 
 export async function isPythonServiceAvailable(): Promise<boolean> {
-  const now = Date.now();
+  const now = new Date().getTime();
   if (_serviceAvailable !== null && now - _lastHealthCheck < HEALTH_CHECK_INTERVAL_MS) {
     return _serviceAvailable;
   }

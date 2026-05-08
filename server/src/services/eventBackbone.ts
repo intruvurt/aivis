@@ -1,4 +1,5 @@
 import { EventEmitter } from 'events';
+import { randomUUID } from 'crypto';
 import { pushToAll, pushToUser } from './sseHub.js';
 import { OBSERVABILITY, SYSTEM_CONFIG } from '../config/runtime.system.config.js';
 
@@ -30,7 +31,7 @@ const bus = new EventEmitter();
 bus.setMaxListeners(200);
 
 function generateEventId(): string {
-    return `evt_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    return `evt_${new Date().getTime()}_${randomUUID().replace(/-/g, '').slice(0, 8)}`;
 }
 
 export function onBackboneEvent(

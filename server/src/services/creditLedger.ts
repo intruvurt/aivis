@@ -206,7 +206,7 @@ export async function withCreditDecisionLock<T>(
     }
 
     const lockKey = `lock:credits:user:${userId}`;
-    const lockToken = `${requestId}:${Date.now()}`;
+    const lockToken = `${requestId}:${new Date().getTime()}`;
     const acquired = await redis.set(lockKey, lockToken, 'EX', 10, 'NX');
     if (acquired !== 'OK') {
         throw Object.assign(new Error('Credit gateway is currently handling another request. Retry in a few seconds.'), {

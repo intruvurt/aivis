@@ -80,7 +80,7 @@ const AI_ANSWER_PLATFORMS = [
 
 let gapCounter = 0;
 function makeGapId(type: GapType): string {
-    return `gap_${type}_${Date.now()}_${(++gapCounter).toString().padStart(4, '0')}`;
+    return `gap_${type}_${new Date().getTime()}_${(++gapCounter).toString().padStart(4, '0')}`;
 }
 
 // ── Gap detector functions ───────────────────────────────────────────────────

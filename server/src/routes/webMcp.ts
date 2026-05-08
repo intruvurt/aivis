@@ -39,7 +39,7 @@ const BASE_BACKOFF_MS = 1_000;
 const MAX_BACKOFF_MS = 30_000;
 
 function recordAuthFailure(ip: string) {
-  const now = Date.now();
+  const now = new Date().getTime();
   const entry = failedAuthAttempts.get(ip);
   if (!entry) {
     failedAuthAttempts.set(ip, { count: 1, firstAt: now, lastAt: now });
@@ -56,7 +56,7 @@ function recordAuthFailure(ip: string) {
 function checkAuthRateLimit(ip: string): { blocked: boolean; retryAfterSeconds: number } {
   const entry = failedAuthAttempts.get(ip);
   if (!entry) return { blocked: false, retryAfterSeconds: 0 };
-  const now = Date.now();
+  const now = new Date().getTime();
   if (now - entry.firstAt > RATE_WINDOW_MS) return { blocked: false, retryAfterSeconds: 0 };
   if (entry.count < MAX_FAILURES) return { blocked: false, retryAfterSeconds: 0 };
   const backoff = Math.min(BASE_BACKOFF_MS * 2 ** (entry.count - MAX_FAILURES), MAX_BACKOFF_MS);
@@ -65,7 +65,7 @@ function checkAuthRateLimit(ip: string): { blocked: boolean; retryAfterSeconds: 
 
 // Periodic cleanup to prevent memory leak from abandoned entries
 setInterval(() => {
-  const now = Date.now();
+  const now = new Date().getTime();
   for (const [ip, entry] of failedAuthAttempts) {
     if (now - entry.firstAt > RATE_WINDOW_MS * 2) failedAuthAttempts.delete(ip);
   }

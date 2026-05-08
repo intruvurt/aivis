@@ -80,10 +80,10 @@ export async function getUrlscanResult(uuid: string, pollTimeoutMs = 60_000): Pr
   if (!URLSCAN_API_KEY) throw new Error('URLSCAN_API_KEY not configured');
 
   const resultUrl = `${URLSCAN_BASE}/result/${encodeURIComponent(uuid)}/`;
-  const deadline = Date.now() + pollTimeoutMs;
+  const deadline = new Date().getTime() + pollTimeoutMs;
   let lastStatus = 0;
 
-  while (Date.now() < deadline) {
+  while (new Date().getTime() < deadline) {
     const res = await fetch(resultUrl, {
       headers: { 'API-Key': URLSCAN_API_KEY },
       signal: AbortSignal.timeout(10_000),

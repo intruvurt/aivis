@@ -324,7 +324,7 @@ export const register = async (req: Request, res: Response) => {
     if (isGoogleMeasurementConfigured()) {
       sendMeasurementEvent({
         eventName: 'sign_up',
-        clientId: `${user.id}.${Date.now()}`,
+        clientId: `${user.id}.${new Date().getTime()}`,
         userId: user.id,
         params: {
           source: 'register',
@@ -487,7 +487,7 @@ export const login = async (req: Request, res: Response) => {
       const graceMs = Math.max(1, EMAIL_VERIFICATION_GRACE_HOURS) * 60 * 60 * 1000;
       const canApplyGrace = Number.isFinite(createdAtMs) && createdAtMs > 0;
       const graceUntilMs = canApplyGrace ? createdAtMs + graceMs : 0;
-      const nowMs = Date.now();
+      const nowMs = new Date().getTime();
 
       if (canApplyGrace && graceUntilMs > nowMs) {
         verificationGraceActive = true;
@@ -595,7 +595,7 @@ export const verifyEmail = async (req: Request, res: Response) => {
     if (isGoogleMeasurementConfigured()) {
       sendMeasurementEvent({
         eventName: 'email_verified',
-        clientId: `${user.id}.${Date.now()}`,
+        clientId: `${user.id}.${new Date().getTime()}`,
         userId: user.id,
         params: {
           source: 'verify_email',

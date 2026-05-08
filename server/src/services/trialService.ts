@@ -58,7 +58,7 @@ export async function startTrial(userId: string, email: string): Promise<StartTr
   }
 
   // Grant trial
-  const trialEndsAt = new Date(Date.now() + TRIAL_DURATION_DAYS * 24 * 60 * 60 * 1000);
+  const trialEndsAt = new Date(new Date().getTime() + TRIAL_DURATION_DAYS * 24 * 60 * 60 * 1000);
 
   await pool.query(
     `UPDATE users
@@ -246,7 +246,7 @@ export async function sendTrialWarningEmails(): Promise<number> {
 
     for (const row of result.rows) {
       const daysLeft = Math.max(0, Math.ceil(
-        (new Date(row.trial_ends_at).getTime() - Date.now()) / (24 * 60 * 60 * 1000),
+        (new Date(row.trial_ends_at).getTime() - new Date().getTime()) / (24 * 60 * 60 * 1000),
       ));
       await sendTrialEmail(row.email, emailType, { daysLeft, trialEndsAt: row.trial_ends_at }).catch((err) => {
         console.error(`[TrialService] Warning email failed for ${row.id}:`, err?.message);

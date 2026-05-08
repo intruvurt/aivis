@@ -109,7 +109,7 @@ type StageResult = { consumed: number; produced: number; rejected: number };
 type StreamContext = { tenantScope: string; actorId: string };
 
 function nowUnix(): number {
-  return Math.floor(Date.now() / 1000);
+  return Math.floor(new Date().getTime() / 1000);
 }
 
 function scopedConsumerGroup(base: string, tenantScope: string): string {

@@ -256,7 +256,7 @@ export default function CausalityGraph() {
       stepsRef.current++;
     }
 
-    renderGraph(ctx, layoutRef.current, visibleGraph.edges, Date.now());
+    renderGraph(ctx, layoutRef.current, visibleGraph.edges, new Date().getTime());
     rafRef.current = requestAnimationFrame(animLoop);
   }, [visibleGraph]);
 

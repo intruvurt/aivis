@@ -178,7 +178,7 @@ async function grantInitialTierBonusIfEligible(args: {
 
   const user = await User.findById(args.userId);
   const firstSeen = user?.created_at ? new Date(user.created_at) : new Date();
-  const elapsedMinutes = Math.max(0, Math.round((Date.now() - firstSeen.getTime()) / 60000));
+  const elapsedMinutes = Math.max(0, Math.round((new Date().getTime() - firstSeen.getTime()) / 60000));
   const milestoneQualified = billingPeriod === 'yearly' && elapsedMinutes <= MILESTONE_WINDOW_MINUTES;
 
   const result = await getPool().query(
@@ -573,7 +573,7 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
     const trialUsed = trialRow?.rows[0]?.trial_used === true;
     const trialActive = Boolean(trialEndsAt && new Date(trialEndsAt) > new Date());
     const trialDaysRemaining = trialActive
-      ? Math.max(0, Math.ceil((new Date(trialEndsAt).getTime() - Date.now()) / 86_400_000))
+      ? Math.max(0, Math.ceil((new Date(trialEndsAt).getTime() - new Date().getTime()) / 86_400_000))
       : 0;
 
     const scanPacksWithBoost = canBuyScanPacks
@@ -1675,7 +1675,7 @@ export const startFreeTrial = async (req: Request, res: Response) => {
       });
     }
 
-    const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+    const trialEndsAt = new Date(new Date().getTime() + 14 * 24 * 60 * 60 * 1000);
 
     await pool.query(
       `UPDATE users

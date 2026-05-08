@@ -3,7 +3,7 @@
 
 import { chatCompletion, safeJsonFromModel, type ChatMessage } from '../server/src/lib/llm.ts';
 import type { ScrapedData } from './scraper.ts';
-import { createHash } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 
 // ============================================================================
 // TYPES
@@ -231,7 +231,7 @@ if unknown say unknown`;
 // ============================================================================
 
 function generateRunId(): string {
-  return `run_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+  return `run_${new Date().getTime()}_${randomUUID().replace(/-/g, '').substring(0, 7)}`;
 }
 
 function generateEvidenceId(index: number): string {

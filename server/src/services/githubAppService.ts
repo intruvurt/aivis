@@ -125,7 +125,7 @@ export function createAppJWT(): string {
   const appId = requireEnv('GITHUB_APP_ID');
   const privateKey = getPrivateKey();
 
-  const now = Math.floor(Date.now() / 1000);
+  const now = Math.floor(new Date().getTime() / 1000);
   const header = { alg: 'RS256', typ: 'JWT' };
   const payload = {
     iat: now - 60,  // 60s clock skew allowance
@@ -155,7 +155,7 @@ const tokenCache = new Map<number, { token: string; expiresAt: number }>();
  */
 export async function getInstallationToken(installationId: number): Promise<string> {
   const cached = tokenCache.get(installationId);
-  if (cached && cached.expiresAt > Date.now() + 5 * 60 * 1000) {
+  if (cached && cached.expiresAt > new Date().getTime() + 5 * 60 * 1000) {
     return cached.token;
   }
 
@@ -437,7 +437,7 @@ export async function createPRViaApp(input: GitHubPRInput): Promise<{ pr_number:
   if (!baseSha) throw new Error('[GitHubApp] Could not read base branch SHA');
 
   // 2. Create fix branch
-  const fixBranch = `aivis-autofix-${Date.now()}`;
+  const fixBranch = `aivis-autofix-${new Date().getTime()}`;
   const createBranchRes = await fetch(`${baseUrl}/git/refs`, {
     method: 'POST',
     headers,

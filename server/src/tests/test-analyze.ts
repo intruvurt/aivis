@@ -28,7 +28,7 @@ async function testAnalyze() {
   console.log('');
 
   try {
-    const startTime = Date.now();
+    const startTime = new Date().getTime();
 
     log(' Sending analysis request...', 'yellow');
 
@@ -44,7 +44,7 @@ async function testAnalyze() {
       }
     );
 
-    const duration = Date.now() - startTime;
+    const duration = new Date().getTime() - startTime;
 
     if (response.status !== 200) {
       log(`  Warning: Non-200 status code: ${response.status}`, 'yellow');

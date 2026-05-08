@@ -9,6 +9,7 @@
  */
 
 import { callAIProvider } from './aiProviders.js';
+import { randomUUID } from 'crypto';
 import { getPool } from './postgresql.js';
 import type { NicheRankingEntry, NicheRankingResult, ModelShortName, ModelRole } from '../../../shared/types.js';
 
@@ -572,7 +573,7 @@ export async function runNicheRanking(input: RankingEngineInput): Promise<NicheR
   const ranAtIso = new Date().toISOString();
 
   const result: NicheRankingResult = {
-    id: `niche_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    id: `niche_${Date.now()}_${randomUUID().replace(/-/g, '').slice(0, 8)}`,
     target_url: targetUrl,
     brand_name: brandName,
     niche,

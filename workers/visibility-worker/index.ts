@@ -232,7 +232,7 @@ async function publishFeedback(
       total: totalQueries,
       valid_responses: validResponses
     },
-    ts: Date.now()
+    ts: new Date().getTime()
   };
 
   await upstashCommand(env, ["XADD", outputStreamKey(env), "*", "data", JSON.stringify(event)]);

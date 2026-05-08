@@ -56,7 +56,7 @@ export function decideAnalyzeCacheUsage(
   if (cacheStatus === 'stale' || cacheStatus === 'expired') {
     return { shouldServe: false, reason: 'stale' };
   }
-  if (Number.isFinite(analyzedAtMs) && analyzedAtMs <= Date.now() - CACHE_STALE_AFTER_MS) {
+  if (Number.isFinite(analyzedAtMs) && analyzedAtMs <= new Date().getTime() - CACHE_STALE_AFTER_MS) {
     return { shouldServe: false, reason: 'stale' };
   }
   if (!Number.isFinite(cachedScore) || cachedScore === 0) {

@@ -224,7 +224,7 @@ export class AnalysisCacheService {
              result = EXCLUDED.result,
              analyzed_at_timestamp = EXCLUDED.analyzed_at_timestamp,
              updated_at = NOW()`,
-          [normalizedUrl, JSON.stringify(result), Date.now()]
+          [normalizedUrl, JSON.stringify(result), new Date().getTime()]
         );
       });
     } catch (error) {

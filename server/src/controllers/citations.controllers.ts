@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { createHash } from 'crypto';
+import { createHash, randomInt } from 'crypto';
 import { getPool } from '../services/postgresql.js';
 import { sanitizeHtmlServer } from '../middleware/securityMiddleware.js';
 import { mapExistence } from '../services/existenceMapper.js';
@@ -1273,7 +1273,7 @@ const BROWSER_USER_AGENTS = [
 ];
 
 function pickUserAgent(): string {
-  return BROWSER_USER_AGENTS[Math.floor(Math.random() * BROWSER_USER_AGENTS.length)];
+  return BROWSER_USER_AGENTS[randomInt(0, BROWSER_USER_AGENTS.length)];
 }
 
 function sleep(ms: number): Promise<void> {
@@ -3535,7 +3535,7 @@ export async function exportConsistencyMatrixCsvHandler(req: Request, res: Respo
   ].join('\n');
 
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader('Content-Disposition', `attachment; filename="consistency-matrix-${Date.now()}.csv"`);
+  res.setHeader('Content-Disposition', `attachment; filename="consistency-matrix-${new Date().getTime()}.csv"`);
   return res.status(200).send(csv);
 }
 

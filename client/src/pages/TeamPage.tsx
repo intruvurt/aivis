@@ -181,7 +181,7 @@ export default function TeamPage() {
     const avgScore = scores.length
       ? Math.round(scores.reduce((s, v) => s + v, 0) / scores.length)
       : null;
-    const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const cutoff = new Date(new Date().getTime() - 7 * 24 * 60 * 60 * 1000);
     const activeMemberEmails = new Set(
       teamAudits.filter((a) => new Date(a.created_at) >= cutoff).map((a) => a.author_email)
     );

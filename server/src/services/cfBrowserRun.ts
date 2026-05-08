@@ -49,7 +49,7 @@ export async function cfFetchContent(
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
-        const start = Date.now();
+        const start = new Date().getTime();
         const res = await fetch(CF_CONTENT_URL, {
             method: 'POST',
             headers: {
@@ -74,7 +74,7 @@ export async function cfFetchContent(
         }
 
         const html = await res.text();
-        return { html, browserMs: browserMs || (Date.now() - start) };
+        return { html, browserMs: browserMs || (new Date().getTime() - start) };
     } finally {
         clearTimeout(timer);
     }

@@ -97,7 +97,7 @@ function computeFreshness(row: ClaimRow): number {
   if (row.freshness !== null && row.freshness >= 0) {
     return row.freshness;
   }
-  const ageMs = Date.now() - new Date(row.created_at).getTime();
+  const ageMs = new Date().getTime() - new Date(row.created_at).getTime();
   const ageDays = ageMs / (1000 * 60 * 60 * 24);
   return Math.exp(-LAMBDA * ageDays);
 }
@@ -292,7 +292,7 @@ async function upsertResolutions(
 export async function runResolution(input: {
   scanId: string;
 }): Promise<ResolutionRunResult> {
-  const startMs = Date.now();
+  const startMs = new Date().getTime();
   const pool = getPool();
 
   const clusters = await fetchClustersForScan(pool, input.scanId);
@@ -316,7 +316,7 @@ export async function runResolution(input: {
     scanId: input.scanId,
     clustersProcessed: clusters.length,
     resolutionsWritten,
-    durationMs: Date.now() - startMs,
+    durationMs: new Date().getTime() - startMs,
   };
 }
 

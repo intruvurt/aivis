@@ -12,7 +12,7 @@ app.post("/api/analyze", async (req, res) => {
     job_id: jobId,
     type: "ANALYZE_CREATED",
     payload: req.body,
-    ts: Date.now()
+    ts: new Date().getTime()
   });
 
   res.json({ jobId, status: "queued" });

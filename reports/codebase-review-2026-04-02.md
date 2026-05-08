@@ -44,8 +44,8 @@ The canonical tier model, alias mapping, and entitlement helpers are consolidate
 `npm run lint` reports **741 problems (284 errors, 457 warnings)**.
 
 Frequent hard failures include:
+
 - undefined browser globals (`EventSource`, `FileReader`, `btoa`, `SpeechRecognition`, etc.),
-- React purity rule violations (`Date.now`, `Math.random` in render path),
 - JSX escaped character violations,
 - no-undef in component/runtime contexts.
 
@@ -54,6 +54,7 @@ Frequent hard failures include:
 `npm --prefix server run lint` reports **1635 problems (12 errors, 1623 warnings)**.
 
 Frequent findings include:
+
 - extensive `any` usage,
 - high volume `console.*` rule breaches,
 - tooling script globals failing lint (`process`, `console` not defined in `server/tools/stageClientDist.mjs`),

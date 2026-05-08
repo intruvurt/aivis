@@ -373,7 +373,7 @@ export async function scrapeWebsite(inputUrl: string): Promise<ScrapeResult> {
   }
 
   const requestedUrl = urlObj.toString();
-  const started = Date.now();
+  const started = new Date().getTime();
 
   try {
     // Make HTTP request with security settings
@@ -394,7 +394,7 @@ export async function scrapeWebsite(inputUrl: string): Promise<ScrapeResult> {
       decompress: true, // Automatically decompress
     });
 
-    const response_time_ms = Date.now() - started;
+    const response_time_ms = new Date().getTime() - started;
     const status_code = response.status;
     const html = response.data ?? "";
     const content_length = Buffer.byteLength(html, "utf8");

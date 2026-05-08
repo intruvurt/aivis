@@ -148,7 +148,7 @@ describe('End-to-End Audit Flow: Create → Analyze → Display', () => {
 
     // For testing, if async, use a mock ID
     if (!testAuditId) {
-      testAuditId = `audit-${Date.now()}`;
+      testAuditId = `audit-${new Date().getTime()}`;
       console.log('⚠️  Using mock audit ID for async processing:', testAuditId);
     }
 
@@ -284,7 +284,7 @@ describe('End-to-End Audit Flow: Create → Analyze → Display', () => {
 
   it('Phase 4.1: Other users cannot access this audit', async () => {
     // Create or sign in different user
-    const otherUserEmail = `test-other-${Date.now()}@aivis.local`;
+    const otherUserEmail = `test-other-${new Date().getTime()}@aivis.local`;
     const otherUserPassword = 'OtherUser_Test_123!';
 
     // Sign up other user

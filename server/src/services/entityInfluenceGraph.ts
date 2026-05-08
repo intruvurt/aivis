@@ -130,7 +130,7 @@ function toIngestedDocument(row: MentionRow, index: number): IngestedDocument {
         source: row.source || 'unknown',
         url: row.url,
         authorId: inferAccountLabel(row.url || '', row.source || 'unknown'),
-        timestamp: Number.isFinite(ts) ? ts : Date.now(),
+        timestamp: Number.isFinite(ts) ? ts : new Date().getTime(),
         text: `${row.title || ''}\n\n${row.snippet || ''}`.trim(),
         engagement: estimateEngagement(row),
     };

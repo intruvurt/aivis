@@ -63,7 +63,7 @@ export const AnalysisViewer: React.FC<AnalysisViewerProps> = ({
     onError: (err) => console.error('[Analysis]', err),
   });
 
-  const [currentTime, setCurrentTime] = useState(Date.now());
+  const [currentTime, setCurrentTime] = useState(new Date().getTime());
   const [selectedEntity, setSelectedEntity] = useState<string | null>(null);
   const [cloudflareSignal, setCloudflareSignal] = useState<any | null>(null);
   const [cloudflareError, setCloudflareError] = useState<string>('');
@@ -75,7 +75,7 @@ export const AnalysisViewer: React.FC<AnalysisViewerProps> = ({
     if (!isAnalyzing) return;
 
     const animationFrame = setInterval(() => {
-      setCurrentTime(Date.now());
+      setCurrentTime(new Date().getTime());
     }, 16); // ~60fps
 
     return () => clearInterval(animationFrame);

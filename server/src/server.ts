@@ -943,19 +943,19 @@ function detectPeerCritiqueEvidenceConflicts(
       normalized,
     ) ||
     /meta description.{0,40}(truncated|incomplete|too long|too short)/i.test(
-        normalized,
-      ) ||
+      normalized,
+    ) ||
     /complete the truncated meta description/i.test(normalized);
   const mentionsBadH1 =
     /(missing|no).{0,20}h1/i.test(normalized) ||
     /multiple h1/i.test(normalized) ||
     /add (a|an) h1/i.test(normalized);
   const mentionsNeedMoreQuestionHeadings =
-      /(question[- ]format|question style|q&a).{0,40}(h2|h3|heading)/i.test(
-        normalized,
+    /(question[- ]format|question style|q&a).{0,40}(h2|h3|heading)/i.test(
+      normalized,
     ) ||
-      /(convert|add|more).{0,40}(h2|h3|heading).{0,40}(question|q&a)/i.test(
-        normalized,
+    /(convert|add|more).{0,40}(h2|h3|heading).{0,40}(question|q&a)/i.test(
+      normalized,
     );
   const mentionsNeedMoreSchema =
     /(add|more|increase|enhance).{0,50}(structured data|schema|json-ld)/i.test(
@@ -1298,7 +1298,7 @@ function escapeHtmlInline(value: unknown): string {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
+    .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
 

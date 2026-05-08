@@ -1,4 +1,4 @@
-FROM node:24.11.0-bookworm-slim AS builder
+FROM node:22.22.2-bookworm-slim AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl \
@@ -25,7 +25,7 @@ ENV NODE_OPTIONS=--max-old-space-size=4096
 RUN npm --prefix client run build \
     && npm --prefix server run build:server
 
-FROM node:24.11.0-bookworm-slim AS runtime
+FROM node:22.22.2-bookworm-slim AS runtime
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl \

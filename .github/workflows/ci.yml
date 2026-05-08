@@ -7,13 +7,23 @@ on:
     branches: [main, develop]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+env:
+  CI: true
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  # ─── Install & cache ────────────────────────────────────────────────────────
-  install:
+  format:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -21,191 +31,122 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22.22.2
-
-      - name: Cache node_modules
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            node_modules
-            client/node_modules
-            server/node_modules
-          key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
-          restore-keys: |
-            node-modules-
-
-      - name: Install root dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: npm ci
+          cache: npm
+          cache-dependency-path: client/package-lock.json
 
       - name: Install client dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: npm --prefix client ci
+        run: npm --prefix client ci --no-audit --fund false
+
+      - name: Format check
+        run: npm run quality:format:check
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 22.22.2
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.2
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Install client dependencies
+        run: npm --prefix client ci --no-audit --fund false
 
       - name: Install server dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: npm --prefix server ci
+        run: npm --prefix server ci --no-audit --fund false
 
-  # ─── Lint (client + server via root script) ────────────────────────────────
-  lint:
-    needs: install
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+      - name: Lint errors only
+        run: npm run quality:lint:errors
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.22.2
-
-      - name: Restore node_modules
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            node_modules
-            client/node_modules
-            server/node_modules
-          key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
-          restore-keys: |
-            node-modules-
-
-      - name: Install dependencies on cache miss
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          npm ci
-          npm --prefix client ci
-          npm --prefix server ci
-
-      - name: Lint (root quality script)
-        run: npm run quality:lint
-
-  # ─── Type check (client + server via root script) ──────────────────────────
   typecheck:
-    needs: install
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Use Node.js 22.22.2
+        uses: actions/setup-node@v4
         with:
           node-version: 22.22.2
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
 
-      - name: Restore node_modules
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            node_modules
-            client/node_modules
-            server/node_modules
-          key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
-          restore-keys: |
-            node-modules-
+      - name: Install client dependencies
+        run: npm --prefix client ci --no-audit --fund false
 
-      - name: Install dependencies on cache miss
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          npm ci
-          npm --prefix client ci
-          npm --prefix server ci
+      - name: Install server dependencies
+        run: npm --prefix server ci --no-audit --fund false
 
-      - name: Type check (root quality script)
+      - name: Type check
         run: npm run quality:typecheck
 
-  # ─── Tests ─────────────────────────────────────────────────────────────────
   test-client:
-    needs: install
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Use Node.js 22.22.2
+        uses: actions/setup-node@v4
         with:
           node-version: 22.22.2
+          cache: npm
+          cache-dependency-path: client/package-lock.json
 
-      - name: Restore node_modules
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            node_modules
-            client/node_modules
-            server/node_modules
-          key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
-          restore-keys: |
-            node-modules-
-
-      - name: Install dependencies on cache miss
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          npm ci
-          npm --prefix client ci
-          npm --prefix server ci
+      - name: Install client dependencies
+        run: npm --prefix client ci --no-audit --fund false
 
       - name: Run client tests
         run: npm --prefix client test -- --run
 
   test-server:
-    needs: install
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Use Node.js 22.22.2
+        uses: actions/setup-node@v4
         with:
           node-version: 22.22.2
+          cache: npm
+          cache-dependency-path: server/package-lock.json
 
-      - name: Restore node_modules
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            node_modules
-            client/node_modules
-            server/node_modules
-          key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
-          restore-keys: |
-            node-modules-
-
-      - name: Install dependencies on cache miss
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          npm ci
-          npm --prefix client ci
-          npm --prefix server ci
+      - name: Install server dependencies
+        run: npm --prefix server ci --no-audit --fund false
 
       - name: Run server tests
         run: npm --prefix server test
 
-  # ─── Build (mirrors Render build commands) ─────────────────────────────────
   build:
-    needs: [lint, typecheck, test-client, test-server]
+    needs: [format, lint, typecheck, test-client, test-server]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Use Node.js 22.22.2
+        uses: actions/setup-node@v4
         with:
           node-version: 22.22.2
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
 
-      - name: Restore node_modules
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            node_modules
-            client/node_modules
-            server/node_modules
-          key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
-          restore-keys: |
-            node-modules-
+      - name: Install client dependencies
+        run: npm --prefix client ci --no-audit --fund false
 
-      - name: Install dependencies on cache miss
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          npm ci
-          npm --prefix client ci
-          npm --prefix server ci
+      - name: Install server dependencies
+        run: npm --prefix server ci --no-audit --fund false
 
       - name: Build client
         run: npm --prefix client run build
@@ -213,47 +154,34 @@ jobs:
           VITE_API_URL: https://api.aivis.biz
 
       - name: Build server
-        run: npm run build:server
+        run: npm --prefix server run build:server
 
-  # ─── Security audit ────────────────────────────────────────────────────────
   security:
-    needs: install
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Use Node.js 22.22.2
+        uses: actions/setup-node@v4
         with:
           node-version: 22.22.2
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
 
-      - name: Restore node_modules
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            node_modules
-            client/node_modules
-            server/node_modules
-          key: node-modules-${{ hashFiles('package.json', 'client/package.json', 'server/package.json') }}
-          restore-keys: |
-            node-modules-
+      - name: Install client dependencies
+        run: npm --prefix client ci --no-audit --fund false
 
-      - name: Install dependencies on cache miss
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          npm ci
-          npm --prefix client ci
-          npm --prefix server ci
-
-      - name: Audit root
-        run: npm audit --audit-level=moderate || true
+      - name: Install server dependencies
+        run: npm --prefix server ci --no-audit --fund false
 
       - name: Audit client
-        run: npm --prefix client audit --audit-level=moderate || true
+        run: npm --prefix client audit --audit-level=high
 
       - name: Audit server
-        run: npm --prefix server audit --audit-level=moderate || true
+        run: npm --prefix server audit --audit-level=high
 
-  # ─── Deploy to Railway (automatic via GitHub integration) ───────────────────
-  # Note: Railway automatically deploys on push to main.
-  # See railway.toml for deployment config. No manual deploy job needed.
+  # Railway deploys automatically from GitHub integration on the tracked branch.

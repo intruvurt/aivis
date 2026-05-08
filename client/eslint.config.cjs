@@ -8,6 +8,9 @@ const prettierConfig = require('eslint-config-prettier');
 module.exports = [
   js.configs.recommended,
   {
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+    },
     ignores: [
       'dist/**',
       'node_modules/**',
@@ -94,8 +97,15 @@ module.exports = [
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
       'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'max-lines': ['warn', { max: 1200, skipBlankLines: true, skipComments: true }],
       'prefer-const': 'error',
       'no-var': 'error',
+    },
+  },
+  {
+    files: ['src/views/Dashboard.tsx'],
+    rules: {
+      'max-lines': 'off',
     },
   },
   prettierConfig,

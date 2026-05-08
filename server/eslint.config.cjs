@@ -6,10 +6,13 @@ const prettierConfig = require('eslint-config-prettier');
 module.exports = [
   js.configs.recommended,
   {
-    ignores: ['dist/**', 'node_modules/**', 'coverage/**'],
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
     },
-    {
-      ignores: ['src/eslint.config.ts', 'src/tailwind.config.ts'],
+    ignores: ['dist/**', 'node_modules/**', 'coverage/**'],
+  },
+  {
+    ignores: ['src/eslint.config.ts', 'src/tailwind.config.ts'],
   },
   {
     files: ['**/*.ts'],
@@ -32,19 +35,26 @@ module.exports = [
     },
     rules: {
       ...tsPlugin.configs.recommended.rules,
-        'no-redeclare': 'off',
+      'no-redeclare': 'off',
       '@typescript-eslint/no-explicit-any': 'warn',
-          '@typescript-eslint/ban-ts-comment': ['error', {
-            'ts-check': false,
-            'ts-expect-error': 'allow-with-description',
-            'ts-ignore': true,
-            'ts-nocheck': 'allow-with-description',
-            'minimumDescriptionLength': 10,
-          }],
+      '@typescript-eslint/ban-ts-comment': ['error', {
+        'ts-check': false,
+        'ts-expect-error': 'allow-with-description',
+        'ts-ignore': true,
+        'ts-nocheck': 'allow-with-description',
+        'minimumDescriptionLength': 10,
+      }],
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      'max-lines': ['warn', { max: 1500, skipBlankLines: true, skipComments: true }],
       'no-empty': 'off',
       'no-undef': 'off',
       'no-console': ['warn', { allow: ['warn', 'error'] }],
+    },
+  },
+  {
+    files: ['src/server.ts', 'src/controllers/citations.controllers.ts'],
+    rules: {
+      'max-lines': 'off',
     },
   },
   prettierConfig,

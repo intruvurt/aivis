@@ -1,5 +1,5 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "https://json.schemastore.org/wrangler.json#",
   "name": "cors-shield-worker",
   "main": "src/index.ts",
   "compatibility_date": "2026-04-27",

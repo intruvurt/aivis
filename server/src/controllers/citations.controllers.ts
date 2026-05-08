@@ -1007,8 +1007,8 @@ function buildBrandContext(
     nameVariants: [...new Set(nameVariants.filter(Boolean))],
     nicheKeywords: nicheKeywords.slice(0, 40),
     strictMatch,
-    };
-  }
+  };
+}
 
 /**
  * Multi-signal relevance scoring for authority check results.

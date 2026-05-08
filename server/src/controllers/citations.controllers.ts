@@ -103,6 +103,15 @@ const CITATION_TEST_MONTHLY_LIMITS: Record<string, number> = {
 
 const ALL_CITATION_PLATFORMS = ['chatgpt', 'perplexity', 'claude', 'google_ai'] as const;
 type CitationPlatformKey = (typeof ALL_CITATION_PLATFORMS)[number];
+type CitationQuerySource = 'user_authored' | 'system_generated';
+
+function getWorkspaceId(req: Request): string | null {
+  return String((req as any).workspace?.id || '').trim() || null;
+}
+
+function normalizeCitationQuerySource(raw: unknown): CitationQuerySource {
+  return raw === 'system_generated' ? 'system_generated' : 'user_authored';
+}
 
 function normalizeAuditTargetKey(input: string): string {
   const raw = String(input || '').trim();
@@ -136,7 +145,7 @@ function extractDomainLabel(input: string): string {
   }
 }
 
-async function findLatestAuditForTarget(userId: string, rawUrl: string) {
+async function findLatestAuditForTarget(userId: string, rawUrl: string, workspaceId?: string | null) {
   const targetKey = normalizeAuditTargetKey(rawUrl);
   if (!targetKey) return null;
 
@@ -145,9 +154,10 @@ async function findLatestAuditForTarget(userId: string, rawUrl: string) {
     `SELECT url, result, created_at
      FROM audits
      WHERE user_id = $1
+       AND workspace_id IS NOT DISTINCT FROM $2
      ORDER BY created_at DESC
      LIMIT 250`,
-    [userId]
+    [userId, workspaceId ?? null]
   );
 
   return rows.find((row: any) => normalizeAuditTargetKey(String(row.url || '')) === targetKey) || null;
@@ -202,11 +212,15 @@ function isShortAcronym(name: string): boolean {
   return name.length <= 12 && !name.includes(' ');
 }
 
-async function resolveCitationIdentity(userId: string, rawUrl: string): Promise<CitationIdentityResponse | null> {
+async function resolveCitationIdentity(
+  userId: string,
+  rawUrl: string,
+  workspaceId?: string | null,
+): Promise<CitationIdentityResponse | null> {
   const normalized = normalizePublicHttpUrl(rawUrl);
   if (!normalized.ok) return null;
 
-  const recentAudit = await findLatestAuditForTarget(userId, normalized.url);
+  const recentAudit = await findLatestAuditForTarget(userId, normalized.url, workspaceId);
   const audit = recentAudit?.result;
   const auditBrand = String(audit?.brand_entities?.[0] || '').trim();
   const auditTitle = String(audit?.domain_intelligence?.page_title || audit?.summary || '').replace(/\s+/g, ' ').trim();
@@ -424,6 +438,12 @@ type CitationQueryBundle = {
   identity: CitationIdentityResponse;
   queries: string[];
   top20Queries: string[];
+  querySuggestions: Array<{
+    query: string;
+    query_source: 'system_generated';
+    system_generated: true;
+    generation_mode: 'ai_generated' | 'fallback';
+  }>;
   industry: string;
   topics: string[];
   fallback: boolean;
@@ -447,14 +467,15 @@ type CitationQueryBundle = {
 
 async function buildCitationQueryBundle(params: {
   userId: string;
+  workspaceId?: string | null;
   rawUrl: string;
   count: number;
   apiKey: string;
 }): Promise<CitationQueryBundle | null> {
-  const identity = await resolveCitationIdentity(params.userId, String(params.rawUrl));
+  const identity = await resolveCitationIdentity(params.userId, String(params.rawUrl), params.workspaceId);
   if (!identity) return null;
 
-  const auditRecord = await findLatestAuditForTarget(params.userId, identity.normalized_url);
+  const auditRecord = await findLatestAuditForTarget(params.userId, identity.normalized_url, params.workspaceId);
   const audit = auditRecord?.result;
   const content = {
     title: audit?.domain_intelligence?.page_title || '',
@@ -538,6 +559,7 @@ async function buildCitationQueryBundle(params: {
     content.brandName || extractDomainLabel(identity.normalized_url),
   );
   const top20Queries = prioritized.slice(0, 20);
+  const generationMode = generated.fallback === true ? 'fallback' : 'ai_generated';
 
   const coverageDiagnostics = buildPromptCoverageDiagnostics({
     faqCount: content.faqCount,
@@ -550,6 +572,12 @@ async function buildCitationQueryBundle(params: {
     identity,
     queries: prioritized,
     top20Queries,
+    querySuggestions: top20Queries.map((query) => ({
+      query,
+      query_source: 'system_generated',
+      system_generated: true,
+      generation_mode: generationMode,
+    })),
     industry: generated.industry,
     topics: generated.topics,
     fallback: generated.fallback === true,
@@ -1769,6 +1797,7 @@ export async function generateTestQueries(req: Request, res: Response) {
   try {
     const userId = (req as any).user?.id;
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const { url, count = 50 } = req.body;
 
@@ -1786,6 +1815,7 @@ export async function generateTestQueries(req: Request, res: Response) {
 
     const queryBundle = await buildCitationQueryBundle({
       userId,
+      workspaceId,
       rawUrl: String(url),
       count,
       apiKey,
@@ -1797,8 +1827,11 @@ export async function generateTestQueries(req: Request, res: Response) {
     return res.json({
       success: true,
       identity: queryBundle.identity,
+      query_source: 'system_generated',
+      system_generated_queries: true,
       queries: queryBundle.queries,
       top20_queries: queryBundle.top20Queries,
+      query_suggestions: queryBundle.querySuggestions,
       industry: queryBundle.industry,
       topics: queryBundle.topics,
       fallback: queryBundle.fallback,
@@ -1821,8 +1854,13 @@ export async function startCitationTest(req: Request, res: Response) {
   try {
     const userId = (req as any).user?.id;
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const { url, queries, platforms } = req.body;
+    const querySource = normalizeCitationQuerySource(req.body?.query_source);
+    const queryGenerationMeta = req.body?.query_generation && typeof req.body.query_generation === 'object'
+      ? req.body.query_generation
+      : null;
 
     if (!url || !queries || !Array.isArray(queries)) {
       return res.status(400).json({ error: 'URL and queries array required' });
@@ -1845,8 +1883,12 @@ export async function startCitationTest(req: Request, res: Response) {
       startOfMonth.setDate(1);
       startOfMonth.setHours(0, 0, 0, 0);
       const { rows: usageRows } = await pool.query<{ count: string }>(
-        `SELECT COUNT(*) AS count FROM citation_tests WHERE user_id = $1 AND created_at >= $2`,
-        [userId, startOfMonth.toISOString()]
+        `SELECT COUNT(*) AS count
+         FROM citation_tests
+         WHERE user_id = $1
+           AND workspace_id IS NOT DISTINCT FROM $2
+           AND created_at >= $3`,
+        [userId, workspaceId, startOfMonth.toISOString()]
       );
       const usedThisMonth = parseInt(usageRows[0]?.count ?? '0', 10);
       if (usedThisMonth >= monthlyTestLimit) {
@@ -1898,16 +1940,31 @@ export async function startCitationTest(req: Request, res: Response) {
 
     // Create citation test record
     const { rows: created } = await pool.query(
-      `INSERT INTO citation_tests (user_id, url, queries, status)
-       VALUES ($1, $2, $3, 'pending')
+      `INSERT INTO citation_tests (user_id, workspace_id, url, queries, status, query_source, query_generation_meta)
+       VALUES ($1, $2, $3, $4, 'pending', $5, $6)
        RETURNING id`,
-      [userId, normalizedUrl.url, JSON.stringify(normalizedQueries)]
+      [
+        userId,
+        workspaceId,
+        normalizedUrl.url,
+        JSON.stringify(normalizedQueries),
+        querySource,
+        queryGenerationMeta ? JSON.stringify(queryGenerationMeta) : null,
+      ]
     );
 
     const testId = created[0].id;
 
     // Start test asynchronously (don't wait for completion)
-    runCitationTestAsync(testId, userId, normalizedUrl.url, normalizedQueries, platforms || ['chatgpt', 'perplexity', 'claude', 'google_ai'], apiKey);
+    runCitationTestAsync(
+      testId,
+      userId,
+      workspaceId,
+      normalizedUrl.url,
+      normalizedQueries,
+      platforms || ['chatgpt', 'perplexity', 'claude', 'google_ai'],
+      apiKey,
+    );
 
     // Check citation milestones in background
     checkCitationMilestones(userId).catch((e: any) => console.warn('[Citations] Milestone check failed:', e?.message));
@@ -1916,6 +1973,7 @@ export async function startCitationTest(req: Request, res: Response) {
       success: true,
       test_id: testId,
       status: 'pending',
+      query_source: querySource,
       message: 'Citation test started. Check status at /api/citations/test/:id',
       creditInfo: gate.creditCost > 0
         ? { creditCost: gate.creditCost, creditsRemaining: gate.creditsRemaining }
@@ -1931,11 +1989,12 @@ export async function getCitationIdentity(req: Request, res: Response) {
   try {
     const userId = (req as any).user?.id;
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const rawUrl = String(req.query.url || req.body?.url || '').trim();
     if (!rawUrl) return res.status(400).json({ error: 'URL is required' });
 
-    const identity = await resolveCitationIdentity(userId, rawUrl);
+    const identity = await resolveCitationIdentity(userId, rawUrl, workspaceId);
     if (!identity) {
       return res.status(400).json({ error: 'URL is invalid or cannot be normalized', code: 'INVALID_URL' });
     }
@@ -1952,11 +2011,14 @@ export async function exportCitationTestCsv(req: Request, res: Response) {
     const userId = (req as any).user?.id;
     const testId = req.params.id;
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const pool = getPool();
     const { rows } = await pool.query(
-      'SELECT id, url, status, summary, results, created_at, completed_at FROM citation_tests WHERE id = $1 AND user_id = $2',
-      [testId, userId]
+      `SELECT id, url, status, summary, results, created_at, completed_at, query_source
+       FROM citation_tests
+       WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3`,
+      [testId, userId, workspaceId]
     );
     if (!rows.length) return res.status(404).json({ error: 'Citation test not found' });
 
@@ -2012,6 +2074,7 @@ export async function listCitationPromptLedger(req: Request, res: Response) {
   try {
     const userId = (req as any).user?.id;
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const limit = Math.min(Number(req.query.limit) || 50, 200);
     const offset = Math.max(Number(req.query.offset) || 0, 0);
@@ -2029,11 +2092,14 @@ export async function listCitationPromptLedger(req: Request, res: Response) {
               mentioned, position, evidence_excerpt, metadata, created_at, updated_at
        FROM citation_prompt_ledger
        WHERE user_id = $1
-         AND ($2::uuid IS NULL OR citation_test_id = $2::uuid)
-         AND ($3::text IS NULL OR url = $3::text)
+         AND citation_test_id IN (
+           SELECT id FROM citation_tests WHERE user_id = $1 AND workspace_id IS NOT DISTINCT FROM $2
+         )
+         AND ($3::uuid IS NULL OR citation_test_id = $3::uuid)
+         AND ($4::text IS NULL OR url = $4::text)
        ORDER BY created_at DESC
-       LIMIT $4 OFFSET $5`,
-      [userId, testId, normalizedUrl?.ok ? normalizedUrl.url : null, limit, offset]
+       LIMIT $5 OFFSET $6`,
+      [userId, workspaceId, testId, normalizedUrl?.ok ? normalizedUrl.url : null, limit, offset]
     );
 
     return res.json({
@@ -2052,6 +2118,7 @@ export async function listCitationPromptLedger(req: Request, res: Response) {
 async function runCitationTestAsync(
   testId: string,
   userId: string,
+  workspaceId: string | null,
   url: string,
   queries: string[],
   platforms: Array<'chatgpt' | 'perplexity' | 'claude' | 'google_ai'>,
@@ -2068,9 +2135,9 @@ async function runCitationTestAsync(
 
     // Get brand name — prefer entity fingerprint if set
     const entityFp = await getFingerprint(userId).catch(() => null);
-    const auditRecord = await findLatestAuditForTarget(userId, url);
+    const auditRecord = await findLatestAuditForTarget(userId, url, workspaceId);
     const audit = auditRecord?.result;
-    const identity = await resolveCitationIdentity(userId, url);
+    const identity = await resolveCitationIdentity(userId, url, workspaceId);
     const rawBrandName = entityFp?.brand_name || identity?.business_name || audit?.brand_entities?.[0] || extractDomainLabel(url);
     const brandName = (typeof rawBrandName === 'string' && rawBrandName.trim()) ? rawBrandName.trim() : extractDomainLabel(url) || 'unknown';
 
@@ -2332,11 +2399,12 @@ export async function getCitationTest(req: Request, res: Response) {
     const testId = req.params.id;
 
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const pool = getPool();
     const { rows } = await pool.query(
-      'SELECT * FROM citation_tests WHERE id = $1 AND user_id = $2',
-      [testId, userId]
+      'SELECT * FROM citation_tests WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3',
+      [testId, userId, workspaceId]
     );
 
     if (!rows.length) {
@@ -2385,6 +2453,8 @@ export async function getCitationTest(req: Request, res: Response) {
         id: test.id,
         url: test.url,
         queries: test.queries,
+        query_source: test.query_source,
+        query_generation: test.query_generation_meta,
         status: test.status,
         ...(failedError ? { error: failedError } : {}),
         results: citations,
@@ -2410,23 +2480,25 @@ export async function listCitationTests(req: Request, res: Response) {
   try {
     const userId = (req as any).user?.id;
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const limit = Math.min(Number(req.query.limit) || 20, 100);
     const offset = Math.max(Number(req.query.offset) || 0, 0);
 
     const pool = getPool();
     const { rows } = await pool.query(
-      `SELECT id, url, status, summary, created_at, completed_at
+      `SELECT id, url, status, summary, query_source, created_at, completed_at
        FROM citation_tests
        WHERE user_id = $1
+         AND workspace_id IS NOT DISTINCT FROM $2
        ORDER BY created_at DESC
-       LIMIT $2 OFFSET $3`,
-      [userId, limit, offset]
+       LIMIT $3 OFFSET $4`,
+      [userId, workspaceId, limit, offset]
     );
 
     const { rows: countResult } = await pool.query(
-      'SELECT COUNT(*) as total FROM citation_tests WHERE user_id = $1',
-      [userId]
+      'SELECT COUNT(*) as total FROM citation_tests WHERE user_id = $1 AND workspace_id IS NOT DISTINCT FROM $2',
+      [userId, workspaceId]
     );
 
     return res.json({
@@ -2450,6 +2522,7 @@ export async function createQueryPack(req: Request, res: Response) {
   try {
     const userId = (req as any).user?.id;
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const { name, description, queries, tags = [], client_name } = req.body;
 
@@ -2464,10 +2537,10 @@ export async function createQueryPack(req: Request, res: Response) {
 
     const pool = getPool();
     const { rows } = await pool.query(
-      `INSERT INTO query_packs (user_id, name, description, queries, tags, client_name)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO query_packs (user_id, workspace_id, name, description, queries, tags, client_name)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
-      [userId, name, description || null, JSON.stringify(normalizedQueries), tags, client_name || null]
+      [userId, workspaceId, name, description || null, JSON.stringify(normalizedQueries), tags, client_name || null]
     );
 
     const pack = rows[0];
@@ -2495,6 +2568,7 @@ export async function listQueryPacks(req: Request, res: Response) {
   try {
     const userId = (req as any).user?.id;
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const limit = Math.min(Number(req.query.limit) || 20, 100);
     const offset = Math.max(Number(req.query.offset) || 0, 0);
@@ -2504,14 +2578,15 @@ export async function listQueryPacks(req: Request, res: Response) {
       `SELECT id, name, description, queries, tags, client_name, execution_count, last_executed_at, created_at, updated_at
        FROM query_packs
        WHERE user_id = $1
+         AND workspace_id IS NOT DISTINCT FROM $2
        ORDER BY updated_at DESC
-       LIMIT $2 OFFSET $3`,
-      [userId, limit, offset]
+       LIMIT $3 OFFSET $4`,
+      [userId, workspaceId, limit, offset]
     );
 
     const { rows: countResult } = await pool.query(
-      'SELECT COUNT(*) as total FROM query_packs WHERE user_id = $1',
-      [userId]
+      'SELECT COUNT(*) as total FROM query_packs WHERE user_id = $1 AND workspace_id IS NOT DISTINCT FROM $2',
+      [userId, workspaceId]
     );
 
     const packs = rows.map((p: any) => ({
@@ -2544,11 +2619,12 @@ export async function getQueryPack(req: Request, res: Response) {
     const packId = req.params.id;
 
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const pool = getPool();
     const { rows } = await pool.query(
-      'SELECT * FROM query_packs WHERE id = $1 AND user_id = $2',
-      [packId, userId]
+      'SELECT * FROM query_packs WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3',
+      [packId, userId, workspaceId]
     );
 
     if (!rows.length) return res.status(404).json({ error: 'Query pack not found' });
@@ -2582,13 +2658,14 @@ export async function updateQueryPack(req: Request, res: Response) {
     const packId = req.params.id;
 
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const { name, description, queries, tags, client_name } = req.body;
     const pool = getPool();
 
     const { rows: existing } = await pool.query(
-      'SELECT id FROM query_packs WHERE id = $1 AND user_id = $2',
-      [packId, userId]
+      'SELECT id FROM query_packs WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3',
+      [packId, userId, workspaceId]
     );
 
     if (!existing.length) return res.status(404).json({ error: 'Query pack not found' });
@@ -2624,10 +2701,10 @@ export async function updateQueryPack(req: Request, res: Response) {
     }
 
     updates.push(`updated_at = NOW()`);
-    values.push(packId, userId);
+    values.push(packId, userId, workspaceId);
 
     const { rows } = await pool.query(
-      `UPDATE query_packs SET ${updates.join(', ')} WHERE id = $${paramIndex++} AND user_id = $${paramIndex} RETURNING *`,
+      `UPDATE query_packs SET ${updates.join(', ')} WHERE id = $${paramIndex++} AND user_id = $${paramIndex++} AND workspace_id IS NOT DISTINCT FROM $${paramIndex} RETURNING *`,
       values
     );
 
@@ -2658,11 +2735,12 @@ export async function deleteQueryPack(req: Request, res: Response) {
     const packId = req.params.id;
 
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const pool = getPool();
     const { rows } = await pool.query(
-      'DELETE FROM query_packs WHERE id = $1 AND user_id = $2 RETURNING id',
-      [packId, userId]
+      'DELETE FROM query_packs WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3 RETURNING id',
+      [packId, userId, workspaceId]
     );
 
     if (!rows.length) return res.status(404).json({ error: 'Query pack not found' });
@@ -2680,6 +2758,7 @@ export async function executeQueryPack(req: Request, res: Response) {
     const packId = req.params.id;
 
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const { url, platforms } = req.body;
 
@@ -2696,8 +2775,8 @@ export async function executeQueryPack(req: Request, res: Response) {
 
     // Verify pack ownership
     const { rows: packRows } = await pool.query(
-      'SELECT queries, execution_count FROM query_packs WHERE id = $1 AND user_id = $2',
-      [packId, userId]
+      'SELECT queries, execution_count FROM query_packs WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3',
+      [packId, userId, workspaceId]
     );
 
     if (!packRows.length) return res.status(404).json({ error: 'Query pack not found' });
@@ -2724,10 +2803,10 @@ export async function executeQueryPack(req: Request, res: Response) {
 
     // Create citation test
     const { rows: created } = await pool.query(
-      `INSERT INTO citation_tests (user_id, url, queries, status)
-       VALUES ($1, $2, $3, 'pending')
+      `INSERT INTO citation_tests (user_id, workspace_id, url, queries, status, query_source, query_generation_meta)
+       VALUES ($1, $2, $3, $4, 'pending', 'user_authored', $5)
        RETURNING id`,
-      [userId, normalizedUrl.url, JSON.stringify(normalizedQueries)]
+      [userId, workspaceId, normalizedUrl.url, JSON.stringify(normalizedQueries), JSON.stringify({ query_pack_id: packId })]
     );
 
     const testId = created[0].id;
@@ -2749,6 +2828,7 @@ export async function executeQueryPack(req: Request, res: Response) {
     runCitationTestAsync(
       testId,
       userId,
+      workspaceId,
       normalizedUrl.url,
       normalizedQueries,
       platforms || ['chatgpt', 'perplexity', 'claude', 'google_ai'],
@@ -2777,13 +2857,14 @@ export async function getCitationEvidence(req: Request, res: Response) {
     const testId = req.params.testId;
 
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const pool = getPool();
 
     // Verify test ownership
     const { rows: testRows } = await pool.query(
-      'SELECT id FROM citation_tests WHERE id = $1 AND user_id = $2',
-      [testId, userId]
+      'SELECT id FROM citation_tests WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3',
+      [testId, userId, workspaceId]
     );
 
     if (!testRows.length) return res.status(404).json({ error: 'Citation test not found' });
@@ -2830,6 +2911,7 @@ export async function curateEvidence(req: Request, res: Response) {
     const { starred, curated, curation_note } = req.body;
 
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const pool = getPool();
 
@@ -2838,8 +2920,8 @@ export async function curateEvidence(req: Request, res: Response) {
       `SELECT e.id FROM citation_evidences e
        JOIN citation_results cr ON cr.id = e.citation_result_id
        JOIN citation_tests ct ON ct.id = cr.citation_test_id
-       WHERE e.id = $1 AND ct.user_id = $2`,
-      [evidenceId, userId]
+       WHERE e.id = $1 AND ct.user_id = $2 AND ct.workspace_id IS NOT DISTINCT FROM $3`,
+      [evidenceId, userId, workspaceId]
     );
 
     if (!verify.length) return res.status(404).json({ error: 'Evidence not found' });
@@ -2889,6 +2971,7 @@ export async function getRevCiteSuggestions(req: Request, res: Response) {
     const evidenceId = req.params.id;
 
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = getWorkspaceId(req);
 
     const pool = getPool();
 
@@ -2898,8 +2981,8 @@ export async function getRevCiteSuggestions(req: Request, res: Response) {
        FROM citation_evidences e
        JOIN citation_results cr ON cr.id = e.citation_result_id
        JOIN citation_tests ct ON ct.id = cr.citation_test_id
-       WHERE e.id = $1 AND ct.user_id = $2`,
-      [evidenceId, userId]
+       WHERE e.id = $1 AND ct.user_id = $2 AND ct.workspace_id IS NOT DISTINCT FROM $3`,
+      [evidenceId, userId, workspaceId]
     );
 
     if (!evidence.length) return res.status(404).json({ error: 'Evidence not found' });
@@ -2995,6 +3078,7 @@ function extractDomainTerms(excerpt: string): string[] {
 export async function runNicheRankingHandler(req: Request, res: Response) {
   const user = (req as any).user;
   if (!user?.id) return res.status(401).json({ error: 'Unauthorized' });
+  const workspaceId = getWorkspaceId(req);
 
   const apiKey = getServerApiKey();
   if (!apiKey) return res.status(503).json({ error: 'AI service unavailable' });
@@ -3016,7 +3100,7 @@ export async function runNicheRankingHandler(req: Request, res: Response) {
   // Derive brand name from provided value or audit history
   let resolvedBrand = String(brand_name || '').trim();
   if (!resolvedBrand) {
-    const identity = await resolveCitationIdentity(user.id, targetUrl).catch(() => null);
+    const identity = await resolveCitationIdentity(user.id, targetUrl, workspaceId).catch(() => null);
     resolvedBrand = identity?.business_name || extractDomainLabel(targetUrl);
   }
 
@@ -3268,6 +3352,7 @@ function buildCausalInsights(input: {
 export async function getCitationIntelligenceOverviewHandler(req: Request, res: Response) {
   const user = (req as any).user;
   if (!user?.id) return res.status(401).json({ error: 'Unauthorized' });
+  const workspaceId = getWorkspaceId(req);
 
   const rawUrl = String((req.query as any).url || '');
   if (!rawUrl) return res.status(400).json({ error: 'url query param required' });
@@ -3287,8 +3372,9 @@ export async function getCitationIntelligenceOverviewHandler(req: Request, res: 
          JOIN citation_tests ct ON ct.id = cr.citation_test_id
          WHERE ct.user_id = $1
            AND ct.url = $2
+           AND ct.workspace_id IS NOT DISTINCT FROM $4
            AND cr.created_at >= NOW() - INTERVAL '1 day' * $3`,
-        [user.id, url, windowDays],
+        [user.id, url, windowDays, workspaceId],
       ),
       pool.query(
         `SELECT
@@ -3299,11 +3385,12 @@ export async function getCitationIntelligenceOverviewHandler(req: Request, res: 
          CROSS JOIN LATERAL jsonb_array_elements_text(COALESCE(cr.competitors_mentioned, '[]'::jsonb)) AS comp(competitor)
          WHERE ct.user_id = $1
            AND ct.url = $2
+           AND ct.workspace_id IS NOT DISTINCT FROM $4
            AND cr.created_at >= NOW() - INTERVAL '1 day' * $3
          GROUP BY LOWER(comp.competitor)
          ORDER BY mentions DESC
          LIMIT 5`,
-        [user.id, url, windowDays],
+        [user.id, url, windowDays, workspaceId],
       ),
       pool.query<CitationCoveragePoint>(
         `SELECT
@@ -3315,10 +3402,11 @@ export async function getCitationIntelligenceOverviewHandler(req: Request, res: 
          JOIN citation_tests ct ON ct.id = cr.citation_test_id
          WHERE ct.user_id = $1
            AND ct.url = $2
+           AND ct.workspace_id IS NOT DISTINCT FROM $4
            AND cr.created_at >= NOW() - INTERVAL '1 day' * $3
          GROUP BY DATE_TRUNC('day', cr.created_at)
          ORDER BY DATE_TRUNC('day', cr.created_at) ASC`,
-        [user.id, url, windowDays],
+        [user.id, url, windowDays, workspaceId],
       ),
     ]);
 
@@ -3352,10 +3440,11 @@ export async function getCitationIntelligenceOverviewHandler(req: Request, res: 
        JOIN audits a ON a.id = cl.audit_run_id
        WHERE a.user_id = $1
          AND a.url = $2
+         AND a.workspace_id IS NOT DISTINCT FROM $4
          AND cl.created_at >= NOW() - INTERVAL '1 day' * $3
        GROUP BY DATE_TRUNC('day', cl.created_at)
        ORDER BY DATE_TRUNC('day', cl.created_at) ASC`,
-      [user.id, url, windowDays],
+      [user.id, url, windowDays, workspaceId],
     ).catch(() => ({ rows: [] as Array<{ date: string; ledger_entries: number; audits: number }> }));
 
     const latestSignal = await getLatestCloudflareSignal(url).catch(() => null);
@@ -3369,7 +3458,7 @@ export async function getCitationIntelligenceOverviewHandler(req: Request, res: 
       ? await fetchGeekflareEnrichment(url).catch(() => ({}))
       : {};
 
-    const identity = await resolveCitationIdentity(user.id, url);
+    const identity = await resolveCitationIdentity(user.id, url, workspaceId);
     const userKgApiKey = await getUserKgApiKey(user.id).catch(() => null);
     const kgEntity = identity?.business_name
       ? await resolveEntityFromKG(identity.business_name, undefined, { apiKey: userKgApiKey }).catch(() => null)
@@ -3403,7 +3492,7 @@ export async function getCitationIntelligenceOverviewHandler(req: Request, res: 
       aiCrawlerHitsPrevious: cfPrevious ? safeNumber((cfPrevious as any).ai_crawler_hits) : null,
     });
 
-    const latestAudit = await findLatestAuditForTarget(user.id, url);
+    const latestAudit = await findLatestAuditForTarget(user.id, url, workspaceId);
     const evolution = latestAudit?.result
       ? (() => {
         try {
@@ -3634,6 +3723,7 @@ export async function runCoOccurrenceCheckHandler(req: Request, res: Response) {
 export async function runCitationRankScoreHandler(req: Request, res: Response) {
   const user = (req as any).user;
   if (!user?.id) return res.status(401).json({ error: 'Unauthorized' });
+  const workspaceId = getWorkspaceId(req);
 
   const { brand, url: rawUrl, queries, count } = (req.body || {}) as any;
 
@@ -3661,6 +3751,7 @@ export async function runCitationRankScoreHandler(req: Request, res: Response) {
   if (cleanQueries.length === 0) {
     generatedQueryContext = await buildCitationQueryBundle({
       userId: user.id,
+      workspaceId,
       rawUrl: url,
       count: requestedCount,
       apiKey,
@@ -3707,8 +3798,10 @@ export async function runCitationRankScoreHandler(req: Request, res: Response) {
     return res.json({
       success: true,
       ...result,
+      query_source: autoGeneratedQueries ? 'system_generated' : 'user_authored',
       auto_generated_queries: autoGeneratedQueries,
       top20_queries: cleanQueries.slice(0, 20),
+      query_suggestions: generatedQueryContext?.querySuggestions,
       query_generation: generatedQueryContext
         ? {
           identity: generatedQueryContext.identity,

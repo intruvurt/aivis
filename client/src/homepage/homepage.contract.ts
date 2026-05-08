@@ -113,7 +113,7 @@ export const TWITTER = {
 
 export const HERO = {
     headline: [
-        'AI Visibility Audit: See Why AI Engines Ignore Your Website',
+        'AiVIS.biz AI Visibility Audit: See Why AI Engines Ignore Your Website',
         BRAND.product,
         'Evidence-backed AI visibility auditing',
         'Score your citation readiness with traceable proof.',

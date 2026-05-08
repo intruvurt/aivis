@@ -2698,9 +2698,12 @@ export async function runMigrations(): Promise<void> {
       CREATE TABLE IF NOT EXISTS citation_tests (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE,
         url TEXT NOT NULL,
         queries JSONB NOT NULL,
         status VARCHAR(20) DEFAULT 'pending',
+        query_source VARCHAR(32) NOT NULL DEFAULT 'user_authored',
+        query_generation_meta JSONB,
         results JSONB,
         summary JSONB,
         created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -2709,6 +2712,9 @@ export async function runMigrations(): Promise<void> {
     `);
       _q(
         `CREATE INDEX IF NOT EXISTS idx_citation_tests_user_id ON citation_tests(user_id)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_citation_tests_workspace_id ON citation_tests(workspace_id)`,
       );
       _q(
         `CREATE INDEX IF NOT EXISTS idx_citation_tests_status ON citation_tests(status)`,
@@ -3344,6 +3350,15 @@ export async function runMigrations(): Promise<void> {
       );
       _q(
         `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+      );
+      _q(
+        `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS query_source VARCHAR(32) NOT NULL DEFAULT 'user_authored'`,
+      );
+      _q(
+        `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS query_generation_meta JSONB`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_citation_tests_workspace_id ON citation_tests(workspace_id)`,
       );
       _q(
         `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS source_type VARCHAR(20)`,

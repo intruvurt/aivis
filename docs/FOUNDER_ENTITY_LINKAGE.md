@@ -33,7 +33,7 @@ founder: {
   sameAs: [
     'https://www.blogger.com/profile/08826677236640256910',
     'https://www.indiehackers.com/AiVIS_biz',
-    'https://twitter.com/dobleduche',
+    'https://x.com/aivis_biz',
     'https://www.linkedin.com/in/web4aidev',
     'https://github.com/dobleduche',
     'https://bsky.app/profile/intruvurt.bsky.social',

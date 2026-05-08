@@ -71,7 +71,7 @@ export const SCORE_RANGE = { min: 0, max: 100 } as const;
 /* ── Meta tags ──────────────────────────────────────────────────────────── */
 
 export const META = {
-    title: 'AI Visibility Audit & Citation Tracking | AiVIS',
+    title: 'AI Visibility Audit - See Why AI Ignores Your Site | AiVIS',
     description: `AiVIS audits whether ChatGPT, Perplexity, Google AI Overviews, and Claude can extract, trust, and cite your website. ${CITE_LEDGER_DEFINITION} It measures content depth, schema, metadata, and AI readability, then prioritizes evidence-linked fixes with ${BRAG.expansion}.`,
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim — enforced at build time.
     keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis`,
@@ -113,7 +113,7 @@ export const TWITTER = {
 
 export const HERO = {
     headline: [
-        'AiVIS.biz: Know If AI Can Actually Cite Your Website',
+        'AI Visibility Audit: See Why AI Engines Ignore Your Website',
         BRAND.product,
         'Evidence-backed AI visibility auditing',
         'Score your citation readiness with traceable proof.',

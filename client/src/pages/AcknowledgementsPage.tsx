@@ -433,7 +433,7 @@ export default function AcknowledgementsPage() {
             </h2>
             <p>
               The evidence framework that powers every AiVIS audit — BRAG
-              (Based-Retrieval-Auditable-Grading) — is open source and available for adaptation.{' '}
+              — originally developed as a belligerent anti-guessing RAG gate — is open source and available for adaptation.{' '}
               {extLink('https://github.com/dobleduche/brag', 'Explore BRAG on GitHub')} to
               understand the evidence-trailing methodology or customise it for your own audit use
               case.

@@ -35,10 +35,7 @@
         "contactType": "customer support",
         "email": "support@aivis.biz"
       },
-      "sameAs": [
-        "https://twitter.com/dobleduche",
-        "https://linkedin.com/in/web4aidev"
-      ]
+      "sameAs": ["https://x.com/aivis_biz", "https://linkedin.com/in/web4aidev"]
     },
 
     {
@@ -47,7 +44,7 @@
       "name": "Mase Bly",
       "jobTitle": "Founder, CTO",
       "url": "https://aivis.biz",
-      "sameAs": ["https://twitter.com/dobleduche"],
+      "sameAs": ["https://x.com/aivis_biz"],
       "worksFor": { "@id": "https://aivis.biz/#org" }
     },
 

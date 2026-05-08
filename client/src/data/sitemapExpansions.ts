@@ -467,8 +467,8 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
     slug: 'brag-evidence',
     path: '/what-is-brag-evidence',
     title: 'What Is BRAG Evidence — AiVIS Scoring Framework',
-    term: 'BRAG Evidence (Based-Retrieval-Auditable-Grading)',
-    definition: 'BRAG (Based-Retrieval-Auditable-Grading) is AiVIS\'s evidence framework that assigns a deterministic ID to every audit finding. Each BRAG trail maps citation history across AI systems, measures attribution drift, and computes a confidence score from a verifiable evidence manifest.',
+    term: 'BRAG Evidence (Zero-Hallucination Gate)',
+    definition: 'BRAG is AiVIS\'s zero-hallucination evidence gate that assigns a deterministic ID to every verified audit finding. Each BRAG trail maps citation history across AI systems, measures attribution drift, and blocks unverifiable claims by marking them unknown instead of scoring them.',
     elaboration: 'BRAG was built on the principle that AI visibility scores must be traceable to specific evidence. A visibility score without an evidence trail is an opinion. BRAG trails allow any claim in an AiVIS audit to be verified by tracing it back to the exact probe query, AI response, and content state that produced it.',
     relatedPaths: [
       { label: 'BRAG Methodology', path: '/brag-methodology' },

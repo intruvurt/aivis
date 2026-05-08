@@ -42,7 +42,7 @@ const FAQ_ITEMS = [
   {
     question: 'What is a BRAG ID in the CITE LEDGER?',
     answer:
-      'A BRAG ID is a deterministic identifier assigned to every audit finding. BRAG stands for Based-Retrieval-Auditable-Grading. Each BRAG ID follows the format BRAG-{source}-{sha256_12} and links the finding to the raw evidence that produced it.',
+      'A BRAG ID is a deterministic identifier assigned to every audit finding that survives the zero-hallucination evidence gate. Each BRAG ID follows the format BRAG-{source}-{sha256_12} and links the finding to the raw evidence that produced it. If the evidence cannot be verified, the claim is marked unknown and no BRAG-backed finding is emitted.',
   },
 ];
 

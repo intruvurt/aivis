@@ -74,6 +74,8 @@ export const DiffMode: React.FC = () => {
   const cites = useCiteLedgerStore((s) => Object.values(s.cites));
   const [baselineIdx, setBaselineIdx] = useState(0);
   const [comparisonIdx, setComparisonIdx] = useState(Math.min(1, Math.max(0, cites.length - 1)));
+  const baselineSelectId = 'diffmode-baseline-select';
+  const comparisonSelectId = 'diffmode-comparison-select';
 
   if (cites.length < 2) {
     return (
@@ -101,8 +103,12 @@ export const DiffMode: React.FC = () => {
 
       <div className="diff-mode__controls">
         <div className="diff-mode__selector">
-          <label>Baseline</label>
-          <select value={baselineIdx} onChange={(e) => setBaselineIdx(parseInt(e.target.value))}>
+          <label htmlFor={baselineSelectId}>Baseline</label>
+          <select
+            id={baselineSelectId}
+            value={baselineIdx}
+            onChange={(e) => setBaselineIdx(parseInt(e.target.value, 10))}
+          >
             {cites.map((_, idx) => (
               <option key={idx} value={idx}>
                 Cite {idx + 1}
@@ -114,10 +120,11 @@ export const DiffMode: React.FC = () => {
         <div className="diff-mode__arrow">→</div>
 
         <div className="diff-mode__selector">
-          <label>Compare</label>
+          <label htmlFor={comparisonSelectId}>Compare</label>
           <select
+            id={comparisonSelectId}
             value={comparisonIdx}
-            onChange={(e) => setComparisonIdx(parseInt(e.target.value))}
+            onChange={(e) => setComparisonIdx(parseInt(e.target.value, 10))}
           >
             {cites.map((_, idx) => (
               <option key={idx} value={idx}>

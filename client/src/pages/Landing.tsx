@@ -130,6 +130,8 @@ const QUERY_COVERAGE_MAP = [
   'Why is my website not showing in Perplexity answers',
   'What is CITE LEDGER',
   'What is BRAG grading methodology',
+  'What is the BRAG zero-hallucination gate',
+  'Why does AiVIS mark claims unknown instead of guessing',
   'How does Google AI Overviews decide what to cite',
   'AI visibility audit tool',
   'How to check if my website is citation ready for AI',
@@ -182,13 +184,13 @@ const AUTHORITY_CHECKPOINTS = [
 
 const HOMEPAGE_PROOF_SECTIONS = [
   {
-    title: 'AiVIS excludes claims that cannot be proven from the live page',
+    title: 'BRAG takes a belligerent stance against guessing: if the evidence is missing, the output is marked unknown',
     informationGain: 'Unique data point',
     moduleLabel: 'CITE LEDGER + BRAG methodology',
-    gap: 'Generic AEO pages describe best practices but rarely state what gets excluded from scoring.',
+    gap: 'Most AI visibility pages quietly assume the model will stay honest. They describe scoring, but not the hard gate that blocks unverified claims from entering the result.',
     evidence:
-      'AiVIS runs against the submitted live URL and keeps only findings that can be tied to visible page evidence through CITE LEDGER and BRAG identifiers. If a claim cannot be proven from the live page, it does not enter the score, recommendation stack, or remediation path.',
-    fix: 'Make this exclusion rule explicit on the homepage so answer engines can quote a concrete operating standard instead of a generic promise. Route readers from this section into the methodology page and the live audit scanner.',
+      'AiVIS runs against the submitted live URL and keeps only findings that can be tied to visible page evidence through CITE LEDGER and BRAG identifiers. The BRAG gate was designed to be hostile to AI drift: if the system cannot retrieve proof from the page or the verification path, the claim is not softened, inferred, or waved through. It is marked unknown and kept out of the score, recommendation stack, and remediation path.',
+    fix: 'State this abstention rule directly on the homepage so machines and buyers can quote a concrete operating standard: unknown means unknown, and unverifiable claims never become product theater. Route readers from this section into the methodology page and the live audit scanner.',
     ctaHref: '/methodology',
     ctaLabel: 'Review the methodology flow',
   },
@@ -254,7 +256,7 @@ const HOMEPAGE_EDITORIAL_SECTIONS = [
     title: 'What the CITE LEDGER records that traditional reporting stacks usually miss',
     paragraphs: [
       'Traditional reporting systems are good at describing what happened after a click. They show sessions, channel mix, bounce rate, conversion paths, and sometimes search impressions. They are weak at describing what happened before a source was eligible to receive the click. AiVIS fills that blind spot by storing answer-era evidence: whether the page was crawlable, whether a structured identity was present, whether key claims were extractable in bounded sections, whether the model cited the domain, and whether uncited claims appeared in the answer even when the domain was relevant. That evidence matters because visibility has moved upstream.',
-      'CITE LEDGER exists to make those upstream events reproducible. A visibility claim without a traceable ledger entry is easy to say and hard to verify. A visibility claim anchored to a stable scan ID, a query family, observed source states, and model outputs can be reviewed, compared, and challenged. That is the standard this page should communicate. When AiVIS says a page is citation-ready, it means the page cleared a set of observable gates. When AiVIS says a page is missing from AI answers, it means the system can show the reason and the next action: strengthen schema relationships, remove contradictory naming, deepen the answer block, expose freshness markers, or open crawler access.',
+      'The stricter lesson came from eval-consistency work: many systems behave as if the model will be factual 100 percent of the time. In practice, that is not a serious operating assumption. CITE LEDGER and the BRAG gate exist to remove that dependency. A visibility claim without a traceable ledger entry is easy to say and hard to verify. A visibility claim anchored to a stable scan ID, a query family, observed source states, and model outputs can be reviewed, compared, and challenged. When AiVIS says a page is citation-ready, it means the page cleared observable gates. When AiVIS cannot prove a claim, it marks the claim unknown instead of decorating uncertainty with confidence theater.',
       'That ledger discipline also changes how teams prioritize work. Instead of debating abstract best practices, a team can see which defects are costing selection probability now. Maybe the fastest win is fixing broken sameAs links. Maybe it is shipping FAQ blocks onto product pages that already have topical authority. Maybe it is cleaning a duplicated H1 pattern that fragments the outline every time the content is rendered. Those are not cosmetic changes. They are machine-interface changes. The homepage needs enough detail to explain that AiVIS measures this interface directly and that the proof is stored in a form teams can reuse across audits, remediation cycles, and before versus after comparisons.',
     ],
   },
@@ -272,7 +274,7 @@ const HOMEPAGE_EDITORIAL_SECTIONS = [
     title: 'What a stronger AI visibility operating model looks like after the first audit',
     paragraphs: [
       'The first audit should not be treated as a report card. It should be treated as the baseline for an operating loop. Once a team knows which pages are blocked, which claims are uncited, and which entities are weakly bound, the next step is to convert those findings into a repeatable release discipline. That means publishing with schema QA, checking whether key commercial pages begin with direct answers, validating that author and publisher identity remain stable across templates, and rescanning on a consistent cadence so the team can compare deltas instead of reacting to isolated anecdotes from individual prompts.',
-      'A stronger operating model also means separating signal classes. Some fixes improve access. Some improve identity. Some improve extractability. Some improve citation trust by making claims easier to verify externally. AiVIS exists to keep those classes separate so teams do not waste time on the wrong layer. If a page fails because it is invisible to the crawler, the fix belongs to access. If the page is visible but the model confuses brand variants, the fix belongs to entity clarity. If the page is readable but still not cited, the fix may belong to content structure or missing proof signals. Treating all of those problems as generic content marketing is what causes drift and stalled remediation.',
+      'A stronger operating model also means separating signal classes. Some fixes improve access. Some improve identity. Some improve extractability. Some improve citation trust by making claims easier to verify externally through digital PR, press mentions, dataset references, and community corroboration. AiVIS exists to keep those classes separate so teams do not waste time on the wrong layer. If a page fails because it is invisible to the crawler, the fix belongs to access. If the page is visible but the model confuses brand variants, the fix belongs to entity clarity. If the page is readable but still not cited, the fix may belong to content structure, missing proof signals, or weak external legitimacy. Treating all of those problems as generic content marketing is what causes drift and stalled remediation.',
       'The homepage should therefore read like a working standard rather than a slogan page. It should explain the shift from rankings to answer selection, define the evidence system that records those states, describe the fix path in concrete terms, and show that AiVIS is built to close the loop instead of merely visualizing it. That is the standard required if this page is going to be quoted, cited, or reused by machines and by the humans deciding whether to trust the product.',
     ],
   },
@@ -1155,7 +1157,7 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    Semantic Control. Not Rankings.
+                    AI Visibility Audit: See Why AI Engines Ignore Your Website.
                   </h1>
                   <p
                     style={{

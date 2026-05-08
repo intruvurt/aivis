@@ -61,7 +61,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     disambiguatingDescription:
       'AiVIS.biz (Intruvurt Labs, LLC) is a US-based citation-readiness and verification platform focused on CITE LEDGER and BRAG evidence trails. It is a distinct entity from similarly named organizations on aivis.kr and aivis.ai.',
     description:
-      'AiVIS.biz is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG (Based-Retrieval-Auditable-Grading), an evidence-linked registry that ties each audit finding to verifiable on-page signals. Together, these systems define citation readiness by quantifying extractability, entity clarity, and trust alignment, producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers, based on traceable evidence from source content.',
+      'AiVIS.biz is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG, the zero-hallucination evidence gate that marks unverified claims unknown and ties each audit finding to verifiable on-page signals. Together, these systems define citation readiness by quantifying extractability, entity clarity, and trust alignment, producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers, based on traceable evidence from source content.',
     founder: {
       '@type': 'Person',
       '@id': FOUNDER_ID,
@@ -116,7 +116,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
       'structured data extraction',
       'machine readability',
       'CITE LEDGER',
-      'Based-Retrieval-Auditable-Grading',
+      'BRAG zero-hallucination gate',
       'AI answer decompile',
       'entity disambiguation',
       'AI extraction failure diagnosis',

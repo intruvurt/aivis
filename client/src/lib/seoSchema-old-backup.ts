@@ -34,7 +34,7 @@ export const SCHEMA_ENTITIES = {
       telephone: '+1-706-907-5299',
     },
     sameAs: [
-      'https://twitter.com/dobleduche',
+      'https://x.com/aivis_biz',
       'https://bsky.app/profile/intruvurt.bsky.social',
       'https://www.reddit.com/user/intruvurt',
       'https://www.reddit.com/r/AiVIS/',
@@ -71,7 +71,7 @@ export const SCHEMA_ENTITIES = {
       'Multi-model LLM orchestration',
     ],
     sameAs: [
-      'https://twitter.com/dobleduche',
+      'https://x.com/aivis_biz',
       'https://bsky.app/profile/intruvurt.bsky.social',
       'https://linkedin.com/in/web4aidev',
     ],
@@ -126,7 +126,7 @@ export const SCHEMA_ENTITIES = {
         '@id': 'https://aivis.biz/#term-brag',
         name: 'BRAG',
         description:
-          'Based Retrieval and Auditable Grading framework for evidence-backed AI optimization',
+          'Zero-hallucination evidence gate for evidence-backed AI optimization',
         inDefinedTermSet: { '@id': 'https://aivis.biz/#terms' },
       },
       {

@@ -1320,7 +1320,7 @@ export const comparePages: KeywordPage[] = [
       {
         heading: "Evidence Methodology",
         content: [
-          "AiVIS.biz anchors every finding to a specific evidence ID through BRAG (Based-Retrieval-Auditable-Grading). Each recommendation is tied to something observable on the page — not a heuristic or a best guess.",
+          "AiVIS.biz anchors every finding to a specific evidence ID through BRAG, the zero-hallucination gate. Each recommendation is tied to something observable on the page — not a heuristic or a best guess.",
           "Otterly reports visibility presence without linking findings to page-level structural evidence. AiVIS.biz tells you exactly what to fix and where, with code-level specificity.",
         ],
       },
@@ -1379,7 +1379,7 @@ export const comparePages: KeywordPage[] = [
       {
         heading: "Evidence-Linked Findings",
         content: [
-          "AiVIS.biz uses the BRAG (Based-Retrieval-Auditable-Grading) framework to tie every recommendation to observable page evidence. Each finding has an evidence ID that maps to specific elements on your page.",
+          "AiVIS.biz uses the BRAG zero-hallucination gate to tie every recommendation to observable page evidence. Each finding has an evidence ID that maps to specific elements on your page.",
           "This means you don't get generic recommendations — you get precise, page-specific findings with code-level fix instructions and verifiable evidence trails.",
         ],
       },
@@ -1438,7 +1438,7 @@ export const comparePages: KeywordPage[] = [
       {
         heading: "BRAG Evidence vs Performance Metrics",
         content: [
-          "AiVIS.biz findings are grounded in the BRAG framework (Based-Retrieval-Auditable-Grading). Every recommendation links to observable page evidence — not aggregated performance metrics or estimated visibility scores.",
+          "AiVIS.biz findings are grounded in the BRAG zero-hallucination gate. Every recommendation links to observable page evidence — not aggregated performance metrics or estimated visibility scores.",
           "Profound gives you performance data to track. AiVIS.biz gives you structural fixes to implement. The data flows in opposite directions: one measures results, the other diagnoses causes.",
         ],
       },

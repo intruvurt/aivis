@@ -389,72 +389,7 @@ export default function BlogPostPage() {
 
           {hasMirroredContent ? (
             <div className="mb-8 space-y-4 text-white/80 leading-relaxed">
-              {entry.content
-                .split(/\n\s*\n/)
-                .map((block) => block.trim())
-                .filter(Boolean)
-                .map((block, index) => {
-                  const looksLikeHeading =
-                    /^\d+\./.test(block) ||
-                    (/^[A-Z][^\n]{0,100}$/.test(block) && block.split(' ').length <= 14);
-                  const looksLikeDivider = /^(---|\*\*\*|---)$/.test(block);
-                  const looksLikeList = block.includes('\n- ') || block.startsWith('- ');
-                  const looksLikeQuote =
-                    block.startsWith('> ') || (/^[“"].+[”"]$/.test(block) && block.length < 260);
-
-                  if (looksLikeDivider) {
-                    return <hr key={`divider-${index}`} className="my-6 border-white/10" />;
-                  }
-
-                  if (looksLikeHeading) {
-                    return (
-                      <h3
-                        key={`heading-${index}`}
-                        className="pt-2 text-xl font-semibold text-white"
-                      >
-                        {renderInlineMarkdown(block)}
-                      </h3>
-                    );
-                  }
-
-                  if (looksLikeQuote) {
-                    return (
-                      <blockquote
-                        key={`quote-${index}`}
-                        className="rounded-r-2xl border-l-4 border-orange-400/60 bg-orange-950/18 px-4 py-3 italic text-white/85"
-                      >
-                        {renderInlineMarkdown(block.replace(/^>\s*/, ''))}
-                      </blockquote>
-                    );
-                  }
-
-                  if (looksLikeList) {
-                    const items = block
-                      .split('\n')
-                      .map((line) => line.trim())
-                      .filter((line) => line.startsWith('- '))
-                      .map((line) => line.replace(/^-\s+/, ''));
-
-                    if (items.length > 0) {
-                      return (
-                        <ul
-                          key={`list-${index}`}
-                          className="list-disc space-y-2 pl-5 text-white/75 marker:text-orange-400"
-                        >
-                          {items.map((item) => (
-                            <li key={`${index}-${item}`}>{renderInlineMarkdown(item)}</li>
-                          ))}
-                        </ul>
-                      );
-                    }
-                  }
-
-                  return (
-                    <p key={`paragraph-${index}`} className="text-white/75">
-                      {renderInlineMarkdown(block)}
-                    </p>
-                  );
-                })}
+              {renderContentBlocks(entry.content)}
             </div>
           ) : (
             <div className="mb-8 rounded-3xl border border-amber-400/20 bg-amber-500/10 p-5 text-sm text-white/78">
@@ -478,6 +413,36 @@ export default function BlogPostPage() {
               ) : null}
             </div>
           )}
+
+          {hasMirroredContent ? (
+            <section className="mb-8 rounded-3xl border border-cyan-400/22 bg-cyan-950/18 p-5 sm:p-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300/78">
+                Evidence-backed next step
+              </p>
+              <h2 className="mt-2 text-xl font-semibold text-white">
+                Run this exact claim path on your own URL
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/72">
+                Validate whether your page resolves to a citation state, an unknown state, or a
+                corrective action path. AiVIS ties each finding to CITE LEDGER evidence so the next
+                fix cycle is measurable instead of speculative.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Link
+                  to="/"
+                  className="inline-flex items-center justify-center rounded-full border border-cyan-300/40 bg-cyan-300/12 px-5 py-2.5 text-sm font-semibold text-cyan-100 transition-colors hover:bg-cyan-300/20"
+                >
+                  Run your audit
+                </Link>
+                <Link
+                  to="/methodology"
+                  className="inline-flex items-center justify-center rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white/88 transition-colors hover:border-white/40"
+                >
+                  Review methodology
+                </Link>
+              </div>
+            </section>
+          ) : null}
 
           {entry.faqItems?.length ? (
             <section className="mb-7" itemScope itemType="https://schema.org/FAQPage">

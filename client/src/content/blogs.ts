@@ -5484,7 +5484,7 @@ An audit, by definition, traces findings back to verifiable evidence. Financial 
 
 ## What the BRAG Evidence Framework Does
 
-BRAG (Based Retrieval and Auditable Grading) is the evidence framework that AiVIS.biz uses to link every recommendation to structural proof extracted from the scanned page.
+BRAG is the zero-hallucination evidence gate that AiVIS.biz uses to link every recommendation to structural proof extracted from the scanned page.
 
 When AiVIS.biz scans a URL, it does not generate recommendations from a prompt and hope they are relevant. The pipeline works in stages:
 
@@ -5531,7 +5531,7 @@ AiVIS.biz publishes its <a href="/methodology">scoring methodology</a>, its <a h
 Read about <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">the Starter tier</a> that makes evidence-backed audits accessible from $15/month, or <a href="/blogs/choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment">compare all plans</a> to find the right fit.`,
     keyPoints: [
       'Black-box audits produce opinions. Evidence-backed audits produce diagnostics traceable to structural signals.',
-      'BRAG (Based Retrieval and Auditable Grading) links every recommendation to specific evidence IDs, verified counts, and an evidence benchmark score.',
+      'BRAG links every recommendation to specific evidence IDs, verified counts, and an evidence benchmark score while marking unsupported claims unknown.',
       'The evidence manifest provides a complete record of all evidence items, their categories, and the recommendations they support.',
       'Evidence counts help triage fixes: recommendations backed by multiple verified signals across dimensions are higher priority.',
       'All AiVIS.biz tiers preserve core evidence (IDs, counts, benchmark). Paid tiers add the full manifest and deep artifacts.',
@@ -7489,7 +7489,7 @@ The AiVIS Fixpack Correlation Model was built to answer this precisely: across t
 
 ## What the BRAG Framework Measures
 
-The AiVIS BRAG framework (Blockers → Reliability → Authority → Gaps) categorises every structural signal that affects AI citation probability into four families:
+The AiVIS BRAG framework groups every structural signal into four evidence families while enforcing one hard rule: if the claim cannot be retrieved or verified, it stays unknown instead of being guessed into the score.
 
 - **Source** — provenance signals: schema, authorship, entity disambiguation
 - **Signal** — semantic signals: entity clarity, topical depth, structured claims
@@ -8018,7 +8018,331 @@ function normalizeGeneratedEntry(entry: Partial<BlogEntry>): BlogEntry | null {
   };
 }
 
-const BLOG_STYLE_REFRESH: Record<string, Partial<Pick<BlogEntry, 'description' | 'excerpt' | 'keyPoints'>>> = {
+const BLOG_STYLE_REFRESH: Record<string, Partial<Pick<BlogEntry, 'description' | 'excerpt' | 'keyPoints' | 'content'>>> = {
+  'google-search-operators-citation-discovery-instruments': {
+    description: 'Search operators are not SEO trivia. They are retrieval controls that let AiVIS isolate evidence, suppress noise, and keep the BRAG gate fed with real sources instead of guesswork.',
+    excerpt: 'If you cannot control the corpus, you cannot trust the citation evidence. Search operators are the first anti-drift layer in AiVIS telemetry.',
+    content: `Most teams talk about search operators like they are a power-user trick.
+
+That is not how AiVIS uses them.
+
+Inside an evidence system, operators are retrieval controls.
+
+They determine which corpus gets inspected, which sources get excluded, and whether the evidence set is clean enough to survive the BRAG gate without drifting into soft inference.
+
+That sounds technical because it is.
+
+But the consequence is simple.
+
+If the retrieval perimeter is sloppy, the citation conclusion is sloppy.
+
+## Why this matters more than most teams realize
+
+Many visibility workflows quietly depend on the model being honest after the evidence has already been mixed together.
+
+That is backward.
+
+If a query pulls your own site, your competitor, a random forum thread, and an irrelevant aggregator into one pile, the model is being asked to synthesize from polluted input. At that point the problem is no longer only reasoning quality. The problem is evidence quality.
+
+## Gap -> Evidence -> Fix
+
+### Gap
+Mention discovery looks broad, but the signal is dirty. Teams overcount noise, undercount true corroboration, and misread where citation support actually exists.
+
+### Evidence
+The moment you isolate one source at a time, the story changes. Reddit tells one truth. GitHub tells another. Quora may tell nothing useful at all. Broad search hides those differences.
+
+### Fix
+Use search operators to build deliberate evidence sets: isolate a source, exclude self-reference, suppress competitor contamination, and force exact-phrase identity where needed.
+
+## The operator layer as anti-drift infrastructure
+
+site: tells you which corpus you are actually studying.
+
+-site: removes the junk that makes self-reference look like outside trust.
+
+Quoted identity checks reduce false-positive brand matches.
+
+intitle: and inurl: surface stronger editorial signals than loose co-occurrence.
+
+That is the point.
+
+Operators do not exist to make the query look clever. They exist to reduce ambiguity before the model ever gets a chance to improvise.
+
+## Where digital PR fits
+
+Digital PR is not only about earning coverage. It is about earning coverage in the right corpora with the right language. If a journalist, GitHub thread, or forum post places your brand in a clean category with a clear claim, that mention becomes a reusable legitimacy signal later.
+
+Operator-led discovery is how you find those assets and how you spot the holes where they do not exist.
+
+## The standard AiVIS is trying to uphold
+
+Unknown should remain unknown until the corpus is clean enough to trust.
+
+That is why operator discipline belongs upstream of every serious citation diagnostic.`,
+    keyPoints: [
+      'Search operators function as retrieval controls, not convenience tricks.',
+      'Corpus isolation is what keeps citation evidence clean enough for deterministic analysis.',
+      'AiVIS uses operator logic to reduce drift before any model-level reasoning begins.',
+      'The cleanest evidence set is usually built by subtraction: self-exclusion, competitor suppression, and source isolation.',
+    ],
+  },
+  'how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation': {
+    description: 'If your entity is ambiguous, AI systems guess. This guide shows how a Google Knowledge Graph key strengthens disambiguation so AiVIS can reduce false matches and mark uncertainty correctly instead of smoothing it over.',
+    excerpt: 'A KG key does not make your brand authoritative. It makes ambiguity harder to hide.',
+    content: `If your brand name is generic, reused, or dangerously close to another entity, AI systems do what weak systems always do under pressure.
+
+They guess.
+
+Sometimes the guess is right.
+
+Sometimes it is not.
+
+The Google Knowledge Graph key matters because it helps expose and reduce that ambiguity instead of papering over it.
+
+## The important reframing
+
+This is not a copywriting problem first.
+
+It is an identity-resolution problem.
+
+Your content can be strong and your entity can still stay blurry if the machine does not have enough clean external reference points to bind the brand confidently.
+
+## Gap -> Evidence -> Fix
+
+### Gap
+Collision scans return mixed clusters, uncertain separations, or repeated lookalike entities.
+
+### Evidence
+Run the same seed repeatedly and you see the hesitation pattern. The entity is present, but it does not lock cleanly.
+
+### Fix
+Add the Knowledge Graph key, rerun the same seed and query family, and compare the separation quality on identical conditions.
+
+## What the key actually gives you
+
+It does not manufacture trust.
+
+It gives the resolver a stronger external identity signal.
+
+That improves AiVIS's ability to tell the difference between:
+
+- your brand and a lookalike brand
+- your founder and another public figure with the same name
+- your product and a generic industry phrase
+
+That matters because BRAG should only score what can be defended. If the entity boundary is weak, the right outcome is not forced certainty. The right outcome is a cleaner line between known, unknown, and probably-not-you.
+
+## How to validate it properly
+
+Do not connect the key and celebrate because the interface looks better.
+
+Measure the same seed before and after.
+
+Compare collision count, suggestion quality, and repeatability.
+
+If the ambiguity shrinks, the key helped.
+
+If it does not, the problem likely lives in canonical naming, sameAs hygiene, or weak public references.
+
+## The broader lesson
+
+Entity disambiguation is partly technical and partly public-distribution work. If the open web rarely mentions your brand with clean category context, the resolver has less to work with. That is why press mentions, GitHub references, founder bios, and authoritative directory coverage still matter. They are not vanity. They are disambiguation assets.`,
+    keyPoints: [
+      'Entity ambiguity is a citation failure mode, not a cosmetic metadata issue.',
+      'A KG key gives AiVIS stronger disambiguation inputs for collision analysis.',
+      'The right outcome is not forced certainty but cleaner separation between known, unknown, and lookalike entities.',
+      'Before-versus-after runs on the same seed are the only defensible validation method.',
+    ],
+  },
+  'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you': {
+    description: 'Competitors often win citations because their entity graph is easier to verify, not because their copy is prettier. This guide shows how AiVIS exposes that replacement pattern with evidence instead of opinion.',
+    excerpt: 'The real miss usually lives in entity coherence. When the graph is messy, the model reaches for someone safer.',
+    content: `Your competitor usually does not win because their paragraph is prettier.
+
+They win because their entity is easier to verify.
+
+That is the part most teams never instrument.
+
+They compare page copy.
+
+They compare link counts.
+
+They compare headlines.
+
+Meanwhile the model is solving a simpler problem: which entity feels safest to include in the answer?
+
+## What the hidden graph really controls
+
+Before citation comes confidence.
+
+Before confidence comes entity resolution.
+
+The system needs to decide whether your brand, product, or founder is one stable, externally reinforced identity. If that graph is weak, the model does not need to dislike you. It only needs a cleaner option nearby.
+
+That is how replacement happens.
+
+## Gap -> Evidence -> Fix
+
+### Gap
+You rank on the query family, but the answer engine routes trust to a competitor, directory, or aggregator instead.
+
+### Evidence
+Repeated citation tests show the same substitution pattern. The topic is yours. The answer chooses someone else.
+
+### Fix
+Repair entity coherence before expanding editorial output: lock naming, clean sameAs, align profiles, reinforce authorship, and rerun the same prompts.
+
+## Why the graph gets soft
+
+One brand label on the homepage.
+
+Another in schema.
+
+A third in social bios.
+
+An outdated logo on a major profile.
+
+Founder authority visible in prose but absent in markup.
+
+No single defect looks dramatic.
+
+Together they make the entity uncertain.
+
+Uncertain entities lose citations.
+
+## Why digital PR keeps deciding the tie
+
+If a competitor has cleaner coverage, more coherent category references, better GitHub or documentation mentions, or stronger community discussion, the public web keeps reinforcing their identity while yours stays fuzzy.
+
+That is not just a branding issue. It changes which entity the model feels safe enough to repeat.
+
+AiVIS is useful when it can show that transfer of trust directly instead of making you guess why the omission happened.`,
+    keyPoints: [
+      'Citation displacement is usually a graph-coherence problem before it is a content problem.',
+      'AiVIS isolates entity drift so teams can fix the actual replacement cause instead of publishing more filler.',
+      'Competitor inclusion is evidence of trust transfer, not just market competition.',
+      'Canonical naming and external corroboration are the fastest first repairs.',
+    ],
+  },
+  'google-business-profile-topical-authority-and-ai-answer-inclusion': {
+    description: 'GBP hygiene and topical authority are not separate checklists. AiVIS treats them as one trust surface, then verifies whether outside signals actually reinforce your answer eligibility.',
+    excerpt: 'Local proof without topical proof underperforms. Topical proof without identity anchors also underperforms. AI inclusion needs both.',
+    content: `A clean Google Business Profile is not enough.
+
+Strong topical pages are not enough either.
+
+AI inclusion usually happens when both layers agree on who you are, what you do, and why the claim should be trusted.
+
+That is the mismatch most teams never reconcile.
+
+## Why GBP matters beyond local SEO
+
+GBP is not just profile maintenance.
+
+It is an external identity anchor.
+
+It tells the machine how your entity is classified in a public, high-trust environment. When that classification aligns with your best landing pages and the wider web repeats the same category truth, inclusion gets easier.
+
+When it does not, the trust surface fractures.
+
+## Gap -> Evidence -> Fix
+
+### Gap
+The entity appears in branded or navigational contexts but vanishes in recommendation or comparative prompts.
+
+### Evidence
+The model knows you exist. It does not trust the broader category claim enough to keep you in the answer.
+
+### Fix
+Align GBP categories, service language, on-site schema, landing page copy, and off-site references so the same category story repeats everywhere.
+
+## Where digital PR compounds the effect
+
+The right external placements do more than create backlinks. They reinforce category legitimacy in public language the model can later reuse.
+
+That is why narrative-first digital PR matters here. If your external mentions are generic, self-promotional, or disconnected from the real category claim, they do less than you think. If they are quotable, relevant, and consistent, they become part of the trust surface.
+
+## The rule to remember
+
+If GBP, schema, core pages, and off-site references are not repeating the same category truth, hesitation goes up.
+
+And in citation systems, hesitation usually means replacement.`,
+    keyPoints: [
+      'GBP acts as an external identity anchor, not just local SEO housekeeping.',
+      'Topical authority compounds only when external entity references agree with on-site claims.',
+      'Digital PR, local mentions, and structured proof all feed the same trust surface.',
+      'Comparative-intent tests reveal whether your authority actually survives answer synthesis.',
+    ],
+  },
+  'the-hallucination-gap-why-your-brand-isnt-being-cited': {
+    description: 'The Hallucination Gap is what appears when the machine cannot prove your identity strongly enough to cite you. This guide shows how AiVIS closes that gap with entity repair, ledger evidence, and a hard unknown gate.',
+    excerpt: 'The model is not always hallucinating. Often it is trying to fill a proof gap you left unresolved.',
+    content: `The phrase hallucination gap gets used loosely.
+
+Too loosely.
+
+Sometimes the model really is fabricating.
+
+But a large share of what people call hallucination is colder than that: the machine cannot prove your identity strongly enough to cite you, so it fills the answer with whatever feels safer.
+
+That is not creativity.
+
+That is unresolved proof.
+
+## Where BRAG really came from
+
+BRAG did not begin as a polished brand phrase.
+
+It came out of a harder instinct: be belligerent about guessing.
+
+If the evidence is missing, say so.
+
+If the proof cannot be retrieved, mark the state unknown.
+
+That standard matters because too many platforms quietly depend on the model being factual almost all the time. That is not a safe operating assumption.
+
+## Gap -> Evidence -> Fix
+
+### Gap
+Your brand knows a claim is true, but the model cannot verify it reliably enough to cite you.
+
+### Evidence
+You see absence, identity confusion, or partially correct answers that omit the brand entirely.
+
+### Fix
+Repair the entity graph, reinforce machine-readable proof, and rerun the same query family until unsupported states shrink and verified states expand.
+
+## Why unknown is a strength
+
+A weak system guesses and hides the uncertainty.
+
+A strong system preserves the uncertainty until evidence improves.
+
+That is why the BRAG gate matters. Unknown is not a disappointing output. It is the boundary condition that keeps the audit honest enough to trust.
+
+If you remove that boundary, the product becomes theater.
+
+## What closes the gap fastest
+
+Identity first.
+
+Then structured proof.
+
+Then external corroboration.
+
+Then deeper answer-block content.
+
+Not the other way around.
+
+Until the entity is stable, everything else is decoration on top of ambiguity.`,
+    keyPoints: [
+      'Many citation failures begin as unresolved identity gaps, not missing words on the page.',
+      'The BRAG gate keeps unverifiable claims from contaminating score and remediation paths.',
+      'Entity repairs can create large citation lifts without rewriting the editorial body.',
+      'The right measurement is stable before-versus-after evidence on the same query family.',
+    ],
+  },
   'startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era': {
     description: 'Startups are shipping content that ranks but does not get cited. This guide reframes growth for AI-era discoverability with a deterministic Gap -> Evidence -> Fix model.',
     excerpt: 'If your startup is publishing but not appearing in AI answers, you do not have a traffic problem. You have an extraction and entity-confidence problem.',
@@ -8037,6 +8361,248 @@ const BLOG_STYLE_REFRESH: Record<string, Partial<Pick<BlogEntry, 'description' |
   'aivis-starter-tier-evidence-backed-ai-audits-from-15': {
     excerpt: 'Starter is where AI visibility stops being guesswork: full evidence manifests, implementation-grade outputs, and repeatable fix workflows.',
   },
+  'when-ai-speaks-are-you-inside-the-answer': {
+    description: 'The real loss happens before the click: the moment AI reconstructs your category without you. This piece shows how AiVIS turns that invisible replacement into evidence, contradiction, and a fix path.',
+    excerpt: 'You do not need more dashboards. You need proof of the moment the machine stopped choosing you.',
+    content: `You do not lose visibility all at once.
+
+You lose it the moment the answer gets constructed without you.
+
+That is the part most teams still do not measure.
+
+They watch impressions.
+
+They watch clicks.
+
+They watch rankings.
+
+Meanwhile the real break already happened upstream. The machine answered the question, named the category, cited the proof, and left you out.
+
+## The new loss event
+
+In the old search model, loss was visible.
+
+You dropped positions.
+
+You lost traffic.
+
+In answer engines, the first loss event is often invisible. The user never sees the set of entities that almost made it. They only see the compressed answer the system felt safe enough to present.
+
+If your brand is missing there, you are absent from the decision frame.
+
+## Gap -> Evidence -> Fix
+
+### Gap
+The market believes your brand belongs in the answer, but AI systems keep reconstructing the category with other names instead.
+
+### Evidence
+Prompt-by-prompt testing shows the substitution pattern clearly. The answer is close to your positioning, but the cited entity is a competitor, aggregator, or publication with cleaner proof signals.
+
+### Fix
+Treat absence as an answer-construction problem, not only a traffic problem. Then repair the layer that failed: access, identity, extractability, or external legitimacy.
+
+## The contradiction that changes everything
+
+The highest-value moment in this work is not a dashboard.
+
+It is the contradiction:
+
+- this is how we describe ourselves
+- this is how AI systems describe us
+- this is who appears in our place
+
+That is when the issue stops being abstract and becomes a measurable transfer of trust.`,
+    keyPoints: [
+      'The highest-risk failure mode is exclusion from the answer before traffic loss becomes obvious.',
+      'AiVIS is built to surface the contradiction between brand belief and machine output.',
+      'Unknown and replacement states matter more than flattering-but-false AI summaries.',
+      'The first monetizable insight is evidence of displacement, not another awareness chart.',
+    ],
+  },
+  'ten-ways-to-get-cited-by-ai-systems': {
+    description: 'AI citations are earned through structure, legitimacy, and proof assets that can be lifted fast. This blueprint combines entity engineering, newsroom-ready evidence, and external corroboration that machines can reuse.',
+    excerpt: 'Narrative beats pitch. Proof beats volume. If the web cannot quote your evidence quickly, AI systems usually will not either.',
+    content: `Most sites are still publishing for the old internet.
+
+They produce volume.
+
+They pad intros.
+
+They repeat category phrases.
+
+Then they wonder why the model keeps citing someone else.
+
+The reason is usually simple.
+
+The machine is not looking for more pages. It is looking for cleaner proof.
+
+## Ten moves that matter
+
+1. Start with a narrative, not a pitch. The best external coverage attaches your expertise to a tension or trend the market already cares about.
+
+2. Give the machine one stable entity to believe in. Canonical naming, authorship, organization identity, and sameAs references need to agree.
+
+3. Build answer blocks, not essay sprawl. Definition. Evidence. Example. Limitation. That is citation architecture.
+
+4. Publish quotable proof assets. Journalists and AI systems both prefer clear numbers, fast summaries, visible methodology, and headline-worthy findings.
+
+5. Create named frameworks worth referencing. Unnamed process gets forgotten. Named process gets reused.
+
+6. Make your claims easy to verify externally. GitHub references, community threads, press mentions, and directory coverage create corroboration.
+
+7. Reduce filler aggressively. Fluff is not neutral. It dilutes extraction quality.
+
+8. Instrument the answer environment. Track prompts, citations, and replacements. If you are not measuring answer behavior, you are editing blind.
+
+9. Treat unknown like a valid state. Do not force certainty where the evidence is missing.
+
+10. Build things people and machines both want to reference: benchmarks, original studies, public tools, and methodology pages.
+
+## The short version
+
+Authority is not declared.
+
+It is corroborated.
+
+Citations are not earned by publishing more. They are earned by making your proof easier to retrieve, safer to repeat, and faster to quote.`,
+    keyPoints: [
+      'Authority is built from corroboration, not self-description.',
+      'Pages need extraction-ready sections and citation anchors that survive compression.',
+      'Digital PR assets, benchmarks, and quotable data create off-site legitimacy that compounds citation probability.',
+      'Instrumentation turns visibility from guesswork into a release discipline.',
+    ],
+  },
+  'fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores': {
+    description: 'The Fixpack Correlation Model shows which repairs actually change citation outcomes. It is not a generic fix list. It is an evidence-ranked view of where AiVIS sees the biggest before-versus-after lift.',
+    excerpt: 'Some fixes are loud and useless. Others quietly move citation probability fast. This model separates the two.',
+    content: `Most fix lists are noise.
+
+They tell you what is missing. They do not tell you what matters first.
+
+That is a serious problem in AI visibility because remediation is not cheap and teams burn cycles polishing low-impact fields while the real citation blockers stay intact.
+
+The Fixpack Correlation Model exists to stop that.
+
+## What it actually does
+
+It compares verified before-versus-after jobs and asks a blunt question: which structural fixes reliably move citation outcomes?
+
+Not in theory.
+
+In measured deltas.
+
+## Why BRAG matters here
+
+The model only works because BRAG is strict about what counts as real change. If a fix is not tied to a verified signal state, it does not belong in the correlation layer.
+
+That matters because generic platforms confuse activity with lift. A team touched metadata, changed headings, and the interface implies progress. That is not evidence.
+
+## The pattern the data keeps exposing
+
+Source-level repairs usually move first: entity disambiguation, schema cleanup, authorship stabilization.
+
+After that, signal-layer fixes start compounding: FAQ blocks, answer-ready sections, and clear claim structures.
+
+The practical implication is uncomfortable but useful: if the entity is unresolved, cosmetic edits are often fake productivity.
+
+## Unknown must stay unknown here too
+
+One of the reasons prioritization gets corrupted is that weak systems over-credit ambiguous wins. The point of BRAG is not only to attach evidence to findings. It is to stop soft conclusions from being promoted into hard strategy. That is what keeps the correlation model honest.`,
+    keyPoints: [
+      'The most valuable fix is the one that reduces uncertainty at the highest-impact gate.',
+      'Source-layer repairs beat cosmetic edits because they change whether the entity can be trusted at all.',
+      'The correlation model exists to kill generic remediation theater with measured uplift data.',
+      'BRAG is strongest when it refuses low-value fixes masquerading as progress.',
+    ],
+  },
+  'sonar-benchmark-2026-citation-velocity-across-industries': {
+    description: 'The Sonar Benchmark tracks which industries AI systems trust, how fast that trust compounds, and where the largest citation gaps still exist. It turns abstract authority talk into observed competitive evidence.',
+    excerpt: 'Authority is not evenly distributed, and the gap is measurable. Citation velocity shows where trust is compounding before rankings tell the story.',
+    content: `Citation authority is not distributed evenly.
+
+Seeing that quantified changes how teams think.
+
+Some industries are structurally easy for models to trust. Others are citation-hostile by default. That is what the Sonar Benchmark makes visible.
+
+## Why velocity matters more than ranking stories
+
+A ranking report tells you where you appeared in a list.
+
+Citation velocity tells you how often an entity is actually getting selected into answers over time.
+
+That is the more useful upstream signal.
+
+## What the benchmark proves
+
+Industries with cleaner entity graphs, stronger public documentation, and higher factual density get cited more.
+
+Industries built around promotional copy, thin product descriptions, or weak external corroboration lag badly.
+
+That does not mean the lagging sectors are doomed. It means they carry more structural debt.
+
+## Where digital PR matters again
+
+In weak-trust sectors, external legitimacy often becomes the fastest multiplier. Not because a mention magically changes the score, but because the right mentions reinforce category truth across the public web. That makes the entity easier to trust when the model later builds an answer.
+
+The benchmark helps teams see whether they need more on-site repair, more external corroboration, or both.`,
+    keyPoints: [
+      'Citation velocity is an earlier signal than rankings for answer-engine inclusion.',
+      'Industry structure explains much of the authority gap, but it does not make the gap fixed.',
+      'The benchmark is useful because it shows where legitimacy is earned fastest and where structural debt is still hiding.',
+      'Teams can use benchmark deltas to prioritize digital PR, entity repair, or documentation depth by sector.',
+    ],
+  },
+  'the-visibility-ledger-every-ai-answer-is-a-data-point': {
+    description: 'The Visibility Ledger is the record of what AI systems actually did, not what a dashboard infers they probably did. That makes it the proof layer underneath AiVIS scoring, benchmarks, and remediation claims.',
+    excerpt: 'If the event is not in the ledger, it is not stable enough to base strategy on. Every other layer inherits from that rule.',
+    content: `Every AI answer is a data point.
+
+Most teams still do not behave like that is true.
+
+They store rankings, traffic, and mentions. They do not store the actual answer events that decide whether their entity was included, omitted, or replaced.
+
+That is the gap the Visibility Ledger was built to close.
+
+## Why the ledger matters
+
+Without an immutable event record, almost every visibility claim becomes soft. You can estimate. You can summarize. You can tell a persuasive story. But you cannot prove what the model actually did at that point in time.
+
+That is a weak foundation for remediation.
+
+## What a real ledger gives you
+
+Prompt.
+
+Model.
+
+Entity present or absent.
+
+Cited source.
+
+Rank in the answer.
+
+Timestamp.
+
+That is enough to build a defensible history of answer behavior. Once that history exists, everything above it becomes stronger: score changes, benchmark movement, replacement patterns, and fix impact.
+
+## Why this is also competitive intelligence
+
+If your entity is missing, something else often filled the space. That means your absence is not an empty event. It is a trust transfer event.
+
+Across enough probes, those transfers reveal who the real answer competitors are and where your category truth is leaking away.
+
+## The BRAG connection
+
+BRAG is strict because the ledger needs to stay clean. If a derived claim outruns the underlying event record, the whole stack gets softer. That is why unknown still matters here. If the event does not support the conclusion, the platform should hold the line instead of flattering the user.
+
+That is how evidence stays useful over time.`,
+    keyPoints: [
+      'A ledger matters because AI visibility claims need immutable event records, not retrospective storytelling.',
+      'The absence of your entity is a competitive data point, not just a missed mention.',
+      'Longitudinal probe history creates an evidence moat that competitors cannot fabricate later.',
+      'The zero-hallucination standard starts here: no derived claim outruns the underlying event record.',
+    ],
+  },
 };
 
 const normalizedGeneratedEntries = (BLOG_READY_GENERATED_ENTRIES as Array<Partial<BlogEntry>>)
@@ -8054,10 +8620,14 @@ const normalizedGeneratedEntries = (BLOG_READY_GENERATED_ENTRIES as Array<Partia
 
 const entryMap = new Map<string, BlogEntry>();
 STATIC_BLOG_ENTRIES.forEach((entry) => {
+  const refresh = BLOG_STYLE_REFRESH[entry.slug];
   entryMap.set(entry.slug, {
     ...entry,
+    ...refresh,
     path: buildBlogPath(entry.category, entry.slug),
     sourceMediumUrl: normalizeSelfHostedSourceUrl(entry.sourceMediumUrl, entry.category, entry.slug),
+    content: refresh?.content || entry.content,
+    keyPoints: refresh?.keyPoints || entry.keyPoints,
   });
 });
 normalizedGeneratedEntries.forEach((entry) => {

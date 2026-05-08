@@ -82,6 +82,8 @@ function loadBlogContentMap() {
       const entries = JSON.parse(jsonStr);
       for (const e of entries) {
         map.set(e.slug, {
+          title: e.title || '',
+          description: e.description || e.excerpt || '',
           excerpt: e.excerpt || e.description || '',
           keyPoints: e.keyPoints || [],
           externalSources: e.externalSources || [],
@@ -119,6 +121,8 @@ function loadBlogContentMap() {
         const block = text.slice(index, endIndex);
         const content = extractContent(block);
         map.set(slug, {
+          title: extractField(block, 'title'),
+          description: extractField(block, 'description') || extractField(block, 'excerpt'),
           excerpt: extractField(block, 'excerpt') || extractField(block, 'description'),
           keyPoints: extractStringArray(block, 'keyPoints'),
           externalSources: extractExternalSources(block),
@@ -1972,6 +1976,59 @@ const routes = [
   },
 ];
 
+function humanizeSlug(slug) {
+  return slug
+    .split('-')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
+function normalizeBlogCategory(category) {
+  return category && category.trim() ? category.trim() : 'strategy';
+}
+
+function buildCanonicalBlogRoute(slug, entry) {
+  const category = normalizeBlogCategory(entry?.category);
+  const path = `/blog/${category}/${slug}`;
+  const rawTitle = entry?.title?.trim() || humanizeSlug(slug);
+  const title = /\|\s*AiVIS\.biz\s*Blogs?$/i.test(rawTitle)
+    ? rawTitle
+    : `${rawTitle} | AiVIS.biz Blogs`;
+  const description =
+    entry?.description?.trim() ||
+    entry?.excerpt?.trim() ||
+    'Evidence-backed AI visibility analysis and citation readiness guidance from AiVIS.biz.';
+
+  return {
+    path,
+    title,
+    description,
+    ogType: 'article',
+  };
+}
+
+const canonicalBlogRoutes = [...blogContentMap.entries()].map(([slug, entry]) =>
+  buildCanonicalBlogRoute(slug, entry)
+);
+
+const existingPaths = new Set(routes.map((route) => route.path));
+for (const route of canonicalBlogRoutes) {
+  if (!existingPaths.has(route.path)) {
+    routes.push(route);
+    existingPaths.add(route.path);
+  }
+}
+
+if (!existingPaths.has('/blog')) {
+  routes.push({
+    path: '/blog',
+    title: 'AiVIS.biz Blog | Evidence-Backed AI Visibility Articles',
+    description:
+      'AiVIS.biz blog archive with evidence-backed AI visibility analyses, citation diagnostics, and remediation guides.',
+  });
+}
+
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -2008,9 +2065,10 @@ const NOINDEX_EXACT_PATHS = new Set([
   '/share/audits',
   '/verify-license',
   '/badge',
+  '/blogs',
 ]);
 
-const NOINDEX_VARIANT_PREFIXES = [];
+const NOINDEX_VARIANT_PREFIXES = ['/blogs/'];
 
 const ENABLE_STRICT_INDEX_ALLOWLIST = true;
 const INDEX_ALLOWLIST_PATTERNS = [
@@ -4161,11 +4219,7 @@ function toSitemapEntry(r) {
 // Bucket routes by content type (same SITEMAP_SKIP applies)
 const _sitemapRoutes = indexableSitemapPaths.map((routePath) => ({ path: routePath }));
 const _blogSitemapRoutes = _sitemapRoutes.filter(
-  (r) =>
-    r.path === '/blog' ||
-    r.path.startsWith('/blog/') ||
-    r.path === '/blogs' ||
-    r.path.startsWith('/blogs/')
+  (r) => r.path === '/blog' || r.path.startsWith('/blog/')
 );
 const _keywordSitemapRoutes = _sitemapRoutes.filter((r) =>
   /^\/(compare|platforms|problems|signals|industries)(\/|$)/.test(r.path)

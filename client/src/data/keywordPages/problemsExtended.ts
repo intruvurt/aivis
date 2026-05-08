@@ -357,7 +357,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "How the BRAG evidence protocol works",
                 content: [
-                    "Every finding in an AiVIS.biz audit includes a BRAG Evidence ID (Based Retrieval and Auditable Grading). This ID links the finding to the source signal on your page, the extraction rule that triggered it, and the scoring dimension it affects.",
+                    "Every finding in an AiVIS.biz audit includes a BRAG Evidence ID from the zero-hallucination gate. This ID links the finding to the source signal on your page, the extraction rule that triggered it, and the scoring dimension it affects.",
                     "The protocol eliminates speculative recommendations. If AiVIS.biz cannot observe a signal on the page, it does not generate a finding for it. Every recommendation maps to verified crawl evidence.",
                 ],
             },

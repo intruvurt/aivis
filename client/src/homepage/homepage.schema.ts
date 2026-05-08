@@ -38,8 +38,8 @@ export const HOMEPAGE_FAQ_ITEMS = [
         a: 'CITE LEDGER is the AiVIS verification layer that ties score outcomes to verifiable evidence from the live URL you submit. It matters because citation claims are weak unless they can be traced to concrete on-page proof. With aivis.biz, every finding maps to evidence identifiers, so teams can validate why a score moved and what to fix next.',
     },
     {
-        q: 'What is BRAG grading in AiVIS?',
-        a: 'BRAG in AiVIS stands for Based-Retrieval-Auditable-Grading and defines how evidence enters scoring. aivis.biz applies BRAG so only retrievable, page-level signals influence the final visibility assessment. This prevents speculative scoring, improves consistency across rescans, and gives your team a defensible explanation for why citation readiness changes after implementation updates.',
+        q: 'What is the BRAG gate in AiVIS?',
+        a: 'BRAG is the AiVIS zero-hallucination gate for evidence entry. It began as a belligerent anti-guessing rule in early eval-consistency work and still enforces the same standard: if a claim cannot be retrieved from the live page or verified through the citation path, aivis.biz marks it unknown and keeps it out of scoring, recommendations, and remediation output. That makes the audit more reproducible, more defensible, and less dependent on a model pretending certainty where none exists.',
     },
     {
         q: 'Which AI platforms does AiVIS audit?',
@@ -74,7 +74,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         alternateName: 'AiVIS.biz',
         url: BRAND.domain,
         description:
-            'AiVIS is an AI visibility and citation readiness platform that audits how AI answer engines read, interpret, and cite websites using CITE LEDGER and BRAG evidence-linked grading.',
+            'AiVIS is an AI visibility and citation readiness platform that audits how AI answer engines read, interpret, and cite websites using CITE LEDGER and the BRAG zero-hallucination evidence gate.',
         founder: {
             '@type': 'Person',
             '@id': FOUNDER_ID,
@@ -134,7 +134,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         alternateName: 'AiVIS.biz',
         url: 'https://aivis.biz',
         description:
-            'AiVIS audits whether AI answer engines including ChatGPT, Perplexity AI, Google AI Overviews, and Claude can extract, trust, and cite your website. Every score is tied to live on-page evidence through CITE LEDGER and BRAG evidence identifiers, then mapped to prioritized fixes across content depth, schema, metadata, and AI readability.',
+            'AiVIS audits whether AI answer engines including ChatGPT, Perplexity AI, Google AI Overviews, and Claude can extract, trust, and cite your website. Every score is tied to live on-page evidence through CITE LEDGER and the BRAG zero-hallucination gate, then mapped to prioritized fixes across content depth, schema, metadata, and AI readability.',
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Any',
         browserRequirements: 'Requires modern browser with JavaScript enabled',

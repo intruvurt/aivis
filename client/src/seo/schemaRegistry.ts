@@ -60,7 +60,7 @@ export const landingSchema = {
       alternateName: 'AiVIS.biz - CITE LEDGER | Evidence-Linked Scores',
       url: BASE_URL,
       description:
-        'AiVIS.biz is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG (Based-Retrieval-Auditable-Grading), an evidence-linked registry that ties each audit finding to verifiable on-page signals.',
+        'AiVIS.biz is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG, the zero-hallucination evidence gate that marks unverified claims unknown and ties each audit finding to verifiable on-page signals.',
       logo: {
         '@type': 'ImageObject',
         url: `${BASE_URL}/aivis-logo.png`,
@@ -343,21 +343,21 @@ export const methodologySchema = {
     {
       '@type': 'CreativeWork',
       '@id': SHARED_IDS.method,
-      name: 'BRAG Methodology – Based Retrieval and Auditable Grading',
+      name: 'BRAG Methodology – Zero-Hallucination Evidence Gate',
       url: 'https://aivis.biz/methodology',
       description:
-        'AiVIS audit methodology using BRAG scoring framework. Evidence-backed grading with immutable CITE LEDGER IDs for every score.',
+        'AiVIS audit methodology using the BRAG zero-hallucination gate. Evidence-backed grading with immutable CITE LEDGER IDs for every score.',
       author: { '@id': SHARED_IDS.org },
       datePublished: '2025-12-01',
       inLanguage: 'en',
       abstract:
-        'BRAG (Based Retrieval and Auditable Grading) is a structured audit methodology for measuring AI visibility. Each score is backed by extracted evidence with an immutable ID in the CITE LEDGER registry.',
+        'BRAG is the AiVIS zero-hallucination evidence gate for measuring AI visibility. Claims that cannot be retrieved from the page or verified through the citation path are marked unknown and excluded from score and remediation output.',
       hasPart: [
         {
           '@type': 'DefinedTerm',
           name: 'BRAG',
           description:
-            'Based Retrieval and Auditable Grading. Evidence-backed scoring system where every score links to actual extracted evidence via CITE LEDGER ID.',
+            'AiVIS zero-hallucination evidence gate. Every score links to extracted evidence via CITE LEDGER ID, and unverifiable claims are marked unknown instead of guessed.',
         },
         {
           '@type': 'DefinedTerm',
@@ -384,7 +384,7 @@ export const methodologySchema = {
       url: 'https://aivis.biz/methodology',
       name: 'Audit Methodology – BRAG Framework',
       description:
-        'BRAG (Based Retrieval and Auditable Grading) methodology. Evidence structure, CITE LEDGER, scoring rules.',
+        'BRAG zero-hallucination evidence gate methodology. Evidence structure, CITE LEDGER, scoring rules, and unknown-state handling.',
       isPartOf: { '@id': SHARED_IDS.website },
       about: { '@id': SHARED_IDS.method },
     },
@@ -418,7 +418,7 @@ export const methodologySchema = {
           name: 'What is BRAG scoring?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: "BRAG (Based Retrieval and Auditable Grading) is AiVIS's methodology for scoring AI visibility. Every score is backed by evidence extracted from your page with an immutable CITE LEDGER ID.",
+            text: "BRAG is AiVIS's zero-hallucination evidence gate for scoring AI visibility. Every score is backed by evidence extracted from your page with an immutable CITE LEDGER ID, and claims that cannot be verified are marked unknown instead of forced into the result.",
           },
         },
         {
@@ -473,7 +473,7 @@ export const vocabularySchema = {
           identifier: 'brag',
           url: 'https://aivis.biz/guide#brag',
           description:
-            'Based Retrieval and Auditable Grading. Evidence-backed scoring framework where every score attaches an immutable CITE LEDGER ID.',
+            'AiVIS zero-hallucination evidence gate. Every score attaches an immutable CITE LEDGER ID and every unverifiable claim is marked unknown.',
           sameAs: ['https://schema.org/DefinedTerm'],
         },
         {

@@ -149,7 +149,7 @@ const ABOUT_FAQ_ITEMS = [
   {
     question: 'What is BRAG and why is it used?',
     answer:
-      'BRAG stands for Based-Retrieval-Auditable-Grading. It is the evidence protocol that requires every finding and remediation path to map back to crawl-observable signals so teams can reproduce and verify outcomes. The BRAG gate starts at 100 and subtracts points for each confirmed gap: critical gaps deduct 15 points, high gaps deduct 8, medium gaps deduct 4.',
+      'BRAG is the zero-hallucination evidence gate inside AiVIS. It was designed to be hostile to guessing: if a claim cannot be retrieved from the live page or verified through the citation path, it is marked unknown and kept out of scoring and remediation output. The gate then applies deterministic deductions for confirmed gaps only, which keeps the result reproducible instead of speculative.',
   },
   {
     question: 'Who is this platform built for?',
@@ -1216,7 +1216,7 @@ export default function AboutPage() {
                 back to the original crawl evidence.
               </p>
               <p>
-                The BRAG gate — Based-Retrieval-Auditable-Grading — then evaluates the crawl
+                The BRAG gate — AiVIS's zero-hallucination evidence gate — then evaluates the crawl
                 findings against a fixed rubric. The score starts at 100 and decrements for each
                 confirmed gap. Critical findings (missing product schema, absent canonical URL,
                 response time above three seconds) each cost 15 points. High-priority gaps like thin

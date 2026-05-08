@@ -56,7 +56,7 @@ type ContentDraft = {
 // ── Sample data (illustrative — real data flows from ledger queries) ──────────
 
 /**
- * BRAG = Based-Retrieval-Auditable-Grading.
+ * BRAG is the zero-hallucination evidence gate used to keep drafts tied to verified ledger output.
  * Every claim in this draft is traceable to a specific platform flow or
  * ledger-service output. Evidence IDs follow the SHA-256 prefix convention
  * used by citeLedgerService.citeLedgerHash().

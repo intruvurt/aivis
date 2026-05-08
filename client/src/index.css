@@ -210,6 +210,20 @@ html.light .aurora-sidebar-heading--utilities {
     scroll-behavior: smooth;
   }
 
+  /* Global keyboard focus visibility hardening */
+  :where(a, button, input, select, textarea, summary, [role='button'], [tabindex]):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--signal) 72%, #ffffff 28%);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--signal) 24%, transparent);
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [tabindex]):focus:not(
+      :focus-visible
+    ) {
+    outline: none;
+    box-shadow: none;
+  }
+
   html.light {
     background:
       radial-gradient(circle at top left, rgba(156, 118, 48, 0.08), transparent 26%),

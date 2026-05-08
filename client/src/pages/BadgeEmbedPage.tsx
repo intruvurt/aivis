@@ -49,7 +49,7 @@ export default function BadgeEmbedPage() {
 
   const snippet = useMemo(
     () =>
-      `<!-- AiVIS.biz Visibility Badge -->\n<a href="${clickUrl}" target="_blank" rel="dofollow" title="AI Visibility Audit by AiVIS.biz">\n  <img src="${badgeImageUrl}" alt="Audited by AiVIS.biz – AI Visibility Audit" width="150" height="42" style="border:0;" loading="lazy" />\n</a>\n<img src="${trackPixelUrl}" alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none;" aria-hidden="true" />`,
+      `<!-- AiVIS.biz Visibility Badge -->\n<a href="${clickUrl}" target="_blank" rel="dofollow">\n  <img src="${badgeImageUrl}" alt="Audited by AiVIS.biz – AI Visibility Audit" width="150" height="42" style="border:0;" loading="lazy" />\n</a>\n<img src="${trackPixelUrl}" alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none;" aria-hidden="true" />`,
     [clickUrl, badgeImageUrl, trackPixelUrl]
   );
 

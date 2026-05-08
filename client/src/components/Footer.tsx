@@ -45,7 +45,7 @@ export default function Footer() {
             <p className="text-[13px] leading-relaxed text-[color:var(--text-dim)] max-w-xs mb-5">
               AiVIS.biz is an AI visibility and entity authority system founded in 2026 that
               measures how AI systems interpret, trust, and cite web content. It operates through
-              CITE LEDGER™ and BRAG (Based-Retrieval-Auditable-Grading), producing a verifiable
+              CITE LEDGER™ and BRAG, the zero-hallucination evidence gate, producing a verifiable
               record of how a brand is extracted, attributed, and cited within AI-generated answers.
             </p>
             <div className="flex flex-col gap-2 text-xs text-[color:var(--text-muted)]">

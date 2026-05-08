@@ -75,7 +75,7 @@ const SECTIONS = [
     content: [
       'Retrieval-augmented generation (RAG) systems and AI answer engines do not rank websites. They extract structured representations of entities, claims, and authorities from web content and encode them into citation decisions that are invisible to traditional analytics.',
       'This paper defines the CITE LEDGER framework — a deterministic pipeline for measuring, recording, and improving the probability that a web entity is correctly identified, attributed, and cited within AI-generated answers. The framework operationalizes citation readiness as a six-dimensional composite score grounded in crawl-observable, hash-locked evidence records.',
-      'We introduce the BRAG (Based-Retrieval-Auditable-Grading) evidence protocol as the audit trail that connects each dimension score to a real on-page or off-page signal. We describe the pipeline architecture, scoring model, grade thresholds, and corrective action path that collectively form the AiVIS.biz visibility engine.',
+      'We introduce the BRAG zero-hallucination evidence gate as the audit trail that connects each dimension score to a real on-page or off-page signal. Claims that cannot be retrieved or verified are marked unknown rather than being smoothed into the score. We describe the pipeline architecture, scoring model, grade thresholds, and corrective action path that collectively form the AiVIS.biz visibility engine.',
     ],
   },
   {
@@ -188,10 +188,10 @@ const SECTIONS = [
     id: 'brag',
     label: '4. BRAG Evidence Protocol',
     content: [
-      'BRAG stands for Based-Retrieval-Auditable-Grading. The protocol defines the evidence chain that connects each dimension score to a crawl-observable signal. No dimension score may be assigned without at least one traceable BRAG entry.',
+      'BRAG is the zero-hallucination evidence gate inside AiVIS. The protocol defines the evidence chain that connects each dimension score to a crawl-observable signal. No dimension score may be assigned without at least one traceable BRAG entry, and no unsupported claim is allowed to bypass the gate.',
       'Each BRAG entry records: (1) the signal type (e.g., json_ld_schemas, robots_txt, word_count), (2) the measured value, (3) the target threshold, (4) the pass/fail status, and (5) the citation probability impact.',
       'BRAG entries are hash-locked at scan time and written to the CITE LEDGER. They cannot be retroactively modified. This makes the audit reproducible: any auditor running the same scan against the same URL state should arrive at the same BRAG entries and the same composite score.',
-      'The protocol prevents two common audit failure modes: (a) fabricated findings not backed by observable signals, and (b) inflated scores from over-crediting partial signal presence. BRAG requires a measured value and a target threshold for every entry — vague assessments are structurally excluded.',
+      'The protocol prevents two common audit failure modes: (a) fabricated findings not backed by observable signals, and (b) inflated scores from over-crediting partial signal presence. BRAG requires a measured value and a target threshold for every entry, and marks unsupported states unknown instead of guessing through them.',
     ],
   },
   {

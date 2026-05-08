@@ -25,6 +25,13 @@ vi.mock('../middleware/authRequired.js', () => ({
   },
 }));
 
+vi.mock('../middleware/workspaceRequired.js', () => ({
+  workspaceRequired: (req: any, _res: any, next: any) => {
+    req.workspace = { id: 'ws_test_1', owner_user_id: authState.userId };
+    next();
+  },
+}));
+
 vi.mock('../services/postgresql.js', () => ({
   getPool: () => ({ query: mockQuery }),
   dbConfigured: () => true,
@@ -132,7 +139,7 @@ describe('Citation Routes', () => {
     authState.userId = 'user_cite_1';
     authState.tier = 'signal';
     // Default: mock environment with API key
-    process.env.OPENROUTER_API_KEY = 'test-key-for-citations';
+    process.env.OPEN_ROUTER_API_KEY = 'test-key-for-citations';
     // Default: all pool.query calls return empty rows
     mockQuery.mockResolvedValue({ rows: [] });
     // Default: background runCitationTestAsync should complete quickly without crashing
@@ -221,7 +228,7 @@ describe('Citation Routes', () => {
     });
 
     it('returns 503 when API key is missing', async () => {
-      delete process.env.OPENROUTER_API_KEY;
+      delete process.env.OPEN_ROUTER_API_KEY;
       delete process.env.OPEN_ROUTER_API_KEY;
 
       const app = makeApp();

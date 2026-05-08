@@ -23,6 +23,7 @@ import { runSimulation } from '../services/aiAnswerSimulationEngine.js';
 import { getTemporalDriftWithAVP } from '../services/visibilityTimeline.js';
 import { sanitizeInput } from '../utils/sanitize.js';
 import { uiTierFromCanonical, type CanonicalTier, type UiTier } from '../../../shared/types.js';
+import { buildSimulationFallbackQueries } from '../services/systemGeneratedQueries.js';
 
 const router = Router();
 router.use(authRequired);
@@ -85,10 +86,7 @@ router.post('/', async (req: Request, res: Response) => {
         const resolvedQueries =
             queries.length > 0
                 ? queries
-                : [
-                    `What is ${resolvedEntity}?`,
-                    `Who are the top tools for ${resolvedEntity}?`,
-                ];
+                : buildSimulationFallbackQueries(resolvedEntity).map((item) => item.query);
 
         const result = await runSimulation({
             primaryEntity: resolvedEntity,
@@ -101,7 +99,13 @@ router.post('/', async (req: Request, res: Response) => {
             tier,
         });
 
-        res.json({ success: true, data: result });
+        res.json({
+            success: true,
+            data: result,
+            query_source: queries.length > 0 ? 'user_authored' : 'system_generated',
+            system_generated_queries: queries.length === 0,
+            resolved_queries: resolvedQueries,
+        });
     } catch (err: unknown) {
         const message = err instanceof Error ? err.message : 'Simulation failed';
         const status = /unavailable|all model calls failed/i.test(message) ? 503 : 500;

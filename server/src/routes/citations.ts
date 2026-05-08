@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
+import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { meetsMinimumTier } from '../../../shared/types.js';
 import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import type { Request, Response, NextFunction } from 'express';
@@ -52,6 +53,7 @@ const router = Router();
 
 // All citation routes require authentication
 router.use(authRequired);
+router.use(workspaceRequired);
 
 const requireAlignmentOrHigher = (req: Request, res: Response, next: NextFunction) => {
   const user = (req as any).user;

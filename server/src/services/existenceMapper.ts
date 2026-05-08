@@ -29,6 +29,7 @@ import { pipeline as forensicPipeline, startScanRun } from './forensicPipeline.j
 import { probeQuery } from './existenceProbe.js';
 import { getPool } from './postgresql.js';
 import type { ProbeResult, TypedQuery } from './existenceProbe.js';
+import { buildExistenceFallbackQueries } from './systemGeneratedQueries.js';
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const QUERY_GEN_MODEL = 'google/gemma-3-27b-it:free';
@@ -460,16 +461,11 @@ function validateQueryType(raw: unknown): TypedQuery['type'] {
 
 function fallbackTypedQueries(brandName: string, entity: PrimaryEntity): TypedQuery[] {
     const topic = entity.headings[0] ?? 'this category';
-    return [
-        { query: `what is ${brandName}`, type: 'direct', rationale: 'Direct brand recognition test' },
-        { query: `${brandName} review`, type: 'direct', rationale: 'Trust and legitimacy signal' },
-        { query: `is ${brandName} legit`, type: 'direct', rationale: 'Credibility probe' },
-        { query: `best tools for ${topic}`, type: 'intent', rationale: `Brand competes in ${topic} space` },
-        { query: `how to use ${topic} effectively`, type: 'intent', rationale: 'Problem-solution intent' },
-        { query: `${brandName} vs alternatives`, type: 'comparative', rationale: 'Competitive positioning probe' },
-        { query: `alternatives to ${brandName}`, type: 'comparative', rationale: 'Comparative market test' },
-        { query: `what tools help with ${topic} for teams`, type: 'long_tail', rationale: 'Long-tail AI-style query test' },
-    ];
+    return buildExistenceFallbackQueries(brandName, topic).map((item) => ({
+        query: item.query,
+        type: item.queryType || 'intent',
+        rationale: item.rationale || 'Brand should appear in this answer space',
+    }));
 }
 
 // ── Step 4: Citation Capture ──────────────────────────────────────────────────

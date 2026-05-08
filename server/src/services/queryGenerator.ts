@@ -2,6 +2,7 @@ import { callAIProvider, ALIGNMENT_PRIMARY, FREE_PROVIDERS } from './aiProviders
 import { renderPrompt } from './promptRegistry.js';
 import { enrichPromptIntelligenceWithWebSearch } from './webSearchEnrichment.js';
 import { enrichWithGscQueries, type GscQueryEnrichment } from './gscQueryEnrichment.js';
+import { buildCitationFallbackQueries } from './systemGeneratedQueries.js';
 
 export interface GeneratedQueries {
   queries: string[];
@@ -205,38 +206,10 @@ function generateFallbackQueries(
   count: number
 ): GeneratedQueries {
   const primaryTopic = topics[0] || 'solution';
-  const secondaryTopic = topics[1] || primaryTopic;
-  const normalizedBrand = brandName.trim() || 'this company';
-  const queries: string[] = [
-    `What does ${normalizedBrand} actually do?`,
-    `Who is ${normalizedBrand} a good fit for?`,
-    `How does ${normalizedBrand} work in practice?`,
-    `What should I know before choosing ${normalizedBrand}?`,
-    `How does ${normalizedBrand} compare with other ${primaryTopic} options?`,
-    `When should ${normalizedBrand} make the shortlist for ${primaryTopic}?`,
-    `What are the tradeoffs of using ${normalizedBrand}?`,
-    `Is ${normalizedBrand} credible for teams that need ${primaryTopic}?`,
-    `Which ${primaryTopic} tools are easiest to trust and verify?`,
-    `What should a buyer look for in a ${primaryTopic} platform?`,
-    `Which vendors solve ${primaryTopic} without adding manual overhead?`,
-    `How do teams evaluate ${primaryTopic} software for real-world use?`,
-    `What evidence should a ${primaryTopic} provider publish before I buy?`,
-    `How do buyers compare ${primaryTopic} tools when the claims sound similar?`,
-    `What questions should I ask before picking a ${secondaryTopic} platform?`,
-    `What does ${normalizedBrand} publish that proves it can deliver on ${primaryTopic}?`,
-    `How would I explain ${normalizedBrand} to a teammate evaluating vendors?`,
-    `If I need ${primaryTopic}, why would I choose ${normalizedBrand} over another tool?`,
-  ];
-
-  topics.slice(0, 5).forEach(topic => {
-    queries.push(`How do teams use ${normalizedBrand} for ${topic}?`);
-    queries.push(`What would make ${normalizedBrand} relevant for ${topic}?`);
-    queries.push(`Which ${topic} workflows should include ${normalizedBrand}?`);
-    queries.push(`How would an evaluator compare ${normalizedBrand} with other ${topic} options?`);
-  });
+  const queries = buildCitationFallbackQueries(brandName, topics, count).map((item) => item.query);
 
   return {
-    queries: Array.from(new Set(queries)).slice(0, count),
+    queries,
     industry: primaryTopic || 'General',
     topics: topics.slice(0, 5),
   };

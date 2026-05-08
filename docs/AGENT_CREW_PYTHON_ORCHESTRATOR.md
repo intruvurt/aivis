@@ -11,11 +11,13 @@ Service path: `services/python-intel/main.py`
 ## Capability gates
 
 ### Basic (Signal / Pro)
+
 - Weekly monitoring cadence
 - Manual remediation
 - Limited exports
 
 ### Growth Tier (new)
+
 - 4-agent mission control (`scout`, `architect`, `publisher`, `auditor`)
 - Real-time drift detection and queueing
 - Human-in-the-loop review inbox (approve/edit/reject)
@@ -55,7 +57,7 @@ Service path: `services/python-intel/main.py`
 
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `OPENROUTER_API_KEY`
+- `OPEN_ROUTER_API_KEY`
 - `OPENROUTER_MODEL`
 - `REDDIT_CLIENT_ID`
 - `REDDIT_CLIENT_SECRET`

@@ -178,17 +178,17 @@ Perplexity citation is not random and it is not purely a function of domain auth
 What Is AI Visibility? A Plain-English Explanation for Website Owners, Marketers, Small Business Owners, Freelancers, and Founders in 2026
 
 **Description:**
-AI visibility is how often your brand gets cited, named, or recommended in AI-generated answers across many platforms, including ChatGPT, Perplexity, Gemini, and Claude. It is definitely different from SEO, where thin unstructured content can still be ranked top 10 page one in under 3 days and manual deterministic behavior is all it takes. AI visibility is not for the lazy website builder and its much harder to measure with standard tools or traditional analytics, and increasing in importance as more buyers and readers are using AI for product research and decision-making before they ever visit a site or click .
+AI visibility is how often your brand gets cited, named, or recommended in AI-generated answers across many platforms, including ChatGPT, Perplexity, Gemini, and Claude. It is definitely different from SEO, where thin unstructured content can still be ranked top 10 page one in under 3 days and manual deterministic behavior is all it takes. AI visibility is not for the lazy website builder and its much harder to measure with standard tools or traditional analytics, and increasing in importance as more buyers and readers are using AI for product research and decision-making before they ever visit a site or click on sometimes suspicious links. I personally think it is the most important thing for any brand to understand in 2026, and the sooner you get on top of it the better, because if a buyer asks ChatGPT which tool to use for your category and your brand does not appear, that is an AI visibility problem. This post explains what drives it, how to measure it, and why it matters more than most marketing teams currently realize.
 
 **Excerpt:**
-If a buyer asks ChatGPT which tool to use for your category and your brand does not appear, that is an AI visibility problem. This post explains what drives it, how to measure it, and why it matters more than most marketing teams currently realise.
+If a buyer asks ChatGPT which tool to use for your category and your brand does not appear, that is an AI visibility problem. This post explains what drives it, how to measure it, and why it matters more than most marketing teams currently realize.
 
 ---
 
 ## NEW · does-schema-markup-help-with-chatgpt-citations
 
 **Title:**
-Does Schema Markup Help with ChatGPT Citations? What the Data Actually Shows
+Does Schema Markup Help with AI answer inclusions from ChatGPT, Perplexity, Gemini, Claude, and Others? What the Data Actually Shows
 
 **Description:**
 Schema markup was built for search engines, but AI systems read it too. FAQPage, HowTo, and Article schema give language models a cleaner extraction path and a clearer signal about what a page is trying to answer. Here is what we found when we tested schema versus no schema across equivalent content.

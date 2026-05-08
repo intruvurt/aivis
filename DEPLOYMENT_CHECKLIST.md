@@ -5,12 +5,13 @@
 ### 1. Environment Variables
 
 #### **Backend (.env in /server)**
+
 ```bash
 # Database (REQUIRED)
 DATABASE_URL=postgresql://user:password@host:5432/dbname
 
 # AI Provider (REQUIRED for all features)
-OPENROUTER_API_KEY=sk-or-v1-xxxxx
+OPEN_ROUTER_API_KEY=sk-or-v1-xxxxx
 # OR
 OPEN_ROUTER_API_KEY=sk-or-v1-xxxxx
 
@@ -35,6 +36,7 @@ OLLAMA_BASE_URL=http://localhost:11434
 ```
 
 #### **Frontend (.env in /client)**
+
 ```bash
 # Backend API URL
 VITE_API_URL=https://api.yourdomain.com
@@ -48,6 +50,7 @@ VITE_API_URL=https://api.aivis.biz
 ## 2. Database Setup
 
 ### **Automatic Migrations**
+
 The database migrations run automatically when the server starts. Tables created:
 
 ✅ `users` - User accounts
@@ -61,6 +64,7 @@ The database migrations run automatically when the server starts. Tables created
 ✅ **`citation_results`** - NEW! Citation query results
 
 ### **Manual Migration (if needed)**
+
 ```sql
 -- Run these if automatic migration fails
 
@@ -114,6 +118,7 @@ CREATE INDEX IF NOT EXISTS idx_citation_results_test_id ON citation_results(cita
 ## 3. Build & Start
 
 ### **Development**
+
 ```bash
 # Terminal 1 - Backend
 cd server
@@ -127,6 +132,7 @@ npm run dev
 ```
 
 ### **Production Build**
+
 ```bash
 # Backend
 cd server
@@ -150,16 +156,16 @@ Update tier limits in `server/src/controllers/competitors.controllers.ts` and `s
 ```typescript
 // Competitor limits
 const tierLimits: Record<string, number> = {
-  observer: 0,    // Free tier
-  alignment: 1,   // $X/month
-  signal: 5,      // $Y/month
+  observer: 0, // Free tier
+  alignment: 1, // $X/month
+  signal: 5, // $Y/month
 };
 
 // Citation test limits
 const tierLimits: Record<string, number> = {
-  observer: 10,   // 10 queries per test
-  alignment: 50,  // 50 queries per test
-  signal: 100,    // 100 queries per test
+  observer: 10, // 10 queries per test
+  alignment: 50, // 50 queries per test
+  signal: 100, // 100 queries per test
 };
 ```
 
@@ -168,6 +174,7 @@ const tierLimits: Record<string, number> = {
 ## 5. API Endpoints to Test
 
 ### **Competitor Tracking**
+
 ```bash
 # List competitors
 GET /api/competitors
@@ -188,6 +195,7 @@ Authorization: Bearer <token>
 ```
 
 ### **Citation Tracking**
+
 ```bash
 # Generate queries
 POST /api/citations/generate-queries
@@ -232,7 +240,7 @@ Verify these routes work:
 ## 7. Security Checklist
 
 ✅ DATABASE_URL not exposed in frontend
-✅ OPENROUTER_API_KEY not exposed in frontend
+✅ OPEN_ROUTER_API_KEY not exposed in frontend
 ✅ JWT tokens stored in localStorage with httpOnly consideration
 ✅ CORS configured for production domain
 ✅ Rate limiting enabled (30 requests/min in production)
@@ -244,11 +252,13 @@ Verify these routes work:
 ## 8. Performance Optimization
 
 ### **Backend**
+
 - ✅ Database connection pooling enabled
 - ✅ Response caching for audits (via analysis_cache table)
 - ✅ Async processing for citation tests (doesn't block)
 
 ### **Frontend**
+
 - ✅ Code splitting by route (React lazy loading)
 - ✅ Production build minification
 - ✅ Asset optimization
@@ -258,6 +268,7 @@ Verify these routes work:
 ## 9. Monitoring & Logging
 
 ### **What to Monitor**
+
 - Citation test completion rates
 - API response times for `/api/analyze`
 - Database query performance
@@ -265,6 +276,7 @@ Verify these routes work:
 - Error rates in Sentry (if configured)
 
 ### **Log Files to Watch**
+
 ```bash
 # Backend logs
 [CitationTest <id>] Progress: X/Y
@@ -278,21 +290,27 @@ Verify these routes work:
 ## 10. Common Issues & Fixes
 
 ### **Issue: "Database migrations failed"**
+
 **Fix:** Check DATABASE_URL is correct, database exists, and user has CREATE TABLE permissions
 
 ### **Issue: "AI provider key not configured"**
-**Fix:** Set OPENROUTER_API_KEY or OPEN_ROUTER_API_KEY in server/.env
+
+**Fix:** Set OPEN_ROUTER_API_KEY or OPEN_ROUTER_API_KEY in server/.env
 
 ### **Issue: "CORS error from frontend"**
+
 **Fix:** Add your frontend domain to VITE_FRONTEND_URL in server/.env
 
 ### **Issue: "Competitor limit reached"**
+
 **Fix:** This is intentional tier enforcement. User needs to upgrade.
 
 ### **Issue: "Citation test stuck in 'running' status"**
+
 **Fix:** Check server logs for errors. Test might have failed silently. Add better error handling if needed.
 
 ### **Issue: "Cannot find module './middleware/authRequired.js'"**
+
 **Fix:** TypeScript compiling issue. Make sure tsconfig resolves .ts to .js correctly or build properly.
 
 ---
@@ -300,6 +318,7 @@ Verify these routes work:
 ## 11. Post-Deployment Testing
 
 ### **Critical User Flows**
+
 1. ✅ User signs up / logs in
 2. ✅ User runs an audit on their site
 3. ✅ User adds a competitor
@@ -310,6 +329,7 @@ Verify these routes work:
 8. ✅ User views citation results
 
 ### **Test Each Tier**
+
 - ✅ Observer: Can't add competitors, limited citation queries
 - ✅ Alignment: 1 competitor, 50 queries
 - ✅ Signal: 5 competitors, 100 queries
@@ -319,6 +339,7 @@ Verify these routes work:
 ## 12. Launch Day Checklist
 
 ### **Before Going Live**
+
 - [ ] All environment variables set
 - [ ] Database migrations successful
 - [ ] Backend server running
@@ -330,6 +351,7 @@ Verify these routes work:
 - [ ] Monitor logs for errors
 
 ### **After Going Live**
+
 - [ ] Send test transaction
 - [ ] Check analytics tracking
 - [ ] Monitor error rates
@@ -341,6 +363,7 @@ Verify these routes work:
 ## 🎉 YOU'RE READY TO GO LIVE!
 
 **New Features Shipped:**
+
 1. ✅ **Competitor Intelligence** - Track up to 5 competitors, side-by-side comparison, gap analysis
 2. ✅ **AI Citation Tracker** - Test 100 queries across 4 AI platforms, see exact mentions
 
@@ -356,6 +379,7 @@ Verify these routes work:
 ## 📞 Support
 
 If you encounter issues:
+
 1. Check server logs
 2. Check browser console
 3. Verify environment variables

@@ -554,7 +554,7 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
     ? (networkInput as X402Network)
     : defaultNetwork;
   if (networkInput !== network) {
-    console.warn(`[x402] Invalid X402_NETWORK \"${networkInput}\"; falling back to ${defaultNetwork}`);
+     console.warn(`[x402] Invalid X402_NETWORK "${networkInput}"; falling back to ${defaultNetwork}`);
   }
   const checkoutPrice = String(process.env.X402_PRICE_CHECKOUT || "$49.00").trim();
   const scanPackPrice = String(process.env.X402_PRICE_SCAN_PACK || "$19.00").trim();
@@ -943,19 +943,19 @@ function detectPeerCritiqueEvidenceConflicts(
       normalized,
     ) ||
     /meta description.{0,40}(truncated|incomplete|too long|too short)/i.test(
-      normalized,
-    ) ||
+        normalized,
+      ) ||
     /complete the truncated meta description/i.test(normalized);
   const mentionsBadH1 =
     /(missing|no).{0,20}h1/i.test(normalized) ||
     /multiple h1/i.test(normalized) ||
     /add (a|an) h1/i.test(normalized);
   const mentionsNeedMoreQuestionHeadings =
-    /(question[- ]format|question style|q\&a).{0,40}(h2|h3|heading)/i.test(
-      normalized,
+      /(question[- ]format|question style|q&a).{0,40}(h2|h3|heading)/i.test(
+        normalized,
     ) ||
-    /(convert|add|more).{0,40}(h2|h3|heading).{0,40}(question|q\&a)/i.test(
-      normalized,
+      /(convert|add|more).{0,40}(h2|h3|heading).{0,40}(question|q&a)/i.test(
+        normalized,
     );
   const mentionsNeedMoreSchema =
     /(add|more|increase|enhance).{0,50}(structured data|schema|json-ld)/i.test(
@@ -1298,7 +1298,7 @@ function escapeHtmlInline(value: unknown): string {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/\"/g, "&quot;")
+      .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
 
@@ -1735,7 +1735,7 @@ function assertCriticalEnvForProduction(): void {
   if (!IS_PRODUCTION) return;
 
   const hasAiProviderKey = Boolean(
-    process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY,
+    process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY,
   );
   const missing: string[] = [];
 
@@ -1744,7 +1744,7 @@ function assertCriticalEnvForProduction(): void {
   if (!process.env.API_KEY_PEPPER?.trim()) missing.push("API_KEY_PEPPER");
   if (!FRONTEND_URL.trim()) missing.push("FRONTEND_URL");
   if (!hasAiProviderKey)
-    missing.push("OPENROUTER_API_KEY (or OPEN_ROUTER_API_KEY)");
+    missing.push("OPEN_ROUTER_API_KEY (or OPEN_ROUTER_API_KEY)");
   if (!process.env.STRIPE_WEBHOOK_SECRET?.trim())
     missing.push("STRIPE_WEBHOOK_SECRET");
 
@@ -4673,7 +4673,7 @@ async function computeHealthStatus() {
     api_keys: exposeInternalHealth
       ? {
           openrouter: !!(
-            process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY
+            process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY
           ),
           deepseek: !!process.env.DEEPSEEK_API_KEY,
           urlscan: !!process.env.URLSCAN_API_KEY,
@@ -6979,7 +6979,7 @@ function validateUrl(urlString: string): {
 
 function getServerApiKey(): string | null {
   return (
-    process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null
+    process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null
   );
 }
 
@@ -16471,7 +16471,7 @@ For each recommendation:
 
           // ── Background niche ranking (fire-and-forget, no response delay) ──
           const rankingApiKey =
-            process.env.OPENROUTER_API_KEY ||
+            process.env.OPEN_ROUTER_API_KEY ||
             process.env.OPEN_ROUTER_API_KEY ||
             null;
           const userTier = ((req as any).user?.tier || "observer") as string;
@@ -19547,8 +19547,8 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   const missingVars: string[] = [];
   if (!process.env.DATABASE_URL) missingVars.push("DATABASE_URL");
   if (!process.env.JWT_SECRET) missingVars.push("JWT_SECRET");
-  if (!(process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY))
-    missingVars.push("OPENROUTER_API_KEY");
+  if (!(process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY))
+    missingVars.push("OPEN_ROUTER_API_KEY");
   if (missingVars.length && NODE_ENV === "production") {
     const missingText = missingVars.join(", ");
     if (STRICT_STARTUP_ENV_ENABLED) {
@@ -19786,9 +19786,9 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
             : FREE_PROVIDERS.slice(0, 2);
 
       const apiKey =
-        process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || "";
+        process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || "";
       if (!apiKey) {
-        console.error(`[rescan-internal] OPENROUTER_API_KEY not set, skipping rescan url=${targetUrl}`);
+        console.error(`[rescan-internal] OPEN_ROUTER_API_KEY not set, skipping rescan url=${targetUrl}`);
         return null;
       }
 

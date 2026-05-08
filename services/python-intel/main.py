@@ -16,7 +16,7 @@ app = FastAPI(title="AiVIS Python Intel + Agent Crew")
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip()
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
+OPEN_ROUTER_API_KEY = os.getenv("OPEN_ROUTER_API_KEY", "").strip()
 OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
 REDDIT_CLIENT_ID = os.getenv("REDDIT_CLIENT_ID", "").strip()
 REDDIT_CLIENT_SECRET = os.getenv("REDDIT_CLIENT_SECRET", "").strip()
@@ -132,7 +132,7 @@ def _draft(query: str, evidence: List[Dict[str, Any]], tone: TonePreset, custom_
     sys = "You are an expert AEO engineer. Use only evidence. If unavailable, say insufficient evidence. Include one code/schema snippet."
     user = {"query": query, "tone": _prompt_for_tone(tone, custom_rules), "evidence": evidence, "site_pointer_url": site_pointer_url}
     payload = {"model": OPENROUTER_MODEL, "messages": [{"role": "system", "content": sys}, {"role": "user", "content": json.dumps(user)}], "temperature": 0.1}
-    r = requests.post("https://openrouter.ai/api/v1/chat/completions", headers={"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}, data=json.dumps(payload), timeout=45)
+    r = requests.post("https://openrouter.ai/api/v1/chat/completions", headers={"Authorization": f"Bearer {OPEN_ROUTER_API_KEY}", "Content-Type": "application/json"}, data=json.dumps(payload), timeout=45)
     r.raise_for_status()
     return r.json()["choices"][0]["message"]["content"]
 

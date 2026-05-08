@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-nocheck -- TODO: fix legacy type errors in AI route handlers
 import express from "express";
 import { analyzeWebsite } from "../controllers/aiController.ts";
 import { authRequired } from "../middleware/authRequired.js";

@@ -61,11 +61,11 @@ AI does not “rank” your site.
 
 It decides:
 
-- what to extract  
-- what to compress  
-- what to trust  
-- what to cite  
-- what to ignore  
+- what to extract
+- what to compress
+- what to trust
+- what to cite
+- what to ignore
 
 If your page cannot be reliably parsed into structured meaning, it disappears.
 
@@ -179,7 +179,7 @@ Environment variables
 Required
 DATABASE_URL
 JWT_SECRET
-OPENROUTER_API_KEY
+OPEN_ROUTER_API_KEY
 Optional
 STRIPE_SECRET_KEY
 STRIPE_WEBHOOK_SECRET
@@ -247,3 +247,4 @@ If your site cannot survive being summarized,
 it will not be mentioned.
 
 AiVIS.biz exists to fix that before it spreads.
+```

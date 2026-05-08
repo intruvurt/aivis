@@ -111,7 +111,7 @@ async function runAuditWithValidation(auditId: string, prompt: string) {
     provider: "openai",
     model: "gpt-5-nano",
     prompt,
-    apiKey: process.env.OPENROUTER_API_KEY!,
+    apiKey: process.env.OPEN_ROUTER_API_KEY!,
   });
 
   const parsedResponse = JSON.parse(aiResponse);

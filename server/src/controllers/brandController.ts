@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-nocheck -- TODO: fix legacy type errors (Brand model types)
 import Brand from "../models/Brand.js";
 import { validationResult } from "express-validator";
 

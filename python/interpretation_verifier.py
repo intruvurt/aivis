@@ -40,7 +40,7 @@ STREAM_KEY = os.environ.get("STREAM_KEY", "aivis_stream")
 CONSUMER_GROUP = "workers-interpretation-verifier"
 CONSUMER_ID = f"interp-verify-{socket.gethostname()}-{os.getpid()}"
 
-OPENROUTER_API_KEY = os.environ.get("OPEN_ROUTER_API_KEY", os.environ.get("OPENROUTER_API_KEY", ""))
+OPEN_ROUTER_API_KEY = os.environ.get("OPEN_ROUTER_API_KEY", os.environ.get("OPEN_ROUTER_API_KEY", ""))
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 VERIFY_MODEL = "openai/gpt-4o-mini"  # lightweight verification model
 
@@ -67,7 +67,7 @@ async def verify_interpretation(
     html_snippet: str,
     client: httpx.AsyncClient,
 ) -> InterpretationResult:
-    if not OPENROUTER_API_KEY:
+    if not OPEN_ROUTER_API_KEY:
         return InterpretationResult(
             query=query, entity_name=entity_name, ai_response="",
             cited=False, paraphrased=False, ignored=True, misinterpreted=False,
@@ -88,7 +88,7 @@ async def verify_interpretation(
         resp = await client.post(
             OPENROUTER_URL,
             headers={
-                "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+                "Authorization": f"Bearer {OPEN_ROUTER_API_KEY}",
                 "Content-Type": "application/json",
                 "HTTP-Referer": "https://aivis.biz",
                 "X-Title": "AiVIS Interpretation Verifier",
@@ -270,7 +270,7 @@ async def handle_message(msg_id: bytes, fields: dict, r: aioredis.Redis, client:
 async def run() -> None:
     r = await aioredis.from_url(REDIS_URL, decode_responses=False)
     await ensure_group(r)
-    logger.info("consumer=%s openrouterAvailable=%s", CONSUMER_ID, bool(OPENROUTER_API_KEY))
+    logger.info("consumer=%s openrouterAvailable=%s", CONSUMER_ID, bool(OPEN_ROUTER_API_KEY))
 
     pending = await r.xreadgroup(CONSUMER_GROUP, CONSUMER_ID, {STREAM_KEY: "0"}, count=50)
     if pending:

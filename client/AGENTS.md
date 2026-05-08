@@ -133,7 +133,7 @@ All of that is server-owned.
 
 Client-provided provider keys are forbidden.
 
-`OPENROUTER_API_KEY` / `OPEN_ROUTER_API_KEY` stays server-side only.
+`OPEN_ROUTER_API_KEY` / `OPEN_ROUTER_API_KEY` stays server-side only.
 
 ---
 
@@ -415,7 +415,7 @@ Never expose private report internals by simply sharing internal audit IDs.
 
 - `DATABASE_URL` - Supabase PostgreSQL connection string (PgBouncer pooler — `sslmode=require` enforced automatically)
 - `JWT_SECRET` - JWT signing secret
-- `OPENROUTER_API_KEY` or `OPEN_ROUTER_API_KEY` - provider auth
+- `OPEN_ROUTER_API_KEY` or `OPEN_ROUTER_API_KEY` - provider auth
 
 ### Optional server environment variables
 

@@ -42,7 +42,7 @@ function buildEntityName(targetUrl: string, result?: AnalysisResponse | null): s
     const host = getPublicEntitySiteHost(canonicalUrl);
     const pageTitle = String(result?.domain_intelligence?.page_title || '').trim();
     if (pageTitle) {
-        const candidate = pageTitle.split(/[\-|•|·]/)[0]?.trim();
+        const candidate = pageTitle.split(/[-|•|·]/)[0]?.trim();
         if (candidate && candidate.length >= 2 && candidate.length <= 80) return candidate;
     }
     return host || targetUrl;

@@ -23,7 +23,8 @@ function isPrivateOrLocalHost(hostname: string): boolean {
 
 export function normalizePublicHttpUrl(rawUrl: string, opts?: { allowPrivate?: boolean }): NormalizePublicUrlResult {
   let input = String(rawUrl || '')
-    .replace(/[\u0000-\u001F\u007F]/g, '')
+     // eslint-disable-next-line no-control-regex
+     .replace(/[\u0000-\u001F\u007F]/g, '')
     .replace(/[\u200B-\u200D\uFEFF]/g, '')
     .trim();
   if (input.startsWith('<') && input.endsWith('>')) {

@@ -166,7 +166,7 @@ export function extractEntitiesFromText(
 
     // ── Step 3: TitleCase sequences (1–4 words) ──
     // Capture runs of Title-cased words: e.g. "Google Search", "Stripe Inc"
-    const titleSeqRegex = /\b((?:[A-Z][a-zA-Z0-9\-]*(?:\s+[A-Z][a-zA-Z0-9\-]*){0,3}))\b/g;
+    const titleSeqRegex = /\b((?:[A-Z][a-zA-Z0-9-]*(?:\s+[A-Z][a-zA-Z0-9-]*){0,3}))\b/g;
     while ((m = titleSeqRegex.exec(text)) !== null) {
         const phrase = m[1].trim();
         const words = phrase.split(/\s+/);

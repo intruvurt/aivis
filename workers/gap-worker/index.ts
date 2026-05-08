@@ -20,7 +20,7 @@ const REDIS_URL = process.env.REDIS_URL || "redis://redis:6379";
 const STREAM_KEY = process.env.STREAM_KEY || "aivis_stream";
 const CONSUMER_GROUP = "workers-gap";
 const CONSUMER_ID = `gap-${process.env.HOSTNAME || "local"}-${process.pid}`;
-const OPENROUTER_API_KEY = process.env.OPEN_ROUTER_API_KEY || process.env.OPENROUTER_API_KEY || "";
+const OPEN_ROUTER_API_KEY = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || "";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const RATE_LIMIT_WINDOW_MS = 60_000;
 
@@ -80,7 +80,7 @@ function buildCitationQueries(
   // Type-aware queries from KG entity types
   const typeQueries: string[] = [];
   if (kgTypes.includes("SoftwareApplication")) {
-    typeQueries.push(`${cleanName} alternative software`, `AI SEO audit tools 2025`);
+    typeQueries.push(`${cleanName} alternative software`, `Top alternative tools 2026`);
   }
   if (kgTypes.includes("Organization") || kgTypes.includes("Corporation")) {
     typeQueries.push(`${cleanName} company information`, `${cleanName} products and services`);
@@ -104,7 +104,7 @@ async function probeModel(
   entityName: string,
   domain: string,
 ): Promise<CitationProbeResult> {
-  if (!OPENROUTER_API_KEY) {
+  if (!OPEN_ROUTER_API_KEY) {
     return { engine, query, cited: false, confidence: "low", response_snippet: "", latency_ms: 0, error: "no_api_key" };
   }
 
@@ -123,9 +123,9 @@ async function probeModel(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+        Authorization: `Bearer ${OPEN_ROUTER_API_KEY}`,
         "HTTP-Referer": "https://aivis.biz",
-        "X-Title": "AiVIS Citation Probe",
+        "X-Title": "AiVIS.biz Citation Probe",
       },
       body: JSON.stringify({
         model: modelId,
@@ -303,7 +303,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     engine_breakdown: engineBreakdown,
     probes_run: allProbes.length,
     queries_tested: queries.length,
-    openrouter_available: OPENROUTER_API_KEY.length > 0,
+    openrouter_available: OPEN_ROUTER_API_KEY.length > 0,
     analyzedAt: new Date().toISOString(),
   };
 
@@ -349,7 +349,7 @@ async function handleMessage(msgId: string, fields: string[]): Promise<void> {
 
 async function run(): Promise<never> {
   await ensureGroup();
-  console.log(`[gap-worker] consumer=${CONSUMER_ID} openrouterAvailable=${OPENROUTER_API_KEY.length > 0}`);
+  console.log(`[gap-worker] consumer=${CONSUMER_ID} openrouterAvailable=${OPEN_ROUTER_API_KEY.length > 0}`);
 
   const pending = await redis.xreadgroup(
     "GROUP", CONSUMER_GROUP, CONSUMER_ID, "COUNT", "50", "STREAMS", STREAM_KEY, "0"

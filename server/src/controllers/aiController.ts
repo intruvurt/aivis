@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-nocheck -- TODO: fix legacy type errors (req.user, Audit model types)
 import { Audit } from "../models/Audit.js";
 import type { Request, Response } from "express";
 import { analyzeWithFailover } from "../config/aiProviders.js";

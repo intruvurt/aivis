@@ -80,7 +80,7 @@ import type {
 } from '../../../shared/types.js';
 
 function getServerApiKey(): string | null {
-  return process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null;
+  return process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null;
 }
 
 const CITATION_QUERY_LIMITS: Record<string, number> = {
@@ -922,7 +922,7 @@ function buildBrandContext(
   if (mode === 'url' && domain) {
     primaryName = brandSignals.schemaOrgName || brandSignals.ogSiteName || '';
     if (!primaryName) {
-      const titleBrand = brandSignals.title.split(/[\-|–·•:]/)[0].trim();
+      const titleBrand = brandSignals.title.split(/[-|–·•:]/)[0].trim();
       if (titleBrand && titleBrand.length >= 2 && titleBrand.length < 50) {
         primaryName = titleBrand;
       } else {
@@ -952,7 +952,7 @@ function buildBrandContext(
   }
   // Title segments (e.g. "Evidence-backed site analysis for AI answers Platform" from "AiVIS.biz.biz -> evidence-backed site analysis for AI answers")
   if (brandSignals.title) {
-    const parts = brandSignals.title.split(/[\-|–·•:]/).map(p => p.trim()).filter(Boolean);
+      const parts = brandSignals.title.split(/[-|–·•:]/).map(p => p.trim()).filter(Boolean);
     for (const part of parts) {
       if (part.length >= 10 && part.length <= 80) nameVariants.push(part);
     }
@@ -1007,8 +1007,8 @@ function buildBrandContext(
     nameVariants: [...new Set(nameVariants.filter(Boolean))],
     nicheKeywords: nicheKeywords.slice(0, 40),
     strictMatch,
-  };
-}
+    };
+  }
 
 /**
  * Multi-signal relevance scoring for authority check results.
@@ -1073,7 +1073,7 @@ function scoreBrandRelevance(
     // Brand name in URL path — require word-boundary match to avoid
     // substring false positives (e.g. "AivisSpeech" matching "aivis")
     if (ctx.domainLabel) {
-      const pathSegments = urlPath.split(/[\/\-_\.]+/).filter(Boolean);
+      const pathSegments = urlPath.split(/[-/_.]+/).filter(Boolean);
       if (pathSegments.some(seg => seg === ctx.domainLabel)) score += 2;
     }
     // Positive: company pages, products, apps
@@ -3802,7 +3802,7 @@ export async function runExistenceMap(req: Request, res: Response) {
     return res.status(400).json({ error: normalized.error ?? 'Invalid URL', code: 'INVALID_URL' });
   }
 
-  const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
+  const apiKey = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
   if (!apiKey) {
     return res.status(503).json({ error: 'AI provider not configured', code: 'NO_API_KEY' });
   }

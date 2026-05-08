@@ -819,7 +819,7 @@ function ecommerceMerchantSignalsEvidence(html: string): RawEvidenceItem {
   if (lower.includes('free-shipping') || lower.includes('free shipping')) signals.push('free_shipping');
   if (lower.includes('return-policy') || lower.includes('return policy') || lower.includes('30-day')) signals.push('return_policy');
   if (lower.includes('secure-checkout') || lower.includes('ssl') || lower.includes('https://')) signals.push('secure_checkout');
-  if (/\$[\d,]+\.?\d{0,2}|\€[\d,]+|£[\d,]+/.test(html)) signals.push('price_display');
+  if (/\$[\d,]+\.?\d{0,2}|€[\d,]+|£[\d,]+/.test(html)) signals.push('price_display');
 
   const isEcommerce = signals.length >= 2;
   const notes: string[] = [];
@@ -1037,7 +1037,7 @@ import type {
   GeekflareEnrichment,
 } from '../geekflareService.js';
 
-export interface GeekflareEvidenceInput extends GeekflareEnrichment { }
+export type GeekflareEvidenceInput = GeekflareEnrichment;
 
 export function buildGeekflareEvidenceItems(opts: {
   gf: GeekflareEvidenceInput;

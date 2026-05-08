@@ -555,7 +555,7 @@ async function dispatchEmailAlert(settings: AlertDeliverySettings, alert: Forens
       to,
       subject,
       text,
-      html: `<pre style=\"font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap\">${text.replace(/</g, '&lt;')}</pre>`,
+      html: `<pre style="font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap">${text.replace(/</g, '&lt;')}</pre>`,
     }),
     signal: AbortSignal.timeout(8000),
   });

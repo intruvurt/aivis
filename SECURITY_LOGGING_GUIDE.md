@@ -33,7 +33,7 @@ This logging layer materially reduces accidental secret leakage risk, but it is 
 ✅ **Cloud credentials** - AWS, Google Cloud, Azure keys  
 ✅ **Email addresses** - Masked as `a****z@domain.com`  
 ✅ **Passwords** - URLs with password parameter  
-✅ **Environment variables** - `OPENROUTER_API_KEY=***`, etc.  
+✅ **Environment variables** - `OPEN_ROUTER_API_KEY=***`, etc.  
 ✅ **Basic auth** - `Basic [REDACTED]`  
 ✅ **Custom patterns** - User, workspace, and internal identifiers
 

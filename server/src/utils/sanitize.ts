@@ -1,6 +1,7 @@
 export function sanitizeInput(input: string, maxLen = 2000): string {
     return String(input || '')
-        .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim()
         .slice(0, maxLen);

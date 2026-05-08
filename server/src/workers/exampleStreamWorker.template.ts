@@ -17,6 +17,7 @@
  */
 
 import type { Logger } from 'pino';
+import { hostname } from 'node:os';
 import {
   createStreamConsumer,
   type StreamConsumerGroup,
@@ -52,7 +53,7 @@ export class ExampleStreamWorker {
   constructor(config: ExampleWorkerConfig) {
     this.config = config;
     // Each worker instance gets a unique ID based on hostname + process ID
-    this.consumerId = `${require('os').hostname()}-${process.pid}`;
+      this.consumerId = `${hostname()}-${process.pid}`;
   }
 
   /**

@@ -248,7 +248,7 @@ npm.cmd --prefix client run build
 npm.cmd --prefix server run dev
 ```
 
-Environment variables required: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET`, `FRONTEND_URL`, `OPENAI_API_KEY` (or `OPENROUTER_API_KEY` for Observer tier).
+Environment variables required: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET`, `FRONTEND_URL`, `OPENAI_API_KEY` (or `OPEN_ROUTER_API_KEY` for Observer tier).
 
 ---
 

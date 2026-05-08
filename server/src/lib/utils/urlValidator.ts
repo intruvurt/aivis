@@ -32,7 +32,7 @@ export function validateAndNormalizeUrl(rawUrl: string): Stage1Result {
   try {
     // Normalize scheme to lowercase before parsing - handles Https://, HTTP://, etc.
     const schemeLowered = rawUrl.replace(
-      /^([A-Za-z][A-Za-z0-9+.-]*):[\/]{2}/,
+      /^([A-Za-z][A-Za-z0-9+.-]*):[/]{2}/,
       (_: string, scheme: string) => scheme.toLowerCase() + '://'
     );
     const prefixed = /^https?:\/\//.test(schemeLowered) ? schemeLowered : `https://${schemeLowered}`;

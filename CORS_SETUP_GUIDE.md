@@ -134,5 +134,5 @@ The backend requires these to start in production:
 - `JWT_SECRET` - JWT signing key
 - `API_KEY_PEPPER` - API key hashing salt
 - `FRONTEND_URL` - **← This one is missing!**
-- `OPENROUTER_API_KEY` - AI provider key
+- `OPEN_ROUTER_API_KEY` - AI provider key
 - `STRIPE_WEBHOOK_SECRET` - Stripe webhook signing key

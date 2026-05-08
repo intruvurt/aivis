@@ -324,7 +324,7 @@ const NICHE_CONTENT_POOL: NicheBlock[] = [
     ],
     reads: [
       `Why traditional SEO fails for AI visibility → ${FRONTEND_URL_NL}/blogs/why-traditional-seo-tactics-fail-for-ai-visibility`,
-      `AEO is not the new SEO, it\'s the big brother → ${FRONTEND_URL_NL}/blogs/answer-engine-optimization-is-not-the-new-seoits-the-big-brother`,
+      `AEO is not the new SEO, it's the big brother → ${FRONTEND_URL_NL}/blogs/answer-engine-optimization-is-not-the-new-seoits-the-big-brother`,
       `FAQ (27 answers) → ${FRONTEND_URL_NL}/faq`,
     ],
   },

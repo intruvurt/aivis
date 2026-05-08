@@ -14,6 +14,7 @@ import { getPool, getConnection } from "../services/postgresql.js";
 const router = Router();
 
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
     interface Request {
       queryContext?: {

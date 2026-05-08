@@ -65,6 +65,7 @@
     "bullmq": "^5.76.1",
     "cheerio": "^1.2.0",
     "cors": "^2.8.6",
+    "is-callable": "^1.2.7",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.18.0",
     "postgres": "^3.4.9",

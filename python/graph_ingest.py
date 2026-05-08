@@ -35,7 +35,7 @@ EMBEDDING_DIM = 768  # matches schema (text-embedding-3-small supports truncatio
 
 # OpenRouter — used for all LLM inference calls (matching the rest of the stack).
 # Embeddings remain on direct OpenAI because OpenRouter does not proxy embeddings.
-OPENROUTER_KEY = os.getenv("OPEN_ROUTER_API_KEY", os.getenv("OPENROUTER_API_KEY", ""))
+OPENROUTER_KEY = os.getenv("OPEN_ROUTER_API_KEY", os.getenv("OPEN_ROUTER_API_KEY", ""))
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 # Model for claim validation. Use OpenRouter namespaced format, e.g. "openai/gpt-4o-mini".
 OPENROUTER_VALIDATION_MODEL = os.getenv("OPENROUTER_VALIDATION_MODEL", "openai/gpt-4o-mini")

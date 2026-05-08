@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-nocheck -- TODO: fix legacy type errors in audit route handlers
 import express from "express";
 import { body } from "express-validator";
 import {

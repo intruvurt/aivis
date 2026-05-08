@@ -121,7 +121,7 @@ function truncate(value: string, max: number): string {
  *
  * Required env vars:
  *   CF_API_TOKEN   – Cloudflare API token with url_scanner:write permission
- *   CLOUDFLARE_ACCOUNT_ID  – Cloudflare account ID
+ *   CF_ACCOUNT_ID  – Cloudflare account ID
  */
 export async function analyzeWithCloudflareUrlScanner(
   input: CloudflareUrlScannerInput,
@@ -158,7 +158,7 @@ export async function analyzeWithCloudflareUrlScanner(
 
   /* ── Env-var guard ───────────────────────────────────────────────────── */
   const apiToken = process.env.CF_API_TOKEN;
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const accountId = process.env.CF_ACCOUNT_ID;
 
   if (!apiToken || !accountId) {
     constraints.push('cloudflare_credentials_not_configured');

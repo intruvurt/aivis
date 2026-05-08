@@ -15,6 +15,7 @@
     "start:prod": "node --import ./dist/server/src/instrument.js dist/server/src/server.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint \"src/**/*.ts\" \"tools/**/*.ts\"",
+    "lint:errors": "eslint \"src/**/*.ts\" \"tools/**/*.ts\" --quiet",
     "test": "vitest run",
     "benchmark:scoring": "tsx tools/runScoringBenchmarks.ts",
     "worker:bix": "tsx src/workers/bix.worker.ts",

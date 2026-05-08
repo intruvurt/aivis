@@ -183,7 +183,7 @@ for (const chunk of chunks) {
 
   entries.push({
     slug,
-    path: `/blogs/${slug}`,
+    path: `/blog/strategy/${slug}`,
     title,
     description,
     excerpt,

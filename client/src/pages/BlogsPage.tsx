@@ -121,20 +121,20 @@ export default function BlogsPage() {
     title: 'Blogs | AI Visibility, Citation, and Answer Engine Optimization',
     description:
       'Enterprise blog on Answer Engine Optimization, AI visibility, content extractability, citations, and the future of search. Written by AiVIS.biz founder.',
-    path: '/blogs',
+    path: '/blog',
     ogTitle: 'AiVIS.biz Blogs',
     structuredData: [
       buildCollectionSchema(
         'AiVIS.biz Blogs',
         'Enterprise blog on AI visibility, Answer Engine Optimization, citation readiness, and visionary content strategy.',
-        '/blogs'
+        '/blog'
       ),
       buildItemListSchema(
         filteredEntries.map((entry) => ({ name: entry.title, path: entry.path }))
       ),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
-        { name: 'Blogs', path: '/blogs' },
+        { name: 'Blogs', path: '/blog' },
       ]),
       buildSharedProductSchema(),
     ],

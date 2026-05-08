@@ -1,9 +1,9 @@
 import React from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Award, Clock, ExternalLink, Folder, Tag } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import ConversionCTA from '../components/ConversionCTA';
-import { getBlogBySlug, getRelatedPosts } from '../content/blogs';
+import { buildBlogPath, getBlogBySlug, getRelatedPosts } from '../content/blogs';
 import NotFound from './NotFound';
 import {
   buildArticleSchema,
@@ -285,18 +285,23 @@ function getHostnameLabel(rawUrl: string): string {
 
 export default function BlogPostPage() {
   const navigate = useNavigate();
-  const { slug } = useParams<{ slug: string }>();
+  const { category, slug } = useParams<{ category?: string; slug: string }>();
   const entry = slug ? getBlogBySlug(slug) : undefined;
   const relatedPosts = entry ? getRelatedPosts(entry) : [];
   const hasMirroredContent = Boolean(entry?.content?.trim());
 
   if (!entry) return <NotFound />;
 
+  const canonicalPath = buildBlogPath(entry.category, entry.slug);
+  if (!category || category !== entry.category) {
+    return <Navigate to={canonicalPath} replace />;
+  }
+
   const sourceLabel = getSourceLabel(entry.sourceMediumUrl);
   const hasExternalCanonicalSource = (() => {
     try {
       const sourceUrl = new URL(entry.sourceMediumUrl);
-      return !(sourceUrl.hostname.includes('aivis.biz') && sourceUrl.pathname === entry.path);
+      return !(sourceUrl.hostname.includes('aivis.biz') && sourceUrl.pathname === canonicalPath);
     } catch {
       return false;
     }
@@ -305,30 +310,30 @@ export default function BlogPostPage() {
   usePageMeta({
     title: `${entry.title} | AiVIS.biz Blogs`,
     description: entry.description,
-    path: entry.path,
+    path: canonicalPath,
     ogTitle: entry.title,
     ogType: 'article',
     structuredData: [
       buildArticleSchema({
         title: entry.title,
         description: entry.description,
-        path: entry.path,
+        path: canonicalPath,
         datePublished: entry.publishedAt,
         dateModified: entry.updatedAt,
         coverImageUrl: entry.featuredImage?.url,
       }),
       buildWebPageSchema({
-        path: entry.path,
+        path: canonicalPath,
         name: entry.title,
         description: entry.description,
-        mainEntityId: `https://aivis.biz${entry.path}#article`,
+        mainEntityId: `https://aivis.biz${canonicalPath}#article`,
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
-        { name: 'Blogs', path: '/blogs' },
-        { name: entry.title, path: entry.path },
+        { name: 'Blogs', path: '/blog' },
+        { name: entry.title, path: canonicalPath },
       ]),
-      ...(entry.faqItems?.length ? [buildFaqSchema(entry.faqItems, { path: entry.path })] : []),
+      ...(entry.faqItems?.length ? [buildFaqSchema(entry.faqItems, { path: canonicalPath })] : []),
     ],
   });
 

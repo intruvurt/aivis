@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { useInitializeSettings } from './hooks/useInitializeSettings';
 import { useAuthStore } from './stores/authStore';
 import { useWorkspaceStore } from './stores/workspaceStore';
+import { buildBlogPath, getBlogBySlug } from './content/blogs';
 
 import PublicLayout from './components/PublicLayout';
 import AppLayout from './components/AppLayout';
@@ -123,6 +124,7 @@ const EntityNodePage = React.lazy(() => import('./pages/EntityNodePage'));
 const CompliancePage = React.lazy(() => import('./pages/CompliancePage'));
 const ChangelogPage = React.lazy(() => import('./pages/ChangelogPage'));
 const PressPage = React.lazy(() => import('./pages/PressPage'));
+const MediaKitPage = React.lazy(() => import('./pages/MediaKitPage'));
 const TripleCheckMethodologyPage = React.lazy(() => import('./pages/TripleCheckMethodologyPage'));
 const InviteAcceptPage = React.lazy(() => import('./pages/InviteAcceptPage'));
 const AgencyPage = React.lazy(() => import('./pages/AgencyPage'));
@@ -229,6 +231,13 @@ function AuthRouteGate() {
 function LegacyAuditRedirect() {
   const { id } = useParams();
   return <Navigate to={`/app/audits/${id}`} replace />;
+}
+
+function LegacyBlogPostRedirect() {
+  const { slug } = useParams();
+  const entry = slug ? getBlogBySlug(slug) : undefined;
+  if (!entry) return <Navigate to="/blog" replace />;
+  return <Navigate to={buildBlogPath(entry.category, entry.slug)} replace />;
 }
 
 export default function App() {
@@ -736,17 +745,21 @@ export default function App() {
             <Route path="/why-ai-visibility" element={<WhyAIVisibility />} />
             <Route path="/ai-search-visibility-2026" element={<AISearchVisibility2026 />} />
             <Route path="/insights" element={<InsightsPage />} />
-            <Route path="/blogs" element={<BlogsPage />} />
+            <Route path="/blog" element={<BlogsPage />} />
+            <Route path="/blogs" element={<Navigate to="/blog" replace />} />
             <Route
               path="/blogs/answer-engine-optimization-is-not-the-new-seoits-the-big-brother"
               element={
                 <Navigate
-                  to="/blogs/answer-engine-optimization-is-not-the-new-seo-its-the-big-brother"
+                  to="/blog/strategy/answer-engine-optimization-is-not-the-new-seo-its-the-big-brother"
                   replace
                 />
               }
             />
-            <Route path="/blogs/:slug" element={<BlogPostPage />} />
+            <Route path="/blog/:category/:slug" element={<BlogPostPage />} />
+            <Route path="/blog/:slug" element={<LegacyBlogPostRedirect />} />
+            <Route path="/blogs/:slug" element={<LegacyBlogPostRedirect />} />
+            <Route path="/media-kit" element={<MediaKitPage />} />
             <Route path="/aeo-playbook-2026" element={<AEOPlaybook2026 />} />
             <Route path="/geo-ai-ranking-2026" element={<GeoAIRanking2026 />} />
 

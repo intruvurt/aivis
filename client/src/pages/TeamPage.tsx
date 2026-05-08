@@ -5,12 +5,10 @@ import {
   Mail,
   Shield,
   UserMinus,
-  ChevronDown,
   Building2,
   Clock,
   Check,
   X,
-  Edit2,
   Crown,
   Eye,
   Lock,
@@ -19,14 +17,11 @@ import {
   GitBranch,
   BarChart2,
   Activity,
-  ExternalLink,
   Settings,
-  Send,
   Target,
 } from 'lucide-react';
 import {
   useWorkspaceStore,
-  Workspace,
   WorkspaceMember,
   WorkspaceRole,
 } from '../stores/workspaceStore';

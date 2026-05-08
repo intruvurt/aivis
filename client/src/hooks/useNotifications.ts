@@ -87,7 +87,6 @@ function parseTimestamp(input: string | undefined): number {
 }
 
 export default function useNotifications() {
-  const token = useAuthStore((s) => s.token);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const logout = useAuthStore((s) => s.logout);
   const browserNotificationsEnabled = useSettingsStore((s) => s.browserNotifications);
@@ -107,7 +106,10 @@ export default function useNotifications() {
 
   const playNotificationDing = useCallback(() => {
     try {
-      const AudioContextCtor = (window as any).AudioContext || (window as any).webkitAudioContext;
+      const audioWindow = window as Window & {
+        webkitAudioContext?: typeof AudioContext;
+      };
+      const AudioContextCtor = audioWindow.AudioContext || audioWindow.webkitAudioContext;
       if (!AudioContextCtor) return;
       const context = new AudioContextCtor();
       const oscillator = context.createOscillator();

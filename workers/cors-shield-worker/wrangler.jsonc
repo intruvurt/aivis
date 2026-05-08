@@ -1,5 +1,5 @@
 {
-  "$schema": "https://www.json.schemastore.org/wrangler.json#",
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "cors-shield-worker",
   "main": "src/index.ts",
   "compatibility_date": "2026-04-27",
@@ -19,12 +19,6 @@
    * In the Cloudflare dashboard: Workers & Pages → cors-shield-worker → Triggers
    *   Route: api.aivis.biz/*
    *   Zone:  aivis.biz
-   *
-   * Alternatively, configure via the routes array below (requires zone_id).
-   *
-   * "routes": [
-   *   { "pattern": "api.aivis.biz/*", "zone_name": "aivis.biz" }
-   * ]
    */
 
   "observability": {

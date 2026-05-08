@@ -1,6 +1,6 @@
 # AiVIS.biz — AI Visibility Audit | Evidence-Backed by CITE LEDGER
 # https://aivis.biz
-# Auto-generated 2026-05-07 — 380 public routes
+# Auto-generated 2026-05-08 — 382 public routes
 
 User-agent: *
 Allow: /
@@ -58,6 +58,7 @@ Allow: /distributed-signals-audit-for-brands
 Allow: /distributed-signals-audit-for-content-creators
 Allow: /distributed-signals-audit-for-ecommerce
 Allow: /distributed-signals-audit-for-saas-companies
+Allow: /docs
 Allow: /does-google-indexing-affect-ai-visibility
 Allow: /domain-rating
 Allow: /entity-resolution-audit
@@ -205,6 +206,7 @@ Allow: /blogs/aivis-api-access-explained-build-on-the-visibility-layer
 Allow: /blogs/aivis-platform-source-of-truth-every-feature-and-tool-explained
 Allow: /blogs/answer-engine-optimization-2026-why-citation-readiness-matters
 Allow: /blogs/answer-engine-optimization-is-not-the-new-seo-its-the-big-brother
+Allow: /blogs/answer-engine-optimization-is-not-the-new-seoits-the-big-brother
 Allow: /blogs/before-you-build-another-saas-run-this-30-second-reality-check
 Allow: /blogs/bix-boundaries-in-excess-how-guidebot-redefines-ai-platform-assistants
 Allow: /blogs/brand-authority-mention-tracking-entity-clarity-ai

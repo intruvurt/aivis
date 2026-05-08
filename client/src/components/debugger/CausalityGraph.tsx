@@ -6,7 +6,7 @@
  * Runs in an off-screen canvas loop via requestAnimationFrame.
  */
 
-import React, { useRef, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { useDebugStore } from '../../stores/debugStore';
 import type { DebugNode, DebugEdge, DebugGraph } from '../../stores/debugStore';
 
@@ -229,41 +229,41 @@ export default function CausalityGraph() {
         })()
       : graph;
 
-  const animLoop = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Rebuild layout if node set changed
-    const layoutIds = new Set(layoutRef.current.keys());
-    const graphIds = new Set(visibleGraph.nodes.keys());
-    const changed =
-      layoutIds.size !== graphIds.size || [...graphIds].some((id) => !layoutIds.has(id));
-
-    if (changed) {
-      const w = canvas.offsetWidth || 400;
-      const h = canvas.offsetHeight || 300;
-      canvas.width = w;
-      canvas.height = h;
-      layoutRef.current = buildLayout(visibleGraph as DebugGraph, w, h);
-      stepsRef.current = 0;
-    }
-
-    // Run force steps until settled (first 120 frames)
-    if (stepsRef.current < 120 && visibleGraph.nodes.size > 1) {
-      runForceStep(layoutRef.current, visibleGraph.edges, canvas.width, canvas.height);
-      stepsRef.current++;
-    }
-
-    renderGraph(ctx, layoutRef.current, visibleGraph.edges, new Date().getTime());
-    rafRef.current = requestAnimationFrame(animLoop);
-  }, [visibleGraph]);
-
   useEffect(() => {
-    rafRef.current = requestAnimationFrame(animLoop);
+    const draw = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Rebuild layout if node set changed
+      const layoutIds = new Set(layoutRef.current.keys());
+      const graphIds = new Set(visibleGraph.nodes.keys());
+      const changed =
+        layoutIds.size !== graphIds.size || [...graphIds].some((id) => !layoutIds.has(id));
+
+      if (changed) {
+        const w = canvas.offsetWidth || 400;
+        const h = canvas.offsetHeight || 300;
+        canvas.width = w;
+        canvas.height = h;
+        layoutRef.current = buildLayout(visibleGraph as DebugGraph, w, h);
+        stepsRef.current = 0;
+      }
+
+      // Run force steps until settled (first 120 frames)
+      if (stepsRef.current < 120 && visibleGraph.nodes.size > 1) {
+        runForceStep(layoutRef.current, visibleGraph.edges, canvas.width, canvas.height);
+        stepsRef.current++;
+      }
+
+      renderGraph(ctx, layoutRef.current, visibleGraph.edges, new Date().getTime());
+      rafRef.current = requestAnimationFrame(draw);
+    };
+
+    rafRef.current = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [animLoop]);
+  }, [visibleGraph]);
 
   // Handle canvas resize
   useEffect(() => {

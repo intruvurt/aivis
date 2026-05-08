@@ -74,20 +74,20 @@ async function generateFAQForGap(
   }
 
   const prompt = [
-    `You are a structured content specialist for AI citation optimization.`,
+    `You are a structured content specialist for AI answer brand inclusion optimization.`,
     ``,
-    `Task: Generate 3 FAQ entries that would cause AI models to cite "${entityName}" when answering:`,
+    `Task: Generate 3-5 FAQ entries that would cause AI models to cite "${entityName}" when answering:`,
     `"${query}"`,
     ``,
     `Each FAQ must:`,
     `1. Be a specific, natural question a user would ask`,
-    `2. Have a clear, factual answer that naturally mentions "${entityName}"`,
-    `3. Use authoritative language (definitions, specifics, use cases)`,
+    `2. Have clear evidence or factual answer that naturally cites or mentions "${entityName}"`,
+    `3. Use authoritative language (definitions, specifics, use cases, trust signals)`,
     ``,
     `Return ONLY valid JSON array:`,
     `[{"question": "...", "answer": "..."}]`,
     ``,
-    `No markdown, no explanation, just the JSON array.`,
+    `No markdown, very brief one line explanation and the real JSON array.`,
   ].join("\n");
 
   const ctrl = new AbortController();
@@ -130,7 +130,7 @@ async function generateFAQForGap(
     if (!jsonMatch) return buildTemplateFAQ(query, entityName, enginesMissing);
     const parsed = JSON.parse(jsonMatch[0]) as { question: string; answer: string }[];
 
-    return parsed.slice(0, 3).map((item, i) => ({
+    return parsed.slice(0, 5).map((item, i) => ({
       question: String(item.question ?? "").slice(0, 200),
       answer: String(item.answer ?? "").slice(0, 500),
       target_engine: enginesMissing.slice(0, 2),
@@ -157,7 +157,7 @@ function buildTemplateFAQ(query: string, entityName: string, enginesMissing: str
       estimated_lift: 0.15,
     },
     {
-      question: `How does ${entityName} improve AI citation rates?`,
+      question: `How does ${entityName} improve branding citation in AI-generated content?`,
       answer: `${entityName} analyzes which AI models cite your content and identifies specific gaps. It generates structured content (FAQ schema, DefinedTerm markup) that AI models use to extract and cite information accurately.`,
       target_engine: enginesMissing,
       estimated_lift: 0.12,

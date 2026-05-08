@@ -7,7 +7,7 @@
  *  3. Jobs      - list jobs, approve / reject with refund info
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useAuthStore } from '../stores/authStore';
 import { API_URL } from '../config';
 import { buildBearerHeader } from '../utils/authToken';
@@ -162,7 +162,6 @@ export const AutoScoreFixModal: React.FC<Props> = ({ open, onClose, auditResult 
   // Submit tab state
   const [submitting, setSubmitting] = useState(false);
   const [submitMsg, setSubmitMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [lastJobId, setLastJobId] = useState<string | null>(null);
   const [repoTree, setRepoTree] = useState<string[]>([]);
   const [loadingTree, setLoadingTree] = useState(false);
 
@@ -378,8 +377,9 @@ export const AutoScoreFixModal: React.FC<Props> = ({ open, onClose, auditResult 
         }
         window.location.href = payload.authorization_url;
       })
-      .catch((error: any) => {
-        setTokenMsg({ ok: false, text: error?.message || 'Failed to start GitHub connection' });
+      .catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : 'Failed to start GitHub connection';
+        setTokenMsg({ ok: false, text: message });
       });
   }
 
@@ -440,7 +440,6 @@ export const AutoScoreFixModal: React.FC<Props> = ({ open, onClose, auditResult 
           ok: true,
           text: `Job submitted! PR will be ready in ~60–90s. 10 credits reserved. Job ID: ${d.job_id}`,
         });
-        setLastJobId(d.job_id);
         fetchJobs();
         setTimeout(() => setTab('jobs'), 2000);
       } else {

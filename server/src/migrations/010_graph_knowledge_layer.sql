@@ -41,7 +41,7 @@ CREATE INDEX IF NOT EXISTS idx_scans_created ON scans (created_at DESC);
 -- fuzzy deduplication at ingestion time.
 -- ============================================================
 CREATE TABLE IF NOT EXISTS entities (
-  id             UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  id             TEXT        PRIMARY KEY DEFAULT gen_random_uuid()::text,
   canonical_name TEXT        NOT NULL,
   type           TEXT,                           -- org | person | product | concept | ...
   embedding      VECTOR(768),                    -- text-embedding-3-small or ada-002
@@ -65,7 +65,7 @@ CREATE INDEX IF NOT EXISTS idx_entities_embedding
 CREATE TABLE IF NOT EXISTS claims (
   id              UUID              PRIMARY KEY DEFAULT gen_random_uuid(),
   scan_id         UUID              REFERENCES scans(id) ON DELETE CASCADE,
-  subject_id      UUID              REFERENCES entities(id) ON DELETE SET NULL,
+  subject_id      TEXT              REFERENCES entities(id) ON DELETE SET NULL,
   predicate       TEXT              NOT NULL,
   object_value    TEXT,                           -- normalized string
   object_raw      TEXT,                           -- original extracted text
@@ -132,7 +132,7 @@ CREATE INDEX IF NOT EXISTS idx_entity_edges_to   ON entity_edges (to_entity);
 -- ============================================================
 CREATE TABLE IF NOT EXISTS claim_clusters (
   id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-  subject_id  UUID        REFERENCES entities(id) ON DELETE CASCADE,
+  subject_id  TEXT        REFERENCES entities(id) ON DELETE CASCADE,
   predicate   TEXT        NOT NULL,
   created_at  TIMESTAMPTZ DEFAULT now(),
   UNIQUE (subject_id, predicate)
@@ -216,7 +216,7 @@ $$;
 -- new claims.
 -- ============================================================
 CREATE OR REPLACE FUNCTION upsert_claim_cluster(
-  p_subject_id UUID,
+  p_subject_id TEXT,
   p_predicate  TEXT
 )
 RETURNS UUID

@@ -1463,7 +1463,7 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_alert_notif_user ON alert_notifications(user_id, created_at DESC)`,
             // ── Evidence-first architecture: entities, drift_scores, job_queue_log ──
             `CREATE TABLE IF NOT EXISTS entities (
-              id TEXT PRIMARY KEY,
+              id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
               name TEXT NOT NULL,
               domain TEXT,
               user_id UUID REFERENCES users(id) ON DELETE CASCADE,
@@ -5542,7 +5542,7 @@ export async function runMigrations(): Promise<void> {
       // ── Evidence-first architecture: entities, drift_scores, job_queue_log ──
       _q(`
       CREATE TABLE IF NOT EXISTS entities (
-        id TEXT PRIMARY KEY,
+        id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
         name TEXT NOT NULL,
         domain TEXT,
         user_id UUID REFERENCES users(id) ON DELETE CASCADE,
@@ -5729,7 +5729,7 @@ export async function runMigrations(): Promise<void> {
       // entities: canonical entity registry with optional vector embeddings
       _q(`
       CREATE TABLE IF NOT EXISTS entities (
-        id             UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        id             TEXT        PRIMARY KEY DEFAULT gen_random_uuid()::text,
         canonical_name TEXT        NOT NULL,
         type           TEXT,
         embedding      vector(768),
@@ -5742,7 +5742,7 @@ export async function runMigrations(): Promise<void> {
       CREATE TABLE IF NOT EXISTS claims (
         id               UUID              PRIMARY KEY DEFAULT gen_random_uuid(),
         scan_id          UUID              REFERENCES scans(id) ON DELETE CASCADE,
-        subject_id       UUID              REFERENCES entities(id) ON DELETE SET NULL,
+        subject_id       TEXT              REFERENCES entities(id) ON DELETE SET NULL,
         predicate        TEXT              NOT NULL,
         object_value     TEXT,
         object_raw       TEXT,
@@ -5792,7 +5792,7 @@ export async function runMigrations(): Promise<void> {
       _q(`
       CREATE TABLE IF NOT EXISTS claim_clusters (
         id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-        subject_id  UUID        REFERENCES entities(id) ON DELETE CASCADE,
+        subject_id  TEXT        REFERENCES entities(id) ON DELETE CASCADE,
         predicate   TEXT        NOT NULL,
         created_at  TIMESTAMPTZ DEFAULT now(),
         UNIQUE (subject_id, predicate)

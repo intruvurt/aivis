@@ -5790,18 +5790,54 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_claim_edges_b    ON claim_edges (claim_b)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_claim_edges_type ON claim_edges (edge_type)`);
 
-      // entity_edges: knowledge-graph relationships between entities
+      // entity_edges: legacy knowledge-graph relationships between entities.
+      // Page compiler migrations also use the entity_edges table name with a
+      // different column shape, so only create/query these indexes when the
+      // graph-schema columns are actually present.
       _q(`
-      CREATE TABLE IF NOT EXISTS entity_edges (
-        id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-        from_entity UUID        NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
-        to_entity   UUID        NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
-        relation    TEXT,
-        weight      REAL        DEFAULT 1.0,
-        created_at  TIMESTAMPTZ DEFAULT now()
-      )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_entity_edges_from ON entity_edges (from_entity)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_entity_edges_to   ON entity_edges (to_entity)`);
+      DO $entity_edges$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1
+          FROM information_schema.tables
+          WHERE table_schema = 'public'
+            AND table_name = 'entity_edges'
+        ) THEN
+          CREATE TABLE entity_edges (
+            id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+            from_entity TEXT        NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+            to_entity   TEXT        NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+            relation    TEXT,
+            weight      REAL        DEFAULT 1.0,
+            created_at  TIMESTAMPTZ DEFAULT now()
+          );
+        END IF;
+      END
+      $entity_edges$`);
+      _q(`
+      DO $entity_edges_indexes$
+      BEGIN
+        IF EXISTS (
+          SELECT 1
+          FROM information_schema.columns
+          WHERE table_schema = 'public'
+            AND table_name = 'entity_edges'
+            AND column_name = 'from_entity'
+        ) THEN
+          EXECUTE 'CREATE INDEX IF NOT EXISTS idx_entity_edges_from ON entity_edges (from_entity)';
+        END IF;
+
+        IF EXISTS (
+          SELECT 1
+          FROM information_schema.columns
+          WHERE table_schema = 'public'
+            AND table_name = 'entity_edges'
+            AND column_name = 'to_entity'
+        ) THEN
+          EXECUTE 'CREATE INDEX IF NOT EXISTS idx_entity_edges_to ON entity_edges (to_entity)';
+        END IF;
+      END
+      $entity_edges_indexes$`);
 
       // claim_clusters: one cluster per (subject_id, predicate) — materialized
       _q(`

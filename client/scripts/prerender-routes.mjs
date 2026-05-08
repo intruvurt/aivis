@@ -2037,6 +2037,13 @@ function updateTag(html, regex, replacement) {
   return regex.test(html) ? html.replace(regex, replacement) : html;
 }
 
+function upsertTag(html, regex, replacement) {
+  if (regex.test(html)) {
+    return html.replace(regex, replacement);
+  }
+  return html.replace('</head>', `  ${replacement}\n</head>`);
+}
+
 function upsertRobotsMeta(html, content) {
   const robotsRegex = /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i;
   const robotsTag = `<meta name="robots" content="${content}" />`;
@@ -2069,6 +2076,25 @@ const NOINDEX_EXACT_PATHS = new Set([
 ]);
 
 const NOINDEX_VARIANT_PREFIXES = ['/blogs/'];
+
+// SPA routes that render client-side only — skip schema validation but still prerender shell
+const SPA_ONLY_PATTERNS = [
+  '/blog/*',
+  '/blogs/*',
+  '/compare/*',
+  '/platforms/*',
+  '/problems/*',
+  '/signals/*',
+  '/industries/*',
+  '/what-is-*',
+];
+
+function isSpaRoute(pathname) {
+  const normalizedPath = normalizeRoutePath(pathname);
+  return SPA_ONLY_PATTERNS.some((pattern) =>
+    wildcardPatternToRegExp(pattern).test(normalizedPath)
+  );
+}
 
 const ENABLE_STRICT_INDEX_ALLOWLIST = true;
 const INDEX_ALLOWLIST_PATTERNS = [
@@ -2160,6 +2186,19 @@ function shouldNoindexPath(pathname) {
   if (NOINDEX_EXACT_PATHS.has(normalizedPath)) return true;
   if (isVariantPath(normalizedPath)) return true;
   return false;
+}
+
+function isCitableRoute(pathname) {
+  // SPA routes render client-side only — skip schema validation
+  if (isSpaRoute(pathname)) return false;
+
+  const normalizedPath = normalizeRoutePath(pathname);
+  if (!isAllowlistedIndexPath(normalizedPath)) return false;
+  if (shouldNoindexPath(normalizedPath)) return false;
+  if (normalizedPath.startsWith('/app')) return false;
+  if (normalizedPath.startsWith('/auth')) return false;
+  if (normalizedPath.startsWith('/api')) return false;
+  return true;
 }
 
 function escapeHtml(value) {
@@ -2266,23 +2305,50 @@ function buildHomepageCoreSchemas(canonicalUrl) {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': 'https://aivis.biz/#organization',
-    name: 'Intruvurt Labs',
-    legalName: 'Intruvurt Labs',
+    name: 'AiVIS.biz',
+    legalName: 'Intruvurt Labs, LLC',
     url: 'https://aivis.biz',
     logo: {
       '@type': 'ImageObject',
       url: 'https://aivis.biz/aivis-logo.png',
-      width: 400,
-      height: 400,
+      contentUrl: 'https://aivis.biz/aivis-logo.png',
+      width: 512,
+      height: 512,
     },
     description:
-      'Intruvurt Labs builds AI visibility and citation readiness tools. AiVIS.biz is the flagship product, an evidence-backed audit platform that measures whether AI answer engines can extract, trust, and cite your website content.',
+      'AiVIS.biz is an evidence-backed AI answer audit and remediation system that measures how AI models interpret, trust, and cite web content. It uses CITE LEDGER and BRAG to tie each finding to verifiable evidence and corrective actions.',
     foundingDate: '2026',
+    founder: {
+      '@id': 'https://aivis.biz/#author',
+    },
+    address: {
+      '@type': 'PostalAddress',
+      addressRegion: 'GA',
+      postalCode: '30501',
+      addressCountry: {
+        '@type': 'Country',
+        name: 'US',
+      },
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: 'support@aivis.biz',
+      telephone: '+1-706-907-5299',
+    },
     sameAs: [
+      'https://aivis.biz',
+      'https://x.com/aivis_biz',
       'https://twitter.com/aivis_biz',
       'https://www.linkedin.com/in/web4aidev',
-      'https://github.com/dobleduche',
+      'https://github.com/dobleduche/brag',
+      'https://bsky.app/profile/intruvurt.bsky.social',
+      'https://www.reddit.com/user/intruvurt',
+      'https://www.producthunt.com/@intruvurt',
+      'https://relaxstart.com/startup/ai-visibility-intelligence-platform',
     ],
+    areaServed: 'Worldwide',
+    slogan: 'BRAG Evidence-Linked Scores — Get Cited Fixes',
   };
 
   const websiteSchema = {
@@ -2295,7 +2361,10 @@ function buildHomepageCoreSchemas(canonicalUrl) {
     publisher: { '@id': 'https://aivis.biz/#organization' },
     potentialAction: {
       '@type': 'SearchAction',
-      target: 'https://aivis.biz/search?q={search_term_string}',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: 'https://aivis.biz/analyze?url={search_term_string}',
+      },
       'query-input': 'required name=search_term_string',
     },
   };
@@ -2338,6 +2407,74 @@ function buildHomepageCoreSchemas(canonicalUrl) {
   return [organizationSchema, websiteSchema, softwareApplicationSchema, faqSchema]
     .map((schema) => jsonLdScript(schema))
     .join('\n');
+}
+
+function buildRouteIdentitySchemas() {
+  const organizationSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': 'https://aivis.biz/#organization',
+    name: 'AiVIS.biz',
+    legalName: 'Intruvurt Labs, LLC',
+    url: 'https://aivis.biz',
+    logo: {
+      '@type': 'ImageObject',
+      url: 'https://aivis.biz/aivis-logo.png',
+      contentUrl: 'https://aivis.biz/aivis-logo.png',
+      width: 512,
+      height: 512,
+    },
+    founder: {
+      '@id': 'https://aivis.biz/#author',
+    },
+    foundingDate: '2026',
+    address: {
+      '@type': 'PostalAddress',
+      addressRegion: 'GA',
+      postalCode: '30501',
+      addressCountry: {
+        '@type': 'Country',
+        name: 'US',
+      },
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: 'support@aivis.biz',
+      telephone: '+1-706-907-5299',
+    },
+    sameAs: [
+      'https://aivis.biz',
+      'https://x.com/aivis_biz',
+      'https://twitter.com/aivis_biz',
+      'https://github.com/dobleduche/brag',
+      'https://bsky.app/profile/intruvurt.bsky.social',
+      'https://www.reddit.com/user/intruvurt',
+      'https://www.linkedin.com/in/web4aidev',
+      'https://www.producthunt.com/@intruvurt',
+      'https://relaxstart.com/startup/ai-visibility-intelligence-platform',
+    ],
+    areaServed: 'Worldwide',
+  };
+
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': 'https://aivis.biz/#website',
+    url: 'https://aivis.biz',
+    name: 'AiVIS.biz - CITE LEDGER | Evidence-Linked Scores',
+    publisher: { '@id': 'https://aivis.biz/#organization' },
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: 'https://aivis.biz/analyze?url={search_term_string}',
+      },
+      'query-input': 'required name=search_term_string',
+    },
+  };
+
+  return [organizationSchema, websiteSchema].map((schema) => jsonLdScript(schema)).join('\n');
 }
 
 function removeJsonLdByType(html, schemaType) {
@@ -3651,7 +3788,19 @@ function renderRouteBody(route, canonicalUrl) {
 
 function prerenderHtml(route) {
   if (route.path === '/pricing' && fs.existsSync(pricingTemplatePath)) {
-    return fs.readFileSync(pricingTemplatePath, 'utf8');
+    const canonicalUrl = `https://aivis.biz${route.path}`;
+    const templateHtml = fs.readFileSync(pricingTemplatePath, 'utf8');
+    const enrichment = routeSpecificEnrichment[route.path];
+    const extraHead = [enrichment?.buildExtraHead?.(canonicalUrl, route), route.extraHead]
+      .filter(Boolean)
+      .join('\n');
+    const identitySchemas = isCitableRoute(route.path) ? buildRouteIdentitySchemas() : '';
+    const citeLedgerJson = citeLedgerScript(buildCiteLedgerBlock(canonicalUrl, route.title));
+    const headInsert = [identitySchemas, extraHead, citeLedgerJson].filter(Boolean).join('\n');
+    const withInjectedHead = headInsert
+      ? templateHtml.replace('</head>', `${headInsert}\n</head>`)
+      : templateHtml;
+    return `<!-- prerendered-route:${route.path} -->\n${withInjectedHead}`;
   }
 
   if (route.path === '/methodology' && fs.existsSync(methodologyTemplatePath)) {
@@ -3661,8 +3810,9 @@ function prerenderHtml(route) {
     const extraHead = [enrichment?.buildExtraHead?.(canonicalUrl, route), route.extraHead]
       .filter(Boolean)
       .join('\n');
+    const identitySchemas = isCitableRoute(route.path) ? buildRouteIdentitySchemas() : '';
     const citeLedgerJson = citeLedgerScript(buildCiteLedgerBlock(canonicalUrl, route.title));
-    const headInsert = [extraHead, citeLedgerJson].filter(Boolean).join('\n');
+    const headInsert = [identitySchemas, extraHead, citeLedgerJson].filter(Boolean).join('\n');
     const withInjectedHead = headInsert
       ? templateHtml.replace('</head>', `${headInsert}\n</head>`)
       : templateHtml;
@@ -3695,6 +3845,15 @@ function prerenderHtml(route) {
     );
   }
 
+  if (isCitableRoute(route.path)) {
+    html = removeJsonLdByType(html, 'Organization');
+    html = removeJsonLdByType(html, 'WebSite');
+  }
+
+  if (route.path === '/') {
+    html = removeJsonLdByType(html, 'SoftwareApplication');
+  }
+
   // LAYER 1: SEO & METADATA Layer (Canonical, Titles, Descriptions)
   // CRITICAL: Each page must self-canonicalize with its full unique URL
   // No homepage collapse. No query string normalization. Each route is discrete.
@@ -3705,7 +3864,7 @@ function prerenderHtml(route) {
     /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
     `<meta name="description" content="${normalizedDescription}" />`
   );
-  html = updateTag(
+  html = upsertTag(
     html,
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
     `<link rel="canonical" href="${canonicalUrl}" />`
@@ -3749,12 +3908,6 @@ function prerenderHtml(route) {
     /<script type="application\/ld\+json">(?:(?!<\/script>)[\s\S])*?"@type":\s*"WebPage"(?:(?!<\/script>)[\s\S])*?<\/script>/,
     `<script type="application/ld+json">\n      {\n        "@context": "https://schema.org",\n        "@type": "WebPage",\n        "@id": "${canonicalUrl}#webpage",\n        "name": "${escapeJson(route.title)}",\n        "url": "${canonicalUrl}",\n        "description": "${escapeJson(normalizedDescription)}",\n        "isPartOf": { "@id": "https://aivis.biz/#website" },\n        "about": { "@id": "https://aivis.biz/#software-application" },\n        "publisher": { "@id": "https://aivis.biz/#organization" },\n        "inLanguage": "en-US",\n        "dateModified": "${BUILD_DATE}",\n        "primaryImageOfPage": {\n          "@type": "ImageObject",\n          "url": "https://aivis.biz/og-image2.png"\n        }\n      }\n    </script>`
   );
-
-  if (route.path === '/') {
-    html = removeJsonLdByType(html, 'SoftwareApplication');
-    html = removeJsonLdByType(html, 'Organization');
-    html = removeJsonLdByType(html, 'WebSite');
-  }
 
   // Always strip the base FAQPage — it's homepage-specific content baked into
   // baseHtml. Every route that needs its own FAQPage injects it via buildExtraHead.
@@ -3834,6 +3987,7 @@ function prerenderHtml(route) {
     .filter(Boolean)
     .join('\n');
   const homepageCoreSchemas = route.path === '/' ? buildHomepageCoreSchemas(canonicalUrl) : '';
+  const identitySchemas = isCitableRoute(route.path) ? buildRouteIdentitySchemas() : '';
 
   // LAYER 2: CITE LEDGER Layer (Evidence & Traceability)
   // Inject machine-readable evidence structure so crawlers know this page
@@ -3843,7 +3997,7 @@ function prerenderHtml(route) {
   // the structural presence tells machines: "This page has verifiable signals"
   const citeLedgerJson = citeLedgerScript(buildCiteLedgerBlock(canonicalUrl, route.title));
 
-  const headInsert = [homepageCoreSchemas, extraHead, citeLedgerJson].filter(Boolean).join('\n');
+  const headInsert = [identitySchemas, homepageCoreSchemas, extraHead, citeLedgerJson].filter(Boolean).join('\n');
 
   if (headInsert) {
     html = html.replace('</head>', `${headInsert}\n  </head>`);
@@ -3897,6 +4051,8 @@ function validateCanonicals(htmlByRoute) {
   const errors = [];
 
   for (const [route, html] of htmlByRoute.entries()) {
+    if (!isCitableRoute(route)) continue;
+
     // Extract canonical from html
     const canonMatch = html.match(/<link rel="canonical" href="([^"]+)"\s*\/>/);
     if (!canonMatch) {
@@ -3935,16 +4091,77 @@ function validateCanonicals(htmlByRoute) {
 function validateCiteLedgerPresence(html, routePath) {
   const errors = [];
 
+  if (!isCitableRoute(routePath)) {
+    return { valid: true, errors };
+  }
+
   // Check for cite-ledger script tag with id="cite-ledger"
   // Correct format: <script type="application/json" id="cite-ledger">
   if (!html.includes('id="cite-ledger"')) {
-    // Allow some pages to skip cite-ledger (public static pages)
-    const skipCiteLedger = ['/badge', '/server-headers', '/verify-license'];
-    if (!skipCiteLedger.some((p) => routePath.startsWith(p))) {
-      errors.push(
-        `  ${routePath} missing Cite Ledger script block. Expected: <script type="application/json" id="cite-ledger">`
-      );
+    errors.push(
+      `  ${routePath} missing Cite Ledger script block. Expected: <script type="application/json" id="cite-ledger">`
+    );
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+  };
+}
+
+function validateCitableRouteSchema(html, routePath) {
+  const errors = [];
+
+  if (!isCitableRoute(routePath)) {
+    return { valid: true, errors };
+  }
+
+  const jsonLdBlocks = html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || [];
+  const types = new Set();
+
+  for (const block of jsonLdBlocks) {
+    try {
+      const jsonText = block
+        .replace(/<script type="application\/ld\+json">\s*/, '')
+        .replace(/\s*<\/script>/, '');
+      const parsed = JSON.parse(jsonText);
+
+      const collectTypes = (node) => {
+        if (!node) return;
+        if (Array.isArray(node)) {
+          node.forEach(collectTypes);
+          return;
+        }
+        if (typeof node !== 'object') return;
+
+        const typeValue = node['@type'];
+        if (Array.isArray(typeValue)) {
+          typeValue.forEach((value) => types.add(String(value).toLowerCase()));
+        } else if (typeValue) {
+          types.add(String(typeValue).toLowerCase());
+        }
+
+        if (Array.isArray(node['@graph'])) {
+          node['@graph'].forEach(collectTypes);
+        }
+      };
+
+      collectTypes(parsed);
+    } catch {
+      // JSON-LD syntax is checked separately.
     }
+  }
+
+  if (!types.has('organization')) {
+    errors.push(`  ${routePath} missing Organization JSON-LD`);
+  }
+  if (!types.has('website')) {
+    errors.push(`  ${routePath} missing WebSite JSON-LD`);
+  }
+
+  const h1Count = (html.match(/<h1\b/gi) || []).length;
+  if (h1Count !== 1) {
+    errors.push(`  ${routePath} expected exactly 1 H1; found ${h1Count}`);
   }
 
   return {
@@ -4045,6 +4262,7 @@ let validationErrors = [];
 for (const route of routes) {
   if (PRERENDER_SKIP.has(route.path)) continue;
   const html = prerenderHtml(route);
+  const citableRoute = isCitableRoute(route.path);
 
   // VALIDATION GATE 1: Check JSON-LD is valid
   const jsonLdValidation = validateJsonLd(html, route.path);
@@ -4059,11 +4277,16 @@ for (const route of routes) {
     validationErrors.push(...citeLedgerValidation.errors);
   }
 
+  const citableSchemaValidation = validateCitableRouteSchema(html, route.path);
+  if (!citableSchemaValidation.valid) {
+    validationErrors.push(...citableSchemaValidation.errors);
+  }
+
   // Store for canonical validation
   htmlByRoute.set(route.path, html);
 
   // Write file only if validations pass for this route
-  if (jsonLdValidation.valid && citeLedgerValidation.valid) {
+  if (jsonLdValidation.valid && citeLedgerValidation.valid && citableSchemaValidation.valid) {
     const targetDir =
       route.path === '/' ? distDir : path.join(distDir, route.path.replace(/^\//, ''));
     fs.mkdirSync(targetDir, { recursive: true });
@@ -4075,7 +4298,7 @@ for (const route of routes) {
   }
 }
 
-// VALIDATION GATE 3: Check all canonicals are unique
+// VALIDATION GATE 4: Check all canonicals are unique
 const canonicalValidation = validateCanonicals(htmlByRoute);
 if (!canonicalValidation.valid) {
   validationErrors.push('❌ CANONICAL URL COLLISION DETECTED (collapse prevention failed):');

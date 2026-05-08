@@ -3,7 +3,7 @@ name: answer-block-generator-aivis
 description: >
   Generates citation-optimized answer blocks, FAQ sections, and direct-answer
   content units specifically structured to score well on the AiVIS AI Readability
-  dimension (20% of composite score). Each output is a self-contained, verifiable,
+  dimension (12% of composite score). Each output is a self-contained, verifiable,
   extractable content unit that AI answer engines can quote without surrounding
   context. Produces entity definition paragraphs, speakable-ready blocks, FAQ Q&A
   pairs, and methodology step content. Use this skill whenever the user needs to
@@ -43,12 +43,13 @@ Speakable schema should point here.
 ```
 
 Example (AiVIS):
+
 ```
 AiVIS is an AI visibility audit platform that scores how web content is
 interpreted, trusted, and cited by AI answer engines including ChatGPT,
 Perplexity, Gemini, and Google AI Overviews. Unlike traditional SEO tools,
 AiVIS uses the CITE LEDGER framework to measure citation readiness across
-six weighted dimensions rather than keyword rankings. Each audit returns a
+seven weighted dimensions rather than keyword rankings. Each audit returns a
 0–100 composite score with BRAG evidence-linked findings tied to observable
 page structure.
 ```
@@ -56,12 +57,14 @@ page structure.
 ### Type 2: FAQ Q&A block (highest citability format)
 
 Rules:
+
 - Question must be the exact phrase a user would search
 - Answer must be complete in 1–3 sentences
 - No "it depends" or "it varies" without an immediate specific follow-up
 - No reference to other parts of the page
 
 Template:
+
 ```
 ### [Question — natural language, includes primary term]
 [Brand/product/concept] [direct answer — verb + object + context].
@@ -73,6 +76,7 @@ Template:
 Named steps are extracted and cited more frequently than unnamed steps.
 
 Template:
+
 ```
 **[Step N]: [Named stage] —** [What the system does at this stage, specifically].
 Input: [what goes in]. Output: [what comes out].
@@ -84,6 +88,7 @@ Tables and tier systems are among the most-cited formats in AI answers.
 Always anchor thresholds to named, observable criteria.
 
 Template:
+
 ```
 | Grade | Score range | Meaning |
 |---|---|---|
@@ -97,6 +102,7 @@ Template:
 not narrative paragraphs.
 
 Template:
+
 ```
 **[Option A]:** [Specific attribute — number or named feature].
 **[Option B]:** [Same attribute for comparison — number or named feature].
@@ -115,22 +121,24 @@ Run every block through these before outputting:
 
 ## AI Readability scoring signals targeted
 
-| Signal | How this skill addresses it |
-|---|---|
-| Direct answer block density | Every output is structured as Q→A within 2 sentences |
-| Factual claim specificity | Templates require numbers or named elements |
-| Passive filler ratio | No vague modifiers; every adjective tied to a fact |
-| Extractable claim units | Each block reads correctly in isolation |
-| First paragraph entity clarity | Entity definition block template anchors brand name |
+| Signal                         | How this skill addresses it                          |
+| ------------------------------ | ---------------------------------------------------- |
+| Direct answer block density    | Every output is structured as Q→A within 2 sentences |
+| Factual claim specificity      | Templates require numbers or named elements          |
+| Passive filler ratio           | No vague modifiers; every adjective tied to a fact   |
+| Extractable claim units        | Each block reads correctly in isolation              |
+| First paragraph entity clarity | Entity definition block template anchors brand name  |
 
 ## Speakable integration
 
 After generating blocks, identify which ones should be marked speakable:
+
 - Entity definition block: always speakable
 - Top 3 FAQ blocks: speakable candidates
 - Methodology step 1 (what the system does): speakable
 
 Output the cssSelector targets alongside content:
+
 ```
 Content: [block text]
 Speakable target: #[suggested-id] or .[suggested-class]
@@ -140,6 +148,7 @@ Schema: { "@type": "SpeakableSpecification", "cssSelector": ["#[id]"] }
 ## Output format
 
 For each request:
+
 1. Generate the content block(s) — ready to publish
 2. Label the block type (Entity / FAQ / Methodology / Scoring / Comparison)
 3. Note which AiVIS AI Readability signals each block satisfies

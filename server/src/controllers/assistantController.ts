@@ -1,5 +1,6 @@
 // server/src/controllers/assistantController.ts
 import type { Request, Response } from 'express';
+import { randomBytes } from 'crypto';
 import {
   callAIProvider,
   FREE_PROVIDERS,
@@ -1149,7 +1150,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
         // Create ticket inline and return confirmation
         try {
           const pool = getPool();
-          const ticketNumber = `TK-${Date.now().toString(36).slice(-4).toUpperCase()}${Array.from({ length: 6 }, () => Math.floor(Math.random() * 16).toString(16)).join('').toUpperCase()}`;
+          const ticketNumber = `TK-${new Date().getTime().toString(36).slice(-4).toUpperCase()}${randomBytes(3).toString('hex').toUpperCase()}`;
           const { rows } = await pool.query<{ id: string; ticket_number: string }>(
             `INSERT INTO support_tickets (user_id, ticket_number, subject, category, priority, status)
              VALUES ($1, $2, $3, 'general', 'normal', 'open') RETURNING id, ticket_number`,
@@ -1228,7 +1229,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
 
     console.log(`[Assistant] User ${user.id} (${tier}) - "${message.slice(0, 80)}…"`);
 
-    const apiKey = process.env.OPEN_ROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '';
+    const apiKey = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
     const hasOpenRouter = !!apiKey;
     const hasOllama = !!process.env.OLLAMA_BASE_URL;
 
@@ -1267,9 +1268,9 @@ export async function handleAssistantMessage(req: Request, res: Response) {
     let lastProviderFailure: string | null = null;
     const providerChain = getAssistantProviderChain(tier);
     const ASSISTANT_TOTAL_BUDGET_MS = 20_000;
-    const assistantDeadline = Date.now() + ASSISTANT_TOTAL_BUDGET_MS;
+    const assistantDeadline = new Date().getTime() + ASSISTANT_TOTAL_BUDGET_MS;
     for (let i = 0; i < providerChain.length; i++) {
-      const remainingMs = assistantDeadline - Date.now();
+      const remainingMs = assistantDeadline - new Date().getTime();
       if (remainingMs <= 1200) {
         console.warn('[Assistant] Budget exhausted before provider chain completed; returning fallback');
         break;

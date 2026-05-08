@@ -70,7 +70,7 @@ export function useCiteLedgerStream(auditId: string | null) {
             }
             addCite(cite);
             recordTimelineEvent({
-              timestamp: Date.now(),
+              timestamp: new Date().getTime(),
               event: 'cite:add',
               citeHash: cite.id,
             });
@@ -98,7 +98,7 @@ export function useCiteLedgerStream(auditId: string | null) {
             });
 
             recordTimelineEvent({
-              timestamp: Date.now(),
+              timestamp: new Date().getTime(),
               event: 'score:update',
               layer: 'crawl',
             });
@@ -123,7 +123,7 @@ export function useCiteLedgerStream(auditId: string | null) {
             });
 
             recordTimelineEvent({
-              timestamp: Date.now(),
+              timestamp: new Date().getTime(),
               event: 'issue:add',
             });
             break;
@@ -147,7 +147,7 @@ export function useCiteLedgerStream(auditId: string | null) {
             });
 
             recordTimelineEvent({
-              timestamp: Date.now(),
+              timestamp: new Date().getTime(),
               event: 'fix:add',
             });
             break;

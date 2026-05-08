@@ -153,7 +153,7 @@ export default async function handler(req: Request, res: Response) {
           [audit.id],
         );
 
-        const startTime = Date.now();
+        const startTime = new Date().getTime();
 
         const apiBase = apiBaseUrlFromEnv(req);
         const analyzeResponse = await fetch(`${apiBase}/api/analyze`, {
@@ -165,7 +165,7 @@ export default async function handler(req: Request, res: Response) {
         const analysisResult = (await analyzeResponse
           .json()
           .catch(() => null)) as any;
-        const processingTime = Date.now() - startTime;
+        const processingTime = new Date().getTime() - startTime;
 
         if (analysisResult?.overallScore !== undefined) {
           const resultData = {

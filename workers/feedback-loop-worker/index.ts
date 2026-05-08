@@ -179,7 +179,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     job_id: event.job_id,
     type: "FEEDBACK_TRIGGERED",
     payload,
-    ts: Date.now(),
+    ts: new Date().getTime(),
   }));
 
   console.log(

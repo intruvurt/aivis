@@ -177,7 +177,7 @@ function classifyTrustTier(score: number): 'high' | 'medium' | 'low' {
  * Main Trust Layer Engine
  */
 export async function runTrustLayerEngine(input: TrustEngineInput): Promise<TrustLayerOutput> {
-  const startTime = Date.now();
+  const startTime = new Date().getTime();
 
   try {
     // Extract signals
@@ -214,7 +214,7 @@ export async function runTrustLayerEngine(input: TrustEngineInput): Promise<Trus
 
     return {
       status: 'success',
-      timeMs: Date.now() - startTime,
+      timeMs: new Date().getTime() - startTime,
       data: {
         trust_score: trustScore,
         signal_status: {
@@ -238,7 +238,7 @@ export async function runTrustLayerEngine(input: TrustEngineInput): Promise<Trus
   } catch (error) {
     return {
       status: 'failed',
-      timeMs: Date.now() - startTime,
+      timeMs: new Date().getTime() - startTime,
       errors: [String(error)],
       data: {
         trust_score: 0,

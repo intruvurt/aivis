@@ -194,7 +194,7 @@ export class StreamConsumerGroup {
 
         try {
             const errorMessage = error instanceof Error ? error.message : String(error);
-            const timestamp = Date.now();
+            const timestamp = new Date().getTime();
 
             // Add to DLQ with error metadata
             await this.redis.xadd(

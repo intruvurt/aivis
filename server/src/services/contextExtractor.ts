@@ -167,7 +167,7 @@ export async function extractContext(
     intent: ShapedIntent,
     maxPages = MAX_PAGES_TO_FETCH,
 ): Promise<ContextExtractionResult> {
-    const t0 = Date.now();
+    const t0 = new Date().getTime();
     const targets = results.slice(0, maxPages);
 
     const settled = await Promise.allSettled(targets.map((row) => extractOne(row, intent)));
@@ -180,6 +180,6 @@ export async function extractContext(
     return {
         pages,
         total_claims: pages.reduce((sum, p) => sum + p.claims.length, 0),
-        execution_ms: Date.now() - t0,
+        execution_ms: new Date().getTime() - t0,
     };
 }

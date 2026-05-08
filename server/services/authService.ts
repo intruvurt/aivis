@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from 'pg';
 import bcrypt from 'bcryptjs';
 import validator from 'validator';
+import { randomInt } from 'crypto';
 import { pool } from './postgresql.ts';
 import type { CanonicalTier } from '../src/types.ts';
 
@@ -250,7 +251,7 @@ export class AuthService {
       if (user.locked_until) {
         const lockoutEnd = new Date(user.locked_until);
         if (lockoutEnd > new Date()) {
-          const minutesRemaining = Math.ceil((lockoutEnd.getTime() - Date.now()) / 60000);
+          const minutesRemaining = Math.ceil((lockoutEnd.getTime() - new Date().getTime()) / 60000);
           throw new Error(`Account locked. Try again in ${minutesRemaining} minutes.`);
         }
       }
@@ -344,7 +345,7 @@ export class AuthService {
    */
   private static async constantTimeDelay(): Promise<void> {
     // Add small random delay (50-150ms) to prevent timing analysis
-    const delay = 50 + Math.random() * 100;
+    const delay = randomInt(50, 151);
     await new Promise(resolve => setTimeout(resolve, delay));
   }
 

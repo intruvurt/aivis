@@ -3,3 +3,10 @@ npm warn EBADENGINE   package: 'aivis-cite-ledger@1.0.0',
 npm warn EBADENGINE   required: { node: '>=20 <24' },
 npm warn EBADENGINE   current: { node: 'v24.11.0', npm: '11.7.0' }
 npm warn EBADENGINE }
+
+added 730 packages, and audited 731 packages in 11m
+
+209 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities

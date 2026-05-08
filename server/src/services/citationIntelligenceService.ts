@@ -143,7 +143,7 @@ export async function aggregateCompetitorShare(
     .sort((a, b) => b.mention_count - a.mention_count);
 
   // Persist snapshot for historical comparison
-  const windowStart = new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000);
+  const windowStart = new Date(new Date().getTime() - windowDays * 24 * 60 * 60 * 1000);
   const windowEnd = new Date();
 
   await pool.query(

@@ -144,7 +144,7 @@ export function scanReducer(state: AppState, action: Action): AppState {
           ...state.timeline,
           {
             stage: action.stage,
-            timestamp: action.timestamp ?? Date.now(),
+            timestamp: action.timestamp ?? new Date().getTime(),
             progress: action.progress,
             data: action.data,
             sourceType: action.sourceType,

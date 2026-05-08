@@ -77,7 +77,7 @@ function canonicalUrl(raw: string): string | null {
 
 function recencyScore(published_ms?: number): number {
     if (!published_ms) return 0.5;
-    const ageDays = (Date.now() - published_ms) / 86_400_000;
+    const ageDays = (new Date().getTime() - published_ms) / 86_400_000;
     if (ageDays < 7) return 1.0;
     if (ageDays < 30) return 0.85;
     if (ageDays < 90) return 0.70;
@@ -167,7 +167,7 @@ function emptyResult(query: string, t0: number): SearchRouterResult {
         provider_stats: { geekflare_search: 0, geekflare_lighthouse: 0 },
         consensus_top: [],
         discarded: [],
-        execution_ms: Date.now() - t0,
+        execution_ms: new Date().getTime() - t0,
     };
 }
 
@@ -176,7 +176,7 @@ export async function routeSearch(
     _intent?: Partial<ShapedIntent>,
     opts: SearchRouterOptions = {},
 ): Promise<SearchRouterResult> {
-    const t0 = Date.now();
+    const t0 = new Date().getTime();
     const safeQ = query.trim().replace(/[<>'"`;]/g, '').slice(0, 500);
     if (!safeQ) return emptyResult(query, t0);
     if (!isGeekflareAvailable()) return emptyResult(safeQ, t0);
@@ -221,7 +221,7 @@ export async function routeSearch(
         },
         consensus_top: consensusTop,
         discarded,
-        execution_ms: Date.now() - t0,
+        execution_ms: new Date().getTime() - t0,
     };
 }
 
@@ -229,7 +229,7 @@ export async function routeSearchFanout(
     intent: ShapedIntent,
     opts: SearchRouterOptions = {},
 ): Promise<SearchRouterResult> {
-    const t0 = Date.now();
+    const t0 = new Date().getTime();
     const queries = intent.expanded_queries.slice(0, intent.depth);
 
     const batch = await Promise.all(queries.map((q) => routeSearch(q, intent, { ...opts, topN: 15 })));
@@ -264,6 +264,6 @@ export async function routeSearchFanout(
         },
         consensus_top: pool.filter((r) => r.pre_decision !== 'reject').slice(0, opts.topN ?? 20),
         discarded,
-        execution_ms: Date.now() - t0,
+        execution_ms: new Date().getTime() - t0,
     };
 }

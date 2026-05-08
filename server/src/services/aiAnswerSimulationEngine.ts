@@ -373,7 +373,7 @@ async function persistSimulationRun(
         const runAt = new Date(result.run_at);
         const minuteBucket = Number.isFinite(runAt.getTime())
             ? Math.floor(runAt.getTime() / 60_000)
-            : Math.floor(Date.now() / 60_000);
+            : Math.floor(new Date().getTime() / 60_000);
 
         await pool.query(
             `INSERT INTO simulation_runs
@@ -436,7 +436,7 @@ export async function runSimulation(args: RunSimulationArgs): Promise<Simulation
         tier,
     } = args;
 
-    const apiKey = (process.env.OPEN_ROUTER_API_KEY ?? process.env.OPENROUTER_API_KEY ?? '').trim();
+    const apiKey = (process.env.OPEN_ROUTER_API_KEY ?? process.env.OPEN_ROUTER_API_KEY ?? '').trim();
     if (!apiKey) {
         throw new Error('Simulation unavailable: OPEN_ROUTER_API_KEY is not configured');
     }

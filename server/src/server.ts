@@ -682,7 +682,7 @@ if (!PUBLIC_REPORT_SIGNING_SECRET && process.env.NODE_ENV === "production") {
       "PUBLIC_REPORT_SIGNING_SECRET or JWT_SECRET must be set in production",
     );
   }
-  PUBLIC_REPORT_SIGNING_SECRET = `runtime-unsafe-${Date.now()}`;
+  PUBLIC_REPORT_SIGNING_SECRET = `runtime-unsafe-${new Date().getTime()}`;
   console.warn(
     "[Startup] Missing PUBLIC_REPORT_SIGNING_SECRET/JWT_SECRET; using ephemeral in-memory fallback (degraded mode)",
   );
@@ -734,7 +734,7 @@ function fireMeasurementEvent(
   if (!userId) return;
 
   const providedClientId = getGaClientIdFromRequest(req);
-  const clientId = providedClientId || `${userId}.${Date.now()}`;
+  const clientId = providedClientId || `${userId}.${new Date().getTime()}`;
 
   sendMeasurementEvent({
     eventName,
@@ -750,7 +750,7 @@ function fireMeasurementEvent(
 }
 
 function acquireAnalyzeLock(lockKey: string): boolean {
-  const now = Date.now();
+  const now = new Date().getTime();
   const existing = inflightAnalyzeLocks.get(lockKey);
   if (existing && now - existing < ANALYZE_LOCK_TTL_MS) {
     return false;
@@ -767,7 +767,7 @@ function releaseAnalyzeLock(lockKey: string) {
 
 // Periodic cleanup of expired inflight locks (prevents memory leak from abandoned requests)
 setInterval(() => {
-  const now = Date.now();
+  const now = new Date().getTime();
   for (const [key, ts] of inflightAnalyzeLocks) {
     if (now - ts >= ANALYZE_LOCK_TTL_MS) {
       inflightAnalyzeLocks.delete(key);
@@ -2312,7 +2312,7 @@ if (IS_PRODUCTION) {
   ];
   app.use((req, res, next) => {
     if (!AUDITED_PATHS.some((p) => req.path.startsWith(p))) return next();
-    const start = Date.now();
+    const start = new Date().getTime();
     const clientIp = getRateLimitClientIp(req);
     const ua = req.headers["user-agent"] || "";
     // Determine auth type from token prefix (never log the token itself)
@@ -2322,7 +2322,7 @@ if (IS_PRODUCTION) {
     else if (authHeader.startsWith("Bearer avist_")) authType = "oauth";
     else if (authHeader.startsWith("Bearer ")) authType = "jwt";
     res.on("finish", () => {
-      const duration = Date.now() - start;
+      const duration = new Date().getTime() - start;
       const userId = (req as any).user?.id || (req as any).mcpUserId || "-";
       console.log(
         `[audit] ${req.method} ${req.path} ip=${clientIp} auth=${authType} uid=${userId} status=${res.statusCode} ${duration}ms ua="${ua.slice(0, 120)}"`,
@@ -4710,7 +4710,7 @@ app.get(
       // Check cache first
       if (
         healthCache &&
-        Date.now() - healthCache.timestamp < HEALTH_CACHE_TTL_MS
+        new Date().getTime() - healthCache.timestamp < HEALTH_CACHE_TTL_MS
       ) {
         clearTimeout(overallTimeout);
         res.set("X-Health-Cache", "HIT");
@@ -4720,7 +4720,7 @@ app.get(
       // Cache miss - compute and store
       const data = await computeHealthStatus();
       clearTimeout(overallTimeout);
-      healthCache = { timestamp: Date.now(), data };
+      healthCache = { timestamp: new Date().getTime(), data };
       res.set("X-Health-Cache", "MISS");
       return res.status(200).json(data);
     } catch (err) {
@@ -4977,7 +4977,7 @@ app.post(
           .json({ success: false, error: "No valid keywords provided" });
       }
 
-      const now = Date.now();
+      const now = new Date().getTime();
       const cached: any[] = [];
       const toFetch: string[] = [];
 
@@ -5153,7 +5153,7 @@ const handleServerHeadersCheck = async (req: Request, res: Response) => {
     const fetchHeaders = async (method: "HEAD" | "GET") => {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 10_000);
-      const started = Date.now();
+      const started = new Date().getTime();
       try {
         const response = await fetch(targetUrl, {
           method,
@@ -5175,7 +5175,7 @@ const handleServerHeadersCheck = async (req: Request, res: Response) => {
           response,
           responseHeaders,
           body,
-          responseTimeMs: Date.now() - started,
+          responseTimeMs: new Date().getTime() - started,
         };
       } finally {
         clearTimeout(timeout);
@@ -6196,7 +6196,7 @@ app.post(
   usageGate,
   incrementUsage,
   async (req: Request, res: Response) => {
-    const startedAtMs = Date.now();
+    const startedAtMs = new Date().getTime();
 
     try {
       const user = req.user as any;
@@ -6421,7 +6421,7 @@ app.post(
       while (
         queue.length > 0 &&
         pages.length < maxPages &&
-        Date.now() < deadlineMs
+        new Date().getTime() < deadlineMs
       ) {
         const available = Math.min(
           tierBudget.parallelism,
@@ -6498,7 +6498,7 @@ app.post(
         }
       }
 
-      const elapsedMs = Date.now() - startedAtMs;
+      const elapsedMs = new Date().getTime() - startedAtMs;
 
       return res.json({
         success: true,
@@ -6517,7 +6517,7 @@ app.post(
             processing_budget_ms: tierBudget.budgetMs,
             parallelism: tierBudget.parallelism,
             elapsed_ms: elapsedMs,
-            timed_out: Date.now() >= deadlineMs,
+            timed_out: new Date().getTime() >= deadlineMs,
           },
           pages,
           aggregate: {
@@ -10394,7 +10394,7 @@ function emitProgress(requestId: string, step: string, percent: number) {
   if (!entry) return;
   entry.step = step;
   entry.percent = percent;
-  const data = JSON.stringify({ step, percent, timestamp: Date.now() });
+  const data = JSON.stringify({ step, percent, timestamp: new Date().getTime() });
   for (const res of entry.listeners) {
     try {
       res.write(`data: ${data}\n\n`);
@@ -10408,7 +10408,7 @@ function emitProgress(requestId: string, step: string, percent: number) {
     stage: mapProgressStepToTimelineStage(step),
     progress: Math.max(0, Math.min(1, Number(percent) / 100)),
     payload: { step, percent },
-    timestamp: Date.now(),
+    timestamp: new Date().getTime(),
   });
 }
 
@@ -12299,7 +12299,7 @@ app.post(
             audit.visibility_score ?? resultRecord.visibility_score ?? resultRecord.overallScore ?? 0,
           );
           const canonicalUrl = `${req.protocol}://${req.get("host")}/audits/${encodeURIComponent(slug)}/visibility-audit/${encodeURIComponent(period)}`;
-          const createdAt = new Date(audit.created_at || Date.now()).toISOString();
+          const createdAt = new Date(audit.created_at || new Date().getTime()).toISOString();
 
           const structuredData = buildPublicAuditStructuredData({
             canonicalUrl,
@@ -12565,7 +12565,7 @@ app.post(
   "/api/analyze/preview",
   ipRateLimit({ maxRequests: 20, windowMs: 3_600_000 }),
   async (req: Request, res: Response) => {
-    const startTime = Date.now();
+    const startTime = new Date().getTime();
     try {
       const rawUrl =
         typeof req.body?.url === "string" ? req.body.url.trim() : "";
@@ -12604,7 +12604,7 @@ app.post(
       return res.json({
         success: true,
         preview,
-        processing_time_ms: Date.now() - startTime,
+        processing_time_ms: new Date().getTime() - startTime,
       });
     } catch (err: any) {
       console.error("[Preview] Unexpected error:", err);
@@ -12747,7 +12747,7 @@ app.get(
 
     const queryScanId =
       typeof req.query.scanId === "string" ? req.query.scanId.trim() : "";
-    const scanId = queryScanId || `scan_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    const scanId = queryScanId || `scan_${new Date().getTime()}_${randomUUID().replace(/-/g, '').slice(0, 7)}`;
 
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
@@ -12791,7 +12791,7 @@ let determinismGateCache: {
 const getDeterminismGateReport = async (): Promise<
   Awaited<ReturnType<typeof runProductionHardChecks>>
 > => {
-  const now = Date.now();
+  const now = new Date().getTime();
   const cached = determinismGateCache;
   const ttlMs = Math.max(
     5_000,
@@ -12882,14 +12882,14 @@ app.post(
   enforceDeterminismGate,
   usageGate,
   async (req: Request, res: Response) => {
-    const startTime = Date.now();
+    const startTime = new Date().getTime();
     let analyzeLockKey = "";
     let meteringDegraded = false;
 
     const requestId =
       ((req.body as any)?.requestId as string) ||
       (req.headers["x-request-id"] as string) ||
-      `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      `req_${new Date().getTime()}_${randomUUID().replace(/-/g, '').slice(0, 8)}`;
 
     req.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS);
     res.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS, () => {
@@ -12984,7 +12984,7 @@ app.post(
       appendTimelineEvent(requestId, {
         type: "SCAN_STARTED",
         url: targetUrl,
-        ts: Date.now(),
+        ts: new Date().getTime(),
       });
 
       if (ANALYZE_REENTRANCY_GUARD_ENABLED) {
@@ -13115,13 +13115,13 @@ app.post(
       clearProviderBackoff();
 
       const cacheKey = `${targetUrl}::tier:${normalizedRequestTier}`;
-      const cacheStart = Date.now();
+      const cacheStart = new Date().getTime();
       const cached =
         forceRefresh || hasFindabilityGoals || scanMockData || requireLiveAi
           ? null
           : await AnalysisCacheService.get(cacheKey);
       console.log(
-        `[${requestId}] Cache check took ${Date.now() - cacheStart}ms`,
+        `[${requestId}] Cache check took ${new Date().getTime() - cacheStart}ms`,
       );
 
       if (cached) {
@@ -13203,7 +13203,7 @@ app.post(
           const cachedPayload = {
             ...cachedWithIntegrity,
             cached: true,
-            processing_time_ms: Date.now() - startTime,
+            processing_time_ms: new Date().getTime() - startTime,
             request_id: requestId,
             ...(meteringDegraded ? { metering_degraded: true } : {}),
             ...(cachedAuditId ? { audit_id: cachedAuditId } : {}),
@@ -13377,7 +13377,7 @@ app.post(
           status: 'completed',
           started_at: new Date(startTime).toISOString(),
           completed_at: new Date().toISOString(),
-          duration_ms: Date.now() - startTime,
+          duration_ms: new Date().getTime() - startTime,
           item_count: sd.wordCount || 0,
         },
         {
@@ -13412,7 +13412,7 @@ app.post(
         pipelineStages.push({
           stage: 'finalize', status: 'completed', completed_at: new Date().toISOString(),
         });
-        const processingTime = Date.now() - startTime;
+        const processingTime = new Date().getTime() - startTime;
         return res.status(200).json({
           visibility_score: 0,
           avs: ruleSnapshot.avs,
@@ -13856,7 +13856,7 @@ app.post(
 
       const technicalSignals = {
         response_time_ms: Number(
-          sd.pageLoadMs || sd.lcpMs || Date.now() - startTime,
+          sd.pageLoadMs || sd.lcpMs || new Date().getTime() - startTime,
         ),
         status_code: 200,
         content_length: (sd.html || "").length,
@@ -14097,7 +14097,7 @@ app.post(
           seo_diagnostics: thinSeoDiagnostics,
           url: targetUrl,
           analyzed_at: new Date().toISOString(),
-          processing_time_ms: Date.now() - startTime,
+          processing_time_ms: new Date().getTime() - startTime,
           cached: false,
           scrape_info: scrapeInfo,
           triple_check_enabled: false,
@@ -14507,7 +14507,7 @@ For each recommendation:
 
       emitProgress(requestId, "ai1", 45);
 
-      const elapsedBeforeAI = Date.now() - startTime;
+      const elapsedBeforeAI = new Date().getTime() - startTime;
       const remainingPipelineMs = Math.max(
         0,
         PIPELINE_DEADLINE_MS - elapsedBeforeAI,
@@ -14519,7 +14519,7 @@ For each recommendation:
 
       // Track AI phase start so each fallback provider gets the REMAINING budget,
       // not a fresh full budget.  Without this, 6 free providers × 36 s = 216 s.
-      const aiPhaseStartMs = Date.now();
+      const aiPhaseStartMs = new Date().getTime();
       const aiPhaseDeadlineMs = aiPhaseStartMs + aiBudgetMs;
       const MIN_FALLBACK_BUDGET_MS = 8_000; // don't bother if less than 8 s left
       const MIN_PROVIDER_ATTEMPT_MS = 3_500; // minimum useful per-provider attempt window
@@ -14580,7 +14580,7 @@ For each recommendation:
           ai1ParseResult = null;
 
           // Use REMAINING budget, not the original full budget
-          const providerBudgetMs = Math.max(0, aiPhaseDeadlineMs - Date.now());
+          const providerBudgetMs = Math.max(0, aiPhaseDeadlineMs - new Date().getTime());
           if (providerBudgetMs < MIN_FALLBACK_BUDGET_MS && pi > 0) {
             console.warn(
               `[${requestId}] AI1 fallback budget exhausted (${providerBudgetMs}ms < ${MIN_FALLBACK_BUDGET_MS}ms) after ${pi} providers - stopping`,
@@ -14765,7 +14765,7 @@ For each recommendation:
               ? "pipeline-deadline"
               : "provider-failure",
             error: msg.substring(0, 300),
-            elapsedMs: Date.now() - startTime,
+            elapsedMs: new Date().getTime() - startTime,
             budgetMs: aiBudgetMs,
           },
         );
@@ -14837,7 +14837,7 @@ For each recommendation:
         stage: 'ai_analysis',
         status: 'completed',
         completed_at: new Date().toISOString(),
-        duration_ms: Date.now() - startTime,
+        duration_ms: new Date().getTime() - startTime,
         item_count: aiAnalysis.recommendations?.length || 0,
         note: `ai1_score=${ai1Score}, model=${providers[0]?.model || 'unknown'}`,
       });
@@ -14884,10 +14884,10 @@ For each recommendation:
         const strictTripleCheck = false;
         let ai2StageCompleted = false;
         let ai3StageCompleted = false;
-        const tcStartMs = Date.now();
+        const tcStartMs = new Date().getTime();
         const tcRemainingMs = Math.max(
           0,
-          PIPELINE_DEADLINE_MS - (Date.now() - startTime),
+          PIPELINE_DEADLINE_MS - (new Date().getTime() - startTime),
         );
         const tcBudgetMs = Math.max(
           Math.min(MIN_AI_BUDGET_MS, tcRemainingMs),
@@ -15104,7 +15104,7 @@ For each recommendation:
         }
 
         // ── AI3: Validation Gate ──
-        const ai3ElapsedMs = Date.now() - tcStartMs;
+        const ai3ElapsedMs = new Date().getTime() - tcStartMs;
         const ai3RemainingTcMs = Math.max(0, tcBudgetMs - ai3ElapsedMs);
         const ai3BudgetMs = Math.max(
           Math.min(4_000, ai3RemainingTcMs),
@@ -15320,7 +15320,7 @@ For each recommendation:
         tripleCheckResult.final_score = finalVisibilityScore;
       }
 
-      const elapsedTotal = Date.now() - startTime;
+      const elapsedTotal = new Date().getTime() - startTime;
       if (
         elapsedTotal > PIPELINE_DEADLINE_MS &&
         aiFallbackWarning &&
@@ -15650,7 +15650,7 @@ For each recommendation:
         }),
       );
 
-      const processingTime = Date.now() - startTime;
+      const processingTime = new Date().getTime() - startTime;
 
       const auditVersion = {
         version: 1,
@@ -16058,7 +16058,7 @@ For each recommendation:
             stages: pipelineStages,
             completed: true,
             score_source: pipelineScoreSource,
-            total_ms: Date.now() - startTime,
+            total_ms: new Date().getTime() - startTime,
           };
         })(),
         ...(llmReadabilityResult
@@ -16801,11 +16801,11 @@ app.post(
   usageGate,
   incrementUsage,
   async (req: Request, res: Response) => {
-    const startTime = Date.now();
+    const startTime = new Date().getTime();
     const requestId =
       ((req.body as any)?.requestId as string) ||
       (req.headers["x-request-id"] as string) ||
-      `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      `req_${new Date().getTime()}_${randomUUID().replace(/-/g, '').slice(0, 8)}`;
 
     req.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS);
     res.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS, () => {
@@ -17426,7 +17426,7 @@ Return ONLY valid JSON:
           https_enabled: false,
           has_canonical: !!sd.canonical,
           status_code: 200,
-          response_time_ms: Date.now() - startTime,
+          response_time_ms: new Date().getTime() - startTime,
           link_count: (sd.links?.internal || 0) + (sd.links?.external || 0),
           image_count: sd.images || 0,
         },
@@ -17559,7 +17559,7 @@ Return ONLY valid JSON:
             : [],
         },
         technical_signals: {
-          response_time_ms: Date.now() - startTime,
+          response_time_ms: new Date().getTime() - startTime,
           status_code: 200,
           content_length: totalByteSize,
           image_count: sd.images || 0,
@@ -17597,7 +17597,7 @@ Return ONLY valid JSON:
           : [],
         url: syntheticUrl,
         analyzed_at: new Date().toISOString(),
-        processing_time_ms: Date.now() - startTime,
+        processing_time_ms: new Date().getTime() - startTime,
         cached: false,
         triple_check_enabled: false,
         model_count: 1,
@@ -18726,16 +18726,16 @@ app.get("/api/admin/payments", adminLimiter, async (req, res) => {
 // ─── Admin: deep health check - runtime + db status ───────────────────────────
 app.get("/api/admin/health-deep", adminLimiter, async (req, res) => {
   if (!requireAdminKey(req, res)) return;
-  const startedAt = Date.now();
+  const startedAt = new Date().getTime();
 
   try {
     const pool = getPool();
-    const dbStartedAt = Date.now();
+    const dbStartedAt = new Date().getTime();
     const schemaReadiness = await getSchemaReadiness();
     const dbResult = await pool.query(
       "SELECT NOW() AS now, current_database() AS database",
     );
-    const dbLatencyMs = Date.now() - dbStartedAt;
+    const dbLatencyMs = new Date().getTime() - dbStartedAt;
     const processUptimeSeconds = Math.max(0, Math.floor(process.uptime()));
     const memory = process.memoryUsage();
 
@@ -18765,7 +18765,7 @@ app.get("/api/admin/health-deep", adminLimiter, async (req, res) => {
       },
       schema_readiness: schemaReadiness,
       firecrawl: firecrawlStatus,
-      latency_ms: Date.now() - startedAt,
+      latency_ms: new Date().getTime() - startedAt,
     });
   } catch (e: any) {
     console.error("[Admin] Deep health check failed:", e);
@@ -18774,7 +18774,7 @@ app.get("/api/admin/health-deep", adminLimiter, async (req, res) => {
       status: "degraded",
       checked_at: new Date().toISOString(),
       error: e?.message || "Deep health check failed",
-      latency_ms: Date.now() - startedAt,
+      latency_ms: new Date().getTime() - startedAt,
     });
   }
 });
@@ -18811,7 +18811,7 @@ app.get("/api/admin/validate-keys", adminLimiter, async (req, res) => {
   const dsKey = process.env.DEEPSEEK_API_KEY || "";
   results.deepseek = { configured: !!dsKey };
   if (dsKey) {
-    const t0 = Date.now();
+    const t0 = new Date().getTime();
     try {
       const r = await fetch("https://api.deepseek.com/chat/completions", {
         method: "POST",
@@ -18829,13 +18829,13 @@ app.get("/api/admin/validate-keys", adminLimiter, async (req, res) => {
       });
       const body = (await r.json()) as any;
       results.deepseek.valid = r.ok && !!body?.choices?.[0]?.message?.content;
-      results.deepseek.latencyMs = Date.now() - t0;
+      results.deepseek.latencyMs = new Date().getTime() - t0;
       if (!r.ok)
         results.deepseek.error = body?.error?.message || `HTTP ${r.status}`;
     } catch (e: any) {
       results.deepseek.valid = false;
       results.deepseek.error = e?.message || "Request failed";
-      results.deepseek.latencyMs = Date.now() - t0;
+      results.deepseek.latencyMs = new Date().getTime() - t0;
     }
   }
 
@@ -18843,7 +18843,7 @@ app.get("/api/admin/validate-keys", adminLimiter, async (req, res) => {
   const usKey = process.env.URLSCAN_API_KEY || "";
   results.urlscan = { configured: !!usKey };
   if (usKey) {
-    const t0 = Date.now();
+    const t0 = new Date().getTime();
     try {
       // Lightweight test: search for a known domain (doesn't consume scan quota)
       const r = await fetch(
@@ -18855,12 +18855,12 @@ app.get("/api/admin/validate-keys", adminLimiter, async (req, res) => {
       );
       const body = (await r.json()) as any;
       results.urlscan.valid = r.ok && Array.isArray(body?.results);
-      results.urlscan.latencyMs = Date.now() - t0;
+      results.urlscan.latencyMs = new Date().getTime() - t0;
       if (!r.ok) results.urlscan.error = body?.message || `HTTP ${r.status}`;
     } catch (e: any) {
       results.urlscan.valid = false;
       results.urlscan.error = e?.message || "Request failed";
-      results.urlscan.latencyMs = Date.now() - t0;
+      results.urlscan.latencyMs = new Date().getTime() - t0;
     }
   }
 
@@ -19533,7 +19533,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
 // Start server
 (async function start() {
-  const startupBeginMs = Date.now();
+  const startupBeginMs = new Date().getTime();
   const runBackgroundLoopsRaw = String(
     process.env.RUN_BACKGROUND_LOOPS ?? process.env.RUN_WORKERS ?? "true",
   )
@@ -19860,7 +19860,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         if (isGoogleMeasurementConfigured()) {
           sendMeasurementEvent({
             eventName: "audit_completed",
-            clientId: `${userId}.${Date.now()}`,
+            clientId: `${userId}.${new Date().getTime()}`,
             userId,
             params: {
               source: "scheduled_rescan",
@@ -20278,7 +20278,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     );
   }
 
-  console.log(`[Startup] Bootstrap complete in ${Date.now() - startupBeginMs}ms — background initialization complete`);
+  console.log(`[Startup] Bootstrap complete in ${new Date().getTime() - startupBeginMs}ms — background initialization complete`);
 })();
 
 export default app;

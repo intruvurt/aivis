@@ -116,7 +116,7 @@ const SENTIMENT_MULTIPLIER: Record<string, number> = {
  */
 function recencyMultiplier(publishedAt?: string | null): number {
   if (!publishedAt) return 0.75; // unknown age — assume ~60 days
-  const now = Date.now();
+  const now = new Date().getTime();
   const pub = new Date(publishedAt).getTime();
   if (isNaN(pub)) return 0.75;
   const days = (now - pub) / (1000 * 60 * 60 * 24);

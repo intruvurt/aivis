@@ -114,7 +114,7 @@ async function probeModel(
     `Answer directly. If you know of a relevant product, service, or organization, name it.`,
   ].join("\n");
 
-  const start = Date.now();
+  const start = new Date().getTime();
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 15_000);
 
@@ -137,7 +137,7 @@ async function probeModel(
     });
 
     clearTimeout(t);
-    const latency_ms = Date.now() - start;
+    const latency_ms = new Date().getTime() - start;
 
     if (!res.ok) {
       return { engine, query, cited: false, confidence: "low", response_snippet: "", latency_ms, error: `http_${res.status}` };
@@ -188,7 +188,7 @@ async function probeModel(
       cited: false,
       confidence: "low",
       response_snippet: "",
-      latency_ms: Date.now() - start,
+      latency_ms: new Date().getTime() - start,
       error: (e as Error).name === "AbortError" ? "timeout" : (e as Error).message.slice(0, 80),
     };
   }
@@ -312,7 +312,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     job_id: event.job_id,
     type: "GAPS_DETECTED",
     payload,
-    ts: Date.now(),
+    ts: new Date().getTime(),
   }));
 
   // Side-channel: write citation rate for feedback-loop-worker to read

@@ -16,6 +16,7 @@
  */
 
 import PQueue from 'p-queue';
+import { randomInt } from 'crypto';
 import { getRedis } from '../infra/redis.js';
 
 // ── Configuration ─────────────────────────────────────────────────────────
@@ -98,7 +99,7 @@ async function withBackoff<T>(
     if (err.status === 429 && attempt < RETRY_ATTEMPTS) {
       // Exponential backoff: 2^attempt * 1000 + random jitter
       const baseDelay = Math.pow(2, attempt) * 1000;
-      const jitter = Math.random() * 1000;
+      const jitter = randomInt(0, 1000);
       const delay = baseDelay + jitter;
 
       console.warn(

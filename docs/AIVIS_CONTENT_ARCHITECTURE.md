@@ -970,7 +970,7 @@ jobs:
         run: npx wrangler pages publish public/
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
 ```
 
 ---

@@ -28,7 +28,7 @@ export type DebugNode = {
   type: DebugNodeType;
   eventType: string;
   timestamp: number;       // performance.now() at tap time
-  wallTime: number;        // Date.now()
+  wallTime: number;        // wall-clock milliseconds
   scanId: string;
   seq: number;
   payload: ScanEvent;
@@ -135,7 +135,7 @@ function buildNode(
     type: eventToNodeType(event),
     eventType: event.type,
     timestamp: nowPerf,
-    wallTime: Date.now(),
+    wallTime: new Date().getTime(),
     scanId,
     seq,
     payload: event,
@@ -168,14 +168,14 @@ function detectConflicts(nodes: DebugNode[], newNode: DebugNode): DebugConflict[
 
     if (variance > 0.15) {
       conflicts.push({
-        id: `conflict:${cite.evidence_key}:${Date.now()}`,
+        id: `conflict:${cite.evidence_key}:${new Date().getTime()}`,
         entity: cite.evidence_key,
         variance,
         sources: [...new Set(sameKey.map(
           (n) => (n.payload as Extract<ScanEvent, { type: 'CITE_FOUND' }>).cite.source,
         ))],
         involvedNodeIds: sameKey.map((n) => n.id),
-        detectedAt: Date.now(),
+        detectedAt: new Date().getTime(),
       });
     }
   }

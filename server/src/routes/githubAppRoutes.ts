@@ -69,7 +69,7 @@ function decodeAppState(raw: string): GitHubAppState | null {
     const parsed = JSON.parse(Buffer.from(base, 'base64url').toString('utf8')) as GitHubAppState;
     if (!parsed?.userId || !parsed?.nonce || typeof parsed?.ts !== 'number') return null;
     // 15 min expiry - GitHub App installation flow can take a while
-    if (Date.now() - parsed.ts > 15 * 60 * 1000) return null;
+    if (new Date().getTime() - parsed.ts > 15 * 60 * 1000) return null;
     return parsed;
   } catch {
     return null;
@@ -288,7 +288,7 @@ router.get('/install-url', requireWorkspacePermission('integrations:manage'), (r
   const app = getGitHubAppMetadata();
   const userId = String((req as any).user?.id || '');
   const workspaceId = String(req.workspace?.id || '');
-  const state = encodeAppState({ userId, workspaceId, nonce: randomUUID(), ts: Date.now() });
+  const state = encodeAppState({ userId, workspaceId, nonce: randomUUID(), ts: new Date().getTime() });
   return res.json({
     configured: isGitHubAppConfigured(),
     app,

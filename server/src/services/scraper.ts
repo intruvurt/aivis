@@ -1141,7 +1141,7 @@ function chooseBestScrapeCandidate(
 }
 
 export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOptions): Promise<ScrapeResult> {
-  const startTime = Date.now();
+  const startTime = new Date().getTime();
   const bragId = randomUUID();
   const pipelineSteps: BragPipelineStep[] = [];
   const tier = normalizeScrapeTier(opts?.tier);
@@ -1156,7 +1156,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         method,
         brag_id: bragId,
         pipeline: pipelineSteps,
-        total_ms: Date.now() - startTime,
+        total_ms: new Date().getTime() - startTime,
       },
     };
   }
@@ -1180,7 +1180,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       method: cachedMethod,
       attempted: false,
       success: true,
-      duration_ms: Date.now() - startTime,
+      duration_ms: new Date().getTime() - startTime,
       word_count: Number(cachedExtraction.data?.wordCount || 0),
       note: `cache_hit_${EXTRACTION_CACHE_TTL_HOURS}h`,
     });
@@ -1246,7 +1246,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
   const runHttpFetch = async (phase: 'confirm' | 'fallback'): Promise<void> => {
     attemptedMethods.add('http_fetch');
-    const remaining = SCRAPE_BUDGET_MS - (Date.now() - startTime);
+    const remaining = SCRAPE_BUDGET_MS - (new Date().getTime() - startTime);
     if (profile.httpTimeoutMs <= 0) {
       pipelineSteps.push({
         method: 'http_fetch', attempted: false, success: false, duration_ms: 0, word_count: 0,
@@ -1262,7 +1262,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       return;
     }
 
-    const stepStart = Date.now();
+    const stepStart = new Date().getTime();
     try {
       const timeoutMs = Math.min(profile.httpTimeoutMs, Math.max(1500, remaining - 250));
       const result = await fetchFallback(parsedUrl.href, timeoutMs);
@@ -1271,7 +1271,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       const usable = isScrapeResultUsable(result);
       pipelineSteps.push({
         method: 'http_fetch', attempted: true, success: usable,
-        duration_ms: Date.now() - stepStart, word_count: wordCount,
+        duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
         note: phase === 'confirm' ? 'cross_ref_requested' : undefined,
       });
 
@@ -1284,7 +1284,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     } catch (error: any) {
       pipelineSteps.push({
         method: 'http_fetch', attempted: true, success: false,
-        duration_ms: Date.now() - stepStart, word_count: 0,
+        duration_ms: new Date().getTime() - stepStart, word_count: 0,
         note: (error?.message || String(error)).slice(0, 120),
       });
       console.log(`[Scraper] HTTP fetch ${phase} failed (${error?.message || error})`);
@@ -1293,7 +1293,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
   const runPuppeteerScrape = async (): Promise<void> => {
     attemptedMethods.add('python_nlp');
-    const remaining = SCRAPE_BUDGET_MS - (Date.now() - startTime);
+    const remaining = SCRAPE_BUDGET_MS - (new Date().getTime() - startTime);
     if (remaining <= 4500) {
       pipelineSteps.push({
         method: 'python_nlp', attempted: false, success: false, duration_ms: 0, word_count: 0,
@@ -1302,7 +1302,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       return;
     }
 
-    const stepStart = Date.now();
+    const stepStart = new Date().getTime();
     const puppeteerBudgetMs = Math.min(10_000, remaining - 500);
     let page: Page | null = null;
 
@@ -1539,7 +1539,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       const usable = isScrapeResultUsable(result);
       pipelineSteps.push({
         method: 'python_nlp', attempted: true, success: usable,
-        duration_ms: Date.now() - stepStart, word_count: wordCount,
+        duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
         note: 'render_html_schema_parse',
       });
       if (usable) {
@@ -1550,7 +1550,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       console.error('[Scraper] Puppeteer error:', error?.message || error);
       pipelineSteps.push({
         method: 'python_nlp', attempted: true, success: false,
-        duration_ms: Date.now() - stepStart, word_count: 0,
+        duration_ms: new Date().getTime() - stepStart, word_count: 0,
         note: (error?.message || String(error)).slice(0, 120),
       });
     } finally {
@@ -1564,7 +1564,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
   const runGeekflareScrape = async (): Promise<void> => {
     attemptedMethods.add('geekflare_scrape');
-    const remaining = SCRAPE_BUDGET_MS - (Date.now() - startTime);
+    const remaining = SCRAPE_BUDGET_MS - (new Date().getTime() - startTime);
     if (remaining <= 3000 || !isGeekflareAvailable()) {
       pipelineSteps.push({
         method: 'geekflare_scrape', attempted: false, success: false, duration_ms: 0, word_count: 0,
@@ -1573,7 +1573,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       return;
     }
 
-    const stepStart = Date.now();
+    const stepStart = new Date().getTime();
     try {
       const gfResult = await scrapeGeekflare(parsedUrl.href, 'markdown-llm');
       const body = (gfResult?.content || '').substring(0, MAX_BODY_CAPTURE_CHARS);
@@ -1591,7 +1591,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       const usable = isScrapeResultUsable(result);
       pipelineSteps.push({
         method: 'geekflare_scrape', attempted: true, success: usable,
-        duration_ms: Date.now() - stepStart, word_count: wordCount,
+        duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
         note: 'markdown_llm',
       });
       if (usable) {
@@ -1601,7 +1601,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     } catch (error: any) {
       pipelineSteps.push({
         method: 'geekflare_scrape', attempted: true, success: false,
-        duration_ms: Date.now() - stepStart, word_count: 0,
+        duration_ms: new Date().getTime() - stepStart, word_count: 0,
         note: (error?.message || String(error)).slice(0, 120),
       });
       console.log(`[Scraper] Geekflare failed (${error?.message || error})`);
@@ -1610,7 +1610,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
   const runFirecrawlScrape = async (): Promise<void> => {
     attemptedMethods.add('firecrawl');
-    const remaining = SCRAPE_BUDGET_MS - (Date.now() - startTime);
+    const remaining = SCRAPE_BUDGET_MS - (new Date().getTime() - startTime);
     if (remaining <= 3000 || !isFirecrawlAvailable()) {
       pipelineSteps.push({
         method: 'firecrawl', attempted: false, success: false, duration_ms: 0, word_count: 0,
@@ -1619,7 +1619,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       return;
     }
 
-    const stepStart = Date.now();
+    const stepStart = new Date().getTime();
     try {
       const enrichment = await extractPage(parsedUrl.href);
       const body = enrichment.markdown.substring(0, MAX_BODY_CAPTURE_CHARS);
@@ -1637,7 +1637,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       const usable = isScrapeResultUsable(result);
       pipelineSteps.push({
         method: 'firecrawl', attempted: true, success: usable,
-        duration_ms: Date.now() - stepStart, word_count: wordCount,
+        duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
         note: 'markdown_html_extraction',
       });
       if (usable) {
@@ -1647,7 +1647,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     } catch (error: any) {
       pipelineSteps.push({
         method: 'firecrawl', attempted: true, success: false,
-        duration_ms: Date.now() - stepStart, word_count: 0,
+        duration_ms: new Date().getTime() - stepStart, word_count: 0,
         note: (error?.message || String(error)).slice(0, 120),
       });
       console.log(`[Scraper] Firecrawl failed (${error?.message || error})`);
@@ -1656,7 +1656,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
   const runCfBrowserRun = async (): Promise<void> => {
     attemptedMethods.add('cf_browser_run');
-    const remaining = SCRAPE_BUDGET_MS - (Date.now() - startTime);
+    const remaining = SCRAPE_BUDGET_MS - (new Date().getTime() - startTime);
     if (remaining <= 3000 || !isCfBrowserRunAvailable()) {
       pipelineSteps.push({
         method: 'cf_browser_run', attempted: false, success: false, duration_ms: 0, word_count: 0,
@@ -1665,7 +1665,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       return;
     }
 
-    const stepStart = Date.now();
+    const stepStart = new Date().getTime();
     try {
       const cfTimeout = Math.min(10_000, remaining - 500);
       const { html: cfHtml, browserMs } = await cfFetchContent(parsedUrl.href, cfTimeout);
@@ -1680,7 +1680,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       const usable = isScrapeResultUsable(result);
       pipelineSteps.push({
         method: 'cf_browser_run', attempted: true, success: usable,
-        duration_ms: Date.now() - stepStart, word_count: wordCount,
+        duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
         note: `browserMs=${browserMs};render_html_schema_parse`,
       });
       if (usable) {
@@ -1690,7 +1690,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     } catch (error: any) {
       pipelineSteps.push({
         method: 'cf_browser_run', attempted: true, success: false,
-        duration_ms: Date.now() - stepStart, word_count: 0,
+        duration_ms: new Date().getTime() - stepStart, word_count: 0,
         note: (error?.message || String(error)).slice(0, 120),
       });
       console.log(`[Scraper] CF Browser Run failed (${error?.message || error})`);
@@ -1745,7 +1745,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       appendStepNote(bestCandidate.method, 'selected_best');
     }
 
-    const pageLoadMs = Date.now() - startTime;
+    const pageLoadMs = new Date().getTime() - startTime;
     const finalized = attachBrag({
       ...bestCandidate.result,
       data: {
@@ -1764,7 +1764,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
   }
 
   if (profile.allowThinHttpFallback && thinHttpResult) {
-    const pageLoadMs = Date.now() - startTime;
+    const pageLoadMs = new Date().getTime() - startTime;
     const thinResult = thinHttpResult as ScrapeResult;
     console.warn(`[Scraper] Falling back to thin HTTP evidence for ${tier}`);
     appendStepNote('http_fetch', 'thin_http_fallback');

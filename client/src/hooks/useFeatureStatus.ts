@@ -91,7 +91,7 @@ export default function useFeatureStatus() {
       return;
     }
 
-    const cacheAge = Date.now() - sharedFeatureStatusCacheAt;
+    const cacheAge = new Date().getTime() - sharedFeatureStatusCacheAt;
     if (!forceRefresh && sharedFeatureStatusCache && cacheAge < FEATURE_STATUS_CACHE_TTL_MS) {
       setStatus(sharedFeatureStatusCache);
       setError(null);
@@ -130,7 +130,7 @@ export default function useFeatureStatus() {
           }
 
           sharedFeatureStatusCache = data;
-          sharedFeatureStatusCacheAt = Date.now();
+          sharedFeatureStatusCacheAt = new Date().getTime();
           return data;
         })().finally(() => {
           sharedFeatureStatusInflight = null;

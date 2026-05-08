@@ -199,7 +199,7 @@ async function buildEvidenceContext(
   issue: any,
   data: FixJobData,
 ): Promise<NonNullable<PRJobData['evidenceContext']>> {
-  const handoffTraceId = `handoff_${data.projectId}_${data.issueId}_${Date.now()}`;
+  const handoffTraceId = `handoff_${data.projectId}_${data.issueId}_${new Date().getTime()}`;
   const sourceUrl = typeof issue.evidence_url === 'string' ? issue.evidence_url : null;
   const explicitAuditId =
     typeof issue.audit_id === 'string'

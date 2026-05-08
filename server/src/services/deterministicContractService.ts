@@ -165,7 +165,7 @@ export async function recordStageEvent(args: {
             args.runId,
             args.stage,
             args.status,
-            Number.isFinite(args.timestamp) ? Number(args.timestamp) : Date.now(),
+            Number.isFinite(args.timestamp) ? Number(args.timestamp) : new Date().getTime(),
             JSON.stringify(args.payload || {}),
         ],
     );

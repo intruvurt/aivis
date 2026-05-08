@@ -114,13 +114,13 @@ function emitStage(
         stage,
         progress,
         payload,
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     };
     void appendScanEvent(scanId, seq, event);
 }
 
 export async function runRAGPipeline(input: RAGPipelineInput): Promise<RAGPipelineResult> {
-    const t0 = Date.now();
+    const t0 = new Date().getTime();
 
     // ── Layer 0: Intent shaping ─────────────────────────────────────────────────
     const intent: ShapedIntent = input.intent?.raw_query
@@ -154,7 +154,7 @@ export async function runRAGPipeline(input: RAGPipelineInput): Promise<RAGPipeli
                 summary: { accepted: 0, partial: 0, rejected: 0 },
             },
             source_candidates: [],
-            pipeline_ms: Date.now() - t0,
+            pipeline_ms: new Date().getTime() - t0,
             execution_class: 'no_results',
         };
     }
@@ -249,7 +249,7 @@ export async function runRAGPipeline(input: RAGPipelineInput): Promise<RAGPipeli
             },
         },
         source_candidates: sourceCandidates,
-        pipeline_ms: Date.now() - t0,
+        pipeline_ms: new Date().getTime() - t0,
         execution_class,
     };
 }

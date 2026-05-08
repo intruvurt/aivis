@@ -2,6 +2,18 @@
 // Page-aware suggestions & greetings for the GuideBot assistant
 // Preset pools are larger than displayed — getSuggestions() rotates randomly.
 
+function cryptoRandomInt(maxExclusive: number): number {
+  if (!Number.isFinite(maxExclusive) || maxExclusive <= 0) return 0;
+  const cap = Math.floor(maxExclusive);
+  const bytes = new Uint32Array(1);
+  const maxUint = 0x1_0000_0000;
+  const threshold = maxUint - (maxUint % cap);
+  do {
+    globalThis.crypto.getRandomValues(bytes);
+  } while (bytes[0] >= threshold);
+  return bytes[0] % cap;
+}
+
 /** Full suggestion pools per page. getSuggestions() picks a random subset. */
 const SUGGESTION_POOLS: Record<string, string[]> = {
   '/': [
@@ -167,7 +179,7 @@ export function getSuggestions(path: string): string[] {
   // Fisher-Yates shuffle on a copy, take first N
   const shuffled = [...pool];
   for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = cryptoRandomInt(i + 1);
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   return shuffled.slice(0, SUGGESTIONS_DISPLAY_COUNT);
@@ -314,5 +326,5 @@ export function getProactiveHint(path: string): string | null {
     PROACTIVE_HINTS[path.replace(/\/[^/]+$/, '')] || // try parent path
     null;
   if (!pool || pool.length === 0) return null;
-  return pool[Math.floor(Math.random() * pool.length)];
+  return pool[cryptoRandomInt(pool.length)];
 }

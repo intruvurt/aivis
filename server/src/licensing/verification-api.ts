@@ -86,7 +86,7 @@ export class LicenseVerificationService {
    * Generate secure license key
    */
   generateLicenseKey(email: string, productId: string): string {
-    const timestamp = Date.now();
+    const timestamp = new Date().getTime();
     const random = crypto.randomBytes(8).toString('hex');
     const hash = crypto
       .createHash('sha256')
@@ -129,7 +129,7 @@ export class LicenseVerificationService {
     const licenseKey = payload.license_key;
 
     const license: License = {
-      id: `lic_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+      id: `lic_${new Date().getTime()}_${crypto.randomBytes(4).toString('hex')}`,
       licenseKey,
       email: payload.email,
       productId: payload.product_id,
@@ -380,7 +380,7 @@ export class LicenseVerificationService {
     machineId: string,
     metadata?: Record<string, any>
   ): Promise<string> {
-    const activationId = `act_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+    const activationId = `act_${new Date().getTime()}_${crypto.randomBytes(4).toString('hex')}`;
     
     const query = `
       INSERT INTO license_activations (
@@ -450,7 +450,7 @@ export class LicenseVerificationService {
     `;
     
     await getPool().query(query, [
-      `ver_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+      `ver_${new Date().getTime()}_${crypto.randomBytes(4).toString('hex')}`,
       licenseId,
       new Date(),
       JSON.stringify(metadata || {}),

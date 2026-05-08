@@ -19,7 +19,7 @@ function buildDocId(url: string, source: string, timestamp: number): string {
 
 export function toRawDocumentEvent(input: IngestionSourceRecord): RawDocumentEvent {
     const normalizedUrl = normalizeUrl(input.url);
-    const timestamp = input.timestamp || Date.now();
+    const timestamp = input.timestamp || new Date().getTime();
     const extractedText = (input.text || '').trim() || stripHtml(input.html || '');
 
     if (!extractedText) {

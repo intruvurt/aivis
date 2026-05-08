@@ -161,7 +161,7 @@ const OTP_RATE_WINDOW_MS = 15 * 60 * 1000;
 const OTP_RATE_MAX = 3;
 
 function isOtpRateLimited(email: string): boolean {
-  const now = Date.now();
+  const now = new Date().getTime();
   const key = email.toLowerCase();
   const timestamps = (otpRateMap.get(key) || []).filter(t => now - t < OTP_RATE_WINDOW_MS);
   if (timestamps.length >= OTP_RATE_MAX) {
@@ -444,7 +444,7 @@ router.post('/:slug/extend', async (req: Request, res: Response) => {
     }
 
     const pool = getPool();
-    const newDeadline = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
+    const newDeadline = new Date(new Date().getTime() + hours * 60 * 60 * 1000).toISOString();
 
     // Reset deadline AND flip status back to pending/partially_signed as appropriate.
     // If one party already signed we keep it as partially_signed so they don't need to re-sign.

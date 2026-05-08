@@ -253,7 +253,7 @@ export class SessionService {
     userAgent?: string | null,
     ipAddress?: string | null,
   ): Promise<string> {
-    const expiresAt = new Date(Date.now() + Math.max(1, hours) * 60 * 60 * 1000);
+    const expiresAt = new Date(new Date().getTime() + Math.max(1, hours) * 60 * 60 * 1000);
     return this.createSession({ userId, expiresAt, userAgent, ipAddress });
   }
 }

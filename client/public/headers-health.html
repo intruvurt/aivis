@@ -166,7 +166,7 @@
       }
 
       async function inspect(check) {
-        const url = `${check.path}${check.path.includes('?') ? '&' : '?'}ts=${Date.now()}`;
+        const url = `${check.path}${check.path.includes('?') ? '&' : '?'}ts=${new Date().getTime()}`;
         const response = await fetch(url, { method: 'HEAD', cache: 'no-store' });
         const csp = response.headers.get('content-security-policy') || '';
         const hsts = response.headers.get('strict-transport-security') || '';

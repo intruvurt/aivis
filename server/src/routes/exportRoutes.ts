@@ -429,7 +429,7 @@ router.post(
 
       const allowed = visibility === "full" ? "full" : "summary";
 
-      const expiresAt = new Date(Date.now() + SHARE_TTL_DAYS * 24 * 60 * 60 * 1000);
+      const expiresAt = new Date(new Date().getTime() + SHARE_TTL_DAYS * 24 * 60 * 60 * 1000);
 
       const token = jwt.sign(
         {

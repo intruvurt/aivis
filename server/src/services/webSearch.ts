@@ -2,6 +2,8 @@
 // DuckDuckGo HTML + Bing web search - completely free, no API keys required.
 // Scrapes DDG HTML lite and Bing search with realistic browser headers.
 
+import { randomInt } from 'node:crypto';
+
 import type { WebSearchPresenceResult, WebSearchResultEntry } from '../../../shared/types.js';
 import type { SearchLocaleProfile } from './searchLocale.js';
 import { inferSearchLocaleProfile } from './searchLocale.js';
@@ -14,7 +16,7 @@ const BROWSER_USER_AGENTS = [
 ];
 
 function pickUserAgent(): string {
-  return BROWSER_USER_AGENTS[Math.floor(Math.random() * BROWSER_USER_AGENTS.length)];
+  return BROWSER_USER_AGENTS[randomInt(0, BROWSER_USER_AGENTS.length)];
 }
 
 function extractHost(url: string): string {

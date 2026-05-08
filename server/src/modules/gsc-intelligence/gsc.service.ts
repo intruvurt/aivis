@@ -95,7 +95,7 @@ export async function ensureFreshAccessToken(userId: string): Promise<{ accessTo
   }
 
   const tokenExpiresAt = toDateOrNull(connection.token_expires_at);
-  const nowPlusBuffer = new Date(Date.now() + 60 * 1000);
+  const nowPlusBuffer = new Date(new Date().getTime() + 60 * 1000);
 
   if (tokenExpiresAt && tokenExpiresAt > nowPlusBuffer) {
     return {
@@ -323,7 +323,7 @@ export async function snapshotProperty(userId: string, propertyId: string): Prom
 
   try {
     const recent = {
-      startDate: new Date(Date.now() - 28 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+      startDate: new Date(new Date().getTime() - 28 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
       endDate: new Date().toISOString().slice(0, 10),
     };
 

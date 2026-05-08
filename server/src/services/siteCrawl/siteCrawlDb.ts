@@ -300,7 +300,7 @@ export async function getCrawlProgress(jobId: string): Promise<CrawlProgress> {
 
   let etaSeconds: number | null = null;
   if (startedAt && done > 0 && pending > 0) {
-    const elapsedMs = Date.now() - new Date(startedAt).getTime();
+    const elapsedMs = new Date().getTime() - new Date(startedAt).getTime();
     const ratePerMs = done / Math.max(elapsedMs, 1);
     etaSeconds = ratePerMs > 0 ? Math.round(pending / ratePerMs / 1000) : null;
   }

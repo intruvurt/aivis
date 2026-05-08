@@ -94,7 +94,7 @@ export function computeStateHash(state: Record<string, unknown>): string {
 
 // ─── UUIDv7 (time-sortable) ───────────────────────────────────────────────────
 function uuidv7(): string {
-    const now = BigInt(Date.now());
+    const now = BigInt(new Date().getTime());
     const timeLow = (now >> 28n) & 0xffffffffn;
     const timeMid = (now >> 12n) & 0xffffn;
     const timeHigh = (now & 0xfffn) | 0x7000n;          // version 7
@@ -129,7 +129,7 @@ export async function appendLedgerEvent(input: {
 }): Promise<LedgerEventRow> {
     const pool = getPool();
     const eventId = uuidv7();
-    const ts = Date.now();
+    const ts = new Date().getTime();
     const payload = input.payload ?? {};
     const stateDelta = input.stateDelta ?? {};
     const reducerVersion = input.reducerVersion ?? CURRENT_REDUCER_VERSION;

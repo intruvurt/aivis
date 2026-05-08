@@ -256,7 +256,7 @@ async function runSingleJob() {
     }
   }
 
-  const startedAt = Date.now();
+  const startedAt = new Date().getTime();
 
   try {
     const auditTier = await resolveUserTier(job.payload.userId, job.payload.tier);
@@ -312,7 +312,7 @@ async function runSingleJob() {
           reused: true,
           changedPages: [],
           checkedPages: diff.checked,
-          runtimeMs: Date.now() - startedAt,
+          runtimeMs: new Date().getTime() - startedAt,
         });
         await publishAuditCompleted({
           userId: job.payload.userId,
@@ -339,7 +339,7 @@ async function runSingleJob() {
     // Broadcast fetch + parse stages to realtime subscribers
     if (ingestionJobId) {
       try {
-        const fetchDuration = Date.now() - startedAt;
+        const fetchDuration = new Date().getTime() - startedAt;
         await broadcastStageUpdate(ingestionJobId, 'fetched', fetchDuration);
         await broadcastStageUpdate(ingestionJobId, 'parsed', fetchDuration);
       } catch (err: any) {
@@ -378,7 +378,7 @@ async function runSingleJob() {
       // Broadcast entity extraction + score to realtime subscribers.
       if (ingestionJobId) {
         try {
-          const stageDuration = Date.now() - startedAt;
+          const stageDuration = new Date().getTime() - startedAt;
           await broadcastStageUpdate(ingestionJobId, 'analyzed', stageDuration);
           await broadcastPartialResults(ingestionJobId, {
             score: finalScore,
@@ -505,7 +505,7 @@ async function runSingleJob() {
     // Broadcast completion to realtime subscribers
     if (ingestionJobId) {
       try {
-        const totalDuration = Date.now() - startedAt;
+        const totalDuration = new Date().getTime() - startedAt;
         if (finalResult.success) {
           await broadcastStageUpdate(ingestionJobId, 'completed', totalDuration);
           await broadcastAnalysisComplete(ingestionJobId, finalResult);
@@ -577,7 +577,7 @@ async function runSingleJob() {
       reused: false,
       changedPages: diff.changedPages,
       checkedPages: diff.checked,
-      runtimeMs: Date.now() - startedAt,
+      runtimeMs: new Date().getTime() - startedAt,
     });
 
     // Track successful audit completion

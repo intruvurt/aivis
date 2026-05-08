@@ -1,7 +1,7 @@
 // server/src/controllers/entity.controllers.ts
 // HTTP handlers for entity fingerprint management, blocklist, collision detection.
 
-import { createHash } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import type { Request, Response } from 'express';
 import {
   getFingerprint,
@@ -892,7 +892,7 @@ export async function getEntityHealthHandler(req: Request, res: Response) {
 export async function runEntityAuditHandler(req: Request, res: Response) {
   try {
     const seqRef = { value: 1 };
-    const scanId = `entity_audit_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const scanId = `entity_audit_${new Date().getTime()}_${randomUUID().replace(/-/g, '').slice(0, 8)}`;
     const { entity, userId } = await loadOwnedEntity(req, String(req.params.id || ''));
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
     if (!entity) return res.status(404).json({ error: 'Entity not found' });

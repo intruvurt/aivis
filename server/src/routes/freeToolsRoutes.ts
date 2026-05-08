@@ -29,7 +29,7 @@ const FETCH_TIMEOUT = 10_000;
 async function fetchPage(url: string): Promise<{ headers: Record<string, string>; html: string; status: number; responseTimeMs: number }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
-  const started = Date.now();
+  const started = new Date().getTime();
   try {
     const resp = await fetch(url, {
       method: 'GET',
@@ -44,7 +44,7 @@ async function fetchPage(url: string): Promise<{ headers: Record<string, string>
     const respHeaders: Record<string, string> = {};
     resp.headers.forEach((v, k) => { respHeaders[k.toLowerCase()] = v; });
     const html = (await resp.text()).slice(0, 500_000);
-    return { headers: respHeaders, html, status: resp.status, responseTimeMs: Date.now() - started };
+    return { headers: respHeaders, html, status: resp.status, responseTimeMs: new Date().getTime() - started };
   } finally {
     clearTimeout(timer);
   }

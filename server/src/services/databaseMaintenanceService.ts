@@ -140,7 +140,7 @@ async function archiveOldJobs(): Promise<number> {
  * Execute full maintenance cycle
  */
 async function executeMaintenanceCycle(): Promise<CleanupResult> {
-  const startTime = Date.now();
+  const startTime = new Date().getTime();
   
   logger.info('[DB Maintenance] Starting maintenance cycle');
 
@@ -149,7 +149,7 @@ async function executeMaintenanceCycle(): Promise<CleanupResult> {
   const cacheEvicted = await evictStaleCache();
   const jobsArchived = await archiveOldJobs();
 
-  const durationMs = Date.now() - startTime;
+  const durationMs = new Date().getTime() - startTime;
 
   const result: CleanupResult = {
     oauth_tokens_deleted: oauthDeleted,

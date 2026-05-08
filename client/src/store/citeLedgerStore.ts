@@ -123,7 +123,7 @@ export const useCiteLedgerStore = create<UIState>((set, get) => ({
           ...state.cites,
           [hash]: cite,
         },
-        lastStreamEvent: Date.now(),
+        lastStreamEvent: new Date().getTime(),
       };
     }),
 
@@ -184,7 +184,7 @@ export const useCiteLedgerStore = create<UIState>((set, get) => ({
           ...state.scoreRefs,
           [layer]: validRefs,
         },
-        lastStreamEvent: Date.now(),
+        lastStreamEvent: new Date().getTime(),
       };
     }),
 
@@ -194,7 +194,7 @@ export const useCiteLedgerStore = create<UIState>((set, get) => ({
   setScores: (scores) =>
     set({
       scoresComputed: scores,
-      lastStreamEvent: Date.now(),
+      lastStreamEvent: new Date().getTime(),
     }),
 
   /**
@@ -210,7 +210,7 @@ export const useCiteLedgerStore = create<UIState>((set, get) => ({
 
       return {
         issues: [...state.issues, issue],
-        lastStreamEvent: Date.now(),
+        lastStreamEvent: new Date().getTime(),
       };
     }),
 
@@ -235,7 +235,7 @@ export const useCiteLedgerStore = create<UIState>((set, get) => ({
 
       return {
         fixes: [...state.fixes, fix],
-        lastStreamEvent: Date.now(),
+        lastStreamEvent: new Date().getTime(),
       };
     }),
 
@@ -254,7 +254,7 @@ export const useCiteLedgerStore = create<UIState>((set, get) => ({
     set({
       auditId,
       url,
-      analyzedAt: Date.now(),
+      analyzedAt: new Date().getTime(),
     }),
 
   /**
@@ -271,7 +271,7 @@ export const useCiteLedgerStore = create<UIState>((set, get) => ({
         ...state.timeline,
         {
           ...event,
-          timestamp: Date.now(),
+          timestamp: new Date().getTime(),
         },
       ],
     })),

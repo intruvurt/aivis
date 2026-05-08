@@ -1945,7 +1945,7 @@ export default function ScanResultScreen({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `aivis-audit-${domain}-${Date.now()}.json`;
+    a.download = `aivis-audit-${domain}-${new Date().getTime()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };

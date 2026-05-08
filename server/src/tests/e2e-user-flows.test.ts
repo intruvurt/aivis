@@ -29,7 +29,7 @@ describe.skipIf(!shouldRunE2E)('User Authentication', () => {
     let userId: string;
 
     it('should sign up a new user', async () => {
-        testUserEmail = `test-${Date.now()}@aivis.biz`;
+        testUserEmail = `test-${new Date().getTime()}@aivis.biz`;
         testUserPassword = 'Test@123Password!';
 
         const res = await fetch('https://api.aivis.biz/api/auth/signup', {
@@ -468,7 +468,7 @@ describe.skipIf(!shouldRunE2E)('Team & Workspace Management', () => {
                     Authorization: `Bearer ${authToken}`,
                 },
                 body: JSON.stringify({
-                    email: `teammate-${Date.now()}@example.com`,
+                    email: `teammate-${new Date().getTime()}@example.com`,
                     role: 'member',
                 }),
             }
@@ -739,7 +739,7 @@ describe.skipIf(!shouldRunE2E)('UI Button & Component Interactions', () => {
             body: JSON.stringify({
                 url: 'https://example.com',
                 source: 'scan_button_click',
-                timestamp: Date.now(),
+                timestamp: new Date().getTime(),
             }),
         });
 
@@ -846,7 +846,7 @@ describe.skipIf(!shouldRunE2E)('Real Data Persistence', () => {
     });
 
     it('should persist user profile changes', async () => {
-        const newName = `User-${Date.now()}`;
+        const newName = `User-${new Date().getTime()}`;
 
         const res = await fetch('https://api.aivis.biz/api/auth/profile', {
             method: 'PATCH',

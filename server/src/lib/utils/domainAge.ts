@@ -27,7 +27,7 @@ async function fetchWithTimeout(url: string, ms: number): Promise<Response> {
 }
 
 async function getRdapBaseUrl(tld: string): Promise<string | null> {
-  const now = Date.now();
+  const now = new Date().getTime();
   if (!bootstrapCache || now - bootstrapFetchedAt > BOOTSTRAP_TTL_MS) {
     try {
       const res = await fetchWithTimeout(RDAP_BOOTSTRAP_URL, RDAP_TIMEOUT_MS);
@@ -83,7 +83,7 @@ export async function lookupDomainAgeYears(hostname: string): Promise<number> {
     const registeredMs = new Date(registrationEvent.eventDate).getTime();
     if (Number.isNaN(registeredMs)) return 0;
 
-    const ageMs = Date.now() - registeredMs;
+    const ageMs = new Date().getTime() - registeredMs;
     const ageYears = ageMs / (1000 * 60 * 60 * 24 * 365.25);
     return Math.max(0, Math.round(ageYears * 10) / 10); // 1 decimal place
   } catch {

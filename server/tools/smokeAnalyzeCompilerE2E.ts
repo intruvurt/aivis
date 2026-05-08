@@ -46,8 +46,8 @@ async function request(path: string, opts: RequestOpts): Promise<{ status: numbe
 }
 
 async function waitForReady(jobId: string): Promise<JsonRecord> {
-    const started = Date.now();
-    while (Date.now() - started < TIMEOUT_MS) {
+    const started = new Date().getTime();
+    while (new Date().getTime() - started < TIMEOUT_MS) {
         const resp = await request(`/api/analyze/compiler/${jobId}`, {
             token: TOKEN,
             workspaceId: WORKSPACE_ID,
@@ -119,7 +119,7 @@ async function run(): Promise<void> {
             input: INPUT,
             mode: 'content',
             depth: 'deep',
-            idempotencyKey: `smoke-${Date.now()}`,
+            idempotencyKey: `smoke-${new Date().getTime()}`,
         },
     });
 

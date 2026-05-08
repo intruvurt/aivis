@@ -157,7 +157,7 @@ app.post(
   usageGate,
   incrementUsage,
   async (req: Request, res: Response) => {
-    const start = Date.now();
+    const start = new Date().getTime();
     const outputMode = parseAuditOutputMode(req.query.output_mode);
 
     try {
@@ -194,7 +194,7 @@ app.post(
             provider: PROVIDERS[0].provider,
             model: PROVIDERS[0].model,
             prompt,
-            apiKey: process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '',  // guarded: never assert undefined as string
+            apiKey: process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '',  // guarded: never assert undefined as string
           });
 
           const parsed = safeJsonParse(aiRaw);
@@ -203,7 +203,7 @@ app.post(
           const normalized = normalizeFinalAuditSchema(parsed, targetUrl);
           const final = {
             ...normalized,
-            processing_time_ms: Date.now() - start,
+            processing_time_ms: new Date().getTime() - start,
           };
 
           await AnalysisCacheService.set(targetUrl, final);

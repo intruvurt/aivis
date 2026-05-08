@@ -221,7 +221,7 @@ export async function runVisibilityProbe(params: {
     query_id: query.query_id,
     engine: selected.model,
     source_type: selected.source_type,
-    timestamp: Date.now(),
+    timestamp: new Date().getTime(),
     raw_output: selected.text.slice(0, 4000),
     domain,
     brand,

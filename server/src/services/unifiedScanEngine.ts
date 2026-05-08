@@ -222,7 +222,7 @@ export async function runUnifiedScan(
         runIntelligence: (req: UnifiedScanRequest) => Promise<IntelligenceAnalysisResponse>;
     },
 ): Promise<UnifiedScanResult> {
-    const start = Date.now();
+    const start = new Date().getTime();
     const mode = getScanMode(request.tier, request.forceShadow);
 
     if (mode === 'legacy') {
@@ -232,7 +232,7 @@ export async function runUnifiedScan(
             url: request.url,
             tier: request.tier,
             result,
-            execution_ms: Date.now() - start,
+            execution_ms: new Date().getTime() - start,
             pipeline_version: 'v1_legacy',
         };
     }
@@ -244,7 +244,7 @@ export async function runUnifiedScan(
             url: request.url,
             tier: request.tier,
             result,
-            execution_ms: Date.now() - start,
+            execution_ms: new Date().getTime() - start,
             pipeline_version: 'v2_intelligence',
         };
     }
@@ -300,7 +300,7 @@ export async function runUnifiedScan(
         legacy_result: legacy,
         new_result: intelligence,
         comparison,
-        execution_ms: Date.now() - start,
+        execution_ms: new Date().getTime() - start,
         pipeline_version: 'shadow',
     };
 }

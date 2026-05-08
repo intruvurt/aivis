@@ -81,7 +81,7 @@ export const analyzeWebsite = async (req: Request, res: Response) => {
     audit.status = "processing";
     await audit.save();
 
-    const startTime = Date.now();
+    const startTime = new Date().getTime();
 
     const prompt = `Analyze the following website for AI search visibility: ${audit.url}
 
@@ -164,7 +164,7 @@ Do NOT change canonical weights.`;
 
     const aiResponse = await analyzeWithFailover(prompt);
 
-    const processingTime = Date.now() - startTime;
+    const processingTime = new Date().getTime() - startTime;
 
     const parsedPayload = extractAiJsonPayload(aiResponse?.data);
     const validatedResponse = validateAuditResponseStrict(parsedPayload);

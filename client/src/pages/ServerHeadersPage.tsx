@@ -190,7 +190,7 @@ export default function ServerHeadersPage() {
       const entry: CheckHistoryEntry = {
         url: r.url,
         finalUrl: r.finalUrl,
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
         score: r.executive.overall_score,
         grade: r.executive.grade,
         securityCount: Object.values(r.security).filter(Boolean).length,

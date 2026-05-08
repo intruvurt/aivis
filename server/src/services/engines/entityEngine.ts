@@ -274,7 +274,7 @@ function calculateEntityClarityScore(
  * Main Entity Graph Engine
  */
 export async function runEntityGraphEngine(input: EntityEngineInput): Promise<EntityGraphOutput> {
-  const startTime = Date.now();
+  const startTime = new Date().getTime();
 
   try {
     // Extract entity signals
@@ -427,7 +427,7 @@ export async function runEntityGraphEngine(input: EntityEngineInput): Promise<En
 
     return {
       status: 'success',
-      timeMs: Date.now() - startTime,
+      timeMs: new Date().getTime() - startTime,
       data: {
         entity_clarity_score,
         primary_entity: {
@@ -454,7 +454,7 @@ export async function runEntityGraphEngine(input: EntityEngineInput): Promise<En
     console.error('[EntityEngine] error:', error);
     return {
       status: 'failed',
-      timeMs: Date.now() - startTime,
+      timeMs: new Date().getTime() - startTime,
       data: {
         entity_clarity_score: 0,
         primary_entity: {

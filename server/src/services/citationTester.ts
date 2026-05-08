@@ -657,7 +657,7 @@ export async function testQueryCitations(
       const safeMessage = rawMessage.length > 120 ? rawMessage.slice(0, 120) + '...' : rawMessage;
       const sanitized = safeMessage.replace(/sk-[a-zA-Z0-9_-]{10,}/g, '[key]').replace(/[A-Za-z]:\\[^\s]+/g, '[path]');
       results.push({
-        id: `${Date.now()}_${platform}`,
+        id: `${new Date().getTime()}_${platform}`,
         query: config.query,
         platform,
         mentioned: false,
@@ -710,7 +710,7 @@ async function testSinglePlatform(
       );
 
       return {
-        id: `${Date.now()}_${platform}`,
+        id: `${new Date().getTime()}_${platform}`,
         query,
         platform,
         mentioned: analysis.mentioned,
@@ -787,7 +787,7 @@ async function testSinglePlatform(
   const analysis = analyzeMention(response, brandName, url, competitorUrls);
 
   return {
-    id: `${Date.now()}_${platform}`,
+    id: `${new Date().getTime()}_${platform}`,
     query,
     platform,
     mentioned: analysis.mentioned,
@@ -849,7 +849,7 @@ export async function testMultipleQueries(
         result = {
           query: job.query,
           results: platforms.map(p => ({
-            id: `${Date.now()}_${p}`,
+            id: `${new Date().getTime()}_${p}`,
             query: job.query,
             platform: p,
             mentioned: false,

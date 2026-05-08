@@ -283,7 +283,7 @@ function computeHallucinationRiskScore(
  * Runs engines based on tier, gates outputs, returns gated response
  */
 export async function runAnalysisEngines(input: EngineComposerInput): Promise<IntelligenceAnalysisResponse> {
-  const startTime = Date.now();
+  const startTime = new Date().getTime();
   const timerBreakdown: Record<string, number> = {};
 
   // Determine which engines this tier can run
@@ -314,18 +314,18 @@ export async function runAnalysisEngines(input: EngineComposerInput): Promise<In
 
   // Engine 1: Citation Readiness
   try {
-    const t0 = Date.now();
+    const t0 = new Date().getTime();
     citationResult = await runCitationReadinessEngine({
       html: input.html,
       domain: input.domain,
       target_url: input.url,
     });
-    timerBreakdown['citation'] = Date.now() - t0;
+    timerBreakdown['citation'] = new Date().getTime() - t0;
   } catch (err) {
     console.error('[Engine] Citation engine failed:', err);
     citationResult = {
       status: 'failed',
-      timeMs: Date.now() - startTime,
+      timeMs: new Date().getTime() - startTime,
       errors: [String(err)],
       data: {
         citation_readiness_score: 0,
@@ -339,7 +339,7 @@ export async function runAnalysisEngines(input: EngineComposerInput): Promise<In
 
   // Engine 2: Trust Layer
   try {
-    const t0 = Date.now();
+    const t0 = new Date().getTime();
     trustResult = await runTrustLayerEngine({
       html: input.html,
       domain: input.domain,
@@ -347,12 +347,12 @@ export async function runAnalysisEngines(input: EngineComposerInput): Promise<In
       https_enabled: input.https_enabled,
       domain_age_years: input.domain_age_years,
     });
-    timerBreakdown['trust'] = Date.now() - t0;
+    timerBreakdown['trust'] = new Date().getTime() - t0;
   } catch (err) {
     console.error('[Engine] Trust engine failed:', err);
     trustResult = {
       status: 'failed',
-      timeMs: Date.now() - startTime,
+      timeMs: new Date().getTime() - startTime,
       errors: [String(err)],
       data: {
         trust_score: 0,
@@ -378,18 +378,18 @@ export async function runAnalysisEngines(input: EngineComposerInput): Promise<In
 
   // Engine 3: Entity Graph
   try {
-    const t0 = Date.now();
+    const t0 = new Date().getTime();
     entityResult = await runEntityGraphEngine({
       html: input.html,
       domain: input.domain,
       target_url: input.url,
     });
-    timerBreakdown['entity'] = Date.now() - t0;
+    timerBreakdown['entity'] = new Date().getTime() - t0;
   } catch (err) {
     console.error('[Engine] Entity engine failed:', err);
     entityResult = {
       status: 'failed',
-      timeMs: Date.now() - startTime,
+      timeMs: new Date().getTime() - startTime,
       errors: [String(err)],
       data: {
         entity_clarity_score: 0,
@@ -511,7 +511,7 @@ export async function runAnalysisEngines(input: EngineComposerInput): Promise<In
     (structuralSupportScore * 0.3),
   );
 
-  const totalTimeMs = Date.now() - startTime;
+  const totalTimeMs = new Date().getTime() - startTime;
 
   const response: IntelligenceAnalysisResponse & { audit_report?: any; analysis_coverage?: any } = {
     url: input.url,

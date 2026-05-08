@@ -61,7 +61,7 @@ function parsePgVector(raw: unknown): number[] | null {
 }
 
 function freshnessFromTimestamp(timestampMs: number): number {
-    const ageMs = Math.max(0, Date.now() - timestampMs);
+    const ageMs = Math.max(0, new Date().getTime() - timestampMs);
     const freshness = Math.exp(-ageMs / (1000 * 60 * 60 * 24 * 30));
     return Number(clamp(freshness, 0, 1).toFixed(6));
 }
@@ -273,7 +273,7 @@ export async function persistRawDocumentEdges(
 
             const confidence = clamp(Number(edge.confidence || 0), 0, 1);
             const authority = clamp(Number(edge.sourceAuthority || 0), 0, 1);
-            const freshness = freshnessFromTimestamp(Number(edge.timestamp || event.timestamp || Date.now()));
+            const freshness = freshnessFromTimestamp(Number(edge.timestamp || event.timestamp || new Date().getTime()));
             const sourceUrl = event.url;
             const objectValue = `${edge.type}:${event.source}`;
             const objectRaw = `${event.url}#${edge.chunkId}`;

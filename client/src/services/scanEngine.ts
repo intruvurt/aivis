@@ -188,7 +188,7 @@ export class ScanEngine {
       id: `${scanId}:${seq}`,
       scanId,
       seq,
-      timestamp: Date.now(),
+      timestamp: new Date().getTime(),
     } as BusEvent;
     this.bus.push(event);
   }

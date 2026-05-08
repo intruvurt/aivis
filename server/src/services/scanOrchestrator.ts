@@ -69,7 +69,7 @@ export async function runScan(
     url: string,
     emit: (event: ScanEvent) => void,
 ): Promise<void> {
-    const startMs = Date.now();
+    const startMs = new Date().getTime();
 
     emit({ type: 'SCAN_STARTED', url, ts: startMs });
     emit({
@@ -77,7 +77,7 @@ export async function runScan(
         stage: 'ingesting',
         progress: 0.05,
         payload: { url },
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     });
 
     // ── Stage 1: Fetch HTML ───────────────────────────────────────────────────
@@ -97,7 +97,7 @@ export async function runScan(
         stage: 'ingesting',
         progress: 1,
         payload: { bytes: htmlBytes },
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     });
 
     // Approximate DOM node count from the raw HTML length (one tag ≈ 80 bytes)
@@ -108,7 +108,7 @@ export async function runScan(
         stage: 'chunking',
         progress: 0.3,
         payload: { estimated_nodes: estimatedNodes },
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     });
 
     // ── Stage 2: Extract evidence / cites ────────────────────────────────────
@@ -126,7 +126,7 @@ export async function runScan(
         stage: 'chunking',
         progress: 1,
         payload: { chunks: evidence.length },
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     });
 
     // ── Stage 2b: Citation filter ─────────────────────────────────────────────
@@ -149,7 +149,7 @@ export async function runScan(
             accepted_chunks: accepted.length,
             rejected_chunks: rejectedCount,
         },
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     });
 
     if (rejectedCount > 0) {
@@ -178,7 +178,7 @@ export async function runScan(
         stage: 'entity_resolving',
         progress: 0,
         payload: { resolved_entities: 0 },
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     });
 
     for (const item of evidence) {
@@ -197,7 +197,7 @@ export async function runScan(
             stage: 'entity_resolving',
             progress: entities.length / Math.max(1, seenFamilies.size),
             payload: { resolved_entities: entities.length },
-            timestamp: Date.now(),
+            timestamp: new Date().getTime(),
         });
     }
 
@@ -206,7 +206,7 @@ export async function runScan(
         stage: 'entity_resolving',
         progress: 1,
         payload: { resolved_entities: entities.length },
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     });
 
     // ── Stage 4: Interpretation pass ─────────────────────────────────────────
@@ -216,7 +216,7 @@ export async function runScan(
         stage: 'edge_building',
         progress: 0,
         payload: { interpreted_families: 0, cite_ids: 0 },
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     });
     for (const item of evidence) {
         if (interpretedFamilies.has(item.family)) continue;
@@ -237,7 +237,7 @@ export async function runScan(
                 interpreted_families: interpretedFamilies.size,
                 cite_ids: cite_ids.length,
             },
-            timestamp: Date.now(),
+            timestamp: new Date().getTime(),
         });
     }
 
@@ -248,7 +248,7 @@ export async function runScan(
         payload: {
             interpreted_families: interpretedFamilies.size,
         },
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     });
 
     // ── Stage 5: Score ────────────────────────────────────────────────────────
@@ -266,7 +266,7 @@ export async function runScan(
         stage: 'scoring',
         progress: 0.7,
         payload: { categories: scoring.categories.length },
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     });
 
     // Build a category → score lookup
@@ -283,7 +283,7 @@ export async function runScan(
         stage: 'scoring',
         progress: 1,
         payload: { overall_score: scoring.overall_score },
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     });
 
     // ── Stage 6: Finalise ─────────────────────────────────────────────────────
@@ -315,7 +315,7 @@ export async function runScan(
             cites: evidence.length,
             entities: entities.length,
         },
-        timestamp: Date.now(),
+        timestamp: new Date().getTime(),
     });
 
     emit({
@@ -325,7 +325,7 @@ export async function runScan(
             score: scoring.overall_score,
             cite_count: evidence.length,
             entity_count: entities.length,
-            processing_ms: Date.now() - startMs,
+            processing_ms: new Date().getTime() - startMs,
             status_line: preview.status_line,
             findings: preview.findings,
             recommendation: preview.recommendation,

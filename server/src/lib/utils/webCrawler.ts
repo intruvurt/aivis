@@ -191,7 +191,7 @@ export const performCrawl = async (url: string) => {
     error: null,
   };
 
-  const startTime = Date.now();
+  const startTime = new Date().getTime();
 
   try {
     const response = await axios.get(url, {
@@ -203,7 +203,7 @@ export const performCrawl = async (url: string) => {
       },
     });
 
-    const endTime = Date.now();
+    const endTime = new Date().getTime();
     crawlData.timingMetrics.totalTime = endTime - startTime;
     crawlData.statusCode = response.status;
     crawlData.headers = response.headers;

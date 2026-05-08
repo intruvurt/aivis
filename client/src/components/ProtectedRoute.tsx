@@ -9,7 +9,7 @@ function isTokenExpired(token: string): boolean {
     const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
     if (!payload.exp) return false;
     // Allow 30s buffer to avoid race with in-flight requests
-    return payload.exp * 1000 < Date.now() - 30_000;
+    return payload.exp * 1000 < new Date().getTime() - 30_000;
   } catch {
     return true;
   }

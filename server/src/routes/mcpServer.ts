@@ -39,7 +39,7 @@ const failedAuthAttempts = new Map<string, FailedAuthAttempt>();
 
 function recordAuthFailure(clientIp: string): void {
   const key = `failed_${clientIp}`;
-  const now = Date.now();
+  const now = new Date().getTime();
   const attempt = failedAuthAttempts.get(key);
 
   if (!attempt || now > attempt.resetAt) {
@@ -52,7 +52,7 @@ function recordAuthFailure(clientIp: string): void {
 function checkAuthRateLimit(clientIp: string): { allowed: boolean; retryAfterMs: number } {
   const key = `failed_${clientIp}`;
   const attempt = failedAuthAttempts.get(key);
-  const now = Date.now();
+  const now = new Date().getTime();
 
   if (!attempt || now > attempt.resetAt) {
     return { allowed: true, retryAfterMs: 0 };
@@ -624,7 +624,7 @@ const executors: Record<string, ToolExecutor> = {
     const rankTier: 'alignment' | 'signal' = tier === 'signal' || tier === 'scorefix' ? 'signal' : 'alignment';
 
     const apiKey =
-      process.env.OPENROUTER_API_KEY ||
+      process.env.OPEN_ROUTER_API_KEY ||
       process.env.OPEN_ROUTER_API_KEY ||
       null;
     if (!apiKey) throw new Error('AI provider not configured on the server');
@@ -979,7 +979,7 @@ router.post('/export-report', async (req: Request, res: Response) => {
     const audit = rows[0];
     // Generate a short-lived signed token for the download
     const token = crypto.randomUUID();
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    const expiresAt = new Date(new Date().getTime() + 10 * 60 * 1000); // 10 minutes
 
     await pool.query(
       `INSERT INTO mcp_export_tokens (token, audit_id, user_id, format, expires_at)

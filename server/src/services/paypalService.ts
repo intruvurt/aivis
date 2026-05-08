@@ -27,7 +27,7 @@ let cachedToken: { token: string; expiresAt: number } | null = null;
 
 /** Obtain an OAuth2 access token (cached until near-expiry). */
 export async function getPayPalAccessToken(): Promise<string> {
-  if (cachedToken && Date.now() < cachedToken.expiresAt - 30_000) {
+  if (cachedToken && new Date().getTime() < cachedToken.expiresAt - 30_000) {
     return cachedToken.token;
   }
 
@@ -54,7 +54,7 @@ export async function getPayPalAccessToken(): Promise<string> {
   const data = (await res.json()) as { access_token: string; expires_in: number };
   cachedToken = {
     token: data.access_token,
-    expiresAt: Date.now() + data.expires_in * 1000,
+    expiresAt: new Date().getTime() + data.expires_in * 1000,
   };
   return cachedToken.token;
 }

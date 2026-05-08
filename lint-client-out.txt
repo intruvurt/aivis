@@ -1201,12 +1201,12 @@ C:\Users\Ma$e\Desktop\aivis\aivis\client\src\components\ScanResultScreen.tsx
 C:\Users\Ma$e\Desktop\aivis\aivis\client\src\components\ScoreFixWizard.tsx
    213:64  error    Error: Cannot call impure function during render
 
-`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+Non-deterministic randomness is an impure function call. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
 
 C:\Users\Ma$e\Desktop\aivis\aivis\client\src\components\ScoreFixWizard.tsx:213:64
   211 |     title: r.title,
   212 |     category: r.category || 'general',
-> 213 |     queriesAffected: impactMap[r.category || ''] ?? Math.round(Math.random() * 8 + 4),
+> 213 |     queriesAffected: impactMap[r.category || ''] ?? (4 + cryptoRandomInt(9)),
       |                                                                ^^^^^^^^^^^^^ Cannot call impure function
   214 |     priority: r.priority,
   215 |   }));

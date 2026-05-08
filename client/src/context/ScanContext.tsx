@@ -176,7 +176,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
             if (mapped) {
               accumulatedRef.current.timeline.push({
                 stage: mapped,
-                timestamp: Date.now(),
+                timestamp: new Date().getTime(),
                 progress: raw.progress,
                 sourceType: raw.type,
               });
@@ -206,7 +206,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
             };
             accumulatedRef.current.timeline.push({
               stage: legacyStage,
-              timestamp: Date.now(),
+              timestamp: new Date().getTime(),
               progress: progressByType[raw.type],
               sourceType: raw.type,
             });

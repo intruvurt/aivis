@@ -75,7 +75,7 @@ export async function broadcastStageUpdate(
   }
 
   const channelName = `analysis:${runId}`;
-  const timestamp = Date.now();
+  const timestamp = new Date().getTime();
   const stageStatus = jobStatus === 'failed' ? 'failed' : jobStatus === 'completed' ? 'complete' : 'running';
   const payload = {
     type: 'stage',
@@ -138,7 +138,7 @@ export async function broadcastPartialResults(
       runId,
       stage: 'entities' as ContractStage,
       status: 'complete',
-      timestamp: Date.now(),
+      timestamp: new Date().getTime(),
       payload: partial,
     },
     // legacy shape kept for existing clients
@@ -174,7 +174,7 @@ export async function broadcastAnalysisComplete(runId: string, final: any) {
       runId,
       stage: 'finalized' as ContractStage,
       status: 'complete',
-      timestamp: Date.now(),
+      timestamp: new Date().getTime(),
       payload: final,
     },
     // legacy shape kept for existing clients
@@ -210,7 +210,7 @@ export async function broadcastAnalysisError(runId: string, error: string) {
       runId,
       stage: 'finalized' as ContractStage,
       status: 'failed',
-      timestamp: Date.now(),
+      timestamp: new Date().getTime(),
       payload: { error: { message: error } },
     },
     // legacy shape kept for existing clients

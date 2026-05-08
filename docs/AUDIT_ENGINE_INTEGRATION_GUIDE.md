@@ -373,7 +373,7 @@ try {
     evidence_count: audit.evidence_count,
     confidence_median: audit.confidence_median,
     critical_failures: audit.critical_failures.length,
-    execution_time_ms: Date.now() - startTime,
+    execution_time_ms: new Date().getTime() - startTime,
   });
 
   return audit;

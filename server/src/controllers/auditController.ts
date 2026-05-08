@@ -141,9 +141,9 @@ export const createAudit = async (req, res) => {
         audit.status = "processing";
         await audit.save();
 
-        const startTime = Date.now();
+        const startTime = new Date().getTime();
         const pipelineResult = await runForensicPipeline(url);
-        const processingTime = Date.now() - startTime;
+        const processingTime = new Date().getTime() - startTime;
 
         if (pipelineResult.success) {
           audit.status = "completed";

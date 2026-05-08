@@ -20,7 +20,7 @@ const VALID_STATUSES: SupportTicketStatus[] = [
 ];
 
 function generateTicketNumber(): string {
-  const ts = Date.now().toString(36).toUpperCase().slice(-4);
+  const ts = new Date().getTime().toString(36).toUpperCase().slice(-4);
   const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `TK-${ts}${rand}`;
 }

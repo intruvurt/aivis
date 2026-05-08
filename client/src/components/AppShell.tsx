@@ -172,7 +172,7 @@ export default function AppShell() {
     user?.verification_grace_active === true &&
     !!verificationGraceUntil &&
     Number.isFinite(new Date(String(verificationGraceUntil)).getTime()) &&
-    new Date(String(verificationGraceUntil)).getTime() > Date.now();
+    new Date(String(verificationGraceUntil)).getTime() > new Date().getTime();
 
   // -------------------------------------------------------------------------
   // Immersive scan / audit-detail surface

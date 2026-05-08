@@ -21,7 +21,7 @@ const HEARTBEAT_INTERVAL_MS = 25_000;
 
 // Keep connections alive with periodic heartbeats
 const heartbeatTimer = setInterval(() => {
-  const comment = `: heartbeat ${Date.now()}\n\n`;
+  const comment = `: heartbeat ${new Date().getTime()}\n\n`;
   for (const [userId, conns] of clients) {
     const alive: SseClient[] = [];
     for (const client of conns) {
@@ -45,7 +45,7 @@ if (heartbeatTimer.unref) heartbeatTimer.unref();
 
 /** Register an SSE response for a given user. Returns a cleanup function. */
 export function addClient(userId: string, res: Response): () => void {
-  const client: SseClient = { res, connectedAt: Date.now() };
+  const client: SseClient = { res, connectedAt: new Date().getTime() };
   const existing = clients.get(userId) || [];
   existing.push(client);
   clients.set(userId, existing);

@@ -390,7 +390,7 @@ export default function CompetitorManager({
   }
 
   function relativeTime(dateStr: string): string {
-    const diff = Date.now() - new Date(dateStr).getTime();
+    const diff = new Date().getTime() - new Date(dateStr).getTime();
     const mins = Math.floor(diff / 60000);
     if (mins < 1) return 'just now';
     if (mins < 60) return `${mins}m ago`;
@@ -402,7 +402,7 @@ export default function CompetitorManager({
   }
 
   function isStale(dateStr: string): boolean {
-    return Date.now() - new Date(dateStr).getTime() > 7 * 24 * 60 * 60 * 1000;
+    return new Date().getTime() - new Date(dateStr).getTime() > 7 * 24 * 60 * 60 * 1000;
   }
 
   if (loading) {

@@ -197,7 +197,7 @@ function calculateQuotabilityIndex(sections: CitableSection[]): number {
 export async function runCitationReadinessEngine(
   input: CitationEngineInput
 ): Promise<CitationReadinessOutput> {
-  const startTime = Date.now();
+  const startTime = new Date().getTime();
 
   try {
     // Extract answer blocks
@@ -224,7 +224,7 @@ export async function runCitationReadinessEngine(
 
     return {
       status: 'success',
-      timeMs: Date.now() - startTime,
+      timeMs: new Date().getTime() - startTime,
       data: {
         citation_readiness_score: citationReadinessScore,
         quotability_index: quotabilityIndex,
@@ -236,7 +236,7 @@ export async function runCitationReadinessEngine(
   } catch (error) {
     return {
       status: 'failed',
-      timeMs: Date.now() - startTime,
+      timeMs: new Date().getTime() - startTime,
       errors: [String(error)],
       data: {
         citation_readiness_score: 0,

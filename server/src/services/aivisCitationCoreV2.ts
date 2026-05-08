@@ -221,7 +221,7 @@ export function computeEdgeWeight(edge: CitationEdge): number {
     };
 
     const engagement = Math.log1p(Math.max(0, edge.engagementScore || 0)) / 10;
-    const recency = Math.exp(-(Date.now() - edge.timestamp) / (1000 * 60 * 60 * 24 * 30));
+    const recency = Math.exp(-(new Date().getTime() - edge.timestamp) / (1000 * 60 * 60 * 24 * 30));
     const authority = clamp(edge.sourceAuthority, 0, 2);
     const confidence = clamp(edge.confidence, 0, 1.5);
 

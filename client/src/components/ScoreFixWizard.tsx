@@ -114,6 +114,18 @@ function authHeaders(token: string) {
   return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 }
 
+function cryptoRandomInt(maxExclusive: number): number {
+  if (!Number.isFinite(maxExclusive) || maxExclusive <= 0) return 0;
+  const cap = Math.floor(maxExclusive);
+  const bytes = new Uint32Array(1);
+  const maxUint = 0x1_0000_0000;
+  const threshold = maxUint - (maxUint % cap);
+  do {
+    globalThis.crypto.getRandomValues(bytes);
+  } while (bytes[0] >= threshold);
+  return bytes[0] % cap;
+}
+
 /** Estimate how many AI queries a given visibility score misses out of ~50 */
 function estimateGaps(score: number): { appearing: number; missing: number; total: number } {
   const total = 50;
@@ -197,6 +209,7 @@ function Step1Impact({
   onPreview: () => void;
 }) {
   const { missing, appearing, total } = estimateGaps(snapshot.visibility_score);
+  const fallbackImpactsRef = useRef<Record<string, number>>({});
   const topRecs = snapshot.recommendations
     .filter((r) => ['p1', 'p2', 'high', 'medium'].includes(r.priority ?? ''))
     .slice(0, 3);
@@ -210,7 +223,15 @@ function Step1Impact({
   const impactCards = topRecs.map((r) => ({
     title: r.title,
     category: r.category || 'general',
-    queriesAffected: impactMap[r.category || ''] ?? Math.round(Math.random() * 8 + 4),
+    queriesAffected:
+      impactMap[r.category || ''] ??
+      (() => {
+        const key = `${snapshot.audit_id}:${r.title}:${r.category || 'general'}`;
+        if (!fallbackImpactsRef.current[key]) {
+          fallbackImpactsRef.current[key] = 4 + cryptoRandomInt(9);
+        }
+        return fallbackImpactsRef.current[key];
+      })(),
     priority: r.priority,
   }));
 

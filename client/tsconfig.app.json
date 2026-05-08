@@ -28,7 +28,6 @@
   "exclude": [
     "node_modules",
     "dist",
-    "src/auth/neonAuthClient.ts",
     "src/context/AuthContext.tsx",
     "src/context/DarkModeContext.tsx",
     "src/components/AnalyticalDashboard.tsx",

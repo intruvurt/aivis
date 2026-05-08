@@ -101,7 +101,7 @@ async function fetchCloudflareRaw(url: string, lookbackMinutes = 60): Promise<Cl
     }
   })();
 
-  const sinceIso = new Date(Date.now() - lookbackMinutes * 60_000).toISOString();
+  const sinceIso = new Date(new Date().getTime() - lookbackMinutes * 60_000).toISOString();
 
   const query = `
     query GetHttpTraffic($zoneTag: string, $datetime_geq: Time, $path: string) {

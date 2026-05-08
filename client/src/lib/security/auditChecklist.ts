@@ -20,7 +20,7 @@ export const XSS_AUDIT_CHECKLIST = [
     description: 'JWT tokens stored in localStorage are accessible to any JS on the page. Migrate to HttpOnly cookies when possible.',
     locations: [
       'client/src/stores/authStore.ts - key: "aivis_auth_v2"',
-      'client/src/auth/neonAuthClient.ts - key: "aivis_session_token"',
+     
     ],
     status: 'flagged',
     notes: 'HttpOnly cookie migration recommended for production hardening. CSP and subresource integrity reduce XSS risk in the meantime.',
@@ -96,7 +96,7 @@ export const XSS_AUDIT_CHECKLIST = [
     description: 'Any redirect based on user-supplied URL must validate the destination.',
     locations: ['server/src/controllers/authControllerFixed.ts - OAuth callback redirects'],
     status: 'flagged',
-    notes: 'Review OAuth callback redirect_uri validation. SafeLink component enforces protocol checks on client.',
+    notes: 'Review OAuth callback redirect_uri validation. SafeLink component enforces protocol checks on client. ',
   },
 ] as const;
 

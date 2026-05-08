@@ -113,8 +113,8 @@ export async function getEventCounts(eventType?: AnalyticsEventType, timeRangeMs
     const req: AnalyticsQueryRequest = {
         queryType: 'aggregate',
         timeRange: {
-            from: Date.now() - hoursBack * 60 * 60 * 1000,
-            to: Date.now(),
+            from: new Date().getTime() - hoursBack * 60 * 60 * 1000,
+            to: new Date().getTime(),
         },
         filters: eventType ? { event: eventType } : undefined,
     };

@@ -546,7 +546,7 @@ export async function dispatchWebhooks(
     );
 
     for (const hook of hooks) {
-      const timestamp = Math.floor(Date.now() / 1000);
+      const timestamp = Math.floor(new Date().getTime() / 1000);
       const timestampIso = new Date().toISOString();
       const payload = buildProviderPayload(hook as Webhook, event, data, timestampIso, false);
       const payloadBody = JSON.stringify(payload);
@@ -623,7 +623,7 @@ export async function testWebhook(
   );
 
   const signature = signPayload(payloadBody, hook.secret);
-  const timestamp = Math.floor(Date.now() / 1000);
+  const timestamp = Math.floor(new Date().getTime() / 1000);
   const signatureV1 = buildSignatureHeader(payloadBody, hook.secret, timestamp);
 
   try {

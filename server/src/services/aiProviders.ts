@@ -255,13 +255,13 @@ function computeBackoffTtlMs(errorMsg: string): number {
 export function isProviderInBackoff(providerName: string, model: string): boolean {
   const key = `${providerName}:${model}`;
   const until = providerFailureBackoff.get(key);
-  return !!(until && until > Date.now());
+  return !!(until && until > new Date().getTime());
 }
 
 export function clearProviderBackoff(providerName?: string, model?: string) {
   if (!providerName) {
     // Only clear expired entries - don't nuke active backoffs
-    const now = Date.now();
+    const now = new Date().getTime();
     for (const [k, until] of providerFailureBackoff.entries()) {
       if (until <= now) providerFailureBackoff.delete(k);
     }
@@ -313,7 +313,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
   const backoffKey = `${args.provider}:${args.model}`;
   if (isProviderInBackoff(args.provider, args.model)) {
     const until = providerFailureBackoff.get(backoffKey) || 0;
-    const waitSeconds = Math.ceil((until - Date.now()) / 1000);
+    const waitSeconds = Math.ceil((until - new Date().getTime()) / 1000);
     throw new Error(`Provider ${args.provider} model ${args.model} is in backoff for ${waitSeconds}s`);
   }
 
@@ -432,7 +432,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
     // Mark provider/model as failed with an adaptive backoff
     try {
       const ttl = computeBackoffTtlMs(errorMsg);
-      providerFailureBackoff.set(backoffKey, Date.now() + ttl);
+      providerFailureBackoff.set(backoffKey, new Date().getTime() + ttl);
       console.warn(
         `[AI Provider] Marking ${backoffKey} unhealthy for ${Math.round(ttl / 1000)}s due to error: ${errorMsg.substring(
           0,
@@ -456,7 +456,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
 export function getAvailableProviders(): AiProvider[] {
   const available: AiProvider[] = [];
 
-  if (process.env.OPEN_ROUTER_API_KEY || process.env.OPENROUTER_API_KEY) {
+  if (process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY) {
     available.push(...PROVIDERS.filter((p) => p.provider === 'openrouter'));
   }
 

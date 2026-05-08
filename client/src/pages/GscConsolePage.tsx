@@ -383,7 +383,7 @@ export default function GscConsolePage() {
       setToolLoading(true);
       setToolResult(null);
 
-      const start = Date.now();
+      const start = new Date().getTime();
       try {
         const args =
           plannedArgs && Object.keys(plannedArgs).length
@@ -404,21 +404,21 @@ export default function GscConsolePage() {
             tool: toolName,
             output: data,
             error: message,
-            duration_ms: Date.now() - start,
+            duration_ms: new Date().getTime() - start,
           });
           return;
         }
         setToolResult({
           tool: toolName,
           output: data,
-          duration_ms: Date.now() - start,
+          duration_ms: new Date().getTime() - start,
         });
       } catch {
         setToolResult({
           tool: toolName,
           output: null,
           error: 'Network error running tool',
-          duration_ms: Date.now() - start,
+          duration_ms: new Date().getTime() - start,
         });
       } finally {
         setToolLoading(false);

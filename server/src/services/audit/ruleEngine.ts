@@ -218,7 +218,7 @@ function buildFreshnessPillar(evidenceMap: Map<string, EvidenceItem>): AVSPillar
   const sitemapValue = sitemap?.value as Record<string, unknown> | undefined;
   const structuredData = evidenceMap.get('structured_data');
   const latestDate = latestFreshnessDate(evidenceMap);
-  const now = Date.now();
+  const now = new Date().getTime();
 
   let recencyComponent = 0;
   if (latestDate) {

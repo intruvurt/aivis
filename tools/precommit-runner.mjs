@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
-const START_TS = Date.now();
+const START_TS = new Date().getTime();
 const JSON_PREFIX = "[precommit.event]";
 
 function emit(event) {
@@ -13,7 +13,7 @@ function emit(event) {
 }
 
 function runCommand(step, command, args, opts = {}) {
-  const startedAt = Date.now();
+  const startedAt = new Date().getTime();
   emit({
     event: `quality.${step}`,
     state: "started",
@@ -28,7 +28,7 @@ function runCommand(step, command, args, opts = {}) {
     timeout: opts.timeoutMs,
   });
 
-  const durationMs = Date.now() - startedAt;
+  const durationMs = new Date().getTime() - startedAt;
   const failed = result.status !== 0 || result.signal;
 
   emit({
@@ -121,7 +121,7 @@ if (stagedFiles.length === 0) {
     state: "passed",
     step: "precommit",
     message: "No staged files; skipping checks.",
-    duration_ms: Date.now() - START_TS,
+    duration_ms: new Date().getTime() - START_TS,
   });
   process.exit(0);
 }
@@ -212,6 +212,6 @@ emit({
   event: "quality.precommit",
   state: "passed",
   step: "precommit",
-  duration_ms: Date.now() - START_TS,
+  duration_ms: new Date().getTime() - START_TS,
   file_count: stagedFiles.length,
 });

@@ -21,7 +21,7 @@ function parseFieldPairs(fields: string[]): Record<string, string> {
   return out;
 }
 
-function cleanupExpiredMemoryStreams(now = Date.now()): void {
+function cleanupExpiredMemoryStreams(now = new Date().getTime()): void {
   for (const [key, expiresAt] of memoryScanExpiry.entries()) {
     if (expiresAt <= now) {
       memoryScanExpiry.delete(key);
@@ -42,7 +42,7 @@ export async function appendScanEvent(
   seq: number,
   event: ScanEvent,
 ): Promise<void> {
-  const now = Date.now();
+  const now = new Date().getTime();
   cleanupExpiredMemoryStreams(now);
 
   const redis = getRedis();
@@ -74,7 +74,7 @@ export async function appendScanEvent(
       'seq',
       String(seq),
       'ts',
-      String(Date.now()),
+      String(new Date().getTime()),
       'event',
       JSON.stringify(event),
     );
@@ -89,7 +89,7 @@ export async function readScanEvents(
   scanId: string,
   limit = 300,
 ): Promise<ScanTimelineEvent[]> {
-  const now = Date.now();
+  const now = new Date().getTime();
   cleanupExpiredMemoryStreams(now);
 
   const redis = getRedis();

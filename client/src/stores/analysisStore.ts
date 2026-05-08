@@ -57,7 +57,7 @@ function sanitizeHistoryEntry(entry: unknown): HistoryEntry | null {
   const url = typeof entry.url === 'string' ? entry.url.trim() : '';
   const timestamp = typeof entry.timestamp === 'number' && Number.isFinite(entry.timestamp)
     ? entry.timestamp
-    : Date.now();
+    : new Date().getTime();
   const result = sanitizeResult(entry.result, url);
 
   if (!url || !result) return null;
@@ -104,7 +104,7 @@ export const useAnalysisStore = create<AnalysisState>()(
           const history = sanitizeHistoryEntries(state.history);
           return {
             history: [
-              { url, result, timestamp: Date.now() },
+              { url, result, timestamp: new Date().getTime() },
               ...history
                 .filter((entry) => buildTargetKey(entry.url) !== targetKey)
                 .slice(0, 49),

@@ -226,7 +226,7 @@ export function ScanningView({ stage, url }: Props) {
   const removePopup = (id: string) => setPopups((prev) => prev.filter((p) => p.id !== id));
   const pushPopups = (entries: Array<Omit<EvidencePopup, 'ts'>>) => {
     if (entries.length === 0) return;
-    const now = Date.now();
+    const now = new Date().getTime();
     setPopups((prev) => [...entries.map((p) => ({ ...p, ts: now })), ...prev].slice(0, 6));
   };
 
@@ -260,7 +260,7 @@ export function ScanningView({ stage, url }: Props) {
       if (seenEntityKeys.current.has(key)) continue;
       seenEntityKeys.current.add(key);
       nextPopups.push({
-        id: `entity-${key}-${Date.now()}`,
+        id: `entity-${key}-${new Date().getTime()}`,
         kind: 'entity',
         label: e.name,
         sub: e.type ? `type: ${e.type}` : '',
@@ -276,7 +276,7 @@ export function ScanningView({ stage, url }: Props) {
     lastStageRef.current = stage;
     pushPopups([
       {
-        id: `stage-${stage}-${Date.now()}`,
+        id: `stage-${stage}-${new Date().getTime()}`,
         kind: 'stage',
         label: STAGE_DETAIL[stage],
         sub: STAGE_META[stage].prefix,

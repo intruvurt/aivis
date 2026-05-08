@@ -131,7 +131,7 @@ export async function getRssFeedXml(options?: {
 }): Promise<string> {
     // Serve from cache if fresh (only for default feed with no filters)
     const isDefaultFeed = !options?.event_type && !options?.entity;
-    if (isDefaultFeed && _cachedFeed && Date.now() < _cacheExpiry) {
+    if (isDefaultFeed && _cachedFeed && new Date().getTime() < _cacheExpiry) {
         return _cachedFeed;
     }
 
@@ -170,7 +170,7 @@ export async function getRssFeedXml(options?: {
 
         if (isDefaultFeed) {
             _cachedFeed = xml;
-            _cacheExpiry = Date.now() + CACHE_TTL_MS;
+            _cacheExpiry = new Date().getTime() + CACHE_TTL_MS;
         }
 
         return xml;

@@ -84,7 +84,7 @@ function markDatabaseUnavailable(err: unknown): void {
     err instanceof Error
       ? err.message
       : String(err || "Unknown database error");
-  lastDatabaseErrorTime = Date.now();
+  lastDatabaseErrorTime = new Date().getTime();
 }
 
 /**
@@ -5922,7 +5922,7 @@ export async function healthCheck(): Promise<boolean> {
   if (!dbConfigured) return false;
   // If DB was marked unavailable, allow periodic retry after TTL
   if (!databaseAvailable && lastDatabaseError) {
-    const elapsed = Date.now() - lastDatabaseErrorTime;
+    const elapsed = new Date().getTime() - lastDatabaseErrorTime;
     if (elapsed < DB_UNAVAILABLE_RETRY_MS) {
       return false;
     }

@@ -53,7 +53,7 @@ export function recoverFromChunkError(): boolean {
 
   sessionStorage.setItem(RECOVERY_FLAG, '1');
   currentUrl.searchParams.set(RECOVERY_QUERY, '1');
-  currentUrl.searchParams.set('_v', Date.now().toString());
+  currentUrl.searchParams.set('_v', new Date().getTime().toString());
   try {
     window.location.replace(currentUrl.toString());
   } catch {

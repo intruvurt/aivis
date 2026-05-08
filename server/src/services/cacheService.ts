@@ -65,7 +65,7 @@ export class AnalysisCacheService {
             cacheStatus === 'stale' ||
             cacheStatus === 'expired' ||
             cacheStatus === 'invalidated' ||
-            (Number.isFinite(analyzedAtMs) && analyzedAtMs <= Date.now() - CACHE_STALE_AFTER_MS);
+            (Number.isFinite(analyzedAtMs) && analyzedAtMs <= new Date().getTime() - CACHE_STALE_AFTER_MS);
 
           if (isStale) {
             await redis.del(identity.redisKey);
@@ -92,7 +92,7 @@ export class AnalysisCacheService {
 
       if (result.rows.length > 0) {
         const data = result.rows[0];
-        const now = Date.now();
+        const now = new Date().getTime();
         const expiresAtMs = new Date(data.expires_at).getTime();
         const analyzedAtMs = new Date(data.analyzed_at).getTime();
 

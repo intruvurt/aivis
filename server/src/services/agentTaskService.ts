@@ -360,7 +360,7 @@ export function startTaskWorker(): void {
   backoffUntil = 0;
   workerInterval = setInterval(() => {
     // Skip processing during backoff cooldown
-    if (Date.now() < backoffUntil) return;
+    if (new Date().getTime() < backoffUntil) return;
 
     void processNextTask()
       .then(() => { consecutiveErrors = 0; backoffUntil = 0; })
@@ -370,7 +370,7 @@ export function startTaskWorker(): void {
         if (isSchemaError(msg) && consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
           // Backoff exponentially: 30s, 60s, 120s, 240s... capped at 10 min
           const backoffMs = Math.min(30_000 * Math.pow(2, consecutiveErrors - MAX_CONSECUTIVE_ERRORS), 600_000);
-          backoffUntil = Date.now() + backoffMs;
+          backoffUntil = new Date().getTime() + backoffMs;
           console.warn(`[AgentTaskService] Backing off for ${backoffMs / 1000}s after ${consecutiveErrors} errors: ${msg}`);
         } else {
           console.error('[AgentTaskService] Worker error:', msg);

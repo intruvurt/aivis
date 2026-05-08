@@ -320,7 +320,7 @@ export function extractStructuredEvidence(params: {
   return {
     query_id: params.queryId,
     engine: params.engine,
-    timestamp: Date.now(),
+    timestamp: new Date().getTime(),
     entities,
     citations,
     ranked_mentions,

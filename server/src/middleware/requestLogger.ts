@@ -142,7 +142,7 @@ export function getRequestStats() {
  */
 export function createRequestLogger() {
   return (req: Request, res: Response, next: NextFunction): void => {
-    const startTime = Date.now();
+    const startTime = new Date().getTime();
     const bodySize = JSON.stringify(req.body || {}).length;
     const userId = (req as any).user?.id;
     const ip = req.ip || req.socket.remoteAddress || "unknown";
@@ -150,7 +150,7 @@ export function createRequestLogger() {
     // Capture the original res.end() to log when response is finished
     const originalEnd = res.end.bind(res);
     res.end = function (...args: any[]) {
-      const responseTimeMs = Date.now() - startTime;
+      const responseTimeMs = new Date().getTime() - startTime;
       const bytesSent = res.get("content-length")
         ? parseInt(res.get("content-length") as string, 10)
         : 0;

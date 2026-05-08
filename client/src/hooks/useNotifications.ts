@@ -137,7 +137,7 @@ export default function useNotifications() {
 
   const fetchNotifications = useCallback(async () => {
     // Minimum 8s gap between fetches to avoid spamming the server
-    const now = Date.now();
+    const now = new Date().getTime();
     if (now - lastFetchAtRef.current < 8_000) return;
     lastFetchAtRef.current = now;
 

@@ -13,6 +13,7 @@ import {
   startFreeTrial,
 } from "../controllers/paymentController.js";
 import { authRequired } from "../middleware/authRequired.js";
+import webhookStagingRoutes from "./webhookStagingRoutes.js";
 
 const router = Router();
 
@@ -81,5 +82,10 @@ router.get('/subscription', authRequired, getCurrentSubscription);
 
 // Start a 14-day Signal trial (no credit card required, one-time only)
 router.post('/start-trial', authRequired, startFreeTrial);
+
+// ============================================================================
+
+// Webhook staging (testing only, disabled in production)
+router.use("/webhook/staging", webhookStagingRoutes);
 
 export default router;

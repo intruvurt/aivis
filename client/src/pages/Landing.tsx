@@ -184,7 +184,8 @@ const AUTHORITY_CHECKPOINTS = [
 
 const HOMEPAGE_PROOF_SECTIONS = [
   {
-    title: 'BRAG takes a belligerent stance against guessing: if the evidence is missing, the output is marked unknown',
+    title:
+      'BRAG takes a belligerent stance against guessing: if the evidence is missing, the output is marked unknown',
     informationGain: 'Unique data point',
     moduleLabel: 'CITE LEDGER + BRAG methodology',
     gap: 'Most AI visibility pages quietly assume the model will stay honest. They describe scoring, but not the hard gate that blocks unverified claims from entering the result.',
@@ -2634,9 +2635,10 @@ const Landing = () => {
                       lineHeight: 'var(--lh-base)',
                     }}
                   >
-                    This mini cluster connects strategy, implementation, and external agent execution.
-                    Start with the retrieval thesis, move through the compression and local playbook,
-                    then deploy the full WebMCP + MCP + Cite Ledger integration model.
+                    This mini cluster connects strategy, implementation, and external agent
+                    execution. Start with the retrieval thesis, move through the compression and
+                    local playbook, then deploy the full WebMCP + MCP + Cite Ledger integration
+                    model.
                   </p>
                 </div>
 
@@ -2699,7 +2701,7 @@ const Landing = () => {
                           fontWeight: 'var(--fw-medium)',
                         }}
                       >
-                        Read article ->
+                        Read article -&gt;
                       </span>
                     </Link>
                   ))}
@@ -2726,7 +2728,7 @@ const Landing = () => {
                       marginBottom: 'var(--space-3)',
                     }}
                   >
-                    Audit -> Analyze -> Create PR
+                    Audit -&gt; Analyze -&gt; Create PR
                   </h3>
                   <p
                     style={{

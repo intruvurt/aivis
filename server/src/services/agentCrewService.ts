@@ -320,7 +320,7 @@ Checks to perform:
 Return passed=false and populate issues[] if any check fails.`;
 }
 
-const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY ?? '';
+const OPEN_ROUTER_API_KEY = process.env.OPEN_ROUTER_API_KEY ?? '';
 
 export async function generateDraft(
   userId: string,
@@ -355,7 +355,7 @@ export async function generateDraft(
       model: SIGNAL_AI1.model,
       endpoint: SIGNAL_AI1.endpoint,
       prompt: buildArchitectPrompt(scoutCtx, thread.platform),
-      apiKey: OPENROUTER_API_KEY,
+      apiKey: OPEN_ROUTER_API_KEY,
       opts: { max_tokens: 800, responseFormat: 'json_object', timeoutMs: 25_000 },
     });
   } catch (err) {
@@ -371,7 +371,7 @@ export async function generateDraft(
       model: SIGNAL_AI2.model,
       endpoint: SIGNAL_AI2.endpoint,
       prompt: buildPublisherPrompt(outlineRaw, scoutCtx, thread.platform),
-      apiKey: OPENROUTER_API_KEY,
+      apiKey: OPEN_ROUTER_API_KEY,
       opts: { max_tokens: 2000, timeoutMs: 40_000 },
     });
   } catch (err) {
@@ -387,7 +387,7 @@ export async function generateDraft(
       model: SIGNAL_AI3.model,
       endpoint: SIGNAL_AI3.endpoint,
       prompt: buildAuditorPrompt(content, scoutCtx),
-      apiKey: OPENROUTER_API_KEY,
+      apiKey: OPEN_ROUTER_API_KEY,
       opts: { max_tokens: 400, responseFormat: 'json_object', timeoutMs: 20_000 },
     });
     complianceResult = JSON.parse(auditorRaw) as Record<string, unknown>;
@@ -825,7 +825,7 @@ export async function runCitationCheck(
           model: modelId,
           endpoint: 'https://openrouter.ai/api/v1/chat/completions',
           prompt: `Answer this question as you would normally: ${query}\n\nThen respond with a final line: CITATION_FOUND=yes or CITATION_FOUND=no`,
-          apiKey: OPENROUTER_API_KEY,
+          apiKey: OPEN_ROUTER_API_KEY,
           opts: { max_tokens: 400, timeoutMs: 20_000 },
         });
         const found = response.includes('CITATION_FOUND=yes');

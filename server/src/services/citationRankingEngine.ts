@@ -573,7 +573,7 @@ export async function runNicheRanking(input: RankingEngineInput): Promise<NicheR
   const ranAtIso = new Date().toISOString();
 
   const result: NicheRankingResult = {
-    id: `niche_${Date.now()}_${randomUUID().replace(/-/g, '').slice(0, 8)}`,
+    id: `niche_${new Date().getTime()}_${randomUUID().replace(/-/g, '').slice(0, 8)}`,
     target_url: targetUrl,
     brand_name: brandName,
     niche,

@@ -13,10 +13,10 @@ const router = express.Router();
 const CONTENT_DEADLINE_MS = 30_000;
 const MAX_INPUT_CHARS = 6_000;
 const MAX_PROVIDER_ATTEMPTS = 6;
-const API_KEY = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+const API_KEY = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
 
 if (!API_KEY) {
-  console.warn('[ContentRoutes] OPENROUTER_API_KEY/OPEN_ROUTER_API_KEY is not configured. AI-backed content routes will return 503.');
+  console.warn('[ContentRoutes] OPEN_ROUTER_API_KEY/OPEN_ROUTER_API_KEY is not configured. AI-backed content routes will return 503.');
 }
 
 const AnswerPackSchema = z.object({

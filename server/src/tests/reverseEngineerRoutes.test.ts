@@ -69,7 +69,7 @@ describe('Reverse Engineer (Prompt Intelligence) Routes', () => {
     vi.clearAllMocks();
     authState.userId = 'user_re_1';
     authState.tier = 'alignment';
-    process.env.OPENROUTER_API_KEY = 'test-key-for-re';
+    process.env.OPEN_ROUTER_API_KEY = 'test-key-for-re';
   });
 
   describe('tier gating', () => {

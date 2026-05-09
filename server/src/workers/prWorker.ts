@@ -3,9 +3,16 @@
  * Uses the GitHub App service for authenticated PR creation.
  */
 import { Worker } from 'bullmq';
+import crypto from 'node:crypto';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import { getPool } from '../services/postgresql.js';
 import { createPRViaApp, isGitHubAppConfigured } from '../services/githubAppService.js';
+import {
+  claimWorkerExecution,
+  completeWorkerExecution,
+  failWorkerExecution,
+  computeDeterministicHash,
+} from '../services/controlPlane.js';
 import type { PRJobData } from '../infra/queues/prQueue.js';
 
 let workerInstance: Worker<PRJobData> | null = null;
@@ -60,9 +67,38 @@ export function startPRWorker(): void {
   if (workerInstance) return;
 
   workerInstance = new Worker<PRJobData>('pr', async (job) => {
-    console.log(`[PRWorker] Processing PR job ${job.id} for fix ${job.data.fixId}`);
-    await processPRJob(job.data);
-    console.log(`[PRWorker] Completed PR job ${job.id}`);
+    const traceId = String((job.data as any)?.traceId || crypto.randomUUID());
+    const jobId = String(job.id || `${job.data.fixId}`);
+    const dedupeKey = computeDeterministicHash({ fixId: job.data.fixId, projectId: job.data.projectId, repo: `${job.data.repoOwner}/${job.data.repoName}` });
+
+    const claim = await claimWorkerExecution({
+      workerName: 'pr_worker',
+      jobType: 'pr',
+      jobId,
+      dedupeKey,
+      traceId,
+      costUnits: 1,
+    });
+
+    if (claim.status === 'already_completed' || claim.status === 'in_progress') {
+      console.log(`[PRWorker] trace=${traceId} skipped duplicate job ${jobId} (${claim.status})`);
+      return;
+    }
+
+    console.log(`[PRWorker] trace=${traceId} processing PR job ${jobId} for fix ${job.data.fixId}`);
+    try {
+      await processPRJob(job.data);
+      await completeWorkerExecution({
+        jobType: 'pr',
+        jobId,
+        dedupeKey,
+        resultHash: computeDeterministicHash({ ok: true, fixId: job.data.fixId, projectId: job.data.projectId }),
+      });
+      console.log(`[PRWorker] trace=${traceId} completed PR job ${jobId}`);
+    } catch (err) {
+      await failWorkerExecution({ jobType: 'pr', jobId, dedupeKey });
+      throw err;
+    }
   }, {
     connection,
     concurrency: 2,

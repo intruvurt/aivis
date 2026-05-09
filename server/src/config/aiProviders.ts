@@ -51,6 +51,71 @@ if (OLLAMA_BASE_URL.trim()) {
 // respond on a second try. Fallback to faster model handled in server.ts.
 const MAX_RETRIES = 0;
 const DEFAULT_TIMEOUT_MS = 30_000;
+const OLLAMA_TIMEOUT_MS = Number(process.env.OLLAMA_TIMEOUT_MS || 20_000);
+const OLLAMA_MAX_RETRIES = Math.max(0, Number(process.env.OLLAMA_MAX_RETRIES || 2));
+const OLLAMA_MIN_RESPONSE_CHARS = Math.max(20, Number(process.env.OLLAMA_MIN_RESPONSE_CHARS || 60));
+
+type CircuitState = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
+let ollamaCircuitState: CircuitState = 'CLOSED';
+let ollamaCircuitFailures = 0;
+let ollamaCircuitOpenedAt = 0;
+const OLLAMA_CIRCUIT_FAILURE_THRESHOLD = Math.max(1, Number(process.env.OLLAMA_CIRCUIT_FAILURE_THRESHOLD || 5));
+const OLLAMA_CIRCUIT_COOLDOWN_MS = Math.max(5000, Number(process.env.OLLAMA_CIRCUIT_COOLDOWN_MS || 30_000));
+
+function assertOllamaNetworkBoundary(): void {
+  if (!OLLAMA_BASE_URL) {
+    throw new Error('Ollama provider not configured (OLLAMA_BASE_URL not set)');
+  }
+  if (process.env.NODE_ENV !== 'production') return;
+
+  const lowered = OLLAMA_BASE_URL.toLowerCase();
+  const banned = [
+    'localhost',
+    '127.0.0.1',
+    '0.0.0.0',
+    'host.docker.internal',
+    '::1',
+  ];
+  if (banned.some((token) => lowered.includes(token))) {
+    throw new Error('Production Ollama endpoint must be externalized (private service mesh or managed endpoint), local endpoints are blocked');
+  }
+}
+
+function assertOllamaCircuitAllowsRequest(): void {
+  if (ollamaCircuitState !== 'OPEN') return;
+  const elapsed = new Date().getTime() - ollamaCircuitOpenedAt;
+  if (elapsed >= OLLAMA_CIRCUIT_COOLDOWN_MS) {
+    ollamaCircuitState = 'HALF_OPEN';
+    return;
+  }
+  throw new Error(`Ollama circuit is OPEN (cooldown ${Math.ceil((OLLAMA_CIRCUIT_COOLDOWN_MS - elapsed) / 1000)}s remaining)`);
+}
+
+function onOllamaFailure(message: string): never {
+  ollamaCircuitFailures += 1;
+  if (ollamaCircuitFailures >= OLLAMA_CIRCUIT_FAILURE_THRESHOLD) {
+    ollamaCircuitState = 'OPEN';
+    ollamaCircuitOpenedAt = new Date().getTime();
+  }
+  throw new Error(message);
+}
+
+function onOllamaSuccess(): void {
+  ollamaCircuitFailures = 0;
+  ollamaCircuitState = 'CLOSED';
+  ollamaCircuitOpenedAt = 0;
+}
+
+function validateOllamaContent(content: unknown): string {
+  const text = String(content || '').trim();
+  if (!text) {
+    throw new Error('Ollama returned an empty response');
+  }
+  if (text.length < OLLAMA_MIN_RESPONSE_CHARS) {
+    throw new Error(`Ollama response failed sanity threshold (${text.length} chars < ${OLLAMA_MIN_RESPONSE_CHARS})`);
+  }
+  return text;
+}
 
 const CITATION_GUIDE_PROMPT_BLOCK = (() => {
   const guideRefs = getCitationGuideReferences()
@@ -679,6 +744,8 @@ export const ollamaPrompt = async (
   input: any,
   retryCount = 0
 ): Promise<any> => {
+  assertOllamaNetworkBoundary();
+  assertOllamaCircuitAllowsRequest();
   try {
     const promptText =
       typeof promptTemplate === 'string'
@@ -697,17 +764,20 @@ export const ollamaPrompt = async (
         },
       },
       {
-        timeout: 60000,
+        timeout: OLLAMA_TIMEOUT_MS,
       }
     );
 
-    const content = response.data.response;
+    const content = validateOllamaContent(response.data.response);
 
     // Try to parse as JSON
     try {
-      return JSON.parse(content);
+      const parsed = JSON.parse(content);
+      onOllamaSuccess();
+      return parsed;
     } catch (parseError) {
       // If not JSON, return as text
+      onOllamaSuccess();
       return content;
     }
   } catch (error: any) {
@@ -725,19 +795,19 @@ export const ollamaPrompt = async (
       );
     }
 
-    if (msg.includes('ETIMEDOUT')) {
-      throw new Error(
+    if (msg.includes('ETIMEDOUT') || msg.includes('timeout')) {
+      onOllamaFailure(
         `Ollama request timed out. The server at ${OLLAMA_BASE_URL} may be overloaded or unreachable.`
       );
     }
 
-    if (retryCount < MAX_RETRIES) {
-      console.log(`Retrying Ollama (attempt ${retryCount + 1}/${MAX_RETRIES})...`);
+    if (retryCount < OLLAMA_MAX_RETRIES) {
+      console.log(`Retrying Ollama (attempt ${retryCount + 1}/${OLLAMA_MAX_RETRIES})...`);
       await new Promise((resolve) => setTimeout(resolve, 1000 * (retryCount + 1)));
       return ollamaPrompt(promptTemplate, input, retryCount + 1);
     }
 
-    throw new Error(msg);
+    onOllamaFailure(msg);
   }
 };
 
@@ -800,6 +870,8 @@ export const analyzeWithOpenRouter = async (prompt: string): Promise<any> => {
 };
 
 export const analyzeWithOllama = async (prompt: string): Promise<any> => {
+  assertOllamaNetworkBoundary();
+  assertOllamaCircuitAllowsRequest();
   try {
     const response = await axios.post(
       `${OLLAMA_BASE_URL}/api/generate`,
@@ -809,13 +881,16 @@ export const analyzeWithOllama = async (prompt: string): Promise<any> => {
         stream: false,
       },
       {
-        timeout: 60000,
+        timeout: OLLAMA_TIMEOUT_MS,
       }
     );
 
+    const content = validateOllamaContent(response.data.response);
+    onOllamaSuccess();
+
     return {
       success: true,
-      data: response.data.response,
+      data: content,
       provider: 'Ollama',
       model: 'llama2',
     };
@@ -834,7 +909,7 @@ export const analyzeWithOllama = async (prompt: string): Promise<any> => {
       );
     }
 
-    throw new Error(msg);
+    onOllamaFailure(msg);
   }
 };
 

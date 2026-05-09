@@ -20,9 +20,15 @@
  */
 
 import type { Request, Response, NextFunction } from "express";
+import crypto from "node:crypto";
 
 interface RequestLog {
   timestamp: string;
+  traceId: string;
+  spanId: string;
+  parentSpanId: string | null;
+  service: string;
+  event: string;
   method: string;
   path: string;
   ip: string;
@@ -143,6 +149,17 @@ export function getRequestStats() {
 export function createRequestLogger() {
   return (req: Request, res: Response, next: NextFunction): void => {
     const startTime = new Date().getTime();
+    const traceId =
+      String(req.headers["x-trace-id"] || req.headers["x-request-id"] || "").trim() ||
+      crypto.randomUUID();
+    const spanId = crypto.randomUUID();
+    const parentSpanId = String(req.headers["x-parent-span-id"] || "").trim() || null;
+    req.traceId = traceId;
+    req.spanId = spanId;
+    req.parentSpanId = parentSpanId || undefined;
+    if (!res.getHeader("X-Trace-Id")) {
+      res.setHeader("X-Trace-Id", traceId);
+    }
     const bodySize = JSON.stringify(req.body || {}).length;
     const userId = (req as any).user?.id;
     const ip = req.ip || req.socket.remoteAddress || "unknown";
@@ -159,6 +176,11 @@ export function createRequestLogger() {
 
       const log: RequestLog = {
         timestamp: new Date().toISOString(),
+        traceId,
+        spanId,
+        parentSpanId,
+        service: "api",
+        event: "http.request.completed",
         method: req.method,
         path: requestPath,
         ip,
@@ -189,7 +211,7 @@ export function createRequestLogger() {
               ? "[WARN]"
               : "[SLOW]";
         console.log(
-          `${level} ${req.method} ${requestPath} - ${res.statusCode} (${responseTimeMs}ms) - IP: ${ip}${userId ? ` - User: ${userId}` : ""}`,
+          `${level} trace=${traceId} span=${spanId} ${req.method} ${requestPath} - ${res.statusCode} (${responseTimeMs}ms) - IP: ${ip}${userId ? ` - User: ${userId}` : ""}`,
         );
       }
 

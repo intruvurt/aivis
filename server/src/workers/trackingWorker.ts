@@ -1,7 +1,14 @@
 import { Worker } from 'bullmq';
+import crypto from 'node:crypto';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import { getPool } from '../services/postgresql.js';
 import type { TrackingJobData } from '../infra/queues/trackingQueue.js';
+import {
+  claimWorkerExecution,
+  completeWorkerExecution,
+  failWorkerExecution,
+  computeDeterministicHash,
+} from '../services/controlPlane.js';
 import {
   TRACKING_CONCURRENCY,
   type TrackingModelResponse,
@@ -170,9 +177,37 @@ export function startTrackingWorker(): void {
   workerInstance = new Worker<TrackingJobData>(
     'tracking',
     async (job) => {
-      console.log(`[TrackingWorker] Processing run ${job.data.runId} (tier=${job.data.tenantTier ?? 'standard'})`);
-      await processTrackingJob(job.data);
-      console.log(`[TrackingWorker] Completed run ${job.data.runId}`);
+      const traceId = String((job.data as any)?.traceId || crypto.randomUUID());
+      const jobId = String(job.id || job.data.runId);
+      const dedupeKey = computeDeterministicHash({ runId: job.data.runId, tenantTier: job.data.tenantTier || 'standard' });
+      const claim = await claimWorkerExecution({
+        workerName: 'tracking_worker',
+        jobType: 'tracking',
+        jobId,
+        dedupeKey,
+        traceId,
+        costUnits: 1,
+      });
+
+      if (claim.status === 'already_completed' || claim.status === 'in_progress') {
+        console.log(`[TrackingWorker] trace=${traceId} skipped duplicate run ${jobId} (${claim.status})`);
+        return;
+      }
+
+      console.log(`[TrackingWorker] trace=${traceId} processing run ${job.data.runId} (tier=${job.data.tenantTier ?? 'standard'})`);
+      try {
+        await processTrackingJob(job.data);
+        await completeWorkerExecution({
+          jobType: 'tracking',
+          jobId,
+          dedupeKey,
+          resultHash: computeDeterministicHash({ ok: true, runId: job.data.runId }),
+        });
+        console.log(`[TrackingWorker] trace=${traceId} completed run ${job.data.runId}`);
+      } catch (err) {
+        await failWorkerExecution({ jobType: 'tracking', jobId, dedupeKey });
+        throw err;
+      }
     },
     {
       connection,

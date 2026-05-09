@@ -1,6 +1,7 @@
 import React from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../stores/authStore";
+import AppBootLoader from "./AppBootLoader";
 
 function isTokenExpired(token: string): boolean {
   try {
@@ -21,9 +22,9 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const logout = useAuthStore((s) => s.logout);
   const location = useLocation();
 
-  // Wait for auth store to rehydrate from localStorage before deciding
+  // Wait for auth store to rehydrate before deciding — only blocks /app/* routes, not public pages
   if (!isHydrated) {
-    return null;
+    return <AppBootLoader />;
   }
 
   if (!token || isTokenExpired(token)) {

@@ -27,7 +27,13 @@ export default function PublicLayout() {
   const location = useLocation();
   const routeGuide = getPublicRouteGuide(location.pathname);
   const theme = useTheme();
-  const publicTheme = theme === 'system' ? 'light' : theme;
+  // Use data-theme-init from index.html anti-flash script as the first-paint value
+  // so the shell class matches what was set before React hydrates (prevents CLS).
+  const initTheme =
+    typeof document !== 'undefined'
+      ? (document.documentElement.getAttribute('data-theme-init') as 'light' | 'dark' | null)
+      : null;
+  const publicTheme = theme === 'system' ? (initTheme ?? 'light') : theme;
   const mainRef = React.useRef<HTMLElement | null>(null);
 
   React.useEffect(() => {

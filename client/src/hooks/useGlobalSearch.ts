@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { filterEntries, type BlogEntry } from '../content/blogs';
 
 /* ─── result types ─────────────────────────────────────────────────── */
 
@@ -80,12 +79,47 @@ const DEBOUNCE_MS = 150;
 export default function useGlobalSearch(opts: UseGlobalSearchOpts = {}) {
     const [query, setQuery] = useState('');
     const [debouncedQuery, setDebouncedQuery] = useState('');
+    const [blogResults, setBlogResults] = useState<Array<{
+        title: string;
+        description?: string;
+        path: string;
+    }>>([]);
     const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
     useEffect(() => {
         timerRef.current = setTimeout(() => setDebouncedQuery(query), DEBOUNCE_MS);
         return () => clearTimeout(timerRef.current);
     }, [query]);
+
+    useEffect(() => {
+        const q = debouncedQuery.trim().toLowerCase();
+        if (q.length < 2) {
+            setBlogResults([]);
+            return;
+        }
+
+        let cancelled = false;
+
+        import('../content/blogs')
+            .then(({ filterEntries }) => {
+                if (cancelled) return;
+                const matches = filterEntries({ searchQuery: q })
+                    .slice(0, MAX_RESULTS_PER_SECTION)
+                    .map((entry) => ({
+                        title: entry.title,
+                        description: entry.description,
+                        path: entry.path,
+                    }));
+                setBlogResults(matches);
+            })
+            .catch(() => {
+                if (!cancelled) setBlogResults([]);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [debouncedQuery]);
 
     const results = useMemo<SearchResult[]>(() => {
         const q = debouncedQuery.trim().toLowerCase();
@@ -104,9 +138,8 @@ export default function useGlobalSearch(opts: UseGlobalSearchOpts = {}) {
             if (out.filter((r) => r.kind === 'page').length >= MAX_RESULTS_PER_SECTION) break;
         }
 
-        // 2. Blog posts
-        const blogMatches: BlogEntry[] = filterEntries({ searchQuery: q });
-        for (const b of blogMatches.slice(0, MAX_RESULTS_PER_SECTION)) {
+        // 2. Blog posts (loaded lazily when query is active)
+        for (const b of blogResults) {
             out.push({
                 kind: 'blog',
                 label: b.title,
@@ -135,7 +168,7 @@ export default function useGlobalSearch(opts: UseGlobalSearchOpts = {}) {
         }
 
         return out;
-    }, [debouncedQuery, opts.audits]);
+    }, [debouncedQuery, blogResults, opts.audits]);
 
     const clear = useCallback(() => {
         setQuery('');

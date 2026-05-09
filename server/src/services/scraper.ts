@@ -1339,16 +1339,18 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       await page.setDefaultTimeout(puppeteerBudgetMs);
 
       await withTimeout(
-        page.goto(parsedUrl.href, { waitUntil: 'domcontentloaded', timeout: puppeteerBudgetMs }),
+        page.goto(parsedUrl.href, { waitUntil: 'networkidle2', timeout: puppeteerBudgetMs }),
         puppeteerBudgetMs + 250,
         'Puppeteer goto'
       );
 
-      await new Promise((resolve) => setTimeout(resolve, 350));
+      // Wait for JavaScript framework hydration + dynamic content load (up to 800ms)
+      await new Promise((resolve) => setTimeout(resolve, 800));
 
       const THIN_WORD_THRESHOLD = 30;
       const POLL_INTERVAL_MS = 300;
-      const MAX_EXTRA_WAIT_MS = Math.min(2500, puppeteerBudgetMs - 1500);
+      // Increased from 2500 to 4000ms for SPA/dynamic content sites like Semrush
+      const MAX_EXTRA_WAIT_MS = Math.min(4000, puppeteerBudgetMs - 1500);
       if (MAX_EXTRA_WAIT_MS > 0) {
         let waited = 0;
         while (waited < MAX_EXTRA_WAIT_MS) {

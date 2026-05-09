@@ -133,6 +133,101 @@ function normalizeAuthUser(raw: unknown): AuthUser | null {
 }
 
 let refreshUserInFlight: Promise<boolean> | null = null;
+const REFRESH_LOCK_KEY = "aivis_auth_refresh_lock";
+const REFRESH_DONE_KEY = "aivis_auth_refresh_done";
+const REFRESH_MIN_FAILURE_COOLDOWN_MS = 5000;
+const REFRESH_LOCK_TTL_MS = 15000;
+const TAB_ID = Math.random().toString(36).slice(2);
+let lastRefreshFailureAt = 0;
+
+function nowMs() {
+    return Date.now();
+}
+
+function tryAcquireCrossTabRefreshLock(): boolean {
+    if (typeof window === "undefined" || !window.localStorage) return true;
+    try {
+        const raw = window.localStorage.getItem(REFRESH_LOCK_KEY);
+        const now = nowMs();
+        if (raw) {
+            const parsed = JSON.parse(raw) as { owner: string; expiresAt: number };
+            if (parsed?.expiresAt > now && parsed.owner !== TAB_ID) {
+                return false;
+            }
+        }
+        window.localStorage.setItem(
+            REFRESH_LOCK_KEY,
+            JSON.stringify({ owner: TAB_ID, expiresAt: now + REFRESH_LOCK_TTL_MS }),
+        );
+        return true;
+    } catch {
+        return true;
+    }
+}
+
+function releaseCrossTabRefreshLock(): void {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    try {
+        const raw = window.localStorage.getItem(REFRESH_LOCK_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as { owner: string; expiresAt: number };
+        if (parsed?.owner === TAB_ID) {
+            window.localStorage.removeItem(REFRESH_LOCK_KEY);
+            window.localStorage.setItem(
+                REFRESH_DONE_KEY,
+                JSON.stringify({ owner: TAB_ID, at: nowMs() }),
+            );
+        }
+    } catch {
+        // ignore
+    }
+}
+
+async function waitForPeerRefreshCompletion(timeoutMs = 5000): Promise<void> {
+    if (typeof window === "undefined") return;
+    await new Promise<void>((resolve) => {
+        let done = false;
+        const startedAt = nowMs();
+
+        const finish = () => {
+            if (done) return;
+            done = true;
+            window.removeEventListener("storage", onStorage);
+            resolve();
+        };
+
+        const onStorage = (event: StorageEvent) => {
+            if (event.key === REFRESH_DONE_KEY || event.key === REFRESH_LOCK_KEY) {
+                finish();
+            }
+        };
+
+        window.addEventListener("storage", onStorage);
+
+        const timer = window.setInterval(() => {
+            if (nowMs() - startedAt >= timeoutMs) {
+                window.clearInterval(timer);
+                finish();
+            }
+            try {
+                const raw = window.localStorage.getItem(REFRESH_LOCK_KEY);
+                if (!raw) {
+                    window.clearInterval(timer);
+                    finish();
+                    return;
+                }
+                const parsed = JSON.parse(raw) as { expiresAt?: number };
+                if (!parsed?.expiresAt || parsed.expiresAt <= nowMs()) {
+                    window.clearInterval(timer);
+                    finish();
+                }
+            } catch {
+                window.clearInterval(timer);
+                finish();
+            }
+        }, 250);
+    });
+}
 
 export const useAuthStore = create<AuthState>((set, get) => ({
     isHydrated: false,
@@ -178,8 +273,39 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     refreshUser: async () => {
         if (refreshUserInFlight) return refreshUserInFlight;
 
+        if (lastRefreshFailureAt > 0 && nowMs() - lastRefreshFailureAt < REFRESH_MIN_FAILURE_COOLDOWN_MS) {
+            const snapshot = get();
+            set({
+                isHydrated: true,
+                isAuthenticated: !!snapshot.user || !!snapshot.token,
+            });
+            return false;
+        }
+
         refreshUserInFlight = (async () => {
+            let lockOwned = false;
             try {
+                lockOwned = tryAcquireCrossTabRefreshLock();
+                if (!lockOwned) {
+                    await waitForPeerRefreshCompletion();
+                    const snapshot = get();
+                    if (snapshot.user || snapshot.token) {
+                        set({
+                            isHydrated: true,
+                            isAuthenticated: true,
+                        });
+                        return true;
+                    }
+                    lockOwned = tryAcquireCrossTabRefreshLock();
+                    if (!lockOwned) {
+                        set({
+                            isHydrated: true,
+                            isAuthenticated: !!snapshot.user || !!snapshot.token,
+                        });
+                        return false;
+                    }
+                }
+
                 const currentToken = get().token;
                 const headers: Record<string, string> = { "Content-Type": "application/json" };
                 if (currentToken) headers["Authorization"] = `Bearer ${currentToken}`;
@@ -191,9 +317,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 });
 
                 if (!response.ok) {
-                    if (response.status === 401) {
+                    if (response.status === 401 || response.status === 403) {
                         writePersistedToken(null);
                         set({ user: null, token: null, isAuthenticated: false, isHydrated: true });
+                        lastRefreshFailureAt = nowMs();
                         return false;
                     }
 
@@ -202,6 +329,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                         isHydrated: true,
                         isAuthenticated: !!snapshot.user || !!snapshot.token,
                     });
+                    lastRefreshFailureAt = nowMs();
                     return false;
                 }
 
@@ -214,6 +342,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                         isAuthenticated: false,
                         isHydrated: true,
                     });
+                    lastRefreshFailureAt = nowMs();
                     return false;
                 }
 
@@ -229,6 +358,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                     isHydrated: true,
                 });
 
+                lastRefreshFailureAt = 0;
+
                 return !!nextUser || !!nextToken;
             } catch {
                 const snapshot = get();
@@ -236,8 +367,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                     isHydrated: true,
                     isAuthenticated: !!snapshot.user || !!snapshot.token,
                 });
+                lastRefreshFailureAt = nowMs();
                 return false;
             } finally {
+                if (lockOwned) releaseCrossTabRefreshLock();
                 refreshUserInFlight = null;
             }
         })();

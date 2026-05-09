@@ -76,8 +76,9 @@ import type {
   SchemaMarkup,
   ScanEvent,
 } from "../../shared/types.js";
-import { verifyUserToken } from "./lib/utils/jwt.js";
-import { getRequestAuthToken } from "./lib/authSession.js";
+import { signUserToken, verifyRefreshToken, verifyUserToken } from "./lib/utils/jwt.js";
+import { clearSessionCookie, getRefreshCookieToken, getRequestAuthToken, setSessionCookie } from "./lib/authSession.js";
+import { getRedis } from "./infra/redis.js";
 import { assessCitationStrength } from "./services/citationStrength.js";
 import {
   extractPlatformSignals,
@@ -3008,38 +3009,227 @@ app.get(
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Refresh endpoint
+// Refresh endpoint (backend authoritative, Cloudflare-independent)
 // ─────────────────────────────────────────────────────────────────────────────
-app.post("/api/user/refresh", async (req: Request, res: Response) => {
-  try {
-    const token = getRequestAuthToken(req);
-    if (!token)
-      return res.json({ success: false, authenticated: false, token: null, user: null });
+const refreshFallbackLocks = new Map<string, number>();
+const refreshFallbackJtiUsed = new Map<string, number>();
+const refreshFallbackSessionWindow = new Map<string, number[]>();
 
-    const decoded = verifyUserToken(token);
-    const user = await getUserById(decoded.userId);
-    if (!user)
-      return res.json({ success: false, authenticated: false, token: null, user: null });
+function nowMs(): number {
+  return new Date().getTime();
+}
+
+function pruneFallbackMap(map: Map<string, number>, now: number): void {
+  for (const [k, exp] of map.entries()) {
+    if (exp <= now) map.delete(k);
+  }
+}
+
+function getClientIpForRefresh(req: Request): string {
+  const xff = String(req.headers["x-forwarded-for"] || "").trim();
+  if (xff) return xff.split(",")[0]?.trim() || "unknown";
+  return String(req.ip || req.socket.remoteAddress || "unknown");
+}
+
+async function acquireRefreshLock(lockKey: string, ttlMs: number): Promise<boolean> {
+  const redis = getRedis();
+  if (redis) {
+    const ok = await redis.set(lockKey, "1", "PX", ttlMs, "NX");
+    return ok === "OK";
+  }
+  const now = nowMs();
+  pruneFallbackMap(refreshFallbackLocks, now);
+  if ((refreshFallbackLocks.get(lockKey) || 0) > now) return false;
+  refreshFallbackLocks.set(lockKey, now + ttlMs);
+  return true;
+}
+
+async function releaseRefreshLock(lockKey: string): Promise<void> {
+  const redis = getRedis();
+  if (redis) {
+    await redis.del(lockKey).catch(() => undefined);
+    return;
+  }
+  refreshFallbackLocks.delete(lockKey);
+}
+
+async function markRefreshTokenUsed(jti: string, ttlSeconds: number): Promise<boolean> {
+  const ttl = Math.max(60, ttlSeconds);
+  const redis = getRedis();
+  if (redis) {
+    const ok = await redis.set(`auth:refresh:used:${jti}`, "1", "EX", ttl, "NX");
+    return ok === "OK";
+  }
+  const now = nowMs();
+  pruneFallbackMap(refreshFallbackJtiUsed, now);
+  if ((refreshFallbackJtiUsed.get(jti) || 0) > now) return false;
+  refreshFallbackJtiUsed.set(jti, now + ttl * 1000);
+  return true;
+}
+
+async function enforceRefreshUserSessionRateLimit(sessionKey: string): Promise<{ ok: true } | { ok: false; retryAfterSec: number; code: string }> {
+  const minIntervalMs = Math.max(10_000, Number(process.env.REFRESH_MIN_INTERVAL_MS || 20_000));
+  const burstPerMinute = Math.max(1, Number(process.env.REFRESH_BURST_PER_MINUTE || 3));
+  const redis = getRedis();
+  const now = nowMs();
+
+  if (redis) {
+    const cooldownKey = `auth:refresh:cooldown:${sessionKey}`;
+    const cooldownTtl = await redis.ttl(cooldownKey);
+    if (cooldownTtl > 0) {
+      return { ok: false, retryAfterSec: cooldownTtl, code: "REFRESH_COOLDOWN" };
+    }
+
+    const lastKey = `auth:refresh:last:${sessionKey}`;
+    const lastRaw = await redis.get(lastKey);
+    const last = Number(lastRaw || 0);
+    if (last > 0 && now - last < minIntervalMs) {
+      const violationKey = `auth:refresh:violations:${sessionKey}`;
+      const violationCount = await redis.incr(violationKey);
+      await redis.expire(violationKey, 300);
+      const backoffSec = Math.min(120, 2 ** Math.min(8, violationCount));
+      await redis.set(cooldownKey, "1", "EX", backoffSec);
+      return { ok: false, retryAfterSec: backoffSec, code: "REFRESH_TOO_FREQUENT" };
+    }
+
+    const minuteWindowKey = `auth:refresh:window:${sessionKey}:${Math.floor(now / 60_000)}`;
+    const minuteCount = await redis.incr(minuteWindowKey);
+    if (minuteCount === 1) await redis.expire(minuteWindowKey, 70);
+    if (minuteCount > burstPerMinute) {
+      const backoffSec = Math.min(120, 2 ** Math.min(8, minuteCount - burstPerMinute));
+      await redis.set(cooldownKey, "1", "EX", backoffSec);
+      return { ok: false, retryAfterSec: backoffSec, code: "REFRESH_BURST_LIMIT" };
+    }
+
+    await redis.set(lastKey, String(now), "PX", Math.max(minIntervalMs * 3, 120_000));
+    return { ok: true };
+  }
+
+  const window = (refreshFallbackSessionWindow.get(sessionKey) || []).filter((t) => now - t < 60_000);
+  const last = window[window.length - 1] || 0;
+  if (last > 0 && now - last < minIntervalMs) {
+    const retryAfterSec = Math.max(1, Math.ceil((minIntervalMs - (now - last)) / 1000));
+    return { ok: false, retryAfterSec, code: "REFRESH_TOO_FREQUENT" };
+  }
+  if (window.length >= burstPerMinute) {
+    const retryAfterSec = Math.max(1, Math.ceil((60_000 - (now - window[0])) / 1000));
+    return { ok: false, retryAfterSec, code: "REFRESH_BURST_LIMIT" };
+  }
+  window.push(now);
+  refreshFallbackSessionWindow.set(sessionKey, window);
+  return { ok: true };
+}
+
+async function applySoftIpRefreshThrottle(req: Request, res: Response): Promise<void> {
+  const redis = getRedis();
+  if (!redis) return;
+  const ip = getClientIpForRefresh(req);
+  const minuteBucket = Math.floor(nowMs() / 60_000);
+  const key = `auth:refresh:ip:${ip}:${minuteBucket}`;
+  const count = await redis.incr(key);
+  if (count === 1) await redis.expire(key, 120);
+  if (count > 20) {
+    res.setHeader("X-Auth-Ip-Throttle", "soft");
+    res.setHeader("X-Auth-Ip-Refresh-Count", String(count));
+    console.warn(`[auth-refresh] soft ip throttle ip=${ip} count=${count}`);
+  }
+}
+
+app.post("/api/user/refresh", async (req: Request, res: Response) => {
+  let lockKey = "";
+  try {
+    const accessToken = getRequestAuthToken(req);
+    const refreshToken = getRefreshCookieToken(req);
+
+    if (!accessToken || !refreshToken) {
+      clearSessionCookie(res);
+      return res.status(401).json({ success: false, authenticated: false, token: null, user: null });
+    }
+
+    const decodedAccess = verifyUserToken(accessToken);
+    const decodedRefresh = verifyRefreshToken(refreshToken);
+
+    if (decodedAccess.userId !== decodedRefresh.userId) {
+      clearSessionCookie(res);
+      return res.status(401).json({ success: false, authenticated: false, token: null, user: null });
+    }
+
+    const sessionFingerprint = createHash("sha256")
+      .update(`${decodedRefresh.userId}:${decodedRefresh.sid}`)
+      .digest("hex");
+
+    lockKey = `auth:refresh:lock:${sessionFingerprint}`;
+    const lockAcquired = await acquireRefreshLock(lockKey, 10_000);
+    if (!lockAcquired) {
+      return res.status(429).json({
+        success: false,
+        authenticated: true,
+        token: null,
+        user: null,
+        error: "Refresh already in progress for this session",
+        code: "REFRESH_LOCKED",
+      });
+    }
+
+    await applySoftIpRefreshThrottle(req, res);
+
+    const rateLimit = await enforceRefreshUserSessionRateLimit(sessionFingerprint);
+    if (!rateLimit.ok) {
+      res.setHeader("Retry-After", String(rateLimit.retryAfterSec));
+      return res.status(429).json({
+        success: false,
+        authenticated: true,
+        token: null,
+        user: null,
+        error: "Refresh rate limited",
+        code: rateLimit.code,
+        retryAfterSec: rateLimit.retryAfterSec,
+      });
+    }
+
+    const refreshExp = Number(decodedRefresh.exp || 0);
+    const refreshTtlSec = refreshExp > 0
+      ? Math.max(60, Math.floor(refreshExp - nowMs() / 1000))
+      : 7 * 24 * 60 * 60;
+    const marked = await markRefreshTokenUsed(decodedRefresh.jti, refreshTtlSec);
+    if (!marked) {
+      clearSessionCookie(res);
+      return res.status(401).json({
+        success: false,
+        authenticated: false,
+        token: null,
+        user: null,
+        error: "Refresh token already used",
+        code: "REFRESH_REPLAY_BLOCKED",
+      });
+    }
+
+    const user = await getUserById(decodedAccess.userId);
+    if (!user) {
+      clearSessionCookie(res);
+      return res.status(401).json({ success: false, authenticated: false, token: null, user: null });
+    }
 
     const effectiveTier = await enforceEffectiveTier(user);
-    const tier = uiTierFromCanonical(
-      (effectiveTier || "observer") as CanonicalTier,
-    );
+    const tier = uiTierFromCanonical((effectiveTier || "observer") as CanonicalTier);
     const limits = TIER_LIMITS[tier];
 
-    // Elevate role for allowlisted emails (mirrors authRequired logic)
     const allowlisted = getAllowlistedElevatedEmails();
     const effectiveRole = allowlisted.has(
-      String(user.email || "")
-        .trim()
-        .toLowerCase(),
+      String(user.email || "").trim().toLowerCase(),
     )
       ? "admin"
       : user.role || "user";
 
+    const nextToken = signUserToken({
+      userId: user.id,
+      tier: (effectiveTier || "observer") as string,
+    });
+    setSessionCookie(res, nextToken);
+
     return res.json({
       success: true,
-      token,
+      token: nextToken,
       user: {
         id: user.id,
         email: user.email,
@@ -3083,7 +3273,12 @@ app.post("/api/user/refresh", async (req: Request, res: Response) => {
     });
   } catch (err: any) {
     console.error("[/api/user/refresh]", err.message);
-    return res.json({ success: false, authenticated: false, token: null, user: null });
+    clearSessionCookie(res);
+    return res.status(401).json({ success: false, authenticated: false, token: null, user: null });
+  } finally {
+    if (lockKey) {
+      await releaseRefreshLock(lockKey);
+    }
   }
 });
 

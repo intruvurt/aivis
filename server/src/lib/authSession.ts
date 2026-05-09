@@ -1,7 +1,9 @@
 import type { Request, Response } from 'express';
 import { randomBytes } from 'crypto';
+import { decodeUserToken, signRefreshToken } from './utils/jwt.js';
 
 export const AUTH_SESSION_COOKIE = 'aivis_session';
+export const AUTH_REFRESH_COOKIE = 'aivis_refresh';
 export const AUTH_CSRF_COOKIE = 'aivis_csrf';
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -39,6 +41,12 @@ export function getCsrfCookieToken(req: Request): string {
     return parseCookieHeader(cookieHeader)[AUTH_CSRF_COOKIE] || '';
 }
 
+export function getRefreshCookieToken(req: Request): string {
+    const cookieHeader = String(req.headers.cookie || '').trim();
+    if (!cookieHeader) return '';
+    return parseCookieHeader(cookieHeader)[AUTH_REFRESH_COOKIE] || '';
+}
+
 export function getRequestAuthToken(req: Request): string {
     const authHeader = String(req.headers.authorization || '').trim();
     if (/^Bearer\s+/i.test(authHeader)) {
@@ -49,6 +57,15 @@ export function getRequestAuthToken(req: Request): string {
 
 export function setSessionCookie(res: Response, token: string): void {
     const csrfToken = randomBytes(24).toString('hex');
+    const decoded = decodeUserToken(token);
+    const sessionId = randomBytes(16).toString('hex');
+    const refreshToken = decoded
+        ? signRefreshToken({
+            userId: decoded.userId,
+            tier: decoded.tier,
+            sid: sessionId,
+        })
+        : '';
 
     res.cookie(AUTH_SESSION_COOKIE, token, {
         httpOnly: true,
@@ -65,6 +82,16 @@ export function setSessionCookie(res: Response, token: string): void {
         maxAge: SESSION_MAX_AGE_MS,
         path: '/',
     });
+
+    if (refreshToken) {
+        res.cookie(AUTH_REFRESH_COOKIE, refreshToken, {
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: process.env.NODE_ENV === 'production',
+            maxAge: SESSION_MAX_AGE_MS,
+            path: '/',
+        });
+    }
 }
 
 export function clearSessionCookie(res: Response): void {
@@ -76,6 +103,12 @@ export function clearSessionCookie(res: Response): void {
     });
     res.clearCookie(AUTH_CSRF_COOKIE, {
         httpOnly: false,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+    });
+    res.clearCookie(AUTH_REFRESH_COOKIE, {
+        httpOnly: true,
         sameSite: 'lax',
         secure: process.env.NODE_ENV === 'production',
         path: '/',

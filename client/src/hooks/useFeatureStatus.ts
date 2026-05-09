@@ -83,11 +83,11 @@ export default function useFeatureStatus() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchStatus = useCallback(async (forceRefresh = false) => {
+  const fetchStatus = useCallback(async (forceRefresh = false): Promise<boolean> => {
     if (!isAuthenticated) {
       setStatus(null);
       setError(null);
-      return;
+      return true;
     }
 
     const cacheAge = new Date().getTime() - sharedFeatureStatusCacheAt;
@@ -95,7 +95,7 @@ export default function useFeatureStatus() {
       setStatus(sharedFeatureStatusCache);
       setError(null);
       setLoading(false);
-      return;
+      return true;
     }
 
     setLoading(true);
@@ -138,9 +138,11 @@ export default function useFeatureStatus() {
 
       const data = await sharedFeatureStatusInflight;
       setStatus(data);
+      return true;
     } catch (err: any) {
       setStatus(null);
       setError(err?.message || "Failed to load feature status");
+      return false;
     } finally {
       setLoading(false);
     }
@@ -166,8 +168,12 @@ export default function useFeatureStatus() {
     const schedulePoll = () => {
       timerId = setTimeout(async () => {
         try {
-          await fetchStatus(true);
-          pollMs = FEATURE_STATUS_POLL_MS; // reset on success
+          const ok = await fetchStatus(true);
+          if (ok) {
+            pollMs = FEATURE_STATUS_POLL_MS; // reset on success
+          } else {
+            pollMs = Math.min(pollMs * 2, 300_000); // backoff on failure, max 5 min
+          }
         } catch {
           pollMs = Math.min(pollMs * 2, 300_000); // backoff on failure, max 5 min
         }

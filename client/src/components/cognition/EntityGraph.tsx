@@ -272,13 +272,10 @@ export function EntityGraph({ nodes, edges, selectedNodeId, onNodeHover, onNodeC
   }, []);
 
   // ── Hit testing ───────────────────────────────────────────────────────────
-  const findNodeAt = useCallback((cx: number, cy: number): SimNode | null => {
-    const canvas = canvasRef.current;
-    if (!canvas) return null;
-    const rect = canvas.getBoundingClientRect();
+  const findNodeAtCanvasCoords = useCallback((offsetX: number, offsetY: number): SimNode | null => {
     const dpr = dprRef.current;
-    const mx = (cx - rect.left) * dpr;
-    const my = (cy - rect.top) * dpr;
+    const mx = offsetX * dpr;
+    const my = offsetY * dpr;
     const { w, h } = sizeRef.current;
     const ox = w / 2,
       oy = h / 2;
@@ -293,20 +290,21 @@ export function EntityGraph({ nodes, edges, selectedNodeId, onNodeHover, onNodeC
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent) => {
-      const hit = findNodeAt(e.clientX, e.clientY);
+      const offsetX = e.nativeEvent.offsetX;
+      const offsetY = e.nativeEvent.offsetY;
+      const hit = findNodeAtCanvasCoords(offsetX, offsetY);
       const id = hit?.id ?? null;
       if (id !== hoveredIdRef.current) {
         hoveredIdRef.current = id;
         onNodeHover(id);
       }
       if (hit) {
-        const rect = canvasRef.current!.getBoundingClientRect();
-        setTooltip({ x: e.clientX - rect.left, y: e.clientY - rect.top, node: hit });
+        setTooltip({ x: offsetX, y: offsetY, node: hit });
       } else {
         setTooltip(null);
       }
     },
-    [findNodeAt, onNodeHover]
+    [findNodeAtCanvasCoords, onNodeHover]
   );
 
   const handleMouseLeave = useCallback(() => {
@@ -317,10 +315,10 @@ export function EntityGraph({ nodes, edges, selectedNodeId, onNodeHover, onNodeC
 
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
-      const hit = findNodeAt(e.clientX, e.clientY);
+      const hit = findNodeAtCanvasCoords(e.nativeEvent.offsetX, e.nativeEvent.offsetY);
       if (hit) onNodeClick(hit.id);
     },
-    [findNodeAt, onNodeClick]
+    [findNodeAtCanvasCoords, onNodeClick]
   );
 
   // ── WebGL init + rAF loop (runs once, reads state via refs) ──────────────

@@ -4,10 +4,84 @@ import { buildBearerHeader } from './authToken';
 import { getWorkspaceHeader, useWorkspaceStore } from '../stores/workspaceStore';
 
 const DEFAULT_TIMEOUT_MS = 60_000;
+const OUTAGE_BASE_BACKOFF_MS = 5_000;
+const OUTAGE_MAX_BACKOFF_MS = 120_000;
+
+type OutageState = {
+  failures: number;
+  blockedUntilMs: number;
+};
+
+const outageByOrigin = new Map<string, OutageState>();
 
 interface ApiFetchOptions extends RequestInit {
   retries?: number;
   timeoutMs?: number;
+}
+
+function toRequestMethod(init?: RequestInit): string {
+  return String(init?.method || 'GET').toUpperCase();
+}
+
+function isIdempotentMethod(method: string): boolean {
+  return method === 'GET' || method === 'HEAD' || method === 'OPTIONS';
+}
+
+function resolveOrigin(input: RequestInfo): string | null {
+  if (typeof input !== 'string') return null;
+  try {
+    const url = new URL(input, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+function shouldShortCircuit(origin: string, method: string): boolean {
+  if (!isIdempotentMethod(method)) return false;
+  const state = outageByOrigin.get(origin);
+  if (!state) return false;
+  return state.blockedUntilMs > new Date().getTime();
+}
+
+function recordTransientFailure(origin: string): void {
+  const now = new Date().getTime();
+  const prev = outageByOrigin.get(origin) || { failures: 0, blockedUntilMs: 0 };
+  const failures = Math.min(prev.failures + 1, 8);
+  const delayMs = Math.min(OUTAGE_BASE_BACKOFF_MS * Math.pow(2, failures - 1), OUTAGE_MAX_BACKOFF_MS);
+  outageByOrigin.set(origin, {
+    failures,
+    blockedUntilMs: now + delayMs,
+  });
+}
+
+function clearTransientFailure(origin: string): void {
+  outageByOrigin.delete(origin);
+}
+
+function isTransientGatewayStatus(status: number): boolean {
+  return status === 408 || status === 429 || status === 502 || status === 503 || status === 504 || status === 522 || status === 524;
+}
+
+function buildOutageResponse(origin: string): Response {
+  const state = outageByOrigin.get(origin);
+  const retryAfterMs = Math.max(0, (state?.blockedUntilMs || 0) - new Date().getTime());
+  const retryAfterSeconds = Math.ceil(retryAfterMs / 1000);
+  return new Response(
+    JSON.stringify({
+      success: false,
+      error: 'API temporarily unavailable',
+      code: 'API_TRANSIENT_OUTAGE',
+      retryAfterSeconds,
+    }),
+    {
+      status: 503,
+      headers: {
+        'Content-Type': 'application/json',
+        'Retry-After': String(Math.max(1, retryAfterSeconds || 1)),
+      },
+    },
+  );
 }
 
 function resolveSameOriginFallback(input: RequestInfo): string | null {
@@ -56,6 +130,13 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
   }
 
   const timeoutMs = init.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const method = toRequestMethod(init);
+  const targetOrigin = resolveOrigin(input);
+
+  if (targetOrigin && shouldShortCircuit(targetOrigin, method)) {
+    return buildOutageResponse(targetOrigin);
+  }
+
   const controller = new AbortController();
   const credentials = init.credentials ?? 'include';
   // Merge caller's signal with our timeout
@@ -71,7 +152,10 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
       response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
     } catch (error) {
       const fallback = resolveSameOriginFallback(input);
-      if (!fallback) throw error;
+      if (!fallback) {
+        if (targetOrigin) recordTransientFailure(targetOrigin);
+        throw error;
+      }
       console.warn('[apiFetch] Primary API host unreachable, retrying same-origin', { from: String(input), to: fallback });
       requestInput = fallback;
       response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
@@ -83,7 +167,16 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
         const err = new Error('Could not reach the API server. Check your connection and try again.') as any;
         err.status = 503;
         err.code = 'API_UNREACHABLE';
+        if (targetOrigin) recordTransientFailure(targetOrigin);
         throw err;
+      }
+    }
+
+    if (targetOrigin) {
+      if (response.ok) {
+        clearTransientFailure(targetOrigin);
+      } else if (isTransientGatewayStatus(response.status) && isIdempotentMethod(method)) {
+        recordTransientFailure(targetOrigin);
       }
     }
 
@@ -131,6 +224,13 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
           credentials,
           signal: controller.signal,
         });
+
+        if (targetOrigin) {
+          if (response.ok) clearTransientFailure(targetOrigin);
+          else if (isTransientGatewayStatus(response.status) && isIdempotentMethod(method)) {
+            recordTransientFailure(targetOrigin);
+          }
+        }
       }
     }
 

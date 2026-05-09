@@ -137,17 +137,17 @@ export default function useNotifications() {
 
   const lastFetchAtRef = useRef(0);
 
-  const fetchNotifications = useCallback(async () => {
+  const fetchNotifications = useCallback(async (): Promise<boolean> => {
     // Minimum 8s gap between fetches to avoid spamming the server
     const now = new Date().getTime();
-    if (now - lastFetchAtRef.current < 8_000) return;
+    if (now - lastFetchAtRef.current < 8_000) return true;
     lastFetchAtRef.current = now;
 
     if (!isAuthenticated) {
       setNotifications([]);
       setUnreadCount(0);
       setLoading(false);
-      return;
+      return true;
     }
 
     setLoading(true);
@@ -216,8 +216,10 @@ export default function useNotifications() {
 
       setNotifications(nextItems);
       setUnreadCount(nextUnread);
+      return true;
     } catch {
       // Silent fail for background polling.
+      return false;
     } finally {
       setLoading(false);
     }
@@ -421,8 +423,12 @@ export default function useNotifications() {
         // Re-check: if SSE reconnected, stop polling
         if (streamConnected) return;
         try {
-          await fetchNotifications();
-          pollMs = 120_000;
+          const ok = await fetchNotifications();
+          if (ok) {
+            pollMs = 120_000;
+          } else {
+            pollMs = Math.min(pollMs * 2, 240_000);
+          }
         } catch {
           pollMs = Math.min(pollMs * 2, 240_000);
         }

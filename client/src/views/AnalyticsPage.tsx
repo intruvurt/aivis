@@ -1077,7 +1077,10 @@ export default function AnalyticsPage() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`${API_URL}/api/public/benchmarks`);
+        const res = await apiFetch(`${API_URL}/api/public/benchmarks`, {
+          method: 'GET',
+          credentials: 'include',
+        });
         if (res.ok) {
           const json = await res.json();
           if (!cancelled && json.success) setCommunityBenchmarks(json.benchmarks);

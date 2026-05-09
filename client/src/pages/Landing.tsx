@@ -8,6 +8,7 @@ import type { ScanResult } from '../machines/scanMachine';
 import { toast } from 'react-hot-toast';
 import { useAuthStore } from '../stores/authStore';
 import { API_URL } from '../config';
+import apiFetch from '../utils/api';
 import { usePageMeta } from '../hooks/usePageMeta';
 import {
   AIMismatchPanel,
@@ -31,12 +32,16 @@ interface PublicBenchmarksPayload {
 }
 
 interface PublicBenchmarksResponse {
+  success?: boolean;
   benchmarks?: PublicBenchmarksPayload;
 }
 
 async function getPublicBenchmarks(): Promise<PublicBenchmarksPayload | null> {
   try {
-    const r = await fetch(`${API_URL}/api/public/benchmarks`);
+    const r = await apiFetch(`${API_URL}/api/public/benchmarks`, {
+      method: 'GET',
+      credentials: 'include',
+    });
     if (!r.ok) return null;
     const data = (await r.json()) as PublicBenchmarksResponse;
     if (!data?.success || !data.benchmarks) return null;

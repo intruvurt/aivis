@@ -45,6 +45,7 @@ export default function TimelineControls() {
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trackWrapRef = useRef<HTMLDivElement | null>(null);
+  const trackRectRef = useRef<{ left: number; width: number } | null>(null);
   const [hoverPreview, setHoverPreview] = useState<{ index: number; leftPct: number } | null>(null);
 
   // Derived values hoisted above any hook that references them in dep arrays — prevents TDZ
@@ -81,7 +82,8 @@ export default function TimelineControls() {
     (clientX: number): { index: number; leftPct: number } | null => {
       const el = trackWrapRef.current;
       if (!el || commits.length === 0) return null;
-      const rect = el.getBoundingClientRect();
+      const rect = trackRectRef.current;
+      if (!rect) return null;
       const width = Math.max(1, rect.width);
       const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / width));
       const maxIndex = Math.max(0, commits.length - 1);
@@ -90,6 +92,19 @@ export default function TimelineControls() {
     },
     [commits.length]
   );
+
+  const refreshTrackRect = useCallback(() => {
+    const el = trackWrapRef.current;
+    if (!el) {
+      trackRectRef.current = null;
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    trackRectRef.current = {
+      left: rect.left,
+      width: rect.width,
+    };
+  }, []);
 
   const seekFromClientX = useCallback(
     (clientX: number) => {
@@ -123,24 +138,27 @@ export default function TimelineControls() {
 
   const handleTrackPointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
+      refreshTrackRect();
       const preview = derivePreviewFromClientX(e.clientX);
       setHoverPreview(preview);
       seekFromClientX(e.clientX);
     },
-    [derivePreviewFromClientX, seekFromClientX]
+    [derivePreviewFromClientX, refreshTrackRect, seekFromClientX]
   );
 
   const handleTrackPointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!trackRectRef.current) refreshTrackRect();
       const preview = derivePreviewFromClientX(e.clientX);
       setHoverPreview(preview);
       if (e.buttons !== 1) return;
       seekFromClientX(e.clientX);
     },
-    [derivePreviewFromClientX, seekFromClientX]
+    [derivePreviewFromClientX, refreshTrackRect, seekFromClientX]
   );
 
   const handleTrackPointerLeave = useCallback(() => {
+    trackRectRef.current = null;
     setHoverPreview(null);
   }, []);
 

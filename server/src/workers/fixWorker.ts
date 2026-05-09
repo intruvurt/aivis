@@ -4,10 +4,17 @@
  * templates, then enqueues a PR job.
  */
 import { Worker } from 'bullmq';
+import crypto from 'node:crypto';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import { getPool } from '../services/postgresql.js';
 import { enqueuePRJob } from '../infra/queues/prQueue.js';
 import { getTemplateByRuleId, matchRuleIdFromTitle } from '../services/fixpackGenerator.js';
+import {
+  claimWorkerExecution,
+  completeWorkerExecution,
+  failWorkerExecution,
+  computeDeterministicHash,
+} from '../services/controlPlane.js';
 import type { PRJobData } from '../infra/queues/prQueue.js';
 import type { SSFREvidenceItem, SSFRFixpackAsset } from '../../../shared/types.js';
 import type { FixJobData } from '../infra/queues/fixQueue.js';
@@ -342,9 +349,37 @@ export function startFixWorker(): void {
   if (workerInstance) return;
 
   workerInstance = new Worker<FixJobData>('fix', async (job) => {
-    console.log(`[FixWorker] Processing fix job ${job.id} for issue ${job.data.issueId}`);
-    await processFixJob(job.data);
-    console.log(`[FixWorker] Completed fix job ${job.id}`);
+    const traceId = String((job.data as any)?.traceId || crypto.randomUUID());
+    const jobId = String(job.id || `${job.data.issueId}`);
+    const dedupeKey = computeDeterministicHash({ issueId: job.data.issueId, projectId: job.data.projectId, orgId: job.data.orgId });
+    const claim = await claimWorkerExecution({
+      workerName: 'fix_worker',
+      jobType: 'fix',
+      jobId,
+      dedupeKey,
+      traceId,
+      costUnits: 1,
+    });
+
+    if (claim.status === 'already_completed' || claim.status === 'in_progress') {
+      console.log(`[FixWorker] trace=${traceId} skipped duplicate job ${jobId} (${claim.status})`);
+      return;
+    }
+
+    console.log(`[FixWorker] trace=${traceId} processing fix job ${jobId} for issue ${job.data.issueId}`);
+    try {
+      await processFixJob(job.data);
+      await completeWorkerExecution({
+        jobType: 'fix',
+        jobId,
+        dedupeKey,
+        resultHash: computeDeterministicHash({ ok: true, issueId: job.data.issueId, projectId: job.data.projectId }),
+      });
+      console.log(`[FixWorker] trace=${traceId} completed fix job ${jobId}`);
+    } catch (err) {
+      await failWorkerExecution({ jobType: 'fix', jobId, dedupeKey });
+      throw err;
+    }
   }, {
     connection,
     concurrency: 3,

@@ -25,6 +25,16 @@ import { processQueuedAudit } from '../services/mcpAuditProcessor.js';
 import { ensureDefaultWorkspaceForUser } from '../services/tenantService.js';
 import { computeCitationRankScore } from '../services/citationRankScoreService.js';
 import { sendAiError } from '../utils/aiErrorResponse.js';
+import {
+  type McpExecutionEnvelope,
+  verifyMcpExecutionEnvelope,
+  claimMcpIdempotency,
+  completeMcpIdempotency,
+  failMcpIdempotency,
+  buildQuotaSnapshotHash,
+  getOrCreateTraceId,
+  computeDeterministicHash,
+} from '../services/controlPlane.js';
 
 const router = Router();
 
@@ -230,6 +240,11 @@ const MCP_METERING_SENTINELS: Record<string, string> = {
   unknown: '00000000-0000-0000-0000-000000000003',
 };
 
+const STRICT_MCP_EXECUTION_CONTEXT =
+  String(process.env.STRICT_MCP_EXECUTION_CONTEXT || (process.env.NODE_ENV === 'production' ? 'true' : 'false')).toLowerCase() === 'true';
+
+let ensuredMcpReservationsTable = false;
+
 async function getMonthlyMcpUsage(
   userId: string,
   workspaceId: string,
@@ -259,6 +274,129 @@ async function incrementMcpUsage(params: {
      ON CONFLICT (user_id, workspace_id, auth_type, api_key_id, date)
      DO UPDATE SET requests = mcp_usage_daily.requests + 1`,
     [params.userId, params.workspaceId, params.authType, params.apiKeyId],
+  );
+}
+
+async function ensureMcpReservationsTable(): Promise<void> {
+  if (ensuredMcpReservationsTable) return;
+  const pool = getPool();
+  await pool.query(
+    `CREATE TABLE IF NOT EXISTS mcp_usage_reservations (
+      id UUID PRIMARY KEY,
+      user_id UUID NOT NULL,
+      workspace_id UUID NOT NULL,
+      auth_type TEXT NOT NULL,
+      api_key_id UUID NOT NULL,
+      date DATE NOT NULL,
+      status TEXT NOT NULL DEFAULT 'reserved',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      committed_at TIMESTAMPTZ,
+      cancelled_at TIMESTAMPTZ
+    )`,
+  );
+  ensuredMcpReservationsTable = true;
+}
+
+async function reserveMcpQuotaSlot(args: {
+  userId: string;
+  workspaceId: string;
+  authType: string;
+  apiKeyId: string;
+  quotaLimit: number;
+}): Promise<string> {
+  await ensureMcpReservationsTable();
+  const pool = getPool();
+  const client = await pool.connect();
+  const reservationId = crypto.randomUUID();
+  try {
+    await client.query('BEGIN');
+    await client.query(`SELECT id FROM users WHERE id = $1 FOR UPDATE`, [args.userId]);
+    const { rows } = await client.query(
+      `SELECT COALESCE(SUM(requests), 0)::int AS total
+       FROM mcp_usage_daily
+       WHERE user_id = $1
+         AND workspace_id = $2
+         AND date >= date_trunc('month', CURRENT_DATE)::date
+         AND date < (date_trunc('month', CURRENT_DATE) + interval '1 month')::date`,
+      [args.userId, args.workspaceId],
+    );
+    const used = Number(rows[0]?.total || 0);
+    if (used >= args.quotaLimit) {
+      await client.query('ROLLBACK');
+      throw new Error(`Monthly MCP quota exceeded (${used}/${args.quotaLimit})`);
+    }
+
+    await client.query(
+      `INSERT INTO mcp_usage_reservations (id, user_id, workspace_id, auth_type, api_key_id, date, status)
+       VALUES ($1, $2, $3, $4, $5, CURRENT_DATE, 'reserved')`,
+      [reservationId, args.userId, args.workspaceId, args.authType, args.apiKeyId],
+    );
+    await client.query('COMMIT');
+    return reservationId;
+  } catch (err) {
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      // no-op
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function commitMcpQuotaSlot(reservationId: string): Promise<void> {
+  const pool = getPool();
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows } = await client.query(
+      `SELECT user_id, workspace_id, auth_type, api_key_id, status
+       FROM mcp_usage_reservations
+       WHERE id = $1
+       FOR UPDATE`,
+      [reservationId],
+    );
+    const row = rows[0];
+    if (!row || row.status !== 'reserved') {
+      await client.query('ROLLBACK');
+      throw new Error('MCP reservation is missing or no longer reservable');
+    }
+
+    await client.query(
+      `INSERT INTO mcp_usage_daily (user_id, workspace_id, auth_type, api_key_id, date, requests)
+       VALUES ($1, $2, $3, $4, CURRENT_DATE, 1)
+       ON CONFLICT (user_id, workspace_id, auth_type, api_key_id, date)
+       DO UPDATE SET requests = mcp_usage_daily.requests + 1`,
+      [row.user_id, row.workspace_id, row.auth_type, row.api_key_id],
+    );
+
+    await client.query(
+      `UPDATE mcp_usage_reservations
+       SET status = 'committed', committed_at = NOW()
+       WHERE id = $1`,
+      [reservationId],
+    );
+    await client.query('COMMIT');
+  } catch (err) {
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      // no-op
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function cancelMcpQuotaSlot(reservationId: string): Promise<void> {
+  const pool = getPool();
+  await pool.query(
+    `UPDATE mcp_usage_reservations
+     SET status = 'cancelled', cancelled_at = NOW()
+     WHERE id = $1 AND status = 'reserved'`,
+    [reservationId],
   );
 }
 
@@ -726,6 +864,9 @@ router.get('/tools', (_req: Request, res: Response) => {
 });
 
 router.post('/call', async (req: Request, res: Response) => {
+  const traceId = getOrCreateTraceId(req, res);
+  let idempotencyKey = '';
+  let reservationId = '';
   try {
     const { name, arguments: args } = req.body || {};
     if (!name || typeof name !== 'string') {
@@ -765,7 +906,7 @@ router.post('/call', async (req: Request, res: Response) => {
     // Audit log for MCP tool invocations
     const xff = req.headers['x-forwarded-for'];
     const clientIp = typeof xff === 'string' ? xff.split(',')[0]?.trim() : req.ip || '';
-    console.log(`[mcp-audit] tool=${name} uid=${userId} ws=${workspaceId} auth=${authType} ip=${clientIp} ua="${(req.headers['user-agent'] || '').slice(0, 120)}"`);
+    console.log(`[mcp-audit] trace=${traceId} tool=${name} uid=${userId} ws=${workspaceId} auth=${authType} ip=${clientIp} ua="${(req.headers['user-agent'] || '').slice(0, 120)}"`);
 
     // ── Monthly quota enforcement (parity with externalApiV1) ────────────────
     // tier is already declared above (used for canAccessTool gate)
@@ -776,10 +917,64 @@ router.post('/call', async (req: Request, res: Response) => {
         code: 'FEATURE_LOCKED',
       });
     }
+
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+    const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
+
+    const executionContext = ((req.body || {}).execution_context || {}) as Partial<McpExecutionEnvelope>;
+    if (STRICT_MCP_EXECUTION_CONTEXT) {
+      const verified = verifyMcpExecutionEnvelope({
+        envelope: executionContext as McpExecutionEnvelope,
+        authenticatedUserId: String(userId),
+        authenticatedPlanId: String(tier),
+        quotaLimit: quota,
+        monthStart,
+        monthEnd,
+      });
+      if (!verified.ok) {
+        return res.status(403).json({ error: verified.error, code: verified.code });
+      }
+    }
+
+    idempotencyKey = String(executionContext.idempotency_key || req.headers['x-idempotency-key'] || '').trim();
+    if (!idempotencyKey) {
+      return res.status(400).json({ error: 'idempotency_key is required', code: 'MCP_IDEMPOTENCY_REQUIRED' });
+    }
+
+    const payloadHash = computeDeterministicHash({
+      name,
+      args: args || {},
+      userId,
+      workspaceId,
+      quota_snapshot_hash:
+        executionContext.quota_snapshot_hash ||
+        buildQuotaSnapshotHash({
+          userId: String(userId),
+          planId: String(tier),
+          quotaLimit: quota,
+          monthStart,
+          monthEnd,
+        }),
+    });
+
+    const claim = await claimMcpIdempotency({
+      userId: String(userId),
+      idempotencyKey,
+      toolName: name,
+      traceId,
+      payloadHash,
+    });
+    if (claim.status === 'completed') {
+      return res.json(claim.responseJson);
+    }
+    if (claim.status === 'in_progress') {
+      return res.status(409).json({
+        error: 'Duplicate idempotency key is still in progress',
+        code: 'MCP_DUPLICATE_IN_PROGRESS',
+      });
+    }
     try {
-      const now = new Date();
-      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-      const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
       const used = await getMonthlyMcpUsage(userId, workspaceId, monthStart, monthEnd);
       if (used >= quota) {
         return res.status(429).json({
@@ -793,19 +988,40 @@ router.post('/call', async (req: Request, res: Response) => {
       return res.status(503).json({ error: 'Service temporarily unavailable', code: 'QUOTA_CHECK_FAILED' });
     }
 
-    try {
-      await incrementMcpUsage({ userId, workspaceId, authType, apiKeyId: meteringApiKeyId });
-    } catch (meterErr) {
-      console.error('[mcp/metering] metering write failed — failing closed:', meterErr);
-      return res.status(503).json({ error: 'Service temporarily unavailable', code: 'METERING_FAILED' });
-    }
+    reservationId = await reserveMcpQuotaSlot({
+      userId,
+      workspaceId,
+      authType,
+      apiKeyId: meteringApiKeyId,
+      quotaLimit: quota,
+    });
 
     const result = await executor(args || {}, userId, workspaceId);
 
-    return res.json({
+    await commitMcpQuotaSlot(reservationId);
+    reservationId = '';
+
+    const responsePayload = {
       content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+    };
+
+    await completeMcpIdempotency({
+      userId: String(userId),
+      idempotencyKey,
+      responseJson: responsePayload,
     });
+
+    return res.json(responsePayload);
   } catch (err: any) {
+    if (reservationId) {
+      await cancelMcpQuotaSlot(reservationId).catch(() => undefined);
+    }
+    if (idempotencyKey) {
+      await failMcpIdempotency({
+        userId: String((req as any).mcpUserId || ''),
+        idempotencyKey,
+      }).catch(() => undefined);
+    }
     console.error('[mcp] /call error:', err?.message, err?.stack);
     const status =
       String(err?.message || '').toLowerCase().includes('not found') ? 404 : 500;

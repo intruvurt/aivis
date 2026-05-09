@@ -15,6 +15,9 @@ declare global {
     }
 
     interface Request {
+      traceId?: string;
+      spanId?: string;
+      parentSpanId?: string;
       user?: User;
       userId?: string;
       tier?: string;

@@ -215,19 +215,19 @@ Run this exact sequence before every production deploy that touches billing.
 
 ```
 1. Create a dedicated staging webhook endpoint
-   POST /api/webhooks/stripe-staging
+  POST /api/payment/webhook/staging/replay
 
 2. Complete one real checkout session on Stripe test mode
 
 3. Capture the Stripe event.id from the dashboard or CLI:
-   stripe listen --forward-to localhost:3000/api/webhooks/stripe
+  stripe listen --forward-to localhost:3000/api/payment/webhook
 
 4. Replay the identical signed payload:
    stripe events resend evt_XXXXXXXXXXXXXXXX
 
 5. Verify all of the following show zero change on second delivery:
    - audit credits count unchanged
-   - DB webhookEvents has status: 'replayed' not a new row
+  - DB stripe_events has only one row for the same event.id
    - entitlements table unchanged
    - no email sent
    - no agent quota changed
@@ -365,14 +365,16 @@ It becomes infrastructure.
 ## Files This Skill Touches
 
 ```
-src/api/webhooks/stripe.ts          → handler implementation
-src/lib/quota.ts                    → consumeQuota() function
-src/workers/entitlement-sync.ts     → drift detection job
-src/agents/*/index.ts               → quota gate at agent entry
-prisma/schema.prisma                → webhookEvents + entitlements tables
-prisma/migrations/                  → UNIQUE constraints
-.env / Railway env                  → STRIPE_WEBHOOK_SECRET
-scripts/validate-stripe-replay.sh   → staging idempotency test
+server/src/controllers/paymentController.ts  → Stripe webhook handler + event claim/update helpers
+server/src/routes/paymentRoutes.ts           → raw-body webhook route wiring
+server/src/routes/webhookStagingRoutes.ts    → staging replay/status endpoint for idempotency validation
+server/src/services/postgresql.ts            → stripe_events bootstrap + schema reconciliation columns
+server/src/migrations/024_reconcile_stripe_events.sql
+                                           → canonical table reconciliation (stripe_events as runtime source)
+server/db/migrations/013_critical_fixes.sql → stripe_webhook_events historical migration context
+server/src/services/entitlementGuard.ts      → entitlement/tier enforcement guardrails
+server/src/services/controlPlane.ts          → MCP execution envelope checks including idempotency_key
+.env / Railway env                           → STRIPE_WEBHOOK_SECRET, STRIPE_WEBHOOK_MODE, WEBHOOK_STAGING_ENABLED
 ```
 
 ---

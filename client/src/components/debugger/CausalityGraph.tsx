@@ -213,6 +213,7 @@ export default function CausalityGraph() {
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const layoutRef = useRef<Map<string, LayoutNode>>(new Map());
+  const canvasSizeRef = useRef({ width: 400, height: 300 });
   const rafRef = useRef<number>(0);
   const stepsRef = useRef(0);
 
@@ -243,8 +244,8 @@ export default function CausalityGraph() {
         layoutIds.size !== graphIds.size || [...graphIds].some((id) => !layoutIds.has(id));
 
       if (changed) {
-        const w = canvas.offsetWidth || 400;
-        const h = canvas.offsetHeight || 300;
+        const w = canvasSizeRef.current.width;
+        const h = canvasSizeRef.current.height;
         canvas.width = w;
         canvas.height = h;
         layoutRef.current = buildLayout(visibleGraph as DebugGraph, w, h);
@@ -270,11 +271,23 @@ export default function CausalityGraph() {
     const obs = new ResizeObserver(() => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(1, Math.round(rect.width));
+      const height = Math.max(1, Math.round(rect.height));
+      canvasSizeRef.current = { width, height };
+      canvas.width = width;
+      canvas.height = height;
       layoutRef.current = new Map(); // force rebuild
     });
-    if (canvasRef.current) obs.observe(canvasRef.current);
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const initialRect = canvas.getBoundingClientRect();
+      canvasSizeRef.current = {
+        width: Math.max(1, Math.round(initialRect.width)),
+        height: Math.max(1, Math.round(initialRect.height)),
+      };
+      obs.observe(canvas);
+    }
     return () => obs.disconnect();
   }, []);
 

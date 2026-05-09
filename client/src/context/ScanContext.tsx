@@ -86,6 +86,8 @@ export function ScanProvider({ children }: { children: ReactNode }) {
 
   // EventSource handle
   const esRef = useRef<EventSource | null>(null);
+  const pendingFramesRef = useRef<string[]>([]);
+  const drainScheduledRef = useRef(false);
 
   // Per-scan UUID — isolates multi-scan sessions in the engine
   const scanIdRef = useRef<string>('');
@@ -133,6 +135,8 @@ export function ScanProvider({ children }: { children: ReactNode }) {
         esRef.current.close();
         esRef.current = null;
       }
+      pendingFramesRef.current = [];
+      drainScheduledRef.current = false;
 
       // New scan session — assign fresh UUID and reset engine + accumulator
       const scanId = crypto.randomUUID();
@@ -158,15 +162,17 @@ export function ScanProvider({ children }: { children: ReactNode }) {
         if (esRef.current === source) {
           esRef.current = null;
         }
+        pendingFramesRef.current = [];
+        drainScheduledRef.current = false;
       };
 
       let sseSeq = 0;
 
-      source.onmessage = (evt) => {
+      const processFrame = (frame: string) => {
         try {
           if (esRef.current !== source) return;
 
-          const raw = JSON.parse(evt.data) as ScanEvent & { [key: string]: unknown };
+          const raw = JSON.parse(frame) as ScanEvent & { [key: string]: unknown };
           const engine = getEngine();
           const tap = useDebugStore.getState();
           const currentSeq = ++sseSeq;
@@ -320,6 +326,44 @@ export function ScanProvider({ children }: { children: ReactNode }) {
           scheduleFlush(sid);
         } catch {
           // ignore malformed SSE frames
+        }
+      };
+
+      const drainFrames = () => {
+        drainScheduledRef.current = false;
+        if (esRef.current !== source) return;
+
+        const queue = pendingFramesRef.current;
+        const start = performance.now();
+
+        while (queue.length > 0) {
+          const frame = queue.shift();
+          if (!frame) continue;
+          processFrame(frame);
+          // Keep each drain short to avoid long main-thread tasks.
+          if (performance.now() - start > 8) break;
+        }
+
+        if (queue.length > 0 && !drainScheduledRef.current) {
+          drainScheduledRef.current = true;
+          if (typeof requestAnimationFrame !== 'undefined') {
+            requestAnimationFrame(drainFrames);
+          } else {
+            setTimeout(drainFrames, 0);
+          }
+        }
+      };
+
+      source.onmessage = (evt) => {
+        if (esRef.current !== source) return;
+        pendingFramesRef.current.push(evt.data);
+        if (!drainScheduledRef.current) {
+          drainScheduledRef.current = true;
+          if (typeof requestAnimationFrame !== 'undefined') {
+            requestAnimationFrame(drainFrames);
+          } else {
+            setTimeout(drainFrames, 0);
+          }
         }
       };
 

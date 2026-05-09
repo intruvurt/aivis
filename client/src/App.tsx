@@ -7,7 +7,6 @@ import { useInitializeSettings } from './hooks/useInitializeSettings';
 import { useAuthStore } from './stores/authStore';
 import { useWorkspaceStore } from './stores/workspaceStore';
 import AppBootLoader from './components/AppBootLoader';
-import { buildBlogPath, getBlogBySlug } from './content/blogs';
 
 import PublicLayout from './components/PublicLayout';
 import AppLayout from './components/AppLayout';
@@ -136,6 +135,7 @@ const EvidenceClusterIndex = React.lazy(() => import('./pages/EvidenceClusterInd
 const BadgeEmbedPage = React.lazy(() => import('./pages/BadgeEmbedPage'));
 const SecurityPage = React.lazy(() => import('./pages/SecurityPage'));
 const AcknowledgementsPage = React.lazy(() => import('./pages/AcknowledgementsPage'));
+const LegacyBlogPostRedirectPage = React.lazy(() => import('./pages/LegacyBlogPostRedirectPage'));
 
 /* ── AEO / routes.json expanded pages ── */
 const AuditDimensionPage = React.lazy(() => import('./pages/AuditDimensionPage'));
@@ -231,13 +231,6 @@ function AuthRouteGate() {
 function LegacyAuditRedirect() {
   const { id } = useParams();
   return <Navigate to={`/app/audits/${id}`} replace />;
-}
-
-function LegacyBlogPostRedirect() {
-  const { slug } = useParams();
-  const entry = slug ? getBlogBySlug(slug) : undefined;
-  if (!entry) return <Navigate to="/blog" replace />;
-  return <Navigate to={buildBlogPath(entry.category, entry.slug)} replace />;
 }
 
 export default function App() {
@@ -741,8 +734,8 @@ export default function App() {
               }
             />
             <Route path="/blog/:category/:slug" element={<BlogPostPage />} />
-            <Route path="/blog/:slug" element={<LegacyBlogPostRedirect />} />
-            <Route path="/blogs/:slug" element={<LegacyBlogPostRedirect />} />
+            <Route path="/blog/:slug" element={<LegacyBlogPostRedirectPage />} />
+            <Route path="/blogs/:slug" element={<LegacyBlogPostRedirectPage />} />
             <Route path="/media-kit" element={<MediaKitPage />} />
             <Route path="/aeo-playbook-2026" element={<AEOPlaybook2026 />} />
             <Route path="/geo-ai-ranking-2026" element={<GeoAIRanking2026 />} />

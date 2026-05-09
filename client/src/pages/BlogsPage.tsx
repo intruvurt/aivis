@@ -13,10 +13,39 @@ import {
 import {
   buildBreadcrumbSchema,
   buildCollectionSchema,
+  buildFaqSchema,
   buildItemListSchema,
   buildSharedProductSchema,
 } from '../lib/seoSchema';
 import PublicPageFrame from '../components/PublicPageFrame';
+
+const BLOG_FAQ: Array<{ question: string; answer: string }> = [
+  {
+    question: 'What is AiVIS.biz and what does this blog cover?',
+    answer:
+      'AiVIS.biz is an AI visibility and citation-readiness platform. This blog covers answer-engine optimization, entity clarity, evidence design, and implementation patterns that improve whether AI systems cite your site.',
+  },
+  {
+    question: 'Who should read this blog?',
+    answer:
+      'Growth teams, SEO leaders, content strategists, and technical operators who need evidence-backed guidance on improving AI visibility and citation probability.',
+  },
+  {
+    question: 'Does AiVIS focus on rankings or citations?',
+    answer:
+      'AiVIS is citation-first. The methodology focuses on whether AI models can reconstruct your claims accurately and cite your pages, not just where a page ranks in traditional SERPs.',
+  },
+  {
+    question: 'How is this different from a typical SEO blog?',
+    answer:
+      'Posts are structured around extraction reliability, entity resolution, trust signals, and corrective action paths tied to evidence, instead of generic keyword tactics.',
+  },
+  {
+    question: 'How do I use blog insights in practice?',
+    answer:
+      'Pick one recommendation pattern, apply it to a target URL, re-audit the same URL, and compare score and citation-state deltas to verify measurable lift.',
+  },
+];
 
 export default function BlogsPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -118,11 +147,11 @@ export default function BlogsPage() {
     searchQuery || selectedTags.length > 0 || selectedCategories.length > 0 || sortBy !== 'newest';
 
   usePageMeta({
-    title: 'Blogs | AI Visibility, Citation, and Answer Engine Optimization',
+    title: 'AI Visibility Blog | Citation & AEO Insights',
     description:
-      'Enterprise blog on Answer Engine Optimization, AI visibility, content extractability, citations, and the future of search. Written by AiVIS.biz founder.',
+      'AiVIS.biz blog for AI visibility engineering: citation readiness, entity clarity, extractability, and evidence-backed implementation playbooks.',
     path: '/blog',
-    ogTitle: 'AiVIS.biz Blogs',
+    ogTitle: 'AiVIS Blog: AI Citation & Visibility Insights',
     structuredData: [
       buildCollectionSchema(
         'AiVIS.biz Blogs',
@@ -132,6 +161,7 @@ export default function BlogsPage() {
       buildItemListSchema(
         filteredEntries.map((entry) => ({ name: entry.title, path: entry.path }))
       ),
+      buildFaqSchema(BLOG_FAQ, { path: '/blog' }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Blogs', path: '/blog' },
@@ -195,6 +225,17 @@ export default function BlogsPage() {
 
         {/* Search and filters */}
         <section className="mb-10 space-y-4">
+          <div className="rounded-2xl border border-white/10 bg-charcoal p-5">
+            <h2 className="text-sm font-semibold text-orange-300 uppercase tracking-wider mb-2">
+              AiVIS Editorial Focus
+            </h2>
+            <p className="text-sm text-white/75 leading-6">
+              AiVIS.biz publishes evidence-first guidance on one question: whether AI engines will
+              cite your content or skip it. Each post is built to support implementation, audit
+              replay, and measurable citation-state improvement.
+            </p>
+          </div>
+
           <h2 className="text-sm font-semibold text-white/80 uppercase tracking-wider">
             Search & Filter
           </h2>
@@ -327,6 +368,25 @@ export default function BlogsPage() {
             </p>
           )}
         </div>
+
+        <section className="mb-10 rounded-2xl border border-white/10 bg-charcoal p-5">
+          <h2 className="text-sm font-semibold text-orange-300 uppercase tracking-wider mb-3">
+            Blog FAQ
+          </h2>
+          <div className="space-y-3">
+            {BLOG_FAQ.map((item) => (
+              <details
+                key={item.question}
+                className="group rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3"
+              >
+                <summary className="cursor-pointer list-none text-sm font-medium text-white/85 group-open:text-orange-200">
+                  {item.question}
+                </summary>
+                <p className="mt-2 text-sm text-white/70 leading-6">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
 
         {/* Blog grid */}
         {filteredEntries.length > 0 && (

@@ -60,7 +60,21 @@ function parseJsonResponse<T>(raw: string): T {
     .replace(/^```(?:json)?\s*/im, '')
     .replace(/\s*```\s*$/im, '')
     .trim();
-  return JSON.parse(stripped) as T;
+  try {
+    return JSON.parse(stripped) as T;
+  } catch {
+    // Provider responses occasionally prepend prose before JSON.
+    // Recover by extracting the widest JSON-looking slice.
+    const firstJsonToken = stripped.search(/[\[{]/);
+    const lastObject = stripped.lastIndexOf('}');
+    const lastArray = stripped.lastIndexOf(']');
+    const lastJsonToken = Math.max(lastObject, lastArray);
+    if (firstJsonToken >= 0 && lastJsonToken > firstJsonToken) {
+      const candidate = stripped.slice(firstJsonToken, lastJsonToken + 1).trim();
+      return JSON.parse(candidate) as T;
+    }
+    throw new Error('Unable to parse JSON response');
+  }
 }
 
 function inferBrandFromUrl(rawUrl: string): string {

@@ -466,6 +466,25 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
           if (discovered.length < 3 && targetKeywords.length > 0) {
             try {
               const searchQuery = targetKeywords.slice(0, 4).join(' ');
+              const keywordTokens = Array.from(
+                new Set(
+                  targetKeywords
+                    .flatMap((kw) => kw.split(/\s+/))
+                    .map((token) => token.toLowerCase().replace(/[^a-z0-9]/g, ''))
+                    .filter((token) => token.length >= 4),
+                ),
+              );
+              const localIntentNoise = /\b(near me|hours|locations?|address|phone|store|menu|delivery|map)\b/i;
+              const genericDomainLabels = new Set([
+                'best',
+                'top',
+                'list',
+                'news',
+                'blog',
+                'guide',
+                'review',
+                'reviews',
+              ]);
               const [ddgResults, bingResults] = await Promise.all([
                 scrapeDDGRaw(searchQuery, 15).catch(() => []),
                 scrapeBingRaw(searchQuery, 10).catch(() => []),
@@ -495,10 +514,23 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
                 // Skip gov/edu/social aggregator domains
                 if (/\.(gov|edu|mil)$/i.test(domain)) continue;
 
+                const relevanceText = `${String((r as any)?.title || '')} ${String((r as any)?.snippet || '')}`.toLowerCase();
+                if (localIntentNoise.test(relevanceText)) continue;
+
+                if (keywordTokens.length > 0) {
+                  const overlapCount = keywordTokens.reduce(
+                    (acc, token) => (relevanceText.includes(token) ? acc + 1 : acc),
+                    0,
+                  );
+                  const minOverlap = keywordTokens.length >= 4 ? 2 : 1;
+                  if (overlapCount < minOverlap) continue;
+                }
+
                 seenDomains.add(domain);
                 const label = domain.split('.')[0] || '';
                 // Skip very short or generic labels
                 if (label.length < 3) continue;
+                if (genericDomainLabels.has(label.toLowerCase())) continue;
 
                 discovered.push({ nickname: domain, url: `https://${domain}` });
                 excludeDomains.add(domain);

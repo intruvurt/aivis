@@ -12240,11 +12240,13 @@ app.post(
         analyzedAt,
         auditId,
         entityName,
+        customMessage,
       } = (req.body || {}) as {
         url?: string;
         analyzedAt?: string;
         auditId?: string;
         entityName?: string;
+        customMessage?: string;
       };
 
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
@@ -12403,6 +12405,14 @@ app.post(
       const scanOrdinal = scanOrdinalIndex >= 0 ? scanOrdinalIndex + 1 : 1;
       const scanLabel =
         scanOrdinal <= 1 ? "First scan" : `Scan #${scanOrdinal}`;
+      const requestedShareMessage = String(customMessage || "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 420);
+      const fallbackEntity = String(entityName || "").trim() || rawUrl.trim();
+      const responseShareMessage =
+        requestedShareMessage ||
+        `${scanLabel}: ${fallbackEntity}. Public audit snapshot includes evidence context and benchmark framing.`;
       const shareLink = await createOrRefreshPublicReportLink({
         auditId: String(audit.id),
         userId: String(userId),
@@ -12435,8 +12445,7 @@ app.post(
         scan_count_for_target: matchingTargetAudits.length,
         scan_label: scanLabel,
         target_key: targetKey,
-        share_message:
-          'Public snapshot ready. This short, entity-specific link opens a view-only report with evidence context and benchmark framing.',
+        share_message: responseShareMessage,
         share_link_expiration_days: 0,
         permanent: true,
         public_view: {

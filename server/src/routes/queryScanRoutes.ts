@@ -8,8 +8,9 @@
 
 import { Router, Request, Response } from "express";
 import { authRequired } from "../middleware/authRequired.js";
+import { agentMeteringGate } from "../middleware/agentMeteringGate.js";
 import { intelligenceAnalyzeHandler } from "../controllers/intelligenceAnalyzeController.js";
-import { getPool, getConnection } from "../services/postgresql.js";
+import { getPool } from "../services/postgresql.js";
 
 const router = Router();
 
@@ -40,6 +41,7 @@ declare global {
 router.post(
   "/query-scan",
   authRequired,
+  agentMeteringGate("audit_trigger"),
   async (req: Request, res: Response) => {
     const { url, query_slug, query_intent, priority } = req.body || {};
 
@@ -78,7 +80,7 @@ router.post(
  * Log query interaction for analytics + feedback loop
  * POST /api/events/query
  */
-router.post("/events/query", async (req: Request, res: Response) => {
+router.post("/events/query", authRequired, async (req: Request, res: Response) => {
   const { query_slug, event, url, audit_id } = req.body || {};
 
   if (!query_slug || !event) {
@@ -88,19 +90,6 @@ router.post("/events/query", async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.id || "anonymous";
     const pool = getPool();
-
-    // Create table if not exists
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS query_analytics (
-        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-        query_slug VARCHAR(255) NOT NULL,
-        event VARCHAR(50) NOT NULL,
-        user_id UUID,
-        url TEXT,
-        audit_id UUID,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
 
     // Log event
     await pool.query(

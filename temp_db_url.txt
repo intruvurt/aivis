@@ -1,0 +1,5 @@
+
+DATABASE_URL=postgresql://postgres.ylavumolfaozbjciocve:P7SVno9AGvMG5equ@aws-1-us-west-2.pooler.supa
+base.com:6543/postgres?sslmode=require
+
+

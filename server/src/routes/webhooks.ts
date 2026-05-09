@@ -4,6 +4,19 @@ import { getUserById, getUserByStripeCustomerId, updateUserById, User } from "..
 
 const router = express.Router();
 
+// Legacy webhook router is intentionally disabled.
+// Canonical Stripe webhook ingestion is implemented in paymentRoutes.ts.
+router.use((_req, res, next) => {
+  if (String(process.env.ENABLE_LEGACY_WEBHOOK_ROUTER || 'false').toLowerCase() === 'true') {
+    return next();
+  }
+  return res.status(410).json({
+    success: false,
+    error: 'Legacy webhook route is disabled',
+    code: 'LEGACY_WEBHOOK_DISABLED',
+  });
+});
+
 /**
  * Map Stripe Price IDs -> your internal tier string.
  * IMPORTANT: Set these env vars in your server environment.

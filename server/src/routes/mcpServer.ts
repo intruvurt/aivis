@@ -105,6 +105,8 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
     (req as any).mcpWorkspaceId = result.workspaceId;
     (req as any).mcpScopes = result.scopes;
     (req as any).mcpTier = resolvedTier;
+    (req as any).mcpAuthType = 'api_key';
+    (req as any).mcpApiKeyId = result.keyId || null;
     return next();
   }
 
@@ -132,6 +134,8 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
     (req as any).mcpUserId = rows[0].user_id;
     (req as any).mcpScopes = scopes;
     (req as any).mcpTier = resolvedTier;
+    (req as any).mcpAuthType = 'oauth';
+    (req as any).mcpApiKeyId = null;
 
     // Look up default workspace for OAuth user (auto-create if missing)
     const { rows: wsRows } = await pool.query(
@@ -165,6 +169,8 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
     (req as any).mcpUserId = user.id;
     (req as any).mcpScopes = ['read:audits', 'write:audits', 'read:analytics', 'read:competitors'];
     (req as any).mcpTier = resolvedTier;
+    (req as any).mcpAuthType = 'jwt';
+    (req as any).mcpApiKeyId = null;
     const { rows: wsRows } = await pool.query(
       `SELECT w.id FROM workspaces w
        JOIN workspace_members wm ON wm.workspace_id = w.id
@@ -216,6 +222,44 @@ function getToolMinTier(toolName: string): CanonicalTier {
 
 function canAccessTool(toolName: string, tier: CanonicalTier): boolean {
   return meetsMinimumTier(tier, getToolMinTier(toolName));
+}
+
+const MCP_METERING_SENTINELS: Record<string, string> = {
+  oauth: '00000000-0000-0000-0000-000000000001',
+  jwt: '00000000-0000-0000-0000-000000000002',
+  unknown: '00000000-0000-0000-0000-000000000003',
+};
+
+async function getMonthlyMcpUsage(
+  userId: string,
+  workspaceId: string,
+  monthStart: string,
+  monthEnd: string,
+): Promise<number> {
+  const pool = getPool();
+  const { rows } = await pool.query(
+    `SELECT COALESCE(SUM(requests), 0)::int AS total
+     FROM mcp_usage_daily
+     WHERE user_id = $1 AND workspace_id = $2 AND date >= $3 AND date <= $4`,
+    [userId, workspaceId, monthStart, monthEnd],
+  );
+  return Number(rows[0]?.total || 0);
+}
+
+async function incrementMcpUsage(params: {
+  userId: string;
+  workspaceId: string;
+  authType: string;
+  apiKeyId: string;
+}): Promise<void> {
+  const pool = getPool();
+  await pool.query(
+    `INSERT INTO mcp_usage_daily (user_id, workspace_id, auth_type, api_key_id, date, requests)
+     VALUES ($1, $2, $3, $4, CURRENT_DATE, 1)
+     ON CONFLICT (user_id, workspace_id, auth_type, api_key_id, date)
+     DO UPDATE SET requests = mcp_usage_daily.requests + 1`,
+    [params.userId, params.workspaceId, params.authType, params.apiKeyId],
+  );
 }
 
 const TOOLS: MCPTool[] = [
@@ -563,13 +607,8 @@ const executors: Record<string, ToolExecutor> = {
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
     const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
-    const pool = getPool();
-    const { rows } = await pool.query(
-      `SELECT COALESCE(SUM(requests), 0)::int AS total FROM api_usage_daily
-       WHERE user_id = $1 AND workspace_id = $2 AND date >= $3 AND date <= $4`,
-      [userId, workspaceId, monthStart, monthEnd]
-    );
-    return { month_start: monthStart, month_end: monthEnd, requests_this_month: Number(rows[0]?.total || 0) };
+    const requestsThisMonth = await getMonthlyMcpUsage(userId, workspaceId, monthStart, monthEnd);
+    return { month_start: monthStart, month_end: monthEnd, requests_this_month: requestsThisMonth };
   },
 
   async run_citation_test(params, userId, _workspaceId) {
@@ -719,15 +758,13 @@ router.post('/call', async (req: Request, res: Response) => {
 
     const userId = (req as any).mcpUserId;
     const workspaceId = (req as any).mcpWorkspaceId;
+    const authType = String((req as any).mcpAuthType || 'unknown');
+    const rawApiKeyId = ((req as any).mcpApiKeyId || null) as string | null;
+    const meteringApiKeyId = rawApiKeyId || MCP_METERING_SENTINELS[authType] || MCP_METERING_SENTINELS.unknown;
 
     // Audit log for MCP tool invocations
     const xff = req.headers['x-forwarded-for'];
     const clientIp = typeof xff === 'string' ? xff.split(',')[0]?.trim() : req.ip || '';
-    const authHeader = req.headers.authorization || '';
-    let authType = 'unknown';
-    if (authHeader.startsWith('Bearer avis_')) authType = 'api_key';
-    else if (authHeader.startsWith('Bearer avist_')) authType = 'oauth';
-    else if (authHeader.startsWith('Bearer ')) authType = 'jwt';
     console.log(`[mcp-audit] tool=${name} uid=${userId} ws=${workspaceId} auth=${authType} ip=${clientIp} ua="${(req.headers['user-agent'] || '').slice(0, 120)}"`);
 
     // ── Monthly quota enforcement (parity with externalApiV1) ────────────────
@@ -740,17 +777,10 @@ router.post('/call', async (req: Request, res: Response) => {
       });
     }
     try {
-      const pool = getPool();
       const now = new Date();
       const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
       const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
-      const { rows: usageRows } = await pool.query(
-        `SELECT COALESCE(SUM(requests), 0)::int AS total
-         FROM api_usage_daily
-         WHERE user_id = $1 AND date >= $2 AND date <= $3`,
-        [userId, monthStart, monthEnd]
-      );
-      const used = Number(usageRows[0]?.total || 0);
+      const used = await getMonthlyMcpUsage(userId, workspaceId, monthStart, monthEnd);
       if (used >= quota) {
         return res.status(429).json({
           error: `Monthly MCP quota exceeded (${used}/${quota}). Upgrade your plan for increased limits.`,
@@ -763,23 +793,14 @@ router.post('/call', async (req: Request, res: Response) => {
       return res.status(503).json({ error: 'Service temporarily unavailable', code: 'QUOTA_CHECK_FAILED' });
     }
 
-    const result = await executor(args || {}, userId, workspaceId);
+    try {
+      await incrementMcpUsage({ userId, workspaceId, authType, apiKeyId: meteringApiKeyId });
+    } catch (meterErr) {
+      console.error('[mcp/metering] metering write failed — failing closed:', meterErr);
+      return res.status(503).json({ error: 'Service temporarily unavailable', code: 'METERING_FAILED' });
+    }
 
-    // ── Non-blocking usage metering (parity with externalApiV1) ─────────────
-    void (async () => {
-      try {
-        const pool = getPool();
-        await pool.query(
-          `INSERT INTO api_usage_daily (user_id, workspace_id, date, requests)
-           VALUES ($1, $2, CURRENT_DATE, 1)
-           ON CONFLICT (user_id, workspace_id, date)
-           DO UPDATE SET requests = api_usage_daily.requests + 1`,
-          [userId, workspaceId ?? null]
-        );
-      } catch {
-        // non-blocking metering
-      }
-    })();
+    const result = await executor(args || {}, userId, workspaceId);
 
     return res.json({
       content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
@@ -1392,11 +1413,7 @@ router.get('/usage', async (req: Request, res: Response) => {
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
     const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
 
-    const { rows: usageRows } = await pool.query(
-      `SELECT COALESCE(SUM(requests), 0)::int AS total FROM api_usage_daily
-       WHERE user_id = $1 AND workspace_id = $2 AND date >= $3 AND date <= $4`,
-      [userId, workspaceId, monthStart, monthEnd],
-    );
+    const used = await getMonthlyMcpUsage(userId, workspaceId, monthStart, monthEnd);
 
     const { rows: userRows } = await pool.query(
       `SELECT tier FROM users WHERE id = $1`,
@@ -1405,7 +1422,6 @@ router.get('/usage', async (req: Request, res: Response) => {
 
     const tier = (userRows[0]?.tier || 'observer') as CanonicalTier;
     const limits = TIER_LIMITS[uiTierFromCanonical(tier)];
-    const used = Number(usageRows[0]?.total || 0);
 
     return res.json(envOk({
       tier,

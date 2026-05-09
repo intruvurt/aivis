@@ -1487,10 +1487,10 @@ export const getPricingInfo = async (req: Request, res: Response) => {
       if (tier === 'starter') {
         features.push('All recommendations with implementation code');
         features.push('Content highlights');
-        features.push('PDF export');
+        features.push('JSON / CSV / Markdown / Text / PDF exports');
         features.push('Shareable report links');
         features.push('Force-refresh (bypass cache)');
-        features.push('30-day report history');
+        features.push('14-day report history');
         features.push(`${uploadFilesByTier[tier]} document upload audits`);
         return features;
       }
@@ -1500,15 +1500,18 @@ export const getPricingInfo = async (req: Request, res: Response) => {
       features.push('BRA Authority Checker');
       features.push('Reverse Engineer tools');
       features.push('Analytics dashboard & trends');
-      features.push('Brand mention tracking (17 sources)');
+      features.push('Brand mention tracking (19 sources)');
       features.push('Private exposure scan');
       features.push('Niche URL discovery');
       if (limits.pagesPerScan > 1) features.push(`Multi-page SEO crawl (${limits.pagesPerScan} pages)`);
 
-      if (limits.hasExports) features.push('JSON / CSV / PDF exports');
+      if (limits.hasExports) features.push('JSON / CSV / Markdown / Text / PDF exports');
       if (limits.hasReportHistory) features.push('Report history');
       if (limits.hasShareableLink) features.push('Shareable report links');
       if (limits.hasForceRefresh) features.push('Force-refresh (bypass cache)');
+      if (meetsMinimumTier(tier as CanonicalTier | LegacyTier, 'alignment')) {
+        features.push('Queued export jobs + export logs');
+      }
 
       if (meetsMinimumTier(tier as CanonicalTier | LegacyTier, 'signal')) {
         features.push('Citation testing workflows');

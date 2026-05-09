@@ -14,7 +14,7 @@
     />
     <meta
       property="og:description"
-      content="CITE LEDGER evidence pipeline, BRAG protocol, six dimension weights, triple-check consensus, score bands, and methodology FAQ."
+      content="CITE LEDGER evidence pipeline, BRAG protocol, seven dimension weights, triple-check consensus, score bands, and methodology FAQ."
     />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://aivis.biz/methodology" />
@@ -26,7 +26,7 @@
     />
     <meta
       name="twitter:description"
-      content="CITE LEDGER evidence pipeline, BRAG protocol, six dimension weights, triple-check consensus, score bands, and methodology FAQ."
+      content="CITE LEDGER evidence pipeline, BRAG protocol, seven dimension weights, triple-check consensus, score bands, and methodology FAQ."
     />
     <meta name="twitter:image" content="https://aivis.biz/og-image2.png?v=20260321b" />
     <meta name="robots" content="index, follow" />
@@ -40,7 +40,7 @@
             "@type": "TechArticle",
             "@id": "https://aivis.biz/methodology#article",
             "headline": "AiVIS.biz Methodology: CITE LEDGER & BRAG Evidence Protocol",
-            "description": "CITE LEDGER evidence pipeline, BRAG protocol, six weighted dimensions, execution pipeline, triple-check consensus, score bands, and methodology FAQ.",
+            "description": "CITE LEDGER evidence pipeline, BRAG protocol, seven weighted dimensions, execution pipeline, triple-check consensus, score bands, and methodology FAQ.",
             "url": "https://aivis.biz/methodology",
             "datePublished": "2026-03-15T00:00:00-05:00",
             "dateModified": "2026-03-17T00:00:00-05:00",
@@ -75,7 +75,7 @@
                 "name": "What does the AiVIS.biz score measure?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "The AiVIS.biz score measures how confidently an AI answer engine can parse, trust, and cite a page. It is a composite 0-100 score across six weighted dimensions: content depth, heading structure, schema coverage, metadata completeness, technical SEO, and AI machine readability."
+                  "text": "The AiVIS.biz score measures how confidently an AI answer engine can parse, trust, and cite a page. It is a composite 0-100 score across seven weighted dimensions: Schema & Structured Data (20%), Content Depth (18%), Technical Trust (15%), Meta Tags & Open Graph (15%), AI Readability (12%), Heading Structure (10%), and Security & Trust (10%)."
                 }
               },
               {
@@ -83,7 +83,7 @@
                 "name": "How is the AiVIS.biz 0-100 score calculated?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "The score is a weighted sum: Content Depth (25%) + Schema Coverage (22%) + AI Readability (20%) + Metadata Quality (15%) + Heading Structure (10%) + Technical SEO (8%). Each dimension is scored 0-100 independently before weighting. The composite final score is the weighted average rounded to the nearest integer."
+                  "text": "The score is a weighted sum: (Schema & Structured Data × 0.20) + (Content Depth × 0.18) + (Technical Trust × 0.15) + (Meta Tags & Open Graph × 0.15) + (AI Readability × 0.12) + (Heading Structure × 0.10) + (Security & Trust × 0.10). Each dimension is scored 0-100 independently before weighting. Zero structured data caps the composite at 52."
                 }
               },
               {
@@ -640,12 +640,14 @@
         <div class="formula-label">Composite score formula</div>
         <div class="formula-eq">
           Score =
-          <span class="term">Content Depth</span> <span class="weight">× 0.25</span> +
-          <span class="term">Schema Coverage</span> <span class="weight">× 0.22</span> +
-          <span class="term">AI Readability</span> <span class="weight">× 0.20</span> +
-          <span class="term">Metadata Quality</span> <span class="weight">× 0.15</span> +
-          <span class="term">Heading Structure</span> <span class="weight">× 0.10</span> +
-          <span class="term">Technical SEO</span> <span class="weight">× 0.08</span>
+          <span class="term">Schema &amp; Structured Data</span>
+          <span class="weight">× 0.20</span> + <span class="term">Content Depth</span>
+          <span class="weight">× 0.18</span> + <span class="term">Technical Trust</span>
+          <span class="weight">× 0.15</span> + <span class="term">Meta Tags &amp; Open Graph</span>
+          <span class="weight">× 0.15</span> + <span class="term">AI Readability</span>
+          <span class="weight">× 0.12</span> + <span class="term">Heading Structure</span>
+          <span class="weight">× 0.10</span> + <span class="term">Security &amp; Trust</span>
+          <span class="weight">× 0.10</span>
         </div>
       </div>
 
@@ -678,10 +680,10 @@
             </td>
           </tr>
           <tr>
-            <td>Schema coverage</td>
+            <td>Schema &amp; structured data</td>
             <td>
-              <span class="weight-pill">22%</span>
-              <div class="bar-mini"><div class="bar-mini-fill" style="width: 88%"></div></div>
+              <span class="weight-pill">20%</span>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width: 80%"></div></div>
             </td>
             <td>
               JSON-LD presence, schema type appropriateness for page context, relationship
@@ -690,25 +692,47 @@
             </td>
           </tr>
           <tr>
-            <td>AI readability</td>
+            <td>Content depth</td>
             <td>
-              <span class="weight-pill">20%</span>
-              <div class="bar-mini"><div class="bar-mini-fill" style="width: 80%"></div></div>
+              <span class="weight-pill">18%</span>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width: 72%"></div></div>
             </td>
             <td>
-              Direct answer block density, Q&amp;A formatted sections, concise factual statements,
-              extractable claim units, passive filler ratio, sentence-level answer completeness
+              Word count, topical coverage breadth, factual claim density, example and evidence
+              presence, section-level explanatory depth, absence of thin filler content
             </td>
           </tr>
           <tr>
-            <td>Metadata quality</td>
+            <td>Technical trust</td>
             <td>
               <span class="weight-pill">15%</span>
               <div class="bar-mini"><div class="bar-mini-fill" style="width: 60%"></div></div>
             </td>
             <td>
+              robots.txt accessibility, sitemap presence, canonical correctness, AI crawler access,
+              llms.txt governance, and machine-readable delivery paths
+            </td>
+          </tr>
+          <tr>
+            <td>Meta tags &amp; Open Graph</td>
+            <td>
+              <span class="weight-pill">10%</span>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width: 40%"></div></div>
+            </td>
+            <td>
               Title tag specificity, meta description length and content match (120–155 chars), Open
-              Graph completeness, canonical tag correctness, image alt text coverage
+              Graph completeness, canonical tag correctness, hreflang presence, and image metadata
+            </td>
+          </tr>
+          <tr>
+            <td>AI readability</td>
+            <td>
+              <span class="weight-pill">12%</span>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width: 48%"></div></div>
+            </td>
+            <td>
+              Direct answer block density, Q&amp;A formatted sections, concise factual statements,
+              extractable claim units, passive filler ratio, and answer completeness
             </td>
           </tr>
           <tr>
@@ -723,14 +747,14 @@
             </td>
           </tr>
           <tr>
-            <td>Technical SEO</td>
+            <td>Security &amp; trust</td>
             <td>
-              <span class="weight-pill">8%</span>
-              <div class="bar-mini"><div class="bar-mini-fill" style="width: 32%"></div></div>
+              <span class="weight-pill">10%</span>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width: 40%"></div></div>
             </td>
             <td>
-              robots.txt accessibility, sitemap presence, canonical correctness, 200 status
-              delivery, internal link graph density, llms.txt governance file presence
+              HTTPS, privacy and terms availability, author or organization trust signals, and
+              verifiable governance documents that reduce citation risk
             </td>
           </tr>
         </tbody>
@@ -738,11 +762,11 @@
 
       <div class="callout callout-info">
         <p>
-          <strong>Why schema outweighs technical SEO:</strong> In generative engine pipelines,
-          structured data provides machine-readable entity relationships that directly inform
-          knowledge graph construction. A technically clean page with no schema is functionally
-          opaque to extraction models. Schema errors score near zero regardless of other dimension
-          performance.
+          <strong>Why structured data outweighs technical trust:</strong> In generative engine
+          pipelines, structured data provides machine-readable entity relationships that directly
+          inform knowledge graph construction. A technically clean page with no schema is
+          functionally opaque to extraction models. Schema errors score near zero regardless of
+          other dimension performance.
         </p>
       </div>
 
@@ -877,7 +901,7 @@
           <div class="step-content">
             <strong>Dimension scoring</strong
             ><span
-              >Each of the six dimensions is scored independently against the extracted fields.
+              >Each of the seven dimensions is scored independently against the extracted fields.
               Scoring is deterministic: the same page input produces the same dimension scores
               across re-runs, enabling reliable before/after comparison.</span
             >
@@ -964,10 +988,10 @@
 
       <p>
         The most common optimization failure mode is fixing all technical issues first while leaving
-        content depth and schema untouched. Technical SEO accounts for only 8% of the composite
-        score. A page can achieve a perfect technical score and still sit at 30 overall if content
-        depth and schema coverage are near zero. Always prioritize dimension weight when sequencing
-        fixes.
+        content depth and structured data untouched. Technical Trust accounts for only 15% of the
+        composite score. A page can achieve a perfect technical trust score and still sit at 30
+        overall if content depth and structured data are near zero. Always prioritize dimension
+        weight when sequencing fixes.
       </p>
 
       <div class="callout callout-warn">
@@ -1011,10 +1035,10 @@
 
       <p>
         AiVIS.biz scores each of these extraction phases through its dimension framework. Content
-        depth and AI readability measure extractability. Schema and heading structure measure entity
-        resolution quality. Metadata and technical SEO measure trust and accessibility. Improving
-        all six dimensions together is the only reliable path to consistent citation across answer
-        engines.
+        depth and AI readability measure extractability. Structured data and heading structure
+        measure entity resolution quality. Meta tags, technical trust, and security &amp; trust
+        measure reliability and accessibility. Improving all seven dimensions together is the only
+        reliable path to consistent citation across answer engines.
       </p>
 
       <h2 id="cite-ledger">CITE LEDGER — from BRAG evidence to citable data</h2>

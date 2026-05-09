@@ -1,5 +1,5 @@
 {
   "name": "AiVIS - AI Visibility Audit | Evidence-Backed by CITE LEDGER",
-  "description": "AiVIS measures and improves AI citation readiness using the CITE LEDGER six-dimension framework (Content Depth 25%, Schema Coverage 22%, AI Readability 20%, Metadata Quality 15%, Heading Structure 10%, Technical SEO 8%). Evidence-grounded audits with BRAG protocol traceability for ChatGPT, Perplexity, Google AI Overviews, and Claude.",
+  "description": "AiVIS measures and improves AI citation readiness using the CITE LEDGER seven-dimension framework (Schema & Structured Data 20%, Content Depth 18%, Technical Trust 15%, Meta Tags & Open Graph 15%, AI Readability 12%, Heading Structure 10%, Security & Trust 10%). Evidence-grounded audits with BRAG protocol traceability for ChatGPT, Perplexity, Google AI Overviews, and Claude.",
   "requestFramePermissions": []
 }

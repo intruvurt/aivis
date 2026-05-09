@@ -137,7 +137,7 @@ function validateFixPayload(raw: unknown): CompetitorFixPayload | null {
 }
 
 async function generateFixesWithAI(url: string, gaps: string[], competitorFormat: string): Promise<CompetitorFixPayload | null> {
-  const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+  const apiKey = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
   if (!apiKey) return null;
 
   const provider = PROVIDERS.find((p) => p.provider === 'openrouter') || PROVIDERS[0];
@@ -255,7 +255,7 @@ function buildCompetitorInsights(yourAnalysis: AnalysisResponse, competitors: Co
       competitor: topCompetitors.some((c) => c.format.toLowerCase().includes('faq')),
     },
     {
-      label: 'Schema Coverage',
+      label: 'Schema & Structured Data',
       you: !missing.includes('structured_schema'),
       competitor: topCompetitors.some((c) => c.schema.length > 0),
     },

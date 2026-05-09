@@ -5,11 +5,11 @@
 // ── AiVIS CITE LEDGER Canonical Seven-Dimension Scoring Framework ─────────────
 // Aligned with services/scoringEngine.ts, UI/FAQ, and masterSystemProfile:
 //   Composite = (Schema & Structured Data × 0.20) + (Content Depth × 0.18) +
-//               (Technical SEO × 0.15) + (Meta Tags & OG × 0.15) +
+//               (Technical Trust × 0.15) + (Meta Tags & Open Graph × 0.15) +
 //               (AI Readability × 0.12) + (Heading Structure × 0.10) +
 //               (Security & Trust × 0.10)
 //
-// Hard-blocker rule: if Schema Coverage = 0, composite is capped at 52.
+// Hard-blocker rule: if Schema & Structured Data = 0, composite is capped at 52.
 //
 // Grade tiers:
 //   85–100 A — Elite   (consistently cited across answer engines)
@@ -21,10 +21,13 @@
 export type ScoreResult = {
   contentDepth: number;
   schemaCoverage: number;
+  schemaStructuredData: number;
   aiReadability: number;
   metadataQuality: number;
+  metaTagsOpenGraph: number;
   headingStructure: number;
   technicalSeo: number;
+  technicalTrust: number;
   securityTrust: number;
   // Legacy aliases kept for backward compat
   crawlability: number;
@@ -43,10 +46,13 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
     // Seven canonical dimensions (aligned with services/scoringEngine.ts)
     contentDepth: 0,
     schemaCoverage: 0,
+    schemaStructuredData: 0,
     aiReadability: 0,
     metadataQuality: 0,
+    metaTagsOpenGraph: 0,
     headingStructure: 0,
     technicalSeo: 0,
+    technicalTrust: 0,
     securityTrust: 0,
     // Legacy aliases kept for backward compat — derived from canonical dims
     crawlability: 0,
@@ -61,7 +67,7 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
   };
 
   try {
-    // ── Dimension 1: Content Depth (weight 25%) ────────────────────────────
+    // ── Dimension 1: Content Depth (weight 18%) ────────────────────────────
     let contentDepth = 0;
     if (contentData.wordCount >= 800) contentDepth += 20;
     else if (contentData.wordCount >= 300) contentDepth += 10;
@@ -79,7 +85,7 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
     if (contentData.externalLinks > 0) contentDepth += 15;
     scores.contentDepth = Math.min(100, contentDepth);
 
-    // ── Dimension 2: Schema Coverage (weight 22%) ─────────────────────────
+    // ── Dimension 2: Schema & Structured Data (weight 20%) ────────────────
     let schemaCoverage = 0;
     if (technicalData.schema.present) {
       schemaCoverage += 25; // JSON-LD present
@@ -90,8 +96,9 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
       if (technicalData.schema.hasDateModified) schemaCoverage += 10;
     }
     scores.schemaCoverage = Math.min(100, schemaCoverage);
+    scores.schemaStructuredData = scores.schemaCoverage;
 
-    // ── Dimension 3: AI Readability (weight 20%) ──────────────────────────
+    // ── Dimension 3: AI Readability (weight 12%) ──────────────────────────
     // Highest-value signal: direct answer blocks (Q→A within 2 sentences)
     let aiReadability = 0;
     if ((contentData.directAnswerDensity ?? 0) >= 3) aiReadability += 30;
@@ -107,7 +114,7 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
     if (contentData.hasAbout) aiReadability += 10;
     scores.aiReadability = Math.min(100, aiReadability);
 
-    // ── Dimension 4: Metadata Quality (weight 15%) ────────────────────────
+    // ── Dimension 4: Meta Tags & Open Graph (weight 15%) ──────────────────
     let metadataQuality = 0;
     if (technicalData.meta?.titleLength > 0 && technicalData.meta?.titleLength <= 60) metadataQuality += 20;
     else if (technicalData.meta?.titleLength > 0) metadataQuality += 10;
@@ -117,6 +124,7 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
     if (technicalData.canonical.present) metadataQuality += 20;
     if ((contentData.imageAltCoverage ?? 0) >= 0.8) metadataQuality += 10;
     scores.metadataQuality = Math.min(100, metadataQuality);
+    scores.metaTagsOpenGraph = scores.metadataQuality;
 
     // ── Dimension 5: Heading Structure (weight 10%) ───────────────────────
     let headingStructure = 0;
@@ -132,7 +140,7 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
     if (headingDensity >= 0.8 && headingDensity <= 1.5) headingStructure += 10;
     scores.headingStructure = Math.min(100, headingStructure);
 
-    // ── Dimension 6: Technical SEO (weight 15%) ─────────────────────────
+    // ── Dimension 6: Technical Trust (weight 15%) ─────────────────────────
     let technicalSeo = 0;
     if (discoveryData.robotsTxt) technicalSeo += 25;
     if (discoveryData.sitemap) technicalSeo += 25;
@@ -140,6 +148,7 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
     if (technicalData.canonical?.present) technicalSeo += 15;
     if (technicalData.meta?.titleLength > 0) technicalSeo += 10;
     scores.technicalSeo = Math.min(100, technicalSeo);
+    scores.technicalTrust = scores.technicalSeo;
 
     // ── Dimension 7: Security & Trust (weight 10%) ───────────────────────
     let securityTrust = 0;
@@ -154,8 +163,8 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
     let composite =
       scores.schemaCoverage   * 0.20 +  // Schema & Structured Data
       scores.contentDepth     * 0.18 +  // Content Depth
-      scores.technicalSeo     * 0.15 +  // Technical SEO
-      scores.metadataQuality  * 0.15 +  // Meta Tags & OG
+      scores.technicalSeo     * 0.15 +  // Technical Trust
+      scores.metadataQuality  * 0.15 +  // Meta Tags & Open Graph
       scores.aiReadability    * 0.12 +  // AI Readability
       scores.headingStructure * 0.10 +  // Heading Structure
       scores.securityTrust    * 0.10;   // Security & Trust

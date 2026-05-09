@@ -16,6 +16,7 @@ import { applySettingsEagerly } from './hooks/useInitializeSettings';
 import { initSentryIfConsented } from './lib/sentry';
 import { useAuthStore } from './stores/authStore';
 import { initPostHog } from './lib/posthog';
+import './lib/webmcp-registration.js';
 
 initSentryIfConsented();
 initPostHog();

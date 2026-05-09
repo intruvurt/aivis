@@ -30,7 +30,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
     description:
       "Comprehensive audit of your site's machine-readability and citation-readiness for AI-generated answers.",
     summary:
-      'AI visibility measures whether AI systems can extract, understand, and cite your content accurately. Most audits reveal structural gaps in entity definition, schema coverage, and content extraction boundaries.',
+      'AI visibility measures whether AI systems can extract, understand, and cite your content accurately. Most audits reveal structural gaps in entity definition, structured data completeness, and content extraction boundaries.',
     citeRefs: ['entity-clarity-importance', 'schema-impact-study', 'citation-readiness-framework'],
     insights: [
       'Entity ambiguity is the #1 reason sites fail AI visibility tests',
@@ -41,7 +41,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
     ],
     recommendedChecks: [
       'Entity Clarity Scan',
-      'Schema Coverage Analysis',
+      'Schema & Structured Data Analysis',
       'Citation Readiness Test',
       'Machine Readability Score',
       'Extractability Framework Check',
@@ -121,7 +121,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
     description:
       'Get a quantified measure of how easily AI systems can read and understand your content.',
     summary:
-      'Machine readability combines schema coverage, HTML structure, metadata completeness, and entity clarity. A higher score means better AI compatibility.',
+      'Machine readability combines structured data completeness, HTML structure, metadata completeness, and entity clarity. A higher score means better AI compatibility.',
     citeRefs: ['readability-algorithm', 'ai-parsing-framework'],
     insights: [
       'Semantic HTML5 improves readability by 15-25%',

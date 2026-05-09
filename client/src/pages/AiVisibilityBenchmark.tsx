@@ -279,9 +279,9 @@ export default function AiVisibilityBenchmark() {
                 icon: <FileCode className="w-5 h-5 text-violet-400" />,
                 border: "border-violet-500/20",
                 bg: "bg-violet-500/10",
-                title: "Content Depth & Quality",
+                title: "Content Depth",
                 desc: "Word count, topical coverage, factual claim density, explanatory depth",
-                weight: "20%"
+                weight: "18%"
               },
               {
                 icon: <Braces className="w-5 h-5 text-cyan-400" />,
@@ -295,33 +295,33 @@ export default function AiVisibilityBenchmark() {
                 icon: <Target className="w-5 h-5 text-orange-400" />,
                 border: "border-orange-500/20",
                 bg: "bg-orange-500/10",
-                title: "AI Readability & Citability",
-                desc: "Answer block density, Q&A sections, extractable claims, citation-ready passages",
-                weight: "20%"
+                title: "Technical Trust",
+                desc: "Robots.txt access, llms.txt governance, sitemap consistency, and reliable delivery paths",
+                weight: "15%"
               },
               {
                 icon: <Shield className="w-5 h-5 text-emerald-400" />,
                 border: "border-emerald-500/20",
                 bg: "bg-emerald-500/10",
-                title: "Technical SEO",
-                desc: "HTTPS enforcement, canonical tags, internal linking, robots.txt, sitemap presence",
+                title: "Meta Tags & Open Graph",
+                desc: "Title tag specificity, meta description, OG completeness, and canonical signals",
                 weight: "15%"
               },
               {
                 icon: <Search className="w-5 h-5 text-amber-400" />,
                 border: "border-amber-500/20",
                 bg: "bg-amber-500/10",
-                title: "Meta Tags & Open Graph",
-                desc: "Title tag specificity, meta description, OG completeness, Twitter Card markup",
-                weight: "13%"
+                title: "AI Readability",
+                desc: "Answer block density, Q&A sections, extractable claims, citation-ready passages",
+                weight: "12%"
               },
               {
                 icon: <Layers className="w-5 h-5 text-rose-400" />,
                 border: "border-rose-500/20",
                 bg: "bg-rose-500/10",
-                title: "Heading Structure & H1",
+                title: "Heading Structure",
                 desc: "Single H1 presence, H2/H3 hierarchy, keyword-bearing headings, heading density",
-                weight: "12%"
+                weight: "10%"
               },
             ].map((cat) => (
               <motion.div key={cat.title} variants={fadeUp} transition={{ duration: 0.5 }} className={`rounded-2xl border ${cat.border} bg-[#0d1117] p-6 text-center hover:bg-[#111827] transition-colors`}>

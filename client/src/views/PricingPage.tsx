@@ -373,7 +373,7 @@ const PRICING_FAQ_ITEMS = [
   {
     question: 'Is AiVIS.biz free to use?',
     answer:
-      'Yes. Observer is permanently free and includes 3 audits per month, 0-100 visibility scoring, six-dimension analysis, and prioritized findings. No card is required.',
+      'Yes. Observer is permanently free and includes 3 audits per month, 0-100 visibility scoring, seven-dimension analysis, and prioritized findings. No card is required.',
   },
   {
     question: 'What is the difference between Observer, Starter, Alignment, and Signal?',

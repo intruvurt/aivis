@@ -280,6 +280,48 @@ const HOMEPAGE_EDITORIAL_SECTIONS = [
   },
 ] as const;
 
+const HOMEPAGE_CONTENT_CLUSTER = [
+  {
+    title: 'Visibility And Beyond: The Engine Changed',
+    excerpt:
+      'Why retrieval behavior replaced crawler-era assumptions, and why extractability now defines answer visibility.',
+    to: '/blog/visibility-and-beyond-engine-changed',
+    tag: 'Foundational thesis',
+  },
+  {
+    title: 'Compression, Local, And Agent Behavior: A Practical AI Retrieval Playbook',
+    excerpt:
+      'Deep dive on compression survivability, local machine comprehension, and agent-compatible implementation patterns.',
+    to: '/blog/compression-local-agent-behavior-playbook',
+    tag: 'Applied playbook',
+  },
+  {
+    title: 'External Agent Integration Guide: WebMCP + MCP + Cite Ledger On AiVIS',
+    excerpt:
+      'Production guide for external agents: secure audit execution, quota controls, and deterministic cite-ledger outputs.',
+    to: '/blog/external-agent-integration-webmcp-mcp-cite-ledger',
+    tag: 'Integration spec',
+  },
+] as const;
+
+const WEBMCP_MULTI_TOOL_FLOW = [
+  {
+    step: 'Tool 1: runAivisAudit',
+    detail:
+      'Runs full AI visibility audit and returns CITE LEDGER score, findings, and scan ID for follow-up actions.',
+  },
+  {
+    step: 'Tool 2: analyzeAuditFindings',
+    detail:
+      'Prioritizes top fixes by impact so agents focus on the highest citation-lift changes first.',
+  },
+  {
+    step: 'Tool 3: createGithubFixPR',
+    detail:
+      'Builds and opens a fix PR from the validated scan context with quota-protected backend execution.',
+  },
+] as const;
+
 const DEFAULT_MISMATCH_DATA: MismatchData = {
   url: 'https://example.com',
   scannedAt: new Date().toISOString(),
@@ -1478,7 +1520,7 @@ const Landing = () => {
                     marginBottom: 'var(--space-7)',
                   }}
                 >
-                  Six weighted dimensions, each tied to a specific citation signal.
+                  Seven weighted dimensions, each tied to a specific citation signal.
                 </p>
                 <div
                   style={{
@@ -1489,22 +1531,27 @@ const Landing = () => {
                 >
                   {[
                     {
-                      name: 'Content Depth',
-                      weight: 25,
-                      desc: 'Word count, topical coverage breadth, factual claim density, and explanatory depth.',
-                    },
-                    {
-                      name: 'Schema Coverage',
-                      weight: 22,
+                      name: 'Schema & Structured Data',
+                      weight: 20,
                       desc: 'JSON-LD presence, type appropriateness, entity references, and schema validity.',
                     },
                     {
+                      name: 'Content Depth',
+                      weight: 18,
+                      desc: 'Word count, topical coverage breadth, factual claim density, and explanatory depth.',
+                    },
+                    {
+                      name: 'Technical Trust',
+                      weight: 15,
+                      desc: 'Robots.txt access, llms.txt governance, sitemap consistency, and reliable delivery paths.',
+                    },
+                    {
                       name: 'AI Readability',
-                      weight: 20,
+                      weight: 12,
                       desc: 'Direct answer density, Q&A structure, extractable factual claims, and concise phrasing.',
                     },
                     {
-                      name: 'Metadata Quality',
+                      name: 'Meta Tags & Open Graph',
                       weight: 15,
                       desc: 'Title, description, Open Graph, and canonical signals that declare page identity.',
                     },
@@ -1514,9 +1561,9 @@ const Landing = () => {
                       desc: 'Topic hierarchy clarity, ordered sections, and consistent H-tag usage.',
                     },
                     {
-                      name: 'Technical SEO',
-                      weight: 8,
-                      desc: 'Robots.txt access, crawlability, HTTPS, and delivery trust signals.',
+                      name: 'Security & Trust',
+                      weight: 10,
+                      desc: 'HTTPS integrity, trust-page coverage, attribution clarity, and site reliability signals.',
                     },
                   ].map((dim) => (
                     <div key={dim.name} className="dt-card" style={{ padding: 'var(--space-5)' }}>
@@ -2544,6 +2591,206 @@ const Landing = () => {
                       </div>
                     </article>
                   ))}
+                </div>
+              </div>
+            </section>
+
+            <section
+              style={{
+                padding: 'var(--space-8) 0',
+                background: 'var(--bg-subtle)',
+                borderBottom: '1px solid var(--border-default)',
+              }}
+            >
+              <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 var(--space-5)' }}>
+                <div style={{ maxWidth: 780, margin: '0 auto var(--space-6)' }}>
+                  <p
+                    style={{
+                      fontSize: 'var(--text-xs)',
+                      fontFamily: 'var(--font-mono)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.08em',
+                      color: 'var(--accent-primary)',
+                      marginBottom: 'var(--space-2)',
+                    }}
+                  >
+                    Content Cluster + Agent Workflow
+                  </p>
+                  <h2
+                    style={{
+                      fontSize: 'var(--text-2xl)',
+                      fontWeight: 'var(--fw-medium)',
+                      color: 'var(--text-primary)',
+                      marginBottom: 'var(--space-3)',
+                    }}
+                    data-speakable
+                  >
+                    Read the framework, then run it as a chained WebMCP workflow
+                  </h2>
+                  <p
+                    style={{
+                      fontSize: 'var(--text-sm)',
+                      color: 'var(--text-secondary)',
+                      lineHeight: 'var(--lh-base)',
+                    }}
+                  >
+                    This mini cluster connects strategy, implementation, and external agent execution.
+                    Start with the retrieval thesis, move through the compression and local playbook,
+                    then deploy the full WebMCP + MCP + Cite Ledger integration model.
+                  </p>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gap: 'var(--space-4)',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+                    marginBottom: 'var(--space-7)',
+                  }}
+                >
+                  {HOMEPAGE_CONTENT_CLUSTER.map((item) => (
+                    <Link
+                      key={item.title}
+                      to={item.to}
+                      className="dt-card"
+                      style={{
+                        padding: 'var(--space-5)',
+                        textDecoration: 'none',
+                        display: 'block',
+                      }}
+                    >
+                      <p
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          fontFamily: 'var(--font-mono)',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.08em',
+                          color: 'var(--accent-primary)',
+                          marginBottom: 'var(--space-2)',
+                        }}
+                      >
+                        {item.tag}
+                      </p>
+                      <h3
+                        style={{
+                          fontSize: 'var(--text-base)',
+                          fontWeight: 'var(--fw-semibold)',
+                          color: 'var(--text-primary)',
+                          marginBottom: 'var(--space-2)',
+                          lineHeight: 1.35,
+                        }}
+                      >
+                        {item.title}
+                      </h3>
+                      <p
+                        style={{
+                          fontSize: 'var(--text-sm)',
+                          color: 'var(--text-secondary)',
+                          lineHeight: 1.6,
+                          marginBottom: 'var(--space-3)',
+                        }}
+                      >
+                        {item.excerpt}
+                      </p>
+                      <span
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          color: 'var(--color-brand)',
+                          fontWeight: 'var(--fw-medium)',
+                        }}
+                      >
+                        Read article ->
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+
+                <div className="dt-card" style={{ padding: 'var(--space-5)' }}>
+                  <p
+                    style={{
+                      fontSize: 'var(--text-xs)',
+                      fontFamily: 'var(--font-mono)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.08em',
+                      color: 'var(--accent-primary)',
+                      marginBottom: 'var(--space-2)',
+                    }}
+                  >
+                    Production multi-tool chain
+                  </p>
+                  <h3
+                    style={{
+                      fontSize: 'var(--text-xl)',
+                      fontWeight: 'var(--fw-medium)',
+                      color: 'var(--text-primary)',
+                      marginBottom: 'var(--space-3)',
+                    }}
+                  >
+                    Audit -> Analyze -> Create PR
+                  </h3>
+                  <p
+                    style={{
+                      fontSize: 'var(--text-sm)',
+                      color: 'var(--text-secondary)',
+                      lineHeight: 'var(--lh-base)',
+                      marginBottom: 'var(--space-4)',
+                    }}
+                  >
+                    An agent can execute this in one natural prompt. Backend controls still enforce
+                    auth, quotas, consent, and secure GitHub operations.
+                  </p>
+
+                  <div
+                    style={{
+                      display: 'grid',
+                      gap: 'var(--space-3)',
+                      marginBottom: 'var(--space-4)',
+                    }}
+                  >
+                    {WEBMCP_MULTI_TOOL_FLOW.map((item) => (
+                      <div
+                        key={item.step}
+                        style={{
+                          border: '1px solid var(--border-default)',
+                          borderRadius: 'var(--radius-md)',
+                          padding: 'var(--space-3)',
+                          background: 'var(--bg-base)',
+                        }}
+                      >
+                        <p
+                          style={{
+                            fontSize: 'var(--text-sm)',
+                            fontWeight: 'var(--fw-semibold)',
+                            color: 'var(--text-primary)',
+                            marginBottom: 'var(--space-1)',
+                          }}
+                        >
+                          {item.step}
+                        </p>
+                        <p
+                          style={{
+                            fontSize: 'var(--text-sm)',
+                            color: 'var(--text-secondary)',
+                            lineHeight: 1.6,
+                          }}
+                        >
+                          {item.detail}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div
+                    style={{
+                      fontSize: 'var(--text-sm)',
+                      color: 'var(--text-secondary)',
+                      lineHeight: 'var(--lh-base)',
+                    }}
+                  >
+                    <strong style={{ color: 'var(--text-primary)' }}>Example prompt:</strong> Audit
+                    https://example.com, analyze the highest-impact issues, and create a GitHub PR
+                    with fixes if possible.
+                  </div>
                 </div>
               </div>
             </section>

@@ -8,7 +8,7 @@ description: >
   asks to add schema markup, structured data, JSON-LD, or wants to improve how
   AI engines identify their brand or page. Also trigger when the user says their
   schema is missing, incomplete, or failing validation — or when an AEO audit
-  returns a low Schema Coverage score. Trigger on any mention of "schema",
+  returns a low Schema & Structured Data score. Trigger on any mention of "schema",
   "JSON-LD", "structured data", "sameAs", "knowledge panel", "entity", or
   "Wikidata" in the context of a website or brand.
 ---
@@ -20,21 +20,22 @@ and maximizes entity clarity for AI answer engines.
 
 ## Schema selection guide
 
-| Page type | Primary schema | Secondary schema |
-|---|---|---|
-| SaaS homepage | SoftwareApplication | Organization, WebPage |
-| Blog / article | Article | BreadcrumbList, Person |
-| FAQ page | FAQPage | WebPage |
-| How-to guide | HowTo | Article |
-| Pricing page | Product | Offer |
-| About page | Organization | Person |
-| Any page | WebPage | Speakable |
+| Page type      | Primary schema      | Secondary schema       |
+| -------------- | ------------------- | ---------------------- |
+| SaaS homepage  | SoftwareApplication | Organization, WebPage  |
+| Blog / article | Article             | BreadcrumbList, Person |
+| FAQ page       | FAQPage             | WebPage                |
+| How-to guide   | HowTo               | Article                |
+| Pricing page   | Product             | Offer                  |
+| About page     | Organization        | Person                 |
+| Any page       | WebPage             | Speakable              |
 
 Always include WebPage + Speakable on every page alongside the primary type.
 
 ## Required fields by schema type
 
 ### Organization (every brand homepage)
+
 ```json
 {
   "@context": "https://schema.org",
@@ -62,6 +63,7 @@ Always include WebPage + Speakable on every page alongside the primary type.
 ```
 
 ### SoftwareApplication (SaaS products)
+
 ```json
 {
   "@context": "https://schema.org",
@@ -84,6 +86,7 @@ Always include WebPage + Speakable on every page alongside the primary type.
 ```
 
 ### WebPage + Speakable (every page)
+
 ```json
 {
   "@type": "WebPage",
@@ -101,14 +104,25 @@ Always include WebPage + Speakable on every page alongside the primary type.
   "breadcrumb": {
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://yourdomain.com/" },
-      { "@type": "ListItem", "position": 2, "name": "[Page name]", "item": "https://yourdomain.com/[slug]/" }
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://yourdomain.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "[Page name]",
+        "item": "https://yourdomain.com/[slug]/"
+      }
     ]
   }
 }
 ```
 
 ### FAQPage
+
 ```json
 {
   "@type": "FAQPage",
@@ -145,6 +159,7 @@ This is the highest-signal pattern for entity relationship mapping:
 ## sameAs entity disambiguation
 
 The sameAs array is the primary disambiguation tool. Rules:
+
 - Every profile listed must have matching name, description, and URL
 - Mismatches between profiles cause entity drift — verify each before including
 - Priority order: Wikipedia > Wikidata > LinkedIn > Crunchbase > Twitter/X > others
@@ -157,6 +172,7 @@ the first substantive paragraph that defines what the brand/product is.
 This is the primary extraction target for AI answer engines.
 
 Good speakable targets:
+
 - `#canonical-definition` (if using ID)
 - `h1 + p` (heading immediately followed by paragraph)
 - `.hero-description`
@@ -165,6 +181,7 @@ Good speakable targets:
 ## Validation checklist
 
 Before outputting schema, verify:
+
 - [ ] No duplicate @type declarations for same entity
 - [ ] All @id values are unique absolute URLs
 - [ ] sameAs URLs are all live and correctly matching
@@ -176,6 +193,7 @@ Before outputting schema, verify:
 ## Output format
 
 Always output:
+
 1. Complete `<script type="application/ld+json">` block, ready to paste
 2. Validation notes — any fields that need the user to fill in
 3. Placement instruction — where in the `<head>` to insert it

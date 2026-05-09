@@ -77,36 +77,36 @@ Citation rank derivation
 
 ### 2.3 The Seven-Dimension Scoring Engine
 
-**Dimension 1: Content Depth (25% weight)**
+**Dimension 1: Schema & Structured Data (20% weight)**
+Factors: JSON-LD completeness, Organization/LocalBusiness/Product markup, relationship completeness, missing critical fields
+Hard-blocker: zero structured data caps entire score at 52
+
+**Dimension 2: Content Depth (18% weight)**
 Factors: topic coverage, fact density, definition specificity, audience clarity
 Measures whether AI models have sufficient raw material to reconstruct your entity
 
-**Dimension 2: Schema Coverage (22% weight)**
-Factors: JSON-LD completeness, Organization/LocalBusiness/Product markup, missing critical fields
-Hard-blocker: zero schema caps entire score at 52
+**Dimension 3: Technical Trust (15% weight)**
+Factors: robots.txt clarity, sitemap presence, llms.txt governance, markdown negotiation, crawl accessibility
+Measures whether answer systems can reliably access and classify your content
 
-**Dimension 3: AI Readability (20% weight)**
-Factors: text extraction clarity, paragraph coherence, heading hierarchy signal
-Measures how easily your content tokens parse for retrieval-augmented generation
-
-**Dimension 4: Metadata Quality (15% weight)**
+**Dimension 4: Meta Tags & Open Graph (15% weight)**
 Factors: title tag specificity, meta description alignment, Open Graph/Twitter Cards, canonical clarity
 Measures whether AI systems receive correct context signals upfront
 
-**Dimension 5: Heading Structure (10% weight)**
+**Dimension 5: AI Readability (12% weight)**
+Factors: text extraction clarity, paragraph coherence, direct answer density, heading hierarchy signal
+Measures how easily your content tokens parse for retrieval-augmented generation
+
+**Dimension 6: Heading Structure (10% weight)**
 Factors: H1 uniqueness, H2-H3 hierarchy, semantic signals, keyword placement
 Measures structural signals that guide AI parsing
 
-**Dimension 6: Technical SEO (8% weight)**
-Factors: robots.txt clarity, sitemap presence, HTTPS enforcement, mobile responsiveness
-Measures crawlability and trust signals
-
-**Dimension 7: Security & Trust** (New in 2.1.0)
-Factors: certificate validity, HSTS headers, CSP strength, mixed-content detection
+**Dimension 7: Security & Trust (10% weight)**
+Factors: certificate validity, trust-page coverage, attribution clarity, transport integrity, mixed-content detection
 Measures trustworthiness signals to AI crawlers
 
 **Scoring Formula**
-Composite = (ContentDepth × 0.25) + (SchemaVisor × 0.22) + (AIReadability × 0.20) + (MetadataQuality × 0.15) + (HeadingStructure × 0.10) + (TechnicalSEO × 0.08) + (SecurityTrust × 0.08)
+Composite = (SchemaStructuredData × 0.20) + (ContentDepth × 0.18) + (TechnicalTrust × 0.15) + (MetaTagsOpenGraph × 0.15) + (AIReadability × 0.12) + (HeadingStructure × 0.10) + (SecurityTrust × 0.10)
 
 **Range:** 0 to 100
 

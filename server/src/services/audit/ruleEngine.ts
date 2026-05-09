@@ -111,21 +111,22 @@ export interface AVSScoreSummary {
 }
 
 const SCORE_VERSION = 'avs-v2';
-// Family weights aligned to CITE LEDGER six-dimension formula (aeo-page-auditor skill):
-//   Schema Coverage 22% → schema family gets highest weight
-//   Content Depth 25%  → content + entity share the content signal
-//   AI Readability 20% → renderability + citation carry AI extraction signals
-//   Metadata Quality 15% → metadata family
-//   Heading Structure 10% → indexability carries heading proxy
-//   Technical SEO 8%   → crawlability + trust
+// Family weights aligned to the canonical CITE LEDGER seven-dimension model:
+//   Schema & Structured Data 20% → schema family gets highest weight
+//   Content Depth 18%            → content + entity share the content signal
+//   Technical Trust 15%          → crawlability + trust
+//   Meta Tags & Open Graph 15%   → metadata family
+//   AI Readability 12%           → renderability + citation carry AI extraction signals
+//   Heading Structure 10%        → indexability carries heading proxy
+//   Security & Trust 10%         → security posture remains distinct from crawl trust
 const FAMILY_WEIGHT: Record<RuleFamily, number> = {
-  crawlability: 8,
+  crawlability: 15,
   indexability: 10,
   renderability: 12,
   metadata: 15,
-  schema: 22,
-  entity: 13,
-  content: 12,
+  schema: 20,
+  entity: 8,
+  content: 10,
   citation: 8,
   trust: 10,
   // Bonus families — no penalty on audits where signals are absent

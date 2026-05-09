@@ -234,15 +234,16 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'What are the six scored dimensions and how are they weighted?',
+        question: 'What are the seven scored dimensions and how are they weighted?',
         answer: [
-          'AiVIS.biz scores every page across six extraction readiness dimensions, each reflecting a different layer of how AI systems evaluate and use web content.',
-          'Content depth (20%): Does the page provide enough specific, verifiable claims for a model to extract something useful? Thin pages, promotional copy with no factual claims, and pages that restate the same idea multiple times all score poorly here.',
-          'Schema coverage (20%): Is structured data present and complete? This includes Organization, Article, FAQ, Product, Service, BreadcrumbList, and HowTo types. Partial schema — a block missing required properties — scores lower than no schema.',
-          'AI readability (20%): Can the content be extracted structurally? This measures semantic HTML quality, heading hierarchy, paragraph granularity, and the absence of extraction barriers like excessive inline JavaScript or cookie consent walls.',
-          'Technical SEO baseline (15%): HTTPS, canonical URLs, correct status codes, page speed. These are prerequisites — a page cannot score well on extraction if it fails at the HTTP layer.',
-          'Metadata quality (13%): Title tag, meta description, Open Graph tags, Twitter Card. These are the fields AI systems use to attribute and contextualize pages without reading the full body.',
-          'Heading structure (12%): H1 through H3 hierarchy, consistency between H1 and page title, and whether headings segment content into extractable sections or serve decorative purposes only.',
+          'AiVIS.biz scores every page across seven extraction readiness dimensions, each reflecting a different layer of how AI systems evaluate and use web content.',
+          'Schema & Structured Data (20%): Is structured data present and complete? This includes Organization, Article, FAQ, Product, Service, BreadcrumbList, and HowTo types. Partial schema — a block missing required properties — scores lower than complete, valid markup and hard-caps the score at 52 when absent.',
+          'Content depth (18%): Does the page provide enough specific, verifiable claims for a model to extract something useful? Thin pages, promotional copy with no factual claims, and pages that restate the same idea multiple times all score poorly here.',
+          'Technical trust (15%): Can answer engines reliably access, govern, and classify the page? This covers robots.txt, sitemap consistency, llms.txt, canonical access, and machine-readable delivery paths.',
+          'Meta Tags & Open Graph (15%): Title tag, meta description, Open Graph tags, and canonical consistency. These are the fields AI systems use to attribute and contextualize pages before reading the full body.',
+          'AI readability (12%): Can the content be extracted structurally? This measures semantic HTML quality, heading hierarchy, paragraph granularity, and the presence of answer-ready sections.',
+          'Heading structure (10%): H1 through H3 hierarchy, consistency between H1 and page title, and whether headings segment content into extractable sections or serve decorative purposes only.',
+          'Security & Trust (10%): HTTPS integrity, trust-page coverage, author or organization attribution, and other site-reliability signals that reduce citation risk.',
         ],
       },
       {
@@ -442,7 +443,7 @@ const categories: FAQCategory[] = [
         question: 'What does the 0–100 score actually measure?',
         answer: [
           'The score is a composite extraction readiness index — a single number representing how confidently AI answer engines can access, parse, extract, and attribute content from your page. It is not a ranking score, a domain authority metric, or a Google Signal.',
-          'Each of the six scored dimensions contributes to the composite with a fixed weight. A score of 85+ generally indicates strong extraction readiness with minor improvements possible. 60–84 indicates moderate readiness with specific, identifiable gaps. Below 60 indicates systematic extraction failures — typically one or more gating blocks — that are preventing reliable inclusion in AI answers.',
+          'Each of the seven scored dimensions contributes to the composite with a fixed weight. A score of 85+ generally indicates strong extraction readiness with minor improvements possible. 60–84 indicates moderate readiness with specific, identifiable gaps. Below 60 indicates systematic extraction failures — typically one or more gating blocks — that are preventing reliable inclusion in AI answers.',
           'Scores are page-level, not domain-level. Your homepage may score 78 while a product page scores 42 because of missing schema. Prioritizing fixes based on page criticality and score gaps is the correct remediation strategy.',
         ],
       },
@@ -457,7 +458,7 @@ const categories: FAQCategory[] = [
       {
         question: 'What is the triple-check pipeline on Signal tier?',
         answer: [
-          'Signal tier audits use a three-model verification pipeline. The primary model — GPT-5 Mini — performs the initial deep analysis of all six extraction dimensions, generates 8–12 prioritized findings, and produces an initial score. It has a 25-second processing deadline.',
+          'Signal tier audits use a three-model verification pipeline. The primary model — GPT-5 Mini — performs the initial deep analysis of all seven extraction dimensions, generates 8–12 prioritized findings, and produces an initial score. It has a 25-second processing deadline.',
           'A second model — Claude Sonnet 4.6 — acts as a peer critique layer. It receives the primary findings and evaluates them for accuracy, completeness, and scoring calibration. It can adjust the score by -15 to +10 points and add additional findings the primary model missed. It runs within a 30-second secondary deadline.',
           'A third model — Grok 4.1 Fast — acts as a validation gate. It either confirms the post-critique score or overrides it with a final determination. Each model has a function-specific token budget (AI1: 5,000 tokens, AI2: 600, AI3: 400) to ensure the pipeline completes within the total 57-second deadline. The response always includes triple_check_enabled: true so the client can surface the multi-model confidence indicator.',
         ],
@@ -615,7 +616,7 @@ const categories: FAQCategory[] = [
       {
         question: 'What is the competitor tracking feature?',
         answer: [
-          'Competitor tracking (Alignment and above) lets you add competitor domains and run extraction readiness comparisons side-by-side. For each shared topic page, you can see your score vs. their score across all six dimensions and identify where the extraction gap exists.',
+          'Competitor tracking (Alignment and above) lets you add competitor domains and run extraction readiness comparisons side-by-side. For each shared topic page, you can see your score vs. their score across all seven dimensions and identify where the extraction gap exists.',
           'The comparison shows you not just that a competitor scores higher but specifically why: they have FAQ schema on five pages you have it on one; their Organization sameAs links to seven profiles, yours links to two; their content pages have Article schema with datePublished, yours do not.',
           'Opportunity detection analysis identifies topic areas where you have content but a competitor has stronger extraction signals — these are the highest-leverage pages to prioritize for schema and content improvements.',
         ],
@@ -704,7 +705,7 @@ const categories: FAQCategory[] = [
         answer: [
           "Content depth (20% of the AiVIS.biz score) measures whether a page provides enough specific, verifiable information for an AI model to extract something genuinely useful. A page that says 'We help businesses grow with AI-powered solutions' gives an extraction pipeline almost nothing: no specific claims, no verifiable facts, no attributable statements.",
           'AiVIS.biz measures content depth by analyzing word count, claim specificity, factual density (ratio of verifiable statements to promotional language), and structural segmentation (whether headings break content into extractable sections). A page scores high on depth if it contains multiple specific, independently verifiable claims organized under clear headings.',
-          "The practical improvement is not about writing longer content — it is about writing more specifically. Replace 'Our platform helps you understand your AI visibility' with 'Our audit runs across six scored dimensions: content depth (20%), schema coverage (20%), AI readability (20%), technical SEO (15%), metadata quality (13%), and heading structure (12%).' The second version has extractable specificity; the first does not.",
+          "The practical improvement is not about writing longer content — it is about writing more specifically. Replace 'Our platform helps you understand your AI visibility' with 'Our audit runs across seven scored dimensions: schema & structured data (20%), content depth (18%), technical trust (15%), meta tags & Open Graph (15%), AI readability (12%), heading structure (10%), and security & trust (10%).' The second version has extractable specificity; the first does not.",
         ],
       },
       {
@@ -712,7 +713,7 @@ const categories: FAQCategory[] = [
         answer: [
           "A canonical URL is the definitive URL for a piece of content, declared via the <link rel='canonical' href='...' /> tag in the HTML head. When the same page is accessible via multiple URLs (www vs non-www, HTTP vs HTTPS, trailing slash vs none, URL parameters), canonical declaration tells crawlers which URL is the authoritative version.",
           'For AI extraction specifically, canonical inconsistency creates entity confusion: if the same content is extracted from three different URL variants, each variant may receive separate attribution in the crawl corpus. This dilutes the extraction signal for your canonical page. AI systems that retrieve by URL may retrieve the non-canonical variant, which lacks the schema or entity signals you have optimized on the canonical.',
-          'AiVIS.biz checks canonical declaration and consistency as part of the technical SEO dimension. The finding triggers if the canonical tag is missing, if it points to a different domain (a common CMS misconfiguration), or if the crawl returns a URL that does not match the declared canonical.',
+          'AiVIS.biz checks canonical declaration and consistency as part of the Technical Trust dimension. The finding triggers if the canonical tag is missing, if it points to a different domain (a common CMS misconfiguration), or if the crawl returns a URL that does not match the declared canonical.',
         ],
       },
     ],

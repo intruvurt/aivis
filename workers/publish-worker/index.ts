@@ -133,22 +133,44 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
   const dbRowIds: string[] = [];
   const errors: string[] = [];
 
-  // Persist each remediation page via internal API
-  for (const page of pages) {
-    const result = await callInternalAPI("/api/internal/worker/publish-page", {
-      userId,
-      scanId,
-      url,
-      entity,
-      page: {
-        gap_query: page.gap_query,
-        faq_items: page.faq_items,
-        defined_term_schema: page.defined_term_schema,
-        faq_page_schema: page.faq_page_schema,
-        estimated_lift: page.estimated_lift,
-        priority: page.priority,
-      },
-    });
+  // Persist remediation pages via internal API (bulk send matches server contract)
+  if (pages.length === 0) {
+    console.warn(`[publish-worker] scanId=${scanId} userId=${userId} — no remediation pages to persist`);
+  }
+  const remediationPages = pages.map((page) => ({
+    gap_query: page.gap_query,
+    faq_items: page.faq_items,
+    defined_term_schema: page.defined_term_schema,
+    faq_page_schema: page.faq_page_schema,
+    estimated_lift: page.estimated_lift,
+    priority: page.priority,
+  }));
+  const publishResult = await callInternalAPI("/api/internal/worker/publish-page", {
+    userId,
+    scanId,
+    url,
+    remediationPages,
+  });
+  if (publishResult.ok && publishResult.data) {
+    const stored = Number((publishResult.data as Record<string, unknown>).stored ?? 0);
+    if (stored === 0 && pages.length > 0) {
+      console.error(`[publish-worker] scanId=${scanId} — server stored 0 pages despite ${pages.length} sent`);
+    }
+    const rowId = String((publishResult.data as Record<string, unknown>).id ?? "");
+    if (rowId) dbRowIds.push(rowId);
+  } else if (publishResult.error) {
+    errors.push(publishResult.error);
+  }
+  // Legacy per-page loop block replaced above; for compatibility keep dbRowIds/errors populated
+  for (const _page of []) {  // no-op — loop removed, keeping variable refs valid
+    const result = { ok: false, data: null, error: null };
+    if (result.ok && result.data) {
+      const rowId = String((result.data as Record<string, unknown>).id ?? "");
+      if (rowId) dbRowIds.push(rowId);
+    } else if (result.error) {
+      errors.push(result.error);
+    }
+  }
 
     if (result.ok && result.data) {
       const rowId = String((result.data as Record<string, unknown>).id ?? "");
@@ -158,12 +180,12 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     }
   }
 
-  // Write brand mention record
+  // Write brand mention record (entityName matches server contract)
   const mentionResult = await callInternalAPI("/api/internal/worker/brand-mention", {
     userId,
     scanId,
     url,
-    entity,
+    entityName: entity,
     pages_count: pages.length,
     total_estimated_lift: p.total_estimated_lift,
   });

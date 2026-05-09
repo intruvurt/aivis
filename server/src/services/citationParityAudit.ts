@@ -72,12 +72,12 @@ const DIMENSIONS: Array<{ key: CitationDimensionKey; label: string; weight: numb
 ];
 
 const CATEGORY_LABELS: Record<string, CitationDimensionKey> = {
-  'Content Depth & Quality': 'answer_density',
-  'Heading Structure & H1': 'answer_density',
+  'Content Depth': 'answer_density',
+  'Heading Structure': 'answer_density',
   'Schema & Structured Data': 'structured_data',
   'Meta Tags & Open Graph': 'trust_architecture',
-  'Technical SEO': 'technical_crawl_integrity',
-  'AI Readability & Citability': 'content_query_alignment',
+  'Technical Trust': 'technical_crawl_integrity',
+  'AI Readability': 'content_query_alignment',
 };
 
 function clamp(value: number, min = 0, max = 10): number {

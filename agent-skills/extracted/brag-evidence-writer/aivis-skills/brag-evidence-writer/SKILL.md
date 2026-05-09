@@ -22,6 +22,7 @@ evidence protocol.
 ## What BRAG means in practice
 
 Every content unit must answer three questions simultaneously:
+
 1. **What exactly is wrong / what exactly is this** — specific, not general
 2. **Where is the evidence** — observable, verifiable from the page
 3. **What specific action/fact** — implementable or quotable without context
@@ -33,11 +34,11 @@ deprioritized or skipped by AI answer engines during extraction.
 
 ### Rule 1: Replace promotional phrasing with factual statements
 
-| Before (promotional) | After (BRAG-compliant) |
-|---|---|
-| "Our powerful platform transforms your visibility" | "AiVIS returns a 0–100 visibility score across seven weighted dimensions" |
-| "Industry-leading AI readability analysis" | "AI readability is scored on direct answer block density, factual claim specificity, and passive filler ratio" |
-| "We help you get found by AI" | "Pages scoring below 50 on the AiVIS composite have structural extraction barriers that prevent consistent AI citation" |
+| Before (promotional)                               | After (BRAG-compliant)                                                                                                  |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| "Our powerful platform transforms your visibility" | "AiVIS returns a 0–100 visibility score across seven weighted dimensions"                                               |
+| "Industry-leading AI readability analysis"         | "AI readability is scored on direct answer block density, factual claim specificity, and passive filler ratio"          |
+| "We help you get found by AI"                      | "Pages scoring below 50 on the AiVIS composite have structural extraction barriers that prevent consistent AI citation" |
 
 ### Rule 2: Every claim must be specific and verifiable
 
@@ -45,7 +46,7 @@ Bad: "Schema markup is important for AI visibility."
 Good: "Pages with complete JSON-LD schema (Organization + WebPage + Speakable) score an average of 22 points higher on the AiVIS schema dimension than pages with no structured data."
 
 Bad: "We've helped hundreds of companies improve AI visibility."
-Good: "AiVIS audits measure citation readiness across ChatGPT, Perplexity, Gemini, and Google AI Overviews using six independently scored dimensions."
+Good: "AiVIS audits measure citation readiness across ChatGPT, Perplexity, Gemini, and Google AI Overviews using seven independently scored dimensions."
 
 ### Rule 3: Direct answer blocks — Q then A within two sentences
 
@@ -62,12 +63,14 @@ without needing surrounding context.
 ### Rule 4: Entity definition paragraph (canonical block)
 
 Every page's first substantive paragraph must be a complete entity definition:
+
 - Who/what the brand or product is
 - What it does (verb + object, specific)
 - Who it's for (audience)
 - What makes it distinct (differentiator)
 
 Template:
+
 ```
 [Brand] is a [category] that [specific action verb + object] for [audience].
 Unlike [category default], [Brand] [specific differentiator with evidence].
@@ -77,6 +80,7 @@ Unlike [category default], [Brand] [specific differentiator with evidence].
 ### Rule 5: Methodology and trust content
 
 AI answer engines weight pages more heavily that include:
+
 - A methodology or how-it-works section with named steps
 - Links to privacy, terms, and about pages (trust verification)
 - Author or organization attribution
@@ -114,6 +118,7 @@ Unnamed steps ("first we do X, then Y") score lower than labeled steps
 
 ```markdown
 ### [Exact question a user would type — include primary term]
+
 [Direct answer in one to two sentences. Self-contained. No "as mentioned above" or "it depends".]
 [Optional: one sentence of supporting evidence or context.]
 ```
@@ -136,6 +141,7 @@ Unnamed steps ("first we do X, then Y") score lower than labeled steps
 
 Tables, tier lists, and named scoring systems are among the most-cited content
 formats in AI answers. Always include:
+
 - Named tiers with specific thresholds
 - Observable criteria for each tier
 - Attribution to a named framework or system
@@ -143,6 +149,7 @@ formats in AI answers. Always include:
 ## Quality gate before outputting
 
 Run content through these checks:
+
 - [ ] No sentence starts with "Our" followed by an adjective
 - [ ] Every claim has a specific fact, number, or named element
 - [ ] Every FAQ answer is self-contained (reads correctly in isolation)

@@ -1006,7 +1006,7 @@ function detectPeerCritiqueEvidenceConflicts(
     mentionsNeedMoreSchema
   ) {
     conflicts.add(
-      `Schema coverage already strong (${facts.schemaJsonLdCount} JSON-LD blocks incl. FAQPage)`,
+      `Structured data coverage already strong (${facts.schemaJsonLdCount} JSON-LD blocks incl. FAQPage)`,
     );
   }
 
@@ -1174,12 +1174,12 @@ function dedupeRecommendations<
 }
 
 const DETERMINISTIC_CATEGORY_LABELS = new Set([
-  "Content Depth & Quality",
-  "Heading Structure & H1",
+  "Content Depth",
+  "Heading Structure",
   "Schema & Structured Data",
   "Meta Tags & Open Graph",
-  "Technical SEO",
-  "AI Readability & Citability",
+  "Technical Trust",
+  "AI Readability",
   "Security & Trust",
 ]);
 
@@ -7658,12 +7658,12 @@ function normalizeWritingAudit(raw: any, contentType: WritingContentType) {
 // Cross-model normalisation
 // ─────────────────────────────────────────────────────────────────────────────
 const REQUIRED_CATEGORIES: { label: string; weight: number }[] = [
-  { label: "Content Depth & Quality", weight: 0.18 },
-  { label: "Heading Structure & H1", weight: 0.1 },
   { label: "Schema & Structured Data", weight: 0.2 },
+  { label: "Content Depth", weight: 0.18 },
+  { label: "Technical Trust", weight: 0.15 },
   { label: "Meta Tags & Open Graph", weight: 0.15 },
-  { label: "Technical SEO", weight: 0.15 },
-  { label: "AI Readability & Citability", weight: 0.12 },
+  { label: "AI Readability", weight: 0.12 },
+  { label: "Heading Structure", weight: 0.1 },
   { label: "Security & Trust", weight: 0.1 },
 ];
 
@@ -8171,12 +8171,13 @@ const METHODOLOGY_MODEL_PROFILES: ModelProfile[] = [
     tierScope: "observer",
     bias: 1,
     categoryWeights: {
-      "Content Depth & Quality": 0.22,
-      "AI Readability & Citability": 0.22,
       "Schema & Structured Data": 0.2,
-      "Technical SEO": 0.16,
-      "Heading Structure & H1": 0.1,
-      "Meta Tags & Open Graph": 0.1,
+      "Content Depth": 0.18,
+      "Technical Trust": 0.15,
+      "Meta Tags & Open Graph": 0.15,
+      "AI Readability": 0.12,
+      "Heading Structure": 0.1,
+      "Security & Trust": 0.1,
     },
   },
   {
@@ -8185,12 +8186,13 @@ const METHODOLOGY_MODEL_PROFILES: ModelProfile[] = [
     tierScope: "observer",
     bias: 0,
     categoryWeights: {
-      "Content Depth & Quality": 0.24,
-      "AI Readability & Citability": 0.22,
       "Schema & Structured Data": 0.2,
-      "Meta Tags & Open Graph": 0.14,
-      "Heading Structure & H1": 0.12,
-      "Technical SEO": 0.08,
+      "Content Depth": 0.18,
+      "Technical Trust": 0.15,
+      "Meta Tags & Open Graph": 0.15,
+      "AI Readability": 0.12,
+      "Heading Structure": 0.1,
+      "Security & Trust": 0.1,
     },
   },
   {
@@ -8199,12 +8201,13 @@ const METHODOLOGY_MODEL_PROFILES: ModelProfile[] = [
     tierScope: "observer",
     bias: 0,
     categoryWeights: {
-      "AI Readability & Citability": 0.24,
       "Schema & Structured Data": 0.2,
-      "Content Depth & Quality": 0.18,
-      "Technical SEO": 0.16,
-      "Meta Tags & Open Graph": 0.12,
-      "Heading Structure & H1": 0.1,
+      "Content Depth": 0.18,
+      "Technical Trust": 0.15,
+      "Meta Tags & Open Graph": 0.15,
+      "AI Readability": 0.12,
+      "Heading Structure": 0.1,
+      "Security & Trust": 0.1,
     },
   },
   {
@@ -8213,12 +8216,13 @@ const METHODOLOGY_MODEL_PROFILES: ModelProfile[] = [
     tierScope: "observer",
     bias: -1,
     categoryWeights: {
-      "Content Depth & Quality": 0.24,
-      "AI Readability & Citability": 0.2,
-      "Heading Structure & H1": 0.18,
-      "Schema & Structured Data": 0.14,
-      "Meta Tags & Open Graph": 0.14,
-      "Technical SEO": 0.08,
+      "Schema & Structured Data": 0.2,
+      "Content Depth": 0.18,
+      "Technical Trust": 0.15,
+      "Meta Tags & Open Graph": 0.15,
+      "AI Readability": 0.12,
+      "Heading Structure": 0.1,
+      "Security & Trust": 0.1,
     },
   },
   {
@@ -8227,12 +8231,13 @@ const METHODOLOGY_MODEL_PROFILES: ModelProfile[] = [
     tierScope: "observer",
     bias: -2,
     categoryWeights: {
-      "Content Depth & Quality": 0.28,
-      "AI Readability & Citability": 0.26,
-      "Heading Structure & H1": 0.16,
-      "Schema & Structured Data": 0.12,
-      "Meta Tags & Open Graph": 0.1,
-      "Technical SEO": 0.08,
+      "Schema & Structured Data": 0.2,
+      "Content Depth": 0.18,
+      "Technical Trust": 0.15,
+      "Meta Tags & Open Graph": 0.15,
+      "AI Readability": 0.12,
+      "Heading Structure": 0.1,
+      "Security & Trust": 0.1,
     },
   },
   {
@@ -8241,12 +8246,13 @@ const METHODOLOGY_MODEL_PROFILES: ModelProfile[] = [
     tierScope: "observer",
     bias: -3,
     categoryWeights: {
-      "Content Depth & Quality": 0.3,
-      "AI Readability & Citability": 0.22,
-      "Heading Structure & H1": 0.16,
-      "Meta Tags & Open Graph": 0.14,
-      "Schema & Structured Data": 0.1,
-      "Technical SEO": 0.08,
+      "Schema & Structured Data": 0.2,
+      "Content Depth": 0.18,
+      "Technical Trust": 0.15,
+      "Meta Tags & Open Graph": 0.15,
+      "AI Readability": 0.12,
+      "Heading Structure": 0.1,
+      "Security & Trust": 0.1,
     },
   },
   {
@@ -8255,12 +8261,13 @@ const METHODOLOGY_MODEL_PROFILES: ModelProfile[] = [
     tierScope: "cross-tier",
     bias: 2,
     categoryWeights: {
-      "AI Readability & Citability": 0.24,
       "Schema & Structured Data": 0.2,
-      "Technical SEO": 0.18,
-      "Content Depth & Quality": 0.16,
-      "Meta Tags & Open Graph": 0.12,
-      "Heading Structure & H1": 0.1,
+      "Content Depth": 0.18,
+      "Technical Trust": 0.15,
+      "Meta Tags & Open Graph": 0.15,
+      "AI Readability": 0.12,
+      "Heading Structure": 0.1,
+      "Security & Trust": 0.1,
     },
   },
   {
@@ -8269,12 +8276,13 @@ const METHODOLOGY_MODEL_PROFILES: ModelProfile[] = [
     tierScope: "signal",
     bias: 1,
     categoryWeights: {
-      "AI Readability & Citability": 0.3,
-      "Content Depth & Quality": 0.24,
-      "Meta Tags & Open Graph": 0.14,
-      "Schema & Structured Data": 0.14,
-      "Heading Structure & H1": 0.1,
-      "Technical SEO": 0.08,
+      "Schema & Structured Data": 0.2,
+      "Content Depth": 0.18,
+      "Technical Trust": 0.15,
+      "Meta Tags & Open Graph": 0.15,
+      "AI Readability": 0.12,
+      "Heading Structure": 0.1,
+      "Security & Trust": 0.1,
     },
   },
 ];
@@ -8464,7 +8472,7 @@ function computeEvidenceScores(
     };
   };
 
-  // ── Content Depth & Quality ──
+  // ── Content Depth ──
   const wc: number = sd.wordCount || 0;
   const cR: string[] = [];
   const bodyText = String(sd.body || "").toLowerCase();
@@ -8530,13 +8538,13 @@ function computeEvidenceScores(
     cF = Math.max(cF, 60);
     cR.push("Strong content depth and lexical diversity");
   }
-  b["Content Depth & Quality"] = normalizeBound({
+  b["Content Depth"] = normalizeBound({
     floor: cF,
     ceiling: cC,
     reasons: cR,
   });
 
-  // ── Heading Structure & H1 ──
+  // ── Heading Structure ──
   const h1 = sd.headings?.h1?.length || 0;
   const h2 = sd.headings?.h2?.length || 0;
   const h3 = sd.headings?.h3?.length || 0;
@@ -8582,7 +8590,7 @@ function computeEvidenceScores(
     hF = Math.max(hF, 60);
     hR.push("Strong heading hierarchy");
   }
-  b["Heading Structure & H1"] = normalizeBound({
+  b["Heading Structure"] = normalizeBound({
     floor: hF,
     ceiling: hC,
     reasons: hR,
@@ -8633,7 +8641,7 @@ function computeEvidenceScores(
     sR.push("Comprehensive schema stack (Org+FAQ+WebSite+SoftwareApplication)");
   } else if (hasOrg && hasFaq && sc >= 4) {
     sF = Math.max(sF, 64);
-    sR.push("Strong multi-entity schema coverage");
+    sR.push("Strong multi-entity structured data coverage");
   }
   // Penalize schema validation errors (Review type, duplicate fields, etc.)
   const validationErrors = schema.validation_errors || [];
@@ -8739,7 +8747,7 @@ function computeEvidenceScores(
     reasons: mR,
   });
 
-  // ── Technical SEO ──
+  // ── Technical Trust ──
   const isHttps = url.startsWith("https");
   const hasCan = !!sd.canonical;
   const intLinks: number = sd.links?.internal || 0;
@@ -8830,9 +8838,9 @@ function computeEvidenceScores(
     tF = Math.max(tF, 78);
     tR.push("Solid crawlability and performance baseline");
   }
-  b["Technical SEO"] = normalizeBound({ floor: tF, ceiling: tC, reasons: tR });
+  b["Technical Trust"] = normalizeBound({ floor: tF, ceiling: tC, reasons: tR });
 
-  // ── AI Readability & Citability ──
+  // ── AI Readability ──
   const rR: string[] = [];
   let rF = 0,
     rC = 100;
@@ -8877,7 +8885,7 @@ function computeEvidenceScores(
       rR.push(`LLM entity clarity weak (${ec}/100)`);
     }
   }
-  b["AI Readability & Citability"] = normalizeBound({
+  b["AI Readability"] = normalizeBound({
     floor: rF,
     ceiling: rC,
     reasons: rR,
@@ -9068,7 +9076,7 @@ function buildDeterministicAnalysis(
   if (wordCount < 800) {
     recommendations.push({
       priority: "high",
-      category: "Content Depth & Quality",
+      category: "Content Depth",
       title: "Increase crawlable content depth",
       description: `Current body content is ${wordCount} words. Expand to 900-1200+ words on core pages with concrete facts and entities.`,
       impact: "Improves AI retrieval coverage and citation confidence.",
@@ -9081,7 +9089,7 @@ function buildDeterministicAnalysis(
   if (h1Count !== 1) {
     recommendations.push({
       priority: "high",
-      category: "Heading Structure & H1",
+      category: "Heading Structure",
       title: "Fix heading hierarchy",
       description:
         h1Count === 0
@@ -9123,7 +9131,7 @@ function buildDeterministicAnalysis(
   if (!hasCanonical) {
     recommendations.push({
       priority: "medium",
-      category: "Technical SEO",
+      category: "Technical Trust",
       title: "Set canonical URL",
       description: "Canonical tag is missing.",
       impact: "Prevents duplicate URL ambiguity for crawlers.",
@@ -9136,7 +9144,7 @@ function buildDeterministicAnalysis(
   if (!isHttps) {
     recommendations.push({
       priority: "high",
-      category: "Technical SEO",
+      category: "Technical Trust",
       title: "Enforce HTTPS",
       description: "URL is not served over HTTPS.",
       impact: "Required trust and indexing baseline for modern engines.",
@@ -9149,7 +9157,7 @@ function buildDeterministicAnalysis(
   if (recommendations.length < 6 && (!hasFaqSchema || wordCount < 1200)) {
     recommendations.push({
       priority: "medium",
-      category: "AI Readability & Citability",
+      category: "AI Readability",
       title: "Add entity-focused FAQ section",
       description:
         "Strengthen machine-readable Q&A around services, pricing, and differentiators.",
@@ -9161,7 +9169,7 @@ function buildDeterministicAnalysis(
   } else if (recommendations.length < 6) {
     recommendations.push({
       priority: "medium",
-      category: "AI Readability & Citability",
+      category: "AI Readability",
       title: "Expand answer-style sections with cited claims",
       description:
         "Add short Q&A blocks with evidence-backed facts in core sections to increase extractability.",
@@ -9594,7 +9602,7 @@ function buildEvidenceFixPlan(
       {
         key: "schema",
         area: "Structured Data",
-        title: "Schema coverage gap",
+        title: "Structured data gap",
         severityWhenFail: "critical",
         severityWhenWarn: "high",
         evidenceId: "ev_schema",
@@ -9621,7 +9629,7 @@ function buildEvidenceFixPlan(
       },
       {
         key: "canonical",
-        area: "Technical SEO",
+        area: "Technical Trust",
         title: "Canonical signal missing or weak",
         severityWhenFail: "high",
         severityWhenWarn: "medium",
@@ -10220,7 +10228,7 @@ function buildRailEvidenceAudit(args: {
       hasOrgSchema && (hasFaqSchema || schemaCount >= 2)
         ? "Organization schema plus page-level schema detected."
         : hasStructuredSchema
-          ? "Partial schema coverage detected but key relationships are likely incomplete."
+          ? "Partial structured data coverage detected but key relationships are likely incomplete."
           : "No strong schema structure detected.",
       "Complete Organization + FAQ/WebPage relationships and ensure JSON-LD entity names/URLs mirror on-page text.",
       pickEvidence("ev_schema"),
@@ -14453,11 +14461,11 @@ app.post(
       }).join("\n");
 
       const findabilityGoalsBlock = hasFindabilityGoals
-        ? `\nFINDABILITY GOALS (user-defined target topics/queries):\n${findabilityGoals.map((goal, index) => `${index + 1}. ${goal}`).join("\n")}\n\nGoal-alignment requirement:\n- Evaluate how clearly the page supports these goals.\n- If goals are weakly represented, lower "AI Readability & Citability" and the final score.\n- Recommendations should prioritize closing those exact goal gaps.`
+        ? `\nFINDABILITY GOALS (user-defined target topics/queries):\n${findabilityGoals.map((goal, index) => `${index + 1}. ${goal}`).join("\n")}\n\nGoal-alignment requirement:\n- Evaluate how clearly the page supports these goals.\n- If goals are weakly represented, lower "AI Readability" and the final score.\n- Recommendations should prioritize closing those exact goal gaps.`
         : "";
 
       const contentIntegrityScanBlock = scanMockData
-        ? `\nMOCK DATA SCAN MODE (enabled by user):\n- Detect and penalize placeholder/template copy such as lorem ipsum, dummy/sample content, TODO/TBD notes, or unreplaced template text.\n- If mock/template signals are present, reduce Content Depth & Quality and final score accordingly.\n- Add at least one recommendation to replace mock/template content with production-ready copy.`
+        ? `\nMOCK DATA SCAN MODE (enabled by user):\n- Detect and penalize placeholder/template copy such as lorem ipsum, dummy/sample content, TODO/TBD notes, or unreplaced template text.\n- If mock/template signals are present, reduce Content Depth and final score accordingly.\n- Add at least one recommendation to replace mock/template content with production-ready copy.`
         : "";
 
       // Build platform intelligence block from rail-derived scoring
@@ -17179,12 +17187,12 @@ app.post(
   Score near the LOWER end of each range unless evidence clearly demonstrates exceptional quality.
 
   Required category_grades labels (EXACT strings):
-  - "Content Depth & Quality"
-  - "Heading Structure & H1"
   - "Schema & Structured Data"
+  - "Content Depth"
+  - "Technical Trust"
   - "Meta Tags & Open Graph"
-  - "Technical SEO"
-  - "AI Readability & Citability"
+  - "AI Readability"
+  - "Heading Structure"
   - "Security & Trust"
 
   Grading: A=90-100, B=75-89, C=50-74, D=25-49, F=0-24. Grade letter MUST match numeric score.
@@ -17264,12 +17272,12 @@ MANDATORY RULES:
 - Return 8 to 12 recommendations minimum.
 
 Required category_grades labels (EXACT strings):
-- "Content Depth & Quality"
-- "Heading Structure & H1"
 - "Schema & Structured Data"
+- "Content Depth"
+- "Technical Trust"
 - "Meta Tags & Open Graph"
-- "Technical SEO"
-- "AI Readability & Citability"
+- "AI Readability"
+- "Heading Structure"
 - "Security & Trust"
 
 MANDATORY SCORING BOUNDS (enforced server-side):\n${boundsBlock}
@@ -19277,6 +19285,9 @@ app.post("/api/internal/worker/publish-page", express.json({ limit: "64kb" }), a
     const pool = getPool();
     // Persist each remediation page to citation_tests table
     const pages = Array.isArray(remediationPages) ? remediationPages : [];
+    if (pages.length === 0) {
+      console.warn(`[worker/publish-page] scanId=${scanId} received 0 pages — contract mismatch or empty worker output`);
+    }
     for (const page of pages.slice(0, 20)) {
       await pool.query(
         `INSERT INTO citation_tests (scan_id, query, source, result, created_at)
@@ -19302,6 +19313,9 @@ app.post("/api/internal/worker/brand-mention", express.json({ limit: "16kb" }), 
   const { scanId, userId, url, entityName } = req.body ?? {};
   if (!scanId || !userId) {
     return res.status(400).json({ error: "scanId, userId required" });
+  }
+  if (!entityName || String(entityName).trim() === "") {
+    console.warn(`[worker/brand-mention] scanId=${scanId} received blank entityName — contract mismatch`);
   }
   try {
     const pool = getPool();

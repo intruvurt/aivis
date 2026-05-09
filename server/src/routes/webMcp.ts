@@ -27,8 +27,439 @@ import { getUserById } from '../models/User.js';
 import { enforceEffectiveTier } from '../services/entitlementGuard.js';
 import { processQueuedAudit } from '../services/mcpAuditProcessor.js';
 import { ensureDefaultWorkspaceForUser } from '../services/tenantService.js';
+import {
+  submitAutoScoreFixJob,
+  getVcsToken,
+  decryptVcsToken,
+  type VcsProvider,
+} from '../services/autoScoreFixService.js';
+import {
+  isGitHubAppConfigured,
+  getInstallationForWorkspace,
+  getInstallationForUser,
+  getInstallationToken,
+} from '../services/githubAppService.js';
+import { sendAlert } from '../services/alertService.js';
 
 const router = Router();
+
+// ── WebMCP quota controls ───────────────────────────────────────────────────
+
+type WebMcpAction = 'audit' | 'pr_creation' | 'issue_read' | 'issue_comment';
+
+type TierQuota = { daily: number; monthly: number };
+
+const WEBMCP_AGENT_QUOTAS: Record<WebMcpAction, Record<CanonicalTier, TierQuota>> = {
+  audit: {
+    observer: { daily: 3, monthly: 90 },
+    starter: { daily: 8, monthly: 240 },
+    alignment: { daily: 10, monthly: 300 },
+    signal: { daily: 30, monthly: 900 },
+    agency: { daily: 50, monthly: 1500 },
+    scorefix: { daily: 30, monthly: 900 },
+  },
+  pr_creation: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 0, monthly: 0 },
+    alignment: { daily: 1, monthly: 8 },
+    signal: { daily: 3, monthly: 40 },
+    agency: { daily: 5, monthly: 100 },
+    scorefix: { daily: 3, monthly: 40 },
+  },
+  issue_read: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 0, monthly: 0 },
+    alignment: { daily: 40, monthly: 1200 },
+    signal: { daily: 80, monthly: 2400 },
+    agency: { daily: 150, monthly: 5000 },
+    scorefix: { daily: 80, monthly: 2400 },
+  },
+  issue_comment: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 0, monthly: 0 },
+    alignment: { daily: 10, monthly: 300 },
+    signal: { daily: 20, monthly: 600 },
+    agency: { daily: 50, monthly: 1500 },
+    scorefix: { daily: 20, monthly: 600 },
+  },
+};
+
+const WEBMCP_HUMAN_QUOTAS: Record<WebMcpAction, Record<CanonicalTier, TierQuota>> = {
+  audit: {
+    observer: { daily: 3, monthly: 3 },
+    starter: { daily: 5, monthly: 15 },
+    alignment: { daily: 15, monthly: 60 },
+    signal: { daily: 30, monthly: 200 },
+    agency: { daily: 120, monthly: 1500 },
+    scorefix: { daily: 40, monthly: 250 },
+  },
+  pr_creation: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 0, monthly: 0 },
+    alignment: { daily: 1, monthly: 5 },
+    signal: { daily: 3, monthly: 20 },
+    agency: { daily: 5, monthly: 60 },
+    scorefix: { daily: 5, monthly: 80 },
+  },
+  issue_read: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 0, monthly: 0 },
+    alignment: { daily: 100, monthly: 3000 },
+    signal: { daily: 200, monthly: 6000 },
+    agency: { daily: 500, monthly: 15000 },
+    scorefix: { daily: 200, monthly: 6000 },
+  },
+  issue_comment: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 0, monthly: 0 },
+    alignment: { daily: 20, monthly: 600 },
+    signal: { daily: 40, monthly: 1200 },
+    agency: { daily: 80, monthly: 2400 },
+    scorefix: { daily: 40, monthly: 1200 },
+  },
+};
+
+const WEBMCP_COST_SPIKE_THRESHOLDS: Record<WebMcpAction, number> = {
+  audit: Number(process.env.WEBMCP_AGENT_COST_SPIKE_AUDITS_PER_DAY || 2500),
+  pr_creation: Number(process.env.WEBMCP_AGENT_COST_SPIKE_PRS_PER_DAY || 120),
+  issue_read: Number(process.env.WEBMCP_AGENT_COST_SPIKE_ISSUE_READS_PER_DAY || 10000),
+  issue_comment: Number(process.env.WEBMCP_AGENT_COST_SPIKE_ISSUE_COMMENTS_PER_DAY || 800),
+};
+
+const AGENT_DETECT_RE = /(bot|agent|automation|headless|playwright|puppeteer|webmcp|mcp-client|cursor|claude)/i;
+
+let webMcpUsageTableReady = false;
+
+interface AgentDetection {
+  isAgent: boolean;
+  reasons: string[];
+  userAgent: string;
+}
+
+interface UsageRow {
+  human_requests: number;
+  agent_requests: number;
+  alerted_70: boolean;
+}
+
+function parseBooleanFlag(value: unknown): boolean {
+  const normalized = String(value || '').trim().toLowerCase();
+  return normalized === '1' || normalized === 'true' || normalized === 'yes';
+}
+
+function detectAgentRequest(req: Request): AgentDetection {
+  const userAgent = String(req.headers['user-agent'] || '');
+  const reasons: string[] = [];
+  if (parseBooleanFlag(req.headers['x-webmcp'])) reasons.push('x-webmcp');
+  if (parseBooleanFlag(req.headers['x-aivis-agent'])) reasons.push('x-aivis-agent');
+  if (String(req.headers['x-aivis-agent-key'] || '').trim()) reasons.push('x-aivis-agent-key');
+  if (String(req.headers['x-mcp-client'] || '').trim()) reasons.push('x-mcp-client');
+  if (AGENT_DETECT_RE.test(userAgent)) reasons.push('user-agent-pattern');
+  return { isAgent: reasons.length > 0, reasons, userAgent };
+}
+
+async function ensureWebMcpUsageTable(): Promise<void> {
+  if (webMcpUsageTableReady) return;
+  const pool = getPool();
+  await pool.query(
+    `CREATE TABLE IF NOT EXISTS webmcp_usage_daily (
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      date DATE NOT NULL,
+      action TEXT NOT NULL,
+      human_requests INT NOT NULL DEFAULT 0,
+      agent_requests INT NOT NULL DEFAULT 0,
+      alerted_70 BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (user_id, date, action)
+    )`,
+  );
+  await pool.query(
+    `CREATE INDEX IF NOT EXISTS idx_webmcp_usage_daily_action_date
+     ON webmcp_usage_daily (action, date)`,
+  );
+  webMcpUsageTableReady = true;
+}
+
+function getWindowBounds(now = new Date()): {
+  monthStart: string;
+  monthEnd: string;
+} {
+  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const monthEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+  return {
+    monthStart: monthStart.toISOString().slice(0, 10),
+    monthEnd: monthEnd.toISOString().slice(0, 10),
+  };
+}
+
+async function getUsageRow(userId: string, action: WebMcpAction): Promise<UsageRow> {
+  await ensureWebMcpUsageTable();
+  const pool = getPool();
+  const { rows } = await pool.query(
+    `SELECT human_requests, agent_requests, alerted_70
+     FROM webmcp_usage_daily
+     WHERE user_id = $1 AND date = CURRENT_DATE AND action = $2`,
+    [userId, action],
+  );
+  return {
+    human_requests: Number(rows[0]?.human_requests || 0),
+    agent_requests: Number(rows[0]?.agent_requests || 0),
+    alerted_70: Boolean(rows[0]?.alerted_70 || false),
+  };
+}
+
+async function getMonthlyWebMcpUsage(
+  userId: string,
+  action: WebMcpAction,
+  mode: 'human' | 'agent',
+): Promise<number> {
+  await ensureWebMcpUsageTable();
+  const pool = getPool();
+  const { monthStart, monthEnd } = getWindowBounds();
+  const col = mode === 'agent' ? 'agent_requests' : 'human_requests';
+  const { rows } = await pool.query(
+    `SELECT COALESCE(SUM(${col}), 0) AS used
+     FROM webmcp_usage_daily
+     WHERE user_id = $1
+       AND action = $2
+       AND date >= $3::date
+       AND date < $4::date`,
+    [userId, action, monthStart, monthEnd],
+  );
+  return Number(rows[0]?.used || 0);
+}
+
+async function getMonthlyHumanAuditUsage(userId: string): Promise<number> {
+  const pool = getPool();
+  const { monthStart, monthEnd } = getWindowBounds();
+  const { rows } = await pool.query(
+    `SELECT COALESCE(SUM(requests), 0) AS used
+     FROM usage_daily
+     WHERE user_id = $1
+       AND date >= $2::date
+       AND date < $3::date`,
+    [userId, monthStart, monthEnd],
+  );
+  return Number(rows[0]?.used || 0);
+}
+
+async function incrementWebMcpUsage(userId: string, action: WebMcpAction, isAgent: boolean): Promise<void> {
+  await ensureWebMcpUsageTable();
+  const pool = getPool();
+  await pool.query(
+    `INSERT INTO webmcp_usage_daily (user_id, date, action, human_requests, agent_requests, updated_at)
+     VALUES ($1, CURRENT_DATE, $2, $3, $4, NOW())
+     ON CONFLICT (user_id, date, action)
+     DO UPDATE SET
+       human_requests = webmcp_usage_daily.human_requests + $3,
+       agent_requests = webmcp_usage_daily.agent_requests + $4,
+       updated_at = NOW()`,
+    [userId, action, isAgent ? 0 : 1, isAgent ? 1 : 0],
+  );
+
+  if (!isAgent && action === 'audit') {
+    await pool.query(
+      `INSERT INTO usage_daily (user_id, date, requests)
+       VALUES ($1, CURRENT_DATE, 1)
+       ON CONFLICT (user_id, date)
+       DO UPDATE SET requests = usage_daily.requests + 1`,
+      [userId],
+    );
+  }
+}
+
+async function markAlerted70(userId: string, action: WebMcpAction): Promise<void> {
+  await ensureWebMcpUsageTable();
+  const pool = getPool();
+  await pool.query(
+    `UPDATE webmcp_usage_daily
+     SET alerted_70 = TRUE, updated_at = NOW()
+     WHERE user_id = $1 AND date = CURRENT_DATE AND action = $2`,
+    [userId, action],
+  );
+}
+
+async function getGlobalAgentUsageForToday(action: WebMcpAction): Promise<number> {
+  await ensureWebMcpUsageTable();
+  const pool = getPool();
+  const { rows } = await pool.query(
+    `SELECT COALESCE(SUM(agent_requests), 0) AS used
+     FROM webmcp_usage_daily
+     WHERE action = $1 AND date = CURRENT_DATE`,
+    [action],
+  );
+  return Number(rows[0]?.used || 0);
+}
+
+function quotaForAction(action: WebMcpAction, tier: CanonicalTier, isAgent: boolean): TierQuota {
+  return isAgent ? WEBMCP_AGENT_QUOTAS[action][tier] : WEBMCP_HUMAN_QUOTAS[action][tier];
+}
+
+async function enforceWebMcpQuota(
+  userId: string,
+  tier: CanonicalTier,
+  action: WebMcpAction,
+  detection: AgentDetection,
+): Promise<
+  | {
+      ok: true;
+      isAgent: boolean;
+      dailyUsed: number;
+      monthlyUsed: number;
+      dailyLimit: number;
+      monthlyLimit: number;
+    }
+  | {
+      ok: false;
+      status: number;
+      code: string;
+      message: string;
+      isAgent: boolean;
+      dailyUsed: number;
+      monthlyUsed: number;
+      dailyLimit: number;
+      monthlyLimit: number;
+    }
+> {
+  const isAgent = detection.isAgent;
+  const quota = quotaForAction(action, tier, isAgent);
+
+  if (quota.daily <= 0 || quota.monthly <= 0) {
+    return {
+      ok: false,
+      status: 403,
+      code: 'FEATURE_NOT_AVAILABLE',
+      message: `Your ${tier} plan does not include this WebMCP action.`,
+      isAgent,
+      dailyUsed: 0,
+      monthlyUsed: 0,
+      dailyLimit: quota.daily,
+      monthlyLimit: quota.monthly,
+    };
+  }
+
+  const usage = await getUsageRow(userId, action);
+  const dailyUsed = isAgent ? usage.agent_requests : usage.human_requests;
+  let monthlyUsed = await getMonthlyWebMcpUsage(userId, action, isAgent ? 'agent' : 'human');
+
+  if (!isAgent && action === 'audit') {
+    monthlyUsed = await getMonthlyHumanAuditUsage(userId);
+  }
+
+  if (dailyUsed >= quota.daily || monthlyUsed >= quota.monthly) {
+    return {
+      ok: false,
+      status: 429,
+      code: 'WEBMCP_QUOTA_EXCEEDED',
+      message: 'Quota exceeded for this session. Upgrade or try again later.',
+      isAgent,
+      dailyUsed,
+      monthlyUsed,
+      dailyLimit: quota.daily,
+      monthlyLimit: quota.monthly,
+    };
+  }
+
+  if (isAgent) {
+    const globalUsed = await getGlobalAgentUsageForToday(action);
+    const threshold = WEBMCP_COST_SPIKE_THRESHOLDS[action];
+    if (threshold > 0 && globalUsed >= threshold) {
+      return {
+        ok: false,
+        status: 503,
+        code: 'WEBMCP_CIRCUIT_OPEN',
+        message: 'Agent traffic circuit breaker is active due to cost spike threshold.',
+        isAgent,
+        dailyUsed,
+        monthlyUsed,
+        dailyLimit: quota.daily,
+        monthlyLimit: quota.monthly,
+      };
+    }
+  }
+
+  const postIncrementDaily = dailyUsed + 1;
+  const shouldAlert70 =
+    isAgent &&
+    !usage.alerted_70 &&
+    quota.daily > 0 &&
+    postIncrementDaily >= Math.ceil(quota.daily * 0.7);
+
+  await incrementWebMcpUsage(userId, action, isAgent);
+
+  if (shouldAlert70) {
+    await markAlerted70(userId, action);
+    await sendAlert(userId, {
+      type: 'opportunity',
+      title: 'WebMCP agent quota reached 70% daily threshold',
+      body: `Action ${action} reached ${postIncrementDaily}/${quota.daily} requests today from agent traffic.`,
+      metadata: {
+        source: 'webmcp',
+        action,
+        quota_daily: quota.daily,
+        used_today: postIncrementDaily,
+      },
+    }).catch((err: any) => {
+      console.warn('[webmcp] 70% alert dispatch failed:', err?.message || err);
+    });
+  }
+
+  return {
+    ok: true,
+    isAgent,
+    dailyUsed: postIncrementDaily,
+    monthlyUsed: monthlyUsed + 1,
+    dailyLimit: quota.daily,
+    monthlyLimit: quota.monthly,
+  };
+}
+
+async function resolveGithubAccessContext(userId: string, workspaceId: string): Promise<
+  | { token: string; source: 'github_app' | 'oauth' }
+  | null
+> {
+  if (isGitHubAppConfigured()) {
+    const installation =
+      (workspaceId ? await getInstallationForWorkspace(workspaceId) : null) ||
+      (await getInstallationForUser(userId));
+
+    if (installation?.installation_id) {
+      const token = await getInstallationToken(Number(installation.installation_id));
+      return { token, source: 'github_app' };
+    }
+  }
+
+  const fallback = await getVcsToken(userId, 'github' as VcsProvider);
+  if (!fallback?.encrypted) return null;
+  return { token: decryptVcsToken(fallback.encrypted), source: 'oauth' };
+}
+
+async function assertGithubRepoAccess(token: string, owner: string, repo: string): Promise<{ defaultBranch: string }> {
+  const response = await fetch(
+    `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'AiVIS.biz-WebMCP/1.0',
+      },
+      signal: AbortSignal.timeout(10_000),
+    },
+  );
+
+  if (response.status === 404 || response.status === 403) {
+    throw new Error('No access to this repository');
+  }
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`GitHub repo access check failed: ${response.status} ${body.slice(0, 120)}`);
+  }
+
+  const payload = await response.json() as any;
+  return { defaultBranch: String(payload?.default_branch || 'main') };
+}
 
 // ── Auth rate limiting (mirrors mcpServer.ts pattern) ────────────────────────
 
@@ -1022,6 +1453,323 @@ router.get('/manifest', (_req: Request, res: Response) => {
 
 // Authenticated routes below
 router.use('/tools', webMcpAuth);
+
+router.post('/audit', webMcpAuth, async (req: Request, res: Response) => {
+  try {
+    const userId = String((req as any).mcpUserId || '');
+    const workspaceId = String((req as any).mcpWorkspaceId || '');
+    const tier = ((req as any).mcpTier || 'observer') as CanonicalTier;
+    const detection = detectAgentRequest(req);
+
+    if (!meetsMinimumTier(tier, 'alignment')) {
+      return res.status(403).json({
+        error: 'WebMCP audit requires Alignment tier or higher.',
+        code: 'TIER_INSUFFICIENT',
+      });
+    }
+
+    const url = String(req.body?.url || '').trim();
+    const forceRefresh = Boolean(req.body?.forceRefresh);
+    if (!url) {
+      return res.status(400).json({ error: 'url is required' });
+    }
+
+    const quota = await enforceWebMcpQuota(userId, tier, 'audit', detection);
+    if (!quota.ok) {
+      return res.status(quota.status).json({
+        error: quota.message,
+        code: quota.code,
+        quota: {
+          is_agent: quota.isAgent,
+          daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+          monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+        },
+      });
+    }
+
+    const result = await executors.scan_url(
+      {
+        url,
+        scan_mode: forceRefresh ? 'force_refresh' : 'standard',
+      },
+      userId,
+      workspaceId,
+      tier,
+    );
+
+    return res.status(202).json({
+      success: true,
+      ...result,
+      detection: { is_agent: detection.isAgent, reasons: detection.reasons },
+      quota: {
+        daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+        monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+      },
+    });
+  } catch (err: any) {
+    console.error('[webmcp] /audit failed:', err?.message || err);
+    return res.status(500).json({ error: 'Audit failed' });
+  }
+});
+
+router.post('/create-pr', webMcpAuth, async (req: Request, res: Response) => {
+  try {
+    const userId = String((req as any).mcpUserId || '');
+    const workspaceId = String((req as any).mcpWorkspaceId || '');
+    const tier = ((req as any).mcpTier || 'observer') as CanonicalTier;
+    const detection = detectAgentRequest(req);
+
+    if (!meetsMinimumTier(tier, 'alignment')) {
+      return res.status(403).json({
+        error: 'Auto PR requires Alignment tier or higher.',
+        code: 'TIER_INSUFFICIENT',
+      });
+    }
+
+    const auditId = String(req.body?.auditId || '').trim();
+    const repoOwner = String(req.body?.repoOwner || '').trim();
+    const repoName = String(req.body?.repoName || '').trim();
+    const branch = String(req.body?.branch || '').trim();
+
+    if (!auditId || !repoOwner || !repoName) {
+      return res.status(400).json({
+        error: 'auditId, repoOwner, and repoName are required',
+      });
+    }
+
+    const quota = await enforceWebMcpQuota(userId, tier, 'pr_creation', detection);
+    if (!quota.ok) {
+      return res.status(quota.status).json({
+        error: quota.message,
+        code: quota.code,
+        quota: {
+          is_agent: quota.isAgent,
+          daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+          monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+        },
+      });
+    }
+
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT id, url, visibility_score, result
+       FROM audits
+       WHERE id = $1 AND user_id = $2 AND workspace_id = $3
+       LIMIT 1`,
+      [auditId, userId, workspaceId],
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({ error: 'Audit not found' });
+    }
+
+    const audit = rows[0];
+    const auditResult = audit.result || {};
+    const github = await resolveGithubAccessContext(userId, workspaceId);
+    if (!github) {
+      return res.status(400).json({
+        error: 'GitHub is not connected. Connect GitHub OAuth or install the GitHub App first.',
+        code: 'GITHUB_NOT_CONNECTED',
+      });
+    }
+
+    const repoMeta = await assertGithubRepoAccess(github.token, repoOwner, repoName);
+    const repoBranch = branch || repoMeta.defaultBranch || 'main';
+
+    const encryptedToken = await getVcsToken(userId, 'github' as VcsProvider);
+    const jobId = await submitAutoScoreFixJob({
+      userId,
+      workspaceId,
+      auditId,
+      targetUrl: String(audit.url || ''),
+      vcsProvider: 'github',
+      repoOwner,
+      repoName,
+      repoBranch,
+      encryptedToken: encryptedToken?.encrypted || 'github-app-managed',
+      auditEvidence: {
+        visibility_score: Number(audit.visibility_score || 0),
+        recommendations: Array.isArray(auditResult.recommendations) ? auditResult.recommendations : [],
+        technical_signals: auditResult.technical_signals || {},
+        schema_markup: auditResult.schema_markup || {},
+        content_analysis: auditResult.content_analysis || {},
+      },
+    });
+
+    return res.status(202).json({
+      success: true,
+      job_id: jobId,
+      status_endpoint: `/api/auto-score-fix/jobs/${jobId}`,
+      source: github.source,
+      quota: {
+        daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+        monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+      },
+      message: 'Auto PR job queued. Poll status_endpoint for completion.',
+    });
+  } catch (err: any) {
+    const message = String(err?.message || 'Failed to create PR');
+    const status = /No access to this repository/i.test(message) ? 403 : 500;
+    return res.status(status).json({ error: status === 403 ? 'No repository access' : 'Failed to create PR' });
+  }
+});
+
+router.post('/github/issues/list', webMcpAuth, async (req: Request, res: Response) => {
+  try {
+    const userId = String((req as any).mcpUserId || '');
+    const workspaceId = String((req as any).mcpWorkspaceId || '');
+    const tier = ((req as any).mcpTier || 'observer') as CanonicalTier;
+    const detection = detectAgentRequest(req);
+
+    if (!meetsMinimumTier(tier, 'alignment')) {
+      return res.status(403).json({ error: 'GitHub issue access requires Alignment tier or higher.' });
+    }
+
+    const repoOwner = String(req.body?.repoOwner || '').trim();
+    const repoName = String(req.body?.repoName || '').trim();
+    const state = String(req.body?.state || 'open').trim().toLowerCase();
+    const perPage = Math.min(100, Math.max(1, Number(req.body?.perPage || 30)));
+
+    if (!repoOwner || !repoName) {
+      return res.status(400).json({ error: 'repoOwner and repoName are required' });
+    }
+
+    const quota = await enforceWebMcpQuota(userId, tier, 'issue_read', detection);
+    if (!quota.ok) {
+      return res.status(quota.status).json({
+        error: quota.message,
+        code: quota.code,
+      });
+    }
+
+    const github = await resolveGithubAccessContext(userId, workspaceId);
+    if (!github) {
+      return res.status(400).json({ error: 'GitHub is not connected', code: 'GITHUB_NOT_CONNECTED' });
+    }
+
+    await assertGithubRepoAccess(github.token, repoOwner, repoName);
+    const endpoint = `https://api.github.com/repos/${encodeURIComponent(repoOwner)}/${encodeURIComponent(repoName)}/issues?state=${encodeURIComponent(state)}&per_page=${perPage}`;
+    const response = await fetch(endpoint, {
+      headers: {
+        Authorization: `Bearer ${github.token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'AiVIS.biz-WebMCP/1.0',
+      },
+      signal: AbortSignal.timeout(10_000),
+    });
+
+    if (!response.ok) {
+      return res.status(502).json({ error: 'Failed to fetch GitHub issues' });
+    }
+
+    const payload = await response.json() as any[];
+    const issues = (Array.isArray(payload) ? payload : [])
+      .filter((item) => !item?.pull_request)
+      .map((item) => ({
+        number: item.number,
+        title: item.title,
+        state: item.state,
+        html_url: item.html_url,
+        updated_at: item.updated_at,
+        user: item.user?.login || null,
+      }));
+
+    return res.json({
+      success: true,
+      issues,
+      count: issues.length,
+      quota: {
+        daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+        monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+      },
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: 'Failed to list GitHub issues' });
+  }
+});
+
+router.post('/github/issues/comment', webMcpAuth, async (req: Request, res: Response) => {
+  try {
+    const userId = String((req as any).mcpUserId || '');
+    const workspaceId = String((req as any).mcpWorkspaceId || '');
+    const tier = ((req as any).mcpTier || 'observer') as CanonicalTier;
+    const detection = detectAgentRequest(req);
+
+    if (!meetsMinimumTier(tier, 'alignment')) {
+      return res.status(403).json({ error: 'GitHub issue comments require Alignment tier or higher.' });
+    }
+
+    const repoOwner = String(req.body?.repoOwner || '').trim();
+    const repoName = String(req.body?.repoName || '').trim();
+    const issueNumber = Number(req.body?.issueNumber || 0);
+    const comment = String(req.body?.comment || '').trim();
+
+    if (!repoOwner || !repoName || !Number.isFinite(issueNumber) || issueNumber <= 0 || !comment) {
+      return res.status(400).json({
+        error: 'repoOwner, repoName, issueNumber, and comment are required',
+      });
+    }
+
+    const quota = await enforceWebMcpQuota(userId, tier, 'issue_comment', detection);
+    if (!quota.ok) {
+      return res.status(quota.status).json({
+        error: quota.message,
+        code: quota.code,
+      });
+    }
+
+    const github = await resolveGithubAccessContext(userId, workspaceId);
+    if (!github) {
+      return res.status(400).json({ error: 'GitHub is not connected', code: 'GITHUB_NOT_CONNECTED' });
+    }
+
+    await assertGithubRepoAccess(github.token, repoOwner, repoName);
+
+    const response = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(repoOwner)}/${encodeURIComponent(repoName)}/issues/${issueNumber}/comments`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${github.token}`,
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          'User-Agent': 'AiVIS.biz-WebMCP/1.0',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ body: comment }),
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+
+    if (!response.ok) {
+      const body = await response.text().catch(() => '');
+      return res.status(502).json({ error: `Failed to add issue comment: ${body.slice(0, 180)}` });
+    }
+
+    const payload = await response.json() as any;
+    return res.json({
+      success: true,
+      comment_id: payload?.id,
+      html_url: payload?.html_url,
+      quota: {
+        daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+        monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+      },
+    });
+  } catch (_err: any) {
+    return res.status(500).json({ error: 'Failed to post GitHub comment' });
+  }
+});
+
+router.post('/connect-github', webMcpAuth, async (req: Request, res: Response) => {
+  const redirect = String(req.body?.redirect || '/app').trim() || '/app';
+  return res.json({
+    success: true,
+    authorization_url: `/api/auth/github/connect?redirect=${encodeURIComponent(redirect)}`,
+    message: 'Open authorization_url in browser to complete GitHub OAuth consent.',
+  });
+});
 
 // List tools (filtered by tier)
 router.get('/tools', (req: Request, res: Response) => {

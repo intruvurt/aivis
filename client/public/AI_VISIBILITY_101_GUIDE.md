@@ -43,7 +43,32 @@ AiVIS detects all three. Scan your site to see which category applies to you.
 
 ## The Seven Dimensions of Citation Readiness
 
-### Dimension 1: Content Depth (25% Weight)
+### Dimension 1: Schema & Structured Data (20% Weight)
+
+This is the single biggest impact lever. Structured data tells AI models who you are before they read a word. Missing structured data caps your score at 52 regardless of content quality.
+
+**What counts:**
+Organization schema (name, logo, contact, founding date)  
+Product or LocalBusiness schema (if applicable)  
+Author and Person schema (for bylined content)  
+JSON-LD format only (Google ignores Microdata and RDFa for AI)
+
+**Quick audit:**
+Use our [free schema validator](https://aivis.biz/tools/schema-validator) to check your homepage
+
+**Hard-blocker:** Missing Organization schema caps your visibility at 52. No exceptions.
+
+**How to add schema:**
+
+1. Go to [our schema guide](https://aivis.biz/guide/json-ld-for-ai-visibility)
+2. Copy the Organization template for your brand
+3. Add it to your homepage `<head>` section
+4. Validate with our free tool
+5. Deploy and rescan
+
+**Need code?** Alignment and Signal tier members get auto-generated JSON-LD code from their audit results.
+
+### Dimension 2: Content Depth (18% Weight)
 
 Your content must have raw material for AI models to extract from. Shallow pages fail. Brief product descriptions fail. A well-researched article on "Why Citation Readiness Matters for SaaS" with case studies and expert quotes succeeds.
 
@@ -64,32 +89,43 @@ Document your founding story or author credentials
 
 **See the full methodology:** [How AiVIS measures content depth](https://aivis.biz/methodology#content-depth)
 
-### Dimension 2: Schema Coverage (22% Weight)
+### Dimension 3: Technical Trust (15% Weight)
 
-This is the single biggest impact lever. Schema markup tells AI models who you are before they read a word. Missing schema caps your score at 52 regardless of content quality.
+Access and governance signals come before extraction. If answer engines cannot reliably fetch and classify your page, the rest of the score cannot do its job.
 
-**What counts:**
-Organization schema (name, logo, contact, founding date)  
-Product or LocalBusiness schema (if applicable)  
-Author and Person schema (for bylined content)  
-JSON-LD format only (Google ignores Microdata and RDFa for AI)
+**What Technical Trust includes:**
+Robots.txt crawler access  
+Sitemap presence and consistency  
+llms.txt governance  
+HTTP 200 delivery on canonical URLs  
+Markdown negotiation or other machine-readable delivery paths
 
-**Quick audit:**
-Use our [free schema validator](https://aivis.biz/tools/schema-validator) to check your homepage
+**Check your technical trust:**
+Run a full scan and inspect the crawl-access findings in your report.
 
-**Hard-blocker:** Missing Organization schema caps your visibility at 50. No exceptions.
+### Dimension 4: Meta Tags & Open Graph (15% Weight)
 
-**How to add schema:**
+Your title tag and meta description are the first signals AI models receive. Get them wrong and you lose points before the content is even read.
 
-1. Go to [our schema guide](https://aivis.biz/guide/json-ld-for-ai-visibility)
-2. Copy the Organization template for your brand
-3. Add it to your homepage `<head>` section
-4. Validate with our free tool
-5. Deploy and rescan
+**Critical metadata fields:**
+Title tag (60 characters, unique, keyword first)  
+Meta description (155 characters, compelling, CTA)  
+Open Graph tags (og:title, og:image, og:description)  
+Twitter Card tags  
+Canonical tag (if syndicating content)
 
-**Need code?** Alignment and Signal tier members get auto-generated JSON-LD code from their audit results.
+**Common mistakes:**
+Keyword stuffing ("Best SEO Tools For Best Results")  
+Generic descriptions ("About Us — Our company does business")  
+Mismatched og:description (different from meta description)  
+No alt text on og:image
 
-### Dimension 3: AI Readability (20% Weight)
+**How to audit:**
+[Check your metadata here](https://aivis.biz/analyze) using our free scan
+
+**For Alignment tier members:** Your audit result includes metadata recommendations with specific fixes.
+
+### Dimension 5: AI Readability (12% Weight)
 
 Can your content be tokenized cleanly? Are your paragraphs extractable? Do heading hierarchies guide parsing?
 
@@ -116,29 +152,7 @@ Use lists instead of prose
 Add descriptive alt text  
 Ensure mobile text flow matches desktop readability
 
-### Dimension 4: Metadata Quality (15% Weight)
-
-Your title tag and meta description are the first signals AI models receive. Get them wrong and you lose points before the content is even read.
-
-**Critical metadata fields:**
-Title tag (60 characters, unique, keyword first)  
-Meta description (155 characters, compelling, CTA)  
-Open Graph tags (og:title, og:image, og:description)  
-Twitter Card tags  
-Canonical tag (if syndicating content)
-
-**Common mistakes:**
-Keyword stuffing ("Best SEO Tools For Best Results")  
-Generic descriptions ("About Us — Our company does business")  
-Mismatched og:description (different from meta description)  
-No alt text on og:image
-
-**How to audit:**
-[Check your metadata here](https://aivis.biz/analyze) using our free scan
-
-**For Alignment tier members:** Your audit result includes metadata recommendations with specific fixes.
-
-### Dimension 5: Heading Structure (10% Weight)
+### Dimension 6: Heading Structure (10% Weight)
 
 H1, H2, H3 hierarchy is a parsing signal. Heading chaos confuses AI models about what's important.
 
@@ -164,9 +178,19 @@ H1: "Why Choose Us"
 
 Fix the bad example by making the second H1 an H2.
 
-### Dimension 6: Technical SEO (8% Weight)
+### Dimension 7: Security & Trust (10% Weight)
 
-Crawlability and trust signals. If AI crawlers can't reach your page, or they don't trust your domain, you lose points.
+Transport integrity and site-trust signals affect whether answer engines treat your page as stable enough to quote.
+
+**What Security & Trust includes:**
+HTTPS with a valid certificate  
+Privacy policy and terms pages  
+About or methodology pages  
+Clear author or organization attribution  
+No mixed-content or broken trust signals
+
+**Check your trust surface:**
+Audit your linked trust pages and source attribution after each scan.
 
 **Technical signals:**
 robots.txt clarity (allow AI crawlers)  

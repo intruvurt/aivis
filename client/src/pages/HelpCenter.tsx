@@ -94,7 +94,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What does the visibility score mean?',
-        a: 'The score is a citation probability indicator — the likelihood that AI answer systems (ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews) will cite your content for relevant queries. It is not a traffic or ranking metric. Ranges: 0-19 Critical (AI cannot access or attribute your content), 20-39 Poor, 40-59 Fair, 60-79 Good, 80-100 Excellent. Most sites score 30-50 on their first audit. The seven scoring dimensions (Schema & Structured Data 20%, Content Depth 18%, Technical SEO 15%, Meta Tags & Open Graph 15%, AI Readability 12%, Heading Structure 10%, Security & Trust 10%) each contribute to the overall score. Hard-blocker caps apply when critical signals are missing.',
+        a: 'The score is a citation probability indicator — the likelihood that AI answer systems (ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews) will cite your content for relevant queries. It is not a traffic or ranking metric. Ranges: 0-19 Critical (AI cannot access or attribute your content), 20-39 Poor, 40-59 Fair, 60-79 Good, 80-100 Excellent. Most sites score 30-50 on their first audit. The seven scoring dimensions (Schema & Structured Data 20%, Content Depth 18%, Technical Trust 15%, Meta Tags & Open Graph 15%, AI Readability 12%, Heading Structure 10%, Security & Trust 10%) each contribute to the overall score. Hard-blocker caps apply when critical signals are missing.',
         tags: ['score', 'visibility', 'citation', 'probability', 'categories', 'grades'],
       },
       {
@@ -282,7 +282,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What are the 7 scoring categories?',
-        a: 'Content Depth (18%), Schema & Structured Data (20%), Meta Tags & OG (15%), Technical SEO (15%), AI Readability (12%), Heading Structure (10%), and Security & Trust (10%). Each category is scored deterministically from scraped evidence — no AI calls are involved in the scoring engine. Hard-blocker caps enforce score ceilings when critical signals like robots.txt access or organization schema are missing.',
+        a: 'Content Depth (18%), Schema & Structured Data (20%), Meta Tags & Open Graph (15%), Technical Trust (15%), AI Readability (12%), Heading Structure (10%), and Security & Trust (10%). Each category is scored deterministically from scraped evidence — no AI calls are involved in the scoring engine. Hard-blocker caps enforce score ceilings when critical signals like robots.txt access or organization schema are missing.',
         tags: ['scoring', 'categories', 'weights', 'hard-blocker', 'deterministic'],
       },
       {

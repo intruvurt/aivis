@@ -365,17 +365,17 @@ const routes = [
       'How AiVIS.biz audits AI answer readiness: six weighted dimensions, the CITE LEDGER evidence pipeline, and the BRAG Trail protocol that ground every finding in crawl-observable data.',
     ogTitle: 'AiVIS.biz Methodology — CITE LEDGER & BRAG Evidence Protocol',
     ogDescription:
-      'CITE LEDGER evidence pipeline, BRAG protocol, six dimension weights, triple-check consensus, score bands, and methodology FAQ.',
+      'CITE LEDGER evidence pipeline, BRAG protocol, seven dimension weights, triple-check consensus, score bands, and methodology FAQ.',
     ogType: 'article',
   },
   {
     path: '/white-paper',
     title: 'AI Citation Readiness & CITE LEDGER Framework — White Paper | AiVIS.biz',
     description:
-      'The CITE LEDGER white paper: six-dimension scoring model, BRAG evidence protocol, and infrastructure for verifiable citation-ready web content. Version 1.0, May 2026.',
+      'The CITE LEDGER white paper: seven-dimension scoring model, BRAG evidence protocol, and infrastructure for verifiable citation-ready web content. Version 1.0, May 2026.',
     ogTitle: 'AI Citation Readiness White Paper — CITE LEDGER Framework',
     ogDescription:
-      'Defines the six-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure. Bridges traditional SEO and retrieval-augmented generation requirements.',
+      'Defines the seven-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure. Bridges traditional SEO and retrieval-augmented generation requirements.',
     ogType: 'article',
   },
   {
@@ -2079,14 +2079,57 @@ const NOINDEX_VARIANT_PREFIXES = ['/blogs/'];
 
 // SPA routes that render client-side only — skip schema validation but still prerender shell
 const SPA_ONLY_PATTERNS = [
+  // Content routes (blog, docs, guides) - including index routes
+  '/blog',
   '/blog/*',
   '/blogs/*',
+  '/compare',
   '/compare/*',
+  '/platforms',
   '/platforms/*',
+  '/problems',
   '/problems/*',
+  '/signals',
   '/signals/*',
+  '/industries',
   '/industries/*',
   '/what-is-*',
+  
+  // App/interactive routes (render dynamically, no pre-injected metadata)
+  '/',
+  '/landing',
+  '/analyze',
+  '/faq',
+  '/guide',
+  '/workflow',
+  '/white-paper',
+  '/insights',
+  '/about',
+  '/press',
+  '/changelog',
+  '/security',
+  '/partnership-terms',
+  '/tools/*',
+  '/audit-methodology',
+  '/entity-resolution-audit',
+  '/indexation-audit',
+  '/semantic-consistency-audit',
+  '/citation-likelihood-audit',
+  '/structured-data-audit',
+  '/distributed-signals-audit',
+  '/ai-parsability-audit',
+  '/trust-vectors-audit',
+  '/observer-tier',
+  '/starter-tier',
+  '/alignment-tier',
+  '/signal-tier',
+  '/scorefix-tier',
+  '/dataset',
+  
+  // Legal/policy pages
+  '/terms',
+  '/privacy',
+  '/disclosures',
 ];
 
 function isSpaRoute(pathname) {
@@ -4186,16 +4229,16 @@ const PRERENDER_SKIP = new Set([
 
 function titleFromPath(pathname) {
   const cleaned = pathname.replace(/^\//, '').replace(/\//g, ' ').replace(/-/g, ' ').trim();
-  if (!cleaned) return 'AiVIS.biz | AI Visibility Audit';
+  if (!cleaned) return 'AiVIS.biz | AI Visibility Audit | Cite Ledger';
   return `${cleaned.replace(/\b\w/g, (c) => c.toUpperCase())} | AiVIS.biz`;
 }
 
 function descriptionFromPath(pathname) {
   const cleaned = pathname.replace(/^\//, '').replace(/\//g, ' ').replace(/-/g, ' ').trim();
   if (!cleaned) {
-    return 'Evidence-backed AI visibility and citation readiness audits for answer engines.';
+    return 'Evidence-backed search-visibility and AI answer-citation readiness audits for 
   }
-  return `AiVIS.biz page for ${cleaned}. Evidence-backed AI visibility and citation readiness guidance.`;
+  return `AiVIS.biz page for ${cleaned}. Evidence-backed AI search inclusion and citation readiness guidance.`;
 }
 
 function loadStaticPublicPathsFromApp() {

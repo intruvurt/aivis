@@ -111,6 +111,31 @@ export const STRIPE_PRICING = {
     },
   },
 
+  // AGENCY TIER — $499/month or $4788/year (20% off)
+  agency: {
+    name: PRICING.agency.name,
+    lookupKey: 'agency_monthly',
+    priceId: process.env.STRIPE_AGENCY_MONTHLY_PRICE_ID,
+    amountCents: PRICING.agency.billing.monthly * 100,
+    yearlyPriceId: process.env.STRIPE_AGENCY_YEARLY_PRICE_ID,
+    yearlyAmountCents: PRICING.agency.billing.yearly * 100,
+    mode: 'subscription',
+    metadata: {
+      tier_key: 'agency',
+      audits_per_month: PRICING.agency.limits.scans,
+      competitors: PRICING.agency.limits.competitors,
+      citation_queries: PRICING.agency.limits.citations,
+      projects_max: TIER_LIMITS.agency.maxProjects,
+      team_members: TIER_LIMITS.agency.maxTeamMembers,
+      api_access: true,
+      white_label: false,
+      triple_check: true,
+      agency_dashboard: true,
+      bulk_fix: true,
+      org_branding: true,
+    },
+  },
+
   // SCOREFIX — $299/month continuous evidence repair subscription
   scorefix: {
     name: PRICING.scorefix.name,

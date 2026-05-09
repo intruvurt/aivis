@@ -730,7 +730,56 @@ router.post('/call', async (req: Request, res: Response) => {
     else if (authHeader.startsWith('Bearer ')) authType = 'jwt';
     console.log(`[mcp-audit] tool=${name} uid=${userId} ws=${workspaceId} auth=${authType} ip=${clientIp} ua="${(req.headers['user-agent'] || '').slice(0, 120)}"`);
 
+    // ── Monthly quota enforcement (parity with externalApiV1) ────────────────
+    // tier is already declared above (used for canAccessTool gate)
+    const quota = TIER_LIMITS[tier]?.maxApiRequestsPerMonth ?? 0;
+    if (quota <= 0) {
+      return res.status(403).json({
+        error: 'MCP tool access is not available for the current plan tier',
+        code: 'FEATURE_LOCKED',
+      });
+    }
+    try {
+      const pool = getPool();
+      const now = new Date();
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+      const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
+      const { rows: usageRows } = await pool.query(
+        `SELECT COALESCE(SUM(requests), 0)::int AS total
+         FROM api_usage_daily
+         WHERE user_id = $1 AND date >= $2 AND date <= $3`,
+        [userId, monthStart, monthEnd]
+      );
+      const used = Number(usageRows[0]?.total || 0);
+      if (used >= quota) {
+        return res.status(429).json({
+          error: `Monthly MCP quota exceeded (${used}/${quota}). Upgrade your plan for increased limits.`,
+          code: 'QUOTA_EXCEEDED',
+          usage: { used, limit: quota, resets: new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString() },
+        });
+      }
+    } catch (quotaErr) {
+      console.error('[mcp/quota] quota check failed — failing closed:', quotaErr);
+      return res.status(503).json({ error: 'Service temporarily unavailable', code: 'QUOTA_CHECK_FAILED' });
+    }
+
     const result = await executor(args || {}, userId, workspaceId);
+
+    // ── Non-blocking usage metering (parity with externalApiV1) ─────────────
+    void (async () => {
+      try {
+        const pool = getPool();
+        await pool.query(
+          `INSERT INTO api_usage_daily (user_id, workspace_id, date, requests)
+           VALUES ($1, $2, CURRENT_DATE, 1)
+           ON CONFLICT (user_id, workspace_id, date)
+           DO UPDATE SET requests = api_usage_daily.requests + 1`,
+          [userId, workspaceId ?? null]
+        );
+      } catch {
+        // non-blocking metering
+      }
+    })();
 
     return res.json({
       content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],

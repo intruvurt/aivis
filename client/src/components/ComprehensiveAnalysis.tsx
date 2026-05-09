@@ -68,7 +68,7 @@ const GATE_LABELS: Record<string, string> = {
   gate_structural_extractability: "Structural Extractability",
   gate_cross_platform_parity: "Cross-platform Parity",
   gate_content_depth: "Content Depth",
-  gate_schema_coverage: "Schema Coverage",
+  gate_schema_coverage: "Schema & Structured Data",
   gate_technical_trust: "Technical Trust",
   gate_citation_readiness: "Citation Readiness",
   gate_heading_structure: "Heading Structure",

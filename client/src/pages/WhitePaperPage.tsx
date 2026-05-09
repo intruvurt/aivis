@@ -74,7 +74,7 @@ const SECTIONS = [
     label: 'Abstract',
     content: [
       'Retrieval-augmented generation (RAG) systems and AI answer engines do not rank websites. They extract structured representations of entities, claims, and authorities from web content and encode them into citation decisions that are invisible to traditional analytics.',
-      'This paper defines the CITE LEDGER framework — a deterministic pipeline for measuring, recording, and improving the probability that a web entity is correctly identified, attributed, and cited within AI-generated answers. The framework operationalizes citation readiness as a six-dimensional composite score grounded in crawl-observable, hash-locked evidence records.',
+      'This paper defines the CITE LEDGER framework — a deterministic pipeline for measuring, recording, and improving the probability that a web entity is correctly identified, attributed, and cited within AI-generated answers. The framework operationalizes citation readiness as a seven-dimensional composite score grounded in crawl-observable, hash-locked evidence records.',
       'We introduce the BRAG zero-hallucination evidence gate as the audit trail that connects each dimension score to a real on-page or off-page signal. Claims that cannot be retrieved or verified are marked unknown rather than being smoothed into the score. We describe the pipeline architecture, scoring model, grade thresholds, and corrective action path that collectively form the AiVIS.biz visibility engine.',
     ],
   },
@@ -137,7 +137,7 @@ const SECTIONS = [
     ],
     contentAfterTable: [
       'Composite score formula: (Schema & Structured Data × 0.20) + (Content Depth × 0.18) + (Technical Trust × 0.15) + (Meta Tags & Open Graph × 0.15) + (AI Readability × 0.12) + (Heading Structure × 0.10) + (Security & Trust × 0.10).',
-      'Hard-blocker rule: zero schema coverage caps the composite score at 52 regardless of all other dimension scores. This reflects the empirical finding that AI systems with no structured entity declaration are unable to correctly attribute claims to a source, regardless of content quality.',
+      'Hard-blocker rule: zero schema & structured data caps the composite score at 52 regardless of all other dimension scores. This reflects the empirical finding that AI systems with no structured entity declaration are unable to correctly attribute claims to a source, regardless of content quality.',
     ],
   },
   {
@@ -265,7 +265,7 @@ const SECTIONS = [
     content: [
       'Entity authority measures how many independent, verifiable sources co-reference the same entity. In schema.org terms, this is the sameAs property — a list of external profile URLs that collectively anchor the entity identity across the web graph.',
       'For a person entity (founder, author, researcher), sameAs should include professional profiles (LinkedIn, ORCID, GitHub), community presence (Indie Hackers, Product Hunt), and academic records (Zenodo, ResearchGate). Each additional sameAs link reduces entity ambiguity and increases the probability that AI training corpora correctly identify the entity.',
-      'For an organization entity, sameAs should include the canonical domain, official social profiles, community directories, and any third-party publisher listings. The completeness of the sameAs array is a primary signal in the Schema Coverage dimension.',
+      'For an organization entity, sameAs should include the canonical domain, official social profiles, community directories, and any third-party publisher listings. The completeness of the sameAs array is a primary signal in the Schema & Structured Data dimension.',
       'AiVIS.biz treats incomplete sameAs arrays as a medium-priority finding. The fix is always the same: enumerate every verified, publicly accessible external profile and add it to the JSON-LD Person or Organization schema.',
     ],
   },
@@ -275,7 +275,7 @@ const SECTIONS = [
     content: [
       'The transition from search-ranking optimization to citation-readiness engineering requires a different set of instruments. PageRank, domain authority, and backlink counts measure properties that AI answer systems do not directly evaluate.',
       'Citation readiness is a structural property of a web entity: how completely it is declared, how densely it embeds verifiable claims, and how accessible it is to AI crawlers. These properties are measurable, auditable, and improvable through targeted structural changes.',
-      'The CITE LEDGER framework provides a deterministic basis for measuring citation readiness, recording evidence, and generating traceable corrective actions. The six-dimension scoring model is calibrated to be honest — most websites score C or D — because the purpose of the audit is to identify real gaps, not to generate optimistic reports.',
+      'The CITE LEDGER framework provides a deterministic basis for measuring citation readiness, recording evidence, and generating traceable corrective actions. The seven-dimension scoring model is calibrated to be honest — most websites score C or D — because the purpose of the audit is to identify real gaps, not to generate optimistic reports.',
       'Version 1.0 of this white paper defines the foundational architecture. Future versions will address multi-entity citation graphs, temporal visibility decay, and adversarial citation displacement patterns.',
     ],
   },

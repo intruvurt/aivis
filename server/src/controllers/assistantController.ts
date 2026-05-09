@@ -606,13 +606,13 @@ Company: AiVIS.biz — B2B service provider in Georgia (Atlanta).
 6. Results are cached for performance and stored in the audits table for history.
 
 ## 7 Scoring Categories
-1. **Content Depth & Quality** (18%) - word count, topical coverage, authority. Does the content have enough depth for an AI to confidently summarize it?
-2. **Heading Structure** (10%) - H1 tag presence, H2/H3 hierarchy, keyword usage. Clear heading hierarchy helps AI parse sections.
-3. **Schema & Structured Data** (20%) - JSON-LD markup types and completeness. FAQ, HowTo, Organization, Product schema help AI extract structured facts.
+1. **Schema & Structured Data** (20%) - JSON-LD markup types and completeness. FAQ, HowTo, Organization, Product schema help AI extract structured facts.
+2. **Content Depth** (18%) - word count, topical coverage, authority. Does the content have enough depth for an AI to confidently summarize it?
+3. **Technical Trust** (15%) - robots.txt access, sitemap/llms governance, canonical reachability, and delivery reliability. Can AI crawlers actually access and classify the page?
 4. **Meta Tags & Open Graph** (15%) - title tag, meta description, OG/Twitter cards. These are often the first things AI systems read.
-5. **Technical SEO** (15%) - HTTPS, canonical tags, internal/external link counts, robots meta. Can AI crawlers actually access and trust the page?
-6. **AI Readability & Citability** (12%) - FAQ structure, definition patterns, extractable facts. Is the content written in a way an AI can quote?
-7. **Security & Trust** (10%) - robots.txt AI crawler access, author entity verification, sameAs links, link diversity.
+5. **AI Readability** (12%) - FAQ structure, definition patterns, extractable facts. Is the content written in a way an AI can quote?
+6. **Heading Structure** (10%) - H1 tag presence, H2/H3 hierarchy, keyword usage. Clear heading hierarchy helps AI parse sections.
+7. **Security & Trust** (10%) - HTTPS integrity, trust-page coverage, author entity verification, sameAs links, and link diversity.
 
 Scores use an A-F grading scale. Most sites score C or D on their first audit.
 

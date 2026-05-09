@@ -77,7 +77,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Step 1: Audit your current extraction readiness",
                 content: [
-                    "Before fixing anything, you need a baseline. Run an AiVIS.biz audit to see exactly how AI models interpret your site right now. The audit scores six dimensions: content depth, schema coverage, AI readability, technical SEO, metadata quality, and heading structure.",
+                    "Before fixing anything, you need a baseline. Run an AiVIS.biz audit to see exactly how AI models interpret your site right now. The audit scores seven dimensions: schema & structured data, content depth, technical trust, meta tags & Open Graph, AI readability, heading structure, and security & trust.",
                     "Each dimension targets a specific failure mode in the AI extraction pipeline. Your lowest-scoring dimensions reveal the highest-impact fixes.",
                 ],
             },
@@ -144,14 +144,14 @@ export const problemExtendedPages: KeywordPage[] = [
                 heading: "Check if GPTBot can access your site",
                 content: [
                     "Open your robots.txt file and search for GPTBot. If you see 'Disallow: /' under the GPTBot user-agent, ChatGPT cannot crawl any page on your site. Many CDN security configurations (Cloudflare Bot Fight Mode, Sucuri WAF) also block GPTBot by default.",
-                    "An AiVIS.biz audit checks GPTBot access as part of the technical SEO dimension and flags blocked crawlers as high-confidence findings.",
+                    "An AiVIS.biz audit checks GPTBot access as part of the Technical Trust dimension and flags blocked crawlers as high-confidence findings.",
                 ],
             },
             {
                 heading: "Ensure your content is extractable",
                 content: [
                     "Even if GPTBot can access your page, it still needs to extract usable content. Client-side-only rendering produces an empty shell. Missing JSON-LD means the model cannot identify the publisher. Vague headings make it harder for the model to segment and attribute claims.",
-                    "AiVIS.biz audits all six extraction dimensions and provides specific, code-level fix recommendations for each failure.",
+                    "AiVIS.biz audits all seven extraction dimensions and provides specific, code-level fix recommendations for each failure.",
                 ],
             },
         ],
@@ -330,7 +330,7 @@ export const problemExtendedPages: KeywordPage[] = [
         internalLinks: [
             { label: "Run a free audit", to: "/app/analyze" },
             { label: "AI hallucination fixes", to: "/problems/ai-hallucinating-about-my-brand" },
-            { label: "Schema coverage", to: "/signals/schema-org" },
+            { label: "Schema & structured data", to: "/signals/schema-org" },
             { label: "Citation testing", to: "/citations" },
         ],
         ctaText: "Fix what AI gets wrong about you",
@@ -351,7 +351,7 @@ export const problemExtendedPages: KeywordPage[] = [
                 heading: "What an AI readiness audit measures",
                 content: [
                     "Unlike a traditional SEO audit focused on rankings and backlinks, an AI readiness audit evaluates extraction fidelity: can AI models access your page, parse the content, identify the publisher, and reproduce claims accurately?",
-                    "AiVIS.biz audits six dimensions: content depth (20%), schema coverage (20%), AI readability (20%), technical SEO (15%), metadata quality (13%), and heading structure (12%). Each dimension targets a specific extraction failure mode.",
+                    "AiVIS.biz audits seven dimensions: schema & structured data (20%), content depth (18%), technical trust (15%), meta tags & Open Graph (15%), AI readability (12%), heading structure (10%), and security & trust (10%). Each dimension targets a specific extraction failure mode.",
                 ],
             },
             {
@@ -364,7 +364,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Running your first audit",
                 content: [
-                    "Enter any public URL into AiVIS.biz. The system crawls the page via headless browser, extracts all structural signals, scores six dimensions, and delivers a composite score from 0 to 100 with prioritized fix recommendations.",
+                    "Enter any public URL into AiVIS.biz. The system crawls the page via headless browser, extracts all structural signals, scores seven dimensions, and delivers a composite score from 0 to 100 with prioritized fix recommendations.",
                     "Observer tier (free) provides the score and top blockers. Starter and above provide all recommendations with implementation code and evidence detail.",
                 ],
             },
@@ -476,7 +476,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Test with an extraction-focused audit",
                 content: [
-                    "Traditional SEO tools test for ranking signals. AiVIS.biz tests for extraction readiness — whether AI models can access, parse, and cite your content. The audit scores six dimensions and provides specific code-level fixes.",
+                    "Traditional SEO tools test for ranking signals. AiVIS.biz tests for extraction readiness — whether AI models can access, parse, and cite your content. The audit scores seven dimensions and provides specific code-level fixes.",
                 ],
             },
         ],
@@ -581,7 +581,7 @@ export const problemExtendedPages: KeywordPage[] = [
                 heading: "How to fix it",
                 content: [
                     "Add comprehensive Organization JSON-LD: name, legalName, url, sameAs (all verified profiles), foundingDate, founder, address. Add Person schema for content authors with sameAs links. Use the exact same entity name across every page. Add author metadata to every content page.",
-                    "AiVIS.biz audits entity clarity as part of the schema coverage dimension and flags missing disambiguation signals.",
+                    "AiVIS.biz audits entity clarity as part of the Schema & Structured Data dimension and flags missing disambiguation signals.",
                 ],
             },
         ],
@@ -685,7 +685,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Measuring AEO performance",
                 content: [
-                    "AiVIS.biz provides an evidence-backed AEO score across six dimensions. Unlike generic SEO scores, the AiVIS.biz score is specifically calibrated for AI extraction readiness. Each finding maps to a crawl-observable signal through the BRAG evidence protocol.",
+                    "AiVIS.biz provides an evidence-backed AEO score across seven dimensions. Unlike generic SEO scores, the AiVIS.biz score is specifically calibrated for AI extraction readiness. Each finding maps to a crawl-observable signal through the BRAG evidence protocol.",
                 ],
             },
         ],
@@ -732,7 +732,7 @@ export const problemExtendedPages: KeywordPage[] = [
                 heading: "Which schema types matter most for citation",
                 content: [
                     "Organization: establishes entity identity, connects to verified profiles via sameAs. Article/BlogPosting: declares content type, author, publication date. FAQ: marks Q&A content for direct extraction. BreadcrumbList: provides hierarchical context. Person: identifies content authors with credentials and profiles.",
-                    "AiVIS.biz evaluates 18+ schema.org types as part of the schema coverage dimension.",
+                    "AiVIS.biz evaluates 18+ schema.org types as part of the Schema & Structured Data dimension.",
                 ],
             },
             {
@@ -751,7 +751,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 question: "Can structured data alone improve my AiVIS.biz score?",
                 answer:
-                    "Schema coverage is 20% of the composite score. Adding comprehensive JSON-LD can improve your score significantly, especially if you are starting from zero schema coverage.",
+                    "Schema & structured data is 20% of the composite score. Adding comprehensive JSON-LD can improve your score significantly, especially if you are starting from zero structured data.",
             },
         ],
         internalLinks: [
@@ -760,7 +760,7 @@ export const problemExtendedPages: KeywordPage[] = [
             { label: "Schema signals", to: "/signals/json-ld" },
             { label: "No schema markup", to: "/problems/no-schema-markup" },
         ],
-        ctaText: "Check your schema coverage",
+        ctaText: "Check your structured data",
         ctaLink: "/app/analyze",
     },
     {
@@ -769,7 +769,7 @@ export const problemExtendedPages: KeywordPage[] = [
         title: "How to Test If AI Can Extract Your Content",
         metaTitle: "Test If AI Can Extract Your Content | AiVIS.biz",
         metaDescription:
-            "Test whether AI models can extract and cite your content with an evidence-backed audit. Check rendering, schema, headings, and readability across six dimensions.",
+            "Test whether AI models can extract and cite your content with an evidence-backed audit. Check rendering, schema, headings, and readability across seven dimensions.",
         primaryKeyword: "test if ai can extract content",
         secondaryKeyword: "ai content extraction test",
         hook: "You think your content is visible to AI. But have you tested it? AI crawlers see a different version of your site than your browser shows you.",
@@ -790,7 +790,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Run an extraction-focused audit",
                 content: [
-                    "Manual checks cover the basics. For a comprehensive extraction readiness assessment, run an AiVIS.biz audit. The audit crawls your page via headless browser (simulating AI crawler behavior), evaluates all six extraction dimensions, and reports specific findings with evidence IDs.",
+                    "Manual checks cover the basics. For a comprehensive extraction readiness assessment, run an AiVIS.biz audit. The audit crawls your page via headless browser (simulating AI crawler behavior), evaluates all seven extraction dimensions, and reports specific findings with evidence IDs.",
                     "Each finding tells you exactly what is missing and how to fix it — no guesswork, no generic advice.",
                 ],
             },

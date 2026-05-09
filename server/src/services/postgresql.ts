@@ -2259,6 +2259,10 @@ export async function runMigrations(): Promise<void> {
       _q(
         `CREATE INDEX IF NOT EXISTS idx_stripe_events_processed ON stripe_events(processed_at DESC)`,
       );
+      // Reconcile stripe_events to be a superset of stripe_webhook_events schema (migration 024)
+      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS livemode BOOLEAN DEFAULT FALSE`);
+      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS processing_ms INTEGER`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_stripe_events_livemode ON stripe_events(livemode)`);
       _q(`
       CREATE TABLE IF NOT EXISTS credit_ledger (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

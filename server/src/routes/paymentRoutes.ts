@@ -24,7 +24,7 @@ const router = Router();
  */
 
 // Keep tier keys strict + predictable (match backend tiers)
-const ALLOWED_TIERS = ["observer", "starter", "alignment", "signal", "scorefix"] as const;
+const ALLOWED_TIERS = ["observer", "starter", "alignment", "signal", "agency", "scorefix"] as const;
 
 // ============================================================================
 // PUBLIC ROUTES

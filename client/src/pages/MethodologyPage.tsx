@@ -32,7 +32,7 @@ const BRAG_PROTOCOL_LABEL = `${BRAG_TRAIL_LABEL} protocol`;
 
 const dimensions = [
   {
-    name: 'Content Depth & Quality',
+    name: 'Content Depth',
     weight: '18 %',
     icon: Layers,
     signals:
@@ -47,10 +47,10 @@ const dimensions = [
     signals:
       'JSON-LD presence, type appropriateness (Organization, Article, FAQ, Product, HowTo), relationship completeness, entity references, and schema validity. AiVIS.biz evaluates over 18 schema.org types.',
     whyItMatters:
-      'Structured data is the only machine-readable declaration of what a page is, who published it, and when. Without JSON-LD, AI models must infer entity identity from context — and they frequently infer incorrectly. Hard-blocker: zero schema coverage caps the composite score at 52 regardless of all other signals.',
+      'Structured data is the only machine-readable declaration of what a page is, who published it, and when. Without JSON-LD, AI models must infer entity identity from context — and they frequently infer incorrectly. Hard-blocker: zero structured data caps the composite score at 52 regardless of all other signals.',
   },
   {
-    name: 'AI Readability & Citability',
+    name: 'AI Readability',
     weight: '12 %',
     icon: Search,
     signals:
@@ -59,13 +59,13 @@ const dimensions = [
       'AI answer engines extract fragments, not full pages. Content that embeds clear, atomic claims surrounded by supporting context is extracted more faithfully than prose-heavy narrative.',
   },
   {
-    name: 'Technical SEO',
+    name: 'Technical Trust',
     weight: '15 %',
     icon: ShieldCheck,
     signals:
-      'Robots.txt crawler access (GPTBot, ClaudeBot, PerplexityBot, Googlebot, Applebot-Extended), sitemap presence, canonical correctness, HTTPS enforcement, and crawl governance files including llms.txt.',
+      'Robots.txt crawler access (GPTBot, ClaudeBot, PerplexityBot, Googlebot, Applebot-Extended), sitemap presence, llms.txt governance, canonical correctness, and machine-readable delivery paths including markdown negotiation.',
     whyItMatters:
-      'If an AI crawler is blocked at the robots.txt level, the rest of the audit is irrelevant. Technical access is the floor on which all other signals stand.',
+      'If an AI crawler is blocked at the robots.txt level, the rest of the audit is irrelevant. Technical trust is the floor on which all other signals stand.',
   },
   {
     name: 'Meta Tags & Open Graph',
@@ -77,7 +77,7 @@ const dimensions = [
       'AI models use meta descriptions and OG tags as pre-compressed summaries. A missing or generic description forces the model to generate its own — introducing distortion risk.',
   },
   {
-    name: 'Heading Structure & H1',
+    name: 'Heading Structure',
     weight: '10 %',
     icon: AlertTriangle,
     signals:
@@ -241,7 +241,7 @@ const methodologyFaq = [
   {
     question: 'What does the AiVIS.biz score actually measure?',
     answer:
-      'The AiVIS.biz score measures how confidently AI answer engines can parse, trust, extract from, and cite a page. It is a weighted composite across seven evidence-backed dimensions: schema coverage (20%), content depth (18%), metadata quality (15%), technical SEO (15%), AI readability (12%), heading structure (10%), and security & trust (10%). The score is not a generic SEO grade — it is specific to AI extraction fidelity.',
+      'The AiVIS.biz score measures how confidently AI answer engines can parse, trust, extract from, and cite a page. It is a weighted composite across seven evidence-backed dimensions: schema & structured data (20%), content depth (18%), technical trust (15%), meta tags & Open Graph (15%), AI readability (12%), heading structure (10%), and security & trust (10%). The score is not a generic SEO grade — it is specific to AI extraction fidelity.',
   },
   {
     question: `What is the ${BRAG_TRAIL_LABEL}?`,
@@ -494,7 +494,7 @@ const METHODOLOGY_LONGFORM_SECTIONS = [
     title: 'Why the methodology measures extractability instead of generic website quality',
     paragraphs: [
       'AiVIS does not try to be a universal website grader. The methodology is intentionally narrow: it measures whether an answer engine can reach a page, identify the publishing entity, segment the content into extractable sections, and trust the result enough to cite it. That focus matters because a page can be beautiful, fast, and commercially persuasive while still failing the machine path that governs answer inclusion. The scoring system is designed to surface those hidden failure points rather than reward general polish.',
-      'That is why the weighted dimensions are evidence-backed and operationally distinct. Structured data measures whether the page exposes a machine-readable identity. Content depth measures whether the topic is developed enough to become a strong source representation. AI readability measures whether the claims are surfaced in bounded, quotable sections. Technical SEO measures whether access and canonical governance are in place. Meta quality and heading structure complete the picture by checking whether the page states what it is about in a consistent way. Each dimension exists because it corresponds to a different place where citation probability can break.',
+      'That is why the weighted dimensions are evidence-backed and operationally distinct. Structured data measures whether the page exposes a machine-readable identity. Content depth measures whether the topic is developed enough to become a strong source representation. AI readability measures whether the claims are surfaced in bounded, quotable sections. Technical trust measures whether access and governance are in place. Meta tags and heading structure complete the picture by checking whether the page states what it is about in a consistent way. Each dimension exists because it corresponds to a different place where citation probability can break.',
       'A methodology page should state that plainly. The score is not a moral judgment about content and it is not a promise of future ranking. It is a structural estimate of answer-era readiness based on observable evidence. The more clearly this page explains that contract, the easier it is for users to interpret the number correctly and the less likely they are to confuse an extractability score with a full-funnel performance metric.',
     ],
   },
@@ -833,15 +833,15 @@ export default function MethodologyPage() {
               Weighted model
             </p>
             <p className="mt-3 text-sm leading-7 text-white/66">
-              Score = Schema & Structured Data × 0.20 + Content Depth & Quality × 0.18 + Technical
-              SEO × 0.15 + Meta Tags & Open Graph × 0.15 + AI Readability & Citability × 0.12 +
-              Heading Structure & H1 × 0.10 + Security & Trust × 0.10
+              Score = Schema & Structured Data × 0.20 + Content Depth × 0.18 + Technical Trust ×
+              0.15 + Meta Tags & Open Graph × 0.15 + AI Readability × 0.12 + Heading Structure ×
+              0.10 + Security & Trust × 0.10
             </p>
             <p className="mt-4 text-sm leading-7 text-white/54">
               Each dimension is scored independently from 0 to 100 before weighting is applied.
               Weights are calibrated from aggregate patterns across {calibrationAuditCountText} and
               reflect each dimension's measured impact on AI extraction fidelity. Schema and content
-              carry the highest influence, with technical and metadata quality reinforcing machine
+              carry the highest influence, with technical trust and metadata reinforcing machine
               trust, and readability, headings, and security controlling extraction stability at
               answer time.
             </p>
@@ -1190,9 +1190,9 @@ export default function MethodologyPage() {
             </div>
             <p className="text-sm leading-7 text-white/50">
               Every AiVIS.biz scoring dimension maps to a specific failure point in this extraction
-              chain. Content depth affects compression quality (step 4). Schema coverage affects
+              chain. Content depth affects compression quality (step 4). Structured data affects
               entity disambiguation (step 3). AI readability affects reconstruction fidelity (step
-              5). Technical SEO affects access (step 1). Metadata affects classification (step 2).
+              5). Technical trust affects access (step 1). Metadata affects classification (step 2).
               Heading structure affects extraction segmentation (step 4).
             </p>
           </div>

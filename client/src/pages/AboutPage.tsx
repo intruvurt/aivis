@@ -139,7 +139,7 @@ const ABOUT_FAQ_ITEMS = [
   {
     question: 'What does AiVIS.biz actually measure?',
     answer:
-      'It measures whether answer engines can extract, trust, and cite your content. Citation readiness is scored from observable signals such as schema markup, heading hierarchy, metadata quality, word count, content depth, and machine extractability. The output is a numeric score from 0 to 100 backed by verifiable crawl evidence.',
+      'It measures whether answer engines can extract, trust, and cite your content. Citation readiness is scored from observable signals such as schema markup, heading hierarchy, meta tags & Open Graph, word count, content depth, and machine extractability. The output is a numeric score from 0 to 100 backed by verifiable crawl evidence.',
   },
   {
     question: 'What is CITE LEDGER in this system?',

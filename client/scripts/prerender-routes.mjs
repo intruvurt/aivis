@@ -3841,7 +3841,7 @@ function prerenderHtml(route) {
     const withInjectedHead = headInsert
       ? templateHtml.replace('</head>', `${headInsert}\n</head>`)
       : templateHtml;
-    return `<!-- prerendered-route:${route.path} -->\n${withInjectedHead}`;
+    return withInjectedHead;
   }
 
   if (route.path === '/methodology' && fs.existsSync(methodologyTemplatePath)) {
@@ -3857,7 +3857,7 @@ function prerenderHtml(route) {
     const withInjectedHead = headInsert
       ? templateHtml.replace('</head>', `${headInsert}\n</head>`)
       : templateHtml;
-    return `<!-- prerendered-route:${route.path} -->\n${withInjectedHead}`;
+    return withInjectedHead;
   }
 
   const canonicalPath = resolveCanonicalPath(route.path);
@@ -4050,7 +4050,7 @@ function prerenderHtml(route) {
 
   html = html.replace(/<body>[\s\S]*<\/body>/, renderRouteBody(route, canonicalUrl));
 
-  return `<!-- prerendered-route:${route.path} -->\n${html}`;
+  return html;
 }
 
 // ── BUILD-TIME VALIDATION GATES ────────────────────────────────────────────

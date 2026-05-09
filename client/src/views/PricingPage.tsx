@@ -31,6 +31,7 @@ import {
 } from '../lib/seoSchema';
 import { PRICING, TIER_LIMITS } from '../../../shared/types';
 import TierConfirmModal from '../components/TierConfirmModal';
+import { emitGrowthBrainEvent } from '../services/growthBrainService';
 
 type BillingPeriod = 'monthly' | 'yearly';
 
@@ -995,10 +996,19 @@ export default function PricingPage() {
     const confirmParam = searchParams.get('confirm');
     if (tierParam && confirmParam === '1' && isAuthenticated && tiers.length > 0) {
       if (['starter', 'alignment', 'signal', 'scorefix', 'agency'].includes(tierParam)) {
+        void emitGrowthBrainEvent({
+          eventType: 'upgrade_prompt_seen',
+          source: 'pricing_confirm_deeplink',
+          tier: currentTier,
+          dedupeSessionKey: `upgrade_prompt_seen:pricing_confirm:${tierParam}`,
+          metadata: {
+            targetTier: tierParam,
+          },
+        });
         setPendingTierKey(tierParam);
       }
     }
-  }, [searchParams, tiers.length, isAuthenticated]);
+  }, [searchParams, tiers.length, isAuthenticated, currentTier]);
 
   const yearlySavingsPercent = Math.max(
     0,
@@ -1313,10 +1323,28 @@ export default function PricingPage() {
     }
 
     // Show tier intro + confirmation modal before proceeding to Stripe checkout
+    void emitGrowthBrainEvent({
+      eventType: 'upgrade_prompt_seen',
+      source: 'pricing_tier_select',
+      tier: currentTier,
+      dedupeSessionKey: `upgrade_prompt_seen:pricing_select:${tierKey}`,
+      metadata: {
+        targetTier: tierKey,
+      },
+    });
     setPendingTierKey(tierKey);
   }
 
   async function handleConfirmCheckout(tierKey: string) {
+    void emitGrowthBrainEvent({
+      eventType: 'upgrade_clicked',
+      source: 'pricing_checkout_confirm',
+      tier: currentTier,
+      metadata: {
+        targetTier: tierKey,
+        billingPeriod,
+      },
+    });
     setIsCheckingOutTier(tierKey);
     setError(null);
 
@@ -1362,6 +1390,15 @@ export default function PricingPage() {
       navigate('/auth?mode=signup&redirect=/pricing');
       return;
     }
+    void emitGrowthBrainEvent({
+      eventType: 'upgrade_clicked',
+      source: 'pricing_trial_start',
+      tier: currentTier,
+      metadata: {
+        action: 'start_trial',
+        targetTier: 'signal',
+      },
+    });
     setIsStartingTrial(true);
     setError(null);
     try {

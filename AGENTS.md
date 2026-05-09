@@ -265,3 +265,72 @@ If a feature, UI element, API route, or AI output cannot be traced to:
 - entitlement mapping
 
 it is invalid and must be refactored or removed.
+
+---
+
+## Dataset Visibility Distribution Layer (migration 025)
+
+> Added: production multi-tenant dataset traceability system. All dataset pipeline code must honour the contracts in `.github/instructions/dataset-visibility-contract.instructions.md`.
+
+### What this layer adds
+
+The dataset pipeline now tracks **distribution + traceability** — not just storage. Every dataset entry knows:
+
+1. **Visibility score** — fraction of AI probes where it was cited
+2. **Drift index** — how much the AI's response to it has changed vs. baseline
+3. **Citation probability** — derived at audit time from coverage across query patterns
+4. **Retrieval context** — which query + URL + model produced this entry
+5. **Observation history** — full timeline in `dataset_visibility` table
+6. **Citation records** — deterministic hash-locked entries in `dataset_citations`
+
+### New tables (migration 025)
+
+| Table                | Purpose                                                               |
+| -------------------- | --------------------------------------------------------------------- |
+| `dataset_visibility` | One row per visibility observation event; linked to `dataset_entries` |
+| `dataset_citations`  | Deterministic citation records; `citation_hash` UNIQUE — idempotent   |
+
+### New columns on `dataset_entries` (migration 025)
+
+| Column                   | Type        | Purpose                                                     |
+| ------------------------ | ----------- | ----------------------------------------------------------- |
+| `visibility_score`       | FLOAT       | Fraction of probes where entity was cited                   |
+| `drift_index`            | FLOAT       | 0–1 drift vs. baseline AI response                          |
+| `citation_probability`   | FLOAT       | Expected citation probability across query types            |
+| `last_visibility_update` | TIMESTAMPTZ | Last time visibility fields were written                    |
+| `retrieval_context`      | JSONB       | `{query, url, visibility_score, brag_confidence, model_id}` |
+
+### New pipeline functions
+
+All exported from `server/src/services/datasetPipeline.ts`:
+
+| Function                                             | Purpose                                          |
+| ---------------------------------------------------- | ------------------------------------------------ |
+| `computeCitationHash(entryId, url, query)`           | Deterministic SHA-256 citation fingerprint       |
+| `deriveVisibilityStatus(score, driftIndex)`          | Returns `'alive' \| 'dead' \| 'drifting'`        |
+| `recordVisibilityObservation(entryId, userId, opts)` | Writes to `dataset_visibility` + backfills entry |
+| `recordCitation(entryId, userId, opts)`              | Inserts into `dataset_citations` (idempotent)    |
+| `getVisibilityHeatIndex(userId, vertical?)`          | Returns entries ranked by visibility_score       |
+
+### New BullMQ worker
+
+`server/src/workers/datasetVisibilityWorker.ts` — concurrency 16, consumes `dataset-visibility` queue.
+
+### New API routes
+
+| Method | Route                            | Auth          | Purpose                                        |
+| ------ | -------------------------------- | ------------- | ---------------------------------------------- |
+| GET    | `/api/dataset/visibility/heat`   | Signal+ JWT   | Snapshot of top-ranked entries by score        |
+| GET    | `/api/dataset/visibility/stream` | Signal+ JWT   | SSE live stream, pushes `event: heat` every 8s |
+| POST   | `/api/dataset/visibility/record` | X-Service-Key | Internal: Cloudflare worker → server reporting |
+
+### Cloudflare visibility-worker v2.0.0
+
+`workers/visibility-worker/` now supports:
+
+- `PUBLISHED` events — probe + drift + BRAG, optional API post
+- `DATASET_VISIBILITY_PROBE` events — always posts to `/api/dataset/visibility/record`
+- KV-based drift detection (Jaccard fingerprint comparison)
+- `AIVIS_API_URL` + `AIVIS_SERVICE_KEY` env vars for direct server integration
+
+See `browser-worker/AGENTS.md` for full event schema and env var reference.

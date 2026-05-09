@@ -1,4 +1,4 @@
-# AiVIS security.txt (RFC 9116)
+# AiVIS Cite Ledger Security.txt (RFC 9116)
 Contact: mailto:security@aivis.biz
 Contact: https://aivis.biz/help
 Expires: 2027-04-30T23:59:59Z
@@ -8,7 +8,7 @@ Acknowledgments: https://aivis.biz/help
 Preferred-Languages: en
 
 # Scope
-# Applies to https://aivis.biz and related AiVIS-managed subdomains.
+# Applies to https://aivis.biz and related AiVIS.biz-managed subdomains.
 
 # Responsible Disclosure
 # Please include:

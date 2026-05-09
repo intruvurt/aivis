@@ -3141,6 +3141,66 @@ export interface DatasetEntry {
   tags: string[];
   created_at: string;
   updated_at: string;
+  // ── Visibility Layer (migration 025) ──────────────────────────────────────
+  /** AiVIS visibility score derived from live retrieval signals (0–100) */
+  visibility_score?: number | null;
+  /** Semantic drift index — measures meaning shift over time (0–1) */
+  drift_index?: number | null;
+  /** Probability this entry is cited by an LLM in the wild (0–1) */
+  citation_probability?: number | null;
+  /** Last time visibility was computed from live signals */
+  last_visibility_update?: string | null;
+  /** Live retrieval context that produced this entry's visibility score */
+  retrieval_context?: {
+    query: string;
+    url: string;
+    visibility_score: number;
+    brag_confidence: number;
+    model_id?: string;
+  } | null;
+}
+
+/** A live visibility observation linked to a dataset entry */
+export interface DatasetVisibility {
+  id: string;
+  dataset_entry_id: string;
+  user_id: string;
+  visibility_score: number;
+  drift_index: number;
+  brag_confidence: number;
+  query_source: string;
+  url: string;
+  exposure_count: number;
+  model_id?: string | null;
+  supervisor_run_id?: string | null;
+  last_seen: string;
+  created_at: string;
+}
+
+/** A deterministic citation link from a dataset entry to a retrieval event */
+export interface DatasetCitation {
+  id: string;
+  dataset_entry_id: string;
+  user_id: string;
+  retrieval_event_id: string;
+  citation_hash: string;
+  authority_weight: number;
+  source_url: string;
+  model_id?: string | null;
+  vertical?: DatasetVertical | null;
+  created_at: string;
+}
+
+/** Streaming visibility heat event for terminal UI */
+export interface DatasetVisibilityHeatEvent {
+  entry_id: string;
+  title: string;
+  vertical: DatasetVertical;
+  visibility_score: number;
+  drift_index: number;
+  citation_probability: number;
+  status: 'alive' | 'dead' | 'drifting';
+  last_seen: string;
 }
 
 /** Summary of a dataset vertical's pipeline status */

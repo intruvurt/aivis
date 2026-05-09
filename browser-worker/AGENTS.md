@@ -11,11 +11,11 @@ For all limits and quotas, retrieve from the product's `/platform/limits/` page.
 
 ## Commands
 
-| Command | Purpose |
-|---------|---------|
-| `npx wrangler dev` | Local development |
-| `npx wrangler deploy` | Deploy to Cloudflare |
-| `npx wrangler types` | Generate TypeScript types |
+| Command               | Purpose                   |
+| --------------------- | ------------------------- |
+| `npx wrangler dev`    | Local development         |
+| `npx wrangler deploy` | Deploy to Cloudflare      |
+| `npx wrangler types`  | Generate TypeScript types |
 
 Run `wrangler types` after changing bindings in wrangler.jsonc.
 
@@ -39,3 +39,52 @@ If the application uses Durable Objects or Workflows, refer to the relevant best
 
 - Durable Objects: https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/
 - Workflows: https://developers.cloudflare.com/workflows/build/rules-of-workflows/
+
+---
+
+## AiVIS Dataset Visibility — Visibility Worker Event Types
+
+The `workers/visibility-worker/` processes Upstash Redis stream events from `aivis_stream`.
+
+### Supported event types (as of v2.0.0)
+
+| Event Type                 | Source                            | Purpose                                                                                                                                                                                                                     |
+| -------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUBLISHED`                | AiVIS publish pipeline            | Runs 4-query visibility probe against entity URL; computes BRAG confidence + drift index; posts feedback to `aivis_feedback_stream`; POSTs to `/api/dataset/visibility/record` if `dataset_entry_id` + `user_id` in payload |
+| `DATASET_VISIBILITY_PROBE` | Dataset pipeline or admin trigger | Explicit probe with required `dataset_entry_id` + `user_id`; always POSTs to AiVIS API                                                                                                                                      |
+
+### Event payload schema
+
+```json
+{
+	"type": "DATASET_VISIBILITY_PROBE",
+	"job_id": "<optional trace ID>",
+	"payload": {
+		"url": "https://entity-to-probe.com",
+		"dataset_entry_id": "<UUID>",
+		"user_id": "<UUID>",
+		"vertical": "b2b_saas",
+		"query": "<optional override query>"
+	}
+}
+```
+
+### Env vars (wrangler.jsonc / Cloudflare secrets)
+
+| Var                        | Required | Purpose                                                |
+| -------------------------- | -------- | ------------------------------------------------------ |
+| `OPEN_ROUTER_API_KEY`      | Yes      | OpenRouter API key for AI probes                       |
+| `OPEN_ROUTER_MODEL`        | No       | Model override (default: openai/gpt-4o-mini)           |
+| `UPSTASH_REDIS_REST_URL`   | Yes      | Upstash stream URL                                     |
+| `UPSTASH_REDIS_REST_TOKEN` | Yes      | Upstash auth token                                     |
+| `STREAM_KEY`               | No       | Input stream key (default: `aivis_stream`)             |
+| `OUTPUT_STREAM_KEY`        | No       | Feedback stream key (default: `aivis_feedback_stream`) |
+| `VISIBILITY_STATE`         | Yes      | KV namespace binding for cursor + drift baselines      |
+| `AIVIS_API_URL`            | No       | AiVIS server base URL (enables direct API posting)     |
+| `AIVIS_SERVICE_KEY`        | No       | Service key for `X-Service-Key` header                 |
+
+### Drift detection
+
+Each entity URL gets a KV baseline stored at `baseline:<entity_key>`.
+Drift index (0–1) = 1 − Jaccard overlap between new response fingerprint and baseline.
+Baseline is updated via exponential smoothing on every probe.

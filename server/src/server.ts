@@ -223,6 +223,7 @@ import {
   startExtractionCacheCleanupLoop,
   stopExtractionCacheCleanupLoop,
 } from "./services/extractionCacheCleanupService.js";
+import { bootstrapSupervisor } from "./agents/supervisor/index.js";
 import {
   renderPlatformNewsletterEmail,
   sendPlatformNewsletterEmail,
@@ -316,6 +317,7 @@ import { startTrackingWorker } from "./workers/trackingWorker.js";
 import { startPRWorker } from "./workers/prWorker.js";
 import { startRawDocumentWorker } from "./workers/rawDocument.worker.js";
 import { startAnalyzeCompilerWorker } from "./workers/analyzeCompilerWorker.js";
+import { startDatasetVisibilityWorker } from "./workers/datasetVisibilityWorker.js";
 import { getProgressTracker } from "./services/workerProgressSSE.js";
 import { startScheduler } from "./services/scheduler.js";
 import { startSelfHealingLoop } from "./services/selfHealingService.js";
@@ -19781,6 +19783,15 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     );
   }
 
+  // ── LAMs Supervisor bootstrap ─────────────────────────────────────────────
+  if (databaseReady) {
+    bootstrapSupervisor().catch((err: Error) => {
+      console.warn("[Startup] Supervisor bootstrap error (non-fatal):", err.message);
+    });
+  } else {
+    console.warn("[Startup] Supervisor bootstrap skipped (database unavailable)");
+  }
+
   // ── Scheduled rescan loop ─────────────────────────────────────────────────
   // Internal analyze: reuses the scrape→AI pipeline for automated rescans.
   // Returns the audit ID on success, null on failure.
@@ -20289,6 +20300,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     startPRWorker();
     startRawDocumentWorker();
     startAnalyzeCompilerWorker();
+    startDatasetVisibilityWorker();
     // Initialize worker progress tracking
     const progressTracker = getProgressTracker();
     progressTracker.startSync(5000); // Sync metrics every 5 seconds

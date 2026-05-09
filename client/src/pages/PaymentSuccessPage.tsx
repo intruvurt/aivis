@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { emitGrowthBrainEvent } from '../services/growthBrainService';
 
 export default function PaymentSuccessPage() {
   usePageMeta({
@@ -21,11 +22,30 @@ export default function PaymentSuccessPage() {
       // Redirect to tier welcome page if we stored a pending tier before checkout
       const pendingTier = sessionStorage.getItem('aivis_pending_tier');
       if (pendingTier) {
+        void emitGrowthBrainEvent({
+          eventType: 'upgrade_converted',
+          source: 'payment_success',
+          tier: pendingTier,
+          metadata: {
+            sessionId,
+            pendingTier,
+          },
+        });
+        if (pendingTier === 'scorefix') {
+          void emitGrowthBrainEvent({
+            eventType: 'scorefix_purchased',
+            source: 'payment_success',
+            tier: pendingTier,
+            metadata: {
+              sessionId,
+            },
+          });
+        }
         sessionStorage.removeItem('aivis_pending_tier');
         navigate(`/app/welcome?tier=${encodeURIComponent(pendingTier)}`, { replace: true });
       }
     });
-  }, [refreshUser, navigate]);
+  }, [refreshUser, navigate, sessionId]);
 
   return (
     <div className="flex flex-1 items-center justify-center p-8">

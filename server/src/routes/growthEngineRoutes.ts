@@ -5,11 +5,16 @@ import { meetsMinimumTier } from '../../../shared/types.js';
 import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import {
   buildOutreachPreview,
+  buildTamOutreachDraft,
   buildViralReportSnippet,
   getDailyGrowthDigest,
+  getGrowthRevenueSummary,
+  getTamOpportunitiesForUser,
+  recordGrowthWorkflowEvent,
   redeemReferralBonus,
   runAutoLeadEngine,
 } from '../services/growthEngineService.js';
+import type { GrowthWorkflowEventType } from '../services/growthEngineService.js';
 
 const router = Router();
 router.use(authRequired);
@@ -27,6 +32,19 @@ function requireGrowthTier(req: Request, res: Response): boolean {
   }
   return true;
 }
+
+const ALLOWED_WORKFLOW_EVENTS = new Set<GrowthWorkflowEventType>([
+  'page_land',
+  'audit_start',
+  'audit_complete',
+  'finding_viewed',
+  'upgrade_prompt_seen',
+  'upgrade_clicked',
+  'upgrade_converted',
+  'scorefix_viewed',
+  'scorefix_purchased',
+  'tier_changed',
+]);
 
 router.post('/lead-engine/run', async (req: Request, res: Response) => {
   if (!requireGrowthTier(req, res)) return;
@@ -90,4 +108,88 @@ router.post('/viral/snippet', async (req: Request, res: Response) => {
   });
 });
 
-export default router;
+router.post('/tam/opportunities', async (req: Request, res: Response) => {
+  if (!requireGrowthTier(req, res)) return;
+  const userId = String((req as any).user?.id || '').trim();
+  const brand = String(req.body?.brand || '').trim();
+  const domain = String(req.body?.domain || '').trim();
+  if (!brand || !domain) {
+    return res.status(400).json({ success: false, error: 'brand and domain are required' });
+  }
+
+  const opportunities = await getTamOpportunitiesForUser({
+    userId,
+    brand,
+    domain,
+    lookbackDays: Number(req.body?.lookbackDays || 21),
+    limit: Number(req.body?.limit || 20),
+  });
+
+  return res.json({ success: true, count: opportunities.length, opportunities });
+});
+
+router.post('/tam/outreach-draft', async (req: Request, res: Response) => {
+  if (!requireGrowthTier(req, res)) return;
+  const brand = String(req.body?.brand || '').trim();
+  const domain = String(req.body?.domain || '').trim();
+  const opportunity = req.body?.opportunity;
+  if (!brand || !domain || !opportunity || typeof opportunity !== 'object') {
+    return res.status(400).json({ success: false, error: 'brand, domain, and opportunity are required' });
+  }
+
+  const draft = buildTamOutreachDraft({
+    brand,
+    domain,
+    opportunity: {
+      source: String(opportunity.source || 'unknown'),
+      url: String(opportunity.url || ''),
+      title: String(opportunity.title || ''),
+      snippet: String(opportunity.snippet || ''),
+      detectedAt: String(opportunity.detectedAt || new Date().toISOString()),
+      sentiment: ['positive', 'negative', 'neutral'].includes(String(opportunity.sentiment || 'neutral'))
+        ? (String(opportunity.sentiment) as 'positive' | 'negative' | 'neutral')
+        : 'neutral',
+      intentScore: Number(opportunity.intentScore || 0),
+      reasons: Array.isArray(opportunity.reasons) ? opportunity.reasons.map((r: unknown) => String(r)) : [],
+      recommendedTier: ['starter', 'alignment', 'signal'].includes(String(opportunity.recommendedTier || 'starter'))
+        ? (String(opportunity.recommendedTier) as 'starter' | 'alignment' | 'signal')
+        : 'starter',
+      ctaUrl: String(opportunity.ctaUrl || '/analyze'),
+    },
+  });
+
+  return res.json({ success: true, draft });
+});
+
+router.post('/brain/events', async (req: Request, res: Response) => {
+  const userId = String((req as any).user?.id || '').trim();
+  const eventType = String(req.body?.eventType || '').trim().toLowerCase();
+  if (!eventType) {
+    return res.status(400).json({ success: false, error: 'eventType is required' });
+  }
+  if (!ALLOWED_WORKFLOW_EVENTS.has(eventType as GrowthWorkflowEventType)) {
+    return res.status(400).json({ success: false, error: 'Unsupported eventType' });
+  }
+
+  await recordGrowthWorkflowEvent({
+    userId,
+    eventType: eventType as GrowthWorkflowEventType,
+    source: String(req.body?.source || 'unknown').trim().toLowerCase() || 'unknown',
+    tier: String((req as any).user?.tier || req.body?.tier || 'observer').trim().toLowerCase(),
+    value: Number(req.body?.value || 0),
+    scanId: req.body?.scanId ? String(req.body.scanId) : undefined,
+    sessionId: req.body?.sessionId ? String(req.body.sessionId) : undefined,
+    metadata: req.body?.metadata && typeof req.body.metadata === 'object' ? req.body.metadata : {},
+  });
+
+  return res.status(202).json({ success: true });
+});
+
+router.get('/brain/summary', async (req: Request, res: Response) => {
+  const userId = String((req as any).user?.id || '').trim();
+  const days = Number(req.query.days || 30);
+  const summary = await getGrowthRevenueSummary(userId, days);
+  return res.json({ success: true, ...summary });
+});
+
+export default router;

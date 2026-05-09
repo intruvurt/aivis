@@ -1,20 +1,21 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { useAuthStore } from "../stores/authStore";
-import { useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
-import { API_URL } from "../config";
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { useAuthStore } from '../stores/authStore';
+import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { API_URL } from '../config';
+import { fetchGrowthBrainSummary, type GrowthBrainSummary } from '../services/growthBrainService';
 
 interface AdminStats {
   totalUsers: number;
   totalAudits: number;
   activeJobs: number;
-  systemHealth: "healthy" | "degraded" | "down" | "unknown";
+  systemHealth: 'healthy' | 'degraded' | 'down' | 'unknown';
   queueLagSeconds?: number;
   lastError?: string | null;
 }
 
-type NewsletterTier = "observer" | "alignment" | "signal" | "scorefix";
+type NewsletterTier = 'observer' | 'alignment' | 'signal' | 'scorefix';
 
 interface NewsletterSettings {
   automationEnabled: boolean;
@@ -72,13 +73,13 @@ interface AdminPaymentRow {
   trialUsed: boolean;
 }
 
-type LoadState = "idle" | "loading" | "ready" | "error";
+type LoadState = 'idle' | 'loading' | 'ready' | 'error';
 
 const DEFAULT_STATS: AdminStats = {
   totalUsers: 0,
   totalAudits: 0,
   activeJobs: 0,
-  systemHealth: "unknown",
+  systemHealth: 'unknown',
   queueLagSeconds: undefined,
   lastError: null,
 };
@@ -100,38 +101,60 @@ const DEFAULT_PAYMENT_SUMMARY: AdminPaymentSummary = {
   totalTrialsStarted: 0,
 };
 
-const NEWSLETTER_TIERS: NewsletterTier[] = ["observer", "alignment", "signal", "scorefix"];
+const NEWSLETTER_TIERS: NewsletterTier[] = ['observer', 'alignment', 'signal', 'scorefix'];
 
 // ── Pitch Metrics Panel ─────────────────────────────────────────────────────
 interface PitchMetrics {
   headline: {
-    total_users: number; total_audits: number; avg_score: number;
-    signups_last_7d: number; signups_last_30d: number;
-    audits_last_7d: number; audits_last_30d: number;
+    total_users: number;
+    total_audits: number;
+    avg_score: number;
+    signups_last_7d: number;
+    signups_last_30d: number;
+    audits_last_7d: number;
+    audits_last_30d: number;
   };
   tier_distribution: { tier: string; count: number }[];
   weekly_growth: { week: string; signups: number }[];
   revenue: {
-    total_usd: number; active_subscriptions: number;
-    last_30d_usd: number; mrr_estimate_usd: number;
+    total_usd: number;
+    active_subscriptions: number;
+    last_30d_usd: number;
+    mrr_estimate_usd: number;
     completed_payments: number;
   };
   conversion_funnel: {
-    total_signups: number; verified: number; ran_audit: number;
-    paid_tier: number; started_trial: number; converted_trial: number;
-    signup_to_audit_pct: number; audit_to_paid_pct: number;
+    total_signups: number;
+    verified: number;
+    ran_audit: number;
+    paid_tier: number;
+    started_trial: number;
+    converted_trial: number;
+    signup_to_audit_pct: number;
+    audit_to_paid_pct: number;
   };
   feature_adoption_30d: {
-    competitor_tracking_users: number; citation_testing_users: number;
-    autofix_jobs: number; signal_audits: number;
+    competitor_tracking_users: number;
+    citation_testing_users: number;
+    autofix_jobs: number;
+    signal_audits: number;
   };
   top_score_improvements: {
-    domain: string; before: number; after: number; delta: number; date: string;
+    domain: string;
+    before: number;
+    after: number;
+    delta: number;
+    date: string;
   }[];
   generated_at: string;
 }
 
-function PitchMetricsPanel({ adminHeaders, isAdmin, adminKey, currencyFormatter }: {
+function PitchMetricsPanel({
+  adminHeaders,
+  isAdmin,
+  adminKey,
+  currencyFormatter,
+}: {
   adminHeaders: Record<string, string>;
   isAdmin: boolean;
   adminKey: string;
@@ -146,15 +169,15 @@ function PitchMetricsPanel({ adminHeaders, isAdmin, adminKey, currencyFormatter 
     setLoading(true);
     try {
       const res = await fetch(`${API_URL}/api/admin/pitch-metrics`, {
-        method: "GET",
+        method: 'GET',
         headers: adminHeaders,
-        credentials: "include",
+        credentials: 'include',
       });
       if (!res.ok) throw new Error(`Failed (${res.status})`);
       const data = await res.json();
       setMetrics(data);
     } catch (err: any) {
-      toast.error(err?.message || "Failed to load pitch metrics");
+      toast.error(err?.message || 'Failed to load pitch metrics');
     } finally {
       setLoading(false);
     }
@@ -172,15 +195,20 @@ function PitchMetricsPanel({ adminHeaders, isAdmin, adminKey, currencyFormatter 
             <span className="text-violet-300">&#9670;</span> Pitch Metrics
             <span className="text-xs font-normal text-white/40 ml-2">TC Battlefield Ready</span>
           </h2>
-          <p className="text-sm text-white/60 mt-1">One-click KPI snapshot for investor decks and pitch rehearsal.</p>
+          <p className="text-sm text-white/60 mt-1">
+            One-click KPI snapshot for investor decks and pitch rehearsal.
+          </p>
         </div>
         <button
           type="button"
-          onClick={() => { setExpanded(!expanded); if (!metrics) fetchPitchMetrics(); }}
+          onClick={() => {
+            setExpanded(!expanded);
+            if (!metrics) fetchPitchMetrics();
+          }}
           disabled={loading}
           className="bg-violet-500/20 text-violet-200 border border-violet-400/30 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-violet-500/30 transition disabled:opacity-50"
         >
-          {loading ? "Loading…" : expanded ? "Collapse" : "Load Pitch Metrics"}
+          {loading ? 'Loading…' : expanded ? 'Collapse' : 'Load Pitch Metrics'}
         </button>
       </div>
 
@@ -189,16 +217,51 @@ function PitchMetricsPanel({ adminHeaders, isAdmin, adminKey, currencyFormatter 
           {/* Headline KPIs */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              { label: "Total Users", value: metrics.headline.total_users.toLocaleString(), accent: "text-cyan-300" },
-              { label: "Total Audits", value: metrics.headline.total_audits.toLocaleString(), accent: "text-violet-300" },
-              { label: "Avg Score", value: String(metrics.headline.avg_score), accent: "text-amber-300" },
-              { label: "Signups (30d)", value: String(metrics.headline.signups_last_30d), accent: "text-emerald-300" },
-              { label: "Audits (7d)", value: String(metrics.headline.audits_last_7d), accent: "text-cyan-300" },
-              { label: "Audits (30d)", value: String(metrics.headline.audits_last_30d), accent: "text-violet-300" },
-              { label: "MRR Estimate", value: currencyFormatter.format(metrics.revenue.mrr_estimate_usd), accent: "text-emerald-300" },
-              { label: "Active Subs", value: String(metrics.revenue.active_subscriptions), accent: "text-amber-300" },
+              {
+                label: 'Total Users',
+                value: metrics.headline.total_users.toLocaleString(),
+                accent: 'text-cyan-300',
+              },
+              {
+                label: 'Total Audits',
+                value: metrics.headline.total_audits.toLocaleString(),
+                accent: 'text-violet-300',
+              },
+              {
+                label: 'Avg Score',
+                value: String(metrics.headline.avg_score),
+                accent: 'text-amber-300',
+              },
+              {
+                label: 'Signups (30d)',
+                value: String(metrics.headline.signups_last_30d),
+                accent: 'text-emerald-300',
+              },
+              {
+                label: 'Audits (7d)',
+                value: String(metrics.headline.audits_last_7d),
+                accent: 'text-cyan-300',
+              },
+              {
+                label: 'Audits (30d)',
+                value: String(metrics.headline.audits_last_30d),
+                accent: 'text-violet-300',
+              },
+              {
+                label: 'MRR Estimate',
+                value: currencyFormatter.format(metrics.revenue.mrr_estimate_usd),
+                accent: 'text-emerald-300',
+              },
+              {
+                label: 'Active Subs',
+                value: String(metrics.revenue.active_subscriptions),
+                accent: 'text-amber-300',
+              },
             ].map(({ label, value, accent }) => (
-              <div key={label} className="rounded-lg border border-white/10 bg-[#323a4c]/45 p-3 text-center">
+              <div
+                key={label}
+                className="rounded-lg border border-white/10 bg-[#323a4c]/45 p-3 text-center"
+              >
                 <p className="text-xs text-white/50 uppercase tracking-wide">{label}</p>
                 <p className={`mt-1 text-2xl font-bold ${accent}`}>{value}</p>
               </div>
@@ -210,18 +273,59 @@ function PitchMetricsPanel({ adminHeaders, isAdmin, adminKey, currencyFormatter 
             <p className="text-sm font-semibold text-white mb-3">Conversion Funnel</p>
             <div className="space-y-2">
               {[
-                { label: "Signed up", count: metrics.conversion_funnel.total_signups, pct: 100 },
-                { label: "Verified email", count: metrics.conversion_funnel.verified, pct: metrics.conversion_funnel.total_signups > 0 ? (metrics.conversion_funnel.verified / metrics.conversion_funnel.total_signups) * 100 : 0 },
-                { label: "Ran audit", count: metrics.conversion_funnel.ran_audit, pct: metrics.conversion_funnel.total_signups > 0 ? (metrics.conversion_funnel.ran_audit / metrics.conversion_funnel.total_signups) * 100 : 0 },
-                { label: "Started trial", count: metrics.conversion_funnel.started_trial, pct: metrics.conversion_funnel.total_signups > 0 ? (metrics.conversion_funnel.started_trial / metrics.conversion_funnel.total_signups) * 100 : 0 },
-                { label: "Paid tier", count: metrics.conversion_funnel.paid_tier, pct: metrics.conversion_funnel.total_signups > 0 ? (metrics.conversion_funnel.paid_tier / metrics.conversion_funnel.total_signups) * 100 : 0 },
+                { label: 'Signed up', count: metrics.conversion_funnel.total_signups, pct: 100 },
+                {
+                  label: 'Verified email',
+                  count: metrics.conversion_funnel.verified,
+                  pct:
+                    metrics.conversion_funnel.total_signups > 0
+                      ? (metrics.conversion_funnel.verified /
+                          metrics.conversion_funnel.total_signups) *
+                        100
+                      : 0,
+                },
+                {
+                  label: 'Ran audit',
+                  count: metrics.conversion_funnel.ran_audit,
+                  pct:
+                    metrics.conversion_funnel.total_signups > 0
+                      ? (metrics.conversion_funnel.ran_audit /
+                          metrics.conversion_funnel.total_signups) *
+                        100
+                      : 0,
+                },
+                {
+                  label: 'Started trial',
+                  count: metrics.conversion_funnel.started_trial,
+                  pct:
+                    metrics.conversion_funnel.total_signups > 0
+                      ? (metrics.conversion_funnel.started_trial /
+                          metrics.conversion_funnel.total_signups) *
+                        100
+                      : 0,
+                },
+                {
+                  label: 'Paid tier',
+                  count: metrics.conversion_funnel.paid_tier,
+                  pct:
+                    metrics.conversion_funnel.total_signups > 0
+                      ? (metrics.conversion_funnel.paid_tier /
+                          metrics.conversion_funnel.total_signups) *
+                        100
+                      : 0,
+                },
               ].map(({ label, count, pct }) => (
                 <div key={label} className="flex items-center gap-3">
                   <span className="text-xs text-white/60 w-28 shrink-0">{label}</span>
                   <div className="flex-1 h-5 bg-white/5 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-cyan-500 to-violet-500 rounded-full transition-all" style={{ width: `${Math.max(pct, 1)}%` }} />
+                    <div
+                      className="h-full bg-gradient-to-r from-cyan-500 to-violet-500 rounded-full transition-all"
+                      style={{ width: `${Math.max(pct, 1)}%` }}
+                    />
                   </div>
-                  <span className="text-xs text-white/70 w-20 text-right">{count} ({pct.toFixed(1)}%)</span>
+                  <span className="text-xs text-white/70 w-20 text-right">
+                    {count} ({pct.toFixed(1)}%)
+                  </span>
                 </div>
               ))}
             </div>
@@ -263,10 +367,19 @@ function PitchMetricsPanel({ adminHeaders, isAdmin, adminKey, currencyFormatter 
               <p className="text-sm font-semibold text-white mb-3">Feature Adoption (30d)</p>
               <div className="space-y-2">
                 {[
-                  { label: "Competitor tracking", value: metrics.feature_adoption_30d.competitor_tracking_users },
-                  { label: "Citation testing", value: metrics.feature_adoption_30d.citation_testing_users },
-                  { label: "Auto-fix jobs", value: metrics.feature_adoption_30d.autofix_jobs },
-                  { label: "Signal-tier audits", value: metrics.feature_adoption_30d.signal_audits },
+                  {
+                    label: 'Competitor tracking',
+                    value: metrics.feature_adoption_30d.competitor_tracking_users,
+                  },
+                  {
+                    label: 'Citation testing',
+                    value: metrics.feature_adoption_30d.citation_testing_users,
+                  },
+                  { label: 'Auto-fix jobs', value: metrics.feature_adoption_30d.autofix_jobs },
+                  {
+                    label: 'Signal-tier audits',
+                    value: metrics.feature_adoption_30d.signal_audits,
+                  },
                 ].map(({ label, value }) => (
                   <div key={label} className="flex items-center justify-between">
                     <span className="text-sm text-white/70">{label}</span>
@@ -280,7 +393,9 @@ function PitchMetricsPanel({ adminHeaders, isAdmin, adminKey, currencyFormatter 
           {/* Top Score Improvements */}
           {metrics.top_score_improvements.length > 0 && (
             <div className="rounded-lg border border-white/10 p-4">
-              <p className="text-sm font-semibold text-white mb-3">Top Score Improvements (Case Studies)</p>
+              <p className="text-sm font-semibold text-white mb-3">
+                Top Score Improvements (Case Studies)
+              </p>
               <div className="space-y-2">
                 {metrics.top_score_improvements.map((imp, i) => (
                   <div key={i} className="flex items-center gap-3 text-sm">
@@ -295,9 +410,133 @@ function PitchMetricsPanel({ adminHeaders, isAdmin, adminKey, currencyFormatter 
             </div>
           )}
 
-          <p className="text-xs text-white/30 text-right">Generated {new Date(metrics.generated_at).toLocaleString()}</p>
+          <p className="text-xs text-white/30 text-right">
+            Generated {new Date(metrics.generated_at).toLocaleString()}
+          </p>
         </div>
       )}
+    </div>
+  );
+}
+
+function GrowthBrainPanel({ isAdmin }: { isAdmin: boolean }) {
+  const [days, setDays] = useState(30);
+  const [summary, setSummary] = useState<GrowthBrainSummary | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadSummary = async (windowDays: number) => {
+    if (!isAdmin) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await fetchGrowthBrainSummary(windowDays);
+      setSummary(data);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to load Growth Brain summary');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    void loadSummary(days);
+  }, [isAdmin]);
+
+  const rows = useMemo(() => {
+    if (!summary?.bySource) return [];
+    return [...summary.bySource].sort((a, b) => b.upgradeRate - a.upgradeRate);
+  }, [summary]);
+
+  return (
+    <div className="bg-charcoal rounded-lg shadow-sm p-6 mt-6 mb-8 border border-white/10">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h2 className="text-lg font-bold text-white">Growth Brain Source Ranking</h2>
+          <p className="text-sm text-white/65 mt-1">
+            Conversion velocity by source: audits, upgrades, and ScoreFix purchases.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <select
+            value={days}
+            onChange={(e) => {
+              const nextDays = Number(e.target.value);
+              setDays(nextDays);
+              void loadSummary(nextDays);
+            }}
+            className="bg-[#323a4c] text-white px-3 py-2 rounded-md text-sm"
+          >
+            <option value={7}>7 days</option>
+            <option value={30}>30 days</option>
+            <option value={90}>90 days</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => void loadSummary(days)}
+            disabled={loading}
+            className="bg-[#323a4c] text-white px-4 py-2 rounded-md text-sm font-semibold disabled:opacity-50"
+          >
+            {loading ? 'Loading...' : 'Refresh'}
+          </button>
+        </div>
+      </div>
+
+      {error && <p className="text-sm text-red-300 mt-4">{error}</p>}
+
+      {summary && (
+        <div className="mt-4 grid md:grid-cols-4 gap-4">
+          <div className="rounded-lg border border-white/10 p-3 bg-[#323a4c]/35">
+            <p className="text-xs text-white/60">Audit Starts</p>
+            <p className="text-2xl font-bold text-white">{summary.totals.auditStarts}</p>
+          </div>
+          <div className="rounded-lg border border-white/10 p-3 bg-[#323a4c]/35">
+            <p className="text-xs text-white/60">Audit Completions</p>
+            <p className="text-2xl font-bold text-white">{summary.totals.auditCompletions}</p>
+          </div>
+          <div className="rounded-lg border border-white/10 p-3 bg-[#323a4c]/35">
+            <p className="text-xs text-white/60">Upgrades</p>
+            <p className="text-2xl font-bold text-white">{summary.totals.upgrades}</p>
+          </div>
+          <div className="rounded-lg border border-white/10 p-3 bg-[#323a4c]/35">
+            <p className="text-xs text-white/60">ScoreFix Purchases</p>
+            <p className="text-2xl font-bold text-white">{summary.totals.scorefixPurchases}</p>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[720px] text-sm">
+          <thead>
+            <tr className="text-left text-white/60 border-b border-white/10">
+              <th className="py-2 pr-2">Source</th>
+              <th className="py-2 pr-2">Audit Starts</th>
+              <th className="py-2 pr-2">Upgrades</th>
+              <th className="py-2 pr-2">ScoreFix</th>
+              <th className="py-2 pr-2">Upgrade Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 && (
+              <tr>
+                <td className="py-4 text-white/50" colSpan={5}>
+                  {loading ? 'Loading source data...' : 'No source events recorded yet.'}
+                </td>
+              </tr>
+            )}
+            {rows.map((row) => (
+              <tr key={row.source} className="border-b border-white/5 text-white/85">
+                <td className="py-2 pr-2">{row.source}</td>
+                <td className="py-2 pr-2">{row.auditStarts}</td>
+                <td className="py-2 pr-2">{row.upgrades}</td>
+                <td className="py-2 pr-2">{row.scorefixPurchases}</td>
+                <td className="py-2 pr-2">{(row.upgradeRate * 100).toFixed(1)}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -307,49 +546,64 @@ const Admin: React.FC = () => {
   const navigate = useNavigate();
 
   const [stats, setStats] = useState<AdminStats>(DEFAULT_STATS);
-  const [state, setState] = useState<LoadState>("idle");
+  const [state, setState] = useState<LoadState>('idle');
   const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(null);
-  const [adminKey, setAdminKey] = useState<string>("");
+  const [adminKey, setAdminKey] = useState<string>('');
 
-  const [newsletterSettings, setNewsletterSettings] = useState<NewsletterSettings>(DEFAULT_NEWSLETTER_SETTINGS);
+  const [newsletterSettings, setNewsletterSettings] = useState<NewsletterSettings>(
+    DEFAULT_NEWSLETTER_SETTINGS
+  );
   const [settingsLoading, setSettingsLoading] = useState(false);
   const [dispatchLoading, setDispatchLoading] = useState(false);
   const [editionLoading, setEditionLoading] = useState(false);
-  const [editionLabel, setEditionLabel] = useState<string>("");
+  const [editionLabel, setEditionLabel] = useState<string>('');
   const [dispatchResult, setDispatchResult] = useState<NewsletterDispatchResult | null>(null);
-  const [editionTitle, setEditionTitle] = useState<string>("");
-  const [editionSummary, setEditionSummary] = useState<string>("");
-  const [paymentSummary, setPaymentSummary] = useState<AdminPaymentSummary>(DEFAULT_PAYMENT_SUMMARY);
+  const [editionTitle, setEditionTitle] = useState<string>('');
+  const [editionSummary, setEditionSummary] = useState<string>('');
+  const [paymentSummary, setPaymentSummary] =
+    useState<AdminPaymentSummary>(DEFAULT_PAYMENT_SUMMARY);
   const [payments, setPayments] = useState<AdminPaymentRow[]>([]);
   const [paymentsLoading, setPaymentsLoading] = useState(false);
 
   // Broadcast state
-  const [broadcastSubject, setBroadcastSubject] = useState<string>("");
-  const [broadcastHeadline, setBroadcastHeadline] = useState<string>("");
-  const [broadcastBody, setBroadcastBody] = useState<string>("");
-  const [broadcastCtaLabel, setBroadcastCtaLabel] = useState<string>("");
-  const [broadcastCtaUrl, setBroadcastCtaUrl] = useState<string>("");
-  const [broadcastTestTo, setBroadcastTestTo] = useState<string>("");
+  const [broadcastSubject, setBroadcastSubject] = useState<string>('');
+  const [broadcastHeadline, setBroadcastHeadline] = useState<string>('');
+  const [broadcastBody, setBroadcastBody] = useState<string>('');
+  const [broadcastCtaLabel, setBroadcastCtaLabel] = useState<string>('');
+  const [broadcastCtaUrl, setBroadcastCtaUrl] = useState<string>('');
+  const [broadcastTestTo, setBroadcastTestTo] = useState<string>('');
   const [broadcastTierFilter, setBroadcastTierFilter] = useState<NewsletterTier[]>([]);
   const [broadcastLoading, setBroadcastLoading] = useState(false);
-  const [broadcastResult, setBroadcastResult] = useState<{ attempted: number; sent: number; failed: number; dryRun: boolean } | null>(null);
+  const [broadcastResult, setBroadcastResult] = useState<{
+    attempted: number;
+    sent: number;
+    failed: number;
+    dryRun: boolean;
+  } | null>(null);
 
   const redirectedRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
 
-  const isAdmin = useMemo(() => user?.role === "admin" || !!adminKey.trim(), [user?.role, adminKey]);
+  const isAdmin = useMemo(
+    () => user?.role === 'admin' || !!adminKey.trim(),
+    [user?.role, adminKey]
+  );
 
   const adminHeaders = useMemo(() => {
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (adminKey.trim()) headers["x-admin-key"] = adminKey.trim();
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (adminKey.trim()) headers['x-admin-key'] = adminKey.trim();
     return headers;
   }, [adminKey]);
 
-  const currencyFormatter = useMemo(() => new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }), []);
+  const currencyFormatter = useMemo(
+    () =>
+      new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 2,
+      }),
+    []
+  );
 
   // No redirect - show lock screen instead when not admin
 
@@ -361,19 +615,19 @@ const Admin: React.FC = () => {
     const controller = new AbortController();
     abortRef.current = controller;
 
-    setState("loading");
+    setState('loading');
 
     try {
       // Change endpoint as needed
       const res = await fetch(`${API_URL}/api/admin/db/stats`, {
-        method: "GET",
+        method: 'GET',
         headers: { ...adminHeaders },
-        credentials: "include",
+        credentials: 'include',
         signal: controller.signal,
       });
 
       if (!res.ok) {
-        const text = await res.text().catch(() => "");
+        const text = await res.text().catch(() => '');
         throw new Error(text || `Failed to load admin stats (${res.status})`);
       }
 
@@ -382,21 +636,21 @@ const Admin: React.FC = () => {
       setStats({
         ...DEFAULT_STATS,
         ...data,
-        systemHealth: data.systemHealth ?? "unknown",
+        systemHealth: data.systemHealth ?? 'unknown',
       });
 
       setLastUpdatedAt(new Date().toISOString());
-      setState("ready");
+      setState('ready');
     } catch (err: any) {
-      if (err?.name === "AbortError") return;
+      if (err?.name === 'AbortError') return;
 
-      setState("error");
+      setState('error');
       setStats((prev) => ({
         ...prev,
-        systemHealth: "unknown",
-        lastError: err?.message || "Unknown error",
+        systemHealth: 'unknown',
+        lastError: err?.message || 'Unknown error',
       }));
-      toast.error(err?.message || "Failed to load admin stats");
+      toast.error(err?.message || 'Failed to load admin stats');
     }
   };
 
@@ -406,13 +660,13 @@ const Admin: React.FC = () => {
     setPaymentsLoading(true);
     try {
       const res = await fetch(`${API_URL}/api/admin/payments?limit=20`, {
-        method: "GET",
+        method: 'GET',
         headers: { ...adminHeaders },
-        credentials: "include",
+        credentials: 'include',
       });
 
       if (!res.ok) {
-        const text = await res.text().catch(() => "");
+        const text = await res.text().catch(() => '');
         throw new Error(text || `Failed to load payment ledger (${res.status})`);
       }
 
@@ -423,7 +677,7 @@ const Admin: React.FC = () => {
       });
       setPayments(Array.isArray(data?.payments) ? data.payments : []);
     } catch (err: any) {
-      toast.error(err?.message || "Failed to load payment ledger");
+      toast.error(err?.message || 'Failed to load payment ledger');
     } finally {
       setPaymentsLoading(false);
     }
@@ -448,12 +702,12 @@ const Admin: React.FC = () => {
     setSettingsLoading(true);
     try {
       const res = await fetch(`${API_URL}/api/admin/newsletter/settings`, {
-        method: "GET",
+        method: 'GET',
         headers: adminHeaders,
-        credentials: "include",
+        credentials: 'include',
       });
       if (!res.ok) {
-        const text = await res.text().catch(() => "");
+        const text = await res.text().catch(() => '');
         throw new Error(text || `Failed to load newsletter settings (${res.status})`);
       }
       const data = await res.json();
@@ -465,7 +719,7 @@ const Admin: React.FC = () => {
         tierFilter: Array.isArray(settings.tierFilter) ? settings.tierFilter : [],
       });
     } catch (err: any) {
-      toast.error(err?.message || "Failed to load newsletter settings");
+      toast.error(err?.message || 'Failed to load newsletter settings');
     } finally {
       setSettingsLoading(false);
     }
@@ -473,26 +727,26 @@ const Admin: React.FC = () => {
 
   const saveNewsletterSettings = async () => {
     if (!adminKey.trim()) {
-      toast.error("Admin key is required");
+      toast.error('Admin key is required');
       return;
     }
     setSettingsLoading(true);
     try {
       const res = await fetch(`${API_URL}/api/admin/newsletter/settings`, {
-        method: "POST",
+        method: 'POST',
         headers: adminHeaders,
-        credentials: "include",
+        credentials: 'include',
         body: JSON.stringify(newsletterSettings),
       });
       if (!res.ok) {
-        const text = await res.text().catch(() => "");
+        const text = await res.text().catch(() => '');
         throw new Error(text || `Failed to save newsletter settings (${res.status})`);
       }
       const data = await res.json();
       setNewsletterSettings(data?.settings || newsletterSettings);
-      toast.success("Newsletter settings saved");
+      toast.success('Newsletter settings saved');
     } catch (err: any) {
-      toast.error(err?.message || "Failed to save newsletter settings");
+      toast.error(err?.message || 'Failed to save newsletter settings');
     } finally {
       setSettingsLoading(false);
     }
@@ -500,16 +754,16 @@ const Admin: React.FC = () => {
 
   const runNewsletterDispatch = async (dryRun: boolean) => {
     if (!adminKey.trim()) {
-      toast.error("Admin key is required");
+      toast.error('Admin key is required');
       return;
     }
     setDispatchLoading(true);
     setDispatchResult(null);
     try {
       const res = await fetch(`${API_URL}/api/admin/newsletter/dispatch`, {
-        method: "POST",
+        method: 'POST',
         headers: adminHeaders,
-        credentials: "include",
+        credentials: 'include',
         body: JSON.stringify({
           editionLabel: editionLabel.trim() || undefined,
           batchSize: newsletterSettings.batchSize,
@@ -519,14 +773,14 @@ const Admin: React.FC = () => {
         }),
       });
       if (!res.ok) {
-        const text = await res.text().catch(() => "");
+        const text = await res.text().catch(() => '');
         throw new Error(text || `Dispatch failed (${res.status})`);
       }
       const data = await res.json();
       setDispatchResult((data?.result || null) as NewsletterDispatchResult | null);
-      toast.success(dryRun ? "Newsletter dry run complete" : "Newsletter dispatch complete");
+      toast.success(dryRun ? 'Newsletter dry run complete' : 'Newsletter dispatch complete');
     } catch (err: any) {
-      toast.error(err?.message || "Newsletter dispatch failed");
+      toast.error(err?.message || 'Newsletter dispatch failed');
     } finally {
       setDispatchLoading(false);
     }
@@ -534,15 +788,15 @@ const Admin: React.FC = () => {
 
   const createNewsletterEdition = async () => {
     if (!adminKey.trim()) {
-      toast.error("Admin key is required");
+      toast.error('Admin key is required');
       return;
     }
     setEditionLoading(true);
     try {
       const res = await fetch(`${API_URL}/api/admin/newsletter/editions`, {
-        method: "POST",
+        method: 'POST',
         headers: adminHeaders,
-        credentials: "include",
+        credentials: 'include',
         body: JSON.stringify({
           editionLabel: editionLabel.trim() || undefined,
           title: editionTitle.trim() || undefined,
@@ -555,14 +809,14 @@ const Admin: React.FC = () => {
         }),
       });
       if (!res.ok) {
-        const text = await res.text().catch(() => "");
+        const text = await res.text().catch(() => '');
         throw new Error(text || `Edition create failed (${res.status})`);
       }
       const data = await res.json();
       setEditionLabel(String(data?.edition?.edition_key || editionLabel));
-      toast.success("Newsletter edition created");
+      toast.success('Newsletter edition created');
     } catch (err: any) {
-      toast.error(err?.message || "Failed to create newsletter edition");
+      toast.error(err?.message || 'Failed to create newsletter edition');
     } finally {
       setEditionLoading(false);
     }
@@ -575,22 +829,22 @@ const Admin: React.FC = () => {
   }, [isAdmin, adminKey]);
 
   const healthColor =
-    stats.systemHealth === "healthy"
-      ? "text-white/80"
-      : stats.systemHealth === "degraded"
-      ? "text-white/80"
-      : stats.systemHealth === "down"
-      ? "text-white/80"
-      : "text-white/70";
+    stats.systemHealth === 'healthy'
+      ? 'text-white/80'
+      : stats.systemHealth === 'degraded'
+        ? 'text-white/80'
+        : stats.systemHealth === 'down'
+          ? 'text-white/80'
+          : 'text-white/70';
 
   const healthLabel =
-    stats.systemHealth === "healthy"
-      ? "Healthy"
-      : stats.systemHealth === "degraded"
-      ? "Degraded"
-      : stats.systemHealth === "down"
-      ? "Down"
-      : "Unknown";
+    stats.systemHealth === 'healthy'
+      ? 'Healthy'
+      : stats.systemHealth === 'degraded'
+        ? 'Degraded'
+        : stats.systemHealth === 'down'
+          ? 'Down'
+          : 'Unknown';
 
   // Admin key lock screen - show when user has no role or stored key
   if (!isAdmin) {
@@ -599,20 +853,34 @@ const Admin: React.FC = () => {
         <div className="max-w-sm w-full mx-auto px-4">
           <div className="card-charcoal rounded-2xl p-8 text-center space-y-4">
             <div className="w-12 h-12 mx-auto rounded-full bg-white/10 flex items-center justify-center">
-              <svg className="w-6 h-6 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              <svg
+                className="w-6 h-6 text-white/70"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                />
               </svg>
             </div>
             <h2 className="text-xl font-bold text-white">Admin Access</h2>
             <p className="text-sm text-white/60">Enter your admin API key to continue</p>
-            <form onSubmit={(e) => {
-              e.preventDefault();
-              const key = (e.currentTarget.elements.namedItem('adminKeyInput') as HTMLInputElement)?.value?.trim();
-              if (key) {
-                setAdminKey(key);
-                sessionStorage.setItem('aivis_admin_key', key);
-              }
-            }} className="space-y-3">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const key = (
+                  e.currentTarget.elements.namedItem('adminKeyInput') as HTMLInputElement
+                )?.value?.trim();
+                if (key) {
+                  setAdminKey(key);
+                }
+              }}
+              className="space-y-3"
+            >
               <input
                 name="adminKeyInput"
                 type="password"
@@ -635,10 +903,7 @@ const Admin: React.FC = () => {
 
   return (
     <div id="src_pages_Admin_main" className="py-12">
-      <div
-        id="src_pages_Admin_container"
-        className="px-4 sm:px-6 lg:px-8"
-      >
+      <div id="src_pages_Admin_container" className="px-4 sm:px-6 lg:px-8">
         <motion.div
           id="src_pages_Admin_header"
           initial={{ opacity: 0, y: 12 }}
@@ -647,10 +912,7 @@ const Admin: React.FC = () => {
           className="flex items-start justify-between gap-4"
         >
           <div className="lonely-text">
-            <h1
-              id="src_pages_Admin_title"
-              className="text-3xl font-bold text-white"
-            >
+            <h1 id="src_pages_Admin_title" className="text-3xl font-bold text-white">
               Admin Dashboard
             </h1>
             <p className="text-sm text-white/70 mt-2">
@@ -678,36 +940,33 @@ const Admin: React.FC = () => {
                 void fetchStats();
                 void fetchPayments();
               }}
-              disabled={state === "loading" || !adminKey.trim()}
+              disabled={state === 'loading' || !adminKey.trim()}
               className="bg-[#323a4c] text-white px-4 py-2 rounded-md text-sm font-semibold disabled:opacity-50"
             >
-              {state === "loading" ? "Refreshing..." : "Refresh"}
+              {state === 'loading' ? 'Refreshing...' : 'Refresh'}
             </button>
           </div>
         </motion.div>
 
         {/* Status bar */}
         <div className="mt-6">
-          {state === "loading" && (
+          {state === 'loading' && (
             <div className="bg-charcoal rounded-lg shadow-sm p-4 border border-white/10">
               <p className="text-sm text-white/80">Loading admin stats…</p>
             </div>
           )}
 
-          {state === "error" && (
+          {state === 'error' && (
             <div className="bg-charcoal rounded-lg shadow-sm p-4 border border-white/10">
               <p className="text-sm text-white/80 font-semibold">Stats unavailable</p>
               <p className="text-sm text-white/80 mt-1">
-                {stats.lastError || "An unknown error occurred."}
+                {stats.lastError || 'An unknown error occurred.'}
               </p>
             </div>
           )}
         </div>
 
-        <div
-          id="src_pages_Admin_stats"
-          className="grid md:grid-cols-4 gap-6 mt-6 mb-8"
-        >
+        <div id="src_pages_Admin_stats" className="grid md:grid-cols-4 gap-6 mt-6 mb-8">
           <div className="bg-charcoal rounded-lg shadow-sm p-6">
             <p className="text-sm text-white/70 mb-2">Total Users</p>
             <p className="text-3xl font-bold text-white">{stats.totalUsers}</p>
@@ -724,28 +983,31 @@ const Admin: React.FC = () => {
             <p className="text-sm text-white/70 mb-2">Active Jobs</p>
             <p className="text-3xl font-bold text-white">{stats.activeJobs}</p>
             <p className="text-xs text-white/60 mt-2">
-              {typeof stats.queueLagSeconds === "number"
+              {typeof stats.queueLagSeconds === 'number'
                 ? `Queue lag: ~${stats.queueLagSeconds}s`
-                : "Queue lag: unknown"}
+                : 'Queue lag: unknown'}
             </p>
           </div>
 
           <div className="bg-charcoal rounded-lg shadow-sm p-6">
             <p className="text-sm text-white/70 mb-2">System Health</p>
             <p className={`text-3xl font-bold ${healthColor}`}>{healthLabel}</p>
-            <p className="text-xs text-white/60 mt-2">
-              Based on DB + queue + AI provider checks
-            </p>
+            <p className="text-xs text-white/60 mt-2">Based on DB + queue + AI provider checks</p>
           </div>
         </div>
 
         {/* ── Pitch Metrics (TC Battlefield) ── */}
-        <PitchMetricsPanel adminHeaders={adminHeaders} isAdmin={isAdmin} adminKey={adminKey} currencyFormatter={currencyFormatter} />
+        <PitchMetricsPanel
+          adminHeaders={adminHeaders}
+          isAdmin={isAdmin}
+          adminKey={adminKey}
+          currencyFormatter={currencyFormatter}
+        />
 
-        <div
-          id="src_pages_Admin_tools"
-          className="bg-charcoal rounded-lg shadow-sm p-8"
-        >
+        {/* ── Growth Brain source-level conversion view ── */}
+        <GrowthBrainPanel isAdmin={isAdmin} />
+
+        <div id="src_pages_Admin_tools" className="bg-charcoal rounded-lg shadow-sm p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-lg font-bold text-white">Admin Tools</h2>
@@ -761,9 +1023,7 @@ const Admin: React.FC = () => {
               <p className="text-sm text-white/70 mt-2">
                 Search users. Disable accounts. Role changes. Manual tier overrides.
               </p>
-              <p className="text-xs text-white/60 mt-3">
-                Next: add user lookup + audit trail
-              </p>
+              <p className="text-xs text-white/60 mt-3">Next: add user lookup + audit trail</p>
             </div>
 
             <div className="border border-white/14 rounded-lg p-5">
@@ -791,9 +1051,7 @@ const Admin: React.FC = () => {
               <p className="text-sm text-white/70 mt-2">
                 DB health. Redis health. AI provider availability. Webhook integrity.
               </p>
-              <p className="text-xs text-white/60 mt-3">
-                Next: health probes + latency snapshots
-              </p>
+              <p className="text-xs text-white/60 mt-3">Next: health probes + latency snapshots</p>
             </div>
           </div>
 
@@ -802,42 +1060,57 @@ const Admin: React.FC = () => {
               <div>
                 <p className="font-semibold text-white">Billing Confirmation</p>
                 <p className="text-sm text-white/70 mt-2">
-                  Stripe-backed payment receipts and Signal trial state. Separate from team and workspace administration.
+                  Stripe-backed payment receipts and Signal trial state. Separate from team and
+                  workspace administration.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => { void fetchPayments(); }}
+                onClick={() => {
+                  void fetchPayments();
+                }}
                 disabled={paymentsLoading}
                 className="bg-[#323a4c] text-white px-3 py-2 rounded-md text-sm disabled:opacity-50"
               >
-                {paymentsLoading ? "Loading..." : "Refresh Ledger"}
+                {paymentsLoading ? 'Loading...' : 'Refresh Ledger'}
               </button>
             </div>
 
             <div className="grid md:grid-cols-3 xl:grid-cols-6 gap-3 mt-4">
               <div className="rounded-lg border border-white/10 bg-[#323a4c]/45 p-3">
                 <p className="text-xs text-white/55 uppercase tracking-[0.14em]">Confirmed</p>
-                <p className="mt-2 text-2xl font-semibold text-white">{paymentSummary.completedCount}</p>
+                <p className="mt-2 text-2xl font-semibold text-white">
+                  {paymentSummary.completedCount}
+                </p>
               </div>
               <div className="rounded-lg border border-white/10 bg-[#323a4c]/45 p-3">
                 <p className="text-xs text-white/55 uppercase tracking-[0.14em]">Pending</p>
-                <p className="mt-2 text-2xl font-semibold text-white">{paymentSummary.pendingCount}</p>
+                <p className="mt-2 text-2xl font-semibold text-white">
+                  {paymentSummary.pendingCount}
+                </p>
               </div>
               <div className="rounded-lg border border-white/10 bg-[#323a4c]/45 p-3">
                 <p className="text-xs text-white/55 uppercase tracking-[0.14em]">Failed</p>
-                <p className="mt-2 text-2xl font-semibold text-white">{paymentSummary.failedCount}</p>
+                <p className="mt-2 text-2xl font-semibold text-white">
+                  {paymentSummary.failedCount}
+                </p>
               </div>
               <div className="rounded-lg border border-white/10 bg-[#323a4c]/45 p-3">
                 <p className="text-xs text-white/55 uppercase tracking-[0.14em]">Active Subs</p>
-                <p className="mt-2 text-2xl font-semibold text-white">{paymentSummary.activeSubscriptionCount}</p>
+                <p className="mt-2 text-2xl font-semibold text-white">
+                  {paymentSummary.activeSubscriptionCount}
+                </p>
               </div>
               <div className="rounded-lg border border-white/10 bg-[#323a4c]/45 p-3">
                 <p className="text-xs text-white/55 uppercase tracking-[0.14em]">Signal Trials</p>
-                <p className="mt-2 text-2xl font-semibold text-white">{paymentSummary.activeSignalTrials}</p>
+                <p className="mt-2 text-2xl font-semibold text-white">
+                  {paymentSummary.activeSignalTrials}
+                </p>
               </div>
               <div className="rounded-lg border border-white/10 bg-[#323a4c]/45 p-3">
-                <p className="text-xs text-white/55 uppercase tracking-[0.14em]">Confirmed Revenue</p>
+                <p className="text-xs text-white/55 uppercase tracking-[0.14em]">
+                  Confirmed Revenue
+                </p>
                 <p className="mt-2 text-2xl font-semibold text-white">
                   {currencyFormatter.format((paymentSummary.confirmedRevenueCents || 0) / 100)}
                 </p>
@@ -862,13 +1135,15 @@ const Admin: React.FC = () => {
                       <td className="px-4 py-3">
                         <p className="font-medium text-white">{payment.name || payment.email}</p>
                         <p className="text-xs text-white/55 mt-1">{payment.email}</p>
-                        <p className="text-xs text-white/45 mt-1">current {payment.currentTier} / purchased {payment.purchasedTier}</p>
+                        <p className="text-xs text-white/45 mt-1">
+                          current {payment.currentTier} / purchased {payment.purchasedTier}
+                        </p>
                       </td>
                       <td className="px-4 py-3">
                         <p className="font-medium text-white">
                           {payment.amountCents != null
                             ? currencyFormatter.format(payment.amountCents / 100)
-                            : "Custom"}
+                            : 'Custom'}
                         </p>
                         <p className="text-xs text-white/55 mt-1">
                           created {new Date(payment.createdAt).toLocaleString()}
@@ -882,30 +1157,48 @@ const Admin: React.FC = () => {
                       <td className="px-4 py-3">
                         <p className="font-medium text-white">{payment.status}</p>
                         {payment.lastInvoiceId && (
-                          <p className="text-xs text-white/55 mt-1">invoice {payment.lastInvoiceId}</p>
+                          <p className="text-xs text-white/55 mt-1">
+                            invoice {payment.lastInvoiceId}
+                          </p>
                         )}
                         {payment.failedInvoiceId && (
-                          <p className="text-xs text-rose-300 mt-1">failed {payment.failedInvoiceId}</p>
+                          <p className="text-xs text-rose-300 mt-1">
+                            failed {payment.failedInvoiceId}
+                          </p>
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-white">{payment.subscriptionStatus || "one-time"}</p>
+                        <p className="font-medium text-white">
+                          {payment.subscriptionStatus || 'one-time'}
+                        </p>
                         {payment.currentPeriodEnd && (
-                          <p className="text-xs text-white/55 mt-1">period ends {new Date(payment.currentPeriodEnd).toLocaleDateString()}</p>
+                          <p className="text-xs text-white/55 mt-1">
+                            period ends {new Date(payment.currentPeriodEnd).toLocaleDateString()}
+                          </p>
                         )}
                         {payment.cancelAtPeriodEnd && (
                           <p className="text-xs text-amber-300 mt-1">cancel at period end</p>
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        <p className="text-xs text-white/55">session {payment.stripeSessionId || "-"}</p>
-                        <p className="text-xs text-white/55 mt-1">subscription {payment.stripeSubscriptionId || "-"}</p>
-                        <p className="text-xs text-white/55 mt-1">customer {payment.stripeCustomerId || "-"}</p>
+                        <p className="text-xs text-white/55">
+                          session {payment.stripeSessionId || '-'}
+                        </p>
+                        <p className="text-xs text-white/55 mt-1">
+                          subscription {payment.stripeSubscriptionId || '-'}
+                        </p>
+                        <p className="text-xs text-white/55 mt-1">
+                          customer {payment.stripeCustomerId || '-'}
+                        </p>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-white">{payment.trialUsed ? "Started" : "Not used"}</p>
+                        <p className="font-medium text-white">
+                          {payment.trialUsed ? 'Started' : 'Not used'}
+                        </p>
                         {payment.trialEndsAt && (
-                          <p className="text-xs text-white/55 mt-1">ends {new Date(payment.trialEndsAt).toLocaleDateString()}</p>
+                          <p className="text-xs text-white/55 mt-1">
+                            ends {new Date(payment.trialEndsAt).toLocaleDateString()}
+                          </p>
                         )}
                       </td>
                     </tr>
@@ -925,7 +1218,8 @@ const Admin: React.FC = () => {
           <div className="border border-white/14 rounded-lg p-5 mt-6">
             <p className="font-semibold text-white">Newsletter Controls</p>
             <p className="text-sm text-white/70 mt-2">
-              Manual-only newsletter operations. Use toggles to enable automation or trigger one-off sends.
+              Manual-only newsletter operations. Use toggles to enable automation or trigger one-off
+              sends.
             </p>
 
             <div className="grid md:grid-cols-2 gap-3 mt-4">
@@ -955,7 +1249,12 @@ const Admin: React.FC = () => {
                   min={1}
                   max={2000}
                   value={newsletterSettings.batchSize}
-                  onChange={(e) => setNewsletterSettings((prev) => ({ ...prev, batchSize: Number(e.target.value) || 1 }))}
+                  onChange={(e) =>
+                    setNewsletterSettings((prev) => ({
+                      ...prev,
+                      batchSize: Number(e.target.value) || 1,
+                    }))
+                  }
                   className="w-full bg-[#323a4c] text-white px-3 py-2 rounded-md text-sm"
                 />
               </div>
@@ -966,7 +1265,12 @@ const Admin: React.FC = () => {
                   min={500}
                   max={10000}
                   value={newsletterSettings.delayMs}
-                  onChange={(e) => setNewsletterSettings((prev) => ({ ...prev, delayMs: Number(e.target.value) || 550 }))}
+                  onChange={(e) =>
+                    setNewsletterSettings((prev) => ({
+                      ...prev,
+                      delayMs: Number(e.target.value) || 550,
+                    }))
+                  }
                   className="w-full bg-[#323a4c] text-white px-3 py-2 rounded-md text-sm"
                 />
               </div>
@@ -990,7 +1294,7 @@ const Admin: React.FC = () => {
                         };
                       });
                     }}
-                    className={`px-2 py-1 rounded text-xs ${enabled ? "bg-white text-[#2e3646]" : "bg-[#323a4c] text-white"}`}
+                    className={`px-2 py-1 rounded text-xs ${enabled ? 'bg-white text-[#2e3646]' : 'bg-[#323a4c] text-white'}`}
                   >
                     {tier}
                   </button>
@@ -1000,7 +1304,12 @@ const Admin: React.FC = () => {
                 <input
                   type="checkbox"
                   checked={newsletterSettings.automationEnabled}
-                  onChange={(e) => setNewsletterSettings((prev) => ({ ...prev, automationEnabled: e.target.checked }))}
+                  onChange={(e) =>
+                    setNewsletterSettings((prev) => ({
+                      ...prev,
+                      automationEnabled: e.target.checked,
+                    }))
+                  }
                 />
                 Enable periodic automation
               </label>
@@ -1028,7 +1337,7 @@ const Admin: React.FC = () => {
                 disabled={settingsLoading}
                 className="bg-[#323a4c] text-white px-3 py-2 rounded-md text-sm disabled:opacity-50"
               >
-                {settingsLoading ? "Loading..." : "Load Settings"}
+                {settingsLoading ? 'Loading...' : 'Load Settings'}
               </button>
               <button
                 type="button"
@@ -1060,13 +1369,15 @@ const Admin: React.FC = () => {
                 disabled={editionLoading}
                 className="bg-[#323a4c] text-white px-3 py-2 rounded-md text-sm disabled:opacity-50"
               >
-                {editionLoading ? "Creating..." : "Create Edition"}
+                {editionLoading ? 'Creating...' : 'Create Edition'}
               </button>
             </div>
 
             {dispatchResult && (
               <div className="mt-4 text-xs text-white/80 border border-white/14 rounded-lg p-3">
-                edition={dispatchResult.editionKey} | attempted={dispatchResult.attempted} | sent={dispatchResult.sent} | failed={dispatchResult.failed} | dryRun={String(dispatchResult.dryRun)}
+                edition={dispatchResult.editionKey} | attempted={dispatchResult.attempted} | sent=
+                {dispatchResult.sent} | failed={dispatchResult.failed} | dryRun=
+                {String(dispatchResult.dryRun)}
               </div>
             )}
           </div>
@@ -1075,7 +1386,8 @@ const Admin: React.FC = () => {
           <div className="border border-white/14 rounded-lg p-5 mt-6">
             <p className="font-semibold text-white">Broadcast Email</p>
             <p className="text-sm text-white/70 mt-2">
-              Send a custom one-off announcement to all users (or filtered by tier). Compose the email here, preview it, then send.
+              Send a custom one-off announcement to all users (or filtered by tier). Compose the
+              email here, preview it, then send.
             </p>
 
             <div className="grid md:grid-cols-2 gap-3 mt-4">
@@ -1100,19 +1412,25 @@ const Admin: React.FC = () => {
             </div>
 
             <div className="mt-3">
-              <label className="block text-xs text-white/70 mb-1">Body * (separate paragraphs with blank lines)</label>
+              <label className="block text-xs text-white/70 mb-1">
+                Body * (separate paragraphs with blank lines)
+              </label>
               <textarea
                 value={broadcastBody}
                 onChange={(e) => setBroadcastBody(e.target.value)}
                 rows={6}
                 className="w-full bg-[#323a4c] text-white px-3 py-2 rounded-md text-sm resize-y"
-                placeholder={"We just shipped a major platform update.\n\nScore Fix is now AutoFix PR - credit-based automated GitHub PR remediation..."}
+                placeholder={
+                  'We just shipped a major platform update.\n\nScore Fix is now AutoFix PR - credit-based automated GitHub PR remediation...'
+                }
               />
             </div>
 
             <div className="grid md:grid-cols-2 gap-3 mt-3">
               <div>
-                <label className="block text-xs text-white/70 mb-1">CTA button label (optional)</label>
+                <label className="block text-xs text-white/70 mb-1">
+                  CTA button label (optional)
+                </label>
                 <input
                   value={broadcastCtaLabel}
                   onChange={(e) => setBroadcastCtaLabel(e.target.value)}
@@ -1133,7 +1451,9 @@ const Admin: React.FC = () => {
 
             <div className="grid md:grid-cols-2 gap-3 mt-3">
               <div>
-                <label className="block text-xs text-white/70 mb-1">Test recipient email (for preview send)</label>
+                <label className="block text-xs text-white/70 mb-1">
+                  Test recipient email (for preview send)
+                </label>
                 <input
                   value={broadcastTestTo}
                   onChange={(e) => setBroadcastTestTo(e.target.value)}
@@ -1142,7 +1462,9 @@ const Admin: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs text-white/70 mb-1">Tier filter (empty = all users)</label>
+                <label className="block text-xs text-white/70 mb-1">
+                  Tier filter (empty = all users)
+                </label>
                 <div className="flex items-center gap-2 flex-wrap mt-1">
                   {NEWSLETTER_TIERS.map((tier) => {
                     const enabled = broadcastTierFilter.includes(tier);
@@ -1155,7 +1477,7 @@ const Admin: React.FC = () => {
                             prev.includes(tier) ? prev.filter((t) => t !== tier) : [...prev, tier]
                           );
                         }}
-                        className={`px-2 py-1 rounded text-xs ${enabled ? "bg-white text-[#2e3646]" : "bg-[#323a4c] text-white"}`}
+                        className={`px-2 py-1 rounded text-xs ${enabled ? 'bg-white text-[#2e3646]' : 'bg-[#323a4c] text-white'}`}
                       >
                         {tier}
                       </button>
@@ -1168,16 +1490,24 @@ const Admin: React.FC = () => {
             <div className="flex items-center gap-2 mt-4 flex-wrap">
               <button
                 type="button"
-                disabled={broadcastLoading || !broadcastSubject.trim() || !broadcastHeadline.trim() || !broadcastBody.trim()}
+                disabled={
+                  broadcastLoading ||
+                  !broadcastSubject.trim() ||
+                  !broadcastHeadline.trim() ||
+                  !broadcastBody.trim()
+                }
                 onClick={async () => {
-                  if (!adminKey.trim()) { toast.error("Admin key is required"); return; }
+                  if (!adminKey.trim()) {
+                    toast.error('Admin key is required');
+                    return;
+                  }
                   setBroadcastLoading(true);
                   setBroadcastResult(null);
                   try {
                     const res = await fetch(`${API_URL}/api/admin/broadcast/preview`, {
-                      method: "POST",
+                      method: 'POST',
                       headers: adminHeaders,
-                      credentials: "include",
+                      credentials: 'include',
                       body: JSON.stringify({
                         subject: broadcastSubject,
                         headline: broadcastHeadline,
@@ -1188,47 +1518,72 @@ const Admin: React.FC = () => {
                         sendTest: !!broadcastTestTo.trim(),
                       }),
                     });
-                    if (!res.ok) { const t = await res.text().catch(() => ""); throw new Error(t || `Preview failed (${res.status})`); }
+                    if (!res.ok) {
+                      const t = await res.text().catch(() => '');
+                      throw new Error(t || `Preview failed (${res.status})`);
+                    }
                     const data = await res.json();
-                    toast.success(data?.sent ? `Test sent to ${broadcastTestTo}` : "Preview generated (check response)");
+                    toast.success(
+                      data?.sent
+                        ? `Test sent to ${broadcastTestTo}`
+                        : 'Preview generated (check response)'
+                    );
                   } catch (err: any) {
-                    toast.error(err?.message || "Broadcast preview failed");
+                    toast.error(err?.message || 'Broadcast preview failed');
                   } finally {
                     setBroadcastLoading(false);
                   }
                 }}
                 className="bg-[#323a4c] text-white px-3 py-2 rounded-md text-sm disabled:opacity-50"
               >
-                {broadcastLoading ? "Sending..." : broadcastTestTo.trim() ? "Send Test Email" : "Preview Only"}
+                {broadcastLoading
+                  ? 'Sending...'
+                  : broadcastTestTo.trim()
+                    ? 'Send Test Email'
+                    : 'Preview Only'}
               </button>
               <button
                 type="button"
-                disabled={broadcastLoading || !broadcastSubject.trim() || !broadcastHeadline.trim() || !broadcastBody.trim()}
+                disabled={
+                  broadcastLoading ||
+                  !broadcastSubject.trim() ||
+                  !broadcastHeadline.trim() ||
+                  !broadcastBody.trim()
+                }
                 onClick={async () => {
-                  if (!adminKey.trim()) { toast.error("Admin key is required"); return; }
+                  if (!adminKey.trim()) {
+                    toast.error('Admin key is required');
+                    return;
+                  }
                   setBroadcastLoading(true);
                   setBroadcastResult(null);
                   try {
                     const res = await fetch(`${API_URL}/api/admin/broadcast/send`, {
-                      method: "POST",
+                      method: 'POST',
                       headers: adminHeaders,
-                      credentials: "include",
+                      credentials: 'include',
                       body: JSON.stringify({
                         subject: broadcastSubject,
                         headline: broadcastHeadline,
                         body: broadcastBody,
                         ctaLabel: broadcastCtaLabel || undefined,
                         ctaUrl: broadcastCtaUrl || undefined,
-                        tierFilter: broadcastTierFilter.length > 0 ? broadcastTierFilter : undefined,
+                        tierFilter:
+                          broadcastTierFilter.length > 0 ? broadcastTierFilter : undefined,
                         dryRun: true,
                       }),
                     });
-                    if (!res.ok) { const t = await res.text().catch(() => ""); throw new Error(t || `Dry run failed (${res.status})`); }
+                    if (!res.ok) {
+                      const t = await res.text().catch(() => '');
+                      throw new Error(t || `Dry run failed (${res.status})`);
+                    }
                     const data = await res.json();
                     setBroadcastResult(data?.result ?? data ?? null);
-                    toast.success(`Dry run complete - ${data?.attempted || 0} users would receive this`);
+                    toast.success(
+                      `Dry run complete - ${data?.attempted || 0} users would receive this`
+                    );
                   } catch (err: any) {
-                    toast.error(err?.message || "Broadcast dry run failed");
+                    toast.error(err?.message || 'Broadcast dry run failed');
                   } finally {
                     setBroadcastLoading(false);
                   }
@@ -1239,33 +1594,52 @@ const Admin: React.FC = () => {
               </button>
               <button
                 type="button"
-                disabled={broadcastLoading || !broadcastSubject.trim() || !broadcastHeadline.trim() || !broadcastBody.trim()}
+                disabled={
+                  broadcastLoading ||
+                  !broadcastSubject.trim() ||
+                  !broadcastHeadline.trim() ||
+                  !broadcastBody.trim()
+                }
                 onClick={async () => {
-                  if (!adminKey.trim()) { toast.error("Admin key is required"); return; }
-                  if (!window.confirm(`Send broadcast to ${broadcastTierFilter.length > 0 ? broadcastTierFilter.join(", ") : "ALL"} users?\n\nSubject: ${broadcastSubject}\n\nThis cannot be undone.`)) return;
+                  if (!adminKey.trim()) {
+                    toast.error('Admin key is required');
+                    return;
+                  }
+                  if (
+                    !window.confirm(
+                      `Send broadcast to ${broadcastTierFilter.length > 0 ? broadcastTierFilter.join(', ') : 'ALL'} users?\n\nSubject: ${broadcastSubject}\n\nThis cannot be undone.`
+                    )
+                  )
+                    return;
                   setBroadcastLoading(true);
                   setBroadcastResult(null);
                   try {
                     const res = await fetch(`${API_URL}/api/admin/broadcast/send`, {
-                      method: "POST",
+                      method: 'POST',
                       headers: adminHeaders,
-                      credentials: "include",
+                      credentials: 'include',
                       body: JSON.stringify({
                         subject: broadcastSubject,
                         headline: broadcastHeadline,
                         body: broadcastBody,
                         ctaLabel: broadcastCtaLabel || undefined,
                         ctaUrl: broadcastCtaUrl || undefined,
-                        tierFilter: broadcastTierFilter.length > 0 ? broadcastTierFilter : undefined,
+                        tierFilter:
+                          broadcastTierFilter.length > 0 ? broadcastTierFilter : undefined,
                         dryRun: false,
                       }),
                     });
-                    if (!res.ok) { const t = await res.text().catch(() => ""); throw new Error(t || `Broadcast failed (${res.status})`); }
+                    if (!res.ok) {
+                      const t = await res.text().catch(() => '');
+                      throw new Error(t || `Broadcast failed (${res.status})`);
+                    }
                     const data = await res.json();
                     setBroadcastResult(data ?? null);
-                    toast.success(`Broadcast sent - ${data?.sent || 0} delivered, ${data?.failed || 0} failed`);
+                    toast.success(
+                      `Broadcast sent - ${data?.sent || 0} delivered, ${data?.failed || 0} failed`
+                    );
                   } catch (err: any) {
-                    toast.error(err?.message || "Broadcast send failed");
+                    toast.error(err?.message || 'Broadcast send failed');
                   } finally {
                     setBroadcastLoading(false);
                   }
@@ -1278,13 +1652,15 @@ const Admin: React.FC = () => {
 
             {broadcastResult && (
               <div className="mt-4 text-xs text-white/80 border border-white/14 rounded-lg p-3">
-                attempted={broadcastResult.attempted} | sent={broadcastResult.sent} | failed={broadcastResult.failed} | dryRun={String(broadcastResult.dryRun)}
+                attempted={broadcastResult.attempted} | sent={broadcastResult.sent} | failed=
+                {broadcastResult.failed} | dryRun={String(broadcastResult.dryRun)}
               </div>
             )}
           </div>
 
           <div className="mt-8 text-xs text-white/60">
-            Every admin action should emit an audit log entry with actor_id, target_id, action, before/after, and timestamp.
+            Every admin action should emit an audit log entry with actor_id, target_id, action,
+            before/after, and timestamp.
           </div>
         </div>
       </div>

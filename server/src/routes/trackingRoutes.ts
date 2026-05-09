@@ -14,6 +14,7 @@ import {
 } from '../services/trackingService.js';
 import { getRunCompetitorsForUser, getNERForRun } from '../services/trackingService.js';
 import { enqueueTrackingRun } from '../infra/queues/trackingQueue.js';
+import { recordWorkflowInvocation } from '../services/llmVisibilitySupervisor.js';
 
 const router = Router();
 router.use(authRequired);
@@ -107,7 +108,7 @@ router.post('/projects/:projectId/runs', injectTenantContext, async (req: Reques
     const userId = (req as any).user?.id as string;
 
     try {
-        await assertProjectTenantAccess(userId, projectId);
+        const access = await assertProjectTenantAccess(userId, projectId);
 
         // Initialize Run context including AI Tier and Domain data 
         const { runId, totalQueries } = await createRunForProject(projectId);
@@ -117,6 +118,16 @@ router.post('/projects/:projectId/runs', injectTenantContext, async (req: Reques
             runId,
             projectId,
             tenantTier: (req as any).user?.tier,
+            workflowUserId: userId,
+            workflowUserAgent: String(req.headers['user-agent'] || '').slice(0, 512),
+        });
+
+        void recordWorkflowInvocation({
+            tenantId: access.tenantId,
+            userId,
+            runId,
+            workflow: 'tracking_route_enqueue',
+            userAgent: String(req.headers['user-agent'] || ''),
         });
 
         return res.status(202).json({ runId, totalQueries, jobId, status: 'enqueued' });

@@ -6,6 +6,10 @@ export interface TrackingJobData {
   projectId: string;
   /** Canonical tier string from the enqueueing user; used for P0/P1 priority routing. */
   tenantTier?: string;
+  /** Authenticated user id that triggered the run (for monitoring attribution). */
+  workflowUserId?: string;
+  /** Incoming request user-agent of the actor that triggered the run. */
+  workflowUserAgent?: string;
 }
 
 let trackingQueueInstance: Queue<TrackingJobData> | null = null;

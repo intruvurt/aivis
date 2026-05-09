@@ -25,6 +25,7 @@ import {
   grantPackCreditsFromCheckoutSession,
 } from '../services/scanPackCredits.js';
 import { settleReferralCreditsIfEligible } from '../services/referralCredits.js';
+import { recordGrowthWorkflowEvent } from '../services/growthEngineService.js';
 import { handleTrialConversionFromStripe } from '../services/trialService.js';
 import { createUserNotification } from '../services/notificationService.js';
 import {
@@ -1383,6 +1384,8 @@ async function updateUserTier(userId: string, tierKey: string, subscriptionId: s
   };
 
   const canonicalTier = tierMap[tierKey] ?? 'observer';
+  const existingUser = await User.findById(userId);
+  const previousTier = String((existingUser as any)?.tier || 'observer').toLowerCase();
 
   await User.findByIdAndUpdate(userId, {
     tier: canonicalTier,
@@ -1430,6 +1433,24 @@ async function updateUserTier(userId: string, tierKey: string, subscriptionId: s
       billingPeriod: billingPeriod || undefined,
     });
   } catch { /* audit log is non-critical */ }
+
+  if (previousTier !== canonicalTier) {
+    recordGrowthWorkflowEvent({
+      userId,
+      eventType: 'tier_changed',
+      source: 'stripe_webhook',
+      tier: canonicalTier,
+      metadata: {
+        previousTier,
+        currentTier: canonicalTier,
+        stripeTierKey: tierKey,
+        subscriptionId: subscriptionId || null,
+        billingPeriod: billingPeriod || null,
+      },
+    }).catch((err: any) => {
+      console.warn('[Growth Brain] tier_changed event failed:', err?.message || err);
+    });
+  }
 }
 
 // ============================================================================

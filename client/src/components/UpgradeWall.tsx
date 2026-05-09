@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, Sparkles, Check } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { apiFetch } from '../utils/api';
+import { emitGrowthBrainEvent } from '../services/growthBrainService';
 
 interface UpgradeWallProps {
   /** Feature name shown in the heading, e.g. "Competitor Intelligence" */
@@ -42,7 +43,31 @@ export default function UpgradeWall({
     user?.trial_used === true || (user?.trial_active === false && user?.trial_ends_at != null);
   const canStartTrial = user?.tier === 'observer' && !user?.trial_active && !trialUsed;
 
+  useEffect(() => {
+    const normalizedFeature = feature.toLowerCase().replace(/\s+/g, '_');
+    void emitGrowthBrainEvent({
+      eventType: 'upgrade_prompt_seen',
+      source: `upgrade_wall:${normalizedFeature}`,
+      tier: String(user?.tier || 'observer').toLowerCase(),
+      dedupeSessionKey: `upgrade_prompt_seen:upgrade_wall:${normalizedFeature}`,
+      metadata: {
+        feature,
+        requiredTier: requiredTier || 'alignment',
+      },
+    });
+  }, [feature, requiredTier, user?.tier]);
+
   const handleStartTrial = async () => {
+    void emitGrowthBrainEvent({
+      eventType: 'upgrade_clicked',
+      source: `upgrade_wall_trial:${feature.toLowerCase().replace(/\s+/g, '_')}`,
+      tier: String(user?.tier || 'observer').toLowerCase(),
+      metadata: {
+        feature,
+        action: 'start_trial',
+        requiredTier: requiredTier || 'signal',
+      },
+    });
     setStarting(true);
     setTrialError(null);
     try {
@@ -127,11 +152,23 @@ export default function UpgradeWall({
           </button>
         )}
         <button
-          onClick={() =>
-            requiredTier && requiredTier !== 'scorefix'
-              ? navigate(`/pricing?tier=${requiredTier}&confirm=1`)
-              : navigate('/pricing')
-          }
+          onClick={() => {
+            void emitGrowthBrainEvent({
+              eventType: 'upgrade_clicked',
+              source: `upgrade_wall_pricing:${feature.toLowerCase().replace(/\s+/g, '_')}`,
+              tier: String(user?.tier || 'observer').toLowerCase(),
+              metadata: {
+                feature,
+                action: 'open_pricing',
+                requiredTier: requiredTier || 'alignment',
+              },
+            });
+            if (requiredTier && requiredTier !== 'scorefix') {
+              navigate(`/pricing?tier=${requiredTier}&confirm=1`);
+            } else {
+              navigate('/pricing');
+            }
+          }}
           className="px-6 py-3 bg-gradient-to-r from-white/28 to-white/14 text-white rounded-lg font-medium hover:opacity-90 transition-opacity"
           type="button"
         >

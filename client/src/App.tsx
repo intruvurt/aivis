@@ -1,11 +1,12 @@
 import React from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import { useInitializeSettings } from './hooks/useInitializeSettings';
 import { useAuthStore } from './stores/authStore';
 import { useWorkspaceStore } from './stores/workspaceStore';
+import AppBootLoader from './components/AppBootLoader';
 import { buildBlogPath, getBlogBySlug } from './content/blogs';
 
 import PublicLayout from './components/PublicLayout';
@@ -14,7 +15,6 @@ import GoldPageShell from './components/GoldPageShell';
 import { CookieConsent } from './components/CookieConsent';
 import PageLoadingSpinner from './components/PageLoadingSpinner';
 import ProtectedRoute from './components/ProtectedRoute';
-import AppBootLoader from './components/AppBootLoader';
 import Landing from './pages/Landing';
 
 /* ── Lazy-loaded pages (code-split for fast initial load) ── */
@@ -246,17 +246,6 @@ export default function App() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const fetchWorkspaces = useWorkspaceStore((s) => s.fetchWorkspaces);
 
-  // Boot state: shows AppBootLoader while auth + data are resolving
-  const [isBootComplete, setIsBootComplete] = useState(false);
-
-  useEffect(() => {
-    if (isHydrated) {
-      // Small delay to ensure smooth visual transition (prevents boot flash)
-      const timer = setTimeout(() => setIsBootComplete(true), 300);
-      return () => clearTimeout(timer);
-    }
-  }, [isHydrated]);
-
   useEffect(() => {
     if (isHydrated && isAuthenticated) fetchWorkspaces();
   }, [isHydrated, isAuthenticated, fetchWorkspaces]);
@@ -275,12 +264,7 @@ export default function App() {
     };
   }, []);
 
-  // Phase 1: Blank/Boot Loader while auth system initializes
-  if (!isBootComplete) {
-    return <AppBootLoader />;
-  }
-
-  // Phase 2 & 3: Full app rendered with proper routing
+  // Public routes render immediately; ProtectedRoute handles the boot gate for /app/* routes.
   return (
     <div className="brand-vivid-ui">
       <Toaster

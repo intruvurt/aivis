@@ -4301,14 +4301,25 @@ if (supplementalRoutes.length > 0) {
 
 const htmlByRoute = new Map(); // For canonical dedup check
 let validationErrors = [];
+let totalJsonLdBlocks = 0;
+let routesWithJsonLd = 0;
+let routesWithoutJsonLd = 0;
+let citableRoutesChecked = 0;
 
 for (const route of routes) {
   if (PRERENDER_SKIP.has(route.path)) continue;
   const html = prerenderHtml(route);
   const citableRoute = isCitableRoute(route.path);
+  if (citableRoute) citableRoutesChecked++;
 
   // VALIDATION GATE 1: Check JSON-LD is valid
   const jsonLdValidation = validateJsonLd(html, route.path);
+  totalJsonLdBlocks += jsonLdValidation.blockCount;
+  if (jsonLdValidation.blockCount > 0) {
+    routesWithJsonLd++;
+  } else {
+    routesWithoutJsonLd++;
+  }
   if (!jsonLdValidation.valid) {
     validationErrors.push(`❌ ${route.path}: Invalid JSON-LD schema`);
     validationErrors.push(...jsonLdValidation.errors);
@@ -4358,7 +4369,7 @@ if (validationErrors.length > 0) {
 }
 
 console.log(
-  `\n✅ VALIDATION PASSED: ${htmlByRoute.size} routes with valid JSON-LD, unique canonicals, and cite-ledger presence.\n`
+  `\n✅ VALIDATION PASSED: ${htmlByRoute.size} routes processed; ${routesWithJsonLd} routes include JSON-LD (${totalJsonLdBlocks} total blocks), ${routesWithoutJsonLd} routes include no JSON-LD; ${citableRoutesChecked} citable routes passed schema/canonical/cite-ledger checks.\n`
 );
 
 // ── Sitemap auto-generation ────────────────────────────────────────────────

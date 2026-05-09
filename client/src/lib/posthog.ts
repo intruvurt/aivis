@@ -23,7 +23,13 @@ function shouldDisablePostHog(): boolean {
         || path.startsWith('/auth/')
         || path === '/app'
         || path.startsWith('/app/');
-    if (isAppOrAuthRoute) return true;
+    const isPublicAuditShareRoute =
+        path.startsWith('/audits/')
+        || path.startsWith('/reports/public/')
+        || path.startsWith('/report/public/')
+        || path.startsWith('/entity/')
+        || path.startsWith('/s/');
+    if (isAppOrAuthRoute || isPublicAuditShareRoute) return true;
 
     const ua = String(window.navigator?.userAgent || '');
     const isSyntheticRun =

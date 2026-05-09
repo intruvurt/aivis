@@ -13,6 +13,12 @@
             path.startsWith('/auth/') ||
             path === '/app' ||
             path.startsWith('/app/');
+          var isPublicAuditShareRoute =
+            path.startsWith('/audits/') ||
+            path.startsWith('/reports/public/') ||
+            path.startsWith('/report/public/') ||
+            path.startsWith('/entity/') ||
+            path.startsWith('/s/');
 
           var ua = (window.navigator && window.navigator.userAgent) || '';
           var isSyntheticRun =
@@ -26,7 +32,7 @@
               window.dataLayer.push(arguments);
             };
 
-          if (!gaEnabled || isAppRoute || isSyntheticRun) {
+          if (!gaEnabled || isAppRoute || isPublicAuditShareRoute || isSyntheticRun) {
             window.__AIVIS_GA_DISABLED = true;
             return;
           }
@@ -50,13 +56,19 @@
             path.startsWith('/auth/') ||
             path === '/app' ||
             path.startsWith('/app/');
+          var isPublicAuditShareRoute =
+            path.startsWith('/audits/') ||
+            path.startsWith('/reports/public/') ||
+            path.startsWith('/report/public/') ||
+            path.startsWith('/entity/') ||
+            path.startsWith('/s/');
 
           var ua = (window.navigator && window.navigator.userAgent) || '';
           var isSyntheticRun =
             !!(window.navigator && window.navigator.webdriver) ||
             /HeadlessChrome|Lighthouse|GTmetrix|Pingdom|UptimeRobot|crawler|spider|bot/i.test(ua);
 
-          if (!clarityEnabled || isAppRoute || isSyntheticRun) {
+          if (!clarityEnabled || isAppRoute || isPublicAuditShareRoute || isSyntheticRun) {
             return;
           }
 

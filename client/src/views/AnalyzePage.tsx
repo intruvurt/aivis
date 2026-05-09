@@ -428,26 +428,8 @@ const AnalyzePage: React.FC = () => {
   const { token, isAuthenticated, isHydrated, refreshUser, logout, user } = useAuthStore();
 
   useEffect(() => {
-    if (!loading) {
-      setAnimatedProgressPercent(progress.percent);
-      return;
-    }
-    let rafId = 0;
-    let current = animatedProgressPercent;
-    const target = Math.max(0, Math.min(100, progress.percent));
-    const animate = () => {
-      const delta = target - current;
-      if (Math.abs(delta) < 0.2) {
-        setAnimatedProgressPercent(target);
-        return;
-      }
-      current += delta * 0.18;
-      setAnimatedProgressPercent(current);
-      rafId = window.requestAnimationFrame(animate);
-    };
-    rafId = window.requestAnimationFrame(animate);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [loading, progress.percent]);
+    setAnimatedProgressPercent(Math.max(0, Math.min(100, progress.percent)));
+  }, [progress.percent]);
 
   useEffect(() => {
     if (!isHydrated) return;

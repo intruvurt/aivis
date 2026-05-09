@@ -646,7 +646,7 @@ function CognitionOverlay({
     ];
   }, [timelineEvents, normalizedScanStep]);
   const [flashIndex, setFlashIndex] = useState(0);
-  const [typedFlash, setTypedFlash] = useState('');
+  const activeFlash = scanFlashes[flashIndex % Math.max(scanFlashes.length, 1)] || '';
 
   // Stage-primary desktop layout: user can select a stage to inspect
   const [selectedStage, setSelectedStage] = useState<ScanStage>(
@@ -661,44 +661,23 @@ function CognitionOverlay({
     if (!scanning || !!result) return;
     if (scanFlashes.length <= 1) return;
 
-    const rotateTimer = window.setInterval(() => {
+    let cancelled = false;
+    let timeoutId: number | null = null;
+
+    const rotate = () => {
+      if (cancelled) return;
       setFlashIndex((prev) => (prev + 1) % scanFlashes.length);
-    }, 2400);
-
-    return () => window.clearInterval(rotateTimer);
-  }, [scanning, result, scanFlashes]);
-
-  useEffect(() => {
-    if (!scanning || !!result) {
-      setTypedFlash('');
-      return;
-    }
-
-    const activeMessage = scanFlashes[flashIndex % Math.max(scanFlashes.length, 1)] || '';
-    const TYPE_INTERVAL_MS = 34;
-    let rafId = 0;
-    let lastChars = -1;
-    const startTs = performance.now();
-    setTypedFlash('');
-
-    const tick = (now: number) => {
-      const elapsed = Math.max(0, now - startTs);
-      const nextChars = Math.min(activeMessage.length, Math.floor(elapsed / TYPE_INTERVAL_MS) + 1);
-
-      if (nextChars !== lastChars) {
-        lastChars = nextChars;
-        setTypedFlash(activeMessage.slice(0, nextChars));
-      }
-
-      if (nextChars < activeMessage.length) {
-        rafId = window.requestAnimationFrame(tick);
-      }
+      const nextDelay = document.hidden ? 4200 : 2600;
+      timeoutId = window.setTimeout(rotate, nextDelay);
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    timeoutId = window.setTimeout(rotate, 2600);
 
-    return () => window.cancelAnimationFrame(rafId);
-  }, [scanning, result, scanFlashes, flashIndex]);
+    return () => {
+      cancelled = true;
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    };
+  }, [scanning, result, scanFlashes]);
 
   useEffect(() => {
     if (!userOverrodeStageRef.current) {
@@ -1360,7 +1339,7 @@ function CognitionOverlay({
             stage {liveTimeline.telemetry.lastStage?.replace(/_/g, ' ') || normalizedScanStep}
           </div>
           <div className="mt-1 text-[10px] text-cyan-100/75 font-mono min-h-[16px]">
-            {typedFlash}
+            {activeFlash}
             <span className="ml-0.5 animate-pulse">▋</span>
           </div>
         </div>

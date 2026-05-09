@@ -17,26 +17,8 @@
  */
 
 import type { Request, Response, NextFunction } from "express";
-import { createClient } from "@supabase/supabase-js";
-
-let supabaseAdminClient: any = null;
-
-function getSupabaseAdminClient(): any {
-  if (supabaseAdminClient) return supabaseAdminClient;
-
-  const supabaseUrl = process.env.SUPABASE_URL || "";
-  const supabaseKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || "";
-
-  if (!supabaseUrl || !supabaseKey) {
-    throw new Error(
-      "SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_KEY) are required for agent metering",
-    );
-  }
-
-  supabaseAdminClient = createClient(supabaseUrl, supabaseKey);
-  return supabaseAdminClient;
-}
+import { createHash } from "crypto";
+import { executeTransaction } from "../services/postgresql.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Canonical agent action credit costs
@@ -156,35 +138,88 @@ export function agentMeteringGate(actionKey: keyof typeof AGENT_ACTION_PRICING) 
     }
 
     try {
-      const supabaseAdmin = getSupabaseAdminClient();
+      const { userId, newBalance, creditsBeforeDeduction } = await executeTransaction(async (client: any) => {
+        const { rows: keyRows } = await client.query(
+          `SELECT user_id, is_active
+           FROM agent_api_keys
+           WHERE key_hash = $1
+           LIMIT 1`,
+          [hashAgentKey(agentKey)],
+        );
 
-      // Resolve user from agent API key
-      const { data: keyRow, error: keyErr } = await supabaseAdmin
-        .from("agent_api_keys")
-        .select("user_id, is_active, tier_override")
-        .eq("key_hash", hashAgentKey(agentKey))
-        .single();
+        const keyRow = keyRows[0];
+        if (!keyRow || keyRow.is_active === false) {
+          const err = new Error("AGENT_KEY_INVALID");
+          (err as any).code = "AGENT_KEY_INVALID";
+          throw err;
+        }
 
-      if (keyErr || !keyRow || !keyRow.is_active) {
+        const userId = String(keyRow.user_id);
+
+        await client.query(
+          `INSERT INTO agent_usage (user_id, date, credits_remaining)
+           VALUES ($1, CURRENT_DATE, 0)
+           ON CONFLICT (user_id, date) DO NOTHING`,
+          [userId],
+        );
+
+        const { rows: beforeRows } = await client.query(
+          `SELECT credits_remaining
+           FROM agent_usage
+           WHERE user_id = $1 AND date = CURRENT_DATE
+           LIMIT 1`,
+          [userId],
+        );
+
+        const creditsBeforeDeduction = Number(beforeRows[0]?.credits_remaining ?? 0);
+        if (creditsBeforeDeduction < action.credits) {
+          const err = new Error("AGENT_CREDITS_INSUFFICIENT");
+          (err as any).code = "AGENT_CREDITS_INSUFFICIENT";
+          (err as any).creditsRemaining = creditsBeforeDeduction;
+          throw err;
+        }
+
+        const { rows: updateRows } = await client.query(
+          `UPDATE agent_usage
+           SET credits_remaining = credits_remaining - $2
+           WHERE user_id = $1
+             AND date = CURRENT_DATE
+             AND credits_remaining >= $2
+           RETURNING credits_remaining`,
+          [userId, action.credits],
+        );
+
+        if (!updateRows.length) {
+          const err = new Error("AGENT_CREDITS_RACE_LOST");
+          (err as any).code = "AGENT_CREDITS_RACE_LOST";
+          throw err;
+        }
+
+        return {
+          userId,
+          newBalance: Number(updateRows[0].credits_remaining),
+          creditsBeforeDeduction,
+        };
+      });
+
+      // Attach agent context to request for downstream handlers
+      (req as Request & { agentContext?: unknown }).agentContext = {
+        userId,
+        actionKey,
+        creditsDeducted: action.credits,
+        creditsRemaining: newBalance,
+        creditsBeforeDeduction,
+      };
+
+      next();
+    } catch (err) {
+      const code = (err as any)?.code;
+      if (code === "AGENT_KEY_INVALID") {
         res.status(401).json({ error: "Agent API key invalid or inactive" });
         return;
       }
-
-      const userId: string = keyRow.user_id;
-      const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
-
-      // Read current credit balance
-      const { data: usageRow } = await supabaseAdmin
-        .from("agent_usage")
-        .select("credits_remaining")
-        .eq("user_id", userId)
-        .eq("date", today)
-        .single();
-
-      const creditsRemaining: number = usageRow?.credits_remaining ?? 0;
-
-      if (creditsRemaining < action.credits) {
-        // Insufficient credits — return 402 with pricing context
+      if (code === "AGENT_CREDITS_INSUFFICIENT" || code === "AGENT_CREDITS_RACE_LOST") {
+        const creditsRemaining = Number((err as any)?.creditsRemaining ?? 0);
         res.status(402).json({
           error: "Insufficient agent credits",
           action: actionKey,
@@ -196,30 +231,6 @@ export function agentMeteringGate(actionKey: keyof typeof AGENT_ACTION_PRICING) 
         });
         return;
       }
-
-      // Deduct credits — upsert to handle first-time usage today
-      const newBalance = creditsRemaining - action.credits;
-      await supabaseAdmin
-        .from("agent_usage")
-        .upsert(
-          {
-            user_id: userId,
-            date: today,
-            credits_remaining: newBalance,
-          },
-          { onConflict: "user_id,date" }
-        );
-
-      // Attach agent context to request for downstream handlers
-      (req as Request & { agentContext?: unknown }).agentContext = {
-        userId,
-        actionKey,
-        creditsDeducted: action.credits,
-        creditsRemaining: newBalance,
-      };
-
-      next();
-    } catch (err) {
       console.error("[agentMeteringGate] Error:", err);
       res.status(500).json({ error: "Agent metering check failed" });
     }
@@ -230,8 +241,6 @@ export function agentMeteringGate(actionKey: keyof typeof AGENT_ACTION_PRICING) 
 // Helper: hash an agent key before DB comparison.
 // Agent keys are stored hashed — never in plaintext.
 // ─────────────────────────────────────────────────────────────────────────────
-
-import { createHash } from "crypto";
 
 function hashAgentKey(key: string): string {
   return createHash("sha256").update(key).digest("hex");

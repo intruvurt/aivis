@@ -1,6 +1,8 @@
 import type { Request, Response } from 'express';
+import { randomBytes } from 'crypto';
 
 export const AUTH_SESSION_COOKIE = 'aivis_session';
+export const AUTH_CSRF_COOKIE = 'aivis_csrf';
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 function parseCookieHeader(raw: string): Record<string, string> {
@@ -31,6 +33,12 @@ export function getSessionCookieToken(req: Request): string {
     return parseCookieHeader(cookieHeader)[AUTH_SESSION_COOKIE] || '';
 }
 
+export function getCsrfCookieToken(req: Request): string {
+    const cookieHeader = String(req.headers.cookie || '').trim();
+    if (!cookieHeader) return '';
+    return parseCookieHeader(cookieHeader)[AUTH_CSRF_COOKIE] || '';
+}
+
 export function getRequestAuthToken(req: Request): string {
     const authHeader = String(req.headers.authorization || '').trim();
     if (/^Bearer\s+/i.test(authHeader)) {
@@ -40,8 +48,18 @@ export function getRequestAuthToken(req: Request): string {
 }
 
 export function setSessionCookie(res: Response, token: string): void {
+    const csrfToken = randomBytes(24).toString('hex');
+
     res.cookie(AUTH_SESSION_COOKIE, token, {
         httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: SESSION_MAX_AGE_MS,
+        path: '/',
+    });
+
+    res.cookie(AUTH_CSRF_COOKIE, csrfToken, {
+        httpOnly: false,
         sameSite: 'lax',
         secure: process.env.NODE_ENV === 'production',
         maxAge: SESSION_MAX_AGE_MS,
@@ -52,6 +70,12 @@ export function setSessionCookie(res: Response, token: string): void {
 export function clearSessionCookie(res: Response): void {
     res.clearCookie(AUTH_SESSION_COOKIE, {
         httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+    });
+    res.clearCookie(AUTH_CSRF_COOKIE, {
+        httpOnly: false,
         sameSite: 'lax',
         secure: process.env.NODE_ENV === 'production',
         path: '/',

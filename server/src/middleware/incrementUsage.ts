@@ -9,7 +9,7 @@ function getUserId(req: Request): string | null {
 /**
  * Increment usage synchronously before the handler runs.
  * This ensures usage is always counted - never lost in fire-and-forget.
- * If the DB write fails we still allow the request through but log loudly.
+ * In production, metering failures fail closed by default.
  */
 export async function incrementUsage(req: Request, res: Response, next: NextFunction) {
   if (req.usageSkipIncrement) return next();
@@ -39,8 +39,16 @@ export async function incrementUsage(req: Request, res: Response, next: NextFunc
     });
   } catch (err: any) {
     console.error('[incrementUsage] CRITICAL: Metering write failed:', err?.message || err);
-    // Allow request through — metering failure should not block audits.
-    // Usage counter may be slightly behind but the audit itself is not affected.
+    const failClosed = String(
+      process.env.USAGE_METERING_FAIL_CLOSED ?? (IS_PRODUCTION ? 'true' : 'false')
+    ).toLowerCase() === 'true';
+
+    if (failClosed) {
+      return res.status(503).json({
+        error: 'Usage metering is temporarily unavailable',
+        code: 'USAGE_METERING_UNAVAILABLE',
+      });
+    }
   }
 
   next();

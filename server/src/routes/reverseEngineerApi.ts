@@ -26,7 +26,7 @@ router.use(usageGate);
 
 // Provider preflight so users get explicit errors instead of opaque 500s.
 router.use((_req: Request, res: Response, next) => {
-  const hasProviderKey = !!(process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY);
+  const hasProviderKey = !!(process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY);
   const enforceInThisEnv = process.env.NODE_ENV === 'production';
   if (enforceInThisEnv && !hasProviderKey) {
     return res.status(503).json({
@@ -70,8 +70,12 @@ router.use(async (req: Request, res: Response, next) => {
     }
     (req as any).creditInfo = gate;
   } catch (gateErr: any) {
-    // Credit gate DB error - fail-open so users aren't blocked from using a paid feature
-    console.error('[ReverseEngineer] Credit gate error (fail-open):', gateErr?.message);
+    console.error('[ReverseEngineer] Credit gate error (fail-closed):', gateErr?.message);
+    return res.status(503).json({
+      success: false,
+      error: 'Reverse Engineer billing gate is temporarily unavailable.',
+      code: 'CREDIT_GATE_UNAVAILABLE',
+    });
   }
   next();
 });

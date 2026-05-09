@@ -133,6 +133,7 @@ import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
 import { usageGate } from "./middleware/usageGate.js";
 import { incrementUsage } from "./middleware/incrementUsage.js";
+import { csrfSessionGuard } from "./middleware/csrfGuard.js";
 import { handleAssistantMessage } from "./controllers/assistantController.js";
 import { intelligenceAnalyzeHandler } from "./controllers/intelligenceAnalyzeController.js";
 import {
@@ -2210,6 +2211,7 @@ app.use(
     allowedHeaders: [
       "Content-Type",
       "Authorization",
+      "X-CSRF-Token",
       "X-Admin-Key",
       "X-Requested-With",
       "X-Request-Id",
@@ -2240,7 +2242,7 @@ app.options("/api/auth/(.*)", (req, res) => {
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma",
+      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma",
     );
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
     res.setHeader("Access-Control-Max-Age", "86400");
@@ -2266,6 +2268,10 @@ app.use((req, res, next) => {
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
 });
+
+// CSRF protection for cookie-session authenticated mutating requests.
+// Bearer-authenticated API/MCP flows are excluded from this guard.
+app.use(csrfSessionGuard);
 
 // Security headers - handled by applySecurityMiddleware() (Helmet + nonce CSP)
 // HSTS for production
@@ -2728,7 +2734,17 @@ app.use("/api/sonar", sonarBenchmarkRoutes);
 app.use("/api/workbench", forensicWorkbenchRoutes);
 app.use("/api/portfolio", portfolioRoutes);
 app.use("/api/growth", growthEngineRoutes);
-app.use("/api/agent-crew", agentCrewRoutes);
+if (String(process.env.AGENT_CREW_ENABLED || "false").toLowerCase() === "true") {
+  app.use("/api/agent-crew", agentCrewRoutes);
+} else {
+  app.use("/api/agent-crew", (_req, res) => {
+    res.status(404).json({
+      success: false,
+      error: "Not found",
+      code: "FEATURE_DISABLED",
+    });
+  });
+}
 app.use("/api/orgs", orgRoutes);
 app.use("/api/agreements", agreementRoutes);
 app.use("/api/public", auditTraceSessionRoutes);

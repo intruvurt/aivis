@@ -68,20 +68,26 @@ export async function runMentionScan(req: Request, res: Response) {
 
     // Tool credit gate
     const user = (req as any).user;
-    let gate: Awaited<ReturnType<typeof gateToolAction>>;
+    let gateBypassed = false;
     try {
-      gate = await gateToolAction(userId, 'mention_scan', user.tier || 'observer');
+      const gate = await gateToolAction(userId, 'mention_scan', user.tier || 'observer');
+      if (!gate.allowed) {
+        return res.status(402).json({
+          error: gate.reason,
+          code: 'CREDITS_REQUIRED',
+          creditCost: gate.creditCost,
+          creditsRemaining: gate.creditsRemaining,
+        });
+      }
     } catch (gateErr: any) {
-      console.error('[MentionScan] gateToolAction failed:', gateErr?.message, '\n', gateErr?.stack || gateErr);
-      return res.status(500).json({ error: 'Mention scan temporarily unavailable. Please try again.' });
-    }
-    if (!gate.allowed) {
-      return res.status(402).json({
-        error: gate.reason,
-        code: 'CREDITS_REQUIRED',
-        creditCost: gate.creditCost,
-        creditsRemaining: gate.creditsRemaining,
-      });
+      const tier = String(user?.tier || 'observer').toLowerCase();
+      const canBypassGate = new Set(['alignment', 'signal', 'agency', 'scorefix']).has(tier);
+      if (!canBypassGate) {
+        console.error('[MentionScan] gateToolAction failed:', gateErr?.message, '\n', gateErr?.stack || gateErr);
+        return res.status(500).json({ error: 'Mention scan temporarily unavailable. Please try again.' });
+      }
+      gateBypassed = true;
+      console.warn('[MentionScan] gateToolAction failed; bypassing for paid tier:', tier, gateErr?.message || gateErr);
     }
 
     const cleanBrand = brand.trim().slice(0, 100);
@@ -117,6 +123,7 @@ export async function runMentionScan(req: Request, res: Response) {
       entity_influence: entityInfluence,
       scanned_at: result.scanned_at,
       persisted,
+      credit_gate_bypassed: gateBypassed,
     });
   } catch (err: any) {
     console.error('[MentionScan] Error:', err?.message, '\n', err?.stack || err);

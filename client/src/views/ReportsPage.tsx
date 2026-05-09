@@ -211,6 +211,7 @@ type ShareState =
       open: true;
       report: Report;
       link: string;
+      shareMessage: string;
       copied: boolean;
       copyError?: boolean;
       redacted?: boolean;
@@ -2166,6 +2167,7 @@ export default function ReportsPage() {
         expires_at?: string;
         scan_label?: string;
         scan_ordinal?: number;
+        share_message?: string;
         public_view?: { tier?: string; redacted?: boolean };
       } | null = null;
       let lastError = 'Could not generate secure public snapshot link.';
@@ -2180,6 +2182,7 @@ export default function ReportsPage() {
             auditId: report.auditId,
             entityName: report.name,
             expiration_days: shareExpiryDays,
+            customMessage: buildAuditShareMessage(report),
           }),
         });
 
@@ -2204,6 +2207,7 @@ export default function ReportsPage() {
           expires_at?: string;
           scan_label?: string;
           scan_ordinal?: number;
+          share_message?: string;
           public_view?: { tier?: string; redacted?: boolean };
         } | null;
         if (!parsedPayload?.token && !parsedPayload?.share_path) {
@@ -2228,6 +2232,7 @@ export default function ReportsPage() {
         open: true,
         report,
         link: shareLink,
+        shareMessage: String(payload.share_message || '').trim() || buildAuditShareMessage(report),
         copied: false,
         copyError: false,
         redacted: Boolean(payload.public_view?.redacted),
@@ -2272,6 +2277,7 @@ export default function ReportsPage() {
           expires_at?: string;
           scan_label?: string;
           scan_ordinal?: number;
+          share_message?: string;
           public_view?: { tier?: string; redacted?: boolean };
         };
         let freshPayload: SharePayload | null = null;
@@ -2288,6 +2294,7 @@ export default function ReportsPage() {
               expiration_days: share.open
                 ? (share.expirationDays ?? shareExpiryDays)
                 : shareExpiryDays,
+              customMessage: share.shareMessage,
             }),
           });
           if (!response.ok) continue;
@@ -2307,7 +2314,13 @@ export default function ReportsPage() {
           freshExpiresAt = freshPayload.expires_at;
           setShare((s) =>
             s.open
-              ? { ...s, link: freshLink, expiresAt: freshPayload.expires_at, copyError: false }
+              ? {
+                  ...s,
+                  link: freshLink,
+                  expiresAt: freshPayload.expires_at,
+                  shareMessage: String(freshPayload.share_message || '').trim() || s.shareMessage,
+                  copyError: false,
+                }
               : s
           );
         }
@@ -2316,7 +2329,7 @@ export default function ReportsPage() {
       // Non-fatal: fall back to existing link
     }
 
-    const message = buildAuditShareMessage(report);
+    const message = String(share.shareMessage || '').trim() || buildAuditShareMessage(report);
     const copyPayload = `${message}\n${freshLink}`;
     try {
       const didCopy = await writeClipboardWithFallback(copyPayload);
@@ -2345,7 +2358,8 @@ export default function ReportsPage() {
     if (!navShare) return;
 
     try {
-      const message = buildAuditShareMessage(share.report);
+      const message =
+        String(share.shareMessage || '').trim() || buildAuditShareMessage(share.report);
       await navShare({
         title: `CITE LEDGER Report: ${share.report.name}`,
         text: message,
@@ -2552,6 +2566,23 @@ export default function ReportsPage() {
                 </p>
               </div>
               <p className="text-xs text-white/60">{formatShareExpiryLabel(share.expiresAt)}</p>
+              <div className="space-y-2">
+                <label htmlFor="share-message" className="text-xs font-medium text-white/70">
+                  Custom share message
+                </label>
+                <textarea
+                  id="share-message"
+                  value={share.shareMessage}
+                  onChange={(e) => {
+                    const next = e.target.value.slice(0, 420);
+                    setShare((s) => (s.open ? { ...s, shareMessage: next } : s));
+                  }}
+                  rows={4}
+                  className="w-full rounded-xl border border-white/12 bg-charcoal px-3 py-2 text-sm text-white/85"
+                  placeholder="Write the exact message you want copied with this public share URL."
+                />
+                <p className="text-[11px] text-white/45">{share.shareMessage.length}/420</p>
+              </div>
               <p className="text-xs text-white/55">
                 Public feed formats (RSS, knowledge nodes, dataset JSON):
                 <a

@@ -2,6 +2,7 @@ import { createHash } from 'crypto';
 import type { PoolClient } from 'pg';
 import { getPool } from './postgresql.js';
 import { checkBingSearchPresence, checkWebSearchPresence } from './webSearch.js';
+import { assessLlmOutputQuality, recordLlmVisibilityObservation } from './llmVisibilitySupervisor.js';
 import {
   extractEntitiesFromText,
   aggregateEntities,
@@ -638,7 +639,11 @@ export async function runAcrossModelsCached(
   const settled = await Promise.allSettled(models.map(async (m) => {
     const cached = await getCachedModelResponse(query, m.model, tenantId);
     if (cached) {
-      return { model: m.model, text: cached };
+      return {
+        model: m.model,
+        text: cached,
+        source_type: m.model === 'serp-fallback' ? 'serp' as const : 'ai' as const,
+      };
     }
     const live = await withTimeout(m.fn(), MODEL_TIMEOUT_MS, m.model);
     await setCachedModelResponse(query, m.model, live.text, tenantId).catch(() => { });
@@ -661,6 +666,10 @@ export async function saveTrackingResult(params: {
   queryId: string;
   model: string;
   text: string;
+  sourceType?: 'ai' | 'serp';
+  tenantId?: string;
+  workflowUserId?: string;
+  workflowUserAgent?: string;
   domain: string;
   competitorDomains: string[];
 }): Promise<void> {
@@ -669,7 +678,7 @@ export async function saveTrackingResult(params: {
   // signals that have nothing to do with AI citation behaviour.  Store the raw SERP text
   // for reference but record it with neutral mention/cited/position values so it never
   // contributes to AI visibility or citation-rate calculations.
-  const isSerp = params.model === 'serp-fallback';
+  const isSerp = params.sourceType === 'serp' || params.model === 'serp-fallback';
 
   const parsed = isSerp
     ? { mentioned: false, cited: false, position: null, urls: [] as string[] }
@@ -710,6 +719,23 @@ export async function saveTrackingResult(params: {
       );
     }
   }
+
+  const assessment = assessLlmOutputQuality(params.text, { expectedJson: false });
+  void recordLlmVisibilityObservation({
+    tenantId: params.tenantId,
+    userId: params.workflowUserId,
+    runId: params.runId,
+    queryId: params.queryId,
+    workflow: 'tracking_result_persist',
+    model: params.model,
+    sourceType: isSerp ? 'serp' : 'ai',
+    responseText: params.text,
+    userAgent: params.workflowUserAgent,
+    hasDomainCitation: parsed.cited,
+    status: assessment.status,
+    riskScore: assessment.riskScore,
+    flags: assessment.flags,
+  });
 }
 
 export async function getRunForUser(userId: string, runId: string): Promise<any | null> {

@@ -3,6 +3,332 @@ import { getPool } from './postgresql.js';
 import { enqueueAuditJob } from '../infra/queues/auditQueue.js';
 import { appendCreditLedgerEvent } from './creditLedger.js';
 
+export type GrowthWorkflowEventType =
+  | 'page_land'
+  | 'audit_start'
+  | 'audit_complete'
+  | 'finding_viewed'
+  | 'upgrade_prompt_seen'
+  | 'upgrade_clicked'
+  | 'upgrade_converted'
+  | 'scorefix_viewed'
+  | 'scorefix_purchased'
+  | 'tier_changed';
+
+export type TamOpportunity = {
+  source: string;
+  url: string;
+  title: string;
+  snippet: string;
+  detectedAt: string;
+  sentiment: 'positive' | 'negative' | 'neutral';
+  intentScore: number;
+  reasons: string[];
+  recommendedTier: 'starter' | 'alignment' | 'signal';
+  ctaUrl: string;
+};
+
+let workflowTableReady = false;
+
+async function ensureGrowthWorkflowTable(): Promise<void> {
+  if (workflowTableReady) return;
+  await getPool().query(`
+    CREATE TABLE IF NOT EXISTS growth_workflow_events (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL,
+      session_id TEXT,
+      scan_id TEXT,
+      event_type TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT 'unknown',
+      tier TEXT,
+      value NUMERIC NOT NULL DEFAULT 0,
+      metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_growth_workflow_events_user_time
+      ON growth_workflow_events(user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_growth_workflow_events_user_event
+      ON growth_workflow_events(user_id, event_type, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_growth_workflow_events_user_source
+      ON growth_workflow_events(user_id, source, created_at DESC);
+  `);
+  workflowTableReady = true;
+}
+
+function buildAnalyzeLink(domain: string): string {
+  const clean = normalizeDomain(domain);
+  if (!clean) return '/analyze';
+  return `/analyze?url=${encodeURIComponent(clean)}`;
+}
+
+function inferTierFromIntent(score: number): 'starter' | 'alignment' | 'signal' {
+  if (score >= 0.85) return 'signal';
+  if (score >= 0.65) return 'alignment';
+  return 'starter';
+}
+
+function scoreTamIntent(params: {
+  source: string;
+  title: string;
+  snippet: string;
+  domain: string;
+  sentiment: 'positive' | 'negative' | 'neutral';
+}): { intentScore: number; reasons: string[] } {
+  const text = `${params.title} ${params.snippet}`.toLowerCase();
+  const reasons: string[] = [];
+  let score = 0;
+
+  const sourceWeight: Record<string, number> = {
+    reddit: 0.25,
+    hackernews: 0.2,
+    twitter: 0.12,
+    bluesky: 0.12,
+    quora: 0.15,
+    github: 0.18,
+    producthunt: 0.14,
+  };
+  score += sourceWeight[params.source] ?? 0.08;
+  reasons.push(`source:${params.source}`);
+
+  const highIntentPatterns = [
+    'chatgpt',
+    'perplexity',
+    'not cited',
+    'not mentioned',
+    'invisible',
+    'ai search',
+    'geo',
+    'citation',
+    'competitor',
+  ];
+  const matched = highIntentPatterns.filter((k) => text.includes(k));
+  if (matched.length > 0) {
+    score += Math.min(0.45, matched.length * 0.08);
+    reasons.push(`intent:${matched.slice(0, 4).join('|')}`);
+  }
+
+  if (text.includes(params.domain.toLowerCase())) {
+    score += 0.1;
+    reasons.push('domain-mentioned');
+  }
+
+  if (params.sentiment === 'negative') {
+    score += 0.15;
+    reasons.push('pain-signal');
+  }
+
+  if (/agency|client|clients|consultant|consulting/.test(text)) {
+    score += 0.1;
+    reasons.push('agency-icp');
+  }
+
+  return {
+    intentScore: Math.max(0, Math.min(1, Number(score.toFixed(2)))),
+    reasons,
+  };
+}
+
+export async function getTamOpportunitiesForUser(args: {
+  userId: string;
+  brand: string;
+  domain: string;
+  lookbackDays?: number;
+  limit?: number;
+}): Promise<TamOpportunity[]> {
+  const safeLimit = Math.max(1, Math.min(Number(args.limit || 20), 50));
+  const safeDays = Math.max(1, Math.min(Number(args.lookbackDays || 21), 90));
+  const result = await getPool().query<{
+    source: string;
+    url: string;
+    title: string;
+    snippet: string;
+    sentiment: 'positive' | 'negative' | 'neutral';
+    detected_at: Date;
+  }>(
+    `SELECT source, url, title, snippet, sentiment, detected_at
+     FROM brand_mentions
+     WHERE user_id = $1
+       AND (LOWER(brand) = LOWER($2) OR LOWER(domain) = LOWER($3))
+       AND detected_at >= NOW() - INTERVAL '1 day' * $4
+     ORDER BY detected_at DESC
+     LIMIT $5`,
+    [args.userId, args.brand, normalizeDomain(args.domain), safeDays, safeLimit * 4],
+  );
+
+  const opportunities = result.rows
+    .map((row) => {
+      const scored = scoreTamIntent({
+        source: row.source,
+        title: row.title,
+        snippet: row.snippet,
+        domain: normalizeDomain(args.domain),
+        sentiment: row.sentiment || 'neutral',
+      });
+      return {
+        source: row.source,
+        url: row.url,
+        title: row.title,
+        snippet: row.snippet,
+        detectedAt: new Date(row.detected_at).toISOString(),
+        sentiment: row.sentiment || 'neutral',
+        intentScore: scored.intentScore,
+        reasons: scored.reasons,
+        recommendedTier: inferTierFromIntent(scored.intentScore),
+        ctaUrl: buildAnalyzeLink(args.domain),
+      } satisfies TamOpportunity;
+    })
+    .filter((row) => row.intentScore >= 0.45)
+    .sort((a, b) => b.intentScore - a.intentScore)
+    .slice(0, safeLimit);
+
+  return opportunities;
+}
+
+export function buildTamOutreachDraft(args: {
+  brand: string;
+  domain: string;
+  opportunity: TamOpportunity;
+}): {
+  subject: string;
+  message: string;
+  ctaUrl: string;
+  recommendedTier: 'starter' | 'alignment' | 'signal';
+} {
+  const host = normalizeDomain(args.domain);
+  const headline = args.opportunity.title?.trim() || 'your recent AI visibility post';
+  const source = args.opportunity.source;
+  const tierHint =
+    args.opportunity.recommendedTier === 'starter'
+      ? 'Starter is usually enough to fix first-pass implementation gaps.'
+      : args.opportunity.recommendedTier === 'alignment'
+      ? 'Alignment is typically where teams fix recurring citation gaps.'
+      : 'Signal is usually the right fit for high-urgency visibility displacement.';
+
+  return {
+    subject: `Ai visibility gap on ${host}: quick evidence-backed audit`,
+    message: [
+      `Saw your ${source} post about AI visibility (${headline}).`,
+      `We ran this pattern repeatedly: when ChatGPT/Perplexity skip a domain, the gap is usually schema + entity clarity + citation anchors, not backlinks alone.`,
+      `Here is a direct audit link for ${host}: ${args.opportunity.ctaUrl}`,
+      `If your score lands below 40, we can prioritize the top fixes by projected citation lift. ${tierHint}`,
+    ].join('\n\n'),
+    ctaUrl: args.opportunity.ctaUrl,
+    recommendedTier: args.opportunity.recommendedTier,
+  };
+}
+
+export async function recordGrowthWorkflowEvent(args: {
+  userId: string;
+  eventType: GrowthWorkflowEventType;
+  source?: string;
+  tier?: string;
+  value?: number;
+  scanId?: string;
+  sessionId?: string;
+  metadata?: Record<string, unknown>;
+}): Promise<void> {
+  await ensureGrowthWorkflowTable();
+  await getPool().query(
+    `INSERT INTO growth_workflow_events
+      (user_id, session_id, scan_id, event_type, source, tier, value, metadata)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [
+      args.userId,
+      args.sessionId || null,
+      args.scanId || null,
+      args.eventType,
+      args.source || 'unknown',
+      args.tier || null,
+      Number.isFinite(Number(args.value)) ? Number(args.value) : 0,
+      JSON.stringify(args.metadata || {}),
+    ],
+  );
+}
+
+export async function getGrowthRevenueSummary(userId: string, days = 30): Promise<{
+  windowDays: number;
+  totals: {
+    auditStarts: number;
+    auditCompletions: number;
+    upgrades: number;
+    scorefixPurchases: number;
+  };
+  bySource: Array<{
+    source: string;
+    auditStarts: number;
+    upgrades: number;
+    scorefixPurchases: number;
+    upgradeRate: number;
+  }>;
+}> {
+  await ensureGrowthWorkflowTable();
+  const safeDays = Math.max(1, Math.min(Number(days || 30), 120));
+
+  const totalsRes = await getPool().query<{
+    audit_starts: string;
+    audit_completions: string;
+    upgrades: string;
+    scorefix_purchases: string;
+  }>(
+    `SELECT
+       COUNT(*) FILTER (WHERE event_type = 'audit_start')::text AS audit_starts,
+       COUNT(*) FILTER (WHERE event_type = 'audit_complete')::text AS audit_completions,
+       COUNT(*) FILTER (WHERE event_type IN ('upgrade_converted','tier_changed'))::text AS upgrades,
+       COUNT(*) FILTER (WHERE event_type = 'scorefix_purchased')::text AS scorefix_purchases
+     FROM growth_workflow_events
+     WHERE user_id = $1
+       AND created_at >= NOW() - INTERVAL '1 day' * $2`,
+    [userId, safeDays],
+  );
+
+  const bySourceRes = await getPool().query<{
+    source: string;
+    audit_starts: string;
+    upgrades: string;
+    scorefix_purchases: string;
+  }>(
+    `SELECT
+       source,
+       COUNT(*) FILTER (WHERE event_type = 'audit_start')::text AS audit_starts,
+       COUNT(*) FILTER (WHERE event_type IN ('upgrade_converted','tier_changed'))::text AS upgrades,
+       COUNT(*) FILTER (WHERE event_type = 'scorefix_purchased')::text AS scorefix_purchases
+     FROM growth_workflow_events
+     WHERE user_id = $1
+       AND created_at >= NOW() - INTERVAL '1 day' * $2
+     GROUP BY source
+     ORDER BY upgrades DESC, audit_starts DESC`,
+    [userId, safeDays],
+  );
+
+  const totalsRow = totalsRes.rows[0] || {
+    audit_starts: '0',
+    audit_completions: '0',
+    upgrades: '0',
+    scorefix_purchases: '0',
+  };
+
+  return {
+    windowDays: safeDays,
+    totals: {
+      auditStarts: Number(totalsRow.audit_starts || 0),
+      auditCompletions: Number(totalsRow.audit_completions || 0),
+      upgrades: Number(totalsRow.upgrades || 0),
+      scorefixPurchases: Number(totalsRow.scorefix_purchases || 0),
+    },
+    bySource: bySourceRes.rows.map((row) => {
+      const auditStarts = Number(row.audit_starts || 0);
+      const upgrades = Number(row.upgrades || 0);
+      return {
+        source: row.source || 'unknown',
+        auditStarts,
+        upgrades,
+        scorefixPurchases: Number(row.scorefix_purchases || 0),
+        upgradeRate: auditStarts > 0 ? Number((upgrades / auditStarts).toFixed(3)) : 0,
+      };
+    }),
+  };
+}
+
 export type LeadTarget = {
   domain: string;
   source: 'saas_directory' | 'local_business' | 'startup_list' | 'manual';

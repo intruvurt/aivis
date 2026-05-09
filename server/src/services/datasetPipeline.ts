@@ -19,6 +19,9 @@ import type {
     DatasetEntry,
     DatasetVerticalSummary,
     DatasetAuditProof,
+    DatasetVisibility,
+    DatasetCitation,
+    DatasetVisibilityHeatEvent,
 } from '../../../shared/types.js';
 import { DATASET_VERTICALS } from '../../../shared/types.js';
 
@@ -72,6 +75,170 @@ function safeParseJson(raw: string): Record<string, unknown> | null {
     }
 }
 
+/* ── Visibility helpers ───────────────────────────────────── */
+
+function computeCitationHash(entryId: string, url: string, query: string): string {
+    return crypto
+        .createHash('sha256')
+        .update(`${entryId}|${url}|${query}`, 'utf8')
+        .digest('hex');
+}
+
+function deriveVisibilityStatus(score: number, driftIndex: number): 'alive' | 'dead' | 'drifting' {
+    if (score < 10) return 'dead';
+    if (driftIndex > 0.4) return 'drifting';
+    return 'alive';
+}
+
+export async function recordVisibilityObservation(
+    entryId: string,
+    userId: string,
+    opts: {
+        visibilityScore: number;
+        driftIndex: number;
+        bragConfidence: number;
+        querySource: string;
+        url: string;
+        modelId?: string;
+        supervisorRunId?: string;
+    },
+): Promise<DatasetVisibility> {
+    const { rows } = await pool.query(
+        `INSERT INTO dataset_visibility
+           (dataset_entry_id, user_id, visibility_score, drift_index, brag_confidence,
+            query_source, url, exposure_count, model_id, supervisor_run_id, last_seen)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 1, $8, $9, NOW())
+         ON CONFLICT DO NOTHING
+         RETURNING *`,
+        [
+            entryId,
+            userId,
+            opts.visibilityScore,
+            opts.driftIndex,
+            opts.bragConfidence,
+            opts.querySource,
+            opts.url,
+            opts.modelId || null,
+            opts.supervisorRunId || null,
+        ],
+    );
+    if (!rows[0]) {
+        // Already exists — increment exposure_count and update scores
+        const updated = await pool.query(
+            `UPDATE dataset_visibility
+             SET exposure_count = exposure_count + 1,
+                 visibility_score = $3,
+                 drift_index = $4,
+                 brag_confidence = $5,
+                 last_seen = NOW()
+             WHERE dataset_entry_id = $1 AND user_id = $2
+             ORDER BY created_at DESC
+             LIMIT 1
+             RETURNING *`,
+            [entryId, userId, opts.visibilityScore, opts.driftIndex, opts.bragConfidence],
+        );
+        return updated.rows[0] as DatasetVisibility;
+    }
+    // Backfill parent entry with latest signals
+    await pool.query(
+        `UPDATE dataset_entries
+         SET visibility_score = $3, drift_index = $4, citation_probability = $5,
+             last_visibility_update = NOW(),
+             retrieval_context = $6
+         WHERE id = $1 AND user_id = $2`,
+        [
+            entryId,
+            userId,
+            opts.visibilityScore,
+            opts.driftIndex,
+            Math.round(opts.bragConfidence * 100) / 100,
+            JSON.stringify({
+                query: opts.querySource,
+                url: opts.url,
+                visibility_score: opts.visibilityScore,
+                brag_confidence: opts.bragConfidence,
+                model_id: opts.modelId,
+            }),
+        ],
+    );
+    return rows[0] as DatasetVisibility;
+}
+
+export async function recordCitation(
+    entryId: string,
+    userId: string,
+    opts: {
+        retrievalEventId: string;
+        sourceUrl: string;
+        query: string;
+        authorityWeight: number;
+        modelId?: string;
+        vertical?: DatasetVertical;
+    },
+): Promise<DatasetCitation | null> {
+    const hash = computeCitationHash(entryId, opts.sourceUrl, opts.query);
+    try {
+        const { rows } = await pool.query(
+            `INSERT INTO dataset_citations
+               (dataset_entry_id, user_id, retrieval_event_id, citation_hash,
+                authority_weight, source_url, model_id, vertical)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+             ON CONFLICT (citation_hash) DO NOTHING
+             RETURNING *`,
+            [
+                entryId,
+                userId,
+                opts.retrievalEventId,
+                hash,
+                opts.authorityWeight,
+                opts.sourceUrl,
+                opts.modelId || null,
+                opts.vertical || null,
+            ],
+        );
+        return (rows[0] as DatasetCitation) || null;
+    } catch {
+        return null;
+    }
+}
+
+export async function getVisibilityHeatIndex(
+    userId: string,
+    vertical?: DatasetVertical,
+): Promise<DatasetVisibilityHeatEvent[]> {
+    const params: unknown[] = [userId];
+    const verticalClause = vertical ? `AND de.vertical = $2` : '';
+    if (vertical) params.push(vertical);
+
+    const { rows } = await pool.query(
+        `SELECT
+           de.id AS entry_id,
+           de.title,
+           de.vertical,
+           COALESCE(de.visibility_score, 0)    AS visibility_score,
+           COALESCE(de.drift_index, 0)         AS drift_index,
+           COALESCE(de.citation_probability, 0) AS citation_probability,
+           de.last_visibility_update           AS last_seen
+         FROM dataset_entries de
+         WHERE de.user_id = $1 ${verticalClause}
+           AND de.visibility_score IS NOT NULL
+         ORDER BY de.visibility_score DESC
+         LIMIT 200`,
+        params,
+    );
+
+    return rows.map((r: Record<string, unknown>) => ({
+        entry_id: String(r.entry_id),
+        title: String(r.title || ''),
+        vertical: r.vertical as DatasetVertical,
+        visibility_score: Number(r.visibility_score) || 0,
+        drift_index: Number(r.drift_index) || 0,
+        citation_probability: Number(r.citation_probability) || 0,
+        status: deriveVisibilityStatus(Number(r.visibility_score), Number(r.drift_index)),
+        last_seen: r.last_seen ? String(r.last_seen) : new Date().toISOString(),
+    }));
+}
+
 /* ── STAGE 1: Ingestion ──────────────────────────────────── */
 
 export async function ingestEntry(
@@ -80,14 +247,45 @@ export async function ingestEntry(
     sourceUrl: string,
     title: string,
     content?: string,
+    retrievalContext?: {
+        query: string;
+        url: string;
+        visibility_score: number;
+        brag_confidence: number;
+        model_id?: string;
+    },
 ): Promise<DatasetEntry> {
     const result = await pool.query(
-        `INSERT INTO dataset_entries (user_id, vertical, stage, origin, source_url, title, content)
-     VALUES ($1, $2, 'ingested', 'real', $3, $4, $5)
-     RETURNING *`,
-        [userId, vertical, sourceUrl, title, content || ''],
+        `INSERT INTO dataset_entries
+           (user_id, vertical, stage, origin, source_url, title, content,
+            visibility_score, citation_probability, last_visibility_update, retrieval_context)
+         VALUES ($1, $2, 'ingested', 'real', $3, $4, $5, $6, $7, $8, $9)
+         RETURNING *`,
+        [
+            userId,
+            vertical,
+            sourceUrl,
+            title,
+            content || '',
+            retrievalContext?.visibility_score ?? null,
+            retrievalContext ? Math.round(retrievalContext.brag_confidence * 100) / 100 : null,
+            retrievalContext ? new Date().toISOString() : null,
+            retrievalContext ? JSON.stringify(retrievalContext) : null,
+        ],
     );
-    return rowToEntry(result.rows[0]);
+    const entry = rowToEntry(result.rows[0]);
+    // If retrieval context provided, persist a visibility observation
+    if (retrievalContext) {
+        await recordVisibilityObservation(entry.id, userId, {
+            visibilityScore: retrievalContext.visibility_score,
+            driftIndex: 0,
+            bragConfidence: retrievalContext.brag_confidence,
+            querySource: retrievalContext.query,
+            url: retrievalContext.url,
+            modelId: retrievalContext.model_id,
+        }).catch(() => undefined);
+    }
+    return entry;
 }
 
 export async function generateDatasetEntriesFromAudit(args: {
@@ -296,7 +494,7 @@ Return ONLY the JSON array, no markdown.`;
     return entries;
 }
 
-/* ── STAGE 4: Audit (verification hash + provenance) ─────── */
+/* ── STAGE 4: Audit (verification hash + provenance + citation) ───────── */
 
 export async function auditEntry(entryId: string, userId: string): Promise<DatasetAuditProof> {
     const { rows } = await pool.query(
@@ -313,6 +511,23 @@ export async function auditEntry(entryId: string, userId: string): Promise<Datas
         auditHash,
     );
 
+    // Derive visibility signals from stored retrieval_context or defaults
+    const rc = entry.retrieval_context && typeof entry.retrieval_context === 'object'
+        ? entry.retrieval_context as { query?: string; url?: string; visibility_score?: number; brag_confidence?: number; model_id?: string }
+        : null;
+    const visibilityScore = typeof entry.visibility_score === 'number' ? entry.visibility_score : (rc?.visibility_score ?? 0);
+    const driftIndex = typeof entry.drift_index === 'number' ? entry.drift_index : 0;
+    const citationProbability = typeof entry.citation_probability === 'number'
+        ? entry.citation_probability
+        : Math.round(visibilityScore / 100 * 100) / 100;
+
+    // Citation hash: deterministic fingerprint for this entry at audit time
+    const citationHash = computeCitationHash(
+        entryId,
+        entry.source_url || '',
+        rc?.query || entry.title || entryId,
+    );
+
     // Upsert proof
     const proofResult = await pool.query(
         `INSERT INTO dataset_audit_proofs (entry_id, audit_hash, content_snapshot, labels_snapshot, provenance_jsonld)
@@ -322,13 +537,33 @@ export async function auditEntry(entryId: string, userId: string): Promise<Datas
         [entryId, auditHash, entry.content, JSON.stringify(labels), JSON.stringify(provenance)],
     );
 
-    // Promote entry to audited stage
+    // Promote entry to audited stage + write visibility/citation fields
     await pool.query(
         `UPDATE dataset_entries
-     SET stage = 'audited', audit_hash = $1, provenance_jsonld = $2, updated_at = NOW()
-     WHERE id = $3 AND user_id = $4`,
-        [auditHash, JSON.stringify(provenance), entryId, userId],
+     SET stage = 'audited', audit_hash = $1, provenance_jsonld = $2,
+         visibility_score = $3, drift_index = $4, citation_probability = $5,
+         last_visibility_update = NOW(), updated_at = NOW()
+     WHERE id = $6 AND user_id = $7`,
+        [auditHash, JSON.stringify(provenance), visibilityScore, driftIndex, citationProbability, entryId, userId],
     );
+
+    // Persist citation record (idempotent via unique constraint on citation_hash)
+    await pool.query(
+        `INSERT INTO dataset_citations
+           (dataset_entry_id, user_id, retrieval_event_id, citation_hash, authority_weight, source_url, model_id, vertical)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (citation_hash) DO NOTHING`,
+        [
+            entryId,
+            userId,
+            auditHash,                  // retrieval_event_id = audit_hash for audit-stage citations
+            citationHash,
+            citationProbability,
+            entry.source_url || '',
+            rc?.model_id || null,
+            entry.vertical || null,
+        ],
+    ).catch(() => undefined);
 
     const proof = proofResult.rows[0];
     return {
@@ -550,5 +785,15 @@ function rowToEntry(row: Record<string, unknown>): DatasetEntry {
         tags: Array.isArray(row.tags) ? row.tags : [],
         created_at: String(row.created_at),
         updated_at: String(row.updated_at),
+        // Visibility Layer
+        visibility_score: row.visibility_score != null ? Number(row.visibility_score) : null,
+        drift_index: row.drift_index != null ? Number(row.drift_index) : null,
+        citation_probability: row.citation_probability != null ? Number(row.citation_probability) : null,
+        last_visibility_update: row.last_visibility_update ? String(row.last_visibility_update) : null,
+        retrieval_context: row.retrieval_context
+            ? (typeof row.retrieval_context === 'string'
+                ? JSON.parse(row.retrieval_context)
+                : row.retrieval_context) as DatasetEntry['retrieval_context']
+            : null,
     };
 }

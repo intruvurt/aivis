@@ -1,0 +1,83 @@
+{
+  "name": "dataset-provenance-guard",
+  "description": "Ensures dataset visibility provenance contracts are maintained across pipeline mutations",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "visibility-write-required",
+      "description": "Any mutation to dataset_entries must be followed by a visibility observation write",
+      "severity": "error",
+      "pattern": {
+        "file_glob": "server/src/services/datasetPipeline.ts",
+        "anti_pattern": "INSERT INTO dataset_entries(?!.*recordVisibilityObservation)",
+        "message": "ingestEntry() must call recordVisibilityObservation() when retrieval context is provided. Check the dataset-visibility-contract.instructions.md."
+      }
+    },
+    {
+      "id": "citation-hash-determinism",
+      "description": "citation_hash must be computed via computeCitationHash() — never hardcoded or derived from random data",
+      "severity": "error",
+      "pattern": {
+        "file_glob": "server/src/**/*.ts",
+        "banned_pattern": "citation_hash.*Math.random|citation_hash.*uuid|citation_hash.*Date.now",
+        "message": "citation_hash must be a deterministic SHA-256 of (entryId + url + query). Use computeCitationHash() from datasetPipeline.ts."
+      }
+    },
+    {
+      "id": "service-key-gate",
+      "description": "POST /api/dataset/visibility/record must require X-Service-Key header validation",
+      "severity": "error",
+      "pattern": {
+        "file_glob": "server/src/routes/datasetRoutes.ts",
+        "required_pattern": "requireServiceKey.*recordVisibilityObservationEndpoint|recordVisibilityObservationEndpoint.*requireServiceKey",
+        "message": "The /visibility/record endpoint must be protected by requireServiceKey middleware."
+      }
+    },
+    {
+      "id": "user-id-from-session",
+      "description": "user_id in visibility tables must come from authenticated session — never from request body for user-facing routes",
+      "severity": "warning",
+      "pattern": {
+        "file_glob": "server/src/controllers/dataset.controllers.ts",
+        "anti_pattern": "req\\.body\\.userId.*requireSignalOrHigher|req\\.body\\.user_id.*requireSignalOrHigher",
+        "message": "For user-facing routes, derive userId from req.user.id (JWT session), not from req.body.userId."
+      }
+    },
+    {
+      "id": "sse-interval-cleanup",
+      "description": "SSE endpoints must clean up setInterval on connection close",
+      "severity": "error",
+      "pattern": {
+        "file_glob": "server/src/controllers/**/*.ts",
+        "required_pattern": "req.on.*close.*clearInterval|clearInterval.*req.on.*close",
+        "message": "SSE stream controllers must clear intervals on req close to prevent memory leaks."
+      }
+    },
+    {
+      "id": "multi-tenant-isolation",
+      "description": "Every query against dataset_visibility or dataset_citations must include a user_id WHERE clause",
+      "severity": "error",
+      "pattern": {
+        "file_glob": "server/src/services/datasetPipeline.ts",
+        "anti_pattern": "SELECT.*FROM dataset_visibility(?!.*WHERE.*user_id)|SELECT.*FROM dataset_citations(?!.*WHERE.*user_id)",
+        "message": "All queries against dataset_visibility and dataset_citations must filter by user_id to maintain multi-tenant isolation."
+      }
+    },
+    {
+      "id": "visibility-bootstrap-sync",
+      "description": "Any DDL in migrations/025_dataset_visibility_layer.sql must have an equivalent _q() block in postgresql.ts",
+      "severity": "warning",
+      "pattern": {
+        "file_glob": "server/db/migrations/025_dataset_visibility_layer.sql",
+        "note": "Manually verify that all CREATE TABLE and ALTER TABLE statements in this migration file appear as _q() calls in server/src/services/postgresql.ts runMigrations()"
+      }
+    }
+  ],
+  "references": {
+    "instruction_file": ".github/instructions/dataset-visibility-contract.instructions.md",
+    "migration_prompt": ".github/prompts/dataset-visibility-migration.prompt.md",
+    "canonical_types": "shared/types.ts",
+    "pipeline": "server/src/services/datasetPipeline.ts",
+    "bootstrap": "server/src/services/postgresql.ts"
+  }
+}

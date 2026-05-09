@@ -2094,7 +2094,7 @@ const SPA_ONLY_PATTERNS = [
   '/industries',
   '/industries/*',
   '/what-is-*',
-  
+
   // App/interactive routes (render dynamically, no pre-injected metadata)
   '/',
   '/landing',
@@ -2125,7 +2125,7 @@ const SPA_ONLY_PATTERNS = [
   '/signal-tier',
   '/scorefix-tier',
   '/dataset',
-  
+
   // Legal/policy pages
   '/terms',
   '/privacy',
@@ -2134,9 +2134,7 @@ const SPA_ONLY_PATTERNS = [
 
 function isSpaRoute(pathname) {
   const normalizedPath = normalizeRoutePath(pathname);
-  return SPA_ONLY_PATTERNS.some((pattern) =>
-    wildcardPatternToRegExp(pattern).test(normalizedPath)
-  );
+  return SPA_ONLY_PATTERNS.some((pattern) => wildcardPatternToRegExp(pattern).test(normalizedPath));
 }
 
 const ENABLE_STRICT_INDEX_ALLOWLIST = true;
@@ -4040,7 +4038,9 @@ function prerenderHtml(route) {
   // the structural presence tells machines: "This page has verifiable signals"
   const citeLedgerJson = citeLedgerScript(buildCiteLedgerBlock(canonicalUrl, route.title));
 
-  const headInsert = [identitySchemas, homepageCoreSchemas, extraHead, citeLedgerJson].filter(Boolean).join('\n');
+  const headInsert = [identitySchemas, homepageCoreSchemas, extraHead, citeLedgerJson]
+    .filter(Boolean)
+    .join('\n');
 
   if (headInsert) {
     html = html.replace('</head>', `${headInsert}\n  </head>`);
@@ -4236,7 +4236,7 @@ function titleFromPath(pathname) {
 function descriptionFromPath(pathname) {
   const cleaned = pathname.replace(/^\//, '').replace(/\//g, ' ').replace(/-/g, ' ').trim();
   if (!cleaned) {
-    return 'Evidence-backed search-visibility and AI answer-citation readiness audits for 
+    return 'Evidence-backed search-visibility and AI answer-citation readiness audits for entities, domains, and brands.';
   }
   return `AiVIS.biz page for ${cleaned}. Evidence-backed AI search inclusion and citation readiness guidance.`;
 }

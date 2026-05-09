@@ -27,6 +27,7 @@ import {
 import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../utils/onboardingTour';
 import UpgradeWall from '../components/UpgradeWall';
 import ScoreFixWizard from '../components/ScoreFixWizard';
+import { emitGrowthBrainEvent } from '../services/growthBrainService';
 
 const blockerRows = [
   {
@@ -273,6 +274,15 @@ export default function ScoreFixPage() {
   });
 
   useEffect(() => {
+    void emitGrowthBrainEvent({
+      eventType: 'scorefix_viewed',
+      source: 'scorefix_page',
+      tier: String(user?.tier || 'observer').toLowerCase(),
+      metadata: {
+        path: '/score-fix',
+      },
+    });
+
     let cancelled = false;
 
     const fetchScoreFixStatus = async () => {
@@ -372,7 +382,7 @@ export default function ScoreFixPage() {
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, token]);
+  }, [isAuthenticated, token, user?.tier]);
 
   const liveEvidenceRows = useMemo(() => {
     return liveRecommendations.map((rec, idx) => {

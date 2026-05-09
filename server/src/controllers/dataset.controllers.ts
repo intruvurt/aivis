@@ -19,6 +19,9 @@ import {
     getAllVerticalSummaries,
     deleteEntry,
     getAuditProof,
+    getVisibilityHeatIndex,
+    recordVisibilityObservation,
+    recordCitation,
 } from '../services/datasetPipeline.js';
 
 const VALID_VERTICALS = new Set<string>(Object.keys(DATASET_VERTICALS));
@@ -252,5 +255,105 @@ export async function removeEntry(req: Request, res: Response) {
     } catch (err: any) {
         console.error('[DatasetController] removeEntry error:', err?.message);
         return res.status(500).json({ error: 'Delete failed' });
+    }
+}
+/* ── GET /api/dataset/visibility/heat ─────────────────────────── */
+export async function getHeatIndex(req: Request, res: Response) {
+    try {
+        const userId = (req as any).user?.id;
+        if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+        const vertical = String(req.query.vertical || '').trim() as DatasetVertical | '';
+        const heat = await getVisibilityHeatIndex(
+            userId,
+            vertical && VALID_VERTICALS.has(vertical) ? vertical as DatasetVertical : undefined,
+        );
+        return res.json({ success: true, heat, count: heat.length });
+    } catch (err: any) {
+        console.error('[DatasetController] getHeatIndex error:', err?.message);
+        return res.status(500).json({ error: 'Heat index unavailable' });
+    }
+}
+
+/* ── GET /api/dataset/visibility/stream (SSE) ──────────────────── */
+export async function streamHeatIndex(req: Request, res: Response) {
+    const userId = (req as any).user?.id;
+    if (!userId) { res.status(401).end(); return; }
+
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');   // Nginx: disable proxy buffering
+    res.flushHeaders();
+
+    const vertical = String(req.query.vertical || '').trim() as DatasetVertical | '';
+    const resolvedVertical = vertical && VALID_VERTICALS.has(vertical)
+        ? vertical as DatasetVertical
+        : undefined;
+
+    const sendFrame = async () => {
+        try {
+            const heat = await getVisibilityHeatIndex(userId, resolvedVertical);
+            res.write(`event: heat\ndata: ${JSON.stringify(heat)}\n\n`);
+        } catch {
+            res.write(`event: error\ndata: {"msg":"heat index error"}\n\n`);
+        }
+    };
+
+    // Initial frame immediately
+    await sendFrame();
+
+    // Push every 8 seconds — dataset visibility is a slow-moving signal
+    const interval = setInterval(sendFrame, 8_000);
+
+    req.on('close', () => {
+        clearInterval(interval);
+        res.end();
+    });
+}
+
+/* ── POST /api/dataset/visibility/record (internal service endpoint) ──── */
+export async function recordVisibilityObservationEndpoint(req: Request, res: Response) {
+    try {
+        const body = req.body as Record<string, unknown>;
+        const entryId = String(body.entryId || '');
+        const userId = String(body.userId || '');
+        if (!entryId || !userId) return res.status(400).json({ error: 'entryId and userId required' });
+
+        const visibilityScore = Number(body.visibilityScore) || 0;
+        const driftIndex = Number(body.driftIndex) || 0;
+        const bragConfidence = Number(body.bragConfidence) || 0;
+        const querySource = String(body.querySource || '');
+        const url = String(body.url || querySource);
+        const modelId = body.modelId ? String(body.modelId) : undefined;
+        const supervisorRunId = body.supervisorRunId ? String(body.supervisorRunId) : undefined;
+
+        const obs = await recordVisibilityObservation(entryId, userId, {
+            visibilityScore,
+            driftIndex,
+            bragConfidence,
+            querySource,
+            url,
+            modelId,
+            supervisorRunId,
+        });
+
+        // Optional: record citation
+        const citation = body.citation as Record<string, unknown> | undefined;
+        if (citation && typeof citation === 'object') {
+            await recordCitation(entryId, userId, {
+                retrievalEventId: String(citation.retrievalEventId || ''),
+                sourceUrl: url,
+                query: querySource,
+                authorityWeight: Number(citation.authorityWeight) || bragConfidence,
+                modelId,
+                vertical: citation.vertical ? citation.vertical as DatasetVertical : undefined,
+            }).catch(() => undefined);
+        }
+
+        return res.json({ success: true, observation: obs });
+    } catch (err: any) {
+        console.error('[DatasetController] recordVisibilityObservationEndpoint error:', err?.message);
+        return res.status(500).json({ error: 'Failed to record visibility observation' });
     }
 }

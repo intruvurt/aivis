@@ -1,5 +1,6 @@
 // server/src/services/aiProviders.ts
 import { openrouterPrompt, deepseekPrompt, ollamaPrompt } from '../config/aiProviders.js';
+import { assessLlmOutputQuality, recordLlmVisibilityObservation } from './llmVisibilitySupervisor.js';
 
 export type AiProvider = {
   provider: string;
@@ -210,6 +211,14 @@ interface CallAIProviderArgs {
     responseSchema?: unknown;
     plugins?: Array<Record<string, unknown>>;
     tools?: Array<Record<string, unknown>>;
+    monitorContext?: {
+      tenantId?: string;
+      userId?: string;
+      runId?: string;
+      queryId?: string;
+      workflow?: string;
+      userAgent?: string;
+    };
     /**
      * Hard wall-clock timeout for this AI call (ms).
      * Defaults are chosen to keep the overall /api/analyze request under proxy limits.
@@ -318,6 +327,33 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
   }
 
   try {
+    const validateAndRecord = async (resultText: string, sourceType: 'ai' | 'serp' | 'system' = 'ai') => {
+      const expectsJson = args.opts?.responseFormat === 'json_object' || args.opts?.responseFormat === 'json_schema';
+      const assessment = assessLlmOutputQuality(resultText, { expectedJson: expectsJson });
+
+      void recordLlmVisibilityObservation({
+        tenantId: args.opts?.monitorContext?.tenantId || null,
+        userId: args.opts?.monitorContext?.userId || null,
+        runId: args.opts?.monitorContext?.runId || null,
+        queryId: args.opts?.monitorContext?.queryId || null,
+        workflow: args.opts?.monitorContext?.workflow || 'ai_provider_call',
+        model: `${args.provider}:${args.model}`,
+        sourceType,
+        responseText: resultText,
+        userAgent: args.opts?.monitorContext?.userAgent,
+        hasDomainCitation: false,
+        status: assessment.status,
+        riskScore: assessment.riskScore,
+        flags: assessment.flags,
+      });
+
+      if (assessment.status === 'reject') {
+        throw new Error(`LLM supervisor rejected output (${assessment.flags.join(',') || 'high_risk'})`);
+      }
+
+      return resultText;
+    };
+
     // Create AbortController so the actual HTTP request is cancelled when the
     // pipeline budget expires — prevents ghost connections from leaking.
     const ac = new AbortController();
@@ -363,7 +399,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
         result = await invokeOpenRouter(retryMaxTokens, retryAttemptTimeoutMs);
       }
 
-      return result;
+      return await validateAndRecord(result, 'ai');
     }
 
     if (provider === 'deepseek') {
@@ -409,7 +445,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
         result = await invokeDeepSeek(retryMaxTokens, retryAttemptTimeoutMs);
       }
 
-      return result;
+      return await validateAndRecord(result, 'ai');
     }
 
     if (provider === 'ollama') {
@@ -419,7 +455,8 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
       console.log(`[AI Provider] Ollama model=${args.model}, timeoutMs=${timeoutMs}`);
 
       const result = await withTimeout(ollamaPrompt(prompt, {}), timeoutMs, `Ollama(${args.model})`);
-      return typeof result === 'string' ? result : JSON.stringify(result);
+      const normalized = typeof result === 'string' ? result : JSON.stringify(result);
+      return await validateAndRecord(normalized, 'ai');
     }
 
     throw new Error(`Unknown provider: ${provider}`);

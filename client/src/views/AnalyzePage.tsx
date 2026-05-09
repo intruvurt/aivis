@@ -40,6 +40,7 @@ import { normalizePublicUrlInput } from '../utils/targetKey';
 import PageQASection from '../components/PageQASection';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../utils/onboardingTour';
+import { emitGrowthBrainEvent } from '../services/growthBrainService';
 
 // ---------------------------------------------------------------------------
 // Design tokens (amber palette, no green)
@@ -469,6 +470,18 @@ const AnalyzePage: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    void emitGrowthBrainEvent({
+      eventType: 'page_land',
+      source: 'analyze_page',
+      tier: String(user?.tier || 'observer').toLowerCase(),
+      dedupeSessionKey: 'page_land:analyze_page',
+      metadata: {
+        path: '/app/analyze',
+      },
+    });
+  }, [user?.tier]);
+
+  useEffect(() => {
     const requestedUrl = searchParams.get('url');
     if (!requestedUrl) return;
     setUrl(requestedUrl);
@@ -819,6 +832,13 @@ const AnalyzePage: React.FC = () => {
       abortControllerRef.current?.abort();
     }, HARD_TIMEOUT_MS);
     try {
+      void emitGrowthBrainEvent({
+        eventType: 'audit_start',
+        source: 'analyze_upload',
+        tier: String(user?.tier || 'observer').toLowerCase(),
+        value: files.length,
+        metadata: { fileCount: files.length },
+      });
       setLoading(true);
       setShowReplay(true);
       setError(null);
@@ -873,6 +893,17 @@ const AnalyzePage: React.FC = () => {
       }
       setProgress((p) => ({ ...p, step: 'complete', percent: 100 }));
       setLastAnalyzedUrl(data.url || 'upload://batch');
+      void emitGrowthBrainEvent({
+        eventType: 'audit_complete',
+        source: 'analyze_upload',
+        tier: String(user?.tier || 'observer').toLowerCase(),
+        scanId: data.timeline_scan_id || undefined,
+        value: Number(data.visibility_score || 0),
+        metadata: {
+          url: data.url || 'upload://batch',
+          visibilityScore: Number(data.visibility_score || 0),
+        },
+      });
       closeProgressStream();
     } catch (err: any) {
       closeProgressStream();
@@ -916,6 +947,12 @@ const AnalyzePage: React.FC = () => {
       abortControllerRef.current?.abort();
     }, HARD_TIMEOUT_MS);
     try {
+      void emitGrowthBrainEvent({
+        eventType: 'audit_start',
+        source: 'analyze_url',
+        tier: String(user?.tier || 'observer').toLowerCase(),
+        metadata: { url: normalizedUrl },
+      });
       setLoading(true);
       setShowReplay(true);
       setError(null);
@@ -1024,6 +1061,17 @@ const AnalyzePage: React.FC = () => {
           visibility_score: data.visibility_score,
         });
       }
+      void emitGrowthBrainEvent({
+        eventType: 'audit_complete',
+        source: 'analyze_url',
+        tier: String(user?.tier || 'observer').toLowerCase(),
+        scanId: data.timeline_scan_id || undefined,
+        value: Number(data.visibility_score || 0),
+        metadata: {
+          url: data.url || normalizedUrl,
+          visibilityScore: Number(data.visibility_score || 0),
+        },
+      });
     } catch (err: any) {
       closeProgressStream();
       console.error('[AnalyzePage] Audit API call failed', err);

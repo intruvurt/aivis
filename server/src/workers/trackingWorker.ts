@@ -4,6 +4,7 @@ import { getPool } from '../services/postgresql.js';
 import type { TrackingJobData } from '../infra/queues/trackingQueue.js';
 import {
   TRACKING_CONCURRENCY,
+  type TrackingModelResponse,
   getRunContext,
   runAcrossModelsCached,
   saveTrackingResult,
@@ -79,7 +80,7 @@ async function processTrackingJob(data: TrackingJobData): Promise<void> {
             await new Promise<void>((resolve) => setImmediate(resolve));
           }
 
-          let responses: Array<{ model: string; text: string }> = [];
+          let responses: TrackingModelResponse[] = [];
           try {
             // ── 5. Tenant-Aware Caching ────────────────────────────────────
             // runAcrossModelsCached prefixes cache keys with tenantId
@@ -94,6 +95,7 @@ async function processTrackingJob(data: TrackingJobData): Promise<void> {
               {
                 model: 'system-error',
                 text: `Model execution failed: ${err?.message || 'unknown error'}`,
+                source_type: 'ai',
               },
             ];
           }
@@ -104,6 +106,10 @@ async function processTrackingJob(data: TrackingJobData): Promise<void> {
               queryId: queryRow.id,
               model: response.model,
               text: response.text,
+              sourceType: response.source_type,
+              tenantId: safeTenantId,
+              workflowUserId: data.workflowUserId,
+              workflowUserAgent: data.workflowUserAgent,
               domain,
               competitorDomains,
             });

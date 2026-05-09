@@ -1772,7 +1772,7 @@ router.post('/connect-github', webMcpAuth, async (req: Request, res: Response) =
 });
 
 // List tools (filtered by tier)
-router.get('/tools', (req: Request, res: Response) => {
+router.get('/tools', webMcpAuth, (req: Request, res: Response) => {
   const tier = (req as any).mcpTier as CanonicalTier;
   const available = TOOLS.filter((t) => meetsMinimumTier(tier, t.minimumTier));
   res.json({
@@ -1790,7 +1790,7 @@ router.get('/tools', (req: Request, res: Response) => {
 });
 
 // Invoke a tool
-router.post('/tools/:toolName', async (req: Request, res: Response) => {
+router.post('/tools/:toolName', webMcpAuth, async (req: Request, res: Response) => {
   try {
     const toolName = req.params.toolName as string;
     const tool = TOOLS.find((t) => t.name === toolName);

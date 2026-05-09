@@ -16,7 +16,7 @@ import { sendCitationDropAlert } from './trendAlertEmails.js';
 import { emitBackboneEvent } from './eventBackbone.js';
 
 function getServerApiKey(): string | null {
-  return process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null;
+  return process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null;
 }
 
 // ─── In-memory job registry ───────────────────────────────────────────────────

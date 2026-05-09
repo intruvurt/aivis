@@ -147,7 +147,7 @@ export async function enrichPromptIntelligenceWithWebSearch(args: {
     count: number;
 }): Promise<PromptEnrichment | null> {
     const enabled = process.env.OPENROUTER_WEB_SEARCH_ENABLED === '1';
-    const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
+    const apiKey = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
     if (!enabled || !apiKey) return null;
 
     // Sanitize all user-supplied values before prompt injection.

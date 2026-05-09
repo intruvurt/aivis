@@ -13,7 +13,7 @@ const RE_DEADLINE_MS = 30_000;
 /** Maximum characters allowed for user-supplied prompt inputs */
 const MAX_USER_INPUT_CHARS = 10_000;
 
-const getApiKey = () => process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+const getApiKey = () => process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
 
 export function isReverseEngineerConfigured(): boolean {
   return !!getApiKey();

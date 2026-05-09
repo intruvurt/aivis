@@ -416,6 +416,9 @@ const AnalyzePage: React.FC = () => {
   const progressSourceRef = useRef<EventSource | null>(null);
   const timelineSourceRef = useRef<EventSource | null>(null);
   const timelineStreamAliveRef = useRef(false);
+  const timelinePollInFlightRef = useRef(false);
+  const timelinePayloadQueueRef = useRef<string[]>([]);
+  const timelineDrainScheduledRef = useRef(false);
   const latestTimelineSeqRef = useRef<number>(-1);
   const pendingAutostartRef = useRef(false);
   const sseAliveRef = useRef(false);
@@ -556,8 +559,11 @@ const AnalyzePage: React.FC = () => {
     if (!scanId) return;
     if (!loading && !result) return;
     let cancelled = false;
+    let timeoutId: number | null = null;
     const syncTimeline = async () => {
       try {
+        if (timelinePollInFlightRef.current) return;
+        timelinePollInFlightRef.current = true;
         if (loading && timelineStreamAliveRef.current) return;
         const response = await apiFetch(
           `${API_URL}/api/analyze/timeline/${encodeURIComponent(scanId)}?limit=300`
@@ -568,19 +574,29 @@ const AnalyzePage: React.FC = () => {
         applyTimelineEvents(payload.events, payload.scanId || scanId);
       } catch {
         /* best-effort */
+      } finally {
+        timelinePollInFlightRef.current = false;
       }
     };
+    const schedulePoll = (delayMs: number) => {
+      if (cancelled) return;
+      timeoutId = window.setTimeout(async () => {
+        await syncTimeline();
+        const nextDelay = document.hidden ? 4000 : 1800;
+        schedulePoll(nextDelay);
+      }, delayMs);
+    };
+
     void syncTimeline();
     if (!loading)
       return () => {
         cancelled = true;
+        if (timeoutId !== null) window.clearTimeout(timeoutId);
       };
-    const intervalId = window.setInterval(() => {
-      void syncTimeline();
-    }, 1200);
+    schedulePoll(1800);
     return () => {
       cancelled = true;
-      window.clearInterval(intervalId);
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
     };
   }, [loading, progress.requestId, result]);
 
@@ -594,17 +610,28 @@ const AnalyzePage: React.FC = () => {
       { step: 'schema', pct: 35 },
     ];
     let idx = 0;
-    const tick = window.setInterval(() => {
-      if (sseAliveRef.current) return;
-      setProgress((prev) => {
-        if (prev.percent >= 40 || prev.step === 'complete') return prev;
-        const target = FALLBACK_SCHEDULE[idx];
-        if (!target) return prev;
-        idx = Math.min(idx + 1, FALLBACK_SCHEDULE.length - 1);
-        return { ...prev, step: target.step, percent: target.pct };
-      });
-    }, 3000);
-    return () => window.clearInterval(tick);
+    let timeoutId: number | null = null;
+    let cancelled = false;
+
+    const tick = () => {
+      if (cancelled) return;
+      if (!sseAliveRef.current) {
+        setProgress((prev) => {
+          if (prev.percent >= 40 || prev.step === 'complete') return prev;
+          const target = FALLBACK_SCHEDULE[idx];
+          if (!target) return prev;
+          idx = Math.min(idx + 1, FALLBACK_SCHEDULE.length - 1);
+          return { ...prev, step: target.step, percent: target.pct };
+        });
+      }
+      timeoutId = window.setTimeout(tick, 3000);
+    };
+
+    timeoutId = window.setTimeout(tick, 3000);
+    return () => {
+      cancelled = true;
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    };
   }, [loading, timelineEvents.length]);
 
   useEffect(() => {
@@ -647,6 +674,33 @@ const AnalyzePage: React.FC = () => {
       /* no-op */
     }
     timelineSourceRef.current = null;
+    timelinePayloadQueueRef.current = [];
+    timelineDrainScheduledRef.current = false;
+  }
+
+  function drainTimelinePayloadQueue() {
+    timelineDrainScheduledRef.current = false;
+    const queue = timelinePayloadQueueRef.current;
+    const start = performance.now();
+
+    while (queue.length > 0) {
+      const raw = queue.shift();
+      if (!raw) continue;
+      try {
+        const payload = JSON.parse(raw) as TimelineResponse;
+        timelineStreamAliveRef.current = true;
+        applyTimelineEvents(payload.events ?? [], payload.scanId);
+      } catch {
+        /* ignore malformed frames */
+      }
+
+      if (performance.now() - start > 8) break;
+    }
+
+    if (queue.length > 0 && !timelineDrainScheduledRef.current) {
+      timelineDrainScheduledRef.current = true;
+      window.requestAnimationFrame(drainTimelinePayloadQueue);
+    }
   }
 
   function applyTimelineEvents(events: TimelineEvent[], scanId?: string | null) {
@@ -662,18 +716,24 @@ const AnalyzePage: React.FC = () => {
       const seenIds = new Set(prev.map((event) => event.id));
       const seenSeqs = new Set(prev.map((event) => event.seq));
       let changed = false;
+      let requiresSort = false;
+      let lastSeq = merged[merged.length - 1]?.seq ?? -1;
 
       for (const event of validEvents) {
         if (seenIds.has(event.id) || seenSeqs.has(event.seq)) continue;
         seenIds.add(event.id);
         seenSeqs.add(event.seq);
+        if (event.seq < lastSeq) requiresSort = true;
+        lastSeq = Math.max(lastSeq, event.seq);
         merged.push(event);
         changed = true;
       }
 
       if (!changed) return prev;
 
-      merged.sort((left, right) => left.seq - right.seq);
+      if (requiresSort) {
+        merged.sort((left, right) => left.seq - right.seq);
+      }
       const latestSeq = merged[merged.length - 1]?.seq ?? -1;
       if (latestSeq > latestTimelineSeqRef.current) latestTimelineSeqRef.current = latestSeq;
       return merged;
@@ -713,12 +773,10 @@ const AnalyzePage: React.FC = () => {
     });
 
     es.addEventListener('timeline', (evt) => {
-      try {
-        const payload = JSON.parse((evt as MessageEvent).data) as TimelineResponse;
-        timelineStreamAliveRef.current = true;
-        applyTimelineEvents(payload.events ?? [], payload.scanId);
-      } catch {
-        /* ignore malformed frames */
+      timelinePayloadQueueRef.current.push((evt as MessageEvent).data);
+      if (!timelineDrainScheduledRef.current) {
+        timelineDrainScheduledRef.current = true;
+        window.requestAnimationFrame(drainTimelinePayloadQueue);
       }
     });
 

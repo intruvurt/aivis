@@ -511,6 +511,13 @@ function buildAgentSkillsIndex() {
         "Human-readable API docs for authentication, OAuth, webhooks, and endpoint usage.",
       url: "https://aivis.biz/api-docs",
     },
+    {
+      name: "AiVIS Stripe Idempotency Skill",
+      type: "skill",
+      description:
+        "Operational hardening guide for Stripe webhook idempotency, replay safety, and entitlement integrity.",
+      url: "https://github.com/intruvurt/aivis/blob/main/agent-skills/skills/user/stripe-idempotency/SKILL.md",
+    },
   ];
 
   const skills: AgentSkillEntry[] = skillsSeed.map((skill) => ({

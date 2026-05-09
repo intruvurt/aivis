@@ -10,6 +10,8 @@
  *   - Anchor text for pillar: "AiVIS AI visibility audit methodology"
  */
 
+import { PRICING, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@shared/types';
+
 export const BASE_URL = 'https://aivis.biz';
 export const LAST_MOD = '2026-04-28';
 
@@ -497,6 +499,75 @@ export interface TierPageConfig {
   comparePath: string;
 }
 
+function toTitleCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function formatFrequencyList(values: readonly string[]): string {
+  if (!values.length) return 'scheduled';
+  return values.map((item) => toTitleCase(item)).join(', ');
+}
+
+function generateTierPageFeatures(tier: CanonicalTier): string[] {
+  const limits = TIER_LIMITS[tier];
+  const features: string[] = [
+    `${limits.scansPerMonth} AI visibility scans per month`,
+    `Crawl depth up to ${limits.pagesPerScan} pages per scan`,
+  ];
+
+  if (limits.hasExports) {
+    features.push('Multi-format exports (JSON, CSV, Markdown, Text, PDF)');
+  }
+  if (limits.hasShareableLink) {
+    features.push('Shareable public report link');
+  }
+  if (limits.hasReportHistory) {
+    features.push(`${limits.cacheDays}-day report history`);
+  }
+  if (limits.hasForceRefresh) {
+    features.push('Force-refresh (bypass cache)');
+  }
+  if (limits.competitors > 0) {
+    features.push(`Competitor tracking (${limits.competitors} competitors)`);
+  }
+  if (limits.hasMentionDigests) {
+    features.push('Mention tracker (19 external sources)');
+  }
+  if (limits.hasNicheDiscovery) {
+    features.push('Niche URL discovery');
+  }
+  if (limits.hasApiAccess) {
+    features.push('API access (programmatic ledger queries)');
+  }
+  if (limits.hasScheduledRescans) {
+    features.push(`Scheduled rescans (${formatFrequencyList(limits.allowedRescanFrequencies)})`);
+  }
+  if (limits.hasTeamWorkspaces && limits.maxTeamMembers > 0) {
+    features.push(`Team collaboration (up to ${limits.maxTeamMembers} seats)`);
+  }
+  if (limits.hasWhiteLabel) {
+    features.push('White-label reports');
+  }
+  if (limits.hasTripleCheck) {
+    features.push('Triple-check citation pipeline (3-model consensus)');
+  }
+  if (meetsMinimumTier(tier, 'alignment')) {
+    features.push('Queued export jobs + export logs');
+  }
+
+  if (tier === 'observer') {
+    features.push('No exports or public share links on Observer');
+  }
+
+  if (tier === 'scorefix') {
+    features.push(`${PRICING.scorefix.credits} automated remediation credits per month`);
+    features.push('Automated GitHub PR generation for schema/content fixes');
+    features.push('Citation decay detection with alert triggers');
+  }
+
+  return Array.from(new Set(features));
+}
+
 export const TIER_PAGES_CONFIG: TierPageConfig[] = [
   {
     slug: 'observer',
@@ -509,16 +580,7 @@ export const TIER_PAGES_CONFIG: TierPageConfig[] = [
     scans: '3 scans / month',
     positioning: 'free citation probe — see whether AI systems can parse and cite your page; immutable ledger record included',
     audience: 'curious builders • founders testing the mirror • free forever',
-    features: [
-      '3 AI visibility scans per month',
-      'Full CITE LEDGER citation record per scan',
-      'Entity clarity score',
-      'Structural gap detection (top 5 gaps)',
-      'Citation readiness score (0–100)',
-      'Schema markup check (Organization, Article, FAQ)',
-      'Robots.txt AI crawler access check',
-      'No exports or public share links on Observer',
-    ],
+    features: generateTierPageFeatures('observer'),
     bestFor: 'Founders and developers who want to check their current AI citation state before investing in optimization.',
     ctaPath: '/auth?mode=signup',
     comparePath: '/pricing',
@@ -534,19 +596,7 @@ export const TIER_PAGES_CONFIG: TierPageConfig[] = [
     scans: '15 scans / month',
     positioning: 'full citation audit — complete evidence scan with prioritized fix actions tied to ledger gaps',
     audience: 'solo founders • side-project owners • early-stage builders who need fixes not just scores',
-    features: [
-      '15 AI visibility scans per month',
-      'Prioritized fix action list (ranked by citation impact)',
-      'Full citation gap analysis across all 7 dimensions',
-      'CITE LEDGER evidence trails for every finding',
-      'Schema markup recommendations with JSON-LD snippets',
-      'AI crawler access report (9 crawler user-agents)',
-      'Content parsability score',
-      'Trust vector report',
-      'Multi-format exports (JSON, CSV, Markdown, Text, PDF)',
-      '14-day report history',
-      'Shareable public report link',
-    ],
+    features: generateTierPageFeatures('starter'),
     bestFor: 'Solo founders and small teams who have identified AI citation as a growth lever and need structured evidence to guide their fixes.',
     ctaPath: '/auth?mode=signup',
     comparePath: '/pricing',
@@ -562,19 +612,7 @@ export const TIER_PAGES_CONFIG: TierPageConfig[] = [
     scans: '60 scans / month',
     positioning: 'structured citation engineering — turn evidence failures into citation-ready pages with step-by-step ledger-backed fixes',
     audience: 'solo builders • early founders • no-code creators • production ready audits',
-    features: [
-      '60 AI visibility scans per month',
-      'Structured remediation pages per scan',
-      'Competitor comparison (1 competitor per scan)',
-      'Citation-ready content generation via AI',
-      'Full CITE LEDGER with 30-day history',
-      'Scheduled rescans (weekly or monthly)',
-      'SERP signal enrichment',
-      'Priority action queue with effort/impact scoring',
-      'Mention tracker (19 external sources)',
-      'Multi-format exports (JSON, CSV, Markdown, Text, PDF)',
-      'Queued export jobs + export logs',
-    ],
+    features: generateTierPageFeatures('alignment'),
     bestFor: 'Founders and content teams who need a repeatable system for improving AI citation across their core pages.',
     ctaPath: '/auth?mode=signup',
     comparePath: '/pricing',
@@ -590,20 +628,7 @@ export const TIER_PAGES_CONFIG: TierPageConfig[] = [
     scans: '200 scans / month',
     positioning: 'triple-verified citation truth — triple-check consensus across 3 AI models with peer validation and score reconciliation',
     audience: 'agencies • studios • internal teams • 14-day free trial available',
-    features: [
-      '200 AI visibility scans per month',
-      'Triple-check citation pipeline (3-model consensus)',
-      '10 competitor comparisons per scan',
-      'API access (programmatic ledger queries)',
-      'Full CITE LEDGER with 90-day history',
-      'Automated rescan scheduling',
-      'Prompt intelligence and reverse-engineer tools',
-      'Brand integrity monitoring',
-      'Queued export jobs + export logs',
-      'Team collaboration (up to 10 seats)',
-      'White-label reports',
-      '14-day free trial available',
-    ],
+    features: generateTierPageFeatures('signal'),
     bestFor: 'Agencies and in-house teams who require the highest confidence citation data and need to track multiple entities simultaneously.',
     ctaPath: '/auth?mode=signup',
     comparePath: '/pricing',
@@ -619,18 +644,7 @@ export const TIER_PAGES_CONFIG: TierPageConfig[] = [
     scans: '250 remediation credits / month',
     positioning: 'continuous citation repair — automated ledger monitoring, citation decay detection, and GitHub PR remediation tied to real evidence gaps',
     audience: 'teams that cannot afford citation decay • CI/CD integration • always-on ledger repair',
-    features: [
-      '250 automated remediation credits per month',
-      'Automated GitHub PR generation for schema fixes',
-      'Citation decay detection with alert triggers',
-      'CI/CD integration via GitHub Actions',
-      'Continuous CITE LEDGER monitoring',
-      'Auto-generated JSON-LD patches',
-      'Content parsability fix suggestions',
-      'E-E-A-T trust signal repair',
-      'Webhook alerts for citation score drops',
-      '90-day ledger history and drift analysis',
-    ],
+    features: generateTierPageFeatures('scorefix'),
     bestFor: 'Technical teams and agencies that want citation repair to happen automatically when their ledger shows decay—without manual intervention.',
     ctaPath: '/auth?mode=signup',
     comparePath: '/pricing',

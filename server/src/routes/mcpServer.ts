@@ -35,6 +35,7 @@ import {
   getOrCreateTraceId,
   computeDeterministicHash,
 } from '../services/controlPlane.js';
+import { supervisorIntercept } from '../services/executionContract.js';
 
 const router = Router();
 
@@ -995,6 +996,33 @@ router.post('/call', async (req: Request, res: Response) => {
       apiKeyId: meteringApiKeyId,
       quotaLimit: quota,
     });
+
+    const supervisorDecision = await supervisorIntercept({
+      traceId,
+      userId: String(userId),
+      workspaceId: String(workspaceId || ''),
+      action: `mcp:${name}`,
+      source: 'mcp',
+      payload: {
+        url: (args || {}).url,
+        rawLlmOutput: JSON.stringify(args || {}),
+        models: ['mcp-tool'],
+        crawledData: { pageText: '', metaDescription: '', entities: [], citations: [] },
+      },
+      metadata: {
+        tier,
+        tool: name,
+      },
+    });
+
+    if (!supervisorDecision.approved) {
+      return res.status(403).json({
+        error: 'MCP execution rejected by supervisor policy',
+        code: 'SUPERVISOR_REJECTED',
+        traceId,
+        trustScore: supervisorDecision.trustScore,
+      });
+    }
 
     const result = await executor(args || {}, userId, workspaceId);
 

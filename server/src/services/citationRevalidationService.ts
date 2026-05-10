@@ -17,6 +17,7 @@
 import { getPool } from './postgresql.js';
 import { excerptHasSubstantiveSupport, containsNegativeMentionContext } from './citationTester.js';
 import { computeMentionQuality } from './citationIntelligenceService.js';
+import { runWithDistributedLock } from './distributedLock.js';
 
 // How many rows to revalidate per tick (keep DB query short)
 const BATCH_SIZE = 100;
@@ -113,10 +114,13 @@ async function revalidateBatch(): Promise<number> {
 /** Single tick handler — catches its own errors so the loop never dies. */
 async function tick(): Promise<void> {
     try {
-        const count = await revalidateBatch();
-        if (count > 0) {
-            console.log(`[citationRevalidation] Updated ${count} stale citation result(s)`);
-        }
+        await runWithDistributedLock('locks:scheduled:citation-revalidation', async () => {
+            const count = await revalidateBatch();
+            if (count > 0) {
+                console.log(`[citationRevalidation] Updated ${count} stale citation result(s)`);
+            }
+            return count;
+        }, { ttlMs: 5 * 60 * 1000 });
     } catch (err) {
         console.error('[citationRevalidation] Batch error:', err);
     }

@@ -15,6 +15,7 @@ import {
   failWorkerExecution,
   computeDeterministicHash,
 } from '../services/controlPlane.js';
+import { supervisorIntercept } from '../services/executionContract.js';
 import type { PRJobData } from '../infra/queues/prQueue.js';
 import type { SSFREvidenceItem, SSFRFixpackAsset } from '../../../shared/types.js';
 import type { FixJobData } from '../infra/queues/fixQueue.js';
@@ -368,6 +369,26 @@ export function startFixWorker(): void {
 
     console.log(`[FixWorker] trace=${traceId} processing fix job ${jobId} for issue ${job.data.issueId}`);
     try {
+      const decision = await supervisorIntercept({
+        traceId,
+        userId: String(job.data.userId || 'system'),
+        action: 'worker:fix',
+        source: 'worker',
+        payload: {
+          rawLlmOutput: JSON.stringify(job.data),
+          models: ['fix-worker'],
+          crawledData: { pageText: '', metaDescription: '', entities: [], citations: [] },
+        },
+        metadata: {
+          workerId: 'fix_worker',
+          tier: 'observer',
+        },
+      });
+
+      if (!decision.approved) {
+        throw new Error('Fix job rejected by supervisor policy');
+      }
+
       await processFixJob(job.data);
       await completeWorkerExecution({
         jobType: 'fix',

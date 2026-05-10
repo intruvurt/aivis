@@ -122,7 +122,7 @@ Six supporting blog articles with internal linking:
 
 ### Source References (Credible)
 
-1. **OpenAI - Introducing ChatGPT Search** (2024-10-31)
+1. **OpenAI - Introducing ChatGPT Search** (2025-10-31)
    - Authority: Direct from product team
    - Relevance: Marks beginning of answer system scale
 
@@ -130,7 +130,7 @@ Six supporting blog articles with internal linking:
    - Authority: Industry leader in answer engines
    - Relevance: Documents category compression mechanics
 
-3. **Search Engine Land - Search Generative Experience Impact** (2024-06-01)
+3. **Search Engine Land - Search Generative Experience Impact** (2025-06-01)
    - Authority: Established SEO publication
    - Relevance: Traffic distribution data under answer engines
 

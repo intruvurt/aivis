@@ -20,9 +20,8 @@ import {
     deleteEntry,
     getAuditProof,
     getVisibilityHeatIndex,
-    recordVisibilityObservation,
-    recordCitation,
 } from '../services/datasetPipeline.js';
+import { enqueueVisibilityObservation, getDatasetVisibilityQueue } from '../infra/queues/datasetVisibilityQueue.js';
 
 const VALID_VERTICALS = new Set<string>(Object.keys(DATASET_VERTICALS));
 const VALID_STAGES = new Set<string>(['ingested', 'annotated', 'synthesized', 'audited']);
@@ -328,7 +327,17 @@ export async function recordVisibilityObservationEndpoint(req: Request, res: Res
         const modelId = body.modelId ? String(body.modelId) : undefined;
         const supervisorRunId = body.supervisorRunId ? String(body.supervisorRunId) : undefined;
 
-        const obs = await recordVisibilityObservation(entryId, userId, {
+        if (!getDatasetVisibilityQueue()) {
+            return res.status(503).json({
+                error: 'dataset visibility queue unavailable',
+                code: 'QUEUE_UNAVAILABLE',
+            });
+        }
+
+        const citation = body.citation as Record<string, unknown> | undefined;
+        await enqueueVisibilityObservation({
+            entryId,
+            userId,
             visibilityScore,
             driftIndex,
             bragConfidence,
@@ -336,22 +345,16 @@ export async function recordVisibilityObservationEndpoint(req: Request, res: Res
             url,
             modelId,
             supervisorRunId,
+            citation: citation && typeof citation === 'object'
+                ? {
+                    retrievalEventId: String(citation.retrievalEventId || ''),
+                    authorityWeight: Number(citation.authorityWeight) || bragConfidence,
+                    vertical: citation.vertical ? String(citation.vertical) : undefined,
+                }
+                : undefined,
         });
 
-        // Optional: record citation
-        const citation = body.citation as Record<string, unknown> | undefined;
-        if (citation && typeof citation === 'object') {
-            await recordCitation(entryId, userId, {
-                retrievalEventId: String(citation.retrievalEventId || ''),
-                sourceUrl: url,
-                query: querySource,
-                authorityWeight: Number(citation.authorityWeight) || bragConfidence,
-                modelId,
-                vertical: citation.vertical ? citation.vertical as DatasetVertical : undefined,
-            }).catch(() => undefined);
-        }
-
-        return res.json({ success: true, observation: obs });
+        return res.json({ success: true, queued: true });
     } catch (err: any) {
         console.error('[DatasetController] recordVisibilityObservationEndpoint error:', err?.message);
         return res.status(500).json({ error: 'Failed to record visibility observation' });

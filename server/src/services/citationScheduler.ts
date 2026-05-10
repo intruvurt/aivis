@@ -14,6 +14,7 @@ import { CITATION_PRESET_HOURS } from '../../../shared/types.js';
 import { detectAndStoreDropAlert } from './citationIntelligenceService.js';
 import { sendCitationDropAlert } from './trendAlertEmails.js';
 import { emitBackboneEvent } from './eventBackbone.js';
+import { runWithDistributedLock } from './distributedLock.js';
 
 function getServerApiKey(): string | null {
   return process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null;
@@ -195,7 +196,9 @@ export function startJobTimer(job: ScheduledCitationJob): void {
 
   const intervalMs = hoursToMs(job.interval_hours);
   const timer = setInterval(() => {
-    executeJob(job).catch((err: Error) => {
+    runWithDistributedLock(`locks:scheduled:citation-job:${job.id}`, () => executeJob(job), {
+      ttlMs: Math.max(60_000, Math.floor(intervalMs * 0.8)),
+    }).catch((err: Error) => {
       console.error(`[CitationScheduler] Interval error for ${job.id}:`, err.message);
     });
   }, intervalMs);

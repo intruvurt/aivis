@@ -21,6 +21,7 @@ import {
   runEntityExtractionForRun,
   runNERForRun,
 } from '../services/trackingService.js';
+import { supervisorIntercept } from '../services/executionContract.js';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -196,6 +197,26 @@ export function startTrackingWorker(): void {
 
       console.log(`[TrackingWorker] trace=${traceId} processing run ${job.data.runId} (tier=${job.data.tenantTier ?? 'standard'})`);
       try {
+        const decision = await supervisorIntercept({
+          traceId,
+          userId: String(job.data.workflowUserId || 'system'),
+          action: 'worker:tracking',
+          source: 'worker',
+          payload: {
+            rawLlmOutput: JSON.stringify(job.data),
+            models: ['tracking-worker'],
+            crawledData: { pageText: '', metaDescription: '', entities: [], citations: [] },
+          },
+          metadata: {
+            workerId: 'tracking_worker',
+            tier: String(job.data.tenantTier || 'standard'),
+          },
+        });
+
+        if (!decision.approved) {
+          throw new Error('Tracking job rejected by supervisor policy');
+        }
+
         await processTrackingJob(job.data);
         await completeWorkerExecution({
           jobType: 'tracking',

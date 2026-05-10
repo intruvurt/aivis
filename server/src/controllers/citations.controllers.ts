@@ -78,6 +78,12 @@ import type {
   CitationCoOccurrence,
   ConsistencyMatrixCell,
 } from '../../../shared/types.js';
+import {
+  enqueueCitationResult,
+  computeCitationJobId,
+  type CitationResultData,
+  type CitationPromptLedgerData,
+} from '../infra/queues/citationQueue.js';
 
 function getServerApiKey(): string | null {
   return process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null;
@@ -2248,6 +2254,8 @@ async function runCitationTestAsync(
       }
     }
 
+    // QUEUE-ROUTED: Enqueue all citation results for persistent, isolated processing
+    // This decouples HTTP response from DB write lifecycle, enables retry/DLQ, and enforces supervision
     for (const citationResult of allCitationResults) {
       const excerpt = citationResult.excerpt || '';
       const query = citationResult.query || '';
@@ -2280,75 +2288,61 @@ async function runCitationTestAsync(
 
       const isFalsePositive = blocklistHit || negativeContext || lacksSubstantiveSupport || lowQualityMention;
 
-      await pool.query(
-        `INSERT INTO citation_results (citation_test_id, query, platform, mentioned, position, excerpt, competitors_mentioned, mention_quality_score, is_false_positive)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-         ON CONFLICT (citation_test_id, query, platform) DO UPDATE SET
-           mentioned = EXCLUDED.mentioned,
-           position = EXCLUDED.position,
-           excerpt = EXCLUDED.excerpt,
-           mention_quality_score = EXCLUDED.mention_quality_score,
-           is_false_positive = EXCLUDED.is_false_positive,
-           updated_at = NOW()`,
-        [
-          testId,
-          citationResult.query,
-          citationResult.platform,
-          citationResult.mentioned,
-          citationResult.position,
-          excerpt,
-          JSON.stringify(citationResult.competitors_mentioned),
-          qualityScore,
-          isFalsePositive,
-        ]
-      );
-    }
-
-    for (const citationResult of allCitationResults) {
+      // Build prompt ledger data (calculated here but sent through queue)
       const promptText = buildCitationPrompt(citationResult.query);
       const promptHash = createHash('sha256')
         .update(`${url}::${citationResult.query}::${promptText}`)
         .digest('hex');
 
-      await pool.query(
-        `INSERT INTO citation_prompt_ledger (
-           user_id, citation_test_id, url, query, prompt_text, prompt_hash, validation_status,
-           platform, model_used, model_role, mentioned, position, evidence_excerpt, metadata
-         ) VALUES (
-           $1, $2, $3, $4, $5, $6, 'validated',
-           $7, $8, $9, $10, $11, $12, $13
-         )
-         ON CONFLICT (citation_test_id, prompt_hash, platform)
-         DO UPDATE SET
-           model_used = EXCLUDED.model_used,
-           model_role = EXCLUDED.model_role,
-           mentioned = EXCLUDED.mentioned,
-           position = EXCLUDED.position,
-           evidence_excerpt = EXCLUDED.evidence_excerpt,
-           metadata = EXCLUDED.metadata,
-           updated_at = NOW()`,
-        [
-          userId,
-          testId,
-          url,
-          citationResult.query,
-          promptText,
-          promptHash,
-          citationResult.platform,
-          citationResult.model_used || null,
-          citationResult.model_role || null,
-          Boolean(citationResult.mentioned),
-          Number(citationResult.position || 0),
-          String(citationResult.excerpt || '').slice(0, 2000),
-          JSON.stringify({
-            competitors_mentioned: Array.isArray(citationResult.competitors_mentioned)
-              ? citationResult.competitors_mentioned
-              : [],
-            created_at: citationResult.created_at || new Date().toISOString(),
-            mention_rate_at_write: summary.mention_rate,
-          }),
-        ]
-      );
+      const resultData: CitationResultData = {
+        citationTestId: testId,
+        userId,
+        url,
+        query: citationResult.query,
+        platform: citationResult.platform,
+        mentioned: citationResult.mentioned,
+        position: citationResult.position,
+        excerpt,
+        competitorsMentioned: Array.isArray(citationResult.competitors_mentioned)
+          ? citationResult.competitors_mentioned
+          : [],
+        mentionQualityScore: qualityScore,
+        isFalsePositive,
+        modelUsed: citationResult.model_used,
+        modelRole: citationResult.model_role,
+        traceId: undefined,
+      };
+
+      const promptLedgerData: CitationPromptLedgerData = {
+        citationTestId: testId,
+        userId,
+        url,
+        query: citationResult.query,
+        promptText,
+        promptHash,
+        platform: citationResult.platform,
+        modelUsed: citationResult.model_used,
+        modelRole: citationResult.model_role,
+        mentioned: citationResult.mentioned,
+        position: citationResult.position,
+        evidenceExcerpt: String(citationResult.excerpt || '').slice(0, 2000),
+        competitorsMentioned: Array.isArray(citationResult.competitors_mentioned)
+          ? citationResult.competitors_mentioned
+          : [],
+        createdAt: citationResult.created_at || new Date().toISOString(),
+        mentionRateAtWrite: summary.mention_rate,
+      };
+
+      // Enqueue for asynchronous, supervised, retryable persistence
+      try {
+        await enqueueCitationResult(resultData, promptLedgerData);
+      } catch (enqueueErr: any) {
+        console.warn(
+          `[CitationTest ${testId}] Failed to enqueue result (${citationResult.query}/${citationResult.platform}):`,
+          enqueueErr?.message || String(enqueueErr),
+        );
+        // Don't fail the whole test if a single result enqueue fails — continue with others
+      }
     }
 
     // Update test as completed

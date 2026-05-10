@@ -37,6 +37,7 @@ import {
   failWorkerExecution,
   computeDeterministicHash,
 } from '../services/controlPlane.js';
+import { supervisorIntercept } from '../services/executionContract.js';
 
 const JOB_TIMEOUT_MS = 55_000;
 const FAST_FETCH_TIMEOUT_MS = 6_500;
@@ -246,6 +247,278 @@ function hashUrlShard(url: string): number {
   return parseInt(digest.slice(0, 6), 16);
 }
 
+function clamp01(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(1, value));
+}
+
+function buildRetrievalStateModel(input: {
+  evidence?: ReturnType<typeof extractEvidenceFromScrapedData>;
+  scraped?: any;
+  bragCoverageRatio?: number;
+  finalScore?: number;
+}) {
+  const evidenceItems = input.evidence?.items || [];
+  const contradictions = input.evidence?.contradictions?.length || 0;
+  const totalEvidence = Math.max(1, evidenceItems.length);
+  const presentEvidence = evidenceItems.filter((item) => item.status === 'present').length;
+  const avgConfidence =
+    evidenceItems.length > 0
+      ? evidenceItems.reduce((sum, item) => sum + Number(item.confidence || 0), 0) / evidenceItems.length
+      : 0;
+
+  const robotsPresent = !!input.scraped?.data?.robots?.present;
+  const llmsPresent = !!input.scraped?.data?.llmsTxt?.present;
+  const sitemapPresent = !!input.scraped?.data?.sitemap?.present;
+  const schemaCount = Array.isArray(input.scraped?.data?.structuredData?.items)
+    ? input.scraped.data.structuredData.items.length
+    : 0;
+
+  const discovery = clamp01((Number(robotsPresent) + Number(sitemapPresent) + Number(llmsPresent)) / 3);
+  const extraction = clamp01(presentEvidence / totalEvidence);
+  const trust = clamp01(avgConfidence);
+  const entity = clamp01(schemaCount > 0 ? Math.min(1, schemaCount / 8) : 0);
+  const citation = clamp01(input.bragCoverageRatio ?? (input.finalScore ? input.finalScore / 100 : 0));
+  const conflict = clamp01(1 - contradictions / totalEvidence);
+  const crawlerAccessibility = clamp01((Number(robotsPresent) + Number(sitemapPresent)) / 2);
+  const llmInterpretability = clamp01((Number(llmsPresent) + entity + extraction) / 3);
+
+  const citationProbability = clamp01(
+    discovery * 0.18 +
+      extraction * 0.2 +
+      trust * 0.14 +
+      entity * 0.14 +
+      citation * 0.14 +
+      conflict * 0.08 +
+      crawlerAccessibility * 0.06 +
+      llmInterpretability * 0.06,
+  );
+
+  return {
+    discovery,
+    extraction,
+    trust,
+    entity,
+    citation,
+    conflict,
+    crawlerAccessibility,
+    llmInterpretability,
+    citationProbability,
+  };
+}
+
+function buildArtifactReceiptEvents(input: {
+  scraped?: any;
+  evidence?: ReturnType<typeof extractEvidenceFromScrapedData>;
+  retrievalState?: ReturnType<typeof buildRetrievalStateModel>;
+}) {
+  const scraped = input.scraped;
+  const source = scraped?.url || '/';
+  const robots = scraped?.data?.robots;
+  const llms = scraped?.data?.llmsTxt;
+  const sitemap = scraped?.data?.sitemap;
+  const sd = scraped?.data?.structuredData;
+  const evidence = input.evidence;
+  const retrieval = input.retrievalState;
+
+  return [
+    {
+      artifact: 'meta_description',
+      value: String(scraped?.data?.meta?.description || 'missing'),
+      source,
+      confidence: scraped?.data?.meta?.description ? 0.99 : 0.1,
+      assessment: scraped?.data?.meta?.description ? 'clear semantic alignment' : 'missing description signal',
+    },
+    {
+      artifact: 'robots_txt',
+      value: robots?.present ? 'present' : 'missing',
+      source: `${new URL(source).origin}/robots.txt`,
+      confidence: robots?.fetched ? 0.98 : 0.35,
+      assessment: robots?.present ? 'crawler policy available' : 'crawler policy unavailable',
+    },
+    {
+      artifact: 'sitemap_xml',
+      value: sitemap?.present ? `present (${Number(sitemap?.urlCount || 0)} urls)` : 'missing',
+      source: `${new URL(source).origin}/sitemap.xml`,
+      confidence: sitemap?.fetched ? 0.95 : 0.3,
+      assessment: sitemap?.present ? 'discovery graph available' : 'discovery graph unavailable',
+    },
+    {
+      artifact: 'llms_txt',
+      value: llms?.present ? `present (${Number(llms?.parsed?.sectionCount || 0)} sections)` : 'missing',
+      source: `${new URL(source).origin}/llms.txt`,
+      confidence: llms?.fetched ? 0.96 : 0.28,
+      assessment: llms?.present ? 'model-facing context available' : 'model-facing context missing',
+    },
+    {
+      artifact: 'structured_data',
+      value: `schemas ${Array.isArray(sd?.items) ? sd.items.length : 0}`,
+      source,
+      confidence: Array.isArray(sd?.items) && sd.items.length > 0 ? 0.97 : 0.2,
+      assessment: Array.isArray(sd?.items) && sd.items.length > 0 ? 'entity structure detected' : 'entity structure weak',
+    },
+    {
+      artifact: 'evidence_ledger',
+      value: `${evidence?.items.length || 0} items, ${evidence?.contradictions.length || 0} contradictions`,
+      source,
+      confidence: evidence?.items.length ? 0.94 : 0.2,
+      assessment: evidence?.items.length ? 'receipts accumulated' : 'evidence accumulation limited',
+    },
+    {
+      artifact: 'citation_probability',
+      value: retrieval ? `${Math.round(retrieval.citationProbability * 100)}%` : 'pending',
+      source,
+      confidence: retrieval ? 0.91 : 0.2,
+      assessment: retrieval ? 'retrievability state synthesized' : 'retrievability state pending',
+    },
+  ];
+}
+
+function buildAuditArtifactSnapshot(input: {
+  stage: string;
+  scraped?: any;
+  discoverySelection?: DiscoverySelection;
+  diff?: { pageChecks?: Array<Record<string, unknown>> };
+  evidence?: ReturnType<typeof extractEvidenceFromScrapedData>;
+  gateReport?: { ok: boolean; checks: Record<string, unknown> };
+  finalScore?: number;
+  bragValidation?: { findings?: Array<{ brag_id: string; title: string; severity: string; confidence: number }>; rejected_count?: number; root_hash?: string; gate_version?: string };
+  bragCoverageRatio?: number;
+}) {
+  const scraped = input.scraped;
+  const data = scraped?.data || {};
+  const robots = data.robots || {};
+  const llmsTxt = data.llmsTxt || {};
+  const sitemap = data.sitemap || {};
+  const structuredData = data.structuredData || {};
+  const evidenceItems = input.evidence?.items || [];
+  const retrievalState = buildRetrievalStateModel({
+    evidence: input.evidence,
+    scraped,
+    bragCoverageRatio: input.bragCoverageRatio,
+    finalScore: input.finalScore,
+  });
+  const artifactEvents = buildArtifactReceiptEvents({
+    scraped,
+    evidence: input.evidence,
+    retrievalState,
+  });
+
+  return {
+    stage: input.stage,
+    sourceUrl: scraped?.url || undefined,
+    title: data.title || undefined,
+    metaDescription: data.meta?.description || null,
+    canonical: data.canonical || null,
+    lang: data.lang || null,
+    robots: {
+      fetched: !!robots.fetched,
+      present: !!robots.present,
+      userAgents: Array.isArray(robots.userAgents) ? robots.userAgents.slice(0, 12) : [],
+      disallow: Array.isArray(robots.disallow) ? robots.disallow.slice(0, 12) : [],
+      allow: Array.isArray(robots.allow) ? robots.allow.slice(0, 12) : [],
+      sitemapUrls: Array.isArray(robots.sitemapUrls) ? robots.sitemapUrls.slice(0, 12) : [],
+      aiBotsAllowed: Array.isArray(robots.aiBotsAllowed) ? robots.aiBotsAllowed.slice(0, 12) : [],
+    },
+    sitemap: {
+      fetched: !!sitemap.fetched,
+      present: !!sitemap.present,
+      candidateCount: Number(input.discoverySelection?.sitemapCandidateCount || sitemap.urlCount || 0),
+      selectedCount: Number(input.discoverySelection?.sitemapSelectedCount || 0),
+      selectedPaths: Array.isArray(input.discoverySelection?.selectedPaths)
+        ? input.discoverySelection.selectedPaths.slice(0, 20)
+        : Array.isArray(sitemap.sitemapUrls)
+          ? sitemap.sitemapUrls.slice(0, 20)
+          : [],
+    },
+    llmsTxt: {
+      fetched: !!llmsTxt.fetched,
+      present: !!llmsTxt.present,
+      title: llmsTxt.parsed?.title || undefined,
+      description: llmsTxt.parsed?.description || undefined,
+      sectionCount: Number(llmsTxt.parsed?.sectionCount || 0),
+      hasEntityInfo: !!llmsTxt.parsed?.hasEntityInfo,
+      hasCanonicalPages: !!llmsTxt.parsed?.hasCanonicalPages,
+      hasQA: !!llmsTxt.parsed?.hasQA,
+      sections: Array.isArray(llmsTxt.parsed?.sections) ? llmsTxt.parsed.sections.slice(0, 12) : [],
+    },
+    structuredData: {
+      itemCount: Array.isArray(structuredData?.items) ? structuredData.items.length : 0,
+      schemaTypes: (Array.isArray(structuredData?.items)
+        ? Array.from(
+            new Set(
+              structuredData.items
+                .map((item: any) => String(item?.['@type'] || item?.type || '').trim())
+                .filter((value: string) => Boolean(value)),
+            ),
+          ).slice(0, 20)
+        : []) as string[],
+      hasOrganization: Array.isArray(structuredData?.items)
+        ? structuredData.items.some((item: any) => String(item?.['@type'] || item?.type || '').toLowerCase().includes('organization'))
+        : false,
+      hasWebSite: Array.isArray(structuredData?.items)
+        ? structuredData.items.some((item: any) => String(item?.['@type'] || item?.type || '').toLowerCase().includes('website'))
+        : false,
+      hasWebPage: Array.isArray(structuredData?.items)
+        ? structuredData.items.some((item: any) => String(item?.['@type'] || item?.type || '').toLowerCase().includes('webpage'))
+        : false,
+      hasFAQPage: Array.isArray(structuredData?.items)
+        ? structuredData.items.some((item: any) => String(item?.['@type'] || item?.type || '').toLowerCase().includes('faq'))
+        : false,
+    },
+    evidence: input.evidence
+      ? {
+          count: evidenceItems.length,
+          contradictions: input.evidence.contradictions.length,
+          topItems: evidenceItems.slice(0, 6).map((item) => ({
+            key: item.key,
+            label: item.label,
+            status: item.status,
+            confidence: item.confidence,
+          })),
+        }
+      : undefined,
+    pageChecks: Array.isArray(input.diff?.pageChecks)
+      ? input.diff.pageChecks.slice(0, 20).map((check) => ({
+          path: String(check.path || check.url || ''),
+          status: String(check.status || (check.changed ? 'changed' : check.reachable ? 'reachable' : 'unknown')),
+          score: typeof check.score === 'number' ? check.score : undefined,
+          reason: typeof check.reason === 'string' ? check.reason : undefined,
+        }))
+      : undefined,
+    selectedTargets: Array.isArray(input.discoverySelection?.selectedTargets)
+      ? input.discoverySelection.selectedTargets.slice(0, 20).map((target) => ({
+          path: target.path,
+          source: target.source,
+          priority: target.priority,
+        }))
+      : undefined,
+    security: input.gateReport
+      ? {
+          ok: input.gateReport.ok,
+          checks: input.gateReport.checks,
+        }
+      : undefined,
+    score: typeof input.finalScore === 'number' ? input.finalScore : undefined,
+    artifactEvents,
+    retrievalState,
+    summary: [
+      `Title: ${data.title || 'missing'}`,
+      `Meta description: ${data.meta?.description ? 'present' : 'missing'}`,
+      `Robots: ${robots.present ? 'present' : 'missing'}`,
+      `Sitemap URLs: ${Number(input.discoverySelection?.sitemapCandidateCount || sitemap.urlCount || 0)}`,
+      `LLMs: ${llmsTxt.present ? 'present' : 'missing'}`,
+      `Structured data items: ${Array.isArray(structuredData?.items) ? structuredData.items.length : 0}`,
+      `Evidence items: ${evidenceItems.length}`,
+      input.gateReport ? `Hard checks: ${input.gateReport.ok ? 'pass' : 'fail'}` : 'Hard checks: unavailable',
+      typeof input.finalScore === 'number' ? `Score: ${input.finalScore}` : 'Score: pending',
+      input.bragValidation?.findings?.length ? `BRAG findings: ${input.bragValidation.findings.length}` : 'BRAG findings: none',
+      typeof input.bragCoverageRatio === 'number' ? `BRAG coverage: ${Math.round(input.bragCoverageRatio * 100)}%` : 'BRAG coverage: pending',
+      `Citation probability: ${Math.round(retrievalState.citationProbability * 100)}%`,
+    ],
+  };
+}
+
 function toAbsoluteTarget(baseUrl: URL, path: string): string {
   return new URL(path, `${baseUrl.protocol}//${baseUrl.host}`).toString();
 }
@@ -448,6 +721,7 @@ async function runSingleJob() {
   }
 
   const startedAt = new Date().getTime();
+  let evidence: ReturnType<typeof extractEvidenceFromScrapedData> | null = null;
 
   try {
     console.log(`[audit-worker] trace=${traceId} starting job ${job.id} for ${job.payload.url}`);
@@ -475,11 +749,18 @@ async function runSingleJob() {
     await updateAuditJobProgress(job.id, 'incremental_diff', 12, [
       'Discovering domain pages (core + sitemap)',
       `Checking up to ${pageBudget} URLs for real changes`,
-    ]);
+    ], buildAuditArtifactSnapshot({
+      stage: 'incremental_diff',
+      discoverySelection,
+    }));
     const diff = await runIncrementalDiff(job.payload.url, discoverySelection.selectedPaths);
 
     if (diff.checked > 0 && diff.changedPages.length === 0) {
-      await updateAuditJobProgress(job.id, 'instant_mode', 70, ['No major changes detected', 'Reusing previous audit result']);
+      await updateAuditJobProgress(job.id, 'instant_mode', 70, ['No major changes detected', 'Reusing previous audit result'], buildAuditArtifactSnapshot({
+        stage: 'instant_mode',
+        discoverySelection,
+        diff: { pageChecks: diff.pageChecks },
+      }));
       const cached = await getLatestAuditForDomain(job.payload.userId, job.payload.url, job.payload.workspaceId);
       if (cached?.result) {
         const lineage = await resolveAuditLineage(job.payload.userId, job.payload.url, job.payload.workspaceId);
@@ -534,7 +815,11 @@ async function runSingleJob() {
       }
     }
 
-    await updateAuditJobProgress(job.id, 'crawl', 20, ['Running deep crawl', `Changed pages: ${diff.changedPages.length}/${diff.totalTargets}`]);
+    await updateAuditJobProgress(job.id, 'crawl', 20, ['Running deep crawl', `Changed pages: ${diff.changedPages.length}/${diff.totalTargets}`], buildAuditArtifactSnapshot({
+      stage: 'crawl',
+      discoverySelection,
+      diff: { pageChecks: diff.pageChecks },
+    }));
     const scraped = await Promise.race([
       scrapeWebsite(job.payload.url, { tier: auditTier }),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Audit worker timeout')), JOB_TIMEOUT_MS)),
@@ -546,7 +831,12 @@ async function runSingleJob() {
       await markIngestionParsed(ingestionJobId, ingestionUrlHash, scraped, ingestionSnapshotId);
     }
 
-    await updateAuditJobProgress(job.id, 'extract', 48, ['Extracting page signals', 'Compiling structure + trust data']);
+    await updateAuditJobProgress(job.id, 'extract', 48, ['Extracting page signals', 'Compiling structure + trust data'], buildAuditArtifactSnapshot({
+      stage: 'extract',
+      scraped,
+      discoverySelection,
+      diff: { pageChecks: diff.pageChecks },
+    }));
     // Broadcast fetch + parse stages to realtime subscribers
     if (ingestionJobId) {
       try {
@@ -567,7 +857,18 @@ async function runSingleJob() {
 
     try {
       // 1. Extract evidence from scraped data
-      const evidence = extractEvidenceFromScrapedData(auditRunId, scraped);
+      evidence = extractEvidenceFromScrapedData(auditRunId, scraped);
+
+      await updateAuditJobProgress(job.id, 'evidence', 56, [
+        'Extracted evidence ledger entries',
+        `${evidence.items.length} evidence items tracked`,
+      ], buildAuditArtifactSnapshot({
+        stage: 'evidence',
+        scraped,
+        discoverySelection,
+        diff: { pageChecks: diff.pageChecks },
+        evidence,
+      }));
 
       // 2. Evaluate rules against evidence
       const ruleResults = evaluateRules(evidence.items, evidence.contradictions.length);
@@ -575,6 +876,18 @@ async function runSingleJob() {
       // 3. Compute visibility score from rule results
       const scoreSnapshot = computeScore(ruleResults, evidence.items, evidence.contradictions.length);
       finalScore = Math.round(scoreSnapshot.finalScore);
+
+      await updateAuditJobProgress(job.id, 'score', 64, [
+        'Scoring page readiness',
+        `Computed score ${finalScore}/100 from real evidence`,
+      ], buildAuditArtifactSnapshot({
+        stage: 'score',
+        scraped,
+        discoverySelection,
+        diff: { pageChecks: diff.pageChecks },
+        evidence,
+        finalScore,
+      }));
 
       // 4. Run BRAG validation gate to issue evidence-backed finding IDs
       const bragValidation = await runBragValidationGate({
@@ -592,21 +905,61 @@ async function runSingleJob() {
           const stageDuration = new Date().getTime() - startedAt;
           await broadcastStageUpdate(ingestionJobId, 'analyzed', stageDuration);
           await broadcastPartialResults(ingestionJobId, {
-            score: finalScore,
-            visibility: finalScore,
+              score: finalScore,
+              visibility: finalScore,
+            selected_targets: discoverySelection.selectedTargets,
+            collected_artifacts: buildAuditArtifactSnapshot({
+              stage: 'analyzed',
+              scraped,
+              discoverySelection,
+              diff: { pageChecks: diff.pageChecks },
+              evidence,
+              finalScore,
+            }),
           });
         } catch (err: any) {
           console.warn(`[audit-worker] Broadcast analyze error (non-fatal): ${err?.message || err}`);
         }
       }
 
-      // 5. Persist rule results to audit_rule_results table
+      // 5. SUPERVISOR ENFORCEMENT GATE — fail-closed
+      // Before persisting audit results, verify tier, quota, and policy compliance
+      const decision = await supervisorIntercept({
+        traceId,
+        userId: job.payload.userId,
+        action: 'worker:audit-persist',
+        source: 'worker',
+        payload: {
+          url: scraped.url,
+          rawLlmOutput: JSON.stringify({ score: finalScore, evidenceCount: evidence.items.length }),
+          models: [],
+          crawledData: { pageText: '', metaDescription: '', entities: [], citations: [] },
+        },
+        metadata: {
+          workerId: 'audit_worker',
+          jobId: String(job.id),
+          tier: await resolveUserTier(job.payload.userId, job.payload.tier),
+          scoreValue: finalScore,
+          evidenceItemCount: evidence.items.length,
+        },
+      });
+
+      if (!decision.approved) {
+        await failAuditJob(job.id, `Audit persistence rejected by supervisor: policy/quota violation (traceId: ${decision.traceId})`);
+        if (workerClaimed) {
+          await failWorkerExecution({ jobType: 'audit', jobId: String(job.id), dedupeKey });
+        }
+        console.warn(`[audit-worker] trace=${traceId} rejected by supervisor (decision: ${decision.traceId})`);
+        return;
+      }
+
+      // 6. Persist rule results to audit_rule_results table
       await persistRuleResults(auditRunId, ruleResults);
 
-      // 6. Persist score snapshot to audit_score_snapshots table
+      // 7. Persist score snapshot to audit_score_snapshots table
       await persistScoreSnapshot(auditRunId, job.payload.userId, scraped.url, scoreSnapshot);
 
-      // 7. If BRAG findings exist, persist BRAG trail and cite ledger entries
+      // 8. If BRAG findings exist, persist BRAG trail and cite ledger entries
       if (bragValidation.findings && bragValidation.findings.length > 0) {
         const pool = getPool();
         await persistBragTrail(pool, auditRunId, bragValidation);
@@ -616,7 +969,7 @@ async function runSingleJob() {
         }
       }
 
-      // 8. Fire-and-forget cite ledger pipeline (no await needed)
+      // 9. Fire-and-forget cite ledger pipeline (no await needed)
       const urlObj = new URL(scraped.url);
       runCiteLedgerPipeline({
         auditRunId,
@@ -656,6 +1009,23 @@ async function runSingleJob() {
       finalResult = {
         success: true,
         visibility_score: finalScore,
+        retrieval_state: buildRetrievalStateModel({
+          evidence,
+          scraped,
+          bragCoverageRatio,
+          finalScore,
+        }),
+        artifact_summary: buildAuditArtifactSnapshot({
+          stage: 'finalized',
+          scraped,
+          discoverySelection,
+          diff: { pageChecks: diff.pageChecks },
+          evidence: evidence || undefined,
+          gateReport,
+          finalScore,
+          bragValidation,
+          bragCoverageRatio,
+        }),
         scrape: scraped.data,
         multipage_audit: {
           tier: auditTier,
@@ -719,6 +1089,15 @@ async function runSingleJob() {
     }
 
     await updateAuditJobProgress(job.id, 'persist', 92, ['Saving audit record', 'Finalizing status']);
+    await updateAuditJobProgress(job.id, 'persist', 92, ['Saving audit record', 'Finalizing status'], buildAuditArtifactSnapshot({
+      stage: 'persist',
+      scraped,
+      discoverySelection,
+      diff: { pageChecks: diff.pageChecks },
+      evidence: evidence || undefined,
+      gateReport,
+      finalScore,
+    }));
     // Broadcast completion to realtime subscribers
     if (ingestionJobId) {
       try {

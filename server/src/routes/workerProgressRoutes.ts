@@ -11,8 +11,50 @@ import {
   sendWorkerProgressSSE,
   getAllWorkerProgress,
 } from '../services/workerProgressSSE.js';
+import { getPool } from '../services/postgresql.js';
 
 const router = Router();
+
+// Required by control-plane hardening brief:
+// GET /api/workers/live
+router.get('/live', async (_req: Request, res: Response) => {
+  const tracker = getProgressTracker();
+  const live = tracker.getAllMetrics();
+
+  res.json({
+    success: true,
+    workers: live,
+    count: live.length,
+    observedAt: new Date().toISOString(),
+  });
+});
+
+// Required by control-plane hardening brief:
+// GET /api/workers/:id/trace
+router.get('/:workerId/trace', async (req: Request, res: Response) => {
+  const workerId = String(req.params.workerId || '').trim();
+  if (!workerId) {
+    res.status(400).json({ success: false, error: 'Invalid workerId' });
+    return;
+  }
+
+  const pool = getPool();
+  const { rows } = await pool.query(
+    `SELECT trace_id, worker_name, job_type, job_id, status, cost_units, started_at, completed_at
+     FROM worker_job_executions
+     WHERE worker_name = $1
+     ORDER BY started_at DESC
+     LIMIT 200`,
+    [workerId],
+  ).catch(() => ({ rows: [] as any[] }));
+
+  res.json({
+    success: true,
+    workerId,
+    traces: rows,
+    count: rows.length,
+  });
+});
 
 /**
  * GET /api/workers/progress/all

@@ -6,7 +6,13 @@ const bearerToken = String(process.env.E2E_BEARER_TOKEN || process.env.E2E_AUTH_
 const externalApiKey = String(process.env.E2E_EXTERNAL_API_KEY || '').trim();
 const smokeUrl = String(process.env.E2E_SMOKE_URL || 'https://example.com').trim();
 
-const shouldRunRailwaySmoke = runE2E && Boolean(bearerToken);
+const placeholderTokens = new Set([
+  'PASTE_VALID_USER_JWT_HERE',
+  'YOUR_JWT_HERE',
+  '<JWT>',
+]);
+const hasUsableBearerToken = Boolean(bearerToken) && !placeholderTokens.has(bearerToken);
+const shouldRunRailwaySmoke = runE2E && hasUsableBearerToken;
 
 type FeatureStatusPayload = {
   data?: {
@@ -54,6 +60,14 @@ describe.skipIf(!shouldRunRailwaySmoke)('Railway-backed smoke: scans, exports, A
     const res = await fetch(`${baseUrl}/api/features/status`, {
       headers: authHeaders(),
     });
+
+    if (res.status === 401) {
+      const body = await parseJsonSafe(res);
+      throw new Error(
+        `E2E bearer token is invalid or expired for ${baseUrl}/api/features/status (401). ` +
+          `Set E2E_BEARER_TOKEN to a fresh authenticated user JWT. Response: ${JSON.stringify(body)}`,
+      );
+    }
 
     expect(res.status).toBe(200);
     const body = (await parseJsonSafe(res)) as FeatureStatusPayload | null;

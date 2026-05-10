@@ -731,6 +731,24 @@ const RULES: RuleDef[] = [
       return { passed: (val?.missingProperties as number ?? 0) === 0, keys: ['json_ld_completeness'] };
     },
   },
+  {
+    id: 'S05',
+    family: 'schema',
+    title: 'JSON-LD syntax is valid',
+    description: 'Malformed JSON-LD blocks reduce machine trust and should be corrected.',
+    severity: 'high',
+    hardBlocker: false,
+    weight: 4,
+    remediationKey: 'fix_invalid_json_ld',
+    evaluate: (ev) => {
+      const item = e(ev, 'structured_data');
+      const val = item?.value as Record<string, unknown> | undefined;
+      return {
+        passed: (val?.malformedJsonLdCount as number ?? 0) === 0,
+        keys: ['structured_data'],
+      };
+    },
+  },
 
   // ── Entity (15) ──
   {

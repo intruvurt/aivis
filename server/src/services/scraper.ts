@@ -181,6 +181,7 @@ async function upsertExtractionCache(targetUrl: string, payload: ScrapeResult): 
 
 export type StructuredData = {
   jsonLdCount: number;
+  malformedJsonLdCount: number;
   types: Record<string, number>;
   uniqueTypes: string[];
   hasLocalBusiness: boolean;
@@ -896,6 +897,7 @@ function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
 
 function parseJsonLdStrings(raws: string[]): StructuredData {
   const rawParsed: any[] = [];
+  let malformedJsonLdCount = 0;
   const typesCount: Record<string, number> = {};
 
   function collectTypes(node: any) {
@@ -918,6 +920,7 @@ function parseJsonLdStrings(raws: string[]): StructuredData {
   }
 
   for (const s of raws) {
+    let parsedOk = false;
     try {
       const parsed = JSON.parse(s);
       if (Array.isArray(parsed)) {
@@ -929,6 +932,7 @@ function parseJsonLdStrings(raws: string[]): StructuredData {
         rawParsed.push(parsed);
         collectTypes(parsed);
       }
+      parsedOk = true;
     } catch {
       const objMatch = s.match(/(\{[\s\S]*\})/);
       if (objMatch) {
@@ -943,14 +947,18 @@ function parseJsonLdStrings(raws: string[]): StructuredData {
             rawParsed.push(p2);
             collectTypes(p2);
           }
+          parsedOk = true;
         } catch { }
       }
     }
+
+    if (!parsedOk) malformedJsonLdCount += 1;
   }
 
   const uniqueTypes = Object.keys(typesCount);
   return {
     jsonLdCount: rawParsed.length,
+    malformedJsonLdCount,
     types: typesCount,
     uniqueTypes,
     hasLocalBusiness: !!uniqueTypes.find((t) => /LocalBusiness/i.test(t)),
@@ -1462,6 +1470,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
             robots: { fetched: false },
             structuredData: {
               jsonLdCount: 0,
+              malformedJsonLdCount: 0,
               types: {},
               uniqueTypes: [],
               hasLocalBusiness: false,

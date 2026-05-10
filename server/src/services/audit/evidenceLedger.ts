@@ -313,9 +313,13 @@ function headingsEvidence(headings?: { h1: string[]; h2: string[]; h3: string[] 
 function structuredDataEvidence(sd?: StructuredData): RawEvidenceItem {
   const notes: string[] = [];
   const count = sd?.jsonLdCount ?? 0;
+  const malformedJsonLdCount = sd?.malformedJsonLdCount ?? 0;
   const types = sd?.uniqueTypes ?? [];
 
   if (count === 0) notes.push('No JSON-LD structured data found.');
+  if (malformedJsonLdCount > 0) {
+    notes.push(`${malformedJsonLdCount} JSON-LD block(s) could not be parsed and are likely malformed.`);
+  }
   if (count > 0 && !sd?.hasLocalBusiness && !sd?.hasFAQ && !sd?.hasService) {
     notes.push('Structured data exists but no high-value types (LocalBusiness, FAQ, Service) detected.');
   }
@@ -330,6 +334,7 @@ function structuredDataEvidence(sd?: StructuredData): RawEvidenceItem {
       hasLocalBusiness: sd?.hasLocalBusiness ?? false,
       hasFAQ: sd?.hasFAQ ?? false,
       hasService: sd?.hasService ?? false,
+      malformedJsonLdCount,
       raw: Array.isArray(sd?.raw) ? sd.raw : [],
     },
     status: count > 0 ? 'present' : 'absent',
@@ -561,6 +566,7 @@ function aiCrawlerAccessEvidence(access?: Record<string, boolean>): RawEvidenceI
 /** Check JSON-LD entities for required properties completeness */
 function jsonLdCompletenessEvidence(sd?: StructuredData): RawEvidenceItem {
   const notes: string[] = [];
+  const malformedJsonLdCount = sd?.malformedJsonLdCount ?? 0;
   if (!sd || sd.jsonLdCount === 0) {
     return {
       category: 'schema',
@@ -571,6 +577,10 @@ function jsonLdCompletenessEvidence(sd?: StructuredData): RawEvidenceItem {
       confidence: 1.0,
       notes: ['No JSON-LD found to validate.'],
     };
+  }
+
+  if (malformedJsonLdCount > 0) {
+    notes.push(`${malformedJsonLdCount} JSON-LD block(s) failed parsing and were excluded from completeness checks.`);
   }
 
   // Required properties per common @type
@@ -619,8 +629,18 @@ function jsonLdCompletenessEvidence(sd?: StructuredData): RawEvidenceItem {
     category: 'schema',
     key: 'json_ld_completeness',
     label: 'JSON-LD property completeness',
-    value: { entitiesChecked: totalChecked, missingProperties: totalMissing, issues: issues.slice(0, 10) },
-    status: totalChecked > 0 && issues.length === 0 ? 'present' : issues.length > 0 ? 'partial' : 'absent',
+    value: {
+      entitiesChecked: totalChecked,
+      missingProperties: totalMissing,
+      malformedJsonLdCount,
+      issues: issues.slice(0, 10),
+    },
+    status:
+      totalChecked > 0 && issues.length === 0 && malformedJsonLdCount === 0
+        ? 'present'
+        : (issues.length > 0 || malformedJsonLdCount > 0)
+          ? 'partial'
+          : 'absent',
     confidence: 1.0,
     notes,
   };

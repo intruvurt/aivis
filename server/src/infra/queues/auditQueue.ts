@@ -14,6 +14,10 @@ export type AuditQueueJobData = {
   priority?: 'high' | 'normal';
   tier?: string;
   pagesPerScan?: number;
+  traceId?: string;
+  idempotencyKey?: string;
+  quotaVerifiedAt?: string;
+  quotaSource?: 'atomic-check' | 'internal-system';
 };
 
 type StoredJob = {
@@ -36,12 +40,19 @@ const JOB_KEY = (id: string) => `queue:audit:job:${id}`;
 export async function enqueueAuditJob(data: AuditQueueJobData): Promise<string> {
   const id = randomUUID();
   const now = new Date().toISOString();
+  const payload: AuditQueueJobData = {
+    ...data,
+    traceId: data.traceId || id,
+    idempotencyKey: data.idempotencyKey || `${data.userId}:${data.url}`,
+    quotaSource: data.quotaSource || 'internal-system',
+    quotaVerifiedAt: data.quotaVerifiedAt || now,
+  };
   const job: StoredJob = {
     id,
     state: 'queued',
     progress: 0,
     stage: 'queued',
-    payload: data,
+    payload,
     createdAt: now,
     updatedAt: now,
   };

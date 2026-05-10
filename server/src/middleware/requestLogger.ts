@@ -157,6 +157,17 @@ export function createRequestLogger() {
     req.traceId = traceId;
     req.spanId = spanId;
     req.parentSpanId = parentSpanId || undefined;
+    req.log = {
+      info: (message: string, meta?: Record<string, unknown>) => {
+        console.log(JSON.stringify({ level: 'info', traceId, spanId, message, ...(meta || {}) }));
+      },
+      warn: (message: string, meta?: Record<string, unknown>) => {
+        console.warn(JSON.stringify({ level: 'warn', traceId, spanId, message, ...(meta || {}) }));
+      },
+      error: (message: string, meta?: Record<string, unknown>) => {
+        console.error(JSON.stringify({ level: 'error', traceId, spanId, message, ...(meta || {}) }));
+      },
+    };
     if (!res.getHeader("X-Trace-Id")) {
       res.setHeader("X-Trace-Id", traceId);
     }

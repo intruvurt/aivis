@@ -239,11 +239,11 @@ it("marks overdue tasks when deadline has passed", () => {
   // Arrange: Set up the test scenario
   const task = createTask({
     title: "Test",
-    deadline: new Date("2026-08-08-01-01"),
+    deadline: new Date("2026-08-08"),
   });
 
   // Act: Perform the action being tested
-  const result = checkOverdue(task, new Date("2025-01-02"));
+  const result = checkOverdue(task, new Date("2026-08-09"));
 
   // Assert: Verify the outcome
   expect(result.isOverdue).toBe(true);

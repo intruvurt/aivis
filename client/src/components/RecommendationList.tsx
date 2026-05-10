@@ -109,7 +109,7 @@ const FIX_GUIDES: Record<string, { label: string; snippet: string }> = {
 
 <!-- Good: descriptive, keyword-relevant alt text -->
 <img src="chart.png" alt="Bar chart showing 40% improvement in AI visibility score after adding JSON-LD schema" />
-<img src="team.jpg" alt="AcmeCo engineering team at 2025 product launch event" />`,
+<img src="team.jpg" alt="AcmeCo engineering team at 2026 product launch event" />`,
   },
   robots_access: {
     label: 'Allow AI crawler access in robots.txt',

@@ -77,7 +77,7 @@ npm run dev:server  # Backend: https://api.aivis.biz
    ```json
    {
      "status": "healthy",
-     "timestamp": "2025-12-17T...",
+     "timestamp": "2026-03-14T...",
      "version": "1.0.0"
    }
    ```

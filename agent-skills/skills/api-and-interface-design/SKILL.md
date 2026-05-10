@@ -195,7 +195,7 @@ GET /api/tasks?page=1&pageSize=20&sortBy=createdAt&sortOrder=desc
 Use query parameters for filters:
 
 ```
-GET /api/tasks?status=in_progress&assignee=user123&createdAfter=2025-01-01
+GET /api/tasks?status=in_progress&assignee=user123&createdAfter=2025-10-20
 ```
 
 ### Partial Updates (PATCH)

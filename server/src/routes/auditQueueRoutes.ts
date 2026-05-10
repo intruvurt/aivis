@@ -1,11 +1,27 @@
 import { Router, Request, Response } from "express";
+import { createHash } from 'crypto';
 import { authRequired } from "../middleware/authRequired.js";
 import { workspaceRequired } from "../middleware/workspaceRequired.js";
 import { tieredRateLimit } from "../middleware/tieredRateLimiter.js";
 import { enqueueAuditJob, getAuditJob } from "../infra/queues/auditQueue.js";
 import { TIER_LIMITS } from "../../../shared/types.js";
+import { getOrCreateTraceId } from '../services/controlPlane.js';
+import { enforceAuditQuotaOrThrow, QuotaEnforcementError } from '../services/quotaEnforcement.js';
 
 const router = Router();
+
+function canonicalizeAuditUrl(input: string): string {
+  const raw = String(input || '').trim();
+  const parsed = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+  parsed.hash = '';
+  parsed.search = '';
+  return parsed.toString();
+}
+
+function buildIdempotencyKey(userId: string, url: string): string {
+  const canonicalUrl = canonicalizeAuditUrl(url);
+  return createHash('sha256').update(`${userId}:${canonicalUrl}`).digest('hex');
+}
 
 // Apply rate limiting specifically to the analyze endpoint (5-50 req/min by tier)
 router.post(
@@ -14,6 +30,7 @@ router.post(
   workspaceRequired,
   tieredRateLimit("analyze"),
   async (req: Request, res: Response) => {
+    const traceId = getOrCreateTraceId(req, res);
     const userId = String((req as any).user?.id || "");
     const tier = String((req as any).user?.tier || 'observer').toLowerCase();
     const url = String(req.body?.url || "").trim();
@@ -26,6 +43,36 @@ router.post(
     if (!url)
       return res.status(400).json({ success: false, error: "url is required" });
 
+    try {
+      await enforceAuditQuotaOrThrow({
+        userId,
+        traceId,
+        tierHint: tier,
+        actionLabel: 'queue_audit_dispatch',
+      });
+    } catch (error: unknown) {
+      if (error instanceof QuotaEnforcementError) {
+        return res.status(403).json({
+          success: false,
+          error: 'Monthly scan limit reached',
+          code: error.code,
+          limit: error.limit,
+          current: error.current,
+          traceId,
+        });
+      }
+      const message = error instanceof Error ? error.message : String(error);
+      return res.status(503).json({
+        success: false,
+        error: 'Quota enforcement unavailable',
+        code: 'QUOTA_ENFORCEMENT_FAILED',
+        traceId,
+        detail: message,
+      });
+    }
+
+    const idempotencyKey = buildIdempotencyKey(userId, url);
+
     const job = await enqueueAuditJob({
       url,
       userId,
@@ -33,6 +80,10 @@ router.post(
       priority,
       tier,
       pagesPerScan: (TIER_LIMITS as any)[tier]?.pagesPerScan ?? TIER_LIMITS.observer.pagesPerScan,
+      traceId,
+      idempotencyKey,
+      quotaSource: 'atomic-check',
+      quotaVerifiedAt: new Date().toISOString(),
     });
     return res.json({ success: true, jobId: String(job) });
   },

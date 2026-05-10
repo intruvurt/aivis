@@ -18,6 +18,11 @@ declare global {
       traceId?: string;
       spanId?: string;
       parentSpanId?: string;
+      log?: {
+        info: (message: string, meta?: Record<string, unknown>) => void;
+        warn: (message: string, meta?: Record<string, unknown>) => void;
+        error: (message: string, meta?: Record<string, unknown>) => void;
+      };
       user?: User;
       userId?: string;
       tier?: string;

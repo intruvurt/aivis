@@ -20,6 +20,7 @@ import {
   getUserKgApiKeyStatus,
   upsertUserKgApiKey,
 } from '../services/userKgKeyService.js';
+import { resolveEntityFromKG, searchKnowledgeGraph, type KGEntity } from '../services/googleKnowledgeGraph.js';
 import { sanitizeHtmlServer } from '../middleware/securityMiddleware.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { scrapeWebsite } from '../services/scraper.js';
@@ -106,6 +107,223 @@ export async function deleteKgKeyHandler(req: Request, res: Response) {
   } catch (err: any) {
     console.error('[Entity] KG key delete error:', err);
     return res.status(500).json({ error: 'Failed to delete KG key' });
+  }
+}
+
+type KgCorrectionIntent = 'edit' | 'remove' | 'clarify';
+
+function normalizeKgCorrectionIntent(input: unknown): KgCorrectionIntent {
+  const value = String(input || '').trim().toLowerCase();
+  if (value === 'edit' || value === 'remove') return value;
+  return 'clarify';
+}
+
+function sanitizeSupportUrls(input: unknown): string[] {
+  if (!Array.isArray(input)) return [];
+
+  return input
+    .map((entry) => {
+      const normalized = normalizePublicHttpUrl(String(entry || ''));
+      return normalized.ok ? normalized.url : null;
+    })
+    .filter((entry): entry is string => Boolean(entry))
+    .slice(0, 8);
+}
+
+function kgEntityMatchesDomain(entity: KGEntity | null, canonicalDomain: string): boolean {
+  if (!entity?.url || !canonicalDomain) return false;
+  try {
+    const entityHost = new URL(entity.url).hostname.replace(/^www\./, '').toLowerCase();
+    const domain = canonicalDomain.replace(/^www\./, '').toLowerCase();
+    return entityHost === domain || entityHost.endsWith(`.${domain}`);
+  } catch {
+    return false;
+  }
+}
+
+function summarizeCorrectionIntent(intent: KgCorrectionIntent, targetField: string): string {
+  if (intent === 'remove') {
+    return targetField
+      ? `Remove or suppress an incorrect ${targetField} association from the entity record.`
+      : 'Remove or suppress an incorrect entity association from the entity record.';
+  }
+
+  if (intent === 'edit') {
+    return targetField
+      ? `Correct the public ${targetField} signal so retrieval systems resolve the right entity.`
+      : 'Correct the public entity signal so retrieval systems resolve the right entity.';
+  }
+
+  return targetField
+    ? `Clarify the public ${targetField} signal so retrieval systems stop guessing.`
+    : 'Clarify the public entity signal so retrieval systems stop guessing.';
+}
+
+function buildKgCorrectionPlan(params: {
+  brandName: string;
+  canonicalDomain: string;
+  intent: KgCorrectionIntent;
+  targetField: string | null;
+  currentClaim: string | null;
+  desiredClaim: string | null;
+  notes: string | null;
+  supportUrls: string[];
+  entity: KGEntity | null;
+  candidateCount: number;
+}): {
+  summary: string;
+  disclaimer: string;
+  evidenceActions: string[];
+  offsiteActions: string[];
+  submissionNotes: string[];
+  riskFlags: string[];
+} {
+  const {
+    brandName,
+    canonicalDomain,
+    intent,
+    targetField,
+    currentClaim,
+    desiredClaim,
+    notes,
+    supportUrls,
+    entity,
+    candidateCount,
+  } = params;
+
+  const evidenceActions: string[] = [
+    `Lock the canonical entity name "${brandName}" to ${canonicalDomain} across title tags, H1, Organization schema, Open Graph, and public profile bios.`,
+    targetField
+      ? `Publish the corrected ${targetField} value consistently on the homepage, about page, and structured data before requesting any external change.`
+      : 'Publish the corrected fact consistently on the homepage, about page, and structured data before requesting any external change.',
+    'Add or refresh sameAs links to the strongest corroborating profiles you control so the correction is machine-verifiable.',
+  ];
+
+  if (supportUrls.length > 0) {
+    evidenceActions.push(`Use the supplied supporting URLs as evidence sources in the correction packet: ${supportUrls.join(', ')}`);
+  }
+  if (desiredClaim) {
+    evidenceActions.push(`Repeat the target correction verbatim wherever the fact should resolve: "${desiredClaim}".`);
+  }
+  if (intent === 'remove' && currentClaim) {
+    evidenceActions.push(`Remove or rewrite the conflicting claim from pages you control if it still appears anywhere: "${currentClaim}".`);
+  }
+
+  const offsiteActions: string[] = [
+    'Update owned profiles that feed entity resolution first: LinkedIn, GitHub, Crunchbase, Wikidata, publisher bios, and directory entries.',
+    'After the on-site and owned-profile facts agree, submit feedback through the Google knowledge panel or Search feedback path manually. AiVIS does not edit Google records directly.',
+  ];
+
+  if (!entity) {
+    offsiteActions.push('Priority is entity establishment, not panel editing: strengthen canonical naming, sameAs coverage, and third-party corroboration until a stable entity resolves.');
+  }
+
+  const submissionNotes: string[] = [
+    summarizeCorrectionIntent(intent, targetField || ''),
+    'A Google Knowledge Graph API key improves lookup and disambiguation. It does not create, edit, or remove a knowledge panel by itself.',
+    'Only submit a correction after the same fact is visible on the canonical site and at least one corroborating external source.',
+  ];
+
+  if (notes) {
+    submissionNotes.push(`Operator note: ${notes}`);
+  }
+
+  const riskFlags: string[] = [];
+  if (!entity) {
+    riskFlags.push('No authoritative Google KG entity resolved for this workspace. Retrieval systems may still be operating on weak or fragmented identity signals.');
+  }
+  if (entity && !kgEntityMatchesDomain(entity, canonicalDomain)) {
+    riskFlags.push(`Top Google KG entity points to ${entity.url || 'a different domain'}, which does not match ${canonicalDomain}. This is a live disambiguation risk.`);
+  }
+  if (candidateCount > 1) {
+    riskFlags.push(`Google KG returned ${candidateCount} candidates for this name. Competing entities are still present in the lookup surface.`);
+  }
+  if (intent === 'remove' && !currentClaim) {
+    riskFlags.push('Removal was requested without the exact claim text. Provide the conflicting statement so the evidence packet can stay deterministic.');
+  }
+
+  return {
+    summary: entity
+      ? `Resolved Google KG entity "${entity.name}" and built a correction plan for ${brandName}.`
+      : `No Google KG entity resolved for ${brandName}; the plan is focused on entity clarification before external correction requests.`,
+    disclaimer:
+      'A KG key strengthens entity lookup and collision analysis. It does not directly edit Google Knowledge Graph entries or guarantee citation outcomes.',
+    evidenceActions,
+    offsiteActions,
+    submissionNotes,
+    riskFlags,
+  };
+}
+
+// POST /api/entity/kg-workbench/brief
+export async function buildKgCorrectionBriefHandler(req: Request, res: Response) {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    const brandName = sanitizeHtmlServer(String(req.body?.brand_name || req.body?.brandName || '').trim()).slice(0, 200);
+    const canonicalDomain = normalizeDomainInput(req.body?.canonical_domain || req.body?.canonicalDomain);
+    const intent = normalizeKgCorrectionIntent(req.body?.desired_action || req.body?.desiredAction);
+    const targetField = sanitizeOptionalString(req.body?.target_field || req.body?.targetField, 120);
+    const currentClaim = sanitizeOptionalString(req.body?.current_claim || req.body?.currentClaim, 400);
+    const desiredClaim = sanitizeOptionalString(req.body?.desired_claim || req.body?.desiredClaim, 400);
+    const notes = sanitizeOptionalString(req.body?.notes, 500);
+    const supportUrls = sanitizeSupportUrls(req.body?.support_urls || req.body?.supportUrls);
+
+    if (!brandName || !canonicalDomain) {
+      return res.status(400).json({ error: 'brand_name and canonical_domain are required' });
+    }
+
+    const userKgApiKey = await getUserKgApiKey(userId).catch(() => null);
+    const envKgApiKey = process.env.GOOGLE_KG_KEY || process.env.GOOGLE_KG_API_KEY || null;
+    const kgApiKey = userKgApiKey || envKgApiKey;
+
+    if (!kgApiKey) {
+      return res.status(400).json({
+        error: 'Google Knowledge Graph API key is not configured for this workspace.',
+        code: 'KG_KEY_MISSING',
+      });
+    }
+
+    const [resolvedEntity, candidates] = await Promise.all([
+      resolveEntityFromKG(brandName, canonicalDomain, { apiKey: userKgApiKey || undefined }),
+      searchKnowledgeGraph(brandName, { limit: 5, apiKey: userKgApiKey || undefined }),
+    ]);
+
+    const plan = buildKgCorrectionPlan({
+      brandName,
+      canonicalDomain,
+      intent,
+      targetField,
+      currentClaim,
+      desiredClaim,
+      notes,
+      supportUrls,
+      entity: resolvedEntity,
+      candidateCount: candidates.entities.length,
+    });
+
+    return res.json({
+      success: true,
+      key_source: userKgApiKey ? 'user' : 'environment',
+      workspace: {
+        brand_name: brandName,
+        canonical_domain: canonicalDomain,
+      },
+      intent: {
+        desired_action: intent,
+        target_field: targetField,
+        current_claim: currentClaim,
+        desired_claim: desiredClaim,
+        support_urls: supportUrls,
+      },
+      entity_match: resolvedEntity,
+      candidates: candidates.entities,
+      plan,
+    });
+  } catch (err: any) {
+    console.error('[Entity] KG workbench error:', err);
+    return res.status(500).json({ error: 'Failed to build Google KG correction brief' });
   }
 }
 

@@ -53,8 +53,8 @@ export class WorkerProgressTracker {
   private missingGroupNotified: Set<string> = new Set();
 
   private isNoGroupError(err: unknown): boolean {
-    const message = (err as { message?: string })?.message || String(err);
-    return message.includes('NOGROUP');
+    const message = ((err as { message?: string })?.message || String(err)).toLowerCase();
+    return message.includes('nogroup') || message.includes('no such key');
   }
 
   private async hasConsumerGroup(streamKey: string, groupName: string): Promise<boolean> {

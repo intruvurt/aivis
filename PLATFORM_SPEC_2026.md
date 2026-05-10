@@ -154,7 +154,7 @@ Site crawl: up to 50 pages per audit
 Output: full remediation with code + NIST AI RMF trustworthiness profile
 Evidence ledger: 90-day access
 API access: OAuth 2.0 + 3 scopes (audits:read, domains:manage, credentials:admin)
-MCP/WebMCP servers: 15+ tools
+MCP/WebMCP servers: 8+ tools
 Google Search Console sync: OAuth property link
 Perfect for: marketing teams, in-house agencies, SaaS product teams
 
@@ -162,11 +162,12 @@ Perfect for: marketing teams, in-house agencies, SaaS product teams
 Monthly quota: 200 scans
 Model allocation: GPT-5 Mini primary, Claude Sonnet 4.6, Grok 4.1 Fast (triple-check pipeline)
 Site crawl: up to 220 pages per audit
+MCP/WebMCP servers: 15+ tools
 Output: competitive citation rank scoring, displacement analysis
 Evidence ledger: 1-year access
 Datasets pipeline: training data ingestion + synthesis
 Citation rank scoring: niche authority + co-occurrence analysis
-Perfect for: enterprise brands, consultancies, research teams
+Perfect for: Larger non-enterprise brands, consultancies, Freelancers, Developers, visibility research teams
 
 **SCOREFIX ($299 one-time)**
 Type: Remediation credit package

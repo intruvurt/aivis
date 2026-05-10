@@ -27,7 +27,7 @@ import {
 export const HOMEPAGE_FAQ_ITEMS = [
     {
         q: 'What is AiVIS and what problem does it solve?',
-        a: 'AiVIS is an AI visibility and citation readiness platform that audits whether answer engines can read, trust, and cite your website. aivis.biz solves the gap where pages rank in search but still disappear from AI-generated answers. Each audit identifies structural blockers and returns evidence-linked fixes tied to what AI systems can actually extract.',
+        a: 'AiVIS is a forensic AI visibility engine that audits whether answer systems can read, resolve, trust, and cite your website. aivis.biz solves the gap where pages rank in search yet still fail entity resolution or disappear from AI-generated answers. Each audit identifies structural blockers, citation gaps, and entity inconsistencies, then returns evidence-linked fixes tied to what machines can actually extract and verify.',
     },
     {
         q: 'How does AiVIS differ from traditional SEO tools?',
@@ -74,7 +74,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         alternateName: 'AiVIS.biz',
         url: BRAND.domain,
         description:
-            'AiVIS is an AI visibility and citation readiness platform that audits how AI answer engines read, interpret, and cite websites using CITE LEDGER and the BRAG zero-hallucination evidence gate.',
+            'AiVIS is a forensic AI visibility engine that audits how answer systems read, resolve, and cite websites using CITE LEDGER, entity fingerprinting, and the BRAG zero-hallucination evidence gate.',
         founder: {
             '@type': 'Person',
             '@id': FOUNDER_ID,
@@ -134,7 +134,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         alternateName: 'AiVIS.biz',
         url: 'https://aivis.biz',
         description:
-            'AiVIS audits whether AI answer engines including ChatGPT, Perplexity AI, Google AI Overviews, and Claude can extract, trust, and cite your website. Every score is tied to live on-page evidence through CITE LEDGER and the BRAG zero-hallucination gate, then mapped to prioritized fixes across content depth, schema, metadata, and AI readability.',
+            'AiVIS audits whether AI answer engines including ChatGPT, Perplexity AI, Google AI Overviews, and Claude can extract, resolve, trust, and cite your website. Every score is tied to live on-page evidence through CITE LEDGER and the BRAG zero-hallucination gate, then mapped to prioritized fixes across content structure, entity consistency, schema, metadata, and AI readability.',
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Any',
         browserRequirements: 'Requires modern browser with JavaScript enabled',
@@ -175,7 +175,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         applicationCategory: 'UtilitiesApplication',
         url: 'https://aivis.biz',
         description:
-            'AI citation readiness auditing tool that measures whether websites can be extracted, trusted, and cited by AI answer engines including ChatGPT, Perplexity, Google AI Overviews, and Claude, then prioritizes evidence-linked fixes.',
+            'AI citation readiness auditing tool that measures whether websites can be extracted, entity-resolved, trusted, and cited by AI answer engines including ChatGPT, Perplexity, Google AI Overviews, and Claude, then prioritizes evidence-linked fixes.',
         datePublished: publishedAt,
         dateModified: modifiedAt,
         offers: {
@@ -200,7 +200,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
             id: 'https://aivis.biz/#howto-home-audit',
             name: 'How to run an AI visibility audit on AiVIS.biz',
             description:
-                'Run a CITE LEDGER audit to find out whether AI answer engines can read, trust, and cite your website.',
+                'Run a CITE LEDGER audit to find out whether AI answer engines can read, resolve, trust, and cite your website.',
             url: `${BASE_URL}/`,
             steps: [
                 {

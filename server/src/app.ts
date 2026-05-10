@@ -135,7 +135,7 @@ app.get('/how-:slug', (req, res) => {
     '@type': 'BlogPosting',
     headline: `How to ${slug.replace(/-/g, ' ')}`,
     author: { '@type': 'Organization', name: 'AiVIS Cite Ledger' },
-    datePublished: '2026-04-01',
+    datePublished: '2026-04-18',
   };
   renderWithSchema(res, 'blog-post', schema, { pageType: 'how', slug });
 });
@@ -149,7 +149,7 @@ auditDimensions.forEach((dimension) => {
       '@type': 'BlogPosting',
       headline: `${dimension.replace(/-/g, ' ')} for ${industry.replace(/-/g, ' ')}`,
       author: { '@type': 'Organization', name: 'AiVIS Cite Ledger' },
-      datePublished: '2026-01-01',
+      datePublished: '2026-04-13',
     };
     renderWithSchema(res, 'blog-post', schema, { pageType: 'audit-for', dimension, industry });
   });

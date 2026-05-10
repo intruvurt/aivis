@@ -148,6 +148,30 @@ async function probeOllamaEndpoint(baseUrl: string): Promise<boolean> {
 function startOllamaHealthPolling(): void {
   if (!OLLAMA_BASE_URL && !OLLAMA_FALLBACK_BASE_URL) return;
 
+  const isProduction = process.env.NODE_ENV === 'production';
+  const localEndpointTokens = ['localhost', '127.0.0.1', '0.0.0.0', 'host.docker.internal', '::1'];
+  const endpointLooksLocal = (baseUrl: string): boolean => {
+    const lowered = baseUrl.toLowerCase();
+    return localEndpointTokens.some((token) => lowered.includes(token));
+  };
+
+  // In production, local-only endpoints cannot be reached from hosted containers.
+  // Skip polling to avoid permanent warning spam and preserve signal quality in logs.
+  if (isProduction) {
+    const primaryLocal = OLLAMA_BASE_URL ? endpointLooksLocal(OLLAMA_BASE_URL) : false;
+    const fallbackLocal = OLLAMA_FALLBACK_BASE_URL ? endpointLooksLocal(OLLAMA_FALLBACK_BASE_URL) : false;
+    if (primaryLocal && (!OLLAMA_FALLBACK_BASE_URL || fallbackLocal)) {
+      console.warn(
+        '[Ollama Health] Polling disabled in production because configured endpoint(s) are local-only and unreachable from hosted runtime'
+      );
+      ollamaHealthSnapshot.lastCheckedAt = new Date().toISOString();
+      ollamaHealthSnapshot.primaryHealthy = false;
+      ollamaHealthSnapshot.fallbackHealthy = false;
+      ollamaHealthSnapshot.lastError = 'Polling disabled: local-only Ollama endpoint configured in production';
+      return;
+    }
+  }
+
   const poll = async () => {
     const checkedAt = new Date().toISOString();
     const [primaryHealthy, fallbackHealthy] = await Promise.all([

@@ -81,7 +81,7 @@ app.get('/audit-methodology', (_req, res) => {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
     headline: 'AiVIS.biz Audit Methodology',
-    description: 'How AiVIS's Cite Ledger evaluates AI citation readiness across 9 dimensions.',
+    description: "How AiVIS's Cite Ledger evaluates AI citation readiness across 9 dimensions.",
     author: { '@type': 'Organization', name: 'AiVIS Cite Ledger' },
     datePublished: '2026-03-08',
   };

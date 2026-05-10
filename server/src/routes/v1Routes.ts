@@ -158,6 +158,7 @@ router.get('/audit/progress/:id', async (req: Request, res: Response) => {
       state: latest.state,
       stage: latest.stage,
       progress: latest.progress || 0,
+      artifacts: latest.artifacts || null,
       score_partial: latest.result && typeof latest.result === 'object'
         ? (latest.result as any).score || null
         : null,

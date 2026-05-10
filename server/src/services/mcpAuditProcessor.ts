@@ -8,6 +8,7 @@
  * (same pattern as scheduledRescanService).
  */
 import { getPool } from './postgresql.js';
+import { runWithDistributedLock } from './distributedLock.js';
 
 // ── Injected analyzer ────────────────────────────────────────────────────────
 
@@ -125,7 +126,10 @@ export function stopMcpAuditLoop(): void {
 function scheduleNextRun(): void {
   _loopTimeout = setTimeout(async () => {
     try {
-      await processOrphanedAudits();
+      await runWithDistributedLock('locks:scheduled:mcp-audit-loop', async () => {
+        await processOrphanedAudits();
+        return true;
+      }, { ttlMs: 25_000 });
       consecutiveErrors = 0;
     } catch (err: any) {
       const msg = err?.message || '';

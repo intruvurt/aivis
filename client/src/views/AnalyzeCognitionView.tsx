@@ -1342,6 +1342,85 @@ function CognitionOverlay({
             {activeFlash}
             <span className="ml-0.5 animate-pulse">▋</span>
           </div>
+          {progressArtifacts && (
+            <div className="mt-3 rounded-md border border-cyan-400/15 bg-cyan-400/5 p-2 text-[10px] leading-relaxed text-cyan-50/85">
+              <div className="uppercase tracking-[0.18em] text-cyan-200/70">Live evidence</div>
+              <div className="mt-1 space-y-1">
+                <div>
+                  <span className="text-cyan-200/70">Title:</span> {progressArtifacts.title || 'missing'}
+                </div>
+                <div>
+                  <span className="text-cyan-200/70">Description:</span>{' '}
+                  {progressArtifacts.metaDescription || 'missing'}
+                </div>
+                <div>
+                  <span className="text-cyan-200/70">Robots:</span>{' '}
+                  {progressArtifacts.robots?.present ? 'present' : 'missing'} · sitemap refs {progressArtifacts.robots?.sitemapUrls.length || 0}
+                </div>
+                <div>
+                  <span className="text-cyan-200/70">LLMs:</span>{' '}
+                  {progressArtifacts.llmsTxt?.present ? 'present' : 'missing'} · sections {progressArtifacts.llmsTxt?.sectionCount || 0}
+                </div>
+                <div>
+                  <span className="text-cyan-200/70">Schema:</span>{' '}
+                  {progressArtifacts.structuredData?.itemCount || 0} items · org {progressArtifacts.structuredData?.hasOrganization ? 'yes' : 'no'} · faq {progressArtifacts.structuredData?.hasFAQPage ? 'yes' : 'no'}
+                </div>
+                <div>
+                  <span className="text-cyan-200/70">Evidence:</span>{' '}
+                  {progressArtifacts.evidence?.count || 0} items · contradictions {progressArtifacts.evidence?.contradictions || 0}
+                </div>
+                <div>
+                  <span className="text-cyan-200/70">Security:</span>{' '}
+                  {progressArtifacts.security ? (progressArtifacts.security.ok ? 'pass' : 'fail') : 'pending'}
+                </div>
+              </div>
+              {Array.isArray(progressArtifacts.artifactEvents) && progressArtifacts.artifactEvents.length > 0 && (
+                <div className="mt-2 space-y-1 border-t border-cyan-300/15 pt-2">
+                  {progressArtifacts.artifactEvents.slice(0, 4).map((evt) => (
+                    <div key={`${evt.artifact}-${evt.source}`} className="rounded border border-cyan-200/10 bg-[#041521] px-2 py-1">
+                      <div className="text-cyan-100/90">
+                        {evt.artifact}: {evt.value}
+                      </div>
+                      <div className="text-cyan-200/60">
+                        src {evt.source} · conf {Math.round((evt.confidence || 0) * 100)}% · {evt.assessment}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {progressArtifacts.retrievalState && (() => {
+                const rs = progressArtifacts.retrievalState!;
+                const dims: [string, number][] = [
+                  ['discovery', rs.discovery],
+                  ['extraction', rs.extraction],
+                  ['trust', rs.trust],
+                  ['entity', rs.entity],
+                  ['citation', rs.citation],
+                  ['conflict', rs.conflict],
+                  ['crawler', rs.crawlerAccessibility],
+                  ['llm-interp', rs.llmInterpretability],
+                  ['cite-prob', rs.citationProbability],
+                ];
+                return (
+                  <div className="mt-2 border-t border-cyan-300/15 pt-2">
+                    <div className="mb-1 uppercase tracking-[0.18em] text-cyan-200/60 text-[9px]">Retrieval state Δ</div>
+                    <div className="grid grid-cols-3 gap-x-2 gap-y-0.5">
+                      {dims.map(([label, val]) => {
+                        const pct = Math.round((val ?? 0) * 100);
+                        const color = pct >= 70 ? 'text-emerald-300/80' : pct >= 40 ? 'text-amber-300/80' : 'text-rose-400/80';
+                        return (
+                          <div key={label} className="flex items-center justify-between gap-1">
+                            <span className="text-cyan-200/60 truncate">{label}</span>
+                            <span className={`font-mono tabular-nums ${color}`}>{pct}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
         </div>
       )}
 
@@ -1684,6 +1763,88 @@ export interface AnalyzeCognitionViewProps {
   onExitReplay?: () => void;
   /** Current target URL being scanned (used when result URL is not available yet) */
   activeUrl?: string;
+  /** Live audit artifact snapshot from the SSE stream */
+  progressArtifacts?: {
+    title?: string;
+    metaDescription?: string | null;
+    canonical?: string | null;
+    lang?: string | null;
+    robots?: {
+      fetched: boolean;
+      present: boolean;
+      userAgents: string[];
+      disallow: string[];
+      allow: string[];
+      sitemapUrls: string[];
+      aiBotsAllowed: string[];
+    };
+    sitemap?: {
+      fetched: boolean;
+      present: boolean;
+      candidateCount: number;
+      selectedCount: number;
+      selectedPaths: string[];
+    };
+    llmsTxt?: {
+      fetched: boolean;
+      present: boolean;
+      title?: string;
+      description?: string;
+      sectionCount: number;
+      hasEntityInfo: boolean;
+      hasCanonicalPages: boolean;
+      hasQA: boolean;
+      sections: string[];
+    };
+    structuredData?: {
+      itemCount: number;
+      schemaTypes: string[];
+      hasOrganization: boolean;
+      hasWebSite: boolean;
+      hasWebPage: boolean;
+      hasFAQPage: boolean;
+    };
+    evidence?: {
+      count: number;
+      contradictions: number;
+      topItems: Array<{
+        key: string;
+        label: string;
+        status: string;
+        confidence: number;
+      }>;
+    };
+    pageChecks?: Array<{
+      path: string;
+      status: string;
+      score?: number;
+      reason?: string;
+    }>;
+    security?: {
+      ok: boolean;
+      checks: Record<string, unknown>;
+    };
+    artifactEvents?: Array<{
+      artifact: string;
+      value: string;
+      source: string;
+      confidence: number;
+      assessment: string;
+    }>;
+    retrievalState?: {
+      discovery: number;
+      extraction: number;
+      trust: number;
+      entity: number;
+      citation: number;
+      conflict: number;
+      crawlerAccessibility: number;
+      llmInterpretability: number;
+      citationProbability: number;
+    };
+    summary?: string[];
+    score?: number;
+  };
   timelineScanId?: string | null;
   timelineEvents: TimelineEvent[];
 }
@@ -1698,6 +1859,7 @@ export default function AnalyzeCognitionView({
   onReset,
   onExitReplay,
   activeUrl,
+  progressArtifacts,
   timelineScanId,
   timelineEvents,
 }: AnalyzeCognitionViewProps) {

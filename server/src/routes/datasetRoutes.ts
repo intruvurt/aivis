@@ -28,6 +28,19 @@ import {
 
 const router = Router();
 
+// ── Internal service endpoint (Cloudflare visibility-worker → server) ──────
+// POST /api/dataset/visibility/record → accepts X-Service-Key, no JWT required
+const requireServiceKey = (req: Request, res: Response, next: NextFunction) => {
+    const serviceKey = process.env.AIVIS_SERVICE_KEY;
+    if (!serviceKey) return next(); // not configured — skip gate (dev mode)
+    const provided = req.headers['x-service-key'];
+    if (!provided || provided !== serviceKey) {
+        return res.status(401).json({ error: 'Invalid service key' });
+    }
+    next();
+};
+router.post('/visibility/record', requireServiceKey, recordVisibilityObservationEndpoint);
+
 router.use(authRequired);
 
 const requireSignalOrHigher = (req: Request, res: Response, next: NextFunction) => {
@@ -63,18 +76,5 @@ router.delete('/entries/:id', requireSignalOrHigher, removeEntry);
 router.get('/visibility/heat', requireSignalOrHigher, getHeatIndex);
 // GET  /api/dataset/visibility/stream → SSE stream of live visibility updates
 router.get('/visibility/stream', requireSignalOrHigher, streamHeatIndex);
-
-// ── Internal service endpoint (Cloudflare visibility-worker → server) ──────
-// POST /api/dataset/visibility/record → accepts X-Service-Key, no JWT required
-const requireServiceKey = (req: Request, res: Response, next: NextFunction) => {
-    const serviceKey = process.env.AIVIS_SERVICE_KEY;
-    if (!serviceKey) return next(); // not configured — skip gate (dev mode)
-    const provided = req.headers['x-service-key'];
-    if (!provided || provided !== serviceKey) {
-        return res.status(401).json({ error: 'Invalid service key' });
-    }
-    next();
-};
-router.post('/visibility/record', requireServiceKey, recordVisibilityObservationEndpoint);
 
 export default router;

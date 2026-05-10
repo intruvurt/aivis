@@ -51,6 +51,7 @@ import contentRoutes from "./routes/contentRoutes.js";
 import promptIntelligenceMonitorRoutes from "./routes/promptIntelligenceMonitorRoutes.js";
 import { queryScanRoutes } from "./routes/queryScanRoutes.js";
 import workerProgressRoutes from "./routes/workerProgressRoutes.js";
+import traceRoutes from "./routes/traceRoutes.js";
 import {
   startExportQueueWorker,
   stopExportQueueWorker,
@@ -135,6 +136,7 @@ import { requireWorkspacePermission } from "./middleware/workspacePermission.js"
 import { usageGate } from "./middleware/usageGate.js";
 import { incrementUsage } from "./middleware/incrementUsage.js";
 import { csrfSessionGuard } from "./middleware/csrfGuard.js";
+import { executionSupervisorGuard } from "./middleware/executionSupervisorGuard.js";
 import { handleAssistantMessage } from "./controllers/assistantController.js";
 import { intelligenceAnalyzeHandler } from "./controllers/intelligenceAnalyzeController.js";
 import {
@@ -319,6 +321,7 @@ import { startPRWorker } from "./workers/prWorker.js";
 import { startRawDocumentWorker } from "./workers/rawDocument.worker.js";
 import { startAnalyzeCompilerWorker } from "./workers/analyzeCompilerWorker.js";
 import { startDatasetVisibilityWorker } from "./workers/datasetVisibilityWorker.js";
+import { startCitationWorker } from "./workers/citationWorker.js";
 import { getProgressTracker } from "./services/workerProgressSSE.js";
 import { startScheduler } from "./services/scheduler.js";
 import { startSelfHealingLoop } from "./services/selfHealingService.js";
@@ -359,6 +362,7 @@ import {
   evaluateSSFRRules,
   buildSSFRSummary,
 } from "./services/ssfrRuleEngine.js";
+import { supervisorIntercept } from "./services/executionContract.js";
 import { generateFixpacks } from "./services/fixpackGenerator.js";
 import { persistSSFRResults } from "./services/ssfrVerificationService.js";
 import {
@@ -2282,6 +2286,7 @@ app.use((req, res, next) => {
 // CSRF protection for cookie-session authenticated mutating requests.
 // Bearer-authenticated API/MCP flows are excluded from this guard.
 app.use(csrfSessionGuard);
+app.use(executionSupervisorGuard);
 
 // Security headers - handled by applySecurityMiddleware() (Helmet + nonce CSP)
 // HSTS for production
@@ -2374,6 +2379,7 @@ app.use(
   },
   workerProgressRoutes,
 );
+app.use('/api/traces', traceRoutes);
 app.get("/api/pricing", getPricingInfo);
 // Agent pricing table — publicly accessible, machine-readable pricing for AI agents
 // Agents read this before initiating a session to pre-compute credit costs per action
@@ -20030,6 +20036,31 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         console.error(`[rescan-internal] scrape returned null url=${targetUrl}`);
         return null;
       }
+
+      const decision = await supervisorIntercept({
+        traceId: randomUUID(),
+        userId,
+        workspaceId,
+        action: "scheduler:analyze-internal",
+        source: "scheduler",
+        payload: {
+          url: targetUrl,
+          rawLlmOutput: JSON.stringify(sd).slice(0, 4000),
+          models: ["scheduled-analyzer"],
+          crawledData: {
+            pageText: String((sd as any)?.content || ''),
+            metaDescription: String((sd as any)?.description || ''),
+            entities: Array.isArray((sd as any)?.entities) ? (sd as any).entities : [],
+            citations: [],
+          },
+        },
+        metadata: { tier, workerId: "rescan_loop" },
+      });
+      if (!decision.approved) {
+        console.warn(`[rescan-internal] Supervisor rejected internal analyze for ${targetUrl}`);
+        return null;
+      }
+
       const providers =
         tier === "signal" || tier === "scorefix"
           ? PROVIDERS.slice(0, 3)
@@ -20512,8 +20543,21 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     startRawDocumentWorker();
     startAnalyzeCompilerWorker();
     startDatasetVisibilityWorker();
+    startCitationWorker();
     // Initialize worker progress tracking
     const progressTracker = getProgressTracker();
+    progressTracker.registerWorker('audit_worker', 'audit', 'local');
+    progressTracker.registerWorker('fix_worker', 'fix', 'local');
+    progressTracker.registerWorker('tracking_worker', 'tracking', 'local');
+    progressTracker.registerWorker('citation_worker', 'citation', 'local');
+    progressTracker.registerWorker('pr_worker', 'pr', 'local');
+    progressTracker.registerWorker('raw_document_worker', 'raw-document', 'local');
+    progressTracker.registerWorker('analyze_compiler_worker', 'analyze-compiler', 'local');
+    progressTracker.registerWorker('dataset_visibility_worker', 'dataset-visibility', 'local');
+    progressTracker.registerWorker('mcp_audit_loop', 'mcp-loop', 'local');
+    progressTracker.registerWorker('rescan_loop', 'rescan-loop', 'local');
+    progressTracker.registerWorker('competitor_autopilot_loop', 'competitor-loop', 'local');
+    progressTracker.registerWorker('citation_revalidation_loop', 'citation-revalidation-loop', 'local');
     progressTracker.startSync(5000); // Sync metrics every 5 seconds
     console.log('[WorkerProgress] Tracker initialized and syncing');
     startScheduler();

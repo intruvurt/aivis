@@ -51,6 +51,7 @@ export async function enqueueVisibilityObservation(
 ): Promise<void> {
   const queue = getDatasetVisibilityQueue();
   if (!queue) return; // Redis not configured — degrade gracefully
-  const jobId = `dv:${data.entryId}:${Date.now()}`;
+  const citationId = data.citation?.retrievalEventId ? `:${data.citation.retrievalEventId}` : '';
+  const jobId = `dv:${data.userId}:${data.entryId}:${data.querySource}:${data.url}${citationId}`.slice(0, 240);
   await queue.add('observe-visibility', data, { jobId });
 }

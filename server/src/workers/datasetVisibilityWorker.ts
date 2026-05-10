@@ -17,10 +17,32 @@ import {
     recordCitation,
 } from '../services/datasetPipeline.js';
 import type { DatasetVertical } from '../../../shared/types.js';
+import { supervisorIntercept } from '../services/executionContract.js';
 
 let workerInstance: Worker<DatasetVisibilityJobData> | null = null;
 
 async function processVisibilityJob(data: DatasetVisibilityJobData): Promise<void> {
+    const decision = await supervisorIntercept({
+        traceId: String(data.supervisorRunId || `dataset-visibility:${data.entryId}:${Date.now()}`),
+        userId: data.userId,
+        action: 'worker:dataset-visibility',
+        source: 'dataset',
+        payload: {
+            url: data.url,
+            rawLlmOutput: JSON.stringify(data),
+            models: [data.modelId || 'dataset-visibility-worker'],
+            crawledData: { pageText: '', metaDescription: '', entities: [], citations: [] },
+        },
+        metadata: {
+            workerId: 'dataset_visibility_worker',
+            tier: 'signal',
+        },
+    });
+
+    if (!decision.approved) {
+        throw new Error('Dataset visibility job rejected by supervisor policy');
+    }
+
     // 1. Write visibility observation + backfill entry
     await recordVisibilityObservation(data.entryId, data.userId, {
         visibilityScore: data.visibilityScore,

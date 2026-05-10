@@ -123,6 +123,9 @@ export async function broadcastPartialResults(
     citations?: any[];
     score?: number;
     visibility?: number;
+    evidence_count?: number;
+    selected_targets?: unknown[];
+    collected_artifacts?: Record<string, unknown>;
   }
 ) {
   const supabase = createClient(

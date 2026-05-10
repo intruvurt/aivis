@@ -13,6 +13,7 @@ import {
   failWorkerExecution,
   computeDeterministicHash,
 } from '../services/controlPlane.js';
+import { supervisorIntercept } from '../services/executionContract.js';
 import type { PRJobData } from '../infra/queues/prQueue.js';
 
 let workerInstance: Worker<PRJobData> | null = null;
@@ -87,6 +88,26 @@ export function startPRWorker(): void {
 
     console.log(`[PRWorker] trace=${traceId} processing PR job ${jobId} for fix ${job.data.fixId}`);
     try {
+      const decision = await supervisorIntercept({
+        traceId,
+        userId: String(job.data.userId || 'system'),
+        action: 'worker:pr',
+        source: 'worker',
+        payload: {
+          rawLlmOutput: JSON.stringify(job.data),
+          models: ['pr-worker'],
+          crawledData: { pageText: '', metaDescription: '', entities: [], citations: [] },
+        },
+        metadata: {
+          workerId: 'pr_worker',
+          tier: 'observer',
+        },
+      });
+
+      if (!decision.approved) {
+        throw new Error('PR job rejected by supervisor policy');
+      }
+
       await processPRJob(job.data);
       await completeWorkerExecution({
         jobType: 'pr',

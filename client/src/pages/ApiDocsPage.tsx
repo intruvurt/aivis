@@ -962,10 +962,10 @@ export default function ApiDocsPage() {
       <main id="api-docs-main-content" aria-label="API documentation content">
         <section className="space-y-6">
           <nav
-            className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-4"
+            className="overflow-x-auto rounded-2xl border border-white/12 bg-charcoal-light/35 p-4"
             aria-label="API documentation sections"
           >
-            <ul className="flex flex-wrap gap-2 text-xs text-white/70">
+            <ul className="min-w-max flex flex-wrap gap-2 text-xs text-white/70">
               <li>
                 <a
                   href="#api-docs-concepts"
@@ -1024,14 +1024,14 @@ export default function ApiDocsPage() {
               </Badge>
             </div>
 
-            <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight">{copy.h1}</h1>
-            <p className="mt-3 max-w-3xl text-white/78 leading-relaxed">{copy.intro}</p>
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{copy.h1}</h1>
+            <p className="mt-3 max-w-3xl break-words text-white/78 leading-relaxed">{copy.intro}</p>
           </div>
 
           <div className="grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
             <article
               id="api-docs-concepts"
-              className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
+              className="min-w-0 rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
             >
               <h2 className="text-xl font-semibold text-white">{copy.conceptsTitle}</h2>
               <div className="mt-4 space-y-3 text-sm text-white/72 leading-relaxed">
@@ -1054,7 +1054,7 @@ export default function ApiDocsPage() {
               </div>
             </article>
 
-            <aside className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
+            <aside className="min-w-0 rounded-2xl border border-white/12 bg-charcoal-light/35 p-6">
               <h2 className="text-xl font-semibold text-white">{copy.interfacesTitle}</h2>
               <ul className="mt-4 space-y-3 text-sm">
                 {localizedInterfaces.map((section) => {
@@ -1063,12 +1063,12 @@ export default function ApiDocsPage() {
                     <li key={section.id}>
                       <a
                         href={`#${section.id}`}
-                        className="flex items-start gap-3 rounded-xl border border-white/8 bg-charcoal/60 px-4 py-3 text-white/80 hover:text-white hover:border-white/18 transition-colors"
+                        className="flex min-w-0 items-start gap-3 rounded-xl border border-white/8 bg-charcoal/60 px-4 py-3 text-white/80 hover:border-white/18 hover:text-white transition-colors"
                       >
                         <Icon className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
                         <span>
                           <span className="block font-medium text-white">{section.title}</span>
-                          <span className="block mt-0.5 text-xs text-white/55 line-clamp-2">
+                          <span className="mt-0.5 block break-words text-xs text-white/55 line-clamp-2">
                             {section.description}
                           </span>
                         </span>
@@ -1082,7 +1082,7 @@ export default function ApiDocsPage() {
 
           <article
             id="api-docs-auth"
-            className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
+            className="min-w-0 rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
           >
             <h2 className="text-xl font-semibold text-white">{copy.authTitle}</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-3">
@@ -1116,20 +1116,20 @@ export default function ApiDocsPage() {
 
           <article
             id="api-docs-examples"
-            className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
+            className="min-w-0 rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
           >
             <h2 className="text-xl font-semibold text-white">Examples</h2>
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
               <div className="rounded-xl border border-white/10 bg-charcoal/70 p-4">
                 <h3 className="text-sm font-semibold text-white">List audits</h3>
-                <pre className="mt-3 overflow-x-auto rounded-lg border border-white/8 bg-charcoal px-3 py-3 text-xs text-white/85">
+                <pre className="mt-3 max-w-full overflow-x-auto rounded-lg border border-white/8 bg-charcoal px-3 py-3 text-[11px] text-white/85 sm:text-xs">
                   {`curl "https://api.aivis.biz/api/v1/audits?limit=25&offset=0" \\
   -H "Authorization: Bearer avis_your_api_key"`}
                 </pre>
               </div>
               <div className="rounded-xl border border-white/10 bg-charcoal/70 p-4">
                 <h3 className="text-sm font-semibold text-white">MCP server configuration</h3>
-                <pre className="mt-3 overflow-x-auto rounded-lg border border-white/8 bg-charcoal px-3 py-3 text-xs text-white/85">
+                <pre className="mt-3 max-w-full overflow-x-auto rounded-lg border border-white/8 bg-charcoal px-3 py-3 text-[11px] text-white/85 sm:text-xs">
                   {`{
   "mcpServers": {
     "aivis": {
@@ -1176,7 +1176,7 @@ export default function ApiDocsPage() {
 
           <article
             id="api-docs-errors"
-            className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
+            className="min-w-0 rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
           >
             <h2 className="text-xl font-semibold text-white">Common error responses</h2>
             <dl className="mt-4 space-y-3">
@@ -1194,7 +1194,7 @@ export default function ApiDocsPage() {
 
           <article
             id="api-docs-discovery"
-            className="rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
+            className="min-w-0 rounded-2xl border border-white/12 bg-charcoal-light/35 p-6 scroll-mt-24"
           >
             <h2 className="text-xl font-semibold text-white">Specifications and discovery</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -1224,7 +1224,7 @@ export default function ApiDocsPage() {
                 return (
                   <div
                     key={item.title}
-                    className="rounded-xl border border-white/10 bg-charcoal/70 p-4"
+                    className="min-w-0 rounded-xl border border-white/10 bg-charcoal/70 p-4"
                   >
                     <Icon className="h-4 w-4 text-cyan-300" />
                     <h3 className="mt-3 text-sm font-semibold text-white">{item.title}</h3>

@@ -1,8 +1,5 @@
-// Vitest setup file
 import { afterEach } from "vitest";
-import { cleanup } from "@testing-library/react";
 
-// Cleanup after each test
 afterEach(() => {
-  cleanup();
+  // No-op default cleanup for non-React unit tests.
 });

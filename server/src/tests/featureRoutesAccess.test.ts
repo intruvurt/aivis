@@ -29,6 +29,7 @@ const mockSendMeasurementEvent = vi.fn();
 const mockGetBranding = vi.fn();
 const mockUpsertBranding = vi.fn();
 const mockDeleteBranding = vi.fn();
+const mockRenderPdfFromHtml = vi.fn();
 
 vi.mock('../middleware/authRequired.js', () => ({
   authRequired: (req: any, _res: any, next: any) => {
@@ -81,6 +82,10 @@ vi.mock('../services/brandingService.js', () => ({
   getBranding: (...args: unknown[]) => mockGetBranding(...args),
   upsertBranding: (...args: unknown[]) => mockUpsertBranding(...args),
   deleteBranding: (...args: unknown[]) => mockDeleteBranding(...args),
+}));
+
+vi.mock('../services/reportPdfService.js', () => ({
+  renderPdfFromHtml: (...args: unknown[]) => mockRenderPdfFromHtml(...args),
 }));
 
 import featureRoutes from '../routes/featureRoutes.js';
@@ -238,6 +243,34 @@ describe('featureRoutes tier gating + workspace scoping', () => {
         accent_color: undefined,
         footer_text: undefined,
       });
+    });
+  });
+
+  describe('exports', () => {
+    it('blocks observer tier from PDF generation', async () => {
+      const app = makeApp();
+      const res = await request(app)
+        .post('/api/features/exports/generate-pdf')
+        .send({ html: '<html><body>' + 'x'.repeat(200) + '</body></html>' });
+
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+      expect(mockRenderPdfFromHtml).not.toHaveBeenCalled();
+    });
+
+    it('generates a PDF for starter tier', async () => {
+      authState.tier = 'starter';
+      mockRenderPdfFromHtml.mockResolvedValue(Buffer.from('%PDF-1.4\n%stub'));
+
+      const app = makeApp();
+      const res = await request(app)
+        .post('/api/features/exports/generate-pdf')
+        .send({ html: '<html><body>' + 'x'.repeat(200) + '</body></html>' });
+
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toContain('application/pdf');
+      expect(res.headers['content-disposition']).toContain('aivis-report');
+      expect(mockRenderPdfFromHtml).toHaveBeenCalled();
     });
   });
 });

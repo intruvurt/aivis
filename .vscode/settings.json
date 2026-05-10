@@ -44,5 +44,13 @@
     "**/.cache": true,
     "**/coverage": true
   },
-  "chat.agent.maxRequests": 500
+  "chat.agent.maxRequests": 500,
+  "workbench.editor.highlightModifiedTabs": true,
+  "workbench.editor.scrollToSwitchTabs": true,
+  "editor.wordWrap": "on",
+  "editor.wrapOnEscapedLineFeeds": true,
+  "xmlTools.enforcePrettySelfClosingTagOnFormat": true,
+  "files.autoSave": "afterDelay",
+  "editor.formatOnPaste": false,
+  "editor.mouseWheelZoom": true
 }

@@ -43,7 +43,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
         "Machine Readability"
       ],
       "credentials": [
-        "AiVIS.biz Editorial Team"
+        "Built from production citation audits"
       ],
       "experience": "I started on Visual Basic on Windows 95, stepped away from software, then came back through real small-business pressure: remodeling jobs, mobile mechanic work, and trying to survive with local demand swings. That is where this clicked. I ranked top 10 and even held #1 locally for key terms, but in live AI answers I was still missing from citations. Same expertise, same service, different system. That gap is why this work exists. Technical SEO still matters, but AI inclusion is stricter: identity clarity, trust signals, and verifiable authority decide who gets repeated. Ambiguity is still the fastest way to disappear from answer systems.",
     },
@@ -67,7 +67,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
     "excerpt": "Here is a comprehensive guide tailored for startups, synthesizing the latest search results to answer your question about SEO and AEO in 2026 and beyond.",
     "publishedAt": "2026-05-10",
     "readMinutes": 6,
-    "category": "startups strategy",
+    "category": "strategy",
     "tags": [
       "Visibility",
       "Authority",
@@ -151,7 +151,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
         "Machine Readability"
       ],
       "credentials": [
-        "Intruvurt Labs Editorial Team"
+        "Field notes from production systems"
       ],
       "experience": "8+ years in search and AI content systems"
     },
@@ -200,7 +200,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
         "Machine Readability"
       ],
       "credentials": [
-        "Intruvurt Labs Editorial Team"
+        "Field notes from production systems"
       ],
       "experience": "8+ years in search and AI content systems"
     },
@@ -251,7 +251,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
         "Machine Readability"
       ],
       "credentials": [
-        "Intruvurt Labs Editorial Team"
+        "Field notes from production systems"
       ],
       "experience": "8+ years in search and AI content systems"
     },
@@ -302,7 +302,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
         "Machine Readability"
       ],
       "credentials": [
-        "Intruvurt Labs Editorial Team"
+        "Field notes from production systems"
       ],
       "experience": "8+ years in search and AI content systems"
     },

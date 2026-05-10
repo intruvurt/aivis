@@ -574,13 +574,17 @@ You can extend this: adding \`-site:competitor.com\` removes their content from 
 
 Alternative terms let you cover entity variations in a single pass:
 
-\`("YourBrand" OR "YourBrand.io" OR "YourBrand HQ") site:linkedin.com\`
+\`("YourBrand" OR "YourBrand.io" OR "YourBrand HQ") ("YourNiche") (site:producthunt.com OR site:dev.to OR site:github.com OR site:medium.com OR site:orcid.com OR site:reddit.com OR site:linkedin.com OR site:yahoo.com OR site:g2.com) -site:yourdomain.com\`
+
+For strict source attribution, run a per-domain sweep as separate queries (higher precision, easier evidence labeling):
+
+\`site:github.com ("YourBrand" OR "YourBrand.io" OR "YourBrand HQ") ("YourNiche") -site:yourdomain.com\`
 
 This is how AiVIS alias expansion works. When a mention scanner builds entity aliases from your domain root and brand name, it is doing what \`OR\` does in a search operator — covering the probability distribution of how your entity might be named across sources.
 
-## How AiVIS currently uses these operators
+## How AiVIS Cite Ledger currently uses these operators
 
-AiVIS brand mention scanning already executes operator-structured dork queries under the hood:
+AiVIS.biz brand mention scanning already executes operator-structured dork queries under the hood:
 
 - **DuckDuckGo dork**: \`"Brand" -site:yourdomain.com\` — finds external brand mentions, excludes self-reference
 - **Bing dork**: \`"Brand" -site:yourdomain.com\` — same corpus filter, different engine
@@ -2073,7 +2077,6 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
     ],
     relatedPostSlugs: [
       'answer-engine-optimization-2026-why-citation-readiness-matters',
-      'how-to-structure-content-for-ai-extraction-technical-guide',
     ],
     sourceMediumUrl: 'https://intruvurt.medium.com/eeat-ai-citations',
     tier: 'free',
@@ -2106,7 +2109,6 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
     ],
     relatedPostSlugs: [
       'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
-      'how-to-structure-content-for-ai-extraction-technical-guide',
     ],
     externalSources: [
       {
@@ -7898,7 +7900,6 @@ If the answer is something cleaner, you know what to fix.`,
       'when-ai-speaks-are-you-inside-the-answer',
       'answer-engine-optimization-2026-why-citation-readiness-matters',
       'building-author-authority-for-citations-e-e-a-t-in-ai-era',
-      'how-to-structure-content-for-ai-extraction-technical-guide',
     ],
     sourceMediumUrl: 'https://aivis.biz/blogs/ten-ways-to-get-cited-by-ai-systems',
     tier: 'free',
@@ -8422,9 +8423,143 @@ const DEFAULT_GENERATED_AUTHOR: AuthorEEAT = {
   name: 'R. Mason / AiVIS.biz',
   title: 'AI Visibility Research',
   expertise: ['AI Search Strategy', 'Answer Engine Optimization', 'Machine Readability'],
-  credentials: ['AiVIS.biz Editorial Team'],
+  credentials: ['Built from production citation audits'],
   experience: '8+ years in search and AI content systems',
 };
+
+const ALLOWED_GENERATED_CATEGORIES = new Set<BlogCategory>([
+  'ai-search',
+  'visibility-systems',
+  'founder-notes',
+  'infrastructure',
+  'security',
+  'market-analysis',
+  'case-study',
+  'implementation',
+  'aeo',
+  'seo',
+  'geo',
+  'eeat',
+  'technology',
+  'strategy',
+]);
+
+const DEFAULT_EXPERTISE_BY_CATEGORY: Record<BlogCategory, string[]> = {
+  'ai-search': ['AI Search Strategy', 'Citation behavior analysis', 'Machine readability'],
+  'visibility-systems': ['Entity clarity', 'Signal architecture', 'Visibility diagnostics'],
+  'founder-notes': ['Founder-led growth', 'Operational lessons', 'Distribution strategy'],
+  infrastructure: ['Runtime architecture', 'Deployment stability', 'Observability'],
+  security: ['Exposure analysis', 'Boundary design', 'Threat-aware implementation'],
+  'market-analysis': ['Category intelligence', 'Competitive positioning', 'Signal benchmarking'],
+  'case-study': ['Audit interpretation', 'Change attribution', 'Outcome analysis'],
+  implementation: ['Execution playbooks', 'Schema implementation', 'Technical remediation'],
+  aeo: ['Answer Engine Optimization', 'Citation eligibility', 'Extractability engineering'],
+  seo: ['Search Engine Optimization', 'Indexation quality', 'Technical SEO'],
+  geo: ['Generative Engine Optimization', 'Regional signal mapping', 'Entity context'],
+  eeat: ['EEAT implementation', 'Trust signal design', 'Authority modeling'],
+  technology: ['AI systems engineering', 'Protocol architecture', 'Data pipelines'],
+  strategy: ['Visibility strategy', 'Content positioning', 'Authority compounding'],
+};
+
+const DEFAULT_TAGS_BY_CATEGORY: Record<BlogCategory, BlogTag[]> = {
+  'ai-search': ['AEO', 'AI-Tech', 'Visibility'],
+  'visibility-systems': ['Visibility', 'Schema', 'Technical'],
+  'founder-notes': ['Strategy', 'Visibility', 'Foundational'],
+  infrastructure: ['Technical', 'Implementation', 'AI-Tech'],
+  security: ['Technical', 'Advanced', 'Visibility'],
+  'market-analysis': ['Strategy', 'Advanced', 'Visibility'],
+  'case-study': ['Case Study', 'Citations', 'Visibility'],
+  implementation: ['Implementation', 'Technical', 'Schema'],
+  aeo: ['AEO', 'Citations', 'Visibility'],
+  seo: ['SEO', 'Technical', 'Visibility'],
+  geo: ['GEO', 'AI-Tech', 'Visibility'],
+  eeat: ['EEAT', 'Authority', 'Visibility'],
+  technology: ['AI-Tech', 'Technical', 'Implementation'],
+  strategy: ['Strategy', 'Visibility', 'Foundational'],
+};
+
+function stripLeadingBoilerplate(text: string): string {
+  return text
+    .replace(/^Here is (?:a|the)\s+[^.]+\.\s*/i, '')
+    .replace(/^This is (?:a|the)\s+[^.]+\.\s*/i, '')
+    .trim();
+}
+
+function firstSentence(text: string, fallback: string): string {
+  const cleaned = text.replace(/\s+/g, ' ').trim();
+  const match = cleaned.match(/^(.{40,220}?[.!?])\s/);
+  if (match?.[1]) return match[1].trim();
+  return fallback;
+}
+
+function normalizeGeneratedDescription(description: string | undefined, title: string, content: string): string {
+  const raw = stripLeadingBoilerplate((description || '').trim());
+  if (raw.length >= 90 && raw.length <= 260) return raw;
+  return firstSentence(content, `${title} explains how to improve citation readiness with clear structural signals and evidence-backed execution.`);
+}
+
+function normalizeGeneratedExcerpt(excerpt: string | undefined, description: string, content: string): string {
+  const raw = stripLeadingBoilerplate((excerpt || '').trim());
+  if (raw.length >= 80 && raw.length <= 240 && raw !== description) return raw;
+  return firstSentence(content, description);
+}
+
+function normalizeGeneratedCategory(category: unknown): BlogCategory {
+  const raw = typeof category === 'string' ? category.trim().toLowerCase() : '';
+  const canonical = raw.replace(/\s+/g, '-');
+
+  if (ALLOWED_GENERATED_CATEGORIES.has(canonical as BlogCategory)) {
+    return canonical as BlogCategory;
+  }
+
+  if (canonical.includes('founder')) return 'founder-notes';
+  if (canonical.includes('market')) return 'market-analysis';
+  if (canonical.includes('case')) return 'case-study';
+  if (canonical.includes('visibility')) return 'visibility-systems';
+  if (canonical.includes('infra')) return 'infrastructure';
+  if (canonical.includes('secure')) return 'security';
+  if (canonical.includes('tech')) return 'technology';
+  if (canonical.includes('eeat')) return 'eeat';
+  if (canonical.includes('geo')) return 'geo';
+  if (canonical.includes('seo')) return 'seo';
+  if (canonical.includes('aeo')) return 'aeo';
+  if (canonical.includes('impl')) return 'implementation';
+
+  return 'strategy';
+}
+
+function normalizeGeneratedAuthor(author: Partial<AuthorEEAT> | undefined, category: BlogCategory): AuthorEEAT {
+  const merged: AuthorEEAT = {
+    ...DEFAULT_GENERATED_AUTHOR,
+    ...(author || {}),
+    name: author?.name?.trim() || DEFAULT_GENERATED_AUTHOR.name,
+    title: author?.title?.trim() || DEFAULT_GENERATED_AUTHOR.title,
+    expertise: author?.expertise && author.expertise.length > 0
+      ? author.expertise.map((x) => x.trim()).filter(Boolean)
+      : [...DEFAULT_EXPERTISE_BY_CATEGORY[category]],
+    credentials: author?.credentials && author.credentials.length > 0
+      ? author.credentials.map((x) => x.trim()).filter(Boolean)
+      : [...(DEFAULT_GENERATED_AUTHOR.credentials || [])],
+    experience: author?.experience?.trim() || DEFAULT_GENERATED_AUTHOR.experience,
+  };
+
+  const editorialPattern = /editorial\s+team/i;
+  if (!merged.credentials || merged.credentials.length === 0 || merged.credentials.some((c) => editorialPattern.test(c))) {
+    merged.credentials = ['Built from production citation audits'];
+  }
+
+  if (editorialPattern.test(merged.title)) {
+    merged.title = DEFAULT_GENERATED_AUTHOR.title;
+  }
+
+  const genericExpertise = new Set(['AI Search Strategy', 'Answer Engine Optimization', 'Machine Readability']);
+  const hasOnlyGeneric = merged.expertise.length <= 3 && merged.expertise.every((x) => genericExpertise.has(x));
+  if (hasOnlyGeneric) {
+    merged.expertise = [...DEFAULT_EXPERTISE_BY_CATEGORY[category]];
+  }
+
+  return merged;
+}
 
 function countWords(text: string | undefined): number {
   if (!text) return 0;
@@ -8438,27 +8573,27 @@ function normalizeGeneratedEntry(entry: Partial<BlogEntry>): BlogEntry | null {
   if (wordCount < 800) return null;
 
   const readMinutes = Math.max(4, Math.ceil(wordCount / 220));
-  const category = entry.category || 'strategy';
+  const category = normalizeGeneratedCategory(entry.category);
   const slug = entry.slug || '';
+  const author = normalizeGeneratedAuthor(entry.author, category);
+  const title = (entry.title || 'Untitled').trim();
+  const description = normalizeGeneratedDescription(entry.description, title, content);
+  const excerpt = normalizeGeneratedExcerpt(entry.excerpt, description, content);
 
   return {
     slug,
     path: buildBlogPath(category, slug),
-    title: entry.title || 'Untitled',
-    description: entry.description || '',
-    excerpt: entry.excerpt,
+    title,
+    description,
+    excerpt,
     publishedAt: entry.publishedAt || new Date().toISOString().slice(0, 10),
     updatedAt: entry.updatedAt,
     readMinutes,
     category,
-    tags: entry.tags && entry.tags.length > 0 ? entry.tags : ['AEO', 'Visibility', 'Advanced'],
+    tags: entry.tags && entry.tags.length > 0 ? entry.tags : DEFAULT_TAGS_BY_CATEGORY[category],
     keywords: entry.keywords && entry.keywords.length > 0 ? entry.keywords : ['ai visibility', 'answer engines', 'structured content'],
     featuredImage: entry.featuredImage,
-    author: {
-      ...DEFAULT_GENERATED_AUTHOR,
-      ...(entry.author || {}),
-      name: entry.author?.name || DEFAULT_GENERATED_AUTHOR.name,
-    },
+    author,
     content,
     keyPoints: entry.keyPoints && entry.keyPoints.length > 0 ? entry.keyPoints : [
       'AI answer engines evaluate trust and extractability before visibility.',

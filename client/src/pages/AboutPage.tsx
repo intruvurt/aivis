@@ -1280,8 +1280,6 @@ export default function AboutPage() {
             className="px-4 py-10 border-t border-white/8"
             id="faq"
             aria-labelledby="about-faq-heading"
-            itemScope
-            itemType="https://schema.org/FAQPage"
           >
             <h2
               id="about-faq-heading"
@@ -1297,21 +1295,11 @@ export default function AboutPage() {
                 <article
                   key={i}
                   className="rounded-xl border border-white/8 bg-white/[0.03] p-5"
-                  itemScope
-                  itemType="https://schema.org/Question"
-                  itemProp="mainEntity"
                 >
-                  <h3 className="text-sm font-semibold text-white/85 mb-2" itemProp="name">
+                  <h3 className="text-sm font-semibold text-white/85 mb-2">
                     {faq.question}
                   </h3>
-                  <div
-                    className="text-sm text-white/55 leading-relaxed"
-                    itemScope
-                    itemType="https://schema.org/Answer"
-                    itemProp="acceptedAnswer"
-                  >
-                    <span itemProp="text">{faq.answer}</span>
-                  </div>
+                  <div className="text-sm text-white/55 leading-relaxed">{faq.answer}</div>
                 </article>
               ))}
             </div>

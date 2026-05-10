@@ -730,7 +730,7 @@ const AnalyzePage: React.FC = () => {
       sseAliveRef.current = true;
       setProgress((prev) => ({
         requestId: prev.requestId || scanId || null,
-        step: mapped.step,
+        step: chooseMonotonicStep(prev.step, mapped.step),
         percent: Math.max(prev.percent, mapped.percent),
       }));
     }
@@ -1163,8 +1163,26 @@ const AnalyzePage: React.FC = () => {
     () => (latestTimelineStage ? mapTimelineStageToProgress(latestTimelineStage) : null),
     [latestTimelineStage]
   );
+
+function progressStepRank(step: string): number {
+  const normalized = (step || '').toLowerCase().trim();
+  if (normalized === 'idle') return -1;
+  if (normalized === 'starting' || normalized === 'initializing') return 0;
+  if (normalized === 'processing') return 1;
+  if (normalized === 'timeout') return 99;
+  if (normalized === 'complete') return 100;
+
+  const idx = PIPELINE_KEYS.indexOf(normalized);
+  return idx >= 0 ? idx + 1 : 0;
+}
+
+function chooseMonotonicStep(previousStep: string, nextStep: string): string {
+  return progressStepRank(nextStep) >= progressStepRank(previousStep) ? nextStep : previousStep;
+}
   const effectiveReplayStep = useMemo(() => {
-    if (loading && timelineDerivedProgress) return timelineDerivedProgress.step;
+    if (loading && timelineDerivedProgress) {
+      return chooseMonotonicStep(progress.step, timelineDerivedProgress.step);
+    }
     return progress.step;
   }, [loading, progress.step, timelineDerivedProgress]);
   const stageMicrocopy = useMemo(
@@ -1176,11 +1194,12 @@ const AnalyzePage: React.FC = () => {
     if (!loading) return null;
     const activeStep = PIPELINE_KEYS.find((key) => key === effectiveReplayStep);
     const activeIndex = activeStep ? PIPELINE_KEYS.indexOf(activeStep) : -1;
-    return PIPELINE_STEPS.map((s, i) => ({
-      ...s,
-      status:
-        activeIndex < 0
-          ? ('pending' as const)
+          const clampedPercent = Math.max(0, Math.min(100, Math.round(nextPercent)));
+          setProgress((prev) => ({
+            requestId,
+            step: chooseMonotonicStep(prev.step, nextStep),
+            percent: Math.max(prev.percent, clampedPercent),
+          }));
           : i < activeIndex
             ? ('completed' as const)
             : i === activeIndex

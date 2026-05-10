@@ -390,10 +390,14 @@ export default function Dashboard() {
       const data = await createPublicShareLink(audit);
       if (!data?.slug) throw new Error('share-link-missing');
       const prettyUrl = buildVanityShareUrl(window.location.origin, data.slug, 'visibility-audit');
-      await navigator.clipboard.writeText(prettyUrl);
+      const scoreText =
+        typeof audit.overallScore === 'number' ? ` · ${audit.overallScore}/100 citation score` : '';
+      const domain = audit.url ? domainLabel(String(audit.url)) : data.slug;
+      const shareMessage = `AiVIS AI Visibility Audit — ${domain}${scoreText}\nSee how this entity is understood and cited by AI answer engines:`;
+      await navigator.clipboard.writeText(`${shareMessage}\n${prettyUrl}`);
       setCopiedId(id);
       setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1500);
-      toast.success('Branded share URL copied');
+      toast.success('Share link + message copied');
     } catch {
       toast.error('Could not generate share URL');
     }

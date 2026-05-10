@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuthStore } from '../stores/authStore';
 import { API_URL } from '../config';
+import ModalPanel from './ModalPanel';
 import {
   Fingerprint,
   Shield,
@@ -18,6 +19,7 @@ import {
   Search,
   X,
   BookOpen,
+  KeyRound,
 } from 'lucide-react';
 import type { EntityFingerprint, BlocklistEntry, CollisionCluster } from '@shared/types';
 
@@ -26,6 +28,38 @@ type KgKeyStatusResponse = {
   configured: boolean;
   key_hint?: string | null;
   updated_at?: string | null;
+};
+
+type KgWorkbenchIntent = 'edit' | 'remove' | 'clarify';
+
+type KgWorkbenchEntity = {
+  kg_id: string;
+  name: string;
+  types: string[];
+  description: string;
+  detailed_description: string;
+  url?: string;
+  image_url?: string;
+  result_score: number;
+};
+
+type KgWorkbenchResponse = {
+  success: boolean;
+  key_source: 'user' | 'environment';
+  workspace: {
+    brand_name: string;
+    canonical_domain: string;
+  };
+  entity_match: KgWorkbenchEntity | null;
+  candidates: KgWorkbenchEntity[];
+  plan: {
+    summary: string;
+    disclaimer: string;
+    evidenceActions: string[];
+    offsiteActions: string[];
+    submissionNotes: string[];
+    riskFlags: string[];
+  };
 };
 
 /* ── API helpers ──────────────────────────────────────────────────────────── */
@@ -137,6 +171,15 @@ export default function EntityFingerprintPanel() {
   const [kgApiKeyInput, setKgApiKeyInput] = useState('');
   const [kgSaving, setKgSaving] = useState(false);
   const [kgDeleting, setKgDeleting] = useState(false);
+  const [kgWizardOpen, setKgWizardOpen] = useState(false);
+  const [kgBriefLoading, setKgBriefLoading] = useState(false);
+  const [kgDesiredAction, setKgDesiredAction] = useState<KgWorkbenchIntent>('clarify');
+  const [kgTargetField, setKgTargetField] = useState('description');
+  const [kgCurrentClaim, setKgCurrentClaim] = useState('');
+  const [kgDesiredClaim, setKgDesiredClaim] = useState('');
+  const [kgSupportUrlsText, setKgSupportUrlsText] = useState('');
+  const [kgNotes, setKgNotes] = useState('');
+  const [kgBrief, setKgBrief] = useState<KgWorkbenchResponse | null>(null);
 
   /* ── Load fingerprint + blocklist ───────────────────────────────────── */
   const loadData = useCallback(async () => {
@@ -258,6 +301,44 @@ export default function EntityFingerprintPanel() {
       setError(err.message);
     } finally {
       setKgDeleting(false);
+    }
+  };
+
+  const handleGenerateKgBrief = async () => {
+    if (!brandName.trim() || !canonicalDomain.trim()) {
+      setError('Save a brand name and canonical domain before generating a KG brief.');
+      return;
+    }
+
+    setKgBriefLoading(true);
+    setError('');
+    setSuccessMsg('');
+
+    try {
+      const supportUrls = kgSupportUrlsText
+        .split(/[\n,]+/)
+        .map((entry) => entry.trim())
+        .filter(Boolean);
+
+      const response = await apiFetchJson<KgWorkbenchResponse>('/api/entity/kg-workbench/brief', {
+        method: 'POST',
+        body: JSON.stringify({
+          brand_name: brandName.trim(),
+          canonical_domain: canonicalDomain.trim(),
+          desired_action: kgDesiredAction,
+          target_field: kgTargetField.trim(),
+          current_claim: kgCurrentClaim.trim(),
+          desired_claim: kgDesiredClaim.trim(),
+          support_urls: supportUrls,
+          notes: kgNotes.trim(),
+        }),
+      });
+
+      setKgBrief(response);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setKgBriefLoading(false);
     }
   };
 
@@ -566,6 +647,24 @@ export default function EntityFingerprintPanel() {
             </button>
           </div>
 
+          <div className="flex flex-col gap-2 rounded-lg border border-white/10 bg-white/[0.03] p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-medium text-white/80">Knowledge panel correction wizard</p>
+              <p className="mt-1 text-[11px] text-white/55">
+                Build an evidence-backed edit, remove, or clarify brief. The key improves
+                disambiguation. It does not directly change Google records.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setKgWizardOpen(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-cyan-400/30 bg-cyan-500/15 px-3 py-2 text-xs text-cyan-100 hover:bg-cyan-500/25 transition-colors"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              Launch KG wizard
+            </button>
+          </div>
+
           <div className="grid gap-2 sm:grid-cols-3">
             <a
               href="https://console.cloud.google.com/apis/library/kgsearch.googleapis.com"
@@ -675,6 +774,267 @@ export default function EntityFingerprintPanel() {
           </button>
         </div>
       </section>
+
+      <ModalPanel
+        isOpen={kgWizardOpen}
+        onClose={() => setKgWizardOpen(false)}
+        title="Google KG Correction Wizard"
+        subtitle="Turn a KG lookup into a deterministic correction brief tied to your canonical entity, not a vague panel-edit request."
+        icon={<KeyRound className="h-5 w-5" />}
+        maxWidthClass="max-w-4xl"
+      >
+        <div className="space-y-5">
+          <section className="rounded-xl border border-amber-400/25 bg-amber-500/10 p-4">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+              <div>
+                <h4 className="text-sm font-medium text-amber-100">Important constraint</h4>
+                <p className="mt-1 text-xs leading-6 text-amber-50/80">
+                  A Google Knowledge Graph API key improves entity lookup and collision detection.
+                  It does not directly edit, remove, or create a Google knowledge panel, and it
+                  does not guarantee citations by itself.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section className="grid gap-4 lg:grid-cols-2">
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+              <h4 className="text-sm font-medium text-white">1. Workspace key</h4>
+              <div className="rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-xs text-white/70">
+                Status: {kgKeyConfigured ? `configured (${kgKeyHint || 'saved'})` : 'not configured'}
+              </div>
+              <input
+                type="password"
+                value={kgApiKeyInput}
+                onChange={(e) => setKgApiKeyInput(e.target.value)}
+                placeholder="Paste Google KG API key"
+                className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder-white/30 focus:border-cyan-400/50 focus:outline-none"
+              />
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleSaveKgKey}
+                  disabled={kgSaving || kgApiKeyInput.trim().length < 20}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-500/20 border border-cyan-400/30 px-3 py-2 text-xs text-cyan-100 hover:bg-cyan-500/30 transition-colors disabled:opacity-50"
+                >
+                  {kgSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <KeyRound className="h-3.5 w-3.5" />}
+                  Save key
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDeleteKgKey}
+                  disabled={kgDeleting || !kgKeyConfigured}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] px-3 py-2 text-xs text-white/70 hover:text-white hover:bg-white/[0.08] transition-colors disabled:opacity-50"
+                >
+                  {kgDeleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                  Remove key
+                </button>
+              </div>
+              <p className="text-[11px] leading-5 text-white/45">
+                AiVIS will use your saved workspace key when present. Operator environments may
+                also provide a server-side key for internal diagnostics.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+              <h4 className="text-sm font-medium text-white">2. Entity target</h4>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs text-white/50 mb-1">Brand name</label>
+                  <input
+                    type="text"
+                    value={brandName}
+                    onChange={(e) => setBrandName(e.target.value)}
+                    className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder-white/30 focus:border-cyan-400/50 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-white/50 mb-1">Canonical domain</label>
+                  <input
+                    type="text"
+                    value={canonicalDomain}
+                    onChange={(e) => setCanonicalDomain(e.target.value)}
+                    className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder-white/30 focus:border-cyan-400/50 focus:outline-none"
+                  />
+                </div>
+              </div>
+              <p className="text-[11px] leading-5 text-white/45">
+                The brief is built against your saved entity fingerprint so the lookup can be
+                judged against the domain you actually control.
+              </p>
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-4">
+            <h4 className="text-sm font-medium text-white">3. Correction objective</h4>
+            <div className="grid gap-3 lg:grid-cols-3">
+              <div>
+                <label className="block text-xs text-white/50 mb-1">Intent</label>
+                <select
+                  value={kgDesiredAction}
+                  onChange={(e) => setKgDesiredAction(e.target.value as KgWorkbenchIntent)}
+                  className="w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white focus:border-cyan-400/50 focus:outline-none"
+                >
+                  <option value="clarify">Clarify</option>
+                  <option value="edit">Edit</option>
+                  <option value="remove">Remove</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-white/50 mb-1">Target field</label>
+                <input
+                  type="text"
+                  value={kgTargetField}
+                  onChange={(e) => setKgTargetField(e.target.value)}
+                  placeholder="description, website, founder, category"
+                  className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder-white/30 focus:border-cyan-400/50 focus:outline-none"
+                />
+              </div>
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  onClick={handleGenerateKgBrief}
+                  disabled={kgBriefLoading}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-cyan-400/30 bg-cyan-500/15 px-3 py-2 text-xs font-medium text-cyan-100 hover:bg-cyan-500/25 transition-colors disabled:opacity-50"
+                >
+                  {kgBriefLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
+                  Generate brief
+                </button>
+              </div>
+            </div>
+
+            <div className="grid gap-3 lg:grid-cols-2">
+              <div>
+                <label className="block text-xs text-white/50 mb-1">Current claim or problem</label>
+                <textarea
+                  value={kgCurrentClaim}
+                  onChange={(e) => setKgCurrentClaim(e.target.value)}
+                  rows={3}
+                  placeholder="What does Google or the competing entity currently show?"
+                  className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder-white/30 focus:border-cyan-400/50 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-white/50 mb-1">Desired claim</label>
+                <textarea
+                  value={kgDesiredClaim}
+                  onChange={(e) => setKgDesiredClaim(e.target.value)}
+                  rows={3}
+                  placeholder="What should the authoritative fact say instead?"
+                  className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder-white/30 focus:border-cyan-400/50 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-white/50 mb-1">Supporting URLs</label>
+                <textarea
+                  value={kgSupportUrlsText}
+                  onChange={(e) => setKgSupportUrlsText(e.target.value)}
+                  rows={4}
+                  placeholder="One per line: homepage, about page, press page, GitHub org, LinkedIn page"
+                  className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder-white/30 focus:border-cyan-400/50 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-white/50 mb-1">Operator notes</label>
+                <textarea
+                  value={kgNotes}
+                  onChange={(e) => setKgNotes(e.target.value)}
+                  rows={4}
+                  placeholder="Optional context for the correction packet"
+                  className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder-white/30 focus:border-cyan-400/50 focus:outline-none"
+                />
+              </div>
+            </div>
+          </section>
+
+          {kgBrief ? (
+            <section className="rounded-xl border border-cyan-400/20 bg-cyan-500/[0.05] p-4 space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h4 className="text-sm font-medium text-cyan-100">Generated correction brief</h4>
+                  <p className="mt-1 text-xs text-cyan-50/75">{kgBrief.plan.summary}</p>
+                </div>
+                <span className="rounded-full border border-white/10 bg-white/[0.05] px-2 py-1 text-[10px] uppercase tracking-wide text-white/65">
+                  Key source: {kgBrief.key_source}
+                </span>
+              </div>
+
+              <div className="rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-white/70">
+                {kgBrief.plan.disclaimer}
+              </div>
+
+              <div className="grid gap-4 lg:grid-cols-2">
+                <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
+                  <div className="text-xs font-medium text-white/85">Resolved entity</div>
+                  {kgBrief.entity_match ? (
+                    <div className="mt-2 space-y-1 text-xs text-white/65">
+                      <div className="text-white/90">{kgBrief.entity_match.name}</div>
+                      <div>{kgBrief.entity_match.kg_id}</div>
+                      <div>{kgBrief.entity_match.url || 'No official URL returned'}</div>
+                      <div>{kgBrief.entity_match.types.join(', ') || 'No schema types returned'}</div>
+                    </div>
+                  ) : (
+                    <div className="mt-2 text-xs text-amber-200/80">No direct Google KG entity resolved.</div>
+                  )}
+                </div>
+                <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
+                  <div className="text-xs font-medium text-white/85">Candidate pressure</div>
+                  <div className="mt-2 text-xs text-white/65">
+                    {kgBrief.candidates.length} KG candidate{kgBrief.candidates.length === 1 ? '' : 's'} returned for this name.
+                  </div>
+                  {kgBrief.candidates.slice(0, 3).map((candidate) => (
+                    <div key={candidate.kg_id} className="mt-2 rounded-md border border-white/10 bg-black/20 px-2 py-2 text-[11px] text-white/60">
+                      <div className="text-white/85">{candidate.name}</div>
+                      <div>{candidate.url || 'No URL'}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid gap-4 lg:grid-cols-2">
+                <div>
+                  <h5 className="text-xs font-medium uppercase tracking-wide text-white/55">Evidence actions</h5>
+                  <div className="mt-2 space-y-2">
+                    {kgBrief.plan.evidenceActions.map((item) => (
+                      <div key={item} className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/70">{item}</div>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h5 className="text-xs font-medium uppercase tracking-wide text-white/55">Off-site actions</h5>
+                  <div className="mt-2 space-y-2">
+                    {kgBrief.plan.offsiteActions.map((item) => (
+                      <div key={item} className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/70">{item}</div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-4 lg:grid-cols-2">
+                <div>
+                  <h5 className="text-xs font-medium uppercase tracking-wide text-white/55">Submission notes</h5>
+                  <div className="mt-2 space-y-2">
+                    {kgBrief.plan.submissionNotes.map((item) => (
+                      <div key={item} className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/70">{item}</div>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h5 className="text-xs font-medium uppercase tracking-wide text-white/55">Risk flags</h5>
+                  <div className="mt-2 space-y-2">
+                    {kgBrief.plan.riskFlags.length > 0 ? kgBrief.plan.riskFlags.map((item) => (
+                      <div key={item} className="rounded-lg border border-amber-400/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-100/85">{item}</div>
+                    )) : (
+                      <div className="rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-100/85">No immediate KG conflict flags were returned for this brief.</div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </section>
+          ) : null}
+        </div>
+      </ModalPanel>
 
       {/* ── Collision detection results ───────────────────────────────── */}
       {showCollisions && collisions.length > 0 && (

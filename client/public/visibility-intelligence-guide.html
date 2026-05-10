@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AiVIS Visibility Intelligence Guide | AI Search & AEO 2026</title>
+    <meta
+      name="description"
+      content="Interactive guide covering AI visibility, answer engine optimization, machine readability, extraction readiness, and citation architecture for SaaS founders, agencies, and technical operators in 2026."
+    />
+    <meta
+      name="keywords"
+      content="AI visibility, AEO, answer engine optimization, AI search, AI citations, schema markup, structured data, extractability, citation readiness, AI discoverability, SaaS growth, AI indexing, machine readability, semantic clarity, entity architecture"
+    />
+    <meta name="author" content="AiVIS.biz" />
+    <meta name="publisher" content="AiVIS.biz" />
+    <link rel="canonical" href="https://aivis.biz/visibility-intelligence-guide" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "AiVIS Visibility Intelligence Guide",
+        "description": "Interactive educational guide covering AI visibility, answer engine optimization, machine readability, entity architecture, citation readiness, and AI discoverability in modern search.",
+        "url": "https://aivis.biz/visibility-intelligence-guide",
+        "mainEntity": {
+          "@type": "CreativeWork",
+          "name": "Interactive Visibility Intelligence Guide",
+          "description": "Five-section carousel-based guide covering AI search evolution, SaaS visibility strategy, structural optimization, security surface analysis, and distribution in AI-first markets.",
+          "author": {
+            "@type": "Organization",
+            "name": "AiVIS.biz",
+            "url": "https://aivis.biz"
+          },
+          "datePublished": "2026-05-09",
+          "dateModified": "2026-05-09"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "AiVIS.biz",
+          "url": "https://aivis.biz",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://aivis.biz/logo.png"
+          }
+        },
+        "educationalLevel": "Intermediate to Advanced",
+        "inLanguage": "en",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "AiVIS.biz",
+          "url": "https://aivis.biz"
+        }
+      }
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://aivis.biz"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Resources",
+            "item": "https://aivis.biz/resources"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Visibility Intelligence Guide",
+            "item": "https://aivis.biz/visibility-intelligence-guide"
+          }
+        ]
+      }
+    </script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #070b14;
+        color: #f5f7fa;
+        overflow-x: hidden;
+        line-height: 1.65;
+      }
+
+      .gradient-bg {
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(circle at top left, rgba(0, 255, 170, 0.18), transparent 30%),
+          radial-gradient(circle at top right, rgba(0, 140, 255, 0.16), transparent 35%),
+          radial-gradient(circle at bottom, rgba(189, 0, 255, 0.12), transparent 35%);
+        z-index: -1;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: auto;
+        padding: 32px 20px 80px;
+      }
+
+      .hero {
+        padding: 48px 0 30px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        font-size: 13px;
+        color: #8ef7cb;
+        margin-bottom: 20px;
+        backdrop-filter: blur(12px);
+      }
+
+      h1 {
+        font-size: clamp(2.6rem, 6vw, 5.4rem);
+        line-height: 1;
+        margin-bottom: 24px;
+        max-width: 1000px;
+        letter-spacing: -2px;
+        font-weight: 700;
+      }
+
+      .hero p {
+        max-width: 850px;
+        font-size: 1.15rem;
+        color: rgba(255, 255, 255, 0.82);
+        margin-bottom: 18px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 18px;
+        margin-top: 38px;
+      }
+
+      .stat-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 22px;
+        border-radius: 22px;
+        backdrop-filter: blur(16px);
+      }
+
+      .stat-card h3 {
+        font-size: 2rem;
+        margin-bottom: 6px;
+        color: #89ffda;
+        font-weight: 700;
+      }
+
+      .stat-card p {
+        font-size: 0.95rem;
+        color: rgba(255, 255, 255, 0.75);
+      }
+
+      .carousel-shell {
+        margin-top: 55px;
+        position: relative;
+      }
+
+      .carousel-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .carousel-nav h2 {
+        font-size: 2rem;
+        font-weight: 700;
+      }
+
+      .controls {
+        display: flex;
+        gap: 10px;
+      }
+
+      button {
+        border: none;
+        cursor: pointer;
+        padding: 12px 18px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.08);
+        color: white;
+        transition: 0.25s ease;
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      button:hover {
+        background: rgba(0, 255, 170, 0.18);
+        transform: translateY(-2px);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      .slides {
+        display: flex;
+        gap: 24px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        padding-bottom: 8px;
+      }
+
+      .slides::-webkit-scrollbar {
+        display: none;
+      }
+
+      .slide {
+        flex: 0 0 88%;
+        min-height: 620px;
+        scroll-snap-align: start;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 30px;
+        overflow: hidden;
+        position: relative;
+        backdrop-filter: blur(20px);
+      }
+
+      .slide-content {
+        padding: 42px;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+
+      .slide-tag {
+        display: inline-block;
+        background: rgba(0, 255, 170, 0.12);
+        color: #9cfddf;
+        border: 1px solid rgba(0, 255, 170, 0.18);
+        border-radius: 999px;
+        padding: 10px 14px;
+        margin-bottom: 22px;
+        font-size: 0.85rem;
+        width: fit-content;
+      }
+
+      .slide h3 {
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        line-height: 1.1;
+        margin-bottom: 20px;
+        max-width: 900px;
+        font-weight: 700;
+      }
+
+      .slide p {
+        color: rgba(255, 255, 255, 0.85);
+        margin-bottom: 18px;
+        font-size: 1.04rem;
+        max-width: 900px;
+      }
+
+      .pain-box {
+        margin-top: 24px;
+        padding: 22px;
+        border-radius: 20px;
+        background: rgba(255, 80, 80, 0.08);
+        border: 1px solid rgba(255, 120, 120, 0.18);
+      }
+
+      .pain-box strong {
+        color: #ffb3b3;
+        display: block;
+        margin-bottom: 12px;
+        font-weight: 600;
+      }
+
+      .solution-box {
+        margin-top: 20px;
+        padding: 22px;
+        border-radius: 20px;
+        background: rgba(0, 255, 170, 0.08);
+        border: 1px solid rgba(0, 255, 170, 0.18);
+      }
+
+      .solution-box strong {
+        color: #9cfddf;
+        display: block;
+        margin-bottom: 12px;
+        font-weight: 600;
+      }
+
+      ul {
+        margin-top: 16px;
+        padding-left: 18px;
+      }
+
+      li {
+        margin-bottom: 12px;
+        color: rgba(255, 255, 255, 0.88);
+      }
+
+      .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 24px;
+        flex-wrap: wrap;
+      }
+
+      .dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.25);
+        transition: 0.25s ease;
+        cursor: pointer;
+      }
+
+      .dot:hover {
+        background: rgba(255, 255, 255, 0.4);
+      }
+
+      .dot.active {
+        width: 36px;
+        background: #89ffda;
+      }
+
+      .footer-cta {
+        margin-top: 80px;
+        padding: 44px;
+        border-radius: 32px;
+        background: linear-gradient(135deg, rgba(0, 255, 170, 0.12), rgba(0, 140, 255, 0.12));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        text-align: center;
+      }
+
+      .footer-cta h2 {
+        font-size: clamp(2rem, 5vw, 4rem);
+        margin-bottom: 20px;
+        font-weight: 700;
+      }
+
+      .footer-cta p {
+        max-width: 850px;
+        margin: auto;
+        color: rgba(255, 255, 255, 0.84);
+        font-size: 1.1rem;
+      }
+
+      .badge-grid {
+        margin-top: 28px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .badge {
+        padding: 12px 16px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .resource-links {
+        margin-top: 60px;
+        padding-top: 60px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .resource-links h2 {
+        font-size: 2.4rem;
+        margin-bottom: 32px;
+        font-weight: 700;
+      }
+
+      .resource-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 24px;
+      }
+
+      .resource-card {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 28px;
+        border-radius: 24px;
+        backdrop-filter: blur(16px);
+      }
+
+      .resource-card h3 {
+        font-size: 1.4rem;
+        margin-bottom: 12px;
+        color: #89ffda;
+        font-weight: 700;
+      }
+
+      .resource-card p {
+        color: rgba(255, 255, 255, 0.8);
+        margin-bottom: 16px;
+        line-height: 1.6;
+      }
+
+      .resource-link {
+        display: inline-block;
+        color: #8ef7cb;
+        text-decoration: none;
+        font-weight: 600;
+        border-bottom: 2px solid rgba(142, 247, 203, 0.3);
+        transition: 0.25s ease;
+        margin-top: 8px;
+      }
+
+      .resource-link:hover {
+        border-bottom-color: #8ef7cb;
+      }
+
+      @media (max-width: 768px) {
+        .slide {
+          flex: 0 0 96%;
+          min-height: 550px;
+        }
+
+        .slide-content {
+          padding: 28px;
+        }
+
+        h1 {
+          letter-spacing: -1px;
+        }
+
+        .carousel-nav {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="gradient-bg"></div>
+
+    <main class="container">
+      <section class="hero">
+        <div class="eyebrow">AI Visibility Intelligence 2026</div>
+
+        <h1>Most SaaS products are disappearing before users even test them.</h1>
+
+        <p>
+          Not because the code is bad. Not because the founders are lazy. Mostly because modern
+          discovery is no longer controlled by search results alone. AI systems are compressing
+          brands into answers, trust layers, snippets, citations and machine readable fragments. If
+          your platform cannot survive interpretation, it quietly stops existing in the places
+          buyers now make decisions.
+        </p>
+
+        <div class="stats">
+          <div class="stat-card">
+            <h3>60%+</h3>
+            <p>Searches now end without a click</p>
+          </div>
+
+          <div class="stat-card">
+            <h3>4 Layers</h3>
+            <p>Visibility depends on structure, trust, extractability and clarity</p>
+          </div>
+
+          <div class="stat-card">
+            <h3>Silent Losses</h3>
+            <p>Most AI visibility failures happen without ranking drops</p>
+          </div>
+
+          <div class="stat-card">
+            <h3>2026 Shift</h3>
+            <p>Answers replaced large parts of traditional search behavior</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="carousel-shell">
+        <div class="carousel-nav">
+          <h2>Interactive Visibility Intelligence Guide</h2>
+
+          <div class="controls">
+            <button id="prevBtn" aria-label="Previous slide">Previous</button>
+            <button id="nextBtn" aria-label="Next slide">Next</button>
+          </div>
+        </div>
+
+        <div class="slides" id="slides" role="region" aria-label="Visibility guide carousel">
+          <article class="slide">
+            <div class="slide-content">
+              <span class="slide-tag">March 12 2026 · AI Discovery</span>
+
+              <h3>SEO did not die. It got absorbed into machine interpretation.</h3>
+
+              <p>
+                Founders still think rankings are the finish line. They celebrate position one while
+                AI systems quietly answer the question without ever sending the user to the site.
+                That disconnect is becoming expensive.
+              </p>
+
+              <div class="pain-box">
+                <strong>Common pain point</strong>
+                <p>
+                  Traffic looks healthy while conversions slow down, branded search weakens, and AI
+                  summaries start recommending competitors with weaker products but cleaner
+                  structure.
+                </p>
+              </div>
+
+              <div class="solution-box">
+                <strong>What changed</strong>
+                <p>
+                  Modern visibility depends less on keyword stuffing and more on whether machines
+                  can safely extract your claims, verify your authority and reconstruct your brand
+                  without confusion.
+                </p>
+
+                <ul>
+                  <li>Schema now acts like identity reinforcement</li>
+                  <li>Entity consistency affects citation probability</li>
+                  <li>Thin author credibility quietly suppresses inclusion</li>
+                  <li>Long narrative walls reduce extractability</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <article class="slide">
+            <div class="slide-content">
+              <span class="slide-tag">April 2 2026 · SaaS Visibility</span>
+
+              <h3>
+                The real competitor is not another SaaS. It is the answer layer replacing your
+                homepage.
+              </h3>
+
+              <p>
+                A founder can spend twelve months building infrastructure only to discover ChatGPT,
+                Google AI Mode or Perplexity summarized the category into three sentences and never
+                surfaced the company once.
+              </p>
+
+              <p>
+                That is the new compression economy. Entire businesses are being reduced into
+                recommendation fragments.
+              </p>
+
+              <div class="pain-box">
+                <strong>What breaks first</strong>
+                <ul>
+                  <li>Generic positioning</li>
+                  <li>Duplicate category language</li>
+                  <li>Weak entity signals</li>
+                  <li>Overly optimized AI sounding copy</li>
+                </ul>
+              </div>
+
+              <div class="solution-box">
+                <strong>What works now</strong>
+                <p>
+                  Rich operational stories. Real implementation scars. Verifiable observations.
+                  Strong semantic relationships between products, authors, expertise, datasets and
+                  public mentions.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <article class="slide">
+            <div class="slide-content">
+              <span class="slide-tag">April 17 2026 · Structural Visibility</span>
+
+              <h3>AI systems do not read websites like humans. They reconstruct them.</h3>
+
+              <p>
+                Navigation design matters less than extractable architecture. Machines scan
+                relationships, headings, references, schemas, summaries, citations and repetition
+                patterns.
+              </p>
+
+              <div class="pain-box">
+                <strong>Invisible issue</strong>
+                <p>
+                  Many websites look premium to humans while appearing structurally fragmented to AI
+                  systems. Conflicting headings, vague expertise sections and repeated keyword
+                  blocks create interpretation instability.
+                </p>
+              </div>
+
+              <div class="solution-box">
+                <strong>Operational fixes</strong>
+                <ul>
+                  <li>Use distinct expertise profiles per category</li>
+                  <li>Remove duplicated keyword clusters</li>
+                  <li>Rewrite excerpts into natural high signal summaries</li>
+                  <li>Anchor claims to dates, evidence and operational outcomes</li>
+                  <li>Build machine readable topical ownership over time</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <article class="slide">
+            <div class="slide-content">
+              <span class="slide-tag">April 29 2026 · AI Security Surface</span>
+
+              <h3>Visibility and exposure now share the same pipeline.</h3>
+
+              <p>
+                The same structure helping AI systems understand your company can accidentally
+                expose operational details, endpoints, secrets or internal logic if production
+                boundaries are weak.
+              </p>
+
+              <div class="pain-box">
+                <strong>Common production mistakes</strong>
+                <ul>
+                  <li>Secrets leaking into frontend bundles</li>
+                  <li>Service role tokens exposed client side</li>
+                  <li>Cloudflare auth endpoints rate limited incorrectly</li>
+                  <li>Worker loops creating silent operational cost spikes</li>
+                </ul>
+              </div>
+
+              <div class="solution-box">
+                <strong>Modern defensive posture</strong>
+                <p>
+                  Runtime injected server secrets. HttpOnly cookies. Traceable worker execution.
+                  Signed internal actions. Idempotent billing events and global trace identifiers
+                  connecting requests, AI calls and infrastructure behavior.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <article class="slide">
+            <div class="slide-content">
+              <span class="slide-tag">May 8 2026 · AI Visibility Intelligence</span>
+
+              <h3>Distribution failure is now killing products before quality gets tested.</h3>
+
+              <p>
+                Thousands of founders are still launching like it is 2018. Build first. Market
+                later. Visibility eventually.
+              </p>
+
+              <p>That sequence breaks under AI discovery.</p>
+
+              <div class="pain-box">
+                <strong>The expensive reality</strong>
+                <p>
+                  If your offer is not discoverable by machine systems during launch momentum, there
+                  may never be enough behavioral data for recommendation engines to trust you later.
+                </p>
+              </div>
+
+              <div class="solution-box">
+                <strong>New launch doctrine</strong>
+                <ul>
+                  <li>Launch with schema already wired</li>
+                  <li>Seed authority before product scale</li>
+                  <li>Create quotable operational insights</li>
+                  <li>Structure pages for extraction not decoration</li>
+                  <li>Track synthetic share of voice across AI systems</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div
+          class="pagination"
+          id="pagination"
+          role="tablist"
+          aria-label="Carousel page indicators"
+        >
+          <span class="dot active" role="tab" aria-selected="true" aria-label="Page 1"></span>
+          <span class="dot" role="tab" aria-selected="false" aria-label="Page 2"></span>
+          <span class="dot" role="tab" aria-selected="false" aria-label="Page 3"></span>
+          <span class="dot" role="tab" aria-selected="false" aria-label="Page 4"></span>
+          <span class="dot" role="tab" aria-selected="false" aria-label="Page 5"></span>
+        </div>
+      </section>
+
+      <section class="footer-cta">
+        <h2>Visibility is no longer just ranking. It is machine comprehension.</h2>
+
+        <p>
+          The next generation of search winners will not simply publish more content. They will
+          publish cleaner structure, stronger evidence, clearer entities, more quotable operational
+          insight and systems that survive AI interpretation without distortion.
+        </p>
+
+        <div class="badge-grid">
+          <div class="badge">AI Citation Readiness</div>
+          <div class="badge">Structured Extraction</div>
+          <div class="badge">Semantic Clarity</div>
+          <div class="badge">Machine Readability</div>
+          <div class="badge">Answer Engine Optimization</div>
+          <div class="badge">Entity Layering</div>
+        </div>
+      </section>
+
+      <section class="resource-links">
+        <h2>Supporting Resources & References</h2>
+
+        <div class="resource-grid">
+          <div class="resource-card">
+            <h3>AI Search Evolution</h3>
+            <p>
+              Understand how answer engines are replacing traditional search click-through behavior
+              and what that means for distribution strategy.
+            </p>
+            <a
+              href="/blog/ai-search/the-river-changed-direction-why-ai-answer-engines-rewrote-the-web"
+              class="resource-link"
+              >Read: The River Changed Direction</a
+            >
+          </div>
+
+          <div class="resource-card">
+            <h3>Answer Engine Optimization</h3>
+            <p>
+              AEO differs from SEO in structural requirements. Learn why citation readiness and
+              extractability matter more than keyword optimization.
+            </p>
+            <a
+              href="/blog/aeo/answer-engine-optimization-2026-why-citation-readiness-matters"
+              class="resource-link"
+              >Read: Citation Readiness Matters</a
+            >
+          </div>
+
+          <div class="resource-card">
+            <h3>Machine Readability</h3>
+            <p>
+              How LLMs parse and reconstruct your content. The technical breakdown of what machines
+              actually read vs. what humans see.
+            </p>
+            <a
+              href="/blog/aeo/how-llms-parse-your-content-technical-breakdown"
+              class="resource-link"
+              >Read: How LLMs Parse Content</a
+            >
+          </div>
+
+          <div class="resource-card">
+            <h3>Entity Architecture</h3>
+            <p>
+              Entity consistency and knowledge graph presence affect whether AI systems can reliably
+              cite you. Learn the entity layers that matter.
+            </p>
+            <a
+              href="/blog/visibility-systems/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you"
+              class="resource-link"
+              >Read: Entity Graph Problems</a
+            >
+          </div>
+
+          <div class="resource-card">
+            <h3>SaaS Visibility Strategy</h3>
+            <p>
+              Founders are still launching like traditional distribution exists. Learn why that
+              assumption breaks and what changes under AI discovery.
+            </p>
+            <a
+              href="/blog/founder-notes/before-you-build-another-saas-run-this-30-second-reality-check"
+              class="resource-link"
+              >Read: SaaS Reality Check</a
+            >
+          </div>
+
+          <div class="resource-card">
+            <h3>Citation Testing</h3>
+            <p>
+              Verify whether AI systems can actually find, extract and cite your content. The
+              diagnostic framework that proves visibility problems.
+            </p>
+            <a
+              href="/blog/aeo/citation-testing-explained-how-to-verify-ai-models-can-find-you"
+              class="resource-link"
+              >Read: Citation Testing Guide</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const slides = document.getElementById('slides');
+      const dots = document.querySelectorAll('.dot');
+      const nextBtn = document.getElementById('nextBtn');
+      const prevBtn = document.getElementById('prevBtn');
+
+      let index = 0;
+
+      function updateDots() {
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('active', i === index);
+          dot.setAttribute('aria-selected', i === index);
+        });
+      }
+
+      function goToSlide(i) {
+        const slideWidth = slides.querySelector('.slide').offsetWidth + 24;
+        slides.scrollTo({
+          left: slideWidth * i,
+          behavior: 'smooth',
+        });
+
+        index = i;
+        updateDots();
+      }
+
+      nextBtn.addEventListener('click', () => {
+        index = (index + 1) % dots.length;
+        goToSlide(index);
+      });
+
+      prevBtn.addEventListener('click', () => {
+        index = (index - 1 + dots.length) % dots.length;
+        goToSlide(index);
+      });
+
+      dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => goToSlide(i));
+        dot.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            goToSlide(i);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

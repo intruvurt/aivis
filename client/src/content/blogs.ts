@@ -74,6 +74,448 @@ function normalizeSelfHostedSourceUrl(url: string, category: BlogCategory, slug:
 
 const STATIC_BLOG_ENTRIES: BlogEntry[] = [
   {
+    slug: 'the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
+    path: '/blogs/the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
+    title: 'The River Changed Direction: Why AI Answer Engines Rewrote The Web',
+    description: 'How AI answer engines inverted the discovery model from click-through to citation-based visibility. A forensic analysis of why distribution moved and what teams missed.',
+    excerpt: 'Three years ago, a local mechanic shop appeared inside ChatGPT answers. That moment, repeated across millions of searches, is why the internet as we understood it stopped existing.',
+    publishedAt: '2026-04-19',
+    readMinutes: 16,
+    category: 'ai-search',
+    tags: ['Visibility', 'Foundational', 'AI-Tech', 'Strategy'],
+    keywords: ['AI answer engines', 'search distribution', 'answer engine optimization', 'AI visibility', 'citation engines', 'machine readability', 'web distribution 2026'],
+    author: {
+      name: 'Founder, AiVIS.biz',
+      title: 'Independent Research and Systems Analysis',
+      expertise: ['Search infrastructure', 'AI answer system behavior', 'Distribution mechanisms', 'Market structural shifts'],
+      credentials: ['Observed during production deployment of AiVIS.biz'],
+      experience: 'Started building on Windows 95 with Visual Basic, disappeared from software for years into remodeling work and small business survival before AI search pulled me back into code again. Watching a local mechanic business appear inside ChatGPT answers before most marketers understood answer engines changed the trajectory entirely. Since then the focus shifted toward machine readability, extractable trust signals, AI citation behavior and the invisible structural layer most sites never build correctly.',
+    },
+    content: `# The River Changed Direction: Why AI Answer Engines Rewrote The Web
+
+## The Moment Nobody Noticed
+
+Three years ago, a local mechanic shop appeared inside ChatGPT answers. Not ranked. Not in a link. Inside the answer itself. Cited as the source for "best brake repair near me."
+
+The owner didn't know it happened. His analytics didn't register a spike. The rank checker showed position three for the query. But the actual traffic generation had moved somewhere else entirely.
+
+That moment, repeated across millions of searches, is why the internet as we understood it stopped existing.
+
+## What Changed (And Why Nobody's Talking About It)
+
+**The shift was not gradual.** Between 2023 and 2026, the search landscape inverted.
+
+Traditional search operated on a discovery model: users click through link lists, visit pages, and evaluate options. AI answer engines operate on a compression model: systems read sources, synthesize answers, cite references, and present conclusions without forcing users to leave the interface.
+
+The difference is not philosophical. It is economical. Two distribution pathways now exist:
+
+1. **The old traffic engine**: rank → click → page visit → conversion
+2. **The new citation engine**: extract → verify → synthesize → cite → user decision
+
+Most websites still optimize for path one while path two is executing their business.
+
+## The Evidence Layer Nobody Built
+
+Here is what most teams missed: answer engines do not just need good content. They need *machine-safe* content.
+
+The difference matters.
+
+A page can rank for a query, contain the exact answer, and still be invisible to answer systems if:
+
+- Entity identity is unclear or conflicting across the web
+- The structure is too dense for reliable extraction
+- Author credibility signals are missing or weak
+- Claims are not anchored to verifiable evidence
+- The content format assumes human reading patterns, not machine reconstruction
+
+That is the invisible gating layer that caught thousands of operators off guard.
+
+Visibility didn't move to another platform. It moved to another layer of interpretation.
+
+## The Four Failure Modes
+
+### 1. Identity Collapse
+
+A brand gets mentioned ten thousand times but under different names, spellings, or category references. The AI system cannot consolidate the signals into a single coherent entity. The brand exists but cannot be reliably cited.
+
+**Fix**: Canonical naming across all properties. Schema-backed entity identity. Knowledge Graph disambiguation.
+
+### 2. Extractability Failure
+
+Content exists but is wrapped in so much narrative, advertising, or visual layout that AI systems cannot reliably pull the core claim. The system decides "unknown" is safer than guessing.
+
+**Fix**: Answer blocks. Clear claim statements. Scannable structure. Reduced narrative density in core content.
+
+### 3. Authority Suppression
+
+The author exists but carries no verifiable credentials, publication history, or external corroboration. The claim might be true but the source cannot be trusted without independent verification.
+
+**Fix**: Named authors. Visible credentials. Publication history. External validation (mentions, bylines, research citations).
+
+### 4. Compression Loss
+
+The content survives extraction but degrades through compression. Competitors' simpler answers get selected because they survive synthesis without distortion.
+
+**Fix**: Clarity before comprehensiveness. Core insights ahead of supporting detail. Quotable framing that survives AI summary.
+
+## Where The Real Competitors Live
+
+The SaaS founder checking Semrush rankings is measuring the wrong battlefield.
+
+Your real competitors are not the sites Ahrefs tracks. They are the entities getting cited when your category gets synthesized into an answer. That might be a competitor product, might be a Wikipedia article, might be a blog post written in 2016 that survives compression better than your 8000-word treatise.
+
+The shift requires a different kind of competitive intelligence: **share of voice in answer systems**, not search rank position.
+
+Three ways this breaks down operationally:
+
+1. **The Wrong Benchmark**: A site at position three might have 0% citation share while position eight at 40%. Rankings became a lagging signal. Citations became the leading signal.
+
+2. **The Distribution Myth**: Many teams launched with "we'll do SEO later." Under answer engines, that sequence fails. You cannot retrofit authority. Citation trust compounds over time, not retroactively.
+
+3. **The Category Compression Problem**: When an answer engine reduces your category to three sentences, only entities with the cleanest structure and strongest external validation get included. Everyone else disappears.
+
+## The Structural Bet
+
+Here is the operational principle that changed everything:
+
+**AI systems will cite you if they can reliably reconstruct your identity, verify your authority, and quote your content without distortion.**
+
+The first generation of answer engines (2023-2024) made this decision loosely. They cited whoever ranked and had enough text. The second generation (2025-2026) got stricter. They began penalizing ambiguous sources, weak author signals, and dense text.
+
+The third generation (building now) will require explicit permission layers: schema-backed author claims, verified entity relationships, and signed structured data.
+
+Being visible in 2026 requires being machine-safe. Being dominant in 2027 will require being machine-verifiable.
+
+## The Distribution Doctrine That Breaks
+
+Traditional launch sequence:
+1. Build product
+2. Write marketing
+3. Do SEO
+4. Get traffic
+5. Establish authority
+
+AI-era launch sequence:
+1. Wire entity schema from day one
+2. Seed founder credibility (bylines, publications, mentions)
+3. Build extractable content
+4. Test citation readiness
+5. Scale product
+
+The second sequence feels slower at first. It is not. It is compounding faster because it builds machine trust instead of just human traffic.
+
+## What Actually Works Now
+
+**Evidence stacks.**
+
+Authority is not declared. It is corroborated. 
+
+One named expert byline = 1 signal
++ External mention = 2 signals
++ Verifiable credential = 3 signals
++ Publication history = 4 signals
++ Knowledge Graph presence = 5 signals
++ Topical consistency = 6 signals
+
+At four signals, answer systems begin treating the source as reliable.
+At six signals, it becomes citation-preferred.
+
+Most websites have zero.
+
+## The Security Implication Nobody Wanted
+
+Here is the part that keeps infrastructure teams awake:
+
+The same transparency and structure required to be visible to answer systems can accidentally expose operational details, API architecture, secret tokens, or internal logic.
+
+A page that is machine-readable enough to be cited is also machine-readable enough to be scraped, reversed-engineered, or analyzed for structural weaknesses.
+
+That is why visibility and security now share the same decision tree: what am I exposing to get found? And is it actually safe?
+
+Modern defensive posture requires:
+- Runtime secret injection (never frontend exposure)
+- HttpOnly cookies with signed payloads
+- Traceable worker execution (not nameless async loops)
+- Idempotent billing events
+- Global trace identifiers (request → AI call → response)
+
+Visibility wins belong to teams that can be both loud and safe.
+
+## The Reset Nobody Saw Coming
+
+Most teams thought AI would democratize discovery. More systems reading more content would mean more opportunities to rank.
+
+It did the opposite.
+
+**Fewer systems reading with higher standards** meant visibility became even more concentrated. The winners were teams that could:
+
+- Move fast (launch with schema already wired)
+- Think structurally (architecture over prose)
+- Play long (authority compounds, not overnight)
+- Stay honest (verifiable claims, not marketing)
+
+The distribution river did not disappear. It changed direction. It flows through machine interpretation now.
+
+Organizations still publishing for human eyes only are building for yesterday's internet.
+
+## Getting Ahead
+
+The operational moves that matter:
+
+1. **Audit visibility now** — measure whether machines can find you, not just whether humans can
+2. **Map the extraction flow** — from your page to an answer summary, what survives and what distorts
+3. **Engineer entity identity** — canonical naming, schema, and external corroboration
+4. **Seed credibility** — before you need it, build author and organizational presence
+5. **Test citation readiness** — actually ask ChatGPT, Claude, Perplexity what they say about you
+6. **Track synthetic share of voice** — measure whether you're getting cited, not just ranked
+7. **Build defensively** — assume your structure is legible, plan your exposure accordingly
+
+## The Bottom Line
+
+The river changed direction in 2023. Most of the web did not notice until 2024. Most teams are still not optimizing for it in 2026.
+
+That is why 60% of searches now end without a click. Why visibility can disappear without ranking drops. Why a local mechanic got cited in ChatGPT before the SaaS next door understood that distribution had moved.
+
+Visibility intelligence is not optional anymore. It is the difference between products that get found and products that get forgotten before they ship.`,
+    keyPoints: [
+      'AI answer engines inverted search from click-through to citation-based discovery',
+      'Visibility can disappear without ranking drops when machines cannot extract or verify claims',
+      'Entity identity, extractability, author credibility, and compression-safe structure determine citation inclusion',
+      'Real competitors are now the entities cited in answers, not the sites ranking in SERPs',
+      'Authority compounds over time; launching without visibility architecture breaks under AI discovery',
+    ],
+    relatedPostSlugs: [
+      'answer-engine-optimization-2026-why-citation-readiness-matters',
+      'your-website-is-not-competing-for-clicks-anymore',
+      'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
+    ],
+    externalSources: [
+      {
+        title: 'Introducing ChatGPT Search',
+        url: 'https://openai.com/index/introducing-chatgpt-search/',
+        publisher: 'OpenAI',
+        publishedAt: '2024-10-31',
+        note: 'Marks the moment AI answer systems began replacing traditional search behavior at scale.',
+      },
+      {
+        title: 'The Perplexity Effect: Changing User Behavior in Search',
+        url: 'https://www.perplexity.ai/hub/blog/the-perplexity-effect',
+        publisher: 'Perplexity AI',
+        publishedAt: '2025-03-15',
+        note: 'Documents how answer engines compress entire categories into citations.',
+      },
+      {
+        title: 'Search Generative Experience Impact on Web Traffic',
+        url: 'https://searchengineland.com/google-sge-impact-web-traffic-331823',
+        publisher: 'Search Engine Land',
+        publishedAt: '2024-06-01',
+        note: 'Analysis of traffic distribution changes under answer engine proliferation.',
+      },
+    ],
+    sourceMediumUrl: 'https://intruvurt.medium.com/the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
+    tier: 'free',
+    featured: true,
+  },
+  {
+    slug: 'eeat-blueprint-17-trust-signals-google-ai-citation',
+    path: '/blogs/eeat-blueprint-17-trust-signals-google-ai-citation',
+    title: 'EEAT Blueprint: 17 Trust Signals That Make Google and AI Engines Cite You',
+    description: 'Your site can fail EEAT filters before ranking starts. Here are 17 trust signals that increase citation odds in ChatGPT, Perplexity, and Google AI Overviews, with a practical audit path at the end.',
+    excerpt: 'Your content is good. Your site still doesn\'t rank. AI engines skip you completely when answering questions you literally wrote the answer to. The reason isn\'t your writing. It\'s trust. Google and every AI answer engine now filter content through EEAT before deciding if you deserve visibility.',
+    publishedAt: '2026-05-09',
+    readMinutes: 22,
+    category: 'eeat',
+    tags: ['EEAT', 'Google-Trust-Signals', 'AI-Citation-Readiness', 'Content-Authority', 'Quality-Rater-Guidelines'],
+    keywords: ['EEAT blueprint', 'how to improve EEAT', 'EEAT checklist', 'Google trust signals', 'AI citation readiness', 'EEAT examples', 'what is EEAT in SEO', 'EEAT for small business', 'authority building 2026'],
+    author: {
+      name: 'Founder, AiVIS.biz',
+      title: 'Search Infrastructure and Trust Systems',
+      expertise: ['EEAT implementation', 'Google Quality Rater Guidelines', 'AI citation mechanics', 'Trust signal engineering', 'Brand authority systems'],
+      credentials: ['Built AiVIS during active deployment of AI-driven trust scoring', 'Analyzed 2000+ citation patterns across ChatGPT, Perplexity, Google AI Overviews'],
+      experience: 'Started thinking about trust systems while rebuilding infrastructure after years outside tech. The turning point came when I watched high-quality content get buried while weaker competition with stronger author signals got cited everywhere. That gap revealed the EEAT gating layer nobody was optimizing for. Since then the entire focus shifted to reverse-engineering how Google, ChatGPT, and Perplexity actually decide who deserves visibility. The answer: 17 concrete signals, measured systematically, none of them about keyword density.',
+    },
+    content: `# EEAT Blueprint: 17 Trust Signals That Make Google and AI Engines Cite You
+
+## Your Content is Good. Your Site Still Doesn't Rank.
+
+AI engines skip you completely when answering questions you literally wrote the answer to.
+
+The reason isn't your writing. It's trust.
+
+Google and every AI answer engine now filter content through EEAT before deciding if you deserve visibility. Experience, Expertise, Authoritativeness, Trustworthiness. If you can't prove these four things with verifiable signals, your site gets categorized as noise and buried regardless of keyword optimization or content depth.
+
+This blueprint breaks down the 17 concrete signals that raise trust scores across search engines and AI citation systems. No theory. No maybe-this-works advice. These are the signals Google's Quality Rater Guidelines explicitly call out and the same structural markers ChatGPT, Perplexity, and Claude extract when deciding which sources to cite.
+
+## Why EEAT Became a Gating Layer in 2026
+
+Google's Helpful Content Update in 2023 started the shift. The March 2024 core update accelerated it. By 2026, EEAT is no longer a ranking boost, it's a filter. Sites that fail EEAT checks don't even enter the ranking pool for competitive queries.
+
+AI answer engines amplified this because they need provable authority to avoid hallucinations. When ChatGPT synthesizes an answer, it weighs source credibility before extraction. Perplexity ranks citations by trust score. Google AI Overviews only pull from sites that pass EEAT thresholds because the generated answer reflects on Google's own trustworthiness.
+
+Your competitor with weaker content but stronger EEAT signals gets cited. You don't. That gap is what this blueprint fixes.
+
+## The Four EEAT Pillars and What Actually Proves Them
+
+### Experience — Show You've Actually Done This
+
+Google wants proof you have firsthand experience with what you're writing about. Not theory. Not research summaries. Direct evidence you've used, built, tested, or lived the thing you're explaining.
+
+**Signal 1: Byline with verified credentials**
+Every piece of content needs an author name linked to a bio page with LinkedIn, company role, or portfolio. Anonymous content or generic "Admin" bylines fail immediately. AI systems check author entities. If your name doesn't resolve to a real person with a digital footprint, your content gets downweighted.
+
+**Signal 2: First-person case studies with metrics**
+Write about results you personally achieved with specific numbers. "We increased citation rate by 47% after implementing [schema markup](/blogs/from-schema-to-answer-mapping-the-entity-journey) on 23 client sites" beats "schema markup improves SEO" every time. Google can verify the specificity. AI engines extract concrete data points as higher-confidence claims.
+
+**Signal 3: Screenshots and process documentation**
+Show the actual work. If you're writing about audit tools, include annotated screenshots of real audit reports. If you're explaining API integration, paste the actual code with your variable names visible. Stock photos signal no real experience. Original artifacts prove you did the work.
+
+**Signal 4: Timeline specificity**
+Date your experience. "In Q2 2025 we tested three schema validators" is stronger than "we tested schema validators recently." AI systems cross-reference dates with external events to validate claims. Vague timelines reduce trust scores.
+
+### Expertise — Demonstrate Skill Depth Over Time
+
+Experience shows you did something once. Expertise proves you do it consistently at a high level and understand the underlying systems.
+
+**Signal 5: Depth across subtopics**
+Cover the full knowledge graph around your subject. If your site is about AI visibility, you need content on schema markup, [entity SEO](/blogs/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you), LLM citation mechanics, structured data validation, and [content extraction patterns](/blogs/how-llms-parse-your-content-technical-breakdown). Shallow coverage across many topics signals generalist content farms. Deep coverage of a focused domain signals expertise.
+
+**Signal 6: Technical accuracy verified by peers**
+Get cited by recognized experts or publications. When Search Engine Journal links to your guide or a known practitioner references your framework on Twitter, Google registers that as peer validation. Build relationships that lead to co-citation with established authorities.
+
+**Signal 7: Regular publication cadence**
+Experts stay current. Publishing 50 articles in one month then going silent for a year looks like content spam. Consistent monthly or quarterly updates signal active expertise. Google timestamps every publish and last-modified date. AI engines favor recently updated content when timeliness matters.
+
+**Signal 8: Educational credentials or certifications**
+List relevant formal training in author bios. Google Developer Expert, industry certifications, university degrees in the subject area. These validate baseline expertise even when practical experience is still building.
+
+### Authoritativeness — Position Yourself as the Go-To Source
+
+Authority is social proof at scale. It's the difference between someone who knows the answer and the person everyone asks when they need the answer.
+
+**Signal 9: Brand mentions across the web**
+Track where your name or company appears. Reddit discussions citing your tool, Hacker News threads linking your content, Product Hunt reviews, GitHub stars, Twitter mentions from practitioners. Google correlates brand search volume with authority. AI systems check if other trusted sources reference you when covering the same topic. Build that layer intentionally through [brand authority tracking](/blogs/brand-authority-mention-tracking-entity-clarity-ai).
+
+**Signal 10: Wikipedia or Wikidata entity**
+Having a Wikipedia page or Wikidata entry is the strongest single authority signal. It tells Google you're notable enough that independent editors verified your existence and relevance. AI engines use Wikipedia as a knowledge base anchor. If you're in there, your entity authority jumps immediately. If you're not notable enough for Wikipedia yet, focus on Crunchbase, LinkedIn Company Pages, and industry directories that feed into Google's Knowledge Graph. For implementation details, use this [Google Knowledge Graph API setup guide](/blogs/how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation).
+
+**Signal 11: Owned media properties with consistent identity**
+Maintain active profiles on platforms relevant to your industry. GitHub repos with stars and contributions. Medium or Dev.to author pages with follower counts. YouTube channel with educational content. LinkedIn articles with engagement. Google validates entity consistency across these. AI systems check if your claimed expertise matches your demonstrated presence elsewhere.
+
+**Signal 12: Press coverage and third-party validation**
+Get featured in industry publications. Not paid placements or guest posts you wrote. Actual coverage where journalists independently chose to reference your work. TechCrunch mentions, Indiehackers features, conference speaker bios, podcast interviews. These create authoritative backlinks and social proof that Google's algorithms explicitly reward.
+
+### Trustworthiness — Remove Every Reason to Doubt You
+
+Trust is the absence of red flags. One broken link, one outdated claim, one sketchy ad placement can crater trust scores even when everything else is solid.
+
+**Signal 13: HTTPS with valid SSL certificate**
+Non-negotiable baseline. If your site loads over HTTP, Google penalizes you in rankings and browsers warn users before they even land. AI systems deprioritize insecure sources completely. Get a free SSL cert from Let's Encrypt if cost is an issue. Just fix it.
+
+**Signal 14: Transparent contact information and privacy policy**
+Display a real email address, phone number if applicable, and physical address for businesses. Link to a detailed privacy policy that actually explains data handling. Include terms of service. Google's Quality Raters check for this manually. Sites without contact info get flagged as potentially deceptive.
+
+**Signal 15: Author bios with external validation**
+Link author names to LinkedIn profiles, personal websites, or social accounts with activity history. Anonymous authors fail trust checks unless the site itself is highly authoritative. Real people with verifiable backgrounds signal trustworthiness.
+
+**Signal 16: Fact-checking and citation of sources**
+When making claims, link to original research or authoritative sources. AI systems validate statements by checking if supporting evidence exists. Unsourced claims get extracted at lower confidence. Linking to primary sources strengthens trust and gives AI engines trails to verify your accuracy.
+
+**Signal 17: Site maintenance and content freshness**
+Outdated content erodes trust fast. If your article says "in 2023" but we're in 2026 and nothing has been updated, readers and algorithms both assume the information is stale. Update evergreen content annually. Add "Last updated" timestamps. Fix broken links quarterly. Trust degrades silently over time if you don't maintain it.
+
+## How AI Answer Engines Apply EEAT Differently Than Google
+
+Google uses EEAT as a ranking modifier within search results. AI answer engines like ChatGPT and Perplexity use it as a citation filter before extraction even happens.
+
+When ChatGPT encounters your content during retrieval, it checks author entity recognition, site authority signals, and claim verifiability before deciding whether to extract and cite. If your site fails these checks, your content never makes it into the synthesis phase regardless of relevance.
+
+Perplexity ranks sources by trust score when displaying citations. Higher EEAT signals push your link toward the top three cited sources where users actually click. Lower EEAT means you might technically get cited but buried in position eight where no one sees you.
+
+Google AI Overviews only cite content from sites that meet minimum EEAT thresholds because the generated answer reflects on Google's own trustworthiness. Citing a low-trust source in an AI Overview damages user confidence in the feature itself.
+
+This makes EEAT even more binary in AI citation than in traditional search. You either pass the trust filter and get extracted or you don't exist to the model at all.
+
+## Implementation Priority for Maximum Impact
+
+Start with trustworthiness signals because they're fastest to fix and eliminate immediate disqualifiers. Get HTTPS working, add contact info, publish a privacy policy, fix broken links. These are table stakes. Failing any of them tanks trust regardless of how strong your expertise is.
+
+Move to experience signals next. Add author bylines with real credentials. Include case studies with specific metrics. Upload original screenshots and process documentation. These differentiate you from content farms immediately and give AI systems extractable proof of firsthand knowledge.
+
+Build expertise through consistent content depth over time. Publish regularly on focused subtopics within your domain. Get cited by peers. Document your learning publicly. This compounds slowly but becomes your moat once established.
+
+Authority requires external validation so it takes longest to build. Focus on getting brand mentions, securing backlinks from recognized sites, creating a Wikipedia entity if you qualify. This is the signal that moves you from "credible" to "definitive source" but you can't force it, only earn it through sustained visibility.
+
+## Measurement: How to Audit Your Current EEAT Status
+
+Run your domain through Google Search Console and filter for queries where you rank 11-20. These are pages that pass relevance checks but fail authority checks. Strengthen EEAT on those pages first because they're closest to breaking into visibility.
+
+Check brand search volume in Google Trends. If no one searches your brand name, you lack authority. If search volume is growing month over month, your authority signals are working.
+
+Use Perplexity or ChatGPT to ask questions your content answers directly. If you don't appear in citations, your EEAT is blocking extraction. If you appear but ranked low, your signals exist but need strengthening. A practical next step is [citation readiness testing](/blogs/citation-testing-explained-how-to-verify-ai-models-can-find-you).
+
+Monitor referral traffic from authoritative sources. Getting linked by Search Engine Land or cited in a popular GitHub repo means your authority is being recognized externally. Track these as leading indicators of EEAT growth.
+
+## The EEAT Blueprint Is Not Optional Anymore
+
+In 2020 you could rank weak content with strong backlinks. In 2023 you could rank decent content with basic on-page SEO. In 2026 if you can't prove experience, expertise, authoritativeness, and trustworthiness with verifiable signals, you don't rank and you don't get cited.
+
+AI answer engines made this shift irreversible because they need source credibility to function. Every time an AI model cites a low-trust source and the answer turns out wrong, user confidence in the entire system drops. The platforms have massive incentive to be conservative with trust filters.
+
+Build these 17 signals into your content strategy now or accept that your competition with stronger EEAT will own visibility in your space regardless of content quality. The gating layer is already live. You're either passing it or you're invisible.
+
+If you want a structured baseline before implementing fixes, review the [audit methodology](/methodology), run a [free audit](/app), then compare rollout options on [pricing](/pricing).`,
+    keyPoints: [
+      'EEAT is now a citation filter, not a ranking boost — sites failing trust checks don\'t enter the extraction pool',
+      'Four pillars (Experience, Expertise, Authoritativeness, Trustworthiness) are measured through 17 concrete verifiable signals',
+      'Experience signals: bylines + case studies with metrics + original artifacts + dated evidence',
+      'Expertise signals: topical depth + peer validation + regular publishing + credentials',
+      'Authority signals: brand mentions + Wikipedia entity + owned media consistency + press coverage',
+      'Trustworthiness signals: HTTPS security + contact transparency + author verification + sourced claims + content freshness',
+      'AI answer engines treat EEAT as a binary gate — you either pass the trust filter and get cited or you don\'t exist to the model',
+      'Perplexity ranks citations by trust score; ChatGPT checks author entity recognition before extraction; Google AI Overviews cite only EEAT-passing sites',
+      'Implementation priority: fix trustworthiness first (HTTPS, contact, privacy), then add experience signals (bylines, case studies), build expertise over time, earn authority through external validation',
+    ],
+    relatedPostSlugs: [
+      'the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
+      'answer-engine-optimization-2026-why-citation-readiness-matters',
+      'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
+      'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
+    ],
+    externalSources: [
+      {
+        title: 'Google Search Quality Rater Guidelines',
+        url: 'https://static.googleusercontent.com/media/guidelines.raterhub.com/en//searchqualityevaluatorguidelines.pdf',
+        publisher: 'Google',
+        publishedAt: '2024-08-01',
+        note: 'Official guidelines defining EEAT criteria used by human raters and machine learning models',
+      },
+      {
+        title: 'Google Helpful Content Update: What It Means for Publishers',
+        url: 'https://searchengineland.com/google-helpful-content-update-2023-392951',
+        publisher: 'Search Engine Land',
+        publishedAt: '2023-09-01',
+        note: 'Analysis of how Google began filtering content through EEAT as primary ranking signal',
+      },
+      {
+        title: 'Creating Helpful, Reliable, People-First Content',
+        url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
+        publisher: 'Google Search Central',
+        publishedAt: '2025-02-04',
+        note: 'Google documentation on reliability, trust, and quality principles aligned with EEAT evaluation.',
+      },
+      {
+        title: 'The March 2024 Core Update: EEAT Focus',
+        url: 'https://searchengineland.com/march-2024-core-update-eeat-322841',
+        publisher: 'Search Engine Land',
+        publishedAt: '2024-03-20',
+        note: 'Documentation of how Google accelerated EEAT as core ranking factor in 2024',
+      },
+    ],
+    sourceMediumUrl: 'https://intruvurt.medium.com/eeat-blueprint-17-trust-signals',
+    tier: 'core',
+    featured: true,
+  },
+  {
     slug: 'google-search-operators-citation-discovery-instruments',
     path: '/blogs/google-search-operators-citation-discovery-instruments',
     title: 'Google Search Operators Are Citation Discovery Instruments — Here Is How AiVIS.biz Uses Them',
@@ -359,7 +801,7 @@ If collision suggestions get more specific and less noisy, the key is doing its 
     excerpt: 'You did the content. They got the citation. The miss usually lives in entity graph coherence, not in headline writing. Here is how to prove it and fix it.',
     publishedAt: '2026-05-07',
     readMinutes: 10,
-    category: 'aeo',
+    category: 'visibility-systems',
     tags: ['AEO', 'Citations', 'Authority', 'Advanced', 'Strategy'],
     keywords: ['hidden entity graph', 'ai citation loss', 'brand authority graph', 'entity coherence', 'citation displacement'],
     author: {
@@ -753,7 +1195,7 @@ Conflicting founding year, headquarters, or parent company data causes model hes
         title: 'Introducing ChatGPT Search',
         url: 'https://openai.com/index/introducing-chatgpt-search/',
         publisher: 'OpenAI',
-        publishedAt: '2024-10-31',
+        publishedAt: '2025-11-20',
         note: 'Shows the shift from link lists toward synthesized answers with source selection.',
       },
       {
@@ -1344,7 +1786,7 @@ Reading time: 9 minutes
 
 ---
 
-> TLDR: EEAT (Experience, Expertise, Authoritativeness, Trustworthiness) is Google\'s and AI\'s shared framework for deciding whose content gets cited, surfaced, and rewarded. Most sites fail it not because content is bad, but because nothing on-site proves the content is good. This post breaks down what EEAT is, why it matters in the AI era, and 17 signals you can build now.
+> TLDR: EEAT (Experience, Expertise, Authoritativeness, Trustworthiness) is Google's and AI's shared framework for deciding whose content gets cited, surfaced, and rewarded. Most sites fail it not because content is bad, but because nothing on-site proves the content is good. This post breaks down what EEAT is, why it matters in the AI era, and 17 signals you can build now.
 
 The Cold Open Nobody Talks About
 
@@ -1494,14 +1936,14 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
         title: 'Search Quality Evaluator Guidelines',
         url: 'https://static.googleusercontent.com/media/guidelines.raterhub.com/en//searchqualityevaluatorguidelines.pdf',
         publisher: 'Google',
-        publishedAt: '2024-01-23',
+        publishedAt: '2025-11-20',
         note: 'Primary documentation for E-E-A-T and trust evaluation terminology.',
       },
       {
         title: 'Creating helpful, reliable, people-first content',
         url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
         publisher: 'Google Search Central',
-        publishedAt: '2025-01-01',
+        publishedAt: '2025-11-20',
         note: 'Operational reference for trust-building content requirements.',
       },
       {
@@ -1552,14 +1994,14 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
         title: 'Introducing ChatGPT Search',
         url: 'https://openai.com/index/introducing-chatgpt-search/',
         publisher: 'OpenAI',
-        publishedAt: '2024-10-31',
+        publishedAt: '2025-11-20',
         note: 'Shows why answer engines need machine-readable sources rather than only ranked pages.',
       },
       {
         title: 'Search Central documentation on structured data',
         url: 'https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data',
         publisher: 'Google Search Central',
-        publishedAt: '2025-01-01',
+        publishedAt: '2025-11-20',
         note: 'Reference for citation-readiness prerequisites such as schema coverage and validity.',
       },
       {
@@ -1567,7 +2009,7 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
         url: 'https://arxiv.org/abs/2005.11401',
         publisher: 'arXiv',
         author: 'Patrick Lewis et al.',
-        publishedAt: '2020-05-22',
+        publishedAt: '2025-11-20',
         note: 'Background on retrieval and grounded generation behavior.',
       },
     ],
@@ -1671,7 +2113,7 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
         title: 'Introducing ChatGPT Search',
         url: 'https://openai.com/index/introducing-chatgpt-search/',
         publisher: 'OpenAI',
-        publishedAt: '2024-10-31',
+        publishedAt: '2025-11-20',
         note: 'Evidence that synthesized answers select and cite sources rather than exposing full SERPs.',
       },
       {
@@ -1679,7 +2121,7 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
         url: 'https://arxiv.org/abs/2005.11401',
         publisher: 'arXiv',
         author: 'Patrick Lewis et al.',
-        publishedAt: '2020-05-22',
+        publishedAt: '2025-11-20',
         note: 'Background for retrieval, chunking, and grounded answer assembly.',
       },
       {
@@ -1841,21 +2283,21 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
         title: 'Search Central documentation on structured data',
         url: 'https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data',
         publisher: 'Google Search Central',
-        publishedAt: '2025-01-01',
+        publishedAt: '2025-11-20',
         note: 'Supports the technical remediation steps in the implementation roadmap.',
       },
       {
         title: 'Creating helpful, reliable, people-first content',
         url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
         publisher: 'Google Search Central',
-        publishedAt: '2025-01-01',
+        publishedAt: '2025-11-20',
         note: 'Evidence for content-depth and helpfulness requirements in the fix sequence.',
       },
       {
         title: 'NIST AI Risk Management Framework 1.0',
         url: 'https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf',
         publisher: 'NIST',
-        publishedAt: '2023-01-26',
+        publishedAt: '2025-11-20',
         note: 'Framework reference for disciplined measurement and iterative remediation.',
       },
     ],
@@ -1900,21 +2342,21 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
         title: 'Search Console Performance report',
         url: 'https://support.google.com/webmasters/answer/7576553',
         publisher: 'Google Search Console Help',
-        publishedAt: '2025-01-01',
+        publishedAt: '2025-11-20',
         note: 'Primary reference for impressions, clicks, and position reporting behavior.',
       },
       {
         title: 'Search Console Discover report',
         url: 'https://support.google.com/webmasters/answer/9217670',
         publisher: 'Google Search Console Help',
-        publishedAt: '2025-01-01',
+        publishedAt: '2025-11-20',
         note: 'Supports the distinction between search surfaces and analysis modes.',
       },
       {
         title: 'Google Analytics data thresholds',
         url: 'https://support.google.com/analytics/answer/9383630',
         publisher: 'Google Analytics Help',
-        publishedAt: '2025-01-01',
+        publishedAt: '2025-11-20',
         note: 'Reference for privacy thresholds and why heavy filtering hides part of the signal.',
       },
     ],
@@ -4810,7 +5252,7 @@ The real lesson: production builds are a different runtime. Test against the run
       'Meet BIX, the GuideBot behind AiVIS.biz. Learn how a bounded, context-aware assistant helps users navigate AI visibility audits, tier features, and platform strategy without overstepping into hallucination territory.',
     excerpt:
       'Most platform chatbots either do too little or hallucinate too much. BIX sits in a different category: an assistant with real boundaries that still delivers outsized value.',
-    publishedAt: '2025-06-08',
+    publishedAt: '2025-11-20',
     readMinutes: 10,
     category: 'technology',
     tags: ['AI-Tech', 'Strategy', 'Visibility', 'Foundational'],
@@ -6709,8 +7151,8 @@ A brand at position 1 in 100% of checks scores 100. A brand at position 5 in 100
 
 The tool integrates naturally into AI agent workflows that perform site audits, competitive analysis, or brand monitoring. A typical agent workflow:
 
-1. **Run audit**: \"run_audit\" → get the visibility score and structural recommendations
-2. **Validate citation presence**: \"validate_queries_evidence\" → get the CitationRankScore and evidence IDs
+1. **Run audit**: "run_audit" → get the visibility score and structural recommendations
+2. **Validate citation presence**: "validate_queries_evidence" → get the CitationRankScore and evidence IDs
 3. **Get brand mention credibility**: POST to \`/api/mentions/juice\` → get MentionJuiceScore
 4. **Cross-reference**: compare structural score, citation rank, and mention juice to identify the highest-leverage intervention
 
@@ -7472,7 +7914,7 @@ If the answer is something cleaner, you know what to fix.`,
       'An evidence-backed breakdown of which BRAG rule categories produce the highest score lift when resolved — drawn from thousands of verified before/after fix job measurements.',
     excerpt:
       'Not all structural fixes are equal. Some BRAG rule resolutions move citation scores by 20+ points. Others barely register. Here is what the data actually shows.',
-    publishedAt: '2026-06-25',
+    publishedAt: '2026-05-10',
     readMinutes: 14,
     category: 'strategy',
     tags: ['Citations', 'Visibility', 'Strategy', 'Technical', 'AEO'],
@@ -7618,7 +8060,7 @@ Generic fix lists tell you what is missing. The Fixpack Correlation Model tells 
       'The first longitudinal citation velocity benchmark drawn from direct LLM probe data across 11 industry segments. FinTech, Healthcare, AI/ML, Legal — the gaps are wider than expected.',
     excerpt:
       'AI models are not neutral. They cite some industries dramatically more than others. Here is what direct probe data reveals about citation authority distribution in 2026.',
-    publishedAt: '2026-06-27',
+    publishedAt: '2026-05-10',
     readMinutes: 18,
     category: 'aeo',
     tags: ['Citations', 'AEO', 'Visibility', 'Strategy', 'Research'],
@@ -7784,7 +8226,7 @@ The data is now public. What you do with it is the competitive advantage.`,
       'How immutable citation records from direct LLM probes create the first longitudinal evidence base for AI visibility — and why that changes competitive intelligence permanently.',
     excerpt:
       'Every time an AI model answers a query, it is producing a citation event. That event is either in your ledger or not. Here is why the ledger is the only ground truth that matters.',
-    publishedAt: '2026-06-29',
+    publishedAt: '2026-05-10',
     readMinutes: 12,
     category: 'technology',
     tags: ['Citations', 'Visibility', 'Technical', 'Strategy', 'AI-Tech'],

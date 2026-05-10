@@ -10,7 +10,7 @@
  *   - Anchor text for pillar: "AiVIS AI visibility audit methodology"
  */
 
-import { PRICING, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@shared/types';
+import { PRICING, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '../../../shared/types';
 
 export const BASE_URL = 'https://aivis.biz';
 export const LAST_MOD = '2026-04-28';
@@ -553,10 +553,6 @@ function generateTierPageFeatures(tier: CanonicalTier): string[] {
   }
   if (meetsMinimumTier(tier, 'alignment')) {
     features.push('Queued export jobs + export logs');
-  }
-
-  if (tier === 'observer') {
-    features.push('No exports or public share links on Observer');
   }
 
   if (tier === 'scorefix') {

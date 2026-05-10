@@ -68,7 +68,7 @@ export async function runAuditPipeline(
       isSERPAvailable() && brand
         ? fetchSERPSignals(brand, hostname)
         : Promise.resolve(null),
-      (userKgApiKey || process.env.GOOGLE_KG_KEY || process.env.GOOGLE_KG_API_KEY) && brand
+      userKgApiKey && brand
         ? searchKnowledgeGraph(brand, { limit: 3, apiKey: userKgApiKey })
         : Promise.resolve(null),
       isObserverStarterTier && isGeekflareAvailable() && targetUrl

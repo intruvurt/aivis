@@ -275,12 +275,11 @@ export async function buildKgCorrectionBriefHandler(req: Request, res: Response)
     }
 
     const userKgApiKey = await getUserKgApiKey(userId).catch(() => null);
-    const envKgApiKey = process.env.GOOGLE_KG_KEY || process.env.GOOGLE_KG_API_KEY || null;
-    const kgApiKey = userKgApiKey || envKgApiKey;
+    const kgApiKey = userKgApiKey;
 
     if (!kgApiKey) {
       return res.status(400).json({
-        error: 'Google Knowledge Graph API key is not configured for this workspace.',
+        error: 'Google Knowledge Graph API key is required per entity workspace and is not configured.',
         code: 'KG_KEY_MISSING',
       });
     }
@@ -305,7 +304,7 @@ export async function buildKgCorrectionBriefHandler(req: Request, res: Response)
 
     return res.json({
       success: true,
-      key_source: userKgApiKey ? 'user' : 'environment',
+      key_source: 'user',
       workspace: {
         brand_name: brandName,
         canonical_domain: canonicalDomain,

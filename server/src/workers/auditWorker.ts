@@ -31,6 +31,12 @@ import {
 } from '../services/pipelineStatebroadcaster.js';
 import { runProductionHardChecks } from '../services/deterministicContractService.js';
 import { TIER_LIMITS, type CanonicalTier } from '../../../shared/types.js';
+import {
+  claimWorkerExecution,
+  completeWorkerExecution,
+  failWorkerExecution,
+  computeDeterministicHash,
+} from '../services/controlPlane.js';
 
 const JOB_TIMEOUT_MS = 55_000;
 const FAST_FETCH_TIMEOUT_MS = 6_500;
@@ -244,13 +250,52 @@ async function runIncrementalDiff(targetUrl: string, paths: string[]) {
 async function runSingleJob() {
   const job = await claimNextAuditJob();
   if (!job) return;
+  const traceId = String(job.payload.traceId || job.id);
+  const dedupeKey = String(job.payload.idempotencyKey || `${job.payload.userId}:${job.payload.url}`);
+
+  if (!job.payload.quotaVerifiedAt || !job.payload.quotaSource) {
+    await failAuditJob(job.id, 'Missing quota verification metadata in queued job');
+    console.error(`[audit-worker] trace=${traceId} rejected job ${job.id}: missing quota metadata`);
+    return;
+  }
+
+  let workerClaimed = false;
+  try {
+    const claim = await claimWorkerExecution({
+      workerName: 'audit-worker',
+      jobType: 'audit',
+      jobId: String(job.id),
+      dedupeKey,
+      traceId,
+      costUnits: 1,
+    });
+
+    if (claim.status !== 'claimed') {
+      await completeAuditJob(job.id, {
+        success: true,
+        deduped: true,
+        traceId,
+      });
+      console.log(`[audit-worker] trace=${traceId} skipped duplicate execution for job ${job.id} (${claim.status})`);
+      return;
+    }
+    workerClaimed = true;
+  } catch (claimErr: any) {
+    await failAuditJob(job.id, claimErr?.message || 'Worker claim failed');
+    console.error(`[audit-worker] trace=${traceId} failed to claim job ${job.id}: ${claimErr?.message || claimErr}`);
+    return;
+  }
+
   let ingestionJobId = '';
   let ingestionUrlHash = '';
   const shardCount = Math.max(1, Number(process.env.AUDIT_WORKER_SHARD_TOTAL || '1'));
   const shardIndex = Math.max(0, Number(process.env.AUDIT_WORKER_SHARD_INDEX || '0'));
-  if (shardCount > 1) {
+    if (shardCount > 1) {
     const ownerShard = hashUrlShard(job.payload.url) % shardCount;
     if (ownerShard !== shardIndex) {
+        if (workerClaimed) {
+          await failWorkerExecution({ jobType: 'audit', jobId: String(job.id), dedupeKey });
+        }
       await requeueAuditJob(job.id);
       return;
     }
@@ -259,6 +304,7 @@ async function runSingleJob() {
   const startedAt = new Date().getTime();
 
   try {
+    console.log(`[audit-worker] trace=${traceId} starting job ${job.id} for ${job.payload.url}`);
     const auditTier = await resolveUserTier(job.payload.userId, job.payload.tier);
     const pageBudget = resolveMultipageBudget(auditTier, job.payload.pagesPerScan);
     const tierPaths = resolveTierPaths(job.payload.url, pageBudget);
@@ -266,6 +312,9 @@ async function runSingleJob() {
     const gateReport = await runProductionHardChecks();
     if (!gateReport.ok) {
       await failAuditJob(job.id, 'Determinism gate failed before job execution');
+      if (workerClaimed) {
+        await failWorkerExecution({ jobType: 'audit', jobId: String(job.id), dedupeKey });
+      }
       return;
     }
 
@@ -319,6 +368,19 @@ async function runSingleJob() {
           domain: job.payload.url,
           score: Number(cached.visibility_score || 0),
         });
+        if (workerClaimed) {
+          await completeWorkerExecution({
+            jobType: 'audit',
+            jobId: String(job.id),
+            dedupeKey,
+            resultHash: computeDeterministicHash({
+              reused: true,
+              score: Number(cached.visibility_score || 0),
+              url: job.payload.url,
+              traceId,
+            }),
+          });
+        }
         return;
       }
     }
@@ -595,11 +657,30 @@ async function runSingleJob() {
       domain: scraped.url,
       score: finalScore,
     });
+    console.log(`[audit-worker] trace=${traceId} completed job ${job.id} score=${finalScore}`);
+
+    if (workerClaimed) {
+      await completeWorkerExecution({
+        jobType: 'audit',
+        jobId: String(job.id),
+        dedupeKey,
+        resultHash: computeDeterministicHash({
+          score: finalScore,
+          url: scraped.url,
+          changed: diff.changedPages,
+          traceId,
+        }),
+      });
+    }
   } catch (err: any) {
+    console.error(`[audit-worker] trace=${traceId} failed job ${job.id}: ${err?.message || err}`);
     if (ingestionJobId && ingestionUrlHash) {
       await markIngestionFailed(ingestionJobId, ingestionUrlHash, err?.message || 'Audit failed');
     }
     await failAuditJob(job.id, err?.message || 'Audit failed');
+    if (workerClaimed) {
+      await failWorkerExecution({ jobType: 'audit', jobId: String(job.id), dedupeKey });
+    }
   }
 }
 

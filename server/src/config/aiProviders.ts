@@ -14,6 +14,8 @@ const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || '';
 // Strip trailing /v1 suffix — ollamaPrompt/analyzeWithOllama append /api/generate directly
 const OLLAMA_BASE_URL_RAW = process.env.OLLAMA_BASE_URL || '';
 const OLLAMA_BASE_URL = OLLAMA_BASE_URL_RAW.replace(/\/v1\/?$/i, '').replace(/\/$/, '');
+const OLLAMA_FALLBACK_BASE_URL_RAW = process.env.OLLAMA_FALLBACK_URL || process.env.OLLAMA_FALLBACK_BASE_URL || '';
+const OLLAMA_FALLBACK_BASE_URL = OLLAMA_FALLBACK_BASE_URL_RAW.replace(/\/v1\/?$/i, '').replace(/\/$/, '');
 
 if (OPEN_ROUTER_API_KEY) {
   console.log('[AI Providers]  OpenRouter API key configured');
@@ -61,6 +63,21 @@ let ollamaCircuitFailures = 0;
 let ollamaCircuitOpenedAt = 0;
 const OLLAMA_CIRCUIT_FAILURE_THRESHOLD = Math.max(1, Number(process.env.OLLAMA_CIRCUIT_FAILURE_THRESHOLD || 5));
 const OLLAMA_CIRCUIT_COOLDOWN_MS = Math.max(5000, Number(process.env.OLLAMA_CIRCUIT_COOLDOWN_MS || 30_000));
+const OLLAMA_HEALTH_POLL_MS = Math.max(10_000, Number(process.env.OLLAMA_HEALTH_POLL_MS || 30_000));
+
+type OllamaHealthSnapshot = {
+  lastCheckedAt: string | null;
+  primaryHealthy: boolean;
+  fallbackHealthy: boolean;
+  lastError: string | null;
+};
+
+const ollamaHealthSnapshot: OllamaHealthSnapshot = {
+  lastCheckedAt: null,
+  primaryHealthy: false,
+  fallbackHealthy: false,
+  lastError: null,
+};
 
 function assertOllamaNetworkBoundary(): void {
   if (!OLLAMA_BASE_URL) {
@@ -96,6 +113,7 @@ function onOllamaFailure(message: string): never {
   if (ollamaCircuitFailures >= OLLAMA_CIRCUIT_FAILURE_THRESHOLD) {
     ollamaCircuitState = 'OPEN';
     ollamaCircuitOpenedAt = new Date().getTime();
+    console.error(`[Ollama Circuit] OPEN after ${ollamaCircuitFailures} failures: ${message}`);
   }
   throw new Error(message);
 }
@@ -115,6 +133,55 @@ function validateOllamaContent(content: unknown): string {
     throw new Error(`Ollama response failed sanity threshold (${text.length} chars < ${OLLAMA_MIN_RESPONSE_CHARS})`);
   }
   return text;
+}
+
+async function probeOllamaEndpoint(baseUrl: string): Promise<boolean> {
+  if (!baseUrl) return false;
+  try {
+    await axios.get(`${baseUrl}/api/tags`, { timeout: Math.min(OLLAMA_TIMEOUT_MS, 5000) });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function startOllamaHealthPolling(): void {
+  if (!OLLAMA_BASE_URL && !OLLAMA_FALLBACK_BASE_URL) return;
+
+  const poll = async () => {
+    const checkedAt = new Date().toISOString();
+    const [primaryHealthy, fallbackHealthy] = await Promise.all([
+      probeOllamaEndpoint(OLLAMA_BASE_URL),
+      probeOllamaEndpoint(OLLAMA_FALLBACK_BASE_URL),
+    ]);
+
+    ollamaHealthSnapshot.lastCheckedAt = checkedAt;
+    ollamaHealthSnapshot.primaryHealthy = primaryHealthy;
+    ollamaHealthSnapshot.fallbackHealthy = OLLAMA_FALLBACK_BASE_URL ? fallbackHealthy : false;
+    if (!primaryHealthy && OLLAMA_FALLBACK_BASE_URL && !fallbackHealthy) {
+      ollamaHealthSnapshot.lastError = 'Both primary and fallback Ollama endpoints are unhealthy';
+      console.error('[Ollama Health] Both endpoints failed health probe');
+      return;
+    }
+    if (!primaryHealthy) {
+      ollamaHealthSnapshot.lastError = 'Primary Ollama endpoint unhealthy';
+      console.warn('[Ollama Health] Primary endpoint unhealthy; fallback status:', fallbackHealthy);
+      return;
+    }
+    ollamaHealthSnapshot.lastError = null;
+  };
+
+  void poll();
+  const timer = setInterval(() => {
+    void poll();
+  }, OLLAMA_HEALTH_POLL_MS);
+  timer.unref?.();
+}
+
+startOllamaHealthPolling();
+
+export function getOllamaHealthSnapshot(): OllamaHealthSnapshot {
+  return { ...ollamaHealthSnapshot };
 }
 
 const CITATION_GUIDE_PROMPT_BLOCK = (() => {
@@ -746,23 +813,25 @@ export const ollamaPrompt = async (
 ): Promise<any> => {
   assertOllamaNetworkBoundary();
   assertOllamaCircuitAllowsRequest();
-  try {
-    const promptText =
-      typeof promptTemplate === 'string'
-        ? `${promptTemplate}\n\nInput: ${JSON.stringify(input)}`
-        : promptTemplate;
+  const promptText =
+    typeof promptTemplate === 'string'
+      ? `${promptTemplate}\n\nInput: ${JSON.stringify(input)}`
+      : promptTemplate;
 
+  const requestBody = {
+    model: 'llama2',
+    prompt: `${SYSTEM_PROMPT}\n\n${promptText}`,
+    stream: false,
+    options: {
+      temperature: 0.3,
+      num_predict: 4000,
+    },
+  };
+
+  try {
     const response = await axios.post(
       `${OLLAMA_BASE_URL}/api/generate`,
-      {
-        model: 'llama2',
-        prompt: `${SYSTEM_PROMPT}\n\n${promptText}`,
-        stream: false,
-        options: {
-          temperature: 0.3,
-          num_predict: 4000,
-        },
-      },
+      requestBody,
       {
         timeout: OLLAMA_TIMEOUT_MS,
       }
@@ -781,21 +850,46 @@ export const ollamaPrompt = async (
       return content;
     }
   } catch (error: any) {
-    const msg =
+    const primaryMessage =
       error.response?.data?.error ||
       error.response?.data?.message ||
       error.message ||
       'Unknown error';
     const status = error.response?.status;
-    console.error('[Ollama Error]', msg, '| Status:', status);
+    console.error('[Ollama Error] primary endpoint failed:', primaryMessage, '| Status:', status);
 
-    if (msg.includes('ECONNREFUSED') || msg.includes('ENOTFOUND')) {
+    if (OLLAMA_FALLBACK_BASE_URL) {
+      try {
+        console.warn('[Ollama Fallback] attempting fallback endpoint');
+        const fallbackResponse = await axios.post(
+          `${OLLAMA_FALLBACK_BASE_URL}/api/generate`,
+          requestBody,
+          { timeout: OLLAMA_TIMEOUT_MS }
+        );
+        const fallbackContent = validateOllamaContent(fallbackResponse.data.response);
+        onOllamaSuccess();
+        try {
+          return JSON.parse(fallbackContent);
+        } catch {
+          return fallbackContent;
+        }
+      } catch (fallbackErr: any) {
+        const fallbackMessage =
+          fallbackErr?.response?.data?.error ||
+          fallbackErr?.response?.data?.message ||
+          fallbackErr?.message ||
+          'Unknown fallback error';
+        console.error('[Ollama Fallback] failed:', fallbackMessage);
+      }
+    }
+
+    if (primaryMessage.includes('ECONNREFUSED') || primaryMessage.includes('ENOTFOUND')) {
       throw new Error(
         `Unable to reach Ollama server at ${OLLAMA_BASE_URL}. Please ensure: (1) Ollama is installed and running, (2) OLLAMA_BASE_URL in root .env is correct.`
       );
     }
 
-    if (msg.includes('ETIMEDOUT') || msg.includes('timeout')) {
+    if (primaryMessage.includes('ETIMEDOUT') || primaryMessage.includes('timeout')) {
       onOllamaFailure(
         `Ollama request timed out. The server at ${OLLAMA_BASE_URL} may be overloaded or unreachable.`
       );
@@ -807,7 +901,7 @@ export const ollamaPrompt = async (
       return ollamaPrompt(promptTemplate, input, retryCount + 1);
     }
 
-    onOllamaFailure(msg);
+    onOllamaFailure(primaryMessage);
   }
 };
 
@@ -872,14 +966,17 @@ export const analyzeWithOpenRouter = async (prompt: string): Promise<any> => {
 export const analyzeWithOllama = async (prompt: string): Promise<any> => {
   assertOllamaNetworkBoundary();
   assertOllamaCircuitAllowsRequest();
+
+  const requestBody = {
+    model: 'llama2',
+    prompt: `${SYSTEM_PROMPT}\n\n${prompt}`,
+    stream: false,
+  };
+
   try {
     const response = await axios.post(
       `${OLLAMA_BASE_URL}/api/generate`,
-      {
-        model: 'llama2',
-        prompt: `${SYSTEM_PROMPT}\n\n${prompt}`,
-        stream: false,
-      },
+      requestBody,
       {
         timeout: OLLAMA_TIMEOUT_MS,
       }
@@ -895,21 +992,49 @@ export const analyzeWithOllama = async (prompt: string): Promise<any> => {
       model: 'llama2',
     };
   } catch (error: any) {
-    const msg =
+    const primaryMessage =
       error.response?.data?.error ||
       error.response?.data?.message ||
       error.message ||
       'Unknown error';
     const status = error.response?.status;
-    console.error('[Ollama Legacy Error]', msg, '| Status:', status);
+    console.error('[Ollama Legacy Error] primary endpoint failed:', primaryMessage, '| Status:', status);
 
-    if (msg.includes('ECONNREFUSED') || msg.includes('ENOTFOUND')) {
+    if (OLLAMA_FALLBACK_BASE_URL) {
+      try {
+        console.warn('[Ollama Legacy Fallback] attempting fallback endpoint');
+        const fallbackResponse = await axios.post(
+          `${OLLAMA_FALLBACK_BASE_URL}/api/generate`,
+          requestBody,
+          { timeout: OLLAMA_TIMEOUT_MS }
+        );
+
+        const fallbackContent = validateOllamaContent(fallbackResponse.data.response);
+        onOllamaSuccess();
+
+        return {
+          success: true,
+          data: fallbackContent,
+          provider: 'Ollama',
+          model: 'llama2',
+        };
+      } catch (fallbackErr: any) {
+        const fallbackMessage =
+          fallbackErr?.response?.data?.error ||
+          fallbackErr?.response?.data?.message ||
+          fallbackErr?.message ||
+          'Unknown fallback error';
+        console.error('[Ollama Legacy Fallback] failed:', fallbackMessage);
+      }
+    }
+
+    if (primaryMessage.includes('ECONNREFUSED') || primaryMessage.includes('ENOTFOUND')) {
       throw new Error(
         `Unable to reach Ollama server at ${OLLAMA_BASE_URL}. Ensure Ollama is running.`
       );
     }
 
-    onOllamaFailure(msg);
+    onOllamaFailure(primaryMessage);
   }
 };
 

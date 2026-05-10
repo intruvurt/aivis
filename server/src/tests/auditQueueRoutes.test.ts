@@ -9,6 +9,7 @@ const authState = vi.hoisted(() => ({
 }));
 
 const mockEnqueueAuditJob = vi.fn();
+const mockEnforceAuditQuotaOrThrow = vi.fn();
 
 vi.mock('../middleware/authRequired.js', () => ({
   authRequired: (req: any, _res: any, next: any) => {
@@ -33,6 +34,15 @@ vi.mock('../infra/queues/auditQueue.js', () => ({
   getAuditJob: vi.fn(),
 }));
 
+vi.mock('../services/controlPlane.js', () => ({
+  getOrCreateTraceId: () => 'trace_test_123',
+}));
+
+vi.mock('../services/quotaEnforcement.js', () => ({
+  enforceAuditQuotaOrThrow: (...args: unknown[]) => mockEnforceAuditQuotaOrThrow(...args),
+  QuotaEnforcementError: class extends Error {},
+}));
+
 import auditQueueRoutes from '../routes/auditQueueRoutes.js';
 
 function makeApp() {
@@ -48,6 +58,7 @@ describe('auditQueueRoutes pagesPerScan contract', () => {
     authState.userId = 'user_scan_1';
     authState.workspaceId = 'ws_scan_1';
     authState.tier = 'observer';
+    mockEnforceAuditQuotaOrThrow.mockResolvedValue({ remaining: 2, limit: 3, viaPackCredits: false });
   });
 
   it('uses the observer scan cap when enqueueing audit jobs', async () => {
@@ -60,6 +71,7 @@ describe('auditQueueRoutes pagesPerScan contract', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.jobId).toBe('job_obs_1');
+    expect(mockEnforceAuditQuotaOrThrow).toHaveBeenCalled();
     expect(mockEnqueueAuditJob).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'user_scan_1',

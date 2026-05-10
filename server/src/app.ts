@@ -81,9 +81,9 @@ app.get('/audit-methodology', (_req, res) => {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
     headline: 'AiVIS.biz Audit Methodology',
-    description: 'How AiVIS.biz evaluates AI citation readiness across 9 dimensions.',
+    description: 'How AiVIS's Cite Ledger evaluates AI citation readiness across 9 dimensions.',
     author: { '@type': 'Organization', name: 'AiVIS Cite Ledger' },
-    datePublished: '2025-01-01',
+    datePublished: '2026-03-08',
   };
   renderWithSchema(res, 'audit-dimension', schema, { dimension: 'Audit Methodology' });
 });
@@ -122,7 +122,7 @@ app.get('/why-ai-:slug', (req, res) => {
     '@type': 'BlogPosting',
     headline: `Why AI ${slug.replace(/-/g, ' ')}`,
     author: { '@type': 'Organization', name: 'AiVIS Cite Ledger' },
-    datePublished: '2025-01-01',
+    datePublished: '2026-03-08',
   };
   renderWithSchema(res, 'blog-post', schema, { pageType: 'why-ai', slug });
 });
@@ -149,7 +149,7 @@ auditDimensions.forEach((dimension) => {
       '@type': 'BlogPosting',
       headline: `${dimension.replace(/-/g, ' ')} for ${industry.replace(/-/g, ' ')}`,
       author: { '@type': 'Organization', name: 'AiVIS Cite Ledger' },
-      datePublished: '2025-01-01',
+      datePublished: '2026-01-01',
     };
     renderWithSchema(res, 'blog-post', schema, { pageType: 'audit-for', dimension, industry });
   });

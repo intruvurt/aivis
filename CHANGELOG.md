@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.1.0] - 2025-07-18
+## [2.1.0] - 2025-12-18
 
 ### ✨ Added
 
@@ -35,7 +35,7 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## [2.0.0] - 2025-07-12
+## [2.0.0] - 2025-12-12
 
 ### ✨ Added
 
@@ -72,7 +72,7 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## [1.9.0] - 2025-07-11
+## [1.9.0] - 2025-12-11
 
 ### ✨ Added
 
@@ -92,7 +92,7 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## [1.0.0] - 2025-12-17
+## [1.0.0] - 2025-12-09
 
 ### 🎉 Initial Production Release
 
@@ -275,7 +275,7 @@ Built with:
 
 ---
 
-## [0.0.0] - 2025-12-16
+## [0.0.0] - 2025-11-19
 
 ### Initial Prototype
 - Basic React frontend

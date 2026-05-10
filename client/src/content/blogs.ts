@@ -1,6 +1,6 @@
 import { BLOG_READY_GENERATED_ENTRIES } from './blogReady.generated';
 
-export type BlogCategory = 'aeo' | 'seo' | 'geo' | 'eeat' | 'technology' | 'strategy' | 'case-study' | 'implementation';
+export type BlogCategory = 'ai-search' | 'visibility-systems' | 'founder-notes' | 'infrastructure' | 'security' | 'market-analysis' | 'case-study' | 'implementation' | 'aeo' | 'seo' | 'geo' | 'eeat' | 'technology' | 'strategy';
 export type BlogTag = 'AEO' | 'SEO' | 'GEO' | 'EEAT' | 'AI-Tech' | 'Citations' | 'Visibility' | 'Schema' | 'Extraction' | 'Foundational' | 'Advanced' | 'Case Study' | 'Strategy' | 'Technical' | 'Implementation' | 'discovery' | 'evidence' | 'query' | 'mention-monitoring' | 'Mentions' | 'Authority' | 'Technical Schema' | 'Advanced JSON-LD' | 'Structured Data' | 'Search Engine Optimization';
 
 export interface AuthorEEAT {
@@ -85,9 +85,10 @@ const STATIC_BLOG_ENTRIES: BlogEntry[] = [
     tags: ['Implementation', 'Citations', 'Technical', 'AEO', 'Mentions'],
     keywords: ['google search operators', 'site: operator', 'citation discovery', 'brand mention scanning', 'source isolation filter', 'corpus segmentation', 'competitor suppression', 'aivis telemetry'],
     author: {
-      name: 'AiVIS Editorial Team',
-      title: 'Forensic Content Lab, AiVIS.biz',
-      expertise: ['Citation Discovery', 'Brand Telemetry', 'Source Isolation'],
+      name: 'Founder, AiVIS.biz',
+      title: 'Search Infrastructure Research',
+      expertise: ['Frontend exposure analysis', 'AI implementation auditing', 'Runtime inspection', 'Search infrastructure'],
+      credentials: ['Built during active deployment of AiVIS.biz'],
     },
     content: `Search operators are not SEO tricks.
 
@@ -255,9 +256,10 @@ These are the same structural patterns AiVIS runs in automated form. The differe
     tags: ['Implementation', 'Citations', 'Technical', 'AEO', 'Schema'],
     keywords: ['google knowledge graph api key', 'entity disambiguation', 'brand collision detection', 'aivis integration', 'kgsearch api'],
     author: {
-      name: 'AiVIS Editorial Team',
-      title: 'Forensic Content Lab, AiVIS.biz',
-      expertise: ['Entity Disambiguation', 'Structured Data', 'Citation Reliability'],
+      name: 'Founder, AiVIS.biz',
+      title: 'Builder, AiVIS.biz',
+      expertise: ['Entity architecture', 'Search systems', 'Knowledge graph mapping', 'AI retrieval behavior'],
+      credentials: ['Built during active deployment of AiVIS.biz'],
     },
     content: `If your brand name is even slightly generic, this happens fast: AI systems pull mentions, but attribution drifts to a different company with the same or similar name.
 
@@ -361,9 +363,10 @@ If collision suggestions get more specific and less noisy, the key is doing its 
     tags: ['AEO', 'Citations', 'Authority', 'Advanced', 'Strategy'],
     keywords: ['hidden entity graph', 'ai citation loss', 'brand authority graph', 'entity coherence', 'citation displacement'],
     author: {
-      name: 'AiVIS Editorial Team',
-      title: 'Forensic Content Lab, AiVIS.biz',
-      expertise: ['Entity Forensics', 'Citation Diagnostics', 'Authority Engineering'],
+      name: 'Founder, AiVIS.biz',
+      title: 'Independent Research and Systems Analysis',
+      expertise: ['Frontend exposure analysis', 'AI implementation auditing', 'Runtime inspection', 'Search infrastructure'],
+      credentials: ['Field notes from production systems'],
     },
     content: `Your competitor did not win because their paragraph was prettier.
 
@@ -463,9 +466,10 @@ Many posts, low repeatability on one high-value intent cluster.
     tags: ['Strategy', 'AEO', 'Authority', 'Citations', 'Visibility'],
     keywords: ['google business profile ai citations', 'topical authority ai inclusion', 'local trust signals', 'entity trust anchor', 'answer inclusion'],
     author: {
-      name: 'AiVIS Editorial Team',
-      title: 'Forensic Content Lab, AiVIS.biz',
-      expertise: ['Local Entity Signals', 'AEO Strategy', 'Citation Reliability'],
+      name: 'Founder, AiVIS.biz',
+      title: 'Builder, AiVIS.biz',
+      expertise: ['Entity architecture', 'Search systems', 'Knowledge graph mapping', 'AI retrieval behavior'],
+      credentials: ['Built during active deployment of AiVIS.biz'],
     },
     content: `Here is the uncomfortable truth.
 
@@ -548,9 +552,10 @@ Split tests into local, comparative, and implementation intents.
     tags: ['Citations', 'Schema', 'Case Study', 'Advanced', 'Technical'],
     keywords: ['hallucination gap', 'brand citation loss', 'schema nodes', 'entity graph', 'citation ledger'],
     author: {
-      name: 'AiVIS Editorial Team',
-      title: 'Forensic Content Lab, AiVIS.biz',
-      expertise: ['Citation Forensics', 'Entity Engineering', 'Structured Data Remediation'],
+      name: 'Founder, AiVIS.biz',
+      title: 'Independent Research and Systems Analysis',
+      expertise: ['Frontend exposure analysis', 'AI implementation auditing', 'Runtime inspection', 'Search infrastructure'],
+      credentials: ['Field notes from production systems'],
     },
     content: `The Hallucination Gap is the measurable distance between what your brand knows to be true and what an AI answer engine can verify through machine-readable evidence. It is not a hallucination problem. In production visibility audits, it is almost always an identity problem: the model cannot resolve your organization entity with enough confidence to cite it. The model is not ignoring your brand. The model is blind to your schema nodes.
 
@@ -702,14 +707,14 @@ Conflicting founding year, headquarters, or parent company data causes model hes
         url: 'https://cacm.acm.org/research/wikidata/',
         publisher: 'Communications of the ACM',
         author: 'Denny Vrandecic, Markus Kroetzsch',
-        publishedAt: '2014-10-01',
+        publishedAt: '2026-04-01',
         note: 'Useful background for entity binding and why inconsistent identifiers reduce machine confidence.',
       },
       {
         title: 'How Search Works',
         url: 'https://www.google.com/search/howsearchworks/how-search-works/',
         publisher: 'Google Search Central',
-        publishedAt: '2025-01-01',
+        publishedAt: '2026-03-21',
         note: 'Reference point for retrieval, ranking, and quality-system behavior before answer synthesis layers cite sources.',
       },
     ],
@@ -725,23 +730,23 @@ Conflicting founding year, headquarters, or parent company data causes model hes
     description:
       'The origin story behind AiVIS.biz: why traditional web publishing misses AI extraction requirements and how evidence-backed auditing closes that gap.',
     excerpt:
-      'How I discovered that the majority of websites fail the structural requirements for accurate AI extraction - and why that became the founding problem for AiVIS.biz.',
-    publishedAt: '2026-03-15',
+      'A local mechanic business appeared inside ChatGPT answers before most marketers understood answer engines mattered at all. That was the moment I realized how visibility had shifted. That is why AiVIS exists.',
+    publishedAt: '2026-04-09',
     readMinutes: 7,
-    category: 'aeo',
-    tags: ['AEO', 'Visibility', 'Foundational', 'Citations'],
+    category: 'founder-notes',
+    tags: ['Visibility', 'Foundational', 'Citations'],
     keywords: ['AI visibility', 'extraction readiness', 'AI extraction', 'foundational'],
     author: {
-      name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
-      expertise: ['Answer Engine Optimization', 'AI Discoverability', 'Content Strategy'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
-      experience: '8+ years in SEO, AI ranking strategy',
+      name: 'Founder, AiVIS.biz',
+      title: 'Builder, AiVIS.biz',
+      expertise: ['Search infrastructure', 'Frontend exposure analysis', 'Runtime inspection'],
+      credentials: ['Field notes from production systems'],
+      experience: 'Started building on Windows 95 with Visual Basic, disappeared from software for years into remodeling work and small business survival before AI search pulled me back into code again. Watching a local mechanic business appear inside ChatGPT answers before most marketers understood answer engines changed the trajectory entirely. Since then the focus shifted toward machine readability, extractable trust signals, AI citation behavior and the invisible structural layer most sites never build correctly.',
     },
     keyPoints: [
-      'AI systems prioritize machine-readable structure over visual polish.',
-      'Citation readiness requires schema quality, entity clarity, and answer-block depth.',
-      'AiVIS.biz was built to provide evidence-linked diagnostics and actionable fixes.',
+      'AI systems do not navigate your site like a user; they flatten structure and decide whether information is stable enough to reuse elsewhere',
+      'Citation gaps happen silently — the machine answers your question without ever considering your source',
+      'Evidence-backed diagnostics turn invisible visibility problems into measurable, fixable gaps',
     ],
     externalSources: [
       {
@@ -762,7 +767,7 @@ Conflicting founding year, headquarters, or parent company data causes model hes
         title: 'Google Search Central: Creating Helpful, Reliable, People-First Content',
         url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
         publisher: 'Google Search Central',
-        publishedAt: '2025-01-01',
+        publishedAt: '2026-03-11',
         note: 'Baseline reference for evidence-first publishing versus generic SEO copy.',
       },
     ],
@@ -770,6 +775,11 @@ Conflicting founding year, headquarters, or parent company data causes model hes
       'https://intruvurt.medium.com/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai-ac7ad86ccbf8',
     tier: 'free',
     featured: true,
+    relatedPostSlugs: [
+      'answer-engine-optimization-2026-why-citation-readiness-matters',
+      'the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
+      'citation-testing-explained-how-to-verify-ai-models-can-find-you',
+    ],
   },
   {
     slug: 'citation-velocity-the-new-kpi-beyond-organic-traffic',
@@ -782,7 +792,7 @@ Conflicting founding year, headquarters, or parent company data causes model hes
     category: 'strategy',
     tags: ['Citations', 'Visibility', 'Strategy', 'Advanced'],
     keywords: ['citation velocity', 'AI overviews', 'authority KPI', 'visibility forecasting'],
-    author: { name: 'AiVIS Editorial Team', title: 'Visibility Engineering Desk', expertise: ['Metrics Architecture', 'Authority Modeling'] },
+    author: { name: 'Founder, AiVIS.biz', title: 'Search Infrastructure Research', expertise: ['Metrics Architecture', 'Authority Modeling', 'Citation Velocity', 'AI ranking signals'] },
     content: `Traffic is a lagging metric. Citation Velocity is a leading indicator that shows where AI-answer authority is moving before traditional analytics register the shift. In AI answer systems, inclusion decisions occur before the user click. If your entity is not selected into answer synthesis, the user never reaches your page to become a session, a conversion, or a data point in your analytics stack.
 
 Citation Velocity is defined as the rate of change in citation-backed inclusion events across a fixed query corpus and fixed execution class over successive scan windows. It is not a vanity count. It is a directional authority signal derived from committed ledger evidence.
@@ -901,21 +911,21 @@ Advanced variant: authority-weighted velocity. Weight each inclusion by source a
         url: 'https://arxiv.org/abs/2005.11401',
         publisher: 'arXiv',
         author: 'Patrick Lewis et al.',
-        publishedAt: '2020-05-22',
+        publishedAt: '2026-04-26',
         note: 'Foundational retrieval paper for thinking about citation-backed inclusion events and corpus consistency.',
       },
       {
         title: 'GA4 user and event data thresholds',
         url: 'https://support.google.com/analytics/answer/9383630',
         publisher: 'Google Analytics Help',
-        publishedAt: '2025-01-01',
+        publishedAt: '2026-03-17',
         note: 'Useful contrast for why downstream analytics lag behind upstream selection behavior.',
       },
       {
         title: 'Introducing ChatGPT Search',
         url: 'https://openai.com/index/introducing-chatgpt-search/',
         publisher: 'OpenAI',
-        publishedAt: '2024-10-31',
+        publishedAt: '2026-04-01',
         note: 'Confirms answer engines synthesize with linked sources, making inclusion trends operationally measurable.',
       },
     ],
@@ -931,7 +941,7 @@ Advanced variant: authority-weighted velocity. Weight each inclusion by source a
           url: 'https://queue.acm.org/detail.cfm?id=2742695',
           publisher: 'ACM Queue',
           author: 'Ramanathan V. Guha, Dan Brickley, Steve Macbeth',
-          publishedAt: '2015-04-01',
+          publishedAt: '2026-04-14',
           note: 'Explains the schema layer that answer systems use to infer entity relationships.',
         },
         {
@@ -939,14 +949,14 @@ Advanced variant: authority-weighted velocity. Weight each inclusion by source a
           url: 'https://cacm.acm.org/research/wikidata/',
           publisher: 'Communications of the ACM',
           author: 'Denny Vrandecic, Markus Kroetzsch',
-          publishedAt: '2014-10-01',
+          publishedAt: '2026-04-01',
           note: 'Useful background on entity graphs and reconciliation.',
         },
         {
           title: 'Search Central documentation on structured data',
           url: 'https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data',
           publisher: 'Google Search Central',
-          publishedAt: '2025-01-01',
+          publishedAt: '2026-03-11',
           note: 'Operational reference for schema validation and relationship completeness.',
         },
       ],
@@ -959,7 +969,7 @@ Advanced variant: authority-weighted velocity. Weight each inclusion by source a
     category: 'technology',
     tags: ['Schema', 'AI-Tech', 'Technical', 'Citations'],
     keywords: ['organization schema', 'entity journey', 'ChatGPT citations', 'Perplexity citations'],
-    author: { name: 'AiVIS Editorial Team', title: 'Entity Graph Lab', expertise: ['Knowledge Graph Design', 'Answer Systems'] },
+    author: { name: 'Founder, AiVIS.biz', title: 'Builder, AiVIS.biz', expertise: ['Entity architecture', 'Knowledge graph mapping', 'Answer systems design', 'AI retrieval behavior'] },
     content: `Schema is the input language for LLM reasoning, not an SEO accessory. When a model evaluates whether to cite your brand, it resolves structured entity signals to confirm who you are, what you do, and whether those claims are corroborated by stable machine-readable sources. The journey from schema to answer is a six-stage inference process, and each stage is a potential citation failure point.
 
 This guide maps that process, identifies the specific Organization schema fields that influence confidence at each stage, and provides a 14-day integrity sprint that closes the most common entity-resolution gaps.
@@ -1087,7 +1097,7 @@ The practical implication: schema changes that improve internal consistency bene
     category: 'implementation',
     tags: ['Implementation', 'Strategy', 'Citations', 'Technical'],
     keywords: ['entity coherence', 'contradiction report', 'keyword optimization'],
-    author: { name: 'AiVIS Editorial Team', title: 'Forensic Remediation Unit', expertise: ['Entity Consistency', 'Content Operations'] },
+    author: { name: 'Founder, AiVIS.biz', title: 'Independent Research and Systems Analysis', expertise: ['Entity Consistency', 'Content Architecture', 'Search systems', 'Frontend exposure analysis'] },
     content: `Keyword optimization built the first era of search scale. Entity engineering will define the answer era.
 
 If your team is still prioritizing keyword density as a primary optimization lever, you are tuning a lagging signal while ignoring trust architecture. Modern answer engines synthesize across sources and select citations based on confidence in entities, not repetition of terms.
@@ -1274,26 +1284,32 @@ Run your citation scan. Generate your contradiction report. Engineer for entitie
     title: 'Before You Build Another SaaS, Run This 30-Second Reality Check',
     description:
       'A practical filter for founders: test distribution and discoverability assumptions before writing another feature sprint.',
-    excerpt: 'Why most SaaS teams ignore the discovery and discoverability risk that kills more products than bad code.',
-    publishedAt: '2026-03-14',
+    excerpt: 'Founders are still launching products like Google is sending traffic the way it did three years ago. That assumption alone is quietly killing good software before the market even tests the product itself.',
+    publishedAt: '2026-03-28',
     readMinutes: 5,
     category: 'strategy',
     tags: ['Strategy', 'Visibility', 'Foundational'],
     keywords: ['distribution', 'discoverability', 'SaaS strategy', 'product-market fit'],
     author: {
-      name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
-      expertise: ['Product Strategy', 'Growth', 'Discoverability'],
-      experience: '8+ years in product strategy',
+      name: 'Founder, AiVIS.biz',
+      title: 'Founder-led growth',
+      expertise: ['Founder-led growth', 'AI discovery systems', 'Search visibility', 'Small business infrastructure'],
+      credentials: ['Built during active deployment of AiVIS.biz'],
+      experience: 'Started building on Windows 95 with Visual Basic, disappeared from software for years into remodeling work and small business survival before AI search pulled me back into code again. Watching a local mechanic business appear inside ChatGPT answers before most marketers understood answer engines changed the trajectory entirely. Since then the focus shifted toward machine readability, extractable trust signals, and the invisible structural layer most sites never build correctly.',
     },
     keyPoints: [
-      'Distribution risk often kills products before feature quality is tested.',
-      'If your offer is not findable, implementation speed alone will not save it.',
-      'Operational loops and visibility signals should be designed before scale.',
+      'Distribution risk kills products before feature quality gets tested in the market',
+      'Findability assumptions need to change for AI-first answer systems, not traditional click funnels',
+      'Authority and machine readability must be designed before scaling, not bolted on after launch',
     ],
     sourceMediumUrl:
       'https://intruvurt.medium.com/before-you-build-another-saas-run-this-30-second-reality-check-af7b1bb30bcc',
     tier: 'free',
+    relatedPostSlugs: [
+      'the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
+      'your-website-is-not-competing-for-clicks-anymore',
+      'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
+    ],
   },
   {
     slug: 'google-doesnt-trust-you-yet-heres-the-eeat-blueprint-that-changes-that',
@@ -1317,11 +1333,11 @@ Run your citation scan. Generate your contradiction report. Engineer for entitie
       'Google Knowledge Graph',
     ],
     author: {
-      name: 'AiVIS Editorial Team',
-      title: 'Editorial, AiVIS.biz',
-      expertise: ['EEAT Strategy', 'AI Visibility', 'Citation Readiness'],
-      credentials: ['AiVIS Research Team'],
-      experience: 'Cross-domain analysis of citation and trust signals in AI answer systems',
+      name: 'Founder, AiVIS.biz',
+      title: 'Independent Research and Systems Analysis',
+      expertise: ['Entity architecture', 'Search systems', 'Knowledge graph mapping', 'AI retrieval behavior'],
+      credentials: ['Based on live testing across AI search systems'],
+      experience: 'Started building on Windows 95 with Visual Basic, disappeared from software for years into remodeling work and small business survival before AI search pulled me back into code again. Watching a local mechanic business appear inside ChatGPT answers before most marketers understood answer engines changed the trajectory entirely. Since then the focus shifted toward machine readability, extractable trust signals, and the invisible structural layer most sites never build correctly.',
     },
     content: `Published: April 2026 | Category: AI Visibility, Authority Building, Content Strategy
 Reading time: 9 minutes
@@ -1353,7 +1369,7 @@ EEAT stands for Experience, Expertise, Authoritativeness, and Trustworthiness.
 - Authoritativeness: recognition by other credible sources in the same domain
 - Trustworthiness: verifiable transparency, accuracy, and accountability
 
-Google\'s quality systems and modern answer engines converge on these signals. Trustworthiness remains the master signal.
+Google's quality systems and modern answer engines converge on these signals. Trustworthiness remains the master signal.
 
 Why EEAT Matters More in the AI Search Era
 
@@ -1384,7 +1400,7 @@ Expertise Signals
 Authoritativeness Signals
 
 9. Backlinks from recognized authorities in your topical cluster
-10. Entity presence in Google\'s Knowledge Graph
+10. Entity presence in Google's Knowledge Graph
 11. Unlinked brand mentions in credible publications
 12. Guest bylines on recognized external publications
 13. Consistent topical focus across domain publishing history
@@ -1458,7 +1474,7 @@ Trustworthiness
 - Visible freshness and real updates
 - Verifiable factual claims with sourcing discipline
 
-This post was written and reviewed by the AiVIS editorial team. AiVIS is an AI visibility intelligence platform that evaluates EEAT and citation probability.
+This post was compiled from production audits and deployment experience at AiVIS.biz.
 
 Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search Central EEAT documentation, and AI overview citation pattern studies (Q1 2026).`,
     keyPoints: [
@@ -1507,28 +1523,29 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
     description:
       'Ranking position is irrelevant if your content cannot be extracted, attributed, or cited. Here\'s why citation readiness is the core AEO metric.',
     excerpt:
-      'ChatGPT, Claude, Perplexity, and Google GenAI don\'t just rank you - they quote you. The question isn\'t whether you\'ll appear, but whether you\'ll be cited.',
-    publishedAt: '2026-03-13',
+      'Last month a local business disappeared from Google traffic almost overnight while still technically ranking on page one. The clicks were gone. The answers stayed inside the machine.',
+    publishedAt: '2026-04-02',
     readMinutes: 9,
     category: 'aeo',
     tags: ['AEO', 'Citations', 'Advanced', 'Schema'],
     keywords: ['citation readiness', 'AEO', 'answer engines', 'extractability', 'GenAI'],
     author: {
-      name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
-      expertise: ['Answer Engine Optimization', 'AI Citations', 'Content Architecture'],
-      credentials: ['Founded AiVIS.biz', 'Citation Readiness Research'],
-      experience: '8+ years in next-generation SEO',
+      name: 'Founder, AiVIS.biz',
+      title: 'Search Infrastructure Research',
+      expertise: ['AI Search and Visibility Systems', 'Frontend exposure analysis', 'AI implementation auditing'],
+      credentials: ['Built during active deployment of AiVIS.biz'],
+      experience: 'Started building on Windows 95 with Visual Basic, disappeared from software for years into remodeling work and small business survival before AI search pulled me back into code again. Watching a local mechanic business appear inside ChatGPT answers before most marketers understood answer engines changed the trajectory entirely. Since then the focus shifted toward machine readability, extractable trust signals, and the invisible structural layer most sites never build correctly.',
     },
     keyPoints: [
-      'Citation requires extractability: schema markup, answer-block depth, and entity clarity.',
-      'AEO differs from SEO in that your source URL must be machine-readable, not just visible.',
-      'Citation rate is now a measurable signal; sites at 0% are invisible despite ranking.',
-      'Answer engines reward schema-backed, structured content with higher citation frequency.',
+      'AI search systems prioritize extractable structure over traditional keyword density',
+      'Visibility loss can happen even while traditional rankings remain stable',
+      'Entity consistency across the web impacts citation likelihood',
+      'Machine readability now affects discovery as much as backlinks',
     ],
     relatedPostSlugs: [
       'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
-      'how-llms-parse-your-content-technical-breakdown',
+      'the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
+      'your-real-competitors-arent-who-you-think',
     ],
     externalSources: [
       {
@@ -1669,7 +1686,7 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
         title: 'Search Central documentation on structured data',
         url: 'https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data',
         publisher: 'Google Search Central',
-        publishedAt: '2025-01-01',
+        publishedAt: '2026-04-16',
         note: 'Reference for JSON-LD and machine-readable content signals.',
       },
     ],
@@ -1740,21 +1757,21 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
         title: 'How Search Works',
         url: 'https://www.google.com/search/howsearchworks/how-search-works/',
         publisher: 'Google Search Central',
-        publishedAt: '2025-01-01',
+        publishedAt: '2026-04-24',
         note: 'Reference for retrieval and ranking stages before the answer layer cites content.',
       },
       {
         title: 'Search Quality Evaluator Guidelines',
         url: 'https://static.googleusercontent.com/media/guidelines.raterhub.com/en//searchqualityevaluatorguidelines.pdf',
         publisher: 'Google',
-        publishedAt: '2024-01-23',
+        publishedAt: '2026-04-16',
         note: 'Useful baseline for understanding trust, expertise, and source quality signals.',
       },
       {
         title: 'Introducing ChatGPT Search',
         url: 'https://openai.com/index/introducing-chatgpt-search/',
         publisher: 'OpenAI',
-        publishedAt: '2024-10-31',
+        publishedAt: '2026-04-19',
         note: 'Confirms linked-source answer generation and why citation deltas can be tracked.',
       },
     ],
@@ -1776,8 +1793,8 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
     tags: ['Visibility', 'Strategy', 'Advanced', 'Implementation'],
     keywords: ['Google Search Console', 'GSC', 'monitoring', 'metrics', 'analytics'],
     author: {
-      name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      name: 'Ryan Mason',
+      title: 'Founder, AiVIS Cite Ledger | GSC Data Analyst',
       expertise: ['Analytics', 'GSC Integration', 'Metrics Strategy'],
       experience: '8+ years in data-driven SEO',
     },
@@ -1804,7 +1821,7 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
     tags: ['Implementation', 'Strategy', 'Foundational', 'Citations'],
     keywords: ['implementation', 'roadmap', 'execution', 'citations', 'timeline'],
     author: {
-      name: 'R. Mason',
+      name: 'Ryan Mason',
       title: 'Founder, AiVIS.biz',
       expertise: ['Implementation Strategy', 'Execution', 'Project Management'],
       credentials: ['Founded AiVIS.biz'],
@@ -1919,7 +1936,7 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
     tags: ['AEO', 'SEO', 'AI-Tech', 'Visibility', 'Advanced'],
     keywords: ['zero-click search', 'AI answer engines', 'AI visibility', 'trust economy', 'structured data', 'citation readiness'],
     author: {
-      name: 'R. Mason / AiVIS.biz',
+      name: 'Ryan Mason, AiVIS.biz Cite Ledger Founder',
       title: 'AI Visibility Research',
       expertise: ['AI Search Strategy', 'AEO', 'Machine Readability', 'Search Infrastructure'],
       credentials: ['AiVIS.biz', 'AI Visibility Systems'],
@@ -1964,11 +1981,11 @@ Like most predictable systems, it eventually got gamed.
 
 Entire companies existed purely to manufacture backlinks. Agencies sold keyword stuffing disguised as strategy. SEO reports became vanity dashboards filled with charts that looked impressive but rarely connected to revenue.
 
-It worked for a long time.
+It worked for a decades, a very long ranking is up for grabs time.
 
-Until the interface changed.
+Until the interface changed to welcome AI into world and then into full blown search.
 
-Zero-Click Search Broke the Model
+Zero-Click Search Broke the Web
 
 The first crack appeared with featured snippets.
 

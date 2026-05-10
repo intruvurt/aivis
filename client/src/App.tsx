@@ -124,6 +124,7 @@ const CompliancePage = React.lazy(() => import('./pages/CompliancePage'));
 const ChangelogPage = React.lazy(() => import('./pages/ChangelogPage'));
 const PressPage = React.lazy(() => import('./pages/PressPage'));
 const MediaKitPage = React.lazy(() => import('./pages/MediaKitPage'));
+const BrandingLinkedDataPage = React.lazy(() => import('./pages/BrandingLinkedDataPage'));
 const TripleCheckMethodologyPage = React.lazy(() => import('./pages/TripleCheckMethodologyPage'));
 const InviteAcceptPage = React.lazy(() => import('./pages/InviteAcceptPage'));
 const AgencyPage = React.lazy(() => import('./pages/AgencyPage'));
@@ -737,6 +738,7 @@ export default function App() {
             <Route path="/blog/:slug" element={<LegacyBlogPostRedirectPage />} />
             <Route path="/blogs/:slug" element={<LegacyBlogPostRedirectPage />} />
             <Route path="/media-kit" element={<MediaKitPage />} />
+            <Route path="/branding/linked-data" element={<BrandingLinkedDataPage />} />
             <Route path="/aeo-playbook-2026" element={<AEOPlaybook2026 />} />
             <Route path="/geo-ai-ranking-2026" element={<GeoAIRanking2026 />} />
 

@@ -1194,17 +1194,14 @@ function chooseMonotonicStep(previousStep: string, nextStep: string): string {
     if (!loading) return null;
     const activeStep = PIPELINE_KEYS.find((key) => key === effectiveReplayStep);
     const activeIndex = activeStep ? PIPELINE_KEYS.indexOf(activeStep) : -1;
-          const clampedPercent = Math.max(0, Math.min(100, Math.round(nextPercent)));
-          setProgress((prev) => ({
-            requestId,
-            step: chooseMonotonicStep(prev.step, nextStep),
-            percent: Math.max(prev.percent, clampedPercent),
-          }));
-          : i < activeIndex
-            ? ('completed' as const)
-            : i === activeIndex
-              ? ('active' as const)
-              : ('pending' as const),
+    return PIPELINE_KEYS.map((key, i) => ({
+      key,
+      status:
+        i < activeIndex
+          ? ('completed' as const)
+          : i === activeIndex
+            ? ('active' as const)
+            : ('pending' as const),
     }));
   }, [loading, effectiveReplayStep]);
 

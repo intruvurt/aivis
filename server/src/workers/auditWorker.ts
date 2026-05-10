@@ -40,9 +40,8 @@ import {
 
 const JOB_TIMEOUT_MS = 55_000;
 const FAST_FETCH_TIMEOUT_MS = 6_500;
-const CORE_PATHS = ['/', '/about', '/pricing', '/product', '/services'];
+const CORE_PATHS = ['/', '/about', '/pricing', '/product', '/services', '/contact'];
 const DISCOVERY_PATHS = [
-  '/contact',
   '/faq',
   '/blog',
   '/docs',
@@ -54,6 +53,17 @@ const DISCOVERY_PATHS = [
   '/security',
   '/privacy',
   '/terms',
+];
+const SOCIAL_PATHS = [
+  '/social',
+  '/socials',
+  '/linkedin',
+  '/twitter',
+  '/x',
+  '/youtube',
+  '/github',
+  '/instagram',
+  '/facebook',
 ];
 let workerInterval: ReturnType<typeof setInterval> | null = null;
 let active = 0;
@@ -84,20 +94,147 @@ function resolveMultipageBudget(tier: CanonicalTier, explicitPages?: number): nu
   const envCap = Math.max(3, Number(process.env.AUDIT_MULTIPAGE_MAX || '24'));
   const tierLimit = TIER_LIMITS[tier]?.pagesPerScan ?? TIER_LIMITS.observer.pagesPerScan;
   const requested = explicitPages && Number.isFinite(explicitPages) ? explicitPages : tierLimit;
-  return Math.max(2, Math.min(envCap, Math.floor(requested)));
+  return Math.max(1, Math.min(envCap, Math.floor(requested)));
 }
 
-function resolveTierPaths(targetUrl: string, pageBudget: number): string[] {
-  const origin = new URL(targetUrl);
-  const unique = new Set<string>();
-  const candidates = [...CORE_PATHS, ...DISCOVERY_PATHS];
-  for (const rawPath of candidates) {
-    const clean = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
-    const absolute = new URL(clean, `${origin.protocol}//${origin.host}`);
-    unique.add(absolute.pathname || '/');
-    if (unique.size >= pageBudget) break;
+type DiscoverySource = 'core' | 'discovery' | 'sitemap';
+
+type DiscoveredTarget = {
+  path: string;
+  url: string;
+  source: DiscoverySource;
+  priority: number;
+};
+
+type DiscoverySelection = {
+  selectedPaths: string[];
+  selectedTargets: DiscoveredTarget[];
+  sitemapCandidateCount: number;
+  sitemapSelectedCount: number;
+};
+
+function normalizePathname(inputPath: string): string {
+  const clean = inputPath.trim();
+  if (!clean) return '/';
+  if (clean === '/') return '/';
+  return `/${clean.replace(/^\/+/, '').replace(/\/+$/, '')}`;
+}
+
+function scorePathPriority(path: string): number {
+  const p = path.toLowerCase();
+  if (p === '/') return 1000;
+  if (p === '/about') return 980;
+  if (p.includes('/product') || p.includes('/service')) return 960;
+  if (p.includes('/pricing') || p.includes('/plan')) return 940;
+  if (p.includes('/contact')) return 920;
+  if (p.includes('/methodology')) return 900;
+  if (p.includes('/faq')) return 880;
+  if (
+    p.includes('/social') ||
+    p.includes('/linkedin') ||
+    p.includes('/twitter') ||
+    p.includes('/github') ||
+    p.includes('/youtube') ||
+    p.includes('/instagram') ||
+    p.includes('/facebook')
+  ) {
+    return 860;
   }
-  return Array.from(unique);
+  if (p.includes('/blog') || p.includes('/docs') || p.includes('/guides') || p.includes('/resources')) {
+    return 820;
+  }
+
+  const depth = p.split('/').filter(Boolean).length;
+  return Math.max(300, 800 - depth * 15);
+}
+
+async function fetchSitemapPaths(targetUrl: string): Promise<string[]> {
+  try {
+    const origin = new URL(targetUrl);
+    const sitemapUrl = `${origin.protocol}//${origin.host}/sitemap.xml`;
+    const response = await fetch(sitemapUrl, {
+      headers: {
+        'user-agent': 'AiVIS.biz-AuditWorker/1.0',
+        accept: 'application/xml,text/xml,text/plain,*/*',
+      },
+      redirect: 'follow',
+    });
+    if (!response.ok) return [];
+
+    const xml = await response.text();
+    if (!xml) return [];
+
+    const paths: string[] = [];
+    const locRegex = /<loc>\s*([^<]+?)\s*<\/loc>/gi;
+    let match: RegExpExecArray | null = null;
+
+    while ((match = locRegex.exec(xml)) != null) {
+      const raw = String(match[1] || '').trim();
+      if (!raw) continue;
+      try {
+        const parsed = new URL(raw);
+        if (parsed.hostname.toLowerCase() !== origin.hostname.toLowerCase()) continue;
+        paths.push(normalizePathname(parsed.pathname || '/'));
+      } catch {
+        // Ignore malformed <loc> entries.
+      }
+    }
+
+    return Array.from(new Set(paths));
+  } catch {
+    return [];
+  }
+}
+
+async function resolveTierTargets(
+  targetUrl: string,
+  pageBudget: number,
+  tier: CanonicalTier,
+): Promise<DiscoverySelection> {
+  const origin = new URL(targetUrl);
+  const discovered = new Map<string, DiscoveredTarget>();
+
+  const upsertTarget = (path: string, source: DiscoverySource) => {
+    const normalizedPath = normalizePathname(path);
+    const next: DiscoveredTarget = {
+      path: normalizedPath,
+      url: new URL(normalizedPath, `${origin.protocol}//${origin.host}`).toString(),
+      source,
+      priority: scorePathPriority(normalizedPath),
+    };
+
+    const existing = discovered.get(normalizedPath);
+    if (!existing || next.priority > existing.priority) {
+      discovered.set(normalizedPath, next);
+      return;
+    }
+    if (existing.source === 'sitemap' && source !== 'sitemap') {
+      discovered.set(normalizedPath, { ...existing, source });
+    }
+  };
+
+  for (const path of CORE_PATHS) upsertTarget(path, 'core');
+  for (const path of DISCOVERY_PATHS) upsertTarget(path, 'discovery');
+  for (const path of SOCIAL_PATHS) upsertTarget(path, 'discovery');
+
+  const canUseSitemapDiscovery = tier !== 'observer';
+  const sitemapPaths = canUseSitemapDiscovery ? await fetchSitemapPaths(targetUrl) : [];
+  for (const path of sitemapPaths) upsertTarget(path, 'sitemap');
+
+  const selectedTargets = Array.from(discovered.values())
+    .sort((left, right) => {
+      if (right.priority !== left.priority) return right.priority - left.priority;
+      return left.path.localeCompare(right.path);
+    })
+    .slice(0, Math.max(1, pageBudget));
+
+  const sitemapSelectedCount = selectedTargets.filter((target) => target.source === 'sitemap').length;
+  return {
+    selectedPaths: selectedTargets.map((target) => target.path),
+    selectedTargets,
+    sitemapCandidateCount: sitemapPaths.length,
+    sitemapSelectedCount,
+  };
 }
 
 function hashContent(content: string): string {
@@ -225,12 +362,12 @@ async function runIncrementalDiff(targetUrl: string, paths: string[]) {
   const tasks = selectedPaths.map(async (path) => {
     const fullUrl = toAbsoluteTarget(parsed, path);
     const html = await fetchFastHtml(fullUrl);
-    if (!html) return { path, changed: true, hash: '', reachable: false };
+    if (!html) return { path, url: fullUrl, changed: true, hash: '', reachable: false };
     const contentHash = hashContent(html);
     const oldHash = storedHashes.get(path);
     const changed = !oldHash || oldHash !== contentHash;
     await upsertPageHash(domain, path, contentHash, changed);
-    return { path, changed, hash: contentHash, reachable: true };
+    return { path, url: fullUrl, changed, hash: contentHash, reachable: true };
   });
 
   const rows = await Promise.all(tasks);
@@ -241,9 +378,18 @@ async function runIncrementalDiff(targetUrl: string, paths: string[]) {
     domain,
     checked: reachable.length,
     changedPages,
+    changedUrls: changedPages.map((path) => toAbsoluteTarget(parsed, path)),
     unchanged: Math.max(0, reachable.length - changedPages.length),
     totalTargets: selectedPaths.length,
     checkedPaths: selectedPaths,
+    checkedUrls: selectedPaths.map((path) => toAbsoluteTarget(parsed, path)),
+    pageChecks: rows.map((row) => ({
+      path: row.path,
+      url: row.url,
+      reachable: row.reachable,
+      changed: row.changed,
+      content_hash: row.hash || null,
+    })),
   };
 }
 
@@ -307,7 +453,7 @@ async function runSingleJob() {
     console.log(`[audit-worker] trace=${traceId} starting job ${job.id} for ${job.payload.url}`);
     const auditTier = await resolveUserTier(job.payload.userId, job.payload.tier);
     const pageBudget = resolveMultipageBudget(auditTier, job.payload.pagesPerScan);
-    const tierPaths = resolveTierPaths(job.payload.url, pageBudget);
+    const discoverySelection = await resolveTierTargets(job.payload.url, pageBudget, auditTier);
 
     const gateReport = await runProductionHardChecks();
     if (!gateReport.ok) {
@@ -326,8 +472,11 @@ async function runSingleJob() {
       console.warn(`[audit-worker] ingestion start skipped: ${ingestionStartErr?.message || ingestionStartErr}`);
     }
 
-    await updateAuditJobProgress(job.id, 'incremental_diff', 12, ['Checking core pages', 'Comparing content hashes']);
-    const diff = await runIncrementalDiff(job.payload.url, tierPaths);
+    await updateAuditJobProgress(job.id, 'incremental_diff', 12, [
+      'Discovering domain pages (core + sitemap)',
+      `Checking up to ${pageBudget} URLs for real changes`,
+    ]);
+    const diff = await runIncrementalDiff(job.payload.url, discoverySelection.selectedPaths);
 
     if (diff.checked > 0 && diff.changedPages.length === 0) {
       await updateAuditJobProgress(job.id, 'instant_mode', 70, ['No major changes detected', 'Reusing previous audit result']);
@@ -514,7 +663,13 @@ async function runSingleJob() {
           pages_checked: diff.checked,
           total_targets: diff.totalTargets,
           changed_pages: diff.changedPages,
+          changed_urls: diff.changedUrls,
           checked_paths: diff.checkedPaths,
+          checked_urls: diff.checkedUrls,
+          page_checks: diff.pageChecks,
+          selected_targets: discoverySelection.selectedTargets,
+          sitemap_candidate_count: discoverySelection.sitemapCandidateCount,
+          sitemap_selected_count: discoverySelection.sitemapSelectedCount,
           non_landing_paths_checked: diff.checkedPaths.filter((p: string) => p !== '/').length,
         },
         evidence_count: evidence.items.length,

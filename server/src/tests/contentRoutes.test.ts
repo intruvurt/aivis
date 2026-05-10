@@ -21,9 +21,8 @@ vi.mock('../services/aiProviders.js', () => ({
   PROVIDERS: [{ provider: 'openrouter', model: 'gpt-5-nano' }],
 }));
 
-import contentRoutes from '../routes/contentRoutes.js';
-
-function makeApp() {
+async function makeApp() {
+  const { default: contentRoutes } = await import('../routes/contentRoutes.js');
   const app = express();
   app.use(express.json());
   app.use('/api/content', contentRoutes);
@@ -32,6 +31,7 @@ function makeApp() {
 
 describe('POST /api/content/generate-fix', () => {
   beforeEach(() => {
+    vi.resetModules();
     vi.clearAllMocks();
     mockAuthTier.value = 'alignment';
     process.env.OPEN_ROUTER_API_KEY = 'test-key';
@@ -39,7 +39,7 @@ describe('POST /api/content/generate-fix', () => {
 
   it('returns 403 for observer tier', async () => {
     mockAuthTier.value = 'observer';
-    const app = makeApp();
+    const app = await makeApp();
 
     const res = await request(app)
       .post('/api/content/generate-fix')
@@ -50,7 +50,7 @@ describe('POST /api/content/generate-fix', () => {
   });
 
   it('returns 400 when action.title is missing', async () => {
-    const app = makeApp();
+    const app = await makeApp();
 
     const res = await request(app)
       .post('/api/content/generate-fix')
@@ -61,7 +61,7 @@ describe('POST /api/content/generate-fix', () => {
   });
 
   it('returns 400 when action is missing entirely', async () => {
-    const app = makeApp();
+    const app = await makeApp();
 
     const res = await request(app)
       .post('/api/content/generate-fix')
@@ -75,7 +75,7 @@ describe('POST /api/content/generate-fix', () => {
       '<script type="application/ld+json">{"@type":"FAQPage"}</script>\n\nExplanation: This adds a FAQPage schema block.',
     );
 
-    const app = makeApp();
+    const app = await makeApp();
 
     const res = await request(app)
       .post('/api/content/generate-fix')
@@ -97,7 +97,7 @@ describe('POST /api/content/generate-fix', () => {
       '## What is AI Visibility?\n\nAI visibility measures how...\n\nExplanation: This expands content depth.',
     );
 
-    const app = makeApp();
+    const app = await makeApp();
 
     const res = await request(app)
       .post('/api/content/generate-fix')
@@ -116,7 +116,7 @@ describe('POST /api/content/generate-fix', () => {
       'Cache-Control: public, max-age=86400\n\nExplanation: This adds browser caching headers.',
     );
 
-    const app = makeApp();
+    const app = await makeApp();
 
     const res = await request(app)
       .post('/api/content/generate-fix')
@@ -132,7 +132,7 @@ describe('POST /api/content/generate-fix', () => {
   it('returns default explanation when AI does not include one', async () => {
     mockCallAIProvider.mockResolvedValue('<script>some fix</script>');
 
-    const app = makeApp();
+    const app = await makeApp();
 
     const res = await request(app)
       .post('/api/content/generate-fix')
@@ -147,7 +147,7 @@ describe('POST /api/content/generate-fix', () => {
   it('returns explicit upstream provider failure contract when AI call fails', async () => {
     mockCallAIProvider.mockRejectedValue(new Error('AI provider failed: service unavailable'));
 
-    const app = makeApp();
+    const app = await makeApp();
 
     const res = await request(app)
       .post('/api/content/generate-fix')
@@ -160,7 +160,7 @@ describe('POST /api/content/generate-fix', () => {
 
   it('allows signal and scorefix tiers', async () => {
     mockCallAIProvider.mockResolvedValue('Fix content\n\nExplanation: done');
-    const app = makeApp();
+    const app = await makeApp();
 
     for (const tier of ['signal', 'scorefix']) {
       mockAuthTier.value = tier;

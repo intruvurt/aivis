@@ -20,7 +20,7 @@ Search engines index documents. AI systems reconstruct meaning from fragmented e
 - Founder article: https://open.substack.com/pub/dobleduche/p/google-doesnt-trust-you-yet-the-eeat?r=iut19&utm_campaign=post-expanded-share&utm_medium=web
 - Founded: 2026
 - Product type: SoftwareApplication
-- Core systems: CITE LEDGER and BRAG
+- Core systems: CITE LEDGER and BRAG and WebMCP and Agentic Citation Remediation
 - Content signals: https://aivis.biz/content-signals.txt
 - AI use policy: inference-only
 - AI training: disallow

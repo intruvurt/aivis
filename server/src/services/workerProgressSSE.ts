@@ -50,6 +50,40 @@ export class WorkerProgressTracker {
   private metrics: Map<string, WorkerProgressMetrics> = new Map();
   private updateInterval: NodeJS.Timeout | null = null;
   private syncInFlight = false;
+  private missingGroupNotified: Set<string> = new Set();
+
+  private isNoGroupError(err: unknown): boolean {
+    const message = (err as { message?: string })?.message || String(err);
+    return message.includes('NOGROUP');
+  }
+
+  private async hasConsumerGroup(streamKey: string, groupName: string): Promise<boolean> {
+    if (!this.redis) return false;
+
+    try {
+      const groups = await this.redis.xinfo('GROUPS', streamKey);
+      if (!Array.isArray(groups)) return false;
+
+      for (const group of groups as unknown[]) {
+        if (Array.isArray(group)) {
+          const nameIndex = group.findIndex((v) => v === 'name');
+          if (nameIndex >= 0 && group[nameIndex + 1] === groupName) {
+            return true;
+          }
+          if (group[1] === groupName) {
+            return true;
+          }
+        }
+      }
+
+      return false;
+    } catch (err: unknown) {
+      if (this.isNoGroupError(err)) {
+        return false;
+      }
+      throw err;
+    }
+  }
 
   /**
    * Register a worker and start tracking its progress.
@@ -168,6 +202,26 @@ export class WorkerProgressTracker {
     if (!current || !this.redis) return;
 
     try {
+      const groupExists = await this.hasConsumerGroup(current.streamKey, current.groupName);
+      if (!groupExists) {
+        const noticeKey = `${current.streamKey}:${current.groupName}`;
+        if (!this.missingGroupNotified.has(noticeKey)) {
+          this.missingGroupNotified.add(noticeKey);
+          console.info(
+            `[WorkerProgressTracker] Stream/group not initialized yet for ${workerId} (${current.streamKey}/${current.groupName}); reporting zero pending until workers initialize`,
+          );
+        }
+
+        const dlqSize = await this.redis.xlen(`${current.streamKey}:dlq`).catch(() => 0);
+        this.updateMetrics(workerId, {
+          pendingMessages: 0,
+          dlqSize: Number(dlqSize) || 0,
+        });
+        return;
+      }
+
+      this.missingGroupNotified.delete(`${current.streamKey}:${current.groupName}`);
+
       // Get pending messages from consumer group
       const pending = await this.redis.xpending(
         current.streamKey,
@@ -186,6 +240,11 @@ export class WorkerProgressTracker {
         dlqSize: Number(dlqSize) || 0,
       });
     } catch (err: unknown) {
+      if (this.isNoGroupError(err)) {
+        this.updateMetrics(workerId, { pendingMessages: 0 });
+        return;
+      }
+
       const e = err as { message?: string };
       console.warn(
         `[WorkerProgressTracker] Failed to sync metrics for ${workerId}: ${e?.message || String(err)}`,

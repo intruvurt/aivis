@@ -90,7 +90,11 @@ export function MainGrid({
             <section className="fl-stage-graph fl-panel fl-panel--graph" aria-label="Graph">
               {center}
             </section>
-            {stagePanel != null && stagePanel}
+            {stagePanel != null && (
+              <div className="fl-deepview">
+                {stagePanel}
+              </div>
+            )}
           </div>
         ) : (
           <section className="fl-panel fl-panel--graph" aria-label="Graph">

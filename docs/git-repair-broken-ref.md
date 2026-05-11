@@ -31,7 +31,7 @@ git pull --tags origin main
 ## Verify cleanup
 
 ```bash
-git for-each-ref --format='%(refname)' refs/heads refs/remotes | rg 'corrupt|bak' || echo "No corrupt backup refs found"
+git for-each-ref --format='%(refname)' refs/heads refs/remotes | grep -E 'corrupt|bak' || echo "No corrupt backup refs found"
 ```
 
 If the issue persists, validate objects with `git fsck --full` and reclone if corruption is extensive.

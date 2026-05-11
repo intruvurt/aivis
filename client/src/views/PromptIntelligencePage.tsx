@@ -51,7 +51,7 @@ interface PromptCoverageDiagnostics {
 interface PromptAnswerPack {
   query: string;
   definition: { text: string };
-  quick_summary: { bullets: string[] };
+  quick_summary: { bullets: string[] } | Array<{ pillar: string; description: string }>;
   table: { headers: string[]; rows: string[][] };
   sections: Array<{ heading: string; content: string }>;
   context_boundaries: {
@@ -61,7 +61,6 @@ interface PromptAnswerPack {
   };
   title: string;
   definition_block: string;
-  quick_summary: Array<{ pillar: string; description: string }>;
   how_ai_citation_works_table: Array<{
     metric: string;
     traditional_seo: string;
@@ -978,7 +977,12 @@ export default function PromptIntelligencePage() {
                   <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
                     <p className="text-xs uppercase tracking-wider text-white/60">Quick Summary</p>
                     <div className="mt-2 space-y-1">
-                      {answerPack.quick_summary.bullets.map((bullet, idx) => (
+                      {(Array.isArray(answerPack.quick_summary)
+                        ? answerPack.quick_summary.map(
+                            (item) => `${item.pillar}: ${item.description}`
+                          )
+                        : answerPack.quick_summary.bullets
+                      ).map((bullet, idx) => (
                         <p key={`summary-${idx}`} className="text-sm text-white/85">
                           • {bullet}
                         </p>
@@ -1003,15 +1007,21 @@ export default function PromptIntelligencePage() {
                       Quick Summary: The Three Pillars
                     </p>
                     <div className="mt-2 space-y-1">
-                      {answerPack.quick_summary.map((item, idx) => (
-                        <div
-                          key={`pillar-${idx}`}
-                          className="rounded-lg border border-slate-700 bg-slate-900/40 p-2"
-                        >
-                          <p className="text-sm text-white font-medium">{item.pillar}</p>
-                          <p className="text-sm text-white/80">{item.description}</p>
-                        </div>
-                      ))}
+                      {Array.isArray(answerPack.quick_summary)
+                        ? answerPack.quick_summary.map((item, idx) => (
+                            <div
+                              key={`pillar-${idx}`}
+                              className="rounded-lg border border-slate-700 bg-slate-900/40 p-2"
+                            >
+                              <p className="text-sm text-white font-medium">{item.pillar}</p>
+                              <p className="text-sm text-white/80">{item.description}</p>
+                            </div>
+                          ))
+                        : answerPack.quick_summary.bullets.map((bullet, idx) => (
+                            <p key={`pillar-fallback-${idx}`} className="text-sm text-white/85">
+                              • {bullet}
+                            </p>
+                          ))}
                     </div>
                   </div>
 

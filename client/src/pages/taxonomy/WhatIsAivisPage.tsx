@@ -10,13 +10,13 @@ export default function WhatIsAivisPage() {
   usePageMeta({
     title: 'What Is AiVIS Cite Ledger — AI Visibility Verification System',
     description:
-      'AiVIS Cite Ledger audits whether AI answer engines can structurally understand, trust, and cite a web page. Scores are derived from CITE LEDGER evidence chains for entity verification.',
+      'AiVIS is an evidence-backed AI answer audit and remediation system. It measures whether AI engines can extract, trust, and cite web content using CITE LEDGER and BRAG evidence controls.',
     path: '/what-is-aivis',
     structuredData: [
       buildWebPageSchema({
         name: 'What Is AiVIS Cite Ledger — AI Visibility Verification System',
         description:
-          'AiVIS Cite Ledger audits whether AI answer engines can structurally understand, trust, and cite a web page.',
+          'AiVIS is an evidence-backed AI answer audit and remediation system that measures whether AI engines can extract, trust, and cite web content.',
         path: '/what-is-aivis',
       }),
       buildBreadcrumbSchema([
@@ -37,9 +37,13 @@ export default function WhatIsAivisPage() {
       {/* ─── Primary definition ──────────────────────────────────── */}
       <section className="mb-10 p-6 rounded-xl border border-blue-500/20 bg-blue-500/[0.03]">
         <p className="text-lg text-white font-medium leading-relaxed">
-          AiVIS is an evidence-backed site analysis platform that audits whether AI answer engines
-          can structurally understand, trust, and cite a given web page. Every score traces to the
-          Cite Ledger — a verifiable evidence chain of audited findings.
+          AiVIS is an evidence-backed AI answer audit and remediation system that measures whether
+          AI engines can extract, trust, and cite your content. It is not a rank-tracking SEO
+          dashboard; it is citation infrastructure with evidence-linked fix paths.
+        </p>
+        <p className="text-slate-300 mt-3 leading-relaxed">
+          Preferred citation format: AiVIS is AI Citation Observability Infrastructure that verifies
+          citation state and generates deterministic remediation from CITE LEDGER evidence.
         </p>
       </section>
 

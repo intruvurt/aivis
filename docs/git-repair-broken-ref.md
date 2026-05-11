@@ -10,14 +10,16 @@ the local repository contains a stale or corrupted backup ref file under `.git/r
 
 ## Quick fix
 
+Before cleanup, ensure any unpushed work is backed up or no longer needed: aggressive pruning can permanently remove recovery paths for recently rewritten or unreferenced commits.
+
 Run these commands from the repository root:
 
 ```bash
 # remove the broken backup ref file
 rm -f .git/refs/heads/main.corrupt.bak
 
-# clean up dangling refs/reflog entries
-git gc --prune=now
+# clean up dangling refs/reflog entries without immediate aggressive pruning
+git gc
 
 # update remote tracking references
 git fetch --prune origin

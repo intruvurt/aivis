@@ -1,6 +1,6 @@
 # AiVIS.biz — AI Visibility Audit | Evidence-Backed by CITE LEDGER
 # https://aivis.biz
-# Auto-generated 2026-05-11 — 414 public routes
+# Auto-generated 2026-05-11 — 415 public routes
 
 User-agent: *
 Allow: /
@@ -225,6 +225,7 @@ Allow: /blog/strategy/before-you-build-another-saas-run-this-30-second-reality-c
 Allow: /blog/strategy/citation-velocity-the-new-kpi-beyond-organic-traffic
 Allow: /blog/strategy/google-business-profile-topical-authority-and-ai-answer-inclusion
 Allow: /blog/strategy/google-search-console-2026-what-actually-matters-now
+Allow: /blog/strategy/the-river-changed-direction-ai-answer-engines-rewrote-web-2026
 Allow: /blog/strategy/why-aivis-is-different-from-every-other-seo-aeo-platform
 Allow: /blog/technology/aivis-platform-source-of-truth-every-feature-and-tool-explained
 Allow: /blog/technology/from-schema-to-answer-mapping-the-entity-journey

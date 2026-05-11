@@ -354,9 +354,31 @@ export default function IntegrationsHubPage() {
             <h2 className="text-lg brand-title text-cyan-100">Knowledge Graph Key Onboarding</h2>
           </div>
           <p className="text-sm leading-7 text-cyan-50/80 max-w-4xl">
-            Entity disambiguation quality improves when your workspace has its own Google Knowledge
-            Graph API key. Configure it in Entity Fingerprint, then re-run collision scan to
-            validate improvement.
+            A KG key does not make you citable by itself. It increases the probability that machines
+            can identify your entity consistently across fragmented systems. The operational path is
+            entity identity resolution, semantic consistency, and retrieval confidence - not
+            decorative schema alone.
+          </p>
+          <div className="mt-4 rounded-xl border border-white/15 bg-white/[0.04] p-4">
+            <div className="text-[11px] uppercase tracking-[0.12em] text-cyan-200/90">
+              Retrieval confidence architecture
+            </div>
+            <p className="mt-2 text-xs leading-6 text-cyan-50/80">
+              Content -&gt; Entity Extraction -&gt; Knowledge Graph Resolution -&gt; Canonical Entity
+              Fingerprint -&gt; Embeddings + JSON-LD + Citation Graph -&gt; LLM Retrieval and
+              Answer
+              Inclusion.
+            </p>
+            <ul className="mt-3 space-y-1.5 text-xs text-cyan-50/75">
+              <li>Deterministic identity beats keyword-only optimization.</li>
+              <li>Cross-platform consistency increases attribution confidence.</li>
+              <li>Evidence-linked publishing compounds retrieval reliability over time.</li>
+            </ul>
+          </div>
+          <p className="mt-4 text-xs leading-6 text-cyan-50/75 max-w-4xl">
+            Configure your workspace KG key in Entity Fingerprint, then re-run collision scans and
+            compare displacement outputs before and after. The moat is not "having a key". The moat
+            is manufacturing machine-resolvable identity with repeatable evidence.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <a

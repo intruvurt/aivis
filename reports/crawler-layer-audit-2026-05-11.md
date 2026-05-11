@@ -1,7 +1,8 @@
 # Crawler Access Layer Audit
+
 **Date:** 2026-05-11  
 **Auditor:** GitHub Copilot (automated repair pass)  
-**Scope:** robots.txt, llms.txt, sitemap-index.xml, content-signals.txt  
+**Scope:** robots.txt, llms.txt, sitemap-index.xml, content-signals.txt
 
 ---
 
@@ -11,22 +12,23 @@
 
 All required directives present and correct.
 
-| Check | Status |
-|---|---|
+| Check                                                                | Status              |
+| -------------------------------------------------------------------- | ------------------- |
 | Content-Signal declaration (`search=yes, ai-input=yes, ai-train=no`) | ✅ Added 2026-05-11 |
-| EU Directive 2019/790 Article 4 reservation notice | ✅ Added 2026-05-11 |
-| CCBot `Disallow: /` | ✅ Added 2026-05-11 |
-| Amazonbot `Disallow: /` | ✅ Added 2026-05-11 |
-| Bytespider `Disallow: /` | ✅ Added 2026-05-11 |
-| GPTBot, ChatGPT-User `Allow: /` | ✅ Present |
-| Google-Extended `Allow: /` | ✅ Present |
-| ClaudeBot `Allow: /` | ✅ Present |
-| PerplexityBot `Allow: /` | ✅ Present |
-| Applebot-Extended `Allow: /` | ✅ Present |
-| Private routes blocked (`/admin`, `/api/`, `/app/`, `/auth`, etc.) | ✅ Present |
-| 4 sitemaps declared in Sitemap: directives | ✅ Present |
+| EU Directive 2019/790 Article 4 reservation notice                   | ✅ Added 2026-05-11 |
+| CCBot `Disallow: /`                                                  | ✅ Added 2026-05-11 |
+| Amazonbot `Disallow: /`                                              | ✅ Added 2026-05-11 |
+| Bytespider `Disallow: /`                                             | ✅ Added 2026-05-11 |
+| GPTBot, ChatGPT-User `Allow: /`                                      | ✅ Present          |
+| Google-Extended `Allow: /`                                           | ✅ Present          |
+| ClaudeBot `Allow: /`                                                 | ✅ Present          |
+| PerplexityBot `Allow: /`                                             | ✅ Present          |
+| Applebot-Extended `Allow: /`                                         | ✅ Present          |
+| Private routes blocked (`/admin`, `/api/`, `/app/`, `/auth`, etc.)   | ✅ Present          |
+| 4 sitemaps declared in Sitemap: directives                           | ✅ Present          |
 
 **Changes applied this session:**
+
 - Added Content Signals block before first `User-agent: *` with `Content-Signal: search=yes, ai-input=yes, ai-train=no` directive
 - Added EU Directive 2019/790 Article 4 reservation comment
 - Added CCBot, Amazonbot, Bytespider `Disallow: /` blocks at bottom
@@ -37,16 +39,17 @@ All required directives present and correct.
 
 ### 2. `llms.txt` (root) — FIXED ✅
 
-| Check | Status |
-|---|---|
-| AI use policy declared (`inference-only`) | ✅ Present |
-| AI training disallowed | ✅ Present |
-| Content-signals URL referenced | ✅ `https://aivis.biz/content-signals.txt` |
-| Entity identity block | ✅ Present |
-| Canonical pages list | ✅ Present |
-| Access guidance (no `/api/`, `/admin/`) | ✅ Present |
+| Check                                     | Status                                     |
+| ----------------------------------------- | ------------------------------------------ |
+| AI use policy declared (`inference-only`) | ✅ Present                                 |
+| AI training disallowed                    | ✅ Present                                 |
+| Content-signals URL referenced            | ✅ `https://aivis.biz/content-signals.txt` |
+| Entity identity block                     | ✅ Present                                 |
+| Canonical pages list                      | ✅ Present                                 |
+| Access guidance (no `/api/`, `/admin/`)   | ✅ Present                                 |
 
 **Bugs fixed 2026-05-11:**
+
 1. **Typo** — `https://open.substacak.com` → `https://open.substack.com`
 2. **Wrong LinkedIn URL** — `https://linkedin.com/aivis-cite-ledger` → `https://linkedin.com/in/web4aidev`
 
@@ -60,12 +63,12 @@ No `crawler.txt` file exists. This is not a standard protocol file. No action re
 
 ### 4. `client/public/sitemap-index.xml` — PASS ✅
 
-| Sitemap | Status |
-|---|---|
-| `sitemap-core.xml` | ✅ Listed, lastmod 2026-05-11 |
-| `sitemap-blogs.xml` | ✅ Listed, lastmod 2026-05-11 |
-| `sitemap-keywords.xml` | ✅ Listed, lastmod 2026-05-11 |
-| `sitemap.xml` | ⚠️ Exists but NOT indexed — duplicate of sitemap-core.xml content (legacy file, no action needed — adding it would cause duplicate URL submissions) |
+| Sitemap                | Status                                                                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sitemap-core.xml`     | ✅ Listed, lastmod 2026-05-11                                                                                                                       |
+| `sitemap-blogs.xml`    | ✅ Listed, lastmod 2026-05-11                                                                                                                       |
+| `sitemap-keywords.xml` | ✅ Listed, lastmod 2026-05-11                                                                                                                       |
+| `sitemap.xml`          | ⚠️ Exists but NOT indexed — duplicate of sitemap-core.xml content (legacy file, no action needed — adding it would cause duplicate URL submissions) |
 
 **robots.txt Sitemap declarations:** sitemap-index.xml, sitemap-core.xml, sitemap-blogs.xml, sitemap-keywords.xml — consistent with indexed sitemaps. ✅
 
@@ -79,29 +82,29 @@ File exists at canonical location `https://aivis.biz/content-signals.txt`. Refer
 
 ## Open Issues
 
-| Issue | File | Severity | Owner |
-|---|---|---|---|
-| Cloudflare Managed robots.txt overrides origin file | Cloudflare zone settings | Medium | Manual — disable in CF dashboard (Security → Bots) |
-| `sitemap.xml` is orphaned duplicate of `sitemap-core.xml` | client/public/sitemap.xml | Low | Delete or leave — no functional impact |
+| Issue                                                     | File                      | Severity | Owner                                              |
+| --------------------------------------------------------- | ------------------------- | -------- | -------------------------------------------------- |
+| Cloudflare Managed robots.txt overrides origin file       | Cloudflare zone settings  | Medium   | Manual — disable in CF dashboard (Security → Bots) |
+| `sitemap.xml` is orphaned duplicate of `sitemap-core.xml` | client/public/sitemap.xml | Low      | Delete or leave — no functional impact             |
 
 ---
 
 ## Citation Status Scorecard (post-repair)
 
-| Signal | Status |
-|---|---|
-| GPTBot | allowed ✅ |
-| ChatGPT-User | allowed ✅ |
-| ClaudeBot | allowed ✅ |
-| Google-Extended | allowed ✅ |
-| PerplexityBot | allowed ✅ |
-| Applebot-Extended | allowed ✅ |
-| CCBot | blocked ✅ |
-| Amazonbot | blocked ✅ |
-| Bytespider | blocked ✅ |
-| Private routes | blocked ✅ |
-| Content-Signal declaration | present ✅ |
+| Signal                            | Status     |
+| --------------------------------- | ---------- |
+| GPTBot                            | allowed ✅ |
+| ChatGPT-User                      | allowed ✅ |
+| ClaudeBot                         | allowed ✅ |
+| Google-Extended                   | allowed ✅ |
+| PerplexityBot                     | allowed ✅ |
+| Applebot-Extended                 | allowed ✅ |
+| CCBot                             | blocked ✅ |
+| Amazonbot                         | blocked ✅ |
+| Bytespider                        | blocked ✅ |
+| Private routes                    | blocked ✅ |
+| Content-Signal declaration        | present ✅ |
 | EU Directive 2019/790 reservation | present ✅ |
-| 4 sitemaps declared | present ✅ |
-| llms.txt entity identity | present ✅ |
-| content-signals.txt | present ✅ |
+| 4 sitemaps declared               | present ✅ |
+| llms.txt entity identity          | present ✅ |
+| content-signals.txt               | present ✅ |

@@ -96,6 +96,56 @@ const SOCIAL_PLATFORMS = [
   'mastodon',
 ] as const;
 
+const KG_SIGNAL_GAINS = [
+  'recognizable',
+  'resolvable',
+  'clusterable',
+  'retrievable by AI systems and search engines',
+] as const;
+
+const KG_RESOLUTION_SOURCES = [
+  'Google KG Search API',
+  'Wikidata',
+  'OpenAlex',
+  'Diffbot',
+  'Clearbit',
+  'Crunchbase',
+  'custom vector graph',
+] as const;
+
+const KG_INJECTION_TARGETS = [
+  'JSON-LD',
+  'sitemap metadata',
+  'semantic chunks',
+  'embeddings',
+  'citation graph',
+  'vector DB',
+  'agent memory',
+  'retrieval pipelines',
+] as const;
+
+const KG_CONSISTENCY_SURFACES = [
+  'title tags',
+  'H1',
+  'OpenGraph',
+  'Twitter cards',
+  'GitHub org',
+  'docs',
+  'blog',
+  'schema',
+  'social bios',
+] as const;
+
+const KG_CITABLE_ASSETS = [
+  'original datasets',
+  'benchmarks',
+  'experiments',
+  'tools',
+  'audits',
+  'statistics',
+  'technical explanations',
+] as const;
+
 /* ── Anchor score ring ────────────────────────────────────────────────────── */
 function AnchorScoreRing({ score }: { score: number }) {
   const radius = 32;
@@ -701,6 +751,173 @@ export default function EntityFingerprintPanel() {
               Entity -&gt; identity resolution -&gt; semantic consistency -&gt; retrieval confidence
               -&gt; citation inclusion. The moat comes from deterministic identity and repeated
               cross-platform consistency.
+            </p>
+          </div>
+
+          <div className="grid gap-3 lg:grid-cols-2">
+            <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-white/50">
+                What the key improves
+              </p>
+              <p className="mt-1 text-xs text-white/70">
+                A KG key alone does not get you cited. It improves the probability that your
+                entities become:
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {KG_SIGNAL_GAINS.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-cyan-400/20 bg-cyan-500/[0.06] px-2 py-1 text-[11px] text-cyan-100/90"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-white/50">
+                What changes downstream
+              </p>
+              <p className="mt-1 text-xs text-white/70">
+                Stronger entity enrichment changes how Google AI Overviews, ChatGPT retrieval,
+                Perplexity, Gemini, Claude web grounding, and Bing Copilot interpret your
+                existence.
+              </p>
+              <p className="mt-2 text-[11px] text-white/45">
+                The citation advantage comes from deterministic identity, repeated semantic
+                consistency, cross-platform entity agreement, and machine-readable trust.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-white/50">
+              Ingestion and enrichment architecture
+            </p>
+            <div className="mt-2 space-y-1.5 text-xs text-white/72">
+              <p>Content</p>
+              <p className="text-white/35">↓</p>
+              <p>Entity Extraction</p>
+              <p className="text-white/35">↓</p>
+              <p>KG Resolution</p>
+              <p className="text-white/35">↓</p>
+              <p>Canonical Entity Fingerprint</p>
+              <p className="text-white/35">↓</p>
+              <p>JSON-LD / Embeddings / Citation Graph</p>
+              <p className="text-white/35">↓</p>
+              <p>LLM Retrieval + AI Search Inclusion</p>
+            </div>
+            <p className="mt-3 text-[11px] text-white/45">
+              This belongs in the AiVIS ingestion and enrichment layer, not as a frontend gimmick.
+            </p>
+          </div>
+
+          <div className="grid gap-3 lg:grid-cols-2">
+            <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-white/50">
+                Resolution stack
+              </p>
+              <p className="mt-1 text-xs text-white/70">
+                Example lookup flow for a raw entity like <span className="font-mono">AiVIS</span>
+                , <span className="font-mono">SoftwareApplication</span>,
+                <span className="font-mono"> https://aivis.biz</span>:
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {KG_RESOLUTION_SOURCES.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-white/10 bg-white/[0.05] px-2 py-1 text-[11px] text-white/75"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-white/50">
+                Injection targets
+              </p>
+              <p className="mt-1 text-xs text-white/70">
+                After normalization, the canonical fingerprint should be injected into these
+                machine-readable surfaces:
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {KG_INJECTION_TARGETS.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-white/10 bg-white/[0.05] px-2 py-1 text-[11px] text-white/75"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-3 lg:grid-cols-2">
+            <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-white/50">
+                Entity consistency rule
+              </p>
+              <p className="mt-1 text-xs text-white/70">
+                Small wording drift fragments retrieval identity. Your canonical name should match
+                across:
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {KG_CONSISTENCY_SURFACES.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-amber-400/20 bg-amber-500/[0.06] px-2 py-1 text-[11px] text-amber-100/90"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-white/50">
+                Citation-worthy assets
+              </p>
+              <p className="mt-1 text-xs text-white/70">
+                AI systems cite verifiable assets, not landing-page hype. High-signal classes
+                include:
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {KG_CITABLE_ASSETS.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-emerald-400/20 bg-emerald-500/[0.06] px-2 py-1 text-[11px] text-emerald-100/90"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-white/50">
+              Machine-readable evidence example
+            </p>
+            <pre className="mt-2 overflow-x-auto rounded-lg border border-white/8 bg-[#05070b] p-3 text-[11px] leading-5 text-white/72">
+{`{
+  "claim": "Page visibility improved 38%",
+  "evidence": [
+    "crawl snapshot",
+    "embedding diff",
+    "SERP capture",
+    "answer inclusion logs"
+  ],
+  "timestamp": "2026-05-10"
+}`}
+            </pre>
+            <p className="mt-2 text-[11px] text-white/45">
+              Retrieval systems trust verifiable structure. Evidence-linked publishing and repeated
+              co-occurrence across blogs, docs, APIs, changelogs, discussions, and datasets are
+              what build semantic reinforcement over time.
             </p>
           </div>
         </div>

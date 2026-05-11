@@ -1195,6 +1195,23 @@ const Landing = () => {
               {/* Compact value prop — only show full version when idle */}
               {landingPhase === 'idle' && (
                 <>
+                  <img
+                    src="/aivis-logo.png"
+                    alt="AiVIS logo"
+                    width={300}
+                    height={300}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    style={{
+                      width: 300,
+                      height: 300,
+                      maxWidth: 'min(300px, 78vw)',
+                      objectFit: 'contain',
+                      margin: '0 auto var(--space-5)',
+                      display: 'block',
+                    }}
+                  />
                   <h1
                     style={{
                       fontSize: 'var(--text-3xl)',

@@ -56,7 +56,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     '@id': ORGANIZATION_ID,
     name: 'AiVIS.biz',
     legalName: 'Intruvurt Labs, LLC',
-    alternateName: ['AiVIS Cite Ledger', 'AiVIS Verification', 'AiVIS.biz - CITE LEDGER | Evidence-Linked Scores'],
+    alternateName: 'AiVIS Cite Ledger',
     url: BASE_URL,
     disambiguatingDescription:
       'AiVIS.biz (Intruvurt Labs, LLC) is a US-based citation-readiness and verification platform focused on CITE LEDGER and BRAG evidence trails. It is a distinct entity from similarly named organizations on aivis.kr and aivis.ai.',

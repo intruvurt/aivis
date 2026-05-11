@@ -70,9 +70,15 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         '@context': 'https://schema.org',
         '@type': 'Organization',
         '@id': ORGANIZATION_ID,
-        name: 'AiVIS',
-        alternateName: 'AiVIS.biz',
+        name: 'AiVIS.biz',
+        alternateName: 'AiVIS Cite Ledger',
         url: BRAND.domain,
+        logo: {
+            '@type': 'ImageObject',
+            url: `${BASE_URL}/aivis-logo.png`,
+            contentUrl: `${BASE_URL}/aivis-logo.png`,
+        },
+        image: `${BASE_URL}/aivis-logo.png`,
         description:
             'AiVIS is a forensic AI visibility engine that audits how answer systems read, resolve, and cite websites using CITE LEDGER, entity fingerprinting, and the BRAG zero-hallucination evidence gate.',
         founder: {
@@ -131,8 +137,9 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         '@type': 'WebApplication',
         '@id': 'https://aivis.biz/#webapp',
         name: 'AiVIS',
-        alternateName: 'AiVIS.biz',
+        alternateName: 'AiVIS Cite Ledger',
         url: 'https://aivis.biz',
+        image: `${BASE_URL}/aivis-logo.png`,
         description:
             'AiVIS audits whether AI answer engines including ChatGPT, Perplexity AI, Google AI Overviews, and Claude can extract, resolve, trust, and cite your website. Every score is tied to live on-page evidence through CITE LEDGER and the BRAG zero-hallucination gate, then mapped to prioritized fixes across content structure, entity consistency, schema, metadata, and AI readability.',
         applicationCategory: 'BusinessApplication',
@@ -174,6 +181,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         operatingSystem: 'Web',
         applicationCategory: 'UtilitiesApplication',
         url: 'https://aivis.biz',
+        image: `${BASE_URL}/aivis-logo.png`,
         description:
             'AI citation readiness auditing tool that measures whether websites can be extracted, entity-resolved, trusted, and cited by AI answer engines including ChatGPT, Perplexity, Google AI Overviews, and Claude, then prioritizes evidence-linked fixes.',
         datePublished: publishedAt,

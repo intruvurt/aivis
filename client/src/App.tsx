@@ -12,6 +12,7 @@ import PublicLayout from './components/PublicLayout';
 import AppLayout from './components/AppLayout';
 import GoldPageShell from './components/GoldPageShell';
 import { CookieConsent } from './components/CookieConsent';
+import EvidenceWidgetsHub from './components/EvidenceWidgetsHub';
 import PageLoadingSpinner from './components/PageLoadingSpinner';
 import ProtectedRoute from './components/ProtectedRoute';
 import Landing from './pages/Landing';
@@ -965,6 +966,7 @@ export default function App() {
           </Route>
         </Routes>
       </React.Suspense>
+      <EvidenceWidgetsHub />
     </div>
   );
 }

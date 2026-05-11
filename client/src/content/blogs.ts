@@ -2325,6 +2325,7 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
     tier: 'free',
     featured: true,
   },
+  {
     slug: 'webmcp-is-the-protocol-seo-aeo-geo-never-had',
     path: '/blogs/webmcp-is-the-protocol-seo-aeo-geo-never-had',
     title: 'WebMCP Is the Protocol SEO, AEO, and GEO Never Had',

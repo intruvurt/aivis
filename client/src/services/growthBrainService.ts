@@ -10,7 +10,12 @@ export type GrowthBrainEventType =
   | 'upgrade_converted'
   | 'scorefix_viewed'
   | 'scorefix_purchased'
-  | 'tier_changed';
+  | 'tier_changed'
+  | 'portfolio_project_created'
+  | 'portfolio_task_created'
+  | 'portfolio_daily_run'
+  | 'pipeline_fix_executed'
+  | 'pipeline_status_viewed';
 
 export type GrowthBrainSummary = {
   success: boolean;

@@ -9,35 +9,35 @@
   "theme_color": "#0891b2",
   "icons": [
     {
-      "src": "/android-chrome-192x192.png?v=20260508-logo-v1",
+      "src": "/android-chrome-192x192.png",
       "type": "image/png",
       "sizes": "192x192",
-      "purpose": "any"
-    },
-    {
-      "src": "/android-chrome-512x512.png?v=20260508-logo-v1",
-      "type": "image/png",
-      "sizes": "512x512",
       "purpose": "any"
     },
     {
       "src": "/aivis-adaptive-icon-1024.png",
       "type": "image/png",
       "sizes": "1024x1024",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/aivis-symbol.png?v=20260508-logo-v1",
+      "src": "/aivis-adaptive-icon-1024.png",
+      "type": "image/png",
+      "sizes": "1024x1024",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/aivis-symbol.png",
       "type": "image/png",
       "sizes": "16x16"
     },
     {
-      "src": "/aivis-symbol.png?v=20260508-logo-v1",
+      "src": "/aivis-symbol.png",
       "type": "image/png",
       "sizes": "32x32"
     },
     {
-      "src": "/favicon.ico?v=20260508-logo-v1",
+      "src": "/favicon.ico",
       "type": "image/x-icon",
       "sizes": "16x16 32x32 48x48"
     }

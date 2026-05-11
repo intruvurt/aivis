@@ -13,7 +13,12 @@ export type GrowthWorkflowEventType =
   | 'upgrade_converted'
   | 'scorefix_viewed'
   | 'scorefix_purchased'
-  | 'tier_changed';
+  | 'tier_changed'
+  | 'portfolio_project_created'
+  | 'portfolio_task_created'
+  | 'portfolio_daily_run'
+  | 'pipeline_fix_executed'
+  | 'pipeline_status_viewed';
 
 export type TamOpportunity = {
   source: string;
@@ -36,6 +41,7 @@ async function ensureGrowthWorkflowTable(): Promise<void> {
     CREATE TABLE IF NOT EXISTS growth_workflow_events (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       user_id UUID NOT NULL,
+      workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE,
       session_id TEXT,
       scan_id TEXT,
       event_type TEXT NOT NULL,
@@ -47,6 +53,8 @@ async function ensureGrowthWorkflowTable(): Promise<void> {
     );
     CREATE INDEX IF NOT EXISTS idx_growth_workflow_events_user_time
       ON growth_workflow_events(user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_growth_workflow_events_workspace_time
+      ON growth_workflow_events(workspace_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_growth_workflow_events_user_event
       ON growth_workflow_events(user_id, event_type, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_growth_workflow_events_user_source
@@ -219,6 +227,7 @@ export function buildTamOutreachDraft(args: {
 
 export async function recordGrowthWorkflowEvent(args: {
   userId: string;
+  workspaceId?: string;
   eventType: GrowthWorkflowEventType;
   source?: string;
   tier?: string;
@@ -230,10 +239,11 @@ export async function recordGrowthWorkflowEvent(args: {
   await ensureGrowthWorkflowTable();
   await getPool().query(
     `INSERT INTO growth_workflow_events
-      (user_id, session_id, scan_id, event_type, source, tier, value, metadata)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      (user_id, workspace_id, session_id, scan_id, event_type, source, tier, value, metadata)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
     [
       args.userId,
+      args.workspaceId || null,
       args.sessionId || null,
       args.scanId || null,
       args.eventType,
@@ -245,7 +255,7 @@ export async function recordGrowthWorkflowEvent(args: {
   );
 }
 
-export async function getGrowthRevenueSummary(userId: string, days = 30): Promise<{
+export async function getGrowthRevenueSummary(userId: string, days = 30, workspaceId?: string): Promise<{
   windowDays: number;
   totals: {
     auditStarts: number;
@@ -277,8 +287,9 @@ export async function getGrowthRevenueSummary(userId: string, days = 30): Promis
        COUNT(*) FILTER (WHERE event_type = 'scorefix_purchased')::text AS scorefix_purchases
      FROM growth_workflow_events
      WHERE user_id = $1
+       AND workspace_id IS NOT DISTINCT FROM $3
        AND created_at >= NOW() - INTERVAL '1 day' * $2`,
-    [userId, safeDays],
+    [userId, safeDays, workspaceId || null],
   );
 
   const bySourceRes = await getPool().query<{
@@ -294,10 +305,11 @@ export async function getGrowthRevenueSummary(userId: string, days = 30): Promis
        COUNT(*) FILTER (WHERE event_type = 'scorefix_purchased')::text AS scorefix_purchases
      FROM growth_workflow_events
      WHERE user_id = $1
+       AND workspace_id IS NOT DISTINCT FROM $3
        AND created_at >= NOW() - INTERVAL '1 day' * $2
      GROUP BY source
      ORDER BY upgrades DESC, audit_starts DESC`,
-    [userId, safeDays],
+    [userId, safeDays, workspaceId || null],
   );
 
   const totalsRow = totalsRes.rows[0] || {

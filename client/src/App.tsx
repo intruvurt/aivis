@@ -156,6 +156,7 @@ const VisibilityLedgerInsightsPage = React.lazy(
   () => import('./pages/VisibilityLedgerInsightsPage')
 );
 const ExtractableAnswerUnitsPage = React.lazy(() => import('./pages/ExtractableAnswerUnitsPage'));
+const SystemStatusPipelinePage = React.lazy(() => import('./pages/SystemStatusPipelinePage'));
 
 /* ── Taxonomy pages (About → Methodology → Evidence) ── */
 const AboutAivisPage = React.lazy(() => import('./pages/taxonomy/AboutAivisPage'));
@@ -725,6 +726,7 @@ export default function App() {
             />
             <Route path="/glossary" element={<GlossaryPage />} />
             <Route path="/integrations" element={<IntegrationsHubPage />} />
+            <Route path="/system-status-pipeline" element={<SystemStatusPipelinePage />} />
             <Route path="/why-ai-visibility" element={<WhyAIVisibility />} />
             <Route path="/ai-search-visibility-2026" element={<AISearchVisibility2026 />} />
             <Route path="/insights" element={<InsightsPage />} />

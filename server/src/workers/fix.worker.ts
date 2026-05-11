@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { pathToFileURL } from 'url';
 import { startFixWorker } from './fixWorker.js';
+import { startPRWorker } from './prWorker.js';
 
 const isMainModule = (() => {
     const entry = process.argv[1];
@@ -8,8 +9,9 @@ const isMainModule = (() => {
 })();
 
 if (isMainModule) {
-    console.log('[fix-worker] starting fix queue worker');
+    console.log('[fix-worker] starting dedicated fix + PR workers');
     startFixWorker();
+    startPRWorker();
 
     process.on('SIGINT', () => { console.log('[fix-worker] SIGINT — exiting'); process.exit(0); });
     process.on('SIGTERM', () => { console.log('[fix-worker] SIGTERM — exiting'); process.exit(0); });

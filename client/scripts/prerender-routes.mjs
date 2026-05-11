@@ -73,6 +73,39 @@ function loadBlogContentMap() {
     const m = block.match(/content:\s*`([\s\S]*?)`/);
     return m ? m[1].trim() : '';
   }
+  function parseGeneratedEntriesFallback(raw) {
+    const entries = [];
+    const slugPattern = /slug:\s*'([^']+)'/g;
+    const slugPositions = [];
+    let match;
+    while ((match = slugPattern.exec(raw)) !== null) {
+      slugPositions.push({ slug: match[1], index: match.index });
+    }
+
+    for (let i = 0; i < slugPositions.length; i++) {
+      const { slug, index } = slugPositions[i];
+      const endIndex = i + 1 < slugPositions.length ? slugPositions[i + 1].index : raw.length;
+      const block = raw.slice(index, endIndex);
+      const content = extractContent(block);
+      entries.push({
+        slug,
+        title: extractField(block, 'title'),
+        description: extractField(block, 'description') || extractField(block, 'excerpt'),
+        excerpt: extractField(block, 'excerpt') || extractField(block, 'description'),
+        keyPoints: extractStringArray(block, 'keyPoints'),
+        externalSources: extractExternalSources(block),
+        author: { name: extractAuthorName(block) },
+        publishedAt: extractField(block, 'publishedAt'),
+        readMinutes: extractNumber(block, 'readMinutes') || 5,
+        category: extractField(block, 'category'),
+        tags: extractStringArray(block, 'tags'),
+        content,
+        featuredImage: { url: extractFeaturedImageUrl(block) },
+      });
+    }
+
+    return entries;
+  }
 
   // Parse generated file (JSON-like)
   if (fs.existsSync(generatedPath)) {
@@ -81,7 +114,13 @@ function loadBlogContentMap() {
       const jsonStr = raw
         .replace(/^\/\*[\s\S]*?\*\/\s*export\s+const\s+\w+\s*=\s*/, '')
         .replace(/;\s*$/, '');
-      const entries = JSON.parse(jsonStr);
+      let entries;
+      try {
+        entries = JSON.parse(jsonStr);
+      } catch {
+        entries = parseGeneratedEntriesFallback(raw);
+        console.warn('[prerender] Falling back to block parser for blogReady.generated.ts');
+      }
       for (const e of entries) {
         if (map.has(e.slug) && slugSource.get(e.slug) === 'generated') {
           duplicates.add(String(e.slug));

@@ -44,6 +44,7 @@ import citeLedgerRoutes from "./routes/citeLedger.js";
 import graphRoutes from "./routes/graphRoutes.js";
 import { getRssFeedXml } from "./services/rssFeedService.js";
 import AutoScoreFixRoutes from "./routes/autoScoreFixRoutes.js";
+import CCPRRoutes from "./routes/ccprRoutes.js";
 import ScoreFixRoutes from "./routes/scoreFixRoutes.js";
 import reverseEngineerApi from "./routes/reverseEngineerApi.js";
 import schemaGeneratorRoutes from "./routes/schemaGeneratorRoutes.js";
@@ -218,6 +219,7 @@ import {
   startAutoScoreFixPostMergeLoop,
   stopAllAutoScoreFixLoops,
 } from "./services/autoScoreFixService.js";
+import { startCCPRLoop, stopCCPRLoop } from "./services/citationControlPlane.js";
 import {
   startScheduledPlatformNotificationLoop,
   stopScheduledPlatformNotificationLoop,
@@ -2714,6 +2716,7 @@ app.use("/api/mentions", mentionRoutes);
 app.use("/api/entity", entityRoutes);
 app.use("/api/cite-ledger", citeLedgerRoutes);
 app.use("/api/auto-score-fix", AutoScoreFixRoutes);
+app.use("/api/ccpr", CCPRRoutes);
 app.use("/api/scorefix", ScoreFixRoutes);
 app.use("/api/github-app", githubAppRoutes);
 app.use("/api/reverse-engineer", reverseEngineerApi);
@@ -19850,6 +19853,7 @@ async function shutdown(signal: string) {
   stopCitationRevalidationLoop();
   stopScheduledPlatformNotificationLoop();
   stopAllAutoScoreFixLoops();
+  stopCCPRLoop();
   stopMcpAuditLoop();
   stopNewsletterLoop();
   stopExportQueueWorker();
@@ -20501,6 +20505,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     startNewsletterLoop();
     startAutoScoreFixWorkerLoop();
     startAutoScoreFixExpiryLoop();
+    startCCPRLoop();
     startAutoScoreFixPostMergeLoop(analyzeInternally, {
       onScheduled: async ({ userId, workspaceId, jobId, url, runAt }) => {
         await createUserNotification({

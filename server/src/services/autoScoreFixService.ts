@@ -31,6 +31,7 @@ import { mapRuleResultsToIntents, getDeterministicIntents } from './fixIntentMap
 import { buildDeterministicPatches } from './deterministicPatchBuilder.js';
 import { generateLineDiff, type FileDiff } from './fixDiffService.js';
 import type { SSFRRuleResult, SSFREvidenceItem } from '../../../shared/types.js';
+import { publishCCPREvent } from './citationControlPlane.js';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -1134,6 +1135,13 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
     );
 
     console.log(`[AutoScoreFix] Job ${jobId}: PR created - ${prResult.pr_url}`);
+
+    // Notify CCPR — domain enters REPAIRING state
+    publishCCPREvent('PR_OPENED', String(row.target_url ?? ''), String(row.user_id ?? ''), {
+      jobId,
+      prNumber: prResult.pr_number,
+      prUrl: prResult.pr_url,
+    });
   } catch (err: any) {
     const msg = String(err?.message || 'Unknown error');
     console.error(`[AutoScoreFix] Job ${jobId} failed:`, msg);
@@ -1621,6 +1629,16 @@ export function startAutoScoreFixPostMergeLoop(
           scoreBefore,
           scoreAfter,
           scoreDelta,
+        });
+
+        // Notify CCPR — rescan result drives IMPROVED or DEGRADED state transition
+        publishCCPREvent('RESCAN_COMPLETED', targetUrl, userId, {
+          jobId,
+          auditId,
+          scoreBefore,
+          scoreAfter,
+          scoreDelta,
+          didRegress,
         });
       }
     } catch (err: any) {

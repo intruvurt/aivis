@@ -15,6 +15,7 @@ import { detectAndStoreDropAlert } from './citationIntelligenceService.js';
 import { sendCitationDropAlert } from './trendAlertEmails.js';
 import { emitBackboneEvent } from './eventBackbone.js';
 import { runWithDistributedLock } from './distributedLock.js';
+import { publishCCPREvent } from './citationControlPlane.js';
 
 function getServerApiKey(): string | null {
   return process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null;
@@ -141,6 +142,12 @@ async function executeJob(job: ScheduledCitationJob): Promise<void> {
     try {
       const alert = await detectAndStoreDropAlert(job.user_id, job.target_url);
       if (alert) {
+        // Notify the CCPR of the drop so the state machine can transition to DEGRADED
+        publishCCPREvent('CITATION_DROP_DETECTED', job.target_url, job.user_id, {
+          drop: alert.drop_magnitude,
+          previousScore: alert.previous_mention_rate,
+          latestScore: alert.current_mention_rate,
+        });
         // Look up the user's email to send the notification
         const { rows: userRows } = await pool.query<{ email: string }>(
           `SELECT email FROM users WHERE id = $1 LIMIT 1`,

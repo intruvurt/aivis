@@ -91,20 +91,22 @@ export default function EvidenceWidgetsHub() {
     setEvidenceWidgetOpacityIdle,
     evidenceWidgetPosition,
     setEvidenceWidgetPosition,
-  } = useSettingsStore(useShallow((s) => ({
-    showEvidenceWidget: s.showEvidenceWidget,
-    setShowEvidenceWidget: s.setShowEvidenceWidget,
-    evidenceWidgetMode: s.evidenceWidgetMode,
-    setEvidenceWidgetMode: s.setEvidenceWidgetMode,
-    evidenceWidgetCanvasEnabled: s.evidenceWidgetCanvasEnabled,
-    setEvidenceWidgetCanvasEnabled: s.setEvidenceWidgetCanvasEnabled,
-    evidenceWidgetSticky: s.evidenceWidgetSticky,
-    setEvidenceWidgetSticky: s.setEvidenceWidgetSticky,
-    evidenceWidgetOpacityIdle: s.evidenceWidgetOpacityIdle,
-    setEvidenceWidgetOpacityIdle: s.setEvidenceWidgetOpacityIdle,
-    evidenceWidgetPosition: s.evidenceWidgetPosition,
-    setEvidenceWidgetPosition: s.setEvidenceWidgetPosition,
-  }));
+  } = useSettingsStore(
+    useShallow((s) => ({
+      showEvidenceWidget: s.showEvidenceWidget,
+      setShowEvidenceWidget: s.setShowEvidenceWidget,
+      evidenceWidgetMode: s.evidenceWidgetMode,
+      setEvidenceWidgetMode: s.setEvidenceWidgetMode,
+      evidenceWidgetCanvasEnabled: s.evidenceWidgetCanvasEnabled,
+      setEvidenceWidgetCanvasEnabled: s.setEvidenceWidgetCanvasEnabled,
+      evidenceWidgetSticky: s.evidenceWidgetSticky,
+      setEvidenceWidgetSticky: s.setEvidenceWidgetSticky,
+      evidenceWidgetOpacityIdle: s.evidenceWidgetOpacityIdle,
+      setEvidenceWidgetOpacityIdle: s.setEvidenceWidgetOpacityIdle,
+      evidenceWidgetPosition: s.evidenceWidgetPosition,
+      setEvidenceWidgetPosition: s.setEvidenceWidgetPosition,
+    }))
+  );
 
   const [open, setOpen] = useState(true);
   const [prefsOpen, setPrefsOpen] = useState(false);

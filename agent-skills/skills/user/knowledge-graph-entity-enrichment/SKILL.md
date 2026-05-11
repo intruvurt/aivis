@@ -286,6 +286,34 @@ function buildEntityJsonLD(fp: CanonicalEntityFingerprint) {
 }
 ```
 
+Homepage baseline example:
+
+```html
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AiVIS",
+    "url": "https://aivis.biz",
+    "applicationCategory": "SEOApplication",
+    "description": "AI visibility and citation intelligence platform",
+    "sameAs": [
+      "https://github.com/intruvurt/aivis",
+      "https://x.com/dobleduche",
+      "https://x.com/aivis_biz",
+      "https://dev.to/aivisbiz",
+      "https://producthunt.com/@intruvurt"
+    ]
+  }
+</script>
+```
+
+Rule:
+
+- JSON-LD must exist on every canonical brand-defining page
+- `name`, `url`, and `sameAs` must match the fingerprint policy exactly
+- do not emit speculative `sameAs` targets or partial placeholder URLs
+
 ### 2. Citation / Evidence Graph
 
 Primary current surface:
@@ -434,6 +462,34 @@ interface CitableEvidence {
   confidence: number;
 }
 ```
+
+---
+
+## Citation-Worthy Asset Types
+
+AI systems cite verifiable assets, not landing-page hype.
+
+Preferred asset classes:
+
+- original datasets
+- benchmarks
+- experiments
+- tools
+- audit results
+- statistics
+- technical explanations
+- methodology pages
+- API documentation
+- dated changelogs
+
+Strong examples:
+
+- `500 AI visibility audits analyzed`
+- `Entity collision benchmark`
+- `LLM citation drift study`
+- `AI answer volatility tracker`
+
+If the domain lacks citation-worthy assets, treat that as an enrichment and evidence gap, not just a content gap.
 
 ---
 

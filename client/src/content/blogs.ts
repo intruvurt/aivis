@@ -36,6 +36,11 @@ const STATIC_BLOG_ENTRIES: BlogEntry[] = [
     publishedAt: '2026-04-19',
     readMinutes: 16,
     category: 'ai-search',
+    featuredImage: {
+      url: '/full-logo-stripe.png',
+      alt: 'AiVIS banner showing AI Visibility Audits brand mark and circuit motif',
+      credit: 'AiVIS public brand banner',
+    },
     tags: ['Visibility', 'Foundational', 'AI-Tech', 'Strategy'],
     keywords: ['AI answer engines', 'search distribution', 'answer engine optimization', 'AI visibility', 'citation engines', 'machine readability', 'web distribution 2026'],
     author: {

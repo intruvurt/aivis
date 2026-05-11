@@ -398,8 +398,9 @@ export default function AboutPage() {
             </FadeUp>
             <FadeUp delay={0.15}>
               <p className="text-base md:text-lg text-white/65 max-w-2xl mx-auto leading-relaxed">
-                The platform runs a deterministic citation workflow: detect what answer engines can
-                cite, isolate why they cannot, and output fix paths tied to verifiable on-page
+                AiVIS is <strong>AI Citation Observability Infrastructure</strong>. The platform runs a deterministic three-stage
+                workflow: <strong>Detect</strong> whether answer engines can extract and cite your page, <strong>Verify</strong> extraction readiness
+                with consensus checks across models, and <strong>Remediate</strong> with evidence-backed fix paths tied to verifiable on-page
                 evidence. CITE LEDGER records the proof trail. BRAG enforces reproducible grading.
               </p>
             </FadeUp>

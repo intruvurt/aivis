@@ -14,7 +14,7 @@ import { randomUUID } from "crypto";
 import * as cheerio from "cheerio";
 import { scrapeWebsite } from "../services/scraper.js";
 import { runAnalysisEngines } from "../services/engines/engineComposer.js";
-import { getPool, getConnection } from "../services/postgresql.js";
+import { getPool, getConnection, resetPool, isDatabaseAvailable } from "../services/postgresql.js";
 import { persistAuditRecord } from "../services/auditPersistenceService.js";
 import { createAuditEvidenceEntry } from "../services/citeLedgerService.js";
 import { normalizePublicHttpUrl } from "../lib/urlSafety.js";
@@ -82,7 +82,7 @@ export async function intelligenceAnalyzeHandler(
     const analysisUrl = new URL(targetUrl);
 
     // ====================================================================
-    // CHECK USAGE QUOTA
+    // CHECK USAGE QUOTA (WITH DATABASE RESILIENCE)
     // ====================================================================
 
     const now = new Date();
@@ -94,12 +94,43 @@ export async function intelligenceAnalyzeHandler(
       .slice(0, 10);
 
     // Use usage_daily - same table as featureRoutes /status so counts stay in sync
-    const usageResult = await getPool().query(
-      `SELECT COALESCE(SUM(requests), 0) AS total_requests
-       FROM usage_daily
-       WHERE user_id = $1 AND date >= $2 AND date <= $3`,
-      [userId, monthStart, monthEnd],
-    );
+    let usageResult;
+    try {
+      // Check database availability first
+      if (!isDatabaseAvailable()) {
+        console.warn(`[${requestId}] Database unavailable, attempting pool recovery...`);
+        resetPool();
+        // Wait briefly for pool to initialize
+        await new Promise(r => setTimeout(r, 500));
+      }
+
+      usageResult = await getPool().query(
+        `SELECT COALESCE(SUM(requests), 0) AS total_requests
+         FROM usage_daily
+         WHERE user_id = $1 AND date >= $2 AND date <= $3`,
+        [userId, monthStart, monthEnd],
+      );
+    } catch (dbErr: any) {
+      // Database connection lost - provide detailed error to user
+      console.error(`[${requestId}] Database connection failed:`, {
+        message: dbErr?.message,
+        code: dbErr?.code,
+        severity: dbErr?.severity,
+      });
+
+      res.status(503).json({
+        error: "System temporarily unavailable",
+        code: "DB_CONNECTION_LOST",
+        message: "The audit system is unable to connect to its database. This is likely a temporary service issue. Please try again in a few moments.",
+        details: {
+          request_id: requestId,
+          db_error_code: dbErr?.code || "UNKNOWN",
+          recovery_time: "approximately 2-5 minutes",
+          support_url: "https://aivis.biz/support",
+        },
+      });
+      return;
+    }
 
     const used = Number(usageResult.rows?.[0]?.total_requests || 0);
     const limits = getTierLimits(tier);
@@ -176,9 +207,16 @@ export async function intelligenceAnalyzeHandler(
         result: analysis as unknown as Record<string, unknown>,
         tierAtAnalysis: tier,
       });
-    } catch (err) {
-      console.warn(`[${requestId}] Failed to save audit record:`, err);
+    } catch (err: any) {
+      console.warn(`[${requestId}] Failed to save audit record:`, {
+        message: err?.message,
+        code: err?.code,
+      });
       // Non-critical - analysis still returned to client
+      // If DB is down, reset pool for next request
+      if (/connection|ECONNREFUSED/.test(err?.message)) {
+        resetPool();
+      }
     }
 
     // ====================================================================
@@ -358,13 +396,51 @@ export async function intelligenceAnalyzeHandler(
     console.log(
       `[${requestId}] Analysis complete in ${responseTime}ms | Score: ${analysis.overall_ai_visibility_score} | Tier: ${tier} | Arbiter: ${arbitrated.validity} | Gaps: ${citationEvolution?.gap_analysis.total_gap_count ?? 'n/a'}`,
     );
-  } catch (err) {
-    console.error(`[${requestId}] Analysis error:`, err);
+  } catch (err: any) {
+    const errMsg = err?.message || String(err);
+    const errCode = err?.code || "UNKNOWN";
 
-    res.status(500).json({
-      error: "Analysis failed",
-      code: "ANALYSIS_ERROR",
-      request_id: requestId,
+    console.error(`[${requestId}] Analysis error:`, {
+      message: errMsg,
+      code: errCode,
+      stack: err?.stack?.substring(0, 200),
     });
+
+    // Classify error type
+    const isDbError = /connection|ECONNREFUSED|ENOTFOUND|timeout|pool/.test(errMsg.toLowerCase());
+    const isTimeoutError = /timeout|timed out|deadline/.test(errMsg.toLowerCase());
+
+    if (isDbError) {
+      // Database connectivity issue - inform user of recovery time
+      res.status(503).json({
+        error: "Database connection unavailable",
+        code: "DB_CONNECTION_ERROR",
+        message: "The audit system is temporarily unable to reach its database. Please try again in 2-5 minutes.",
+        request_id: requestId,
+        details: {
+          error_code: errCode,
+          recovery_hint: "This usually resolves automatically as the system recovers its connection pool.",
+        },
+      });
+    } else if (isTimeoutError) {
+      // Analysis took too long
+      res.status(504).json({
+        error: "Scan timeout",
+        code: "SCAN_TIMEOUT",
+        message: "The website scan took longer than the maximum allowed time. Try a simpler page or smaller website.",
+        request_id: requestId,
+      });
+    } else {
+      // Generic analysis error
+      res.status(500).json({
+        error: "Analysis failed",
+        code: "ANALYSIS_ERROR",
+        message: process.env.NODE_ENV === "production"
+          ? "The analysis engine encountered an unexpected error. Our team has been notified."
+          : errMsg,
+        request_id: requestId,
+      });
+    }
   }
 }
+

@@ -77,12 +77,15 @@ export default function CompetitiveLandscapePage() {
             <p className="text-white/75 leading-relaxed">
               AiVIS.biz lives almost entirely in the second and third buckets. It does not try to be
               an all-in-one SEO platform, and it does not run live sentiment monitoring on what AI
-              models say about your brand. Instead, it is <strong>AI Citation Observability Infrastructure</strong> that
-              operates in a three-stage stack: <strong>Detect</strong> extraction readiness, <strong>Verify</strong> citation probability with
-              consensus checks, and <strong>Remediate</strong> with evidence-backed fixes. It audits your page structure, schema, and
-              content blocks to answer a narrower but critical question:{' '}
+              models say about your brand. Instead, it is{' '}
+              <strong>AI Citation Observability Infrastructure</strong> that operates in a
+              three-stage stack: <strong>Detect</strong> extraction readiness,{' '}
+              <strong>Verify</strong> citation probability with consensus checks, and{' '}
+              <strong>Remediate</strong> with evidence-backed fixes. It audits your page structure,
+              schema, and content blocks to answer a narrower but critical question:{' '}
               <span className="italic">
-                can this URL be safely cited as evidence in AI-generated answers, and what is preventing it?
+                can this URL be safely cited as evidence in AI-generated answers, and what is
+                preventing it?
               </span>
             </p>
           </div>

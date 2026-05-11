@@ -213,7 +213,13 @@ type ProgressState = {
     score?: number;
   };
 };
-type ProgressEventPayload = { step?: string; stage?: string; percent?: number; progress?: number; artifacts?: ProgressState['artifacts'] };
+type ProgressEventPayload = {
+  step?: string;
+  stage?: string;
+  percent?: number;
+  progress?: number;
+  artifacts?: ProgressState['artifacts'];
+};
 type TimelineEvent = { id: string; seq: number; timestamp: number; event: ScanEvent };
 type TimelineResponse = {
   success: boolean;
@@ -1250,21 +1256,21 @@ const AnalyzePage: React.FC = () => {
     [latestTimelineStage]
   );
 
-function progressStepRank(step: string): number {
-  const normalized = (step || '').toLowerCase().trim();
-  if (normalized === 'idle') return -1;
-  if (normalized === 'starting' || normalized === 'initializing') return 0;
-  if (normalized === 'processing') return 1;
-  if (normalized === 'timeout') return 99;
-  if (normalized === 'complete') return 100;
+  function progressStepRank(step: string): number {
+    const normalized = (step || '').toLowerCase().trim();
+    if (normalized === 'idle') return -1;
+    if (normalized === 'starting' || normalized === 'initializing') return 0;
+    if (normalized === 'processing') return 1;
+    if (normalized === 'timeout') return 99;
+    if (normalized === 'complete') return 100;
 
-  const idx = PIPELINE_KEYS.indexOf(normalized);
-  return idx >= 0 ? idx + 1 : 0;
-}
+    const idx = PIPELINE_KEYS.indexOf(normalized);
+    return idx >= 0 ? idx + 1 : 0;
+  }
 
-function chooseMonotonicStep(previousStep: string, nextStep: string): string {
-  return progressStepRank(nextStep) >= progressStepRank(previousStep) ? nextStep : previousStep;
-}
+  function chooseMonotonicStep(previousStep: string, nextStep: string): string {
+    return progressStepRank(nextStep) >= progressStepRank(previousStep) ? nextStep : previousStep;
+  }
   const effectiveReplayStep = useMemo(() => {
     if (loading && timelineDerivedProgress) {
       return chooseMonotonicStep(progress.step, timelineDerivedProgress.step);
@@ -1691,20 +1697,22 @@ function _LegacyRender_UNUSED(props: {
         </p>
       </div>
 
-      <FeatureInstruction
-        headline="How to run your first audit"
-        steps={[
-          'Paste any public URL into the box below — your homepage, a product page, or a competitor.',
-          'Click Analyze and wait for the multi-model AI pipeline to finish (30–60 seconds).',
-          'Review your visibility score, category grades, and the prioritized fix list.',
-          'Use the recommendations to improve structure, schema, and trust signals — then re-audit to measure the lift.',
-        ]}
-        benefit="Every scan produces evidence-backed findings with actionable fixes ranked by expected visibility impact."
-        defaultCollapsed
-      />
+      <div className="hidden lg:block">
+        <FeatureInstruction
+          headline="How to run your first audit"
+          steps={[
+            'Paste any public URL into the box below — your homepage, a product page, or a competitor.',
+            'Click Analyze and wait for the multi-model AI pipeline to finish (30–60 seconds).',
+            'Review your visibility score, category grades, and the prioritized fix list.',
+            'Use the recommendations to improve structure, schema, and trust signals — then re-audit to measure the lift.',
+          ]}
+          benefit="Every scan produces evidence-backed findings with actionable fixes ranked by expected visibility impact."
+          defaultCollapsed
+        />
+      </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-        {/* ── Main hero section ── */}
+      <div className="hidden lg:grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+        {/* ── Main hero section — hidden on mobile to reduce cognitive load ── */}
         <section className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-6 shadow-2xl sm:p-8 lg:p-10">
           <div
             className={[
@@ -1726,7 +1734,7 @@ function _LegacyRender_UNUSED(props: {
             citation readiness.
           </p>
 
-          <div className="mt-6 max-w-3xl">
+          <div className="hidden lg:block mt-6 max-w-3xl">
             <PlatformShiftBanner
               eyebrow="Why this matters"
               title={PLATFORM_NARRATIVE.disruption}
@@ -1735,7 +1743,7 @@ function _LegacyRender_UNUSED(props: {
             />
           </div>
 
-          <div className="mt-6 overflow-hidden rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)]">
+          <div className="hidden lg:block mt-6 overflow-hidden rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)]">
             <img
               src="/analyze.png"
               alt="AI visibility analyze workflow preview"
@@ -1744,7 +1752,8 @@ function _LegacyRender_UNUSED(props: {
             />
           </div>
 
-          <div className="mt-6 grid gap-3 grid-cols-2 xl:grid-cols-4">
+          {/* Hide expectations grid on mobile to reduce cognitive load */}
+          <div className="hidden lg:grid mt-6 gap-3 grid-cols-2 xl:grid-cols-4">
             {AUDIT_EXPECTATIONS.map((item) => {
               const Icon = item.icon;
               return (
@@ -1765,8 +1774,8 @@ function _LegacyRender_UNUSED(props: {
           </div>
         </section>
 
-        {/* ── Sidebar: audit process ── */}
-        <aside className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-6 shadow-2xl sm:p-8">
+        {/* ── Sidebar: audit process — hidden on mobile ── */}
+        <aside className="hidden lg:block rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-6 shadow-2xl sm:p-8">
           <div className="flex items-center gap-2">
             <Lock className="h-4 w-4 text-[color:var(--text-muted)]" />
             <h2 className="text-sm font-semibold text-[color:var(--text-dim)]">
@@ -1877,10 +1886,15 @@ function _LegacyRender_UNUSED(props: {
                     enterKeyHint="go"
                     placeholder="example.com or https://example.com"
                     disabled={loading}
+                    style={{
+                      WebkitTextFillColor: '#ffffff',
+                      WebkitBoxShadow: '0 0 0px 1000px #141417 inset',
+                      caretColor: '#ffffff',
+                    }}
                     className={[
                       'w-full rounded-2xl border border-[color:var(--border)]',
                       'bg-[var(--bg-elevated)] px-4 py-4 pr-20',
-                      'text-sm text-[color:var(--text)] placeholder-[color:var(--text-muted)]',
+                      'text-sm text-white placeholder-[#a6a1ad]',
                       'transition-all outline-none',
                       'focus:border-[#c8a96e]/40 focus:ring-2 focus:ring-[#c8a96e]/10',
                       'disabled:cursor-not-allowed disabled:opacity-50',
@@ -2142,8 +2156,8 @@ function _LegacyRender_UNUSED(props: {
               )}
             </div>
 
-            {/* What you'll get */}
-            <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-5">
+            {/* What you'll get — hide on mobile */}
+            <div className="hidden lg:block rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-5">
               <div className="flex items-center gap-2">
                 <Workflow className="h-4 w-4 text-[color:var(--text-muted)]" />
                 <h3 className="text-sm font-semibold text-[color:var(--text-dim)]">
@@ -2168,8 +2182,8 @@ function _LegacyRender_UNUSED(props: {
               </div>
             </div>
 
-            {/* Tool launchers */}
-            <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-5">
+            {/* Tool launchers — hide on mobile */}
+            <div className="hidden lg:block rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-5">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[color:var(--text-muted)]" />
                 <h3 className="text-sm font-semibold text-[color:var(--text-dim)]">

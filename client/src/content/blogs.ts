@@ -2321,8 +2321,8 @@ Sources referenced: Google Search Quality Rater Guidelines (2024), Google Search
     featured: true,
   },
   {
-    slug: 'the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
-    path: '/blogs/the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
+    slug: 'the-river-changed-direction-ai-answer-engines-rewrote-web-2026',
+    path: '/blogs/the-river-changed-direction-ai-answer-engines-rewrote-web-2026',
     title: 'The River Changed Direction: Why AI Answer Engines Rewrote the Web',
     description:
       'The shift from click-based SEO to AI answer engines is a structural internet change. Visibility now depends on machine trust, extractability, and citation readiness.',

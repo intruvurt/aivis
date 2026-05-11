@@ -2853,27 +2853,6 @@ const routeSpecificEnrichment = {
         ],
       },
     ],
-    buildExtraHead() {
-      return jsonLdScript(
-        buildFaqSchema([
-          {
-            question: 'What does the methodology score represent?',
-            answer:
-              'It represents how reliably AI systems can extract and cite a page based on weighted structural and trust signals derived from crawl-observed evidence.',
-          },
-          {
-            question: 'Why does AiVIS.biz use BRAG evidence mapping?',
-            answer:
-              'BRAG enforces traceability by requiring each finding and recommendation to link back to verifiable page evidence.',
-          },
-          {
-            question: 'How should teams apply methodology outputs?',
-            answer:
-              'Teams should prioritize deterministic blockers, implement mapped fixes, and re-audit against baseline snapshots to verify movement.',
-          },
-        ])
-      );
-    },
   },
 
   '/insights': {

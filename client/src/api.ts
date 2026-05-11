@@ -23,13 +23,36 @@ async function tryRefreshTokenOnce(): Promise<boolean> {
     const existing = useAuthStore.getState().token;
     if (!existing) return false;
 
-    const res = await fetch(`${API_URL}/api/user/refresh`, {
+    const refreshHeaders: Record<string, string> = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${existing}`,
+    };
+
+    let res = await fetch(`${API_URL}/api/user/refresh`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${existing}`,
-      },
+      headers: refreshHeaders,
+      credentials: "include",
     });
+
+    if (
+      res.status === 403 &&
+      typeof window !== "undefined" &&
+      /^https?:\/\//i.test(API_URL)
+    ) {
+      try {
+        const configuredApiOrigin = new URL(API_URL).origin;
+        const currentOrigin = window.location.origin;
+        if (configuredApiOrigin !== currentOrigin) {
+          res = await fetch(`${currentOrigin}/api/user/refresh`, {
+            method: "POST",
+            headers: refreshHeaders,
+            credentials: "include",
+          });
+        }
+      } catch {
+        // Keep original response when fallback URL resolution fails.
+      }
+    }
 
     if (!res.ok) return false;
 

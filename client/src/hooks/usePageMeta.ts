@@ -128,6 +128,23 @@ function readScriptSchemaIds(script: HTMLScriptElement): string[] {
   }
 }
 
+function scriptContainsSchemaType(script: HTMLScriptElement, schemaType: string): boolean {
+  const marker = `"@type":"${schemaType}"`;
+  const normalized = (script.textContent || '').replace(/\s+/g, '');
+  return normalized.includes(marker);
+}
+
+function dedupeSchemaTypeScripts(schemaType: string): void {
+  const scripts = Array.from(
+    document.querySelectorAll('script[type="application/ld+json"]')
+  ) as HTMLScriptElement[];
+
+  const matchingScripts = scripts.filter((script) => scriptContainsSchemaType(script, schemaType));
+  if (matchingScripts.length <= 1) return;
+
+  matchingScripts.slice(0, -1).forEach((script) => script.remove());
+}
+
 function isValidStructuredDataItem(item: Record<string, unknown>): boolean {
   const rawType = item['@type'];
   const schemaTypes = Array.isArray(rawType)
@@ -182,6 +199,9 @@ function setStructuredData(data: Record<string, unknown> | Record<string, unknow
     script.textContent = JSON.stringify(item).replace(/</g, '\\u003c');
     document.head.appendChild(script);
   });
+
+  // Defensive guard for stale prerender or injected scripts: keep exactly one FAQPage block.
+  dedupeSchemaTypeScripts('FAQPage');
 }
 
 /**

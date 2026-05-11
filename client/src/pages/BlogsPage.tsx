@@ -10,6 +10,7 @@ import {
   BlogTag,
   BlogCategory,
 } from '../content/blogs';
+import { trackShareEvent } from '../utils/shareEventTracker';
 import {
   buildBreadcrumbSchema,
   buildCollectionSchema,
@@ -173,10 +174,22 @@ export default function BlogsPage() {
 
   const handleSharePost = async (path: string, title: string, description: string) => {
     const canonicalUrl = `https://aivis.biz${path}`;
+    const slug = path.split('/').filter(Boolean).pop() || '';
 
     if (navigator.share) {
       try {
         await navigator.share({ title, text: description, url: canonicalUrl });
+        void trackShareEvent({
+          context: 'blog',
+          eventType: 'share_native',
+          platform: 'native',
+          canonicalUrl,
+          shareUrl: canonicalUrl,
+          slug,
+          hookText: description,
+          badgeLabel: 'Blog Library',
+          metadata: { source: 'blog_index_card' },
+        });
         return;
       } catch {
         // user cancelled or browser blocked share sheet
@@ -186,7 +199,20 @@ export default function BlogsPage() {
     const copied = await copyText(`${title}\n${canonicalUrl}`);
     if (!copied) {
       window.prompt('Copy blog URL:', canonicalUrl);
+      return;
     }
+
+    void trackShareEvent({
+      context: 'blog',
+      eventType: 'share_copied',
+      platform: 'clipboard',
+      canonicalUrl,
+      shareUrl: canonicalUrl,
+      slug,
+      hookText: description,
+      badgeLabel: 'Blog Library',
+      metadata: { source: 'blog_index_card' },
+    });
   };
 
   usePageMeta({

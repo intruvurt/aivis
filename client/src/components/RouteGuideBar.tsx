@@ -9,8 +9,19 @@ interface RouteGuideBarProps {
 }
 
 export default function RouteGuideBar({ guide }: RouteGuideBarProps) {
+  const whatThisDoes = guide.whatThisDoes || guide.summary;
+  const whyItMatters =
+    guide.whyItMatters ||
+    `This route controls a critical step in the evidence-to-action workflow. If skipped, outcomes become harder to verify and compare.`;
+  const whatToDoNext = guide.whatToDoNext || guide.nextStep;
+
   return (
-    <section className="route-guide-shell" aria-label="Page context and next step">
+    <section
+      id="route-guide-bar"
+      data-ui-block="route-intelligence"
+      className="route-guide-shell"
+      aria-label="Page context and next step"
+    >
       <div className="route-guide-topline">
         <span className="route-guide-chip">{guide.section}</span>
         {guide.minTier ? (
@@ -21,10 +32,17 @@ export default function RouteGuideBar({ guide }: RouteGuideBarProps) {
       <div className="route-guide-main">
         <div className="route-guide-copy">
           <h2 className="route-guide-title">{guide.title}</h2>
-          <p className="route-guide-summary">{guide.summary}</p>
+          <p className="route-guide-summary" title="Concise purpose of this route in the workflow.">
+            <span className="font-semibold text-white/85">What this does:</span> {whatThisDoes}
+          </p>
+          <p className="route-guide-summary" title="Operational impact if this route is ignored.">
+            <span className="font-semibold text-white/85">Why it matters:</span> {whyItMatters}
+          </p>
           <p className="route-guide-next">
             <Sparkles className="h-3.5 w-3.5 text-[#22ff6e]" aria-hidden="true" />
-            <span>{guide.nextStep}</span>
+            <span>
+              <span className="font-semibold text-white/90">What to do next:</span> {whatToDoNext}
+            </span>
           </p>
           {guide.instructions?.length ? (
             <ul className="mt-2 space-y-1 text-[12px] leading-relaxed text-white/65">

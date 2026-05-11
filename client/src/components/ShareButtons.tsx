@@ -3,6 +3,7 @@ import { Share2, Link2, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PUBLIC_APP_ORIGIN } from '../config';
 import apiFetch from '../utils/api';
+import { trackShareEvent } from '../utils/shareEventTracker';
 
 interface ShareButtonsProps {
   url: string;
@@ -194,6 +195,18 @@ export default function ShareButtons({
             ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`
             : `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareText)}`;
 
+      void trackShareEvent({
+        context: 'audit',
+        eventType: 'share_clicked',
+        platform,
+        auditId,
+        canonicalUrl: `https://aivis.biz/app/audits/${auditId || ''}`,
+        shareUrl,
+        hookText: shareText,
+        badgeLabel: shareLabel,
+        metadata: { source: 'audit_share_buttons' },
+      });
+
       window.open(socialUrl, '_blank', 'noopener,noreferrer');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not create public share link');
@@ -218,6 +231,17 @@ export default function ShareButtons({
     if (copied) {
       setCopied(true);
       toast.success(`Link copied! ${formatShareExpiryLabel(expiresAt)}`);
+      void trackShareEvent({
+        context: 'audit',
+        eventType: 'share_copied',
+        platform: 'clipboard',
+        auditId,
+        canonicalUrl: `https://aivis.biz/app/audits/${auditId || ''}`,
+        shareUrl,
+        hookText: shareText,
+        badgeLabel: shareLabel,
+        metadata: { source: 'audit_share_buttons' },
+      });
       setTimeout(() => setCopied(false), 2500);
     } else {
       // Last-resort: prompt so user can copy manually
@@ -245,6 +269,19 @@ export default function ShareButtons({
           title: title || `Citation Probability: ${score}/100`,
           text: shareText,
           url: shareUrl,
+        })
+        .then(() => {
+          void trackShareEvent({
+            context: 'audit',
+            eventType: 'share_native',
+            platform: 'native',
+            auditId,
+            canonicalUrl: `https://aivis.biz/app/audits/${auditId || ''}`,
+            shareUrl,
+            hookText: shareText,
+            badgeLabel: shareLabel,
+            metadata: { source: 'audit_share_buttons' },
+          });
         })
         .catch(() => {});
       return;

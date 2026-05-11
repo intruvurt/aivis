@@ -52,7 +52,7 @@ const REVERSE_ENGINEER_FAQ = [
   {
     question: 'What is answer decompilation and why does it matter?',
     answer:
-      'Answer decompilation is the process of reverse-engineering how an AI model constructed a specific generated answer — identifying which source signals, entity associations, structural patterns, and evidence types it used to produce the response. Understanding the decompiled structure of a high-ranking AI answer tells you exactly what your content needs in order to be selected as a source or replicated as a model for similar answers. It shifts optimization from guessing to evidence-based replication.',
+      'Answer decompilation is the Verify step of the Detect-Verify-Remediate stack: the process of reverse-engineering how an AI model constructed a specific generated answer — identifying which source signals, entity associations, structural patterns, and evidence types it used to produce the response. Understanding the decompiled structure of a high-ranking AI answer tells you exactly what your content needs in order to be selected as a source or replicated as a model for similar answers. It shifts optimization from guessing to evidence-based replication backed by observed model behavior.',
   },
   {
     question: 'How does AiVIS.biz reverse-engineer AI-generated answers?',

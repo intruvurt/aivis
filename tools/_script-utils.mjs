@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export function readUtf8(relPath) {
   return fs.readFileSync(path.join(repoRoot, relPath), 'utf8');

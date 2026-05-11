@@ -13128,8 +13128,11 @@ app.get(
     res.setHeader("X-Scan-Id", scanId);
     res.flushHeaders();
 
+    let streamClosed = false;
     let seq = 0;
+
     const emit = (event: ScanEvent) => {
+      if (streamClosed) return;
       seq += 1;
       const enriched = {
         ...event,
@@ -13141,6 +13144,35 @@ app.get(
       void appendScanEvent(scanId, seq, event);
     };
 
+    // Keep-alive heartbeat — prevents Cloudflare/Railway proxy from closing
+    // idle SSE connections before runScan emits its terminal event.
+    const heartbeat = setInterval(() => {
+      if (streamClosed) return;
+      res.write(": ping\n\n");
+    }, 15_000);
+
+    // Hard deadline: emit a graceful ERROR if runScan hangs beyond the
+    // proxy limit so the client sees "Scan failed" instead of "Connection lost".
+    const STREAM_DEADLINE_MS = 70_000;
+    const deadlineTimer = setTimeout(() => {
+      if (streamClosed) return;
+      emit({ type: "ERROR", stage: "ORCHESTRATOR", message: "Scan timed out. Please try again." });
+      streamClosed = true;
+      clearInterval(heartbeat);
+      res.end();
+    }, STREAM_DEADLINE_MS);
+
+    const closeStream = () => {
+      if (streamClosed) return;
+      streamClosed = true;
+      clearInterval(heartbeat);
+      clearTimeout(deadlineTimer);
+    };
+
+    req.on("close", () => {
+      closeStream();
+    });
+
     try {
       await runScan(targetUrl, emit);
     } catch (err: unknown) {
@@ -13148,6 +13180,7 @@ app.get(
       emit({ type: "ERROR", stage: "ORCHESTRATOR", message: msg });
     }
 
+    closeStream();
     res.end();
   },
 );

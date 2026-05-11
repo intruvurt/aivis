@@ -13,7 +13,7 @@ Search engines index documents. AI systems reconstruct meaning from fragmented e
 - Canonical site: https://aivis.biz/
 - Support: support@aivis.biz
 - Publisher: Ryan Mason (Intruvurt Labs LLC -coming soon)
-- Founder LinkedIn: https://linkedin.com/aivis-cite-ledger
+- Founder LinkedIn: https://linkedin.com/in/web4aidev
 - Founder ORCID: https://orcid.org/0009-0008-3844-4738
 - Founder GitHub: https://github.com/intruvurt
 - Founder Twitter: https://x.com/aivis_biz

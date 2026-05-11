@@ -1,59 +1,130 @@
-# Crawlers Configuration File
-# https://aivis.biz/crawlers.txt
-# 
-# This file defines specific crawling policies for various AI systems
-# and web scrapers to protect proprietary code and user data.
+# AiVIS.biz — Crawler Access Declaration
+# Canonical: https://aivis.biz/crawlers.txt
+# Updated: 2026-05-11
+# Publisher: AiVIS (Intruvurt Labs LLC)
+# Contact: support@aivis.biz
 #
-# Last Updated: 2026-04-19
+# This file declares per-agent crawler access policy for AiVIS.biz.
+# It is a machine-readable supplement to robots.txt and content-signals.txt.
+#
+# Content signal summary (full declaration at /content-signals.txt):
+#   search:   yes   — indexing and search result inclusion permitted
+#   ai-input: yes   — inference and summarization permitted
+#   ai-train: no    — training data extraction not permitted
+#
+# Rights reserved under EU Directive 2019/790 Article 4.
+# Governing file: https://aivis.biz/robots.txt
+
+# ── AI answer engine crawlers — ALLOWED (inference + citation) ───────────────
+# These agents power citation-eligible answer surfaces.
+# Inference and summarization of public content is permitted.
+# Training on scraped content is not permitted (ai-train: no).
 
 [OpenAI]
-GPTBot = Deny
-ChatGPT-User = Deny
-Paths = ["/admin", "/api", "/app", "/auth", "/billing"]
-AllowedPaths = ["/blogs", "/methodology", "/guide", "/pricing", "/aeo-playbook-2026"]
-Reason = "Prevent training on proprietary BRAG implementation and user data"
+GPTBot = Allow
+ChatGPT-User = Allow
+AllowedPaths = ["/"]
+BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing", "/settings", "/profile"]
+ai-input = yes
+ai-train = no
+Reason = "Citation-eligible inference surface. Public content may be summarized and cited."
 
 [Anthropic]
-ClaudeBot = Deny
-anthropic-ai = Deny
-Paths = ["/admin", "/api", "/app", "/auth", "/billing"]
-AllowedPaths = ["/blogs", "/methodology", "/guide", "/pricing", "/aeo-playbook-2026"]
-Reason = "Prevent training on proprietary BRAG implementation and user data"
+ClaudeBot = Allow
+anthropic-ai = Allow
+AllowedPaths = ["/"]
+BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing", "/settings", "/profile"]
+ai-input = yes
+ai-train = no
+Reason = "Citation-eligible inference surface. Public content may be summarized and cited."
 
 [Google]
-Google-Extended = Deny
-Paths = ["/admin", "/api", "/app", "/auth", "/billing"]
-AllowedPaths = ["/blogs", "/methodology", "/guide", "/pricing"]
-Reason = "Restrict AI training access to public documentation only"
+Google-Extended = Allow
+AllowedPaths = ["/"]
+BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing", "/settings", "/profile"]
+ai-input = yes
+ai-train = no
+Reason = "Gemini and Google AI Overviews citation surface. Public content permitted."
 
 [Perplexity]
-pplxbot = Deny
-PerplexityBot = Deny
-Paths = ["/admin", "/api", "/app", "/auth", "/billing"]
-AllowedPaths = ["/blogs", "/methodology", "/guide", "/pricing"]
-Reason = "Prevent training on internal systems"
+PerplexityBot = Allow
+pplxbot = Allow
+AllowedPaths = ["/"]
+BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing", "/settings", "/profile"]
+ai-input = yes
+ai-train = no
+Reason = "Citation-eligible inference surface. Public content may be summarized and cited."
+
+[Apple]
+Applebot-Extended = Allow
+AllowedPaths = ["/"]
+BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing", "/settings", "/profile"]
+ai-input = yes
+ai-train = no
+Reason = "Apple Intelligence citation surface. Public content permitted."
 
 [DeepSeek]
-deepseekaiweb = Deny
-deepsearch = Deny
-AllPaths = Deny
-Reason = "Block all access pending policy review"
+deepseekaiweb = Allow
+deepsearch = Allow
+AllowedPaths = ["/"]
+BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing", "/settings", "/profile"]
+ai-input = yes
+ai-train = no
+Reason = "Inference-only access permitted. Training not permitted."
+
+[Cohere]
+cohere-ai = Allow
+AllowedPaths = ["/"]
+BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing"]
+ai-input = yes
+ai-train = no
+
+# ── Search engine crawlers — ALLOWED ─────────────────────────────────────────
 
 [Meta]
-facebookexternalhit = Restrict
-Paths = ["/admin", "/api", "/app", "/auth", "/billing"]
-Reason = "Standard privacy protection"
+facebookexternalhit = Allow
+BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing"]
+Reason = "Social sharing preview access permitted."
+
+# ── Training harvesters — BLOCKED ────────────────────────────────────────────
+# These agents scrape for AI training datasets without serving citation surfaces.
+# Content Signal ai-train:no applies. EU Directive 2019/790 Article 4 reserved.
+
+[CommonCrawl]
+CCBot = Deny
+AllPaths = Deny
+ai-train = no
+Reason = "Training-only harvester. Not a citation-eligible inference surface."
 
 [Amazon]
 AmazonBot = Deny
-Paths = ["/admin", "/api", "/app", "/auth", "/billing", "/niche-discovery"]
-Reason = "Prevent access to proprietary analysis engines"
+AllPaths = Deny
+ai-train = no
+Reason = "Training-only harvester. Not a citation-eligible inference surface."
 
-[General Policy]
-DefaultPolicy = Deny
-MaxCrawlRate = 1 request per 5 seconds
-CachePolicy = "max-age=3600, noai, noindex"
-IPBracketing = "Enabled"
-BotDetectionMode = "Strict"
-LogAllViolations = true
-ReportViolations = "security@aivis.biz"
+[ByteDance]
+Bytespider = Deny
+AllPaths = Deny
+ai-train = no
+Reason = "Training-only harvester. Not a citation-eligible inference surface."
+
+[Huawei]
+PetalBot = Deny
+AllPaths = Deny
+ai-train = no
+Reason = "Training-only harvester. Not a verified citation surface."
+
+# ── Private and authenticated routes — ALL AGENTS BLOCKED ────────────────────
+
+[PrivateRoutes]
+BlockedPrefixes = ["/api/", "/app/", "/admin", "/auth", "/billing", "/settings", "/profile", "/notifications", "/payment-success", "/payment-canceled", "/verify-email"]
+Reason = "Authentication required. No crawler access permitted."
+
+# ── General policy ────────────────────────────────────────────────────────────
+
+[GeneralPolicy]
+DefaultPolicy = Allow
+MaxCrawlRate = "1 request per 2 seconds for unlisted agents"
+ContentSignal = "search=yes, ai-input=yes, ai-train=no"
+RobotsFile = "https://aivis.biz/robots.txt"
+Sitemaps = ["https://aivis.biz/sitemap-index.xml", "https://aivis.biz/sitemap-core.xml", "https://aivis.biz/sitemap-blogs.xml", "https://aivis.biz/sitemap-keywords.xml"]

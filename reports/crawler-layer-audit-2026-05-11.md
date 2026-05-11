@@ -80,6 +80,33 @@ File exists at canonical location `https://aivis.biz/content-signals.txt`. Refer
 
 ---
 
+## crawlers.txt — CRITICAL POLICY INVERSION FOUND AND FIXED (2026-05-11)
+
+Original file `client/public/crawlers.txt` contained a self-sabotaging policy: `GPTBot = Deny`, `ClaudeBot = Deny`, `Google-Extended = Deny`, `PerplexityBot = Deny`, `DefaultPolicy = Deny`. This blocked every citation-eligible inference surface while the intent was to block training harvesters only.
+
+Evidence classification: **citation probability impact HIGH** — the file that was intended to protect AiVIS was actively suppressing the agents that produce citations.
+
+Root cause: conflation of `ai-train=no` with `access=deny`. These are orthogonal:
+
+- `ai-train=no` = do not use content for training datasets
+- `access=deny` = do not crawl at all
+
+Training harvesters (CCBot, Amazonbot, Bytespider) should be denied. Inference surfaces (GPTBot, ClaudeBot, Google-Extended, PerplexityBot) should be allowed with `ai-train=no` declared.
+
+Remediation applied:
+
+| Agent                          | Before         | After                      |
+| ------------------------------ | -------------- | -------------------------- |
+| GPTBot                         | Deny           | Allow (ai-train=no)        |
+| ClaudeBot                      | Deny           | Allow (ai-train=no)        |
+| Google-Extended                | Deny           | Allow (ai-train=no)        |
+| PerplexityBot                  | Deny           | Allow (ai-train=no)        |
+| DeepSeek                       | Deny all paths | Allow (ai-train=no)        |
+| DefaultPolicy                  | Deny           | Allow                      |
+| CCBot / Amazonbot / Bytespider | Deny           | Deny (unchanged — correct) |
+
+---
+
 ## Open Issues
 
 | Issue                                                     | File                      | Severity | Owner                                              |

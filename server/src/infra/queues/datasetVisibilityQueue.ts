@@ -6,7 +6,7 @@
  */
 
 import { Queue } from 'bullmq';
-import { getBullMQConnection } from './connection.js';
+import { getBullMQConnection, registerQueueReset } from './connection.js';
 
 export interface DatasetVisibilityJobData {
   entryId: string;
@@ -27,6 +27,8 @@ export interface DatasetVisibilityJobData {
 }
 
 let instance: Queue<DatasetVisibilityJobData> | null = null;
+// Reset singleton if Redis drops so the next call recreates the connection
+registerQueueReset(() => { instance = null; });
 
 export function getDatasetVisibilityQueue(): Queue<DatasetVisibilityJobData> | null {
   if (instance) return instance;

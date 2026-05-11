@@ -3,7 +3,7 @@
  * Fix → Generate Patch → Enqueue PR → GitHub service → PR created.
  */
 import { Queue } from 'bullmq';
-import { getBullMQConnection } from './connection.js';
+import { getBullMQConnection, registerQueueReset } from './connection.js';
 
 export interface FixJobData {
   issueId: string;
@@ -14,6 +14,8 @@ export interface FixJobData {
 }
 
 let fixQueueInstance: Queue<FixJobData> | null = null;
+// Reset singleton if Redis drops so the next call recreates the connection
+registerQueueReset(() => { fixQueueInstance = null; });
 
 export function getFixQueue(): Queue<FixJobData> | null {
   if (fixQueueInstance) return fixQueueInstance;

@@ -3,8 +3,15 @@
  * Shared BullMQ connection using the existing Redis instance.
  * Falls back gracefully when Redis is not configured.
  */
-import { getRedis } from '../redis.js';
+import { getRedis, onRedisEnd } from '../redis.js';
 import type { ConnectionOptions } from 'bullmq';
+
+/**
+ * Register a callback that nulls a BullMQ Queue singleton when Redis drops.
+ * Call once at module load in each queue file:
+ *   registerQueueReset(() => { myQueueInstance = null; });
+ */
+export const registerQueueReset = onRedisEnd;
 
 export function getBullMQConnection(): ConnectionOptions | null {
   const redis = getRedis();

@@ -1,5 +1,5 @@
 import { Queue } from 'bullmq';
-import { getBullMQConnection } from './connection.js';
+import { getBullMQConnection, registerQueueReset } from './connection.js';
 import type { AnalyzeStageCommand } from '../../services/pageCompiler/types.js';
 
 export interface AnalyzeCompilerJobData {
@@ -8,6 +8,8 @@ export interface AnalyzeCompilerJobData {
 }
 
 let analyzeCompilerQueueInstance: Queue<AnalyzeCompilerJobData> | null = null;
+// Reset singleton if Redis drops so the next call recreates the connection
+registerQueueReset(() => { analyzeCompilerQueueInstance = null; });
 
 export function getAnalyzeCompilerQueue(): Queue<AnalyzeCompilerJobData> | null {
     if (analyzeCompilerQueueInstance) return analyzeCompilerQueueInstance;

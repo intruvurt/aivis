@@ -5852,9 +5852,11 @@ export async function runMigrations(): Promise<void> {
         triple_check    BOOLEAN     DEFAULT FALSE,
         created_at      TIMESTAMPTZ DEFAULT now()
       )`);
+      _q(`ALTER TABLE scans ADD COLUMN IF NOT EXISTS workspace_id UUID`);
       _q(`CREATE INDEX IF NOT EXISTS idx_scans_audit   ON scans (audit_id)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_scans_url     ON scans (url)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_scans_created ON scans (created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_scans_workspace ON scans (workspace_id)`);
 
       // entities: canonical entity registry with optional vector embeddings
       _q(`
@@ -5885,7 +5887,9 @@ export async function runMigrations(): Promise<void> {
         embedding        vector(768),
         created_at       TIMESTAMPTZ       DEFAULT now()
       )`);
+      _q(`ALTER TABLE claims ADD COLUMN IF NOT EXISTS workspace_id UUID`);
       _q(`CREATE INDEX IF NOT EXISTS idx_claims_subject_pred ON claims (subject_id, predicate)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_claims_workspace ON claims (workspace_id)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_claims_scan         ON claims (scan_id)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_claims_predicate    ON claims (predicate)`);
 

@@ -644,7 +644,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'How do AI models decide which sources to cite in their answers?',
-        a: 'Multiple factors: source quality and reputation in training data, retrieval ranking at query time for browsing-enabled models, entity resolution confidence (can the model identify your brand from context?), content structure clarity, and schema completeness. Well-structured pages with clear Organization schema and explicit topical claims are cited more reliably across all tested models.',
+        a: 'Citation inclusion is usually a pipeline decision, not a single factor decision: entity identification, identity resolution, semantic consistency, retrieval ranking, and confidence thresholds at answer time. Schema helps only when it reinforces visible content and stable entity identifiers. The practical goal is retrieval confidence: the model can repeatedly resolve your entity and safely attribute a claim to your URL across query variants.',
         tags: [
           'citation decision',
           'source quality',
@@ -666,13 +666,35 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is entity resolution and why does it affect my AI citation rate?',
-        a: 'The process by which an AI model links your brand name to a known entity in its knowledge graph. If "AiVIS.biz," "aivis.biz," and "AI Visibility Audit System" are not consistently defined across your schema and off-page profiles, models may treat them as separate unrelated entities, lowering attribution confidence and reducing citation frequency across all platforms.',
+        a: 'Entity resolution is the process where systems decide whether multiple references point to the same entity. If your brand string, domain, founder association, and topic context are inconsistent, models split your identity across fragments and reduce attribution confidence. Higher resolution consistency increases citation probability because retrieval and grounding systems can resolve your entity deterministically.',
         tags: [
           'entity resolution',
           'knowledge graph',
           'brand name',
           'consistency',
           'attribution confidence',
+        ],
+      },
+      {
+        q: 'Does adding a Knowledge Graph API key make my site citable by itself?',
+        a: 'No. A KG key improves entity disambiguation signals and collision detection, but it does not guarantee citation inclusion. Citation outcomes still depend on semantic consistency, evidence-backed content structure, crawler access, and retrieval confidence during answer generation. The key is useful inside ingestion and enrichment workflows, not as standalone front-end markup decoration.',
+        tags: [
+          'knowledge graph key',
+          'entity disambiguation',
+          'citation inclusion',
+          'retrieval confidence',
+          'ingestion',
+        ],
+      },
+      {
+        q: 'What is a canonical entity fingerprint and why does it matter?',
+        a: 'A canonical entity fingerprint is a stable identity bundle: canonical domain, normalized brand name, founder linkage, sameAs references, category descriptors, and recurring topic associations. This bundle helps systems map scattered mentions back to one resolvable entity node. In practice, fingerprints reduce false collisions and improve repeated attribution across Google AI Overviews, ChatGPT retrieval, Perplexity, Claude, and Copilot contexts.',
+        tags: [
+          'canonical entity fingerprint',
+          'identity bundle',
+          'sameAs',
+          'attribution',
+          'entity node',
         ],
       },
       {

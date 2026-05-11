@@ -451,8 +451,9 @@ export default function EntityFingerprintPanel() {
               <h3 className="text-base font-semibold text-white">Entity Fingerprint</h3>
             </div>
             <p className="text-xs text-white/50 max-w-lg">
-              Anchor your brand identity so citation tests, authority checks, and competitor
-              tracking only surface results about <em>your</em> entity — not name collisions.
+              Canonicalize your machine identity before you optimize for citations. This panel
+              strengthens entity resolution so audits, authority checks, and competitor tracking
+              attach to <em>your</em> entity instead of similarly named entities.
             </p>
           </div>
           <div className="text-center shrink-0">
@@ -594,8 +595,9 @@ export default function EntityFingerprintPanel() {
             <div>
               <h5 className="text-sm font-medium text-cyan-100">Google Knowledge Graph API Key</h5>
               <p className="mt-1 text-xs text-cyan-50/70">
-                Optional but recommended for stronger entity disambiguation. Your key is encrypted
-                and stored per user.
+                Optional but recommended. A KG key improves disambiguation coverage; it does not
+                directly create citations or change rankings. Your key is encrypted and isolated to
+                this workspace context.
               </p>
             </div>
             <span
@@ -651,8 +653,9 @@ export default function EntityFingerprintPanel() {
             <div>
               <p className="text-xs font-medium text-white/80">Knowledge panel correction wizard</p>
               <p className="mt-1 text-[11px] text-white/55">
-                Build an evidence-backed edit, remove, or clarify brief. The key improves
-                disambiguation. It does not directly change Google records.
+                Build evidence-backed edit, remove, or clarify briefs from observed entity
+                conflicts. Use this when identity resolution fails across external knowledge
+                surfaces.
               </p>
             </div>
             <button
@@ -688,6 +691,17 @@ export default function EntityFingerprintPanel() {
             >
               <BookOpen className="h-3 w-3" /> 3-minute setup guide
             </a>
+          </div>
+
+          <div className="rounded-lg border border-cyan-400/20 bg-cyan-500/[0.04] p-3">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-cyan-200/90">
+              Retrieval confidence path
+            </p>
+            <p className="mt-1 text-xs text-cyan-50/75">
+              Entity -&gt; identity resolution -&gt; semantic consistency -&gt; retrieval confidence
+              -&gt; citation inclusion. The moat comes from deterministic identity and repeated
+              cross-platform consistency.
+            </p>
           </div>
         </div>
 

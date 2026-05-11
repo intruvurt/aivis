@@ -314,6 +314,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                     method: "POST",
                     headers,
                     credentials: "include",
+                    body: JSON.stringify({}),
                 });
 
                 if (

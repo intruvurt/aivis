@@ -1337,7 +1337,7 @@ export default function TopNav() {
               <WhatsNewPanel />
               <Link
                 to="/auth?mode=signin"
-                className="text-sm text-white/60 dark:text-white/75 hover:text-white dark:hover:text-white transition-colors font-medium"
+                className="hidden sm:inline-flex text-sm text-white/60 dark:text-white/75 hover:text-white dark:hover:text-white transition-colors font-medium"
               >
                 {t('nav.logIn')}
               </Link>

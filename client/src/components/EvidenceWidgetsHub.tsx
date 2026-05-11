@@ -113,6 +113,9 @@ export default function EvidenceWidgetsHub() {
   const [idle, setIdle] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== 'undefined' && window.innerWidth < 640
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const idleTimerRef = useRef<number | null>(null);
@@ -156,6 +159,15 @@ export default function EvidenceWidgetsHub() {
       if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
     };
   }, [showEvidenceWidget]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -274,6 +286,11 @@ export default function EvidenceWidgetsHub() {
 
   if (!showEvidenceWidget) return null;
 
+  // Hide widget on mobile (max-width: 640px) to prevent obstruction
+  if (isMobile && evidenceWidgetSticky) {
+    return null;
+  }
+
   return (
     <div
       ref={rootRef}
@@ -282,7 +299,7 @@ export default function EvidenceWidgetsHub() {
         left: evidenceWidgetPosition.x,
         top: evidenceWidgetPosition.y,
         zIndex: 120,
-        width: 'min(328px, calc(100vw - 20px))',
+        width: isMobile ? 'min(280px, calc(100vw - 16px))' : 'min(328px, calc(100vw - 20px))',
         opacity: idle ? evidenceWidgetOpacityIdle : 0.97,
         transition: 'opacity 220ms ease',
         pointerEvents: 'auto',

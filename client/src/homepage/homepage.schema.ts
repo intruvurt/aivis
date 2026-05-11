@@ -26,16 +26,16 @@ import {
 
 export const HOMEPAGE_FAQ_ITEMS = [
     {
-        q: 'What is AiVIS and what problem does it solve?',
-        a: 'AiVIS is a forensic AI visibility engine that audits whether answer systems can read, resolve, trust, and cite your website. aivis.biz solves the gap where pages rank in search yet still fail entity resolution or disappear from AI-generated answers. Each audit identifies structural blockers, citation gaps, and entity inconsistencies, then returns evidence-linked fixes tied to what machines can actually extract and verify.',
+        q: 'What is AiVIS?',
+        a: 'AiVIS is an evidence-backed AI answer audit and remediation system that measures whether answer engines can extract, trust, and cite your content. It is built for citation readiness, not rank tracking. Each result maps to either a citation state or a corrective action path.',
     },
     {
         q: 'How does AiVIS differ from traditional SEO tools?',
-        a: 'AiVIS measures citation eligibility in AI-generated answers, while traditional SEO tools focus on link-based ranking factors such as backlinks and keyword positions. aivis.biz evaluates entity clarity, extractability, schema alignment, and trust signals used during answer synthesis. The output is evidence-linked to your audited page instead of a generic optimization checklist.',
+        a: 'Traditional SEO tools measure rankings, backlinks, and traffic. AiVIS measures whether AI systems can structurally extract and cite your entity in generated answers. The system reports evidence-linked blockers and deterministic fixes instead of generic optimization checklists.',
     },
     {
         q: 'What does CITE LEDGER mean and why does it matter?',
-        a: 'CITE LEDGER is the AiVIS verification layer that ties score outcomes to verifiable evidence from the live URL you submit. It matters because citation claims are weak unless they can be traced to concrete on-page proof. With aivis.biz, every finding maps to evidence identifiers, so teams can validate why a score moved and what to fix next.',
+        a: 'CITE LEDGER is the structured attribution layer that records how AI systems cite, paraphrase, or ignore your content. It matters because every score movement and recommendation must trace to verifiable on-page evidence. If a claim cannot be verified, BRAG marks it unknown instead of forcing certainty.',
     },
     {
         q: 'What is the BRAG gate in AiVIS?',

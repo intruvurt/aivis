@@ -572,8 +572,8 @@ export default function AboutPage() {
                 <div className="p-6">
                   <div className="flex items-center gap-4 mb-4">
                     <img
-                      src="/founder.png"
-                      alt="Ryan Mason, AiVIS.biz founder"
+                      src="/founder.jfif"
+                      alt="Ryan Mason portrait, founder of AiVIS.biz"
                       width={56}
                       height={56}
                       className="w-14 h-14 rounded-full object-cover border border-blue-400/20 shadow-lg shadow-blue-500/10"
@@ -1292,13 +1292,8 @@ export default function AboutPage() {
             </p>
             <div className="max-w-3xl mx-auto space-y-4">
               {ABOUT_FAQ_ITEMS.map((faq, i) => (
-                <article
-                  key={i}
-                  className="rounded-xl border border-white/8 bg-white/[0.03] p-5"
-                >
-                  <h3 className="text-sm font-semibold text-white/85 mb-2">
-                    {faq.question}
-                  </h3>
+                <article key={i} className="rounded-xl border border-white/8 bg-white/[0.03] p-5">
+                  <h3 className="text-sm font-semibold text-white/85 mb-2">{faq.question}</h3>
                   <div className="text-sm text-white/55 leading-relaxed">{faq.answer}</div>
                 </article>
               ))}

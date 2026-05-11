@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "AiVIS.biz",
-  "short_name": "AiVIS.biz",
-  "description": "Fix how AI systems interpret and cite your website. Evidence-backed audits for ChatGPT, Perplexity AI, Google AI Overviews, and Claude.",
+  "name": "AiVIS Cite Ledger",
+  "short_name": "AiVIS",
+  "description": "Evidence-backed AI citation visibility audits. Detect citation gaps, verify attribution evidence, and ship corrective fixes.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#2e3646",
@@ -21,16 +21,10 @@
       "purpose": "any"
     },
     {
-      "src": "/aivis-logo-maskable.png",
+      "src": "/aivis-adaptive-icon-1024.png",
       "type": "image/png",
-      "sizes": "512x512",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/maskable-logo-aivis-biz.png",
-      "type": "image/png",
-      "sizes": "192x192",
-      "purpose": "maskable"
+      "sizes": "1024x1024",
+      "purpose": "any maskable"
     },
     {
       "src": "/aivis-symbol.png?v=20260508-logo-v1",

@@ -179,7 +179,8 @@ export default function GuidePage() {
     structuredData: [
       buildHowToSchema({
         name: 'AiVIS.biz AI Visibility Execution Guide',
-        description: 'Practical playbook to audit, fix, and prove measurable AI citation improvement.',
+        description:
+          'Practical playbook to audit, fix, and prove measurable AI citation improvement.',
         totalTime: 'PT30M',
         step: HOW_TO_STEPS.map((step, index) => ({
           '@type': 'HowToStep',
@@ -195,11 +196,13 @@ export default function GuidePage() {
       buildFaqSchema([
         {
           question: 'What is the first step in the AiVIS guide?',
-          answer: 'Select one high-value URL and run a stable baseline audit before making any changes.',
+          answer:
+            'Select one high-value URL and run a stable baseline audit before making any changes.',
         },
         {
           question: 'How should I prioritize fixes?',
-          answer: 'Structure → Extractability → Trust signals. Use Score Fix for implementation code and automated PRs.',
+          answer:
+            'Structure → Extractability → Trust signals. Use Score Fix for implementation code and automated PRs.',
         },
       ]),
     ],
@@ -217,21 +220,51 @@ export default function GuidePage() {
             AI Visibility Execution Guide
           </h1>
           <p className="mt-4 text-lg text-white/70 max-w-2xl mx-auto">
-            No fluff. Just a repeatable system: baseline audit → evidence-linked fixes → retest and prove measurable citation improvement.
+            No fluff. Just a repeatable system: baseline audit → evidence-linked fixes → retest and
+            prove measurable citation improvement.
           </p>
         </div>
 
         <GuideScanFlow stages={GUIDE_FLOW_STAGES} />
+
+        <section id="guide-flowchart" className="section-anchor mt-10">
+          <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-4 md:p-6">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-300/80">
+              Workflow Visual
+            </p>
+            <h2 className="mt-2 text-xl font-semibold text-white">Execution flowchart</h2>
+            <p className="mt-2 text-sm text-white/68">
+              Use this sequence as the fixed operational path: baseline scan, evidence extraction,
+              corrective action, then retest on the same URL.
+            </p>
+            <figure className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-[#060b18] p-2">
+              <img
+                src="/mermaid-diagram.svg"
+                alt="AiVIS execution flowchart from baseline scan through evidence-backed remediation and retest"
+                className="h-auto w-full object-contain"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption className="px-2 pb-1 pt-3 text-xs text-white/50">
+                Flowchart source: public workflow map used in the guide runbook.
+              </figcaption>
+            </figure>
+          </div>
+        </section>
 
         {/* System Definition */}
         <section id="system-definition" className="section-anchor mt-12">
           <h2 className="text-3xl font-semibold tracking-tight">What this system actually is</h2>
           <div className="prose prose-invert mt-6 max-w-none text-white/80">
             <p>
-              AiVIS is a <strong>citation intelligence engine</strong>. It measures whether AI answer engines (ChatGPT, Perplexity, Google AI Overviews, Claude) can currently find, extract, trust, and cite your content.
+              AiVIS is a <strong>citation intelligence engine</strong>. It measures whether AI
+              answer engines (ChatGPT, Perplexity, Google AI Overviews, Claude) can currently find,
+              extract, trust, and cite your content.
             </p>
             <p>
-              Every audit produces a <strong>CITE LEDGER</strong> record and applies the <strong>BRAG</strong> (Based-Retrieval-Auditable-Grading) zero-hallucination gate. If a claim cannot be traced to observable page evidence, it is marked <em>unknown</em>.
+              Every audit produces a <strong>CITE LEDGER</strong> record and applies the{' '}
+              <strong>BRAG</strong> (Based-Retrieval-Auditable-Grading) zero-hallucination gate. If
+              a claim cannot be traced to observable page evidence, it is marked <em>unknown</em>.
             </p>
           </div>
         </section>
@@ -242,7 +275,8 @@ export default function GuidePage() {
           <ul className="mt-6 space-y-4 text-white/80">
             <li className="flex gap-3">
               <CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-400 shrink-0" />
-              Choose <strong>one revenue-critical URL</strong> and keep it stable for the full cycle.
+              Choose <strong>one revenue-critical URL</strong> and keep it stable for the full
+              cycle.
             </li>
             <li className="flex gap-3">
               <CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-400 shrink-0" />
@@ -250,7 +284,8 @@ export default function GuidePage() {
             </li>
             <li className="flex gap-3">
               <CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-400 shrink-0" />
-              Define one success metric (score lift, category grade movement, or citation visibility).
+              Define one success metric (score lift, category grade movement, or citation
+              visibility).
             </li>
           </ul>
         </section>

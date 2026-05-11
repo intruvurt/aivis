@@ -497,6 +497,23 @@ export default function BlogPostPage() {
           </h1>
           <p className="mb-6 text-lg leading-relaxed text-white/75">{entry.description}</p>
 
+          {entry.featuredImage ? (
+            <figure className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
+              <img
+                src={entry.featuredImage.url}
+                alt={entry.featuredImage.alt}
+                className="h-auto w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
+              {entry.featuredImage.credit ? (
+                <figcaption className="border-t border-white/10 px-4 py-2 text-xs text-white/55">
+                  {entry.featuredImage.credit}
+                </figcaption>
+              ) : null}
+            </figure>
+          ) : null}
+
           <section
             id="blog-share-panel"
             className="mb-8 rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5"
@@ -555,12 +572,15 @@ export default function BlogPostPage() {
           </section>
 
           {/* Narrative Context: Part of the 2026 AI Search Shift */}
-          <div className="mb-8 p-6 rounded-xl border border-white/10 bg-white/[0.03]" id="blog-start-here-explainer">
+          <div
+            className="mb-8 p-6 rounded-xl border border-white/10 bg-white/[0.03]"
+            id="blog-start-here-explainer"
+          >
             <p className="text-sm text-white/70 leading-relaxed">
-              <span className="font-semibold text-cyan-400">Start here:</span>{' '}
-              This post explains one practical AI visibility problem and what to do next. Read the
-              summary first, then run your own URL through audit replay to validate whether the same
-              citation gap appears in your stack.
+              <span className="font-semibold text-cyan-400">Start here:</span> This post explains
+              one practical AI visibility problem and what to do next. Read the summary first, then
+              run your own URL through audit replay to validate whether the same citation gap
+              appears in your stack.
             </p>
           </div>
 

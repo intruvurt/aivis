@@ -42,7 +42,7 @@ import { getDisplayAvatarUrl, getIdentityInitials } from '../utils/userIdentity'
 import { useSettingsStore } from '../stores/settingsStore';
 import { useResolvedTheme } from '../hooks/useResolvedTheme';
 
-const LOGO_URL = '/aivis-logo.png';
+const LOGO_URL = '/full-logo-stripe.png';
 const LOCKED_FEATURE_IMAGE_URL = '/feature-locked.png';
 
 type ToolTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'scorefix';
@@ -706,17 +706,14 @@ export default function TopNav() {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
         <div className="flex items-center gap-2 shrink-0">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 py-1">
+          <Link to="/" className="flex items-center py-1" aria-label="AiVIS home">
             <img
               src={LOGO_URL}
-              alt="AiVIS.biz"
-              width={28}
-              height={28}
-              className="h-7 w-7 shrink-0 rounded-lg object-contain"
+              alt="AiVIS AI Visibility Audits banner logo"
+              width={180}
+              height={42}
+              className="h-9 w-auto shrink-0 rounded-md object-contain"
             />
-            <span className="text-[15px] font-bold text-[color:var(--text)] tracking-tight">
-              AiVIS.biz
-            </span>
           </Link>
 
           <span

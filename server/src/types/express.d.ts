@@ -1,4 +1,5 @@
 import "express";
+import type { RuntimeContext } from '../services/tenantContext';
 
 declare global {
   namespace Express {
@@ -43,6 +44,8 @@ declare global {
       usageSkipIncrement?: boolean;
       usageGateCacheHit?: boolean;
       preloadedAnalysisCache?: Record<string, any> | null;
+      tenantId?: string;
+      runtimeCtx?: RuntimeContext;
     }
   }
 }

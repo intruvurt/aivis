@@ -14,6 +14,17 @@ let evictionCheckStarted = false;
 
 const MAX_RETRIES = 3;
 
+// ── End listeners — fired when Redis drops after connected ────────────────────
+const _endListeners: Array<() => void> = [];
+
+/**
+ * Register a callback to be called when the Redis connection drops after
+ * successful connection (e.g. BullMQ queue singletons should null themselves).
+ */
+export function onRedisEnd(fn: () => void): void {
+  _endListeners.push(fn);
+}
+
 function createRedis(): Redis | null {
   const opts = {
     maxRetriesPerRequest: null as null,
@@ -43,6 +54,7 @@ if (redisInstance) {
     if (errorCount > 0) {
       console.warn(`[Redis] gave up after ${errorCount} failed attempt(s) - running without Redis`);
       redisInstance = null;
+      for (const fn of _endListeners) { try { fn(); } catch { /* no-op */ } }
     }
   });
   redisInstance.on('connect', () => {

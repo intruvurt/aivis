@@ -3,7 +3,7 @@
  * Runs after the fix worker produces a patch.
  */
 import { Queue } from 'bullmq';
-import { getBullMQConnection } from './connection.js';
+import { getBullMQConnection, registerQueueReset } from './connection.js';
 
 export interface PRJobData {
   fixId: string;
@@ -38,6 +38,8 @@ export interface PRJobData {
 }
 
 let prQueueInstance: Queue<PRJobData> | null = null;
+// Reset singleton if Redis drops so the next call recreates the connection
+registerQueueReset(() => { prQueueInstance = null; });
 
 export function getPRQueue(): Queue<PRJobData> | null {
   if (prQueueInstance) return prQueueInstance;

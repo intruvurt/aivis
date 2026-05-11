@@ -1,5 +1,5 @@
 import { Queue } from 'bullmq';
-import { getBullMQConnection } from './connection.js';
+import { getBullMQConnection, registerQueueReset } from './connection.js';
 
 export interface TrackingJobData {
   runId: string;
@@ -13,6 +13,8 @@ export interface TrackingJobData {
 }
 
 let trackingQueueInstance: Queue<TrackingJobData> | null = null;
+// Reset singleton if Redis drops so the next call recreates the connection
+registerQueueReset(() => { trackingQueueInstance = null; });
 
 export function getTrackingQueue(): Queue<TrackingJobData> | null {
   if (trackingQueueInstance) return trackingQueueInstance;

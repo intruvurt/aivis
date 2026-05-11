@@ -1,5 +1,5 @@
 import { Queue, QueueEvents } from 'bullmq';
-import { getBullMQConnection } from './connection.js';
+import { getBullMQConnection, registerQueueReset } from './connection.js';
 
 export interface RawDocumentEngagement {
     likes?: number;
@@ -29,6 +29,8 @@ export interface RawDocumentPersistedResult {
 }
 
 let rawDocumentQueueInstance: Queue<RawDocumentEvent> | null = null;
+// Reset singleton if Redis drops so the next call recreates the connection
+registerQueueReset(() => { rawDocumentQueueInstance = null; });
 
 export function getRawDocumentQueue(): Queue<RawDocumentEvent> | null {
     if (rawDocumentQueueInstance) return rawDocumentQueueInstance;

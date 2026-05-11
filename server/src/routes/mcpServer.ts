@@ -201,6 +201,23 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
   }
 }
 
+// ── Public tool catalogue — NO auth required (discovery / agent bootstrap) ──────
+router.get('/tools', (_req: Request, res: Response) => {
+  res.json({
+    server: 'AiVIS MCP Server',
+    protocol: 'mcp-http-v1',
+    tools: TOOLS.map(t => ({
+      name: t.name,
+      description: t.description,
+      inputSchema: t.inputSchema,
+      min_tier: TOOL_MIN_TIERS[t.name] || 'signal',
+    })),
+    auth_required_for_execution: true,
+    auth_docs: 'https://aivis.biz/api-docs',
+    get_api_key: 'https://aivis.biz/pricing',
+  });
+});
+
 router.use(mcpAuth);
 
 // ── Tool definitions ─────────────────────────────────────────────────────────
@@ -847,20 +864,6 @@ router.get('/', (_req: Request, res: Response) => {
       tools: '/api/mcp/tools',
       call: '/api/mcp/call',
     },
-  });
-});
-
-router.get('/tools', (_req: Request, res: Response) => {
-  const scopes: string[] = ((_req as any).mcpScopes) || [];
-  const tier: CanonicalTier = ((_req as any).mcpTier || 'observer') as CanonicalTier;
-  const available = TOOLS.filter(
-    (t) => scopes.includes(t.requiredScope) && canAccessTool(t.name, tier),
-  );
-  res.json({
-    tools: available.map(({ requiredScope, ...t }) => ({
-      ...t,
-      min_tier: getToolMinTier(t.name),
-    })),
   });
 });
 

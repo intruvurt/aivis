@@ -11,5 +11,34 @@
   },
   "tools_endpoint": "https://api.aivis.biz/api/mcp/tools",
   "invoke_endpoint": "https://api.aivis.biz/api/mcp/call",
-  "documentation": "https://aivis.biz/api-docs"
+  "documentation": "https://aivis.biz/api-docs",
+  "install_instructions": {
+    "cursor": {
+      "description": "Add to Cursor MCP settings (Settings → MCP → Add Server)",
+      "config": {
+        "mcpServers": {
+          "aivis": {
+            "url": "https://api.aivis.biz/api/mcp",
+            "headers": {
+              "Authorization": "Bearer avis_YOUR_KEY"
+            }
+          }
+        }
+      }
+    },
+    "claude_desktop": {
+      "description": "Add to claude_desktop_config.json (File → Settings → Developer → Edit Config)",
+      "config": {
+        "mcpServers": {
+          "aivis": {
+            "url": "https://api.aivis.biz/api/mcp",
+            "headers": {
+              "Authorization": "Bearer avis_YOUR_KEY"
+            }
+          }
+        }
+      }
+    },
+    "api_key_source": "https://aivis.biz/pricing"
+  }
 }

@@ -17,6 +17,9 @@ This notice should be read together with:
 - Terms of Service: `/terms`
 - Privacy Policy: `/privacy`
 - Consumer Disclosures: `/disclosures`
+- GDPR Data Map and Retention Matrix: `docs/legal/GDPR_DATA_MAP_AND_RETENTION.md`
+- WebMCP Agent Access Policy: `docs/WEBMCP_AGENT_ACCESS_POLICY.md`
+- Marketing Agent Crew Policy: `docs/MARKETING_AGENT_CREW_POLICY_4000.md`
 
 ## 2. User Consent on Analysis Submission
 

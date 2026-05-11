@@ -1,0 +1,408 @@
+AiVIS.biz - Visibility Intelligence System@ C:\Users\Ma$e\Desktop\aivis\aivis
+Γö£ΓöÇΓöÇ @cloudflare/playwright@1.3.0
+Γö£ΓöÇΓö¼ @emnapi/runtime@1.10.0 extraneous
+Γöé ΓööΓöÇΓöÇ tslib@2.8.1
+Γö£ΓöÇΓö¼ @supabase/supabase-js@2.103.0
+Γöé Γö£ΓöÇΓö¼ @supabase/auth-js@2.103.0
+Γöé Γöé ΓööΓöÇΓöÇ tslib@2.8.1 deduped
+Γöé Γö£ΓöÇΓö¼ @supabase/functions-js@2.103.0
+Γöé Γöé ΓööΓöÇΓöÇ tslib@2.8.1 deduped
+Γöé Γö£ΓöÇΓö¼ @supabase/postgrest-js@2.103.0
+Γöé Γöé ΓööΓöÇΓöÇ tslib@2.8.1 deduped
+Γöé Γö£ΓöÇΓö¼ @supabase/realtime-js@2.103.0
+Γöé Γöé Γö£ΓöÇΓöÇ @supabase/phoenix@0.4.0
+Γöé Γöé Γö£ΓöÇΓö¼ @types/ws@8.18.1
+Γöé Γöé Γöé ΓööΓöÇΓöÇ @types/node@25.6.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ tslib@2.8.1 deduped
+Γöé Γöé ΓööΓöÇΓö¼ ws@8.20.0
+Γöé Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY bufferutil@^4.0.1
+Γöé Γöé   ΓööΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY utf-8-validate@>=5.0.2
+Γöé ΓööΓöÇΓö¼ @supabase/storage-js@2.103.0
+Γöé   Γö£ΓöÇΓöÇ iceberg-js@0.8.1
+Γöé   ΓööΓöÇΓöÇ tslib@2.8.1 deduped
+Γö£ΓöÇΓö¼ @types/express@5.0.6
+Γöé Γö£ΓöÇΓö¼ @types/body-parser@1.19.6
+Γöé Γöé Γö£ΓöÇΓö¼ @types/connect@3.4.38
+Γöé Γöé Γöé ΓööΓöÇΓöÇ @types/node@25.6.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @types/node@25.6.0 deduped
+Γöé Γö£ΓöÇΓö¼ @types/express-serve-static-core@5.1.1
+Γöé Γöé Γö£ΓöÇΓöÇ @types/node@25.6.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @types/qs@6.14.0
+Γöé Γöé Γö£ΓöÇΓöÇ @types/range-parser@1.2.7
+Γöé Γöé ΓööΓöÇΓö¼ @types/send@1.2.1
+Γöé Γöé   ΓööΓöÇΓöÇ @types/node@25.6.0 deduped
+Γöé ΓööΓöÇΓö¼ @types/serve-static@2.2.0
+Γöé   Γö£ΓöÇΓöÇ @types/http-errors@2.0.5
+Γöé   ΓööΓöÇΓöÇ @types/node@25.6.0 deduped
+Γö£ΓöÇΓö¼ @types/jsonwebtoken@9.0.10
+Γöé Γö£ΓöÇΓöÇ @types/ms@2.1.0
+Γöé ΓööΓöÇΓöÇ @types/node@25.6.0 deduped
+Γö£ΓöÇΓö¼ @types/node@25.6.0
+Γöé ΓööΓöÇΓöÇ undici-types@7.19.2
+Γö£ΓöÇΓö¼ @types/pg@8.16.0
+Γöé Γö£ΓöÇΓöÇ @types/node@25.6.0 deduped
+Γöé Γö£ΓöÇΓöÇ pg-protocol@npm:@supabase/pg-protocol@0.0.2
+Γöé ΓööΓöÇΓö¼ pg-types@2.2.0
+Γöé   Γö£ΓöÇΓöÇ pg-int8@1.0.1
+Γöé   Γö£ΓöÇΓöÇ postgres-array@2.0.0
+Γöé   Γö£ΓöÇΓöÇ postgres-bytea@1.0.1
+Γöé   Γö£ΓöÇΓöÇ postgres-date@1.0.7
+Γöé   ΓööΓöÇΓö¼ postgres-interval@1.2.0
+Γöé     ΓööΓöÇΓöÇ xtend@4.0.2
+Γö£ΓöÇΓö¼ axios@1.16.0
+Γöé Γö£ΓöÇΓöÇ follow-redirects@1.16.0
+Γöé Γö£ΓöÇΓö¼ form-data@4.0.5
+Γöé Γöé Γö£ΓöÇΓöÇ asynckit@0.4.0
+Γöé Γöé Γö£ΓöÇΓö¼ combined-stream@1.0.8
+Γöé Γöé Γöé ΓööΓöÇΓöÇ delayed-stream@1.0.0
+Γöé Γöé Γö£ΓöÇΓö¼ es-set-tostringtag@2.1.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ es-errors@1.3.0
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ get-intrinsic@1.3.0
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓö¼ call-bind-apply-helpers@1.0.2
+Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ function-bind@1.1.2 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ es-define-property@1.0.1
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓö¼ es-object-atoms@1.1.1
+Γöé Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ function-bind@1.1.2 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓö¼ get-proto@1.0.1
+Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓö¼ dunder-proto@1.0.1
+Γöé Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ call-bind-apply-helpers@1.0.2 deduped
+Γöé Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé Γöé Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ gopd@1.2.0 deduped
+Γöé Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ es-object-atoms@1.1.1 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ gopd@1.2.0
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ has-symbols@1.1.0
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ hasown@2.0.2 deduped
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ math-intrinsics@1.1.0
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ has-tostringtag@1.0.2
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ has-symbols@1.1.0 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ hasown@2.0.2 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ hasown@2.0.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ function-bind@1.1.2
+Γöé Γöé ΓööΓöÇΓö¼ mime-types@2.1.35
+Γöé Γöé   ΓööΓöÇΓöÇ mime-db@1.52.0
+Γöé ΓööΓöÇΓöÇ proxy-from-env@2.1.0
+Γö£ΓöÇΓöÇ bcryptjs@3.0.3
+Γö£ΓöÇΓö¼ bullmq@5.76.1
+Γöé Γö£ΓöÇΓö¼ cron-parser@4.9.0
+Γöé Γöé ΓööΓöÇΓöÇ luxon@3.7.2
+Γöé Γö£ΓöÇΓö¼ ioredis@5.10.1
+Γöé Γöé Γö£ΓöÇΓöÇ @ioredis/commands@1.5.1
+Γöé Γöé Γö£ΓöÇΓöÇ cluster-key-slot@1.1.2
+Γöé Γöé Γö£ΓöÇΓö¼ debug@4.4.3
+Γöé Γöé Γöé ΓööΓöÇΓöÇ ms@2.1.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ denque@2.1.0
+Γöé Γöé Γö£ΓöÇΓöÇ lodash.defaults@4.2.0
+Γöé Γöé Γö£ΓöÇΓöÇ lodash.isarguments@3.1.0
+Γöé Γöé Γö£ΓöÇΓöÇ redis-errors@1.2.0
+Γöé Γöé Γö£ΓöÇΓö¼ redis-parser@3.0.0
+Γöé Γöé Γöé ΓööΓöÇΓöÇ redis-errors@1.2.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ standard-as-callback@2.1.0
+Γöé Γö£ΓöÇΓö¼ msgpackr@1.11.5
+Γöé Γöé ΓööΓöÇΓö¼ msgpackr-extract@3.0.3
+Γöé Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @msgpackr-extract/msgpackr-extract-darwin-arm64@3.0.3
+Γöé Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @msgpackr-extract/msgpackr-extract-darwin-x64@3.0.3
+Γöé Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @msgpackr-extract/msgpackr-extract-linux-arm@3.0.3
+Γöé Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @msgpackr-extract/msgpackr-extract-linux-arm64@3.0.3
+Γöé Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @msgpackr-extract/msgpackr-extract-linux-x64@3.0.3
+Γöé Γöé   Γö£ΓöÇΓöÇ @msgpackr-extract/msgpackr-extract-win32-x64@3.0.3
+Γöé Γöé   ΓööΓöÇΓö¼ node-gyp-build-optional-packages@5.2.2
+Γöé Γöé     ΓööΓöÇΓöÇ detect-libc@2.1.2 deduped
+Γöé Γö£ΓöÇΓöÇ node-abort-controller@3.1.1
+Γöé Γö£ΓöÇΓöÇ semver@7.7.4
+Γöé Γö£ΓöÇΓöÇ tslib@2.8.1 deduped
+Γöé ΓööΓöÇΓöÇ uuid@14.0.0
+Γö£ΓöÇΓö¼ cheerio@1.2.0
+Γöé Γö£ΓöÇΓö¼ cheerio-select@2.1.0
+Γöé Γöé Γö£ΓöÇΓöÇ boolbase@1.0.0
+Γöé Γöé Γö£ΓöÇΓö¼ css-select@5.2.2
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ boolbase@1.0.0 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ css-what@6.2.2 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ domhandler@5.0.3 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ domutils@3.2.2 deduped
+Γöé Γöé Γöé ΓööΓöÇΓö¼ nth-check@2.1.1
+Γöé Γöé Γöé   ΓööΓöÇΓöÇ boolbase@1.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ css-what@6.2.2
+Γöé Γöé Γö£ΓöÇΓöÇ domelementtype@2.3.0
+Γöé Γöé Γö£ΓöÇΓöÇ domhandler@5.0.3 deduped
+Γöé Γöé ΓööΓöÇΓöÇ domutils@3.2.2 deduped
+Γöé Γö£ΓöÇΓö¼ dom-serializer@2.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ domelementtype@2.3.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ domhandler@5.0.3 deduped
+Γöé Γöé ΓööΓöÇΓöÇ entities@4.5.0
+Γöé Γö£ΓöÇΓö¼ domhandler@5.0.3
+Γöé Γöé ΓööΓöÇΓöÇ domelementtype@2.3.0 deduped
+Γöé Γö£ΓöÇΓö¼ domutils@3.2.2
+Γöé Γöé Γö£ΓöÇΓöÇ dom-serializer@2.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ domelementtype@2.3.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ domhandler@5.0.3 deduped
+Γöé Γö£ΓöÇΓö¼ encoding-sniffer@0.2.1
+Γöé Γöé Γö£ΓöÇΓö¼ iconv-lite@0.6.3
+Γöé Γöé Γöé ΓööΓöÇΓöÇ safer-buffer@2.1.2
+Γöé Γöé ΓööΓöÇΓö¼ whatwg-encoding@3.1.1
+Γöé Γöé   ΓööΓöÇΓöÇ iconv-lite@0.6.3 deduped
+Γöé Γö£ΓöÇΓö¼ htmlparser2@10.1.0
+Γöé Γöé Γö£ΓöÇΓöÇ domelementtype@2.3.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ domhandler@5.0.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ domutils@3.2.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ entities@7.0.1
+Γöé Γö£ΓöÇΓö¼ parse5-htmlparser2-tree-adapter@7.1.0
+Γöé Γöé Γö£ΓöÇΓöÇ domhandler@5.0.3 deduped
+Γöé Γöé ΓööΓöÇΓöÇ parse5@7.3.0 deduped
+Γöé Γö£ΓöÇΓö¼ parse5-parser-stream@7.1.2
+Γöé Γöé ΓööΓöÇΓöÇ parse5@7.3.0 deduped
+Γöé Γö£ΓöÇΓö¼ parse5@7.3.0
+Γöé Γöé ΓööΓöÇΓöÇ entities@6.0.1
+Γöé Γö£ΓöÇΓöÇ undici@7.25.0
+Γöé ΓööΓöÇΓöÇ whatwg-mimetype@4.0.0
+Γö£ΓöÇΓö¼ concurrently@9.2.1
+Γöé Γö£ΓöÇΓö¼ chalk@4.1.2
+Γöé Γöé Γö£ΓöÇΓö¼ ansi-styles@4.3.0
+Γöé Γöé Γöé ΓööΓöÇΓö¼ color-convert@2.0.1
+Γöé Γöé Γöé   ΓööΓöÇΓöÇ color-name@1.1.4
+Γöé Γöé ΓööΓöÇΓö¼ supports-color@7.2.0
+Γöé Γöé   ΓööΓöÇΓöÇ has-flag@4.0.0 deduped
+Γöé Γö£ΓöÇΓö¼ rxjs@7.8.2
+Γöé Γöé ΓööΓöÇΓöÇ tslib@2.8.1 deduped
+Γöé Γö£ΓöÇΓöÇ shell-quote@1.8.3
+Γöé Γö£ΓöÇΓö¼ supports-color@8.1.1
+Γöé Γöé ΓööΓöÇΓöÇ has-flag@4.0.0
+Γöé Γö£ΓöÇΓöÇ tree-kill@1.2.2
+Γöé ΓööΓöÇΓö¼ yargs@17.7.2
+Γöé   Γö£ΓöÇΓö¼ cliui@8.0.1
+Γöé   Γöé Γö£ΓöÇΓöÇ string-width@4.2.3 deduped
+Γöé   Γöé Γö£ΓöÇΓö¼ strip-ansi@6.0.1
+Γöé   Γöé Γöé ΓööΓöÇΓöÇ ansi-regex@5.0.1
+Γöé   Γöé ΓööΓöÇΓö¼ wrap-ansi@7.0.0
+Γöé   Γöé   Γö£ΓöÇΓöÇ ansi-styles@4.3.0 deduped
+Γöé   Γöé   Γö£ΓöÇΓöÇ string-width@4.2.3 deduped
+Γöé   Γöé   ΓööΓöÇΓöÇ strip-ansi@6.0.1 deduped
+Γöé   Γö£ΓöÇΓöÇ escalade@3.2.0
+Γöé   Γö£ΓöÇΓöÇ get-caller-file@2.0.5
+Γöé   Γö£ΓöÇΓöÇ require-directory@2.1.1
+Γöé   Γö£ΓöÇΓö¼ string-width@4.2.3
+Γöé   Γöé Γö£ΓöÇΓöÇ emoji-regex@8.0.0
+Γöé   Γöé Γö£ΓöÇΓöÇ is-fullwidth-code-point@3.0.0
+Γöé   Γöé ΓööΓöÇΓöÇ strip-ansi@6.0.1 deduped
+Γöé   Γö£ΓöÇΓöÇ y18n@5.0.8
+Γöé   ΓööΓöÇΓöÇ yargs-parser@21.1.1
+Γö£ΓöÇΓö¼ cors@2.8.6
+Γöé Γö£ΓöÇΓöÇ object-assign@4.1.1
+Γöé ΓööΓöÇΓöÇ vary@1.1.2
+Γö£ΓöÇΓöÇ is-callable@1.2.7
+Γö£ΓöÇΓö¼ jsonwebtoken@9.0.3
+Γöé Γö£ΓöÇΓö¼ jws@4.0.1
+Γöé Γöé Γö£ΓöÇΓö¼ jwa@2.0.1
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ buffer-equal-constant-time@1.0.1
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ ecdsa-sig-formatter@1.0.11
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ safe-buffer@5.2.1 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ safe-buffer@5.2.1 deduped
+Γöé Γöé ΓööΓöÇΓöÇ safe-buffer@5.2.1
+Γöé Γö£ΓöÇΓöÇ lodash.includes@4.3.0
+Γöé Γö£ΓöÇΓöÇ lodash.isboolean@3.0.3
+Γöé Γö£ΓöÇΓöÇ lodash.isinteger@4.0.4
+Γöé Γö£ΓöÇΓöÇ lodash.isnumber@3.0.3
+Γöé Γö£ΓöÇΓöÇ lodash.isplainobject@4.0.6
+Γöé Γö£ΓöÇΓöÇ lodash.isstring@4.0.1
+Γöé Γö£ΓöÇΓöÇ lodash.once@4.1.1
+Γöé Γö£ΓöÇΓöÇ ms@2.1.3
+Γöé ΓööΓöÇΓöÇ semver@7.7.4 deduped
+Γö£ΓöÇΓö¼ pg@8.20.0
+Γöé Γö£ΓöÇΓöÇ pg-cloudflare@1.3.0
+Γöé Γö£ΓöÇΓöÇ pg-connection-string@2.12.0
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY pg-native@>=3.0.1
+Γöé Γö£ΓöÇΓö¼ pg-pool@3.13.0
+Γöé Γöé ΓööΓöÇΓöÇ pg@8.20.0 deduped
+Γöé Γö£ΓöÇΓöÇ pg-protocol@1.13.0
+Γöé Γö£ΓöÇΓöÇ pg-types@2.2.0 deduped
+Γöé ΓööΓöÇΓö¼ pgpass@1.0.5
+Γöé   ΓööΓöÇΓöÇ split2@4.2.0
+Γö£ΓöÇΓöÇ postgres@3.4.9
+Γö£ΓöÇΓö¼ stripe@17.7.0
+Γöé Γö£ΓöÇΓöÇ @types/node@25.6.0 deduped
+Γöé ΓööΓöÇΓö¼ qs@6.15.1
+Γöé   ΓööΓöÇΓö¼ side-channel@1.1.0
+Γöé     Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé     Γö£ΓöÇΓöÇ object-inspect@1.13.4
+Γöé     Γö£ΓöÇΓö¼ side-channel-list@1.0.0
+Γöé     Γöé Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé     Γöé ΓööΓöÇΓöÇ object-inspect@1.13.4 deduped
+Γöé     Γö£ΓöÇΓö¼ side-channel-map@1.0.1
+Γöé     Γöé Γö£ΓöÇΓö¼ call-bound@1.0.4
+Γöé     Γöé Γöé Γö£ΓöÇΓöÇ call-bind-apply-helpers@1.0.2 deduped
+Γöé     Γöé Γöé ΓööΓöÇΓöÇ get-intrinsic@1.3.0 deduped
+Γöé     Γöé Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé     Γöé Γö£ΓöÇΓöÇ get-intrinsic@1.3.0 deduped
+Γöé     Γöé ΓööΓöÇΓöÇ object-inspect@1.13.4 deduped
+Γöé     ΓööΓöÇΓö¼ side-channel-weakmap@1.0.2
+Γöé       Γö£ΓöÇΓöÇ call-bound@1.0.4 deduped
+Γöé       Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé       Γö£ΓöÇΓöÇ get-intrinsic@1.3.0 deduped
+Γöé       Γö£ΓöÇΓöÇ object-inspect@1.13.4 deduped
+Γöé       ΓööΓöÇΓöÇ side-channel-map@1.0.1 deduped
+Γö£ΓöÇΓö¼ terser@5.46.2
+Γöé Γö£ΓöÇΓö¼ @jridgewell/source-map@0.3.11
+Γöé Γöé Γö£ΓöÇΓö¼ @jridgewell/gen-mapping@0.3.13
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @jridgewell/sourcemap-codec@1.5.5
+Γöé Γöé Γöé ΓööΓöÇΓö¼ @jridgewell/trace-mapping@0.3.31
+Γöé Γöé Γöé   Γö£ΓöÇΓöÇ @jridgewell/resolve-uri@3.1.2 deduped
+Γöé Γöé Γöé   ΓööΓöÇΓöÇ @jridgewell/sourcemap-codec@1.5.5 deduped
+Γöé Γöé ΓööΓöÇΓö¼ @jridgewell/trace-mapping@0.3.31
+Γöé Γöé   Γö£ΓöÇΓöÇ @jridgewell/resolve-uri@3.1.2
+Γöé Γöé   ΓööΓöÇΓöÇ @jridgewell/sourcemap-codec@1.5.5 deduped
+Γöé Γö£ΓöÇΓöÇ acorn@8.16.0
+Γöé Γö£ΓöÇΓöÇ commander@2.20.3
+Γöé ΓööΓöÇΓö¼ source-map-support@0.5.21
+Γöé   Γö£ΓöÇΓöÇ buffer-from@1.1.2
+Γöé   ΓööΓöÇΓöÇ source-map@0.6.1
+Γö£ΓöÇΓöÇ typescript@5.9.3
+Γö£ΓöÇΓö¼ vite@8.0.10
+Γöé Γö£ΓöÇΓöÇ @types/node@25.6.0 deduped
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @vitejs/devtools@^0.1.0
+Γöé Γö£ΓöÇΓö¼ esbuild@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/aix-ppc64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/android-arm@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/android-arm64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/android-x64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/darwin-arm64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/darwin-x64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/freebsd-arm64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/freebsd-x64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-arm@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-arm64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-ia32@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-loong64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-mips64el@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-ppc64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-riscv64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-s390x@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-x64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/netbsd-arm64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/netbsd-x64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/openbsd-arm64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/openbsd-x64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/openharmony-arm64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/sunos-x64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/win32-arm64@0.27.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/win32-ia32@0.27.3
+Γöé Γöé ΓööΓöÇΓöÇ @esbuild/win32-x64@0.27.3
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY fsevents@~2.3.3
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY jiti@>=1.21.0
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY less@^4.0.0
+Γöé Γö£ΓöÇΓö¼ lightningcss@1.32.0
+Γöé Γöé Γö£ΓöÇΓöÇ detect-libc@2.1.2
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY lightningcss-android-arm64@1.32.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY lightningcss-darwin-arm64@1.32.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY lightningcss-darwin-x64@1.32.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY lightningcss-freebsd-x64@1.32.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY lightningcss-linux-arm-gnueabihf@1.32.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY lightningcss-linux-arm64-gnu@1.32.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY lightningcss-linux-arm64-musl@1.32.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY lightningcss-linux-x64-gnu@1.32.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY lightningcss-linux-x64-musl@1.32.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY lightningcss-win32-arm64-msvc@1.32.0
+Γöé Γöé ΓööΓöÇΓöÇ lightningcss-win32-x64-msvc@1.32.0
+Γöé Γö£ΓöÇΓöÇ picomatch@4.0.4
+Γöé Γö£ΓöÇΓö¼ postcss@8.5.12
+Γöé Γöé Γö£ΓöÇΓöÇ nanoid@3.3.11
+Γöé Γöé Γö£ΓöÇΓöÇ picocolors@1.1.1
+Γöé Γöé ΓööΓöÇΓöÇ source-map-js@1.2.1
+Γöé Γö£ΓöÇΓö¼ rolldown@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ @oxc-project/types@0.127.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-android-arm64@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-darwin-arm64@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-darwin-x64@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-freebsd-x64@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-linux-arm-gnueabihf@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-linux-arm64-gnu@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-linux-arm64-musl@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-linux-ppc64-gnu@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-linux-s390x-gnu@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-linux-x64-gnu@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-linux-x64-musl@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-openharmony-arm64@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-wasm32-wasi@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rolldown/binding-win32-arm64-msvc@1.0.0-rc.17
+Γöé Γöé Γö£ΓöÇΓöÇ @rolldown/binding-win32-x64-msvc@1.0.0-rc.17
+Γöé Γöé ΓööΓöÇΓöÇ @rolldown/pluginutils@1.0.0-rc.17
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY sass-embedded@^1.70.0
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY sass@^1.70.0
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY stylus@>=0.54.8
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY sugarss@^5.0.0
+Γöé Γö£ΓöÇΓöÇ terser@5.46.2 deduped
+Γöé Γö£ΓöÇΓö¼ tinyglobby@0.2.16
+Γöé Γöé Γö£ΓöÇΓö¼ fdir@6.5.0
+Γöé Γöé Γöé ΓööΓöÇΓöÇ picomatch@4.0.4 deduped
+Γöé Γöé ΓööΓöÇΓöÇ picomatch@4.0.4 deduped
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY tsx@^4.8.1
+Γöé ΓööΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY yaml@^2.4.2
+Γö£ΓöÇΓö¼ wrangler@4.85.0
+Γöé Γö£ΓöÇΓöÇ @cloudflare/kv-asset-handler@0.4.2
+Γöé Γö£ΓöÇΓö¼ @cloudflare/unenv-preset@2.16.1
+Γöé Γöé Γö£ΓöÇΓöÇ unenv@2.0.0-rc.24 deduped
+Γöé Γöé ΓööΓöÇΓöÇ workerd@1.20260424.1 deduped
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @cloudflare/workers-types@^4.20260424.1
+Γöé Γö£ΓöÇΓöÇ blake3-wasm@2.1.5
+Γöé Γö£ΓöÇΓöÇ esbuild@0.27.3 deduped
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY fsevents@~2.3.2
+Γöé Γö£ΓöÇΓö¼ miniflare@4.20260424.0
+Γöé Γöé Γö£ΓöÇΓö¼ @cspotcode/source-map-support@0.8.1
+Γöé Γöé Γöé ΓööΓöÇΓö¼ @jridgewell/trace-mapping@0.3.9
+Γöé Γöé Γöé   Γö£ΓöÇΓöÇ @jridgewell/resolve-uri@3.1.2 deduped
+Γöé Γöé Γöé   ΓööΓöÇΓöÇ @jridgewell/sourcemap-codec@1.5.5 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ sharp@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @img/colour@1.1.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-darwin-arm64@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-darwin-x64@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-darwin-arm64@1.2.4
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-darwin-x64@1.2.4
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-arm@1.2.4
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-arm64@1.2.4
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-ppc64@1.2.4
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-riscv64@1.2.4
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-s390x@1.2.4
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-x64@1.2.4
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linuxmusl-arm64@1.2.4
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linuxmusl-x64@1.2.4
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-linux-arm@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-linux-arm64@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-linux-ppc64@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-linux-riscv64@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-linux-s390x@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-linux-x64@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-linuxmusl-arm64@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-linuxmusl-x64@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-wasm32@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-win32-arm64@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @img/sharp-win32-ia32@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @img/sharp-win32-x64@0.34.5
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ detect-libc@2.1.2 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ semver@7.7.4 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ undici@7.25.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ workerd@1.20260424.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ ws@8.20.0 deduped
+Γöé Γöé ΓööΓöÇΓö¼ youch@4.1.0-beta.10
+Γöé Γöé   Γö£ΓöÇΓö¼ @poppinss/colors@4.1.6
+Γöé Γöé   Γöé ΓööΓöÇΓöÇ kleur@4.1.5
+Γöé Γöé   Γö£ΓöÇΓö¼ @poppinss/dumper@0.6.5
+Γöé Γöé   Γöé Γö£ΓöÇΓöÇ @poppinss/colors@4.1.6 deduped
+Γöé Γöé   Γöé Γö£ΓöÇΓöÇ @sindresorhus/is@7.2.0
+Γöé Γöé   Γöé ΓööΓöÇΓöÇ supports-color@10.2.2
+Γöé Γöé   Γö£ΓöÇΓöÇ @speed-highlight/core@1.2.15
+Γöé Γöé   Γö£ΓöÇΓöÇ cookie@1.1.1
+Γöé Γöé   ΓööΓöÇΓö¼ youch-core@0.3.3
+Γöé Γöé     Γö£ΓöÇΓöÇ @poppinss/exception@1.2.3
+Γöé Γöé     ΓööΓöÇΓöÇ error-stack-parser-es@1.0.5
+Γöé Γö£ΓöÇΓöÇ path-to-regexp@6.3.0
+Γöé Γö£ΓöÇΓö¼ unenv@2.0.0-rc.24
+Γöé Γöé ΓööΓöÇΓöÇ pathe@2.0.3
+Γöé ΓööΓöÇΓö¼ workerd@1.20260424.1
+Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @cloudflare/workerd-darwin-64@1.20260424.1
+Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @cloudflare/workerd-darwin-arm64@1.20260424.1
+Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @cloudflare/workerd-linux-64@1.20260424.1
+Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @cloudflare/workerd-linux-arm64@1.20260424.1
+Γöé   ΓööΓöÇΓöÇ @cloudflare/workerd-windows-64@1.20260424.1
+ΓööΓöÇΓöÇ zod@4.3.6
+

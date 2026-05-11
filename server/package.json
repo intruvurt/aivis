@@ -38,7 +38,7 @@
     "@x402/core": "^2.11.0",
     "@x402/evm": "^2.11.0",
     "@x402/express": "^2.11.0",
-    "axios": "^1.13.5",
+    "axios": "^1.15.2",
     "bcryptjs": "^3.0.3",
     "bullmq": "^5.76.1",
     "cheerio": "^1.2.0",
@@ -50,7 +50,7 @@
     "dompurify": "^3.3.3",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
-    "express-rate-limit": "^8.3.1",
+    "express-rate-limit": "^8.5.0",
     "express-validator": "^7.3.1",
     "fastapi": "^0.0.8",
     "helmet": "^8.1.0",
@@ -113,6 +113,10 @@
     "vitest": "^4.0.18"
   },
   "overrides": {
+    "basic-ftp": "6.0.1",
+    "fast-uri": "3.1.2",
+    "hono": "4.12.18",
+    "ip-address": "10.2.0",
     "esbuild": "^0.25.0",
     "path-to-regexp": "^6.2.3",
     "minimatch": "^10.2.1",

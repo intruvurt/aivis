@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Search, X, Clock, Tag, Folder } from 'lucide-react';
+import { BookOpen, Search, X, Clock, Tag, Folder, Share2 } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import {
   BLOG_ENTRIES,
@@ -46,6 +46,31 @@ const BLOG_FAQ: Array<{ question: string; answer: string }> = [
       'Pick one recommendation pattern, apply it to a target URL, re-audit the same URL, and compare score and citation-state deltas to verify measurable lift.',
   },
 ];
+
+async function copyText(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // fallback below
+    }
+  }
+
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none';
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 export default function BlogsPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -146,6 +171,24 @@ export default function BlogsPage() {
   const hasActiveFilters =
     searchQuery || selectedTags.length > 0 || selectedCategories.length > 0 || sortBy !== 'newest';
 
+  const handleSharePost = async (path: string, title: string, description: string) => {
+    const canonicalUrl = `https://aivis.biz${path}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text: description, url: canonicalUrl });
+        return;
+      } catch {
+        // user cancelled or browser blocked share sheet
+      }
+    }
+
+    const copied = await copyText(`${title}\n${canonicalUrl}`);
+    if (!copied) {
+      window.prompt('Copy blog URL:', canonicalUrl);
+    }
+  };
+
   usePageMeta({
     title: 'AI Visibility Blog | Citation & AEO Insights',
     description:
@@ -233,6 +276,10 @@ export default function BlogsPage() {
               AiVIS.biz publishes evidence-first guidance on one question: whether AI engines will
               cite your content or skip it. Each post is built to support implementation, audit
               replay, and measurable citation-state improvement.
+            </p>
+            <p className="mt-3 text-sm text-white/65 leading-6" id="blog-index-start-here">
+              New to the platform: start with one post, use the built-in share action to send the
+              canonical link to your team, then validate the claim path in your own audit workflow.
             </p>
           </div>
 
@@ -430,12 +477,22 @@ export default function BlogsPage() {
 
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-white/50">{entry.publishedAt}</span>
-                  <Link
-                    to={entry.path}
-                    className="inline-flex items-center px-3 py-1.5 text-sm font-semibold text-white/85 hover:text-white rounded-lg hover:bg-white/5 transition"
-                  >
-                    Read →
-                  </Link>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSharePost(entry.path, entry.title, entry.description)}
+                      title="Share this blog post using canonical URL"
+                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-semibold text-white/80 transition hover:border-white/35 hover:bg-white/5"
+                    >
+                      <Share2 className="h-3.5 w-3.5" /> Share
+                    </button>
+                    <Link
+                      to={entry.path}
+                      className="inline-flex items-center px-3 py-1.5 text-sm font-semibold text-white/85 hover:text-white rounded-lg hover:bg-white/5 transition"
+                    >
+                      Read →
+                    </Link>
+                  </div>
                 </div>
               </article>
             ))}

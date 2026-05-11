@@ -1,0 +1,1480 @@
+aivis-server@1.0.0 C:\Users\Ma$e\Desktop\aivis\aivis\server
+Γö£ΓöÇΓöÇ @eslint/js@9.39.4
+Γö£ΓöÇΓö¼ @modelcontextprotocol/sdk@1.27.1
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @cfworker/json-schema@^4.1.1
+Γöé Γö£ΓöÇΓö¼ @hono/node-server@1.19.14
+Γöé Γöé ΓööΓöÇΓöÇ hono@4.12.18 deduped
+Γöé Γö£ΓöÇΓö¼ ajv-formats@3.0.1
+Γöé Γöé ΓööΓöÇΓö¼ ajv@8.18.0
+Γöé Γöé   Γö£ΓöÇΓöÇ fast-deep-equal@3.1.3 deduped
+Γöé Γöé   Γö£ΓöÇΓöÇ fast-uri@3.1.2 deduped
+Γöé Γöé   Γö£ΓöÇΓöÇ json-schema-traverse@1.0.0
+Γöé Γöé   ΓööΓöÇΓöÇ require-from-string@2.0.2 deduped
+Γöé Γö£ΓöÇΓö¼ ajv@8.18.0
+Γöé Γöé Γö£ΓöÇΓöÇ fast-deep-equal@3.1.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ fast-uri@3.1.2 overridden
+Γöé Γöé Γö£ΓöÇΓöÇ json-schema-traverse@1.0.0
+Γöé Γöé ΓööΓöÇΓöÇ require-from-string@2.0.2
+Γöé Γö£ΓöÇΓöÇ content-type@1.0.5
+Γöé Γö£ΓöÇΓöÇ cors@2.8.6 deduped
+Γöé Γö£ΓöÇΓö¼ cross-spawn@7.0.6
+Γöé Γöé Γö£ΓöÇΓöÇ path-key@3.1.1
+Γöé Γöé Γö£ΓöÇΓö¼ shebang-command@2.0.0
+Γöé Γöé Γöé ΓööΓöÇΓöÇ shebang-regex@3.0.0
+Γöé Γöé ΓööΓöÇΓö¼ which@2.0.2
+Γöé Γöé   ΓööΓöÇΓöÇ isexe@2.0.0
+Γöé Γö£ΓöÇΓöÇ eventsource-parser@3.0.6
+Γöé Γö£ΓöÇΓö¼ eventsource@3.0.7
+Γöé Γöé ΓööΓöÇΓöÇ eventsource-parser@3.0.6 deduped
+Γöé Γö£ΓöÇΓöÇ express-rate-limit@8.5.1 deduped
+Γöé Γö£ΓöÇΓöÇ express@5.2.1 deduped
+Γöé Γö£ΓöÇΓöÇ hono@4.12.18 overridden
+Γöé Γö£ΓöÇΓöÇ jose@6.2.2
+Γöé Γö£ΓöÇΓöÇ json-schema-typed@8.0.2
+Γöé Γö£ΓöÇΓöÇ pkce-challenge@5.0.1
+Γöé Γö£ΓöÇΓö¼ raw-body@3.0.2
+Γöé Γöé Γö£ΓöÇΓöÇ bytes@3.1.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ http-errors@2.0.1 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ iconv-lite@0.7.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ safer-buffer@2.1.2
+Γöé Γöé ΓööΓöÇΓöÇ unpipe@1.0.0
+Γöé Γö£ΓöÇΓö¼ zod-to-json-schema@3.25.1
+Γöé Γöé ΓööΓöÇΓöÇ zod@4.3.6 deduped
+Γöé ΓööΓöÇΓöÇ zod@4.3.6 deduped
+Γö£ΓöÇΓö¼ @sentry/node@9.47.1
+Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/context-async-hooks@1.30.1
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/core@1.30.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/semantic-conventions@1.28.0
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-amqplib@0.46.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-connect@0.43.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γöé ΓööΓöÇΓö¼ @types/connect@3.4.38
+Γöé Γöé   ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-dataloader@0.16.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-express@0.47.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-fs@0.19.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-generic-pool@0.43.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-graphql@0.47.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-hapi@0.45.2
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-http@0.57.2
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/semantic-conventions@1.28.0
+Γöé Γöé Γö£ΓöÇΓöÇ forwarded-parse@2.1.2
+Γöé Γöé ΓööΓöÇΓöÇ semver@7.7.4 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-ioredis@0.47.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/redis-common@0.36.2
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-kafkajs@0.7.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-knex@0.44.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-koa@0.47.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-lru-memoizer@0.44.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-mongodb@0.52.0
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-mongoose@0.46.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-mysql@0.45.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γöé ΓööΓöÇΓö¼ @types/mysql@2.15.26
+Γöé Γöé   ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-mysql2@0.45.2
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γöé ΓööΓöÇΓö¼ @opentelemetry/sql-common@0.40.1
+Γöé Γöé   Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé   ΓööΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-pg@0.51.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/sql-common@0.40.1 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ @types/pg-pool@2.0.6
+Γöé Γöé Γöé ΓööΓöÇΓöÇ @types/pg@8.6.1 deduped
+Γöé Γöé ΓööΓöÇΓö¼ @types/pg@8.6.1
+Γöé Γöé   Γö£ΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé Γöé   Γö£ΓöÇΓöÇ pg-protocol@1.11.0 deduped
+Γöé Γöé   ΓööΓöÇΓöÇ pg-types@2.2.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-redis-4@0.46.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/redis-common@0.36.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-tedious@0.18.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γöé ΓööΓöÇΓö¼ @types/tedious@4.0.14
+Γöé Γöé   ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation-undici@0.10.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/instrumentation@0.57.2
+Γöé Γöé Γö£ΓöÇΓö¼ @opentelemetry/api-logs@0.57.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @types/shimmer@1.2.0
+Γöé Γöé Γö£ΓöÇΓöÇ import-in-the-middle@1.15.0 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ require-in-the-middle@7.5.2
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ module-details-from-path@1.0.4 deduped
+Γöé Γöé Γöé ΓööΓöÇΓö¼ resolve@1.22.11
+Γöé Γöé Γöé   Γö£ΓöÇΓö¼ is-core-module@2.16.1
+Γöé Γöé Γöé   Γöé ΓööΓöÇΓöÇ hasown@2.0.2 deduped
+Γöé Γöé Γöé   Γö£ΓöÇΓöÇ path-parse@1.0.7
+Γöé Γöé Γöé   ΓööΓöÇΓöÇ supports-preserve-symlinks-flag@1.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ semver@7.7.4 deduped
+Γöé Γöé ΓööΓöÇΓöÇ shimmer@1.2.1
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/resources@1.30.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/semantic-conventions@1.28.0
+Γöé Γö£ΓöÇΓö¼ @opentelemetry/sdk-trace-base@1.30.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/resources@1.30.1 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/semantic-conventions@1.28.0
+Γöé Γö£ΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0
+Γöé Γö£ΓöÇΓö¼ @prisma/instrumentation@6.11.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γö£ΓöÇΓöÇ @sentry/core@9.47.1
+Γöé Γö£ΓöÇΓö¼ @sentry/node-core@9.47.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/context-async-hooks@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/instrumentation@0.57.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/resources@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/sdk-trace-base@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @sentry/core@9.47.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @sentry/opentelemetry@9.47.1 deduped
+Γöé Γöé ΓööΓöÇΓöÇ import-in-the-middle@1.15.0 deduped
+Γöé Γö£ΓöÇΓö¼ @sentry/opentelemetry@9.47.1
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/context-async-hooks@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/core@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/sdk-trace-base@1.30.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @opentelemetry/semantic-conventions@1.39.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @sentry/core@9.47.1 deduped
+Γöé Γö£ΓöÇΓö¼ import-in-the-middle@1.15.0
+Γöé Γöé Γö£ΓöÇΓö¼ acorn-import-attributes@1.9.5
+Γöé Γöé Γöé ΓööΓöÇΓöÇ acorn@8.15.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ acorn@8.15.0
+Γöé Γöé Γö£ΓöÇΓöÇ cjs-module-lexer@1.4.3
+Γöé Γöé ΓööΓöÇΓöÇ module-details-from-path@1.0.4
+Γöé ΓööΓöÇΓö¼ minimatch@10.2.4
+Γöé   ΓööΓöÇΓö¼ brace-expansion@5.0.5
+Γöé     ΓööΓöÇΓöÇ balanced-match@4.0.3
+Γö£ΓöÇΓö¼ @sentry/profiling-node@9.47.1
+Γöé Γö£ΓöÇΓö¼ @sentry-internal/node-cpu-profiler@2.2.0
+Γöé Γöé Γö£ΓöÇΓöÇ detect-libc@2.1.2
+Γöé Γöé ΓööΓöÇΓö¼ node-abi@3.87.0
+Γöé Γöé   ΓööΓöÇΓöÇ semver@7.7.4 deduped
+Γöé Γö£ΓöÇΓöÇ @sentry/core@9.47.1 deduped
+Γöé ΓööΓöÇΓöÇ @sentry/node@9.47.1 deduped
+Γö£ΓöÇΓö¼ @sparticuz/chromium@143.0.4
+Γöé Γö£ΓöÇΓöÇ follow-redirects@1.16.0
+Γöé ΓööΓöÇΓö¼ tar-fs@3.1.1
+Γöé   Γö£ΓöÇΓö¼ bare-fs@4.5.4
+Γöé   Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY bare-buffer@*
+Γöé   Γöé Γö£ΓöÇΓö¼ bare-events@2.8.2
+Γöé   Γöé Γöé ΓööΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY bare-abort-controller@*
+Γöé   Γöé Γö£ΓöÇΓöÇ bare-path@3.0.0 deduped
+Γöé   Γöé Γö£ΓöÇΓö¼ bare-stream@2.8.0
+Γöé   Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY bare-buffer@*
+Γöé   Γöé Γöé Γö£ΓöÇΓöÇ bare-events@2.8.2 deduped
+Γöé   Γöé Γöé Γö£ΓöÇΓöÇ streamx@2.23.0 deduped
+Γöé   Γöé Γöé ΓööΓöÇΓö¼ teex@1.0.1
+Γöé   Γöé Γöé   ΓööΓöÇΓöÇ streamx@2.23.0 deduped
+Γöé   Γöé Γö£ΓöÇΓö¼ bare-url@2.3.2
+Γöé   Γöé Γöé ΓööΓöÇΓöÇ bare-path@3.0.0 deduped
+Γöé   Γöé ΓööΓöÇΓöÇ fast-fifo@1.3.2
+Γöé   Γö£ΓöÇΓö¼ bare-path@3.0.0
+Γöé   Γöé ΓööΓöÇΓöÇ bare-os@3.6.2
+Γöé   Γö£ΓöÇΓö¼ pump@3.0.3
+Γöé   Γöé Γö£ΓöÇΓö¼ end-of-stream@1.4.5
+Γöé   Γöé Γöé ΓööΓöÇΓöÇ once@1.4.0 deduped
+Γöé   Γöé ΓööΓöÇΓöÇ once@1.4.0 deduped
+Γöé   ΓööΓöÇΓö¼ tar-stream@3.1.7
+Γöé     Γö£ΓöÇΓö¼ b4a@1.7.5
+Γöé     Γöé ΓööΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY react-native-b4a@*
+Γöé     Γö£ΓöÇΓöÇ fast-fifo@1.3.2 deduped
+Γöé     ΓööΓöÇΓö¼ streamx@2.23.0
+Γöé       Γö£ΓöÇΓö¼ events-universal@1.0.1
+Γöé       Γöé ΓööΓöÇΓöÇ bare-events@2.8.2 deduped
+Γöé       Γö£ΓöÇΓöÇ fast-fifo@1.3.2 deduped
+Γöé       ΓööΓöÇΓö¼ text-decoder@1.2.7
+Γöé         ΓööΓöÇΓöÇ b4a@1.7.5 deduped
+Γö£ΓöÇΓö¼ @supabase/supabase-js@2.104.0
+Γöé Γö£ΓöÇΓö¼ @supabase/auth-js@2.104.0
+Γöé Γöé ΓööΓöÇΓöÇ tslib@2.8.1 deduped
+Γöé Γö£ΓöÇΓö¼ @supabase/functions-js@2.104.0
+Γöé Γöé ΓööΓöÇΓöÇ tslib@2.8.1 deduped
+Γöé Γö£ΓöÇΓö¼ @supabase/postgrest-js@2.104.0
+Γöé Γöé ΓööΓöÇΓöÇ tslib@2.8.1 deduped
+Γöé Γö£ΓöÇΓö¼ @supabase/realtime-js@2.104.0
+Γöé Γöé Γö£ΓöÇΓöÇ @supabase/phoenix@0.4.0
+Γöé Γöé Γö£ΓöÇΓö¼ @types/ws@8.18.1
+Γöé Γöé Γöé ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ tslib@2.8.1 deduped
+Γöé Γöé ΓööΓöÇΓöÇ ws@8.19.0 deduped
+Γöé ΓööΓöÇΓö¼ @supabase/storage-js@2.104.0
+Γöé   Γö£ΓöÇΓöÇ iceberg-js@0.8.1
+Γöé   ΓööΓöÇΓöÇ tslib@2.8.1 deduped
+Γö£ΓöÇΓö¼ @tailwindcss/aspect-ratio@0.4.2
+Γöé ΓööΓöÇΓöÇ tailwindcss@4.2.4
+Γö£ΓöÇΓö¼ @tailwindcss/container-queries@0.1.1
+Γöé ΓööΓöÇΓöÇ tailwindcss@4.2.4 deduped
+Γö£ΓöÇΓö¼ @tailwindcss/forms@0.5.11
+Γöé Γö£ΓöÇΓöÇ mini-svg-data-uri@1.4.4
+Γöé ΓööΓöÇΓöÇ tailwindcss@4.2.4 deduped
+Γö£ΓöÇΓö¼ @tailwindcss/typography@0.5.19
+Γöé Γö£ΓöÇΓö¼ postcss-selector-parser@6.0.10
+Γöé Γöé Γö£ΓöÇΓöÇ cssesc@3.0.0
+Γöé Γöé ΓööΓöÇΓöÇ util-deprecate@1.0.2
+Γöé ΓööΓöÇΓöÇ tailwindcss@4.2.4 deduped
+Γö£ΓöÇΓö¼ @types/compression@1.8.1
+Γöé Γö£ΓöÇΓöÇ @types/express@5.0.6 deduped
+Γöé ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γö£ΓöÇΓö¼ @types/cookie-parser@1.4.10
+Γöé ΓööΓöÇΓöÇ @types/express@5.0.6 deduped
+Γö£ΓöÇΓö¼ @types/cors@2.8.19
+Γöé ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γö£ΓöÇΓö¼ @types/express@5.0.6
+Γöé Γö£ΓöÇΓö¼ @types/body-parser@1.19.6
+Γöé Γöé Γö£ΓöÇΓöÇ @types/connect@3.4.38 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé Γö£ΓöÇΓö¼ @types/express-serve-static-core@5.1.1
+Γöé Γöé Γö£ΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @types/qs@6.14.0
+Γöé Γöé Γö£ΓöÇΓöÇ @types/range-parser@1.2.7
+Γöé Γöé ΓööΓöÇΓö¼ @types/send@1.2.1
+Γöé Γöé   ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé ΓööΓöÇΓö¼ @types/serve-static@2.2.0
+Γöé   Γö£ΓöÇΓöÇ @types/http-errors@2.0.5
+Γöé   ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γö£ΓöÇΓö¼ @types/jsonwebtoken@9.0.10
+Γöé Γö£ΓöÇΓöÇ @types/ms@2.1.0
+Γöé ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γö£ΓöÇΓö¼ @types/node@25.3.0
+Γöé ΓööΓöÇΓöÇ undici-types@7.18.2
+Γö£ΓöÇΓö¼ @types/nodemailer@7.0.10
+Γöé ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γö£ΓöÇΓö¼ @types/passport-github2@1.2.9
+Γöé Γö£ΓöÇΓöÇ @types/express@5.0.6 deduped
+Γöé Γö£ΓöÇΓö¼ @types/passport-oauth2@1.8.0
+Γöé Γöé Γö£ΓöÇΓöÇ @types/express@5.0.6 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ @types/oauth@0.9.6
+Γöé Γöé Γöé ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @types/passport@1.0.17 deduped
+Γöé ΓööΓöÇΓöÇ @types/passport@1.0.17 deduped
+Γö£ΓöÇΓö¼ @types/passport-google-oauth20@2.0.17
+Γöé Γö£ΓöÇΓöÇ @types/express@5.0.6 deduped
+Γöé Γö£ΓöÇΓöÇ @types/passport-oauth2@1.8.0 deduped
+Γöé ΓööΓöÇΓöÇ @types/passport@1.0.17 deduped
+Γö£ΓöÇΓö¼ @types/passport@1.0.17
+Γöé ΓööΓöÇΓöÇ @types/express@5.0.6 deduped
+Γö£ΓöÇΓö¼ @types/prompts@2.4.9
+Γöé Γö£ΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé ΓööΓöÇΓöÇ kleur@3.0.3
+Γö£ΓöÇΓö¼ @types/supertest@6.0.3
+Γöé Γö£ΓöÇΓöÇ @types/methods@1.1.4
+Γöé ΓööΓöÇΓö¼ @types/superagent@8.1.9
+Γöé   Γö£ΓöÇΓöÇ @types/cookiejar@2.1.5
+Γöé   Γö£ΓöÇΓöÇ @types/methods@1.1.4 deduped
+Γöé   Γö£ΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé   ΓööΓöÇΓöÇ form-data@4.0.5 deduped
+Γö£ΓöÇΓöÇ @types/validator@13.15.10
+Γö£ΓöÇΓö¼ @types/xml2js@0.4.14
+Γöé ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γö£ΓöÇΓö¼ @typescript-eslint/eslint-plugin@8.57.0
+Γöé Γö£ΓöÇΓöÇ @eslint-community/regexpp@4.12.2
+Γöé Γö£ΓöÇΓöÇ @typescript-eslint/parser@8.57.0 deduped
+Γöé Γö£ΓöÇΓö¼ @typescript-eslint/scope-manager@8.57.0
+Γöé Γöé Γö£ΓöÇΓöÇ @typescript-eslint/types@8.57.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ @typescript-eslint/visitor-keys@8.57.0 deduped
+Γöé Γö£ΓöÇΓö¼ @typescript-eslint/type-utils@8.57.0
+Γöé Γöé Γö£ΓöÇΓöÇ @typescript-eslint/types@8.57.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @typescript-eslint/typescript-estree@8.57.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @typescript-eslint/utils@8.57.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ eslint@9.39.4 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ ts-api-utils@2.4.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ typescript@5.9.3 deduped
+Γöé Γö£ΓöÇΓö¼ @typescript-eslint/utils@8.57.0
+Γöé Γöé Γö£ΓöÇΓöÇ @eslint-community/eslint-utils@4.9.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @typescript-eslint/scope-manager@8.57.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @typescript-eslint/types@8.57.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @typescript-eslint/typescript-estree@8.57.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ eslint@9.39.4 deduped
+Γöé Γöé ΓööΓöÇΓöÇ typescript@5.9.3 deduped
+Γöé Γö£ΓöÇΓö¼ @typescript-eslint/visitor-keys@8.57.0
+Γöé Γöé Γö£ΓöÇΓöÇ @typescript-eslint/types@8.57.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ eslint-visitor-keys@5.0.1
+Γöé Γö£ΓöÇΓöÇ eslint@9.39.4 deduped
+Γöé Γö£ΓöÇΓöÇ ignore@7.0.5
+Γöé Γö£ΓöÇΓöÇ natural-compare@1.4.0
+Γöé Γö£ΓöÇΓö¼ ts-api-utils@2.4.0
+Γöé Γöé ΓööΓöÇΓöÇ typescript@5.9.3 deduped
+Γöé ΓööΓöÇΓöÇ typescript@5.9.3 deduped
+Γö£ΓöÇΓö¼ @typescript-eslint/parser@8.57.0
+Γöé Γö£ΓöÇΓöÇ @typescript-eslint/scope-manager@8.57.0 deduped
+Γöé Γö£ΓöÇΓöÇ @typescript-eslint/types@8.57.0
+Γöé Γö£ΓöÇΓö¼ @typescript-eslint/typescript-estree@8.57.0
+Γöé Γöé Γö£ΓöÇΓö¼ @typescript-eslint/project-service@8.57.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @typescript-eslint/tsconfig-utils@8.57.0 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @typescript-eslint/types@8.57.0 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ typescript@5.9.3 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ @typescript-eslint/tsconfig-utils@8.57.0
+Γöé Γöé Γöé ΓööΓöÇΓöÇ typescript@5.9.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @typescript-eslint/types@8.57.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @typescript-eslint/visitor-keys@8.57.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ minimatch@10.2.4 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ semver@7.7.4 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ tinyglobby@0.2.15 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ ts-api-utils@2.4.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ typescript@5.9.3 deduped
+Γöé Γö£ΓöÇΓöÇ @typescript-eslint/visitor-keys@8.57.0 deduped
+Γöé Γö£ΓöÇΓö¼ debug@4.4.3
+Γöé Γöé ΓööΓöÇΓöÇ ms@2.1.3 deduped
+Γöé Γö£ΓöÇΓöÇ eslint@9.39.4 deduped
+Γöé ΓööΓöÇΓöÇ typescript@5.9.3 deduped
+Γö£ΓöÇΓö¼ @x402/core@2.11.0
+Γöé ΓööΓöÇΓöÇ zod@3.25.76
+Γö£ΓöÇΓö¼ @x402/evm@2.11.0
+Γöé Γö£ΓöÇΓöÇ @x402/core@2.11.0 deduped
+Γöé Γö£ΓöÇΓö¼ viem@2.48.4
+Γöé Γöé Γö£ΓöÇΓö¼ @noble/curves@1.9.1
+Γöé Γöé Γöé ΓööΓöÇΓöÇ @noble/hashes@1.8.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @noble/hashes@1.8.0
+Γöé Γöé Γö£ΓöÇΓö¼ @scure/bip32@1.7.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @noble/curves@1.9.7 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @noble/hashes@1.8.0 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ @scure/base@1.2.6 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ @scure/bip39@1.6.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @noble/hashes@1.8.0 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ @scure/base@1.2.6 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ abitype@1.2.3
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ typescript@5.9.3 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ zod@4.3.6 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ isows@1.0.7
+Γöé Γöé Γöé ΓööΓöÇΓöÇ ws@8.19.0 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ ox@0.14.20
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @adraffy/ens-normalize@1.11.1
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @noble/ciphers@1.3.0
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ @noble/curves@1.9.1
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ @noble/hashes@1.8.0 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @noble/hashes@1.8.0 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @scure/bip32@1.7.0 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @scure/bip39@1.6.0 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ abitype@1.2.3 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ eventemitter3@5.0.1 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ typescript@5.9.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ typescript@5.9.3 deduped
+Γöé Γöé ΓööΓöÇΓö¼ ws@8.18.3
+Γöé Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY bufferutil@^4.0.1
+Γöé Γöé   ΓööΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY utf-8-validate@>=5.0.2
+Γöé ΓööΓöÇΓöÇ zod@3.25.76
+Γö£ΓöÇΓö¼ @x402/express@2.11.0
+Γöé Γö£ΓöÇΓöÇ @x402/core@2.11.0 deduped
+Γöé Γö£ΓöÇΓö¼ @x402/extensions@2.11.0
+Γöé Γöé Γö£ΓöÇΓö¼ @noble/curves@1.9.7
+Γöé Γöé Γöé ΓööΓöÇΓöÇ @noble/hashes@1.8.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @scure/base@1.2.6
+Γöé Γöé Γö£ΓöÇΓö¼ @signinwithethereum/siwe@4.2.0
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ @signinwithethereum/siwe-parser@4.2.0
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ @noble/hashes@1.8.0 deduped
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ apg-js@4.4.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY ethers@^5.7.0 || ^6.13.0
+Γöé Γöé Γöé ΓööΓöÇΓöÇ viem@2.48.4 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @x402/core@2.11.0 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ ajv@8.20.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ fast-deep-equal@3.1.3 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ fast-uri@3.1.2 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ json-schema-traverse@1.0.0
+Γöé Γöé Γöé ΓööΓöÇΓöÇ require-from-string@2.0.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ jose@5.10.0
+Γöé Γöé Γö£ΓöÇΓöÇ tweetnacl@1.0.3
+Γöé Γöé Γö£ΓöÇΓöÇ viem@2.48.4 deduped
+Γöé Γöé ΓööΓöÇΓöÇ zod@3.25.76
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @x402/paywall@^2.11.0
+Γöé Γö£ΓöÇΓöÇ express@5.2.1 deduped
+Γöé Γö£ΓöÇΓöÇ viem@2.48.4 deduped
+Γöé ΓööΓöÇΓöÇ zod@3.25.76
+Γö£ΓöÇΓö¼ axios@1.15.2
+Γöé Γö£ΓöÇΓöÇ follow-redirects@1.16.0 deduped
+Γöé Γö£ΓöÇΓö¼ form-data@4.0.5
+Γöé Γöé Γö£ΓöÇΓöÇ asynckit@0.4.0
+Γöé Γöé Γö£ΓöÇΓö¼ combined-stream@1.0.8
+Γöé Γöé Γöé ΓööΓöÇΓöÇ delayed-stream@1.0.0
+Γöé Γöé Γö£ΓöÇΓö¼ es-set-tostringtag@2.1.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ es-errors@1.3.0
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ get-intrinsic@1.3.0
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓö¼ call-bind-apply-helpers@1.0.2
+Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ function-bind@1.1.2 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ es-define-property@1.0.1
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓö¼ es-object-atoms@1.1.1
+Γöé Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ function-bind@1.1.2 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓö¼ get-proto@1.0.1
+Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓö¼ dunder-proto@1.0.1
+Γöé Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ call-bind-apply-helpers@1.0.2 deduped
+Γöé Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé Γöé Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ gopd@1.2.0 deduped
+Γöé Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ es-object-atoms@1.1.1 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ gopd@1.2.0
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ has-symbols@1.1.0
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ hasown@2.0.2 deduped
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ math-intrinsics@1.1.0
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ has-tostringtag@1.0.2
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ has-symbols@1.1.0 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ hasown@2.0.2 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ hasown@2.0.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ function-bind@1.1.2
+Γöé Γöé ΓööΓöÇΓö¼ mime-types@2.1.35
+Γöé Γöé   ΓööΓöÇΓöÇ mime-db@1.52.0 deduped
+Γöé ΓööΓöÇΓöÇ proxy-from-env@2.1.0
+Γö£ΓöÇΓöÇ bcryptjs@3.0.3
+Γö£ΓöÇΓö¼ bullmq@5.76.1
+Γöé Γö£ΓöÇΓö¼ cron-parser@4.9.0
+Γöé Γöé ΓööΓöÇΓöÇ luxon@3.7.2
+Γöé Γö£ΓöÇΓöÇ ioredis@5.10.1 deduped
+Γöé Γö£ΓöÇΓö¼ msgpackr@1.11.5
+Γöé Γöé ΓööΓöÇΓö¼ msgpackr-extract@3.0.3
+Γöé Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @msgpackr-extract/msgpackr-extract-darwin-arm64@3.0.3
+Γöé Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @msgpackr-extract/msgpackr-extract-darwin-x64@3.0.3
+Γöé Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @msgpackr-extract/msgpackr-extract-linux-arm@3.0.3
+Γöé Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @msgpackr-extract/msgpackr-extract-linux-arm64@3.0.3
+Γöé Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @msgpackr-extract/msgpackr-extract-linux-x64@3.0.3
+Γöé Γöé   Γö£ΓöÇΓöÇ @msgpackr-extract/msgpackr-extract-win32-x64@3.0.3
+Γöé Γöé   ΓööΓöÇΓö¼ node-gyp-build-optional-packages@5.2.2
+Γöé Γöé     ΓööΓöÇΓöÇ detect-libc@2.1.2 deduped
+Γöé Γö£ΓöÇΓöÇ node-abort-controller@3.1.1
+Γöé Γö£ΓöÇΓöÇ semver@7.7.4
+Γöé Γö£ΓöÇΓöÇ tslib@2.8.1
+Γöé ΓööΓöÇΓöÇ uuid@14.0.0 deduped
+Γö£ΓöÇΓöÇ chalk@5.6.2
+Γö£ΓöÇΓö¼ cheerio@1.2.0
+Γöé Γö£ΓöÇΓö¼ cheerio-select@2.1.0
+Γöé Γöé Γö£ΓöÇΓöÇ boolbase@1.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ css-select@5.2.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ css-what@6.2.2
+Γöé Γöé Γö£ΓöÇΓöÇ domelementtype@2.3.0
+Γöé Γöé Γö£ΓöÇΓöÇ domhandler@5.0.3 deduped
+Γöé Γöé ΓööΓöÇΓöÇ domutils@3.2.2 deduped
+Γöé Γö£ΓöÇΓö¼ dom-serializer@2.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ domelementtype@2.3.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ domhandler@5.0.3 deduped
+Γöé Γöé ΓööΓöÇΓöÇ entities@4.5.0
+Γöé Γö£ΓöÇΓö¼ domhandler@5.0.3
+Γöé Γöé ΓööΓöÇΓöÇ domelementtype@2.3.0 deduped
+Γöé Γö£ΓöÇΓö¼ domutils@3.2.2
+Γöé Γöé Γö£ΓöÇΓöÇ dom-serializer@2.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ domelementtype@2.3.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ domhandler@5.0.3 deduped
+Γöé Γö£ΓöÇΓö¼ encoding-sniffer@0.2.1
+Γöé Γöé Γö£ΓöÇΓö¼ iconv-lite@0.6.3
+Γöé Γöé Γöé ΓööΓöÇΓöÇ safer-buffer@2.1.2 deduped
+Γöé Γöé ΓööΓöÇΓö¼ whatwg-encoding@3.1.1
+Γöé Γöé   ΓööΓöÇΓöÇ iconv-lite@0.6.3 deduped
+Γöé Γö£ΓöÇΓö¼ htmlparser2@10.1.0
+Γöé Γöé Γö£ΓöÇΓöÇ domelementtype@2.3.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ domhandler@5.0.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ domutils@3.2.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ entities@7.0.1
+Γöé Γö£ΓöÇΓö¼ parse5-htmlparser2-tree-adapter@7.1.0
+Γöé Γöé Γö£ΓöÇΓöÇ domhandler@5.0.3 deduped
+Γöé Γöé ΓööΓöÇΓöÇ parse5@7.3.0 deduped
+Γöé Γö£ΓöÇΓö¼ parse5-parser-stream@7.1.2
+Γöé Γöé ΓööΓöÇΓöÇ parse5@7.3.0 deduped
+Γöé Γö£ΓöÇΓö¼ parse5@7.3.0
+Γöé Γöé ΓööΓöÇΓöÇ entities@6.0.1
+Γöé Γö£ΓöÇΓöÇ undici@7.24.4
+Γöé ΓööΓöÇΓöÇ whatwg-mimetype@4.0.0
+Γö£ΓöÇΓö¼ cloudflare@5.2.0
+Γöé Γö£ΓöÇΓö¼ @types/node-fetch@2.6.13
+Γöé Γöé Γö£ΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ form-data@4.0.5 deduped
+Γöé Γö£ΓöÇΓö¼ @types/node@18.19.130
+Γöé Γöé ΓööΓöÇΓöÇ undici-types@5.26.5
+Γöé Γö£ΓöÇΓö¼ abort-controller@3.0.0
+Γöé Γöé ΓööΓöÇΓöÇ event-target-shim@5.0.1
+Γöé Γö£ΓöÇΓö¼ agentkeepalive@4.6.0
+Γöé Γöé ΓööΓöÇΓö¼ humanize-ms@1.2.1
+Γöé Γöé   ΓööΓöÇΓöÇ ms@2.1.3 deduped
+Γöé Γö£ΓöÇΓöÇ form-data-encoder@1.7.2
+Γöé Γö£ΓöÇΓö¼ formdata-node@4.4.1
+Γöé Γöé Γö£ΓöÇΓöÇ node-domexception@1.0.0
+Γöé Γöé ΓööΓöÇΓöÇ web-streams-polyfill@4.0.0-beta.3
+Γöé ΓööΓöÇΓö¼ node-fetch@2.7.0
+Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY encoding@^0.1.0
+Γöé   ΓööΓöÇΓö¼ whatwg-url@5.0.0
+Γöé     Γö£ΓöÇΓöÇ tr46@0.0.3
+Γöé     ΓööΓöÇΓöÇ webidl-conversions@3.0.1
+Γö£ΓöÇΓö¼ compression@1.8.1
+Γöé Γö£ΓöÇΓöÇ bytes@3.1.2
+Γöé Γö£ΓöÇΓö¼ compressible@2.0.18
+Γöé Γöé ΓööΓöÇΓöÇ mime-db@1.52.0
+Γöé Γö£ΓöÇΓö¼ debug@2.6.9
+Γöé Γöé ΓööΓöÇΓöÇ ms@2.0.0
+Γöé Γö£ΓöÇΓöÇ negotiator@0.6.4
+Γöé Γö£ΓöÇΓöÇ on-headers@1.1.0
+Γöé Γö£ΓöÇΓöÇ safe-buffer@5.2.1
+Γöé ΓööΓöÇΓöÇ vary@1.1.2
+Γö£ΓöÇΓö¼ cookie-parser@1.4.7
+Γöé Γö£ΓöÇΓöÇ cookie-signature@1.0.6
+Γöé ΓööΓöÇΓöÇ cookie@0.7.2
+Γö£ΓöÇΓö¼ cors@2.8.6
+Γöé Γö£ΓöÇΓöÇ object-assign@4.1.1
+Γöé ΓööΓöÇΓöÇ vary@1.1.2 deduped
+Γö£ΓöÇΓö¼ cypress@13.17.0
+Γöé Γö£ΓöÇΓö¼ @cypress/request@3.0.10
+Γöé Γöé Γö£ΓöÇΓöÇ aws-sign2@0.7.0
+Γöé Γöé Γö£ΓöÇΓöÇ aws4@1.13.2
+Γöé Γöé Γö£ΓöÇΓöÇ caseless@0.12.0
+Γöé Γöé Γö£ΓöÇΓöÇ combined-stream@1.0.8 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ extend@3.0.2
+Γöé Γöé Γö£ΓöÇΓöÇ forever-agent@0.6.1
+Γöé Γöé Γö£ΓöÇΓöÇ form-data@4.0.5 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ http-signature@1.4.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ assert-plus@1.0.0
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ jsprim@2.0.2
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ assert-plus@1.0.0 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ extsprintf@1.3.0
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ json-schema@0.4.0
+Γöé Γöé Γöé Γöé ΓööΓöÇΓö¼ verror@1.10.0
+Γöé Γöé Γöé Γöé   Γö£ΓöÇΓöÇ assert-plus@1.0.0 deduped
+Γöé Γöé Γöé Γöé   Γö£ΓöÇΓöÇ core-util-is@1.0.2
+Γöé Γöé Γöé Γöé   ΓööΓöÇΓöÇ extsprintf@1.3.0 deduped
+Γöé Γöé Γöé ΓööΓöÇΓö¼ sshpk@1.18.0
+Γöé Γöé Γöé   Γö£ΓöÇΓö¼ asn1@0.2.6
+Γöé Γöé Γöé   Γöé ΓööΓöÇΓöÇ safer-buffer@2.1.2 deduped
+Γöé Γöé Γöé   Γö£ΓöÇΓöÇ assert-plus@1.0.0 deduped
+Γöé Γöé Γöé   Γö£ΓöÇΓö¼ bcrypt-pbkdf@1.0.2
+Γöé Γöé Γöé   Γöé ΓööΓöÇΓöÇ tweetnacl@0.14.5 deduped
+Γöé Γöé Γöé   Γö£ΓöÇΓö¼ dashdash@1.14.1
+Γöé Γöé Γöé   Γöé ΓööΓöÇΓöÇ assert-plus@1.0.0 deduped
+Γöé Γöé Γöé   Γö£ΓöÇΓö¼ ecc-jsbn@0.1.2
+Γöé Γöé Γöé   Γöé Γö£ΓöÇΓöÇ jsbn@0.1.1 deduped
+Γöé Γöé Γöé   Γöé ΓööΓöÇΓöÇ safer-buffer@2.1.2 deduped
+Γöé Γöé Γöé   Γö£ΓöÇΓö¼ getpass@0.1.7
+Γöé Γöé Γöé   Γöé ΓööΓöÇΓöÇ assert-plus@1.0.0 deduped
+Γöé Γöé Γöé   Γö£ΓöÇΓöÇ jsbn@0.1.1
+Γöé Γöé Γöé   Γö£ΓöÇΓöÇ safer-buffer@2.1.2 deduped
+Γöé Γöé Γöé   ΓööΓöÇΓöÇ tweetnacl@0.14.5
+Γöé Γöé Γö£ΓöÇΓöÇ is-typedarray@1.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ isstream@0.1.2
+Γöé Γöé Γö£ΓöÇΓöÇ json-stringify-safe@5.0.1
+Γöé Γöé Γö£ΓöÇΓöÇ mime-types@2.1.35 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ performance-now@2.1.0
+Γöé Γöé Γö£ΓöÇΓö¼ qs@6.14.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ side-channel@1.1.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ safe-buffer@5.2.1 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ tough-cookie@5.1.2
+Γöé Γöé Γöé ΓööΓöÇΓö¼ tldts@6.1.86
+Γöé Γöé Γöé   ΓööΓöÇΓöÇ tldts-core@6.1.86
+Γöé Γöé Γö£ΓöÇΓö¼ tunnel-agent@0.6.0
+Γöé Γöé Γöé ΓööΓöÇΓöÇ safe-buffer@5.2.1 deduped
+Γöé Γöé ΓööΓöÇΓöÇ uuid@14.0.0 deduped
+Γöé Γö£ΓöÇΓö¼ @cypress/xvfb@1.2.4
+Γöé Γöé Γö£ΓöÇΓö¼ debug@3.2.7
+Γöé Γöé Γöé ΓööΓöÇΓöÇ ms@2.1.3 deduped
+Γöé Γöé ΓööΓöÇΓöÇ lodash.once@4.1.1 deduped
+Γöé Γö£ΓöÇΓöÇ @types/sinonjs__fake-timers@8.1.1
+Γöé Γö£ΓöÇΓöÇ @types/sizzle@2.3.10
+Γöé Γö£ΓöÇΓöÇ arch@2.2.0
+Γöé Γö£ΓöÇΓöÇ blob-util@2.0.2
+Γöé Γö£ΓöÇΓöÇ bluebird@3.7.2
+Γöé Γö£ΓöÇΓö¼ buffer@5.7.1
+Γöé Γöé Γö£ΓöÇΓöÇ base64-js@1.5.1 deduped
+Γöé Γöé ΓööΓöÇΓöÇ ieee754@1.2.1
+Γöé Γö£ΓöÇΓöÇ cachedir@2.4.0
+Γöé Γö£ΓöÇΓö¼ chalk@4.1.2
+Γöé Γöé Γö£ΓöÇΓö¼ ansi-styles@4.3.0
+Γöé Γöé Γöé ΓööΓöÇΓö¼ color-convert@2.0.1
+Γöé Γöé Γöé   ΓööΓöÇΓöÇ color-name@1.1.4
+Γöé Γöé ΓööΓöÇΓö¼ supports-color@7.2.0
+Γöé Γöé   ΓööΓöÇΓöÇ has-flag@4.0.0 deduped
+Γöé Γö£ΓöÇΓöÇ check-more-types@2.24.0
+Γöé Γö£ΓöÇΓöÇ ci-info@4.4.0
+Γöé Γö£ΓöÇΓö¼ cli-cursor@3.1.0
+Γöé Γöé ΓööΓöÇΓö¼ restore-cursor@3.1.0
+Γöé Γöé   Γö£ΓöÇΓöÇ onetime@5.1.2 deduped
+Γöé Γöé   ΓööΓöÇΓöÇ signal-exit@3.0.7 deduped
+Γöé Γö£ΓöÇΓö¼ cli-table3@0.6.5
+Γöé Γöé Γö£ΓöÇΓöÇ @colors/colors@1.5.0
+Γöé Γöé ΓööΓöÇΓö¼ string-width@4.2.3
+Γöé Γöé   Γö£ΓöÇΓöÇ emoji-regex@8.0.0
+Γöé Γöé   Γö£ΓöÇΓöÇ is-fullwidth-code-point@3.0.0
+Γöé Γöé   ΓööΓöÇΓöÇ strip-ansi@6.0.1 deduped
+Γöé Γö£ΓöÇΓöÇ commander@6.2.1
+Γöé Γö£ΓöÇΓöÇ common-tags@1.8.2
+Γöé Γö£ΓöÇΓöÇ dayjs@1.11.20
+Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γö£ΓöÇΓö¼ enquirer@2.4.1
+Γöé Γöé Γö£ΓöÇΓöÇ ansi-colors@4.1.3
+Γöé Γöé ΓööΓöÇΓö¼ strip-ansi@6.0.1
+Γöé Γöé   ΓööΓöÇΓöÇ ansi-regex@5.0.1
+Γöé Γö£ΓöÇΓöÇ eventemitter2@6.4.7
+Γöé Γö£ΓöÇΓö¼ execa@4.1.0
+Γöé Γöé Γö£ΓöÇΓöÇ cross-spawn@7.0.6 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ get-stream@5.2.0
+Γöé Γöé Γöé ΓööΓöÇΓöÇ pump@3.0.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ human-signals@1.1.1
+Γöé Γöé Γö£ΓöÇΓöÇ is-stream@2.0.1
+Γöé Γöé Γö£ΓöÇΓöÇ merge-stream@2.0.0
+Γöé Γöé Γö£ΓöÇΓö¼ npm-run-path@4.0.1
+Γöé Γöé Γöé ΓööΓöÇΓöÇ path-key@3.1.1 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ onetime@5.1.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ mimic-fn@2.1.0
+Γöé Γöé Γö£ΓöÇΓöÇ signal-exit@3.0.7
+Γöé Γöé ΓööΓöÇΓöÇ strip-final-newline@2.0.0
+Γöé Γö£ΓöÇΓö¼ executable@4.1.1
+Γöé Γöé ΓööΓöÇΓöÇ pify@2.3.0
+Γöé Γö£ΓöÇΓö¼ extract-zip@2.0.1
+Γöé Γöé Γö£ΓöÇΓö¼ @types/yauzl@2.10.3
+Γöé Γöé Γöé ΓööΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ get-stream@5.2.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ yauzl@2.10.0 deduped
+Γöé Γö£ΓöÇΓö¼ figures@3.2.0
+Γöé Γöé ΓööΓöÇΓöÇ escape-string-regexp@1.0.5
+Γöé Γö£ΓöÇΓö¼ fs-extra@9.1.0
+Γöé Γöé Γö£ΓöÇΓöÇ at-least-node@1.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ graceful-fs@4.2.11
+Γöé Γöé Γö£ΓöÇΓö¼ jsonfile@6.2.1
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ graceful-fs@4.2.11 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ universalify@2.0.1 deduped
+Γöé Γöé ΓööΓöÇΓöÇ universalify@2.0.1
+Γöé Γö£ΓöÇΓö¼ getos@3.2.1
+Γöé Γöé ΓööΓöÇΓöÇ async@3.2.6
+Γöé Γö£ΓöÇΓö¼ is-installed-globally@0.4.0
+Γöé Γöé Γö£ΓöÇΓö¼ global-dirs@3.0.1
+Γöé Γöé Γöé ΓööΓöÇΓöÇ ini@2.0.0
+Γöé Γöé ΓööΓöÇΓöÇ is-path-inside@3.0.3
+Γöé Γö£ΓöÇΓöÇ lazy-ass@1.6.0
+Γöé Γö£ΓöÇΓö¼ listr2@3.14.0
+Γöé Γöé Γö£ΓöÇΓö¼ cli-truncate@2.1.0
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ slice-ansi@3.0.0
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ ansi-styles@4.3.0 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ astral-regex@2.0.0
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ is-fullwidth-code-point@3.0.0 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ string-width@4.2.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ colorette@2.0.20
+Γöé Γöé Γö£ΓöÇΓöÇ enquirer@2.4.1 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ log-update@4.0.0
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ ansi-escapes@4.3.2
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ type-fest@0.21.3
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ cli-cursor@3.1.0 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ slice-ansi@4.0.0
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ ansi-styles@4.3.0 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ astral-regex@2.0.0 deduped
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ is-fullwidth-code-point@3.0.0 deduped
+Γöé Γöé Γöé ΓööΓöÇΓö¼ wrap-ansi@6.2.0
+Γöé Γöé Γöé   Γö£ΓöÇΓöÇ ansi-styles@4.3.0 deduped
+Γöé Γöé Γöé   Γö£ΓöÇΓöÇ string-width@4.2.3 deduped
+Γöé Γöé Γöé   ΓööΓöÇΓöÇ strip-ansi@6.0.1 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ p-map@4.0.0
+Γöé Γöé Γöé ΓööΓöÇΓö¼ aggregate-error@3.1.0
+Γöé Γöé Γöé   Γö£ΓöÇΓöÇ clean-stack@2.2.0
+Γöé Γöé Γöé   ΓööΓöÇΓöÇ indent-string@4.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ rfdc@1.4.1
+Γöé Γöé Γö£ΓöÇΓö¼ rxjs@7.8.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ tslib@2.8.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ through@2.3.8
+Γöé Γöé ΓööΓöÇΓö¼ wrap-ansi@7.0.0
+Γöé Γöé   Γö£ΓöÇΓöÇ ansi-styles@4.3.0 deduped
+Γöé Γöé   Γö£ΓöÇΓöÇ string-width@4.2.3 deduped
+Γöé Γöé   ΓööΓöÇΓöÇ strip-ansi@6.0.1 deduped
+Γöé Γö£ΓöÇΓöÇ lodash@4.18.1
+Γöé Γö£ΓöÇΓö¼ log-symbols@4.1.0
+Γöé Γöé Γö£ΓöÇΓö¼ chalk@4.1.2
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ ansi-styles@4.3.0 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ supports-color@7.2.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ is-unicode-supported@0.1.0
+Γöé Γö£ΓöÇΓöÇ minimist@1.2.8
+Γöé Γö£ΓöÇΓöÇ ospath@1.2.2
+Γöé Γö£ΓöÇΓöÇ pretty-bytes@5.6.0
+Γöé Γö£ΓöÇΓöÇ process@0.11.10
+Γöé Γö£ΓöÇΓöÇ proxy-from-env@1.0.0
+Γöé Γö£ΓöÇΓö¼ request-progress@3.0.0
+Γöé Γöé ΓööΓöÇΓöÇ throttleit@1.0.1
+Γöé Γö£ΓöÇΓöÇ semver@7.7.4 deduped
+Γöé Γö£ΓöÇΓö¼ supports-color@8.1.1
+Γöé Γöé ΓööΓöÇΓöÇ has-flag@4.0.0
+Γöé Γö£ΓöÇΓöÇ tmp@0.2.5
+Γöé Γö£ΓöÇΓöÇ tree-kill@1.2.2
+Γöé Γö£ΓöÇΓöÇ untildify@4.0.0
+Γöé ΓööΓöÇΓö¼ yauzl@2.10.0
+Γöé   Γö£ΓöÇΓöÇ buffer-crc32@0.2.13
+Γöé   ΓööΓöÇΓö¼ fd-slicer@1.1.0
+Γöé     ΓööΓöÇΓöÇ pend@1.2.0
+Γö£ΓöÇΓö¼ date-fns@2.30.0
+Γöé ΓööΓöÇΓöÇ @babel/runtime@7.29.2
+Γö£ΓöÇΓö¼ dompurify@3.4.1
+Γöé ΓööΓöÇΓöÇ @types/trusted-types@2.0.7
+Γö£ΓöÇΓöÇ dotenv@17.3.1
+Γö£ΓöÇΓö¼ eslint-config-prettier@10.1.8
+Γöé ΓööΓöÇΓöÇ eslint@9.39.4 deduped
+Γö£ΓöÇΓö¼ eslint@9.39.4
+Γöé Γö£ΓöÇΓö¼ @eslint-community/eslint-utils@4.9.1
+Γöé Γöé Γö£ΓöÇΓöÇ eslint-visitor-keys@3.4.3
+Γöé Γöé ΓööΓöÇΓöÇ eslint@9.39.4 deduped
+Γöé Γö£ΓöÇΓöÇ @eslint-community/regexpp@4.12.2 deduped
+Γöé Γö£ΓöÇΓö¼ @eslint/config-array@0.21.2
+Γöé Γöé Γö£ΓöÇΓöÇ @eslint/object-schema@2.1.7
+Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé ΓööΓöÇΓöÇ minimatch@10.2.4 deduped
+Γöé Γö£ΓöÇΓö¼ @eslint/config-helpers@0.4.2
+Γöé Γöé ΓööΓöÇΓöÇ @eslint/core@0.17.0 deduped
+Γöé Γö£ΓöÇΓö¼ @eslint/core@0.17.0
+Γöé Γöé ΓööΓöÇΓöÇ @types/json-schema@7.0.15
+Γöé Γö£ΓöÇΓö¼ @eslint/eslintrc@3.3.5
+Γöé Γöé Γö£ΓöÇΓöÇ ajv@6.14.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ espree@10.4.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ globals@14.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ ignore@5.3.2
+Γöé Γöé Γö£ΓöÇΓö¼ import-fresh@3.3.1
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ parent-module@1.0.1
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ callsites@3.1.0
+Γöé Γöé Γöé ΓööΓöÇΓöÇ resolve-from@4.0.0
+Γöé Γöé Γö£ΓöÇΓö¼ js-yaml@4.1.1
+Γöé Γöé Γöé ΓööΓöÇΓöÇ argparse@2.0.1
+Γöé Γöé Γö£ΓöÇΓöÇ minimatch@10.2.4 deduped
+Γöé Γöé ΓööΓöÇΓöÇ strip-json-comments@3.1.1
+Γöé Γö£ΓöÇΓöÇ @eslint/js@9.39.4 deduped
+Γöé Γö£ΓöÇΓö¼ @eslint/plugin-kit@0.4.1
+Γöé Γöé Γö£ΓöÇΓöÇ @eslint/core@0.17.0 deduped
+Γöé Γöé ΓööΓöÇΓö¼ levn@0.4.1
+Γöé Γöé   Γö£ΓöÇΓöÇ prelude-ls@1.2.1 deduped
+Γöé Γöé   ΓööΓöÇΓöÇ type-check@0.4.0 deduped
+Γöé Γö£ΓöÇΓö¼ @humanfs/node@0.16.7
+Γöé Γöé Γö£ΓöÇΓöÇ @humanfs/core@0.19.1
+Γöé Γöé ΓööΓöÇΓöÇ @humanwhocodes/retry@0.4.3 deduped
+Γöé Γö£ΓöÇΓöÇ @humanwhocodes/module-importer@1.0.1
+Γöé Γö£ΓöÇΓöÇ @humanwhocodes/retry@0.4.3
+Γöé Γö£ΓöÇΓöÇ @types/estree@1.0.8
+Γöé Γö£ΓöÇΓö¼ ajv@6.14.0
+Γöé Γöé Γö£ΓöÇΓöÇ fast-deep-equal@3.1.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ fast-json-stable-stringify@2.1.0
+Γöé Γöé Γö£ΓöÇΓöÇ json-schema-traverse@0.4.1
+Γöé Γöé ΓööΓöÇΓö¼ uri-js@4.4.1
+Γöé Γöé   ΓööΓöÇΓöÇ punycode@2.3.1
+Γöé Γö£ΓöÇΓö¼ chalk@4.1.2
+Γöé Γöé Γö£ΓöÇΓöÇ ansi-styles@4.3.0 deduped
+Γöé Γöé ΓööΓöÇΓö¼ supports-color@7.2.0
+Γöé Γöé   ΓööΓöÇΓöÇ has-flag@4.0.0 deduped
+Γöé Γö£ΓöÇΓöÇ cross-spawn@7.0.6 deduped
+Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γö£ΓöÇΓöÇ escape-string-regexp@4.0.0
+Γöé Γö£ΓöÇΓö¼ eslint-scope@8.4.0
+Γöé Γöé Γö£ΓöÇΓö¼ esrecurse@4.3.0
+Γöé Γöé Γöé ΓööΓöÇΓöÇ estraverse@5.3.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ estraverse@5.3.0
+Γöé Γö£ΓöÇΓöÇ eslint-visitor-keys@4.2.1
+Γöé Γö£ΓöÇΓö¼ espree@10.4.0
+Γöé Γöé Γö£ΓöÇΓö¼ acorn-jsx@5.3.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ acorn@8.15.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ acorn@8.15.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ eslint-visitor-keys@4.2.1
+Γöé Γö£ΓöÇΓö¼ esquery@1.7.0
+Γöé Γöé ΓööΓöÇΓöÇ estraverse@5.3.0 deduped
+Γöé Γö£ΓöÇΓöÇ esutils@2.0.3
+Γöé Γö£ΓöÇΓöÇ fast-deep-equal@3.1.3
+Γöé Γö£ΓöÇΓö¼ file-entry-cache@8.0.0
+Γöé Γöé ΓööΓöÇΓö¼ flat-cache@4.0.1
+Γöé Γöé   Γö£ΓöÇΓöÇ flatted@3.4.2
+Γöé Γöé   ΓööΓöÇΓö¼ keyv@4.5.4
+Γöé Γöé     ΓööΓöÇΓöÇ json-buffer@3.0.1
+Γöé Γö£ΓöÇΓö¼ find-up@5.0.0
+Γöé Γöé Γö£ΓöÇΓö¼ locate-path@6.0.0
+Γöé Γöé Γöé ΓööΓöÇΓö¼ p-locate@5.0.0
+Γöé Γöé Γöé   ΓööΓöÇΓö¼ p-limit@3.1.0
+Γöé Γöé Γöé     ΓööΓöÇΓöÇ yocto-queue@0.1.0
+Γöé Γöé ΓööΓöÇΓöÇ path-exists@4.0.0
+Γöé Γö£ΓöÇΓö¼ glob-parent@6.0.2
+Γöé Γöé ΓööΓöÇΓöÇ is-glob@4.0.3 deduped
+Γöé Γö£ΓöÇΓöÇ ignore@5.3.2
+Γöé Γö£ΓöÇΓöÇ imurmurhash@0.1.4
+Γöé Γö£ΓöÇΓö¼ is-glob@4.0.3
+Γöé Γöé ΓööΓöÇΓöÇ is-extglob@2.1.1
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY jiti@*
+Γöé Γö£ΓöÇΓöÇ json-stable-stringify-without-jsonify@1.0.1
+Γöé Γö£ΓöÇΓöÇ lodash.merge@4.6.2
+Γöé Γö£ΓöÇΓöÇ minimatch@10.2.4 deduped
+Γöé Γö£ΓöÇΓöÇ natural-compare@1.4.0 deduped
+Γöé ΓööΓöÇΓö¼ optionator@0.9.4
+Γöé   Γö£ΓöÇΓöÇ deep-is@0.1.4
+Γöé   Γö£ΓöÇΓöÇ fast-levenshtein@2.0.6
+Γöé   Γö£ΓöÇΓöÇ levn@0.4.1 deduped
+Γöé   Γö£ΓöÇΓöÇ prelude-ls@1.2.1
+Γöé   Γö£ΓöÇΓö¼ type-check@0.4.0
+Γöé   Γöé ΓööΓöÇΓöÇ prelude-ls@1.2.1 deduped
+Γöé   ΓööΓöÇΓöÇ word-wrap@1.2.5
+Γö£ΓöÇΓö¼ express-rate-limit@8.5.1
+Γöé Γö£ΓöÇΓöÇ express@5.2.1 deduped
+Γöé ΓööΓöÇΓöÇ ip-address@10.2.0 overridden
+Γö£ΓöÇΓö¼ express-validator@7.3.1
+Γöé Γö£ΓöÇΓöÇ lodash@4.18.1 deduped
+Γöé ΓööΓöÇΓöÇ validator@13.15.26 deduped
+Γö£ΓöÇΓö¼ express@5.2.1
+Γöé Γö£ΓöÇΓö¼ accepts@2.0.0
+Γöé Γöé Γö£ΓöÇΓö¼ mime-types@3.0.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ mime-db@1.54.0
+Γöé Γöé ΓööΓöÇΓöÇ negotiator@1.0.0
+Γöé Γö£ΓöÇΓö¼ body-parser@2.2.2
+Γöé Γöé Γö£ΓöÇΓöÇ bytes@3.1.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ content-type@1.0.5 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ http-errors@2.0.1 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ iconv-lite@0.7.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ safer-buffer@2.1.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ on-finished@2.4.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ qs@6.15.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ raw-body@3.0.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ type-is@2.0.1 deduped
+Γöé Γö£ΓöÇΓöÇ content-disposition@1.0.1
+Γöé Γö£ΓöÇΓöÇ content-type@1.0.5 deduped
+Γöé Γö£ΓöÇΓöÇ cookie-signature@1.2.2
+Γöé Γö£ΓöÇΓöÇ cookie@0.7.2 deduped
+Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γö£ΓöÇΓöÇ depd@2.0.0
+Γöé Γö£ΓöÇΓöÇ encodeurl@2.0.0
+Γöé Γö£ΓöÇΓöÇ escape-html@1.0.3
+Γöé Γö£ΓöÇΓöÇ etag@1.8.1
+Γöé Γö£ΓöÇΓö¼ finalhandler@2.1.1
+Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ encodeurl@2.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ escape-html@1.0.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ on-finished@2.4.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ parseurl@1.3.3 deduped
+Γöé Γöé ΓööΓöÇΓöÇ statuses@2.0.2 deduped
+Γöé Γö£ΓöÇΓöÇ fresh@2.0.0
+Γöé Γö£ΓöÇΓö¼ http-errors@2.0.1
+Γöé Γöé Γö£ΓöÇΓöÇ depd@2.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ inherits@2.0.4
+Γöé Γöé Γö£ΓöÇΓöÇ setprototypeof@1.2.0
+Γöé Γöé Γö£ΓöÇΓöÇ statuses@2.0.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ toidentifier@1.0.1
+Γöé Γö£ΓöÇΓöÇ merge-descriptors@2.0.0
+Γöé Γö£ΓöÇΓö¼ mime-types@3.0.2
+Γöé Γöé ΓööΓöÇΓöÇ mime-db@1.54.0
+Γöé Γö£ΓöÇΓö¼ on-finished@2.4.1
+Γöé Γöé ΓööΓöÇΓöÇ ee-first@1.1.1
+Γöé Γö£ΓöÇΓö¼ once@1.4.0
+Γöé Γöé ΓööΓöÇΓöÇ wrappy@1.0.2
+Γöé Γö£ΓöÇΓöÇ parseurl@1.3.3
+Γöé Γö£ΓöÇΓö¼ proxy-addr@2.0.7
+Γöé Γöé Γö£ΓöÇΓöÇ forwarded@0.2.0
+Γöé Γöé ΓööΓöÇΓöÇ ipaddr.js@1.9.1
+Γöé Γö£ΓöÇΓö¼ qs@6.15.0
+Γöé Γöé ΓööΓöÇΓö¼ side-channel@1.1.0
+Γöé Γöé   Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé Γöé   Γö£ΓöÇΓöÇ object-inspect@1.13.4
+Γöé Γöé   Γö£ΓöÇΓö¼ side-channel-list@1.0.0
+Γöé Γöé   Γöé Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé Γöé   Γöé ΓööΓöÇΓöÇ object-inspect@1.13.4 deduped
+Γöé Γöé   Γö£ΓöÇΓö¼ side-channel-map@1.0.1
+Γöé Γöé   Γöé Γö£ΓöÇΓö¼ call-bound@1.0.4
+Γöé Γöé   Γöé Γöé Γö£ΓöÇΓöÇ call-bind-apply-helpers@1.0.2 deduped
+Γöé Γöé   Γöé Γöé ΓööΓöÇΓöÇ get-intrinsic@1.3.0 deduped
+Γöé Γöé   Γöé Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé Γöé   Γöé Γö£ΓöÇΓöÇ get-intrinsic@1.3.0 deduped
+Γöé Γöé   Γöé ΓööΓöÇΓöÇ object-inspect@1.13.4 deduped
+Γöé Γöé   ΓööΓöÇΓö¼ side-channel-weakmap@1.0.2
+Γöé Γöé     Γö£ΓöÇΓöÇ call-bound@1.0.4 deduped
+Γöé Γöé     Γö£ΓöÇΓöÇ es-errors@1.3.0 deduped
+Γöé Γöé     Γö£ΓöÇΓöÇ get-intrinsic@1.3.0 deduped
+Γöé Γöé     Γö£ΓöÇΓöÇ object-inspect@1.13.4 deduped
+Γöé Γöé     ΓööΓöÇΓöÇ side-channel-map@1.0.1 deduped
+Γöé Γö£ΓöÇΓöÇ range-parser@1.2.1
+Γöé Γö£ΓöÇΓö¼ router@2.2.0
+Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ depd@2.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ is-promise@4.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ parseurl@1.3.3 deduped
+Γöé Γöé ΓööΓöÇΓöÇ path-to-regexp@6.3.0
+Γöé Γö£ΓöÇΓö¼ send@1.2.1
+Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ encodeurl@2.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ escape-html@1.0.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ etag@1.8.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ fresh@2.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ http-errors@2.0.1 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ mime-types@3.0.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ mime-db@1.54.0
+Γöé Γöé Γö£ΓöÇΓöÇ ms@2.1.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ on-finished@2.4.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ range-parser@1.2.1 deduped
+Γöé Γöé ΓööΓöÇΓöÇ statuses@2.0.2 deduped
+Γöé Γö£ΓöÇΓö¼ serve-static@2.2.1
+Γöé Γöé Γö£ΓöÇΓöÇ encodeurl@2.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ escape-html@1.0.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ parseurl@1.3.3 deduped
+Γöé Γöé ΓööΓöÇΓöÇ send@1.2.1 deduped
+Γöé Γö£ΓöÇΓöÇ statuses@2.0.2
+Γöé Γö£ΓöÇΓö¼ type-is@2.0.1
+Γöé Γöé Γö£ΓöÇΓöÇ content-type@1.0.5 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ media-typer@1.1.0
+Γöé Γöé ΓööΓöÇΓö¼ mime-types@3.0.2
+Γöé Γöé   ΓööΓöÇΓöÇ mime-db@1.54.0
+Γöé ΓööΓöÇΓöÇ vary@1.1.2 deduped
+Γö£ΓöÇΓö¼ fastapi@0.0.8
+Γöé Γö£ΓöÇΓöÇ bluebird@3.4.7
+Γöé Γö£ΓöÇΓö¼ body-parser@1.20.5
+Γöé Γöé Γö£ΓöÇΓöÇ bytes@3.1.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ content-type@1.0.5 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ debug@2.6.9
+Γöé Γöé Γöé ΓööΓöÇΓöÇ ms@2.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ depd@2.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ destroy@1.2.0
+Γöé Γöé Γö£ΓöÇΓöÇ http-errors@2.0.1 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ iconv-lite@0.4.24
+Γöé Γöé Γöé ΓööΓöÇΓöÇ safer-buffer@2.1.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ on-finished@2.4.1 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ qs@6.15.1
+Γöé Γöé Γöé ΓööΓöÇΓöÇ side-channel@1.1.0 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ raw-body@2.5.3
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ bytes@3.1.2 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ http-errors@2.0.1 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ iconv-lite@0.4.24 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ unpipe@1.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ type-is@1.6.18
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ media-typer@0.3.0
+Γöé Γöé Γöé ΓööΓöÇΓöÇ mime-types@2.1.35 deduped
+Γöé Γöé ΓööΓöÇΓöÇ unpipe@1.0.0 deduped
+Γöé Γö£ΓöÇΓöÇ commander@2.20.3
+Γöé Γö£ΓöÇΓö¼ express@4.22.1
+Γöé Γöé Γö£ΓöÇΓö¼ accepts@1.3.8
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ mime-types@2.1.35 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ negotiator@0.6.3
+Γöé Γöé Γö£ΓöÇΓöÇ array-flatten@1.1.1
+Γöé Γöé Γö£ΓöÇΓöÇ body-parser@1.20.5 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ content-disposition@0.5.4
+Γöé Γöé Γöé ΓööΓöÇΓöÇ safe-buffer@5.2.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ content-type@1.0.5 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ cookie-signature@1.0.7
+Γöé Γöé Γö£ΓöÇΓöÇ cookie@0.7.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ debug@2.6.9 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ depd@2.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ encodeurl@2.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ escape-html@1.0.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ etag@1.8.1 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ finalhandler@1.3.2
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ debug@2.6.9 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ encodeurl@2.0.0 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ escape-html@1.0.3 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ on-finished@2.4.1 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ parseurl@1.3.3 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ statuses@2.0.2 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ unpipe@1.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ fresh@0.5.2
+Γöé Γöé Γö£ΓöÇΓöÇ http-errors@2.0.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ merge-descriptors@1.0.3
+Γöé Γöé Γö£ΓöÇΓöÇ methods@1.1.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ on-finished@2.4.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ parseurl@1.3.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ path-to-regexp@6.3.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ proxy-addr@2.0.7 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ qs@6.14.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ side-channel@1.1.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ range-parser@1.2.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ safe-buffer@5.2.1 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ send@0.19.2
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ debug@2.6.9 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ depd@2.0.0 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ destroy@1.2.0 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ encodeurl@2.0.0 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ escape-html@1.0.3 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ etag@1.8.1 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ fresh@0.5.2 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ http-errors@2.0.1 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ mime@1.6.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ ms@2.1.3
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ on-finished@2.4.1 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ range-parser@1.2.1 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ statuses@2.0.2 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ serve-static@1.16.3
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ encodeurl@2.0.0 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ escape-html@1.0.3 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ parseurl@1.3.3 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ send@0.19.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ setprototypeof@1.2.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ statuses@2.0.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ type-is@1.6.18 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ utils-merge@1.0.1 deduped
+Γöé Γöé ΓööΓöÇΓöÇ vary@1.1.2 deduped
+Γöé Γö£ΓöÇΓöÇ lodash@4.18.1 deduped
+Γöé ΓööΓöÇΓö¼ morgan@1.10.1
+Γöé   Γö£ΓöÇΓö¼ basic-auth@2.0.1
+Γöé   Γöé ΓööΓöÇΓöÇ safe-buffer@5.1.2
+Γöé   Γö£ΓöÇΓö¼ debug@2.6.9
+Γöé   Γöé ΓööΓöÇΓöÇ ms@2.0.0
+Γöé   Γö£ΓöÇΓöÇ depd@2.0.0 deduped
+Γöé   Γö£ΓöÇΓö¼ on-finished@2.3.0
+Γöé   Γöé ΓööΓöÇΓöÇ ee-first@1.1.1 deduped
+Γöé   ΓööΓöÇΓöÇ on-headers@1.1.0 deduped
+Γö£ΓöÇΓöÇ helmet@8.1.0
+Γö£ΓöÇΓö¼ ioredis@5.10.1
+Γöé Γö£ΓöÇΓöÇ @ioredis/commands@1.5.1
+Γöé Γö£ΓöÇΓöÇ cluster-key-slot@1.1.2
+Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γö£ΓöÇΓöÇ denque@2.1.0
+Γöé Γö£ΓöÇΓöÇ lodash.defaults@4.2.0
+Γöé Γö£ΓöÇΓöÇ lodash.isarguments@3.1.0
+Γöé Γö£ΓöÇΓöÇ redis-errors@1.2.0
+Γöé Γö£ΓöÇΓö¼ redis-parser@3.0.0
+Γöé Γöé ΓööΓöÇΓöÇ redis-errors@1.2.0 deduped
+Γöé ΓööΓöÇΓöÇ standard-as-callback@2.1.0
+Γö£ΓöÇΓö¼ jsonwebtoken@9.0.3
+Γöé Γö£ΓöÇΓö¼ jws@4.0.1
+Γöé Γöé Γö£ΓöÇΓö¼ jwa@2.0.1
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ buffer-equal-constant-time@1.0.1
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ ecdsa-sig-formatter@1.0.11
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ safe-buffer@5.2.1 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ safe-buffer@5.2.1 deduped
+Γöé Γöé ΓööΓöÇΓöÇ safe-buffer@5.2.1 deduped
+Γöé Γö£ΓöÇΓöÇ lodash.includes@4.3.0
+Γöé Γö£ΓöÇΓöÇ lodash.isboolean@3.0.3
+Γöé Γö£ΓöÇΓöÇ lodash.isinteger@4.0.4
+Γöé Γö£ΓöÇΓöÇ lodash.isnumber@3.0.3
+Γöé Γö£ΓöÇΓöÇ lodash.isplainobject@4.0.6
+Γöé Γö£ΓöÇΓöÇ lodash.isstring@4.0.1
+Γöé Γö£ΓöÇΓöÇ lodash.once@4.1.1
+Γöé Γö£ΓöÇΓöÇ ms@2.1.3
+Γöé ΓööΓöÇΓöÇ semver@7.7.4 deduped
+Γö£ΓöÇΓö¼ jwks-rsa@3.2.2
+Γöé Γö£ΓöÇΓöÇ @types/jsonwebtoken@9.0.10 deduped
+Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γö£ΓöÇΓöÇ jose@4.15.9
+Γöé Γö£ΓöÇΓöÇ limiter@1.1.5
+Γöé ΓööΓöÇΓö¼ lru-memoizer@2.3.0
+Γöé   Γö£ΓöÇΓöÇ lodash.clonedeep@4.5.0
+Γöé   ΓööΓöÇΓö¼ lru-cache@6.0.0
+Γöé     ΓööΓöÇΓöÇ yallist@4.0.0
+Γö£ΓöÇΓö¼ linkedom@0.18.12
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY canvas@>= 2
+Γöé Γö£ΓöÇΓö¼ css-select@5.2.2
+Γöé Γöé Γö£ΓöÇΓöÇ boolbase@1.0.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ css-what@6.2.2 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ domhandler@5.0.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ domutils@3.2.2 deduped
+Γöé Γöé ΓööΓöÇΓö¼ nth-check@2.1.1
+Γöé Γöé   ΓööΓöÇΓöÇ boolbase@1.0.0 deduped
+Γöé Γö£ΓöÇΓöÇ cssom@0.5.0
+Γöé Γö£ΓöÇΓöÇ html-escaper@3.0.3
+Γöé Γö£ΓöÇΓöÇ htmlparser2@10.1.0 deduped
+Γöé ΓööΓöÇΓöÇ uhyphen@0.2.0
+Γö£ΓöÇΓö¼ mammoth@1.11.0
+Γöé Γö£ΓöÇΓöÇ @xmldom/xmldom@0.8.13
+Γöé Γö£ΓöÇΓö¼ argparse@1.0.10
+Γöé Γöé ΓööΓöÇΓöÇ sprintf-js@1.0.3
+Γöé Γö£ΓöÇΓöÇ base64-js@1.5.1
+Γöé Γö£ΓöÇΓöÇ bluebird@3.4.7 deduped
+Γöé Γö£ΓöÇΓöÇ dingbat-to-unicode@1.0.1
+Γöé Γö£ΓöÇΓö¼ jszip@3.10.1
+Γöé Γöé Γö£ΓöÇΓö¼ lie@3.3.0
+Γöé Γöé Γöé ΓööΓöÇΓöÇ immediate@3.0.6
+Γöé Γöé Γö£ΓöÇΓöÇ pako@1.0.11
+Γöé Γöé Γö£ΓöÇΓö¼ readable-stream@2.3.8
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ core-util-is@1.0.3
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ inherits@2.0.4 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ isarray@1.0.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ process-nextick-args@2.0.1
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ safe-buffer@5.1.2
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ string_decoder@1.1.1
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ safe-buffer@5.1.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ util-deprecate@1.0.2 deduped
+Γöé Γöé ΓööΓöÇΓöÇ setimmediate@1.0.5
+Γöé Γö£ΓöÇΓö¼ lop@0.4.2
+Γöé Γöé Γö£ΓöÇΓö¼ duck@0.1.12
+Γöé Γöé Γöé ΓööΓöÇΓöÇ underscore@1.13.8 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ option@0.2.4
+Γöé Γöé ΓööΓöÇΓöÇ underscore@1.13.8 deduped
+Γöé Γö£ΓöÇΓöÇ path-is-absolute@1.0.1
+Γöé Γö£ΓöÇΓöÇ underscore@1.13.8
+Γöé ΓööΓöÇΓöÇ xmlbuilder@10.1.1
+Γö£ΓöÇΓöÇ node-cron@4.2.1
+Γö£ΓöÇΓöÇ nodemailer@8.0.5
+Γö£ΓöÇΓö¼ p-queue@8.1.1
+Γöé Γö£ΓöÇΓöÇ eventemitter3@5.0.1
+Γöé ΓööΓöÇΓöÇ p-timeout@6.1.4
+Γö£ΓöÇΓö¼ passport-github2@0.1.12
+Γöé ΓööΓöÇΓö¼ passport-oauth2@1.8.0
+Γöé   Γö£ΓöÇΓöÇ base64url@3.0.1
+Γöé   Γö£ΓöÇΓöÇ oauth@0.10.2
+Γöé   Γö£ΓöÇΓöÇ passport-strategy@1.0.0 deduped
+Γöé   Γö£ΓöÇΓöÇ uid2@0.0.4
+Γöé   ΓööΓöÇΓöÇ utils-merge@1.0.1 deduped
+Γö£ΓöÇΓö¼ passport-google-oauth20@2.0.0
+Γöé ΓööΓöÇΓöÇ passport-oauth2@1.8.0 deduped
+Γö£ΓöÇΓö¼ passport@0.7.0
+Γöé Γö£ΓöÇΓöÇ passport-strategy@1.0.0
+Γöé Γö£ΓöÇΓöÇ pause@0.0.1
+Γöé ΓööΓöÇΓöÇ utils-merge@1.0.1
+Γö£ΓöÇΓö¼ pdf-parse@2.4.5
+Γöé Γö£ΓöÇΓö¼ @napi-rs/canvas@0.1.80
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-android-arm64@0.1.80
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-darwin-arm64@0.1.80
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-darwin-x64@0.1.80
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-linux-arm-gnueabihf@0.1.80
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-linux-arm64-gnu@0.1.80
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-linux-arm64-musl@0.1.80
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-linux-riscv64-gnu@0.1.80
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-linux-x64-gnu@0.1.80
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-linux-x64-musl@0.1.80
+Γöé Γöé ΓööΓöÇΓöÇ @napi-rs/canvas-win32-x64-msvc@0.1.80
+Γöé ΓööΓöÇΓö¼ pdfjs-dist@5.4.296
+Γöé   ΓööΓöÇΓöÇ @napi-rs/canvas@0.1.80 deduped
+Γö£ΓöÇΓö¼ pdfkit@0.17.2
+Γöé Γö£ΓöÇΓöÇ crypto-js@4.2.0
+Γöé Γö£ΓöÇΓö¼ fontkit@2.0.4
+Γöé Γöé Γö£ΓöÇΓö¼ @swc/helpers@0.5.18
+Γöé Γöé Γöé ΓööΓöÇΓöÇ tslib@2.8.1 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ brotli@1.3.3
+Γöé Γöé Γöé ΓööΓöÇΓöÇ base64-js@1.5.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ clone@2.1.2
+Γöé Γöé Γö£ΓöÇΓöÇ dfa@1.2.0
+Γöé Γöé Γö£ΓöÇΓöÇ fast-deep-equal@3.1.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ restructure@3.0.2
+Γöé Γöé Γö£ΓöÇΓöÇ tiny-inflate@1.0.3
+Γöé Γöé Γö£ΓöÇΓö¼ unicode-properties@1.4.1
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ base64-js@1.5.1 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ unicode-trie@2.0.0 deduped
+Γöé Γöé ΓööΓöÇΓö¼ unicode-trie@2.0.0
+Γöé Γöé   Γö£ΓöÇΓöÇ pako@0.2.9
+Γöé Γöé   ΓööΓöÇΓöÇ tiny-inflate@1.0.3 deduped
+Γöé Γö£ΓöÇΓöÇ jpeg-exif@1.1.4
+Γöé Γö£ΓöÇΓö¼ linebreak@1.1.0
+Γöé Γöé Γö£ΓöÇΓöÇ base64-js@0.0.8
+Γöé Γöé ΓööΓöÇΓöÇ unicode-trie@2.0.0 deduped
+Γöé ΓööΓöÇΓöÇ png-js@1.0.0
+Γö£ΓöÇΓö¼ pg@8.18.0
+Γöé Γö£ΓöÇΓöÇ pg-cloudflare@1.3.0
+Γöé Γö£ΓöÇΓöÇ pg-connection-string@2.11.0
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY pg-native@>=3.0.1
+Γöé Γö£ΓöÇΓö¼ pg-pool@3.11.0
+Γöé Γöé ΓööΓöÇΓöÇ pg@8.18.0 deduped
+Γöé Γö£ΓöÇΓöÇ pg-protocol@1.11.0
+Γöé Γö£ΓöÇΓö¼ pg-types@2.2.0
+Γöé Γöé Γö£ΓöÇΓöÇ pg-int8@1.0.1
+Γöé Γöé Γö£ΓöÇΓöÇ postgres-array@2.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ postgres-bytea@1.0.1
+Γöé Γöé Γö£ΓöÇΓöÇ postgres-date@1.0.7
+Γöé Γöé ΓööΓöÇΓö¼ postgres-interval@1.2.0
+Γöé Γöé   ΓööΓöÇΓöÇ xtend@4.0.2
+Γöé ΓööΓöÇΓö¼ pgpass@1.0.5
+Γöé   ΓööΓöÇΓöÇ split2@4.2.0
+Γö£ΓöÇΓö¼ posthog-node@3.6.3
+Γöé Γö£ΓöÇΓöÇ axios@1.15.2 deduped
+Γöé ΓööΓöÇΓöÇ rusha@0.8.14
+Γö£ΓöÇΓö¼ prompts@2.4.2
+Γöé Γö£ΓöÇΓöÇ kleur@3.0.3 deduped
+Γöé ΓööΓöÇΓöÇ sisteransi@1.0.5
+Γö£ΓöÇΓö¼ puppeteer-core@24.37.5
+Γöé Γö£ΓöÇΓö¼ @puppeteer/browsers@2.13.0
+Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ extract-zip@2.0.1 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ progress@2.0.3
+Γöé Γöé Γö£ΓöÇΓö¼ proxy-agent@6.5.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ agent-base@7.1.4
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ http-proxy-agent@7.0.2
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ agent-base@7.1.4 deduped
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ https-proxy-agent@7.0.6
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ agent-base@7.1.4 deduped
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ lru-cache@7.18.3
+Γöé Γöé Γöé Γö£ΓöÇΓö¼ pac-proxy-agent@7.2.0
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ @tootallnate/quickjs-emscripten@0.23.0
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ agent-base@7.1.4 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓö¼ get-uri@6.0.5
+Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ basic-ftp@6.0.1 overridden
+Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ data-uri-to-buffer@6.0.2
+Γöé Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ http-proxy-agent@7.0.2 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ https-proxy-agent@7.0.6 deduped
+Γöé Γöé Γöé Γöé Γö£ΓöÇΓö¼ pac-resolver@7.0.1
+Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓö¼ degenerator@5.0.1
+Γöé Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓö¼ ast-types@0.13.4
+Γöé Γöé Γöé Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ tslib@2.8.1 deduped
+Γöé Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓö¼ escodegen@2.1.0
+Γöé Γöé Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ esprima@4.0.1 deduped
+Γöé Γöé Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ estraverse@5.3.0 deduped
+Γöé Γöé Γöé Γöé Γöé Γöé Γöé Γö£ΓöÇΓöÇ esutils@2.0.3 deduped
+Γöé Γöé Γöé Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ source-map@0.6.1
+Γöé Γöé Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ esprima@4.0.1
+Γöé Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ netmask@2.0.2
+Γöé Γöé Γöé Γöé ΓööΓöÇΓöÇ socks-proxy-agent@8.0.5 deduped
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ proxy-from-env@1.1.0
+Γöé Γöé Γöé ΓööΓöÇΓö¼ socks-proxy-agent@8.0.5
+Γöé Γöé Γöé   Γö£ΓöÇΓöÇ agent-base@7.1.4 deduped
+Γöé Γöé Γöé   Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γöé Γöé   ΓööΓöÇΓö¼ socks@2.8.7
+Γöé Γöé Γöé     Γö£ΓöÇΓöÇ ip-address@10.2.0 deduped
+Γöé Γöé Γöé     ΓööΓöÇΓöÇ smart-buffer@4.2.0
+Γöé Γöé Γö£ΓöÇΓöÇ semver@7.7.4 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ tar-fs@3.1.1 deduped
+Γöé Γöé ΓööΓöÇΓö¼ yargs@17.7.2
+Γöé Γöé   Γö£ΓöÇΓö¼ cliui@8.0.1
+Γöé Γöé   Γöé Γö£ΓöÇΓöÇ string-width@4.2.3 deduped
+Γöé Γöé   Γöé Γö£ΓöÇΓöÇ strip-ansi@6.0.1 deduped
+Γöé Γöé   Γöé ΓööΓöÇΓöÇ wrap-ansi@7.0.0 deduped
+Γöé Γöé   Γö£ΓöÇΓöÇ escalade@3.2.0
+Γöé Γöé   Γö£ΓöÇΓöÇ get-caller-file@2.0.5
+Γöé Γöé   Γö£ΓöÇΓöÇ require-directory@2.1.1
+Γöé Γöé   Γö£ΓöÇΓöÇ string-width@4.2.3 deduped
+Γöé Γöé   Γö£ΓöÇΓöÇ y18n@5.0.8
+Γöé Γöé   ΓööΓöÇΓöÇ yargs-parser@21.1.1
+Γöé Γö£ΓöÇΓö¼ chromium-bidi@14.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ devtools-protocol@0.0.1566079 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ mitt@3.0.1
+Γöé Γöé ΓööΓöÇΓöÇ zod@3.25.76
+Γöé Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé Γö£ΓöÇΓöÇ devtools-protocol@0.0.1566079
+Γöé Γö£ΓöÇΓöÇ typed-query-selector@2.12.0
+Γöé Γö£ΓöÇΓöÇ webdriver-bidi-protocol@0.4.1
+Γöé ΓööΓöÇΓö¼ ws@8.19.0
+Γöé   Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY bufferutil@^4.0.1
+Γöé   ΓööΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY utf-8-validate@>=5.0.2
+Γö£ΓöÇΓö¼ rate-limit-redis@4.3.1
+Γöé ΓööΓöÇΓöÇ express-rate-limit@8.5.1 deduped
+Γö£ΓöÇΓö¼ resend@6.1.3
+Γöé ΓööΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @react-email/render@*
+Γö£ΓöÇΓöÇ robots-parser@3.0.1
+Γö£ΓöÇΓö¼ stripe@17.7.0
+Γöé Γö£ΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé ΓööΓöÇΓöÇ qs@6.15.0 deduped
+Γö£ΓöÇΓö¼ supertest@7.2.2
+Γöé Γö£ΓöÇΓöÇ cookie-signature@1.2.2 deduped
+Γöé Γö£ΓöÇΓöÇ methods@1.1.2
+Γöé ΓööΓöÇΓö¼ superagent@10.3.0
+Γöé   Γö£ΓöÇΓöÇ component-emitter@1.3.1
+Γöé   Γö£ΓöÇΓöÇ cookiejar@2.1.4
+Γöé   Γö£ΓöÇΓöÇ debug@4.4.3 deduped
+Γöé   Γö£ΓöÇΓöÇ fast-safe-stringify@2.1.1
+Γöé   Γö£ΓöÇΓöÇ form-data@4.0.5 deduped
+Γöé   Γö£ΓöÇΓö¼ formidable@3.5.4
+Γöé   Γöé Γö£ΓöÇΓö¼ @paralleldrive/cuid2@2.3.1
+Γöé   Γöé Γöé ΓööΓöÇΓöÇ @noble/hashes@1.8.0 deduped
+Γöé   Γöé Γö£ΓöÇΓö¼ dezalgo@1.0.4
+Γöé   Γöé Γöé Γö£ΓöÇΓöÇ asap@2.0.6
+Γöé   Γöé Γöé ΓööΓöÇΓöÇ wrappy@1.0.2 deduped
+Γöé   Γöé ΓööΓöÇΓöÇ once@1.4.0 deduped
+Γöé   Γö£ΓöÇΓöÇ methods@1.1.2 deduped
+Γöé   Γö£ΓöÇΓöÇ mime@2.6.0
+Γöé   ΓööΓöÇΓöÇ qs@6.15.0 deduped
+Γö£ΓöÇΓö¼ tesseract.js@7.0.0
+Γöé Γö£ΓöÇΓöÇ bmp-js@0.1.0
+Γöé Γö£ΓöÇΓöÇ idb-keyval@6.2.2
+Γöé Γö£ΓöÇΓöÇ is-url@1.2.4
+Γöé Γö£ΓöÇΓöÇ node-fetch@2.7.0 deduped
+Γöé Γö£ΓöÇΓöÇ opencollective-postinstall@2.0.3
+Γöé Γö£ΓöÇΓöÇ regenerator-runtime@0.13.11
+Γöé Γö£ΓöÇΓöÇ tesseract.js-core@7.0.0
+Γöé Γö£ΓöÇΓöÇ wasm-feature-detect@1.8.0
+Γöé ΓööΓöÇΓöÇ zlibjs@0.3.1
+Γö£ΓöÇΓö¼ tsx@4.21.0
+Γöé Γö£ΓöÇΓö¼ esbuild@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/aix-ppc64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/android-arm@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/android-arm64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/android-x64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/darwin-arm64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/darwin-x64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/freebsd-arm64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/freebsd-x64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-arm@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-arm64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-ia32@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-loong64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-mips64el@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-ppc64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-riscv64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-s390x@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/linux-x64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/netbsd-arm64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/netbsd-x64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/openbsd-arm64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/openbsd-x64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/openharmony-arm64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/sunos-x64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/win32-arm64@0.25.12
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @esbuild/win32-ia32@0.25.12
+Γöé Γöé ΓööΓöÇΓöÇ @esbuild/win32-x64@0.25.12
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY fsevents@~2.3.3
+Γöé ΓööΓöÇΓö¼ get-tsconfig@4.13.0
+Γöé   ΓööΓöÇΓöÇ resolve-pkg-maps@1.0.0
+Γö£ΓöÇΓöÇ typescript@5.9.3
+Γö£ΓöÇΓöÇ uuid@14.0.0
+Γö£ΓöÇΓöÇ validator@13.15.26
+Γö£ΓöÇΓö¼ vitest@4.0.18
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @edge-runtime/vm@*
+Γöé Γö£ΓöÇΓöÇ @opentelemetry/api@1.9.0 deduped
+Γöé Γö£ΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @vitest/browser-playwright@4.0.18
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @vitest/browser-preview@4.0.18
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @vitest/browser-webdriverio@4.0.18
+Γöé Γö£ΓöÇΓö¼ @vitest/expect@4.0.18
+Γöé Γöé Γö£ΓöÇΓöÇ @standard-schema/spec@1.1.0
+Γöé Γöé Γö£ΓöÇΓö¼ @types/chai@5.2.3
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @types/deep-eql@4.0.2
+Γöé Γöé Γöé ΓööΓöÇΓöÇ assertion-error@2.0.1
+Γöé Γöé Γö£ΓöÇΓöÇ @vitest/spy@4.0.18 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ @vitest/utils@4.0.18 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ chai@6.2.2
+Γöé Γöé ΓööΓöÇΓöÇ tinyrainbow@3.0.3 deduped
+Γöé Γö£ΓöÇΓö¼ @vitest/mocker@4.0.18
+Γöé Γöé Γö£ΓöÇΓöÇ @vitest/spy@4.0.18 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ estree-walker@3.0.3
+Γöé Γöé Γöé ΓööΓöÇΓöÇ @types/estree@1.0.8 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ magic-string@0.30.21 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY msw@^2.4.9
+Γöé Γöé ΓööΓöÇΓöÇ vite@7.3.2 deduped
+Γöé Γö£ΓöÇΓö¼ @vitest/pretty-format@4.0.18
+Γöé Γöé ΓööΓöÇΓöÇ tinyrainbow@3.0.3 deduped
+Γöé Γö£ΓöÇΓö¼ @vitest/runner@4.0.18
+Γöé Γöé Γö£ΓöÇΓöÇ @vitest/utils@4.0.18 deduped
+Γöé Γöé ΓööΓöÇΓöÇ pathe@2.0.3 deduped
+Γöé Γö£ΓöÇΓö¼ @vitest/snapshot@4.0.18
+Γöé Γöé Γö£ΓöÇΓöÇ @vitest/pretty-format@4.0.18 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ magic-string@0.30.21 deduped
+Γöé Γöé ΓööΓöÇΓöÇ pathe@2.0.3 deduped
+Γöé Γö£ΓöÇΓöÇ @vitest/spy@4.0.18
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @vitest/ui@4.0.18
+Γöé Γö£ΓöÇΓö¼ @vitest/utils@4.0.18
+Γöé Γöé Γö£ΓöÇΓöÇ @vitest/pretty-format@4.0.18 deduped
+Γöé Γöé ΓööΓöÇΓöÇ tinyrainbow@3.0.3 deduped
+Γöé Γö£ΓöÇΓöÇ es-module-lexer@1.7.0
+Γöé Γö£ΓöÇΓöÇ expect-type@1.3.0
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY happy-dom@*
+Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY jsdom@*
+Γöé Γö£ΓöÇΓö¼ magic-string@0.30.21
+Γöé Γöé ΓööΓöÇΓöÇ @jridgewell/sourcemap-codec@1.5.5
+Γöé Γö£ΓöÇΓöÇ obug@2.1.1
+Γöé Γö£ΓöÇΓöÇ pathe@2.0.3
+Γöé Γö£ΓöÇΓöÇ picomatch@4.0.4
+Γöé Γö£ΓöÇΓöÇ std-env@3.10.0
+Γöé Γö£ΓöÇΓöÇ tinybench@2.9.0
+Γöé Γö£ΓöÇΓöÇ tinyexec@1.0.2
+Γöé Γö£ΓöÇΓö¼ tinyglobby@0.2.15
+Γöé Γöé Γö£ΓöÇΓö¼ fdir@6.5.0
+Γöé Γöé Γöé ΓööΓöÇΓöÇ picomatch@4.0.4 deduped
+Γöé Γöé ΓööΓöÇΓöÇ picomatch@4.0.4 deduped
+Γöé Γö£ΓöÇΓöÇ tinyrainbow@3.0.3
+Γöé Γö£ΓöÇΓö¼ vite@7.3.2
+Γöé Γöé Γö£ΓöÇΓöÇ @types/node@25.3.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ esbuild@0.25.12 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ fdir@6.5.0 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY fsevents@~2.3.3
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY jiti@>=1.21.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY less@^4.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY lightningcss@^1.21.0
+Γöé Γöé Γö£ΓöÇΓöÇ picomatch@4.0.4 deduped
+Γöé Γöé Γö£ΓöÇΓö¼ postcss@8.5.14
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ nanoid@3.3.11
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ picocolors@1.1.1
+Γöé Γöé Γöé ΓööΓöÇΓöÇ source-map-js@1.2.1
+Γöé Γöé Γö£ΓöÇΓö¼ rollup@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-android-arm-eabi@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-android-arm64@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-darwin-arm64@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-darwin-x64@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-freebsd-arm64@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-freebsd-x64@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-linux-arm-gnueabihf@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-linux-arm-musleabihf@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-linux-arm64-gnu@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-linux-arm64-musl@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-linux-loong64-gnu@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-linux-loong64-musl@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-linux-ppc64-gnu@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-linux-ppc64-musl@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-linux-riscv64-gnu@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-linux-riscv64-musl@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-linux-s390x-gnu@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-linux-x64-gnu@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-linux-x64-musl@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-openbsd-x64@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-openharmony-arm64@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-win32-arm64-msvc@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY @rollup/rollup-win32-ia32-msvc@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @rollup/rollup-win32-x64-gnu@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @rollup/rollup-win32-x64-msvc@4.59.0
+Γöé Γöé Γöé Γö£ΓöÇΓöÇ @types/estree@1.0.8 deduped
+Γöé Γöé Γöé ΓööΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY fsevents@~2.3.2
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY sass-embedded@^1.70.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY sass@^1.70.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY stylus@>=0.54.8
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY sugarss@^5.0.0
+Γöé Γöé Γö£ΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY terser@^5.16.0
+Γöé Γöé Γö£ΓöÇΓöÇ tinyglobby@0.2.15 deduped
+Γöé Γöé Γö£ΓöÇΓöÇ tsx@4.21.0 deduped
+Γöé Γöé ΓööΓöÇΓöÇ UNMET OPTIONAL DEPENDENCY yaml@^2.4.2
+Γöé ΓööΓöÇΓö¼ why-is-node-running@2.3.0
+Γöé   Γö£ΓöÇΓöÇ siginfo@2.0.0
+Γöé   ΓööΓöÇΓöÇ stackback@0.0.2
+Γö£ΓöÇΓö¼ xml2js@0.6.2
+Γöé Γö£ΓöÇΓöÇ sax@1.4.4
+Γöé ΓööΓöÇΓöÇ xmlbuilder@11.0.1
+ΓööΓöÇΓöÇ zod@4.3.6
+

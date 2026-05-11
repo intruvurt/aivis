@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Award, Clock, ExternalLink, Folder, Tag } from 'lucide-react';
+import { ArrowLeft, Award, Clock, Copy, ExternalLink, Folder, Share2, Tag } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import ConversionCTA from '../components/ConversionCTA';
 import { buildBlogPath, getBlogBySlug, getRelatedPosts } from '../content/blogs';
@@ -283,6 +283,31 @@ function getHostnameLabel(rawUrl: string): string {
   }
 }
 
+async function copyText(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // fallback below
+    }
+  }
+
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none';
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 export default function BlogPostPage() {
   const navigate = useNavigate();
   const { category, slug } = useParams<{ category?: string; slug: string }>();
@@ -312,7 +337,18 @@ export default function BlogPostPage() {
     description: entry.description,
     path: canonicalPath,
     ogTitle: entry.title,
+    ogDescription: entry.excerpt || entry.description,
     ogType: 'article',
+    ogImage: entry.featuredImage?.url,
+    shareImageAlt: entry.featuredImage?.alt || `${entry.title} | AiVIS.biz blog share preview`,
+    articleMetadata: {
+      publishedTime: entry.publishedAt,
+      modifiedTime: entry.updatedAt,
+      section: categoryLabels[entry.category] ?? entry.category,
+      tags: entry.tags,
+      authorUrl: 'https://aivis.biz/about',
+    },
+    uniquePageId: `blog:${entry.slug}`,
     structuredData: [
       buildArticleSchema({
         title: entry.title,
@@ -337,6 +373,43 @@ export default function BlogPostPage() {
     ],
   });
 
+  const canonicalUrl = `https://aivis.biz${canonicalPath}`;
+  const shareDescription = entry.excerpt || entry.description;
+  const shareText = `${entry.title} | ${shareDescription}`;
+
+  const openShareWindow = (target: 'linkedin' | 'x') => {
+    const shareUrl =
+      target === 'linkedin'
+        ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(canonicalUrl)}`
+        : `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(canonicalUrl)}`;
+    window.open(shareUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleCopyCanonical = async () => {
+    const payload = `${entry.title}\n${canonicalUrl}`;
+    const copied = await copyText(payload);
+    if (!copied) {
+      window.prompt('Copy canonical URL:', canonicalUrl);
+    }
+  };
+
+  const handleNativeShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: entry.title,
+          text: shareDescription,
+          url: canonicalUrl,
+        });
+        return;
+      } catch {
+        // user cancelled or platform blocked share
+      }
+    }
+
+    await handleCopyCanonical();
+  };
+
   return (
     <div className="text-white">
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
@@ -357,7 +430,11 @@ export default function BlogPostPage() {
           </div>
         </div>
 
-        <article className="rounded-[30px] border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+        <article
+          id="blog-article-root"
+          data-page-id={`blog:${entry.slug}`}
+          className="rounded-[30px] border border-white/10 bg-white/[0.03] p-6 sm:p-8"
+        >
           <div className="mb-4 flex flex-wrap items-center gap-4 text-xs text-white/60">
             <span className="flex items-center gap-1">
               <Folder className="h-3.5 w-3.5" />
@@ -376,14 +453,70 @@ export default function BlogPostPage() {
           </h1>
           <p className="mb-6 text-lg leading-relaxed text-white/75">{entry.description}</p>
 
+          <section
+            id="blog-share-panel"
+            className="mb-8 rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5"
+          >
+            <div className="flex flex-wrap items-center gap-2 text-xs text-white/70">
+              <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-cyan-100">
+                <Tag className="h-3 w-3" />
+                {categoryLabels[entry.category] ?? entry.category}
+              </span>
+              <span className="inline-flex rounded-full border border-white/15 px-2.5 py-1 text-white/75">
+                Canonical slug: /{entry.slug}
+              </span>
+              <span className="inline-flex rounded-full border border-white/15 px-2.5 py-1 text-white/75">
+                Source: {sourceLabel}
+              </span>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => openShareWindow('linkedin')}
+                title="Share this blog on LinkedIn with canonical metadata"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/85 transition hover:border-white/35 hover:bg-white/[0.06]"
+              >
+                <Share2 className="h-3.5 w-3.5" /> Share to LinkedIn
+              </button>
+              <button
+                type="button"
+                onClick={() => openShareWindow('x')}
+                title="Share this blog on X with title and canonical URL"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/85 transition hover:border-white/35 hover:bg-white/[0.06]"
+              >
+                <Share2 className="h-3.5 w-3.5" /> Share to X
+              </button>
+              <button
+                type="button"
+                onClick={handleNativeShare}
+                title="Use device share sheet (mobile/desktop supported browsers)"
+                className="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/35 bg-cyan-300/10 px-3 py-1.5 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-300/20"
+              >
+                <Share2 className="h-3.5 w-3.5" /> Share
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyCanonical}
+                title="Copy canonical URL and headline"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/85 transition hover:border-white/35 hover:bg-white/[0.06]"
+              >
+                <Copy className="h-3.5 w-3.5" /> Copy canonical link
+              </button>
+            </div>
+            <p className="mt-3 text-xs text-white/55">
+              Share previews pull title, description, canonical URL, and article metadata from this
+              page so posts unfurl consistently across platforms.
+            </p>
+          </section>
+
           {/* Narrative Context: Part of the 2026 AI Search Shift */}
-          <div className="mb-8 p-6 rounded-xl border border-white/10 bg-white/[0.03]">
+          <div className="mb-8 p-6 rounded-xl border border-white/10 bg-white/[0.03]" id="blog-start-here-explainer">
             <p className="text-sm text-white/70 leading-relaxed">
-              <span className="font-semibold text-cyan-400">Part of the 2026 AI Search Shift:</span>{' '}
-              This article explores one dimension of a fundamental change: traditional SEO metrics
-              (rankings, clicks, backlinks) no longer predict AI citation. Most brands don't realize
-              they're invisibly losing to competitors in AI answer engines while ranking well in
-              Google. This gap compounds silently until semantic telemetry reveals it.
+              <span className="font-semibold text-cyan-400">Start here:</span>{' '}
+              This post explains one practical AI visibility problem and what to do next. Read the
+              summary first, then run your own URL through audit replay to validate whether the same
+              citation gap appears in your stack.
             </p>
           </div>
 

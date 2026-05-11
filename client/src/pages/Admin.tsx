@@ -73,6 +73,28 @@ interface AdminPaymentRow {
   trialUsed: boolean;
 }
 
+type KgWorkbenchEntity = {
+  kg_id: string;
+  name: string;
+  types: string[];
+  description: string;
+  detailed_description: string;
+  url?: string;
+  image_url?: string;
+  result_score: number;
+};
+
+type KgWorkbenchResponse = {
+  success: boolean;
+  key_source: 'user' | 'environment';
+  workspace: {
+    brand_name: string;
+    canonical_domain: string;
+  };
+  entity_match: KgWorkbenchEntity | null;
+  candidates: KgWorkbenchEntity[];
+};
+
 type LoadState = 'idle' | 'loading' | 'ready' | 'error';
 
 const DEFAULT_STATS: AdminStats = {
@@ -564,6 +586,10 @@ const Admin: React.FC = () => {
     useState<AdminPaymentSummary>(DEFAULT_PAYMENT_SUMMARY);
   const [payments, setPayments] = useState<AdminPaymentRow[]>([]);
   const [paymentsLoading, setPaymentsLoading] = useState(false);
+  const [kgBrandName, setKgBrandName] = useState('');
+  const [kgCanonicalDomain, setKgCanonicalDomain] = useState('');
+  const [kgPanelLoading, setKgPanelLoading] = useState(false);
+  const [kgPanelResult, setKgPanelResult] = useState<KgWorkbenchResponse | null>(null);
 
   // Broadcast state
   const [broadcastSubject, setBroadcastSubject] = useState<string>('');
@@ -822,6 +848,43 @@ const Admin: React.FC = () => {
     }
   };
 
+  const runKgWorkspaceLookup = async () => {
+    const brandName = kgBrandName.trim();
+    const canonicalDomain = kgCanonicalDomain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+    if (!brandName || !canonicalDomain) {
+      toast.error('Brand name and canonical domain are required');
+      return;
+    }
+
+    setKgPanelLoading(true);
+    setKgPanelResult(null);
+    try {
+      const res = await fetch(`${API_URL}/api/entity/kg-workbench/brief`, {
+        method: 'POST',
+        headers: adminHeaders,
+        credentials: 'include',
+        body: JSON.stringify({
+          brand_name: brandName,
+          canonical_domain: canonicalDomain,
+          desired_action: 'clarify',
+        }),
+      });
+
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(payload?.error || `KG lookup failed (${res.status})`);
+      }
+
+      setKgPanelResult(payload as KgWorkbenchResponse);
+      toast.success('Knowledge Graph lookup complete');
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to run KG lookup');
+    } finally {
+      setKgPanelLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (!isAdmin || !adminKey.trim()) return;
     fetchNewsletterSettings();
@@ -1015,6 +1078,110 @@ const Admin: React.FC = () => {
                 Guarded operations. Logged actions. Reversible changes where possible.
               </p>
             </div>
+          </div>
+
+          <div className="mt-6 rounded-lg border border-white/14 p-5">
+            <div className="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <p className="font-semibold text-white">Knowledge Graph Workspace Verification</p>
+                <p className="text-sm text-white/70 mt-1">
+                  Verify the workspace-specific key path and inspect the real entity match/candidates before production rollout.
+                </p>
+              </div>
+              <div className="text-xs text-white/55">
+                <a
+                  href="https://developers.google.com/knowledge-graph"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-white/20 underline-offset-2 hover:text-white"
+                  title="Google Knowledge Graph Search API docs"
+                >
+                  KG docs
+                </a>
+                {' · '}
+                <a
+                  href="https://schema.org/Person"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-white/20 underline-offset-2 hover:text-white"
+                  title="Schema.org identity model used for entity disambiguation"
+                >
+                  Schema docs
+                </a>
+              </div>
+            </div>
+
+            <div className="mt-4 grid md:grid-cols-[1fr_1fr_auto] gap-3">
+              <input
+                type="text"
+                value={kgBrandName}
+                onChange={(e) => setKgBrandName(e.target.value)}
+                placeholder="Brand name (e.g., AiVIS)"
+                className="w-full px-3 py-2 rounded-md bg-[#323a4c] border border-white/10 text-sm text-white placeholder:text-white/40"
+              />
+              <input
+                type="text"
+                value={kgCanonicalDomain}
+                onChange={(e) => setKgCanonicalDomain(e.target.value)}
+                placeholder="Canonical domain (e.g., aivis.biz)"
+                className="w-full px-3 py-2 rounded-md bg-[#323a4c] border border-white/10 text-sm text-white placeholder:text-white/40"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  void runKgWorkspaceLookup();
+                }}
+                disabled={kgPanelLoading}
+                className="bg-[#323a4c] text-white px-4 py-2 rounded-md text-sm font-semibold disabled:opacity-50"
+                title="Runs /api/entity/kg-workbench/brief with workspace credentials"
+              >
+                {kgPanelLoading ? 'Checking...' : 'Verify KG'}
+              </button>
+            </div>
+
+            {kgPanelResult && (
+              <div className="mt-4 rounded-lg border border-white/10 bg-[#323a4c]/45 p-4 text-sm text-white/85">
+                <p className="text-xs text-white/55 uppercase tracking-[0.12em]">Key Source</p>
+                <p className="mt-1 font-semibold text-white">{kgPanelResult.key_source}</p>
+
+                <div className="mt-3">
+                  <p className="text-xs text-white/55 uppercase tracking-[0.12em]">Primary Match</p>
+                  {kgPanelResult.entity_match ? (
+                    <div className="mt-1">
+                      <p className="font-semibold text-white">{kgPanelResult.entity_match.name}</p>
+                      <p className="text-xs text-white/65">
+                        {kgPanelResult.entity_match.kg_id} · score {kgPanelResult.entity_match.result_score}
+                      </p>
+                      {kgPanelResult.entity_match.url && (
+                        <a
+                          href={kgPanelResult.entity_match.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs underline decoration-white/20 underline-offset-2 text-white/75 hover:text-white"
+                        >
+                          {kgPanelResult.entity_match.url}
+                        </a>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="mt-1 text-white/65">No entity match resolved for this workspace key.</p>
+                  )}
+                </div>
+
+                <div className="mt-3">
+                  <p className="text-xs text-white/55 uppercase tracking-[0.12em]">
+                    Candidates ({kgPanelResult.candidates.length})
+                  </p>
+                  <ul className="mt-1 space-y-1 text-xs text-white/75">
+                    {kgPanelResult.candidates.slice(0, 5).map((candidate) => (
+                      <li key={candidate.kg_id}>
+                        {candidate.name} · {candidate.kg_id} · score {candidate.result_score}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="grid md:grid-cols-2 gap-4 mt-6">

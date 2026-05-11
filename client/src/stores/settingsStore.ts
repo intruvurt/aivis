@@ -8,6 +8,7 @@ export type NotificationFrequency = 'all' | 'important' | 'none';
 export type NotificationCategory = 'scan_results' | 'billing' | 'account' | 'platform';
 export type DefaultView = 'grid' | 'list';
 export type FontSize = 'small' | 'medium' | 'large';
+export type EvidenceWidgetMode = 'context' | 'evidence' | 'routes';
 
 interface UserProfile {
   displayName: string;
@@ -59,6 +60,14 @@ interface UserPreferences {
   bixWebDataEnabled: boolean;
   /** Bix response verbosity: 'concise' keeps answers short, 'detailed' allows longer explanations */
   bixVerbosity: 'concise' | 'detailed';
+
+  // Evidence Widget Settings
+  showEvidenceWidget: boolean;
+  evidenceWidgetMode: EvidenceWidgetMode;
+  evidenceWidgetCanvasEnabled: boolean;
+  evidenceWidgetSticky: boolean;
+  evidenceWidgetOpacityIdle: number;
+  evidenceWidgetPosition: { x: number; y: number };
 }
 
 interface SettingsState extends UserPreferences {
@@ -93,6 +102,12 @@ interface SettingsState extends UserPreferences {
   setShareLinkExpirationDays: (days: number) => void;
   setBixWebDataEnabled: (enabled: boolean) => void;
   setBixVerbosity: (verbosity: 'concise' | 'detailed') => void;
+  setShowEvidenceWidget: (enabled: boolean) => void;
+  setEvidenceWidgetMode: (mode: EvidenceWidgetMode) => void;
+  setEvidenceWidgetCanvasEnabled: (enabled: boolean) => void;
+  setEvidenceWidgetSticky: (enabled: boolean) => void;
+  setEvidenceWidgetOpacityIdle: (opacity: number) => void;
+  setEvidenceWidgetPosition: (pos: { x: number; y: number }) => void;
   updateProfile: (profile: Partial<UserProfile>) => void;
   resetSettings: () => void;
   updateLastSynced: () => void;
@@ -134,6 +149,14 @@ const defaultPreferences: UserPreferences = {
   // Bix
   bixWebDataEnabled: true,
   bixVerbosity: 'concise' as const,
+
+  // Evidence Widget
+  showEvidenceWidget: true,
+  evidenceWidgetMode: 'context' as const,
+  evidenceWidgetCanvasEnabled: true,
+  evidenceWidgetSticky: true,
+  evidenceWidgetOpacityIdle: 0.24,
+  evidenceWidgetPosition: { x: 24, y: 92 },
 };
 
 const defaultProfile: UserProfile = {
@@ -164,7 +187,7 @@ export const useSettingsStore = create<SettingsState>()(
       ...defaultPreferences,
       profile: defaultProfile,
       lastSyncedAt: null,
-      version: 1,
+      version: 2,
       
       // Display Actions
       setTheme: (theme) => {
@@ -266,6 +289,21 @@ export const useSettingsStore = create<SettingsState>()(
       // Bix Actions
       setBixWebDataEnabled: (bixWebDataEnabled) => set({ bixWebDataEnabled }),
       setBixVerbosity: (bixVerbosity) => set({ bixVerbosity }),
+
+      // Evidence Widget Actions
+      setShowEvidenceWidget: (showEvidenceWidget) => set({ showEvidenceWidget }),
+      setEvidenceWidgetMode: (evidenceWidgetMode) => set({ evidenceWidgetMode }),
+      setEvidenceWidgetCanvasEnabled: (evidenceWidgetCanvasEnabled) => set({ evidenceWidgetCanvasEnabled }),
+      setEvidenceWidgetSticky: (evidenceWidgetSticky) => set({ evidenceWidgetSticky }),
+      setEvidenceWidgetOpacityIdle: (evidenceWidgetOpacityIdle) => {
+        const clamped = Math.max(0.08, Math.min(0.8, Number(evidenceWidgetOpacityIdle) || 0.24));
+        set({ evidenceWidgetOpacityIdle: clamped });
+      },
+      setEvidenceWidgetPosition: (evidenceWidgetPosition) => {
+        const x = Math.max(0, Math.round(Number(evidenceWidgetPosition?.x) || 0));
+        const y = Math.max(0, Math.round(Number(evidenceWidgetPosition?.y) || 0));
+        set({ evidenceWidgetPosition: { x, y } });
+      },
       
       // Profile Actions
       updateProfile: (profileUpdate) => {
@@ -308,7 +346,7 @@ export const useSettingsStore = create<SettingsState>()(
     {
       name: 'user-settings-v1',
       storage: createJSONStorage(() => localStorage),
-      version: 1,
+      version: 2,
       partialize: (state) => ({
         // Only persist user preferences and profile, not methods
         theme: state.theme,
@@ -334,6 +372,12 @@ export const useSettingsStore = create<SettingsState>()(
         shareLinkExpirationDays: state.shareLinkExpirationDays,
         bixWebDataEnabled: state.bixWebDataEnabled,
         bixVerbosity: state.bixVerbosity,
+        showEvidenceWidget: state.showEvidenceWidget,
+        evidenceWidgetMode: state.evidenceWidgetMode,
+        evidenceWidgetCanvasEnabled: state.evidenceWidgetCanvasEnabled,
+        evidenceWidgetSticky: state.evidenceWidgetSticky,
+        evidenceWidgetOpacityIdle: state.evidenceWidgetOpacityIdle,
+        evidenceWidgetPosition: state.evidenceWidgetPosition,
         profile: state.profile,
         lastSyncedAt: state.lastSyncedAt,
         version: state.version,
@@ -350,6 +394,17 @@ export const useSettingsStore = create<SettingsState>()(
               ...persistedState.profile,
             },
             version: 1,
+          };
+        }
+        if (version === 1) {
+          return {
+            ...defaultPreferences,
+            ...persistedState,
+            profile: {
+              ...defaultProfile,
+              ...(persistedState?.profile || {}),
+            },
+            version: 2,
           };
         }
         return persistedState as SettingsState;
@@ -379,6 +434,15 @@ export const useBixSettings = () => useSettingsStore((state) => ({
   webDataEnabled: state.bixWebDataEnabled,
   verbosity: state.bixVerbosity,
 }));
+export const useEvidenceWidgetSettings = () =>
+  useSettingsStore((state) => ({
+    showEvidenceWidget: state.showEvidenceWidget,
+    evidenceWidgetMode: state.evidenceWidgetMode,
+    evidenceWidgetCanvasEnabled: state.evidenceWidgetCanvasEnabled,
+    evidenceWidgetSticky: state.evidenceWidgetSticky,
+    evidenceWidgetOpacityIdle: state.evidenceWidgetOpacityIdle,
+    evidenceWidgetPosition: state.evidenceWidgetPosition,
+  }));
 
 // Type exports
 export type { UserProfile, UserPreferences };

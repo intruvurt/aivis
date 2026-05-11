@@ -21,9 +21,15 @@
       "purpose": "any"
     },
     {
-      "src": "/android-chrome-512x512.png?v=20260508-logo-v1",
+      "src": "/aivis-logo-maskable.png",
       "type": "image/png",
       "sizes": "512x512",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/maskable-logo-aivis-biz.png",
+      "type": "image/png",
+      "sizes": "192x192",
       "purpose": "maskable"
     },
     {

@@ -19785,8 +19785,9 @@ function startHttpServer() {
   const server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://0.0.0.0:${PORT} (${NODE_ENV})`);
     _httpServer = server;
-
-    // Dev-only: validate pricing contract consistency
+    // Prevent MaxListenersExceededWarning from BullMQ + graceful-shutdown
+    // attaching multiple 'close' listeners across restarts.
+    server.setMaxListeners(0);
     if (NODE_ENV === "development") {
       import("./config/stripeConfig.js").then(({ default: STRIPE_PRICING }) => {
         const driftErrors: string[] = [];
@@ -19887,6 +19888,21 @@ function isTransientDbDisconnect(err: unknown): boolean {
   );
 }
 
+/**
+ * Detect OCR worker errors from tesseract.js.
+ * These occur when non-raster files (SVG, vector) are passed to the worker.
+ * They are isolated to the OCR subsystem and must NOT crash the server.
+ */
+function isOcrWorkerError(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err || "");
+  const stack = err instanceof Error ? (err.stack || "") : "";
+  return (
+    /Error attempting to read image/i.test(message) ||
+    /tesseract\.js.*createWorker/i.test(stack) ||
+    (/tesseract/i.test(stack) && /worker/i.test(stack))
+  );
+}
+
 process.on("uncaughtException", (e) => {
   if (isTransientDbDisconnect(e)) {
     console.error(
@@ -19894,6 +19910,13 @@ process.on("uncaughtException", (e) => {
       e,
     );
     resetPool();
+    return;
+  }
+  if (isOcrWorkerError(e)) {
+    console.warn(
+      "[uncaughtException] OCR worker error (non-fatal, continuing):",
+      (e instanceof Error ? e.message : String(e)),
+    );
     return;
   }
   console.error("[uncaughtException] Fatal - shutting down:", e);

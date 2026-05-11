@@ -21,6 +21,20 @@ const MAX_IMAGES_PER_PAGE = 15;         // Don't OCR more than this per page
 const MIN_IMAGE_BYTES = 2_000;          // Skip tiny icons / 1px trackers
 const MIN_OCR_WORD_COUNT = 3;           // Discard trivially short results
 
+// ── Raster guard ──────────────────────────────────────────────────────
+// Tesseract.js worker crashes with "Error attempting to read image" on vector
+// formats (SVG, EMF, etc.) — these are non-recoverable worker errors that
+// escape as uncaughtException and kill the server. Block them before OCR.
+const NON_RASTER_EXT = /\.(?:svg|svgz|emf|wmf|pdf|eps|ai|psd|css|js|json|html|xml|txt|webm|mp4|mov|avi|mp3|wav|ogg|eot|ttf|woff|woff2)(?:[?#].*)?$/i;
+
+/** Returns true only for URLs that are safe to pass to Tesseract (raster images). */
+function isRasterImageUrl(url: string): boolean {
+  // Explicit SVG/vector markers in path or query string
+  if (/[?&]format=svg/i.test(url)) return false;
+  if (NON_RASTER_EXT.test(url)) return false;
+  return true;
+}
+
 // ── Types ──────────────────────────────────────────────────────────────
 
 export interface OcrImageResult {
@@ -104,6 +118,12 @@ export async function ocrImageFromUrl(
   imageUrl: string,
   existingAlt: string = '',
 ): Promise<OcrImageResult | null> {
+  // Reject non-raster formats before hitting the Tesseract worker.
+  // SVG/vector files throw an unrecoverable worker error that surfaces as
+  // uncaughtException and shuts down the server.
+  if (!isRasterImageUrl(imageUrl)) {
+    return null;
+  }
   try {
     const result = await withTimeout(
       Tesseract.recognize(imageUrl, 'eng', { logger: () => {} }),
@@ -145,11 +165,13 @@ export async function ocrPageImages(
 ): Promise<OcrPageResult> {
   const start = new Date().getTime();
 
-  // Filter and resolve URLs
+  // Filter and resolve URLs — exclude non-raster formats before Tesseract
   const candidates = images
     .slice(0, MAX_IMAGES_PER_PAGE)
     .map((img) => ({ ...img, resolved: resolveImageUrl(img.src, baseUrl) }))
-    .filter((img): img is typeof img & { resolved: string } => img.resolved !== null);
+    .filter((img): img is typeof img & { resolved: string } =>
+      img.resolved !== null && isRasterImageUrl(img.resolved),
+    );
 
   if (candidates.length === 0) {
     return { images: [], totalOcrWords: 0, processingTimeMs: 0 };

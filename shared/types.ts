@@ -3809,3 +3809,183 @@ export interface SimulationRunResult {
   /** Model labels used in this simulation run */
   models_used: string[];
 }
+
+// ── Cite Ledger Proof Objects ──────────────────────────────────────────────────
+//
+// The cite ledger stores machine-verifiable proof objects that explain why
+// something WOULD or WOULD NOT be cited by an AI system.
+//
+// Design invariant: every field must answer "why would an LLM cite this?"
+// NEVER store raw SEO metrics, vague sentiment scores, or unstructured text
+// blobs. Every field must contribute to a citation probability model.
+//
+// Six evidence classes cover the full citation causality graph:
+//   structural → content parsing & chunking signals
+//   entity     → named entity resolution & consistency
+//   claim      → factual claim support & contradiction
+//   retrieval  → query similarity & reranking position
+//   trust      → freshness, redundancy, cross-source alignment
+//   outcome    → verified per-model citation results
+
+/** Structural Evidence — how well AI systems can parse and chunk this content */
+export interface StructuralEvidence {
+  type: 'structural';
+  /** H1 nesting depth (1 = correct single H1, >1 = fragmented) */
+  h1_depth: number;
+  /** Average token count per semantic chunk boundary */
+  avg_chunk_length: number;
+  /** Whether Article or equivalent structured schema is present */
+  has_article_schema: boolean;
+  /** 0–1 clarity score derived from heading entropy */
+  heading_clarity_score: number;
+  /** Detected semantic chunk boundary markers (headings, paragraphs) */
+  chunk_boundaries: string[];
+  /** Sentence/paragraph density per 1000 chars */
+  paragraph_density: number;
+  /** All schema.org types detected (Article, FAQ, Product, etc.) */
+  schema_types: string[];
+  /** Whether content uses short, independently-verifiable atomic claims */
+  has_atomic_claims: boolean;
+  /** Number of internal anchor links (cross-page signal coherence) */
+  internal_link_count: number;
+}
+
+/** Entity Evidence — named entity resolution quality and consistency */
+export interface EntityEvidence {
+  type: 'entity';
+  /** Primary named entity this entry is anchored to */
+  entity: string;
+  /** 0–1 confidence that the entity resolves to a unique real-world referent */
+  resolution_confidence: number;
+  /** Known aliases (brand name variations, abbreviations, former names) */
+  aliases: string[];
+  /** 0–1 consistency of entity representation across multiple page contexts */
+  consistency_score: number;
+  /** 0–1 ambiguity (high = multiple distinct entities share this name) */
+  ambiguity_score: number;
+  /** 0–1 confidence from knowledge-graph cross-reference (Wikidata/DBpedia) */
+  kg_resolution_confidence: number;
+}
+
+/** Claim Evidence — factual claim verifiability and support chain */
+export interface ClaimEvidence {
+  type: 'claim';
+  /** The specific factual claim (verbatim or normalized) */
+  claim: string;
+  /** Whether at least one source supports this claim */
+  supported: boolean;
+  /** URLs or identifiers that support this claim */
+  support_sources: string[];
+  /** Whether support comes from an external independent source */
+  external_support: boolean;
+  /** Claims or sources that contradict or weaken this claim */
+  contradiction_flags: string[];
+  /** 0–1 confidence in claim support chain */
+  confidence: number;
+}
+
+/** Retrieval Evidence — semantic retrieval signals from query-document matching */
+export interface RetrievalEvidence {
+  type: 'retrieval';
+  /** The query used to probe retrieval */
+  query: string;
+  /** 0–1 cosine or semantic similarity between query and chunk */
+  similarity_score: number;
+  /** Ranking position after rerank (1 = top; higher = weaker) */
+  rerank_position: number;
+  /** 0–1 fraction of competing pages that share this content (dilution) */
+  competitor_overlap: number;
+}
+
+/** Trust Evidence — freshness, redundancy, and cross-source alignment */
+export interface TrustEvidence {
+  type: 'trust';
+  /** 0–1 freshness (1 = recently updated; 0 = stale/outdated) */
+  freshness_score: number;
+  /** 0–1 redundancy penalty (1 = highly unique; 0 = duplicated elsewhere) */
+  redundancy_penalty: number;
+  /** 0–1 agreement across independent sources (Wikipedia, news, official docs) */
+  cross_source_alignment: number;
+  /** Days since last meaningful content update (content-level, not HTTP header) */
+  freshness_decay_days: number;
+}
+
+/** Citation Outcome — verified result from a specific AI model for a specific query */
+export interface CitationOutcome {
+  type: 'outcome';
+  /** AI model identifier */
+  model: 'gpt-5' | 'gpt-5-mini' | 'claude-sonnet' | 'claude-haiku' | 'gemini' | 'perplexity' | string;
+  /** The query that was asked */
+  query: string;
+  /** Whether this entity/URL was cited in the response */
+  was_cited: boolean;
+  /** How the content was cited */
+  mode: 'paraphrased' | 'direct' | 'none';
+  /** 1-indexed position in the AI answer context (null = not found) */
+  context_rank: number | null;
+  /** Unix epoch ms of this observation */
+  timestamp: number;
+}
+
+/**
+ * CiteLedgerProofEntry — the canonical simulation-grade proof object.
+ *
+ * Every entry must be re-runnable in a "what would this LLM do?" simulation.
+ * Every field must contribute to a citation probability model.
+ * Every outcome feeds back into scoring weights.
+ *
+ * content_hash is the idempotency key: re-running on identical content
+ * MUST produce the same entry.
+ */
+export interface CiteLedgerProofEntry {
+  /** UUID primary key */
+  id: string;
+  /** Tenant isolation ID (userId for non-agency; workspaceId for agency) */
+  tenantId: string;
+  /** Domain this entry belongs to */
+  domainId: string;
+  /** Semantic chunk identifier within the document */
+  chunkId: string;
+  /** SHA-256 of the chunk content — idempotency key, unique constraint */
+  content_hash: string;
+  /** Structural parsing signals */
+  structural: StructuralEvidence;
+  /** Primary entity resolution signals */
+  entity: EntityEvidence;
+  /** All factual claims extracted from this chunk */
+  claims: ClaimEvidence[];
+  /** Retrieval probe results (one per query variant tested) */
+  retrieval: RetrievalEvidence[];
+  /** Trust and freshness signals */
+  trust: TrustEvidence;
+  /** Verified citation outcome (null until a model probe is run) */
+  outcome: CitationOutcome | null;
+  meta: {
+    /** Unix epoch ms of entry creation */
+    created_at: number;
+    /** AI model version used during extraction */
+    model_version: string;
+    /** Pipeline version that generated this entry */
+    pipeline_version: string;
+  };
+}
+
+/** Aggregated citation probability derived from a set of proof entries */
+export interface CiteLedgerAggregate {
+  domainId: string;
+  tenantId: string;
+  /** Total proof entries in the ledger for this domain */
+  entry_count: number;
+  /** Fraction of outcome probes where the domain was cited */
+  citation_rate: number;
+  /** Which evidence class is weakest (the bottleneck to improve) */
+  weakest_class: 'structural' | 'entity' | 'claim' | 'retrieval' | 'trust';
+  /** Average structural evidence score across all entries */
+  avg_structural_score: number;
+  /** Average entity resolution confidence across all entries */
+  avg_entity_confidence: number;
+  /** Average retrieval similarity across all entries */
+  avg_retrieval_similarity: number;
+  /** ISO 8601 timestamp of most recent outcome probe */
+  last_probed_at: string | null;
+}

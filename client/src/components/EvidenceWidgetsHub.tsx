@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { useSettingsStore } from '../stores/settingsStore';
 
 type WidgetIntent = 'analysis' | 'evidence' | 'research' | 'ops' | 'security' | 'platform';
@@ -90,7 +91,7 @@ export default function EvidenceWidgetsHub() {
     setEvidenceWidgetOpacityIdle,
     evidenceWidgetPosition,
     setEvidenceWidgetPosition,
-  } = useSettingsStore((s) => ({
+  } = useSettingsStore(useShallow((s) => ({
     showEvidenceWidget: s.showEvidenceWidget,
     setShowEvidenceWidget: s.setShowEvidenceWidget,
     evidenceWidgetMode: s.evidenceWidgetMode,

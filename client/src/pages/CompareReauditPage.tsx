@@ -47,9 +47,10 @@ export default function CompareReauditPage() {
         AiVIS.biz vs. Reaudit
       </h1>
       <p className="text-xl text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
-        Reaudit focuses defensively on traditional technical SEO overlaps.{' '}
-        <strong>AiVIS.biz</strong> is built offensively for the AEO (AI Engine Optimization)
-        era-validating machine-readability down to the JSON-LD layer for direct LLM ingestion.
+        Reaudit provides GEO scoring.{' '}
+        <strong>AiVIS.biz is AI Citation Observability Infrastructure</strong>—it detects extraction
+        blockers, verifies with consensus checks, and routes evidence-backed remediation. Not
+        inspection-only; infrastructure-grade.
       </p>
 
       <section className="mb-8 rounded-xl border border-indigo-200/60 dark:border-white/10 bg-indigo-50 dark:bg-white/[0.03] p-5">

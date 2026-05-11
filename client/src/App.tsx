@@ -76,6 +76,7 @@ const DomainRatingPage = React.lazy(() => import('./pages/DomainRatingPage'));
 const ComparisonPage = React.lazy(() => import('./pages/ComparisonPage'));
 const PlatformWorkflowPage = React.lazy(() => import('./pages/PlatformWorkflowPage'));
 const MethodologyPage = React.lazy(() => import('./pages/MethodologyPage'));
+const DeterminismExplainerPage = React.lazy(() => import('./pages/DeterminismExplainerPage'));
 const WhitePaperPage = React.lazy(() => import('./pages/WhitePaperPage'));
 const IntegrationsHubPage = React.lazy(() => import('./pages/IntegrationsHubPage'));
 const McpConsolePage = React.lazy(() => import('./pages/McpConsolePage'));
@@ -297,6 +298,7 @@ export default function App() {
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/disclosures" element={<DisclosuresPage />} />
             <Route path="/methodology" element={<MethodologyPage />} />
+            <Route path="/determinism" element={<DeterminismExplainerPage />} />
             <Route path="/audit-methodology" element={<Navigate to="/methodology" replace />} />
             <Route path="/white-paper" element={<WhitePaperPage />} />
             <Route path="/reset-auth" element={<ResetAuth />} />
@@ -378,6 +380,7 @@ export default function App() {
             <Route path="/acknowledgements" element={<AcknowledgementsPage />} />
             <Route path="/share/audits" element={<PublicAuditShareFeedPage />} />
             <Route path="/methodology" element={<MethodologyPage />} />
+            <Route path="/determinism" element={<DeterminismExplainerPage />} />
             <Route path="/audit-methodology" element={<Navigate to="/methodology" replace />} />
             <Route path="/triple-check-methodology" element={<TripleCheckMethodologyPage />} />
 

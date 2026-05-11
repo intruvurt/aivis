@@ -28,6 +28,7 @@ import {
   ShieldCheck,
   Sun,
   Moon,
+  Activity,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { useWorkspaceStore } from '../stores/workspaceStore';
@@ -96,7 +97,7 @@ const RESEARCH_GROUPS: ToolGroup[] = [
         label: 'Site Crawl',
         labelKey: 'navItems.siteCrawl',
         icon: Layers,
-        desc: 'Multi-page SEO crawl',
+        desc: 'Multi-page extraction crawl',
         descKey: 'navItems.siteCrawlDesc',
         minTier: 'alignment',
         color: 'text-[#22ff6e]',
@@ -253,6 +254,14 @@ const AI_TOOL_GROUPS: ToolGroup[] = [
         minTier: 'alignment',
         color: 'text-emerald-400',
       },
+      {
+        to: '/app/pipeline',
+        label: 'System Status',
+        icon: Activity,
+        desc: 'Workers, queues, determinism state',
+        minTier: 'alignment',
+        color: 'text-[#ffd27a]',
+      },
     ],
   },
 ];
@@ -292,6 +301,12 @@ const DOCS_LINKS: DocsLink[] = [
     labelKey: 'nav.methodology',
     icon: FlaskConical,
     color: 'text-[#ffd27a]',
+  },
+  {
+    to: '/determinism',
+    label: 'Determinism',
+    icon: ShieldCheck,
+    color: 'text-amber-300',
   },
   {
     to: '/help',

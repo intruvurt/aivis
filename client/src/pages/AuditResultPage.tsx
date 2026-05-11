@@ -38,6 +38,56 @@ export default function AuditResultPage() {
   const [audit, setAudit] = useState<AuditResponse | null>(null);
   const [reanalyzing, setReanalyzing] = useState(false);
 
+  const provenance = useMemo(() => {
+    if (!audit?.result) return null;
+
+    const result = audit.result as AnalysisResponse & Record<string, unknown>;
+    const metadata =
+      result.metadata && typeof result.metadata === 'object'
+        ? (result.metadata as Record<string, unknown>)
+        : {};
+
+    const pickString = (...candidates: unknown[]): string => {
+      for (const value of candidates) {
+        if (typeof value === 'string' && value.trim().length > 0) return value;
+      }
+      return 'not emitted';
+    };
+
+    const firstEvidenceId = result.recommendations?.find(
+      (item) => Array.isArray(item.evidence_ids) && item.evidence_ids.length > 0
+    )?.evidence_ids?.[0];
+
+    return {
+      crawlSnapshotHash: pickString(
+        metadata.crawl_snapshot_hash,
+        metadata.snapshot_hash,
+        metadata.content_hash,
+        result.brag_validation?.root_hash
+      ),
+      extractionTimestamp: pickString(result.analyzed_at, audit.created_at),
+      modelConsensusVersion: pickString(
+        metadata.model_consensus_version,
+        metadata.consensus_version,
+        result.analysis_version,
+        result.analysis_integrity?.triple_check_enabled ? 'triple-check-enabled' : undefined
+      ),
+      scoringEngineRevision: pickString(
+        metadata.scoring_engine_revision,
+        metadata.scoring_revision,
+        result.analysis_version,
+        result.brag_validation?.gate_version
+      ),
+      ledgerRecordId: pickString(
+        result.brag_validation?.audit_id,
+        result.audit_id,
+        result.timeline_scan_id,
+        audit.id
+      ),
+      evidenceId: pickString(firstEvidenceId),
+    };
+  }, [audit]);
+
   // Page meta for SEO
   const pageMeta = useMemo(() => {
     if (audit?.result) {
@@ -187,7 +237,7 @@ export default function AuditResultPage() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="flex-1">
-            <h1 className="font-bold text-lg">Audit Result</h1>
+            <h1 className="font-bold text-lg">Citation Observability Result</h1>
             {audit?.status && <p className="text-xs text-slate-400">Status: {audit.status}</p>}
           </div>
         </div>
@@ -199,7 +249,7 @@ export default function AuditResultPage() {
         {loading && (
           <div className="flex flex-col items-center justify-center py-16">
             <Loader2 className="w-8 h-8 animate-spin text-emerald-400 mb-4" />
-            <p className="text-slate-300">Loading audit result...</p>
+            <p className="text-slate-300">Loading citation observability result...</p>
           </div>
         )}
 
@@ -208,7 +258,7 @@ export default function AuditResultPage() {
           <div className="bg-rose-500/10 border border-rose-500/20 rounded-lg p-6 flex gap-3">
             <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-rose-300 mb-1">Error loading audit</p>
+              <p className="font-semibold text-rose-300 mb-1">Error loading result</p>
               <p className="text-sm text-rose-200">{error}</p>
               {error.includes('Please log in') && (
                 <button
@@ -331,6 +381,55 @@ export default function AuditResultPage() {
                 <Share2 className="w-4 h-4" /> Share
               </button>
             </div>
+
+            {/* Evidence provenance */}
+            {provenance && (
+              <div className="mt-6 rounded-lg border border-slate-700/40 bg-slate-900/50 p-4">
+                <h3 className="text-sm font-semibold text-slate-200 mb-3">Evidence Provenance</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-md bg-slate-800/60 p-3">
+                    <p className="text-slate-400 uppercase tracking-wide">Crawl snapshot hash</p>
+                    <p className="font-mono text-slate-200 mt-1 break-all">
+                      {provenance.crawlSnapshotHash}
+                    </p>
+                  </div>
+                  <div className="rounded-md bg-slate-800/60 p-3">
+                    <p className="text-slate-400 uppercase tracking-wide">Extraction timestamp</p>
+                    <p className="font-mono text-slate-200 mt-1 break-all">
+                      {provenance.extractionTimestamp}
+                    </p>
+                  </div>
+                  <div className="rounded-md bg-slate-800/60 p-3">
+                    <p className="text-slate-400 uppercase tracking-wide">
+                      Model consensus version
+                    </p>
+                    <p className="font-mono text-slate-200 mt-1 break-all">
+                      {provenance.modelConsensusVersion}
+                    </p>
+                  </div>
+                  <div className="rounded-md bg-slate-800/60 p-3">
+                    <p className="text-slate-400 uppercase tracking-wide">
+                      Scoring engine revision
+                    </p>
+                    <p className="font-mono text-slate-200 mt-1 break-all">
+                      {provenance.scoringEngineRevision}
+                    </p>
+                  </div>
+                  <div className="rounded-md bg-slate-800/60 p-3">
+                    <p className="text-slate-400 uppercase tracking-wide">Ledger record ID</p>
+                    <p className="font-mono text-slate-200 mt-1 break-all">
+                      {provenance.ledgerRecordId}
+                    </p>
+                  </div>
+                  <div className="rounded-md bg-slate-800/60 p-3">
+                    <p className="text-slate-400 uppercase tracking-wide">Evidence ID</p>
+                    <p className="font-mono text-slate-200 mt-1 break-all">
+                      {provenance.evidenceId}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Metadata footer */}
             <div className="mt-8 pt-6 border-t border-slate-700/30 text-xs text-slate-500">

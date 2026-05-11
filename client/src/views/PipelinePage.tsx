@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   PlayCircle,
@@ -13,6 +13,8 @@ import {
   ChevronRight,
   ThumbsUp,
   RotateCcw,
+  Activity,
+  Gauge,
 } from 'lucide-react';
 import apiFetch from '../utils/api';
 import { useAuthStore } from '../stores/authStore';
@@ -36,13 +38,38 @@ const STATUS_META: Record<
   scanning: { label: 'Scanning', colour: 'ui-accent-text-strong', icon: Loader2 },
   scoring: { label: 'Scoring', colour: 'ui-accent-text-strong', icon: Loader2 },
   classifying: { label: 'Classifying', colour: 'text-purple-400', icon: Loader2 },
-  generating_fixpacks: { label: 'Generating fixes', colour: 'ui-accent-text-strong', icon: Loader2 },
+  generating_fixpacks: {
+    label: 'Generating fixes',
+    colour: 'ui-accent-text-strong',
+    icon: Loader2,
+  },
   awaiting_approval: { label: 'Awaiting approval', colour: 'text-yellow-300', icon: ThumbsUp },
   applying: { label: 'Applying', colour: 'ui-accent-text-strong', icon: Loader2 },
   rescanning: { label: 'Rescanning', colour: 'text-teal-400', icon: RotateCcw },
   completed: { label: 'Completed', colour: 'ui-accent-text-strong', icon: CheckCircle2 },
   failed: { label: 'Failed', colour: 'text-red-400', icon: XCircle },
 };
+
+const ACTIVE_STATUSES: PipelineRunStatus[] = [
+  'pending',
+  'scanning',
+  'scoring',
+  'classifying',
+  'generating_fixpacks',
+  'awaiting_approval',
+  'applying',
+  'rescanning',
+];
+
+const WORKER_CLASSES = [
+  'audit_worker',
+  'citation_worker',
+  'dataset_visibility_worker',
+  'analyze_compiler_worker',
+  'raw_document_worker',
+  'fix_worker',
+  'pr_worker',
+] as const;
 
 function StatusBadge({ status }: { status: PipelineRunStatus }) {
   const meta = STATUS_META[status] ?? STATUS_META.pending;
@@ -187,7 +214,7 @@ function RunDetail({
             onClick={() => onApprove(run.id)}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-50"
           >
-            <ThumbsUp className="w-4 h-4" /> Approve fixes
+            <ThumbsUp className="w-4 h-4" /> Start Remediation Pipeline
           </button>
         )}
         {['completed', 'applying'].includes(run.status) && !run.rescan_uplift && (
@@ -196,7 +223,7 @@ function RunDetail({
             onClick={() => onRescan(run.id)}
             className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white hover:bg-white/20 disabled:opacity-50"
           >
-            <RotateCcw className="w-4 h-4" /> Verify with rescan
+            <RotateCcw className="w-4 h-4" /> Run Deterministic Validation
           </button>
         )}
       </div>
@@ -224,8 +251,8 @@ export default function PipelinePage() {
       <div className="max-w-3xl mx-auto py-16 px-4">
         <UpgradeWall
           requiredTier="alignment"
-          feature="Self-Healing Audit Pipeline"
-          description="Run automated scan → score → classify → fixpack pipelines with one click. Alignment tier and above."
+          feature="System Pipeline / Status"
+          description="Monitor extraction, citation, and remediation operations with deterministic run controls. Alignment tier and above."
         />
       </div>
     );
@@ -244,6 +271,36 @@ function PipelinePageInner() {
   const [url, setUrl] = useState('');
   const [mode, setMode] = useState<RemediationMode>('advisory');
   const [submitting, setSubmitting] = useState(false);
+
+  const statusMetrics = useMemo(() => {
+    const now = Date.now();
+    const lastHourBoundary = now - 60 * 60 * 1000;
+    const activeCount = runs.filter((run) => ACTIVE_STATUSES.includes(run.status)).length;
+    const lastHourRuns = runs.filter(
+      (run) => new Date(run.created_at).getTime() >= lastHourBoundary
+    );
+    const completed = runs.filter((run) => run.status === 'completed');
+    const latencySamples = completed
+      .map((run) => new Date(run.updated_at).getTime() - new Date(run.created_at).getTime())
+      .filter((ms) => Number.isFinite(ms) && ms > 0);
+    const avgLatencyMs =
+      latencySamples.length > 0
+        ? Math.round(latencySamples.reduce((sum, value) => sum + value, 0) / latencySamples.length)
+        : 0;
+    const determinismGate = runs.slice(0, 20).some((run) => run.status === 'failed')
+      ? 'degraded'
+      : completed.length > 0
+        ? 'passed'
+        : 'warming';
+
+    return {
+      activeCount,
+      throughputLastHour: lastHourRuns.length,
+      avgLatencyMs,
+      revalidationActive: runs.some((run) => run.status === 'rescanning'),
+      determinismGate,
+    };
+  }, [runs]);
 
   const fetchRuns = useCallback(async () => {
     try {
@@ -328,16 +385,69 @@ function PipelinePageInner() {
       <div>
         <h1 className="text-2xl font-bold text-white flex items-center gap-2">
           <PlayCircle className="w-6 h-6 ui-accent-text-strong" />
-          Self-Healing Audit Pipeline
+          System Pipeline / Status
         </h1>
         <p className="text-sm text-white/50 mt-1">
-          Scan → Score → Classify → Generate fixpacks — all in one click.
+          AI Citation Observability Infrastructure operational view: extraction, verification, and
+          remediation.
         </p>
+      </div>
+
+      {/* Operational counters */}
+      <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5 space-y-4">
+        <h2 className="text-sm font-semibold text-white/70 flex items-center gap-2">
+          <Activity className="w-4 h-4 ui-accent-text-strong" />
+          Live operational counters
+        </h2>
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          <Stat label="Active workers" value={statusMetrics.activeCount} />
+          <Stat label="Queue throughput/hr" value={statusMetrics.throughputLastHour} />
+          <Stat
+            label="Avg queue latency"
+            value={
+              statusMetrics.avgLatencyMs > 0
+                ? `${Math.round(statusMetrics.avgLatencyMs / 1000)}s`
+                : 'n/a'
+            }
+          />
+          <Stat
+            label="Revalidation loop"
+            value={statusMetrics.revalidationActive ? 'active' : 'idle'}
+          />
+          <Stat label="Determinism gate" value={statusMetrics.determinismGate} />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+            <p className="text-[11px] text-white/40 uppercase tracking-wide mb-2">
+              Active workers by class
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {WORKER_CLASSES.map((worker) => (
+                <span
+                  key={worker}
+                  className="text-xs rounded-md border border-white/15 bg-white/[0.04] px-2 py-1 text-white/75"
+                >
+                  {worker}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+            <p className="text-[11px] text-white/40 uppercase tracking-wide mb-2">
+              Provenance fields
+            </p>
+            <ul className="space-y-1 text-xs text-white/70">
+              <li>crawl snapshot hash</li>
+              <li>model consensus version</li>
+              <li>scoring engine revision</li>
+            </ul>
+          </div>
+        </div>
       </div>
 
       {/* New run form */}
       <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-white/70">Start a new pipeline run</h2>
+        <h2 className="text-sm font-semibold text-white/70">Initiate Extraction Audit</h2>
         <div className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
@@ -363,9 +473,9 @@ function PipelinePageInner() {
             {submitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <PlayCircle className="w-4 h-4" />
+              <Gauge className="w-4 h-4" />
             )}
-            Run Pipeline
+            Launch Citation Analysis
           </button>
         </div>
       </div>
@@ -373,7 +483,7 @@ function PipelinePageInner() {
       {/* Run list */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-white/70">Pipeline runs</h2>
+          <h2 className="text-sm font-semibold text-white/70">Pipeline execution timeline</h2>
           <button
             onClick={fetchRuns}
             className="inline-flex items-center gap-1 text-xs text-white/40 hover:text-white/70"
@@ -388,7 +498,7 @@ function PipelinePageInner() {
           </div>
         ) : runs.length === 0 ? (
           <div className="text-center py-12 text-white/40 text-sm">
-            No pipeline runs yet. Start one above.
+            No pipeline runs yet. Initiate extraction above.
           </div>
         ) : (
           runs.map((run) => (

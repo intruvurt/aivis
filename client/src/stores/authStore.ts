@@ -310,16 +310,46 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 const headers: Record<string, string> = { "Content-Type": "application/json" };
                 if (currentToken) headers["Authorization"] = `Bearer ${currentToken}`;
 
-                const response = await fetchWithTimeout(`${API_URL}/api/user/refresh`, {
+                let response = await fetchWithTimeout(`${API_URL}/api/user/refresh`, {
                     method: "POST",
                     headers,
                     credentials: "include",
                 });
 
+                if (
+                    response.status === 403 &&
+                    typeof window !== "undefined" &&
+                    /^https?:\/\//i.test(API_URL)
+                ) {
+                    try {
+                        const configuredApiOrigin = new URL(API_URL).origin;
+                        const currentOrigin = window.location.origin;
+                        if (configuredApiOrigin !== currentOrigin) {
+                            response = await fetchWithTimeout(`${currentOrigin}/api/user/refresh`, {
+                                method: "POST",
+                                headers,
+                                credentials: "include",
+                            });
+                        }
+                    } catch {
+                        // Keep original response if fallback URL resolution fails.
+                    }
+                }
+
                 if (!response.ok) {
-                    if (response.status === 401 || response.status === 403) {
+                    if (response.status === 401) {
                         writePersistedToken(null);
                         set({ user: null, token: null, isAuthenticated: false, isHydrated: true });
+                        lastRefreshFailureAt = nowMs();
+                        return false;
+                    }
+
+                    if (response.status === 403) {
+                        const snapshot = get();
+                        set({
+                            isHydrated: true,
+                            isAuthenticated: !!snapshot.user || !!snapshot.token,
+                        });
                         lastRefreshFailureAt = nowMs();
                         return false;
                     }

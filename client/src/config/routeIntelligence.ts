@@ -148,6 +148,9 @@ export interface RouteGuide {
     section: string;
     summary: string;
     nextStep: string;
+    whatThisDoes?: string;
+    whyItMatters?: string;
+    whatToDoNext?: string;
     instructions?: string[];
     primaryActionPath?: string;
     primaryActionLabel?: string;

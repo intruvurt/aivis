@@ -269,6 +269,7 @@ import {
   listPublicEntitySitemapEntries,
 } from "./services/publicEntityNodes.js";
 import trialRoutes from "./routes/trialRoutes.js";
+import ogRoutes from "./routes/ogRoutes.js";
 import openApiSpec from "./routes/openApiSpec.js";
 import oauthRoutes from "./routes/oauthRoutes.js";
 import mcpServer from "./routes/mcpServer.js";
@@ -328,6 +329,10 @@ import { startSelfHealingLoop } from "./services/selfHealingService.js";
 import { bootstrapAgencyAutomation } from "./services/agencyAutomationService.js";
 import { startDbCleanupLoop, runDbCleanupNow } from "./services/dbCleanup.js";
 import { recordTimelinePoint } from "./services/visibilityTimeline.js";
+import {
+  listSocialShareEvents,
+  logSocialShareEvent,
+} from "./services/socialShareEventService.js";
 import { recordFixOutcome } from "./services/fixLearning.js";
 import { initAnalytics } from "./lib/analytics.js";
 import {
@@ -2361,6 +2366,7 @@ await configureX402Middleware(app);
 // PostHog feature flags and analytics routes
 app.use("/api/feature-flags", featureFlagsRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/og", ogRoutes);
 app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/billing", paymentRoutes);
@@ -12434,6 +12440,30 @@ app.post(
         target_scans: matchingTargetAudits.length,
       });
 
+      await logSocialShareEvent({
+        userId: String(userId),
+        workspaceId: workspaceId || null,
+        auditId: String(audit.id),
+        context: "audit",
+        eventType: "link_created",
+        platform: "system",
+        canonicalUrl: `https://aivis.biz/reports/public/${shareLink.slug}`,
+        shareUrl: `${String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "")}${shareLink.sharePath}`,
+        slug: shareLink.slug,
+        hookText: responseShareMessage,
+        badgeLabel: scanLabel,
+        metadata: {
+          scanOrdinal,
+          scanCountForTarget: matchingTargetAudits.length,
+          targetKey,
+        },
+        userAgent: String(req.get("user-agent") || ""),
+        ipAddress: String(req.ip || ""),
+        referrer: String(req.get("referer") || ""),
+      }).catch((shareErr: any) => {
+        console.warn("[Audits] Share-link event log failed:", shareErr?.message || shareErr);
+      });
+
       return res.json({
         token: shareLink.token,
         slug: shareLink.slug,
@@ -12462,6 +12492,105 @@ app.post(
     } catch (err: any) {
       console.error("[Audits] Share-link error:", err);
       return res.status(500).json({ error: "Failed to create share link" });
+    }
+  },
+);
+
+app.post(
+  "/api/audits/share-events",
+  authRequired,
+  workspaceRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      const workspaceId = req.workspace?.id || null;
+
+      if (!userId) return res.status(401).json({ success: false, error: "Unauthorized" });
+      if (!workspaceId) {
+        return res.status(400).json({ success: false, error: "Workspace context missing" });
+      }
+
+      const payload = (req.body || {}) as Record<string, unknown>;
+      const context = String(payload.context || "").trim().toLowerCase();
+      const eventType = String(payload.eventType || "").trim().toLowerCase();
+
+      const allowedContexts = new Set(["audit", "blog", "press", "page"]);
+      const allowedEventTypes = new Set([
+        "link_created",
+        "share_clicked",
+        "share_copied",
+        "share_native",
+        "share_viewed",
+      ]);
+
+      if (!allowedContexts.has(context)) {
+        return res.status(400).json({ success: false, error: "Invalid share event context" });
+      }
+      if (!allowedEventTypes.has(eventType)) {
+        return res.status(400).json({ success: false, error: "Invalid share event type" });
+      }
+
+      await logSocialShareEvent({
+        userId,
+        workspaceId,
+        auditId: String(payload.auditId || "").trim() || null,
+        context: context as "audit" | "blog" | "press" | "page",
+        eventType: eventType as
+          | "link_created"
+          | "share_clicked"
+          | "share_copied"
+          | "share_native"
+          | "share_viewed",
+        platform: String(payload.platform || "").trim() || null,
+        canonicalUrl: String(payload.canonicalUrl || "").trim() || null,
+        shareUrl: String(payload.shareUrl || "").trim() || null,
+        slug: String(payload.slug || "").trim() || null,
+        hookText: String(payload.hookText || "").trim() || null,
+        badgeLabel: String(payload.badgeLabel || "").trim() || null,
+        metadata:
+          payload.metadata && typeof payload.metadata === "object"
+            ? (payload.metadata as Record<string, unknown>)
+            : {},
+        userAgent: String(req.get("user-agent") || ""),
+        ipAddress: String(req.ip || ""),
+        referrer: String(req.get("referer") || ""),
+      });
+
+      return res.json({ success: true });
+    } catch (err: any) {
+      console.error("[Audits] Share-event log error:", err?.message || err);
+      return res.status(500).json({ success: false, error: "Failed to log share event" });
+    }
+  },
+);
+
+app.get(
+  "/api/audits/share-events",
+  authRequired,
+  workspaceRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      const workspaceId = req.workspace?.id || null;
+      if (!userId) return res.status(401).json({ success: false, error: "Unauthorized" });
+
+      const events = await listSocialShareEvents({
+        userId,
+        workspaceId,
+        auditId: String(req.query.auditId || "").trim() || undefined,
+        context: String(req.query.context || "").trim().toLowerCase() as
+          | "audit"
+          | "blog"
+          | "press"
+          | "page"
+          | undefined,
+        limit: Number(req.query.limit || 50),
+      });
+
+      return res.json({ success: true, events });
+    } catch (err: any) {
+      console.error("[Audits] Share-events fetch error:", err?.message || err);
+      return res.status(500).json({ success: false, error: "Failed to load share events" });
     }
   },
 );

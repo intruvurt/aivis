@@ -5,6 +5,8 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import ConversionCTA from '../components/ConversionCTA';
 import { buildBlogPath, getBlogBySlug, getRelatedPosts } from '../content/blogs';
 import NotFound from './NotFound';
+import { API_URL } from '../config';
+import { trackShareEvent } from '../utils/shareEventTracker';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
@@ -332,6 +334,15 @@ export default function BlogPostPage() {
     }
   })();
 
+  const canonicalUrl = `https://aivis.biz${canonicalPath}`;
+  const shareDescription = entry.excerpt || entry.description;
+  const shareText = `${entry.title} | ${shareDescription}`;
+  const ogTemplateUrl = `${API_URL}/api/og/blog/${encodeURIComponent(entry.slug)}.svg?title=${encodeURIComponent(
+    entry.title
+  )}&hook=${encodeURIComponent(shareDescription.slice(0, 160))}&badge=${encodeURIComponent(
+    'AiVIS Blog'
+  )}&category=${encodeURIComponent(categoryLabels[entry.category] ?? entry.category)}`;
+
   usePageMeta({
     title: `${entry.title} | AiVIS.biz Blogs`,
     description: entry.description,
@@ -339,8 +350,8 @@ export default function BlogPostPage() {
     ogTitle: entry.title,
     ogDescription: entry.excerpt || entry.description,
     ogType: 'article',
-    ogImage: entry.featuredImage?.url,
-    shareImageAlt: entry.featuredImage?.alt || `${entry.title} | AiVIS.biz blog share preview`,
+    ogImage: ogTemplateUrl,
+    shareImageAlt: `${entry.title} | AiVIS blog card with hook and category badge`,
     articleMetadata: {
       publishedTime: entry.publishedAt,
       modifiedTime: entry.updatedAt,
@@ -373,15 +384,24 @@ export default function BlogPostPage() {
     ],
   });
 
-  const canonicalUrl = `https://aivis.biz${canonicalPath}`;
-  const shareDescription = entry.excerpt || entry.description;
-  const shareText = `${entry.title} | ${shareDescription}`;
-
   const openShareWindow = (target: 'linkedin' | 'x') => {
     const shareUrl =
       target === 'linkedin'
         ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(canonicalUrl)}`
         : `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(canonicalUrl)}`;
+
+    void trackShareEvent({
+      context: 'blog',
+      eventType: 'share_clicked',
+      platform: target,
+      canonicalUrl,
+      shareUrl,
+      slug: entry.slug,
+      hookText: shareDescription,
+      badgeLabel: categoryLabels[entry.category] ?? entry.category,
+      metadata: { source: 'blog_post_share_panel' },
+    });
+
     window.open(shareUrl, '_blank', 'noopener,noreferrer');
   };
 
@@ -390,7 +410,20 @@ export default function BlogPostPage() {
     const copied = await copyText(payload);
     if (!copied) {
       window.prompt('Copy canonical URL:', canonicalUrl);
+      return;
     }
+
+    void trackShareEvent({
+      context: 'blog',
+      eventType: 'share_copied',
+      platform: 'clipboard',
+      canonicalUrl,
+      shareUrl: canonicalUrl,
+      slug: entry.slug,
+      hookText: shareDescription,
+      badgeLabel: categoryLabels[entry.category] ?? entry.category,
+      metadata: { source: 'blog_post_share_panel' },
+    });
   };
 
   const handleNativeShare = async () => {
@@ -400,6 +433,17 @@ export default function BlogPostPage() {
           title: entry.title,
           text: shareDescription,
           url: canonicalUrl,
+        });
+        void trackShareEvent({
+          context: 'blog',
+          eventType: 'share_native',
+          platform: 'native',
+          canonicalUrl,
+          shareUrl: canonicalUrl,
+          slug: entry.slug,
+          hookText: shareDescription,
+          badgeLabel: categoryLabels[entry.category] ?? entry.category,
+          metadata: { source: 'blog_post_share_panel' },
         });
         return;
       } catch {

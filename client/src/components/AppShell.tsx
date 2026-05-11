@@ -259,6 +259,8 @@ export default function AppShell() {
           </div>
         </header>
 
+        {routeGuide ? <RouteGuideBar guide={routeGuide} /> : null}
+
         <main id="main-content" role="main" aria-label="Scan workspace content">
           <OutletErrorBoundary key={location.pathname}>
             <Suspense fallback={<PageLoadingIndicator />}>

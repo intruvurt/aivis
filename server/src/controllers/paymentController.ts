@@ -36,6 +36,7 @@ import {
 } from '../services/emailService.js';
 import { appendCreditLedgerEvent } from '../services/creditLedger.js';
 import { getPool } from '../services/postgresql.js';
+import { emitAgencyEvent } from '../services/agencyEventBus.js';
 import { logWebhookSignatureFailure, sanitizeAndLogError } from '../lib/securityEventLogger.js';
 
 async function claimStripeEventForProcessing(event: any): Promise<boolean> {
@@ -1386,6 +1387,14 @@ async function updateUserTier(userId: string, tierKey: string, subscriptionId: s
   const canonicalTier = tierMap[tierKey] ?? 'observer';
   const existingUser = await User.findById(userId);
   const previousTier = String((existingUser as any)?.tier || 'observer').toLowerCase();
+  const tierRank: Record<string, number> = {
+    observer: 0,
+    starter: 1,
+    alignment: 2,
+    signal: 3,
+    agency: 4,
+    scorefix: 5,
+  };
 
   await User.findByIdAndUpdate(userId, {
     tier: canonicalTier,
@@ -1450,6 +1459,33 @@ async function updateUserTier(userId: string, tierKey: string, subscriptionId: s
     }).catch((err: any) => {
       console.warn('[Growth Brain] tier_changed event failed:', err?.message || err);
     });
+
+    if ((tierRank[canonicalTier] ?? 0) > (tierRank[previousTier] ?? 0)) {
+      recordGrowthWorkflowEvent({
+        userId,
+        eventType: 'upgrade_converted',
+        source: 'stripe_webhook',
+        tier: canonicalTier,
+        metadata: {
+          previousTier,
+          currentTier: canonicalTier,
+          stripeTierKey: tierKey,
+          subscriptionId: subscriptionId || null,
+          billingPeriod: billingPeriod || null,
+        },
+      }).catch((err: any) => {
+        console.warn('[Growth Brain] upgrade_converted event failed:', err?.message || err);
+      });
+
+      emitAgencyEvent('tier.upgraded', {
+        userId,
+        fromTier: previousTier,
+        toTier: canonicalTier,
+        source: 'stripe_webhook',
+      }).catch((err: any) => {
+        console.warn('[Agency Event] tier.upgraded failed:', err?.message || err);
+      });
+    }
   }
 }
 

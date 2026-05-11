@@ -5198,4 +5198,373 @@ And in AI-mediated discovery, inclusion is the asset that compounds.`,
     tier: 'free',
     featured: false,
   },
+  {
+    slug: 'hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era',
+    path: '/blogs/hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era',
+    title: 'HubSpot vs AiVIS: CRM Workflow vs Citation Infrastructure',
+    description:
+      'A practical comparison for operators: HubSpot handles campaign and CRM operations, AiVIS handles citation visibility diagnostics, evidence provenance, and remediation loops for AI answer systems.',
+    excerpt:
+      'This is not a feature-war. It is architecture fit. HubSpot optimizes lifecycle operations. AiVIS verifies whether your brand is citable inside AI-generated answers.',
+    publishedAt: '2026-05-11',
+    readMinutes: 9,
+    category: 'comparison',
+    tags: ['Comparison', 'AEO', 'Citations', 'Strategy', 'Implementation'],
+    keywords: [
+      'hubspot vs aivis',
+      'ai citation infrastructure',
+      'answer engine optimization stack',
+      'crm vs visibility engine',
+      'ai visibility for agencies',
+    ],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS.biz',
+      expertise: ['AI Visibility Systems', 'Agency Operations', 'Citation Engineering'],
+      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      experience: '8+ years in structured search systems and visibility diagnostics',
+    },
+    content: `Teams keep asking the wrong question: "Should we replace HubSpot with AiVIS?"
+
+No. That is a category error.
+
+HubSpot is campaign, CRM, and lifecycle infrastructure.
+AiVIS is citation diagnostics, evidence provenance, and remediation infrastructure for AI answer systems.
+
+The right question is: **Where does your current stack fail to prove citation inclusion?**
+
+## Gap
+
+Most growth stacks can tell you:
+
+- lead source
+- campaign conversion
+- funnel velocity
+- email and nurture performance
+
+They usually cannot tell you:
+
+- whether ChatGPT, Perplexity, Gemini, and Claude include your entity in competitive answers
+- why your competitor is cited while your domain is ignored
+- whether your schema and page semantics are extractable at answer-generation time
+- whether fixes actually changed citation probability
+
+That blind spot creates strategic drift. Teams keep shipping content because campaign dashboards look healthy while AI answer layers quietly route authority elsewhere.
+
+## Evidence
+
+Google's own Search guidance repeatedly emphasizes content quality, helpfulness, structured clarity, and trust signals over mechanical optimization tricks. AI Overviews and answer surfaces amplify this requirement by preferring interpretable, attributable, and high-confidence source material.
+
+Operationally, this means your stack needs a separate loop for machine-legibility verification:
+
+1. extraction audit
+2. citation verification
+3. evidence-linked remediation
+4. post-fix revalidation
+
+This is exactly where AiVIS sits.
+
+## Fix
+
+Use both systems, but separate responsibilities with zero ambiguity.
+
+### HubSpot owns
+
+- lifecycle orchestration
+- lead capture and scoring
+- CRM segmentation
+- campaign automation
+
+### AiVIS owns
+
+- citation state testing
+- provenance-linked evidence
+- competitor citation displacement analysis
+- structured corrective action graphs
+
+### Shared handoff model
+
+- HubSpot campaign or landing-page change triggers "Initiate Extraction Audit"
+- AiVIS returns evidence gaps and remediation priorities
+- Fixes deploy
+- AiVIS reruns "Start Evidence Pipeline" and confirms inclusion delta
+
+If your team needs implementation detail, start with [system status and pipeline](https://aivis.biz/system-status-pipeline), then map execution standards through [methodology](https://aivis.biz/methodology) and [guide](https://aivis.biz/guide).
+
+## Operator summary
+
+HubSpot answers: "Did this campaign move pipeline?"
+AiVIS answers: "Did AI answer systems include us as a trusted source?"
+
+You need both answers.
+
+### Sources
+
+- Google Search Central documentation: https://developers.google.com/search/docs
+- Google Search quality systems overview: https://developers.google.com/search/docs/appearance/ranking-systems-guide
+- HubSpot platform overview: https://www.hubspot.com/products
+`,
+    keyPoints: [
+      'HubSpot and AiVIS solve different layers: campaign lifecycle versus citation inclusion diagnostics.',
+      'Growth teams need a dedicated citation verification loop in addition to CRM and automation reporting.',
+      'AiVIS should be triggered after major campaign and content changes to verify machine extractability and citation outcomes.',
+      'The practical operating model is not replacement; it is architectural separation with deterministic handoff points.',
+    ],
+    relatedPostSlugs: [
+      'how-to-target-hubspot-level-keywords-without-losing-aivis-brand-identity',
+      'why-agencies-and-smbs-are-switching-to-aivis-for-real-visibility',
+      'team-workspaces-how-aivis-handles-multi-client-agency-operations',
+    ],
+    sourceMediumUrl: 'https://intruvurt.medium.com/',
+    tier: 'free',
+    featured: true,
+  },
+  {
+    slug: 'authority-first-social-operating-set-for-ai-citation-teams',
+    path: '/blogs/authority-first-social-operating-set-for-ai-citation-teams',
+    title: 'Authority-First Social Set: 5 Extractable Templates for Citation Teams',
+    description:
+      'Five authority-first templates for LinkedIn, X, Reddit, GitHub, and Substack that map content distribution to evidence-backed citation outcomes.',
+    excerpt:
+      'Distribution without evidence loops creates noise. These five templates are built to produce traceable authority signals that can be audited and revalidated.',
+    publishedAt: '2026-05-11',
+    readMinutes: 8,
+    category: 'playbook',
+    tags: ['Playbook', 'Authority', 'Mentions', 'AEO', 'Social'],
+    keywords: [
+      'authority first social strategy',
+      'linkedin authority post template',
+      'reddit citation thread template',
+      'ai mention playbook',
+      'social signals for ai visibility',
+    ],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS.biz',
+      expertise: ['Authority Systems', 'Entity Visibility', 'Evidence Operations'],
+      credentials: ['Founded AiVIS.biz'],
+      experience: '8+ years in content systems and AI visibility strategy',
+    },
+    content: `Most teams publish social content like a channel checklist.
+
+LinkedIn post done.
+Thread done.
+Reddit comment done.
+
+Then nothing is measured except impressions.
+
+That approach fails under AI-mediated discovery. You need posts that create interpretable authority signals and can be tied back to citation outcomes.
+
+Use this set in the exact order below.
+
+## Gap
+
+Social publishing usually optimizes for engagement, not citation authority.
+
+## Evidence
+
+Large language systems increasingly blend web, community, and reference signals. When your brand appears in high-context, evidence-backed discussions, retrieval and mention probability improves over time.
+
+## Fix: Authority-first social set
+
+### 1) LinkedIn operator post
+
+"Most teams track traffic, then miss the real failure state: AI answers mentioning competitors as default references.
+
+This week we ran an extraction audit and found three blockers:
+1. entity ambiguity in title/H1 alignment
+2. weak FAQ schema coverage
+3. no provenance-linked change verification
+
+We fixed all three and reran validation. Inclusion rate improved from baseline to stable mention state.
+
+If your stack cannot prove citation outcomes, your reporting loop is incomplete."
+
+CTA: Link to [system status and pipeline](https://aivis.biz/system-status-pipeline).
+
+### 2) X thread (short-form forensic)
+
+1/ Ranking is not inclusion.
+2/ Inclusion needs extractable structure.
+3/ Structure needs evidence validation.
+4/ Validation needs rerun deltas.
+5/ If you cannot show provenance metadata, you are still guessing.
+
+CTA: Link to [guide](https://aivis.biz/guide) and [methodology](https://aivis.biz/methodology).
+
+### 3) Reddit comment pattern (problem-solution)
+
+"We kept seeing the same issue: content was solid, but answer engines still skipped the brand. The break was structural extractability, not copy quality. Once schema consistency and heading semantics were fixed, mention stability increased."
+
+No hype. No sales language. One operational observation plus one reproducible fix.
+
+### 4) GitHub discussion note
+
+"Shipped: provenance fields added to response surface (crawl hash, extraction timestamp, model consensus version, scoring revision). This lets post-fix analysis remain reproducible across reruns."
+
+Link back to your public technical explainer.
+
+### 5) Substack authority brief
+
+Headline formula: "What changed in our citation state this week, and why"
+
+Body format:
+- baseline state
+- evidence gap
+- implemented fix
+- revalidation outcome
+- next hypothesis
+
+## Distribution discipline
+
+- Publish one primary artifact weekly
+- Repurpose into these five formats
+- Trigger re-audit after each structural update
+- Compare mention/citation deltas monthly
+
+If you need the underlying measurement contract, start with [what is AiVIS](https://aivis.biz/what-is-aivis) and [help center](https://aivis.biz/help).
+
+### Sources
+
+- Google Search Central: https://developers.google.com/search/docs
+- Google helpful content system guidance: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+- Google AI Overviews update context: https://blog.google/products/search/google-search-update-ai-overviews/
+`,
+    keyPoints: [
+      'Authority-first social publishing should map every post to an evidence and revalidation loop, not engagement vanity metrics.',
+      'Five templates across LinkedIn, X, Reddit, GitHub, and Substack provide a repeatable signal framework.',
+      'Each template uses gap-evidence-fix structure so claims stay traceable and extractable.',
+      'Teams should publish weekly and validate monthly deltas in mention and citation state.',
+    ],
+    relatedPostSlugs: [
+      'hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era',
+      'brand-authority-mention-tracking-entity-clarity-ai',
+      'i-tracked-9-free-sources-for-brand-mentions-and-found-out-where-ai-models-actually-pull-from',
+    ],
+    sourceMediumUrl: 'https://intruvurt.medium.com/',
+    tier: 'free',
+    featured: true,
+  },
+  {
+    slug: 'hubspot-ops-to-aivis-verification-loop-migration-map',
+    path: '/blogs/hubspot-ops-to-aivis-verification-loop-migration-map',
+    title: 'HubSpot Ops -> AiVIS Verification Loop: Migration Map for Teams',
+    description:
+      'A workflow migration map for teams that already run HubSpot operations and now need deterministic citation verification, provenance checks, and score-delta validation in AiVIS.',
+    excerpt:
+      'Keep HubSpot for lifecycle operations. Add AiVIS for machine-legibility verification. This migration map shows exact handoffs by function, owner, and output contract.',
+    publishedAt: '2026-05-11',
+    readMinutes: 10,
+    category: 'comparison',
+    tags: ['Comparison', 'Migration', 'AEO', 'Operations', 'Citations'],
+    keywords: [
+      'hubspot to aivis migration',
+      'ai visibility workflow migration',
+      'citation verification loop',
+      'crm to citation ops handoff',
+      'answer engine optimization operations',
+    ],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS.biz',
+      expertise: ['Visibility Operations', 'Citation Systems', 'Workflow Architecture'],
+      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      experience: '8+ years in system design for search and answer-layer visibility',
+    },
+    content: `Most teams do not need a HubSpot replacement.
+
+They need a missing layer.
+
+HubSpot runs campaign and lifecycle operations.
+AiVIS runs citation verification, provenance tracing, and deterministic remediation loops.
+
+The migration mistake is trying to force one system to behave like the other.
+
+## Gap
+
+Teams can measure campaign performance but cannot reliably answer:
+
+- Did the latest content release increase citation inclusion in answer engines?
+- Which structural signals blocked inclusion?
+- Did remediation change score and mention stability or only traffic behavior?
+
+## Evidence
+
+AI-mediated discovery behaves like a compression layer. It rewards clear entities, structured claims, and source confidence, not campaign volume alone.
+
+That means lifecycle metrics and citation metrics must be connected, but not merged into one dashboard abstraction.
+
+## Fix: migration map by operational lane
+
+### Lane 1: Content operations (stay in HubSpot)
+
+- editorial planning
+- campaign scheduling
+- lead workflows
+- nurture sequencing
+
+### Lane 2: Verification operations (run in AiVIS)
+
+- initiate extraction audit after every major content release
+- run citation verification for target query clusters
+- inspect evidence provenance fields
+- execute fix graph and rerun score-delta validation
+
+### Lane 3: Control handoffs (shared)
+
+Handoff trigger: campaign publish in HubSpot
+AiVIS action: Start Evidence Pipeline
+Output contract: score delta, citation state, provenance metadata, remediation queue
+
+Handoff trigger: PR/content fix completed
+AiVIS action: Run Deterministic Validation
+Output contract: before/after inclusion status and confidence notes
+
+## Team mapping (who owns what)
+
+- Growth/RevOps: HubSpot campaign ops + release trigger discipline
+- SEO/AEO lead: AiVIS audit triage + fix prioritization
+- Engineering/content ops: execute schema/structure fixes
+- Leadership: monitor reproducible score movement and citation stability
+
+## 30-day rollout pattern
+
+Week 1:
+- baseline audits for top landing pages
+- entity and schema gap capture
+
+Week 2:
+- implement high-impact structural fixes
+- publish controlled campaign increment
+
+Week 3:
+- rerun citation verification on target queries
+- compare inclusion deltas and competitor displacement
+
+Week 4:
+- lock workflow SOP: publish -> verify -> remediate -> revalidate
+
+If your team needs the public operational model, start with [system status and pipeline](https://aivis.biz/system-status-pipeline), then review [methodology](https://aivis.biz/methodology) and [help center](https://aivis.biz/help).
+
+### Sources
+
+- Google Search Central docs: https://developers.google.com/search/docs
+- Google creating helpful content guidance: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+- HubSpot products overview: https://www.hubspot.com/products
+`,
+    keyPoints: [
+      'The correct approach is operational layering: HubSpot for lifecycle execution, AiVIS for citation verification and remediation loops.',
+      'Migration should be modeled as handoffs with explicit trigger and output contracts, not a platform replacement project.',
+      'Teams should adopt a weekly publish -> verify -> remediate -> revalidate rhythm to stabilize citation outcomes.',
+      'Leadership reporting should prioritize reproducible score and citation deltas over vanity engagement metrics.',
+    ],
+    relatedPostSlugs: [
+      'hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era',
+      'authority-first-social-operating-set-for-ai-citation-teams',
+      'how-to-target-hubspot-level-keywords-without-losing-aivis-brand-identity',
+    ],
+    sourceMediumUrl: 'https://intruvurt.medium.com/',
+    tier: 'free',
+    featured: true,
+  },
 ];

@@ -731,6 +731,15 @@ export default function TopNav() {
             />
           </Link>
 
+          <Link
+            to="/system-status-pipeline"
+            className={`hidden md:inline-flex items-center px-2.5 py-1.5 rounded-lg text-[11px] font-semibold tracking-[0.06em] uppercase transition-colors ${location.pathname === '/system-status-pipeline' ? navActiveClass : navInactiveClass}`}
+            aria-label="Open System Status and Evidence Pipeline page"
+            title="System Status & Evidence Pipeline"
+          >
+            System Status
+          </Link>
+
           <span
             className="hidden min-[1700px]:inline-flex items-center px-3 py-1 rounded-md border border-[color:var(--border)] bg-[rgba(17,24,20,0.82)] text-[10px] xl:text-[11px] text-[color:var(--text-dim)] tracking-[0.08em] uppercase whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
             title="CITE LEDGER — BRAG Evidence-Linked Scores"
@@ -1407,6 +1416,17 @@ export default function TopNav() {
               }`}
             >
               {t('nav.home')}
+            </Link>
+
+            <Link
+              to="/system-status-pipeline"
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${
+                location.pathname === '/system-status-pipeline' ? navActiveClass : navInactiveClass
+              }`}
+            >
+              <Activity className="w-4 h-4" />
+              System Status
             </Link>
 
             {!hasSession && (

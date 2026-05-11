@@ -17,6 +17,7 @@
         { "label": "Insights", "to": "/insights" },
         { "label": "Blog", "to": "/blogs" },
         { "label": "Guide", "to": "/guide" },
+        { "label": "System Status", "to": "/system-status-pipeline" },
         { "label": "FAQ", "to": "/faq" },
         { "label": "Help Center", "to": "/help" },
         { "label": "Substack", "to": "https://dobleduche.substack.com/", "external": true }

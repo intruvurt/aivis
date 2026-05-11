@@ -594,6 +594,7 @@ export async function runMigrations(): Promise<void> {
             // ── Agency portfolio control system ──
             `CREATE TABLE IF NOT EXISTS portfolio_projects (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
               owner_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               organization_name TEXT NOT NULL,
               domain TEXT NOT NULL,
@@ -601,9 +602,22 @@ export async function runMigrations(): Promise<void> {
               status VARCHAR(20) NOT NULL DEFAULT 'active',
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-              UNIQUE(owner_user_id, domain)
+              UNIQUE(workspace_id, domain)
             )`,
+            `ALTER TABLE portfolio_projects ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+            `UPDATE portfolio_projects p
+                SET workspace_id = src.workspace_id
+               FROM LATERAL (
+                 SELECT wm.workspace_id
+                   FROM workspace_members wm
+                  WHERE wm.user_id = p.owner_user_id
+                  ORDER BY CASE WHEN wm.role = 'owner' THEN 0 ELSE 1 END, wm.joined_at ASC
+                  LIMIT 1
+               ) src
+              WHERE p.workspace_id IS NULL`,
             `CREATE INDEX IF NOT EXISTS idx_portfolio_projects_owner ON portfolio_projects(owner_user_id, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_portfolio_projects_workspace ON portfolio_projects(workspace_id, created_at DESC)`,
+            `CREATE UNIQUE INDEX IF NOT EXISTS idx_portfolio_projects_workspace_domain ON portfolio_projects(workspace_id, domain) WHERE workspace_id IS NOT NULL`,
             `CREATE TABLE IF NOT EXISTS portfolio_agents (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               project_id UUID NOT NULL REFERENCES portfolio_projects(id) ON DELETE CASCADE,
@@ -618,6 +632,7 @@ export async function runMigrations(): Promise<void> {
             `CREATE TABLE IF NOT EXISTS portfolio_tasks (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               project_id UUID NOT NULL REFERENCES portfolio_projects(id) ON DELETE CASCADE,
+              workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
               owner_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               issue TEXT NOT NULL,
               impact TEXT,
@@ -628,7 +643,14 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
+            `ALTER TABLE portfolio_tasks ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+            `UPDATE portfolio_tasks t
+                SET workspace_id = p.workspace_id
+               FROM portfolio_projects p
+              WHERE t.workspace_id IS NULL
+                AND t.project_id = p.id`,
             `CREATE INDEX IF NOT EXISTS idx_portfolio_tasks_owner ON portfolio_tasks(owner_user_id, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_portfolio_tasks_workspace ON portfolio_tasks(workspace_id, created_at DESC)`,
             // ── Product-led growth engine ──
             `CREATE TABLE IF NOT EXISTS growth_leads (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

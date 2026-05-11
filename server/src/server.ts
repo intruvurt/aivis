@@ -4984,6 +4984,51 @@ app.get("/health", (_req, res) => {
 });
 
 app.get(
+  "/healthz",
+  ipRateLimit({ maxRequests: 60, windowMs: 60_000 }),
+  async (_req, res) => {
+    let dbState = "unreachable";
+    let redisState = "unavailable";
+
+    try {
+      const pool = getPool();
+      await pool.query("SELECT 1");
+      dbState = "connected";
+    } catch {
+      dbState = "unreachable";
+    }
+
+    try {
+      const redis = getRedis();
+      redisState = redis ? "connected" : "unavailable";
+    } catch {
+      redisState = "unavailable";
+    }
+
+    const workerRole = String(process.env.WORKER_ROLE || "api").trim().toLowerCase();
+    const runBackgroundLoops =
+      ["1", "true", "yes", "on"].includes(String(process.env.RUN_BACKGROUND_LOOPS || "").trim().toLowerCase()) ||
+      ["1", "true", "yes", "on"].includes(String(process.env.RUN_WORKERS || "").trim().toLowerCase());
+    const runAuditWorker = runBackgroundLoops;
+    const runFixWorker = runBackgroundLoops && workerRole === "fix";
+    const runPrWorker = runBackgroundLoops && workerRole === "fix";
+
+    return res.status(200).json({
+      ok: dbState === "connected",
+      timestamp: new Date().toISOString(),
+      redis: redisState,
+      db: dbState,
+      workers: {
+        role: workerRole,
+        audit_worker: runAuditWorker ? "active" : "disabled",
+        fix_worker: runFixWorker ? "active" : "disabled",
+        pr_worker: runPrWorker ? "active" : "disabled",
+      },
+    });
+  },
+);
+
+app.get(
   "/api/ready",
   ipRateLimit({ maxRequests: 60, windowMs: 60_000 }),
   async (_req, res) => {
@@ -20769,13 +20814,14 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     startTaskWorker();
     initAnalytics();
 
+    const workerRole = String(process.env.WORKER_ROLE || "api").trim().toLowerCase();
+    const runFixPrWorkers = workerRole === "fix";
+
     // Initialize worker progress tracking
     const progressTracker = getProgressTracker();
     progressTracker.registerWorker('audit_worker', { transport: 'queue' });
-    progressTracker.registerWorker('fix_worker', { transport: 'queue' });
     progressTracker.registerWorker('tracking_worker', { transport: 'queue' });
     progressTracker.registerWorker('citation_worker', { transport: 'queue' });
-    progressTracker.registerWorker('pr_worker', { transport: 'queue' });
     progressTracker.registerWorker('raw_document_worker', { transport: 'queue' });
     progressTracker.registerWorker('analyze_compiler_worker', { transport: 'queue' });
     progressTracker.registerWorker('dataset_visibility_worker', { transport: 'queue' });
@@ -20784,16 +20830,25 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     progressTracker.registerWorker('competitor_autopilot_loop', { transport: 'loop' });
     progressTracker.registerWorker('frontier_consumer_worker', { transport: 'queue' });
     progressTracker.registerWorker('citation_revalidation_loop', { transport: 'loop' });
+    if (runFixPrWorkers) {
+      progressTracker.registerWorker('fix_worker', { transport: 'queue' });
+      progressTracker.registerWorker('pr_worker', { transport: 'queue' });
+    }
 
     // Worker registration complete; start workers next.
     startAuditWorkerLoop();
-    startFixWorker();
     startTrackingWorker();
-    startPRWorker();
     startRawDocumentWorker();
     startAnalyzeCompilerWorker();
     startDatasetVisibilityWorker();
     startCitationWorker();
+    if (runFixPrWorkers) {
+      startFixWorker();
+      startPRWorker();
+      console.log('[Workers] Dedicated fix/pr worker role enabled');
+    } else {
+      console.log('[Workers] Fix/PR workers disabled in API process (set WORKER_ROLE=fix to enable)');
+    }
 
     progressTracker.startSync(5000); // Sync metrics every 5 seconds
     console.log('[WorkerProgress] Tracker initialized and syncing');

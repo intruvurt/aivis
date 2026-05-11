@@ -44,6 +44,11 @@ const ALLOWED_WORKFLOW_EVENTS = new Set<GrowthWorkflowEventType>([
   'scorefix_viewed',
   'scorefix_purchased',
   'tier_changed',
+  'portfolio_project_created',
+  'portfolio_task_created',
+  'portfolio_daily_run',
+  'pipeline_fix_executed',
+  'pipeline_status_viewed',
 ]);
 
 router.post('/lead-engine/run', async (req: Request, res: Response) => {
@@ -163,6 +168,7 @@ router.post('/tam/outreach-draft', async (req: Request, res: Response) => {
 
 router.post('/brain/events', async (req: Request, res: Response) => {
   const userId = String((req as any).user?.id || '').trim();
+  const workspaceId = String((req as any).workspace?.id || '').trim();
   const eventType = String(req.body?.eventType || '').trim().toLowerCase();
   if (!eventType) {
     return res.status(400).json({ success: false, error: 'eventType is required' });
@@ -173,6 +179,7 @@ router.post('/brain/events', async (req: Request, res: Response) => {
 
   await recordGrowthWorkflowEvent({
     userId,
+    workspaceId: workspaceId || undefined,
     eventType: eventType as GrowthWorkflowEventType,
     source: String(req.body?.source || 'unknown').trim().toLowerCase() || 'unknown',
     tier: String((req as any).user?.tier || req.body?.tier || 'observer').trim().toLowerCase(),
@@ -187,8 +194,9 @@ router.post('/brain/events', async (req: Request, res: Response) => {
 
 router.get('/brain/summary', async (req: Request, res: Response) => {
   const userId = String((req as any).user?.id || '').trim();
+  const workspaceId = String((req as any).workspace?.id || '').trim();
   const days = Number(req.query.days || 30);
-  const summary = await getGrowthRevenueSummary(userId, days);
+  const summary = await getGrowthRevenueSummary(userId, days, workspaceId || undefined);
   return res.json({ success: true, ...summary });
 });
 

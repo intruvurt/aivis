@@ -795,6 +795,7 @@ async function runSingleJob() {
         });
         await publishAuditCompleted({
           userId: job.payload.userId,
+          workspaceId: job.payload.workspaceId,
           domain: job.payload.url,
           score: Number(cached.visibility_score || 0),
         });
@@ -1188,6 +1189,7 @@ async function runSingleJob() {
 
     await publishAuditCompleted({
       userId: job.payload.userId,
+      workspaceId: job.payload.workspaceId,
       domain: scraped.url,
       score: finalScore,
     });

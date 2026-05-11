@@ -683,8 +683,8 @@ router.get('/project/:projectId/timeline', requireScope('read:audits'), async (r
     // Resolve the domain for the portfolio project
     const pool = getPool();
     const { rows } = await pool.query(
-      `SELECT domain FROM portfolio_projects WHERE id = $1 AND owner_user_id = $2`,
-      [projectId, userId]
+      `SELECT domain FROM portfolio_projects WHERE id = $1 AND owner_user_id = $2 AND workspace_id = $3`,
+      [projectId, userId, workspaceId]
     );
     if (!rows.length) {
       return res.status(404).json({ success: false, error: 'Project not found' });

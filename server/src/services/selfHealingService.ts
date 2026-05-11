@@ -9,6 +9,7 @@ type HealingMode = 'manual' | 'assisted' | 'autonomous';
 
 type CandidateRow = {
   user_id: string;
+  workspace_id?: string | null;
   url: string;
   latest_score: number;
   previous_score: number;
@@ -169,6 +170,7 @@ async function evaluateCandidate(candidate: CandidateRow): Promise<void> {
 
   await emitAgencyEvent('visibility.drop', {
     userId: candidate.user_id,
+    workspaceId: candidate.workspace_id || undefined,
     domain,
     scoreDrop,
     beforeScore: Number(candidate.previous_score || 0),
@@ -178,6 +180,7 @@ async function evaluateCandidate(candidate: CandidateRow): Promise<void> {
   if (status === 'auto_applied') {
     await emitAgencyEvent('fix.applied', {
       userId: candidate.user_id,
+      workspaceId: candidate.workspace_id || undefined,
       domain,
       confidence,
       mode: preference.mode,
@@ -201,6 +204,7 @@ export async function runSelfHealingCycle(): Promise<{ processed: number }> {
      )
      SELECT
        latest.user_id,
+       latest.workspace_id,
        latest.url,
        latest.visibility_score::float AS latest_score,
        prev.visibility_score::float AS previous_score,
@@ -208,6 +212,7 @@ export async function runSelfHealingCycle(): Promise<{ processed: number }> {
      FROM ranked latest
      JOIN ranked prev
        ON prev.user_id = latest.user_id
+      AND prev.workspace_id IS NOT DISTINCT FROM latest.workspace_id
       AND prev.url = latest.url
       AND prev.rn = 2
      WHERE latest.rn = 1

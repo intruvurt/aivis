@@ -47,20 +47,23 @@ function requireAgencyTier(req: Request, res: Response): boolean {
 router.get('/overview', async (req: Request, res: Response) => {
   if (!requirePortfolioTier(req, res)) return;
   const userId = String((req as any).user?.id || '').trim();
-  const portfolio = await getPortfolioOverview(userId);
+  const workspaceId = String((req as any).workspace?.id || '').trim();
+  const portfolio = await getPortfolioOverview(userId, workspaceId);
   return res.json({ success: true, portfolio });
 });
 
 router.get('/projects', async (req: Request, res: Response) => {
   if (!requirePortfolioTier(req, res)) return;
   const userId = String((req as any).user?.id || '').trim();
-  const projects = await listPortfolioProjects(userId);
+  const workspaceId = String((req as any).workspace?.id || '').trim();
+  const projects = await listPortfolioProjects(userId, workspaceId);
   return res.json({ success: true, projects });
 });
 
 router.post('/projects', async (req: Request, res: Response) => {
   if (!requirePortfolioTier(req, res)) return;
   const userId = String((req as any).user?.id || '').trim();
+  const workspaceId = String((req as any).workspace?.id || '').trim();
   const organizationName = String(req.body?.organization_name || '').trim();
   const domain = String(req.body?.domain || '').trim();
   const plan = String(req.body?.plan || 'observer').trim();
@@ -69,32 +72,35 @@ router.post('/projects', async (req: Request, res: Response) => {
     return res.status(400).json({ success: false, error: 'organization_name and domain are required' });
   }
 
-  const project = await createPortfolioProject({ userId, organizationName, domain, plan });
+  const project = await createPortfolioProject({ userId, workspaceId, organizationName, domain, plan });
   return res.json({ success: true, project });
 });
 
 router.post('/run-daily', async (req: Request, res: Response) => {
   if (!requirePortfolioTier(req, res)) return;
   const userId = String((req as any).user?.id || '').trim();
-  const queued = await runPortfolioDailyAutomation(userId);
+  const workspaceId = String((req as any).workspace?.id || '').trim();
+  const queued = await runPortfolioDailyAutomation(userId, workspaceId);
   return res.json({ success: true, ...queued });
 });
 
 router.get('/tasks', async (req: Request, res: Response) => {
   if (!requirePortfolioTier(req, res)) return;
   const userId = String((req as any).user?.id || '').trim();
-  const tasks = await listPortfolioTasks(userId);
+  const workspaceId = String((req as any).workspace?.id || '').trim();
+  const tasks = await listPortfolioTasks(userId, workspaceId);
   return res.json({ success: true, tasks });
 });
 
 router.patch('/tasks/:id', async (req: Request, res: Response) => {
   if (!requirePortfolioTier(req, res)) return;
   const userId = String((req as any).user?.id || '').trim();
+  const workspaceId = String((req as any).workspace?.id || '').trim();
   const taskId = String(req.params.id || '').trim();
   const status = String(req.body?.status || '').trim();
   if (!taskId || !status) return res.status(400).json({ success: false, error: 'task id and status are required' });
 
-  const updated = await updatePortfolioTaskStatus(userId, taskId, status);
+  const updated = await updatePortfolioTaskStatus(userId, workspaceId, taskId, status);
   if (!updated) return res.status(404).json({ success: false, error: 'task not found' });
   return res.json({ success: true, task: updated });
 });

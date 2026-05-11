@@ -107,6 +107,11 @@ const CATEGORIES: HelpCategory[] = [
         a: 'Not at all. Reports are in plain language with prioritized recommendations. Each suggestion tells you what to change and why.',
         tags: ['beginner', 'easy', 'technical'],
       },
+      {
+        q: 'Where can I see system status and evidence provenance?',
+        a: 'Visit /system-status-pipeline for the public infrastructure surface. It documents citation worker activity, audit throughput, extraction checks, fix pipeline execution context, crawler governance checks, schema validation flow, and provenance fields (crawl hash, extraction timestamp, consensus version, scoring revision).',
+        tags: ['system status', 'pipeline', 'provenance', 'evidence', 'traceability'],
+      },
     ],
   },
   {

@@ -157,15 +157,18 @@ const STABLE_PHRASE_LINES = [
 const ANCHOR_SECTIONS = [
   {
     heading: 'What AI citation readiness means',
-      body: 'It is the probability that your page can be extracted, trusted, and reused in generated answers. This depends on direct definitions, bounded sections, and structure that can be quoted without rewrite. AiVIS measures this readiness across a three-layer stack: Detect (can the crawler access it), Verify (can multiple models understand it), and Remediate (what specific changes increase citation probability).',
-    },
-    {
-      heading: 'Why sites are ignored by AI',
-      body: 'Long intros, mixed intent, keyword padding, and slow-loading sections dilute relevance. When one page tries to explain everything, models struggle to isolate a reusable answer block. The real cost is structural: entities are ambiguous, claims are buried, schema is missing or incorrect, and answer engines move on.',
-    },
-    {
-      heading: 'How AiVIS fixes it',
-      body: 'AiVIS operates as AI Citation Observability Infrastructure. It Detects what blockers prevent extraction, Verifies citation readiness with consensus checks, and Remediates with evidence-linked fixes so each section becomes easier to quote, easier to validate, and easier to cite in answer engines.',
+    body: 'It is the probability that your page can be extracted, trusted, and reused in generated answers. This depends on direct definitions, bounded sections, and structure that can be quoted without rewrite. AiVIS measures this readiness across a three-layer stack: Detect (can the crawler access it), Verify (can multiple models understand it), and Remediate (what specific changes increase citation probability).',
+  },
+  {
+    heading: 'Why sites are ignored by AI',
+    body: 'Long intros, mixed intent, keyword padding, and slow-loading sections dilute relevance. When one page tries to explain everything, models struggle to isolate a reusable answer block. The real cost is structural: entities are ambiguous, claims are buried, schema is missing or incorrect, and answer engines move on.',
+  },
+  {
+    heading: 'How AiVIS fixes it',
+    body: 'AiVIS operates as AI Citation Observability Infrastructure. It Detects what blockers prevent extraction, Verifies citation readiness with consensus checks, and Remediates with evidence-linked fixes so each section becomes easier to quote, easier to validate, and easier to cite in answer engines.',
+  },
+] as const;
+
 const TRUST_SOURCES = [
   { label: 'Schema.org documentation', href: 'https://schema.org/' },
   {
@@ -1284,7 +1287,8 @@ const Landing = () => {
                     className="dt-link"
                     style={{ fontSize: 'var(--text-xs)', color: 'var(--text-link)' }}
                   >
-                    Need file upload or OCR evidence ingestion? Open the full extraction console ->
+                    Need file upload or OCR evidence ingestion? Open the full extraction console
+                    -&gt;
                   </Link>
                 </div>
               )}

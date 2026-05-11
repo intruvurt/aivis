@@ -118,10 +118,13 @@ const TIER_COLORS: Record<string, { gradient: string; border: string; glow: stri
 
 const TIER_POSITIONING: Record<string, string> = {
   observer: 'Detect Layer: Prove whether AI systems can extract and cite your page at all.',
-  starter: 'Detect & Verify: Identify extraction failures, get evidence, and validate with consensus checks.',
-  alignment: 'Verify & Remediate: Monitor citation drift over time and route verified fixes into implementation.',
+  starter:
+    'Detect & Verify: Identify extraction failures, get evidence, and validate with consensus checks.',
+  alignment:
+    'Verify & Remediate: Monitor citation drift over time and route verified fixes into implementation.',
   signal: 'Infrastructure: Automate the entire Detect-Verify-Remediate stack via API and webhooks.',
-  agency: 'Multi-Client Infrastructure: Run Detect-Verify-Remediate across unlimited projects at scale.',
+  agency:
+    'Multi-Client Infrastructure: Run Detect-Verify-Remediate across unlimited projects at scale.',
   scorefix: 'Continuous Remediation: Evidence-triggered repairs with automated verification loops.',
 };
 
@@ -198,7 +201,7 @@ const TIER_COPY: Record<
     cta: 'Start free',
   },
   starter: {
-    headline: 'Detect + Verify: Why aren't you cited?',
+    headline: "Detect + Verify: Why aren't you cited?",
     body: 'Detect extraction failures and verify readiness with consensus checks. Starter shows exactly which page structures block AI citation, ties each failure to concrete evidence, and routes verified fixes into your queue.',
     includes: [
       'full mismatch breakdown with impact labels',

@@ -13,6 +13,12 @@ import type {
     PageSpec,
 } from './types.js';
 import { compileDiagnosticPages } from './diagnosticContentGenerator.js';
+import {
+    normalizePageSpecs,
+    buildPageSpecInternalLinks,
+    mergeCompiledPageInternalLinks,
+    derivePageGraphEdges,
+} from './pageTransformers.js';
 
 const PIPELINE: AnalyzeState[] = [
     'SCAN_INIT',
@@ -362,7 +368,8 @@ export async function runPageSpecStage(jobId: string): Promise<void> {
         missingPageTypes: Array.isArray(row.missing_page_types) ? row.missing_page_types.map(String) : [],
     }));
 
-    const specs = derivePageSpecs(gaps, mappedEntities);
+    const rawSpecs = derivePageSpecs(gaps, mappedEntities);
+    const specs = buildPageSpecInternalLinks(normalizePageSpecs(rawSpecs));
     for (const spec of specs) {
         await pool.query(
             `INSERT INTO page_specs (
@@ -423,7 +430,10 @@ export async function runCompileStage(jobId: string): Promise<void> {
         internalLinks: Array.isArray(row.internal_links) ? row.internal_links.map(String) : [],
     }));
 
-    const compiledPages = compilePages(pageSpecs, mappedEntities, gaps);
+    const compiledPages = mergeCompiledPageInternalLinks(
+        compilePages(pageSpecs, mappedEntities, gaps),
+        new Map(pageSpecs.map((spec) => [spec.id, spec])),
+    );
     for (const page of compiledPages) {
         const markdown = page.sections.map((section) => `## ${section.heading}\n\n${section.content}`).join('\n\n');
         const html = page.sections.map((section) => `<h2>${section.heading}</h2><p>${section.content}</p>`).join('');
@@ -518,17 +528,39 @@ export async function runGraphStage(jobId: string): Promise<void> {
     if (!job.rows.length) throw new Error('Analyze job not found');
     if (String(job.rows[0].state) !== 'GRAPH_LINKING') return;
 
-    const pages = await pool.query(`SELECT id FROM page_builds WHERE job_id = $1 ORDER BY created_at ASC`, [jobId]);
-    for (let idx = 1; idx < pages.rows.length; idx += 1) {
+    const pages = await pool.query(
+        `SELECT id, slug, internal_links FROM page_builds WHERE job_id = $1 ORDER BY created_at ASC`,
+        [jobId],
+    );
+
+    const edges = derivePageGraphEdges(
+        pages.rows.map((row) => ({
+            id: String(row.id),
+            slug: String(row.slug || ''),
+            internalLinks: Array.isArray(row.internal_links) ? row.internal_links.map(String) : [],
+        })),
+    );
+
+    if (edges.length === 0) {
+        for (let idx = 1; idx < pages.rows.length; idx += 1) {
+            edges.push({
+                fromPageBuildId: String(pages.rows[idx - 1].id),
+                toPageBuildId: String(pages.rows[idx].id),
+                reason: 'shared_topic_cluster',
+            });
+        }
+    }
+
+    for (const edge of edges) {
         await pool.query(
             `INSERT INTO page_link_graph (job_id, from_page_build_id, to_page_build_id, reason)
-             VALUES ($1, $2, $3, 'shared_topic_cluster')
+             VALUES ($1, $2, $3, $4)
              ON CONFLICT (job_id, from_page_build_id, to_page_build_id, reason) DO NOTHING`,
-            [jobId, String(pages.rows[idx - 1].id), String(pages.rows[idx].id)],
+            [jobId, edge.fromPageBuildId, edge.toPageBuildId, edge.reason],
         );
     }
 
-    await appendEvent(jobId, 'GRAPH_LINKING', EVENT_TYPES.GRAPH_LINKED, { count: Math.max(0, pages.rows.length - 1) }, { link_count: Math.max(0, pages.rows.length - 1) });
+    await appendEvent(jobId, 'GRAPH_LINKING', EVENT_TYPES.GRAPH_LINKED, { count: edges.length }, { link_count: edges.length });
     await transitionState(jobId, 'GRAPH_LINKING', 'READY');
     await appendEvent(jobId, 'READY', EVENT_TYPES.READY_REACHED, { stages: PIPELINE.length }, { ready: true });
     await pool.query(`UPDATE analyze_jobs SET completed_at = NOW(), updated_at = NOW() WHERE id = $1`, [jobId]);

@@ -17,6 +17,11 @@ import { getPool } from './postgresql.js';
 import { extractEvidenceFromScrape, enrichEvidenceFromAnalysis } from './evidenceExtractor.js';
 import { evaluateSSFRRules } from './ssfrRuleEngine.js';
 import { scoreEvidence } from './scoringEngine.js';
+import {
+  scoreCitationModel,
+  mapScoringResultToLedgerInput,
+  type CitationModelResult,
+} from './citationModelScorer.js';
 import { classifyFindings } from './fixClassifier.js';
 import { generateLevelledFixpacks } from './levelledFixpackGenerator.js';
 import type { ScrapeResult } from './scraper.js';
@@ -45,6 +50,7 @@ export interface PipelineInput {
 export interface PipelineOutput {
   run: PipelineRun;
   scoring: ScoringResult;
+  citation_model: CitationModelResult;
   classification: ClassificationResult;
   fixpacks: LevelledFixpack[];
 }
@@ -75,6 +81,10 @@ export async function executePipeline(input: PipelineInput): Promise<PipelineOut
       Promise.resolve(scoreEvidence(evidence)),
     ]);
 
+    // 3b. Probabilistic citation model rank — derived from 7-dim scoring result.
+    // Pure function; runs immediately after deterministic scoring.
+    const citation_model = scoreCitationModel(mapScoringResultToLedgerInput(scoring));
+
     // 5. Classify findings
     await updateRunStatus(runId, 'classifying');
     const classification = classifyFindings(ruleResults, evidence);
@@ -101,7 +111,7 @@ export async function executePipeline(input: PipelineInput): Promise<PipelineOut
       fixpacks,
     });
 
-    return { run, scoring, classification, fixpacks };
+    return { run, scoring, citation_model, classification, fixpacks };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     await failRun(runId, message);

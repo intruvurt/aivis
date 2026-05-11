@@ -32,6 +32,7 @@ export interface WorkerProgressMetrics {
   workerId: string;
   streamKey: string;
   groupName: string;
+  transport: 'stream' | 'queue' | 'loop';
   status: 'running' | 'stopped' | 'error';
   messagesProcessed: number;
   messagesFailed: number;
@@ -90,14 +91,21 @@ export class WorkerProgressTracker {
    */
   registerWorker(
     workerId: string,
-    streamKey: string,
-    groupName: string,
+    config?: {
+      streamKey?: string;
+      groupName?: string;
+      transport?: 'stream' | 'queue' | 'loop';
+    },
   ): void {
+    const streamKey = String(config?.streamKey || 'n/a');
+    const groupName = String(config?.groupName || 'n/a');
+    const transport = config?.transport || 'loop';
     const key = `worker:progress:${workerId}`;
     const initialMetrics: WorkerProgressMetrics = {
       workerId,
       streamKey,
       groupName,
+      transport,
       status: 'running',
       messagesProcessed: 0,
       messagesFailed: 0,
@@ -114,6 +122,8 @@ export class WorkerProgressTracker {
       this.redis.hset(key, [
         'status',
         'running',
+        'transport',
+        transport,
         'registered_at',
         String(new Date().getTime()),
       ]).catch(() => {});
@@ -200,6 +210,15 @@ export class WorkerProgressTracker {
   async syncMetricsFromRedis(workerId: string): Promise<void> {
     const current = this.metrics.get(workerId);
     if (!current || !this.redis) return;
+
+    // Queue/loop workers do not use Redis streams and should not run XINFO/XPENDING checks.
+    if (current.transport !== 'stream') {
+      this.updateMetrics(workerId, {
+        pendingMessages: 0,
+        dlqSize: 0,
+      });
+      return;
+    }
 
     try {
       const groupExists = await this.hasConsumerGroup(current.streamKey, current.groupName);

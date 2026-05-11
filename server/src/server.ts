@@ -175,6 +175,10 @@ import {
   stopFrontierRecoveryLoop,
 } from "./infra/queues/frontierQueue.js";
 import {
+  startFrontierConsumerWorker,
+  stopFrontierConsumerWorker,
+} from "./workers/frontierConsumerWorker.js";
+import {
   startCitationRevalidationLoop,
   stopCitationRevalidationLoop,
 } from "./services/citationRevalidationService.js";
@@ -326,6 +330,7 @@ import { startAnalyzeCompilerWorker } from "./workers/analyzeCompilerWorker.js";
 import { startDatasetVisibilityWorker } from "./workers/datasetVisibilityWorker.js";
 import { startCitationWorker } from "./workers/citationWorker.js";
 import { getProgressTracker } from "./services/workerProgressSSE.js";
+import { bootstrapInfrastructureOrchestrator } from "./services/infrastructureOrchestrator.js";
 import { startScheduler } from "./services/scheduler.js";
 import { startSelfHealingLoop } from "./services/selfHealingService.js";
 import { bootstrapAgencyAutomation } from "./services/agencyAutomationService.js";
@@ -13143,7 +13148,13 @@ app.get(
         seq,
       };
 
-      res.write(`data: ${JSON.stringify(enriched)}\n\n`);
+      try {
+        res.write(`data: ${JSON.stringify(enriched)}\n\n`);
+      } catch {
+        // Socket was destroyed after streamClosed check — mark closed and bail.
+        streamClosed = true;
+        return;
+      }
       void appendScanEvent(scanId, seq, event);
     };
 
@@ -13151,7 +13162,7 @@ app.get(
     // idle SSE connections before runScan emits its terminal event.
     const heartbeat = setInterval(() => {
       if (streamClosed) return;
-      res.write(": ping\n\n");
+      try { res.write(": ping\n\n"); } catch { streamClosed = true; }
     }, 15_000);
 
     // Hard deadline: emit a graceful ERROR if runScan hangs beyond the
@@ -19851,6 +19862,7 @@ async function shutdown(signal: string) {
   stopTrialExpiryLoop();
   stopRescanLoop();
   stopFrontierRecoveryLoop();
+  stopFrontierConsumerWorker();
   stopCitationRevalidationLoop();
   stopScheduledPlatformNotificationLoop();
   stopAllAutoScoreFixLoops();
@@ -19931,6 +19943,33 @@ process.on("unhandledRejection", (reason) => {
       reason,
     );
     resetPool();
+    return;
+  }
+  // Mirror uncaughtException: OCR worker errors must never crash the server.
+  if (isOcrWorkerError(reason)) {
+    console.warn(
+      "[unhandledRejection] OCR worker error (non-fatal, continuing):",
+      reason instanceof Error ? reason.message : String(reason),
+    );
+    return;
+  }
+  // Puppeteer / browser-level errors (launch failure, browser crash, OOM) are
+  // isolated to the scraper subsystem. Let the per-request catch handle them;
+  // shutting down the server would drop all live SSE streams.
+  const reasonMsg = reason instanceof Error ? reason.message : String(reason || "");
+  const isPuppeteerError =
+    /puppeteer|chromium|chrome|browser disconnected|target closed|page crashed|protocol error|session closed/i.test(
+      reasonMsg,
+    ) ||
+    (reason instanceof Error &&
+      /puppeteer|chromium|chrome|browser disconnected|target closed|page crashed|protocol error|session closed/i.test(
+        reason.stack || "",
+      ));
+  if (isPuppeteerError) {
+    console.warn(
+      "[unhandledRejection] Puppeteer/browser error (non-fatal, continuing):",
+      reasonMsg.slice(0, 200),
+    );
     return;
   }
   console.error(
@@ -20523,8 +20562,11 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         }).catch(() => { });
       },
     });
+    await bootstrapInfrastructureOrchestrator({ streamGroups: [] });
+
     startCompetitorAutopilotLoop(analyzeInternally);
     startFrontierRecoveryLoop();
+    startFrontierConsumerWorker();
     startNewsletterLoop();
     startAutoScoreFixWorkerLoop();
     startAutoScoreFixExpiryLoop();
@@ -20726,6 +20768,24 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     startMcpAuditLoop();
     startTaskWorker();
     initAnalytics();
+
+    // Initialize worker progress tracking
+    const progressTracker = getProgressTracker();
+    progressTracker.registerWorker('audit_worker', { transport: 'queue' });
+    progressTracker.registerWorker('fix_worker', { transport: 'queue' });
+    progressTracker.registerWorker('tracking_worker', { transport: 'queue' });
+    progressTracker.registerWorker('citation_worker', { transport: 'queue' });
+    progressTracker.registerWorker('pr_worker', { transport: 'queue' });
+    progressTracker.registerWorker('raw_document_worker', { transport: 'queue' });
+    progressTracker.registerWorker('analyze_compiler_worker', { transport: 'queue' });
+    progressTracker.registerWorker('dataset_visibility_worker', { transport: 'queue' });
+    progressTracker.registerWorker('mcp_audit_loop', { transport: 'loop' });
+    progressTracker.registerWorker('rescan_loop', { transport: 'loop' });
+    progressTracker.registerWorker('competitor_autopilot_loop', { transport: 'loop' });
+    progressTracker.registerWorker('frontier_consumer_worker', { transport: 'queue' });
+    progressTracker.registerWorker('citation_revalidation_loop', { transport: 'loop' });
+
+    // Worker registration complete; start workers next.
     startAuditWorkerLoop();
     startFixWorker();
     startTrackingWorker();
@@ -20734,20 +20794,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     startAnalyzeCompilerWorker();
     startDatasetVisibilityWorker();
     startCitationWorker();
-    // Initialize worker progress tracking
-    const progressTracker = getProgressTracker();
-    progressTracker.registerWorker('audit_worker', 'audit', 'local');
-    progressTracker.registerWorker('fix_worker', 'fix', 'local');
-    progressTracker.registerWorker('tracking_worker', 'tracking', 'local');
-    progressTracker.registerWorker('citation_worker', 'citation', 'local');
-    progressTracker.registerWorker('pr_worker', 'pr', 'local');
-    progressTracker.registerWorker('raw_document_worker', 'raw-document', 'local');
-    progressTracker.registerWorker('analyze_compiler_worker', 'analyze-compiler', 'local');
-    progressTracker.registerWorker('dataset_visibility_worker', 'dataset-visibility', 'local');
-    progressTracker.registerWorker('mcp_audit_loop', 'mcp-loop', 'local');
-    progressTracker.registerWorker('rescan_loop', 'rescan-loop', 'local');
-    progressTracker.registerWorker('competitor_autopilot_loop', 'competitor-loop', 'local');
-    progressTracker.registerWorker('citation_revalidation_loop', 'citation-revalidation-loop', 'local');
+
     progressTracker.startSync(5000); // Sync metrics every 5 seconds
     console.log('[WorkerProgress] Tracker initialized and syncing');
     startScheduler();

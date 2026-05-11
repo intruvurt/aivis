@@ -13,6 +13,8 @@ import crypto from 'node:crypto';
 import { scrapeWebsite } from './scraper.js';
 import { extractEvidenceFromScrape } from './evidenceExtractor.js';
 import { scoreEvidence } from './scoringEngine.js';
+import { scoreCitationModel, mapScoringResultToLedgerInput } from './citationModelScorer.js';
+import { buildCausalityGraph } from './citationCausalityGraph.js';
 import { buildPreviewResult } from './previewScanner.js';
 import { filterCitations, hashHtmlSnapshot } from './citationFilter.js';
 import { runGraphIngestion } from './graphIngestionService.js';
@@ -286,6 +288,14 @@ export async function runScan(
         timestamp: new Date().getTime(),
     });
 
+    // ── Stage 5b: Citation model rank ─────────────────────────────────────────
+    // Probabilistic citation-readiness scorer derived from 7-dim scoring result.
+    const citationModel = scoreCitationModel(mapScoringResultToLedgerInput(scoring));
+
+    // ── Stage 5c: Citation causality graph ────────────────────────────────────
+    // Directed causal graph: CAUSE → RETRIEVAL → TRUST → OUTCOME (per-model).
+    const causalityGraph = buildCausalityGraph(scoring, citationModel);
+
     // ── Stage 6: Finalise ─────────────────────────────────────────────────────
     const preview = buildPreviewResult(url, evidence, scoring);
 
@@ -331,6 +341,8 @@ export async function runScan(
             recommendation: preview.recommendation,
             hard_blockers: preview.hard_blockers,
             scanned_at: preview.scanned_at,
+            citation_model_rank: citationModel,
+            causality_graph: causalityGraph,
         },
     });
 }

@@ -27,6 +27,7 @@ import type {
   ScanSummary,
   PipelineScanStage,
   ScanEvent,
+  CausalityGraph,
 } from '../../../shared/types';
 import { useDebugStore } from '../stores/debugStore';
 
@@ -293,6 +294,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
                   authority: acc.scores.authority ?? 50,
                 },
                 timeline: acc.timeline,
+                causality_graph: s.causality_graph as CausalityGraph | undefined,
               };
               engine.ingest(sid, {
                 type: 'STAGE_UPDATE',

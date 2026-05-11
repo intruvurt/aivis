@@ -32,6 +32,16 @@ export interface FrontierStats {
   seen: number;
 }
 
+export interface FrontierMetadata {
+  url: string;
+  source: FrontierSource;
+  priority: number;
+  topic: string | null;
+  confidence: number;
+  discovered_at: string;
+  metadata: Record<string, unknown>;
+}
+
 const SOURCE_WEIGHT: Record<FrontierSource, number> = {
   llm: 1.0,
   serp: 0.9,
@@ -236,6 +246,26 @@ export class FrontierQueue {
 
     await redis.zrem(this.inflightKey, normalizedUrl);
     await redis.hdel(this.inflightPriorityKey, normalizedUrl);
+    await redis.hdel(this.metaKey, metaKeyForUrl(normalizedUrl));
+  }
+
+  async getMetadata(url: string): Promise<FrontierMetadata | null> {
+    const redis = getRedis();
+    if (!redis) return null;
+
+    const normalizedUrl = normalizeUrl(url);
+    if (!normalizedUrl) return null;
+
+    const raw = await redis.hget(this.metaKey, metaKeyForUrl(normalizedUrl));
+    if (!raw) return null;
+
+    try {
+      const parsed = JSON.parse(raw) as FrontierMetadata;
+      if (!parsed || typeof parsed !== 'object') return null;
+      return parsed;
+    } catch {
+      return null;
+    }
   }
 
   async recoverStuckJobs(timeoutMs: number = DEFAULT_INFLIGHT_TIMEOUT_MS): Promise<number> {

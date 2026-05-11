@@ -45,6 +45,14 @@ const PRESS_STRUCTURED_DATA = [
 
 const FEATURED_POSTS = [
   {
+    date: 'Nov 2026',
+    platform: 'LinkedIn',
+    title: 'AI SEO AEO activity thread (AiVIS Cite Ledger)',
+    description:
+      'Short-form social signal post used as a top-of-funnel source. Canonical long-form interpretation is published in AiVIS blog and press resources.',
+    url: 'https://www.linkedin.com/posts/aivis-cite-ledger_ai-seo-aeo-activity-7458264366346444800-T8v7?utm_source=share&utm_medium=member_desktop&rcm=ACoAACwDBnMBFa3O65HQ37N66HaK-OXXtuntdAw',
+  },
+  {
     date: 'Apr 2026',
     platform: 'DEV.to',
     title: 'I Audited 500+ Websites. JSON-LD Is the #1 Factor for AI Citation.',
@@ -156,6 +164,10 @@ export default function PressPage() {
       {/* Featured Posts */}
       <section className="mx-auto max-w-4xl py-12">
         <h3 className="text-2xl brand-title mb-8">Featured</h3>
+        <p className="mb-4 text-sm text-white/65">
+          Social posts are treated as discovery signals. Canonical claims remain anchored to
+          AiVIS.biz pages and long-form blog entries with full context and evidence scaffolding.
+        </p>
         <div className="space-y-4">
           {FEATURED_POSTS.map((post) => (
             <a

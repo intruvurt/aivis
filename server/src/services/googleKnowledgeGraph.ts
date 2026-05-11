@@ -28,7 +28,7 @@ const KG_TIMEOUT_MS = 6000;
 function getKGApiKey(overrideKey?: string | null): string | null {
   const fromOverride = String(overrideKey || '').trim();
   if (fromOverride) return fromOverride;
-  return process.env.GOOGLE_KG_KEY || process.env.GOOGLE_KG_API_KEY || null;
+  return null;
 }
 
 /**

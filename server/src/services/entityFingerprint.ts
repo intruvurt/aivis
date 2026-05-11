@@ -575,7 +575,7 @@ function classifyCollisionEntity(
  * and clustering results that clearly belong to different entities.
  *
  * Uses free search APIs (Bing HTML scraping) and optionally the Google
- * Knowledge Graph API (if GOOGLE_KG_KEY is set) for authoritative disambiguation.
+ * Knowledge Graph API (when a workspace KG key is provided) for authoritative disambiguation.
  */
 export async function detectCollisions(
   brandName: string,

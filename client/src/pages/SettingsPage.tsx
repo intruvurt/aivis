@@ -175,6 +175,33 @@ const SECTION_TOOLTIPS: Record<SectionId, string> = {
 
 const MAX_PROFILE_IMAGE_BYTES = 400 * 1024;
 
+const GDPR_DATA_TABLE = [
+  {
+    dataClass: 'Profile identity',
+    source: 'users, user_branding',
+    retention: 'Until account deletion',
+    action: 'Included in export, removed on account deletion',
+  },
+  {
+    dataClass: 'Audit and citation history',
+    source: 'audits, citation_tests, usage_daily',
+    retention: 'Tier dependent history window',
+    action: 'Included in export, removed on account deletion',
+  },
+  {
+    dataClass: 'Automation configuration',
+    source: 'api_keys, webhooks, scheduled_rescans',
+    retention: 'Until revoked or account deletion',
+    action: 'Included in export, revoked/removed on deletion',
+  },
+  {
+    dataClass: 'Consent and compliance log',
+    source: 'user_consents, security_audit_log',
+    retention: 'Policy + legal retention rules',
+    action: 'Consent exported; security log actor identity is scrubbed on deletion',
+  },
+] as const;
+
 /* ================================================================== */
 /*  MAIN COMPONENT                                                     */
 /* ================================================================== */
@@ -1749,6 +1776,43 @@ const SettingsPage: React.FC = () => {
                 </div>
               </div>
 
+              <div className="p-5 rounded-xl bg-gradient-to-r from-white/5 to-white/[0.02] border border-white/10 mb-6">
+                <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
+                  <h3 className="text-sm font-semibold text-white">GDPR Data Map Consistency Table</h3>
+                  <a
+                    href="/api/compliance/policy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-white/70 underline decoration-white/20 underline-offset-2 hover:text-white"
+                    title="Live compliance policy contract exposed by the API"
+                  >
+                    Open policy contract
+                  </a>
+                </div>
+                <div className="overflow-x-auto rounded-lg border border-white/10">
+                  <table className="min-w-full text-xs text-white/80">
+                    <thead className="bg-white/5 text-white/55 uppercase tracking-[0.12em]">
+                      <tr>
+                        <th className="px-3 py-2 text-left">Data Class</th>
+                        <th className="px-3 py-2 text-left">Primary Source</th>
+                        <th className="px-3 py-2 text-left">Retention</th>
+                        <th className="px-3 py-2 text-left">User Action Path</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {GDPR_DATA_TABLE.map((row) => (
+                        <tr key={row.dataClass} className="border-t border-white/10 align-top">
+                          <td className="px-3 py-2 font-medium text-white">{row.dataClass}</td>
+                          <td className="px-3 py-2">{row.source}</td>
+                          <td className="px-3 py-2">{row.retention}</td>
+                          <td className="px-3 py-2">{row.action}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
               <Divider />
 
               <p className="text-xs text-white/50 leading-relaxed">
@@ -1769,6 +1833,38 @@ const SettingsPage: React.FC = () => {
                 description="Programmatic access to citation ledger and registry outputs: API keys, webhooks, scheduled rescans, and MCP connector."
               />
               <AdvancedFeaturesPanel />
+
+              <div className="mt-6 p-5 rounded-xl bg-gradient-to-r from-white/5 to-white/[0.02] border border-white/10">
+                <h3 className="text-sm font-semibold text-white">Marketing Multi-Agent Toolset</h3>
+                <p className="text-xs text-white/60 mt-2 leading-relaxed">
+                  Agent Crew is currently in closed beta. Use the links below to verify capability contract, policy controls, and integration paths for the growth system ($1,000-$4,000 monthly range).
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <a
+                    href="/api/agent-crew/capabilities"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs px-3 py-1.5 rounded-full border border-white/10 bg-charcoal text-white/75 hover:text-white hover:bg-charcoal-deep transition-colors"
+                    title="Agent crew capability and pricing contract"
+                  >
+                    Agent Capability Contract
+                  </a>
+                  <a
+                    href="/api-docs"
+                    className="text-xs px-3 py-1.5 rounded-full border border-white/10 bg-charcoal text-white/75 hover:text-white hover:bg-charcoal-deep transition-colors"
+                    title="Public API documentation for integration paths"
+                  >
+                    API Integration Docs
+                  </a>
+                  <a
+                    href="/compliance"
+                    className="text-xs px-3 py-1.5 rounded-full border border-white/10 bg-charcoal text-white/75 hover:text-white hover:bg-charcoal-deep transition-colors"
+                    title="Compliance and policy documentation"
+                  >
+                    Compliance Policies
+                  </a>
+                </div>
+              </div>
 
               <Divider />
 

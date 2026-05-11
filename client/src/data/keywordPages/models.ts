@@ -47,9 +47,9 @@ const TOPICS: TopicSeed[] = [
         `${m.name} evaluates potential sources through a multi-stage pipeline: crawl access, content extraction, entity verification, and authority scoring. Pages that fail any stage are excluded from citations.`,
         `The ${m.crawlerUA} crawler must be able to access your page (check robots.txt), the content must be extractable (not hidden behind JavaScript rendering), and your entity signals must be clear enough for accurate attribution.`,
       ]},
-      { heading: "What Makes a Page Citable", content: [
+      { heading: "What Makes a Page Citable?", content: [
         `For ${m.name}, citable pages have: accessible raw HTML, complete structured data (JSON-LD, Schema.org), clear entity markup (Organization, Author), and content depth that demonstrates expertise.`,
-        `Pages with thin content, broken schema, or blocked crawlers are systematically excluded. Run an AiVIS audit to check all four citation requirements.`,
+        `Pages with thin content, broken schema, or blocked crawlers are systematically excluded. Run an AiVIS Cite Ledger audit to check all seven dimensions of citation readiness.`,
       ]},
     ],
     faqs: (m) => [

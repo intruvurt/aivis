@@ -8,7 +8,7 @@
  * Emits ENTITIES_RESOLVED with structured entity graph.
  *
  * Security:
- *   - GOOGLE_KG_KEY only read from env, never logged
+ *   - Google KG key must be provided per event payload (no shared env fallback)
  *   - userId + scanId enforced on all events (multitenancy)
  *   - No storing of raw HTML; entity hints only
  */
@@ -19,7 +19,6 @@ const REDIS_URL = process.env.REDIS_URL || "redis://redis:6379";
 const STREAM_KEY = process.env.STREAM_KEY || "aivis_stream";
 const CONSUMER_GROUP = "workers-entity";
 const CONSUMER_ID = `entity-${process.env.HOSTNAME || "local"}-${process.pid}`;
-const KG_API_KEY = process.env.GOOGLE_KG_KEY || process.env.GOOGLE_KG_API_KEY || "";
 const KG_ENDPOINT = "https://kgsearch.googleapis.com/v1/entities:search";
 const KG_TIMEOUT_MS = 8_000;
 
@@ -52,11 +51,12 @@ interface BrandMention {
 }
 
 // ── Google KG lookup ──────────────────────────────────────────────────────────
-async function searchKG(query: string, limit = 5): Promise<KGEntity[]> {
-  if (!KG_API_KEY || !query.trim()) return [];
+async function searchKG(query: string, limit = 5, apiKey = ""): Promise<KGEntity[]> {
+  const normalizedKey = String(apiKey || "").trim();
+  if (!normalizedKey || !query.trim()) return [];
   const params = new URLSearchParams({
     query: query.trim(),
-    key: KG_API_KEY,
+    key: normalizedKey,
     limit: String(limit),
     indent: "false",
   });
@@ -161,6 +161,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
   const description = String(p.description ?? "");
   const entityHints = (p.entityHints as string[] | undefined) ?? [];
   const serpSignals = (p.serpSignals as Record<string, unknown> | null) ?? null;
+  const kgApiKey = String((p.kgApiKey as string | undefined) || "").trim();
 
   // Derive brand name: prefer KP title from SERP, else page title first word
   const domain = (() => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } })();
@@ -168,8 +169,8 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
 
   // Primary entity lookup + collision detection
   const [primaryResults, collisionResults] = await Promise.all([
-    searchKG(brandSeed, 3),
-    searchKG(`${brandSeed} ${domain}`, 2),
+    searchKG(brandSeed, 3, kgApiKey),
+    searchKG(`${brandSeed} ${domain}`, 2, kgApiKey),
   ]);
 
   const primaryEntity = primaryResults[0] ?? null;
@@ -193,7 +194,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
   const additionalHints = entityHints.slice(0, 4);
   const additionalEntities = await Promise.all(
     additionalHints.map(async (hint) => {
-      const results = await searchKG(hint, 1);
+      const results = await searchKG(hint, 1, kgApiKey);
       return { name: hint, kg_entity: results[0] ?? null, source: "hint_only" as const };
     })
   );
@@ -208,7 +209,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     brand_mentions: brandMentions,
     authority_score: resolvedEntity.authority_signal,
     serp_knowledge_panel: serpSignals?.knowledge_panel ?? false,
-    kg_available: KG_API_KEY.length > 0,
+    kg_available: kgApiKey.length > 0,
     resolvedAt: new Date().toISOString(),
   };
 
@@ -252,7 +253,7 @@ async function handleMessage(msgId: string, fields: string[]): Promise<void> {
 
 async function run(): Promise<never> {
   await ensureGroup();
-  console.log(`[entity-worker] consumer=${CONSUMER_ID} kgAvailable=${KG_API_KEY.length > 0}`);
+  console.log(`[entity-worker] consumer=${CONSUMER_ID} kgAvailable=event-scoped`);
 
   const pending = await redis.xreadgroup(
     "GROUP", CONSUMER_GROUP, CONSUMER_ID, "COUNT", "50", "STREAMS", STREAM_KEY, "0"

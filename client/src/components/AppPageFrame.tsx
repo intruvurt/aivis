@@ -1,5 +1,6 @@
 import React from 'react';
 import { useEffectiveTheme } from '../stores/settingsStore';
+import DocsPolicyTooltipRail from './DocsPolicyTooltipRail';
 
 interface AppPageFrameProps {
   icon?: React.ReactNode;
@@ -54,6 +55,33 @@ export default function AppPageFrame({
           {actions ? (
             <div className="relative z-[1] flex flex-wrap items-center gap-2">{actions}</div>
           ) : null}
+        </div>
+      </section>
+
+      <DocsPolicyTooltipRail compact />
+
+      <section
+        id="app-start-here"
+        data-ui-block="operator-explainer"
+        className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5"
+      >
+        <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#f4b860]/78">
+          Operator Guidance
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-white/72">
+          This view is designed for real audit workflows. Start with the summary signal on this
+          page, confirm evidence references, and then execute corrective actions.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2 text-xs text-white/65">
+          <span title="Primary route purpose" className="rounded-full border border-white/15 px-2.5 py-1">
+            Understand the signal
+          </span>
+          <span title="Source-backed details and explainers" className="rounded-full border border-white/15 px-2.5 py-1">
+            Verify evidence
+          </span>
+          <span title="Run non-mock, live workflow actions" className="rounded-full border border-white/15 px-2.5 py-1">
+            Act on live data
+          </span>
         </div>
       </section>
 

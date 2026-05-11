@@ -22,10 +22,22 @@ interface PageMeta {
   ogType?: string;
   /** Optional share image URL override */
   ogImage?: string;
+  /** Optional share image alt text override */
+  shareImageAlt?: string;
   /** Full document.title override - bypasses the "SITE_NAME | title" format. Use for homepage where title length (30-60 chars) matters for scoring. */
   fullTitle?: string;
   /** Set true to add noindex,follow robots meta tag */
   noIndex?: boolean;
+  /** Optional article-level metadata for richer social previews */
+  articleMetadata?: {
+    publishedTime?: string;
+    modifiedTime?: string;
+    section?: string;
+    tags?: string[];
+    authorUrl?: string;
+  };
+  /** Stable page identifier for diagnostics and preview parity checks */
+  uniquePageId?: string;
 }
 
 const SITE_NAME = 'AiVIS';
@@ -191,8 +203,11 @@ export function usePageMeta({
   ogDescription,
   ogType,
   ogImage,
+  shareImageAlt,
   fullTitle,
   noIndex,
+  articleMetadata,
+  uniquePageId,
 }: PageMeta): void {
   useEffect(() => {
     // Document title - use fullTitle if provided (for homepage with strict 30-60 char requirement)
@@ -221,13 +236,33 @@ export function usePageMeta({
     setMeta('og:url', canonicalUrl, true);
     setMeta('og:locale', 'en_US', true);
     const shareImage = ogImage || DEFAULT_SHARE_IMAGE;
+    const shareImageAltText = shareImageAlt || 'AiVIS.biz | CITE LEDGER evidence preview';
     setMeta('og:image', shareImage, true);
     setMeta('og:image:secure_url', shareImage, true);
     setMeta('og:image:type', 'image/png', true);
     setMeta('og:image:width', '1200', true);
     setMeta('og:image:height', '630', true);
-    setMeta('og:image:alt', 'AiVIS.biz | CITE LEDGER — BRAG Evidence-Linked Scores', true);
+    setMeta('og:image:alt', shareImageAltText, true);
     setMeta('article:publisher', 'https://www.linkedin.com/company/aivisbiz', true);
+
+    if (articleMetadata?.publishedTime) {
+      setMeta('article:published_time', articleMetadata.publishedTime, true);
+    }
+    if (articleMetadata?.modifiedTime) {
+      setMeta('article:modified_time', articleMetadata.modifiedTime, true);
+    }
+    if (articleMetadata?.section) {
+      setMeta('article:section', articleMetadata.section, true);
+    }
+    if (articleMetadata?.tags?.length) {
+      setMeta('article:tag', articleMetadata.tags.join(', '), true);
+    }
+    if (articleMetadata?.authorUrl) {
+      setMeta('article:author', articleMetadata.authorUrl, true);
+    }
+    if (uniquePageId) {
+      setMeta('aivis:page-id', uniquePageId, true);
+    }
 
     // Twitter
     setMeta('twitter:card', 'summary_large_image');
@@ -236,7 +271,7 @@ export function usePageMeta({
     setMeta('twitter:title', ogTitle || title);
     setMeta('twitter:description', ogDescription || description);
     setMeta('twitter:image', shareImage);
-    setMeta('twitter:image:alt', 'AiVIS.biz | CITE LEDGER — BRAG Evidence-Linked Scores');
+    setMeta('twitter:image:alt', shareImageAltText);
 
     // Platform-specific preview hints consumed by social scrapers.
     setMeta('linkedin:title', ogTitle || title);
@@ -261,5 +296,19 @@ export function usePageMeta({
       setMeta('robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
       setStructuredData(undefined);
     };
-  }, [title, description, path, ogTitle, ogDescription, ogType, ogImage, structuredData, fullTitle, noIndex]);
+  }, [
+    title,
+    description,
+    path,
+    ogTitle,
+    ogDescription,
+    ogType,
+    ogImage,
+    shareImageAlt,
+    structuredData,
+    fullTitle,
+    noIndex,
+    articleMetadata,
+    uniquePageId,
+  ]);
 }

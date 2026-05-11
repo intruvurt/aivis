@@ -1,6 +1,6 @@
 # AiVIS.biz — AI Visibility Audit | Evidence-Backed by CITE LEDGER
 # https://aivis.biz
-# Auto-generated 2026-05-10 — 413 public routes
+# Auto-generated 2026-05-11 — 414 public routes
 
 User-agent: *
 Allow: /
@@ -35,6 +35,7 @@ Allow: /blog
 Allow: /blogs
 Allow: /brag-methodology
 Allow: /brand-integrity
+Allow: /branding/linked-data
 Allow: /changelog
 Allow: /citation-likelihood-audit
 Allow: /citation-likelihood-audit-for-agencies

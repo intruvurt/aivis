@@ -7,7 +7,7 @@
  * Components are dumb renderers; this machine owns every transition.
  */
 
-import type { CiteEntry, EntityRef } from '../../../shared/types';
+import type { CiteEntry, EntityRef, CausalityGraph } from '../../../shared/types';
 
 // ── Stage ─────────────────────────────────────────────────────────────────────
 
@@ -69,6 +69,7 @@ export interface ScanResult {
   entities:        EntityRef[];
   scores:          LayerScores;
   timeline?:       TimelineEvent[];
+  causality_graph?: CausalityGraph;
 }
 
 // ── State ─────────────────────────────────────────────────────────────────────

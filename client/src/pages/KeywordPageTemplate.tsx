@@ -3,7 +3,12 @@ import { useParams, useLocation, Link, Navigate } from 'react-router-dom';
 import { ChevronDown, ChevronRight, ArrowRight } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seoSchema';
-import { getPageBySlug, CLUSTER_META, type KeywordCluster } from '../data/keywordPages';
+import {
+  getPageBySlug,
+  getRecommendedInternalLinks,
+  CLUSTER_META,
+  type KeywordCluster,
+} from '../data/keywordPages';
 
 const VALID_CLUSTERS = new Set<string>(Object.keys(CLUSTER_META));
 
@@ -40,6 +45,7 @@ function KeywordPageContent({
   meta: (typeof CLUSTER_META)[KeywordCluster];
   basePath: string;
 }) {
+  const relatedLinks = getRecommendedInternalLinks(page, 8);
   const fallbackFaqs = [
     {
       question: `What does this ${meta.label.toLowerCase()} page diagnose?`,
@@ -219,11 +225,11 @@ function KeywordPageContent({
                 </ul>
               </section>
 
-              {page.internalLinks.length > 0 && (
+              {relatedLinks.length > 0 && (
                 <section className="mt-10 mb-10">
                   <h2 className="text-base font-semibold mb-3 text-white/55">Related</h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {page.internalLinks.map((link, i) => (
+                    {relatedLinks.map((link, i) => (
                       <Link
                         key={i}
                         to={link.to}

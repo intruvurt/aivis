@@ -3454,6 +3454,46 @@ export interface EntityRef {
   confidence: number;
 }
 
+// ─── Citation Causality Graph ────────────────────────────────────────────────
+
+/**
+ * The causal tier a node belongs to in the citation causality graph.
+ * Flows left-to-right: STRUCTURE → ENTITY → RETRIEVAL/TRUST → OUTCOME
+ */
+export type CausalityNodeType = 'STRUCTURE' | 'ENTITY' | 'RETRIEVAL' | 'TRUST' | 'OUTCOME';
+
+/** A single node in the citation causality graph. */
+export interface CausalityNode {
+  id: string;
+  type: CausalityNodeType;
+  /** Human-readable label shown on the graph terminal */
+  label: string;
+  /** Normalized 0–1 influence score for this node */
+  score: number;
+  /** Set only for OUTCOME nodes — the AI model name */
+  model?: string;
+}
+
+/** A directed causal edge connecting two nodes in the citation causality graph. */
+export interface CausalityEdge {
+  source: string;
+  target: string;
+  /** Magnitude of causal pressure (0–1) */
+  influence: number;
+  /** Whether this edge increases (+) or decreases (−) citation probability */
+  direction: 'positive' | 'negative';
+  /** Model confidence in this edge (0–1) */
+  confidence: number;
+  /** Set for model-specific edges targeting OUTCOME nodes */
+  model?: string;
+}
+
+/** Complete citation causality graph — nodes + directed causal edges. */
+export interface CausalityGraph {
+  nodes: CausalityNode[];
+  edges: CausalityEdge[];
+}
+
 /** Final scan summary included with SCAN_COMPLETED */
 export interface ScanSummary {
   url: string;
@@ -3467,6 +3507,19 @@ export interface ScanSummary {
   recommendation: string;
   hard_blockers: string[];
   scanned_at: string;
+  /** Probabilistic citation-readiness rank appended after deterministic scoring */
+  citation_model_rank?: {
+    ledgerScore: number;
+    trustScore: number;
+    retrievalScore: number;
+    citationProbability: number;
+    stabilityScore: number;
+    finalModelRank: number;
+    grade: string;
+    eligibleForCitation: boolean;
+  };
+  /** Citation causality graph: CAUSE → RETRIEVAL → TRUST → OUTCOME */
+  causality_graph?: CausalityGraph;
 }
 
 /** Deterministic stage machine for live scan replay */

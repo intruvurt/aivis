@@ -23,6 +23,8 @@ function loadBlogContentMap() {
   const blogsPath = path.resolve(process.cwd(), 'src/content/blogs.ts');
   const generatedPath = path.resolve(process.cwd(), 'src/content/blogReady.generated.ts');
   const map = new Map();
+  const duplicates = new Set();
+  const slugSource = new Map();
 
   function extractField(block, fieldName) {
     for (const q of ["'", '"']) {
@@ -81,6 +83,10 @@ function loadBlogContentMap() {
         .replace(/;\s*$/, '');
       const entries = JSON.parse(jsonStr);
       for (const e of entries) {
+        if (map.has(e.slug) && slugSource.get(e.slug) === 'generated') {
+          duplicates.add(String(e.slug));
+          continue;
+        }
         map.set(e.slug, {
           title: e.title || '',
           description: e.description || e.excerpt || '',
@@ -95,6 +101,7 @@ function loadBlogContentMap() {
           contentPreview: (e.content || '').slice(0, 2000),
           featuredImageUrl: e.featuredImage?.url || '',
         });
+        slugSource.set(e.slug, 'generated');
       }
     } catch (err) {
       console.warn('[prerender] Warning: could not parse blogReady.generated.ts:', err.message);
@@ -116,7 +123,12 @@ function loadBlogContentMap() {
       }
       for (let i = 0; i < slugPositions.length; i++) {
         const { slug, index } = slugPositions[i];
-        if (map.has(slug)) continue;
+        if (map.has(slug)) {
+          if (slugSource.get(slug) === 'static') {
+            duplicates.add(String(slug));
+          }
+          continue;
+        }
         const endIndex = i + 1 < slugPositions.length ? slugPositions[i + 1].index : text.length;
         const block = text.slice(index, endIndex);
         const content = extractContent(block);
@@ -134,10 +146,17 @@ function loadBlogContentMap() {
           contentPreview: content.slice(0, 2000),
           featuredImageUrl: extractFeaturedImageUrl(block),
         });
+        slugSource.set(slug, 'static');
       }
     } catch (err) {
       console.warn('[prerender] Warning: could not parse blogs.ts:', err.message);
     }
+  }
+
+  if (duplicates.size > 0) {
+    throw new Error(
+      `[prerender] duplicate blog slugs detected: ${Array.from(duplicates).slice(0, 20).join(', ')}`
+    );
   }
   console.log(`[prerender] Loaded ${map.size} blog entries for content enrichment`);
   return map;
@@ -148,6 +167,7 @@ function loadBlogContentMap() {
 // /signals/, /industries/, and /compare/ page prerenders with unique content.
 function loadKeywordPageMap() {
   const map = new Map();
+  const duplicates = new Set();
   // Each entry: { file, routeCluster } — routeCluster is the URL prefix
   const clusterFiles = [
     { file: 'platforms', routeCluster: 'platforms' },
@@ -202,11 +222,21 @@ function loadKeywordPageMap() {
         }
         const routePath =
           routeCluster === 'compare' ? `/compare/${slug}` : `/${routeCluster}/${slug}`;
+        if (map.has(routePath)) {
+          duplicates.add(routePath);
+          continue;
+        }
         map.set(routePath, { hook, sections, faqs, cluster: routeCluster });
       }
     } catch (err) {
       console.warn(`[prerender] Warning: could not parse ${file}.ts:`, err.message);
     }
+  }
+
+  if (duplicates.size > 0) {
+    throw new Error(
+      `[prerender] duplicate keyword routes detected: ${Array.from(duplicates).slice(0, 20).join(', ')}`
+    );
   }
   console.log(`[prerender] Loaded ${map.size} keyword pages for content enrichment`);
   return map;

@@ -14,6 +14,7 @@ import { ScorePanel } from './ScorePanel';
 import { EvidencePanel } from './EvidencePanel';
 import { useScan } from '../../context/ScanContext';
 import { apiFetch } from '../../utils/api';
+import CitationCausalityGraph from '../CitationCausalityGraph';
 import type { ScanResult } from '../../machines/scanMachine';
 
 interface Props {
@@ -161,6 +162,19 @@ export function ResultView({ result }: Props) {
       <div className="rounded-2xl border border-white/10 bg-[#111827]/60 p-6 sm:p-8">
         {/* Score panel (fixed schema) */}
         <ScorePanel overall={result.score} scores={scores} />
+
+        {/* Citation Causality Graph — rendered when server provides the graph */}
+        {result.causality_graph && result.causality_graph.nodes.length > 0 && (
+          <div className="mt-5 mb-5">
+            <CitationCausalityGraph
+              graph={result.causality_graph}
+              citationProbability={
+                (result as any).citation_model_rank?.citationProbability ?? undefined
+              }
+              grade={(result as any).citation_model_rank?.grade ?? undefined}
+            />
+          </div>
+        )}
 
         {/* Status line — single truth */}
         <p className="text-white font-bold text-base mb-1">{result.status_line}</p>

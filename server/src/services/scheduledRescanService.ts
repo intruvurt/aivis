@@ -89,7 +89,12 @@ function toCanonicalDomain(value: string): string {
   return new URL(candidate).hostname.replace(/^www\./i, '').toLowerCase();
 }
 
-async function enqueueFrontierCandidate(url: string, source: 'seed' | 'competitor', topic?: string): Promise<void> {
+async function enqueueFrontierCandidate(
+  url: string,
+  source: 'seed' | 'competitor',
+  topic?: string,
+  context?: { userId?: string | null; workspaceId?: string | null },
+): Promise<void> {
   const frontier = getFrontierQueue();
   const priority = computeFrontierPriority({
     source,
@@ -108,6 +113,8 @@ async function enqueueFrontierCandidate(url: string, source: 'seed' | 'competito
     metadata: {
       producer: 'scheduledRescanService',
       source,
+      user_id: context?.userId || null,
+      workspace_id: context?.workspaceId || null,
     },
   });
 }
@@ -201,7 +208,12 @@ async function bootstrapCompetitorSeeds(pool: ReturnType<typeof getPool>): Promi
           trackedDomains.add(canonical);
           slotsAvailable--;
           inserted++;
-          await enqueueFrontierCandidate(competitorUrl, 'seed', 'competitor-bootstrap').catch(() => {
+          await enqueueFrontierCandidate(
+            competitorUrl,
+            'seed',
+            'competitor-bootstrap',
+            { userId: String(user.user_id), workspaceId: String(user.workspace_id || '') },
+          ).catch(() => {
             // frontier queue is best-effort and must not block bootstrap
           });
         }
@@ -797,7 +809,12 @@ export async function processCompetitorAutoDiscovery(): Promise<number> {
             inserted++;
             addedForUser++;
             toAdd--;
-            await enqueueFrontierCandidate(String(c.url || ''), 'competitor', 'competitor-auto-discovery').catch(() => {
+            await enqueueFrontierCandidate(
+              String(c.url || ''),
+              'competitor',
+              'competitor-auto-discovery',
+              { userId: String(user.user_id), workspaceId: String(user.workspace_id || '') },
+            ).catch(() => {
               // frontier queue is best-effort and must not block auto-discovery
             });
           } catch { /* skip duplicates */ }

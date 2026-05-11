@@ -14,9 +14,9 @@ export default function CompareAhrefsPage() {
       {
         '@context': 'https://schema.org',
         '@type': 'Article',
-        headline: 'AiVIS.biz vs Ahrefs: AI Citation Readiness vs Backlink Intelligence',
+        headline: 'AiVIS.biz vs Ahrefs: AI Citation Observability Infrastructure vs Backlink Intelligence',
         description:
-          "Ahrefs tracks the web's largest backlink index and keyword data. AiVIS.biz audits whether ChatGPT, Perplexity, Claude, and Gemini can extract, trust, and cite your content. These are different measurement layers.",
+          "Ahrefs tracks backlinks and keyword rankings. AiVIS.biz is AI Citation Observability Infrastructure that detects extraction readiness, verifies with consensus checks, and routes evidence-backed remediation. Different layers entirely.",
         author: { '@id': 'https://aivis.biz/#author' },
         publisher: { '@id': 'https://aivis.biz/#organization' },
         datePublished: '2026-03-24',
@@ -31,23 +31,23 @@ export default function CompareAhrefsPage() {
             name: 'Is AiVIS.biz an Ahrefs alternative?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'AiVIS.biz is not a direct Ahrefs replacement. Ahrefs excels at backlink analysis, keyword research, and SERP tracking. AiVIS.biz measures a different layer entirely: whether AI answer engines can parse, extract, and cite your content. They are complementary, not competitive.',
+              text: 'No. Ahrefs excels at backlink intelligence and keyword rankings. AiVIS.biz is infrastructure for AI Citation Observability—it detects extraction blockers, verifies citation readiness with consensus checks, and remediates at scale. Complementary, not competitive.',
             },
           },
           {
             '@type': 'Question',
-            name: 'Does Ahrefs measure AI visibility?',
+            name: 'Does Ahrefs measure AI citation readiness?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Ahrefs tracks traditional search metrics - backlinks, referring domains, keyword rankings, and SERP features. It does not audit content extractability for AI answer engines, verify citations across ChatGPT or Perplexity, score entity clarity, or measure answer block density.',
+              text: 'No. Ahrefs measures backlinks and keywords. AiVIS.biz measures AI extraction readiness: content structure, entity clarity, schema completeness, and citation probability across models. Different signals, different layers.',
             },
           },
           {
             '@type': 'Question',
-            name: 'What does AiVIS.biz measure that Ahrefs cannot?',
+            name: 'What does AiVIS.biz do that Ahrefs cannot?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'AiVIS.biz measures AI citation readiness: content extractability, entity clarity, answer block density, schema completeness for machine consumption, and live citation verification across search engines. It validates findings across three AI models using a Triple-Check pipeline. These are signals that AI answer engines evaluate when choosing which sources to cite.',
+              text: 'AiVIS.biz is AI Citation Observability Infrastructure: it detects extraction readiness, verifies with triple-check consensus (GPT-5 Mini → Claude Sonnet → Grok), and remediates evidence-backed fixes. Ahrefs does not operate at the extraction layer.',
             },
           },
         ],
@@ -76,16 +76,9 @@ export default function CompareAhrefsPage() {
 
           <p className="text-lg text-white/75 mb-8 leading-relaxed">
             <strong className="text-white">
-              Ahrefs maps the web&rsquo;s link graph and keyword landscape.
+              Ahrefs maps backlinks and keyword rankings. AiVIS.biz is AI Citation Observability Infrastructure.
             </strong>{' '}
-            <strong className="text-white">
-              CITE LEDGER is a structured attribution system developed by AiVIS that tracks how AI
-              models interpret, reference, and cite web content across answer engines.
-            </strong>{' '}
-            These tools operate on different measurement layers. Backlink authority matters for
-            Google rankings. Content extractability and entity clarity matter for AI citations. This
-            comparison explains exactly where each tool contributes.
-          </p>
+            Ahrefs answers: "How does competitor X rank?" AiVIS answers: "Why doesn't AI cite us, and what code fixes that?" Infrastructure-grade Detect-Verify-Remediate, not inspection-only dashboards.\n          </p>
           {/* ── Why Traditional Tools Miss Invisible AI Losses ── */}
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3 text-white">

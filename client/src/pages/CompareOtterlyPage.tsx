@@ -48,11 +48,10 @@ export default function CompareOtterlyPage() {
         AiVIS.biz vs. Otterly
       </h1>
       <p className="text-xl text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
-        Otterly helped popularize the concept of "AI Search Optimization" (AEO) by tracking brand
-        mentions using standard RAG models. However, <strong>AiVIS.biz</strong> goes beyond
-        tracking-it gives you architectural fix guidance, JSON-LD schema recommendations, and
-        content structure changes that can improve inclusion in AI Overviews, Perplexity, and
-        ChatGPT.
+        Otterly helped popularize mention tracking in AI search. However, <strong>AiVIS.biz</strong>{' '}
+        is infrastructure-grade: it detects extraction blockers, verifies citation readiness with
+        triple-check consensus, and automates remediation workflows. You don't just see mentions—you
+        control extraction and measure impact.
       </p>
 
       <section className="mb-8 rounded-xl border border-indigo-200/60 dark:border-white/10 bg-indigo-50 dark:bg-white/[0.03] p-5">
@@ -81,9 +80,9 @@ export default function CompareOtterlyPage() {
       <section className="mb-8 rounded-xl border border-indigo-200/60 dark:border-white/10 bg-indigo-50 dark:bg-white/[0.03] p-5">
         <h2 className="text-xl font-bold text-indigo-700 dark:text-white mb-2">Quick answer</h2>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
-          Otterly monitors mention visibility. AiVIS is built for answer-first citation recovery,
-          showing why your page is skipped and which structural changes increase inclusion
-          probability across AI answer systems.
+          Otterly reports on mentions. AiVIS is Infrastructure that Detects → Verifies → Remediates.
+          You see not just whether AI cites you, but why extraction fails, what consensus models
+          agree on, and how to fix it measurably.
         </p>
       </section>
 

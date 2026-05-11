@@ -117,30 +117,30 @@ const TIER_COLORS: Record<string, { gradient: string; border: string; glow: stri
   TIER_BRAND_PALETTE;
 
 const TIER_POSITIONING: Record<string, string> = {
-  observer: 'Surface layer: prove whether AI interpretation is happening at all.',
-  starter: 'Structural layer: inspect entity-level mismatches and evidence traces.',
-  alignment: 'Temporal layer: track interpretation drift and cross-scan changes.',
-  signal: 'Infrastructure layer: operate the ledger with automation and APIs.',
-  agency: 'Operations layer: multi-client citation registries, white-label ledger reports.',
-  scorefix: 'Remediation layer: continuously repair gaps with evidence-linked actions.',
+  observer: 'Detect Layer: Prove whether AI systems can extract and cite your page at all.',
+  starter: 'Detect & Verify: Identify extraction failures, get evidence, and validate with consensus checks.',
+  alignment: 'Verify & Remediate: Monitor citation drift over time and route verified fixes into implementation.',
+  signal: 'Infrastructure: Automate the entire Detect-Verify-Remediate stack via API and webhooks.',
+  agency: 'Multi-Client Infrastructure: Run Detect-Verify-Remediate across unlimited projects at scale.',
+  scorefix: 'Continuous Remediation: Evidence-triggered repairs with automated verification loops.',
 };
 
 const TIER_AUDIENCE: Record<string, string> = {
-  observer: 'For teams validating surface interpretation visibility',
-  starter: 'For teams investigating entity-level interpretation loss',
-  alignment: 'For teams monitoring temporal interpretation drift',
-  signal: 'For teams operating AI visibility infrastructure',
-  agency: 'For digital agencies, VaaS operators, and multi-client consultancies',
-  scorefix: 'For teams running continuous evidence-linked repairs',
+  observer: 'For teams detecting whether AI can cite you at all.',
+  starter: 'For teams detecting failures and verifying extraction readiness.',
+  alignment: 'For teams verifying citation stability and remediating at scale.',
+  signal: 'For teams operating AI Citation Observability Infrastructure.',
+  agency: 'For agencies and VaaS operators running white-label infrastructure.',
+  scorefix: 'For teams automating evidence-backed remediation and verification loops.',
 };
 
 const TIER_LAYER_LABELS: Record<string, string> = {
-  observer: 'Surface Layer',
-  starter: 'Structural Layer',
-  alignment: 'Temporal Layer',
+  observer: 'Detection Layer',
+  starter: 'Detect + Verify',
+  alignment: 'Verify + Remediate',
   signal: 'Infrastructure Layer',
-  agency: 'Operations Layer',
-  scorefix: 'Remediation Layer',
+  agency: 'Multi-Client Layer',
+  scorefix: 'Continuous Remediation',
 };
 
 const TIER_CORE_QUESTION: Record<string, string> = {
@@ -188,8 +188,8 @@ const TIER_COPY: Record<
   { headline: string; body: string; includes: string[]; cta: string; priceLabel?: string }
 > = {
   observer: {
-    headline: 'Surface interpretation layer.',
-    body: 'Observer answers one clear question first: can AI systems extract a clean answer from your page and attach your domain as a citation?',
+    headline: 'Detection layer: Can AI cite you?',
+    body: 'Detect whether AI systems can extract and cite your page. Observer answers the foundational question: is your content structurally extractable by AI models, or are there hidden blockers?',
     includes: [
       'extractability baseline from real AI-answer style prompts',
       'first ledger reconstruction samples',
@@ -198,8 +198,8 @@ const TIER_COPY: Record<
     cta: 'Start free',
   },
   starter: {
-    headline: 'Structural interpretation layer.',
-    body: 'Starter shows exactly which page structures weaken citation eligibility, then ties each weakness to a repair path your team can execute.',
+    headline: 'Detect + Verify: Why aren't you cited?',
+    body: 'Detect extraction failures and verify readiness with consensus checks. Starter shows exactly which page structures block AI citation, ties each failure to concrete evidence, and routes verified fixes into your queue.',
     includes: [
       'full mismatch breakdown with impact labels',
       'entity-level ledger entries',
@@ -210,8 +210,8 @@ const TIER_COPY: Record<
     cta: 'Get Starter',
   },
   alignment: {
-    headline: 'Temporal interpretation layer.',
-    body: 'Alignment tracks citation inclusion over time, so you can prove whether content updates are improving extraction and mention stability.',
+    headline: 'Verify + Remediate: Fix and measure.',
+    body: 'Verify citation stability over time, then route remediation into implementation. Alignment tracks whether citation likelihood is improving, connects each change to its evidence impact, and surfaces drift.',
     includes: [
       'interpretation drift over time',
       'cross-scan entity graph context',
@@ -222,8 +222,8 @@ const TIER_COPY: Record<
     cta: 'Get Alignment',
   },
   signal: {
-    headline: 'Infrastructure access layer.',
-    body: 'Signal turns visibility into an operating system: API access, automations, and continuous alerting around citation decay and displacement.',
+    headline: 'Infrastructure: Automate the stack.',
+    body: 'Signal turns the Detect-Verify-Remediate stack into an operating system: API access, automations, webhooks, and continuous alerting for citation decay and remediation loops.',
     includes: [
       'real-time scan stream observability',
       'API access to ledger and query engine',
@@ -234,8 +234,8 @@ const TIER_COPY: Record<
     cta: 'Get Signal',
   },
   agency: {
-    headline: 'Multi-client citation operations layer.',
-    body: 'Agency turns the citation engine into a managed service: bulk scanning across clients, org-level registries, and white-label ledger reports at scale.',
+    headline: 'Multi-Client: Run it at scale.',
+    body: 'Agency turns AI Citation Observability Infrastructure into a managed service: bulk scanning, white-label operations, and multi-client ledger registries.',
     includes: [
       '500 scans/month across unlimited projects',
       'Up to 50 competitors tracked per account',
@@ -246,8 +246,8 @@ const TIER_COPY: Record<
     cta: 'Get Agency',
   },
   scorefix: {
-    headline: 'Continuous remediation and repair layer.',
-    body: 'Score Fix closes the loop with recurring remediation. Evidence gaps produce repair actions, then verification confirms whether citation probability improved.',
+    headline: 'Continuous Remediation: Fix the gaps.',
+    body: 'Score Fix closes the Detect-Verify-Remediate loop with recurring evidence-triggered repairs. Every gap produces a remediation action, verified automatically.',
     includes: [
       '6-hour ledger watch-mode loop',
       'Citation decay detection & entity graph repair',

@@ -350,10 +350,10 @@ const DEFAULT_MISMATCH_DATA: MismatchData = {
     {
       id: 'ai-1',
       interpretedText:
-        'The site appears to be an SEO dashboard with visibility metrics and broad ranking signals.',
+        'The site appears to be AI citation observability infrastructure with evidence-linked extraction and remediation flows.',
       confidenceScore: 0.71,
-      inferredMeaning: 'Interpreted as generic analytics platform',
-      entities: ['visibility metrics', 'ranking signals'],
+      inferredMeaning: 'Interpreted as deterministic infrastructure layer',
+      entities: ['citation observability', 'remediation flows'],
     },
     {
       id: 'ai-2',
@@ -1205,7 +1205,7 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    AI Visibility Audit: See Why AI Engines Ignore Your Website.
+                    AI Citation Observability Infrastructure
                   </h1>
                   <p
                     style={{
@@ -1216,10 +1216,9 @@ const Landing = () => {
                       margin: '0 auto var(--space-7)',
                     }}
                   >
-                    AI doesn't rank like 2019 Google. It interprets, rewrites, and chooses who
-                    exists in the answer. AiVIS.biz measures whether your content will be trusted
-                    and cited—or invisibly displaced. Stop measuring clicks. Start controlling how
-                    AI understands your brand.
+                    Extraction + Remediation Engine for teams that need evidence, not vanity
+                    analytics. AiVIS.biz detects citation gaps, verifies deterministic truth
+                    boundaries, and routes fixes into a continuous remediation loop.
                   </p>
                 </>
               )}
@@ -1237,7 +1236,7 @@ const Landing = () => {
                       color: 'var(--text-primary)',
                     }}
                   >
-                    Auditing your site…
+                    Running extraction audit...
                   </h2>
                   <div
                     className="dt-progress-track"
@@ -1256,7 +1255,7 @@ const Landing = () => {
               {landingPhase === 'result' && previewResult && (
                 <div style={{ marginBottom: 'var(--space-5)' }}>
                   <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
-                    audit complete
+                    pipeline complete
                   </p>
                   <h2
                     style={{
@@ -1288,7 +1287,7 @@ const Landing = () => {
                     className="dt-link"
                     style={{ fontSize: 'var(--text-xs)', color: 'var(--text-link)' }}
                   >
-                    Need file upload or OCR audit? Open the full analyzer →
+                    Need file upload or OCR evidence ingestion? Open the full extraction console ->
                   </Link>
                 </div>
               )}
@@ -2857,7 +2856,7 @@ const Landing = () => {
                   }}
                   data-speakable
                 >
-                  Run your first audit
+                  Initiate Extraction Audit
                 </h2>
                 <p
                   style={{
@@ -2884,7 +2883,7 @@ const Landing = () => {
                     padding: '0 var(--space-6)',
                   }}
                 >
-                  Audit now
+                  Launch Citation Analysis
                 </a>
                 <p style={{ marginTop: 'var(--space-4)' }}>
                   <Link to="/pricing" className="dt-link">

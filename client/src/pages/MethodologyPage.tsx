@@ -296,7 +296,7 @@ const METHODOLOGY_COPY = {
     failures: 'The 7 most common extraction failures',
     weights: 'Dimension weights',
     introDefinition:
-      'The AiVIS.biz score measures whether an AI answer engine can structurally access, parse, trust, and cite a page. It is not an SEO score. It does not measure rankings, backlinks, or keyword density. It measures extraction fidelity: can an AI model reproduce your content accurately when reconstructing an answer?',
+      'AiVIS.biz is AI Citation Observability Infrastructure. The score measures whether an AI answer engine can Detect your page, Verify extractability with consensus checks, and move forward into remediation. It is not an SEO score. It does not measure rankings or backlinks. It measures extraction readiness: can an AI model extract and cite you accurately?',
     introP1:
       'AI answer engines do not rank pages - they extract fragments, compress them into internal representations, and reconstruct answers. A page that ranks #1 in Google may score below 30 in AiVIS.biz if the extraction pipeline fails silently.',
     introP2:

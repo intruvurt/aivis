@@ -203,11 +203,20 @@ html.light .aurora-sidebar-heading--utilities {
 }
 
 @layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
   html {
     background: var(--shell-bg);
     color: var(--text);
     font-family: var(--font-body);
     scroll-behavior: smooth;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
   }
 
   /* Global keyboard focus visibility hardening */
@@ -522,6 +531,32 @@ html.light .aurora-sidebar-heading--utilities {
     min-height: 100vh;
     background: var(--bg);
     color: var(--text);
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  :where(.flex, .inline-flex, .grid) > * {
+    min-width: 0;
+  }
+
+  :where(p, li, td, th, h1, h2, h3, h4, h5, h6, code, pre) {
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  pre {
+    overflow-x: auto;
+  }
+
+  html[data-debug-overflow='1'] * {
+    outline: 1px solid red;
   }
 
   /* ── Global form element dark reset ── */

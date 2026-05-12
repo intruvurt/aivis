@@ -333,7 +333,7 @@ export default function GuideBot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            className="fixed bottom-20 right-6 z-50 w-[380px] max-w-[calc(100vw-2rem)] h-[560px] max-h-[calc(100vh-3rem)] bg-[#323a4c] border border-white/12 rounded-2xl shadow-2xl shadow-black/40 flex flex-col overflow-hidden"
+            className="fixed bottom-20 right-6 z-50 w-[380px] max-w-[calc(100%-2rem)] h-[560px] max-h-[calc(100vh-3rem)] bg-[#323a4c] border border-white/12 rounded-2xl shadow-2xl shadow-black/40 flex flex-col overflow-hidden"
           >
             {/* ── Header ── */}
             <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-white/20 to-white/12 border-b border-white/12 shrink-0">

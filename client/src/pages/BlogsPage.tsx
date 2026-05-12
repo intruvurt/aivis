@@ -127,6 +127,15 @@ export default function BlogsPage() {
     []
   );
 
+  const retrievalBattlefieldPosts = useMemo(() => {
+    const launchSlugs = new Set([
+      'best-generative-engine-optimization-tools-2026-evidence-matrix',
+      'how-to-run-a-geo-audit-checklist-citation-first',
+      'geo-vs-aeo-vs-seo-which-layer-controls-citations',
+    ]);
+    return BLOG_ENTRIES.filter((entry) => launchSlugs.has(entry.slug));
+  }, []);
+
   const categoryLabels: Record<BlogCategory, string> = {
     aeo: 'Answer Engine Optimization',
     seo: 'Traditional SEO',
@@ -248,6 +257,41 @@ export default function BlogsPage() {
       showStandardBlocks={false}
     >
       <main id="blogs-main-content" aria-label="Blogs and insights content">
+        {retrievalBattlefieldPosts.length > 0 && (
+          <section className="mb-10 rounded-2xl border border-cyan-400/25 bg-cyan-500/5 p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <h2 className="text-sm font-semibold text-cyan-300 uppercase tracking-wider">
+                Retrieval Battlefield Series
+              </h2>
+              <span className="text-[11px] text-white/60">
+                Surfaced in UI at /blog and searchable in global search
+              </span>
+            </div>
+            <p className="text-sm text-white/75 mb-4 max-w-[80ch]">
+              New launch cluster for GEO/AEO operators: comparison pages, citation-first audit
+              guides, and layer-model explainers designed as citation anchors instead of generic SEO
+              listicles.
+            </p>
+            <div className="grid md:grid-cols-3 gap-3">
+              {retrievalBattlefieldPosts.map((entry) => (
+                <Link
+                  key={entry.slug}
+                  to={entry.path}
+                  className="rounded-xl border border-white/12 bg-charcoal-light/40 p-4 hover:border-cyan-300/50 transition-colors"
+                >
+                  <div className="text-[11px] text-cyan-200/80 uppercase tracking-[0.08em] mb-2">
+                    {entry.category}
+                  </div>
+                  <h3 className="text-sm font-semibold text-white mb-2 line-clamp-2">
+                    {entry.title}
+                  </h3>
+                  <p className="text-xs text-white/70 line-clamp-3">{entry.description}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Featured carousel */}
         {featuredPosts.length > 0 && !hasActiveFilters && (
           <section className="mb-12">

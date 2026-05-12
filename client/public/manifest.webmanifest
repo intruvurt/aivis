@@ -9,6 +9,12 @@
   "theme_color": "#0891b2",
   "icons": [
     {
+      "src": "/app-install-icon.png",
+      "type": "image/png",
+      "sizes": "1254x1254",
+      "purpose": "any maskable"
+    },
+    {
       "src": "/android-chrome-192x192.png",
       "type": "image/png",
       "sizes": "192x192",

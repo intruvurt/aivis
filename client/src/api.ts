@@ -6,6 +6,59 @@ import type { CitationIdentityResponse, ServerHeadersCheckResult, QueryPack } fr
 
 type ApiError = Error & { status?: number; code?: string };
 
+type BackoffState = {
+  failures: number;
+  blockedUntilMs: number;
+};
+
+const ANON_BACKOFF_BASE_MS = 3_000;
+const ANON_BACKOFF_MAX_MS = 60_000;
+const anonBackoffByKey = new Map<string, BackoffState>();
+const anonInFlightGetByKey = new Map<string, Promise<unknown>>();
+
+function resolvePathname(path: string): string {
+  try {
+    const url = new URL(`${API_URL}${path}`);
+    return url.pathname || path;
+  } catch {
+    return path;
+  }
+}
+
+function buildAnonBackoffKey(path: string, method: string): string {
+  return `${method.toUpperCase()}:${resolvePathname(path)}`;
+}
+
+function buildAnonInFlightGetKey(path: string): string {
+  try {
+    const url = new URL(`${API_URL}${path}`);
+    return `GET:${url.pathname}${url.search}`;
+  } catch {
+    return `GET:${path}`;
+  }
+}
+
+function shouldShortCircuitAnon(key: string): boolean {
+  const state = anonBackoffByKey.get(key);
+  if (!state) return false;
+  return state.blockedUntilMs > Date.now();
+}
+
+function recordAnonDenied(key: string): void {
+  const now = Date.now();
+  const prev = anonBackoffByKey.get(key) || { failures: 0, blockedUntilMs: 0 };
+  const failures = Math.min(prev.failures + 1, 8);
+  const delayMs = Math.min(ANON_BACKOFF_BASE_MS * Math.pow(2, failures - 1), ANON_BACKOFF_MAX_MS);
+  anonBackoffByKey.set(key, {
+    failures,
+    blockedUntilMs: now + delayMs,
+  });
+}
+
+function clearAnonDenied(key: string): void {
+  anonBackoffByKey.delete(key);
+}
+
 function safeJson(text: string): any {
   try {
     return text ? JSON.parse(text) : {};
@@ -15,61 +68,11 @@ function safeJson(text: string): any {
   }
 }
 
-// Refresh: re-validates the current token and updates user info in the store.
-// The server does not issue new JWTs on refresh - if the token is expired, this fails
-// and the caller should clear auth state.
+// Refresh is centralized in authStore so retry behavior is gated consistently
+// (signal checks, post-401 suppression, and cross-tab lock).
 async function tryRefreshTokenOnce(): Promise<boolean> {
   try {
-    const existing = useAuthStore.getState().token;
-    if (!existing) return false;
-
-    const refreshHeaders: Record<string, string> = {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${existing}`,
-    };
-
-    let res = await fetch(`${API_URL}/api/user/refresh`, {
-      method: "POST",
-      headers: refreshHeaders,
-      credentials: "include",
-    });
-
-    if (
-      res.status === 403 &&
-      typeof window !== "undefined" &&
-      /^https?:\/\//i.test(API_URL)
-    ) {
-      try {
-        const configuredApiOrigin = new URL(API_URL).origin;
-        const currentOrigin = window.location.origin;
-        if (configuredApiOrigin !== currentOrigin) {
-          res = await fetch(`${currentOrigin}/api/user/refresh`, {
-            method: "POST",
-            headers: refreshHeaders,
-            credentials: "include",
-          });
-        }
-      } catch {
-        // Keep original response when fallback URL resolution fails.
-      }
-    }
-
-    if (!res.ok) return false;
-
-    const payload = await res.json();
-    if (!payload?.success || !payload?.user) {
-      return false;
-    }
-
-    if (payload?.success && payload?.user) {
-      // Update user info (tier, role, entitlements) without changing the token
-      const store = useAuthStore.getState();
-      if (store.user && store.setUser) {
-        store.setUser({ ...store.user, ...payload.user });
-      }
-    }
-
-    return true;
+    return await useAuthStore.getState().refreshUser();
   } catch {
     return false;
   }
@@ -77,113 +80,155 @@ async function tryRefreshTokenOnce(): Promise<boolean> {
 
 async function apiFetch<T>(path: string, init: RequestInit = {}, opts?: { includeCredentials?: boolean }): Promise<T> {
   const token = useAuthStore.getState().token;
+  const isAuthenticated = useAuthStore.getState().isAuthenticated;
+  const isAnon = !token && !isAuthenticated;
+  const method = String(init.method || 'GET').toUpperCase();
+  const anonBackoffKey = buildAnonBackoffKey(path, method);
+  const anonInFlightGetKey = buildAnonInFlightGetKey(path);
   const wsHeaders = getWorkspaceHeader();
   const hadWorkspaceHeader = Object.keys(wsHeaders).length > 0;
 
-  const headers = new Headers(init.headers || {});
-  if (!headers.has("Content-Type") && init.body) headers.set("Content-Type", "application/json");
-  if (token) headers.set("Authorization", `Bearer ${token}`);
-  for (const [k, v] of Object.entries(wsHeaders)) {
-    if (!headers.has(k)) headers.set(k, v);
+  if (isAnon && method === 'GET') {
+    const inFlight = anonInFlightGetByKey.get(anonInFlightGetKey) as Promise<T> | undefined;
+    if (inFlight) {
+      return await inFlight;
+    }
   }
 
-  let res = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers,
-    credentials: opts?.includeCredentials ? "include" : "omit",
-  });
-
-  const text = await res.text();
-  const data = safeJson(text);
-
-  if (res.status === 401) {
-    console.error("[client/api] API unauthorized", { path, status: res.status, body: data });
-    // One retry after attempting refresh (covers boot-time races)
-    const refreshed = await tryRefreshTokenOnce();
-    if (refreshed) {
-      const token2 = useAuthStore.getState().token;
-      const headers2 = new Headers(init.headers || {});
-      if (!headers2.has("Content-Type") && init.body) headers2.set("Content-Type", "application/json");
-      if (token2) headers2.set("Authorization", `Bearer ${token2}`);
-      for (const [k, v] of Object.entries(wsHeaders)) {
-        if (!headers2.has(k)) headers2.set(k, v);
-      }
-
-      const res2 = await fetch(`${API_URL}${path}`, {
-        ...init,
-        headers: headers2,
-        credentials: opts?.includeCredentials ? "include" : "omit",
-      });
-
-      const text2 = await res2.text();
-      const data2 = safeJson(text2);
-
-      if (res2.status === 401) {
-        console.error("[client/api] API retry unauthorized", { path, status: res2.status, body: data2 });
-        const err: ApiError = new Error("401_UNAUTHORIZED");
-        err.status = 401;
-        err.code = data2?.code;
-        throw err;
-      }
-      if (!res2.ok) {
-        console.error("[client/api] API retry failed", { path, status: res2.status, body: data2 });
-        const err: ApiError = new Error(data2?.error || data2?.message || `Request failed (${res2.status})`);
-        err.status = res2.status;
-        err.code = data2?.code;
-        throw err;
-      }
-      return data2 as T;
+  const run = (async (): Promise<T> => {
+    if (isAnon && shouldShortCircuitAnon(anonBackoffKey)) {
+      const err: ApiError = new Error('401_UNAUTHORIZED');
+      err.status = 401;
+      err.code = 'ANON_REQUEST_BACKOFF';
+      throw err;
     }
 
-    const err: ApiError = new Error("401_UNAUTHORIZED");
-    err.status = 401;
-    err.code = data?.code;
-    throw err;
-  }
+    const headers = new Headers(init.headers || {});
+    if (!headers.has("Content-Type") && init.body) headers.set("Content-Type", "application/json");
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    for (const [k, v] of Object.entries(wsHeaders)) {
+      if (!headers.has(k)) headers.set(k, v);
+    }
 
-  if (!res.ok) {
-    let errorPayload = data;
-    if (res.status === 403 && hadWorkspaceHeader) {
-      const code = String(data?.code || "").toUpperCase();
-      if (code === "WORKSPACE_ACCESS_DENIED") {
-        try {
-          useWorkspaceStore.getState().setActiveWorkspaceId(null);
-        } catch {
-          // Continue with original failure if workspace store update fails.
+    let res = await fetch(`${API_URL}${path}`, {
+      ...init,
+      headers,
+      credentials: opts?.includeCredentials ? "include" : "omit",
+    });
+
+    const text = await res.text();
+    const data = safeJson(text);
+
+    if (res.status === 401) {
+      if (isAnon) {
+        recordAnonDenied(anonBackoffKey);
+      }
+      console.error("[client/api] API unauthorized", { path, status: res.status, body: data });
+      // One retry after attempting refresh (covers boot-time races)
+      const refreshed = await tryRefreshTokenOnce();
+      if (refreshed) {
+        const token2 = useAuthStore.getState().token;
+        const headers2 = new Headers(init.headers || {});
+        if (!headers2.has("Content-Type") && init.body) headers2.set("Content-Type", "application/json");
+        if (token2) headers2.set("Authorization", `Bearer ${token2}`);
+        for (const [k, v] of Object.entries(wsHeaders)) {
+          if (!headers2.has(k)) headers2.set(k, v);
         }
 
-        const retryHeaders = new Headers(init.headers || {});
-        if (!retryHeaders.has("Content-Type") && init.body) retryHeaders.set("Content-Type", "application/json");
-        const retryToken = useAuthStore.getState().token;
-        if (retryToken) retryHeaders.set("Authorization", `Bearer ${retryToken}`);
-        retryHeaders.delete("X-Workspace-Id");
-        retryHeaders.delete("x-workspace-id");
-
-        res = await fetch(`${API_URL}${path}`, {
+        const res2 = await fetch(`${API_URL}${path}`, {
           ...init,
-          headers: retryHeaders,
+          headers: headers2,
           credentials: opts?.includeCredentials ? "include" : "omit",
         });
 
-        if (res.ok) {
-          const retryText = await res.text();
-          const retryData = safeJson(retryText);
-          return retryData as T;
-        }
+        const text2 = await res2.text();
+        const data2 = safeJson(text2);
 
-        const retryText = await res.text();
-        errorPayload = safeJson(retryText);
+        if (res2.status === 401) {
+          console.error("[client/api] API retry unauthorized", { path, status: res2.status, body: data2 });
+          const err: ApiError = new Error("401_UNAUTHORIZED");
+          err.status = 401;
+          err.code = data2?.code;
+          throw err;
+        }
+        if (!res2.ok) {
+          console.error("[client/api] API retry failed", { path, status: res2.status, body: data2 });
+          const err: ApiError = new Error(data2?.error || data2?.message || `Request failed (${res2.status})`);
+          err.status = res2.status;
+          err.code = data2?.code;
+          throw err;
+        }
+        return data2 as T;
       }
+
+      const err: ApiError = new Error("401_UNAUTHORIZED");
+      err.status = 401;
+      err.code = data?.code;
+      throw err;
     }
 
-    console.error("[client/api] API request failed", { path, status: res.status, body: errorPayload });
-    const err: ApiError = new Error(errorPayload?.error || errorPayload?.message || `Request failed (${res.status})`);
-    err.status = res.status;
-    err.code = errorPayload?.code;
-    throw err;
+    if (!res.ok) {
+      if (isAnon && (res.status === 401 || res.status === 403)) {
+        recordAnonDenied(anonBackoffKey);
+      }
+      let errorPayload = data;
+      if (res.status === 403 && hadWorkspaceHeader) {
+        const code = String(data?.code || "").toUpperCase();
+        if (code === "WORKSPACE_ACCESS_DENIED") {
+          try {
+            useWorkspaceStore.getState().setActiveWorkspaceId(null);
+          } catch {
+            // Continue with original failure if workspace store update fails.
+          }
+
+          const retryHeaders = new Headers(init.headers || {});
+          if (!retryHeaders.has("Content-Type") && init.body) retryHeaders.set("Content-Type", "application/json");
+          const retryToken = useAuthStore.getState().token;
+          if (retryToken) retryHeaders.set("Authorization", `Bearer ${retryToken}`);
+          retryHeaders.delete("X-Workspace-Id");
+          retryHeaders.delete("x-workspace-id");
+
+          res = await fetch(`${API_URL}${path}`, {
+            ...init,
+            headers: retryHeaders,
+            credentials: opts?.includeCredentials ? "include" : "omit",
+          });
+
+          if (res.ok) {
+            const retryText = await res.text();
+            const retryData = safeJson(retryText);
+            return retryData as T;
+          }
+
+          const retryText = await res.text();
+          errorPayload = safeJson(retryText);
+        }
+      }
+
+      console.error("[client/api] API request failed", { path, status: res.status, body: errorPayload });
+      const err: ApiError = new Error(errorPayload?.error || errorPayload?.message || `Request failed (${res.status})`);
+      err.status = res.status;
+      err.code = errorPayload?.code;
+      throw err;
+    }
+
+    if (isAnon) {
+      clearAnonDenied(anonBackoffKey);
+    }
+
+    return data as T;
+  })();
+
+  if (isAnon && method === 'GET') {
+    anonInFlightGetByKey.set(anonInFlightGetKey, run as Promise<unknown>);
+    try {
+      return await run;
+    } finally {
+      anonInFlightGetByKey.delete(anonInFlightGetKey);
+    }
   }
 
-  return data as T;
+  return await run;
 }
 
 // Existing

@@ -6,6 +6,8 @@ import { getWorkspaceHeader, useWorkspaceStore } from '../stores/workspaceStore'
 const DEFAULT_TIMEOUT_MS = 60_000;
 const OUTAGE_BASE_BACKOFF_MS = 5_000;
 const OUTAGE_MAX_BACKOFF_MS = 120_000;
+const ANON_BACKOFF_BASE_MS = 3_000;
+const ANON_BACKOFF_MAX_MS = 60_000;
 
 type OutageState = {
   failures: number;
@@ -13,6 +15,7 @@ type OutageState = {
 };
 
 const outageByOrigin = new Map<string, OutageState>();
+const anonBackoffByKey = new Map<string, OutageState>();
 
 interface ApiFetchOptions extends RequestInit {
   retries?: number;
@@ -61,6 +64,66 @@ function clearTransientFailure(origin: string): void {
 
 function isTransientGatewayStatus(status: number): boolean {
   return status === 408 || status === 429 || status === 502 || status === 503 || status === 504 || status === 522 || status === 524;
+}
+
+function isAnonymousSession(token: string | null | undefined, isAuthenticated: boolean): boolean {
+  return !token && !isAuthenticated;
+}
+
+function resolvePathname(input: RequestInfo): string {
+  if (typeof input !== 'string') return '';
+  try {
+    const url = new URL(input, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+    return url.pathname || '';
+  } catch {
+    return '';
+  }
+}
+
+function buildAnonBackoffKey(input: RequestInfo, method: string): string {
+  return `${method}:${resolvePathname(input)}`;
+}
+
+function shouldShortCircuitAnon(key: string): boolean {
+  const state = anonBackoffByKey.get(key);
+  if (!state) return false;
+  return state.blockedUntilMs > Date.now();
+}
+
+function recordAnonDenied(key: string): void {
+  const now = Date.now();
+  const prev = anonBackoffByKey.get(key) || { failures: 0, blockedUntilMs: 0 };
+  const failures = Math.min(prev.failures + 1, 8);
+  const delayMs = Math.min(ANON_BACKOFF_BASE_MS * Math.pow(2, failures - 1), ANON_BACKOFF_MAX_MS);
+  anonBackoffByKey.set(key, {
+    failures,
+    blockedUntilMs: now + delayMs,
+  });
+}
+
+function clearAnonDenied(key: string): void {
+  anonBackoffByKey.delete(key);
+}
+
+function buildAnonBackoffResponse(key: string): Response {
+  const state = anonBackoffByKey.get(key);
+  const retryAfterMs = Math.max(0, (state?.blockedUntilMs || 0) - Date.now());
+  const retryAfterSeconds = Math.ceil(retryAfterMs / 1000);
+  return new Response(
+    JSON.stringify({
+      success: false,
+      error: 'Authentication required',
+      code: 'ANON_REQUEST_BACKOFF',
+      retryAfterSeconds,
+    }),
+    {
+      status: 401,
+      headers: {
+        'Content-Type': 'application/json',
+        'Retry-After': String(Math.max(1, retryAfterSeconds || 1)),
+      },
+    },
+  );
 }
 
 function buildOutageResponse(origin: string): Response {
@@ -113,6 +176,7 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
   const token = state.token;
   const setToken = state.setToken;
   const refreshUser = state.refreshUser;
+  const isAnon = isAnonymousSession(token, state.isAuthenticated);
 
   const headers = new Headers(init.headers || {});
   const authHeader = buildBearerHeader(token);
@@ -132,9 +196,14 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
   const timeoutMs = init.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const method = toRequestMethod(init);
   const targetOrigin = resolveOrigin(input);
+  const anonBackoffKey = buildAnonBackoffKey(input, method);
 
   if (targetOrigin && shouldShortCircuit(targetOrigin, method)) {
     return buildOutageResponse(targetOrigin);
+  }
+
+  if (isAnon && shouldShortCircuitAnon(anonBackoffKey)) {
+    return buildAnonBackoffResponse(anonBackoffKey);
   }
 
   const controller = new AbortController();
@@ -177,6 +246,14 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
         clearTransientFailure(targetOrigin);
       } else if (isTransientGatewayStatus(response.status) && isIdempotentMethod(method)) {
         recordTransientFailure(targetOrigin);
+      }
+    }
+
+    if (isAnon) {
+      if (response.status === 401 || response.status === 403) {
+        recordAnonDenied(anonBackoffKey);
+      } else if (response.ok) {
+        clearAnonDenied(anonBackoffKey);
       }
     }
 
@@ -229,6 +306,14 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
           if (response.ok) clearTransientFailure(targetOrigin);
           else if (isTransientGatewayStatus(response.status) && isIdempotentMethod(method)) {
             recordTransientFailure(targetOrigin);
+          }
+        }
+
+        if (isAnon) {
+          if (response.status === 401 || response.status === 403) {
+            recordAnonDenied(anonBackoffKey);
+          } else if (response.ok) {
+            clearAnonDenied(anonBackoffKey);
           }
         }
       }

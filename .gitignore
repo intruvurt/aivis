@@ -151,3 +151,5 @@ server/eng.traineddata
 
 # Source maps
 *.js.map
+
+temp_db_url.txt

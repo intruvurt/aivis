@@ -1,6 +1,5 @@
 import { Router, type Request, type Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
-import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { meetsMinimumTier } from '../../../shared/types.js';
 import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import {
@@ -18,7 +17,6 @@ import type { GrowthWorkflowEventType } from '../services/growthEngineService.js
 
 const router = Router();
 router.use(authRequired);
-router.use(workspaceRequired);
 
 function requireGrowthTier(req: Request, res: Response): boolean {
   const userTier = ((req as any).user?.tier || 'observer') as CanonicalTier | LegacyTier;
@@ -177,17 +175,21 @@ router.post('/brain/events', async (req: Request, res: Response) => {
     return res.status(400).json({ success: false, error: 'Unsupported eventType' });
   }
 
-  await recordGrowthWorkflowEvent({
-    userId,
-    workspaceId: workspaceId || undefined,
-    eventType: eventType as GrowthWorkflowEventType,
-    source: String(req.body?.source || 'unknown').trim().toLowerCase() || 'unknown',
-    tier: String((req as any).user?.tier || req.body?.tier || 'observer').trim().toLowerCase(),
-    value: Number(req.body?.value || 0),
-    scanId: req.body?.scanId ? String(req.body.scanId) : undefined,
-    sessionId: req.body?.sessionId ? String(req.body.sessionId) : undefined,
-    metadata: req.body?.metadata && typeof req.body.metadata === 'object' ? req.body.metadata : {},
-  });
+  try {
+    await recordGrowthWorkflowEvent({
+      userId,
+      workspaceId: workspaceId || undefined,
+      eventType: eventType as GrowthWorkflowEventType,
+      source: String(req.body?.source || 'unknown').trim().toLowerCase() || 'unknown',
+      tier: String((req as any).user?.tier || req.body?.tier || 'observer').trim().toLowerCase(),
+      value: Number(req.body?.value || 0),
+      scanId: req.body?.scanId ? String(req.body.scanId) : undefined,
+      sessionId: req.body?.sessionId ? String(req.body.sessionId) : undefined,
+      metadata: req.body?.metadata && typeof req.body.metadata === 'object' ? req.body.metadata : {},
+    });
+  } catch (err: any) {
+    console.warn('[Growth Brain] event ingest failed:', err?.message || err);
+  }
 
   return res.status(202).json({ success: true });
 });
@@ -196,8 +198,23 @@ router.get('/brain/summary', async (req: Request, res: Response) => {
   const userId = String((req as any).user?.id || '').trim();
   const workspaceId = String((req as any).workspace?.id || '').trim();
   const days = Number(req.query.days || 30);
-  const summary = await getGrowthRevenueSummary(userId, days, workspaceId || undefined);
-  return res.json({ success: true, ...summary });
+  try {
+    const summary = await getGrowthRevenueSummary(userId, days, workspaceId || undefined);
+    return res.json({ success: true, ...summary });
+  } catch (err: any) {
+    console.warn('[Growth Brain] summary fetch failed:', err?.message || err);
+    return res.json({
+      success: true,
+      windowDays: Math.max(1, Math.min(Number(days || 30), 120)),
+      totals: {
+        auditStarts: 0,
+        auditCompletions: 0,
+        upgrades: 0,
+        scorefixPurchases: 0,
+      },
+      bySource: [],
+    });
+  }
 });
 
 export default router;

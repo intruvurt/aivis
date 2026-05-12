@@ -47,6 +47,11 @@ async function processVisibilityJob(data: DatasetVisibilityJobData): Promise<voi
     await recordVisibilityObservation(data.entryId, data.userId, {
         visibilityScore: data.visibilityScore,
         driftIndex: data.driftIndex,
+        adwinWindowSize: data.adwinWindowSize,
+        adwinMean: data.adwinMean,
+        lastAdwinDriftAt: data.lastAdwinDriftAt,
+        driftType: data.driftType,
+        semanticDriftIndex: data.semanticDriftIndex,
         bragConfidence: data.bragConfidence,
         querySource: data.querySource,
         url: data.url,

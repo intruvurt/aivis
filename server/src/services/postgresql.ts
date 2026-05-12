@@ -5728,6 +5728,62 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_de_drift_index      ON dataset_entries(drift_index DESC) WHERE drift_index IS NOT NULL`);
       _q(`CREATE INDEX IF NOT EXISTS idx_de_last_vis_update  ON dataset_entries(last_visibility_update DESC) WHERE last_visibility_update IS NOT NULL`);
 
+      // ── Migration 026: Pre-Publication Visibility Simulation Layer ──
+      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS prepub_visibility_score FLOAT DEFAULT 0.0`);
+      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS prepub_simulation_id UUID`);
+      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS prepub_estimated_lift FLOAT DEFAULT 0.0`);
+      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS prepub_recommendations JSONB`);
+      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS last_simulation_at TIMESTAMPTZ`);
+      _q(`
+      CREATE TABLE IF NOT EXISTS visibility_simulations (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        dataset_entry_id UUID NOT NULL REFERENCES dataset_entries(id) ON DELETE CASCADE,
+        user_id UUID NOT NULL,
+        scan_id UUID,
+        simulation_timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+        overall_score FLOAT NOT NULL,
+        citation_probability FLOAT,
+        semantic_uniqueness FLOAT,
+        entity_authority FLOAT,
+        cross_page_coherence FLOAT,
+        structured_readiness FLOAT,
+
+        query_count INTEGER,
+        top_gaps JSONB,
+        recommendations JSONB,
+        raw_simulation_data JSONB,
+
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+      `);
+      _q(`CREATE INDEX IF NOT EXISTS idx_visibility_simulations_entry ON visibility_simulations(dataset_entry_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_visibility_simulations_user_score ON visibility_simulations(user_id, overall_score DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_visibility_simulations_ts ON visibility_simulations(simulation_timestamp DESC)`);
+      _q(`
+      CREATE TABLE IF NOT EXISTS dataset_visibility_links (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        dataset_entry_id UUID NOT NULL REFERENCES dataset_entries(id) ON DELETE CASCADE,
+        simulation_id UUID NOT NULL REFERENCES visibility_simulations(id) ON DELETE CASCADE,
+        user_id UUID NOT NULL,
+        link_type TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE(dataset_entry_id, simulation_id)
+      )
+      `);
+      _q(`COMMENT ON TABLE visibility_simulations IS 'Pre-publication AI visibility forecasts tied to MPEGS + CPERN'`);
+
+      // ── Migration 027: ADWIN Drift Enhancement ──
+      _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS adwin_window_size INTEGER DEFAULT 0`);
+      _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS adwin_mean FLOAT`);
+      _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS last_adwin_drift_at TIMESTAMPTZ`);
+      _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS drift_type TEXT`);
+      _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS semantic_drift_index FLOAT`);
+      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS last_adwin_drift_at TIMESTAMPTZ`);
+      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS semantic_drift_index FLOAT`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_dataset_visibility_adwin_drift ON dataset_visibility(user_id, last_adwin_drift_at DESC) WHERE last_adwin_drift_at IS NOT NULL`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_dataset_visibility_semantic_drift ON dataset_visibility(user_id, semantic_drift_index DESC) WHERE semantic_drift_index IS NOT NULL`);
+
       // ── Evidence-first architecture: entities, drift_scores, job_queue_log ──
       _q(`
       CREATE TABLE IF NOT EXISTS entities (

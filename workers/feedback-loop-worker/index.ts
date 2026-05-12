@@ -16,7 +16,7 @@ import Redis from "ioredis";
 import * as crypto from "crypto";
 
 // ── Config ────────────────────────────────────────────────────────────────────
-const REDIS_URL = process.env.REDIS_URL || ;
+const REDIS_URL = process.env.REDIS_URL || "redis://redis:6379";
 const STREAM_KEY = process.env.STREAM_KEY || "aivis_stream";
 const CONSUMER_GROUP = "workers-feedback";
 const CONSUMER_ID = `feedback-${process.env.HOSTNAME || "local"}-${process.pid}`;
@@ -119,6 +119,10 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
   const url = String(p.url ?? "");
   const entity = String(p.entity ?? "");
   const pagesCount = Number(p.pages_count ?? 0);
+  const upstreamDriftIndex = Number(p.drift_index ?? 0);
+  const upstreamAdwinDriftIndex = Number(p.adwin_drift_index ?? upstreamDriftIndex);
+  const upstreamSemanticDriftIndex = Number(p.semantic_drift_index ?? 0);
+  const upstreamDriftType = String(p.drift_type ?? "none");
 
   if (!userId || !scanId) {
     console.warn("[feedback-worker] missing userId/scanId, dropping");
@@ -130,13 +134,24 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
   // Use a look-ahead from a side channel key set by gap-worker.
   const citationRateKey = `gap:rate:${scanId}`;
   const citationRateRaw = await redis.get(citationRateKey);
-  const citationRate = citationRateRaw ? Number(citationRateRaw) : 0;
+  const citationRate = Number(
+    p.citation_rate ??
+    p.score ??
+    (citationRateRaw ? Number(citationRateRaw) : 0)
+  );
 
   // Compute velocity (delta vs prior scan for same URL+user)
   const prior = await getLastCitationRate(userId, url);
   const weeklyDelta = prior ? citationRate - prior.citation_rate : null;
   const isDecaying = prior !== null && citationRate < prior.citation_rate;
   const belowThreshold = citationRate < RESCAN_THRESHOLD;
+  const combinedDriftIndex = Math.max(
+    0,
+    Math.min(
+      1,
+      (upstreamDriftIndex * 0.4) + (upstreamAdwinDriftIndex * 0.35) + (upstreamSemanticDriftIndex * 0.25)
+    )
+  );
 
   // Save current rate for next comparison
   await saveCurrentCitationRate(userId, url, citationRate, scanId);
@@ -167,6 +182,10 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     tier,
     entity,
     citation_rate: citationRate,
+    drift_index: combinedDriftIndex,
+    adwin_drift_index: upstreamAdwinDriftIndex,
+    semantic_drift_index: upstreamSemanticDriftIndex,
+    drift_type: upstreamDriftType,
     weekly_delta: weeklyDelta,
     is_decaying: isDecaying,
     rescan_scheduled: rescanScheduled,

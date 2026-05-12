@@ -321,6 +321,13 @@ export async function recordVisibilityObservationEndpoint(req: Request, res: Res
 
         const visibilityScore = Number(body.visibilityScore) || 0;
         const driftIndex = Number(body.driftIndex) || 0;
+        const adwinWindowSize = Number.isFinite(Number(body.adwinWindowSize)) ? Number(body.adwinWindowSize) : undefined;
+        const adwinMean = Number.isFinite(Number(body.adwinMean)) ? Number(body.adwinMean) : undefined;
+        const lastAdwinDriftAt = body.lastAdwinDriftAt ? String(body.lastAdwinDriftAt) : undefined;
+        const driftType = body.driftType === 'abrupt' || body.driftType === 'gradual' || body.driftType === 'none'
+            ? body.driftType as 'none' | 'abrupt' | 'gradual'
+            : undefined;
+        const semanticDriftIndex = Number.isFinite(Number(body.semanticDriftIndex)) ? Number(body.semanticDriftIndex) : undefined;
         const bragConfidence = Number(body.bragConfidence) || 0;
         const querySource = String(body.querySource || '');
         const url = String(body.url || querySource);
@@ -340,6 +347,11 @@ export async function recordVisibilityObservationEndpoint(req: Request, res: Res
             userId,
             visibilityScore,
             driftIndex,
+            adwinWindowSize,
+            adwinMean,
+            lastAdwinDriftAt,
+            driftType,
+            semanticDriftIndex,
             bragConfidence,
             querySource,
             url,

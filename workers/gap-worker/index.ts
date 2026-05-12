@@ -55,6 +55,29 @@ interface GapEntry {
   priority: "critical" | "high" | "medium" | "low";
 }
 
+interface VisibilitySimulationQueryResult {
+  query: string;
+  retrieval_decision: "yes" | "marginal" | "no";
+  confidence_percent: number;
+  overall_score: number;
+  sub_scores: {
+    citation_probability: number;
+    semantic_uniqueness: number;
+    entity_authority: number;
+    cross_page_coherence: number;
+    structured_readiness: number;
+  };
+  recommendations: string[];
+}
+
+interface VisibilitySimulationResult {
+  query_count: number;
+  average_overall_score: number;
+  cpern_coherence_score: number;
+  weighted_prepub_visibility_score: number;
+  query_results: VisibilitySimulationQueryResult[];
+}
+
 // ── Query generation ──────────────────────────────────────────────────────────
 function buildCitationQueries(
   entityName: string,
@@ -202,6 +225,153 @@ function gapPriority(citationRate: number, enginesMissing: number): GapEntry["pr
   return "low";
 }
 
+function clamp(value: number, min = 0, max = 100): number {
+  if (!Number.isFinite(value)) return min;
+  return Math.max(min, Math.min(max, value));
+}
+
+async function simulateVisibilityQuery(
+  query: string,
+  entityName: string,
+  url: string,
+  cpernCoherenceScore: number,
+): Promise<VisibilitySimulationQueryResult> {
+  if (!OPEN_ROUTER_API_KEY) {
+    return {
+      query,
+      retrieval_decision: "marginal",
+      confidence_percent: 50,
+      overall_score: 45,
+      sub_scores: {
+        citation_probability: 45,
+        semantic_uniqueness: 45,
+        entity_authority: 45,
+        cross_page_coherence: clamp(cpernCoherenceScore),
+        structured_readiness: 45,
+      },
+      recommendations: [
+        "Add a directly answerable FAQ block for this exact query.",
+        "Add explicit entity disambiguation text near the top of page.",
+        "Strengthen schema coverage for the answer section.",
+      ],
+    };
+  }
+
+  const prompt = [
+    "You are a 2026 frontier AI search engine simulator (ChatGPT + Perplexity + Grok hybrid).",
+    `Target Content: ${entityName} | ${url}`,
+    `Reinforced Coherence: ${cpernCoherenceScore}`,
+    `User Query: \"${query}\"`,
+    "Return strict JSON only:",
+    "{",
+    "  \"retrieval_decision\": \"yes|marginal|no\",",
+    "  \"confidence_percent\": 0-100,",
+    "  \"overall_score\": 0-100,",
+    "  \"sub_scores\": {",
+    "    \"citation_probability\": 0-100,",
+    "    \"semantic_uniqueness\": 0-100,",
+    "    \"entity_authority\": 0-100,",
+    "    \"cross_page_coherence\": 0-100,",
+    "    \"structured_readiness\": 0-100",
+    "  },",
+    "  \"recommendations\": [\"top 3 specific actions\"]",
+    "}",
+  ].join("\n");
+
+  const ctrl = new AbortController();
+  const timeout = setTimeout(() => ctrl.abort(), 15_000);
+
+  try {
+    const res = await fetch(OPENROUTER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${OPEN_ROUTER_API_KEY}`,
+        "HTTP-Referer": "https://aivis.biz",
+        "X-Title": "AiVIS Visibility Simulator",
+      },
+      body: JSON.stringify({
+        model: "openai/gpt-4o-mini",
+        messages: [{ role: "user", content: prompt }],
+        max_tokens: 500,
+        temperature: 0.1,
+        response_format: { type: "json_object" },
+      }),
+      signal: ctrl.signal,
+    });
+    clearTimeout(timeout);
+
+    if (!res.ok) throw new Error(`http_${res.status}`);
+    const data = await res.json() as Record<string, unknown>;
+    const content = String(((data.choices as Record<string, unknown>[])?.[0]?.message as Record<string, unknown>)?.content ?? "{}");
+    const parsed = JSON.parse(content) as Record<string, unknown>;
+    const sub = (parsed.sub_scores as Record<string, unknown>) || {};
+    const decision = String(parsed.retrieval_decision || "marginal").toLowerCase();
+
+    return {
+      query,
+      retrieval_decision: decision === "yes" || decision === "no" ? decision as "yes" | "no" : "marginal",
+      confidence_percent: clamp(Number(parsed.confidence_percent || 50)),
+      overall_score: clamp(Number(parsed.overall_score || 0)),
+      sub_scores: {
+        citation_probability: clamp(Number(sub.citation_probability || 0)),
+        semantic_uniqueness: clamp(Number(sub.semantic_uniqueness || 0)),
+        entity_authority: clamp(Number(sub.entity_authority || 0)),
+        cross_page_coherence: clamp(Number(sub.cross_page_coherence || cpernCoherenceScore)),
+        structured_readiness: clamp(Number(sub.structured_readiness || 0)),
+      },
+      recommendations: Array.isArray(parsed.recommendations)
+        ? parsed.recommendations.map((r) => String(r || "").slice(0, 220)).filter(Boolean).slice(0, 3)
+        : [],
+    };
+  } catch {
+    clearTimeout(timeout);
+    return {
+      query,
+      retrieval_decision: "marginal",
+      confidence_percent: 50,
+      overall_score: 45,
+      sub_scores: {
+        citation_probability: 45,
+        semantic_uniqueness: 45,
+        entity_authority: 45,
+        cross_page_coherence: clamp(cpernCoherenceScore),
+        structured_readiness: 45,
+      },
+      recommendations: [
+        "Add a directly answerable FAQ block for this exact query.",
+        "Add explicit entity disambiguation text near the top of page.",
+        "Strengthen schema coverage for the answer section.",
+      ],
+    };
+  }
+}
+
+async function runPrePublicationVisibilitySimulation(
+  queries: string[],
+  entityName: string,
+  url: string,
+  cpernCoherenceScore: number,
+): Promise<VisibilitySimulationResult> {
+  const selected = [...new Set(queries)].slice(0, 25);
+  const queryResults = await Promise.all(
+    selected.map((query) => simulateVisibilityQuery(query, entityName, url, cpernCoherenceScore)),
+  );
+
+  const avg = queryResults.length > 0
+    ? queryResults.reduce((sum, item) => sum + item.overall_score, 0) / queryResults.length
+    : 0;
+  const weighted = clamp(avg * 0.8 + clamp(cpernCoherenceScore) * 0.2);
+
+  return {
+    query_count: queryResults.length,
+    average_overall_score: Math.round(avg * 100) / 100,
+    cpern_coherence_score: Math.round(clamp(cpernCoherenceScore) * 100) / 100,
+    weighted_prepub_visibility_score: Math.round(weighted * 100) / 100,
+    query_results: queryResults,
+  };
+}
+
 // ── Rate limit ────────────────────────────────────────────────────────────────
 async function checkRateLimit(userId: string): Promise<boolean> {
   const key = `rl:gap:${userId}`;
@@ -307,6 +477,14 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     analyzedAt: new Date().toISOString(),
   };
 
+  const cpernCoherenceScore = Number((p as Record<string, unknown>).cpern_coherence_score ?? 0);
+  const visibilitySimulation = await runPrePublicationVisibilitySimulation(
+    queries,
+    entityName,
+    url,
+    cpernCoherenceScore,
+  );
+
   await redis.xadd(STREAM_KEY, "*", "data", JSON.stringify({
     id: crypto.randomUUID(),
     job_id: event.job_id,
@@ -315,12 +493,29 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     ts: new Date().getTime(),
   }));
 
+  await redis.xadd(STREAM_KEY, "*", "data", JSON.stringify({
+    id: crypto.randomUUID(),
+    job_id: event.job_id,
+    type: "VISIBILITY_SIMULATED",
+    payload: {
+      url,
+      userId,
+      scanId,
+      tier,
+      entity: entityName,
+      simulation: visibilitySimulation,
+      simulatedAt: new Date().toISOString(),
+    },
+    ts: new Date().getTime(),
+  }));
+
   // Side-channel: write citation rate for feedback-loop-worker to read
   await redis.setex(`gap:rate:${scanId}`, 3600, String(overallCitationRate));
 
   console.log(
     `[gap-worker] GAPS_DETECTED scanId=${scanId} entity="${entityName}" ` +
-    `citationRate=${(overallCitationRate * 100).toFixed(1)}% gaps=${gaps.length} probes=${allProbes.length}`
+    `citationRate=${(overallCitationRate * 100).toFixed(1)}% gaps=${gaps.length} probes=${allProbes.length} ` +
+    `simScore=${visibilitySimulation.weighted_prepub_visibility_score.toFixed(1)}`
   );
 }
 

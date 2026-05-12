@@ -1,0 +1,272 @@
+{
+  "generatedAt": "2026-05-12T20:28:53.629Z",
+  "options": {
+    "mode": "synthetic",
+    "users": [],
+    "tiers": [],
+    "minPoints": 60,
+    "maxPoints": 400,
+    "maxUsers": 20,
+    "driftRadius": 6,
+    "exportMode": "both",
+    "outDir": "C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\server\\reports\\drift-benchmark"
+  },
+  "evaluations": [
+    {
+      "scenario": "Stable",
+      "rows": [
+        {
+          "method": "Jaccard (Existing)",
+          "detections": 218,
+          "truePositives": 0,
+          "falsePositives": 218,
+          "precision": 0,
+          "recall": 0,
+          "firstDelay": null,
+          "avgSignal": 0.831,
+          "last20Mean": 0.848
+        },
+        {
+          "method": "ADWIN",
+          "detections": 0,
+          "truePositives": 0,
+          "falsePositives": 0,
+          "precision": 0,
+          "recall": 1,
+          "firstDelay": null,
+          "avgSignal": 0.15,
+          "last20Mean": 0.848
+        },
+        {
+          "method": "Simple DDM",
+          "detections": 0,
+          "truePositives": 0,
+          "falsePositives": 0,
+          "precision": 0,
+          "recall": 1,
+          "firstDelay": null,
+          "avgSignal": 0.161,
+          "last20Mean": 0.848
+        },
+        {
+          "method": "PSI",
+          "detections": 0,
+          "truePositives": 0,
+          "falsePositives": 0,
+          "precision": 0,
+          "recall": 1,
+          "firstDelay": null,
+          "avgSignal": 0,
+          "last20Mean": 0.848
+        },
+        {
+          "method": "Rolling Mean Z",
+          "detections": 0,
+          "truePositives": 0,
+          "falsePositives": 0,
+          "precision": 0,
+          "recall": 1,
+          "firstDelay": null,
+          "avgSignal": 0.756,
+          "last20Mean": 0.848
+        }
+      ],
+      "metadata": {
+        "source": "synthetic",
+        "points": 220
+      }
+    },
+    {
+      "scenario": "Abrupt Drop",
+      "rows": [
+        {
+          "method": "Jaccard (Existing)",
+          "detections": 218,
+          "truePositives": 31,
+          "falsePositives": 187,
+          "precision": 0.142,
+          "recall": 1,
+          "firstDelay": 0,
+          "avgSignal": 0.885,
+          "last20Mean": 0.344
+        },
+        {
+          "method": "ADWIN",
+          "detections": 3,
+          "truePositives": 3,
+          "falsePositives": 0,
+          "precision": 1,
+          "recall": 1,
+          "firstDelay": 4,
+          "avgSignal": 0.455,
+          "last20Mean": 0.344
+        },
+        {
+          "method": "Simple DDM",
+          "detections": 123,
+          "truePositives": 14,
+          "falsePositives": 109,
+          "precision": 0.114,
+          "recall": 1,
+          "firstDelay": 17,
+          "avgSignal": 0.322,
+          "last20Mean": 0.344
+        },
+        {
+          "method": "PSI",
+          "detections": 7,
+          "truePositives": 4,
+          "falsePositives": 3,
+          "precision": 0.571,
+          "recall": 1,
+          "firstDelay": 0,
+          "avgSignal": 0.019,
+          "last20Mean": 0.344
+        },
+        {
+          "method": "Rolling Mean Z",
+          "detections": 5,
+          "truePositives": 5,
+          "falsePositives": 0,
+          "precision": 1,
+          "recall": 1,
+          "firstDelay": 0,
+          "avgSignal": 0.995,
+          "last20Mean": 0.344
+        }
+      ],
+      "metadata": {
+        "source": "synthetic",
+        "points": 220
+      }
+    },
+    {
+      "scenario": "Gradual Erosion",
+      "rows": [
+        {
+          "method": "Jaccard (Existing)",
+          "detections": 218,
+          "truePositives": 66,
+          "falsePositives": 152,
+          "precision": 0.303,
+          "recall": 1,
+          "firstDelay": 0,
+          "avgSignal": 0.871,
+          "last20Mean": 0.363
+        },
+        {
+          "method": "ADWIN",
+          "detections": 2,
+          "truePositives": 1,
+          "falsePositives": 1,
+          "precision": 0.5,
+          "recall": 1,
+          "firstDelay": 44,
+          "avgSignal": 0.291,
+          "last20Mean": 0.363
+        },
+        {
+          "method": "Simple DDM",
+          "detections": 57,
+          "truePositives": 0,
+          "falsePositives": 57,
+          "precision": 0,
+          "recall": 0,
+          "firstDelay": 68,
+          "avgSignal": 0.274,
+          "last20Mean": 0.363
+        },
+        {
+          "method": "PSI",
+          "detections": 20,
+          "truePositives": 11,
+          "falsePositives": 9,
+          "precision": 0.55,
+          "recall": 1,
+          "firstDelay": 1,
+          "avgSignal": 0.126,
+          "last20Mean": 0.363
+        },
+        {
+          "method": "Rolling Mean Z",
+          "detections": 1,
+          "truePositives": 0,
+          "falsePositives": 1,
+          "precision": 0,
+          "recall": 0,
+          "firstDelay": 95,
+          "avgSignal": 1.429,
+          "last20Mean": 0.363
+        }
+      ],
+      "metadata": {
+        "source": "synthetic",
+        "points": 220
+      }
+    },
+    {
+      "scenario": "Recurrent Regimes",
+      "rows": [
+        {
+          "method": "Jaccard (Existing)",
+          "detections": 178,
+          "truePositives": 60,
+          "falsePositives": 118,
+          "precision": 0.337,
+          "recall": 1,
+          "firstDelay": 0,
+          "avgSignal": 0.862,
+          "last20Mean": 0.372
+        },
+        {
+          "method": "ADWIN",
+          "detections": 6,
+          "truePositives": 4,
+          "falsePositives": 2,
+          "precision": 0.667,
+          "recall": 1,
+          "firstDelay": 7,
+          "avgSignal": 0.318,
+          "last20Mean": 0.372
+        },
+        {
+          "method": "Simple DDM",
+          "detections": 33,
+          "truePositives": 12,
+          "falsePositives": 21,
+          "precision": 0.364,
+          "recall": 1,
+          "firstDelay": 21,
+          "avgSignal": 0.284,
+          "last20Mean": 0.372
+        },
+        {
+          "method": "PSI",
+          "detections": 14,
+          "truePositives": 5,
+          "falsePositives": 9,
+          "precision": 0.357,
+          "recall": 0.5,
+          "firstDelay": 29,
+          "avgSignal": 0.114,
+          "last20Mean": 0.372
+        },
+        {
+          "method": "Rolling Mean Z",
+          "detections": 13,
+          "truePositives": 9,
+          "falsePositives": 4,
+          "precision": 0.692,
+          "recall": 1,
+          "firstDelay": 0,
+          "avgSignal": 1.526,
+          "last20Mean": 0.372
+        }
+      ],
+      "metadata": {
+        "source": "synthetic",
+        "points": 180
+      }
+    }
+  ]
+}

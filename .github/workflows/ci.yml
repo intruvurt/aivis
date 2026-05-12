@@ -126,8 +126,22 @@ jobs:
       - name: Run server tests
         run: npm --prefix server test
 
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: Scan repository for secrets
+        run: node tools/secret-scan.mjs --all
+
   build:
-    needs: [format, lint, typecheck, test-client, test-server]
+    needs: [format, lint, typecheck, test-client, test-server, secret-scan]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

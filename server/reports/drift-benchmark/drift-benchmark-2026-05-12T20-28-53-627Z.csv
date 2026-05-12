@@ -1,0 +1,21 @@
+scenario,source,user_id,tier,vertical,points,method,detections,true_positives,false_positives,precision,recall,first_delay,avg_signal,last20_mean
+Stable,synthetic,,,,220,Jaccard (Existing),218,0,218,0,0,,0.831,0.848
+Stable,synthetic,,,,220,ADWIN,0,0,0,0,1,,0.15,0.848
+Stable,synthetic,,,,220,Simple DDM,0,0,0,0,1,,0.161,0.848
+Stable,synthetic,,,,220,PSI,0,0,0,0,1,,0,0.848
+Stable,synthetic,,,,220,Rolling Mean Z,0,0,0,0,1,,0.756,0.848
+Abrupt Drop,synthetic,,,,220,Jaccard (Existing),218,31,187,0.142,1,0,0.885,0.344
+Abrupt Drop,synthetic,,,,220,ADWIN,3,3,0,1,1,4,0.455,0.344
+Abrupt Drop,synthetic,,,,220,Simple DDM,123,14,109,0.114,1,17,0.322,0.344
+Abrupt Drop,synthetic,,,,220,PSI,7,4,3,0.571,1,0,0.019,0.344
+Abrupt Drop,synthetic,,,,220,Rolling Mean Z,5,5,0,1,1,0,0.995,0.344
+Gradual Erosion,synthetic,,,,220,Jaccard (Existing),218,66,152,0.303,1,0,0.871,0.363
+Gradual Erosion,synthetic,,,,220,ADWIN,2,1,1,0.5,1,44,0.291,0.363
+Gradual Erosion,synthetic,,,,220,Simple DDM,57,0,57,0,0,68,0.274,0.363
+Gradual Erosion,synthetic,,,,220,PSI,20,11,9,0.55,1,1,0.126,0.363
+Gradual Erosion,synthetic,,,,220,Rolling Mean Z,1,0,1,0,0,95,1.429,0.363
+Recurrent Regimes,synthetic,,,,180,Jaccard (Existing),178,60,118,0.337,1,0,0.862,0.372
+Recurrent Regimes,synthetic,,,,180,ADWIN,6,4,2,0.667,1,7,0.318,0.372
+Recurrent Regimes,synthetic,,,,180,Simple DDM,33,12,21,0.364,1,21,0.284,0.372
+Recurrent Regimes,synthetic,,,,180,PSI,14,5,9,0.357,0.5,29,0.114,0.372
+Recurrent Regimes,synthetic,,,,180,Rolling Mean Z,13,9,4,0.692,1,0,1.526,0.372

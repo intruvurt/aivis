@@ -13,6 +13,11 @@ export interface DatasetVisibilityJobData {
   userId: string;
   visibilityScore: number;
   driftIndex: number;
+  adwinWindowSize?: number;
+  adwinMean?: number;
+  lastAdwinDriftAt?: string;
+  driftType?: 'none' | 'abrupt' | 'gradual';
+  semanticDriftIndex?: number;
   bragConfidence: number;
   querySource: string;
   url: string;

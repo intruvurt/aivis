@@ -126,6 +126,10 @@ if (stagedFiles.length === 0) {
   process.exit(0);
 }
 
+runCommand("secrets.scan", "node", ["./tools/secret-scan.mjs", "--staged"], {
+  files: stagedFiles,
+});
+
 if (clientLintFiles.length > 0) {
   runCommand(
     "lint.client",

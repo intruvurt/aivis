@@ -22,6 +22,7 @@ import type {
     DatasetVisibility,
     DatasetCitation,
     DatasetVisibilityHeatEvent,
+    VisibilitySimulationResult,
 } from '../../../shared/types.js';
 import { DATASET_VERTICALS } from '../../../shared/types.js';
 
@@ -96,6 +97,11 @@ export async function recordVisibilityObservation(
     opts: {
         visibilityScore: number;
         driftIndex: number;
+        adwinWindowSize?: number;
+        adwinMean?: number;
+        lastAdwinDriftAt?: string;
+        driftType?: 'none' | 'abrupt' | 'gradual';
+        semanticDriftIndex?: number;
         bragConfidence: number;
         querySource: string;
         url: string;
@@ -106,8 +112,9 @@ export async function recordVisibilityObservation(
     const { rows } = await pool.query(
         `INSERT INTO dataset_visibility
            (dataset_entry_id, user_id, visibility_score, drift_index, brag_confidence,
-            query_source, url, exposure_count, model_id, supervisor_run_id, last_seen)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, 1, $8, $9, NOW())
+                query_source, url, exposure_count, model_id, supervisor_run_id, last_seen,
+                adwin_window_size, adwin_mean, last_adwin_drift_at, drift_type, semantic_drift_index)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, 1, $8, $9, NOW(), $10, $11, $12, $13, $14)
          ON CONFLICT DO NOTHING
          RETURNING *`,
         [
@@ -120,6 +127,11 @@ export async function recordVisibilityObservation(
             opts.url,
             opts.modelId || null,
             opts.supervisorRunId || null,
+            opts.adwinWindowSize ?? null,
+            opts.adwinMean ?? null,
+            opts.lastAdwinDriftAt ?? null,
+            opts.driftType ?? null,
+            opts.semanticDriftIndex ?? null,
         ],
     );
     if (!rows[0]) {
@@ -130,12 +142,32 @@ export async function recordVisibilityObservation(
                  visibility_score = $3,
                  drift_index = $4,
                  brag_confidence = $5,
+                 adwin_window_size = COALESCE($6, adwin_window_size),
+                 adwin_mean = COALESCE($7, adwin_mean),
+                 last_adwin_drift_at = COALESCE($8, last_adwin_drift_at),
+                 drift_type = COALESCE($9, drift_type),
+                 semantic_drift_index = COALESCE($10, semantic_drift_index),
                  last_seen = NOW()
-             WHERE dataset_entry_id = $1 AND user_id = $2
-             ORDER BY created_at DESC
-             LIMIT 1
+                         WHERE id = (
+                             SELECT id
+                             FROM dataset_visibility
+                             WHERE dataset_entry_id = $1 AND user_id = $2
+                             ORDER BY created_at DESC
+                             LIMIT 1
+                         )
              RETURNING *`,
-            [entryId, userId, opts.visibilityScore, opts.driftIndex, opts.bragConfidence],
+            [
+                entryId,
+                userId,
+                opts.visibilityScore,
+                opts.driftIndex,
+                opts.bragConfidence,
+                opts.adwinWindowSize ?? null,
+                opts.adwinMean ?? null,
+                opts.lastAdwinDriftAt ?? null,
+                opts.driftType ?? null,
+                opts.semanticDriftIndex ?? null,
+            ],
         );
         return updated.rows[0] as DatasetVisibility;
     }
@@ -143,8 +175,10 @@ export async function recordVisibilityObservation(
     await pool.query(
         `UPDATE dataset_entries
          SET visibility_score = $3, drift_index = $4, citation_probability = $5,
+             last_adwin_drift_at = COALESCE($6, last_adwin_drift_at),
+             semantic_drift_index = COALESCE($7, semantic_drift_index),
              last_visibility_update = NOW(),
-             retrieval_context = $6
+             retrieval_context = $8
          WHERE id = $1 AND user_id = $2`,
         [
             entryId,
@@ -152,6 +186,8 @@ export async function recordVisibilityObservation(
             opts.visibilityScore,
             opts.driftIndex,
             Math.round(opts.bragConfidence * 100) / 100,
+            opts.lastAdwinDriftAt ?? null,
+            opts.semanticDriftIndex ?? null,
             JSON.stringify({
                 query: opts.querySource,
                 url: opts.url,
@@ -216,10 +252,22 @@ export async function getVisibilityHeatIndex(
            de.title,
            de.vertical,
            COALESCE(de.visibility_score, 0)    AS visibility_score,
+           COALESCE(de.prepub_visibility_score, 0) AS prepub_visibility_score,
            COALESCE(de.drift_index, 0)         AS drift_index,
+                     COALESCE(de.semantic_drift_index, 0) AS semantic_drift_index,
+                     COALESCE(dv.adwin_window_size, 0)   AS adwin_window_size,
+                     COALESCE(dv.adwin_mean, 0)          AS adwin_mean,
+                     COALESCE(dv.drift_type, 'none')     AS drift_type,
            COALESCE(de.citation_probability, 0) AS citation_probability,
            de.last_visibility_update           AS last_seen
          FROM dataset_entries de
+                 LEFT JOIN LATERAL (
+                     SELECT adwin_window_size, adwin_mean, drift_type
+                     FROM dataset_visibility dv
+                     WHERE dv.dataset_entry_id = de.id AND dv.user_id = de.user_id
+                     ORDER BY dv.last_seen DESC
+                     LIMIT 1
+                 ) dv ON TRUE
          WHERE de.user_id = $1 ${verticalClause}
            AND de.visibility_score IS NOT NULL
          ORDER BY de.visibility_score DESC
@@ -232,11 +280,77 @@ export async function getVisibilityHeatIndex(
         title: String(r.title || ''),
         vertical: r.vertical as DatasetVertical,
         visibility_score: Number(r.visibility_score) || 0,
+        prepub_visibility_score: Number(r.prepub_visibility_score) || 0,
         drift_index: Number(r.drift_index) || 0,
+        semantic_drift_index: Number(r.semantic_drift_index) || 0,
+        adwin_window_size: Number(r.adwin_window_size) || 0,
+        adwin_mean: Number(r.adwin_mean) || 0,
+        drift_type: (r.drift_type as 'none' | 'abrupt' | 'gradual' | undefined) || 'none',
         citation_probability: Number(r.citation_probability) || 0,
         status: deriveVisibilityStatus(Number(r.visibility_score), Number(r.drift_index)),
         last_seen: r.last_seen ? String(r.last_seen) : new Date().toISOString(),
     }));
+}
+
+export async function recordPrePublicationSimulation(
+    entryId: string,
+    userId: string,
+    simulation: VisibilitySimulationResult,
+): Promise<void> {
+    const insertedSimulation = await pool.query(
+        `INSERT INTO visibility_simulations
+           (dataset_entry_id, user_id, simulation_timestamp, overall_score, citation_probability,
+            semantic_uniqueness, entity_authority, cross_page_coherence, structured_readiness,
+            query_count, top_gaps, recommendations, raw_simulation_data)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+         RETURNING id`,
+        [
+            entryId,
+            userId,
+            simulation.simulatedAt,
+            simulation.overallScore,
+            simulation.subScores.citationProbability,
+            simulation.subScores.semanticUniqueness,
+            simulation.subScores.entityAuthority,
+            simulation.subScores.crossPageCoherence,
+            simulation.subScores.structuredReadiness,
+            simulation.queryCount,
+            JSON.stringify(simulation.topGaps),
+            JSON.stringify(simulation.recommendations),
+            simulation.rawTrace ? JSON.stringify(simulation.rawTrace) : null,
+        ],
+    );
+
+    const simulationId = String(insertedSimulation.rows[0]?.id || simulation.simulationId);
+
+    await pool.query(
+        `INSERT INTO dataset_visibility_links
+           (dataset_entry_id, simulation_id, user_id, link_type)
+         VALUES ($1, $2, $3, 'prepub_forecast')
+         ON CONFLICT (dataset_entry_id, simulation_id) DO NOTHING`,
+        [entryId, simulationId, userId],
+    );
+
+    await pool.query(
+        `UPDATE dataset_entries
+         SET prepub_visibility_score = $3,
+             prepub_simulation_id = $4,
+             prepub_estimated_lift = $5,
+             prepub_recommendations = $6,
+             last_simulation_at = $7,
+             last_visibility_update = NOW(),
+             updated_at = NOW()
+         WHERE id = $1 AND user_id = $2`,
+        [
+            entryId,
+            userId,
+            simulation.overallScore,
+            simulationId,
+            simulation.estimatedLift,
+            JSON.stringify(simulation.recommendations),
+            simulation.simulatedAt,
+        ],
+    );
 }
 
 /* ── STAGE 1: Ingestion ──────────────────────────────────── */
@@ -790,6 +904,16 @@ function rowToEntry(row: Record<string, unknown>): DatasetEntry {
         drift_index: row.drift_index != null ? Number(row.drift_index) : null,
         citation_probability: row.citation_probability != null ? Number(row.citation_probability) : null,
         last_visibility_update: row.last_visibility_update ? String(row.last_visibility_update) : null,
+        prepub_visibility_score: row.prepub_visibility_score != null ? Number(row.prepub_visibility_score) : null,
+        prepub_simulation_id: row.prepub_simulation_id ? String(row.prepub_simulation_id) : null,
+        prepub_estimated_lift: row.prepub_estimated_lift != null ? Number(row.prepub_estimated_lift) : null,
+        prepub_recommendations: row.prepub_recommendations ?? null,
+        last_simulation_at: row.last_simulation_at ? String(row.last_simulation_at) : null,
+        last_adwin_drift_at: row.last_adwin_drift_at ? String(row.last_adwin_drift_at) : null,
+        adwin_window_size: row.adwin_window_size != null ? Number(row.adwin_window_size) : null,
+        adwin_mean: row.adwin_mean != null ? Number(row.adwin_mean) : null,
+        drift_type: row.drift_type ? String(row.drift_type) as 'none' | 'abrupt' | 'gradual' : null,
+        semantic_drift_index: row.semantic_drift_index != null ? Number(row.semantic_drift_index) : null,
         retrieval_context: row.retrieval_context
             ? (typeof row.retrieval_context === 'string'
                 ? JSON.parse(row.retrieval_context)

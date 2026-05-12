@@ -3195,6 +3195,26 @@ export interface DatasetEntry {
   citation_probability?: number | null;
   /** Last time visibility was computed from live signals */
   last_visibility_update?: string | null;
+  /** Forecast score before publication, derived from simulator runs (0-100) */
+  prepub_visibility_score?: number | null;
+  /** Last linked simulation record id */
+  prepub_simulation_id?: string | null;
+  /** Estimated visibility lift from recommendations */
+  prepub_estimated_lift?: number | null;
+  /** Latest simulator recommendations attached to entry */
+  prepub_recommendations?: unknown;
+  /** Timestamp of latest simulator execution */
+  last_simulation_at?: string | null;
+  /** ADWIN last drift timestamp for the live visibility signal */
+  last_adwin_drift_at?: string | null;
+  /** ADWIN window size stored with the latest visibility observation */
+  adwin_window_size?: number | null;
+  /** ADWIN mean citation rate for the latest observation window */
+  adwin_mean?: number | null;
+  /** ADWIN drift label for the latest observation */
+  drift_type?: 'none' | 'abrupt' | 'gradual' | null;
+  /** Semantic drift blended into visibility scoring */
+  semantic_drift_index?: number | null;
   /** Live retrieval context that produced this entry's visibility score */
   retrieval_context?: {
     query: string;
@@ -3203,6 +3223,45 @@ export interface DatasetEntry {
     brag_confidence: number;
     model_id?: string;
   } | null;
+  /** Optional hydrated relation from visibility_simulations */
+  latestSimulation?: VisibilitySimulationResult;
+}
+
+export interface VisibilitySimulationResult {
+  simulationId: string;
+  overallScore: number;
+  subScores: {
+    citationProbability: number;
+    semanticUniqueness: number;
+    entityAuthority: number;
+    crossPageCoherence: number;
+    structuredReadiness: number;
+  };
+  queryCount: number;
+  topGaps: Array<{
+    query: string;
+    citationRate: number;
+    enginesMissing: string[];
+    priority: 'critical' | 'high' | 'medium';
+  }>;
+  recommendations: Array<{
+    action: string;
+    targetSectionOrPage: string;
+    expectedLift: number;
+    rationale: string;
+  }>;
+  estimatedLift: number;
+  rawTrace?: unknown;
+  simulatedAt: string;
+}
+
+export interface VisibilitySimulationLink {
+  id: string;
+  dataset_entry_id: string;
+  simulation_id: string;
+  user_id: string;
+  link_type: 'prepub_forecast' | 'post_remediation';
+  created_at: string;
 }
 
 /** A live visibility observation linked to a dataset entry */
@@ -3212,6 +3271,11 @@ export interface DatasetVisibility {
   user_id: string;
   visibility_score: number;
   drift_index: number;
+  adwin_window_size?: number | null;
+  adwin_mean?: number | null;
+  last_adwin_drift_at?: string | null;
+  drift_type?: 'none' | 'abrupt' | 'gradual' | null;
+  semantic_drift_index?: number | null;
   brag_confidence: number;
   query_source: string;
   url: string;
@@ -3242,7 +3306,12 @@ export interface DatasetVisibilityHeatEvent {
   title: string;
   vertical: DatasetVertical;
   visibility_score: number;
+  prepub_visibility_score?: number;
   drift_index: number;
+  adwin_window_size?: number;
+  adwin_mean?: number;
+  drift_type?: 'none' | 'abrupt' | 'gradual';
+  semantic_drift_index?: number;
   citation_probability: number;
   status: 'alive' | 'dead' | 'drifting';
   last_seen: string;

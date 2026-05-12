@@ -577,9 +577,11 @@ async function webMcpAuth(req: Request, res: Response, next: NextFunction) {
     (req as any).mcpTier = tier;
 
     const { rows: wsRows } = await pool.query(
-      `SELECT w.id FROM workspaces w
-       JOIN workspace_members wm ON wm.workspace_id = w.id
-       WHERE wm.user_id = $1 AND w.is_default = TRUE LIMIT 1`,
+       `SELECT w.id FROM workspaces w
+        JOIN workspace_members wm ON wm.workspace_id = w.id
+        WHERE wm.user_id = $1
+        ORDER BY w.is_default DESC, w.created_at ASC
+        LIMIT 1`,
       [rows[0].user_id],
     );
     if (wsRows[0]?.id) {
@@ -610,9 +612,11 @@ async function webMcpAuth(req: Request, res: Response, next: NextFunction) {
     (req as any).mcpTier = tier;
 
     const { rows: wsRows } = await pool.query(
-      `SELECT w.id FROM workspaces w
-       JOIN workspace_members wm ON wm.workspace_id = w.id
-       WHERE wm.user_id = $1 AND w.is_default = TRUE LIMIT 1`,
+       `SELECT w.id FROM workspaces w
+        JOIN workspace_members wm ON wm.workspace_id = w.id
+        WHERE wm.user_id = $1
+        ORDER BY w.is_default DESC, w.created_at ASC
+        LIMIT 1`,
       [user.id],
     );
     if (wsRows[0]?.id) {

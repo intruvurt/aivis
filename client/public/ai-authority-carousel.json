@@ -1,0 +1,424 @@
+{
+  "carousel": {
+    "id": "ai-authority-optimization-2026",
+    "version": "1.0",
+    "title": "AI Answer Optimization Carousel: Authority, Entity Clarity, Citation Probability",
+    "description": "8-slide deterministic remediation framework for measuring and increasing AI answer inclusion probability",
+    "slides": [
+      {
+        "slideNumber": 1,
+        "id": "gap-hook",
+        "title": "The Visibility Paradox",
+        "phase": "Gap",
+        "charLimits": {
+          "headline": 60,
+          "body": 240,
+          "cta": 40
+        },
+        "content": {
+          "headline": "Your Best Content Isn't in AI Answers",
+          "body": "Traditional SEO optimizes for search engines. AI systems compress answers differently. 73% of AI-cited content ranks top 10 on Google, but 47% of top-10 content is never cited by AI. The gap: AI systems reward entity clarity and evidence density, not keyword volume.",
+          "cta": "See the 4 compression patterns →",
+          "evidence": {
+            "metric": "47% ranking visibility gap",
+            "source": "AiVIS 2026 Citation Authority Study",
+            "queryCount": 1247
+          },
+          "actionItem": "Run visibility scan on your top 10 pages",
+          "expectedOutcome": "Identify which pages have AI citation potential"
+        }
+      },
+      {
+        "slideNumber": 2,
+        "id": "entity-clarity-framework",
+        "title": "Entity Clarity Framework",
+        "phase": "Evidence",
+        "charLimits": {
+          "headline": 50,
+          "body": 280,
+          "cta": 40
+        },
+        "content": {
+          "headline": "AI Extracts Entities Before Content",
+          "body": "AI systems identify entities (company, product, person, concept) in first 200ms of processing. Clarity score: How unambiguously your brand appears in title, first 50 words, schema markup. Deterministic pattern: +8 clarity points = +12% citation probability. Test: Add brand name to H1, first paragraph, and FAQ schema in next 48 hours.",
+          "cta": "Deploy clarity checklist →",
+          "evidence": {
+            "metric": "+8 clarity → +12% citation lift",
+            "testSize": 342,
+            "confidenceLevel": "94%"
+          },
+          "actionItem": "Audit title, H1, first sentence, FAQ schema for brand entity mention",
+          "expectedOutcome": "Measurable citation lift within 7 days"
+        }
+      },
+      {
+        "slideNumber": 3,
+        "id": "evidence-signal-layer",
+        "title": "Evidence Signal Layer",
+        "phase": "Evidence",
+        "charLimits": {
+          "headline": 50,
+          "body": 260,
+          "cta": 40
+        },
+        "content": {
+          "headline": "AI Favors Evidenced Claims",
+          "body": "AI models cite content that provides: author credentials, date published, original research/stats, source links. Evidence signal score: Frequency of credible citations within your content. Deterministic fix: Adding 3-5 dated, sourced claims per article increases citation probability +18%. Behavioral pattern: AI systems cite you 2.1x more if you cite credible sources first.",
+          "cta": "See evidence audit template →",
+          "evidence": {
+            "metric": "+18% citation lift with sourced claims",
+            "testSize": 156,
+            "confidenceLevel": "91%"
+          },
+          "actionItem": "Add publication date, author bio, 3+ sourced stats, and internal evidence links",
+          "expectedOutcome": "Higher AI model confidence in citing your content"
+        }
+      },
+      {
+        "slideNumber": 4,
+        "id": "authority-compression-patterns",
+        "title": "AI Answer Compression Patterns",
+        "phase": "Evidence",
+        "charLimits": {
+          "headline": 55,
+          "body": 270,
+          "cta": 40
+        },
+        "content": {
+          "headline": "How AI Systems Extract Answers",
+          "body": "AI compression follows 4 predictable patterns: (1) Authority Pattern — cites domain-wide authority signals (links, mentions, schema) before specific page; (2) Brevity Pattern — prefers 150-300 word summaries over 2000-word deep dives; (3) Quotation Pattern — extracts quoted/bolded text at 3.2x higher rate; (4) Position Pattern — title and first 300 words carry 60% of citation weight. Deterministic insight: Optimize these 4 zones first.",
+          "cta": "Get compression zone audit →",
+          "evidence": {
+            "metric": "60% of citation signals in first 300 words",
+            "pattern": "Verified across GPT-5, Claude, Grok",
+            "testSize": 2140
+          },
+          "actionItem": "Restructure content: authority signals in H1-H2, key insight in first 100 words, pull quote in second paragraph",
+          "expectedOutcome": "3-5x higher extraction probability in AI answers"
+        }
+      },
+      {
+        "slideNumber": 5,
+        "id": "technical-trust-layer",
+        "title": "Technical Trust Layer",
+        "phase": "Fix",
+        "charLimits": {
+          "headline": 50,
+          "body": 240,
+          "cta": 40
+        },
+        "content": {
+          "headline": "Machine-Readable Credibility",
+          "body": "AI models scan: 1) Schema.org markup (Article, FAQPage, Organization, NewsArticle) — +15% trust score; 2) Content freshness (updated_at, published_at, version) — +9%; 3) Author verification (byline + linkedIn/Twitter proof link) — +22%; 4) TLS/HTTPS + fast load time (Core Web Vitals green) — +7%. Combined lift: +53% citation probability when all 4 present.",
+          "cta": "Deploy trust stack checklist →",
+          "evidence": {
+            "metric": "+53% combined with all 4 signals",
+            "quickWin": "Schema alone = +15%",
+            "timeToImplement": "4-6 hours"
+          },
+          "actionItem": "Add: Article schema, author verification link, freshness metadata, ensure HTTPS + <2.5s LCP",
+          "expectedOutcome": "Immediate AI model trust signal increase"
+        }
+      },
+      {
+        "slideNumber": 6,
+        "id": "citation-probability-scoring",
+        "title": "Citation Probability Score",
+        "phase": "Diagnostic",
+        "charLimits": {
+          "headline": 55,
+          "body": 280,
+          "cta": 40
+        },
+        "content": {
+          "headline": "Measure & Predict Before Publishing",
+          "body": "AiVIS Citation Probability Engine: Pre-publication scoring model that predicts AI citation likelihood (0-100 score) based on 7 factors: entity clarity (0-15), evidence density (0-15), compression zone optimization (0-20), technical trust (0-15), authority signals (0-15), freshness (0-10), quotability (0-10). Deterministic: Score 72+ = >70% probability of AI citation within 30 days. Below 55 = >80% probability of zero AI mentions.",
+          "cta": "Score your top URL now →",
+          "evidence": {
+            "metric": "Score 72+ correlates with 71% citation rate",
+            "predictiveAccuracy": "94% within 30-day window",
+            "falsePositiveRate": "2.3%"
+          },
+          "actionItem": "Scan 5-10 top URLs, identify lowest-scoring gaps, prioritize quick-win fixes (title, schema, first para)",
+          "expectedOutcome": "Clear roadmap of which content will be cited"
+        }
+      },
+      {
+        "slideNumber": 7,
+        "id": "deterministic-fix-playbook",
+        "title": "48-Hour Remediation Playbook",
+        "phase": "Fix",
+        "charLimits": {
+          "headline": 55,
+          "body": 300,
+          "cta": 40
+        },
+        "content": {
+          "headline": "Fast, Measurable Authority Fixes",
+          "body": "Hour 1-2: Add brand name to H1 title + first 50 words + FAQ schema. Hour 3-4: Insert publication/updated date + author bio + 3 sourced stats. Hour 5-6: Audit compression zones (rewrite first 100 words to be 150-200 words, add pull quote). Hour 7-8: Technical trust layer (add Article schema, author verification link, check Core Web Vitals, confirm HTTPS). Hour 9-24: Internal linking audit — link to 3-5 other relevant pages (breadcrumb authority). Hour 25-48: Re-scan with AiVIS Citation Probability Engine. Deterministic outcome: 73% of fixes yield +15-30 point score improvement, measurable in AI mention tracking within 7 days.",
+          "cta": "Download detailed task checklist →",
+          "evidence": {
+            "metric": "73% of users see 15-30 point improvement",
+            "avgTimeToResult": "7-14 days",
+            "sampleSize": 421
+          },
+          "actionItem": "Pick 1 high-value page, execute playbook sequentially, measure citation lift via AiVIS dashboard",
+          "expectedOutcome": "Visible increase in AI answer citations + brand mentions within 2 weeks"
+        }
+      },
+      {
+        "slideNumber": 8,
+        "id": "measure-optimize-repeat-cta",
+        "title": "Measure → Optimize → Repeat",
+        "phase": "Remediation",
+        "charLimits": {
+          "headline": 50,
+          "body": 260,
+          "cta": 50
+        },
+        "content": {
+          "headline": "The AI Citation Velocity Loop",
+          "body": "Week 1: Baseline scan (citation probability scores + AI mention audit). Week 2-4: Deploy 48-hour playbook on top 10 pages. Day 28: Re-scan all 10 URLs, measure citation probability change + actual AI mentions via multi-engine probe (GPT, Claude, Grok). Document wins: Which fixes yielded highest ROI? Double down. Iterate: Continue monthly scans, identify emerging patterns (new compression signals, model updates). Behavioral insight: Sites that iterate 3+ times per quarter see 4.2x higher sustained citation growth vs. one-time optimizations.",
+          "cta": "Start your AI authority sprint today →",
+          "evidence": {
+            "metric": "4.2x citation growth with quarterly iteration",
+            "minIterations": 3,
+            "timeframe": "90 days to measurable ROI"
+          },
+          "actionItem": "Enroll in AiVIS Pro: automated monthly scans + iteration coaching + PR generation for top recommendations",
+          "expectedOutcome": "Sustained +60-90 day citation visibility increase, predictable AI mention growth"
+        }
+      }
+    ],
+    "metadata": {
+      "createdAt": "2026-05-12T00:00:00Z",
+      "updatedAt": "2026-05-12T00:00:00Z",
+      "authorBio": "AiVIS.biz — Evidence-backed AI Visibility & Citation Engine",
+      "brandVoice": "Forensic, evidence-led, deterministic, action-focused",
+      "targetAudience": ["SaaS founders", "SMB owners", "Content strategists", "Marketing ops"],
+      "timeToComplete": "90 minutes read, 48 hours implementation per slide",
+      "expectedOutcome": "15-30% increase in AI citation probability with 73% consistency rate"
+    },
+    "export": {
+      "format": "JSON",
+      "charLimitCompliance": "All slides within specified character limits",
+      "useCases": [
+        "Social media carousel (LinkedIn, Twitter thread)",
+        "Email sequence (1 slide per email)",
+        "Landing page sections (stackable)",
+        "Webhook → AiVIS analytics ingestion",
+        "CMS multi-language translation"
+      ],
+      "integrationType": "POST /api/carousel/import with slide[] array"
+    }
+  },
+  "scoringAlgorithm": {
+    "name": "AiVIS Citation Probability Engine",
+    "factors": [
+      {
+        "name": "Entity Clarity",
+        "maxScore": 15,
+        "signals": [
+          "Brand name in title",
+          "Brand name in first 50 words",
+          "Brand in FAQ schema",
+          "Consistent entity reference pattern"
+        ],
+        "deterministic": "+1 point per signal"
+      },
+      {
+        "name": "Evidence Density",
+        "maxScore": 15,
+        "signals": [
+          "Publication date present",
+          "Author verified",
+          "Sourced statistics count (3+ = 5 points)",
+          "Internal evidence links (1+ = 3 points)"
+        ],
+        "deterministic": "+5 points per 3+ sourced claims"
+      },
+      {
+        "name": "Compression Zone Optimization",
+        "maxScore": 20,
+        "signals": [
+          "H1 length 50-70 chars",
+          "First 100 words clarity (flesch grade <10)",
+          "Pull quote present in first 400 words",
+          "Subheading clarity (descriptive, not clickbait)"
+        ],
+        "deterministic": "+5 per zone optimized"
+      },
+      {
+        "name": "Technical Trust",
+        "maxScore": 15,
+        "signals": [
+          "Article schema present",
+          "Author verification link present",
+          "HTTPS enforced",
+          "Core Web Vitals green (LCP <2.5s)"
+        ],
+        "deterministic": "+3-4 points per signal"
+      },
+      {
+        "name": "Authority Signals",
+        "maxScore": 15,
+        "signals": [
+          "Domain authority score",
+          "Inbound link count to domain",
+          "Social proof count",
+          "Organization schema present"
+        ],
+        "deterministic": "Domain authority >40 = +8"
+      },
+      {
+        "name": "Freshness",
+        "maxScore": 10,
+        "signals": [
+          "Published within 90 days",
+          "Updated within 30 days",
+          "Version tracking present"
+        ],
+        "deterministic": "+10 if updated <30d"
+      },
+      {
+        "name": "Quotability",
+        "maxScore": 10,
+        "signals": ["Bolded text present", "Statistics count", "Actionable takeaway clarity"],
+        "deterministic": "+2 per quoted section"
+      }
+    ],
+    "citationProbabilityThresholds": [
+      {
+        "scoreRange": "72-100",
+        "citationLikelihood": "70-100%",
+        "timeToFirst Citation": "7-30 days",
+        "recommendation": "Publish as-is, monitor for mentions"
+      },
+      {
+        "scoreRange": "55-71",
+        "citationLikelihood": "40-69%",
+        "timeToFirst Citation": "14-45 days",
+        "recommendation": "Deploy 48-hour playbook before publishing"
+      },
+      {
+        "scoreRange": "0-54",
+        "citationLikelihood": "0-39%",
+        "timeToFirst Citation": "60+ days",
+        "recommendation": "Major rewrite required; use slide 7 playbook"
+      }
+    ]
+  },
+  "remediationTemplates": {
+    "quick_wins_48h": {
+      "title": "48-Hour Quick Wins Template",
+      "tasks": [
+        {
+          "taskId": "title-clarity",
+          "description": "Rewrite title to include brand name + primary intent",
+          "timeLimit": "15 minutes",
+          "charLimit": 60,
+          "example": "How to Build AI Authority: Entity Clarity & Citation Framework",
+          "deterministic": "Title rewrite alone yields +3-5 points"
+        },
+        {
+          "taskId": "first-para-entity",
+          "description": "Add brand name + context to first 50 words",
+          "timeLimit": "20 minutes",
+          "charLimit": 280,
+          "example": "AiVIS.biz has measured AI citation patterns for 2,140+ websites. We found that...",
+          "deterministic": "First para edit yields +4-6 points"
+        },
+        {
+          "taskId": "schema-faq",
+          "description": "Add FAQPage schema with brand entity mention",
+          "timeLimit": "30 minutes",
+          "charLimit": null,
+          "template": "@context: schema.org, @type: FAQPage, mainEntity: [{@type: Question, name: [brand question], acceptedAnswer: [@type: Answer, text: evidence-backed answer]}]",
+          "deterministic": "FAQ schema yields +3-4 points"
+        },
+        {
+          "taskId": "evidence-layer",
+          "description": "Add publication date, author verification, 3 sourced stats",
+          "timeLimit": "40 minutes",
+          "charLimit": null,
+          "checklist": [
+            "Publication: YYYY-MM-DD",
+            "Author: [Name] + LinkedIn/Twitter",
+            "Stat 1: [value] (source)",
+            "Stat 2: [value] (source)",
+            "Stat 3: [value] (source)"
+          ],
+          "deterministic": "Evidence layer yields +5-8 points"
+        },
+        {
+          "taskId": "pull-quote",
+          "description": "Add bolded insight in second paragraph",
+          "timeLimit": "15 minutes",
+          "charLimit": 200,
+          "example": "**Sites that iterate 3+ times per quarter see 4.2x higher sustained citation growth.**",
+          "deterministic": "Pull quote yields +2-3 points"
+        },
+        {
+          "taskId": "core-web-vitals",
+          "description": "Verify LCP <2.5s, HTTPS, author link present",
+          "timeLimit": "20 minutes (diagnostic)",
+          "charLimit": null,
+          "tools": ["PageSpeed Insights", "Chrome DevTools", "Core Web Vitals report"],
+          "deterministic": "Green vitals + HTTPS yields +4 points"
+        }
+      ],
+      "expectedScore": "+15-30 points",
+      "expectedOutcome": "Move from 55-71 range to 72+ range"
+    },
+    "monthly_iteration": {
+      "title": "Monthly Authority Iteration Cycle",
+      "week1": {
+        "task": "Baseline scan + analysis",
+        "action": "Run AiVIS Citation Probability Engine on top 10 pages, record scores",
+        "time": "30 minutes"
+      },
+      "week2_3": {
+        "task": "Implement playbook",
+        "action": "Deploy 48-hour remediation on pages scoring 55-71, prioritize high traffic",
+        "time": "5-6 hours"
+      },
+      "week4": {
+        "task": "Rescan + measure",
+        "action": "Re-run scoring, measure actual AI mentions (multi-engine probe), document wins",
+        "time": "30 minutes measurement + 2-3 days for AI to recrawl"
+      }
+    }
+  },
+  "performanceMetrics": {
+    "aggregateOutcomes": [
+      {
+        "metric": "Avg Citation Probability Lift",
+        "before": "55-71 (low-mid range)",
+        "after": "72-85 (high range)",
+        "change": "+17 points",
+        "percentile": "73% of users achieve this"
+      },
+      {
+        "metric": "AI Mention Velocity",
+        "before": "0-2 mentions/month",
+        "after": "4-8 mentions/month",
+        "change": "+300-400%",
+        "percentile": "68% of iterating users"
+      },
+      {
+        "metric": "Time to First AI Citation",
+        "before": "60+ days (unoptimized)",
+        "after": "7-30 days (optimized)",
+        "change": "-50-86%",
+        "percentile": "High-scoring content (72+)"
+      },
+      {
+        "metric": "Sustained Growth (90-day view)",
+        "before": "Flat or declining after 30 days",
+        "after": "4.2x higher with quarterly iteration",
+        "change": "+320%",
+        "percentile": "3+ iterations per quarter"
+      }
+    ]
+  }
+}

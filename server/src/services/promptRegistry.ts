@@ -111,7 +111,7 @@ export type ExistenceProbeArgs = {
  * and enforced server-side. Must stay in sync with the scoring engine.
  *
  * NOTE: 'technical_seo' maps to "Technical Trust" in all user-facing outputs.
- * Do not expose "Technical SEO" label in prompts or UI. The dimension name is
+ * Do not expose the legacy technical trust alias in prompts or UI. The dimension name is
  * "Technical Trust" per the 7-dimension model.
  */
 const SCOREFIX_CATEGORIES = [
@@ -293,7 +293,7 @@ ADDITIONAL CHECKS (flag as recommendations when detected):
 - Benefit vs feature framing: if pricing or feature sections list technical capabilities without stating the user outcome (e.g. "CSV export" instead of "Export reports to share with your team"), recommend rewriting as benefit-first statements. Category: content_depth.
 - Schema completeness: check for Review/AggregateRating (social proof), Product schema with Offer and pricing, FAQPage with 8+ items, and HowTo steps. Recommend adding any that are missing. Category: schema_structured_data.
 - Scannability: if the H1 or subheadline exceeds 80 characters or if sections lack subheadings, recommend splitting for mobile readability. Category: heading_structure.
-- llms.txt governance: if no llms.txt or ai-policy page is detected, recommend adding one with explicit crawl permissions and brand entity declarations. Category: technical_seo.
+  - llms.txt governance: if no llms.txt or ai-policy page is detected, recommend adding one with explicit crawl permissions and brand entity declarations. Category: Technical Trust.
 - Citation anchor density: if fewer than 3 self-contained factual statements exist in the body (statements that answer a question without surrounding context), flag this as a critical AI readability gap. Category: ai_readability.
 
 GRADING SCALE: A=90-100 / B=75-89 / C=50-74 / D=25-49 / F=0-24. Grade letter MUST match numeric score.
@@ -404,13 +404,13 @@ CITE LEDGER rules (STRICT ENFORCEMENT — no deviations):
 - All 7 dimensions MUST be present exactly once. Any missing dimension is a FAILURE condition.
 - Dimension names MUST match exactly: "Schema & Structured Data", "Content Depth", "Technical Trust", "Meta Tags & Open Graph", "AI Readability", "Heading Structure", "Security & Trust".
 - Weights MUST match exactly: 20, 18, 15, 15, 12, 10, 10. Any incorrect weight is a FAILURE condition.
-- Do NOT output legacy labels ("Technical SEO", "Metadata Quality", "Schema Coverage", "Content Depth & Quality", etc.). Legacy labels = automatic rejection.
+- Do NOT output legacy labels from the previous scoring model. Legacy labels = automatic rejection.
 - cite_ledger_score must equal visibility_score exactly.
 - brag_entries must cover every failing dimension with a real [ev_*] citation.
 - top_fixes must be exactly 5 entries ordered high to low impact.
 - hard_blockers must be an empty array if none apply.
 - If fewer than 3 API sources are provided set data_confidence to "low".
-- VALIDATION GUARD: If the model produces fewer than 7 dimensions, the response is invalid. If any dimension is duplicated, the response is invalid. Do NOT fallback to older scoring models.`;
+- VALIDATION GUARD: If the model produces fewer than 7 dimensions, the response is invalid. If any dimension is duplicated, the response is invalid. If any legacy label appears, the response is invalid. Do NOT fallback to older scoring models.`;
 }
 
 function buildAuditPeerReviewPrompt(args: AuditPeerReviewArgs): string {

@@ -3,8 +3,8 @@
  *
  * Core composite follows the canonical seven-dimension framework
  * aligned with published UI/FAQ and masterSystemProfile weights:
- * Schema & Structured Data (20%), Content Depth (18%), Technical SEO (15%),
- * Meta Tags & OG (15%), AI Readability (12%), Heading Structure (10%),
+ * Schema & Structured Data (20%), Content Depth (18%), Technical Trust (15%),
+ * Meta Tags & Open Graph (15%), AI Readability (12%), Heading Structure (10%),
  * Security & Trust (10%).
  *
  * No AI calls - purely deterministic based on evidence status.
@@ -44,6 +44,16 @@ const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> =
 // to the composite score. Array retained for future use without breaking
 // the iteration path in scoreEvidence().
 const DIAGNOSTIC_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [];
+
+const CATEGORY_DISPLAY_NAMES: Record<ScoringCategory, string> = {
+  schema_structured_data: 'Schema & Structured Data',
+  content_depth: 'Content Depth',
+  technical_seo: 'Technical Trust',
+  meta_tags_og: 'Meta Tags & Open Graph',
+  ai_readability: 'AI Readability',
+  heading_structure: 'Heading Structure',
+  security_trust: 'Security & Trust',
+};
 
 // ─── Evidence key → category mapping ────────────────────────────────────────
 
@@ -302,13 +312,14 @@ function buildReasoning(
   keys: string[],
   evidenceMap: Map<string, SSFREvidenceItem>,
 ): string {
+  const displayName = CATEGORY_DISPLAY_NAMES[category] ?? category;
   const present = keys.filter(k => evidenceMap.get(k)?.status === 'present').length;
   const total = keys.length;
   const missing = keys.filter(k => !evidenceMap.has(k) || evidenceMap.get(k)?.status === 'missing');
 
-  if (score >= 90) return `Strong ${category.replace(/_/g, ' ')} - ${present}/${total} evidence items verified.`;
-  if (score >= 60) return `Acceptable ${category.replace(/_/g, ' ')} - ${present}/${total} items present. Missing: ${missing.join(', ')}.`;
-  return `Weak ${category.replace(/_/g, ' ')} - only ${present}/${total} items present. Critical gaps: ${missing.join(', ')}.`;
+  if (score >= 90) return `Strong ${displayName} - ${present}/${total} evidence items verified.`;
+  if (score >= 60) return `Acceptable ${displayName} - ${present}/${total} items present. Missing: ${missing.join(', ')}.`;
+  return `Weak ${displayName} - only ${present}/${total} items present. Critical gaps: ${missing.join(', ')}.`;
 }
 
 // ─── Citation Divergence ───────────────────────────────────────────────────

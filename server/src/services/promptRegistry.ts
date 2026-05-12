@@ -318,6 +318,77 @@ const FINAL_VALIDATION_RULES = `FINAL VALIDATION RULES:
 - If critical evidence is absent, fail validation.
 - Never approve unverifiable remediation claims.`;
 
+
+
+const QUERY_REALISM_RULES = `QUERY REALISM RULES:
+- Queries must reflect plausible human search behavior.
+- Queries must not assume unverified capabilities.
+- Queries must not imply market leadership unless evidenced.
+- Queries must not fabricate integrations or features.
+- Queries must be commercially plausible and semantically aligned to supplied evidence.
+- Avoid synthetic AI-style phrasing that humans do not actually use.
+- Prefer high-intent operational phrasing over marketing phrasing.`;
+
+const SIGNAL_EVALUATION_MODEL = `SIGNAL EVALUATION MODEL:
+
+Evaluate every signal in 4 stages:
+1. Presence
+2. Validity
+3. Completeness
+4. Machine extractability
+
+A signal is not considered "strong" unless all 4 stages pass.
+
+Example:
+- Schema exists != schema valid
+- Schema valid != schema complete
+- Schema complete != schema extractable`;
+
+const DEFENSIBILITY_CONTRACT = `DEFENSIBILITY REQUIREMENTS:
+
+The audit must be:
+- reproducible from the supplied evidence
+- explainable line-by-line
+- traceable to evidence IDs
+- resistant to adversarial review
+- internally consistent
+- numerically consistent
+- schema consistent
+
+Every conclusion must survive:
+- peer review
+- legal scrutiny
+- technical validation
+- evidence replay`;
+
+const CONTRADICTION_HANDLING_RULES = `CONTRADICTION HANDLING:
+- Detect conflicting evidence explicitly.
+- Do not silently reconcile contradictions.
+- Lower confidence when conflicts exist.
+- Explain which evidence sources conflict.
+- Prefer direct machine evidence over interpreted summaries.`;
+
+const PRIMARY_EVALUATION_PRIORITY = `PRIMARY EVALUATION PRIORITY:
+The audit evaluates whether AI systems can:
+- crawl
+- parse
+- extract
+- attribute
+- trust
+- summarize
+- cite
+- entity-resolve
+
+This is NOT a generic SEO audit.
+This is NOT a content marketing audit.
+This is NOT a UX audit.
+Only score signals that materially affect machine interpretation and citation generation.`;
+
+const CRITICAL_RECOMMENDATION_RULE = `CRITICAL:
+A recommendation is INVALID unless:
+- the deficiency is directly evidenced
+- the deficiency materially affects citation extraction, machine readability, crawlability, trust, or entity resolution
+- the recommendation changes a measurable system state`;
 const ANTI_HALLUCINATION_CONTRACT = `ANTI-HALLUCINATION ENFORCEMENT:
 
 DO NOT:
@@ -404,6 +475,11 @@ ${WRITING_STYLE_CONTRACT}
 ${DETERMINISM_RULES}
 ${SCORING_DISCIPLINE_CONTRACT}
 ${RECOMMENDATION_FORENSICS}
+${SIGNAL_EVALUATION_MODEL}
+${DEFENSIBILITY_CONTRACT}
+${CONTRADICTION_HANDLING_RULES}
+${PRIMARY_EVALUATION_PRIORITY}
+${CRITICAL_RECOMMENDATION_RULE}
 ${JSON_VALIDATION_CONTRACT}
 ${ANTI_HALLUCINATION_CONTRACT}
 
@@ -565,6 +641,9 @@ function buildAuditPeerReviewPrompt(args: AuditPeerReviewArgs): string {
 ${WRITING_STYLE_CONTRACT}
 ${DETERMINISM_RULES}
 ${PEER_REVIEW_RULES}
+${SIGNAL_EVALUATION_MODEL}
+${CONTRADICTION_HANDLING_RULES}
+${DEFENSIBILITY_CONTRACT}
 ${JSON_VALIDATION_CONTRACT}
 ${ANTI_HALLUCINATION_CONTRACT}
 
@@ -615,6 +694,9 @@ function buildAuditValidationPrompt(args: AuditValidationArgs): string {
 ${WRITING_STYLE_CONTRACT}
 ${DETERMINISM_RULES}
 ${FINAL_VALIDATION_RULES}
+${SIGNAL_EVALUATION_MODEL}
+${CONTRADICTION_HANDLING_RULES}
+${DEFENSIBILITY_CONTRACT}
 ${SCORING_DISCIPLINE_CONTRACT}
 ${JSON_VALIDATION_CONTRACT}
 ${ANTI_HALLUCINATION_CONTRACT}
@@ -732,6 +814,7 @@ QUERY GROUPS (distribute queries across all 8):
 8. Executive and buyer framing: ROI, implementation, best fit, and who it is for
 
 GENERATION RULES:
+${QUERY_REALISM_RULES}
 - Make queries natural and conversational - phrased as a real user would type to ChatGPT
 - Include both branded and non-branded prompts
 - Focus on search cases where the brand has a legitimate reason to be cited
@@ -775,6 +858,7 @@ TYPE D - Long-tail AI-style queries (multi-word, information-dense):
   Examples: "what tools help with [specific workflow in this niche]" / "how does [technical process] work for [audience]"
 
 RULES:
+${QUERY_REALISM_RULES}
 - Minimum 5 queries per type (20 total minimum)
 - Queries must be natural - phrased as a real user would type them to ChatGPT or Perplexity
 - Do not fabricate capabilities. Only generate queries the entity can legitimately answer.

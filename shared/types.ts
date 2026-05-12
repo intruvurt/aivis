@@ -3075,7 +3075,7 @@ export interface NERRunSummary {
 /* ========================= Dataset Pipeline (Audit-Verified) ========================= */
 
 /** Vertical domain focus for high-value datasets */
-export type DatasetVertical = 'ai_governance' | 'incident_response' | 'agentic_interaction';
+export type DatasetVertical = 'ai_governance' | 'incident_response' | 'agentic_interaction' | 'citation_remediation';
 
 /** Pipeline stage an entry has reached */
 export type DatasetEntryStage = 'ingested' | 'annotated' | 'synthesized' | 'audited';
@@ -3106,6 +3106,12 @@ export const DATASET_VERTICALS: Readonly<Record<DatasetVertical, {
     description: 'Logs of human-LLM interaction patterns for trust and verification research',
     primarySources: ['arxiv.org', 'dl.acm.org', 'openreview.net'],
     schemaType: 'InteractionLog',
+  },
+  citation_remediation: {
+    name: 'Citation Remediation',
+    description: 'Validated fixes for structured data, JSON-LD schema, entity clarity, and AI citation probability — seeded from production audit evidence',
+    primarySources: ['schema.org', 'google.com/search/docs', 'aivis.biz'],
+    schemaType: 'HowTo',
   },
 };
 

@@ -358,6 +358,20 @@ export function ScanProvider({ children }: { children: ReactNode }) {
 
       source.onmessage = (evt) => {
         if (esRef.current !== source) return;
+
+        // Peek synchronously for terminal events BEFORE queuing for async drain.
+        // Without this, onerror (which fires synchronously when the server closes
+        // the stream) races against the rAF drain and incorrectly triggers
+        // "Connection lost" even on a clean SCAN_COMPLETED / ERROR close.
+        try {
+          const peeked = JSON.parse(evt.data) as { type?: string };
+          if (peeked?.type === 'SCAN_COMPLETED' || peeked?.type === 'ERROR') {
+            terminalEventReceived = true;
+          }
+        } catch {
+          /* ignore malformed frames */
+        }
+
         pendingFramesRef.current.push(evt.data);
         if (!drainScheduledRef.current) {
           drainScheduledRef.current = true;

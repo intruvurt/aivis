@@ -1299,10 +1299,39 @@ function applyDimensionAliases(
   return out;
 }
 
+function normalizeJavascriptDetection(
+  input: Record<string, unknown>,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...input };
+
+  const scrape = isRecord(out.scrape) ? { ...out.scrape } : null;
+  const candidate =
+    (isRecord(out.javascript_detection) ? out.javascript_detection : null) ||
+    (isRecord(out.javascriptDetection) ? out.javascriptDetection : null) ||
+    (scrape && isRecord(scrape.javascript_detection)
+      ? scrape.javascript_detection
+      : null) ||
+    (scrape && isRecord(scrape.javascriptDetection)
+      ? scrape.javascriptDetection
+      : null);
+
+  if (!candidate) return out;
+
+  out.javascript_detection = candidate;
+  if (scrape) {
+    scrape.javascript_detection = candidate;
+    out.scrape = scrape;
+  }
+
+  return out;
+}
+
 function normalizeAuditResultDimensions(result: unknown): unknown {
   if (!isRecord(result)) return result;
 
-  const next: Record<string, unknown> = applyDimensionAliases(result);
+  const next: Record<string, unknown> = normalizeJavascriptDetection(
+    applyDimensionAliases(result),
+  );
   const scoreContainerKeys = [
     "scores",
     "category_scores",
@@ -6215,6 +6244,7 @@ app.post(
           url: targetUrl,
           analyzed_at: new Date().toISOString(),
           content_analysis: contentAnalysis,
+          javascript_detection: sd.javascriptDetection,
           schema_markup: schemaMarkup,
           technical_signals: technicalSignals,
           seo_diagnostics: seoDiagnostics,
@@ -14596,6 +14626,7 @@ app.post(
           },
           schema_markup: schemaMarkup,
           content_analysis: contentAnalysis,
+          javascript_detection: sd.javascriptDetection,
           domain_intelligence: domainIntelligence,
           technical_signals: technicalSignals,
           seo_diagnostics: thinSeoDiagnostics,
@@ -15926,6 +15957,7 @@ For each recommendation:
           },
           schema_markup: schemaMarkup,
           content_analysis: contentAnalysis,
+          javascript_detection: sd.javascriptDetection,
           domain_intelligence: domainIntelligence,
           technical_signals: technicalSignals,
           seo_diagnostics: deterministicSeoDiagnostics,
@@ -16402,6 +16434,7 @@ For each recommendation:
         audit_version: auditVersion,
         schema_markup: schemaMarkup,
         content_analysis: contentAnalysis,
+        javascript_detection: sd.javascriptDetection,
         domain_intelligence: domainIntelligence,
         technical_signals: technicalSignals,
         seo_diagnostics: seoDiagnostics,

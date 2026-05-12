@@ -945,12 +945,14 @@ function buildMismatchData(result: ScanResult | null): MismatchData {
   const missing = entities.filter((entity) => entity.status === 'missing').length;
   const distorted = entities.filter((entity) => entity.status === 'distorted').length;
   const weak = entities.filter((entity) => entity.status === 'weak').length;
-  const mismatchScore = Math.min(
-    100,
-    Math.round(
-      (missing * 28 + distorted * 20 + weak * 12 + Math.max(0, blockers.length - 1) * 8) /
-        Math.max(1, entities.length) +
-        30
+  const mismatchScore = Math.max(
+    0,
+    Math.min(
+      100,
+      Math.round(
+        (missing * 28 + distorted * 20 + weak * 12 + Math.max(0, blockers.length - 1) * 8) /
+          Math.max(1, entities.length)
+      )
     )
   );
 

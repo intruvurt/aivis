@@ -391,6 +391,11 @@ function getAnalysisCoverageState(result: AnalysisResponse) {
   };
 }
 
+function formatMaybeNumber(value: number | undefined): string {
+  if (typeof value !== 'number' || Number.isNaN(value)) return 'n/a';
+  return `${Math.round(value)}`;
+}
+
 function buildVisibilityDiagnosisModel(result: AnalysisResponse): VisibilityDiagnosisModel {
   const extractionTokenLimit = 16000;
   const words = Number(result.content_analysis?.word_count || 0);
@@ -1932,6 +1937,58 @@ export default function ScanResultScreen({
         })();
   const touchpoints = useMemo(() => collectAuditTouchpoints(result), [result]);
   const analysisCoverage = useMemo(() => getAnalysisCoverageState(result), [result]);
+  const citeLedgerFlow = useMemo(() => {
+    const queriesTested = Number(result.answer_presence?.queries_tested || 0);
+    const extractedEvidence = Number(result.answer_presence?.evidence?.length || 0);
+    const citationProbability =
+      typeof strategic?.citation_state?.average_engine_score === 'number'
+        ? strategic.citation_state.average_engine_score
+        : platformAverageScore;
+
+    return [
+      {
+        key: 'input',
+        title: 'Bot Input',
+        subtitle: 'Render + Crawl Reality',
+        bullets: [
+          `URL fingerprint: ${domain}`,
+          `Word inventory: ${formatMaybeNumber(result.content_analysis?.word_count)}`,
+          `Audit timestamp: ${ts}`,
+        ],
+      },
+      {
+        key: 'processing',
+        title: 'Machine Processing',
+        subtitle: 'Extraction + Interpretation',
+        bullets: [
+          `Queries tested: ${queriesTested}`,
+          `Evidence fragments: ${extractedEvidence}`,
+          `Issues modeled: ${issues.length}`,
+        ],
+      },
+      {
+        key: 'output',
+        title: 'System Output',
+        subtitle: 'Attribution + Fix Path',
+        bullets: [
+          `Citation probability: ${Math.round(citationProbability)} / 100`,
+          `Priority fixes: ${fixes.length}`,
+          `Hard blockers: ${hardBlockers.length}`,
+        ],
+      },
+    ] as const;
+  }, [
+    domain,
+    fixes.length,
+    hardBlockers.length,
+    issues.length,
+    platformAverageScore,
+    result.answer_presence?.evidence?.length,
+    result.answer_presence?.queries_tested,
+    result.content_analysis?.word_count,
+    strategic?.citation_state?.average_engine_score,
+    ts,
+  ]);
 
   // Export handler — download JSON report
   const handleExport = () => {
@@ -2108,6 +2165,43 @@ export default function ScanResultScreen({
               >
                 {item.unlocked ? 'UNLOCKED' : 'LOCKED'}
               </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="max-w-full rounded-xl border border-[#22ff6e]/20 bg-[rgba(10,16,14,0.92)] px-4 py-4 shadow-[0_12px_24px_rgba(0,0,0,0.18)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-[#22ff6e]/75">
+              AiVIS Cite Ledger v0.1
+            </p>
+            <p className="text-sm font-semibold text-white/85">
+              Verification-first flow: input, processing, output
+            </p>
+          </div>
+          {!atLeast(tier, 'alignment') && (
+            <Link
+              to="/pricing"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#ffb830]/40 bg-[#ffb830]/12 px-3 py-1.5 text-xs font-semibold text-[#ffe0a3] hover:bg-[#ffb830]/20"
+            >
+              Upgrade to monthly Alignment
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+        </div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          {citeLedgerFlow.map((stage) => (
+            <div key={stage.key} className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
+              <p className="text-[10px] uppercase tracking-widest text-white/40">{stage.title}</p>
+              <p className="text-xs font-semibold text-white/85 mt-1">{stage.subtitle}</p>
+              <ul className="mt-2 space-y-1.5">
+                {stage.bullets.map((item) => (
+                  <li key={item} className="text-xs text-white/62 leading-relaxed">
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
@@ -3051,7 +3145,7 @@ export default function ScanResultScreen({
               className="ml-auto flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold border border-[#ffb830]/35 text-[#ffe0a3] bg-[#ffb830]/10 hover:bg-[#ffb830]/18 hover:border-[#ffb830]/50 transition-all"
             >
               <Zap className="h-4 w-4" />
-              Unlock full analysis
+              Go monthly: unlock full Cite Ledger
               <ArrowUpRight className="h-3.5 w-3.5" />
             </MotionLink>
           )}

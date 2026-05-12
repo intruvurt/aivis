@@ -66,25 +66,25 @@ export function buildCausalityGraph(
   nodes.push({
     id: 'schema',
     type: 'STRUCTURE',
-    label: 'Schema / JSON-LD',
+    label: 'Schema & Structured Data',
     score: schema,
   });
   nodes.push({
     id: 'heading',
     type: 'STRUCTURE',
-    label: 'Heading Clarity',
+    label: 'Heading Structure',
     score: heading,
   });
   nodes.push({
     id: 'meta',
     type: 'STRUCTURE',
-    label: 'Meta & OG Tags',
+    label: 'Meta Tags & Open Graph',
     score: meta,
   });
   nodes.push({
     id: 'technical',
     type: 'STRUCTURE',
-    label: 'Technical SEO',
+    label: 'Technical Trust',
     score: technical,
   });
 
@@ -101,7 +101,7 @@ export function buildCausalityGraph(
   nodes.push({
     id: 'retrieval_rank',
     type: 'RETRIEVAL',
-    label: 'Retrieval Rank',
+    label: 'AI Readability',
     score: readability,
   });
   const chunkScore = clamp01((heading + content) / 2);
@@ -123,7 +123,7 @@ export function buildCausalityGraph(
   nodes.push({
     id: 'source_authority',
     type: 'TRUST',
-    label: 'Source Authority',
+    label: 'Security & Trust',
     score: security,
   });
   nodes.push({

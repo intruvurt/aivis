@@ -133,7 +133,7 @@ const TIER_AUDIENCE: Record<string, string> = {
   starter: 'For teams detecting failures and verifying extraction readiness.',
   alignment: 'For teams verifying citation stability and remediating at scale.',
   signal: 'For teams operating AI Citation Observability Infrastructure.',
-  agency: 'For agencies and VaaS operators running white-label infrastructure.',
+  agency: 'For agencies and VaaS operators running branded multi-client infrastructure.',
   scorefix: 'For teams automating evidence-backed remediation and verification loops.',
 };
 
@@ -238,11 +238,11 @@ const TIER_COPY: Record<
   },
   agency: {
     headline: 'Multi-Client: Run it at scale.',
-    body: 'Agency turns AI Citation Observability Infrastructure into a managed service: bulk scanning, white-label operations, and multi-client ledger registries.',
+    body: 'Agency turns AI Citation Observability Infrastructure into a managed service: bulk scanning, custom domains, org branding, and multi-client ledger registries.',
     includes: [
       '500 scans/month across unlimited projects',
       'Up to 50 competitors tracked per account',
-      'White-label ledger reports and custom domain',
+      'Custom domain and org branding',
       'Org-level citation registry and agency dashboard',
       'Bulk fix workflows and embed widgets',
     ],
@@ -333,7 +333,7 @@ const TIER_SUMMARY: Record<
     evidence: [
       'Org-level citation registry aggregates',
       'Bulk scan and competitor tracking across clients',
-      'White-label ledger report exports',
+      'Custom domain and branded ledger report exports',
     ],
     bestFor: 'Best for digital agencies, consultancies, and VaaS operators.',
   },
@@ -600,12 +600,13 @@ function enrichTiersForDisplay(sourceTiers: TierPricing[]): TierPricing[] {
         'Signal+ team workflow automation (Notion/Airtable/CRM via Zapier)',
         /workflow automation|signal\+/i
       );
+      ensureFeature('White-label ledger reports', /white[- ]label/i);
       ensureFeature('Bix AI assistant (30 messages/day)', /bix ai assistant/i);
     }
 
     if (tier.key === 'agency') {
       ensureFeature('Everything in Signal, plus:', /everything in signal/i);
-      ensureFeature('White-label ledger reports and custom domain', /white.label|custom domain/i);
+      ensureFeature('Custom domain and org branding', /custom domain|org branding/i);
       ensureFeature(
         'Agency dashboard and org-level citation registry',
         /agency dashboard|org.level/i
@@ -1731,7 +1732,7 @@ export default function PricingPage() {
                     String(TIER_LIMITS.signal.maxTeamMembers),
                     String(TIER_LIMITS.scorefix.maxTeamMembers),
                   ],
-                  ['White-label reports', false, false, false, true, false],
+                  ['White-label reports', false, false, false, true, true],
                   ['Auto GitHub PRs via MCP', false, false, false, false, true],
                 ].map(([label, ...vals], idx) => (
                   <tr

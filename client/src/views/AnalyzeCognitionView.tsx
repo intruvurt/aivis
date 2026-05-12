@@ -594,6 +594,87 @@ interface CognitionOverlayProps {
   progressPercent: number;
   result: AnalysisResponse | null;
   activeUrl?: string;
+  progressArtifacts?: {
+    title?: string;
+    metaDescription?: string | null;
+    canonical?: string | null;
+    lang?: string | null;
+    robots?: {
+      fetched: boolean;
+      present: boolean;
+      userAgents: string[];
+      disallow: string[];
+      allow: string[];
+      sitemapUrls: string[];
+      aiBotsAllowed: string[];
+    };
+    sitemap?: {
+      fetched: boolean;
+      present: boolean;
+      candidateCount: number;
+      selectedCount: number;
+      selectedPaths: string[];
+    };
+    llmsTxt?: {
+      fetched: boolean;
+      present: boolean;
+      title?: string;
+      description?: string;
+      sectionCount: number;
+      hasEntityInfo: boolean;
+      hasCanonicalPages: boolean;
+      hasQA: boolean;
+      sections: string[];
+    };
+    structuredData?: {
+      itemCount: number;
+      schemaTypes: string[];
+      hasOrganization: boolean;
+      hasWebSite: boolean;
+      hasWebPage: boolean;
+      hasFAQPage: boolean;
+    };
+    evidence?: {
+      count: number;
+      contradictions: number;
+      topItems: Array<{
+        key: string;
+        label: string;
+        status: string;
+        confidence: number;
+      }>;
+    };
+    pageChecks?: Array<{
+      path: string;
+      status: string;
+      score?: number;
+      reason?: string;
+    }>;
+    security?: {
+      ok: boolean;
+      checks: Record<string, unknown>;
+    };
+    artifactEvents?: Array<{
+      artifact: string;
+      value: string;
+      source: string;
+      confidence: number;
+      assessment: string;
+    }>;
+    retrievalState?: {
+      discovery: number;
+      extraction: number;
+      trust: number;
+      entity: number;
+      citation: number;
+      conflict: number;
+      crawlerAccessibility: number;
+      llmInterpretability: number;
+      citationProbability: number;
+    };
+    summary?: string[];
+    score?: number;
+  };
   onReset: () => void;
   onExitReplay?: () => void;
   timelineScanId?: string | null;
@@ -608,6 +689,7 @@ function CognitionOverlay({
   progressPercent,
   result,
   activeUrl,
+  progressArtifacts,
   onReset,
   onExitReplay,
   timelineScanId,

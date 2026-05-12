@@ -64,7 +64,7 @@ export function applySecurityMiddleware(app: Express): void {
       "frame-ancestors 'none'",
       "img-src 'self' data: https:",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com",
-      "connect-src 'self' https: https://*.sentry.io https://api.stripe.com https://checkout.stripe.com https://challenges.cloudflare.com https://cloudflareinsights.com https://app.posthog.com",
+      "connect-src 'self' https: wss: https://*.supabase.co wss://*.supabase.co https://*.sentry.io https://api.stripe.com https://checkout.stripe.com https://challenges.cloudflare.com https://cloudflareinsights.com https://app.posthog.com",
       "font-src 'self' data: https: https://fonts.gstatic.com",
       "form-action 'self'",
       "frame-src 'self' https: https://www.google.com https://recaptcha.google.com https://js.stripe.com",

@@ -5053,10 +5053,21 @@ app.get(
 );
 
 // ── Public benchmark aggregates (anonymised, no auth) ─────────────────────
+const PUBLIC_BENCHMARK_CACHE_TTL_MS = 45_000;
+let publicBenchmarkCache:
+  | { expiresAt: number; payload: unknown }
+  | null = null;
+
 app.get(
   "/api/public/benchmarks",
   ipRateLimit({ maxRequests: 30, windowMs: 60_000 }),
   async (_req: Request, res: Response) => {
+    const now = Date.now();
+    if (publicBenchmarkCache && publicBenchmarkCache.expiresAt > now) {
+      res.setHeader("Cache-Control", "public, max-age=20, s-maxage=45, stale-while-revalidate=90");
+      return res.json(publicBenchmarkCache.payload);
+    }
+
     try {
       const pool = getPool();
       // UNION audits + analysis_cache entries not yet in audits.
@@ -5075,7 +5086,7 @@ app.get(
         WHERE result->>'visibility_score' IS NOT NULL
           AND url NOT IN (SELECT url FROM audits)
       )`;
-      const [scoreResult, categoryResult] = await Promise.all([
+      const [scoreResult, categoryResult, sourceResult] = await Promise.all([
         pool.query(`
         ${allScoresCte}
         SELECT
@@ -5104,14 +5115,28 @@ app.get(
         GROUP BY g->>'label'
         ORDER BY avg_score ASC
       `),
+        pool.query(`
+        SELECT
+          (SELECT COUNT(*)::int FROM audits) AS audits_rows,
+          (
+            SELECT COUNT(*)::int
+            FROM analysis_cache ac
+            WHERE ac.result->>'visibility_score' IS NOT NULL
+              AND ac.url NOT IN (SELECT DISTINCT a.url FROM audits a WHERE a.url IS NOT NULL)
+          ) AS cache_only_rows,
+          (SELECT MAX(created_at) FROM audits) AS latest_audit_at
+      `),
       ]);
       const r = scoreResult.rows[0] || {};
+      const source = sourceResult.rows[0] || {};
       const categoryAverages = (categoryResult.rows || []).map((row: any) => ({
         label: row.label,
         avg_score: row.avg_score || 0,
         sample_count: row.sample_count || 0,
       }));
-      res.json({
+
+      const generatedAt = new Date().toISOString();
+      const payload = {
         success: true,
         benchmarks: {
           total_audits: r.total_audits || 0,
@@ -5126,8 +5151,22 @@ app.get(
             "70+": r.bucket_70_plus || 0,
           },
           category_averages: categoryAverages,
+          generated_at: generatedAt,
+          source_breakdown: {
+            audits_rows: Number(source.audits_rows || 0),
+            cache_only_rows: Number(source.cache_only_rows || 0),
+          },
+          latest_audit_at: source.latest_audit_at || null,
+          methodology: "Scores are aggregated from completed audit corpus (audits) plus uncaptured URL snapshots from analysis_cache, deduplicated by URL to prevent double counting.",
         },
-      });
+      };
+
+      publicBenchmarkCache = {
+        expiresAt: now + PUBLIC_BENCHMARK_CACHE_TTL_MS,
+        payload,
+      };
+      res.setHeader("Cache-Control", "public, max-age=20, s-maxage=45, stale-while-revalidate=90");
+      res.json(payload);
     } catch (err: any) {
       console.error(
         "[benchmarks] Public benchmark query failed:",

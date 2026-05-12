@@ -42,6 +42,7 @@ export type AuthState = {
 
 const LEGACY_KEYS = ["aivis_auth_v2", "auth-storage", "aivis_auth_v1"];
 const AUTH_TOKEN_STORAGE_KEY = "aivis_auth_session_token";
+const AUTH_REFRESH_HINT_KEY = "aivis_auth_refresh_hint";
 
 function canUseStorage() {
     return typeof window !== "undefined" && !!window.sessionStorage;
@@ -78,6 +79,28 @@ function writePersistedToken(token: string | null) {
             window.sessionStorage.setItem(AUTH_TOKEN_STORAGE_KEY, normalized);
         } else {
             window.sessionStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+        }
+    } catch {
+        // ignore storage failures
+    }
+}
+
+function readRefreshHint() {
+    if (!canUseStorage()) return false;
+    try {
+        return window.localStorage.getItem(AUTH_REFRESH_HINT_KEY) === "1";
+    } catch {
+        return false;
+    }
+}
+
+function writeRefreshHint(enabled: boolean) {
+    if (!canUseStorage()) return;
+    try {
+        if (enabled) {
+            window.localStorage.setItem(AUTH_REFRESH_HINT_KEY, "1");
+        } else {
+            window.localStorage.removeItem(AUTH_REFRESH_HINT_KEY);
         }
     } catch {
         // ignore storage failures
@@ -139,6 +162,7 @@ const REFRESH_MIN_FAILURE_COOLDOWN_MS = 5000;
 const REFRESH_LOCK_TTL_MS = 15000;
 const TAB_ID = Math.random().toString(36).slice(2);
 let lastRefreshFailureAt = 0;
+let refreshBlockedAfter401 = false;
 
 function nowMs() {
     return Date.now();
@@ -242,6 +266,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     setToken: (token) => {
         const normalizedToken = normalizeAuthToken(token);
         writePersistedToken(normalizedToken);
+        if (normalizedToken) {
+            writeRefreshHint(true);
+            refreshBlockedAfter401 = false;
+        } else {
+            writeRefreshHint(false);
+        }
         set({ token: normalizedToken, isAuthenticated: !!normalizedToken || !!get().user });
     },
 
@@ -249,6 +279,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         clearLegacyAuthStorage();
         const normalizedToken = normalizeAuthToken(token);
         writePersistedToken(normalizedToken);
+        writeRefreshHint(true);
+        refreshBlockedAfter401 = false;
         set({
             user,
             token: normalizedToken,
@@ -259,6 +291,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     logout: () => {
         writePersistedToken(null);
+        writeRefreshHint(false);
+        refreshBlockedAfter401 = false;
         set({ user: null, token: null, isAuthenticated: false, isHydrated: true });
         clearLegacyAuthStorage();
 
@@ -273,8 +307,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     refreshUser: async () => {
         if (refreshUserInFlight) return refreshUserInFlight;
 
+        const snapshot = get();
+        const hasTokenSignal = !!snapshot.token || !!readPersistedToken();
+        const hasCookieSignal = readRefreshHint();
+
+        // No local auth signal: skip network refresh entirely.
+        if (!hasTokenSignal && !hasCookieSignal) {
+            set({ isHydrated: true, isAuthenticated: !!snapshot.user || !!snapshot.token });
+            return false;
+        }
+
+        // After a hard 401, do not retry refresh until a new login/token event resets the flag.
+        if (refreshBlockedAfter401 && !hasTokenSignal) {
+            set({ isHydrated: true, isAuthenticated: !!snapshot.user || !!snapshot.token });
+            return false;
+        }
+
         if (lastRefreshFailureAt > 0 && nowMs() - lastRefreshFailureAt < REFRESH_MIN_FAILURE_COOLDOWN_MS) {
-            const snapshot = get();
             set({
                 isHydrated: true,
                 isAuthenticated: !!snapshot.user || !!snapshot.token,
@@ -340,6 +389,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 if (!response.ok) {
                     if (response.status === 401) {
                         writePersistedToken(null);
+                        writeRefreshHint(false);
+                        refreshBlockedAfter401 = true;
                         set({ user: null, token: null, isAuthenticated: false, isHydrated: true });
                         lastRefreshFailureAt = nowMs();
                         return false;
@@ -389,6 +440,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                     isHydrated: true,
                 });
 
+                if (nextUser || nextToken) {
+                    writeRefreshHint(true);
+                    refreshBlockedAfter401 = false;
+                }
+
                 lastRefreshFailureAt = 0;
 
                 return !!nextUser || !!nextToken;
@@ -412,6 +468,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     hydrate: () => {
         clearLegacyAuthStorage();
         const savedToken = get().token ?? readPersistedToken();
+        const hasRefreshHint = readRefreshHint();
+
+        // Only perform refresh when we have a plausible auth signal.
+        // This suppresses noisy refresh 401/403 traffic for clearly anonymous sessions.
+        if (!savedToken && !hasRefreshHint) {
+            set({
+                isHydrated: true,
+                user: null,
+                token: null,
+                isAuthenticated: false,
+            });
+            return;
+        }
 
         // Always attempt a refresh so cookie-backed sessions survive new tabs,
         // browser restarts, and OAuth returns even when sessionStorage is empty.

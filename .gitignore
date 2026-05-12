@@ -151,3 +151,19 @@ server/eng.traineddata
 
 # Source maps
 *.js.map
+
+# Security and sensitive artifacts
+backups/
+temp_db_url.txt
+*.sql
+audit-content-output.txt
+lint-client-out.txt
+lint-server-out.txt
+lint-errors-check.txt
+client-build-kg-verify.txt
+server-test-output.txt
+client-ci-verify.txt
+ts-errors.txt
+tsc-errors.txt
+tsc-out.txt
+build-output.txt

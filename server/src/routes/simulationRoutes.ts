@@ -19,11 +19,12 @@ import { Router, Request, Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
-import { runSimulation } from '../services/aiAnswerSimulationEngine.js';
+import { getSimulationRunHistory, runSimulation } from '../services/aiAnswerSimulationEngine.js';
 import { getTemporalDriftWithAVP } from '../services/visibilityTimeline.js';
 import { sanitizeInput } from '../utils/sanitize.js';
 import { uiTierFromCanonical, type CanonicalTier, type UiTier } from '../../../shared/types.js';
 import { buildSimulationFallbackQueries } from '../services/systemGeneratedQueries.js';
+import { buildForgeGraph, type ForgeSourcePage } from '../services/forgeGraphService.js';
 
 const router = Router();
 router.use(authRequired);
@@ -143,6 +144,84 @@ router.get('/drift', async (req: Request, res: Response) => {
         res.json({ success: true, data: points });
     } catch (err: unknown) {
         const message = err instanceof Error ? err.message : 'Drift fetch failed';
+        res.status(500).json({ success: false, error: message });
+    }
+});
+
+// ── GET /api/simulate/history ───────────────────────────────────────────────
+
+router.get('/history', async (req: Request, res: Response) => {
+    try {
+        const userId = String(req.user?.id ?? '').trim();
+        if (!userId) {
+            res.status(401).json({ success: false, error: 'Unauthorized' });
+            return;
+        }
+
+        const rawUrl = req.query?.url;
+        if (!rawUrl || typeof rawUrl !== 'string') {
+            res.status(400).json({ success: false, error: 'url query param is required' });
+            return;
+        }
+
+        const normalized = normalizePublicHttpUrl(sanitizeInput(rawUrl).slice(0, 500));
+        if (!normalized.ok) {
+            res.status(400).json({ success: false, error: normalized.error });
+            return;
+        }
+
+        const limit = Math.min(100, Math.max(1, Number(req.query?.limit ?? 20)));
+        const workspaceId = String(req.workspace?.id || '').trim() || null;
+        const data = await getSimulationRunHistory(userId, normalized.url, workspaceId, limit);
+
+        res.json({ success: true, data });
+    } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'History fetch failed';
+        res.status(500).json({ success: false, error: message });
+    }
+});
+
+// ── POST /api/simulate/entity-graph ─────────────────────────────────────────
+
+router.post('/entity-graph', async (req: Request, res: Response) => {
+    try {
+        const userId = String(req.user?.id ?? '').trim();
+        if (!userId) {
+            res.status(401).json({ success: false, error: 'Unauthorized' });
+            return;
+        }
+
+        const rawPages = Array.isArray(req.body?.pages) ? req.body.pages : [];
+        if (rawPages.length === 0) {
+            res.status(400).json({ success: false, error: 'pages array is required' });
+            return;
+        }
+
+        const pages: ForgeSourcePage[] = rawPages
+            .map((item: unknown, index: number) => {
+                const candidate = (item ?? {}) as Record<string, unknown>;
+                const idRaw = typeof candidate.id === 'string' ? candidate.id : String(index + 1);
+                const titleRaw = typeof candidate.title === 'string' ? candidate.title : '';
+                const contentRaw = typeof candidate.content === 'string' ? candidate.content : '';
+
+                return {
+                    id: sanitizeInput(idRaw).slice(0, 64) || String(index + 1),
+                    title: sanitizeInput(titleRaw).slice(0, 200),
+                    content: sanitizeInput(contentRaw).slice(0, 12000),
+                };
+            })
+            .filter((page: ForgeSourcePage) => page.title.length > 0 || page.content.length > 0)
+            .slice(0, 100);
+
+        if (pages.length === 0) {
+            res.status(400).json({ success: false, error: 'pages contain no usable content' });
+            return;
+        }
+
+        const graph = buildForgeGraph(pages);
+        res.json({ success: true, data: graph });
+    } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Entity graph extraction failed';
         res.status(500).json({ success: false, error: message });
     }
 });

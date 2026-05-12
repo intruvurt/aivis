@@ -49,6 +49,9 @@ const ALOEAutoOptimizationPage = React.lazy(() => import('./views/ALOEAutoOptimi
 const ALOEPageLevelPage = React.lazy(() => import('./views/ALOEPageLevelPage'));
 const ALOEEdgeInjectionPage = React.lazy(() => import('./views/ALOEEdgeInjectionPage'));
 const SEOAuditPage = React.lazy(() => import('./views/SEOAuditPage'));
+const CrossPageVisibilityForgePage = React.lazy(
+  () => import('./views/CrossPageVisibilityForgePage')
+);
 
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 const Profile = React.lazy(() => import('./pages/Profile'));
@@ -877,6 +880,7 @@ export default function App() {
             <Route path="aloe/pages" element={<ALOEPageLevelPage />} />
             <Route path="aloe/edge" element={<ALOEEdgeInjectionPage />} />
             <Route path="seo-audit" element={<SEOAuditPage />} />
+            <Route path="crosspage-visibility-forge" element={<CrossPageVisibilityForgePage />} />
             <Route path="profile" element={<Profile />} />
             <Route path="referrals" element={<ReferralsPage />} />
             <Route path="settings" element={<SettingsPage />} />

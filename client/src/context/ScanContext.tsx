@@ -331,6 +331,12 @@ export function ScanProvider({ children }: { children: ReactNode }) {
         }
       };
 
+      const scheduleDrain = () => {
+        if (drainScheduledRef.current) return;
+        drainScheduledRef.current = true;
+        setTimeout(drainFrames, 0);
+      };
+
       const drainFrames = () => {
         drainScheduledRef.current = false;
         if (esRef.current !== source) return;
@@ -346,13 +352,8 @@ export function ScanProvider({ children }: { children: ReactNode }) {
           if (performance.now() - start > 8) break;
         }
 
-        if (queue.length > 0 && !drainScheduledRef.current) {
-          drainScheduledRef.current = true;
-          if (typeof requestAnimationFrame !== 'undefined') {
-            requestAnimationFrame(drainFrames);
-          } else {
-            setTimeout(drainFrames, 0);
-          }
+        if (queue.length > 0) {
+          scheduleDrain();
         }
       };
 
@@ -367,20 +368,15 @@ export function ScanProvider({ children }: { children: ReactNode }) {
           const peeked = JSON.parse(evt.data) as { type?: string };
           if (peeked?.type === 'SCAN_COMPLETED' || peeked?.type === 'ERROR') {
             terminalEventReceived = true;
+            processFrame(evt.data);
+            return;
           }
         } catch {
           /* ignore malformed frames */
         }
 
         pendingFramesRef.current.push(evt.data);
-        if (!drainScheduledRef.current) {
-          drainScheduledRef.current = true;
-          if (typeof requestAnimationFrame !== 'undefined') {
-            requestAnimationFrame(drainFrames);
-          } else {
-            setTimeout(drainFrames, 0);
-          }
-        }
+        scheduleDrain();
       };
 
       source.onerror = () => {

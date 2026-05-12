@@ -299,7 +299,7 @@ export default function EvidenceWidgetsHub() {
         left: evidenceWidgetPosition.x,
         top: evidenceWidgetPosition.y,
         zIndex: 120,
-        width: isMobile ? 'min(280px, calc(100vw - 16px))' : 'min(328px, calc(100vw - 20px))',
+        width: isMobile ? 'min(280px, calc(100% - 16px))' : 'min(328px, calc(100% - 20px))',
         opacity: idle ? evidenceWidgetOpacityIdle : 0.97,
         transition: 'opacity 220ms ease',
         pointerEvents: 'auto',

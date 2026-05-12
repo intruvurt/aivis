@@ -1347,7 +1347,8 @@ function CognitionOverlay({
               <div className="uppercase tracking-[0.18em] text-cyan-200/70">Live evidence</div>
               <div className="mt-1 space-y-1">
                 <div>
-                  <span className="text-cyan-200/70">Title:</span> {progressArtifacts.title || 'missing'}
+                  <span className="text-cyan-200/70">Title:</span>{' '}
+                  {progressArtifacts.title || 'missing'}
                 </div>
                 <div>
                   <span className="text-cyan-200/70">Description:</span>{' '}
@@ -1355,70 +1356,92 @@ function CognitionOverlay({
                 </div>
                 <div>
                   <span className="text-cyan-200/70">Robots:</span>{' '}
-                  {progressArtifacts.robots?.present ? 'present' : 'missing'} · sitemap refs {progressArtifacts.robots?.sitemapUrls.length || 0}
+                  {progressArtifacts.robots?.present ? 'present' : 'missing'} · sitemap refs{' '}
+                  {progressArtifacts.robots?.sitemapUrls.length || 0}
                 </div>
                 <div>
                   <span className="text-cyan-200/70">LLMs:</span>{' '}
-                  {progressArtifacts.llmsTxt?.present ? 'present' : 'missing'} · sections {progressArtifacts.llmsTxt?.sectionCount || 0}
+                  {progressArtifacts.llmsTxt?.present ? 'present' : 'missing'} · sections{' '}
+                  {progressArtifacts.llmsTxt?.sectionCount || 0}
                 </div>
                 <div>
                   <span className="text-cyan-200/70">Schema:</span>{' '}
-                  {progressArtifacts.structuredData?.itemCount || 0} items · org {progressArtifacts.structuredData?.hasOrganization ? 'yes' : 'no'} · faq {progressArtifacts.structuredData?.hasFAQPage ? 'yes' : 'no'}
+                  {progressArtifacts.structuredData?.itemCount || 0} items · org{' '}
+                  {progressArtifacts.structuredData?.hasOrganization ? 'yes' : 'no'} · faq{' '}
+                  {progressArtifacts.structuredData?.hasFAQPage ? 'yes' : 'no'}
                 </div>
                 <div>
                   <span className="text-cyan-200/70">Evidence:</span>{' '}
-                  {progressArtifacts.evidence?.count || 0} items · contradictions {progressArtifacts.evidence?.contradictions || 0}
+                  {progressArtifacts.evidence?.count || 0} items · contradictions{' '}
+                  {progressArtifacts.evidence?.contradictions || 0}
                 </div>
                 <div>
                   <span className="text-cyan-200/70">Security:</span>{' '}
-                  {progressArtifacts.security ? (progressArtifacts.security.ok ? 'pass' : 'fail') : 'pending'}
+                  {progressArtifacts.security
+                    ? progressArtifacts.security.ok
+                      ? 'pass'
+                      : 'fail'
+                    : 'pending'}
                 </div>
               </div>
-              {Array.isArray(progressArtifacts.artifactEvents) && progressArtifacts.artifactEvents.length > 0 && (
-                <div className="mt-2 space-y-1 border-t border-cyan-300/15 pt-2">
-                  {progressArtifacts.artifactEvents.slice(0, 4).map((evt) => (
-                    <div key={`${evt.artifact}-${evt.source}`} className="rounded border border-cyan-200/10 bg-[#041521] px-2 py-1">
-                      <div className="text-cyan-100/90">
-                        {evt.artifact}: {evt.value}
+              {Array.isArray(progressArtifacts.artifactEvents) &&
+                progressArtifacts.artifactEvents.length > 0 && (
+                  <div className="mt-2 space-y-1 border-t border-cyan-300/15 pt-2">
+                    {progressArtifacts.artifactEvents.slice(0, 4).map((evt) => (
+                      <div
+                        key={`${evt.artifact}-${evt.source}`}
+                        className="rounded border border-cyan-200/10 bg-[#041521] px-2 py-1"
+                      >
+                        <div className="text-cyan-100/90">
+                          {evt.artifact}: {evt.value}
+                        </div>
+                        <div className="text-cyan-200/60">
+                          src {evt.source} · conf {Math.round((evt.confidence || 0) * 100)}% ·{' '}
+                          {evt.assessment}
+                        </div>
                       </div>
-                      <div className="text-cyan-200/60">
-                        src {evt.source} · conf {Math.round((evt.confidence || 0) * 100)}% · {evt.assessment}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {progressArtifacts.retrievalState && (() => {
-                const rs = progressArtifacts.retrievalState!;
-                const dims: [string, number][] = [
-                  ['discovery', rs.discovery],
-                  ['extraction', rs.extraction],
-                  ['trust', rs.trust],
-                  ['entity', rs.entity],
-                  ['citation', rs.citation],
-                  ['conflict', rs.conflict],
-                  ['crawler', rs.crawlerAccessibility],
-                  ['llm-interp', rs.llmInterpretability],
-                  ['cite-prob', rs.citationProbability],
-                ];
-                return (
-                  <div className="mt-2 border-t border-cyan-300/15 pt-2">
-                    <div className="mb-1 uppercase tracking-[0.18em] text-cyan-200/60 text-[9px]">Retrieval state Δ</div>
-                    <div className="grid grid-cols-3 gap-x-2 gap-y-0.5">
-                      {dims.map(([label, val]) => {
-                        const pct = Math.round((val ?? 0) * 100);
-                        const color = pct >= 70 ? 'text-emerald-300/80' : pct >= 40 ? 'text-amber-300/80' : 'text-rose-400/80';
-                        return (
-                          <div key={label} className="flex items-center justify-between gap-1">
-                            <span className="text-cyan-200/60 truncate">{label}</span>
-                            <span className={`font-mono tabular-nums ${color}`}>{pct}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                    ))}
                   </div>
-                );
-              })()}
+                )}
+              {progressArtifacts.retrievalState &&
+                (() => {
+                  const rs = progressArtifacts.retrievalState!;
+                  const dims: [string, number][] = [
+                    ['discovery', rs.discovery],
+                    ['extraction', rs.extraction],
+                    ['trust', rs.trust],
+                    ['entity', rs.entity],
+                    ['citation', rs.citation],
+                    ['conflict', rs.conflict],
+                    ['crawler', rs.crawlerAccessibility],
+                    ['llm-interp', rs.llmInterpretability],
+                    ['cite-prob', rs.citationProbability],
+                  ];
+                  return (
+                    <div className="mt-2 border-t border-cyan-300/15 pt-2">
+                      <div className="mb-1 uppercase tracking-[0.18em] text-cyan-200/60 text-[9px]">
+                        Retrieval state Δ
+                      </div>
+                      <div className="grid grid-cols-3 gap-x-2 gap-y-0.5">
+                        {dims.map(([label, val]) => {
+                          const pct = Math.round((val ?? 0) * 100);
+                          const color =
+                            pct >= 70
+                              ? 'text-emerald-300/80'
+                              : pct >= 40
+                                ? 'text-amber-300/80'
+                                : 'text-rose-400/80';
+                          return (
+                            <div key={label} className="flex items-center justify-between gap-1">
+                              <span className="text-cyan-200/60 truncate">{label}</span>
+                              <span className={`font-mono tabular-nums ${color}`}>{pct}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
             </div>
           )}
         </div>
@@ -1485,7 +1508,7 @@ function CognitionOverlay({
       {/* Current issue panel */}
       {result && issueNode && (
         <div
-          className="absolute bottom-3 right-3 w-[min(360px,calc(100vw-1.5rem))] max-h-[46vh] overflow-auto rounded-md border p-3 font-mono"
+          className="absolute bottom-3 right-3 w-[min(360px,calc(100%-1.5rem))] max-h-[46vh] overflow-auto rounded-md border p-3 font-mono"
           style={{
             background: 'rgba(2,8,23,0.82)',
             borderColor: 'rgba(255,255,255,0.14)',
@@ -1642,7 +1665,7 @@ function CognitionOverlay({
 
       {result?.nist_rmf_profile && (
         <div
-          className="absolute left-3 top-16 w-[min(420px,calc(100vw-1.5rem))] max-h-[48vh] overflow-auto rounded-md border p-3"
+          className="absolute left-3 top-16 w-[min(420px,calc(100%-1.5rem))] max-h-[48vh] overflow-auto rounded-md border p-3"
           style={{
             background: 'rgba(2,8,23,0.85)',
             borderColor: 'rgba(255,255,255,0.14)',

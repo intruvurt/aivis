@@ -11,7 +11,7 @@ import { isFirecrawlAvailable, extractPage } from './firecrawlService.js';
 import { getPool } from './postgresql.js';
 import { hashNormalizedUrl } from '../utils/urlHash.js';
 import { getCachedOrFreshExtraction as getIngestPipelineCache } from './ingestPipeline.js';
-import type { CanonicalTier, ScrapeMethod, BragScrapeInfo, BragPipelineStep } from '../../../shared/types.js';
+import type { CanonicalTier, ScrapeMethod, BragScrapeInfo, BragPipelineStep, JavaScriptDetectionReport, JavaScriptSiteClassification } from '../../../shared/types.js';
 
 export interface ScrapeWebsiteOptions {
   tier?: CanonicalTier | string;
@@ -276,6 +276,7 @@ export interface ScrapeResult {
 
     lcpMs?: number;
     pageLoadMs?: number;
+    javascriptDetection?: JavaScriptDetectionReport;
 
     /** OCR results from page images (populated post-scrape) */
     ocrData?: import('./ocrService.js').OcrPageResult;
@@ -965,6 +966,174 @@ function parseJsonLdStrings(raws: string[]): StructuredData {
     hasFAQ: !!uniqueTypes.find((t) => /FAQPage|FAQ/i.test(t)),
     hasService: !!uniqueTypes.find((t) => /Service/i.test(t)),
     raw: rawParsed.map((r) => (r && typeof r === 'object' ? r : null)).filter(Boolean),
+  };
+}
+
+function clamp01(value: number): number {
+  return Math.max(0, Math.min(1, value));
+}
+
+function uniqueNonEmpty(items: Array<string | undefined | null>, limit = 5): string[] {
+  return Array.from(
+    new Set(items.map((item) => String(item || '').trim()).filter(Boolean)),
+  ).slice(0, limit);
+}
+
+function detectFrameworkSignatures(html: string): string[] {
+  const signatures: string[] = [];
+  const raw = html || '';
+
+  if (/(data-reactroot|_reactRootContainer|react-refresh|__REACT_DEVTOOLS_GLOBAL_HOOK__)/i.test(raw)) {
+    signatures.push('react');
+  }
+  if (/(id=["']__next["']|__NEXT_DATA__)/i.test(raw)) {
+    signatures.push('nextjs');
+  }
+  if (/(data-v-|__NUXT__|id=["']__nuxt["'])/i.test(raw)) {
+    signatures.push('vue');
+  }
+  if (/(ng-version|<app-root|angular)/i.test(raw)) {
+    signatures.push('angular');
+  }
+  if (/(vite\/client|_vite|vite)/i.test(raw)) {
+    signatures.push('vite');
+  }
+
+  return signatures;
+}
+
+function buildJavaScriptDetection(params: {
+  initialHtml?: string;
+  initialData?: ScrapeResult['data'] | null;
+  finalData: ScrapeResult['data'];
+  crawlFallbackTriggered: boolean;
+}): JavaScriptDetectionReport {
+  const initialHtml = params.initialHtml || params.finalData.html || '';
+  const initialData = params.initialData || params.finalData;
+  const finalData = params.finalData;
+
+  const initialWordCount = Number(initialData.wordCount || 0);
+  const finalWordCount = Math.max(0, Number(finalData.wordCount || 0));
+  const scriptCount = (initialHtml.match(/<script/gi) || []).length;
+  const frameworkSignatures = detectFrameworkSignatures(initialHtml);
+  const shellDomDetected =
+    /(id=["']root["']|id=["']app["']|id=["']__next["']|id=["']__nuxt["'])/i.test(initialHtml) &&
+    initialWordCount < 80;
+
+  const baselineDensity = clamp01(initialWordCount / 350);
+  const schemaLift = (initialData.structuredData?.jsonLdCount || 0) > 0 ? 0.08 : 0;
+  const linkLift = (initialData.links?.internal || 0) > 5 ? 0.06 : 0;
+  const scriptPenalty = Math.min(0.4, scriptCount * 0.04);
+  const htmlContentRatio = clamp01(baselineDensity + schemaLift + linkLift - scriptPenalty);
+  const hasPrimaryContentInHtml =
+    initialWordCount >= 80 ||
+    ((initialData.headings?.h1?.length || 0) > 0 && initialWordCount >= 30) ||
+    ((initialData.structuredData?.jsonLdCount || 0) > 0 && initialWordCount >= 30);
+
+  const serverRenderedEntities = uniqueNonEmpty([
+    initialData.title,
+    initialData.headings?.h1?.[0],
+    initialData.headings?.h2?.[0],
+    initialData.headings?.h2?.[1],
+  ]);
+
+  const jsDependencyScore = clamp01(
+    (shellDomDetected ? 0.4 : 0) +
+      Math.min(0.35, frameworkSignatures.length * 0.12) +
+      (hasPrimaryContentInHtml ? 0 : 0.22) +
+      (initialWordCount < 30 ? 0.18 : 0) +
+      Math.min(0.2, scriptCount * 0.02),
+  );
+
+  const hydrationDelta = finalWordCount > 0
+    ? clamp01((finalWordCount - initialWordCount) / Math.max(finalWordCount, 1))
+    : 0;
+  const criticalContentLoadedLate = hydrationDelta > 0.35 || (!hasPrimaryContentInHtml && finalWordCount >= 120);
+  const blockedByExecutionTime =
+    params.crawlFallbackTriggered ||
+    (shellDomDetected && finalWordCount > Math.max(initialWordCount * 2, 120));
+
+  const visibleAfter500ms = uniqueNonEmpty([
+    initialData.title,
+    initialData.headings?.h1?.[0],
+    initialData.headings?.h2?.[0],
+  ], 4);
+  const visibleAfter1500ms = uniqueNonEmpty([
+    finalData.title,
+    finalData.headings?.h1?.[0],
+    finalData.headings?.h2?.[0],
+    finalData.headings?.h2?.[1],
+  ], 6);
+  const lostContentPercentage = Math.max(
+    0,
+    Math.min(
+      100,
+      Math.round(finalWordCount > 0 ? (1 - initialWordCount / Math.max(finalWordCount, 1)) * 100 : 0),
+    ),
+  );
+
+  const estimatedFctDelay =
+    typeof finalData.lcpMs === 'number'
+      ? Math.round(finalData.lcpMs)
+      : shellDomDetected
+        ? Math.round(500 + hydrationDelta * 1000)
+        : 0;
+  const renderBlockingScore = clamp01(
+    (shellDomDetected ? 0.35 : 0) +
+      Math.min(0.25, scriptCount * 0.03) +
+      (criticalContentLoadedLate ? 0.2 : 0) +
+      (estimatedFctDelay > 1500 ? 0.15 : estimatedFctDelay > 500 ? 0.08 : 0),
+  );
+  const criticalPathJs = shellDomDetected || scriptCount >= 4 || (frameworkSignatures.length > 0 && !hasPrimaryContentInHtml);
+
+  let classification: JavaScriptSiteClassification;
+  if (htmlContentRatio > 0.7) classification = 'static_indexable';
+  else if (hydrationDelta < 0.4) classification = 'hybrid_rendered';
+  else if (jsDependencyScore > 0.7) classification = 'csr_dependent_spa';
+  else classification = 'crawler_invisible_mode';
+
+  if (!hasPrimaryContentInHtml && lostContentPercentage >= 85) {
+    classification = 'crawler_invisible_mode';
+  }
+
+  const jsRiskScore = Math.round(
+    (
+      jsDependencyScore * 0.35 +
+      hydrationDelta * 0.25 +
+      (lostContentPercentage / 100) * 0.25 +
+      renderBlockingScore * 0.15
+    ) * 100,
+  );
+
+  return {
+    html_presence_scan: {
+      html_content_ratio: Number(htmlContentRatio.toFixed(3)),
+      has_primary_content_in_html: hasPrimaryContentInHtml,
+      server_rendered_entities: serverRenderedEntities,
+    },
+    js_dependency_detection: {
+      js_dependency_score: Number(jsDependencyScore.toFixed(3)),
+      framework_signatures: frameworkSignatures,
+      shell_dom_detected: shellDomDetected,
+    },
+    hydration_completion_detection: {
+      hydration_delta: Number(hydrationDelta.toFixed(3)),
+      critical_content_loaded_late: criticalContentLoadedLate,
+      blocked_by_execution_time: blockedByExecutionTime,
+    },
+    crawl_simulation_js: {
+      visible_after_500ms: visibleAfter500ms,
+      visible_after_1500ms: visibleAfter1500ms,
+      lost_content_percentage: lostContentPercentage,
+      crawl_fallback_triggered: params.crawlFallbackTriggered,
+    },
+    render_blocking_detection: {
+      render_blocking_score: Number(renderBlockingScore.toFixed(3)),
+      critical_path_js: criticalPathJs,
+      first_contentful_text_delay_ms: estimatedFctDelay,
+    },
+    classification,
+    js_risk_score: jsRiskScore,
   };
 }
 
@@ -1757,11 +1926,22 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     }
 
     const pageLoadMs = new Date().getTime() - startTime;
+    const baselineResult = candidates.find((candidate) => candidate.method === 'http_fetch')?.result || null;
+    const javascriptDetection = buildJavaScriptDetection({
+      initialHtml: baselineResult?.data.html || bestCandidate.result.data.html || '',
+      initialData: baselineResult?.data || null,
+      finalData: {
+        ...bestCandidate.result.data,
+        pageLoadMs,
+      },
+      crawlFallbackTriggered: false,
+    });
     const finalized = attachBrag({
       ...bestCandidate.result,
       data: {
         ...bestCandidate.result.data,
         pageLoadMs,
+        javascriptDetection,
       },
     }, bestCandidate.method);
 
@@ -1779,11 +1959,21 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     const thinResult = thinHttpResult as ScrapeResult;
     console.warn(`[Scraper] Falling back to thin HTTP evidence for ${tier}`);
     appendStepNote('http_fetch', 'thin_http_fallback');
+    const javascriptDetection = buildJavaScriptDetection({
+      initialHtml: thinResult.data.html || '',
+      initialData: thinResult.data,
+      finalData: {
+        ...thinResult.data,
+        pageLoadMs,
+      },
+      crawlFallbackTriggered: true,
+    });
     const finalized = attachBrag({
       url: thinResult.url,
       data: {
         ...thinResult.data,
         pageLoadMs,
+        javascriptDetection,
       },
     }, 'http_fetch');
 

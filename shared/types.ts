@@ -620,6 +620,43 @@ export interface ContentAnalysis {
   keyword_density?: Record<string, number>;
 }
 
+export type JavaScriptSiteClassification =
+  | 'static_indexable'
+  | 'hybrid_rendered'
+  | 'csr_dependent_spa'
+  | 'crawler_invisible_mode';
+
+export interface JavaScriptDetectionReport {
+  html_presence_scan: {
+    html_content_ratio: number;
+    has_primary_content_in_html: boolean;
+    server_rendered_entities: string[];
+  };
+  js_dependency_detection: {
+    js_dependency_score: number;
+    framework_signatures: string[];
+    shell_dom_detected: boolean;
+  };
+  hydration_completion_detection: {
+    hydration_delta: number;
+    critical_content_loaded_late: boolean;
+    blocked_by_execution_time: boolean;
+  };
+  crawl_simulation_js: {
+    visible_after_500ms: string[];
+    visible_after_1500ms: string[];
+    lost_content_percentage: number;
+    crawl_fallback_triggered: boolean;
+  };
+  render_blocking_detection: {
+    render_blocking_score: number;
+    critical_path_js: boolean;
+    first_contentful_text_delay_ms: number;
+  };
+  classification: JavaScriptSiteClassification;
+  js_risk_score: number;
+}
+
 export interface SchemaMarkup {
   json_ld_count: number;
   has_organization_schema: boolean;
@@ -1082,6 +1119,8 @@ export interface AnalysisResponse {
    * - 'failed': task failed, check warnings in analysis_integrity
    */
   answer_presence_status?: 'pending' | 'ready' | 'failed';
+  /** Deterministic JavaScript visibility audit: HTML presence, dependency, hydration, and crawl loss. */
+  javascript_detection?: JavaScriptDetectionReport;
   /**
    * SPA (JavaScript-rendered) content visibility instrumentation.
    * Invisible measurement layer that tracks synthesis inclusion for dynamic content.

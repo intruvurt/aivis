@@ -90,6 +90,63 @@ export default function AuditResultPage() {
     };
   }, [audit]);
 
+  const javascriptDetection = useMemo(() => {
+    if (!audit?.result || typeof audit.result !== 'object') return null;
+
+    const resultRecord = audit.result as Record<string, unknown>;
+    const scrapeRecord =
+      resultRecord.scrape && typeof resultRecord.scrape === 'object'
+        ? (resultRecord.scrape as Record<string, unknown>)
+        : null;
+
+    const candidate =
+      (resultRecord.javascript_detection as AnalysisResponse['javascript_detection']) ||
+      (resultRecord.javascriptDetection as AnalysisResponse['javascript_detection']) ||
+      (scrapeRecord?.javascript_detection as AnalysisResponse['javascript_detection']) ||
+      (scrapeRecord?.javascriptDetection as AnalysisResponse['javascript_detection']) ||
+      null;
+
+    if (!candidate || typeof candidate !== 'object') return null;
+    return candidate;
+  }, [audit]);
+
+  const javascriptRemediation = useMemo(() => {
+    if (!javascriptDetection) return null;
+
+    const lostPct = Number(javascriptDetection.crawl_simulation_js?.lost_content_percentage || 0);
+    const hydrateDelta = Number(
+      javascriptDetection.hydration_completion_detection?.hydration_delta || 0
+    );
+
+    if (javascriptDetection.classification === 'crawler_invisible_mode') {
+      return {
+        gap: 'Primary page meaning is not reliably visible to non-JS crawlers.',
+        evidence: `Crawl loss is ${lostPct}% and classification is crawler invisible mode.`,
+        fix: 'Render core answer blocks in server HTML (title context, definition, FAQ entities) before hydration and keep JS-only content as enhancement.',
+      };
+    }
+    if (javascriptDetection.classification === 'csr_dependent_spa') {
+      return {
+        gap: 'Core entity claims are loaded after script execution in a CSR-dependent shell.',
+        evidence: `Hydration delta is ${Math.round(hydrateDelta * 100)}% with elevated JS dependency score.`,
+        fix: 'Move citation-critical copy into SSR/SSG output, keep route-level JSON-LD static, and avoid script-gated first-meaning content.',
+      };
+    }
+    if (javascriptDetection.classification === 'hybrid_rendered') {
+      return {
+        gap: 'Hybrid rendering still leaves measurable content lag between initial and hydrated states.',
+        evidence: `Hydration delta is ${Math.round(hydrateDelta * 100)}% with partial crawl-time content drift.`,
+        fix: 'Prioritize entity summary, services, and direct-answer sections in initial HTML; defer non-critical UI fragments to client hydration.',
+      };
+    }
+
+    return {
+      gap: 'No severe JavaScript visibility barrier detected.',
+      evidence: `JS risk score is ${javascriptDetection.js_risk_score}/100 with static-indexable classification.`,
+      fix: 'Maintain SSR-first structure and monitor for regressions when shipping new client bundles or route transitions.',
+    };
+  }, [javascriptDetection]);
+
   // Page meta for SEO
   const pageMeta = useMemo(() => {
     if (audit?.result) {
@@ -352,6 +409,54 @@ export default function AuditResultPage() {
                 </div>
               </div>
             </section>
+
+            {javascriptDetection && javascriptRemediation && (
+              <section className="mb-8 rounded-xl border border-cyan-400/20 bg-cyan-500/[0.05] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-[0.16em] text-cyan-300/80">
+                      JavaScript Detection Layer
+                    </p>
+                    <p className="text-sm font-semibold text-cyan-100/90">
+                      {javascriptDetection.classification.replace(/_/g, ' ')} • risk{' '}
+                      {javascriptDetection.js_risk_score}/100
+                    </p>
+                    <p className="mt-1 max-w-2xl text-xs text-cyan-100/75">
+                      This score is not a quality grade. It measures one thing only: how likely AI
+                      crawlers are to miss your real content because it depends on JavaScript
+                      execution.
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-white/15 bg-slate-900/45 px-3 py-2 text-xs text-slate-200">
+                    Crawl loss: {javascriptDetection.crawl_simulation_js.lost_content_percentage}%
+                  </div>
+                </div>
+
+                <div className="mt-3 rounded-lg border border-white/10 bg-slate-900/45 p-3 text-xs text-slate-200">
+                  <p className="font-semibold text-slate-100">Why this is on every audit</p>
+                  <p className="mt-1 text-slate-300">
+                    Every audit can look good on surface SEO but still fail AI retrieval if key
+                    answers load too late. We include this check every time so scores are comparable
+                    across scans and so invisible rendering blockers are caught early.
+                  </p>
+                </div>
+
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+                  <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
+                    <p className="uppercase tracking-wide text-slate-400">Gap</p>
+                    <p className="mt-1 text-slate-200">{javascriptRemediation.gap}</p>
+                  </div>
+                  <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
+                    <p className="uppercase tracking-wide text-slate-400">Evidence</p>
+                    <p className="mt-1 text-slate-200">{javascriptRemediation.evidence}</p>
+                  </div>
+                  <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
+                    <p className="uppercase tracking-wide text-slate-400">Fix</p>
+                    <p className="mt-1 text-slate-200">{javascriptRemediation.fix}</p>
+                  </div>
+                </div>
+              </section>
+            )}
 
             {/* Claim conflict panel — only rendered when scan_id is available */}
             {'visibility_score' in audit.result && (

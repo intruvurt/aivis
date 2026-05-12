@@ -1005,6 +1005,10 @@ async function runSingleJob() {
               confidence: finding.confidence,
             }))
         : [];
+      const javascriptDetection =
+        (scraped?.data as any)?.javascriptDetection ||
+        (scraped?.data as any)?.javascript_detection ||
+        null;
 
       // Build result payload
       finalResult = {
@@ -1027,7 +1031,12 @@ async function runSingleJob() {
           bragValidation,
           bragCoverageRatio,
         }),
-        scrape: scraped.data,
+        javascript_detection: javascriptDetection || undefined,
+        scrape: {
+          ...scraped.data,
+          javascript_detection:
+            (scraped?.data as any)?.javascript_detection || javascriptDetection || undefined,
+        },
         multipage_audit: {
           tier: auditTier,
           page_budget: pageBudget,

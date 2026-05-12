@@ -38,6 +38,7 @@ import {
   computeDeterministicHash,
 } from '../services/controlPlane.js';
 import { supervisorIntercept } from '../services/executionContract.js';
+import { callSignalTripleCheck } from '../services/aiProviders.js';
 
 const JOB_TIMEOUT_MS = 55_000;
 const FAST_FETCH_TIMEOUT_MS = 6_500;
@@ -890,7 +891,43 @@ async function runSingleJob() {
         finalScore,
       }));
 
-      // 4. Run BRAG validation gate to issue evidence-backed finding IDs
+      // 4. Signal triple-check (signal / agency / scorefix tiers only)
+      let tripleCheckMeta: Record<string, unknown> | null = null;
+      if (auditTier === 'signal' || auditTier === 'agency' || auditTier === 'scorefix') {
+        try {
+          const systemPrompt =
+            'You are an AI visibility scoring assistant. Given a summary of a webpage and its rule-based visibility score, provide your assessment as a JSON object with a single numeric field "score" (0-100) indicating AI citation readiness.';
+          const userPrompt =
+            `URL: ${scraped.url}\n` +
+            `Rule-based score: ${finalScore}/100\n` +
+            `Evidence items: ${evidence.items.length}\n` +
+            `Page word count: ${(scraped.data as any)?.wordCount ?? 'unknown'}\n` +
+            `Has JSON-LD: ${Boolean((scraped.data as any)?.jsonLd)}\n` +
+            `Has FAQ: ${Boolean((scraped.data as any)?.faq)}\n` +
+            `Title: ${(scraped.data as any)?.title ?? ''}`.slice(0, 2000);
+          const consensus = await callSignalTripleCheck(systemPrompt, userPrompt);
+          tripleCheckMeta = {
+            triple_check_enabled: true,
+            consensus_score: consensus.consensusScore,
+            divergence_index: consensus.divergenceIndex,
+            agreement_label: consensus.agreementLabel,
+            models_succeeded: consensus.modelsSucceeded,
+            total_elapsed_ms: consensus.totalElapsedMs,
+            model_results: consensus.modelResults.map((r) => ({
+              model: r.model,
+              label: r.label,
+              score: r.score,
+              ok: r.ok,
+              elapsed_ms: r.elapsedMs,
+              error: r.error,
+            })),
+          };
+        } catch (tcErr: any) {
+          console.warn(`[audit-worker] Triple-check non-fatal error: ${tcErr?.message}`);
+        }
+      }
+
+      // 5. Run BRAG validation gate to issue evidence-backed finding IDs
       const bragValidation = await runBragValidationGate({
         auditId: auditRunId,
         url: scraped.url,
@@ -1081,6 +1118,7 @@ async function runSingleJob() {
             top_findings: topFindings,
           },
         },
+        ...(tripleCheckMeta ? { triple_check: tripleCheckMeta } : {}),
       };
     } catch (pipelineErr: any) {
       console.error(`[audit-worker] Pipeline execution error: ${pipelineErr?.message || pipelineErr}`);

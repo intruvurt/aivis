@@ -524,3 +524,150 @@ export function getAvailableProviders(): AiProvider[] {
 
   return available;
 }
+
+// ── Signal Triple-Check: parallel 3-model execution + consensus ───────────────
+
+export interface TripleCheckModelResult {
+  model: string;
+  label?: string;
+  score: number | null;
+  raw: string;
+  ok: boolean;
+  elapsedMs: number;
+  error?: string;
+}
+
+export interface TripleCheckConsensus {
+  /** Weighted-average score across models that succeeded (0–100) */
+  consensusScore: number;
+  /** How much the models disagreed (0 = full agreement, 1 = max divergence) */
+  divergenceIndex: number;
+  /** Qualitative label derived from divergenceIndex */
+  agreementLabel: 'strong' | 'moderate' | 'weak' | 'contested';
+  /** Raw per-model results — stored in audit snapshot for provability */
+  modelResults: TripleCheckModelResult[];
+  /** Total wall-clock ms including parallel overhead */
+  totalElapsedMs: number;
+  /** Number of models that returned a usable score */
+  modelsSucceeded: number;
+}
+
+/** Score weights for AI1 / AI2 / AI3 (must sum to 1.0) */
+const TRIPLE_CHECK_WEIGHTS = [0.40, 0.35, 0.25] as const;
+
+function extractScoreFromText(raw: string): number | null {
+  // Accept "score: 72", "72/100", "score=72", "72 out of 100", bare integers/floats 0-100
+  const patterns = [
+    /score[:\s=]+(\d{1,3}(?:\.\d+)?)/i,
+    /(\d{1,3}(?:\.\d+)?)\s*\/\s*100/i,
+    /(\d{1,3}(?:\.\d+)?)\s+out\s+of\s+100/i,
+    /^(\d{1,3}(?:\.\d+)?)$/m,
+  ];
+  for (const re of patterns) {
+    const m = re.exec(raw.trim());
+    if (m) {
+      const v = parseFloat(m[1]);
+      if (Number.isFinite(v) && v >= 0 && v <= 100) return v;
+    }
+  }
+  return null;
+}
+
+function computeDivergence(scores: number[]): number {
+  if (scores.length < 2) return 0;
+  const mean = scores.reduce((s, v) => s + v, 0) / scores.length;
+  const variance = scores.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / scores.length;
+  const stddev = Math.sqrt(variance);
+  // Normalise: stddev 0 → 0, stddev 25 → 1
+  return Math.min(1, stddev / 25);
+}
+
+function agreementLabel(divergence: number): TripleCheckConsensus['agreementLabel'] {
+  if (divergence < 0.10) return 'strong';
+  if (divergence < 0.25) return 'moderate';
+  if (divergence < 0.50) return 'weak';
+  return 'contested';
+}
+
+/**
+ * callSignalTripleCheck
+ *
+ * Runs SIGNAL_AI1 / SIGNAL_AI2 / SIGNAL_AI3 in parallel against the same
+ * prompt then reduces results to a consensus score + divergence index.
+ *
+ * The full modelResults array MUST be stored in the audit snapshot so that
+ * Signal-tier output is provably different from Starter (single-model).
+ *
+ * @param systemPrompt  System message sent to all three models
+ * @param userPrompt    User message sent to all three models
+ */
+export async function callSignalTripleCheck(
+  systemPrompt: string,
+  userPrompt: string,
+): Promise<TripleCheckConsensus> {
+  const wallStart = Date.now();
+  const providers = [SIGNAL_AI1, SIGNAL_AI2, SIGNAL_AI3];
+
+  const results = await Promise.all(
+    providers.map(async (provider, idx): Promise<TripleCheckModelResult> => {
+      const t0 = Date.now();
+      try {
+        const raw = await callAIProvider({
+          provider: provider.provider,
+          model: provider.model,
+          endpoint: provider.endpoint,
+          apiKey: process.env.OPEN_ROUTER_API_KEY || '',
+          prompt: userPrompt,
+          opts: {
+            systemPrompt,
+            max_tokens: 512,
+          },
+        });
+        const score = extractScoreFromText(raw);
+        return {
+          model: provider.model,
+          label: provider.label,
+          score,
+          raw: raw.slice(0, 2048),
+          ok: score !== null,
+          elapsedMs: Date.now() - t0,
+        };
+      } catch (err: any) {
+        return {
+          model: provider.model,
+          label: provider.label,
+          score: null,
+          raw: '',
+          ok: false,
+          elapsedMs: Date.now() - t0,
+          error: String(err?.message || 'unknown').slice(0, 256),
+        };
+      }
+    }),
+  );
+
+  const succeeded = results.filter((r) => r.ok && r.score !== null);
+  const successScores = succeeded.map((r) => r.score as number);
+
+  // Weighted consensus — fall back to equal weights if partial failure
+  let consensusScore = 0;
+  if (succeeded.length > 0) {
+    const totalWeight = succeeded.reduce((s, _, i) => s + (TRIPLE_CHECK_WEIGHTS[i] ?? (1 / succeeded.length)), 0);
+    consensusScore = succeeded.reduce((s, r, i) => {
+      const w = (TRIPLE_CHECK_WEIGHTS[i] ?? (1 / succeeded.length)) / totalWeight;
+      return s + (r.score as number) * w;
+    }, 0);
+    consensusScore = Math.round(consensusScore * 10) / 10;
+  }
+
+  const divergenceIndex = computeDivergence(successScores);
+
+  return {
+    consensusScore,
+    divergenceIndex: Math.round(divergenceIndex * 1000) / 1000,
+    agreementLabel: agreementLabel(divergenceIndex),
+    modelResults: results,
+    totalElapsedMs: Date.now() - wallStart,
+    modelsSucceeded: succeeded.length,
+  };
+}

@@ -36,6 +36,13 @@ import {
   computeDeterministicHash,
 } from '../services/controlPlane.js';
 import { supervisorIntercept } from '../services/executionContract.js';
+import {
+  openAgentRequest,
+  closeAgentRequest,
+  listAgentRequests,
+  getAgentRequestUsageSummary,
+  type AgentRequestSource,
+} from '../services/agentRequestLog.js';
 
 const router = Router();
 
@@ -250,6 +257,24 @@ const TOOL_ALIASES: Record<string, string> = {
   aivis_competitors: 'list_competitors',
   aivis_query_validation: 'validate_queries_evidence',
   aivis_page_validation: 'run_page_validation',
+};
+
+/**
+ * Quota units consumed per canonical tool invocation.
+ * 0 = read-only (no usage_daily increment).
+ * 1 = one scan unit.
+ */
+const TOOL_QUOTA_COST: Record<string, number> = {
+  run_audit: 1,
+  run_citation_test: 1,
+  validate_queries_evidence: 1,
+  run_page_validation: 1,
+  list_audits: 0,
+  get_audit: 0,
+  get_analytics: 0,
+  get_evidence: 0,
+  get_usage: 0,
+  list_competitors: 0,
 };
 
 function resolveToolName(toolName: string): string {
@@ -910,6 +935,8 @@ async function handleMcpCall(req: Request, res: Response) {
   const traceId = getOrCreateTraceId(req, res);
   let idempotencyKey = '';
   let reservationId = '';
+  let agentLogId = '';
+  let execStartMs = 0;
   try {
     const requestedName = String(req.body?.name || req.body?.tool || '').trim();
     const args = req.body?.arguments ?? req.body?.input ?? {};
@@ -952,6 +979,21 @@ async function handleMcpCall(req: Request, res: Response) {
     const xff = req.headers['x-forwarded-for'];
     const clientIp = typeof xff === 'string' ? xff.split(',')[0]?.trim() : req.ip || '';
     console.log(`[mcp-audit] trace=${traceId} tool=${requestedName} canonical=${tool.name} uid=${userId} ws=${workspaceId} auth=${authType} ip=${clientIp} ua="${(req.headers['user-agent'] || '').slice(0, 120)}"`);
+
+    // Write pending row to agent_request_log
+    agentLogId = await openAgentRequest({
+      traceId,
+      userId: userId ? String(userId) : null,
+      workspaceId: workspaceId ? String(workspaceId) : null,
+      source: 'mcp',
+      toolName: requestedName,
+      canonicalTool: tool.name,
+      authType,
+      apiKeyId: rawApiKeyId,
+      tier: String(tier),
+      clientIp,
+      userAgent: req.headers['user-agent'] as string | undefined,
+    });
 
     // ── Monthly quota enforcement (parity with externalApiV1) ────────────────
     // tier is already declared above (used for canAccessTool gate)
@@ -1315,7 +1357,7 @@ router.get('/audits/:auditId', async (req: Request, res: Response) => {
       content_analysis: result.content_analysis || null,
       technical_signals: result.technical_signals || null,
       schema_markup: result.schema_markup || null,
-    }, { complete: true, model_count: result.model_count || 1 }));
+    }));
   } catch (err: any) {
     return res.status(500).json(envFail(err.message));
   }
@@ -1730,6 +1772,42 @@ router.get('/usage', async (req: Request, res: Response) => {
       scans_remaining: Math.max(0, (limits?.scansPerMonth ?? 0) - used),
       has_api_access: limits?.hasApiAccess ?? false,
     }));
+  } catch (err: any) {
+    return res.status(500).json(envFail(err.message));
+  }
+});
+
+// ── Agent request log observability endpoints ─────────────────────────────
+
+router.get('/requests', async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).mcpUserId;
+    if (!userId) return res.status(401).json(envFail('Auth required'));
+    const limit = Math.min(Number(req.query.limit) || 50, 200);
+    const offset = Number(req.query.offset) || 0;
+    const source = req.query.source as string | undefined;
+    const tool = req.query.tool as string | undefined;
+    const status = req.query.status as string | undefined;
+    const daysBack = Number(req.query.days_back) || 30;
+    const { rows, total } = await listAgentRequests(String(userId), {
+      limit, offset,
+      source: source as any,
+      tool,
+      status: status as any,
+      daysBack,
+    });
+    return res.json(envOk(rows, { total, limit, offset }));
+  } catch (err: any) {
+    return res.status(500).json(envFail(err.message));
+  }
+});
+
+router.get('/requests/summary', async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).mcpUserId;
+    if (!userId) return res.status(401).json(envFail('Auth required'));
+    const rows = await getAgentRequestUsageSummary(String(userId));
+    return res.json(envOk(rows));
   } catch (err: any) {
     return res.status(500).json(envFail(err.message));
   }

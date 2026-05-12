@@ -1,5 +1,5 @@
 import { getPool } from './postgresql.js';
-import { uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
+import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
 
 type UserLike = {
   id: string;
@@ -177,4 +177,99 @@ export async function enforceEffectiveTier(user: UserLike): Promise<CanonicalTie
   }
 
   return effectiveTier;
+}
+
+// ── Unified entitlement resolver ─────────────────────────────────────────────
+
+const WORKER_ELIGIBLE_TIERS: ReadonlySet<CanonicalTier> = new Set([
+  'signal', 'agency', 'scorefix',
+]);
+const TRIPLE_CHECK_TIERS: ReadonlySet<CanonicalTier> = new Set([
+  'signal', 'agency', 'scorefix',
+]);
+const SCHEDULED_SCAN_TIERS: ReadonlySet<CanonicalTier> = new Set([
+  'alignment', 'signal', 'agency', 'scorefix',
+]);
+const COMPETITOR_TIERS: ReadonlySet<CanonicalTier> = new Set([
+  'alignment', 'signal', 'agency', 'scorefix',
+]);
+const TEAM_WORKSPACE_TIERS: ReadonlySet<CanonicalTier> = new Set([
+  'alignment', 'signal', 'agency', 'scorefix',
+]);
+const EXPORT_PDF_TIERS: ReadonlySet<CanonicalTier> = new Set([
+  'starter', 'alignment', 'signal', 'agency', 'scorefix',
+]);
+
+export interface UserEntitlements {
+  tier: CanonicalTier;
+  scansPerMonth: number;
+  maxPagesPerScan: number;
+  maxApiRequestsPerMonth: number;
+  featureFlags: {
+    /** Alignment+ only: automated background scan jobs */
+    scheduledScans: boolean;
+    /** Alignment+ only: competitor benchmark tracking */
+    competitors: boolean;
+    /** Signal+ only: BullMQ ScoreFix / diff-generation workers */
+    workerEligible: boolean;
+    /** Signal+ only: 3-model parallel execution + consensus scoring */
+    tripleCheck: boolean;
+    /** Alignment+ only: multi-member workspace support */
+    teamWorkspace: boolean;
+    /** Starter+ only: PDF/CSV export */
+    exportPdf: boolean;
+    /** Agency only: white-label report generation */
+    whiteLabel: boolean;
+    /** ScoreFix only: drift monitoring + PR generation */
+    scoreFixActive: boolean;
+  };
+}
+
+function buildEntitlements(tier: CanonicalTier): UserEntitlements {
+  const limits = TIER_LIMITS[tier] ?? TIER_LIMITS.observer;
+  return {
+    tier,
+    scansPerMonth: limits.scansPerMonth,
+    maxPagesPerScan: (limits as any).pagesPerScan ?? 1,
+    maxApiRequestsPerMonth: (limits as any).maxApiRequestsPerMonth ?? 0,
+    featureFlags: {
+      scheduledScans: SCHEDULED_SCAN_TIERS.has(tier),
+      competitors: COMPETITOR_TIERS.has(tier),
+      workerEligible: WORKER_ELIGIBLE_TIERS.has(tier),
+      tripleCheck: TRIPLE_CHECK_TIERS.has(tier),
+      teamWorkspace: TEAM_WORKSPACE_TIERS.has(tier),
+      exportPdf: EXPORT_PDF_TIERS.has(tier),
+      whiteLabel: tier === 'agency',
+      scoreFixActive: tier === 'scorefix',
+    },
+  };
+}
+
+/**
+ * getUserEntitlements — single source of truth for tier + feature access.
+ *
+ * Resolves the effective tier (honouring trial, allowlist, and payment recovery)
+ * then returns the full entitlement set.  Safe to call per-request; result is not
+ * cached — callers may wrap with their own short-lived cache if needed.
+ */
+export async function getUserEntitlements(user: UserLike): Promise<UserEntitlements> {
+  const tier = await resolveEffectiveTier(user);
+  return buildEntitlements(tier);
+}
+
+/**
+ * getUserEntitlementsById — same as getUserEntitlements but accepts only a userId.
+ * Fetches the user row first then delegates to getUserEntitlements.
+ */
+export async function getUserEntitlementsById(userId: string): Promise<UserEntitlements> {
+  const pool = getPool();
+  const { rows } = await pool.query<{ id: string; tier: string | null; email: string | null }>(
+    `SELECT id, tier, email FROM users WHERE id = $1 LIMIT 1`,
+    [userId],
+  );
+  if (!rows.length) {
+    // Unknown user → observer
+    return buildEntitlements('observer');
+  }
+  return getUserEntitlements(rows[0]);
 }

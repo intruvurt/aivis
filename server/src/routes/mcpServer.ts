@@ -206,12 +206,7 @@ router.get('/tools', (_req: Request, res: Response) => {
   res.json({
     server: 'AiVIS MCP Server',
     protocol: 'mcp-http-v1',
-    tools: TOOLS.map(t => ({
-      name: t.name,
-      description: t.description,
-      inputSchema: t.inputSchema,
-      min_tier: TOOL_MIN_TIERS[t.name] || 'signal',
-    })),
+    tools: listToolCatalog(),
     auth_required_for_execution: true,
     auth_docs: 'https://aivis.biz/api-docs',
     get_api_key: 'https://aivis.biz/pricing',
@@ -244,8 +239,52 @@ const TOOL_MIN_TIERS: Record<string, CanonicalTier> = {
   run_page_validation: 'scorefix',
 };
 
+const TOOL_ALIASES: Record<string, string> = {
+  aivis_audit: 'run_audit',
+  aivis_list_audits: 'list_audits',
+  aivis_get_audit: 'get_audit',
+  aivis_analytics: 'get_analytics',
+  aivis_evidence: 'get_evidence',
+  aivis_usage: 'get_usage',
+  aivis_citations: 'run_citation_test',
+  aivis_competitors: 'list_competitors',
+  aivis_query_validation: 'validate_queries_evidence',
+  aivis_page_validation: 'run_page_validation',
+};
+
+function resolveToolName(toolName: string): string {
+  return TOOL_ALIASES[toolName] || toolName;
+}
+
+function listToolCatalog() {
+  const legacyTools = TOOLS.map((t) => ({
+    name: t.name,
+    description: t.description,
+    inputSchema: t.inputSchema,
+    min_tier: TOOL_MIN_TIERS[t.name] || 'signal',
+    alias_of: null as string | null,
+  }));
+
+  const aliasTools = Object.entries(TOOL_ALIASES)
+    .map(([alias, canonical]) => {
+      const base = TOOLS.find((t) => t.name === canonical);
+      if (!base) return null;
+      return {
+        name: alias,
+        description: `${base.description} (alias for ${canonical})`,
+        inputSchema: base.inputSchema,
+        min_tier: TOOL_MIN_TIERS[canonical] || 'signal',
+        alias_of: canonical,
+      };
+    })
+    .filter(Boolean);
+
+  return [...legacyTools, ...aliasTools];
+}
+
 function getToolMinTier(toolName: string): CanonicalTier {
-  return TOOL_MIN_TIERS[toolName] || 'signal';
+  const canonical = resolveToolName(toolName);
+  return TOOL_MIN_TIERS[canonical] || 'signal';
 }
 
 function canAccessTool(toolName: string, tier: CanonicalTier): boolean {
@@ -867,19 +906,21 @@ router.get('/', (_req: Request, res: Response) => {
   });
 });
 
-router.post('/call', async (req: Request, res: Response) => {
+async function handleMcpCall(req: Request, res: Response) {
   const traceId = getOrCreateTraceId(req, res);
   let idempotencyKey = '';
   let reservationId = '';
   try {
-    const { name, arguments: args } = req.body || {};
-    if (!name || typeof name !== 'string') {
+    const requestedName = String(req.body?.name || req.body?.tool || '').trim();
+    const args = req.body?.arguments ?? req.body?.input ?? {};
+    if (!requestedName) {
       return res.status(400).json({ error: 'Tool name is required in body.name' });
     }
 
-    const tool = TOOLS.find((t) => t.name === name);
+    const canonicalName = resolveToolName(requestedName);
+    const tool = TOOLS.find((t) => t.name === canonicalName);
     if (!tool) {
-      return res.status(404).json({ error: `Unknown tool: ${name}` });
+      return res.status(404).json({ error: `Unknown tool: ${requestedName}` });
     }
 
     const scopes: string[] = ((req as any).mcpScopes) || [];
@@ -896,9 +937,9 @@ router.post('/call', async (req: Request, res: Response) => {
       });
     }
 
-    const executor = executors[name];
+    const executor = executors[tool.name];
     if (!executor) {
-      return res.status(501).json({ error: `Tool ${name} has no executor` });
+      return res.status(501).json({ error: `Tool ${requestedName} has no executor` });
     }
 
     const userId = (req as any).mcpUserId;
@@ -910,7 +951,7 @@ router.post('/call', async (req: Request, res: Response) => {
     // Audit log for MCP tool invocations
     const xff = req.headers['x-forwarded-for'];
     const clientIp = typeof xff === 'string' ? xff.split(',')[0]?.trim() : req.ip || '';
-    console.log(`[mcp-audit] trace=${traceId} tool=${name} uid=${userId} ws=${workspaceId} auth=${authType} ip=${clientIp} ua="${(req.headers['user-agent'] || '').slice(0, 120)}"`);
+    console.log(`[mcp-audit] trace=${traceId} tool=${requestedName} canonical=${tool.name} uid=${userId} ws=${workspaceId} auth=${authType} ip=${clientIp} ua="${(req.headers['user-agent'] || '').slice(0, 120)}"`);
 
     // ── Monthly quota enforcement (parity with externalApiV1) ────────────────
     // tier is already declared above (used for canAccessTool gate)
@@ -942,12 +983,15 @@ router.post('/call', async (req: Request, res: Response) => {
     }
 
     idempotencyKey = String(executionContext.idempotency_key || req.headers['x-idempotency-key'] || '').trim();
+    if (!idempotencyKey && req.path.endsWith('/tools/call')) {
+      idempotencyKey = `compat-${crypto.randomUUID()}`;
+    }
     if (!idempotencyKey) {
       return res.status(400).json({ error: 'idempotency_key is required', code: 'MCP_IDEMPOTENCY_REQUIRED' });
     }
 
     const payloadHash = computeDeterministicHash({
-      name,
+      name: tool.name,
       args: args || {},
       userId,
       workspaceId,
@@ -965,7 +1009,7 @@ router.post('/call', async (req: Request, res: Response) => {
     const claim = await claimMcpIdempotency({
       userId: String(userId),
       idempotencyKey,
-      toolName: name,
+      toolName: tool.name,
       traceId,
       payloadHash,
     });
@@ -1004,7 +1048,7 @@ router.post('/call', async (req: Request, res: Response) => {
       traceId,
       userId: String(userId),
       workspaceId: String(workspaceId || ''),
-      action: `mcp:${name}`,
+      action: `mcp:${tool.name}`,
       source: 'mcp',
       payload: {
         url: (args || {}).url,
@@ -1014,7 +1058,7 @@ router.post('/call', async (req: Request, res: Response) => {
       },
       metadata: {
         tier,
-        tool: name,
+        tool: tool.name,
       },
     });
 
@@ -1061,6 +1105,14 @@ router.post('/call', async (req: Request, res: Response) => {
       isError: true,
     });
   }
+}
+
+router.post('/call', async (req: Request, res: Response) => {
+  return handleMcpCall(req, res);
+});
+
+router.post('/tools/call', async (req: Request, res: Response) => {
+  return handleMcpCall(req, res);
 });
 
 // ── Async audit status endpoint ──────────────────────────────────────────────

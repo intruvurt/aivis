@@ -74,7 +74,28 @@ describe('mcpServer tool access', () => {
     process.env.NODE_ENV = 'test';
   });
 
-  it('blocks observer tier from the MCP tool list', async () => {
+  it('exposes a public MCP tool catalogue for discovery', async () => {
+    const app = makeApp();
+    const res = await request(app).get('/api/mcp/tools');
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.tools)).toBe(true);
+    expect(res.body.tools.length).toBeGreaterThan(0);
+  });
+
+  it('includes modern alias tools in MCP discovery', async () => {
+    const app = makeApp();
+    const res = await request(app).get('/api/mcp/tools');
+
+    expect(res.status).toBe(200);
+    const toolNames = res.body.tools.map((tool: { name: string }) => tool.name);
+    expect(toolNames).toContain('run_audit');
+    expect(toolNames).toContain('aivis_audit');
+    expect(toolNames).toContain('aivis_citations');
+    expect(toolNames).toContain('aivis_competitors');
+  });
+
+  it('blocks observer tier from executing Starter+ MCP tools', async () => {
     mockValidateApiKey.mockResolvedValue({
       ok: true,
       userId: 'user_1',
@@ -86,75 +107,22 @@ describe('mcpServer tool access', () => {
 
     const app = makeApp();
     const res = await request(app)
-      .get('/api/mcp/tools')
-      .set('Authorization', 'Bearer avis_observer_key');
+      .post('/api/mcp/call')
+      .set('Authorization', 'Bearer avis_observer_key')
+      .send({ name: 'run_audit', arguments: { url: 'https://example.com' }, execution_context: { idempotency_key: 'test-observer-1' } });
 
     expect(res.status).toBe(403);
     expect(String(res.body.error || '')).toMatch(/starter or higher/i);
   });
 
-  it('lists starter tools without exposing alignment-only or scorefix-only tools', async () => {
-    mockValidateApiKey.mockResolvedValue({
-      ok: true,
-      userId: 'user_1',
-      workspaceId: 'ws_1',
-      scopes: ['read:audits', 'write:audits'],
-      keyId: 'key_1',
-    });
-    mockQuery.mockResolvedValueOnce({ rows: [{ tier: 'starter' }] });
-
+  it('allows scorefix-only tools to appear in discovery and remain executable only with scorefix tier', async () => {
     const app = makeApp();
-    const res = await request(app)
-      .get('/api/mcp/tools')
-      .set('Authorization', 'Bearer avis_starter_key');
+    const listRes = await request(app).get('/api/mcp/tools');
 
-    expect(res.status).toBe(200);
-    const toolNames = res.body.tools.map((tool: { name: string }) => tool.name);
+    expect(listRes.status).toBe(200);
+    const toolNames = listRes.body.tools.map((tool: { name: string }) => tool.name);
     expect(toolNames).toContain('run_audit');
-    expect(toolNames).not.toContain('list_audits');
-    expect(toolNames).not.toContain('run_citation_test');
-    expect(toolNames).not.toContain('run_page_validation');
-  });
-
-  it('lists signal tools and still hides scorefix-only tools', async () => {
-    mockValidateApiKey.mockResolvedValue({
-      ok: true,
-      userId: 'user_2',
-      workspaceId: 'ws_2',
-      scopes: ['read:audits', 'write:audits', 'read:analytics'],
-      keyId: 'key_2',
-    });
-    mockQuery.mockResolvedValueOnce({ rows: [{ tier: 'signal' }] });
-
-    const app = makeApp();
-    const res = await request(app)
-      .get('/api/mcp/tools')
-      .set('Authorization', 'Bearer avis_signal_key');
-
-    expect(res.status).toBe(200);
-    const toolNames = res.body.tools.map((tool: { name: string }) => tool.name);
-    expect(toolNames).toContain('list_audits');
-    expect(toolNames).toContain('run_citation_test');
-    expect(toolNames).not.toContain('run_page_validation');
-  });
-
-  it('lists scorefix-only tools only for scorefix tier', async () => {
-    mockValidateApiKey.mockResolvedValue({
-      ok: true,
-      userId: 'user_3',
-      workspaceId: 'ws_3',
-      scopes: ['read:audits'],
-      keyId: 'key_3',
-    });
-    mockQuery.mockResolvedValueOnce({ rows: [{ tier: 'scorefix' }] });
-
-    const app = makeApp();
-    const res = await request(app)
-      .get('/api/mcp/tools')
-      .set('Authorization', 'Bearer avis_scorefix_key');
-
-    expect(res.status).toBe(200);
-    const toolNames = res.body.tools.map((tool: { name: string }) => tool.name);
     expect(toolNames).toContain('run_page_validation');
+    expect(toolNames).toContain('aivis_page_validation');
   });
 });

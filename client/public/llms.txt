@@ -242,7 +242,6 @@ The audit surfaces real payloads, real artifacts, and real extraction traces per
 - SameAs:
   - https://github.com/dobleduche
   - https://x.com/dobleduche
-  - https://linkedin.com/aivis
   - https://www.producthunt.com/@intruvurt
   - https://dobleduche.substack.com/
   - https://intruvurt.medium.com/
@@ -392,6 +391,26 @@ Maximum crawl depth is 4 levels. Per-page SEO diagnostics are generated includin
 ## MCP and WebMCP server
 
 AiVIS.biz provides a Model Context Protocol (MCP) server at `/.well-known/mcp.json` for AI agent integration. The server exposes 15+ tools via JSON-RPC 2.0 including audit triggers, citation testing, competitor comparison, mention scanning, and analytics retrieval.
+
+MCP tool exposure is dynamic and alias-aware. The server now exposes both modern `aivis_*` aliases and legacy compatibility names, with final availability enforced by tier and scope at execution time.
+
+Examples currently visible in the MCP catalogue:
+
+- aivis_audit (alias of run_audit)
+- aivis_citations (alias of run_citation_test)
+- aivis_competitors (alias of list_competitors)
+- aivis_analytics (alias of get_analytics)
+- aivis_evidence (alias of get_evidence)
+- aivis_usage (alias of get_usage)
+- aivis_query_validation (alias of validate_queries_evidence)
+- aivis_page_validation (alias of run_page_validation)
+
+Discovery and invocation endpoints:
+
+- `/.well-known/mcp.json`
+- `https://api.aivis.biz/api/mcp/tools`
+- `https://api.aivis.biz/api/mcp/call`
+- `https://api.aivis.biz/api/mcp/tools/call` (compat request shape: `tool` + `input`)
 
 WebMCP mirrors the same tools at `/.well-known/webmcp.json` for browser-based AI agents.
 

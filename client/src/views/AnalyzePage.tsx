@@ -464,6 +464,9 @@ const AnalyzePage: React.FC = () => {
     percent: 0,
   });
   const [animatedProgressPercent, setAnimatedProgressPercent] = useState(0);
+  // Ref tracking the SSE target percent so the smooth animation interval
+  // always reads the latest value without being in its dependency array.
+  const animTargetRef = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [scanLimitReached, setScanLimitReached] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -518,9 +521,34 @@ const AnalyzePage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const { token, isAuthenticated, isHydrated, refreshUser, logout, user } = useAuthStore();
 
+  // Keep target ref in sync with latest SSE percent.
+  // When not loading (reset / completion) sync immediately so the bar snaps
+  // to 0 on reset and to 100 on finish without waiting for the interval.
   useEffect(() => {
-    setAnimatedProgressPercent(Math.max(0, Math.min(100, progress.percent)));
-  }, [progress.percent]);
+    const target = Math.max(0, Math.min(100, progress.percent));
+    animTargetRef.current = target;
+    if (!loading || target >= 100) {
+      setAnimatedProgressPercent(target);
+    }
+  }, [loading, progress.percent]);
+
+  // Smooth animation: advance toward target at ≤9 pp per 280 ms tick.
+  // This gives 0 → 100 a minimum perceived duration of ~3 s so each
+  // pipeline stage stays visible long enough to read.
+  useEffect(() => {
+    if (!loading) return;
+    let current = animTargetRef.current;
+    const TICK_MS = 280;
+    const MAX_STEP = 9;
+    const timer = setInterval(() => {
+      const target = animTargetRef.current;
+      const diff = target - current;
+      if (Math.abs(diff) < 0.4) return;
+      current = current + Math.sign(diff) * Math.min(Math.abs(diff), MAX_STEP);
+      setAnimatedProgressPercent(Math.round(current));
+    }, TICK_MS);
+    return () => clearInterval(timer);
+  }, [loading]);
 
   useEffect(() => {
     if (!isHydrated) return;

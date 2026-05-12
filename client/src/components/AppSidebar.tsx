@@ -185,6 +185,33 @@ export default function AppSidebar({ isOpen = false, onClose }: AppSidebarProps)
 
       {/* Navigation */}
       <nav className="aurora-sidebar-nav">
+        <div className="px-4 pb-2">
+          <p className="aurora-sidebar-heading !px-0 !pt-1 !pb-2">Quick Actions</p>
+          <div className="flex flex-wrap gap-2">
+            <NavLink
+              to="/app/scan"
+              onClick={onClose}
+              className="rounded-full border border-[color:var(--border-bright)] bg-[color:var(--bg-panel)] px-2.5 py-1 text-xs font-semibold text-[color:var(--text-dim)] transition hover:border-[#c8a96e]/35 hover:text-[#f0e4c8]"
+            >
+              Audit
+            </NavLink>
+            <NavLink
+              to="/app/evidence"
+              onClick={onClose}
+              className="rounded-full border border-[color:var(--border-bright)] bg-[color:var(--bg-panel)] px-2.5 py-1 text-xs font-semibold text-[color:var(--text-dim)] transition hover:border-[#c8a96e]/35 hover:text-[#f0e4c8]"
+            >
+              Evidence
+            </NavLink>
+            <NavLink
+              to="/app/score-fix"
+              onClick={onClose}
+              className="rounded-full border border-[color:var(--border-bright)] bg-[color:var(--bg-panel)] px-2.5 py-1 text-xs font-semibold text-[color:var(--text-dim)] transition hover:border-[#c8a96e]/35 hover:text-[#f0e4c8]"
+            >
+              Fixes
+            </NavLink>
+          </div>
+        </div>
+
         {APP_NAV_GROUPS.map((group) => (
           <NavSection
             key={group.key}

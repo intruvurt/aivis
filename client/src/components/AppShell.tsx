@@ -107,8 +107,8 @@ function NavPill({ to, children }: { to: string; children: React.ReactNode }) {
       to={to}
       className={[
         'rounded-full border border-[color:var(--border)]',
-        'px-2.5 py-1',
-        'text-[11px] font-medium tracking-[0.06em] uppercase',
+        'px-3 py-1.5',
+        'text-[12px] font-semibold tracking-[0.01em]',
         'text-[color:var(--text-dim)]',
         // Hover: border shifts to translucent amber, text lifts to pale amber
         'transition hover:border-[#c8a96e]/35 hover:text-[#f0e4c8]',
@@ -125,8 +125,8 @@ function UtilPill({ to, children }: { to: string; children: React.ReactNode }) {
       to={to}
       className={[
         'rounded-full border border-[color:var(--border)]',
-        'px-2.5 py-1',
-        'text-[11px] tracking-[0.04em] uppercase',
+        'px-3 py-1.5',
+        'text-[12px] font-medium tracking-[0.01em]',
         'text-[color:var(--text-dim)]',
         // Subtle hover — slightly warm dark border, text lifts to primary
         'transition hover:border-[#2e2415] hover:text-[color:var(--text)]',
@@ -134,6 +134,38 @@ function UtilPill({ to, children }: { to: string; children: React.ReactNode }) {
     >
       {children}
     </Link>
+  );
+}
+
+const SHELL_PRIMARY_ACTIONS: Array<{ to: string; label: string }> = [
+  { to: '/app/scan', label: 'Audit' },
+  { to: '/app/evidence', label: 'Evidence' },
+  { to: '/app/score-fix', label: 'Fixes' },
+];
+
+function PrimaryActionChips({ compact = false }: { compact?: boolean }) {
+  return (
+    <div
+      className={
+        compact
+          ? 'lg:hidden border-b border-[color:var(--border)] bg-[color:var(--bg-elevated)]/92 px-4 py-2'
+          : 'lg:hidden px-4 sm:px-6 pt-3'
+      }
+    >
+      <div className="-mx-1 overflow-x-auto px-1">
+        <div className="flex w-max gap-2">
+          {SHELL_PRIMARY_ACTIONS.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="shrink-0 rounded-full border border-[color:var(--border-bright)] bg-[color:var(--bg-panel)] px-3.5 py-1.5 text-[13px] font-semibold text-[color:var(--text-dim)] transition hover:border-[#c8a96e]/35 hover:text-[#f0e4c8]"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -240,13 +272,10 @@ export default function AppShell() {
 
             {/* Centre — section nav pills */}
             <nav className="hidden items-center gap-1.5 lg:flex">
-              <NavPill to="/app/reports">Reports</NavPill>
-              <NavPill to="/app/brand-integrity">Brand Integrity</NavPill>
+              <NavPill to="/app/scan">Audit</NavPill>
+              <NavPill to="/app/evidence">Evidence</NavPill>
+              <NavPill to="/app/score-fix">Fixes</NavPill>
               <NavPill to="/app/pipeline">Pipeline</NavPill>
-              <NavPill to="/app/forensic-workbench">Forensic</NavPill>
-              <NavPill to="/app/score-fix">Score Fix</NavPill>
-              <NavPill to="/app/reverse-engineer">Reverse Engineer</NavPill>
-              <NavPill to="/app/site-crawl">Site Crawl</NavPill>
             </nav>
 
             {/* Right — utility pills */}
@@ -258,6 +287,8 @@ export default function AppShell() {
             </div>
           </div>
         </header>
+
+        <PrimaryActionChips compact />
 
         {routeGuide ? <RouteGuideBar guide={routeGuide} /> : null}
 
@@ -311,6 +342,8 @@ export default function AppShell() {
 
       <div className="aurora-main">
         <AppTopBar onMenuClick={() => setSidebarOpen(true)} />
+
+        <PrimaryActionChips />
 
         {/* Email verification reminder — warm amber tone, matches accent palette */}
         {verificationReminderVisible ? (

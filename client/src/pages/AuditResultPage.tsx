@@ -16,6 +16,7 @@ import { API_URL } from '../config';
 import { usePageMeta } from '../hooks/usePageMeta';
 import EvidenceFirstReportCard from '../components/EvidenceFirstReportCard';
 import GraphConflictPanel from '../components/GraphConflictPanel';
+import { useAuthStore } from '../stores/authStore';
 
 interface AuditResponse {
   id: string;
@@ -37,6 +38,7 @@ export default function AuditResultPage() {
   const [error, setError] = useState<string | null>(null);
   const [audit, setAudit] = useState<AuditResponse | null>(null);
   const [reanalyzing, setReanalyzing] = useState(false);
+  const userTier = String(useAuthStore((s) => s.user?.tier || 'observer')).toLowerCase();
 
   const provenance = useMemo(() => {
     if (!audit?.result) return null;
@@ -307,6 +309,49 @@ export default function AuditResultPage() {
               className="mb-8"
               hideActions={reanalyzing}
             />
+
+            <section className="mb-8 rounded-xl border border-emerald-400/20 bg-emerald-500/[0.06] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-emerald-300/80">
+                    AiVIS Cite Ledger v0.1
+                  </p>
+                  <p className="text-sm font-semibold text-emerald-100/90">
+                    Verification chain for bot input, processing, and output attribution
+                  </p>
+                </div>
+                {(userTier === 'observer' || userTier === 'starter') && (
+                  <button
+                    onClick={() => navigate('/pricing')}
+                    className="rounded-lg border border-amber-300/40 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-100 hover:bg-amber-400/20"
+                  >
+                    Upgrade to monthly Alignment
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+                <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
+                  <p className="uppercase tracking-wide text-slate-400">Input</p>
+                  <p className="mt-1 text-slate-200">
+                    Render fingerprint from audited URL and timestamped crawl context.
+                  </p>
+                </div>
+                <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
+                  <p className="uppercase tracking-wide text-slate-400">Processing</p>
+                  <p className="mt-1 text-slate-200">
+                    Extraction graph and interpretation pass with evidence-linked issue modeling.
+                  </p>
+                </div>
+                <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
+                  <p className="uppercase tracking-wide text-slate-400">Output</p>
+                  <p className="mt-1 text-slate-200">
+                    Citation probability profile, competitor displacement map, and deterministic fix
+                    path.
+                  </p>
+                </div>
+              </div>
+            </section>
 
             {/* Claim conflict panel — only rendered when scan_id is available */}
             {'visibility_score' in audit.result && (

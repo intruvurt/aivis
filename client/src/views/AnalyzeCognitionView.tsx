@@ -1995,6 +1995,7 @@ export default function AnalyzeCognitionView({
           progressPercent={Math.max(0, Math.min(100, Math.round(progressPercent ?? 0)))}
           result={result}
           activeUrl={activeUrl}
+          progressArtifacts={progressArtifacts}
           onReset={handleReset}
           onExitReplay={onExitReplay}
           timelineScanId={timelineScanId}

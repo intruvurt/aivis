@@ -417,6 +417,49 @@ export interface RunSimulationArgs {
     tier: SimulationTier;
 }
 
+export interface SimulationRunHistoryRow {
+    run_at: string;
+    aggregate_avp: number;
+    average_overlap: number;
+    avp_delta: number | null;
+    models_used: string[];
+    query_count: number;
+    execution_status: SimulationExecutionStatus;
+    scan_id: string | null;
+}
+
+export async function getSimulationRunHistory(
+    userId: string,
+    url: string,
+    workspaceId: string | null,
+    limit = 20,
+): Promise<SimulationRunHistoryRow[]> {
+    try {
+        const pool = getPool();
+        const boundedLimit = Math.max(1, Math.min(100, Math.trunc(limit)));
+        const { rows } = await pool.query<SimulationRunHistoryRow>(
+            `SELECT run_at,
+                    aggregate_avp,
+                    average_overlap,
+                    avp_delta,
+                    models_used,
+                    query_count,
+                    execution_status,
+                    scan_id
+               FROM simulation_runs
+              WHERE url = LOWER($1)
+                AND user_id = $2
+                AND (($3::uuid IS NULL AND workspace_id IS NULL) OR workspace_id = $3::uuid)
+              ORDER BY run_at DESC
+              LIMIT $4`,
+            [url.toLowerCase(), userId, workspaceId, boundedLimit],
+        );
+        return rows;
+    } catch {
+        return [];
+    }
+}
+
 /**
  * Run the AI Answer Simulation Engine.
  *

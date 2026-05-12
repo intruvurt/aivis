@@ -2,7 +2,12 @@
 import { API_URL } from "./config";
 import { useAuthStore } from "./stores/authStore";
 import { getWorkspaceHeader, useWorkspaceStore } from "./stores/workspaceStore";
-import type { CitationIdentityResponse, ServerHeadersCheckResult, QueryPack } from "@shared/types";
+import type {
+  CitationIdentityResponse,
+  ServerHeadersCheckResult,
+  QueryPack,
+  SimulationRunResult,
+} from "@shared/types";
 
 type ApiError = Error & { status?: number; code?: string };
 
@@ -236,6 +241,82 @@ export function analyzeSite(payload: { url: string;[k: string]: any }) {
   return apiFetch("/api/analyze", {
     method: "POST",
     body: JSON.stringify(payload),
+  });
+}
+
+export interface RunAnswerSimulationPayload {
+  url: string;
+  primaryEntity: string;
+  aliases?: string[];
+  queries?: string[];
+  scanId?: string | null;
+}
+
+export interface RunAnswerSimulationResponse {
+  success: boolean;
+  data: SimulationRunResult;
+  query_source: 'user_authored' | 'system_generated';
+  system_generated_queries: boolean;
+  resolved_queries: string[];
+}
+
+export interface SimulationRunHistoryRow {
+  run_at: string;
+  aggregate_avp: number;
+  average_overlap: number;
+  avp_delta: number | null;
+  models_used: string[];
+  query_count: number;
+  execution_status: 'complete' | 'partial' | 'failed';
+  scan_id: string | null;
+}
+
+export interface ForgeSourcePagePayload {
+  id: string;
+  title: string;
+  content: string;
+}
+
+export interface ForgeEntityNode {
+  id: string;
+  name: string;
+  type: 'entity' | 'metric' | 'topic';
+  relevance: number;
+  mentions: number;
+  pageCount: number;
+}
+
+export interface ForgeRelation {
+  source: string;
+  target: string;
+  type: 'co_occurrence';
+  weight: number;
+}
+
+export interface ForgeGraphData {
+  nodes: ForgeEntityNode[];
+  links: ForgeRelation[];
+}
+
+export function runAnswerSimulation(payload: RunAnswerSimulationPayload) {
+  return apiFetch<RunAnswerSimulationResponse>('/api/simulate', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getAnswerSimulationHistory(url: string, limit = 20) {
+  const params = new URLSearchParams({ url, limit: String(limit) });
+  return apiFetch<{ success: boolean; data: SimulationRunHistoryRow[] }>(
+    `/api/simulate/history?${params.toString()}`,
+    { method: 'GET' },
+  );
+}
+
+export function extractForgeEntityGraph(pages: ForgeSourcePagePayload[]) {
+  return apiFetch<{ success: boolean; data: ForgeGraphData }>('/api/simulate/entity-graph', {
+    method: 'POST',
+    body: JSON.stringify({ pages }),
   });
 }
 

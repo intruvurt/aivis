@@ -16,6 +16,7 @@ type OutageState = {
 
 const outageByOrigin = new Map<string, OutageState>();
 const anonBackoffByKey = new Map<string, OutageState>();
+const anonInFlightGetByKey = new Map<string, Promise<Response>>();
 
 interface ApiFetchOptions extends RequestInit {
   retries?: number;
@@ -82,6 +83,16 @@ function resolvePathname(input: RequestInfo): string {
 
 function buildAnonBackoffKey(input: RequestInfo, method: string): string {
   return `${method}:${resolvePathname(input)}`;
+}
+
+function buildAnonInFlightGetKey(input: RequestInfo): string {
+  if (typeof input !== 'string') return 'GET:';
+  try {
+    const url = new URL(input, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+    return `GET:${url.pathname}${url.search}`;
+  } catch {
+    return `GET:${input}`;
+  }
 }
 
 function shouldShortCircuitAnon(key: string): boolean {
@@ -197,132 +208,155 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
   const method = toRequestMethod(init);
   const targetOrigin = resolveOrigin(input);
   const anonBackoffKey = buildAnonBackoffKey(input, method);
+  const anonInFlightGetKey = buildAnonInFlightGetKey(input);
 
-  if (targetOrigin && shouldShortCircuit(targetOrigin, method)) {
-    return buildOutageResponse(targetOrigin);
+  if (isAnon && method === 'GET') {
+    const inFlight = anonInFlightGetByKey.get(anonInFlightGetKey);
+    if (inFlight) {
+      const shared = await inFlight;
+      return shared.clone();
+    }
   }
 
-  if (isAnon && shouldShortCircuitAnon(anonBackoffKey)) {
-    return buildAnonBackoffResponse(anonBackoffKey);
-  }
+  const run = (async (): Promise<Response> => {
+    if (targetOrigin && shouldShortCircuit(targetOrigin, method)) {
+      return buildOutageResponse(targetOrigin);
+    }
 
-  const controller = new AbortController();
-  const credentials = init.credentials ?? 'include';
-  // Merge caller's signal with our timeout
-  if (init.signal) {
-    init.signal.addEventListener('abort', () => controller.abort(init.signal!.reason));
-  }
-  const timer = setTimeout(() => controller.abort('Request timeout'), timeoutMs);
+    if (isAnon && shouldShortCircuitAnon(anonBackoffKey)) {
+      return buildAnonBackoffResponse(anonBackoffKey);
+    }
 
-  try {
-    let requestInput = input;
-    let response: Response;
+    const controller = new AbortController();
+    const credentials = init.credentials ?? 'include';
+    // Merge caller's signal with our timeout
+    if (init.signal) {
+      init.signal.addEventListener('abort', () => controller.abort(init.signal!.reason));
+    }
+    const timer = setTimeout(() => controller.abort('Request timeout'), timeoutMs);
+
     try {
-      response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
-    } catch (error) {
-      const fallback = resolveSameOriginFallback(input);
-      if (!fallback) {
-        if (targetOrigin) recordTransientFailure(targetOrigin);
-        throw error;
-      }
-      console.warn('[apiFetch] Primary API host unreachable, retrying same-origin', { from: String(input), to: fallback });
-      requestInput = fallback;
-      response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
-      // If the fallback returns HTML (e.g. the React SPA index.html) or a 405/404
-      // (static host can't route the request), the API is unreachable.
-      // Throw immediately so callers get a clear network error instead of a JSON parse failure.
-      const ct = response.headers.get('content-type') || '';
-      if (ct.includes('text/html') || response.status === 405 || response.status === 404) {
-        const err = new Error('Could not reach the API server. Check your connection and try again.') as any;
-        err.status = 503;
-        err.code = 'API_UNREACHABLE';
-        if (targetOrigin) recordTransientFailure(targetOrigin);
-        throw err;
-      }
-    }
-
-    if (targetOrigin) {
-      if (response.ok) {
-        clearTransientFailure(targetOrigin);
-      } else if (isTransientGatewayStatus(response.status) && isIdempotentMethod(method)) {
-        recordTransientFailure(targetOrigin);
-      }
-    }
-
-    if (isAnon) {
-      if (response.status === 401 || response.status === 403) {
-        recordAnonDenied(anonBackoffKey);
-      } else if (response.ok) {
-        clearAnonDenied(anonBackoffKey);
-      }
-    }
-
-    // If the token expired, try refreshing once and retry
-    if (response.status === 401 && (authHeader || state.isAuthenticated)) {
-      if (typeof refreshUser === 'function') {
-        const ok = await refreshUser();
-        if (ok) {
-          const newToken = useAuthStore.getState().token;
-          const nextAuthHeader = buildBearerHeader(newToken);
-          if (nextAuthHeader) {
-            headers.set('Authorization', nextAuthHeader);
-          }
-          response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
-        }
-      }
-    }
-
-    // Recover once from stale workspace context cached in the browser.
-    if (response.status === 403 && hadWorkspaceHeader) {
-      let code = '';
+      let requestInput = input;
+      let response: Response;
       try {
-        const body = await response.clone().json();
-        code = String((body as any)?.code || '').toUpperCase();
-      } catch {
-        code = '';
+        response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
+      } catch (error) {
+        const fallback = resolveSameOriginFallback(input);
+        if (!fallback) {
+          if (targetOrigin) recordTransientFailure(targetOrigin);
+          throw error;
+        }
+        console.warn('[apiFetch] Primary API host unreachable, retrying same-origin', { from: String(input), to: fallback });
+        requestInput = fallback;
+        response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
+        // If the fallback returns HTML (e.g. the React SPA index.html) or a 405/404
+        // (static host can't route the request), the API is unreachable.
+        // Throw immediately so callers get a clear network error instead of a JSON parse failure.
+        const ct = response.headers.get('content-type') || '';
+        if (ct.includes('text/html') || response.status === 405 || response.status === 404) {
+          const err = new Error('Could not reach the API server. Check your connection and try again.') as any;
+          err.status = 503;
+          err.code = 'API_UNREACHABLE';
+          if (targetOrigin) recordTransientFailure(targetOrigin);
+          throw err;
+        }
       }
 
-      if (code === 'WORKSPACE_ACCESS_DENIED') {
+      if (targetOrigin) {
+        if (response.ok) {
+          clearTransientFailure(targetOrigin);
+        } else if (isTransientGatewayStatus(response.status) && isIdempotentMethod(method)) {
+          recordTransientFailure(targetOrigin);
+        }
+      }
+
+      if (isAnon) {
+        if (response.status === 401 || response.status === 403) {
+          recordAnonDenied(anonBackoffKey);
+        } else if (response.ok) {
+          clearAnonDenied(anonBackoffKey);
+        }
+      }
+
+      // If the token expired, try refreshing once and retry
+      if (response.status === 401 && (authHeader || state.isAuthenticated)) {
+        if (typeof refreshUser === 'function') {
+          const ok = await refreshUser();
+          if (ok) {
+            const newToken = useAuthStore.getState().token;
+            const nextAuthHeader = buildBearerHeader(newToken);
+            if (nextAuthHeader) {
+              headers.set('Authorization', nextAuthHeader);
+            }
+            response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
+          }
+        }
+      }
+
+      // Recover once from stale workspace context cached in the browser.
+      if (response.status === 403 && hadWorkspaceHeader) {
+        let code = '';
         try {
-          useWorkspaceStore.getState().setActiveWorkspaceId(null);
+          const body = await response.clone().json();
+          code = String((body as any)?.code || '').toUpperCase();
         } catch {
-          // Keep request failure behavior deterministic if store update fails.
+          code = '';
         }
 
-        const retryHeaders = new Headers(init.headers || {});
-        const retryAuth = buildBearerHeader(useAuthStore.getState().token);
-        if (retryAuth) retryHeaders.set('Authorization', retryAuth);
-        retryHeaders.delete('X-Workspace-Id');
-        retryHeaders.delete('x-workspace-id');
-
-        response = await fetch(requestInput, {
-          ...init,
-          headers: retryHeaders,
-          credentials,
-          signal: controller.signal,
-        });
-
-        if (targetOrigin) {
-          if (response.ok) clearTransientFailure(targetOrigin);
-          else if (isTransientGatewayStatus(response.status) && isIdempotentMethod(method)) {
-            recordTransientFailure(targetOrigin);
+        if (code === 'WORKSPACE_ACCESS_DENIED') {
+          try {
+            useWorkspaceStore.getState().setActiveWorkspaceId(null);
+          } catch {
+            // Keep request failure behavior deterministic if store update fails.
           }
-        }
 
-        if (isAnon) {
-          if (response.status === 401 || response.status === 403) {
-            recordAnonDenied(anonBackoffKey);
-          } else if (response.ok) {
-            clearAnonDenied(anonBackoffKey);
+          const retryHeaders = new Headers(init.headers || {});
+          const retryAuth = buildBearerHeader(useAuthStore.getState().token);
+          if (retryAuth) retryHeaders.set('Authorization', retryAuth);
+          retryHeaders.delete('X-Workspace-Id');
+          retryHeaders.delete('x-workspace-id');
+
+          response = await fetch(requestInput, {
+            ...init,
+            headers: retryHeaders,
+            credentials,
+            signal: controller.signal,
+          });
+
+          if (targetOrigin) {
+            if (response.ok) clearTransientFailure(targetOrigin);
+            else if (isTransientGatewayStatus(response.status) && isIdempotentMethod(method)) {
+              recordTransientFailure(targetOrigin);
+            }
+          }
+
+          if (isAnon) {
+            if (response.status === 401 || response.status === 403) {
+              recordAnonDenied(anonBackoffKey);
+            } else if (response.ok) {
+              clearAnonDenied(anonBackoffKey);
+            }
           }
         }
       }
-    }
 
-    return response;
-  } finally {
-    clearTimeout(timer);
+      return response;
+    } finally {
+      clearTimeout(timer);
+    }
+  })();
+
+  if (isAnon && method === 'GET') {
+    anonInFlightGetByKey.set(anonInFlightGetKey, run);
+    try {
+      const shared = await run;
+      return shared.clone();
+    } finally {
+      anonInFlightGetByKey.delete(anonInFlightGetKey);
+    }
   }
+
+  return await run;
 }
 
 export default apiFetch;

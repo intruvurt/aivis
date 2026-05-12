@@ -2294,8 +2294,15 @@ export async function runMigrations(): Promise<void> {
         id TEXT PRIMARY KEY,
         type TEXT NOT NULL,
         payload JSONB NOT NULL,
+        received_at TIMESTAMPTZ,
+        processing_status TEXT,
         processed_at TIMESTAMPTZ,
         error TEXT,
+        error_reason TEXT,
+        signature_verified BOOLEAN DEFAULT FALSE,
+        customer_id TEXT,
+        subscription_id TEXT,
+        idempotency_key TEXT,
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
@@ -2306,8 +2313,15 @@ export async function runMigrations(): Promise<void> {
         `CREATE INDEX IF NOT EXISTS idx_stripe_events_processed ON stripe_events(processed_at DESC)`,
       );
       // Reconcile stripe_events to be a superset of stripe_webhook_events schema (migration 024)
+      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS received_at TIMESTAMPTZ`);
+      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS processing_status TEXT`);
       _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS livemode BOOLEAN DEFAULT FALSE`);
       _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS processing_ms INTEGER`);
+      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS error_reason TEXT`);
+      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS signature_verified BOOLEAN DEFAULT FALSE`);
+      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS customer_id TEXT`);
+      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS subscription_id TEXT`);
+      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS idempotency_key TEXT`);
       _q(`CREATE INDEX IF NOT EXISTS idx_stripe_events_livemode ON stripe_events(livemode)`);
       _q(`
       CREATE TABLE IF NOT EXISTS credit_ledger (
@@ -2892,6 +2906,27 @@ export async function runMigrations(): Promise<void> {
       _q(
         `CREATE INDEX IF NOT EXISTS idx_payments_user_id ON payments(user_id)`,
       );
+
+      _q(`
+      CREATE TABLE IF NOT EXISTS payment_state_mutations (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        payment_id UUID REFERENCES payments(id) ON DELETE CASCADE,
+        mutation_type VARCHAR(80) NOT NULL,
+        source VARCHAR(40) NOT NULL,
+        stripe_session_id VARCHAR(255),
+        stripe_subscription_id VARCHAR(255),
+        previous_status VARCHAR(50),
+        new_status VARCHAR(50),
+        previous_tier VARCHAR(50),
+        new_tier VARCHAR(50),
+        metadata JSONB,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
+      _q(`CREATE INDEX IF NOT EXISTS idx_payment_state_mutations_user_created ON payment_state_mutations(user_id, created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_payment_state_mutations_payment_created ON payment_state_mutations(payment_id, created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_payment_state_mutations_type_created ON payment_state_mutations(mutation_type, created_at DESC)`);
 
       // analysis_cache: columns added after initial schema
       const cacheCols: [string, string][] = [

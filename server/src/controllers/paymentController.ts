@@ -35,38 +35,16 @@ import {
   sendPaymentFailedEmail,
 } from '../services/emailService.js';
 import { appendCreditLedgerEvent } from '../services/creditLedger.js';
-import { getPool } from '../services/postgresql.js';
+import { executeTransaction, getPool } from '../services/postgresql.js';
 import { emitAgencyEvent } from '../services/agencyEventBus.js';
 import { logWebhookSignatureFailure, sanitizeAndLogError } from '../lib/securityEventLogger.js';
-
-async function claimStripeEventForProcessing(event: any): Promise<boolean> {
-  const result = await getPool().query(
-    `INSERT INTO stripe_events (id, type, payload)
-     VALUES ($1, $2, $3)
-     ON CONFLICT (id) DO NOTHING
-     RETURNING id`,
-    [String(event.id || ''), String(event.type || 'unknown'), JSON.stringify(event || {})],
-  );
-  return result.rows.length > 0;
-}
-
-async function markStripeEventProcessed(eventId: string): Promise<void> {
-  await getPool().query(
-    `UPDATE stripe_events
-     SET processed_at = NOW(), error = NULL
-     WHERE id = $1`,
-    [eventId],
-  );
-}
-
-async function markStripeEventFailed(eventId: string, errorMessage: string): Promise<void> {
-  await getPool().query(
-    `UPDATE stripe_events
-     SET error = LEFT($2, 1500)
-     WHERE id = $1`,
-    [eventId, String(errorMessage || 'Unknown Stripe handler failure')],
-  );
-}
+import { recordPaymentMutation } from '../services/paymentStateLedger.js';
+import {
+  completeStripeWebhookEvent,
+  failStripeWebhookEvent,
+  reserveStripeWebhookEvent,
+  type StripeWebhookLedgerClient,
+} from '../services/stripeWebhookLedger.js';
 
 // FRONTEND_URL may be comma-separated (for CORS). Take the first origin for Stripe redirects.
 const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')
@@ -345,20 +323,33 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
       totalAmountCents += tierConfig.setupAmountCents;
     }
 
-    // Create payment record
-    await Payment.create({
-      user: userId!,
-      tier: tier,
-      method: 'stripe',
-      status: 'pending',
-      stripeSessionId: session.id,
-      stripePriceId: tierConfig.priceId ?? undefined,
-      amountCents: totalAmountCents,
-      currency: 'usd',
-      metadata: {
-        checkoutMode: tierConfig.mode,
-        brandDomain: brandDomain || null,
-      },
+    // Persist the pending checkout state and ledger entry atomically.
+    await executeTransaction(async (client) => {
+      await upsertPaymentBySessionIdTransactional(client, {
+        userId: userId!,
+        tier,
+        sessionId: session.id,
+        customerId: null,
+        subscriptionId: null,
+        amountCents: totalAmountCents,
+        currency: 'usd',
+        status: 'pending',
+      });
+
+      await recordPaymentMutation(client, {
+        userId: userId!,
+        mutationType: 'checkout_session_recorded',
+        source: 'checkout',
+        stripeSessionId: session.id,
+        newStatus: 'pending',
+        newTier: tier,
+        metadata: {
+          checkoutMode: tierConfig.mode,
+          brandDomain: brandDomain || null,
+          amountCents: totalAmountCents,
+          currency: 'usd',
+        },
+      });
     });
 
     res.json({
@@ -401,11 +392,29 @@ export const createCustomerPortal = async (req: Request, res: Response) => {
       if (existing.data.length > 0) {
         stripeCustomerId = existing.data[0].id;
         // Backfill the customer ID for future lookups
-        if (payment) {
-          await Payment.findOneAndUpdate(
-            { stripeSessionId: payment.stripe_session_id },
-            { stripeCustomerId }
-          );
+        const paymentSessionId = payment?.stripe_session_id;
+        const resolvedStripeCustomerId = stripeCustomerId;
+
+        if (paymentSessionId && resolvedStripeCustomerId) {
+          await executeTransaction(async (client) => {
+            await updatePaymentCustomerBackfillTransactional(client, {
+              sessionId: paymentSessionId,
+              customerId: resolvedStripeCustomerId,
+            });
+
+            await recordPaymentMutation(client, {
+              userId: userId!,
+              mutationType: 'customer_portal_customer_backfilled',
+              source: 'portal',
+              stripeSessionId: paymentSessionId,
+              newStatus: payment.status ?? null,
+              newTier: payment.tier ?? null,
+              metadata: {
+                stripeCustomerId: resolvedStripeCustomerId,
+                previousStripeCustomerId: payment.stripe_customer_id ?? null,
+              },
+            });
+          });
         }
       }
     }
@@ -499,20 +508,33 @@ export const createScanPackCheckout = async (req: Request, res: Response) => {
       },
     });
 
-    await Payment.create({
-      user: userId,
-      tier: 'scan_pack',
-      method: 'stripe',
-      status: 'pending',
-      stripeSessionId: session.id,
-      stripePriceId: pack.priceId,
-      amountCents: pack.amountCents,
-      currency: 'usd',
-      metadata: {
-        purchase_type: 'scan_pack',
-        pack_key: pack.key,
-        scans_added: pack.scans,
-      },
+    await executeTransaction(async (client) => {
+      await upsertPaymentBySessionIdTransactional(client, {
+        userId,
+        tier: 'scan_pack',
+        sessionId: session.id,
+        customerId: null,
+        subscriptionId: null,
+        amountCents: pack.amountCents,
+        currency: 'usd',
+        status: 'pending',
+      });
+
+      await recordPaymentMutation(client, {
+        userId,
+        mutationType: 'scan_pack_checkout_recorded',
+        source: 'checkout',
+        stripeSessionId: session.id,
+        newStatus: 'pending',
+        newTier: 'scan_pack',
+        metadata: {
+          purchase_type: 'scan_pack',
+          pack_key: pack.key,
+          scans_added: pack.scans,
+          amountCents: pack.amountCents,
+          currency: 'usd',
+        },
+      });
     });
 
     return res.json({ success: true, data: session.url, sessionId: session.id, pack: { key: pack.key, scans: pack.scans } });
@@ -697,6 +719,7 @@ export const handleStripeWebhook = async (req: Request, res: Response) => {
   const connectedAccountId = getConnectedAccountId(event);
   const webhookMode = getStripeWebhookMode();
   const livemode = event?.livemode === true;
+  const startedAt = Date.now();
 
   console.log(
     `[Stripe Webhook] Received event: ${event.type} | livemode=${livemode} | scope=${connectedAccountId ? `connected:${connectedAccountId}` : 'platform'}`
@@ -717,91 +740,108 @@ export const handleStripeWebhook = async (req: Request, res: Response) => {
   }
 
   try {
-    const shouldProcess = await claimStripeEventForProcessing(event);
-    if (!shouldProcess) {
-      return res.json({ received: true, duplicate: true, eventType: event.type, eventId: event.id });
-    }
+    const result = await executeTransaction(async (client) => {
+      await client.query('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
 
-    // Route to appropriate handler
-    switch (event.type) {
-      // ---- Checkout Events ----
-      case WEBHOOK_EVENTS.CHECKOUT_COMPLETED:
-        await handleCheckoutCompleted(event.data.object);
-        break;
+      const reservation = await reserveStripeWebhookEvent(client as StripeWebhookLedgerClient, event);
+      if (reservation.duplicate) {
+        return { received: true, duplicate: true, eventType: event.type, eventId: event.id };
+      }
 
-      case WEBHOOK_EVENTS.CHECKOUT_EXPIRED:
-        await handleCheckoutExpired(event.data.object);
-        break;
+      // Route to appropriate handler
+      switch (event.type) {
+        // ---- Checkout Events ----
+        case WEBHOOK_EVENTS.CHECKOUT_COMPLETED:
+          await handleCheckoutCompleted(event.data.object, client as StripeWebhookLedgerClient);
+          break;
 
-      // ---- Subscription Events ----
-      case WEBHOOK_EVENTS.SUBSCRIPTION_CREATED:
-        await handleSubscriptionCreated(event.data.object);
-        break;
+        case WEBHOOK_EVENTS.CHECKOUT_EXPIRED:
+          await handleCheckoutExpired(event.data.object, client as StripeWebhookLedgerClient);
+          break;
 
-      case WEBHOOK_EVENTS.SUBSCRIPTION_UPDATED:
-        await handleSubscriptionUpdated(event.data.object);
-        break;
+        // ---- Subscription Events ----
+        case WEBHOOK_EVENTS.SUBSCRIPTION_CREATED:
+          await handleSubscriptionCreated(event.data.object, client as StripeWebhookLedgerClient);
+          break;
 
-      case WEBHOOK_EVENTS.SUBSCRIPTION_DELETED:
-        await handleSubscriptionDeleted(event.data.object);
-        break;
+        case WEBHOOK_EVENTS.SUBSCRIPTION_UPDATED:
+          await handleSubscriptionUpdated(event.data.object, client as StripeWebhookLedgerClient);
+          break;
 
-      // ---- Invoice Events ----
-      case WEBHOOK_EVENTS.INVOICE_PAID:
-        await handleInvoicePaid(event.data.object);
-        break;
+        case WEBHOOK_EVENTS.SUBSCRIPTION_DELETED:
+          await handleSubscriptionDeleted(event.data.object, client as StripeWebhookLedgerClient);
+          break;
 
-      case WEBHOOK_EVENTS.INVOICE_PAYMENT_FAILED:
-        await handleInvoicePaymentFailed(event.data.object);
-        break;
+        // ---- Invoice Events ----
+        case WEBHOOK_EVENTS.INVOICE_PAID:
+          await handleInvoicePaid(event.data.object, client as StripeWebhookLedgerClient);
+          break;
 
-      // ---- Payment Intent Events (for one-time payments like buyout) ----
-      case WEBHOOK_EVENTS.PAYMENT_INTENT_SUCCEEDED:
-        if (connectedAccountId) {
-          await handleConnectPaymentIntentSucceeded(event.data.object, connectedAccountId, livemode);
-        } else {
-          await handlePaymentIntentSucceeded(event.data.object);
-        }
-        break;
+        case WEBHOOK_EVENTS.INVOICE_PAYMENT_FAILED:
+          await handleInvoicePaymentFailed(event.data.object, client as StripeWebhookLedgerClient);
+          break;
 
-      case WEBHOOK_EVENTS.PAYMENT_INTENT_FAILED:
-        await handlePaymentIntentFailed(event.data.object);
-        break;
+        // ---- Payment Intent Events (for one-time payments like buyout) ----
+        case WEBHOOK_EVENTS.PAYMENT_INTENT_SUCCEEDED:
+          if (connectedAccountId) {
+            await handleConnectPaymentIntentSucceeded(event.data.object, connectedAccountId, livemode);
+          } else {
+            await handlePaymentIntentSucceeded(event.data.object, client as StripeWebhookLedgerClient);
+          }
+          break;
 
-      // ---- Connect events ----
-      case WEBHOOK_EVENTS.PAYOUT_FAILED:
-        await handleConnectPayoutFailed(event.data.object, connectedAccountId, livemode);
-        break;
+        case WEBHOOK_EVENTS.PAYMENT_INTENT_FAILED:
+          await handlePaymentIntentFailed(event.data.object, client as StripeWebhookLedgerClient);
+          break;
 
-      case WEBHOOK_EVENTS.CONNECT_V2_ACCOUNT_CLOSED:
-        await handleConnectAccountClosed(event.data.object, connectedAccountId, livemode);
-        break;
+        // ---- Connect events ----
+        case WEBHOOK_EVENTS.PAYOUT_FAILED:
+          await handleConnectPayoutFailed(event.data.object, connectedAccountId, livemode);
+          break;
 
-      case WEBHOOK_EVENTS.CONNECT_V2_ACCOUNT_UPDATED:
-        await handleConnectAccountUpdated(event.data.object, connectedAccountId, livemode);
-        break;
+        case WEBHOOK_EVENTS.CONNECT_V2_ACCOUNT_CLOSED:
+          await handleConnectAccountClosed(event.data.object, connectedAccountId, livemode);
+          break;
 
-      case WEBHOOK_EVENTS.CONNECT_V2_ACCOUNT_MERCHANT_CAPABILITY_STATUS_UPDATED:
-      case WEBHOOK_EVENTS.CONNECT_V2_ACCOUNT_CUSTOMER_CAPABILITY_STATUS_UPDATED:
-      case WEBHOOK_EVENTS.CONNECT_V2_ACCOUNT_RECIPIENT_CAPABILITY_STATUS_UPDATED:
-        await handleConnectCapabilityStatusUpdated(event.type, event.data.object, connectedAccountId, livemode);
-        break;
+        case WEBHOOK_EVENTS.CONNECT_V2_ACCOUNT_UPDATED:
+          await handleConnectAccountUpdated(event.data.object, connectedAccountId, livemode);
+          break;
 
-      case WEBHOOK_EVENTS.CONNECT_V2_ACCOUNT_PERSON_UPDATED:
-        await handleConnectAccountPersonUpdated(event.data.object, connectedAccountId, livemode);
-        break;
+        case WEBHOOK_EVENTS.CONNECT_V2_ACCOUNT_MERCHANT_CAPABILITY_STATUS_UPDATED:
+        case WEBHOOK_EVENTS.CONNECT_V2_ACCOUNT_CUSTOMER_CAPABILITY_STATUS_UPDATED:
+        case WEBHOOK_EVENTS.CONNECT_V2_ACCOUNT_RECIPIENT_CAPABILITY_STATUS_UPDATED:
+          await handleConnectCapabilityStatusUpdated(event.type, event.data.object, connectedAccountId, livemode);
+          break;
 
-      default:
-        console.log(`[Stripe Webhook] Unhandled event type: ${event.type}`);
-    }
+        case WEBHOOK_EVENTS.CONNECT_V2_ACCOUNT_PERSON_UPDATED:
+          await handleConnectAccountPersonUpdated(event.data.object, connectedAccountId, livemode);
+          break;
 
-    await markStripeEventProcessed(String(event.id));
-    res.json({ received: true });
+        default:
+          console.log(`[Stripe Webhook] Unhandled event type: ${event.type}`);
+      }
+
+      await completeStripeWebhookEvent(client as StripeWebhookLedgerClient, String(event.id), Date.now() - startedAt);
+      return { received: true, eventId: event.id };
+    });
+
+    return res.json(result);
   } catch (error: any) {
-    await markStripeEventFailed(String(event?.id || ''), error?.message || String(error || 'webhook-handler-failure')).catch(() => { });
+    const failedEventObject = event?.data?.object as any;
+    const failedSubscriptionId = typeof failedEventObject?.subscription === 'string' ? failedEventObject.subscription : null;
+
+    await failStripeWebhookEvent(
+      String(event?.id || ''),
+      String(event?.type || 'unknown'),
+      event,
+      error?.message || String(error || 'webhook-handler-failure'),
+      livemode,
+      connectedAccountId,
+      failedSubscriptionId,
+    ).catch(() => { });
     sanitizeAndLogError(`[Stripe Webhook] Error handling ${event.type}`, error, req);
-    // Return 200 to acknowledge receipt (Stripe will retry on 5xx)
-    res.status(200).json({
+    // Return 500 so Stripe retries; the durable ledger preserves failure details.
+    res.status(500).json({
       received: true,
       error: 'Handler error logged',
     });
@@ -840,8 +880,9 @@ function getConnectedAccountId(event: any): string | null {
 /**
  * Handle successful checkout completion
  */
-async function handleCheckoutCompleted(session: any) {
+async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedgerClient) {
   console.log(`[Checkout Completed] Session: ${session.id}`);
+  const db = _client ?? getPool();
 
   const userId = session.metadata?.userId || session.client_reference_id;
   const tierKey = session.metadata?.tier_key;
@@ -853,7 +894,7 @@ async function handleCheckoutCompleted(session: any) {
   }
 
   if (session.customer) {
-    await getPool().query(
+    await db.query(
       `UPDATE users
        SET stripe_customer_id = COALESCE(stripe_customer_id, $2),
            updated_at = NOW()
@@ -863,31 +904,16 @@ async function handleCheckoutCompleted(session: any) {
   }
 
   // Update payment record if it exists; otherwise create it (webhook can arrive before our DB write)
-  const existing = await Payment.findBySessionId(session.id);
-  if (existing) {
-    await Payment.findOneAndUpdate(
-      { stripeSessionId: session.id },
-      {
-        status: 'completed',
-        stripeCustomerId: session.customer,
-        stripeSubscriptionId: session.subscription,
-        completedAt: new Date(),
-      }
-    );
-  } else {
-    await Payment.create({
-      user: userId,
-      tier: tierKey || 'unknown',
-      method: 'stripe',
-      status: 'completed',
-      stripeSessionId: session.id,
-      stripeCustomerId: session.customer,
-      stripeSubscriptionId: session.subscription,
-      amountCents: session.amount_total,
-      currency: session.currency,
-      completedAt: new Date(),
-    });
-  }
+  await upsertPaymentBySessionIdTransactional(_client, {
+    userId,
+    tier: tierKey || 'unknown',
+    sessionId: session.id,
+    customerId: session.customer,
+    subscriptionId: session.subscription,
+    amountCents: session.amount_total,
+    currency: session.currency,
+    status: 'completed',
+  });
 
   // One-time scan pack purchase (credit grant, no tier change)
   if (purchaseType === 'scan_pack') {
@@ -916,7 +942,7 @@ async function handleCheckoutCompleted(session: any) {
   const paymentStatus = session.payment_status; // 'paid' | 'unpaid' | 'no_payment_required'
   if (tierKey && (paymentStatus === 'paid' || paymentStatus === 'no_payment_required')) {
     const billingPeriod = String(session.metadata?.billing_period || 'monthly');
-    await updateUserTier(userId, tierKey, session.subscription, billingPeriod);
+    await updateUserTierTransactional(userId, tierKey, session.subscription, billingPeriod, _client);
 
     // Mark trial as converted if user was on a trial
     handleTrialConversionFromStripe(userId, tierKey).catch((err: any) => {
@@ -964,20 +990,17 @@ async function handleCheckoutCompleted(session: any) {
 /**
  * Handle expired checkout session
  */
-async function handleCheckoutExpired(session: any) {
+async function handleCheckoutExpired(session: any, _client?: StripeWebhookLedgerClient) {
   console.log(`[Checkout Expired] Session: ${session.id}`);
-
-  await Payment.findOneAndUpdate(
-    { stripeSessionId: session.id },
-    { status: 'failed', failedAt: new Date() }
-  );
+  await markPaymentSessionFailedTransactional(_client, session.id);
 }
 
 /**
  * Handle new subscription created
  */
-async function handleSubscriptionCreated(subscription: any) {
+async function handleSubscriptionCreated(subscription: any, _client?: StripeWebhookLedgerClient) {
   console.log(`[Subscription Created] ID: ${subscription.id}`);
+  const db = _client ?? getPool();
 
   const userId = subscription.metadata?.userId;
   const tierKey =
@@ -986,7 +1009,7 @@ async function handleSubscriptionCreated(subscription: any) {
   const stripeCustomerId = String(subscription.customer || '');
 
   if (userId && stripeCustomerId) {
-    await getPool().query(
+    await db.query(
       `UPDATE users
        SET stripe_customer_id = COALESCE(stripe_customer_id, $2),
            stripe_subscription_id = $3,
@@ -997,39 +1020,41 @@ async function handleSubscriptionCreated(subscription: any) {
   }
 
   if (userId) {
-    await upsertSubscriptionRecord({
+    await upsertSubscriptionRecordTransactional({
       userId,
       stripeSubscriptionId: String(subscription.id),
       status: mapSubscriptionStatus(subscription.status),
       priceId: priceId || null,
       currentPeriodEnd: subscription.current_period_end ? new Date(subscription.current_period_end * 1000).toISOString() : null,
-    });
+    }, _client);
   }
 
   // Only upgrade tier for active or trialing subscriptions — skip incomplete/unpaid
   const safeStatuses = ['active', 'trialing'];
   if (userId && tierKey && safeStatuses.includes(subscription.status)) {
     const billingPeriod = String(subscription.metadata?.billing_period || 'monthly');
-    await updateUserTier(userId, tierKey, subscription.id, billingPeriod);
+    await updateUserTierTransactional(userId, tierKey, subscription.id, billingPeriod, _client);
 
     // If the subscription starts in a trial, record trial_ends_at so the entitlement
     // guard can enforce the 14-day deadline.
     if (subscription.status === 'trialing' && subscription.trial_end) {
       const trialEndsAt = new Date(subscription.trial_end * 1000);
-      await getPool().query(
+      await db.query(
         `UPDATE users SET trial_ends_at = $2, trial_used = TRUE, updated_at = NOW() WHERE id = $1`,
         [userId, trialEndsAt.toISOString()]
       );
       console.log(`[Subscription Created] User ${userId} started trial until ${trialEndsAt.toISOString()}`);
     }
 
-    await Payment.findOneAndUpdate(
-      { stripeSubscriptionId: subscription.id },
-      {
-        subscriptionStatus: mapSubscriptionStatus(subscription.status),
-        currentPeriodEnd: new Date(subscription.current_period_end * 1000),
-      }
-    );
+    await upsertPaymentBySubscriptionIdTransactional(_client, {
+      userId,
+      tier: tierKey || 'unknown',
+      subscriptionId: String(subscription.id),
+      customerId: stripeCustomerId,
+      subscriptionStatus: mapSubscriptionStatus(subscription.status),
+      currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+      cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+    });
 
     // Send subscription activated email (non-blocking)
     const user = await User.findById(userId);
@@ -1059,8 +1084,9 @@ async function handleSubscriptionCreated(subscription: any) {
 /**
  * Handle subscription updates (upgrade, downgrade, status change)
  */
-async function handleSubscriptionUpdated(subscription: any) {
+async function handleSubscriptionUpdated(subscription: any, _client?: StripeWebhookLedgerClient) {
   console.log(`[Subscription Updated] ID: ${subscription.id}, Status: ${subscription.status}`);
+  const db = _client ?? getPool();
 
   const userId = subscription.metadata?.userId;
 
@@ -1070,7 +1096,7 @@ async function handleSubscriptionUpdated(subscription: any) {
   const stripeCustomerId = String(subscription.customer || '');
 
   if (userId && stripeCustomerId) {
-    await getPool().query(
+    await db.query(
       `UPDATE users
        SET stripe_customer_id = COALESCE(stripe_customer_id, $2),
            stripe_subscription_id = $3,
@@ -1081,29 +1107,30 @@ async function handleSubscriptionUpdated(subscription: any) {
   }
 
   if (userId) {
-    await upsertSubscriptionRecord({
+    await upsertSubscriptionRecordTransactional({
       userId,
       stripeSubscriptionId: String(subscription.id),
       status: mapSubscriptionStatus(subscription.status),
       priceId: priceId || null,
       currentPeriodEnd: subscription.current_period_end ? new Date(subscription.current_period_end * 1000).toISOString() : null,
-    });
+    }, _client);
   }
 
   // Update payment record
-  await Payment.findOneAndUpdate(
-    { stripeSubscriptionId: subscription.id },
-    {
+    await upsertPaymentBySubscriptionIdTransactional(_client, {
+      userId,
+      tier: newTierKey || 'observer',
+      subscriptionId: String(subscription.id),
+      customerId: stripeCustomerId,
       subscriptionStatus: mapSubscriptionStatus(subscription.status),
       currentPeriodEnd: new Date(subscription.current_period_end * 1000),
-      cancelAtPeriodEnd: subscription.cancel_at_period_end,
-    }
-  );
+      cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+    });
 
   // Handle status-based tier changes
   if (subscription.status === 'active' && userId && newTierKey) {
     const billingPeriod = String(subscription.metadata?.billing_period || 'monthly');
-    await updateUserTier(userId, newTierKey, String(subscription.id), billingPeriod);
+    await updateUserTierTransactional(userId, newTierKey, String(subscription.id), billingPeriod, _client);
 
     createUserNotification({
       userId,
@@ -1113,9 +1140,9 @@ async function handleSubscriptionUpdated(subscription: any) {
       metadata: { tier: newTierKey },
     }).catch((err: any) => { console.warn('[Subscription Updated] Notification failed:', err?.message); });
   } else if (['past_due', 'canceled', 'unpaid', 'incomplete_expired'].includes(subscription.status) && userId) {
-    await updateUserTier(userId, 'observer', null, null);
+    await updateUserTierTransactional(userId, 'observer', null, null, _client);
     // Also clear trial state
-    await getPool().query(
+    await db.query(
       `UPDATE users SET trial_ends_at = NULL, updated_at = NOW() WHERE id = $1`,
       [userId]
     );
@@ -1133,32 +1160,27 @@ async function handleSubscriptionUpdated(subscription: any) {
 /**
  * Handle subscription deletion/cancellation
  */
-async function handleSubscriptionDeleted(subscription: any) {
+async function handleSubscriptionDeleted(subscription: any, _client?: StripeWebhookLedgerClient) {
   console.log(`[Subscription Deleted] ID: ${subscription.id}`);
+  const db = _client ?? getPool();
 
   const userId = subscription.metadata?.userId;
   const priceId = String(subscription.items?.data?.[0]?.price?.id || '');
 
   // Update payment record
-  await Payment.findOneAndUpdate(
-    { stripeSubscriptionId: subscription.id },
-    {
-      subscriptionStatus: 'canceled',
-      canceledAt: new Date(),
-    }
-  );
+  await markPaymentSubscriptionCanceledTransactional(_client, String(subscription.id));
 
   // Downgrade user to free tier
   if (userId) {
-    await upsertSubscriptionRecord({
+    await upsertSubscriptionRecordTransactional({
       userId,
       stripeSubscriptionId: String(subscription.id),
       status: 'canceled',
       priceId: priceId || null,
       currentPeriodEnd: null,
-    });
-    await updateUserTier(userId, 'observer', null, null);
-    await getPool().query(
+    }, _client);
+    await updateUserTierTransactional(userId, 'observer', null, null, _client);
+    await db.query(
       `UPDATE users SET trial_ends_at = NULL, updated_at = NOW() WHERE id = $1`,
       [userId]
     );
@@ -1188,14 +1210,15 @@ async function handleSubscriptionDeleted(subscription: any) {
   }
 }
 
-async function upsertSubscriptionRecord(args: {
+async function upsertSubscriptionRecordTransactional(args: {
   userId: string;
   stripeSubscriptionId: string;
   status: string;
   priceId: string | null;
   currentPeriodEnd: string | null;
-}) {
-  await getPool().query(
+}, client?: StripeWebhookLedgerClient) {
+  const db = client ?? getPool();
+  await db.query(
     `INSERT INTO subscriptions (user_id, stripe_subscription_id, status, price_id, current_period_end, updated_at)
      VALUES ($1, $2, $3, $4, $5, NOW())
      ON CONFLICT (stripe_subscription_id)
@@ -1210,40 +1233,26 @@ async function upsertSubscriptionRecord(args: {
 /**
  * Handle successful invoice payment
  */
-async function handleInvoicePaid(invoice: any) {
+async function handleInvoicePaid(invoice: any, _client?: StripeWebhookLedgerClient) {
   console.log(`[Invoice Paid] ID: ${invoice.id}, Subscription: ${invoice.subscription}`);
 
   if (!invoice.subscription) return; // Skip one-time invoices
 
   // Record the successful payment
-  await Payment.findOneAndUpdate(
-    { stripeSubscriptionId: invoice.subscription },
-    {
-      lastPaymentAt: new Date(),
-      lastInvoiceId: invoice.id,
-      subscriptionStatus: 'active',
-    }
-  );
+  await markInvoicePaidTransactional(_client, String(invoice.subscription), invoice.id);
 }
 
 /**
  * Handle failed invoice payment
  */
-async function handleInvoicePaymentFailed(invoice: any) {
+async function handleInvoicePaymentFailed(invoice: any, _client?: StripeWebhookLedgerClient) {
   console.log(`[Invoice Payment Failed] ID: ${invoice.id}, Subscription: ${invoice.subscription}`);
 
   const subscriptionId = invoice.subscription;
   if (!subscriptionId) return;
 
   // Update payment record
-  const payment = await Payment.findOneAndUpdate(
-    { stripeSubscriptionId: subscriptionId },
-    {
-      subscriptionStatus: 'past_due',
-      lastFailedPaymentAt: new Date(),
-      failedInvoiceId: invoice.id,
-    }
-  );
+  const payment = await markInvoicePaymentFailedTransactional(_client, subscriptionId, invoice.id);
 
   // Optionally restrict user access after failed payment
   if (payment?.user_id) {
@@ -1255,7 +1264,7 @@ async function handleInvoicePaymentFailed(invoice: any) {
     // so users don't retain paid features indefinitely on a failed subscription.
     const attemptCount = typeof invoice.attempt_count === 'number' ? invoice.attempt_count : 1;
     if (attemptCount >= 3) {
-      await updateUserTier(userId, 'observer', null, null);
+      await updateUserTierTransactional(userId, 'observer', null, null, _client);
       console.warn(`[Invoice Failed] User ${userId} downgraded to observer after ${attemptCount} failed payment attempts`);
       createUserNotification({
         userId,
@@ -1284,14 +1293,14 @@ async function handleInvoicePaymentFailed(invoice: any) {
 /**
  * Handle successful one-time payment (e.g., buyout)
  */
-async function handlePaymentIntentSucceeded(paymentIntent: any) {
+async function handlePaymentIntentSucceeded(paymentIntent: any, _client?: StripeWebhookLedgerClient) {
   console.log(`[Payment Intent Succeeded] ID: ${paymentIntent.id}`);
 
   const userId = paymentIntent.metadata?.userId;
   const tierKey = paymentIntent.metadata?.tier_key;
 
   if (userId && tierKey === 'buyout') {
-    await updateUserTier(userId, 'buyout', null, null);
+    await updateUserTierTransactional(userId, 'buyout', null, null, _client);
     console.log(`[Buyout Complete] User ${userId} set to signal tier`);
   }
 }
@@ -1299,13 +1308,18 @@ async function handlePaymentIntentSucceeded(paymentIntent: any) {
 /**
  * Handle failed one-time payment
  */
-async function handlePaymentIntentFailed(paymentIntent: any) {
+async function handlePaymentIntentFailed(paymentIntent: any, _client?: StripeWebhookLedgerClient) {
   console.log(`[Payment Intent Failed] ID: ${paymentIntent.id}`);
+  const db = _client ?? getPool();
 
   // Update any associated payment record
-  await Payment.findOneAndUpdate(
-    { 'metadata.paymentIntentId': paymentIntent.id },
-    { status: 'failed', failedAt: new Date() }
+  await db.query(
+    `UPDATE payments
+     SET status = 'failed',
+         failed_at = NOW(),
+         updated_at = NOW()
+     WHERE metadata ->> 'paymentIntentId' = $1`,
+    [paymentIntent.id]
   );
 }
 
@@ -1487,6 +1501,415 @@ async function updateUserTier(userId: string, tierKey: string, subscriptionId: s
       });
     }
   }
+}
+
+async function updateUserTierTransactional(
+  userId: string,
+  tierKey: string,
+  subscriptionId: string | null,
+  billingPeriod: string | null = null,
+  client?: StripeWebhookLedgerClient,
+) {
+  const db = client ?? getPool();
+  const tierMap: Record<string, string> = {
+    free: 'observer',
+    observer: 'observer',
+    starter: 'starter',
+    alignment: 'alignment',
+    pro: 'alignment',
+    signal: 'signal',
+    scorefix: 'scorefix',
+    agency: 'agency',
+    business: 'signal',
+    enterprise: 'signal',
+    whitelabel: 'signal',
+    buyout: 'signal',
+  };
+
+  const canonicalTier = tierMap[tierKey] ?? 'observer';
+  const userResult = await db.query(
+    `SELECT tier FROM users WHERE id = $1 FOR UPDATE`,
+    [userId],
+  );
+  const previousTier = String(userResult.rows[0]?.tier || 'observer').toLowerCase();
+
+  await db.query(
+    `UPDATE users
+     SET tier = $2,
+         stripe_subscription_id = $3,
+         updated_at = NOW()
+     WHERE id = $1`,
+    [userId, canonicalTier, subscriptionId],
+  );
+
+  if (!TIER_LIMITS[canonicalTier as CanonicalTier]?.hasApiAccess) {
+    try {
+      await db.query(
+        `UPDATE api_keys
+         SET enabled = FALSE,
+             expires_at = COALESCE(expires_at, NOW())
+         WHERE user_id = $1 AND enabled = TRUE`,
+        [userId],
+      );
+    } catch (error: any) {
+      console.error(`[API Key Disable] Failed for user ${userId}:`, error?.message || error);
+    }
+  }
+
+  console.log(`[User Tier Updated] User: ${userId}, tier_key=${tierKey} → canonical=${canonicalTier}`);
+
+  if (previousTier !== canonicalTier) {
+    recordGrowthWorkflowEvent({
+      userId,
+      eventType: 'tier_changed',
+      source: 'stripe_webhook',
+      tier: canonicalTier,
+      metadata: {
+        previousTier,
+        currentTier: canonicalTier,
+        stripeTierKey: tierKey,
+        subscriptionId: subscriptionId || null,
+        billingPeriod: billingPeriod || null,
+      },
+    }).catch((err: any) => {
+      console.warn('[Growth Brain] tier_changed event failed:', err?.message || err);
+    });
+
+    if ((tierRankForTier(canonicalTier) ?? 0) > (tierRankForTier(previousTier) ?? 0)) {
+      recordGrowthWorkflowEvent({
+        userId,
+        eventType: 'upgrade_converted',
+        source: 'stripe_webhook',
+        tier: canonicalTier,
+        metadata: {
+          previousTier,
+          currentTier: canonicalTier,
+          stripeTierKey: tierKey,
+          subscriptionId: subscriptionId || null,
+          billingPeriod: billingPeriod || null,
+        },
+      }).catch((err: any) => {
+        console.warn('[Growth Brain] upgrade_converted event failed:', err?.message || err);
+      });
+
+      emitAgencyEvent('tier.upgraded', {
+        userId,
+        fromTier: previousTier,
+        toTier: canonicalTier,
+        source: 'stripe_webhook',
+      }).catch((err: any) => {
+        console.warn('[Agency Event] tier.upgraded failed:', err?.message || err);
+      });
+    }
+  }
+}
+
+function tierRankForTier(tier: string): number {
+  const rank: Record<string, number> = {
+    observer: 0,
+    starter: 1,
+    alignment: 2,
+    signal: 3,
+    agency: 4,
+    scorefix: 5,
+  };
+
+  return rank[String(tier || '').toLowerCase()] ?? 0;
+}
+
+async function upsertPaymentBySessionIdTransactional(
+  client: StripeWebhookLedgerClient | undefined,
+  args: {
+    userId: string;
+    tier: string;
+    sessionId: string;
+    customerId: string | null;
+    subscriptionId: string | null;
+    amountCents?: number | null;
+    currency?: string | null;
+    status: string;
+  },
+) {
+  const db = client ?? getPool();
+  const previousPayment = await db.query(
+    `SELECT id, status, tier FROM payments WHERE stripe_session_id = $1 LIMIT 1`,
+    [args.sessionId],
+  );
+
+  await db.query(
+    `INSERT INTO payments (
+       user_id, tier, method, status, stripe_session_id, stripe_customer_id,
+       stripe_subscription_id, amount_cents, currency, completed_at, updated_at
+     )
+     VALUES ($1, $2, 'stripe', $3, $4, $5, $6, $7, COALESCE($8, 'usd'), NOW(), NOW())
+     ON CONFLICT (stripe_session_id)
+     DO UPDATE SET status = EXCLUDED.status,
+                   tier = EXCLUDED.tier,
+                   stripe_customer_id = EXCLUDED.stripe_customer_id,
+                   stripe_subscription_id = EXCLUDED.stripe_subscription_id,
+                   amount_cents = EXCLUDED.amount_cents,
+                   currency = EXCLUDED.currency,
+                   completed_at = EXCLUDED.completed_at,
+                   updated_at = NOW()`,
+    [args.userId, args.tier, args.status, args.sessionId, args.customerId, args.subscriptionId, args.amountCents ?? null, args.currency ?? 'usd'],
+  );
+
+  await recordPaymentMutation(db, {
+    userId: args.userId,
+    paymentId: previousPayment.rows[0]?.id ?? null,
+    mutationType: 'payment_session_upserted',
+    source: 'stripe',
+    stripeSessionId: args.sessionId,
+    stripeSubscriptionId: args.subscriptionId,
+    previousStatus: previousPayment.rows[0]?.status ?? null,
+    newStatus: args.status,
+    previousTier: previousPayment.rows[0]?.tier ?? null,
+    newTier: args.tier,
+    metadata: {
+      amountCents: args.amountCents ?? null,
+      currency: args.currency ?? 'usd',
+    },
+  });
+}
+
+async function updatePaymentCustomerBackfillTransactional(
+  client: StripeWebhookLedgerClient | undefined,
+  args: {
+    sessionId: string;
+    customerId: string;
+  },
+) {
+  const db = client ?? getPool();
+  const previousPayment = await db.query(
+    `SELECT id, stripe_customer_id, status, tier, user_id FROM payments WHERE stripe_session_id = $1 LIMIT 1`,
+    [args.sessionId],
+  );
+
+  await db.query(
+    `UPDATE payments
+     SET stripe_customer_id = $2,
+         updated_at = NOW()
+     WHERE stripe_session_id = $1`,
+    [args.sessionId, args.customerId],
+  );
+
+  const current = previousPayment.rows[0];
+  if (current?.user_id) {
+    await recordPaymentMutation(db, {
+      userId: current.user_id,
+      paymentId: current.id ?? null,
+      mutationType: 'payment_customer_backfilled',
+      source: 'portal',
+      stripeSessionId: args.sessionId,
+      previousStatus: current.status ?? null,
+      newStatus: current.status ?? null,
+      previousTier: current.tier ?? null,
+      newTier: current.tier ?? null,
+      metadata: {
+        previousStripeCustomerId: current.stripe_customer_id ?? null,
+        stripeCustomerId: args.customerId,
+      },
+    });
+  }
+}
+
+async function markPaymentSessionFailedTransactional(
+  client: StripeWebhookLedgerClient | undefined,
+  sessionId: string,
+) {
+  const db = client ?? getPool();
+  const previousPayment = await db.query(
+    `SELECT id, status, tier, user_id FROM payments WHERE stripe_session_id = $1 LIMIT 1`,
+    [sessionId],
+  );
+  await db.query(
+    `UPDATE payments
+     SET status = 'failed',
+         failed_at = NOW(),
+         updated_at = NOW()
+     WHERE stripe_session_id = $1`,
+    [sessionId],
+  );
+
+  const current = previousPayment.rows[0];
+  if (current?.user_id) {
+    await recordPaymentMutation(db, {
+      userId: current.user_id,
+      paymentId: current.id ?? null,
+      mutationType: 'payment_session_failed',
+      source: 'stripe_webhook',
+      stripeSessionId: sessionId,
+      previousStatus: current.status ?? null,
+      newStatus: 'failed',
+      previousTier: current.tier ?? null,
+      newTier: current.tier ?? null,
+    });
+  }
+}
+
+async function upsertPaymentBySubscriptionIdTransactional(
+  client: StripeWebhookLedgerClient | undefined,
+  args: {
+    userId: string;
+    tier: string;
+    subscriptionId: string;
+    customerId: string | null;
+    subscriptionStatus: string;
+    currentPeriodEnd: Date | null;
+    cancelAtPeriodEnd: boolean;
+  },
+) {
+  const db = client ?? getPool();
+  const previousPayment = await db.query(
+    `SELECT id, status, tier, user_id FROM payments WHERE stripe_subscription_id = $1 LIMIT 1`,
+    [args.subscriptionId],
+  );
+  await db.query(
+    `INSERT INTO payments (
+       user_id, tier, method, status, stripe_customer_id, stripe_subscription_id,
+       subscription_status, current_period_end, cancel_at_period_end,
+       last_synced_at, updated_at
+     )
+     VALUES ($1, $2, 'stripe', $3, $4, $5, $6, $7, $8, NOW(), NOW())
+     ON CONFLICT (stripe_subscription_id)
+     DO UPDATE SET tier = EXCLUDED.tier,
+                   status = EXCLUDED.status,
+                   stripe_customer_id = EXCLUDED.stripe_customer_id,
+                   subscription_status = EXCLUDED.subscription_status,
+                   current_period_end = EXCLUDED.current_period_end,
+                   cancel_at_period_end = EXCLUDED.cancel_at_period_end,
+                   last_synced_at = NOW(),
+                   updated_at = NOW()`,
+    [args.userId, args.tier, args.subscriptionStatus, args.customerId, args.subscriptionId, args.subscriptionStatus, args.currentPeriodEnd, args.cancelAtPeriodEnd],
+  );
+
+  const current = previousPayment.rows[0];
+  await recordPaymentMutation(db, {
+    userId: args.userId,
+    paymentId: current?.id ?? null,
+    mutationType: 'payment_subscription_upserted',
+    source: 'stripe',
+    stripeSubscriptionId: args.subscriptionId,
+    previousStatus: current?.status ?? null,
+    newStatus: args.subscriptionStatus,
+    previousTier: current?.tier ?? null,
+    newTier: args.tier,
+    metadata: {
+      cancelAtPeriodEnd: args.cancelAtPeriodEnd,
+      currentPeriodEnd: args.currentPeriodEnd ? args.currentPeriodEnd.toISOString() : null,
+    },
+  });
+}
+
+async function markPaymentSubscriptionCanceledTransactional(
+  client: StripeWebhookLedgerClient | undefined,
+  subscriptionId: string,
+) {
+  const db = client ?? getPool();
+  const previousPayment = await db.query(
+    `SELECT id, status, tier, user_id FROM payments WHERE stripe_subscription_id = $1 LIMIT 1`,
+    [subscriptionId],
+  );
+  await db.query(
+    `UPDATE payments
+     SET subscription_status = 'canceled',
+         canceled_at = NOW(),
+         updated_at = NOW()
+     WHERE stripe_subscription_id = $1`,
+    [subscriptionId],
+  );
+
+  const current = previousPayment.rows[0];
+  if (current?.user_id) {
+    await recordPaymentMutation(db, {
+      userId: current.user_id,
+      paymentId: current.id ?? null,
+      mutationType: 'payment_subscription_canceled',
+      source: 'stripe_webhook',
+      stripeSubscriptionId: subscriptionId,
+      previousStatus: current.status ?? null,
+      newStatus: 'canceled',
+      previousTier: current.tier ?? null,
+      newTier: current.tier ?? null,
+    });
+  }
+}
+
+async function markInvoicePaidTransactional(
+  client: StripeWebhookLedgerClient | undefined,
+  subscriptionId: string,
+  invoiceId: string,
+) {
+  const db = client ?? getPool();
+  const previousPayment = await db.query(
+    `SELECT id, status, tier, user_id FROM payments WHERE stripe_subscription_id = $1 LIMIT 1`,
+    [subscriptionId],
+  );
+  await db.query(
+    `UPDATE payments
+     SET last_payment_at = NOW(),
+         last_invoice_id = $2,
+         subscription_status = 'active',
+         updated_at = NOW()
+     WHERE stripe_subscription_id = $1`,
+    [subscriptionId, invoiceId],
+  );
+
+  const current = previousPayment.rows[0];
+  if (current?.user_id) {
+    await recordPaymentMutation(db, {
+      userId: current.user_id,
+      paymentId: current.id ?? null,
+      mutationType: 'invoice_paid',
+      source: 'stripe_webhook',
+      stripeSubscriptionId: subscriptionId,
+      previousStatus: current.status ?? null,
+      newStatus: 'active',
+      previousTier: current.tier ?? null,
+      newTier: current.tier ?? null,
+      metadata: { invoiceId },
+    });
+  }
+}
+
+async function markInvoicePaymentFailedTransactional(
+  client: StripeWebhookLedgerClient | undefined,
+  subscriptionId: string,
+  invoiceId: string,
+) {
+  const db = client ?? getPool();
+  const previousPayment = await db.query(
+    `SELECT id, status, tier, user_id FROM payments WHERE stripe_subscription_id = $1 LIMIT 1`,
+    [subscriptionId],
+  );
+  const paymentResult = await db.query(
+    `UPDATE payments
+     SET subscription_status = 'past_due',
+         last_failed_payment_at = NOW(),
+         failed_invoice_id = $2,
+         updated_at = NOW()
+     WHERE stripe_subscription_id = $1
+     RETURNING *`,
+    [subscriptionId, invoiceId],
+  );
+
+  const current = previousPayment.rows[0];
+  if (current?.user_id) {
+    await recordPaymentMutation(db, {
+      userId: current.user_id,
+      paymentId: current.id ?? null,
+      mutationType: 'invoice_payment_failed',
+      source: 'stripe_webhook',
+      stripeSubscriptionId: subscriptionId,
+      previousStatus: current.status ?? null,
+      newStatus: 'past_due',
+      previousTier: current.tier ?? null,
+      newTier: current.tier ?? null,
+      metadata: { invoiceId },
+    });
+  }
+
+  return paymentResult.rows[0] ?? null;
 }
 
 // ============================================================================

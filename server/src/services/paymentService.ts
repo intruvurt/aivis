@@ -1,4 +1,9 @@
 import { getPool } from './postgresql.js';
+import { recordPaymentMutation } from './paymentStateLedger.js';
+
+interface PaymentMutationClient {
+  query: (text: string, params?: unknown[]) => Promise<{ rows: any[] }>;
+}
 
 interface CreatePaymentInput {
   userId: string;
@@ -20,9 +25,9 @@ interface UpdatePaymentInput {
 }
 
 class PaymentServiceImpl {
-  async create(input: CreatePaymentInput) {
-    const pool = getPool();
-    const result = await pool.query(
+  async create(input: CreatePaymentInput, client?: PaymentMutationClient) {
+    const db = client ?? getPool();
+    const result = await db.query(
       `INSERT INTO payments (
         user_id, tier, method, status, stripe_session_id, stripe_price_id, amount_cents, metadata
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -38,11 +43,33 @@ class PaymentServiceImpl {
         input.metadata ? JSON.stringify(input.metadata) : null,
       ]
     );
+
+    const payment = result.rows[0];
+    if (payment?.user_id) {
+      await recordPaymentMutation(db, {
+        userId: payment.user_id,
+        paymentId: payment.id ?? null,
+        mutationType: 'payment_service_created',
+        source: 'service',
+        stripeSessionId: payment.stripe_session_id ?? null,
+        newStatus: payment.status ?? null,
+        newTier: payment.tier ?? null,
+        metadata: {
+          stripePriceId: payment.stripe_price_id ?? null,
+          amountCents: payment.amount_cents ?? null,
+        },
+      });
+    }
+
     return result.rows[0];
   }
 
-  async updateBySessionId(sessionId: string, updates: UpdatePaymentInput) {
-    const pool = getPool();
+  async updateBySessionId(sessionId: string, updates: UpdatePaymentInput, client?: PaymentMutationClient) {
+    const db = client ?? getPool();
+    const previousPayment = await db.query(
+      `SELECT id, user_id, status, tier, stripe_customer_id, stripe_subscription_id FROM payments WHERE stripe_session_id = $1 LIMIT 1`,
+      [sessionId],
+    );
     const setClauses: string[] = ['updated_at = NOW()'];
     const values: unknown[] = [];
     let i = 1;
@@ -69,14 +96,39 @@ class PaymentServiceImpl {
     }
 
     values.push(sessionId);
-    await pool.query(
+    await db.query(
       `UPDATE payments SET ${setClauses.join(', ')} WHERE stripe_session_id = $${i}`,
       values
     );
+
+    const current = previousPayment.rows[0];
+    if (current?.user_id) {
+      await recordPaymentMutation(db, {
+        userId: current.user_id,
+        paymentId: current.id ?? null,
+        mutationType: 'payment_service_session_updated',
+        source: 'service',
+        stripeSessionId: sessionId,
+        stripeSubscriptionId: updates.stripe_subscription_id ?? current.stripe_subscription_id ?? null,
+        previousStatus: current.status ?? null,
+        newStatus: updates.status ?? current.status ?? null,
+        previousTier: current.tier ?? null,
+        newTier: current.tier ?? null,
+        metadata: {
+          stripe_customer_id: updates.stripe_customer_id ?? current.stripe_customer_id ?? null,
+          subscription_status: updates.subscription_status ?? null,
+          current_period_end: updates.current_period_end ? updates.current_period_end.toISOString() : null,
+        },
+      });
+    }
   }
 
-  async updateBySubscriptionId(subscriptionId: string, updates: UpdatePaymentInput) {
-    const pool = getPool();
+  async updateBySubscriptionId(subscriptionId: string, updates: UpdatePaymentInput, client?: PaymentMutationClient) {
+    const db = client ?? getPool();
+    const previousPayment = await db.query(
+      `SELECT id, user_id, status, tier, stripe_customer_id FROM payments WHERE stripe_subscription_id = $1 LIMIT 1`,
+      [subscriptionId],
+    );
     const setClauses: string[] = ['updated_at = NOW()'];
     const values: unknown[] = [];
     let i = 1;
@@ -95,15 +147,34 @@ class PaymentServiceImpl {
     }
 
     values.push(subscriptionId);
-    await pool.query(
+    await db.query(
       `UPDATE payments SET ${setClauses.join(', ')} WHERE stripe_subscription_id = $${i}`,
       values
     );
+
+    const current = previousPayment.rows[0];
+    if (current?.user_id) {
+      await recordPaymentMutation(db, {
+        userId: current.user_id,
+        paymentId: current.id ?? null,
+        mutationType: 'payment_service_subscription_updated',
+        source: 'service',
+        stripeSubscriptionId: subscriptionId,
+        previousStatus: current.status ?? null,
+        newStatus: updates.subscription_status ?? current.status ?? null,
+        previousTier: current.tier ?? null,
+        newTier: current.tier ?? null,
+        metadata: {
+          stripe_customer_id: updates.stripe_customer_id ?? current.stripe_customer_id ?? null,
+          current_period_end: updates.current_period_end ? updates.current_period_end.toISOString() : null,
+        },
+      });
+    }
   }
 
   async findWithCustomerId(userId: string) {
-    const pool = getPool();
-    const result = await pool.query(
+    const db = getPool();
+    const result = await db.query(
       `SELECT stripe_customer_id FROM payments
        WHERE user_id = $1 AND stripe_customer_id IS NOT NULL
        ORDER BY created_at DESC LIMIT 1`,

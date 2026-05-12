@@ -1,8 +1,12 @@
 import pg from 'pg';
 const { Client } = pg;
 
-const DB = process.env.DATABASE_URL
-  || 'postgresql://neondb_owner:REDACTED@ep-ancient-wildflower-ady7ytz4-pooler.c-2.us-east-1.aws.neon.tech/neondb?sslmode=require';
+const DB = process.env.DATABASE_URL;
+
+if (!DB) {
+  console.error('DATABASE_URL is required.');
+  process.exit(1);
+}
 
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 const c = new Client({ connectionString: DB, ssl: true, connectionTimeoutMillis: 15000 });

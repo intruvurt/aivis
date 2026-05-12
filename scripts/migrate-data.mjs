@@ -4,19 +4,21 @@
  * Usage:
  *   node scripts/migrate-data.mjs
  *
- * Requires: OLD_DATABASE_URL and NEW_DATABASE_URL env vars, or falls back
- * to hardcoded values from the project .env / Render config.
+ * Requires: OLD_DATABASE_URL and NEW_DATABASE_URL env vars.
  */
 
 import pg from 'pg';
 const { Client } = pg;
 
 // ── Connection strings ──────────────────────────────────────────────────────
-const OLD_DB = process.env.OLD_DATABASE_URL
-  || 'postgresql://neondb_owner:REDACTED@ep-fancy-sunset-ahv3s6wd-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require';
+const OLD_DB = process.env.OLD_DATABASE_URL;
+const NEW_DB = process.env.NEW_DATABASE_URL;
 
-const NEW_DB = process.env.NEW_DATABASE_URL
-  || 'postgresql://neondb_owner:REDACTED@ep-ancient-wildflower-ady7ytz4-pooler.c-2.us-east-1.aws.neon.tech/neondb?sslmode=require';
+if (!OLD_DB || !NEW_DB) {
+  console.error('Missing required database URLs.');
+  console.error('Set OLD_DATABASE_URL and NEW_DATABASE_URL before running this script.');
+  process.exit(1);
+}
 
 // Tables to migrate in dependency order (parents before children).
 // If a table doesn't exist in the old DB it's silently skipped.

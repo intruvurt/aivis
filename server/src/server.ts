@@ -202,7 +202,7 @@ import { bootstrapScheduler } from "./services/citationScheduler.js";
 import { runNicheRanking } from "./services/citationRankingEngine.js";
 import { buildStrategicBreakdown } from "./services/strategicBreakdownService.js";
 import { decideAnalyzeCacheUsage } from "./services/analyzeCachePolicy.js";
-import {
+import { seedValidatedFixes } from "./services/validatedFixSeeder.js";
   classifyProviderFailureReason,
   getProviderFailureSnapshot,
   recordProviderFailure,
@@ -20234,6 +20234,19 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
   // Bind HTTP server only after startup gates have had a chance to hard-fail.
   startHttpServer();
+
+  // Seed validated citation-remediation fix patterns into the dataset evidence
+  // registry. Idempotent — uses ON CONFLICT DO NOTHING so safe on every deploy.
+  if (databaseReady) {
+    seedValidatedFixes()
+      .then((n) => {
+        if (n > 0) console.log(`[Startup] Seeded ${n} validated fix patterns into dataset registry`);
+        else console.log('[Startup] Validated fix catalog already current — no new entries');
+      })
+      .catch((err: Error) => {
+        console.warn('[Startup] Validated fix seeder error (non-fatal):', err.message);
+      });
+  }
 
   // Bootstrap scheduled citation ranking jobs from DB (non-blocking)
   if (databaseReady && runBackgroundLoops) {

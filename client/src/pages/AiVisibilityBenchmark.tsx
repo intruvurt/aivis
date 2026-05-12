@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { usePageMeta } from '../hooks/usePageMeta';
+import usePageVisible from '../hooks/usePageVisible';
 import { SITE_NAME } from '../config/constants';
 import { API_URL } from '../config';
 import { Link, useNavigate } from 'react-router-dom';
@@ -41,6 +42,7 @@ export default function AiVisibilityBenchmark() {
   const [live, setLive] = useState<BenchmarkData | null>(null);
   const [compareUrl, setCompareUrl] = useState('');
   const [loading, setLoading] = useState(true);
+  const isPageVisible = usePageVisible();
   const navigate = useNavigate();
 
   const loadBenchmarks = useCallback(async () => {
@@ -94,19 +96,21 @@ export default function AiVisibilityBenchmark() {
     void loadBenchmarks();
 
     const timer = window.setInterval(() => {
-      void loadBenchmarks();
+      if (!document.hidden) {
+        void loadBenchmarks();
+      }
     }, 45_000);
 
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') void loadBenchmarks();
-    };
-
-    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [loadBenchmarks]);
+
+  useEffect(() => {
+    if (isPageVisible) {
+      void loadBenchmarks();
+    }
+  }, [isPageVisible, loadBenchmarks]);
 
   const lowBandPct = live
     ? Math.round(

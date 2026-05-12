@@ -246,6 +246,7 @@ import {
 } from "./services/googleMeasurement.js";
 import { IS_PRODUCTION, NODE_ENV } from "./config/runtime.js";
 import {
+  normalizeAndResolvePublicHttpUrl,
   normalizePublicHttpUrl,
   isPrivateOrLocalHost,
 } from "./lib/urlSafety.js";
@@ -5489,7 +5490,7 @@ const handleServerHeadersCheck = async (req: Request, res: Response) => {
     const bodyUrl = typeof req.body?.url === "string" ? req.body.url : "";
     const queryUrl = typeof req.query?.url === "string" ? req.query.url : "";
     const rawUrl = bodyUrl || queryUrl;
-    const { valid, url: targetUrl, error } = validateUrl(rawUrl);
+    const { valid, url: targetUrl, error } = await validateUrl(rawUrl);
     if (!valid || !targetUrl) {
       return res.status(400).json({
         success: false,
@@ -6098,7 +6099,7 @@ app.post(
   async (req: Request, res: Response) => {
     try {
       const rawUrl = typeof req.body?.url === "string" ? req.body.url : "";
-      const { valid, url: targetUrl, error } = validateUrl(rawUrl);
+      const { valid, url: targetUrl, error } = await validateUrl(rawUrl);
       if (!valid || !targetUrl) {
         return res
           .status(400)
@@ -6130,7 +6131,7 @@ app.post(
   async (req: Request, res: Response) => {
     try {
       const { url: rawUrl } = (req.body || {}) as { url?: string };
-      const { valid, url: targetUrl, error } = validateUrl(rawUrl || "");
+      const { valid, url: targetUrl, error } = await validateUrl(rawUrl || "");
       if (!valid || !targetUrl) {
         return res.status(400).json({
           success: false,
@@ -6581,7 +6582,7 @@ app.post(
         discoveryMethod?: SiteCrawlDiscoveryMethod;
       };
 
-      const { valid, url: rootUrl, error } = validateUrl(rawUrl || "");
+      const { valid, url: rootUrl, error } = await validateUrl(rawUrl || "");
       if (!valid || !rootUrl) {
         return res.status(400).json({
           success: false,
@@ -6951,7 +6952,7 @@ app.post(
         maxDepth?: number;
       };
 
-      const { valid, url: rootUrl, error } = validateUrl(rawUrl || "");
+      const { valid, url: rootUrl, error } = await validateUrl(rawUrl || "");
       if (!valid || !rootUrl) {
         return res.status(400).json({
           success: false,
@@ -7318,12 +7319,12 @@ app.get(
 );
 
 // Helpers
-function validateUrl(urlString: string): {
+async function validateUrl(urlString: string): Promise<{
   valid: boolean;
   error?: string;
   url?: string;
-} {
-  const normalized = normalizePublicHttpUrl(urlString, {
+}> {
+  const normalized = await normalizeAndResolvePublicHttpUrl(urlString, {
     allowPrivate: false,
   });
   if (!normalized.ok) {
@@ -13071,7 +13072,7 @@ app.post(
         return res.status(400).json({ error: "URL too long" });
       }
 
-      const { valid, url: targetUrl, error: urlError } = validateUrl(rawUrl);
+      const { valid, url: targetUrl, error: urlError } = await validateUrl(rawUrl);
       if (!valid || !targetUrl) {
         return res.status(400).json({ error: urlError || "Invalid URL" });
       }
@@ -13235,7 +13236,7 @@ app.get(
       return res.status(400).json({ error: "URL too long" });
     }
 
-    const { valid, url: targetUrl, error: urlError } = validateUrl(rawUrl);
+    const { valid, url: targetUrl, error: urlError } = await validateUrl(rawUrl);
     if (!valid || !targetUrl) {
       return res.status(400).json({ error: urlError || "Invalid URL" });
     }
@@ -13497,7 +13498,7 @@ app.post(
         });
       }
 
-      const { valid, url: targetUrl, error } = validateUrl(rawUrl || "");
+      const { valid, url: targetUrl, error } = await validateUrl(rawUrl || "");
       if (!valid || !targetUrl) {
         const reason = error || "Invalid URL";
         if (/private|localhost|loopback/i.test(reason)) {

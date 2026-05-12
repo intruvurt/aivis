@@ -16,6 +16,7 @@ import {
   Activity,
   Gauge,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import apiFetch from '../utils/api';
 import { useAuthStore } from '../stores/authStore';
 import { meetsMinimumTier, uiTierFromCanonical } from '../../../shared/types';
@@ -234,8 +235,8 @@ function RunDetail({
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded-lg bg-white/[0.04] p-3">
-      <p className="text-[11px] text-white/40 uppercase tracking-wide">{label}</p>
-      <p className="text-lg font-semibold text-white mt-0.5">{String(value)}</p>
+      <p className="text-xs text-white/58 uppercase tracking-wide">{label}</p>
+      <p className="text-lg font-semibold text-white mt-0.5 font-mono">{String(value)}</p>
     </div>
   );
 }
@@ -380,22 +381,44 @@ function PipelinePageInner() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto py-10 px-4 space-y-8">
+    <div className="max-w-4xl mx-auto py-10 px-4 space-y-8 font-sans">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-white flex items-center gap-2">
           <PlayCircle className="w-6 h-6 ui-accent-text-strong" />
-          System Pipeline / Status
+          AI Citation Infrastructure
         </h1>
-        <p className="text-sm text-white/50 mt-1">
-          AI Citation Observability Infrastructure operational view: extraction, verification, and
-          remediation.
+        <p className="text-sm sm:text-base text-white/78 mt-2 max-w-[34ch] sm:max-w-2xl leading-[1.65]">
+          Extraction and remediation command surface for teams that need citation-state evidence,
+          deterministic checks, and fast correction loops.
         </p>
+        <div className="mt-4 -mx-1 px-1 overflow-x-auto">
+          <div className="flex w-max gap-2">
+            <Link
+              to="/app/scan"
+              className="shrink-0 rounded-full border border-white/18 bg-white/[0.05] px-3 py-1.5 text-sm font-semibold text-white/90 hover:text-white"
+            >
+              Audit
+            </Link>
+            <Link
+              to="/app/evidence"
+              className="shrink-0 rounded-full border border-white/18 bg-white/[0.05] px-3 py-1.5 text-sm font-semibold text-white/90 hover:text-white"
+            >
+              Evidence
+            </Link>
+            <Link
+              to="/app/score-fix"
+              className="shrink-0 rounded-full border border-white/18 bg-white/[0.05] px-3 py-1.5 text-sm font-semibold text-white/90 hover:text-white"
+            >
+              Fixes
+            </Link>
+          </div>
+        </div>
       </div>
 
       {/* Operational counters */}
       <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-white/70 flex items-center gap-2">
+        <h2 className="text-sm font-semibold text-white/82 flex items-center gap-2">
           <Activity className="w-4 h-4 ui-accent-text-strong" />
           Live operational counters
         </h2>
@@ -418,14 +441,14 @@ function PipelinePageInner() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="rounded-lg border border-white/10 bg-black/20 p-3">
-            <p className="text-[11px] text-white/40 uppercase tracking-wide mb-2">
+            <p className="text-xs text-white/56 uppercase tracking-wide mb-2">
               Active workers by class
             </p>
             <div className="flex flex-wrap gap-2">
               {WORKER_CLASSES.map((worker) => (
                 <span
                   key={worker}
-                  className="text-xs rounded-md border border-white/15 bg-white/[0.04] px-2 py-1 text-white/75"
+                  className="text-sm rounded-md border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-white/82"
                 >
                   {worker}
                 </span>
@@ -433,10 +456,8 @@ function PipelinePageInner() {
             </div>
           </div>
           <div className="rounded-lg border border-white/10 bg-black/20 p-3">
-            <p className="text-[11px] text-white/40 uppercase tracking-wide mb-2">
-              Provenance fields
-            </p>
-            <ul className="space-y-1 text-xs text-white/70">
+            <p className="text-xs text-white/56 uppercase tracking-wide mb-2">Provenance fields</p>
+            <ul className="space-y-1 text-sm text-white/82 leading-relaxed">
               <li>crawl snapshot hash</li>
               <li>model consensus version</li>
               <li>scoring engine revision</li>
@@ -447,7 +468,7 @@ function PipelinePageInner() {
 
       {/* New run form */}
       <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-white/70">Initiate Extraction Audit</h2>
+        <h2 className="text-base font-semibold text-white/90">Launch Extraction Audit</h2>
         <div className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
@@ -468,14 +489,14 @@ function PipelinePageInner() {
           <button
             disabled={submitting || !url.trim()}
             onClick={startRun}
-            className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-50"
           >
             {submitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <Gauge className="w-4 h-4" />
             )}
-            Launch Citation Analysis
+            Start Evidence Scan
           </button>
         </div>
       </div>
@@ -483,7 +504,7 @@ function PipelinePageInner() {
       {/* Run list */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-white/70">Pipeline execution timeline</h2>
+          <h2 className="text-base font-semibold text-white/86">Pipeline execution timeline</h2>
           <button
             onClick={fetchRuns}
             className="inline-flex items-center gap-1 text-xs text-white/40 hover:text-white/70"

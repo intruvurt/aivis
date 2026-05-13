@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "browser-worker",
+  "name": "cors-shield-worker",
   "main": "browser-worker/src/index.ts",
   "workers_dev": true,
   "preview_urls": true,

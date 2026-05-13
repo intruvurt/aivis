@@ -42,6 +42,13 @@ function avgScore(cats: ScoringCategory[], categoryMap: Map<ScoringCategory, num
     return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
 }
 
+function requireCiteRefsOrThrow(citeRefs: string[], eventType: 'score:update' | 'issue:add' | 'fix:add'): string[] {
+    if (!Array.isArray(citeRefs) || citeRefs.length === 0) {
+        throw new Error(`Contract violation: ${eventType} requires non-empty citeRefs`);
+    }
+    return citeRefs;
+}
+
 /** Derive a stable ID for a cite entry from its evidence key and source */
 function citeId(evidenceKey: string, source: string): string {
     return crypto
@@ -72,6 +79,57 @@ export async function runScan(
     emit: (event: ScanEvent) => void,
 ): Promise<void> {
     const startMs = new Date().getTime();
+
+    const emitIssueAdd = (issue: {
+        id: string;
+        fingerprint: string;
+        citeRefs: string[];
+        severity: 'critical' | 'high' | 'medium' | 'low';
+        category: string;
+    }) => {
+        emit({
+            type: 'issue:add',
+            issue: {
+                ...issue,
+                citeRefs: requireCiteRefsOrThrow(issue.citeRefs, 'issue:add'),
+            },
+        });
+    };
+
+    const emitFixAdd = (fix: {
+        id: string;
+        citeRefs: string[];
+        patch: string;
+        targetPath: string;
+        prUrl?: string;
+    }) => {
+        emit({
+            type: 'fix:add',
+            fix: {
+                ...fix,
+                citeRefs: requireCiteRefsOrThrow(fix.citeRefs, 'fix:add'),
+            },
+        });
+    };
+
+    const emitScoreUpdate = (
+        layer: 'crawl' | 'semantic' | 'authority',
+        value: number,
+        citeRefs: string[],
+    ) => {
+        const enforcedRefs = requireCiteRefsOrThrow(citeRefs, 'score:update');
+        emit({
+            type: 'score:update',
+            layer,
+            value,
+            citeRefs: enforcedRefs,
+            refs: {
+                crawl: enforcedRefs,
+                semantic: enforcedRefs,
+                authority: enforcedRefs,
+            },
+        });
+    };
 
     emit({ type: 'SCAN_STARTED', url, ts: startMs });
     emit({
@@ -172,15 +230,20 @@ export async function runScan(
     }
 
     if (rejectedCount > 0 && cappedCites.length > 0) {
-        emit({
-            type: 'issue:add',
-            issue: {
-                id: `citation-filter:${htmlHash.slice(0, 12)}`,
-                fingerprint: `citation-filter:${htmlHash}`,
-                citeRefs: cappedCites.map(({ cite }) => cite.id).slice(0, 3),
-                severity: 'medium',
-                category: 'citation_filter_rejection',
-            },
+        const citeRefs = cappedCites.map(({ cite }) => cite.id).slice(0, 3);
+        emitIssueAdd({
+            id: `citation-filter:${htmlHash.slice(0, 12)}`,
+            fingerprint: `citation-filter:${htmlHash}`,
+            citeRefs,
+            severity: 'medium',
+            category: 'citation_filter_rejection',
+        });
+
+        emitFixAdd({
+            id: `citation-filter-fix:${htmlHash.slice(0, 12)}`,
+            citeRefs,
+            patch: 'Increase high-confidence, source-cited passages to reduce citation filter rejection.',
+            targetPath: '/content',
         });
     }
 
@@ -292,31 +355,11 @@ export async function runScan(
     }
 
     const scoreRefs = cappedCites.map(({ cite }) => cite.id);
-    const scoreUpdatePayload = {
-        refs: {
-            crawl: scoreRefs,
-            semantic: scoreRefs,
-            authority: scoreRefs,
-        },
-    };
-    emit({
-        type: 'score:update',
-        layer: 'crawl',
-        value: avgScore(CRAWL_CATEGORIES, catMap),
-        ...scoreUpdatePayload,
-    });
-    emit({
-        type: 'score:update',
-        layer: 'semantic',
-        value: avgScore(SEMANTIC_CATEGORIES, catMap),
-        ...scoreUpdatePayload,
-    });
-    emit({
-        type: 'score:update',
-        layer: 'authority',
-        value: avgScore(AUTHORITY_CATEGORIES, catMap),
-        ...scoreUpdatePayload,
-    });
+    if (scoreRefs.length > 0) {
+        emitScoreUpdate('crawl', avgScore(CRAWL_CATEGORIES, catMap), scoreRefs);
+        emitScoreUpdate('semantic', avgScore(SEMANTIC_CATEGORIES, catMap), scoreRefs);
+        emitScoreUpdate('authority', avgScore(AUTHORITY_CATEGORIES, catMap), scoreRefs);
+    }
     emit({
         type: 'PIPELINE_STAGE',
         stage: 'scoring',

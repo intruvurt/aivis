@@ -116,9 +116,9 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
 
     // ── Dimension 4: Meta Tags & Open Graph (weight 15%) ──────────────────
     let metadataQuality = 0;
-    if (technicalData.meta?.titleLength > 0 && technicalData.meta?.titleLength <= 60) metadataQuality += 20;
+    if (technicalData.meta?.titleLength >= 52 && technicalData.meta?.titleLength <= 58) metadataQuality += 20;
     else if (technicalData.meta?.titleLength > 0) metadataQuality += 10;
-    if (technicalData.meta?.descriptionLength >= 120 && technicalData.meta?.descriptionLength <= 155) metadataQuality += 25;
+    if (technicalData.meta?.descriptionLength >= 155 && technicalData.meta?.descriptionLength <= 160) metadataQuality += 25;
     else if (technicalData.meta?.descriptionLength > 0) metadataQuality += 12;
     if (technicalData.openGraph.present) metadataQuality += 25;
     if (technicalData.canonical.present) metadataQuality += 20;

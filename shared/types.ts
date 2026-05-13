@@ -3677,7 +3677,13 @@ export type ScanEvent =
   | { type: 'issue:add'; issue: { id: string; fingerprint: string; citeRefs: string[]; severity: 'critical' | 'high' | 'medium' | 'low'; category: string } }
   | { type: 'fix:add'; fix: { id: string; citeRefs: string[]; patch: string; targetPath: string; prUrl?: string } }
   | { type: 'SCORE_UPDATED'; layer: 'crawl' | 'semantic' | 'authority'; value: number }
-  | { type: 'score:update'; layer: 'crawl' | 'semantic' | 'authority'; value: number; refs: { crawl: string[]; semantic: string[]; authority: string[] } }
+  | {
+    type: 'score:update';
+    layer: 'crawl' | 'semantic' | 'authority';
+    value: number;
+    citeRefs: string[];
+    refs: { crawl: string[]; semantic: string[]; authority: string[] };
+  }
   | { type: 'ERROR'; stage: string; message: string }
   | { type: 'SCAN_COMPLETED'; summary: ScanSummary };
 

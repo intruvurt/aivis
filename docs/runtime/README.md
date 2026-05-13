@@ -57,3 +57,8 @@ Runtime emission must include these fields in payload/artifact contracts:
 
 - [deterministic-sampling-spec.md](./deterministic-sampling-spec.md)
 - [telemetry-schema-contract.md](./telemetry-schema-contract.md)
+
+## Contract Artifacts
+
+- [schemas/audit-telemetry-1.0.0.schema.json](./schemas/audit-telemetry-1.0.0.schema.json)
+- [schemas/audit-telemetry.example.json](./schemas/audit-telemetry.example.json)

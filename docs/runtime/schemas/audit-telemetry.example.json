@@ -1,0 +1,23 @@
+{
+  "audit_telemetry_contract_version": "1.0.0",
+  "discovery": {
+    "urls_discovered": 12481,
+    "sitemap_candidate_count": 9210,
+    "sitemap_selected_count": 61,
+    "sitemap_documents_visited": 12,
+    "sitemap_index_documents_visited": 3
+  },
+  "sampling": {
+    "sampling_strategy": "weighted_priority",
+    "audit_sampling_cap": 75,
+    "selected_target_count": 75,
+    "coverage_ratio": 0.6
+  },
+  "analysis": {
+    "pages_checked": 75,
+    "pages_fully_audited": 75,
+    "evidence_rows": 428,
+    "rule_count": 32,
+    "ai_models_used": 3
+  }
+}

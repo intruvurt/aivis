@@ -96,3 +96,12 @@ Current payload field names in `multipage_audit` are accepted if they map cleanl
 1. Telemetry can be consumed without guessing sampled vs discovered counts.
 2. Contract supports enterprise audits where discovered >> sampled.
 3. Contract remains backward-compatible via explicit mapping section.
+
+## Schema Artifacts
+
+- JSON Schema: [schemas/audit-telemetry-1.0.0.schema.json](./schemas/audit-telemetry-1.0.0.schema.json)
+- Example payload: [schemas/audit-telemetry.example.json](./schemas/audit-telemetry.example.json)
+
+## PR Checklist Template
+
+- Runtime telemetry checklist is available in [.github/pull_request_template.md](../../.github/pull_request_template.md).

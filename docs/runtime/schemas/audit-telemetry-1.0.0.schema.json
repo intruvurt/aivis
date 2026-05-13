@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivis.biz/schemas/runtime/audit-telemetry-1.0.0.schema.json",
+  "title": "AiVIS Audit Telemetry Contract v1.0.0",
+  "description": "Canonical runtime telemetry payload separating discovery, sampling, and analysis counts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "audit_telemetry_contract_version",
+    "discovery",
+    "sampling",
+    "analysis"
+  ],
+  "properties": {
+    "audit_telemetry_contract_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "discovery": {
+      "$ref": "#/$defs/discovery"
+    },
+    "sampling": {
+      "$ref": "#/$defs/sampling"
+    },
+    "analysis": {
+      "$ref": "#/$defs/analysis"
+    }
+  },
+  "$defs": {
+    "nonNegativeInteger": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "urls_discovered",
+        "sitemap_candidate_count",
+        "sitemap_selected_count",
+        "sitemap_documents_visited",
+        "sitemap_index_documents_visited"
+      ],
+      "properties": {
+        "urls_discovered": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "sitemap_candidate_count": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "sitemap_selected_count": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "sitemap_documents_visited": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "sitemap_index_documents_visited": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        }
+      }
+    },
+    "sampling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sampling_strategy",
+        "audit_sampling_cap",
+        "selected_target_count",
+        "coverage_ratio"
+      ],
+      "properties": {
+        "sampling_strategy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audit_sampling_cap": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "selected_target_count": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "coverage_ratio": {
+          "$ref": "#/$defs/ratio"
+        }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pages_checked",
+        "pages_fully_audited",
+        "evidence_rows",
+        "rule_count",
+        "ai_models_used"
+      ],
+      "properties": {
+        "pages_checked": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "pages_fully_audited": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "evidence_rows": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "rule_count": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "ai_models_used": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        }
+      }
+    }
+  }
+}

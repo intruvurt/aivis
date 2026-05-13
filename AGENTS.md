@@ -122,6 +122,57 @@ Stages 5–6 run concurrently (fork/join). Stages 7–8 are strictly sequential 
 
 ## Architectural truth (non-negotiable)
 
+## Actor Model (Mandatory)
+
+All design, docs, prompts, and APIs must preserve explicit actor boundaries:
+
+1. **PLATFORM OWNER**
+
+- Internal AiVIS operator managing infrastructure, policy, and orchestration.
+
+2. **WORKSPACE MEMBER**
+
+- External customer using SaaS product features.
+
+3. **AGENT RUNTIME**
+
+- Automated workers, schedulers, and background execution loops.
+
+Rules:
+
+- Never describe platform-owner controls as workspace-member capabilities.
+- Never describe runtime internals as customer-facing guarantees.
+- Never use ambiguous "you" in requirements, prompts, docs, or UX copy.
+
+---
+
+## Audit Scale Separation (Mandatory)
+
+At 1000+ audits, the system must separate these concerns:
+
+1. **Discovery**
+
+- Broad URL enumeration and topology mapping.
+
+2. **Sampling**
+
+- Deterministic selection of pages for expensive analysis.
+
+3. **Deep Analysis**
+
+- Forensic AI visibility scoring and evidence generation.
+
+Audit telemetry must expose this split explicitly to prevent trust regressions:
+
+- `urls_discovered`
+- `pages_sampled`
+- `pages_fully_audited`
+- sampling strategy + coverage metrics
+
+A hard cap in sampling must never be represented as total site size.
+
+---
+
 ### 1. Ledger is the source of truth
 
 All insights must originate from `citation_ledger`.

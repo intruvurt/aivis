@@ -80,3 +80,55 @@ Execute all platform development and copywriting with this directive:
 We are building the industry-standard verification engine for the Agentic Web.
 
 If it does not build trust, verify claims, or map an actionable path to citation, it is not part of AiVIS Cite Ledger.
+
+## Actor Model Enforcement (Mandatory)
+
+The system contains three distinct actors:
+
+1. PLATFORM OWNER
+
+- Internal operator of AiVIS infrastructure.
+
+2. WORKSPACE MEMBER
+
+- External customer using the SaaS platform.
+
+3. AGENT RUNTIME
+
+- Automated execution layer performing scheduled tasks.
+
+Never confuse these actors.
+
+- Customer-facing features must be described as workspace-member capabilities.
+- Infrastructure controls must be described as platform-owner capabilities.
+- Automation logic must be described as agent-runtime responsibilities.
+
+Never use "you" ambiguously. Always specify the actor explicitly.
+
+## Operational Scale Directive (1000+ Audits)
+
+At enterprise scale, the audit system must separate discovery from sampling from deep analysis.
+
+Required separation:
+
+1. URL Discovery System (cheap, broad, non-AI)
+
+- Finds URLs, builds topology, classifies templates.
+
+2. Sampling System (deterministic)
+
+- Selects which pages receive expensive forensic analysis.
+
+3. Deep Audit Engine (expensive)
+
+- Runs citation probability, semantic drift, extraction tests, and AI readability checks.
+
+Telemetry must never imply sampled count equals discovered count.
+
+Always report:
+
+- discovered URL volume
+- sampled page volume
+- deep-audited page volume
+
+This distinction is mandatory for trust, reproducibility, analytics integrity, and enterprise defensibility.

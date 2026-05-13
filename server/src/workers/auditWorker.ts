@@ -93,10 +93,16 @@ async function resolveUserTier(userId: string, fallback?: string): Promise<Canon
 }
 
 function resolveMultipageBudget(tier: CanonicalTier, explicitPages?: number): number {
-  const envCap = Math.max(3, Number(process.env.AUDIT_MULTIPAGE_MAX || '24'));
+  const envCapRaw = String(process.env.AUDIT_MULTIPAGE_MAX || '').trim().toLowerCase();
+  const envCap =
+    envCapRaw === '' || envCapRaw === 'off' || envCapRaw === 'none' || envCapRaw === 'unlimited'
+      ? Number.POSITIVE_INFINITY
+      : Math.max(3, Number(envCapRaw));
   const tierLimit = TIER_LIMITS[tier]?.pagesPerScan ?? TIER_LIMITS.observer.pagesPerScan;
   const requested = explicitPages && Number.isFinite(explicitPages) ? explicitPages : tierLimit;
-  return Math.max(1, Math.min(envCap, Math.floor(requested)));
+  const boundedRequested = Math.max(1, Math.floor(requested));
+  if (!Number.isFinite(envCap)) return boundedRequested;
+  return Math.max(1, Math.min(envCap, boundedRequested));
 }
 
 type DiscoverySource = 'core' | 'discovery' | 'sitemap';
@@ -111,8 +117,13 @@ type DiscoveredTarget = {
 type DiscoverySelection = {
   selectedPaths: string[];
   selectedTargets: DiscoveredTarget[];
+  discoveredTargetCount: number;
+  selectedTargetCount: number;
+  auditSamplingCap: number;
   sitemapCandidateCount: number;
   sitemapSelectedCount: number;
+  sitemapDocumentsVisited: number;
+  sitemapIndexDocumentsVisited: number;
 };
 
 function normalizePathname(inputPath: string): string {
@@ -150,41 +161,102 @@ function scorePathPriority(path: string): number {
   return Math.max(300, 800 - depth * 15);
 }
 
-async function fetchSitemapPaths(targetUrl: string): Promise<string[]> {
+type SitemapTraversalResult = {
+  paths: string[];
+  sitemapDocumentsVisited: number;
+  sitemapIndexDocumentsVisited: number;
+};
+
+function parseSitemapLocs(xml: string): string[] {
+  const locs: string[] = [];
+  const locRegex = /<loc>\s*([^<]+?)\s*<\/loc>/gi;
+  let match: RegExpExecArray | null = null;
+  while ((match = locRegex.exec(xml)) != null) {
+    const raw = String(match[1] || '').trim();
+    if (raw) locs.push(raw);
+  }
+  return locs;
+}
+
+async function fetchSitemapPaths(targetUrl: string): Promise<SitemapTraversalResult> {
   try {
     const origin = new URL(targetUrl);
-    const sitemapUrl = `${origin.protocol}//${origin.host}/sitemap.xml`;
-    const response = await fetch(sitemapUrl, {
-      headers: {
-        'user-agent': 'AiVIS.biz-AuditWorker/1.0',
-        accept: 'application/xml,text/xml,text/plain,*/*',
-      },
-      redirect: 'follow',
-    });
-    if (!response.ok) return [];
+    const maxSitemapDocuments = Math.max(1, Number(process.env.AUDIT_SITEMAP_MAX_DOCUMENTS || '25'));
+    const maxSitemapDepth = Math.max(0, Number(process.env.AUDIT_SITEMAP_MAX_DEPTH || '4'));
+    const maxSitemapUrls = Math.max(1, Number(process.env.AUDIT_SITEMAP_MAX_URLS || '10000'));
 
-    const xml = await response.text();
-    if (!xml) return [];
+    const queue: Array<{ url: string; depth: number }> = [
+      { url: `${origin.protocol}//${origin.host}/sitemap.xml`, depth: 0 },
+    ];
+    const visited = new Set<string>();
+    const discoveredPaths = new Set<string>();
+    let sitemapDocumentsVisited = 0;
+    let sitemapIndexDocumentsVisited = 0;
 
-    const paths: string[] = [];
-    const locRegex = /<loc>\s*([^<]+?)\s*<\/loc>/gi;
-    let match: RegExpExecArray | null = null;
+    while (queue.length > 0 && visited.size < maxSitemapDocuments && discoveredPaths.size < maxSitemapUrls) {
+      const next = queue.shift();
+      if (!next) break;
+      const sitemapUrl = next.url;
+      if (visited.has(sitemapUrl)) continue;
+      visited.add(sitemapUrl);
 
-    while ((match = locRegex.exec(xml)) != null) {
-      const raw = String(match[1] || '').trim();
-      if (!raw) continue;
-      try {
-        const parsed = new URL(raw);
-        if (parsed.hostname.toLowerCase() !== origin.hostname.toLowerCase()) continue;
-        paths.push(normalizePathname(parsed.pathname || '/'));
-      } catch {
-        // Ignore malformed <loc> entries.
+      const response = await fetch(sitemapUrl, {
+        headers: {
+          'user-agent': 'AiVIS.biz-AuditWorker/1.0',
+          accept: 'application/xml,text/xml,text/plain,*/*',
+        },
+        redirect: 'follow',
+      });
+      if (!response.ok) continue;
+
+      const xml = await response.text();
+      if (!xml) continue;
+
+      sitemapDocumentsVisited += 1;
+      const looksLikeIndex = /<sitemapindex\b/i.test(xml);
+      const looksLikeUrlset = /<urlset\b/i.test(xml);
+      const locs = parseSitemapLocs(xml);
+
+      if (looksLikeIndex) {
+        sitemapIndexDocumentsVisited += 1;
+        if (next.depth >= maxSitemapDepth) continue;
+        for (const raw of locs) {
+          try {
+            const parsed = new URL(raw);
+            if (parsed.hostname.toLowerCase() !== origin.hostname.toLowerCase()) continue;
+            queue.push({ url: parsed.toString(), depth: next.depth + 1 });
+          } catch {
+            // Ignore malformed <loc> entries.
+          }
+        }
+        continue;
+      }
+
+      if (looksLikeUrlset || !looksLikeIndex) {
+        for (const raw of locs) {
+          try {
+            const parsed = new URL(raw);
+            if (parsed.hostname.toLowerCase() !== origin.hostname.toLowerCase()) continue;
+            discoveredPaths.add(normalizePathname(parsed.pathname || '/'));
+            if (discoveredPaths.size >= maxSitemapUrls) break;
+          } catch {
+            // Ignore malformed <loc> entries.
+          }
+        }
       }
     }
 
-    return Array.from(new Set(paths));
+    return {
+      paths: Array.from(discoveredPaths),
+      sitemapDocumentsVisited,
+      sitemapIndexDocumentsVisited,
+    };
   } catch {
-    return [];
+    return {
+      paths: [],
+      sitemapDocumentsVisited: 0,
+      sitemapIndexDocumentsVisited: 0,
+    };
   }
 }
 
@@ -220,8 +292,13 @@ async function resolveTierTargets(
   for (const path of SOCIAL_PATHS) upsertTarget(path, 'discovery');
 
   const canUseSitemapDiscovery = tier !== 'observer';
-  const sitemapPaths = canUseSitemapDiscovery ? await fetchSitemapPaths(targetUrl) : [];
+  const sitemapTraversal = canUseSitemapDiscovery
+    ? await fetchSitemapPaths(targetUrl)
+    : { paths: [], sitemapDocumentsVisited: 0, sitemapIndexDocumentsVisited: 0 };
+  const sitemapPaths = sitemapTraversal.paths;
   for (const path of sitemapPaths) upsertTarget(path, 'sitemap');
+
+  const discoveredTargetCount = discovered.size;
 
   const selectedTargets = Array.from(discovered.values())
     .sort((left, right) => {
@@ -234,8 +311,13 @@ async function resolveTierTargets(
   return {
     selectedPaths: selectedTargets.map((target) => target.path),
     selectedTargets,
+    discoveredTargetCount,
+    selectedTargetCount: selectedTargets.length,
+    auditSamplingCap: Math.max(1, pageBudget),
     sitemapCandidateCount: sitemapPaths.length,
     sitemapSelectedCount,
+    sitemapDocumentsVisited: sitemapTraversal.sitemapDocumentsVisited,
+    sitemapIndexDocumentsVisited: sitemapTraversal.sitemapIndexDocumentsVisited,
   };
 }
 
@@ -426,6 +508,8 @@ function buildAuditArtifactSnapshot(input: {
       present: !!sitemap.present,
       candidateCount: Number(input.discoverySelection?.sitemapCandidateCount || sitemap.urlCount || 0),
       selectedCount: Number(input.discoverySelection?.sitemapSelectedCount || 0),
+      documentsVisited: Number(input.discoverySelection?.sitemapDocumentsVisited || 0),
+      indexDocumentsVisited: Number(input.discoverySelection?.sitemapIndexDocumentsVisited || 0),
       selectedPaths: Array.isArray(input.discoverySelection?.selectedPaths)
         ? input.discoverySelection.selectedPaths.slice(0, 20)
         : Array.isArray(sitemap.sitemapUrls)
@@ -494,6 +578,13 @@ function buildAuditArtifactSnapshot(input: {
           priority: target.priority,
         }))
       : undefined,
+    discoveryTelemetry: input.discoverySelection
+      ? {
+          discoveredTargetCount: Number(input.discoverySelection.discoveredTargetCount || 0),
+          selectedTargetCount: Number(input.discoverySelection.selectedTargetCount || 0),
+          auditSamplingCap: Number(input.discoverySelection.auditSamplingCap || 0),
+        }
+      : undefined,
     security: input.gateReport
       ? {
           ok: input.gateReport.ok,
@@ -507,7 +598,11 @@ function buildAuditArtifactSnapshot(input: {
       `Title: ${data.title || 'missing'}`,
       `Meta description: ${data.meta?.description ? 'present' : 'missing'}`,
       `Robots: ${robots.present ? 'present' : 'missing'}`,
+      `Discovery total URLs: ${Number(input.discoverySelection?.discoveredTargetCount || 0)}`,
+      `Audit sampling cap: ${Number(input.discoverySelection?.auditSamplingCap || 0)}`,
+      `Audit selected URLs: ${Number(input.discoverySelection?.selectedTargetCount || 0)}`,
       `Sitemap URLs: ${Number(input.discoverySelection?.sitemapCandidateCount || sitemap.urlCount || 0)}`,
+      `Sitemap docs visited: ${Number(input.discoverySelection?.sitemapDocumentsVisited || 0)} (indexes: ${Number(input.discoverySelection?.sitemapIndexDocumentsVisited || 0)})`,
       `LLMs: ${llmsTxt.present ? 'present' : 'missing'}`,
       `Structured data items: ${Array.isArray(structuredData?.items) ? structuredData.items.length : 0}`,
       `Evidence items: ${evidenceItems.length}`,
@@ -749,7 +844,7 @@ async function runSingleJob() {
 
     await updateAuditJobProgress(job.id, 'incremental_diff', 12, [
       'Discovering domain pages (core + sitemap)',
-      `Checking up to ${pageBudget} URLs for real changes`,
+      `Discovered ${discoverySelection.discoveredTargetCount} URLs, sampling up to ${pageBudget} URLs for real changes`,
     ], buildAuditArtifactSnapshot({
       stage: 'incremental_diff',
       discoverySelection,
@@ -1077,6 +1172,9 @@ async function runSingleJob() {
         multipage_audit: {
           tier: auditTier,
           page_budget: pageBudget,
+          audit_sampling_cap: discoverySelection.auditSamplingCap,
+          site_discovery_count: discoverySelection.discoveredTargetCount,
+          selected_target_count: discoverySelection.selectedTargetCount,
           pages_checked: diff.checked,
           total_targets: diff.totalTargets,
           changed_pages: diff.changedPages,
@@ -1087,6 +1185,8 @@ async function runSingleJob() {
           selected_targets: discoverySelection.selectedTargets,
           sitemap_candidate_count: discoverySelection.sitemapCandidateCount,
           sitemap_selected_count: discoverySelection.sitemapSelectedCount,
+          sitemap_documents_visited: discoverySelection.sitemapDocumentsVisited,
+          sitemap_index_documents_visited: discoverySelection.sitemapIndexDocumentsVisited,
           non_landing_paths_checked: diff.checkedPaths.filter((p: string) => p !== '/').length,
         },
         evidence_count: evidence.items.length,

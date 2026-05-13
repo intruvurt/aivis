@@ -15,6 +15,22 @@ This index is the central navigation map for operational, architecture, and reme
 - [UI_INFORMATION_ARCHITECTURE_MAP.md](./UI_INFORMATION_ARCHITECTURE_MAP.md)
 - [UI_ROUTE_INTELLIGENCE_MAP.md](./UI_ROUTE_INTELLIGENCE_MAP.md)
 
+## Actor-Scoped Architecture (Canonical Split)
+
+- [platform-owner/README.md](./platform-owner/README.md)
+  - Internal infrastructure, governance, queueing, budget, and telemetry integrity controls.
+- [workspace-user/README.md](./workspace-user/README.md)
+  - Customer-facing capabilities, entitlement semantics, and audit transparency language.
+- [runtime/README.md](./runtime/README.md)
+  - Worker/scheduler state machine, deterministic sampling, and runtime telemetry contracts.
+
+### Actor-Scoped Concrete Specs
+
+- [platform-owner/crawl-budget-policy.md](./platform-owner/crawl-budget-policy.md)
+- [workspace-user/audit-coverage-disclosure-spec.md](./workspace-user/audit-coverage-disclosure-spec.md)
+- [runtime/deterministic-sampling-spec.md](./runtime/deterministic-sampling-spec.md)
+- [runtime/telemetry-schema-contract.md](./runtime/telemetry-schema-contract.md)
+
 ## Schema and Structured Data
 
 - [LANDING_PAGE_SCHEMA_REFERENCE.md](./LANDING_PAGE_SCHEMA_REFERENCE.md)

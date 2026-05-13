@@ -238,6 +238,13 @@
   transform: translateY(-1px);
 }
 
+.forensic-pricing-toggle-btn,
+.forensic-control-action,
+.forensic-select,
+.forensic-reports-search-input {
+  touch-action: manipulation;
+}
+
 .forensic-scan-shell {
   position: relative;
 }
@@ -324,6 +331,73 @@
   .forensic-control-cluster {
     gap: 0.5rem;
   }
+
+  .forensic-pricing-toggle-row {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 28;
+    padding-block: 0.2rem;
+  }
+
+  .forensic-pricing-toggle {
+    width: min(100%, 21.5rem);
+    justify-content: center;
+    gap: 0.22rem;
+    padding: 0.22rem;
+    border-radius: 999px;
+  }
+
+  .forensic-pricing-toggle-btn {
+    min-height: 44px;
+    padding: 0.58rem 0.95rem;
+    font-size: 0.81rem;
+    line-height: 1.1;
+  }
+
+  .forensic-pricing-toggle-btn span {
+    gap: 0.35rem;
+  }
+
+  .forensic-reports-toolbar {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 30;
+    padding-block: 0.25rem;
+  }
+
+  .forensic-reports-search {
+    width: 100%;
+  }
+
+  .forensic-reports-search-input {
+    min-height: 44px;
+    padding-top: 0.62rem;
+    padding-bottom: 0.62rem;
+    font-size: 0.9rem;
+  }
+
+  .forensic-reports-control-row {
+    width: 100%;
+    align-items: stretch;
+    gap: 0.45rem;
+  }
+
+  .forensic-control-box {
+    min-height: 44px;
+    width: 100%;
+  }
+
+  .forensic-select {
+    width: 100%;
+    min-height: 40px;
+    font-size: 0.82rem;
+    line-height: 1.15;
+  }
+
+  .forensic-control-action {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
 @media (max-width: 360px) {
@@ -342,6 +416,50 @@
 
   .forensic-stat-strip {
     gap: 0.5rem;
+  }
+
+  .forensic-pricing-toggle-row {
+    top: 0.4rem;
+  }
+
+  .forensic-pricing-toggle {
+    width: 100%;
+    gap: 0.16rem;
+  }
+
+  .forensic-pricing-toggle-btn {
+    min-height: 44px;
+    padding: 0.52rem 0.68rem;
+    font-size: 0.76rem;
+  }
+
+  .forensic-pricing-toggle-btn span {
+    flex-wrap: wrap;
+    justify-content: center;
+    line-height: 1.05;
+  }
+
+  .forensic-reports-toolbar {
+    top: 0.4rem;
+  }
+
+  .forensic-control-cluster,
+  .forensic-reports-control-row {
+    gap: 0.4rem;
+  }
+
+  .forensic-control-box {
+    min-height: 44px;
+    padding-inline: 0.55rem;
+  }
+
+  .forensic-select {
+    font-size: 0.78rem;
+  }
+
+  .forensic-control-action {
+    font-size: 0.74rem;
+    padding-inline: 0.62rem;
   }
 }
 

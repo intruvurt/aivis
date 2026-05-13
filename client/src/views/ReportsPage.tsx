@@ -2552,20 +2552,20 @@ export default function ReportsPage() {
           />
         </div>
 
-        <div className="flex w-full min-w-0 flex-col gap-3 lg:w-auto lg:max-w-full lg:items-end">
-          <div className="relative w-full lg:w-[18rem] lg:max-w-full">
+        <div className="forensic-reports-toolbar flex w-full min-w-0 flex-col gap-3 lg:w-auto lg:max-w-full lg:items-end">
+          <div className="forensic-reports-search relative w-full lg:w-[18rem] lg:max-w-full">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               aria-label="Search reports"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search reports"
-              className="w-full min-w-0 pl-9 pr-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-400"
+              className="forensic-reports-search-input w-full min-w-0 pl-9 pr-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-400"
             />
           </div>
 
-          <div className="forensic-control-cluster flex min-w-0 flex-wrap items-center gap-2 lg:justify-end">
-            <div className="flex min-w-0 items-center gap-2 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700">
+          <div className="forensic-reports-control-row forensic-control-cluster flex min-w-0 flex-wrap items-center gap-2 lg:justify-end">
+            <div className="forensic-control-box flex min-w-0 items-center gap-2 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700">
               <ArrowUpDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <select
                 aria-label="Sort reports"
@@ -2573,7 +2573,7 @@ export default function ReportsPage() {
                 onChange={(e) =>
                   setSortBy(e.target.value as 'newest' | 'oldest' | 'score-desc' | 'score-asc')
                 }
-                className="min-w-0 bg-transparent text-xs text-white/80 outline-none"
+                className="forensic-select min-w-0 bg-transparent text-xs text-white/80 outline-none"
               >
                 <option value="newest">Newest</option>
                 <option value="oldest">Oldest</option>
@@ -2582,12 +2582,12 @@ export default function ReportsPage() {
               </select>
             </div>
 
-            <div className="flex min-w-0 items-center gap-2 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700">
+            <div className="forensic-control-box flex min-w-0 items-center gap-2 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700">
               <select
                 aria-label="Filter reports by score range"
                 value={scoreRange}
                 onChange={(e) => setScoreRange(e.target.value as typeof scoreRange)}
-                className="min-w-0 bg-transparent text-xs text-white/80 outline-none"
+                className="forensic-select min-w-0 bg-transparent text-xs text-white/80 outline-none"
               >
                 <option value="all">All Scores</option>
                 <option value="critical">Critical (0-24)</option>
@@ -2597,12 +2597,12 @@ export default function ReportsPage() {
               </select>
             </div>
 
-            <div className="flex max-w-full flex-wrap items-center gap-1 rounded-lg bg-slate-900 p-1 border border-slate-700">
+            <div className="forensic-control-box flex max-w-full flex-wrap items-center gap-1 rounded-lg bg-slate-900 p-1 border border-slate-700">
               {(['all', 'completed', 'processing'] as const).map((f) => (
                 <button
                   key={f}
                   onClick={() => setFilter(f)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium capitalize transition-all ${
+                  className={`forensic-control-action px-3 py-1.5 rounded-md text-xs font-medium capitalize transition-all ${
                     filter === f
                       ? 'ui-accent-bg-soft ui-accent-text-strong border ui-accent-border-soft'
                       : 'text-slate-500 hover:text-white'
@@ -2616,7 +2616,7 @@ export default function ReportsPage() {
 
             <button
               onClick={() => setConsolidateByUrl((prev) => !prev)}
-              className={`px-3 py-2 rounded-lg border text-xs font-medium transition-all ${
+              className={`forensic-control-action px-3 py-2 rounded-lg border text-xs font-medium transition-all ${
                 consolidateByUrl
                   ? 'ui-accent-bg-soft ui-accent-text-strong ui-accent-border-soft'
                   : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white'

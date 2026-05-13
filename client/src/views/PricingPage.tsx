@@ -1535,11 +1535,14 @@ export default function PricingPage() {
           </p>
         </div>
 
-        <div id="plans" className="section-anchor flex justify-center mb-10">
-          <div className="relative bg-charcoal-light border border-white/10 rounded-full p-1.5 flex items-center">
+        <div
+          id="plans"
+          className="section-anchor forensic-pricing-toggle-row flex justify-center mb-10"
+        >
+          <div className="forensic-pricing-toggle relative bg-charcoal-light border border-white/10 rounded-full p-1.5 flex items-center">
             <button
               onClick={() => setBillingPeriod('monthly')}
-              className={`relative px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
+              className={`forensic-pricing-toggle-btn relative px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
                 billingPeriod === 'monthly' ? 'text-white' : 'text-white/60 hover:text-white'
               }`}
               type="button"
@@ -1552,7 +1555,7 @@ export default function PricingPage() {
 
             <button
               onClick={() => setBillingPeriod('yearly')}
-              className={`relative px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
+              className={`forensic-pricing-toggle-btn relative px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
                 billingPeriod === 'yearly' ? 'text-white' : 'text-white/60 hover:text-white'
               }`}
               type="button"

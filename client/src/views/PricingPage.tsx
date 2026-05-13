@@ -32,6 +32,7 @@ import {
 import { PRICING, TIER_LIMITS } from '../../../shared/types';
 import TierConfirmModal from '../components/TierConfirmModal';
 import { emitGrowthBrainEvent } from '../services/growthBrainService';
+import { ForensicHero, ForensicStatStrip } from '../components/design/ForensicPrimitives';
 
 type BillingPeriod = 'monthly' | 'yearly';
 
@@ -1425,8 +1426,39 @@ export default function PricingPage() {
   }
 
   return (
-    <div className="text-white">
+    <div className="text-white forensic-frame forensic-frame--pricing">
       <div className="max-w-6xl mx-auto px-4 py-16 relative">
+        <ForensicHero
+          eyebrow="AiVIS plan architecture"
+          title="Choose the operating layer, not just a price"
+          subtitle="Every tier maps to a concrete stage of the citation loop: detect, verify, remediate, and automate with deterministic evidence trails."
+          className="mb-10"
+          actions={
+            <>
+              <span className="forensic-chip">Server-authoritative limits</span>
+              <span className="forensic-chip">Immutable evidence outputs</span>
+              <span className="forensic-chip">No synthetic score theater</span>
+            </>
+          }
+        >
+          <ForensicStatStrip
+            items={[
+              {
+                label: 'Total audits completed',
+                value: totalAudits ? `${totalAudits.toLocaleString()}+` : '...',
+              },
+              {
+                label: 'Average visibility score',
+                value: avgScore ? `${avgScore}/100` : '...',
+              },
+              {
+                label: 'Max annual savings',
+                value: yearlySavingsPercent > 0 ? `${yearlySavingsPercent}%` : '0%',
+              },
+            ]}
+          />
+        </ForensicHero>
+
         <div id="overview" className="section-anchor text-center mb-20">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-charcoal-light border border-white/10 rounded-full text-sm text-white/70 mb-8">
             <Sparkles className="w-4 h-4" />

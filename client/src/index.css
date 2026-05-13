@@ -4,6 +4,7 @@
 @import './styles/aurora-shell.css';
 @import './styles/forensic-grid.css';
 @import './styles/cognition-replay.css';
+@import './styles/forensic-distinctive.css';
 
 @tailwind base;
 @tailwind components;

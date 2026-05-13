@@ -1178,7 +1178,10 @@ const Landing = () => {
 
   return (
     <HomepageGuard>
-      <div className="public-shell min-h-screen" style={{ background: 'var(--bg-base)' }}>
+      <div
+        className="public-shell forensic-frame forensic-frame--landing min-h-screen"
+        style={{ background: 'var(--bg-base)' }}
+      >
         <section
           style={{
             minHeight: '100vh',
@@ -1197,6 +1200,11 @@ const Landing = () => {
               {/* Compact value prop — only show full version when idle */}
               {landingPhase === 'idle' && (
                 <>
+                  <div className="forensic-actions" style={{ justifyContent: 'center', marginBottom: 8 }}>
+                    <span className="forensic-chip">Citation observability infrastructure</span>
+                    <span className="forensic-chip">Gap -> Evidence -> Fix</span>
+                    <span className="forensic-chip">Deterministic remediation loop</span>
+                  </div>
                   <img
                     src="/aivis-logo.png"
                     alt="AiVIS logo"
@@ -1215,10 +1223,11 @@ const Landing = () => {
                     }}
                   />
                   <h1
+                    className="forensic-display"
                     style={{
-                      fontSize: 'var(--text-3xl)',
+                      fontSize: 'clamp(2.2rem, 7vw, 4.6rem)',
                       lineHeight: 'var(--lh-3xl)',
-                      fontWeight: 'var(--fw-medium)',
+                      fontWeight: 600,
                       color: 'var(--text-primary)',
                       marginBottom: 'var(--space-4)',
                     }}
@@ -1227,8 +1236,9 @@ const Landing = () => {
                     AI Citation Observability Infrastructure
                   </h1>
                   <p
+                    className="forensic-subtitle"
                     style={{
-                      fontSize: 'var(--text-base)',
+                      fontSize: 'clamp(0.95rem, 2.2vw, 1.12rem)',
                       lineHeight: 'var(--lh-base)',
                       color: 'var(--text-secondary)',
                       maxWidth: 520,

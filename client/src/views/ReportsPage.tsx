@@ -34,10 +34,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
-import {
-  type AnalysisResponse,
-  type ScanEvent,
-} from '@shared/types';
+import { type AnalysisResponse, type ScanEvent } from '@shared/types';
 
 import { useAuthStore } from '../stores/authStore';
 import { useAnalysisStore } from '../stores/analysisStore';
@@ -55,6 +52,7 @@ import {
 } from '../utils/scoreUtils';
 import { normalizePublicUrlInput } from '../utils/targetKey';
 import useFeatureStatus from '../hooks/useFeatureStatus';
+import { ForensicHero, ForensicStatStrip } from '../components/design/ForensicPrimitives';
 
 function createRequestId(): string {
   return `req_${new Date().getTime()}_${globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`;
@@ -724,7 +722,7 @@ export default function ReportsPage() {
   const canExportReports = Boolean(featureStatus?.capabilities?.hasExports);
   const canUseQueuedExports = Boolean(
     featureStatus?.capabilities?.hasScheduledRescans ||
-      featureStatus?.capabilities?.hasPriorityQueue
+    featureStatus?.capabilities?.hasPriorityQueue
   );
 
   const [filter, setFilter] = useState<'all' | 'completed' | 'processing'>('all');
@@ -2504,8 +2502,33 @@ export default function ReportsPage() {
     }
   }
 
+  const reportHeroItems = [
+    { label: 'Total reports', value: String(reports.length) },
+    { label: 'Visible in current filters', value: String(filteredReports.length) },
+    {
+      label: 'Export / Fixpack access',
+      value: `${canExportReports ? 'export' : 'locked'} · ${canRunFixpack ? 'fixpack' : 'no-fixpack'}`,
+    },
+  ];
+
   return (
-    <div className="max-w-full overflow-x-clip space-y-6">
+    <div className="max-w-full overflow-x-clip space-y-6 forensic-frame forensic-frame--reports">
+      <ForensicHero
+        eyebrow="Audit command center"
+        title="Operational reporting for citation state"
+        subtitle="Track scan history, isolate drift, export evidence packets, and route corrective actions without leaving the remediation loop."
+        className="mb-2"
+        actions={
+          <>
+            <span className="forensic-chip">Immutable share snapshots</span>
+            <span className="forensic-chip">Capability-gated actions</span>
+            <span className="forensic-chip">Evidence-backed exports</span>
+          </>
+        }
+      >
+        <ForensicStatStrip items={reportHeroItems} />
+      </ForensicHero>
+
       {/* Page heading + controls */}
       <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>

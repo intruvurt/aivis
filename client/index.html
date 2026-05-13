@@ -208,7 +208,7 @@
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
         overscroll-behavior-x: none;
-        overscroll-behavior-y: none;
+        overscroll-behavior-y: auto;
       }
       body {
         margin: 0;
@@ -220,8 +220,8 @@
         overflow-x: hidden;
         overflow-x: clip;
         background: #05070f;
-        overscroll-behavior-y: none;
-        touch-action: manipulation;
+        overscroll-behavior-y: auto;
+        touch-action: pan-y pinch-zoom;
         -webkit-tap-highlight-color: transparent;
       }
       #root {

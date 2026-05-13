@@ -31,7 +31,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
       "Comprehensive audit of your site's machine-readability and citation-readiness for AI-generated answers.",
     summary:
       'AI visibility measures whether AI systems can extract, understand, and cite your content accurately. Most audits reveal structural gaps in entity definition, structured data completeness, and content extraction boundaries.',
-    citeRefs: ['entity-clarity-importance', 'schema-impact-study', 'citation-readiness-framework'],
+    citeRefs: [],
     insights: [
       'Entity ambiguity is the #1 reason sites fail AI visibility tests',
       "Schema.org coverage alone doesn't guarantee AI readability",
@@ -55,7 +55,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
       'Verify that your primary entity is clearly defined, consistently referenced, and machine-readable.',
     summary:
       "Entity clarity is foundational. If AI systems can't identify who or what you are, they can't cite you accurately. This checker validates your entity definition across markup, metadata, and content.",
-    citeRefs: ['entity-definition-standard', 'entity-consistency-metric'],
+    citeRefs: [],
     insights: [
       'Entity definitions matter more than keyword density',
       'About pages and contact info reinforce identity',
@@ -78,7 +78,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
       'Detect schema.org markup errors, coverage gaps, and optimization opportunities for AI systems.',
     summary:
       'Schema.org validation ensures your structured data is syntactically correct and semantically meaningful. AI systems rely on schema to extract relationships, definitions, and context.',
-    citeRefs: ['schema-validation-standard', 'schema-ai-impact'],
+    citeRefs: [],
     insights: [
       'Incomplete schema is worse than no schema',
       "Schema errors don't prevent AI indexing but reduce accuracy",
@@ -100,7 +100,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
       'Measure whether AI systems can quote and cite your content accurately in generated responses.',
     summary:
       'Citation readiness means your content is structured so AI can extract quotable sections and link back to their sources. This is critical for credibility and traffic.',
-    citeRefs: ['citation-extraction-study', 'quotability-index'],
+    citeRefs: [],
     insights: [
       'Extractable sections must be >50 words to be reliably cited',
       'Clear answer blocks (Q&A schema) simplify citation extraction',
@@ -122,7 +122,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
       'Get a quantified measure of how easily AI systems can read and understand your content.',
     summary:
       'Machine readability combines structured data completeness, HTML structure, metadata completeness, and entity clarity. A higher score means better AI compatibility.',
-    citeRefs: ['readability-algorithm', 'ai-parsing-framework'],
+    citeRefs: [],
     insights: [
       'Semantic HTML5 improves readability by 15-25%',
       'Character encoding errors tank readability scores',
@@ -143,7 +143,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
     description: 'Check how your site appears in Claude AI training data and inference responses.',
     summary:
       "Claude's training cutoff and knowledge graph determine what it knows about your site. This checker assesses inference-time visibility.",
-    citeRefs: ['claude-training-sources', 'llm-data-currency'],
+    citeRefs: [],
     insights: [
       "Claude's training data has a knowledge cutoff",
       'Real-time vector indexing is different from training data',
@@ -163,7 +163,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
     description: "Measure your site's likelihood of appearing in ChatGPT responses.",
     summary:
       'ChatGPT uses Bing Search integration, training data, and real-time retrieval. Your visibility depends on search ranking, content quality, and entity clarity.',
-    citeRefs: ['chatgpt-retrieval-method', 'search-ranking-influence'],
+    citeRefs: [],
     insights: [
       'ChatGPT prefers highly-ranked search results',
       'Citation format affects likelihood of being quoted',
@@ -183,7 +183,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
     description: "Check your eligibility and visibility in Google's AI-generated responses.",
     summary:
       "Google's AI Overviews pull from top search results and featured snippets. High visibility requires search ranking excellence plus clear, extractable answers.",
-    citeRefs: ['google-ai-overview-method', 'featured-snippet-strategy'],
+    citeRefs: [],
     insights: [
       'Position 1-3 search ranking is baseline for AI visibility',
       'Featured snippets give 3x likelihood of AI inclusion',

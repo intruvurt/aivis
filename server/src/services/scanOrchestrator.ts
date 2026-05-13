@@ -5,8 +5,8 @@
  * stage so callers can forward them over SSE or any other transport.
  *
  * Flow:
- *   SCAN_STARTED → HTML_FETCHED → DOM_PARSED → CITE_FOUND* →
- *   ENTITY_EXTRACTED* → INTERPRETATION → SCORE_UPDATED* → SCAN_COMPLETED
+ *   SCAN_STARTED → HTML_FETCHED → DOM_PARSED → cite:add* →
+ *   ENTITY_EXTRACTED* → INTERPRETATION → score:update* → SCAN_COMPLETED
  */
 
 import crypto from 'node:crypto';
@@ -162,12 +162,26 @@ export async function runScan(
             message: `Citation filter: ${accepted.length} accepted, ${rejectedCount} rejected (reliability < 0.98)`,
             cite_ids: [],
         });
+
+        if (cappedCites.length > 0) {
+            const citeRefs = cappedCites.map(({ cite }) => cite.id).slice(0, 3);
+            emit({
+                type: 'issue:add',
+                issue: {
+                    id: `citation-filter:${htmlHash.slice(0, 12)}`,
+                    fingerprint: `citation-filter:${htmlHash}`,
+                    citeRefs,
+                    severity: 'medium',
+                    category: 'citation_filter_rejection',
+                },
+            });
+        }
     }
 
     // Emit each accepted cite (cap at 30 to keep the stream lightweight)
     const cappedCites = accepted.slice(0, 30);
     for (const { cite } of cappedCites) {
-        emit({ type: 'CITE_FOUND', cite });
+        emit({ type: 'cite:add', cite });
     }
 
     // ── Stage 3: Entity extraction ────────────────────────────────────────────
@@ -277,9 +291,32 @@ export async function runScan(
         catMap.set(cat.category, cat.score_0_100);
     }
 
-    emit({ type: 'SCORE_UPDATED', layer: 'crawl', value: avgScore(CRAWL_CATEGORIES, catMap) });
-    emit({ type: 'SCORE_UPDATED', layer: 'semantic', value: avgScore(SEMANTIC_CATEGORIES, catMap) });
-    emit({ type: 'SCORE_UPDATED', layer: 'authority', value: avgScore(AUTHORITY_CATEGORIES, catMap) });
+    const scoreRefs = cappedCites.map(({ cite }) => cite.id);
+    const scoreUpdatePayload = {
+        refs: {
+            crawl: scoreRefs,
+            semantic: scoreRefs,
+            authority: scoreRefs,
+        },
+    };
+    emit({
+        type: 'score:update',
+        layer: 'crawl',
+        value: avgScore(CRAWL_CATEGORIES, catMap),
+        ...scoreUpdatePayload,
+    });
+    emit({
+        type: 'score:update',
+        layer: 'semantic',
+        value: avgScore(SEMANTIC_CATEGORIES, catMap),
+        ...scoreUpdatePayload,
+    });
+    emit({
+        type: 'score:update',
+        layer: 'authority',
+        value: avgScore(AUTHORITY_CATEGORIES, catMap),
+        ...scoreUpdatePayload,
+    });
     emit({
         type: 'PIPELINE_STAGE',
         stage: 'scoring',

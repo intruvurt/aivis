@@ -30,6 +30,7 @@ import { isGitHubAppConfigured, getInstallationForUser, getInstallationForWorksp
 import { mapRuleResultsToIntents, getDeterministicIntents } from './fixIntentMapper.js';
 import { buildDeterministicPatches } from './deterministicPatchBuilder.js';
 import { generateLineDiff, type FileDiff } from './fixDiffService.js';
+import { uiTierFromCanonical } from '../../../shared/types.js';
 import type { SSFRRuleResult, SSFREvidenceItem } from '../../../shared/types.js';
 import { publishCCPREvent } from './citationControlPlane.js';
 
@@ -1034,6 +1035,12 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
         auditEvidence: row.evidence_snapshot,
       };
 
+      const { rows: userRows } = await pool.query(
+        `SELECT tier FROM users WHERE id = $1 LIMIT 1`,
+        [row.user_id]
+      );
+      const userTier = uiTierFromCanonical(userRows[0]?.tier ?? 'observer');
+
       // ─── Pre-generation pattern lookup gate ────────────────────────────────────
       // Check if we've seen this issue signature before with high confidence
       const issueSignature = crypto.createHash('sha256')
@@ -1049,7 +1056,7 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
         routeKey: new URL(planInput.targetUrl).pathname,
         viewportBucket: 'desktop',
         platform: planInput.vcsProvider,
-        userTier: 'signal', // TODO: fetch actual user tier
+        userTier,
       });
 
       let generatedPlan: AutoScoreFixPlan;

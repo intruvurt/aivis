@@ -13551,7 +13551,15 @@ app.post(
         TIER_LIMITS[normalizedRequestTier].hasForceRefresh;
       const retryRequested =
         parseBooleanFlag((req.body as any)?.retryRequested) || forceRefresh;
-      const scanMockData = parseBooleanFlag((req.body as any)?.scanMockData);
+      const requestedScanMockData = parseBooleanFlag((req.body as any)?.scanMockData);
+      if (requestedScanMockData && NODE_ENV === "production") {
+        return res.status(400).json({
+          error: "Mock scan mode is disabled in production",
+          code: "MOCK_SCAN_DISABLED_IN_PRODUCTION",
+          request_id: requestId,
+        });
+      }
+      const scanMockData = requestedScanMockData && NODE_ENV !== "production";
       const findabilityGoals = parseFindabilityGoals(rawFindabilityGoals);
       const hasFindabilityGoals = findabilityGoals.length > 0;
       const auditCreditPlan = buildAuditCreditPlan({

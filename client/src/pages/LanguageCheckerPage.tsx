@@ -1,4 +1,5 @@
 import { useState, useCallback, FormEvent } from "react";
+import { UrlInputWithPaste } from "../components/ui/UrlInputWithPaste";
 import { motion } from "framer-motion";
 import { checkLanguage } from "../api";
 import { usePageMeta } from "../hooks/usePageMeta";
@@ -192,12 +193,13 @@ export default function LanguageCheckerPage() {
         <section className="px-4 pb-8">
           <form onSubmit={run} className="flex gap-3">
             <input
-              type="url"
+            <UrlInputWithPaste
+              wrapperClassName="flex-1"
               value={url}
               onChange={e => setUrl(e.target.value)}
               placeholder="https://yourdomain.com"
               required
-              className="flex-1 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white placeholder-white/30 outline-none focus:border-violet-500/60 focus:ring-1 focus:ring-violet-500/40 transition-all text-sm"
+              className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white placeholder-white/30 outline-none focus:border-violet-500/60 focus:ring-1 focus:ring-violet-500/40 transition-all text-sm"
             />
             <button
               type="submit"

@@ -22,6 +22,7 @@ const pricingTemplatePath = path.resolve(
 function loadBlogContentMap() {
   const blogsPath = path.resolve(process.cwd(), 'src/content/blogs.ts');
   const generatedPath = path.resolve(process.cwd(), 'src/content/blogReady.generated.ts');
+  const entries2Path = path.resolve(process.cwd(), 'src/content/blogs.entries2.ts');
   const map = new Map();
   const duplicates = new Set();
   const slugSource = new Map();
@@ -75,7 +76,7 @@ function loadBlogContentMap() {
   }
   function parseGeneratedEntriesFallback(raw) {
     const entries = [];
-    const slugPattern = /slug:\s*'([^']+)'/g;
+    const slugPattern = /(?:"slug"|slug):\s*["']([^"']+)["']/g;
     const slugPositions = [];
     let match;
     while ((match = slugPattern.exec(raw)) !== null) {
@@ -153,7 +154,9 @@ function loadBlogContentMap() {
       const raw = fs.readFileSync(blogsPath, 'utf8');
       const arrayStart = raw.indexOf('STATIC_BLOG_ENTRIES');
       if (arrayStart === -1) throw new Error('STATIC_BLOG_ENTRIES not found');
-      const text = raw.slice(arrayStart);
+      // Only slice the first STATIC_BLOG_ENTRIES array (part1); part2 is in entries2.ts
+      const part1End = raw.indexOf('STATIC_BLOG_ENTRIES_PART2');
+      const text = raw.slice(arrayStart, part1End > arrayStart ? part1End : raw.length);
       const slugPattern = /slug:\s*'([^']+)'/g;
       const slugPositions = [];
       let sm;
@@ -189,6 +192,46 @@ function loadBlogContentMap() {
       }
     } catch (err) {
       console.warn('[prerender] Warning: could not parse blogs.ts:', err.message);
+    }
+  }
+
+  // Parse blogs.entries2.ts (STATIC_BLOG_ENTRIES_PART2)
+  if (fs.existsSync(entries2Path)) {
+    try {
+      const raw = fs.readFileSync(entries2Path, 'utf8');
+      const arrayStart = raw.indexOf('STATIC_BLOG_ENTRIES_PART2');
+      if (arrayStart === -1) throw new Error('STATIC_BLOG_ENTRIES_PART2 not found');
+      const text = raw.slice(arrayStart);
+      const slugPattern = /slug:\s*'([^']+)'/g;
+      const slugPositions = [];
+      let sm2;
+      while ((sm2 = slugPattern.exec(text)) !== null) {
+        slugPositions.push({ slug: sm2[1], index: sm2.index });
+      }
+      for (let i = 0; i < slugPositions.length; i++) {
+        const { slug, index } = slugPositions[i];
+        if (map.has(slug)) continue;
+        const endIndex = i + 1 < slugPositions.length ? slugPositions[i + 1].index : text.length;
+        const block = text.slice(index, endIndex);
+        const content = extractContent(block);
+        map.set(slug, {
+          title: extractField(block, 'title'),
+          description: extractField(block, 'description') || extractField(block, 'excerpt'),
+          excerpt: extractField(block, 'excerpt') || extractField(block, 'description'),
+          keyPoints: extractStringArray(block, 'keyPoints'),
+          externalSources: extractExternalSources(block),
+          authorName: extractAuthorName(block),
+          publishedAt: extractField(block, 'publishedAt'),
+          readMinutes: extractNumber(block, 'readMinutes') || 5,
+          category: extractField(block, 'category'),
+          tags: extractStringArray(block, 'tags'),
+          contentPreview: content.slice(0, 2000),
+          featuredImageUrl: extractFeaturedImageUrl(block),
+        });
+        slugSource.set(slug, 'entries2');
+      }
+    } catch (err) {
+      console.warn('[prerender] Warning: could not parse blogs.entries2.ts:', err.message);
     }
   }
 

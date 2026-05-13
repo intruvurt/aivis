@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { UrlInputWithPaste } from './ui/UrlInputWithPaste';
 import {
   Bell,
   BellOff,
@@ -314,7 +315,7 @@ export default function NotificationPreferencesPanel() {
           <label className="block text-xs text-white/65">
             Slack webhook URL
             <input
-              type="url"
+              <UrlInputWithPaste
               value={alertSettings.slack_webhook_url || ''}
               onChange={(e) => {
                 setAlertSettings((prev) => ({ ...prev, slack_webhook_url: e.target.value }));

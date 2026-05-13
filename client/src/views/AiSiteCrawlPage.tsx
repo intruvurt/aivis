@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { TIER_LIMITS } from '@shared/types';
+import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
 import { usePageMeta } from '../hooks/usePageMeta';
 import FeatureInstruction from '../components/FeatureInstruction';
 import { NistRmfProfileCard } from '../components/NistRmfProfileCard';
@@ -500,8 +501,8 @@ export default function AiSiteCrawlPage() {
               Root URL
             </label>
             <input
+              <UrlInputWithPaste
               id="ai-crawl-url"
-              type="url"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://yourdomain.com"

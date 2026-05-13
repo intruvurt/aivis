@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect, useId } from 'react';
+import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
 import { useSwipeGesture } from '../hooks/useSwipeGesture';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
@@ -127,10 +128,17 @@ const SteelInput: React.FC<
 > = ({ label, hint, className = '', ...props }) => (
   <div>
     <label className="block text-sm font-medium text-white/80 mb-1.5">{label}</label>
-    <input
-      {...props}
-      className={`w-full px-4 py-2.5 rounded-xl border border-white/12 bg-charcoal text-white placeholder:text-white/55 focus:ring-2 focus:ring-white/35/40 focus:border-white/12 transition-all duration-200 text-sm ${className}`}
-    />
+    {props.type === 'url' ? (
+      <UrlInputWithPaste
+        {...props}
+        className={`w-full px-4 py-2.5 rounded-xl border border-white/12 bg-charcoal text-white placeholder:text-white/55 focus:ring-2 focus:ring-white/35/40 focus:border-white/12 transition-all duration-200 text-sm ${className}`}
+      />
+    ) : (
+      <input
+        {...props}
+        className={`w-full px-4 py-2.5 rounded-xl border border-white/12 bg-charcoal text-white placeholder:text-white/55 focus:ring-2 focus:ring-white/35/40 focus:border-white/12 transition-all duration-200 text-sm ${className}`}
+      />
+    )}
     {hint && <p className="text-xs text-white/55 mt-1">{hint}</p>}
   </div>
 );
@@ -1778,7 +1786,9 @@ const SettingsPage: React.FC = () => {
 
               <div className="p-5 rounded-xl bg-gradient-to-r from-white/5 to-white/[0.02] border border-white/10 mb-6">
                 <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
-                  <h3 className="text-sm font-semibold text-white">GDPR Data Map Consistency Table</h3>
+                  <h3 className="text-sm font-semibold text-white">
+                    GDPR Data Map Consistency Table
+                  </h3>
                   <a
                     href="/api/compliance/policy"
                     target="_blank"
@@ -1837,7 +1847,9 @@ const SettingsPage: React.FC = () => {
               <div className="mt-6 p-5 rounded-xl bg-gradient-to-r from-white/5 to-white/[0.02] border border-white/10">
                 <h3 className="text-sm font-semibold text-white">Marketing Multi-Agent Toolset</h3>
                 <p className="text-xs text-white/60 mt-2 leading-relaxed">
-                  Agent Crew is currently in closed beta. Use the links below to verify capability contract, policy controls, and integration paths for the growth system ($1,000-$4,000 monthly range).
+                  Agent Crew is currently in closed beta. Use the links below to verify capability
+                  contract, policy controls, and integration paths for the growth system
+                  ($1,000-$4,000 monthly range).
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <a

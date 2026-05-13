@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
 import { motion } from 'framer-motion';
 import {
   Database,
@@ -577,7 +578,7 @@ export default function DatasetStudioPage() {
         >
           <p className="text-sm font-medium text-white">Ingest New Entry</p>
           <input
-            type="url"
+            <UrlInputWithPaste
             placeholder="Source URL (optional)"
             value={ingestUrl}
             onChange={(e) => setIngestUrl(e.target.value)}

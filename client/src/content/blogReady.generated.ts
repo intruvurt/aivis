@@ -38,7 +38,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
         "Small business owner",
         "Technical SEO",
         "Research fundamentals",
-        "LLM and LAM orchestration", //large language models and large action models
+        "LLM and LAM orchestration",
         "Answer Engine Optimization",
         "Machine Readability"
       ],

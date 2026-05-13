@@ -4,6 +4,7 @@
  * Signal+ tiers (Signal and Score Fix). Rendered inside SettingsPage "Advanced" tab.
  */
 import React, { useState, useEffect, useCallback, useId } from 'react';
+import { UrlInputWithPaste } from './ui/UrlInputWithPaste';
 import {
   Globe,
   Link as LinkIcon,
@@ -562,14 +563,15 @@ function ScheduledRescansPanel() {
       {/* Add form */}
       <div className="flex gap-2">
         <A11yInput
-          label="Scheduled rescan URL"
-          type="url"
+        <UrlInputWithPaste
+          wrapperClassName="flex-1"
+          aria-label="Scheduled rescan URL"
           placeholder="https://example.com"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && url.trim() && !atCap && handleAdd()}
           enterKeyHint="done"
-          className={`flex-1 text-sm px-3 py-2 rounded-lg ${appInputSurfaceClass}`}
+          className={`w-full text-sm px-3 py-2 rounded-lg ${appInputSurfaceClass}`}
         />
         <A11ySelect
           label="Scheduled rescan frequency"
@@ -1000,13 +1002,14 @@ function ThirdPartyIntegrationsPanel() {
               </p>
               <div className="flex gap-2">
                 <A11yInput
-                  label="Integration webhook URL"
-                  type="url"
+                <UrlInputWithPaste
+                  wrapperClassName="flex-1"
+                  aria-label="Integration webhook URL"
                   placeholder={preset?.placeholder || 'https://your-server.com/webhook'}
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && url.trim() && handleAdd()}
-                  className={`flex-1 text-sm px-3 py-2 rounded-lg ${appInputSurfaceClass}`}
+                  className={`w-full text-sm px-3 py-2 rounded-lg ${appInputSurfaceClass}`}
                   autoFocus
                 />
                 <A11yButton
@@ -1296,14 +1299,15 @@ function WebhooksPanel() {
     <div className="space-y-3">
       <div className="flex gap-2">
         <A11yInput
-          label="Webhook URL"
-          type="url"
+        <UrlInputWithPaste
+          wrapperClassName="flex-1"
+          aria-label="Webhook URL"
           placeholder="https://your-server.com/webhook"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && url.trim() && !atCap && handleAdd()}
           enterKeyHint="done"
-          className={`flex-1 text-sm px-3 py-2 rounded-lg ${appInputSurfaceClass}`}
+          className={`w-full text-sm px-3 py-2 rounded-lg ${appInputSurfaceClass}`}
         />
         <A11yButton
           label="Add webhook"
@@ -1813,8 +1817,8 @@ function BrandingPanel() {
             Website URL <span className="text-white/30">(optional)</span>
           </label>
           <A11yInput
-            label="Website URL"
-            type="url"
+            <UrlInputWithPaste
+            aria-label="Website URL"
             value={websiteUrl}
             onChange={(e) => setWebsiteUrl(e.target.value)}
             placeholder="https://yourcompany.com"

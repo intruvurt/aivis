@@ -1,5 +1,6 @@
 // client/src/views/ReportsPage.tsx
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
 import { motion } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -2961,7 +2962,7 @@ export default function ReportsPage() {
                       <label className="block text-xs text-white/60">
                         Webhook URL (https)
                         <input
-                          type="url"
+                          <UrlInputWithPaste
                           value={queuedExportWebhookUrl}
                           onChange={(e) => setQueuedExportWebhookUrl(e.target.value)}
                           placeholder="https://example.com/hooks/aivis-exports"

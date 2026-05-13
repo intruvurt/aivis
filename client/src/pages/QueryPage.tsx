@@ -22,6 +22,7 @@ import {
 } from '../lib/citeLedgerMeta';
 import type { PrecomputedCache } from '../lib/queryCache.js';
 import type { CiteLedgerMeta } from '../lib/citeLedgerMeta';
+import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
 
 interface QueryPageProps {
   onScanTrigger?: (slug: string, url: string) => void;
@@ -167,11 +168,12 @@ export default function QueryPage({ onScanTrigger }: QueryPageProps) {
           <div className="max-w-2xl mx-auto">
             <div className="flex gap-2">
               <input
-                type="url"
+                <UrlInputWithPaste
+                wrapperClassName="flex-1"
                 placeholder="https://yoursite.com"
                 value={userUrl}
                 onChange={(e) => setUserUrl(e.target.value)}
-                className="flex-1 px-4 py-2 rounded bg-slate-700 text-white placeholder-slate-400 border border-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-4 py-2 rounded bg-slate-700 text-white placeholder-slate-400 border border-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500"
               />
               <button
                 onClick={handleTriggerScan}

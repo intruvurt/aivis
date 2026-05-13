@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import AppPageFrame from '../components/AppPageFrame';
 import { apiFetch } from '../utils/api';
+import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -225,12 +226,13 @@ export default function SEOAuditPage() {
         <label className="block text-sm font-medium text-white/70 mb-3">Enter a URL to audit</label>
         <div className="flex gap-3">
           <input
-            type="url"
+          <UrlInputWithPaste
+            wrapperClassName="flex-1"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             onKeyDown={handleKey}
             placeholder="https://example.com/page"
-            className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#f4b860]/40 focus:ring-1 focus:ring-[#f4b860]/20 transition-all"
+            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#f4b860]/40 focus:ring-1 focus:ring-[#f4b860]/20 transition-all"
             disabled={loading}
           />
           <button

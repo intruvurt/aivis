@@ -4261,6 +4261,12 @@ export async function runMigrations(): Promise<void> {
       _q(
         `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS deterministic_patches_count INTEGER DEFAULT 0`,
       );
+      _q(
+        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(256) UNIQUE`,
+      );
+      _q(
+        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS auto_rolled_back BOOLEAN DEFAULT FALSE`,
+      );
 
       // ─── VCS Tokens (encrypted at rest) ──────────────────────────────────────
       _q(`
@@ -4495,6 +4501,104 @@ export async function runMigrations(): Promise<void> {
       );
       _q(
         `CREATE INDEX IF NOT EXISTS idx_brag_trail_created ON brag_trail(created_at DESC)`,
+      );
+
+      // ── ScoreFix Learning Ledger — append-only truth for fix patterns ──
+      _q(`
+      CREATE TABLE IF NOT EXISTS fix_learning_ledger (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        tenant_id UUID,
+        user_id UUID NOT NULL,
+        workspace_id UUID,
+        job_id UUID NOT NULL,
+        audit_id_before UUID,
+        audit_id_after UUID,
+        url VARCHAR(2048) NOT NULL,
+        route_key VARCHAR(120),
+        viewport_bucket VARCHAR(32),
+        issue_signature VARCHAR(256) NOT NULL,
+        patch_hash VARCHAR(64),
+        patch_type VARCHAR(60),
+        evidence_ids JSONB DEFAULT '[]'::jsonb,
+        lifecycle_event VARCHAR(32) NOT NULL,
+        score_before NUMERIC(6,2),
+        score_after NUMERIC(6,2),
+        score_delta NUMERIC(6,2),
+        citation_before INTEGER DEFAULT 0,
+        citation_after INTEGER DEFAULT 0,
+        citation_delta INTEGER DEFAULT 0,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_fll_issue_sig ON fix_learning_ledger(issue_signature, created_at DESC)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_fll_user_job ON fix_learning_ledger(user_id, job_id)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_fll_route ON fix_learning_ledger(route_key, viewport_bucket, created_at DESC)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_fll_event ON fix_learning_ledger(lifecycle_event, created_at DESC)`,
+      );
+
+      // ── ScoreFix Pattern Registry — derived aggregates for pre-gen lookup ──
+      _q(`
+      CREATE TABLE IF NOT EXISTS fix_pattern_registry (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        issue_signature VARCHAR(256) NOT NULL,
+        route_key VARCHAR(120),
+        viewport_bucket VARCHAR(32),
+        platform VARCHAR(32),
+        tier VARCHAR(32),
+        attempts INTEGER DEFAULT 0,
+        successes INTEGER DEFAULT 0,
+        regressions INTEGER DEFAULT 0,
+        total_score_delta NUMERIC(10,2) DEFAULT 0,
+        total_citation_delta INTEGER DEFAULT 0,
+        median_score_delta NUMERIC(6,2),
+        median_citation_delta INTEGER,
+        success_rate NUMERIC(5,4),
+        regression_rate NUMERIC(5,4),
+        best_patch_hash VARCHAR(64),
+        best_patch_type VARCHAR(60),
+        best_confidence NUMERIC(5,4) DEFAULT 0,
+        last_seen_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW(),
+        UNIQUE(issue_signature, route_key, viewport_bucket, platform, tier)
+      )
+    `);
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_fpr_sig ON fix_pattern_registry(issue_signature)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_fpr_success ON fix_pattern_registry(success_rate DESC)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_fpr_updated ON fix_pattern_registry(updated_at DESC)`,
+      );
+
+      // ── ScoreFix Job Lock — idempotency guard for concurrent multi-tenant execution ──
+      _q(`
+      CREATE TABLE IF NOT EXISTS fix_job_locks (
+        job_id UUID PRIMARY KEY,
+        user_id UUID NOT NULL,
+        workspace_id UUID,
+        locked_at TIMESTAMPTZ DEFAULT NOW(),
+        lock_expires_at TIMESTAMPTZ NOT NULL,
+        lock_token VARCHAR(128) NOT NULL UNIQUE,
+        execution_instance VARCHAR(256),
+        UNIQUE(job_id, lock_token)
+      )
+    `);
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_fjl_user ON fix_job_locks(user_id)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_fjl_expires ON fix_job_locks(lock_expires_at)`,
       );
 
       // ── Cite Ledger — cryptographic hash chain for BRAG validation trail ──
@@ -6006,6 +6110,52 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_claims_subject_pred ON claims (subject_id, predicate)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_claims_workspace ON claims (workspace_id)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_claims_scan         ON claims (scan_id)`);
+
+      // ── Brand Integrity Monitoring — 24/7 hallucination & misattribution detection ──
+      _q(`
+      CREATE TABLE IF NOT EXISTS brand_integrity_configs (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        monitoring_enabled BOOLEAN DEFAULT true,
+        check_interval_minutes INTEGER DEFAULT 60,
+        next_check_at TIMESTAMPTZ DEFAULT NOW(),
+        last_report JSONB,
+        canonical_facts JSONB DEFAULT '[]'::jsonb,
+        alert_channels TEXT[] DEFAULT '{email}'::text[],
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW(),
+        UNIQUE(user_id)
+      )
+    `);
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_brand_integrity_next_check ON brand_integrity_configs(next_check_at) WHERE monitoring_enabled = true`,
+      );
+
+      _q(`
+      CREATE TABLE IF NOT EXISTS brand_threats (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        type VARCHAR(64) NOT NULL,
+        severity VARCHAR(32) NOT NULL,
+        evidence TEXT,
+        affected_models TEXT[] DEFAULT '{}'::text[],
+        remediation_path TEXT,
+        estimated_impact INTEGER,
+        auto_remediable BOOLEAN DEFAULT false,
+        brag_id TEXT,
+        resolved_at TIMESTAMPTZ,
+        resolution_method TEXT,
+        detected_at TIMESTAMPTZ DEFAULT NOW(),
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_brand_threats_user_unresolved ON brand_threats(user_id, detected_at DESC) WHERE resolved_at IS NULL`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_brand_threats_severity ON brand_threats(severity, detected_at DESC)`,
+      );
       _q(`CREATE INDEX IF NOT EXISTS idx_claims_predicate    ON claims (predicate)`);
 
       // claim_edges: append-only conflict/support/duplicate graph

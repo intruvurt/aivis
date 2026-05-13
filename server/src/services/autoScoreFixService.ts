@@ -36,6 +36,9 @@ import { publishCCPREvent } from './citationControlPlane.js';
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 export const AUTO_SCORE_FIX_CREDIT_COST = 10;
+export const FIX_LEARNING_PATTERN_THRESHOLD_ATTEMPTS = 3;
+export const FIX_LEARNING_PATTERN_THRESHOLD_SUCCESS_RATE = 0.6; // 60%
+export const FIX_JOB_LOCK_TTL_SECONDS = 3600; // 1 hour max lock hold
 export const AUTO_SCORE_FIX_EXPIRY_HOURS = 48;
 export const AUTO_SCORE_FIX_REFUND_PERCENT = 0;
 export const AUTO_SCORE_FIX_FEE_PERCENT = 0;
@@ -984,6 +987,19 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
   if (!row) return;
   if (!['pending', 'generating', 'creating_pr'].includes(row.status)) return;
 
+  // ─── Acquire exclusive lock to prevent concurrent execution ───────────────────
+  const lockToken = await acquireJobLock({
+    jobId,
+    userId: row.user_id,
+    workspaceId: '',
+    instanceId: process.env.HOSTNAME || process.env.COMPUTERNAME || 'unknown',
+  });
+  
+  if (!lockToken) {
+    console.log(`[AutoScoreFix] Job ${jobId} is already being processed elsewhere; skipping`);
+    return;
+  }
+
   try {
     let plan = row.fix_plan;
 
@@ -1018,14 +1034,74 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
         auditEvidence: row.evidence_snapshot,
       };
 
-      // Use hybrid plan when audit_id is present (deterministic first, LLM second),
-      // otherwise fall back to pure LLM plan.
-      plan = row.audit_id
-        ? await generateHybridFixPlan(planInput)
-        : await generateFixPlan(planInput);
+      // ─── Pre-generation pattern lookup gate ────────────────────────────────────
+      // Check if we've seen this issue signature before with high confidence
+      const issueSignature = crypto.createHash('sha256')
+        .update(JSON.stringify({
+          category: planInput.auditEvidence.recommendations?.[0]?.category || 'unknown',
+          url: planInput.targetUrl,
+          framework: planInput.auditEvidence.schema_markup ? 'has_schema' : 'no_schema',
+        }))
+        .digest('hex');
+      
+      const knownPattern = await lookupFixPattern({
+        issueSignature,
+        routeKey: new URL(planInput.targetUrl).pathname,
+        viewportBucket: 'desktop',
+        platform: planInput.vcsProvider,
+        userTier: 'signal', // TODO: fetch actual user tier
+      });
+
+      let generatedPlan: AutoScoreFixPlan;
+      
+      if (knownPattern && knownPattern.confidence >= FIX_LEARNING_PATTERN_THRESHOLD_SUCCESS_RATE) {
+        console.log(`[FixLearning] Reusing known pattern for ${issueSignature} (confidence: ${knownPattern.confidence})`);
+        // Reuse the known patch hash instead of regenerating
+        // This will be applied directly without LLM generation
+        generatedPlan = {
+          summary: `Deterministic patch reuse from ${knownPattern.confidence * 100}% confidence pattern`,
+          score_before: planInput.auditEvidence.visibility_score,
+          projected_score_lift: `+${Math.round(knownPattern.confidence * 10)}%`,
+          evidence_count: planInput.auditEvidence.recommendations?.length || 0,
+          file_changes: [
+            {
+              path: 'PATCH_FROM_KNOWN_PATTERN',
+              content: knownPattern.patchHash,
+              operation: 'update',
+              justification: `Reused known successful patch for ${knownPattern.patchType}`,
+              is_deterministic: true,
+            },
+          ],
+          pr_title: `[AutoScoreFix] Deterministic patch from pattern registry`,
+          pr_body: `Applied reusable fix pattern with ${(knownPattern.confidence * 100).toFixed(0)}% success rate`,
+          deterministic_patches_count: 1,
+        };
+      } else {
+        // Use hybrid plan when audit_id is present (deterministic first, LLM second),
+        // otherwise fall back to pure LLM plan.
+        generatedPlan = row.audit_id
+          ? await generateHybridFixPlan(planInput)
+          : await generateFixPlan(planInput);
+      }
+
+      plan = generatedPlan;
+
+      // Record the generation event to the ledger
+      await recordFixLearningEvent({
+        jobId,
+        userId: row.user_id,
+        url: planInput.targetUrl,
+        routeKey: new URL(planInput.targetUrl).pathname,
+        issueSignature,
+        patchHash: knownPattern?.patchHash,
+        patchType: knownPattern?.patchType || 'llm_generated',
+        evidenceIds: planInput.auditEvidence.recommendations?.[0]?.evidence_ids || [],
+        lifecycleEvent: 'generated',
+        scoreBefore: planInput.auditEvidence.visibility_score,
+      });
 
       // Populate real before/after diffs from the GitHub repo (best-effort)
-      if (row.vcs_provider === 'github' && row.encrypted_token) {
+      if (row.vcs_provider === 'github' && row.encrypted_token && plan) {
         try {
           const plainToken = decryptVcsToken(row.encrypted_token);
           plan = await populateDiffsFromGitHub(
@@ -1146,6 +1222,11 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
     const msg = String(err?.message || 'Unknown error');
     console.error(`[AutoScoreFix] Job ${jobId} failed:`, msg);
     await markJobFailedWithRefund(jobId, row.user_id, msg);
+  } finally {
+    // ─── Release the job lock to allow other instances to retry ───────────────
+    if (lockToken) {
+      await releaseJobLock(jobId, lockToken);
+    }
   }
 }
 
@@ -1620,6 +1701,37 @@ export function startAutoScoreFixPostMergeLoop(
           [jobId, auditId, scoreBefore, scoreAfter, scoreDelta, didRegress]
         );
 
+        // ─── Record rescan completion to learning ledger ────────────────────────
+        const issueSignature = crypto.createHash('sha256')
+          .update(JSON.stringify({
+            url: targetUrl,
+            scoreBefore,
+            framework: 'rescan',
+          }))
+          .digest('hex');
+
+        await recordFixLearningEvent({
+          jobId,
+          userId,
+          workspaceId,
+          auditIdAfter: auditId,
+          url: targetUrl,
+          issueSignature,
+          lifecycleEvent: didRegress ? 'regressed' : 'rescan_completed',
+          scoreBefore,
+          scoreAfter,
+          scoreDelta,
+        });
+
+        // Upsert pattern registry with new observations
+        await upsertFixPatternRegistry({
+          issueSignature,
+          routeKey: new URL(targetUrl).pathname,
+          viewportBucket: 'desktop',
+          platform: 'github',
+          tier: 'signal',
+        });
+
         await hooks?.onCompleted?.({
           userId,
           workspaceId,
@@ -1671,6 +1783,14 @@ export async function getJobById(jobId: string, userId: string, workspaceId?: st
 export async function approveJob(jobId: string, userId: string, workspaceId?: string): Promise<{ ok: boolean }> {
   const pool = getPool();
   const useWorkspaceScope = typeof workspaceId === 'string' && workspaceId.trim().length > 0;
+  
+  // Fetch job details before approval for ledger recording
+  const selectQuery = useWorkspaceScope
+    ? `SELECT target_url, workspace_id FROM auto_score_fix_jobs WHERE id=$1 AND user_id=$2 AND workspace_id=$3`
+    : `SELECT target_url, workspace_id FROM auto_score_fix_jobs WHERE id=$1 AND user_id=$2`;
+  const selectParams = useWorkspaceScope ? [jobId, userId, workspaceId] : [jobId, userId];
+  const { rows: jobRows } = await pool.query(selectQuery, selectParams);
+  
   const query = useWorkspaceScope
     ? `UPDATE auto_score_fix_jobs
        SET status='approved', approved_at=NOW(), updated_at=NOW()
@@ -1680,6 +1800,27 @@ export async function approveJob(jobId: string, userId: string, workspaceId?: st
        WHERE id=$1 AND user_id=$2 AND status='pending_approval'`;
   const params = useWorkspaceScope ? [jobId, userId, workspaceId] : [jobId, userId];
   const { rowCount } = await pool.query(query, params);
+  
+  // Record approval event to learning ledger
+  if ((rowCount ?? 0) > 0 && jobRows.length) {
+    const targetUrl = String(jobRows[0].target_url || '');
+    const issueSignature = crypto.createHash('sha256')
+      .update(JSON.stringify({
+        url: targetUrl,
+        event: 'approval',
+      }))
+      .digest('hex');
+
+    await recordFixLearningEvent({
+      jobId,
+      userId,
+      workspaceId: jobRows[0].workspace_id || undefined,
+      url: targetUrl,
+      issueSignature,
+      lifecycleEvent: 'approved',
+    }).catch(err => console.error('[FixLearning] Failed to record approval event:', err));
+  }
+
   return { ok: (rowCount ?? 0) > 0 };
 }
 
@@ -1912,6 +2053,310 @@ export function startAutoScoreFixExpiryLoop(): void {
 }
 
 let _asfExpiryIntervalId: ReturnType<typeof setInterval> | null = null;
+
+/**
+ * ─── Learning Ledger & Pattern Registry ───────────────────────────────────────
+ *
+ * Records fix attempts with their evidence and outcomes, then derives pattern
+ * aggregates for pre-generation lookup. Enables evidence-backed pattern reuse
+ * without guessing on fix generation.
+ */
+
+/**
+ * Record a fix learning event to the immutable ledger.
+ * Called at each lifecycle transition (generated, approved, applied, rescan_completed, regressed).
+ */
+export async function recordFixLearningEvent(params: {
+  jobId: string;
+  userId: string;
+  workspaceId?: string;
+  auditIdBefore?: string;
+  auditIdAfter?: string;
+  url: string;
+  routeKey?: string;
+  viewportBucket?: string;
+  issueSignature: string; // hash of issue type + context
+  patchHash?: string; // hash of generated patch
+  patchType?: string; // 'schema_markup', 'content_html', 'navigation', etc.
+  evidenceIds?: string[]; // trace back to citation_ledger or audit results
+  lifecycleEvent: 'generated' | 'approved' | 'applied' | 'rescan_completed' | 'regressed';
+  scoreBefore?: number;
+  scoreAfter?: number;
+  scoreDelta?: number;
+  citationBefore?: number;
+  citationAfter?: number;
+  citationDelta?: number;
+}): Promise<void> {
+  const pool = getPool();
+  try {
+    const scoreAfter = params.scoreAfter ?? params.scoreBefore;
+    const scoreDelta = scoreAfter !== undefined && params.scoreBefore !== undefined
+      ? scoreAfter - params.scoreBefore
+      : undefined;
+    
+    await pool.query(
+      `INSERT INTO fix_learning_ledger
+       (tenant_id, user_id, workspace_id, job_id, audit_id_before, audit_id_after,
+        url, route_key, viewport_bucket, issue_signature, patch_hash, patch_type,
+        evidence_ids, lifecycle_event, score_before, score_after, score_delta,
+        citation_before, citation_after, citation_delta, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, NOW(), NOW())`,
+      [
+        null, // tenant_id (placeholder)
+        params.userId,
+        params.workspaceId || null,
+        params.jobId,
+        params.auditIdBefore || null,
+        params.auditIdAfter || null,
+        params.url,
+        params.routeKey || null,
+        params.viewportBucket || null,
+        params.issueSignature,
+        params.patchHash || null,
+        params.patchType || null,
+        JSON.stringify(params.evidenceIds || []),
+        params.lifecycleEvent,
+        params.scoreBefore || null,
+        scoreAfter || null,
+        scoreDelta || null,
+        params.citationBefore || null,
+        params.citationAfter || null,
+        params.citationDelta || null,
+      ]
+    );
+  } catch (err) {
+    console.error(`[FixLearning] Failed to record event for job ${params.jobId}:`, err);
+    // Non-fatal — do not throw to avoid blocking the main fix flow
+  }
+}
+
+/**
+ * Query the pattern registry to determine if we can reuse a known fix.
+ * Returns the best known patch if confidence is high, else returns null.
+ */
+export async function lookupFixPattern(params: {
+  issueSignature: string;
+  routeKey?: string;
+  viewportBucket?: string;
+  platform?: string;
+  userTier?: string;
+}): Promise<{ patchHash: string; patchType: string; confidence: number } | null> {
+  const pool = getPool();
+  try {
+    const { rows } = await pool.query(
+      `SELECT issue_signature, best_patch_hash, best_patch_type, success_rate, attempts
+       FROM fix_pattern_registry
+       WHERE issue_signature = $1
+       AND route_key IS NOT DISTINCT FROM $2
+       AND viewport_bucket IS NOT DISTINCT FROM $3
+       AND platform IS NOT DISTINCT FROM $4
+       AND tier IS NOT DISTINCT FROM $5
+       AND (success_rate >= $6 AND attempts >= $7)
+       ORDER BY success_rate DESC, attempts DESC
+       LIMIT 1`,
+      [
+        params.issueSignature,
+        params.routeKey || null,
+        params.viewportBucket || null,
+        params.platform || null,
+        params.userTier || null,
+        FIX_LEARNING_PATTERN_THRESHOLD_SUCCESS_RATE,
+        FIX_LEARNING_PATTERN_THRESHOLD_ATTEMPTS,
+      ]
+    );
+    
+    if (!rows.length) return null;
+    
+    const row = rows[0] as any;
+    return {
+      patchHash: row.best_patch_hash,
+      patchType: row.best_patch_type,
+      confidence: Number(row.success_rate || 0),
+    };
+  } catch (err) {
+    console.error(`[FixLearning] Failed to lookup pattern for signature ${params.issueSignature}:`, err);
+    return null;
+  }
+}
+
+/**
+ * Upsert the fix pattern registry after recording a ledger event.
+ * Aggregates success rate, regression rate, and median score deltas.
+ * Called asynchronously after every fix lifecycle event.
+ */
+export async function upsertFixPatternRegistry(params: {
+  issueSignature: string;
+  routeKey?: string;
+  viewportBucket?: string;
+  platform?: string;
+  tier?: string;
+}): Promise<void> {
+  const pool = getPool();
+  try {
+    // Aggregate ledger events for this pattern
+    const { rows: ledgerRows } = await pool.query(
+      `SELECT
+         COUNT(*) as total_events,
+         SUM(CASE WHEN lifecycle_event = 'applied' THEN 1 ELSE 0 END)::int as successes,
+         SUM(CASE WHEN lifecycle_event = 'regressed' THEN 1 ELSE 0 END)::int as regressions,
+         PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY score_delta) as median_score_delta,
+         PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY citation_delta) as median_citation_delta,
+         (SELECT patch_hash FROM fix_learning_ledger
+          WHERE issue_signature = $1 AND route_key IS NOT DISTINCT FROM $2
+            AND viewport_bucket IS NOT DISTINCT FROM $3
+            AND lifecycle_event IN ('applied', 'rescan_completed')
+          ORDER BY score_delta DESC NULLS LAST
+          LIMIT 1) as best_patch_hash,
+         (SELECT patch_type FROM fix_learning_ledger
+          WHERE issue_signature = $1 AND route_key IS NOT DISTINCT FROM $2
+            AND viewport_bucket IS NOT DISTINCT FROM $3
+            AND lifecycle_event IN ('applied', 'rescan_completed')
+          ORDER BY score_delta DESC NULLS LAST
+          LIMIT 1) as best_patch_type
+       FROM fix_learning_ledger
+       WHERE issue_signature = $1
+       AND route_key IS NOT DISTINCT FROM $2
+       AND viewport_bucket IS NOT DISTINCT FROM $3`,
+      [params.issueSignature, params.routeKey || null, params.viewportBucket || null]
+    );
+
+    if (!ledgerRows.length) return;
+
+    const stats = ledgerRows[0] as any;
+    const totalEvents = Number(stats.total_events || 0);
+    const successes = Number(stats.successes || 0);
+    const regressions = Number(stats.regressions || 0);
+    const successRate = totalEvents > 0 ? Number((successes / totalEvents).toFixed(4)) : 0;
+    const regressionRate = totalEvents > 0 ? Number((regressions / totalEvents).toFixed(4)) : 0;
+
+    await pool.query(
+      `INSERT INTO fix_pattern_registry
+       (issue_signature, route_key, viewport_bucket, platform, tier, attempts, successes, regressions,
+        median_score_delta, median_citation_delta, success_rate, regression_rate,
+        best_patch_hash, best_patch_type, best_confidence, last_seen_at, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, NOW(), NOW(), NOW())
+       ON CONFLICT (issue_signature, route_key, viewport_bucket, platform, tier) DO UPDATE SET
+         attempts = $6,
+         successes = $7,
+         regressions = $8,
+         median_score_delta = $9,
+         median_citation_delta = $10,
+         success_rate = $11,
+         regression_rate = $12,
+         best_patch_hash = $13,
+         best_patch_type = $14,
+         best_confidence = $15,
+         last_seen_at = NOW(),
+         updated_at = NOW()`,
+      [
+        params.issueSignature,
+        params.routeKey || null,
+        params.viewportBucket || null,
+        params.platform || null,
+        params.tier || null,
+        totalEvents,
+        successes,
+        regressions,
+        stats.median_score_delta || null,
+        stats.median_citation_delta || null,
+        successRate,
+        regressionRate,
+        stats.best_patch_hash || null,
+        stats.best_patch_type || null,
+        successRate,
+      ]
+    );
+  } catch (err) {
+    console.error(`[FixLearning] Failed to upsert pattern registry for signature ${params.issueSignature}:`, err);
+    // Non-fatal
+  }
+}
+
+/**
+ * Acquire an exclusive lock on a job to prevent concurrent execution.
+ * Returns a lock token on success, null if the lock is held by another process.
+ */
+export async function acquireJobLock(params: {
+  jobId: string;
+  userId: string;
+  workspaceId?: string;
+  instanceId?: string; // e.g., hostname or pod name
+}): Promise<string | null> {
+  const pool = getPool();
+  const lockToken = crypto.randomBytes(64).toString('hex');
+  const expiresAt = new Date(Date.now() + FIX_JOB_LOCK_TTL_SECONDS * 1000);
+  
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO fix_job_locks (job_id, user_id, workspace_id, lock_token, lock_expires_at, execution_instance)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (job_id) DO NOTHING
+       RETURNING lock_token`,
+      [
+        params.jobId,
+        params.userId,
+        params.workspaceId || null,
+        lockToken,
+        expiresAt.toISOString(),
+        params.instanceId || null,
+      ]
+    );
+
+    if (!rows.length) {
+      // Lock already exists; check if expired
+      const { rows: existing } = await pool.query(
+        `SELECT lock_expires_at FROM fix_job_locks WHERE job_id = $1`,
+        [params.jobId]
+      );
+      if (existing.length && new Date(existing[0].lock_expires_at) > new Date()) {
+        // Lock still valid; fail acquisition
+        return null;
+      }
+      // Lock expired; delete and retry
+      await pool.query(`DELETE FROM fix_job_locks WHERE job_id = $1`, [params.jobId]);
+      return acquireJobLock(params);
+    }
+
+    return lockToken;
+  } catch (err) {
+    console.error(`[FixLock] Failed to acquire lock for job ${params.jobId}:`, err);
+    return null;
+  }
+}
+
+/**
+ * Release a job lock by token.
+ * Only the holder of the token can release the lock.
+ */
+export async function releaseJobLock(jobId: string, lockToken: string): Promise<void> {
+  const pool = getPool();
+  try {
+    await pool.query(
+      `DELETE FROM fix_job_locks WHERE job_id = $1 AND lock_token = $2`,
+      [jobId, lockToken]
+    );
+  } catch (err) {
+    console.error(`[FixLock] Failed to release lock for job ${jobId}:`, err);
+  }
+}
+
+/**
+ * Check if a job is currently locked by another process.
+ */
+export async function isJobLocked(jobId: string): Promise<boolean> {
+  const pool = getPool();
+  try {
+    const { rows } = await pool.query(
+      `SELECT lock_token FROM fix_job_locks
+       WHERE job_id = $1 AND lock_expires_at > NOW()`,
+      [jobId]
+    );
+    return rows.length > 0;
+  } catch (err) {
+    console.error(`[FixLock] Failed to check lock status for job ${jobId}:`, err);
+    return false;
+  }
+}
 
 export function stopAllAutoScoreFixLoops(): void {
   if (_asfWorkerIntervalId) { clearInterval(_asfWorkerIntervalId); _asfWorkerIntervalId = null; }

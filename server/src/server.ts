@@ -41,6 +41,7 @@ import heatmapRoutes from "./routes/heatmapRoutes.js";
 import mentionRoutes from "./routes/mentions.js";
 import entityRoutes from "./routes/entity.js";
 import citeLedgerRoutes from "./routes/citeLedger.js";
+import brandIntegrityRoutes from "./routes/brandIntegrityRoutes.js";
 import graphRoutes from "./routes/graphRoutes.js";
 import { getRssFeedXml } from "./services/rssFeedService.js";
 import AutoScoreFixRoutes from "./routes/autoScoreFixRoutes.js";
@@ -224,6 +225,7 @@ import {
   startAutoScoreFixPostMergeLoop,
   stopAllAutoScoreFixLoops,
 } from "./services/autoScoreFixService.js";
+import { startBrandIntegrityLoop, stopBrandIntegrityLoop } from "./services/brandIntegrityService.js";
 import { startCCPRLoop, stopCCPRLoop } from "./services/citationControlPlane.js";
 import {
   startScheduledPlatformNotificationLoop,
@@ -2751,6 +2753,7 @@ app.use("/api/heatmap", heatmapRoutes);
 app.use("/api/mentions", mentionRoutes);
 app.use("/api/entity", entityRoutes);
 app.use("/api/cite-ledger", citeLedgerRoutes);
+app.use("/api/brand-integrity", brandIntegrityRoutes);
 app.use("/api/auto-score-fix", AutoScoreFixRoutes);
 app.use("/api/ccpr", CCPRRoutes);
 app.use("/api/scorefix", ScoreFixRoutes);
@@ -20819,6 +20822,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     startAutoScoreFixWorkerLoop();
     startAutoScoreFixExpiryLoop();
     startCCPRLoop();
+    startBrandIntegrityLoop();
     startAutoScoreFixPostMergeLoop(analyzeInternally, {
       onScheduled: async ({ userId, workspaceId, jobId, url, runAt }) => {
         await createUserNotification({

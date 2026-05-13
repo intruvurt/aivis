@@ -3795,6 +3795,93 @@ export interface Claim {
   };
 }
 
+/* ── Brand Integrity Protection System ──────────────────────────────────────
+ *
+ * Real-time detection and remediation of brand threats in AI-generated content:
+ * - Hallucinations (false claims about your brand)
+ * - Misattributions (your content cited under competitor names)
+ * - Citation absence (you should be cited but are not)
+ * - Competitor displacement (competitors gaining your citation slots)
+ * - Entity drift (score/presence decay)
+ * - Schema corruption (structured data degradation)
+ * - Crawl blocks (AI crawler suddenly blocked)
+ ────────────────────────────────────────────────────────────────────────── */
+
+export type ThreatType =
+  | 'CITATION_ABSENCE'        // you should be cited, you are not
+  | 'MISATTRIBUTION'          // your content cited under competitor name
+  | 'HALLUCINATION'           // AI saying false things about your brand
+  | 'COMPETITOR_DISPLACEMENT' // competitor gaining your citation slots
+  | 'ENTITY_DRIFT'            // your score/presence decaying
+  | 'CRAWL_BLOCK'             // AI crawler suddenly blocked
+  | 'SCHEMA_CORRUPTION'       // structured data degraded
+  | 'CANONICAL_CONFLICT';     // URL canonicalization broken
+
+export type ThreatSeverity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+
+export type FactCategory =
+  | 'founding_date'
+  | 'founder_name'
+  | 'product_description'
+  | 'pricing'
+  | 'feature_capability'
+  | 'company_identity'
+  | 'methodology';
+
+export interface CanonicalFact {
+  claim: string;           // "AiVIS was founded in 2026"
+  category: FactCategory;
+  verifiedAt: string;      // ISO timestamp
+  sourceUrl: string;       // canonical page that proves it
+  bragId: string;          // evidence ID from citation_ledger
+}
+
+export interface BrandConfig {
+  userId: string;
+  brandId: string;
+  brandTerms: string[];
+  canonicalUrl: string;
+  canonicalFacts: CanonicalFact[];
+}
+
+export interface DriftScoreResult {
+  score: number;           // 0–1, fraction of facts contradicted
+  claims: string[];        // drifted/contradicted claims
+  corrections: string[];   // correct versions of the claims
+}
+
+export interface BrandThreat {
+  id: string;              // UUID
+  type: ThreatType;
+  severity: ThreatSeverity;
+  evidence: string;        // verbatim evidence snippet
+  affectedModels: string[]; // ['gpt-4', 'claude-3', etc.]
+  remediationPath: string; // step-by-step fix guidance
+  estimatedImpact: number; // projected score points lost
+  autoRemediable: boolean; // can Score Fix address this
+  bragId: string;          // link to BRAG for audit trail
+  detectedAt: string;      // ISO timestamp
+  resolvedAt?: string;
+  resolutionMethod?: string;
+}
+
+export interface IntegrityReport {
+  threats: BrandThreat[];
+  timestamp: string;       // ISO timestamp
+  integrity_score?: number; // 0–100 overall brand integrity
+}
+
+export interface BrandIntegrityConfig {
+  id: string;              // UUID
+  userId: string;
+  monitoringEnabled: boolean;
+  checkIntervalMinutes: number;
+  nextCheckAt: string;     // ISO timestamp
+  lastReport: IntegrityReport | null;
+  canonicalFacts: CanonicalFact[];
+  alertChannels: string[]; // ['email', 'webhook', etc.]
+}
+
 /**
  * A cluster of claims about the same subject + predicate combination.
  * Conflict detection and resolution operate at cluster granularity.

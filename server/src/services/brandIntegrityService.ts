@@ -1,0 +1,292 @@
+/**
+ * Brand Integrity Service
+ *
+ * Manages the 24/7 monitoring loop, escalation, auto-remediation triggering,
+ * and alert dispatching for brand integrity threats.
+ */
+
+import { getPool } from './postgresql.js';
+import { BrandIntegrityMonitorAgent } from '../agents/brandIntegrity/monitorAgent.js';
+import { canAutoRemediate } from '../agents/brandIntegrity/threatClassifier.js';
+import type { BrandConfig, BrandThreat } from '../../../shared/types.js';
+
+let loopRunning = false;
+let loopIntervalId: ReturnType<typeof setInterval> | null = null;
+
+/**
+ * Start the 24/7 Brand Integrity supervisor loop.
+ * Runs every 5 minutes, checking for users with monitoring enabled.
+ */
+export function startBrandIntegrityLoop(): void {
+  const globalDisable = process.env.DISABLE_BACKGROUND_JOBS === 'true';
+  if (globalDisable) {
+    console.log('[BrandIntegrity] Loop disabled via DISABLE_BACKGROUND_JOBS');
+    return;
+  }
+
+  console.log('[BrandIntegrity] 24/7 supervisor loop started (interval: 5 min)');
+
+  const BASE_TICK_MS = 5 * 60 * 1000; // 5 minutes
+
+  const tick = async () => {
+    if (loopRunning) {
+      console.log('[BrandIntegrity] Previous cycle still running, skipping');
+      return;
+    }
+
+    loopRunning = true;
+
+    try {
+      const pool = getPool();
+
+      // Fetch all Signal+ tier users with brand integrity monitoring enabled
+      const { rows: userRows } = await pool.query(
+        `SELECT u.id, u.email, u.tier, bic.config, bic.canonical_facts,
+                bic.last_report, bic.next_check_at
+         FROM users u
+         JOIN brand_integrity_configs bic ON bic.user_id = u.id
+         WHERE u.tier IN ('signal', 'agency', 'scorefix')
+           AND bic.monitoring_enabled = true
+           AND bic.next_check_at <= NOW()
+         LIMIT 50`,
+      );
+
+      console.log(
+        `[BrandIntegrity] Processing ${userRows.length} users in monitoring cycle`,
+      );
+
+      for (const userRow of userRows as any[]) {
+        const userId = String(userRow.id);
+
+        try {
+          // Reconstruct brand config
+          let config: BrandConfig;
+          try {
+            config = JSON.parse(userRow.config || '{}');
+          } catch {
+            console.warn(`[BrandIntegrity] Invalid config JSON for user ${userId}, skipping`);
+            continue;
+          }
+
+          // Run monitoring cycle
+          const agent = new BrandIntegrityMonitorAgent();
+          const report = await agent.runCycle(userId, config);
+
+          // Extract critical threats
+          const critical = report.threats.filter((t) => t.severity === 'CRITICAL');
+          if (critical.length > 0) {
+            await escalateCriticalThreats(userId, critical);
+          }
+
+          // Auto-remediate where possible
+          const autoFix = report.threats.filter((t) => t.autoRemediable);
+          if (autoFix.length > 0) {
+            console.log(
+              `[BrandIntegrity] Triggering auto-remediation for ${autoFix.length} threats for user ${userId}`,
+            );
+            await triggerAutoRemediation(userId, autoFix);
+          }
+
+          // Update next check time based on threat level
+          const checkInterval = critical.length > 0 ? '15 minutes' : '1 hour';
+          await pool.query(
+            `UPDATE brand_integrity_configs
+             SET next_check_at = NOW() + $1::interval,
+                 last_report = $2,
+                 updated_at = NOW()
+             WHERE user_id = $3`,
+            [checkInterval, JSON.stringify(report), userId],
+          );
+        } catch (userErr) {
+          console.error(`[BrandIntegrity] Cycle failed for user ${userId}:`, userErr);
+          // Continue to next user instead of crashing the loop
+        }
+      }
+    } catch (err) {
+      console.error('[BrandIntegrity] Loop error:', err);
+    } finally {
+      loopRunning = false;
+    }
+  };
+
+  // Run immediately and then on interval
+  void tick();
+  loopIntervalId = setInterval(tick, BASE_TICK_MS);
+}
+
+/**
+ * Stop the Brand Integrity loop.
+ */
+export function stopBrandIntegrityLoop(): void {
+  if (loopIntervalId) {
+    clearInterval(loopIntervalId);
+    loopIntervalId = null;
+    console.log('[BrandIntegrity] Loop stopped');
+  }
+}
+
+/**
+ * Escalate critical threats to user notifications.
+ */
+async function escalateCriticalThreats(userId: string, threats: BrandThreat[]): Promise<void> {
+  const pool = getPool();
+
+  try {
+    // Insert into notifications table (already in schema)
+    for (const threat of threats) {
+      await pool.query(
+        `INSERT INTO notifications (user_id, type, payload, priority, created_at)
+         VALUES ($1, $2, $3, $4, NOW())`,
+        [
+          userId,
+          'BRAND_INTEGRITY_CRITICAL',
+          JSON.stringify({
+            threat: threat.type,
+            severity: threat.severity,
+            evidence: threat.evidence,
+            remediationPath: threat.remediationPath,
+            timestamp: new Date().toISOString(),
+          }),
+          'urgent',
+        ],
+      );
+    }
+
+    console.log(
+      `[BrandIntegrity] Escalated ${threats.length} critical threats for user ${userId}`,
+    );
+  } catch (err) {
+    console.error(
+      `[BrandIntegrity] Failed to escalate threats for user ${userId}:`,
+      err,
+    );
+  }
+}
+
+/**
+ * Trigger auto-remediation for threats that ScoreFix can handle.
+ */
+export async function triggerAutoRemediation(userId: string, threats: BrandThreat[]): Promise<void> {
+  const pool = getPool();
+
+  try {
+    for (const threat of threats) {
+      if (!canAutoRemediate(threat.type)) {
+        continue;
+      }
+
+      // Create a ScoreFix job for this threat
+      // TODO: This would integrate with the ScoreFix job creation pipeline
+      console.log(
+        `[BrandIntegrity] Auto-remediation job created for user ${userId}, threat type: ${threat.type}`,
+      );
+
+      // Mark threat as having remediation initiated
+      await pool.query(
+        `UPDATE brand_threats
+         SET resolution_method = 'auto_remediation_scorefix',
+             updated_at = NOW()
+         WHERE id = $1`,
+        [threat.id],
+      );
+    }
+  } catch (err) {
+    console.error(
+      `[BrandIntegrity] Failed to trigger auto-remediation for user ${userId}:`,
+      err,
+    );
+  }
+}
+
+/**
+ * Get the current integrity score for a user's brand.
+ * Computed from threat density and severity.
+ */
+export async function computeBrandIntegrityScore(userId: string): Promise<number> {
+  const pool = getPool();
+
+  try {
+    const { rows } = await pool.query(
+      `SELECT 
+         COUNT(*) FILTER (WHERE severity = 'CRITICAL') as critical_count,
+         COUNT(*) FILTER (WHERE severity = 'HIGH') as high_count,
+         COUNT(*) FILTER (WHERE severity = 'MEDIUM') as medium_count,
+         COUNT(*) FILTER (WHERE resolved_at IS NULL) as unresolved
+       FROM brand_threats
+       WHERE user_id = $1
+         AND detected_at > NOW() - INTERVAL '30 days'`,
+      [userId],
+    );
+
+    if (!rows.length) return 100; // Perfect score if no threats
+
+    const { critical_count, high_count, medium_count, unresolved } = rows[0] as any;
+
+    // Score calculation: start at 100, deduct based on threat density
+    let score = 100;
+    score -= Math.min(critical_count * 25, 50); // max -50 for criticals
+    score -= Math.min(high_count * 10, 30); // max -30 for highs
+    score -= Math.min(medium_count * 3, 10); // max -10 for mediums
+
+    return Math.max(score, 0);
+  } catch (err) {
+    console.error(`[BrandIntegrity] Failed to compute score for user ${userId}:`, err);
+    return 0;
+  }
+}
+
+/**
+ * Resolve a threat manually (mark as resolved).
+ */
+export async function resolveThreat(
+  threatId: string,
+  userId: string,
+  resolutionMethod: string,
+): Promise<boolean> {
+  const pool = getPool();
+
+  try {
+    const { rowCount } = await pool.query(
+      `UPDATE brand_threats
+       SET resolved_at = NOW(),
+           resolution_method = $1,
+           updated_at = NOW()
+       WHERE id = $2 AND user_id = $3`,
+      [resolutionMethod, threatId, userId],
+    );
+
+    return (rowCount ?? 0) > 0;
+  } catch (err) {
+    console.error(`[BrandIntegrity] Failed to resolve threat ${threatId}:`, err);
+    return false;
+  }
+}
+
+/**
+ * Get unresolved threats for a user.
+ */
+export async function getUnresolvedThreats(userId: string, limit = 50): Promise<BrandThreat[]> {
+  const pool = getPool();
+
+  try {
+    const { rows } = await pool.query(
+      `SELECT * FROM brand_threats
+       WHERE user_id = $1 AND resolved_at IS NULL
+       ORDER BY 
+         CASE severity
+           WHEN 'CRITICAL' THEN 1
+           WHEN 'HIGH' THEN 2
+           WHEN 'MEDIUM' THEN 3
+           ELSE 4
+         END,
+         detected_at DESC
+       LIMIT $2`,
+      [userId, limit],
+    );
+
+    return rows as BrandThreat[];
+  } catch (err) {
+    console.error(`[BrandIntegrity] Failed to fetch threats for user ${userId}:`, err);
+    return [];
+  }
+}

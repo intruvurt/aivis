@@ -1200,7 +1200,10 @@ const Landing = () => {
               {/* Compact value prop — only show full version when idle */}
               {landingPhase === 'idle' && (
                 <>
-                  <div className="forensic-actions" style={{ justifyContent: 'center', marginBottom: 8 }}>
+                  <div
+                    className="forensic-actions"
+                    style={{ justifyContent: 'center', marginBottom: 8, maxWidth: 560, marginInline: 'auto' }}
+                  >
                     <span className="forensic-chip">Citation observability infrastructure</span>
                     <span className="forensic-chip">Gap -> Evidence -> Fix</span>
                     <span className="forensic-chip">Deterministic remediation loop</span>
@@ -1305,7 +1308,11 @@ const Landing = () => {
               )}
 
               {/* ── SCAN SURFACE ── */}
-              <div id="hero-scanner" style={{ maxWidth: 560, margin: '0 auto var(--space-4)' }}>
+              <div
+                id="hero-scanner"
+                className="forensic-scan-shell"
+                style={{ maxWidth: 560, margin: '0 auto var(--space-4)' }}
+              >
                 <ScanShell onResult={handleScanResult} onPhaseChange={handlePhaseChange} />
               </div>
 

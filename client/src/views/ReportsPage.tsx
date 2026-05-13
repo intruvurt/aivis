@@ -2564,7 +2564,7 @@ export default function ReportsPage() {
             />
           </div>
 
-          <div className="flex min-w-0 flex-wrap items-center gap-2 lg:justify-end">
+          <div className="forensic-control-cluster flex min-w-0 flex-wrap items-center gap-2 lg:justify-end">
             <div className="flex min-w-0 items-center gap-2 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700">
               <ArrowUpDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <select

@@ -1500,7 +1500,7 @@ export default function PricingPage() {
         </div>
 
         {/* ── Social proof strip ──────────────────────────── */}
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] text-white/50 mb-12">
+        <div className="forensic-social-strip flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] text-white/50 mb-12">
           <span className="flex items-center gap-1.5">
             <Shield className="w-3.5 h-3.5 ui-accent-text-strong" />
             <strong className="text-white/70">

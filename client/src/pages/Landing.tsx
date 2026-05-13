@@ -1205,7 +1205,7 @@ const Landing = () => {
                     style={{ justifyContent: 'center', marginBottom: 8, maxWidth: 560, marginInline: 'auto' }}
                   >
                     <span className="forensic-chip">Citation observability infrastructure</span>
-                    <span className="forensic-chip">Gap -> Evidence -> Fix</span>
+                    <span className="forensic-chip">Gap -&gt; Evidence -&gt; Fix</span>
                     <span className="forensic-chip">Deterministic remediation loop</span>
                   </div>
                   <img

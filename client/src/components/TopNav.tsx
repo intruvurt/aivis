@@ -719,7 +719,7 @@ export default function TopNav() {
       className="sticky top-0 z-[90] border-b border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] backdrop-blur-md overflow-visible"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:flex-nowrap sm:px-6 sm:py-4 lg:px-8">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 max-[390px]:gap-2 max-[390px]:px-3 max-[390px]:py-2.5 sm:flex-nowrap sm:px-6 sm:py-4 lg:px-8">
         <div className="flex min-w-0 items-center gap-2 shrink-0">
           {/* Logo */}
           <Link to="/" className="flex items-center py-0" aria-label="AiVIS home">
@@ -728,7 +728,7 @@ export default function TopNav() {
               alt="AiVIS AI Visibility Audits banner logo"
               width={200}
               height={91}
-              className="h-[64px] w-[140px] shrink-0 rounded-md object-contain sm:h-[91px] sm:w-[200px]"
+              className="h-[64px] w-[140px] shrink-0 rounded-md object-contain max-[390px]:h-[54px] max-[390px]:w-[118px] sm:h-[91px] sm:w-[200px]"
             />
           </Link>
 
@@ -969,7 +969,7 @@ export default function TopNav() {
         </div>
 
         {/* Right side */}
-        <div className="flex min-w-0 items-center gap-1.5 xl:gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 max-[390px]:gap-1 xl:gap-2">
           {hasSession && (
             <div
               className="md:hidden px-2 py-1 rounded-md border border-white/10 bg-charcoal-light/60"
@@ -1355,7 +1355,7 @@ export default function TopNav() {
               </span>
               <Link
                 to="/auth?mode=signup"
-                className="text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-2xl bg-orange-400 text-slate-950 font-semibold hover:bg-orange-300 transition max-[420px]:w-full max-[420px]:text-center"
+                className="text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-2xl bg-orange-400 text-slate-950 font-semibold hover:bg-orange-300 transition whitespace-nowrap max-[390px]:px-2.5 max-[390px]:text-[11px]"
               >
                 {t('nav.checkAiPresence', 'Check AI Presence')}
               </Link>

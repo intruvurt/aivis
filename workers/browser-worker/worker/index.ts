@@ -11,6 +11,116 @@ type CitableBlock = {
   source: 'body';
 };
 
+type SchemaFixpackResponse = {
+  schemas?: unknown[];
+};
+
+function readEnvString(env: unknown, key: string): string {
+  const value = (env as Record<string, unknown> | undefined)?.[key];
+  return String(value || '').trim();
+}
+
+function isTruthy(value: string): boolean {
+  return /^(1|true|yes|on)$/i.test(String(value || '').trim());
+}
+
+function isHtmlContentType(contentType: string): boolean {
+  return /text\/html/i.test(contentType || '');
+}
+
+function escapeJsonForScript(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+}
+
+async function fetchEdgeSchemasForUrl(pageUrl: string, env: unknown): Promise<unknown[]> {
+  const cacheKey = `fixpack:${pageUrl}`;
+  const kv = (env as { FIXPACK_CACHE?: { get(key: string, type?: 'json'): Promise<unknown>; put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>; }; } | undefined)?.FIXPACK_CACHE;
+
+  if (kv) {
+    try {
+      const cached = await kv.get(cacheKey, 'json');
+      if (Array.isArray(cached)) return cached;
+    } catch {
+      // ignore KV read errors and fall back to API
+    }
+  }
+
+  const apiBase = readEnvString(env, 'AIVIS_API') || readEnvString(env, 'AIVIS_ORIGIN');
+  const internalToken = readEnvString(env, 'INTERNAL_TOKEN');
+  if (!apiBase || !internalToken) return [];
+
+  const endpoint = new URL('/api/internal/fixpacks/active', apiBase);
+  endpoint.searchParams.set('url', pageUrl);
+
+  const resp = await fetch(endpoint.toString(), {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${internalToken}`,
+      'x-worker-secret': internalToken,
+      Accept: 'application/json',
+    },
+  });
+
+  if (!resp.ok) return [];
+
+  let body: SchemaFixpackResponse;
+  try {
+    body = (await resp.json()) as SchemaFixpackResponse;
+  } catch {
+    return [];
+  }
+
+  const schemas = Array.isArray(body?.schemas) ? body.schemas : [];
+
+  if (kv) {
+    try {
+      await kv.put(cacheKey, JSON.stringify(schemas), { expirationTtl: 3600 });
+    } catch {
+      // ignore KV write errors
+    }
+  }
+
+  return schemas;
+}
+
+async function proxyWithEdgeSchemaInjection(request: Request, env: unknown): Promise<Response> {
+  const originBase = readEnvString(env, 'AIVIS_ORIGIN');
+  if (!originBase) {
+    return Response.json(
+      { error: 'edge_schema_injection_origin_not_configured' },
+      { status: 503 },
+    );
+  }
+
+  const reqUrl = new URL(request.url);
+  const upstreamUrl = new URL(`${reqUrl.pathname}${reqUrl.search}`, originBase);
+
+  const upstreamReq = new Request(upstreamUrl.toString(), request);
+  const upstreamRes = await fetch(upstreamReq);
+
+  const contentType = String(upstreamRes.headers.get('content-type') || '');
+  if (!isHtmlContentType(contentType)) return upstreamRes;
+
+  const pageUrl = upstreamUrl.toString();
+  const schemas = await fetchEdgeSchemasForUrl(pageUrl, env);
+  if (!schemas.length) return upstreamRes;
+
+  const injection = schemas
+    .map((schema) => `<script type="application/ld+json">${escapeJsonForScript(schema)}</script>`)
+    .join('\n');
+
+  return new HTMLRewriter()
+    .on('head', {
+      element(el) {
+        el.append(injection, { html: true });
+      },
+    })
+    .transform(upstreamRes);
+}
+
 function readWorkerSecret(env: unknown): string {
   return String((env as { BROWSER_WORKER_SECRET?: string } | undefined)?.BROWSER_WORKER_SECRET || '').trim();
 }
@@ -276,6 +386,15 @@ async function handleCitableExtract(request: Request): Promise<Response> {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const edgeInjectEnabled = isTruthy(readEnvString(env, 'EDGE_SCHEMA_INJECT_ENABLED'));
+
+    if (
+      edgeInjectEnabled &&
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      !url.pathname.startsWith('/api/')
+    ) {
+      return proxyWithEdgeSchemaInjection(request, env);
+    }
 
     if (request.method === 'POST' && url.pathname === '/api/citable-extract') {
       if (!isWorkerAuthorized(request, env)) {

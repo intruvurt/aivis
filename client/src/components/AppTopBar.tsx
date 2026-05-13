@@ -265,7 +265,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
       </div>
 
       {/* Right - actions */}
-      <div className="relative ml-auto flex items-center gap-1.5">
+      <div className="relative ml-auto flex items-center gap-1.5 max-[390px]:gap-1">
         {/* Quick audit */}
         <div className="relative hidden sm:block">
           <button
@@ -336,7 +336,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
         {/* Documentation */}
         <Link
           to="/app/api-docs"
-          className={iconButtonClass}
+          className={`${iconButtonClass} max-[390px]:hidden`}
           title={t('topbar.documentation', 'Documentation')}
           aria-label={t('topbar.documentation', 'Documentation')}
         >
@@ -362,7 +362,10 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
         </Link>
 
         {/* Divider */}
-        <div className="w-px h-6 bg-[color:var(--border)] mx-1" aria-hidden="true" />
+        <div
+          className="w-px h-6 bg-[color:var(--border)] mx-1 max-[390px]:hidden"
+          aria-hidden="true"
+        />
 
         {/* User */}
         <Link

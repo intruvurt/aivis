@@ -16,6 +16,17 @@
 	"upload_source_maps": true,
 	"compatibility_flags": [
 		"nodejs_compat"
+	],
+	"vars": {
+		"EDGE_SCHEMA_INJECT_ENABLED": "false",
+		"AIVIS_ORIGIN": "",
+		"AIVIS_API": ""
+	},
+	"kv_namespaces": [
+		{
+			"binding": "FIXPACK_CACHE",
+			"id": ""
+		}
 	]
 	/**
 	 * Smart Placement

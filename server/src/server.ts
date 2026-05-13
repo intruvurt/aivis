@@ -19797,13 +19797,129 @@ if (existsSync(clientDist)) {
 const INTERNAL_API_SECRET = process.env.INTERNAL_API_SECRET ?? "";
 
 function requireWorkerSecret(req: Request, res: Response): boolean {
-  const provided = req.headers["x-worker-secret"];
+  const headerSecret = String(req.headers["x-worker-secret"] || "").trim();
+  const bearerSecret = String(req.get("authorization") || "")
+    .replace(/^Bearer\s+/i, "")
+    .trim();
+  const provided = headerSecret || bearerSecret;
+
   if (!INTERNAL_API_SECRET || !provided || provided !== INTERNAL_API_SECRET) {
     res.status(403).json({ error: "Forbidden" });
     return false;
   }
   return true;
 }
+
+function extractJsonLdBlocks(rawContent: string): unknown[] {
+  const content = String(rawContent || "").trim();
+  if (!content) return [];
+
+  const blocks: unknown[] = [];
+
+  // Case 1: asset content is raw JSON object/array
+  try {
+    const parsed = JSON.parse(content);
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (item && typeof item === "object") blocks.push(item);
+      }
+      if (blocks.length) return blocks;
+    } else if (parsed && typeof parsed === "object") {
+      return [parsed];
+    }
+  } catch {
+    // Case 2 below: HTML/script wrapper
+  }
+
+  // Case 2: one or more <script type="application/ld+json"> blocks
+  const scriptRegex =
+    /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = scriptRegex.exec(content))) {
+    const scriptBody = String(match[1] || "").trim();
+    if (!scriptBody) continue;
+    try {
+      const parsed = JSON.parse(scriptBody);
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (item && typeof item === "object") blocks.push(item);
+        }
+      } else if (parsed && typeof parsed === "object") {
+        blocks.push(parsed);
+      }
+    } catch {
+      // ignore malformed block
+    }
+  }
+
+  return blocks;
+}
+
+app.get("/api/internal/fixpacks/active", async (req: Request, res: Response) => {
+  if (!requireWorkerSecret(req, res)) return;
+
+  const targetUrl = String(req.query.url || "").trim();
+  if (!targetUrl) {
+    return res.status(400).json({ error: "url query param required" });
+  }
+
+  try {
+    const pool = getPool();
+
+    const fixpackRows = await pool.query(
+      `SELECT fp.id,
+              fp.created_at,
+              fp.status,
+              COALESCE(json_agg(
+                json_build_object(
+                  'asset_type', fa.asset_type,
+                  'content', fa.content
+                )
+              ) FILTER (WHERE fa.id IS NOT NULL), '[]'::json) AS assets
+         FROM audits a
+         JOIN fixpacks fp ON fp.audit_run_id = a.id
+         LEFT JOIN fixpack_assets fa ON fa.fixpack_id = fp.id
+        WHERE a.url = $1
+          AND COALESCE(fp.status, 'pending') IN ('approved', 'done', 'completed', 'ready', 'edge_injectable')
+        GROUP BY fp.id, fp.created_at, fp.status
+        ORDER BY fp.created_at DESC
+        LIMIT 1`,
+      [targetUrl],
+    );
+
+    if (!fixpackRows.rows.length) {
+      return res.json({ schemas: [] });
+    }
+
+    const row = fixpackRows.rows[0] as any;
+    const assets: Array<{ asset_type?: string; content?: string }> = Array.isArray(row.assets)
+      ? row.assets
+      : [];
+
+    const schemaAssetTypes = new Set([
+      "schema_patch",
+      "json_ld",
+      "jsonld",
+      "structured_data",
+      "html_snippet",
+    ]);
+
+    const schemas: unknown[] = [];
+    for (const asset of assets) {
+      const assetType = String(asset?.asset_type || "").toLowerCase();
+      if (!schemaAssetTypes.has(assetType)) continue;
+      const blocks = extractJsonLdBlocks(String(asset?.content || ""));
+      for (const block of blocks) {
+        schemas.push(block);
+      }
+    }
+
+    return res.json({ schemas });
+  } catch (err: any) {
+    console.error("[internal/fixpacks/active] failed:", err?.message || err);
+    return res.status(500).json({ error: "Failed to load active fixpacks" });
+  }
+});
 
 app.post("/api/internal/worker/publish-page", express.json({ limit: "64kb" }), async (req: Request, res: Response) => {
   if (!requireWorkerSecret(req, res)) return;

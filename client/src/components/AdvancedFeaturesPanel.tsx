@@ -562,7 +562,6 @@ function ScheduledRescansPanel() {
     <div className="space-y-3">
       {/* Add form */}
       <div className="flex gap-2">
-        <A11yInput
         <UrlInputWithPaste
           wrapperClassName="flex-1"
           aria-label="Scheduled rescan URL"
@@ -1001,7 +1000,6 @@ function ThirdPartyIntegrationsPanel() {
                 Paste the webhook URL
               </p>
               <div className="flex gap-2">
-                <A11yInput
                 <UrlInputWithPaste
                   wrapperClassName="flex-1"
                   aria-label="Integration webhook URL"
@@ -1298,7 +1296,6 @@ function WebhooksPanel() {
   return (
     <div className="space-y-3">
       <div className="flex gap-2">
-        <A11yInput
         <UrlInputWithPaste
           wrapperClassName="flex-1"
           aria-label="Webhook URL"
@@ -1816,8 +1813,7 @@ function BrandingPanel() {
           <label className="block text-xs text-white/60 mb-1.5">
             Website URL <span className="text-white/30">(optional)</span>
           </label>
-          <A11yInput
-            <UrlInputWithPaste
+          <UrlInputWithPaste
             aria-label="Website URL"
             value={websiteUrl}
             onChange={(e) => setWebsiteUrl(e.target.value)}

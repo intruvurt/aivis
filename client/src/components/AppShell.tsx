@@ -244,8 +244,11 @@ export default function AppShell() {
         </div>
 
         {/* Immersive top bar */}
-        <header className="sticky top-0 z-[60] border-b border-[color:var(--border)] bg-[color:var(--bg-elevated)] backdrop-blur-md">
-          <div className="mx-auto flex h-14 w-full max-w-[1400px] items-center justify-between px-4 sm:px-6">
+        <header
+          className="sticky top-0 z-[60] border-b border-[color:var(--border)] bg-[color:var(--bg-elevated)] backdrop-blur-md"
+          style={{ paddingTop: 'env(safe-area-inset-top)' }}
+        >
+          <div className="mx-auto flex min-h-14 w-full max-w-[1400px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
             {/* Left — menu + surface label */}
             <div className="flex min-w-0 items-center gap-2.5">
               <button

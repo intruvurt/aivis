@@ -176,7 +176,8 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
 
   return (
     <header
-      className="sticky top-0 z-30 h-16 flex items-center justify-between gap-4 px-4 sm:px-6 bg-[linear-gradient(180deg,rgba(13,18,16,0.94),rgba(8,12,10,0.88))] backdrop-blur-xl border-b border-[color:var(--border)] shadow-[0_1px_0_0_rgba(34,255,110,0.08),0_16px_36px_rgba(0,0,0,0.24)]"
+      className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 bg-[linear-gradient(180deg,rgba(13,18,16,0.94),rgba(8,12,10,0.88))] backdrop-blur-xl border-b border-[color:var(--border)] shadow-[0_1px_0_0_rgba(34,255,110,0.08),0_16px_36px_rgba(0,0,0,0.24)]"
+      style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.75rem)' }}
       role="banner"
       aria-label="App toolbar"
     >
@@ -185,7 +186,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
       </span>
 
       {/* Left - hamburger (mobile) + search */}
-      <div className="flex items-center gap-3 min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         {/* Mobile menu button */}
         <button
           className="aurora-menu-btn"
@@ -196,7 +197,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
         </button>
 
         {/* Search */}
-        <div className="relative flex-1 max-w-md" ref={wrapperRef}>
+        <div className="relative hidden min-w-0 flex-1 max-w-md md:block" ref={wrapperRef}>
           <Search
             className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[color:var(--text-muted)]"
             aria-hidden="true"
@@ -264,7 +265,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
       </div>
 
       {/* Right - actions */}
-      <div className="relative flex items-center gap-1.5">
+      <div className="relative ml-auto flex items-center gap-1.5">
         {/* Quick audit */}
         <div className="relative hidden sm:block">
           <button

@@ -717,9 +717,10 @@ export default function TopNav() {
     <nav
       aria-label="Main navigation"
       className="sticky top-0 z-[90] border-b border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] backdrop-blur-md overflow-visible"
+      style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-24">
-        <div className="flex items-center gap-2 shrink-0">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:flex-nowrap sm:px-6 sm:py-4 lg:px-8">
+        <div className="flex min-w-0 items-center gap-2 shrink-0">
           {/* Logo */}
           <Link to="/" className="flex items-center py-0" aria-label="AiVIS home">
             <img
@@ -727,7 +728,7 @@ export default function TopNav() {
               alt="AiVIS AI Visibility Audits banner logo"
               width={200}
               height={91}
-              className="h-[91px] w-[200px] shrink-0 rounded-md object-contain"
+              className="h-[64px] w-[140px] shrink-0 rounded-md object-contain sm:h-[91px] sm:w-[200px]"
             />
           </Link>
 
@@ -968,7 +969,7 @@ export default function TopNav() {
         </div>
 
         {/* Right side */}
-        <div className="flex items-center gap-1.5 xl:gap-2 shrink-0">
+        <div className="flex min-w-0 items-center gap-1.5 xl:gap-2">
           {hasSession && (
             <div
               className="md:hidden px-2 py-1 rounded-md border border-white/10 bg-charcoal-light/60"
@@ -1065,9 +1066,13 @@ export default function TopNav() {
           </button>
 
           {hasSession ? (
-            <div className="flex items-center gap-2">
-              <LanguageSwitcher />
-              <WhatsNewPanel />
+            <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
+              <div className="hidden sm:block">
+                <LanguageSwitcher />
+              </div>
+              <div className="hidden sm:block">
+                <WhatsNewPanel />
+              </div>
               <div className="relative" ref={notificationsRef}>
                 <button
                   type="button"
@@ -1089,7 +1094,7 @@ export default function TopNav() {
                 </button>
 
                 {notificationsOpen && (
-                  <div className="absolute right-0 mt-2 w-80 bg-[#323a4c] border border-white/10 rounded-xl shadow-xl shadow-black/30 overflow-hidden z-[220]">
+                  <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-1rem))] bg-[#323a4c] border border-white/10 rounded-xl shadow-xl shadow-black/30 overflow-hidden z-[220]">
                     <div className="px-3 py-2.5 border-b border-white/10 bg-charcoal-light/30 flex items-center justify-between">
                       <p className="text-sm font-medium text-white">Notifications</p>
                       <div className="flex items-center gap-2">
@@ -1333,8 +1338,12 @@ export default function TopNav() {
             </div>
           ) : (
             <>
-              <LanguageSwitcher />
-              <WhatsNewPanel />
+              <div className="hidden sm:block">
+                <LanguageSwitcher />
+              </div>
+              <div className="hidden sm:block">
+                <WhatsNewPanel />
+              </div>
               <Link
                 to="/auth?mode=signin"
                 className="hidden sm:inline-flex text-sm text-white/60 dark:text-white/75 hover:text-white dark:hover:text-white transition-colors font-medium"
@@ -1346,7 +1355,7 @@ export default function TopNav() {
               </span>
               <Link
                 to="/auth?mode=signup"
-                className="text-sm px-4 py-2 rounded-2xl bg-orange-400 text-slate-950 font-semibold hover:bg-orange-300 transition"
+                className="text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-2xl bg-orange-400 text-slate-950 font-semibold hover:bg-orange-300 transition max-[420px]:w-full max-[420px]:text-center"
               >
                 {t('nav.checkAiPresence', 'Check AI Presence')}
               </Link>
@@ -1364,7 +1373,7 @@ export default function TopNav() {
           <div className="px-4 py-3 space-y-1">
             {hasSession && tierTheme && (
               <div className="px-3 pb-2">
-                <div className="flex items-center gap-2.5">
+                <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
                   <Link
                     to="/app/billing"
                     onClick={() => setMobileOpen(false)}
@@ -1384,7 +1393,7 @@ export default function TopNav() {
                     </span>
                   </Link>
                   <div
-                    className="w-28 h-7 px-2 rounded-lg border border-white/12 bg-charcoal-light/50 flex items-center"
+                    className="text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-2xl bg-orange-400 text-slate-950 font-semibold hover:bg-orange-300 transition whitespace-nowrap"
                     title={`${scansUsed}/${monthlyScanTotal} audits used • ${scansRemaining} remaining`}
                     aria-label={`Usage ${usagePercent}% this month`}
                   >

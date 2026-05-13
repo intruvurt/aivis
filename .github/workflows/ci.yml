@@ -21,6 +21,20 @@ defaults:
     shell: bash
 
 jobs:
+  schema-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: Validate schema integrity
+        run: node ./tools/validate-schema-integrity.mjs
+
   format:
     runs-on: ubuntu-latest
     timeout-minutes: 15

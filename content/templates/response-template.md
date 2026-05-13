@@ -199,6 +199,10 @@ _Template version: 1.1 — Last updated: May 2026_
 _Source of truth: `AIVIS_UNIFIED_FOUNDATION_PROMPT.md`_
 _QA enforcer: `scripts/prepublish-qa.cjs`_
 
+_Required source library: `docs/CONTENT_EXTERNAL_SOURCE_LIBRARY_BY_CLUSTER.md`_
+_Required linking contract: `docs/CONTENT_INTERNAL_LINKING_ARCHITECTURE_BY_CLUSTER.md`_
+_At-risk destination backlog: `docs/CONTENT_RECONCILIATION_BACKLOG_AT_RISK_PAGES.md`_
+
 ---
 
 ## CONTENT ARCHITECTURE SPEC (v1.1 — mandatory)

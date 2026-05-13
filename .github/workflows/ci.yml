@@ -236,6 +236,68 @@ jobs:
         if: steps.telemetry_changes.outputs.has_changes != 'true'
         run: echo "No telemetry fixture/schema changes detected."
 
+  content-doc-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: Determine changed content drafts
+        id: content_changes
+        run: |
+          set -euo pipefail
+
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          else
+            BASE_SHA="${{ github.event.before }}"
+            HEAD_SHA="${{ github.sha }}"
+            if [[ -z "$BASE_SHA" || "$BASE_SHA" == "0000000000000000000000000000000000000000" ]]; then
+              BASE_SHA="$(git rev-list --max-parents=0 HEAD | tail -n 1)"
+            fi
+          fi
+
+          CHANGED_FILES="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
+          echo "Changed files between $BASE_SHA and $HEAD_SHA:"
+          echo "$CHANGED_FILES"
+
+          CHANGED_DRAFTS="$(
+            echo "$CHANGED_FILES" \
+              | grep -E '^content/.*\.(md|mdx)$' \
+              | grep -Ev '^content/templates/' \
+              | grep -Evi '(^|/)(sub-page-queue|.*[-_]queue|.*[-_]registry)\.mdx?$' \
+              || true
+          )"
+
+          if [[ -n "$CHANGED_DRAFTS" ]]; then
+            {
+              echo "drafts<<EOF"
+              echo "$CHANGED_DRAFTS"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validate changed content drafts against editorial contracts
+        if: steps.content_changes.outputs.has_changes == 'true'
+        run: |
+          set -euo pipefail
+          node tools/content-doc-qa.mjs ${{ steps.content_changes.outputs.drafts }}
+
+      - name: Skip content doc QA (no changed drafts)
+        if: steps.content_changes.outputs.has_changes != 'true'
+        run: echo "No changed content draft markdown files detected."
+
   build:
     needs:
       [
@@ -246,6 +308,7 @@ jobs:
         test-server,
         secret-scan,
         telemetry-contract,
+        content-doc-qa,
       ]
     runs-on: ubuntu-latest
     timeout-minutes: 30

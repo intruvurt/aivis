@@ -1568,13 +1568,15 @@ export function startAutoScoreFixPostMergeLoop(
     const pool = getPool();
 
     try {
-      const { rows } = await pool.query(
+            const { rows } = await pool.query(
         `SELECT j.id, j.user_id, j.workspace_id, j.target_url, j.repo_owner, j.repo_name,
                 j.pr_number, j.status, j.checks_status, j.github_pr_merged_at,
-                j.rescan_status, j.rescan_scheduled_for, j.rescan_started_at,
-                j.score_before, j.evidence_snapshot, t.encrypted_token
+            j.rescan_status, j.rescan_scheduled_for, j.rescan_started_at,
+            j.score_before, j.evidence_snapshot, t.encrypted_token,
+            COALESCE(u.tier, 'observer') AS user_tier
          FROM auto_score_fix_jobs j
          LEFT JOIN vcs_tokens t ON t.user_id = j.user_id AND t.provider = j.vcs_provider
+          LEFT JOIN users u ON u.id = j.user_id
          WHERE j.vcs_provider = 'github'
            AND j.status = 'approved'
            AND j.pr_number IS NOT NULL
@@ -1736,7 +1738,7 @@ export function startAutoScoreFixPostMergeLoop(
           routeKey: new URL(targetUrl).pathname,
           viewportBucket: 'desktop',
           platform: 'github',
-          tier: 'signal',
+          tier: uiTierFromCanonical(String(row.user_tier || 'observer') as any),
         });
 
         await hooks?.onCompleted?.({

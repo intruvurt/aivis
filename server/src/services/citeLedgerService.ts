@@ -17,6 +17,10 @@
 import { createHash } from 'crypto';
 import { getPool } from './postgresql.js';
 import { resolveEntity, recordDriftScore } from './entityService.js';
+import {
+  enqueueCiteLedgerPipelineJob,
+  type CiteLedgerPipelineJobData,
+} from '../infra/queues/citeLedgerQueue.js';
 import type {
   AuditEvidenceEntry,
   EvidenceLedgerClaimType,
@@ -210,6 +214,16 @@ export async function runCiteLedgerPipeline(opts: {
   scoreSource: string;
   brandName?: string;
 }): Promise<void> {
+  const queued = await enqueueCiteLedgerPipelineJob(opts);
+  if (queued) return;
+
+  // Redis unavailable — process inline to preserve pipeline behavior.
+  await processCiteLedgerPipeline(opts);
+}
+
+export async function processCiteLedgerPipeline(
+  opts: CiteLedgerPipelineJobData,
+): Promise<void> {
   try {
     // 1. Resolve entity
     const entityId = await resolveEntity(

@@ -1,4 +1,3 @@
-// @ts-nocheck -- TODO: fix legacy type errors in audit route handlers
 import express from "express";
 import { body } from "express-validator";
 import {
@@ -6,7 +5,7 @@ import {
   getAudits,
   getAuditById,
   updateAuditStatus
-} from "../controllers/auditController.ts";
+} from "../controllers/auditController.js";
 import { authRequired } from "../middleware/authRequired.js";
 
 const router = express.Router();

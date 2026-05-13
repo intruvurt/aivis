@@ -333,6 +333,7 @@ import { startRawDocumentWorker } from "./workers/rawDocument.worker.js";
 import { startAnalyzeCompilerWorker } from "./workers/analyzeCompilerWorker.js";
 import { startDatasetVisibilityWorker } from "./workers/datasetVisibilityWorker.js";
 import { startCitationWorker } from "./workers/citationWorker.js";
+import { startCiteLedgerWorker, stopCiteLedgerWorker } from "./workers/citeLedgerWorker.js";
 import { getProgressTracker } from "./services/workerProgressSSE.js";
 import { bootstrapInfrastructureOrchestrator } from "./services/infrastructureOrchestrator.js";
 import { startScheduler } from "./services/scheduler.js";
@@ -1236,7 +1237,6 @@ function roundCreditAmount(value: number): number {
 
 function buildAuditCreditPlan(args: {
   retryRequested: boolean;
-  scanMockData: boolean;
   hasFindabilityGoals: boolean;
 }) {
   const reasons: string[] = [];
@@ -1247,12 +1247,9 @@ function buildAuditCreditPlan(args: {
     reasons.push("Forced audit retry");
   }
 
-  if (args.scanMockData || args.hasFindabilityGoals) {
-    // Mock data scan is pure regex (zero AI cost) - only charge for findability goals
-    if (args.hasFindabilityGoals) {
-      total += 1.33;
-      reasons.push("Findability goal validation");
-    }
+  if (args.hasFindabilityGoals) {
+    total += 1.33;
+    reasons.push("Findability goal validation");
   }
 
   return {
@@ -8112,78 +8109,13 @@ function computeMockDataScan(
   risk_level: "none" | "low" | "medium" | "high" | "critical";
   score_adjustment: number;
 } {
-  if (!enabled) {
-    return {
-      enabled: false,
-      detected: false,
-      signal_count: 0,
-      matched_signals: [],
-      risk_level: "none",
-      score_adjustment: 0,
-    };
-  }
-
-  const corpus = [
-    String(sd?.title || ""),
-    String(sd?.meta?.description || ""),
-    String(sd?.meta?.keywords || ""),
-    String(sd?.meta?.ogTitle || ""),
-    String(sd?.meta?.ogDescription || ""),
-    ...(Array.isArray(sd?.headings?.h1) ? sd.headings.h1 : []),
-    ...(Array.isArray(sd?.headings?.h2) ? sd.headings.h2 : []),
-    ...(Array.isArray(sd?.headings?.h3) ? sd.headings.h3 : []),
-    String(sd?.body || "").slice(0, 16000),
-  ].join(" ");
-
-  const patterns: Array<{ key: string; regex: RegExp }> = [
-    { key: "lorem-ipsum", regex: /\blorem ipsum\b/i },
-    { key: "dummy-content", regex: /\bdummy\s+(text|content|data)\b/i },
-    { key: "sample-content", regex: /\bsample\s+(text|content|data)\b/i },
-    { key: "placeholder-copy", regex: /\bplaceholder\b/i },
-    { key: "todo-tbd", regex: /\b(todo|tbd)\b/i },
-    { key: "replace-me", regex: /\b(replace this|insert your|add your)\b/i },
-    {
-      key: "your-company-template",
-      regex: /\b(your company|your brand|your name)\b/i,
-    },
-    { key: "test-email", regex: /\b(test@example\.com|you@example\.com)\b/i },
-    { key: "example-domain", regex: /\bexample\.com\b/i },
-    {
-      key: "under-construction",
-      regex: /\b(coming soon|under construction)\b/i,
-    },
-  ];
-
-  const matched_signals = patterns
-    .filter((pattern) => pattern.regex.test(corpus))
-    .map((pattern) => pattern.key);
-
-  const signal_count = matched_signals.length;
-  const detected = signal_count > 0;
-
-  let risk_level: "none" | "low" | "medium" | "high" | "critical" = "none";
-  let score_adjustment = 0;
-  if (signal_count >= 6) {
-    risk_level = "critical";
-    score_adjustment = -8;
-  } else if (signal_count >= 4) {
-    risk_level = "high";
-    score_adjustment = -6;
-  } else if (signal_count >= 2) {
-    risk_level = "medium";
-    score_adjustment = -4;
-  } else if (signal_count === 1) {
-    risk_level = "low";
-    score_adjustment = -2;
-  }
-
   return {
-    enabled: true,
-    detected,
-    signal_count,
-    matched_signals,
-    risk_level,
-    score_adjustment,
+    enabled: false,
+    detected: false,
+    signal_count: 0,
+    matched_signals: [],
+    risk_level: "none",
+    score_adjustment: 0,
   };
 }
 
@@ -13419,6 +13351,7 @@ app.post(
   heavyActionLimiter,
   enforceDeterminismGate,
   usageGate,
+  incrementUsage,
   async (req: Request, res: Response) => {
     const startTime = new Date().getTime();
     let analyzeLockKey = "";
@@ -13551,20 +13484,18 @@ app.post(
         TIER_LIMITS[normalizedRequestTier].hasForceRefresh;
       const retryRequested =
         parseBooleanFlag((req.body as any)?.retryRequested) || forceRefresh;
-      const requestedScanMockData = parseBooleanFlag((req.body as any)?.scanMockData);
-      if (requestedScanMockData && NODE_ENV === "production") {
+      if (Object.prototype.hasOwnProperty.call(req.body ?? {}, "scanMockData")) {
         return res.status(400).json({
-          error: "Mock scan mode is disabled in production",
-          code: "MOCK_SCAN_DISABLED_IN_PRODUCTION",
+          error: "scanMockData request flag is not supported",
+          code: "MOCK_SCAN_FLAG_REJECTED",
           request_id: requestId,
         });
       }
-      const scanMockData = requestedScanMockData && NODE_ENV !== "production";
+      const scanMockData = false;
       const findabilityGoals = parseFindabilityGoals(rawFindabilityGoals);
       const hasFindabilityGoals = findabilityGoals.length > 0;
       const auditCreditPlan = buildAuditCreditPlan({
         retryRequested,
-        scanMockData,
         hasFindabilityGoals,
       });
       const effectiveMonthlyLimit =
@@ -13663,7 +13594,7 @@ app.post(
       const cacheKey = `${targetUrl}::tier:${normalizedRequestTier}`;
       const cacheStart = new Date().getTime();
       const cached =
-        forceRefresh || hasFindabilityGoals || scanMockData || requireLiveAi
+        forceRefresh || hasFindabilityGoals || requireLiveAi
           ? null
           : await AnalysisCacheService.get(cacheKey);
       console.log(
@@ -15004,7 +14935,7 @@ app.post(
         : "";
 
       const contentIntegrityScanBlock = scanMockData
-        ? `\nMOCK DATA SCAN MODE (enabled by user):\n- Detect and penalize placeholder/template copy such as lorem ipsum, dummy/sample content, TODO/TBD notes, or unreplaced template text.\n- If mock/template signals are present, reduce Content Depth and final score accordingly.\n- Add at least one recommendation to replace mock/template content with production-ready copy.`
+        ? `\nMOCK DATA SCAN MODE is disabled in runtime.`
         : "";
 
       // Build platform intelligence block from rail-derived scoring
@@ -20123,6 +20054,7 @@ async function shutdown(signal: string) {
   stopMcpAuditLoop();
   stopNewsletterLoop();
   stopExportQueueWorker();
+  void stopCiteLedgerWorker();
   stopExtractionCacheCleanupLoop();
 
   // Close HTTP server first so no new connections are accepted while we drain.
@@ -20272,6 +20204,20 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   const runBackgroundLoops = !["0", "false", "no", "off"].includes(
     runBackgroundLoopsRaw,
   );
+
+  if (NODE_ENV === "production") {
+    const mockModeEnabled = [
+      "ENABLE_MOCK_SCAN_MODE",
+      "SCAN_MOCK_DATA",
+      "ALLOW_SCAN_MOCK_DATA",
+      "MOCK_SCAN_MODE",
+    ].some((key) => ["1", "true", "yes", "on"].includes(String(process.env[key] || "").trim().toLowerCase()));
+
+    if (mockModeEnabled) {
+      console.error("[Startup] FATAL: mock scan mode flags are not allowed in production.");
+      process.exit(1);
+    }
+  }
 
   // ── Fail-fast: reject startup if critical env vars are missing ──────────
   const missingVars: string[] = [];
@@ -21047,6 +20993,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     progressTracker.registerWorker('raw_document_worker', { transport: 'queue' });
     progressTracker.registerWorker('analyze_compiler_worker', { transport: 'queue' });
     progressTracker.registerWorker('dataset_visibility_worker', { transport: 'queue' });
+    progressTracker.registerWorker('cite_ledger_worker', { transport: 'queue' });
     progressTracker.registerWorker('mcp_audit_loop', { transport: 'loop' });
     progressTracker.registerWorker('rescan_loop', { transport: 'loop' });
     progressTracker.registerWorker('competitor_autopilot_loop', { transport: 'loop' });
@@ -21063,6 +21010,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     startRawDocumentWorker();
     startAnalyzeCompilerWorker();
     startDatasetVisibilityWorker();
+    startCiteLedgerWorker();
     startCitationWorker();
     if (runFixPrWorkers) {
       startFixWorker();

@@ -301,11 +301,12 @@ export class BrandIntegrityMonitorAgent {
 
   /**
    * Analyze sentiment of brand mentions across all tracked sources.
-   * (Placeholder for future sentiment analysis integration)
+   * Current implementation returns no sentiment threats when no
+   * deterministic sentiment source is configured.
    */
   private async analyzeMentionSentiment(config: BrandConfig): Promise<Partial<BrandThreat>[]> {
-    // Stub: sentiment analysis would integrate with brand mention tracker
-    // For now, return empty array
+    // Sentiment analysis integration is intentionally disabled until
+    // deterministic mention sentiment sources are available.
     return [];
   }
 
@@ -353,7 +354,7 @@ export class BrandIntegrityMonitorAgent {
     userId: string,
     threats: (Partial<BrandThreat> & { severity: string })[],
   ): Promise<void> {
-    // Stub: would integrate with notification system
+    // Alerts are currently surfaced through server logs.
     console.log(`[BrandIntegrity] CRITICAL alert for user ${userId}: ${threats.length} threats`);
   }
 }

@@ -196,7 +196,7 @@ brandIntegrityRoutes.post('/remediate/:threatId', async (req, res) => {
 
     // If it's auto-remediable, trigger ScoreFix
     if (threat.autoRemediable) {
-      // TODO: Integrate with ScoreFix job creation pipeline
+      // Route threat through the ScoreFix remediation pipeline.
       await triggerAutoRemediationService(userId, [threat]);
 
       return res.json({

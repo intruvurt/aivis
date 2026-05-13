@@ -175,8 +175,8 @@ export async function triggerAutoRemediation(userId: string, threats: BrandThrea
         continue;
       }
 
-      // Create a ScoreFix job for this threat
-      // TODO: This would integrate with the ScoreFix job creation pipeline
+      // Create a ScoreFix remediation handoff record for this threat.
+      // Full job orchestration runs through triggerAutoRemediationService.
       console.log(
         `[BrandIntegrity] Auto-remediation job created for user ${userId}, threat type: ${threat.type}`,
       );

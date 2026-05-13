@@ -201,6 +201,8 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
 };
 
 export function getPrecomputedCache(slug: string): PrecomputedCache | null {
+  if (import.meta.env.PROD) return null;
+
   const base = CACHE[slug];
   if (!base) return null;
 

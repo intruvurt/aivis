@@ -163,25 +163,25 @@ export async function runScan(
             cite_ids: [],
         });
 
-        if (cappedCites.length > 0) {
-            const citeRefs = cappedCites.map(({ cite }) => cite.id).slice(0, 3);
-            emit({
-                type: 'issue:add',
-                issue: {
-                    id: `citation-filter:${htmlHash.slice(0, 12)}`,
-                    fingerprint: `citation-filter:${htmlHash}`,
-                    citeRefs,
-                    severity: 'medium',
-                    category: 'citation_filter_rejection',
-                },
-            });
-        }
     }
 
     // Emit each accepted cite (cap at 30 to keep the stream lightweight)
     const cappedCites = accepted.slice(0, 30);
     for (const { cite } of cappedCites) {
         emit({ type: 'cite:add', cite });
+    }
+
+    if (rejectedCount > 0 && cappedCites.length > 0) {
+        emit({
+            type: 'issue:add',
+            issue: {
+                id: `citation-filter:${htmlHash.slice(0, 12)}`,
+                fingerprint: `citation-filter:${htmlHash}`,
+                citeRefs: cappedCites.map(({ cite }) => cite.id).slice(0, 3),
+                severity: 'medium',
+                category: 'citation_filter_rejection',
+            },
+        });
     }
 
     // ── Stage 3: Entity extraction ────────────────────────────────────────────

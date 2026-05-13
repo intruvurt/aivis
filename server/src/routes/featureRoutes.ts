@@ -331,6 +331,8 @@ router.get('/status', async (req: Request, res: Response) => {
           hasApiAccess: Boolean(limits.hasApiAccess),
           hasScheduledRescans: Boolean(limits.hasScheduledRescans),
           hasShareableLink: Boolean(limits.hasShareableLink),
+          hasAutoFixPR: Boolean(limits.hasAutoFixPR),
+          hasPriorityQueue: Boolean(limits.hasPriorityQueue),
         },
         usage: {
           monthlyLimit,

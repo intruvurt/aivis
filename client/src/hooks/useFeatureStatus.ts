@@ -22,6 +22,8 @@ export interface FeatureStatusData {
     hasApiAccess?: boolean;
     hasScheduledRescans?: boolean;
     hasShareableLink?: boolean;
+    hasAutoFixPR?: boolean;
+    hasPriorityQueue?: boolean;
   };
   usage?: {
     monthlyLimit?: number;

@@ -35,8 +35,6 @@ import {
 } from 'lucide-react';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
 import {
-  meetsMinimumTier,
-  uiTierFromCanonical,
   type AnalysisResponse,
   type ScanEvent,
 } from '@shared/types';
@@ -56,6 +54,7 @@ import {
   getScoreLabel,
 } from '../utils/scoreUtils';
 import { normalizePublicUrlInput } from '../utils/targetKey';
+import useFeatureStatus from '../hooks/useFeatureStatus';
 
 function createRequestId(): string {
   return `req_${new Date().getTime()}_${globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`;
@@ -720,10 +719,13 @@ export default function ReportsPage() {
   });
 
   const hasAccess = isAuthenticated;
-  const userTier = uiTierFromCanonical(user?.tier || 'observer');
-  const canRunFixpack = meetsMinimumTier(userTier, 'alignment');
-  const canExportReports = meetsMinimumTier(userTier, 'starter');
-  const canUseQueuedExports = meetsMinimumTier(userTier, 'alignment');
+  const { status: featureStatus } = useFeatureStatus();
+  const canRunFixpack = Boolean(featureStatus?.capabilities?.hasAutoFixPR);
+  const canExportReports = Boolean(featureStatus?.capabilities?.hasExports);
+  const canUseQueuedExports = Boolean(
+    featureStatus?.capabilities?.hasScheduledRescans ||
+      featureStatus?.capabilities?.hasPriorityQueue
+  );
 
   const [filter, setFilter] = useState<'all' | 'completed' | 'processing'>('all');
   const [exportingId, setExportingId] = useState<string | null>(null);

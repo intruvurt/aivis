@@ -19785,6 +19785,13 @@ if (existsSync(clientDist)) {
           res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
           res.setHeader("Pragma", "no-cache");
           res.setHeader("Expires", "0");
+        } else if (/\.xml$/i.test(servedPath)) {
+          // Explicit XML content-type + nosniff prevents browsers and extensions
+          // from treating sitemaps as HTML (blocks rogue <div> injection from
+          // browser extensions that scan every HTML response).
+          res.setHeader("Content-Type", "application/xml; charset=utf-8");
+          res.setHeader("X-Content-Type-Options", "nosniff");
+          res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
         } else if (/\.(png|jpe?g|webp|avif|gif|svg|ico)$/i.test(servedPath)) {
           // Non-hashed public images: 24h fresh + 7d stale-while-revalidate avoids mixed-version churn
           res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");

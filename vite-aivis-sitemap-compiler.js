@@ -289,5 +289,61 @@ export default function AIVISSitemapCompiler(config) {
       );
       console.log(`  "${RETRIEVAL_SPINE.core}"`);
     },
+
+    closeBundle() {
+      // ── Sitemap XML Integrity Guard ──────────────────────────────────────
+      // Detects rogue HTML element injection in all XML sitemap files.
+      // The browser-extension injection pattern (`<div id="in-page-channel-*">`,
+      // `<script>`, etc.) must NEVER appear in server-side XML. This guard
+      // runs post-build so any corruption is caught before deploy.
+      const publicDir = config.publicDir || "client/public";
+      const outputDir = config.outDir || "dist/client";
+      const dirsToCheck = [publicDir, outputDir];
+
+      // Regex: any HTML element that should never appear in XML sitemaps
+      const HTML_INJECTION_PATTERN = /<(div|span|script|style|link|meta|img|input|button|iframe|form)\b/i;
+
+      let xmlFilesChecked = 0;
+      let violations = 0;
+
+      for (const dir of dirsToCheck) {
+        if (!fs.existsSync(dir)) continue;
+        const files = fs.readdirSync(dir).filter((f) => f.endsWith(".xml"));
+        for (const file of files) {
+          const filePath = path.join(dir, file);
+          try {
+            const content = fs.readFileSync(filePath, "utf-8");
+            xmlFilesChecked++;
+            if (HTML_INJECTION_PATTERN.test(content)) {
+              console.error(
+                `[AIVISSitemapCompiler] SITEMAP INTEGRITY VIOLATION: HTML element detected in ${filePath}`,
+              );
+              console.error(
+                `[AIVISSitemapCompiler] This indicates browser-extension injection or a build corruption.`,
+              );
+              console.error(
+                `[AIVISSitemapCompiler] Fix: verify the file on disk, run 'curl -s <sitemap-url>' (not browser fetch), and resubmit in Google Search Console.`,
+              );
+              violations++;
+            } else {
+              console.log(`[AIVISSitemapCompiler] ✓ ${file} — clean XML`);
+            }
+          } catch (_err) {
+            // File unreadable at build time — non-fatal
+          }
+        }
+      }
+
+      if (xmlFilesChecked > 0) {
+        console.log(
+          `[AIVISSitemapCompiler] Sitemap integrity check: ${xmlFilesChecked} XML files, ${violations} violation(s).`,
+        );
+      }
+      if (violations > 0) {
+        throw new Error(
+          `[AIVISSitemapCompiler] Build halted: ${violations} sitemap XML file(s) contain HTML injection. Check logs above.`,
+        );
+      }
+    },
   };
 }

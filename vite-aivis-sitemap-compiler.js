@@ -301,7 +301,8 @@ export default function AIVISSitemapCompiler(config) {
       const dirsToCheck = [publicDir, outputDir];
 
       // Regex: any HTML element that should never appear in XML sitemaps
-      const HTML_INJECTION_PATTERN = /<(div|span|script|style|link|meta|img|input|button|iframe|form)\b/i;
+      const HTML_INJECTION_PATTERN =
+        /<(div|span|script|style|link|meta|img|input|button|iframe|form)\b/i;
 
       let xmlFilesChecked = 0;
       let violations = 0;

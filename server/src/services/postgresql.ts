@@ -2106,6 +2106,66 @@ export async function runMigrations(): Promise<void> {
             );
           }
         }
+        // ── Incremental patch 026: brand_integrity_configs + brand_threats ──
+        // Separate hash-gated block so it runs even if the main patch hash is already applied.
+        {
+          const inc026: string[] = [
+            `CREATE TABLE IF NOT EXISTS brand_integrity_configs (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+              monitoring_enabled BOOLEAN DEFAULT true,
+              check_interval_minutes INTEGER DEFAULT 60,
+              next_check_at TIMESTAMPTZ DEFAULT NOW(),
+              last_report JSONB,
+              canonical_facts JSONB DEFAULT '[]'::jsonb,
+              alert_channels TEXT[] DEFAULT '{email}'::text[],
+              created_at TIMESTAMPTZ DEFAULT NOW(),
+              updated_at TIMESTAMPTZ DEFAULT NOW(),
+              UNIQUE(user_id)
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_brand_integrity_next_check ON brand_integrity_configs(next_check_at) WHERE monitoring_enabled = true`,
+            `CREATE TABLE IF NOT EXISTS brand_threats (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+              type VARCHAR(64) NOT NULL,
+              severity VARCHAR(32) NOT NULL,
+              evidence TEXT,
+              affected_models TEXT[] DEFAULT '{}'::text[],
+              remediation_path TEXT,
+              estimated_impact INTEGER,
+              auto_remediable BOOLEAN DEFAULT false,
+              brag_id TEXT,
+              resolved_at TIMESTAMPTZ,
+              resolution_method TEXT,
+              detected_at TIMESTAMPTZ DEFAULT NOW(),
+              created_at TIMESTAMPTZ DEFAULT NOW(),
+              updated_at TIMESTAMPTZ DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_brand_threats_user_unresolved ON brand_threats(user_id, detected_at DESC) WHERE resolved_at IS NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_brand_threats_severity ON brand_threats(severity, detected_at DESC)`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc026Hash = computePatchHash(inc026);
+          const inc026Applied = await isPatchVersionApplied(client, inc026Hash);
+          if (inc026Applied) {
+            console.log(`[DB] Incremental patch 026 skipped — already applied`);
+          } else {
+            let ok026 = 0;
+            let fail026 = 0;
+            for (const stmt of inc026) {
+              try {
+                await client.query(stmt);
+                ok026++;
+              } catch (stmtErr: any) {
+                fail026++;
+                console.warn(`[DB] Inc026 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+              }
+            }
+            await recordPatchVersion(client, inc026Hash);
+            console.log(`[DB] Incremental patch 026 complete: ${ok026} applied, ${fail026} skipped`);
+          }
+        }
+
         markDatabaseAvailable();
         console.log("[DB] Database already initialized, schema verified");
         migrationsRan = true;

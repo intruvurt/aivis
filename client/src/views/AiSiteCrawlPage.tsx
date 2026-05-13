@@ -500,8 +500,7 @@ export default function AiSiteCrawlPage() {
             <label htmlFor="ai-crawl-url" className="block text-xs text-white/50 mb-1.5">
               Root URL
             </label>
-            <input
-              <UrlInputWithPaste
+            <UrlInputWithPaste
               id="ai-crawl-url"
               value={url}
               onChange={(e) => setUrl(e.target.value)}

@@ -577,8 +577,8 @@ export default function DatasetStudioPage() {
           className="rounded-xl border border-white/10 bg-white/[0.02] p-5 space-y-3"
         >
           <p className="text-sm font-medium text-white">Ingest New Entry</p>
-          <input
-            <UrlInputWithPaste
+          <UrlInputWithPaste
+            wrapperClassName="w-full"
             placeholder="Source URL (optional)"
             value={ingestUrl}
             onChange={(e) => setIngestUrl(e.target.value)}

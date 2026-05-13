@@ -314,8 +314,8 @@ export default function NotificationPreferencesPanel() {
         <div className="space-y-3">
           <label className="block text-xs text-white/65">
             Slack webhook URL
-            <input
-              <UrlInputWithPaste
+            <UrlInputWithPaste
+              wrapperClassName="mt-1"
               value={alertSettings.slack_webhook_url || ''}
               onChange={(e) => {
                 setAlertSettings((prev) => ({ ...prev, slack_webhook_url: e.target.value }));
@@ -326,7 +326,7 @@ export default function NotificationPreferencesPanel() {
                 });
               }}
               placeholder="https://hooks.slack.com/services/..."
-              className="mt-1 w-full rounded-lg border border-white/10 bg-charcoal-light px-3 py-2 text-sm text-white placeholder:text-white/30"
+              className="w-full rounded-lg border border-white/10 bg-charcoal-light px-3 py-2 text-sm text-white placeholder:text-white/30"
             />
           </label>
 

@@ -2961,12 +2961,12 @@ export default function ReportsPage() {
                     {queuedExportDestination === 'webhook' && (
                       <label className="block text-xs text-white/60">
                         Webhook URL (https)
-                        <input
-                          <UrlInputWithPaste
+                        <UrlInputWithPaste
+                          wrapperClassName="mt-1"
                           value={queuedExportWebhookUrl}
                           onChange={(e) => setQueuedExportWebhookUrl(e.target.value)}
                           placeholder="https://example.com/hooks/aivis-exports"
-                          className="mt-1 w-full rounded-lg border border-white/10 bg-charcoal px-3 py-2 text-xs text-white/85"
+                          className="w-full rounded-lg border border-white/10 bg-charcoal px-3 py-2 text-xs text-white/85"
                         />
                       </label>
                     )}

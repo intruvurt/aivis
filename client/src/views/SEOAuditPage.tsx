@@ -225,7 +225,6 @@ export default function SEOAuditPage() {
       <div className="rounded-[20px] border border-white/5 bg-[#0f0f0f] p-6 mb-6">
         <label className="block text-sm font-medium text-white/70 mb-3">Enter a URL to audit</label>
         <div className="flex gap-3">
-          <input
           <UrlInputWithPaste
             wrapperClassName="flex-1"
             value={url}

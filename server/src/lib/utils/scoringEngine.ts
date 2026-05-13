@@ -1,5 +1,6 @@
 // Comprehensive Evidence-Based Scoring Engine for SEO and AI Visibility
 import type { Evidence } from '../../../../shared/types/evidence.js';
+import { META_TAG_CHAR_REQUIREMENTS } from '../../../../shared/types.js';
 
 export interface ScoreComponents {
   contentDepth: number;
@@ -326,6 +327,22 @@ function calculateMetaTagsScore(technicalData: any, extractedData?: any): number
     penalties['missing_meta_description'] = 24;
   }
 
+  if (title) {
+    const titleLength = title.length;
+    const { min, max } = META_TAG_CHAR_REQUIREMENTS.title;
+    if (titleLength < min || titleLength > max) {
+      penalties['title_length'] = 8;
+    }
+  }
+
+  if (description) {
+    const descriptionLength = description.length;
+    const { min, max } = META_TAG_CHAR_REQUIREMENTS.description;
+    if (descriptionLength < min || descriptionLength > max) {
+      penalties['description_length'] = 8;
+    }
+  }
+
   if (!technicalData?.openGraph?.present || technicalData?.openGraph?.tags?.length === 0) {
     penalties['missing_og'] = 16;
   }
@@ -371,7 +388,8 @@ export function determineVisibilityStatus(score: number): 'visible' | 'risky' | 
 export function generateRisks(
   scores: ComputedScores,
   technicalData: any,
-  contentData: any
+  contentData: any,
+  extractedData?: any
 ): Risk[] {
   const risks: Risk[] = [];
 
@@ -469,6 +487,29 @@ export function generateRisks(
       impact: 'Social platforms and AI systems use OG tags for content understanding and previews. Missing tags result in poor social sharing and reduced AI comprehension.',
       recommendation: 'Add Open Graph tags: og:title, og:description, og:image, og:type, og:url. These help AI systems understand your content context.',
       evidence: 'No og: meta tags found in page head'
+    });
+  }
+
+  const title = typeof extractedData?.title === 'string' ? extractedData.title.trim() : '';
+  const metaTags = extractedData?.metaTags && typeof extractedData.metaTags === 'object'
+    ? extractedData.metaTags
+    : {};
+  const description = typeof metaTags.description === 'string' ? metaTags.description.trim() : '';
+  const titleLength = title.length;
+  const descriptionLength = description.length;
+  const { min: titleMin, max: titleMax } = META_TAG_CHAR_REQUIREMENTS.title;
+  const { min: descriptionMin, max: descriptionMax } = META_TAG_CHAR_REQUIREMENTS.description;
+  const titleOutOfRange = title && (titleLength < titleMin || titleLength > titleMax);
+  const descriptionOutOfRange = description && (descriptionLength < descriptionMin || descriptionLength > descriptionMax);
+
+  if (titleOutOfRange || descriptionOutOfRange) {
+    risks.push({
+      severity: 'medium',
+      category: 'Meta Tags',
+      description: 'Title tag or meta description is outside the published character window',
+      impact: 'Character windows keep the homepage summary concise enough for answer engines while still carrying the evidence-led claim. Out-of-range metadata reduces snippet consistency and makes the audit rubric less deterministic.',
+      recommendation: `Keep the title between ${titleMin}-${titleMax} chars and the meta description between ${descriptionMin}-${descriptionMax} chars.`,
+      evidence: `Title: ${titleLength || 0} chars (target ${titleMin}-${titleMax}); description: ${descriptionLength || 0} chars (target ${descriptionMin}-${descriptionMax})`,
     });
   }
 

@@ -1744,6 +1744,11 @@ export const BRAG_ACRONYM = 'BRAG';
 export const BRAG_EXPANSION = 'Based-Retrieval-Auditable-Grading';
 export const BRAG_TRAIL_LABEL = 'BRAG Trail';
 
+export const META_TAG_CHAR_REQUIREMENTS = {
+  title: { min: 52, max: 58 },
+  description: { min: 155, max: 160 },
+} as const;
+
 /* ── BRAG Validation Gate types ─────────────────────────────────────────── */
 
 /** Source that produced the BRAG finding */

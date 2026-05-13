@@ -8,7 +8,7 @@
  * This file is the canonical artifact. The build will fail if anything drifts.
  */
 
-import { PRICING, BRAG_ACRONYM, BRAG_EXPANSION } from '../../../shared/types';
+import { PRICING, BRAG_ACRONYM, BRAG_EXPANSION, META_TAG_CHAR_REQUIREMENTS } from '../../../shared/types';
 
 /* ── Brand identity ─────────────────────────────────────────────────────── */
 
@@ -71,12 +71,16 @@ export const SCORE_RANGE = { min: 0, max: 100 } as const;
 /* ── Meta tags ──────────────────────────────────────────────────────────── */
 
 export const META = {
-    title: 'AI Visibility Audit - See Why AI Ignores Your Site | AiVIS',
-    description: `AiVIS audits whether ChatGPT, Perplexity, Google AI Overviews, and Claude can extract, trust, and cite your website. ${CITE_LEDGER_DEFINITION} It measures content depth, schema, metadata, and AI readability, then prioritizes evidence-linked fixes with ${BRAG.expansion}.`,
+    title: 'AI Visibility Audit: Why ChatGPT & Perplexity Don\'t Cite',
+    description: 'Discover why AI answer engines mis-cite your site. Get a 0-100 CITE LEDGER score with evidence-backed findings, category grades, prioritized fixes, in minutes.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim — enforced at build time.
     keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis`,
     author: BRAND.name,
     canonical: BRAND.domain,
+    evidence: {
+        titleChars: META_TAG_CHAR_REQUIREMENTS.title,
+        descriptionChars: META_TAG_CHAR_REQUIREMENTS.description,
+    },
 } as const;
 
 /* ── Open Graph ─────────────────────────────────────────────────────────── */

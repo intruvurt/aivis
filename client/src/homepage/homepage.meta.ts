@@ -14,6 +14,10 @@ export interface HomepageMetaTags {
     keywords: string;
     author: string;
     canonical: string;
+    evidence: {
+        titleChars: { min: number; max: number; actual: number };
+        descriptionChars: { min: number; max: number; actual: number };
+    };
     og: {
         type: string;
         siteName: string;
@@ -45,6 +49,18 @@ export function generateHomepageMeta(): HomepageMetaTags {
         keywords: META.keywords,
         author: META.author,
         canonical: META.canonical,
+        evidence: {
+            titleChars: {
+                min: META.evidence.titleChars.min,
+                max: META.evidence.titleChars.max,
+                actual: META.title.length,
+            },
+            descriptionChars: {
+                min: META.evidence.descriptionChars.min,
+                max: META.evidence.descriptionChars.max,
+                actual: META.description.length,
+            },
+        },
         og: {
             type: OG.type,
             siteName: OG.siteName,

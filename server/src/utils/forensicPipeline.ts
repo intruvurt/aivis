@@ -107,7 +107,7 @@ export const runForensicPipeline = async (inputUrl: string) => {
     );
 
     pipelineResult.visibilityStatus = determineVisibilityStatus(pipelineResult.scores.overall);
-    pipelineResult.risks = generateRisks(pipelineResult.scores, stage5.technicalData, stage6.contentData);
+    pipelineResult.risks = generateRisks(pipelineResult.scores, stage5.technicalData, stage6.contentData, stage4.extractedData);
     pipelineResult.recommendations = generateRecommendations(pipelineResult.scores, pipelineResult.risks);
 
     pipelineResult.success = true;

@@ -23,6 +23,7 @@ import {
     getTierSnapshot,
 } from './homepage.contract';
 import { generateHomepageMeta } from './homepage.meta';
+import { META_TAG_CHAR_REQUIREMENTS } from '../../../shared/types';
 
 export interface ValidationError {
     code: string;
@@ -46,6 +47,28 @@ export function validateHomepageContract(): ValidationError[] {
         errors.push({
             code: 'META_CITE_LEDGER',
             message: 'Meta description does not contain the canonical CITE LEDGER definition',
+        });
+    }
+
+    /* ── 2b. Meta title must stay inside the published length window ─────── */
+    if (
+        META.title.length < META_TAG_CHAR_REQUIREMENTS.title.min ||
+        META.title.length > META_TAG_CHAR_REQUIREMENTS.title.max
+    ) {
+        errors.push({
+            code: 'META_TITLE_LENGTH',
+            message: `Meta title length ${META.title.length} is outside the required ${META_TAG_CHAR_REQUIREMENTS.title.min}-${META_TAG_CHAR_REQUIREMENTS.title.max} chars`,
+        });
+    }
+
+    /* ── 2c. Meta description must stay inside the published length window */
+    if (
+        META.description.length < META_TAG_CHAR_REQUIREMENTS.description.min ||
+        META.description.length > META_TAG_CHAR_REQUIREMENTS.description.max
+    ) {
+        errors.push({
+            code: 'META_DESCRIPTION_LENGTH',
+            message: `Meta description length ${META.description.length} is outside the required ${META_TAG_CHAR_REQUIREMENTS.description.min}-${META_TAG_CHAR_REQUIREMENTS.description.max} chars`,
         });
     }
 
@@ -139,6 +162,18 @@ export function validateHomepageContract(): ValidationError[] {
         errors.push({
             code: 'META_GEN_TITLE',
             message: `Meta generator title drift: "${meta.title}" vs contract "${META.title}"`,
+        });
+    }
+    if (meta.evidence.titleChars.actual !== META.title.length) {
+        errors.push({
+            code: 'META_TITLE_EVIDENCE_DRIFT',
+            message: `Title evidence drift: ${meta.evidence.titleChars.actual} vs ${META.title.length}`,
+        });
+    }
+    if (meta.evidence.descriptionChars.actual !== META.description.length) {
+        errors.push({
+            code: 'META_DESCRIPTION_EVIDENCE_DRIFT',
+            message: `Description evidence drift: ${meta.evidence.descriptionChars.actual} vs ${META.description.length}`,
         });
     }
     if (meta.og.title !== OG.title) {

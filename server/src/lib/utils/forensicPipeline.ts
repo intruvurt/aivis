@@ -271,7 +271,7 @@ export async function runForensicPipeline(
 
     result.visibilityStatus = determineVisibilityStatus(result.scores.overall);
 
-    const risks = generateRisks(result.scores, stage5.technicalData, stage6.contentData);
+    const risks = generateRisks(result.scores, stage5.technicalData, stage6.contentData, stage4.extractedData);
 
     result.risks = risks;
 

@@ -1,0 +1,38 @@
+
+> audit:system-truth
+> node ./tools/system-truth-validator.mjs
+
+[AiVIS system truth validator] base=http://localhost:3001 testUrl=https://example.com
+STATUS: PASS
+
+PASS / FAIL SUMMARY
+Feature consistency: PASS
+Pricing alignment: PASS
+Audit determinism: PASS
+Share/export integrity: PASS
+Auth stability: PASS
+
+CONTRADICTIONS FOUND
+- None
+
+ISSUES:
+- [PRICING_ENDPOINT_UNAVAILABLE]: Cannot validate pricing contract without /api/payment/pricing.
+- [AUTH_INVALID_TOKEN_CONTRACT_FAIL]: Invalid bearer token did not produce 401 on /api/user/refresh.
+
+CRITICAL BREAKPOINTS
+1. Revenue leakage risk: pricing contract unavailable.
+
+REPRO STEPS
+1. step: GET /api/payment/pricing
+   expected: 200 + tiers[]
+   actual: 0
+2. step: POST /api/user/refresh (invalid bearer)
+   expected: 401 Unauthorized
+   actual: 0
+
+NOTES
+- Analyze determinism check skipped: set AIVIS_TOKEN or any AIVIS_*_TOKEN env var.
+- Tier downgrade revocation check skipped: set AIVIS_DOWNGRADE_PRE_TOKEN and AIVIS_DOWNGRADE_POST_TOKEN.
+- Auth stability baseline check skipped for known-good token: set AIVIS_TOKEN or any tier token.
+
+SYSTEM_CONFIDENCE_SCORE (0ΓÇô100): 72

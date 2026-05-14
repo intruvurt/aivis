@@ -3473,10 +3473,9 @@ The goal is the same as any infrastructure dependency: fail fast on unexpected c
   // ── Brand positioning & market trajectory ────────────────────────────
   {
     slug: 'why-aivis-is-built-on-evidence-not-opinions',
-    **$299 one-time, 250 repair credits**
     title: 'Why AiVIS.biz Is Built on Evidence, Not Opinions: Data Transparency in AI Visibility',
-    <a href="/score-fix">Score Fix</a> is a one-time add-on — the evidence repair layer. It runs always-on ledger monitoring, detects citation decay and entity graph drift, and generates evidence-linked GitHub pull requests to close each gap. Credits do not expire on a monthly billing cycle.
-      'How AiVIS.biz differentiates from traditional SEO tools by anchoring every audit finding to verifiable evidence through the Cite Ledger, BRAG trails, and deterministic scoring.',
+    description:
+      '$299 one-time, 250 repair credits. Score Fix is a one-time add-on - the evidence repair layer. It runs always-on ledger monitoring, detects citation decay and entity graph drift, and generates evidence-linked GitHub pull requests to close each gap. Credits do not expire on a monthly billing cycle. How AiVIS.biz differentiates from traditional SEO tools by anchoring every audit finding to verifiable evidence through the Cite Ledger, BRAG trails, and deterministic scoring.',
     excerpt:
       'Most visibility tools give you a number and expect you to trust it. AiVIS.biz gives you a number, then shows you every piece of evidence behind it.',
     publishedAt: '2026-04-17',

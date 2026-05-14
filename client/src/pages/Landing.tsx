@@ -17,7 +17,7 @@ import {
 } from '../components/mismatch/AIMismatchPanel';
 import { AuditTraceStream } from '../components/homepage/LiveAuditNarrative';
 import { MARKETING_CLAIMS } from '../constants/marketingClaims';
-import { PRICING } from '../../../shared/types';
+import { PRICING, meetsMinimumTier, uiTierFromCanonical } from '../../../shared/types';
 import type { EvidenceLedgerEntry } from '../../../shared/types';
 import {
   META,
@@ -1119,7 +1119,9 @@ const Landing = () => {
   });
 
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuthStore();
+  const auth = useAuthStore();
+  const isAuthenticated = auth.isAuthenticated || Boolean(auth.user?.id) || Boolean(auth.token);
+  const currentTier = uiTierFromCanonical((auth.user?.tier || 'observer') as any);
   const [loadingTier, setLoadingTier] = useState<string | null>(null);
   const [publicBenchmarks, setPublicBenchmarks] = useState<PublicBenchmarksPayload | null>(null);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
@@ -3048,6 +3050,7 @@ const Landing = () => {
               onBillingCycleChange={setBillingCycle}
               onPayment={handlePayment}
               isAuthenticated={isAuthenticated}
+              currentTier={currentTier}
               onSignInToUnlock={() => navigate('/auth?mode=signup&redirect=/app/scan')}
               onRescan={() => {
                 setLandingPhase('idle');
@@ -3228,6 +3231,7 @@ interface MismatchConversionEngineProps {
   onBillingCycleChange: (c: 'monthly' | 'annual') => void;
   onPayment: (tier: string) => void;
   isAuthenticated: boolean;
+  currentTier: string;
   onSignInToUnlock: () => void;
   onRescan: () => void;
 }
@@ -3240,6 +3244,7 @@ function MismatchConversionEngine({
   onBillingCycleChange,
   onPayment,
   isAuthenticated,
+  currentTier,
   onSignInToUnlock,
   onRescan,
 }: MismatchConversionEngineProps) {
@@ -3434,6 +3439,7 @@ function MismatchConversionEngine({
                 billingCycle={billingCycle}
                 onBillingCycleChange={onBillingCycleChange}
                 onPayment={onPayment}
+                currentTier={currentTier}
               />
             )}
           </div>
@@ -3461,6 +3467,7 @@ interface PricingConsequenceProps {
   billingCycle: 'monthly' | 'annual';
   onBillingCycleChange: (c: 'monthly' | 'annual') => void;
   onPayment: (tier: string) => void;
+  currentTier: string;
 }
 
 function PricingConsequence({
@@ -3469,7 +3476,53 @@ function PricingConsequence({
   billingCycle,
   onBillingCycleChange,
   onPayment,
+  currentTier,
 }: PricingConsequenceProps) {
+  const navigate = useNavigate();
+  const signalOrHigher = meetsMinimumTier(
+    uiTierFromCanonical((currentTier || 'observer') as any),
+    'signal'
+  );
+
+  if (signalOrHigher) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+      >
+        <div className="rounded-2xl border border-[#22ff6e]/25 bg-[linear-gradient(180deg,rgba(17,24,20,0.96),rgba(13,18,16,0.9))] p-6 max-w-2xl mx-auto text-center">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#22ff6e] mb-2">
+            Signal access active
+          </p>
+          <h3 className="text-xl font-bold text-white mb-2">
+            Your full interpretation layer is unlocked
+          </h3>
+          <p className="text-sm text-white/60 mb-5">
+            Your workspace already includes Signal-tier execution. Continue in app to view full
+            ledger depth, entity conflict mapping, and remediation workflows.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/app/home')}
+              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[linear-gradient(135deg,#22ff6e,#b3ff61)] text-[#08110c] hover:brightness-110 transition"
+            >
+              Open Signal workspace →
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/app/analyze')}
+              className="px-5 py-2.5 rounded-xl text-xs font-semibold border border-white/12 text-white/70 hover:text-white hover:border-white/25 transition"
+            >
+              Run another scan
+            </button>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}

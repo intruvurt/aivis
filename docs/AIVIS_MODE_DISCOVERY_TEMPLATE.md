@@ -69,7 +69,7 @@ For each gap:
 
 ## Survival Paragraph (Pre-rendered)
 
-One standalone paragraph. No edits required after generation. Must preserve raw builder tone and deterministic positioning.
+One standalone paragraph. No edits required after generation. Must preserve zero-edit survival and deterministic positioning while using a forensic, evidence-led, objective voice with actor-specific language.
 
 ## JSON-LD Response Envelope
 

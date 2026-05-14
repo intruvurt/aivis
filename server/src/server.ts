@@ -8098,10 +8098,7 @@ function computeGoalAlignment(
   };
 }
 
-function computeMockDataScan(
-  sd: any,
-  enabled: boolean,
-): {
+function computeContentIntegrityScan(sd: any): {
   enabled: boolean;
   detected: boolean;
   signal_count: number;
@@ -13329,10 +13326,20 @@ app.get(
 
     let streamClosed = false;
     let seq = 0;
+    let latestVisibilityScore = 0;
+    let citeCount = 0;
 
     const emit = (event: ScanEvent) => {
       if (streamClosed) return;
       seq += 1;
+
+      if (event.type === "score:update" && event.layer === "semantic") {
+        latestVisibilityScore = Number(event.value) || latestVisibilityScore;
+      }
+      if (event.type === "cite:add") {
+        citeCount += 1;
+      }
+
       const enriched = {
         ...event,
         scanId,
@@ -13379,7 +13386,29 @@ app.get(
     });
 
     try {
-      await runScan(targetUrl, emit);
+      await runScan(targetUrl, emit, { scanId });
+
+      const domain = (() => {
+        try {
+          return new URL(targetUrl).hostname;
+        } catch {
+          return targetUrl;
+        }
+      })();
+      const streamUserId =
+        typeof (req as Request & { user?: { id?: unknown } }).user?.id === "string"
+          ? String((req as Request & { user?: { id?: unknown } }).user?.id)
+          : null;
+
+      void runCiteLedgerPipeline({
+        userId: streamUserId,
+        domain,
+        url: targetUrl,
+        auditRunId: scanId,
+        score: latestVisibilityScore,
+        evidenceCount: citeCount,
+        scoreSource: "streamed_scan_orchestrator",
+      });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Scan failed";
       emit({ type: "ERROR", stage: "ORCHESTRATOR", message: msg });
@@ -13624,14 +13653,6 @@ app.post(
         TIER_LIMITS[normalizedRequestTier].hasForceRefresh;
       const retryRequested =
         parseBooleanFlag((req.body as any)?.retryRequested) || forceRefresh;
-      if (Object.prototype.hasOwnProperty.call(req.body ?? {}, "scanMockData")) {
-        return res.status(400).json({
-          error: "scanMockData request flag is not supported",
-          code: "MOCK_SCAN_FLAG_REJECTED",
-          request_id: requestId,
-        });
-      }
-      const scanMockData = false;
       const findabilityGoals = parseFindabilityGoals(rawFindabilityGoals);
       const hasFindabilityGoals = findabilityGoals.length > 0;
       const auditCreditPlan = buildAuditCreditPlan({
@@ -13700,7 +13721,6 @@ app.post(
             url: targetUrl,
             requestId,
             retryRequested,
-            scanMockData,
             hasFindabilityGoals,
           },
         );
@@ -14554,9 +14574,9 @@ app.post(
       const shouldReturnThinFallback =
         bodyWordCount < 30 && !hasRenderableSignals;
       const goalAlignment = computeGoalAlignment(findabilityGoals, sd);
-      const mockDataScan = computeMockDataScan(sd, scanMockData);
+      const contentIntegrityScan = computeContentIntegrityScan(sd);
       const scoreAdjustmentTotal =
-        goalAlignment.score_adjustment + mockDataScan.score_adjustment;
+        goalAlignment.score_adjustment + contentIntegrityScan.score_adjustment;
 
       if (shouldReturnThinFallback) {
         // Detect likely SPA / client-rendered site for better messaging
@@ -14733,7 +14753,7 @@ app.post(
             missing_goals: goalAlignment.missing_goals,
             score_adjustment: goalAlignment.score_adjustment,
           },
-          mock_data_scan: mockDataScan,
+          content_integrity_scan: contentIntegrityScan,
           evidence_manifest: evidenceManifest,
           analysis_integrity: buildAnalysisIntegrity({
             mode: "scrape-only",
@@ -15074,9 +15094,7 @@ app.post(
         ? `\nFINDABILITY GOALS (user-defined target topics/queries):\n${findabilityGoals.map((goal, index) => `${index + 1}. ${goal}`).join("\n")}\n\nGoal-alignment requirement:\n- Evaluate how clearly the page supports these goals.\n- If goals are weakly represented, lower "AI Readability" and the final score.\n- Recommendations should prioritize closing those exact goal gaps.`
         : "";
 
-      const contentIntegrityScanBlock = scanMockData
-        ? `\nMOCK DATA SCAN MODE is disabled in runtime.`
-        : "";
+      const contentIntegrityScanBlock = "";
 
       // Build platform intelligence block from rail-derived scoring
       let platformIntelBlock = "";
@@ -16070,7 +16088,7 @@ For each recommendation:
             missing_goals: goalAlignment.missing_goals,
             score_adjustment: goalAlignment.score_adjustment,
           },
-          mock_data_scan: mockDataScan,
+          content_integrity_scan: contentIntegrityScan,
           evidence_manifest: evidenceManifest,
           analysis_integrity: buildAnalysisIntegrity({
             mode: "deterministic-fallback",
@@ -16597,7 +16615,7 @@ For each recommendation:
           missing_goals: goalAlignment.missing_goals,
           score_adjustment: goalAlignment.score_adjustment,
         },
-        mock_data_scan: mockDataScan,
+        content_integrity_scan: contentIntegrityScan,
         evidence_manifest: evidenceManifest,
         citation_reason_codes: citationReasoningSignals.codes,
         citation_reasoning_registry: {

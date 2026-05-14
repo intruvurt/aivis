@@ -19,9 +19,14 @@ import { buildPreviewResult } from './previewScanner.js';
 import { filterCitations, hashHtmlSnapshot } from './citationFilter.js';
 import { runGraphIngestion } from './graphIngestionService.js';
 import { runResolution } from './graphResolutionService.js';
+import { deepWebAuditWithExa, isExaConfigured } from './exaService.js';
+import { writeVisibilityEvent } from './visibilityEventLedger.js';
+import { persistCiteLedger } from './bragGate.js';
+import { getPool } from './postgresql.js';
 import type {
     ScanEvent,
     CiteEntry,
+    CiteLedgerEntry,
     EntityRef,
     ScoringCategory,
 } from '../../../shared/types.js';
@@ -77,8 +82,10 @@ const FAMILY_MESSAGES: Record<string, string> = {
 export async function runScan(
     url: string,
     emit: (event: ScanEvent) => void,
+    options?: { scanId?: string },
 ): Promise<void> {
     const startMs = new Date().getTime();
+    const runtimeScanId = String(options?.scanId || '').trim();
 
     const emitIssueAdd = (issue: {
         id: string;
@@ -227,6 +234,120 @@ export async function runScan(
     const cappedCites = accepted.slice(0, 30);
     for (const { cite } of cappedCites) {
         emit({ type: 'cite:add', cite });
+    }
+
+    // ── Stage 2c: Exa deep-web citation enrichment ──────────────────────────
+    // Emits additional cite:add entries sourced from Exa and persists the same
+    // evidence lineage in visibility_events for replay/audit use.
+    if (isExaConfigured() && runtimeScanId) {
+        const queryContext = [
+            `site:${url}`,
+            ...evidence
+                .map((item) => String(item.evidence_key || '').trim())
+                .filter(Boolean)
+                .slice(0, 6),
+        ]
+            .join(' ')
+            .trim();
+
+        if (queryContext) {
+            try {
+                const { items, citeEvents } = await deepWebAuditWithExa({
+                    queryContext,
+                    scanId: runtimeScanId,
+                    claimIdPrefix: 'scan-exa',
+                    parentHash: htmlHash,
+                    numResults: 10,
+                    type: 'deep',
+                });
+
+                const orderedEvents = [...citeEvents].sort(
+                    (a, b) => Number(a.payload.ledgerSequence) - Number(b.payload.ledgerSequence),
+                );
+                const exaLedger: CiteLedgerEntry[] = [];
+                let previousHash = '0'.repeat(64);
+
+                for (const evt of orderedEvents) {
+                    const contentHash = crypto
+                        .createHash('sha256')
+                        .update(
+                            JSON.stringify({
+                                brag_id: `EXA-${evt.payload.claimId}`,
+                                source: 'exa:deep',
+                                title: evt.payload.sourceUrl,
+                                severity: 'info',
+                                evidence_key: evt.payload.citeId,
+                            }),
+                            'utf8',
+                        )
+                        .digest('hex');
+                    const chainHash = crypto
+                        .createHash('sha256')
+                        .update(previousHash + contentHash, 'utf8')
+                        .digest('hex');
+
+                    exaLedger.push({
+                        sequence: Number(evt.payload.ledgerSequence),
+                        brag_id: `EXA-${evt.payload.claimId}`,
+                        content_hash: contentHash,
+                        previous_hash: previousHash,
+                        chain_hash: chainHash,
+                        timestamp: evt.payload.timestamp,
+                    });
+
+                    previousHash = chainHash;
+                }
+
+                for (let i = 0; i < citeEvents.length; i += 1) {
+                    const evt = citeEvents[i];
+                    const source = items[i];
+
+                    const exaCite: CiteEntry = {
+                        id: evt.payload.citeId,
+                        raw_evidence: source?.highlights?.join(' | ') || source?.title || source?.sourceUrl || '',
+                        extracted_signal: source?.keyClaims?.[0] || source?.title || source?.sourceUrl || '',
+                        evidence_key: `exa:${evt.payload.claimId}`,
+                        timestamp: Date.parse(evt.payload.timestamp) || new Date().getTime(),
+                        reliability_score: Math.max(0, Math.min(1, Number(source?.citationPotential ?? 0.6))),
+                        citation_handle: evt.payload.citeHash,
+                        source_html_hash: evt.payload.evidenceHash,
+                        source_type: 'semantic',
+                        confidence_score: Math.max(0, Math.min(1, Number(source?.citationPotential ?? 0.6))),
+                        confidence: Math.max(0, Math.min(1, Number(source?.citationPotential ?? 0.6))),
+                        source: source?.sourceUrl || evt.payload.sourceUrl,
+                    };
+
+                    emit({ type: 'cite:add', cite: exaCite });
+
+                    void writeVisibilityEvent({
+                        scan_id: runtimeScanId,
+                        entity: url,
+                        prompt: queryContext,
+                        model_used: 'exa:deep',
+                        cited_sources: [evt.payload.sourceUrl],
+                        missing_sources: [],
+                        position_rank: evt.payload.ledgerSequence,
+                        entity_present: true,
+                        raw_answer: JSON.stringify({
+                            citeHash: evt.payload.citeHash,
+                            parentHash: evt.payload.parentHash,
+                            evidenceHash: evt.payload.evidenceHash,
+                            claimId: evt.payload.claimId,
+                            highlights: source?.highlights || [],
+                            keyClaims: source?.keyClaims || [],
+                            citationPotential: source?.citationPotential ?? null,
+                        }),
+                    });
+                }
+
+                if (exaLedger.length > 0) {
+                    await persistCiteLedger(getPool(), runtimeScanId, exaLedger);
+                }
+            } catch (err: unknown) {
+                const msg = err instanceof Error ? err.message : String(err);
+                console.warn('[scanOrchestrator] Exa enrichment failed (non-fatal):', msg);
+            }
+        }
     }
 
     if (rejectedCount > 0 && cappedCites.length > 0) {

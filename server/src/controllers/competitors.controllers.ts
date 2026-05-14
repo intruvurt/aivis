@@ -19,6 +19,7 @@ import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { gateToolAction } from '../services/toolCreditGate.js';
 import { checkCompetitorMilestones } from '../services/milestoneService.js';
 import { scrapeDDGRaw, scrapeBingRaw } from '../services/webSearch.js';
+import { searchExaRaw } from '../services/exaService.js';
 import { textMentionsBrand } from '../services/searchDisambiguation.js';
 import { getFingerprint } from '../services/entityFingerprint.js';
 import { isUrlscanAvailable, scanAndEnrich } from '../services/urlscanService.js';
@@ -490,7 +491,18 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
                 scrapeBingRaw(searchQuery, 10).catch(() => []),
               ]);
 
-              const allResults = [...ddgResults, ...bingResults];
+              const exaResults = await searchExaRaw(searchQuery, {
+                numResults: 12,
+                type: 'deep',
+                includeText: false,
+              }).catch(() => []);
+
+              const exaNormalized = exaResults.map((r) => ({
+                href: r.href,
+                title: r.title,
+                snippet: r.snippet,
+              }));
+              const allResults = [...exaNormalized, ...ddgResults, ...bingResults];
               const NOISE_DOMAINS = new Set([
                 'wikipedia.org', 'youtube.com', 'reddit.com', 'facebook.com',
                 'twitter.com', 'x.com', 'instagram.com', 'linkedin.com',

@@ -6,12 +6,24 @@ const repoRoot = process.cwd();
 const sources = [
   {
     key: "db-migration-010",
-    file: path.resolve(repoRoot, "server", "db", "migrations", "010_graph_knowledge_layer.sql"),
+    file: path.resolve(
+      repoRoot,
+      "server",
+      "db",
+      "migrations",
+      "010_graph_knowledge_layer.sql",
+    ),
     type: "sql",
   },
   {
     key: "src-migration-010",
-    file: path.resolve(repoRoot, "server", "src", "migrations", "010_graph_knowledge_layer.sql"),
+    file: path.resolve(
+      repoRoot,
+      "server",
+      "src",
+      "migrations",
+      "010_graph_knowledge_layer.sql",
+    ),
     type: "sql",
   },
   {
@@ -19,6 +31,10 @@ const sources = [
     file: path.resolve(repoRoot, "server", "src", "services", "postgresql.ts"),
     type: "ts",
   },
+];
+
+const blockedLegacySources = [
+  path.resolve(repoRoot, "server", "db", "schema.sql"),
 ];
 
 function assertFileExists(filePath, key) {
@@ -36,12 +52,18 @@ function extractSqlScansBlock(content) {
 function ensureSqlGraphShape(content, key) {
   const scansBlock = extractSqlScansBlock(content);
   if (!scansBlock) {
-    throw new Error(`[schema-integrity] ${key}: scans table declaration missing`);
+    throw new Error(
+      `[schema-integrity] ${key}: scans table declaration missing`,
+    );
   }
   if (!/\bworkspace_id\b/i.test(scansBlock)) {
     throw new Error(`[schema-integrity] ${key}: scans.workspace_id missing`);
   }
-  if (!/CREATE\s+INDEX\s+IF\s+NOT\s+EXISTS\s+idx_scans_workspace\s+ON\s+scans\s*\(\s*workspace_id\s*\)/i.test(content)) {
+  if (
+    !/CREATE\s+INDEX\s+IF\s+NOT\s+EXISTS\s+idx_scans_workspace\s+ON\s+scans\s*\(\s*workspace_id\s*\)/i.test(
+      content,
+    )
+  ) {
     throw new Error(`[schema-integrity] ${key}: idx_scans_workspace missing`);
   }
 }
@@ -74,6 +96,14 @@ function ensureRuntimeBootstrapShape(content, key) {
 }
 
 try {
+  for (const blockedPath of blockedLegacySources) {
+    if (fs.existsSync(blockedPath)) {
+      throw new Error(
+        `[schema-integrity] blocked legacy schema source detected: ${blockedPath}. Keep canonical schema in additive migrations only.`,
+      );
+    }
+  }
+
   for (const source of sources) {
     assertFileExists(source.file, source.key);
     const content = fs.readFileSync(source.file, "utf8");
@@ -84,7 +114,9 @@ try {
     }
   }
 
-  console.log("[schema-integrity] ok: scans workspace schema is consistent across active paths");
+  console.log(
+    "[schema-integrity] ok: scans workspace schema is consistent across active paths",
+  );
 } catch (err) {
   const msg = err instanceof Error ? err.message : String(err);
   console.error(msg);

@@ -287,6 +287,7 @@ function assertLegacySnapshotRetired(): void {
   const blockedFiles = [
     resolve(__dirname, "../migrations/000_full_schema.sql"),
     resolve(__dirname, "../../db/migrations/000_full_schema.sql"),
+    resolve(__dirname, "../../db/schema.sql"),
   ];
 
   const activeLegacy = blockedFiles.find((filePath) => existsSync(filePath));

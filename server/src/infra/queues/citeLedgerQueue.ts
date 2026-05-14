@@ -2,7 +2,7 @@ import { Queue } from 'bullmq';
 import { getBullMQConnection, registerQueueReset } from './connection.js';
 
 export interface CiteLedgerPipelineJobData {
-  userId: string;
+  userId: string | null;
   domain: string;
   url: string;
   auditRunId: string;

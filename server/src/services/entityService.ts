@@ -54,7 +54,7 @@ export interface EntityOsRecord {
  * Populates Entity OS Core columns (canonical_name, normalized_name, status) on creation.
  */
 export async function resolveEntity(
-    userId: string,
+    userId: string | null,
     domain: string,
     name?: string,
 ): Promise<string> {

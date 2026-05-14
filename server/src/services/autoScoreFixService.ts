@@ -812,7 +812,7 @@ export async function submitAutoScoreFixJob(input: AutoScoreFixJobInput): Promis
     }
   }
 
-  // dry_run: generate plan + diff, skip VCS write entirely, return synthetic job id
+  // dry_run: generate plan + diff, skip VCS write entirely, return plan output only
   if (mode === 'dry_run') {
     const plan = await generateHybridFixPlan(input);
     return JSON.stringify({ dry_run: true, plan });

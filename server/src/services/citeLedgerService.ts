@@ -205,7 +205,7 @@ export async function anchorEvidenceToEntity(
  * Note: job_queue_log is observability-only (no background consumer).
  */
 export async function runCiteLedgerPipeline(opts: {
-  userId: string;
+  userId: string | null;
   domain: string;
   url: string;
   auditRunId: string;

@@ -35,6 +35,20 @@ jobs:
       - name: Validate schema integrity
         run: node ./tools/validate-schema-integrity.mjs
 
+  evidence-invariants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: Validate evidence invariants
+        run: node ./tools/validate-evidence-invariants.mjs
+
   generated-routes:
     runs-on: ubuntu-latest
     timeout-minutes: 5

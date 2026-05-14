@@ -64,6 +64,7 @@
     "start:server": "node --import ./server/dist/server/src/instrument.js server/dist/server/src/server.js"
   },
   "dependencies": {
+    "@marsidev/react-turnstile": "^1.5.2",
     "@supabase/supabase-js": "^2.103.0",
     "axios": "^1.15.2",
     "bcryptjs": "^3.0.3",

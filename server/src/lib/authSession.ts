@@ -7,6 +7,16 @@ export const AUTH_REFRESH_COOKIE = 'aivis_refresh';
 export const AUTH_CSRF_COOKIE = 'aivis_csrf';
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
+function getCookieSecurityOptions(): { secure: boolean; sameSite: 'none' | 'lax' } {
+    const secure = process.env.NODE_ENV === 'production';
+    // Cross-origin app/api deployments require SameSite=None + Secure.
+    // Keep Lax for local HTTP development where Secure cookies are ignored.
+    return {
+        secure,
+        sameSite: secure ? 'none' : 'lax',
+    };
+}
+
 function parseCookieHeader(raw: string): Record<string, string> {
     return raw
         .split(';')
@@ -56,6 +66,7 @@ export function getRequestAuthToken(req: Request): string {
 }
 
 export function setSessionCookie(res: Response, token: string): void {
+    const cookieSecurity = getCookieSecurityOptions();
     const csrfToken = randomBytes(24).toString('hex');
     const decoded = decodeUserToken(token);
     const sessionId = randomBytes(16).toString('hex');
@@ -69,16 +80,16 @@ export function setSessionCookie(res: Response, token: string): void {
 
     res.cookie(AUTH_SESSION_COOKIE, token, {
         httpOnly: true,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
+        sameSite: cookieSecurity.sameSite,
+        secure: cookieSecurity.secure,
         maxAge: SESSION_MAX_AGE_MS,
         path: '/',
     });
 
     res.cookie(AUTH_CSRF_COOKIE, csrfToken, {
         httpOnly: false,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
+        sameSite: cookieSecurity.sameSite,
+        secure: cookieSecurity.secure,
         maxAge: SESSION_MAX_AGE_MS,
         path: '/',
     });
@@ -86,8 +97,8 @@ export function setSessionCookie(res: Response, token: string): void {
     if (refreshToken) {
         res.cookie(AUTH_REFRESH_COOKIE, refreshToken, {
             httpOnly: true,
-            sameSite: 'lax',
-            secure: process.env.NODE_ENV === 'production',
+            sameSite: cookieSecurity.sameSite,
+            secure: cookieSecurity.secure,
             maxAge: SESSION_MAX_AGE_MS,
             path: '/',
         });
@@ -95,22 +106,23 @@ export function setSessionCookie(res: Response, token: string): void {
 }
 
 export function clearSessionCookie(res: Response): void {
+    const cookieSecurity = getCookieSecurityOptions();
     res.clearCookie(AUTH_SESSION_COOKIE, {
         httpOnly: true,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
+        sameSite: cookieSecurity.sameSite,
+        secure: cookieSecurity.secure,
         path: '/',
     });
     res.clearCookie(AUTH_CSRF_COOKIE, {
         httpOnly: false,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
+        sameSite: cookieSecurity.sameSite,
+        secure: cookieSecurity.secure,
         path: '/',
     });
     res.clearCookie(AUTH_REFRESH_COOKIE, {
         httpOnly: true,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
+        sameSite: cookieSecurity.sameSite,
+        secure: cookieSecurity.secure,
         path: '/',
     });
 }

@@ -133,6 +133,13 @@ export default function AuthPage() {
 
   const getCaptchaToken = useCallback(async (action: string): Promise<string> => {
     try {
+      const turnstileSiteKey = String((window as any).__AIVIS_TURNSTILE_SITE_KEY || '').trim();
+      const turnstileApi = (window as any).turnstile;
+      if (turnstileSiteKey && turnstileApi && typeof turnstileApi.execute === 'function') {
+        const token = await turnstileApi.execute(turnstileSiteKey, { action });
+        return String(token || '');
+      }
+
       const siteKey = String((window as any).__AIVIS_RECAPTCHA_SITE_KEY || '').trim();
       const grecaptchaApi = (window as any).grecaptcha;
       if (!siteKey || !grecaptchaApi || typeof grecaptchaApi.execute !== 'function') {

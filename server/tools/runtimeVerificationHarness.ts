@@ -1,6 +1,9 @@
 import 'dotenv/config';
 
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { runMigrations, getPool } from '../src/services/postgresql.js';
 import { enqueueAuditJob, getAuditJob } from '../src/infra/queues/auditQueue.js';
 import { startAuditWorkerLoop } from '../src/workers/auditWorker.js';
@@ -8,7 +11,7 @@ import { normalizeTrackedUrl } from '../src/utils/normalizeUrl.js';
 import { runScan } from '../src/services/scanOrchestrator.js';
 import type { ScanEvent } from '../../shared/types.js';
 
-const REQUIRED_ENV_VARS = [
+const REQUIRED_ENV_VARS_FULL = [
   'DATABASE_URL',
   'REDIS_URL',
   'OPENAI_API_KEY',
@@ -17,6 +20,14 @@ const REQUIRED_ENV_VARS = [
   'SUPABASE_SERVICE_ROLE_KEY',
   'EXA_API_KEY',
 ] as const;
+
+type HarnessMode = 'full' | 'read-only';
+
+const requiredLowercaseEvents = ['cite:add', 'score:update', 'issue:add', 'fix:add'];
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const repoRoot = path.resolve(__dirname, '..', '..');
 
 function fail(message: string): never {
   throw new Error(`[runtime-harness] ${message}`);
@@ -32,12 +43,22 @@ async function sleep(ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function getRequiredEnv(name: (typeof REQUIRED_ENV_VARS)[number]): string {
+function getRequiredEnv(name: (typeof REQUIRED_ENV_VARS_FULL)[number]): string {
   const value = String(process.env[name] || '').trim();
   if (!value) {
     fail(`missing required env var ${name}`);
   }
   return value;
+}
+
+function getHarnessMode(): HarnessMode {
+  const modeArg = process.argv.find((entry) => entry.startsWith('--mode='));
+  const fromArg = modeArg ? modeArg.split('=')[1] : '';
+  const rawMode = String(fromArg || process.env.HARNESS_MODE || 'full').trim().toLowerCase();
+  if (rawMode === 'full' || rawMode === 'read-only') {
+    return rawMode;
+  }
+  fail(`invalid harness mode "${rawMode}"; expected "full" or "read-only"`);
 }
 
 async function seedHarnessIdentity(targetTier: string): Promise<{ userId: string; workspaceId: string }> {
@@ -221,8 +242,59 @@ function assertStreamContracts(events: ScanEvent[]): void {
   }
 }
 
-async function main(): Promise<void> {
-  for (const envName of REQUIRED_ENV_VARS) {
+async function assertReadOnlySchemaContracts(): Promise<void> {
+  const serverOrchestratorPath = path.join(repoRoot, 'server', 'src', 'services', 'scanOrchestrator.ts');
+  const clientContextPath = path.join(repoRoot, 'client', 'src', 'context', 'ScanContext.tsx');
+  const clientStreamHookPath = path.join(repoRoot, 'client', 'src', 'hooks', 'useCiteLedgerStream.ts');
+
+  const [orchestratorSource, contextSource, hookSource] = await Promise.all([
+    readFile(serverOrchestratorPath, 'utf8'),
+    readFile(clientContextPath, 'utf8'),
+    readFile(clientStreamHookPath, 'utf8'),
+  ]);
+
+  for (const eventType of requiredLowercaseEvents) {
+    assertOrThrow(
+      orchestratorSource.includes(`type: '${eventType}'`) || orchestratorSource.includes(`type: "${eventType}"`),
+      `read-only stream contract violation: server emitter missing ${eventType}`,
+    );
+    assertOrThrow(
+      contextSource.includes(`'${eventType}'`) || contextSource.includes(`"${eventType}"`),
+      `read-only stream contract violation: ScanContext missing ${eventType}`,
+    );
+  }
+
+  assertOrThrow(
+    hookSource.includes('/api/analyze/timeline/') && hookSource.includes('/stream'),
+    'read-only stream contract violation: useCiteLedgerStream does not target timeline SSE endpoint',
+  );
+
+  assertOrThrow(
+    hookSource.includes('score:update') && hookSource.includes('citeRefs') && hookSource.includes('refs'),
+    'read-only stream contract violation: useCiteLedgerStream missing score lineage guards',
+  );
+}
+
+async function runReadOnlyHarness(): Promise<void> {
+  console.log('[runtime-harness] read-only mode: validating stream and contract schema...');
+  await assertReadOnlySchemaContracts();
+
+  const runLiveScan = String(process.env.HARNESS_READONLY_LIVE_SCAN || '0').trim() === '1';
+  if (runLiveScan) {
+    const targetUrl = String(process.env.HARNESS_TARGET_URL || 'https://example.com').trim();
+    console.log('[runtime-harness] read-only mode: optional live stream contract run enabled...');
+    const streamEvents: ScanEvent[] = [];
+    await runScan(targetUrl, (event) => {
+      streamEvents.push(event);
+    }, { scanId: `runtime_harness_readonly_stream_${randomUUID()}` });
+    assertStreamContracts(streamEvents);
+  }
+
+  console.log('[runtime-harness] PASS — read-only stream/contract checks validated');
+}
+
+async function runFullHarness(): Promise<void> {
+  for (const envName of REQUIRED_ENV_VARS_FULL) {
     getRequiredEnv(envName);
   }
 
@@ -286,6 +358,15 @@ async function main(): Promise<void> {
   assertStreamContracts(streamEvents);
 
   console.log('[runtime-harness] PASS — runtime contracts validated end-to-end');
+}
+
+async function main(): Promise<void> {
+  const mode = getHarnessMode();
+  if (mode === 'read-only') {
+    await runReadOnlyHarness();
+    return;
+  }
+  await runFullHarness();
 }
 
 main()

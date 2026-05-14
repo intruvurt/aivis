@@ -748,7 +748,11 @@ const ALLOW_DETERMINISTIC_AUDIT_FALLBACK =
 const ANALYZE_METERING_FAILFAST_ENABLED =
   String(process.env.ANALYZE_METERING_FAILFAST_ENABLED ?? "false").toLowerCase() ===
   "true";
-const inflightAnalyzeLocks = new Map<string, number>();
+type InflightAnalyzeLock = {
+  startedAt: number;
+  requestId: string;
+};
+const inflightAnalyzeLocks = new Map<string, InflightAnalyzeLock>();
 
 function getGaClientIdFromRequest(req: Request): string {
   const fromHeader = String(req.headers["x-ga-client-id"] || "").trim();
@@ -781,15 +785,21 @@ function fireMeasurementEvent(
   });
 }
 
-function acquireAnalyzeLock(lockKey: string): boolean {
+function acquireAnalyzeLock(lockKey: string, requestId: string): {
+  acquired: boolean;
+  active?: InflightAnalyzeLock;
+} {
   const now = new Date().getTime();
   const existing = inflightAnalyzeLocks.get(lockKey);
-  if (existing && now - existing < ANALYZE_LOCK_TTL_MS) {
-    return false;
+  if (existing && now - existing.startedAt < ANALYZE_LOCK_TTL_MS) {
+    return {
+      acquired: false,
+      active: existing,
+    };
   }
 
-  inflightAnalyzeLocks.set(lockKey, now);
-  return true;
+  inflightAnalyzeLocks.set(lockKey, { startedAt: now, requestId });
+  return { acquired: true };
 }
 
 function releaseAnalyzeLock(lockKey: string) {
@@ -801,7 +811,7 @@ function releaseAnalyzeLock(lockKey: string) {
 setInterval(() => {
   const now = new Date().getTime();
   for (const [key, ts] of inflightAnalyzeLocks) {
-    if (now - ts >= ANALYZE_LOCK_TTL_MS) {
+    if (now - ts.startedAt >= ANALYZE_LOCK_TTL_MS) {
       inflightAnalyzeLocks.delete(key);
     }
   }
@@ -13648,12 +13658,19 @@ app.post(
 
       if (ANALYZE_REENTRANCY_GUARD_ENABLED) {
         analyzeLockKey = `${ownerUserId}:${normalizeAuditTargetKey(targetUrl)}`;
-        const lockAcquired = acquireAnalyzeLock(analyzeLockKey);
-        if (!lockAcquired) {
+        const lockState = acquireAnalyzeLock(analyzeLockKey, requestId);
+        if (!lockState.acquired) {
+          const now = new Date().getTime();
+          const active = lockState.active;
+          const retryAfterMs = active
+            ? Math.max(0, ANALYZE_LOCK_TTL_MS - (now - active.startedAt))
+            : ANALYZE_LOCK_TTL_MS;
           return res.status(409).json({
             error: "An analysis for this target is already in progress",
             code: "ANALYSIS_IN_PROGRESS",
             request_id: requestId,
+            active_request_id: active?.requestId,
+            retry_after_ms: retryAfterMs,
           });
         }
       }

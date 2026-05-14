@@ -1142,6 +1142,27 @@ const AnalyzePage: React.FC = () => {
       if (!response.ok) {
         closeProgressStream();
         const errorData: any = await sanitizeResponseJson<any>(response).catch(() => ({}));
+        if (response.status === 409 && errorData?.code === 'ANALYSIS_IN_PROGRESS') {
+          const retryAfterMs = Number(errorData?.retry_after_ms || 0);
+          const retryAfterSeconds =
+            retryAfterMs > 0 ? Math.max(1, Math.ceil(retryAfterMs / 1000)) : null;
+          const activeRequestId =
+            typeof errorData?.active_request_id === 'string' &&
+            errorData.active_request_id.trim().length > 0
+              ? errorData.active_request_id.trim()
+              : null;
+
+          let conflictMessage =
+            'That URL is already being analyzed in another active run. Please wait for it to finish and retry.';
+          if (activeRequestId) {
+            conflictMessage += ` Active scan ID: ${activeRequestId}.`;
+          }
+          if (retryAfterSeconds) {
+            conflictMessage += ` Try again in about ${retryAfterSeconds}s.`;
+          }
+
+          throw new Error(conflictMessage);
+        }
         if (errorData?.code === 'INVALID_URL')
           throw new Error(errorData.error || 'Invalid URL format');
         if (errorData?.code === 'SCRAPE_FAILED')

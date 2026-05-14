@@ -1,22 +1,36 @@
 /**
- * useCiteLedgerStream - WebSocket/EventSource hook for real-time cite streaming
+ * useCiteLedgerStream - SSE hook for real-time cite streaming
  *
- * Connects to backend streaming endpoint and populates store.
+ * Connects to backend timeline SSE endpoint and populates store.
  * Enforces ledger-first contract: validates all messages before store update.
  */
 
 import { useEffect, useRef, useCallback } from 'react';
 import { useCiteLedgerStore } from '../store/citeLedgerStore';
+import { API_URL } from '../config';
 import type { CiteEntry } from '@shared/types';
 
 interface StreamMessage {
   type: 'cite:add' | 'score:update' | 'issue:add' | 'fix:add' | 'error' | 'complete';
-  payload: unknown;
+  payload?: unknown;
+}
+
+interface TimelineEventFrame {
+  seq: number;
+  event: StreamMessage;
+  createdAt?: string;
+}
+
+interface TimelineFrame {
+  success: boolean;
+  scanId: string;
+  count: number;
+  events: TimelineEventFrame[];
 }
 
 export function useCiteLedgerStream(auditId: string | null) {
-  const wsRef = useRef<WebSocket | null>(null);
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const sourceRef = useRef<EventSource | null>(null);
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reconnectAttemptsRef = useRef(0);
   const MAX_RECONNECT_ATTEMPTS = 5;
   const RECONNECT_DELAY = 3000;
@@ -51,137 +65,159 @@ export function useCiteLedgerStream(auditId: string | null) {
   /**
    * Handle incoming stream message
    */
-  const handleMessage = useCallback(
-    (event: MessageEvent) => {
-      try {
-        const message: StreamMessage = JSON.parse(event.data);
+  const processMessage = useCallback((message: StreamMessage) => {
+    if (!message.type) {
+      console.warn('[CiteLedgerStream] Invalid message structure', message);
+      return;
+    }
 
-        if (!message.type || !message.payload) {
-          console.warn('[CiteLedgerStream] Invalid message structure', message);
+    switch (message.type) {
+      case 'cite:add': {
+        const payload = message.payload as unknown;
+        if (!validateCite(payload)) {
+          console.warn('[CiteLedgerStream] Invalid cite entry', payload);
+          return;
+        }
+        addCite(payload);
+        recordTimelineEvent({
+          timestamp: new Date().getTime(),
+          event: 'cite:add',
+          citeHash: payload.id,
+        });
+        break;
+      }
+
+      case 'score:update': {
+        const scorePayload = (message.payload || {}) as {
+          layer?: 'crawl' | 'semantic' | 'authority';
+          value?: number;
+          refs?: { crawl?: string[]; semantic?: string[]; authority?: string[] };
+          citeRefs?: string[];
+        };
+
+        const sharedRefs = Array.isArray(scorePayload.citeRefs) ? scorePayload.citeRefs : [];
+        const refs = {
+          crawl: Array.isArray(scorePayload.refs?.crawl) ? scorePayload.refs!.crawl : sharedRefs,
+          semantic: Array.isArray(scorePayload.refs?.semantic) ? scorePayload.refs!.semantic : sharedRefs,
+          authority: Array.isArray(scorePayload.refs?.authority) ? scorePayload.refs!.authority : sharedRefs,
+        };
+
+        if (refs.crawl.length === 0 || refs.semantic.length === 0 || refs.authority.length === 0) {
+          console.warn('[CiteLedgerStream] Rejected score:update without full cite refs', refs);
           return;
         }
 
-        // Hard constraint: validate all refs before accepting
-        switch (message.type) {
-          case 'cite:add': {
-            const cite = message.payload;
-            if (!validateCite(cite)) {
-              console.warn('[CiteLedgerStream] Invalid cite entry', cite);
-              return;
-            }
-            addCite(cite);
-            recordTimelineEvent({
-              timestamp: new Date().getTime(),
-              event: 'cite:add',
-              citeHash: cite.id,
-            });
-            break;
-          }
+        setScoreRefs('crawl', refs.crawl);
+        setScoreRefs('semantic', refs.semantic);
+        setScoreRefs('authority', refs.authority);
 
-          case 'score:update': {
-            const { crawl, semantic, authority, visibility, refs } = message.payload;
+        const layer = scorePayload.layer;
+        const value = typeof scorePayload.value === 'number' ? scorePayload.value : 0;
+        const currentScores = useCiteLedgerStore.getState().scoresComputed;
+        const nextScores = {
+          ...currentScores,
+          ...(layer === 'crawl' ? { crawl: value } : {}),
+          ...(layer === 'semantic' ? { semantic: value } : {}),
+          ...(layer === 'authority' ? { authority: value } : {}),
+        };
+        nextScores.visibility = Math.round(
+          (nextScores.crawl + nextScores.semantic + nextScores.authority) / 3,
+        );
+        setScores(nextScores);
 
-            // Validate refs exist
-            if (!refs?.crawl || !Array.isArray(refs.crawl)) {
-              console.warn('[CiteLedgerStream] Invalid score refs', refs);
-              return;
-            }
+        recordTimelineEvent({
+          timestamp: new Date().getTime(),
+          event: 'score:update',
+          layer: layer || 'crawl',
+        });
+        break;
+      }
 
-            setScoreRefs('crawl', refs.crawl || []);
-            setScoreRefs('semantic', refs.semantic || []);
-            setScoreRefs('authority', refs.authority || []);
+      case 'issue:add': {
+        const issue = message.payload as any;
+        if (!Array.isArray(issue?.citeRefs) || issue.citeRefs.length === 0) {
+          console.warn('[CiteLedgerStream] Rejected issue without cite refs', issue?.id);
+          return;
+        }
 
-            setScores({
-              crawl: typeof crawl === 'number' ? crawl : 0,
-              semantic: typeof semantic === 'number' ? semantic : 0,
-              authority: typeof authority === 'number' ? authority : 0,
-              visibility: typeof visibility === 'number' ? visibility : 0,
-            });
+        addIssue({
+          id: String(issue.id),
+          fingerprint: String(issue.fingerprint || issue.id || ''),
+          citeRefs: issue.citeRefs,
+          severity: issue.severity || 'medium',
+          category: issue.category || 'unknown',
+        });
 
-            recordTimelineEvent({
-              timestamp: new Date().getTime(),
-              event: 'score:update',
-              layer: 'crawl',
-            });
-            break;
-          }
+        recordTimelineEvent({
+          timestamp: new Date().getTime(),
+          event: 'issue:add',
+        });
+        break;
+      }
 
-          case 'issue:add': {
-            const issue = message.payload;
+      case 'fix:add': {
+        const fix = message.payload as any;
+        if (!Array.isArray(fix?.citeRefs) || fix.citeRefs.length === 0) {
+          console.warn('[CiteLedgerStream] Rejected fix without cite refs', fix?.id);
+          return;
+        }
 
-            // Hard constraint: no cites → reject
-            if (!issue.citeRefs || !Array.isArray(issue.citeRefs) || issue.citeRefs.length === 0) {
-              console.warn('[CiteLedgerStream] Rejected issue without cite refs', issue.id);
-              return;
-            }
+        addFix({
+          id: String(fix.id),
+          citeRefs: fix.citeRefs,
+          patch: String(fix.patch || ''),
+          targetPath: String(fix.targetPath || ''),
+          prUrl: typeof fix.prUrl === 'string' ? fix.prUrl : undefined,
+        });
 
-            addIssue({
-              id: issue.id,
-              fingerprint: issue.fingerprint,
-              citeRefs: issue.citeRefs,
-              severity: issue.severity || 'medium',
-              category: issue.category || 'unknown',
-            });
+        recordTimelineEvent({
+          timestamp: new Date().getTime(),
+          event: 'fix:add',
+        });
+        break;
+      }
 
-            recordTimelineEvent({
-              timestamp: new Date().getTime(),
-              event: 'issue:add',
-            });
-            break;
-          }
+      case 'complete': {
+        setStreaming(false);
+        break;
+      }
 
-          case 'fix:add': {
-            const fix = message.payload;
+      case 'error': {
+        console.error('[CiteLedgerStream] Backend error:', message.payload);
+        break;
+      }
 
-            // Hard constraint: no cites → reject
-            if (!fix.citeRefs || !Array.isArray(fix.citeRefs) || fix.citeRefs.length === 0) {
-              console.warn('[CiteLedgerStream] Rejected fix without cite refs', fix.id);
-              return;
-            }
+      default:
+        console.warn('[CiteLedgerStream] Unknown message type', message.type);
+    }
+  }, [
+    addCite,
+    setScoreRefs,
+    setScores,
+    addIssue,
+    addFix,
+    recordTimelineEvent,
+    setStreaming,
+    validateCite,
+  ]);
 
-            addFix({
-              id: fix.id,
-              citeRefs: fix.citeRefs,
-              patch: fix.patch,
-              targetPath: fix.targetPath,
-              prUrl: fix.prUrl,
-            });
+  const handleTimelineFrame = useCallback(
+    (event: MessageEvent) => {
+      try {
+        const frame = JSON.parse(event.data) as TimelineFrame;
+        if (!Array.isArray(frame.events)) {
+          console.warn('[CiteLedgerStream] Invalid timeline frame', frame);
+          return;
+        }
 
-            recordTimelineEvent({
-              timestamp: new Date().getTime(),
-              event: 'fix:add',
-            });
-            break;
-          }
-
-          case 'complete': {
-            console.log('[CiteLedgerStream] Audit streaming complete');
-            setStreaming(false);
-            break;
-          }
-
-          case 'error': {
-            console.error('[CiteLedgerStream] Backend error:', message.payload);
-            break;
-          }
-
-          default:
-            console.warn('[CiteLedgerStream] Unknown message type', message.type);
+        for (const frameEvent of frame.events) {
+          processMessage(frameEvent.event);
         }
       } catch (err) {
         console.error('[CiteLedgerStream] Parse error:', err);
       }
     },
-    [
-      addCite,
-      setScoreRefs,
-      setScores,
-      addIssue,
-      addFix,
-      recordTimelineEvent,
-      setStreaming,
-      validateCite,
-    ]
+    [processMessage]
   );
 
   /**
@@ -203,29 +239,31 @@ export function useCiteLedgerStream(auditId: string | null) {
 
     reconnectTimeoutRef.current = setTimeout(() => {
       if (!auditId) return;
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/api/stream/audit/${auditId}`;
+      const sseUrl = `${API_URL}/api/analyze/timeline/${encodeURIComponent(auditId)}/stream`;
 
-      wsRef.current = new WebSocket(wsUrl);
-      wsRef.current.onopen = () => {
-        console.log('[CiteLedgerStream] Reconnected');
+      sourceRef.current = new EventSource(sseUrl, { withCredentials: true });
+      sourceRef.current.addEventListener('connected', () => {
         reconnectAttemptsRef.current = 0;
         setStreaming(true);
-      };
-      wsRef.current.onmessage = handleMessage;
-      wsRef.current.onerror = reconnectInternal;
-      wsRef.current.onclose = reconnectInternal;
+      });
+      sourceRef.current.addEventListener('timeline', handleTimelineFrame as EventListener);
+      sourceRef.current.addEventListener('complete', () => {
+        setStreaming(false);
+        sourceRef.current?.close();
+        sourceRef.current = null;
+      });
+      sourceRef.current.onerror = reconnectInternal;
     }, delay);
-  }, [auditId, setStreaming, handleMessage]);
+  }, [auditId, setStreaming, handleTimelineFrame]);
 
   /**
-   * Setup WebSocket connection
+   * Setup SSE connection
    */
   useEffect(() => {
     if (!auditId) {
-      if (wsRef.current) {
-        wsRef.current.close();
-        wsRef.current = null;
+      if (sourceRef.current) {
+        sourceRef.current.close();
+        sourceRef.current = null;
       }
       return;
     }
@@ -233,27 +271,27 @@ export function useCiteLedgerStream(auditId: string | null) {
     setStreaming(true);
     reconnectAttemptsRef.current = 0;
 
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}/api/stream/audit/${auditId}`;
+    const sseUrl = `${API_URL}/api/analyze/timeline/${encodeURIComponent(auditId)}/stream`;
 
-    console.log('[CiteLedgerStream] Connecting to', wsUrl);
+    console.log('[CiteLedgerStream] Connecting to', sseUrl);
 
-    wsRef.current = new WebSocket(wsUrl);
+    sourceRef.current = new EventSource(sseUrl, { withCredentials: true });
 
-    wsRef.current.onopen = () => {
+    sourceRef.current.addEventListener('connected', () => {
       console.log('[CiteLedgerStream] Connected');
       reconnectAttemptsRef.current = 0;
-    };
+    });
 
-    wsRef.current.onmessage = handleMessage;
+    sourceRef.current.addEventListener('timeline', handleTimelineFrame as EventListener);
+    sourceRef.current.addEventListener('complete', () => {
+      console.log('[CiteLedgerStream] Stream complete');
+      setStreaming(false);
+      sourceRef.current?.close();
+      sourceRef.current = null;
+    });
 
-    wsRef.current.onerror = (event) => {
-      console.error('[CiteLedgerStream] WebSocket error:', event);
-      reconnect();
-    };
-
-    wsRef.current.onclose = () => {
-      console.log('[CiteLedgerStream] Disconnected');
+    sourceRef.current.onerror = (event) => {
+      console.error('[CiteLedgerStream] SSE error:', event);
       reconnect();
     };
 
@@ -261,15 +299,16 @@ export function useCiteLedgerStream(auditId: string | null) {
       if (reconnectTimeoutRef.current) {
         clearTimeout(reconnectTimeoutRef.current);
       }
-      if (wsRef.current) {
-        wsRef.current.close();
+      if (sourceRef.current) {
+        sourceRef.current.close();
+        sourceRef.current = null;
       }
       setStreaming(false);
     };
-  }, [auditId, handleMessage, setStreaming, reconnect]);
+  }, [auditId, handleTimelineFrame, setStreaming, reconnect]);
 
   return {
-    isConnected: wsRef.current?.readyState === WebSocket.OPEN,
+    isConnected: sourceRef.current?.readyState === EventSource.OPEN,
     reconnect,
   };
 }

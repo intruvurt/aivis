@@ -50,12 +50,16 @@ function mapLegacyEventToStage(type: string): ScanStage | null {
     case 'DOM_PARSED':
       return 'chunking';
     case 'CITE_FOUND':
+    case 'cite:add':
       return 'embedding';
     case 'ENTITY_EXTRACTED':
       return 'entity_resolving';
     case 'INTERPRETATION':
+    case 'issue:add':
+    case 'fix:add':
       return 'edge_building';
     case 'SCORE_UPDATED':
+    case 'score:update':
       return 'scoring';
     default:
       return null;
@@ -102,13 +106,14 @@ export function ScanProvider({ children }: { children: ReactNode }) {
     cites: CiteEntry[];
     entities: EntityRef[];
     scores: Partial<LayerScores>;
+    scoreRefs: Partial<Record<keyof LayerScores, string[]>>;
     timeline: Array<{
       stage: ScanStage;
       timestamp: number;
       progress?: number;
       sourceType?: string;
     }>;
-  }>({ cites: [], entities: [], scores: {}, timeline: [] });
+  }>({ cites: [], entities: [], scores: {}, scoreRefs: {}, timeline: [] });
 
   /**
    * Schedule a non-blocking flush via requestIdleCallback (with setTimeout
@@ -144,7 +149,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
       scanIdRef.current = scanId;
       const sid = scanId;
       getEngine().reset(scanId);
-      accumulatedRef.current = { cites: [], entities: [], scores: {}, timeline: [] };
+      accumulatedRef.current = { cites: [], entities: [], scores: {}, scoreRefs: {}, timeline: [] };
 
       // Shadow-projection: tell the debug store which scan is active
       const debugTap = useDebugStore.getState();
@@ -207,9 +212,13 @@ export function ScanProvider({ children }: { children: ReactNode }) {
               HTML_FETCHED: 1,
               DOM_PARSED: 1,
               CITE_FOUND: 0.65,
+              'cite:add': 0.65,
               ENTITY_EXTRACTED: 0.75,
               INTERPRETATION: 0.9,
+              'issue:add': 0.9,
+              'fix:add': 0.9,
               SCORE_UPDATED: 1,
+              'score:update': 1,
             };
             accumulatedRef.current.timeline.push({
               stage: legacyStage,
@@ -241,6 +250,14 @@ export function ScanProvider({ children }: { children: ReactNode }) {
               break;
             }
 
+            case 'cite:add': {
+              const cite = raw.cite as CiteEntry;
+              accumulatedRef.current.cites.push(cite); // sync — always accurate
+              engine.ingest(sid, { type: 'CITE_FOUND', cite });
+              tap.tapEvent(raw, sid, currentSeq);
+              break;
+            }
+
             // ── Entity accumulation ─────────────────────────────────────────────
             case 'ENTITY_EXTRACTED': {
               const entity = raw.entity as EntityRef;
@@ -259,10 +276,47 @@ export function ScanProvider({ children }: { children: ReactNode }) {
               const layer = raw.layer as keyof LayerScores;
               const value = raw.value as number;
               accumulatedRef.current.scores[layer] = value; // sync — always accurate
+              const fallbackRefs = accumulatedRef.current.cites
+                .map((cite) => cite.id)
+                .filter(Boolean);
+              if (fallbackRefs.length > 0) {
+                accumulatedRef.current.scoreRefs[layer] = fallbackRefs;
+              }
               engine.ingest(sid, { type: 'SCORE_UPDATE', layer, value });
               tap.tapEvent(raw, sid, currentSeq);
               break;
             }
+
+            case 'score:update': {
+              const layer = raw.layer as keyof LayerScores;
+              const value = raw.value as number;
+              accumulatedRef.current.scores[layer] = value;
+
+              const refsPayload = raw.refs as
+                | { crawl?: string[]; semantic?: string[]; authority?: string[] }
+                | undefined;
+              const directRefs = Array.isArray(raw.citeRefs)
+                ? raw.citeRefs.filter((ref) => typeof ref === 'string')
+                : [];
+              const layeredRefs =
+                refsPayload && Array.isArray(refsPayload[layer])
+                  ? (refsPayload[layer] as string[]).filter((ref) => typeof ref === 'string')
+                  : [];
+              const resolvedRefs = layeredRefs.length > 0 ? layeredRefs : directRefs;
+
+              if (resolvedRefs.length > 0) {
+                accumulatedRef.current.scoreRefs[layer] = resolvedRefs;
+              }
+
+              engine.ingest(sid, { type: 'SCORE_UPDATE', layer, value });
+              tap.tapEvent(raw, sid, currentSeq);
+              break;
+            }
+
+            case 'issue:add':
+            case 'fix:add':
+              tap.tapEvent(raw, sid, currentSeq);
+              break;
 
             // ── Completion ──────────────────────────────────────────────────────
             case 'SCAN_COMPLETED': {
@@ -273,6 +327,24 @@ export function ScanProvider({ children }: { children: ReactNode }) {
                 processing_ms: number;
               };
               const acc = accumulatedRef.current;
+
+              const unresolvedLayers = (['crawl', 'semantic', 'authority'] as const).filter(
+                (layer) =>
+                  typeof acc.scores[layer] !== 'number' ||
+                  !Array.isArray(acc.scoreRefs[layer]) ||
+                  (acc.scoreRefs[layer]?.length ?? 0) === 0
+              );
+
+              if (unresolvedLayers.length > 0) {
+                engine.ingest(sid, {
+                  type: 'SCAN_ERROR',
+                  message: `Missing cite-backed score lineage for ${unresolvedLayers.join(', ')}.`,
+                });
+                tap.tapEvent(raw, sid, currentSeq);
+                engine.flush(sid);
+                closeStream();
+                return;
+              }
 
               // Build final result from server summary + synchronously-accumulated data
               const result: ScanResult = {
@@ -289,9 +361,9 @@ export function ScanProvider({ children }: { children: ReactNode }) {
                 cites: [...acc.cites],
                 entities: [...acc.entities],
                 scores: {
-                  crawl: acc.scores.crawl ?? 50,
-                  semantic: acc.scores.semantic ?? 50,
-                  authority: acc.scores.authority ?? 50,
+                  crawl: acc.scores.crawl as number,
+                  semantic: acc.scores.semantic as number,
+                  authority: acc.scores.authority as number,
                 },
                 timeline: acc.timeline,
                 causality_graph: s.causality_graph as CausalityGraph | undefined,

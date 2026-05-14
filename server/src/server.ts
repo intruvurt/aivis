@@ -157,6 +157,11 @@ import {
   fireLedgerEvent,
 } from "./services/analysisPipelineLedger.js";
 import {
+  appendAuditEvent,
+  createAuditSession,
+} from "./services/auditTraceSessionService.js";
+import { enqueueAuditJob } from "./infra/queues/auditQueue.js";
+import {
   getCitationGuideReferenceIds,
   getCitationGuideReferences,
 } from "./constants/citationGuideRegistry.js";
@@ -13647,6 +13652,68 @@ app.post(
           error: error || "Invalid URL",
           code: "INVALID_URL",
           request_id: requestId,
+        });
+      }
+
+      const requestedAnalyzeMode =
+        String((req.body as any)?.mode || req.query.mode || process.env.ANALYZE_EXECUTION_MODE || "async")
+          .trim()
+          .toLowerCase();
+      const useAsyncAnalyzeFlow = requestedAnalyzeMode !== "sync";
+
+      if (useAsyncAnalyzeFlow) {
+        const userTier = String((req as any).user?.tier || "observer").toLowerCase();
+        const workspaceId = (req as any).workspace?.id ? String((req as any).workspace.id) : undefined;
+        const pagesPerScan = (TIER_LIMITS as Record<string, { pagesPerScan?: number }>)[userTier]?.pagesPerScan
+          ?? TIER_LIMITS.observer.pagesPerScan;
+
+        const queuedSession = await createAuditSession({
+          targetUrl,
+          sessionType: "user_url",
+          source: "user_request",
+          status: "queued",
+          executionClass: userTier,
+          eventSchemaVersion: 2,
+        });
+
+        await appendAuditEvent({
+          sessionId: queuedSession.id,
+          eventType: "scan:queued",
+          eventPayload: {
+            request_id: requestId,
+            mode: "async",
+            target_url: targetUrl,
+          },
+        });
+
+        const jobId = await enqueueAuditJob({
+          url: targetUrl,
+          userId: ownerUserId,
+          workspaceId,
+          priority:
+            (req.body as any)?.priority === "high" || (req.body as any)?.repeatAudit === true
+              ? "high"
+              : "normal",
+          tier: userTier,
+          pagesPerScan,
+          traceId: queuedSession.id,
+          idempotencyKey: `${ownerUserId}:${targetUrl}`,
+          quotaSource: "internal-system",
+          quotaVerifiedAt: new Date().toISOString(),
+        });
+
+        return res.status(202).json({
+          success: true,
+          mode: "async",
+          request_id: requestId,
+          session_id: queuedSession.id,
+          job_id: String(jobId),
+          status: "queued",
+          message: "Scan accepted and queued for background execution.",
+          stream: {
+            session_timeline: `/api/analyze/timeline/${queuedSession.id}/stream`,
+            queue_progress: `/api/queue/audit/progress/${jobId}`,
+          },
         });
       }
 

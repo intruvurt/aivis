@@ -5800,4 +5800,63 @@ Treat the three layers like a protocol stack. That is how teams become default-c
     tier: 'free',
     featured: true,
   },
+
+  {
+    slug: 'answer-compression-why-pages-lose-citations-even-when-retrieved',
+    path: '/blogs/answer-compression-why-pages-lose-citations-even-when-retrieved',
+    title: 'Answer Compression: Why Pages Lose Citations Even When Retrieved',
+    description: 'Answer compression explains why content gets used but not cited. This guide defines measurable signals and how AiVIS tracks extraction yield as evidence.',
+    excerpt: 'Retrieval is not attribution. Compression is the gap between what your page says and what survives in the final model answer.',
+    publishedAt: '2026-05-14',
+    readMinutes: 8,
+    category: 'methodology',
+    tags: ['Answer Compression', 'CITE LEDGER', 'Evidence', 'Signal'],
+    keywords: ['answer compression', 'extraction yield', 'semantic fidelity score', 'claim survival rate'],
+    author: { name: 'R. Mason', title: 'Founder, AiVIS.biz', expertise: ['AI Visibility', 'Evidence Systems'], credentials: ['CITE LEDGER Creator'], experience: '8+ years in AI visibility systems and evidence pipelines' },
+    content: `Answer compression is the measurable loss between source meaning and generated answer meaning. AiVIS calls this Invisible Visibility because teams cannot see it in normal ranking reports.
+
+## Gap
+A page can be retrieved by an answer engine and still fail to get cited.
+
+## Evidence
+AiVIS measures five signals: semantic fidelity, claim survival rate, entity preservation, specificity survival, and citation inclusion lag. These signals are linked to ledger-compatible evidence output so the same input can be re-run with consistent scoring behavior.
+
+## Fix
+Use direct-answer-first sections, preserve named entities, keep numerical claims intact, and keep definitions in quotable blocks. Compression drops when content is pre-structured for extraction rather than prose flow alone.`,
+    keyPoints: ['Compression can be measured deterministically.', 'Citation loss can happen without retrieval loss.', 'Entity and specificity drops are leading indicators.'],
+    relatedPostSlugs: ['how-aivis-works-under-the-hood-full-technical-breakdown'],
+    sourceMediumUrl: 'https://intruvurt.medium.com/',
+    tier: 'free',
+  },
+
+  {
+    slug: 'gap-evidence-fix-answer-compression-playbook',
+    path: '/blogs/gap-evidence-fix-answer-compression-playbook',
+    title: 'Gap-Evidence-Fix Playbook for Answer Compression',
+    description: 'A citable operational playbook to reduce answer compression and recover citation precision using BRAG evidence-linked changes.',
+    excerpt: 'If citation presence is unstable, run a Gap-Evidence-Fix loop on compression signals before shipping more content volume.',
+    publishedAt: '2026-05-14',
+    readMinutes: 7,
+    category: 'implementation',
+    tags: ['Gap-Evidence-Fix', 'BRAG', 'Answer Fidelity'],
+    keywords: ['gap evidence fix', 'answer fidelity', 'citation inclusion lag'],
+    author: { name: 'R. Mason', title: 'Founder, AiVIS.biz', expertise: ['Implementation Systems'], credentials: ['BRAG Protocol'], experience: '8+ years in remediation and visibility operations' },
+    content: `This playbook operationalizes answer compression into a weekly execution loop.
+
+## Gap
+High semantic overlap but low citation inclusion indicates compression-driven attribution collapse.
+
+## Evidence
+Track extraction yield trend and dropped-entity counts by URL and query pattern.
+
+## Fix
+Ship targeted content patches: preserve exact thresholds, method names, and authoritative phrasing; then re-test citation lag in repeated probes.
+
+This turns answer compression from an abstract concept into a reproducible remediation workflow.`,
+    keyPoints: ['Run repeated probes to expose citation inclusion lag.', 'Prioritize entity anchors and concrete thresholds.', 'Use evidence-linked fixes and re-audit.'],
+    relatedPostSlugs: ['answer-compression-why-pages-lose-citations-even-when-retrieved'],
+    sourceMediumUrl: 'https://intruvurt.medium.com/',
+    tier: 'free',
+  },
+
 ];

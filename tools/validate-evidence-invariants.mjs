@@ -56,6 +56,33 @@ const focusedNoTodoFiles = [
   "server/src/agents/brandIntegrity/monitorAgent.ts",
 ];
 
+const streamedParityAssertions = [
+  {
+    id: "stream-route-cite-ledger-pipeline",
+    file: "server/src/server.ts",
+    pattern:
+      /runCiteLedgerPipeline\(\{[\s\S]*?auditRunId:\s*scanId[\s\S]*?scoreSource:\s*["']streamed_scan_orchestrator["']/m,
+    message:
+      "Stream route must invoke runCiteLedgerPipeline with auditRunId: scanId and streamed_scan_orchestrator scoreSource.",
+  },
+  {
+    id: "stream-orchestrator-cite-ledger-write",
+    file: "server/src/services/scanOrchestrator.ts",
+    pattern:
+      /persistCiteLedger\(\s*getPool\(\)\s*,\s*runtimeScanId\s*,\s*exaLedger\s*\)/m,
+    message:
+      "scanOrchestrator must persist Exa cite lineage to cite_ledger using runtimeScanId.",
+  },
+  {
+    id: "cite-ledger-entity-anchor",
+    file: "server/src/services/citeLedgerService.ts",
+    pattern:
+      /UPDATE\s+cite_ledger\s+SET\s+entity_id\s*=\s*\$1\s+WHERE\s+audit_run_id\s*=\s*\$2\s+AND\s+entity_id\s+IS\s+NULL/m,
+    message:
+      "Cite-ledger pipeline must anchor streamed audit_run_id rows with non-null entity_id.",
+  },
+];
+
 const violations = [];
 
 if (!fs.existsSync(srcRoot)) {
@@ -96,6 +123,31 @@ for (const relPath of focusedNoTodoFiles) {
       id: "runtime-todo",
       message: "TODO markers are forbidden in this runtime-critical file.",
       excerpt: "TODO",
+    });
+  }
+}
+
+for (const assertion of streamedParityAssertions) {
+  const absPath = path.resolve(repoRoot, assertion.file);
+  if (!fs.existsSync(absPath)) {
+    violations.push({
+      rel: assertion.file,
+      line: 1,
+      id: assertion.id,
+      message: `Required parity assertion file is missing: ${assertion.file}`,
+      excerpt: assertion.file,
+    });
+    continue;
+  }
+
+  const content = fs.readFileSync(absPath, "utf8");
+  if (!assertion.pattern.test(content)) {
+    violations.push({
+      rel: assertion.file,
+      line: 1,
+      id: assertion.id,
+      message: assertion.message,
+      excerpt: assertion.pattern.toString().slice(0, 120),
     });
   }
 }

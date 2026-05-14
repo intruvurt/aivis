@@ -1,16 +1,35 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import fs from "node:fs";
+import path from "node:path";
 
 const repoRoot = process.cwd();
-const keywordIndexPath = path.resolve(repoRoot, 'client', 'src', 'data', 'keywordPages', 'index.ts');
-const evidenceIndexPath = path.resolve(repoRoot, 'client', 'src', 'data', 'evidenceClusters', 'index.ts');
-const manifestPath = path.resolve(repoRoot, 'client', 'generated', 'route-manifest.json');
+const keywordIndexPath = path.resolve(
+  repoRoot,
+  "client",
+  "src",
+  "data",
+  "keywordPages",
+  "index.ts",
+);
+const evidenceIndexPath = path.resolve(
+  repoRoot,
+  "client",
+  "src",
+  "data",
+  "evidenceClusters",
+  "index.ts",
+);
+const manifestPath = path.resolve(
+  repoRoot,
+  "client",
+  "generated",
+  "route-manifest.json",
+);
 
 function readCountFromComment(filePath, label) {
   if (!fs.existsSync(filePath)) {
     throw new Error(`${label} file not found: ${filePath}`);
   }
-  const content = fs.readFileSync(filePath, 'utf8');
+  const content = fs.readFileSync(filePath, "utf8");
   const match = content.match(/\((\d+)\s+total\)/i);
   if (!match) {
     throw new Error(`${label} total count annotation missing in ${filePath}`);
@@ -18,8 +37,8 @@ function readCountFromComment(filePath, label) {
   return Number(match[1]);
 }
 
-const keywordCount = readCountFromComment(keywordIndexPath, 'keyword route');
-const evidenceCount = readCountFromComment(evidenceIndexPath, 'evidence route');
+const keywordCount = readCountFromComment(keywordIndexPath, "keyword route");
+const evidenceCount = readCountFromComment(evidenceIndexPath, "evidence route");
 const totalGenerated = keywordCount + evidenceCount;
 const requiredFloor = 100;
 
@@ -41,7 +60,7 @@ const payload = {
 };
 
 fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
-fs.writeFileSync(manifestPath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+fs.writeFileSync(manifestPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
 
 console.log(
   `[route-manifest] ok (keyword=${keywordCount}, evidence=${evidenceCount}, total=${totalGenerated})`,

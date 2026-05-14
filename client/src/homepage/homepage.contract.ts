@@ -35,7 +35,7 @@ export const BRAND = {
 /* ── CITE LEDGER canonical definition ───────────────────────────────────── */
 
 export const CITE_LEDGER_DEFINITION =
-    'AiVIS CITE LEDGER is the verification layer that ties every score and finding to real, stable on-page evidence from your submitted URL.' as const;
+    'AiVIS CITE LEDGER ties every score to stable on-page evidence' as const;
 
 /* ── BRAG (re-exported from shared for colocation) ──────────────────────── */
 
@@ -72,7 +72,7 @@ export const SCORE_RANGE = { min: 0, max: 100 } as const;
 
 export const META = {
     title: 'AI Visibility Audit: Why ChatGPT & Perplexity Don\'t Cite',
-    description: 'Discover why AI answer engines mis-cite your site. Get a 0-100 CITE LEDGER score with evidence-backed findings, category grades, prioritized fixes, in minutes.',
+    description: 'AiVIS CITE LEDGER ties every score to stable on-page evidence; BRAG (Based-Retrieval-Auditable-Grading) reveals citation gaps and the highest-impact fixes fast.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim — enforced at build time.
     keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis`,
     author: BRAND.name,
@@ -89,7 +89,7 @@ export const OG = {
     type: 'website',
     siteName: BRAND.name,
     title: META.title,
-    description: META.description,
+    description: 'AiVIS CITE LEDGER and BRAG (Based-Retrieval-Auditable-Grading) show why ChatGPT, Perplexity, Google AI Overviews, and Claude cite or ignore your site.',
     url: BRAND.domain,
     locale: 'en_US',
     image: {

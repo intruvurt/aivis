@@ -360,15 +360,15 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
   } catch (error: any) {
     const errorMsg = error?.message || String(error);
     
-    // Detect inactive price error
+    // Detect inactive price error (Stripe returns this when a price_id is archived)
     if (errorMsg.includes('inactive')) {
-      const priceEnvVar = normalizedBillingPeriod === 'yearly'
-        ? `STRIPE_${tier.toUpperCase()}_YEARLY_PRICE_ID`
-        : `STRIPE_${tier.toUpperCase()}_MONTHLY_PRICE_ID`;
-      console.error(`[Stripe] Inactive price for ${tier} (${normalizedBillingPeriod}): env var ${priceEnvVar} points to archived price in Stripe`);
+      console.error(
+        `[Stripe] Inactive price error for tier="${tier}" (${normalizedBillingPeriod}). ` +
+        `Check Stripe dashboard for archived prices and update env vars for STRIPE_*_PRICE_ID.`
+      );
       return res.status(503).json({
         success: false,
-        error: `The ${tier} pricing is temporarily unavailable. Please try again in a few moments or contact support.`,
+        error: `Stripe billing configuration issue. Please try again in a few moments or contact support.`,
         statusCode: 503,
       });
     }

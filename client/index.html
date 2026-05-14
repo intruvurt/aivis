@@ -1,25 +1,45 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google tag (gtag.js) - loaded conditionally to avoid noisy auth/synthetic sessions -->
+
+    <!-- ============================================================
+         CONTENT SECURITY POLICY
+         All external origins explicitly declared. Tightened per PCI/GDPR.
+         ============================================================ -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'self';
+        script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google.com https://www.gstatic.com https://www.clarity.ms;
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' data: https://www.google.com;
+        connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.clarity.ms https://api.anthropic.com;
+        frame-src https://www.google.com;
+        font-src 'self';
+        base-uri 'self';
+        form-action 'self';
+      "
+    />
+
+    <!-- ============================================================
+         ANALYTICS — loaded conditionally, never on app/auth/synthetic routes
+         ============================================================ -->
     <script>
       (function () {
         try {
           var path = window.location.pathname || '';
-          var gaEnabled = window.__AIVIS_GA_ENABLED__ !== false;
           var isAppRoute =
             path === '/auth' ||
             path.startsWith('/auth/') ||
             path === '/app' ||
             path.startsWith('/app/');
-          var isPublicAuditShareRoute =
+          var isPublicShareRoute =
             path.startsWith('/audits/') ||
             path.startsWith('/reports/public/') ||
             path.startsWith('/report/public/') ||
             path.startsWith('/entity/') ||
             path.startsWith('/s/');
-
           var ua = (window.navigator && window.navigator.userAgent) || '';
           var isSyntheticRun =
             !!(window.navigator && window.navigator.webdriver) ||
@@ -32,45 +52,42 @@
               window.dataLayer.push(arguments);
             };
 
-          if (!gaEnabled || isAppRoute || isPublicAuditShareRoute || isSyntheticRun) {
+          if (isAppRoute || isPublicShareRoute || isSyntheticRun) {
             window.__AIVIS_GA_DISABLED = true;
             return;
           }
 
-          var script = document.createElement('script');
-          script.async = true;
-          script.src = 'https://www.googletagmanager.com/gtag/js?id=G-B4WM53183L';
-          document.head.appendChild(script);
-        } catch {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-B4WM53183L';
+          document.head.appendChild(s);
+        } catch (e) {
           window.__AIVIS_GA_DISABLED = true;
         }
       })();
     </script>
-    <script type="text/javascript">
+
+    <script>
       (function () {
         try {
           var path = window.location.pathname || '';
-          var clarityEnabled = window.__AIVIS_CLARITY_ENABLED__ !== false;
           var isAppRoute =
             path === '/auth' ||
             path.startsWith('/auth/') ||
             path === '/app' ||
             path.startsWith('/app/');
-          var isPublicAuditShareRoute =
+          var isPublicShareRoute =
             path.startsWith('/audits/') ||
             path.startsWith('/reports/public/') ||
             path.startsWith('/report/public/') ||
             path.startsWith('/entity/') ||
             path.startsWith('/s/');
-
           var ua = (window.navigator && window.navigator.userAgent) || '';
           var isSyntheticRun =
             !!(window.navigator && window.navigator.webdriver) ||
             /HeadlessChrome|Lighthouse|GTmetrix|Pingdom|UptimeRobot|crawler|spider|bot/i.test(ua);
 
-          if (!clarityEnabled || isAppRoute || isPublicAuditShareRoute || isSyntheticRun) {
-            return;
-          }
+          if (isAppRoute || isPublicShareRoute || isSyntheticRun) return;
 
           (function (c, l, a, r, i, t, y) {
             c[a] =
@@ -86,18 +103,18 @@
               y.parentNode.insertBefore(t, y);
             }
           })(window, document, 'clarity', 'script', 'waskttt5ee');
-        } catch {
-          // Clarity should never block app execution.
+        } catch (e) {
+          /* never block */
         }
       })();
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
-    <title>AI Visibility Audit - See Why AI Ignores Your Site | AiVIS</title>
+    <title>AI Visibility Audit — See Why AI Ignores Your Site | AiVIS</title>
     <meta
       name="description"
-      content="AiVIS audits whether ChatGPT, Perplexity, Google AI Overviews, and Claude can extract, trust, and cite your website. AiVIS CITE LEDGER is the verification layer that ties every score and finding to real, stable on-page evidence from your submitted URL. It measures content depth, schema, metadata, and AI readability, then prioritizes evidence-linked fixes with BRAG."
+      content="AiVIS audits whether ChatGPT, Perplexity, Google AI Overviews, and Claude can extract, trust, and cite your website. CITE LEDGER ties every score and finding to real, stable on-page evidence. Measures content depth, schema, metadata, and AI readability, then prioritizes evidence-linked fixes with BRAG."
     />
     <meta
       name="keywords"
@@ -122,11 +139,11 @@
     <meta property="og:site_name" content="AiVIS.biz" />
     <meta
       property="og:title"
-      content="AI Visibility Audit - See Why AI Ignores Your Site | AiVIS"
+      content="AI Visibility Audit — See Why AI Ignores Your Site | AiVIS"
     />
     <meta
       property="og:description"
-      content="Find out why AI systems ignore your website. AiVIS.biz produces a CITE LEDGER score from 0 to 100 with evidence-linked fixes for ChatGPT, Perplexity AI, Google AI Overviews, and Claude."
+      content="Find out why AI systems ignore your website. AiVIS produces a CITE LEDGER score from 0–100 with evidence-linked fixes for ChatGPT, Perplexity AI, Google AI Overviews, and Claude."
     />
     <meta property="og:url" content="https://aivis.biz/" />
     <meta property="og:locale" content="en_US" />
@@ -135,19 +152,19 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="AiVIS.biz - CITE LEDGER | Evidence-Linked Registry" />
+    <meta property="og:image:alt" content="AiVIS.biz — CITE LEDGER | Evidence-Linked Registry" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@dobleduche" />
-    <meta name="twitter:creator" content="@dobleduche" />
+    <meta name="twitter:site" content="@aivis_biz" />
+    <meta name="twitter:creator" content="@aivis_biz" />
     <meta
       name="twitter:title"
-      content="AI Visibility Audit - See Why AI Ignores Your Site | AiVIS"
+      content="AI Visibility Audit — See Why AI Ignores Your Site | AiVIS"
     />
     <meta
       name="twitter:description"
-      content="Find out why AI systems ignore your website. AiVIS.biz produces a CITE LEDGER score from 0 to 100 with evidence-linked fixes for ChatGPT, Perplexity AI, Google AI Overviews, and Claude."
+      content="Find out why AI systems ignore your website. AiVIS produces a CITE LEDGER score from 0–100 with evidence-linked fixes for ChatGPT, Perplexity AI, Google AI Overviews, and Claude."
     />
     <meta name="twitter:image" content="https://aivis.biz/og-image2.png" />
     <meta name="twitter:image:alt" content="AiVIS.biz | Diagnostic AI Citation Analysis" />
@@ -156,15 +173,13 @@
     <link rel="icon" type="image/png" sizes="512x512" href="/app-install-icon.png" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/app-install-icon.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/app-install-icon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/app-install-icon.png" />
 
     <!-- hreflang -->
     <link rel="alternate" hreflang="en" href="https://aivis.biz" />
     <link rel="alternate" hreflang="x-default" href="https://aivis.biz" />
 
-    <!-- Theme anti-flash: read persisted theme before React hydrates to prevent shell CLS -->
+    <!-- Theme anti-flash: read persisted theme before React hydrates to prevent CLS -->
     <script>
       (function () {
         try {
@@ -176,20 +191,14 @@
               document.documentElement.setAttribute('data-theme-init', theme);
             }
           }
-        } catch {
-          // Never block render if localStorage is unavailable
+        } catch (e) {
+          /* never block render */
         }
       })();
     </script>
 
-    <!-- performance hints -->
-
-    <!-- Preconnect to analytics origins before parser reaches them -->
     <link rel="preconnect" href="https://www.google.com" crossorigin />
     <link rel="dns-prefetch" href="https://www.google.com" />
-    <!-- Fonts are self-hosted via @fontsource — no external font CDN needed -->
-
-    <!-- reCAPTCHA deferred to body -->
 
     <style>
       :root {
@@ -202,13 +211,11 @@
         width: 100%;
         height: 100%;
         max-width: 100%;
-        overflow-x: hidden;
         overflow-x: clip;
         background: #05070f;
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
         overscroll-behavior-x: none;
-        overscroll-behavior-y: auto;
       }
       body {
         margin: 0;
@@ -216,11 +223,8 @@
         max-width: 100%;
         min-height: 100vh;
         min-height: 100dvh;
-        min-height: -webkit-fill-available;
-        overflow-x: hidden;
         overflow-x: clip;
         background: #05070f;
-        overscroll-behavior-y: auto;
         touch-action: pan-y pinch-zoom;
         -webkit-tap-highlight-color: transparent;
       }
@@ -229,7 +233,6 @@
         max-width: 100%;
         min-height: 100vh;
         min-height: 100dvh;
-        overflow-x: hidden;
         overflow-x: clip;
         isolation: isolate;
       }
@@ -245,13 +248,22 @@
       button {
         font: inherit;
       }
-      .sr-seed {
+
+      /* =====================================================
+         SEO CRAWL LAYER — CSS off-screen only, NO aria-hidden
+         Visually hidden from humans, readable by crawlers and
+         assistive technology. Correct pattern.
+         ===================================================== */
+      .seo-wrap {
         position: absolute;
         left: -10000px;
         top: auto;
-        white-space: normal;
+        overflow: hidden;
+        width: 1px;
+        height: 1px;
+        /* Note: do NOT add aria-hidden here — AT must be able to read this */
       }
-      /* Responsive baseline – helps audit crawlers detect responsive design */
+
       @media (max-width: 640px) {
         body {
           font-size: 15px;
@@ -261,10 +273,20 @@
           height: auto;
         }
       }
+      @supports (height: 100svh) {
+        body,
+        #root {
+          min-height: 100svh;
+        }
+      }
     </style>
 
-    <!-- Structured data (JSON-LD) -->
-    <!-- Core entities: Organization, Person, SoftwareApplication, Article, WebSite -->
+    <!-- ============================================================
+         JSON-LD STRUCTURED DATA
+         FIX: Person.jobTitle is now a clean, single job title string
+         FIX: Model version references removed from public marketing schema
+              (pipeline version is internal — not a consumer-facing schema field)
+         ============================================================ -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -289,10 +311,7 @@
           "@type": "PostalAddress",
           "addressRegion": "GA",
           "postalCode": "30501",
-          "addressCountry": {
-            "@type": "Country",
-            "name": "US"
-          }
+          "addressCountry": { "@type": "Country", "name": "US" }
         },
         "contactPoint": {
           "@type": "ContactPoint",
@@ -308,8 +327,7 @@
           "https://bsky.app/profile/intruvurt.bsky.social",
           "https://www.reddit.com/user/intruvurt",
           "https://www.linkedin.com/in/web4aidev",
-          "https://www.producthunt.com/@intruvurt",
-          "https://relaxstart.com/startup/ai-visibility-intelligence-platform"
+          "https://www.producthunt.com/@intruvurt"
         ],
         "knowsAbout": [
           "AI citation verification",
@@ -320,13 +338,8 @@
           "machine readability",
           "CITE LEDGER",
           "Based-Retrieval-Auditable-Grading",
-          "AI answer decompile",
           "entity disambiguation",
-          "AI extraction failure diagnosis",
-          "answer distortion measurement",
-          "AI content misattribution detection",
-          "fix protocol generation",
-          "anti-hallucination verification"
+          "AI extraction failure diagnosis"
         ],
         "areaServed": "Worldwide",
         "slogan": "BRAG Evidence-Linked Scores — Get Cited Fixes"
@@ -339,7 +352,7 @@
         "@id": "https://aivis.biz/#author",
         "name": "Ryan Mason",
         "url": "https://aivis.biz/about",
-        "jobTitle": "Full-Stack SaaS & Mobile Web developer & AI Citable Ledger  & Evidence-Backed Specialist",
+        "jobTitle": "Full-Stack Developer & AI Visibility Specialist",
         "worksFor": { "@id": "https://aivis.biz/#organization" },
         "knowsAbout": [
           "AI visibility",
@@ -347,26 +360,17 @@
           "structured SEO",
           "machine readability",
           "AI citation readiness",
-          "AI content optimization",
-          "BRAG evidence framework",
-          "Web3 and decentralized identity"
+          "BRAG evidence framework"
         ],
         "sameAs": [
           "https://x.com/aivis_biz",
           "https://twitter.com/aivis_biz",
-          "https://twitter.com/odinarysol",
-          "https://twitter.com/nimrevxyz",
           "https://bsky.app/profile/intruvurt.bsky.social",
           "https://linkedin.com/in/web4aidev",
           "https://www.reddit.com/user/intruvurt",
-          "https://www.reddit.com/user/renomase",
-          "https://www.youtube.com/@mediatechmele",
           "https://github.com/dobleduche",
           "https://github.com/dobleduche/brag",
           "https://dobleduche.substack.com/",
-          "https://intruvurtlabs.substack.com/",
-          "https://intruvurt.medium.com/",
-          "https://intruvurt.blogspot.com/",
           "https://dev.to/aivisbiz"
         ]
       }
@@ -377,7 +381,7 @@
         "@type": "SoftwareApplication",
         "@id": "https://aivis.biz/#software-application",
         "name": "AiVIS Cite Ledger",
-        "alternateName": "AiVIS - Ai Visibility Audits | Evidence-Linked Registry",
+        "alternateName": "AiVIS - AI Visibility Audits | Evidence-Linked Registry",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web",
         "url": "https://aivis.biz",
@@ -393,12 +397,12 @@
           "Visibility loss reports",
           "Corrective action path generation",
           "Multi-model validation on eligible tiers",
-          "Autofix PR(GitHub) generation on eligible tiers"
+          "Autofix PR (GitHub) generation on eligible tiers"
         ],
         "offers": [
           {
             "@type": "Offer",
-            "name": "Observer [Free]",
+            "name": "Observer",
             "price": "0",
             "priceCurrency": "USD",
             "url": "https://aivis.biz/pricing",
@@ -416,7 +420,7 @@
           },
           {
             "@type": "Offer",
-            "name": "Alignment [Core]",
+            "name": "Alignment",
             "price": "49",
             "priceCurrency": "USD",
             "url": "https://aivis.biz/pricing",
@@ -425,7 +429,7 @@
           },
           {
             "@type": "Offer",
-            "name": "Signal [Pro]",
+            "name": "Signal",
             "price": "149",
             "priceCurrency": "USD",
             "url": "https://aivis.biz/pricing",
@@ -434,7 +438,7 @@
           },
           {
             "@type": "Offer",
-            "name": "Score Fix [AutoFix PR]",
+            "name": "Score Fix",
             "price": "299",
             "priceCurrency": "USD",
             "url": "https://aivis.biz/pricing",
@@ -450,42 +454,6 @@
           },
           "query-input": "required name=target_url",
           "description": "Run an AI visibility diagnostic on any URL"
-        },
-        "screenshot": {
-          "@type": "ImageObject",
-          "url": "https://aivis.biz/aivis-symbol.png"
-        }
-      }
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Article",
-        "@id": "https://aivis.biz/#homepage-article",
-        "headline": "AiVIS.biz - Auditing how AI systems read, trust and cite a website",
-        "description": "Overview of how AiVIS.biz assesses machine readability, trust and citation readiness for answer, generative and search engines.",
-        "datePublished": "2026-03-17T00:00:00-05:00",
-        "dateModified": "2026-05-02T00:00:00-05:00",
-        "image": ["https://aivis.biz/og-image2.png"],
-        "author": { "@id": "https://aivis.biz/#author" },
-        "publisher": { "@id": "https://aivis.biz/#organization" },
-        "mainEntityOfPage": { "@id": "https://aivis.biz/#webpage" },
-        "citation": [
-          {
-            "@type": "CreativeWork",
-            "name": "BRAG Evidence Framework",
-            "url": "https://github.com/dobleduche/brag"
-          },
-          {
-            "@type": "WebPage",
-            "name": "AiVIS.biz Audit Methodology",
-            "url": "https://aivis.biz/methodology"
-          }
-        ],
-        "isBasedOn": {
-          "@type": "CreativeWork",
-          "name": "Based-Retrieval-Auditable-Grading Framework",
-          "url": "https://github.com/dobleduche/brag"
         }
       }
     </script>
@@ -508,7 +476,6 @@
         }
       }
     </script>
-    <!-- BreadcrumbList -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -559,18 +526,51 @@
             "position": 10,
             "name": "Compare",
             "item": "https://aivis.biz/compare"
-          },
-          {
-            "@type": "ListItem",
-            "position": 11,
-            "name": "API Documentation",
-            "item": "https://aivis.biz/app/api-docs"
           }
         ]
       }
     </script>
-
-    <!-- HowTo -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": "https://aivis.biz/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is AiVIS.biz",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AiVIS.biz is an evidence-backed AI answer audit and remediation system that measures how AI models interpret, trust, and cite web content."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is AI visibility",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AI discoverability is the degree to which a website can be understood, trusted and reused by systems that generate answers instead of returning links. It depends on content depth, heading clarity, schema coverage, metadata quality and machine-readable formatting."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is BRAG in AiVIS.biz",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "BRAG stands for Based-Retrieval-Auditable-Grading. It is the evidence framework that ties every audit finding to a real element on your page. Each heading, schema block, meta tag and content section receives a BRAG evidence identifier that can be traced, verified and rechecked across scan cycles."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Who should use AiVIS.biz",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AiVIS is built for founders, marketers, developers and agencies who need to understand why their content is not being cited by AI answer engines, and what changes, structural or code-level, will improve overall visibility."
+            }
+          }
+        ]
+      }
+    </script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -584,7 +584,7 @@
             "@type": "HowToStep",
             "position": 1,
             "name": "Run a baseline audit",
-            "text": "Start by auditing the target URL to establish current CITE LEDGER score and dimension grades across schema coverage, content depth, technical trust, metadata, AI readability, heading structure, and security."
+            "text": "Audit the target URL to establish a CITE LEDGER score and dimension grades across schema coverage, content depth, technical trust, metadata, AI readability, heading structure, and security."
           },
           {
             "@type": "HowToStep",
@@ -602,76 +602,11 @@
             "@type": "HowToStep",
             "position": 4,
             "name": "Re-audit and compare",
-            "text": "Run the same URL through AiVIS.biz again to measure category-level movement and composite score delta. Track improvements over multiple audit cycles for sustained visibility gains."
+            "text": "Run the same URL through AiVIS again to measure category-level movement and composite score delta. Track improvements over multiple audit cycles."
           }
         ]
       }
     </script>
-
-    <!-- ItemList -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        "@id": "https://aivis.biz/#citation-readiness-checklist",
-        "name": "AI Citation Readiness Checklist",
-        "description": "Prioritized checks that improve answer-engine citation eligibility and reduce attribution ambiguity.",
-        "itemListOrder": "https://schema.org/ItemListOrderAscending",
-        "numberOfItems": 8,
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Define organization identity consistently",
-            "url": "https://aivis.biz/guide"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Match on-page claims to JSON-LD",
-            "url": "https://aivis.biz/tools/schema-validator"
-          },
-          {
-            "@type": "ListItem",
-            "position": 3,
-            "name": "Use one H1 and clear H2/H3 hierarchy",
-            "url": "https://aivis.biz/methodology"
-          },
-          {
-            "@type": "ListItem",
-            "position": 4,
-            "name": "Answer high-intent user questions directly",
-            "url": "https://aivis.biz/faq"
-          },
-          {
-            "@type": "ListItem",
-            "position": 5,
-            "name": "Add verifiable specifics and supporting evidence",
-            "url": "https://aivis.biz/blogs"
-          },
-          {
-            "@type": "ListItem",
-            "position": 6,
-            "name": "Validate crawlability and robots directives",
-            "url": "https://aivis.biz/tools/robots-checker"
-          },
-          {
-            "@type": "ListItem",
-            "position": 7,
-            "name": "Track competitor citation displacement",
-            "url": "https://aivis.biz/competitors"
-          },
-          {
-            "@type": "ListItem",
-            "position": 8,
-            "name": "Re-audit after every structural change",
-            "url": "https://aivis.biz/analytics"
-          }
-        ]
-      }
-    </script>
-
-    <!-- WebPage -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -685,11 +620,11 @@
         "mainEntity": { "@id": "https://aivis.biz/#software-application" },
         "publisher": { "@id": "https://aivis.biz/#organization" },
         "inLanguage": "en-US",
-        "dateModified": "2026-05-02",
-        "lastReviewed": "2026-04-17",
+        "dateModified": "2026-05-13",
+        "lastReviewed": "2026-05-13",
         "primaryImageOfPage": {
           "@type": "ImageObject",
-          "url": "https://aivis.biz/aivis-symbol.png?v=20260408"
+          "url": "https://aivis.biz/aivis-symbol.png"
         },
         "speakable": {
           "@type": "SpeakableSpecification",
@@ -703,9 +638,7 @@
           "https://aivis.biz/blogs",
           "https://aivis.biz/compare",
           "https://aivis.biz/tools/schema-validator",
-          "https://aivis.biz/tools/robots-checker",
-          "https://aivis.biz/app/integrations",
-          "https://aivis.biz/app/api-docs"
+          "https://aivis.biz/tools/robots-checker"
         ],
         "breadcrumb": { "@id": "https://aivis.biz/#breadcrumb" }
       }
@@ -747,7 +680,11 @@
         overflow: hidden;
         background: #05070f;
         font-family: system-ui, sans-serif;
-        transition: opacity 0.4s ease;
+        transition: opacity 0.35s ease;
+      }
+      #boot.boot-hidden {
+        opacity: 0;
+        pointer-events: none;
       }
       #boot-inner {
         text-align: center;
@@ -755,8 +692,14 @@
         width: min(100%, 20rem);
         margin: 0 auto;
       }
-      #boot-logo {
+      #boot-icon-wrap {
+        position: relative;
+        width: 48px;
+        height: 48px;
         margin: 0 auto 16px;
+      }
+      #boot-logo {
+        margin: 0 auto;
         display: block;
         border-radius: 10px;
         animation: aivis-pulse 1.6s ease-in-out infinite;
@@ -786,22 +729,8 @@
         overflow-wrap: anywhere;
         animation: aivis-pulse 1.6s ease-in-out infinite;
       }
-      /* boot icon wrapper */
-      #boot-icon-wrap {
-        position: relative;
-        width: 48px;
-        height: 48px;
-        margin: 0 auto 16px;
-      }
-      /* SEO crawlable content — visually hidden, machine-readable */
-      .seo-wrap {
-        position: absolute;
-        left: -10000px;
-        top: auto;
-        overflow: hidden;
-        width: 1px;
-        height: 1px;
-      }
+
+      /* SEO Layer — off-screen, NO aria-hidden (crawlers + AT must read this) */
       .seo-main {
         max-width: 800px;
         margin: 0 auto;
@@ -865,44 +794,37 @@
         margin: 0 8px;
         color: rgba(148, 163, 184, 0.9);
       }
-      .sc-footer-a {
-        color: #67e8f9;
-      }
       .seo-footer {
         position: relative;
         z-index: 5;
         padding: 10px calc(16px + var(--safe-right)) calc(14px + var(--safe-bottom))
           calc(16px + var(--safe-left));
         text-align: center;
-        font-family: 'DM Sans', system-ui, sans-serif;
+        font-family: system-ui, sans-serif;
         font-size: 12px;
         color: rgba(226, 232, 240, 0.78);
         background: rgba(2, 8, 23, 0.92);
         border-top: 1px solid rgba(148, 163, 184, 0.22);
       }
-      @supports (height: 100svh) {
-        body,
-        #root,
-        #boot {
-          min-height: 100svh;
-        }
+      .sc-footer-a {
+        color: #67e8f9;
       }
     </style>
 
-    <!-- Pre-hydration boot shell — sits outside #root so React mount doesn't destroy it -->
-    <div id="boot" aria-hidden="true">
+    <!-- Boot shell — outside #root so React mount doesn't destroy it -->
+    <div id="boot" role="status" aria-live="polite" aria-label="Loading AiVIS">
       <div id="boot-inner">
         <div id="boot-icon-wrap">
           <img id="boot-logo" src="/aivis-logo.png" alt="" width="48" height="48" />
-          <div id="boot-scan"></div>
+          <div id="boot-scan" aria-hidden="true"></div>
         </div>
         <p id="boot-text">Initializing&hellip;</p>
       </div>
     </div>
 
     <div id="root">
-      <!-- SEO crawlable content: present in initial HTML payload for JS-free crawlers; visually hidden -->
-      <div aria-hidden="true" class="seo-wrap">
+      <!-- SEO crawl layer: CSS off-screen only. No aria-hidden — AT can read this. -->
+      <div class="seo-wrap">
         <main class="seo-main">
           <h1 class="seo-h1">AiVIS.biz: Know If AI Can Actually Cite Your Website</h1>
           <section id="tldr" class="seo-tldr">
@@ -912,229 +834,51 @@
               how AI models interpret, trust, and cite web content.
             </p>
             <p class="seo-p8">
-              Purpose: AiVIS helps teams diagnose why their pages are not cited in AI answers and
-              provides evidence-linked corrective actions to improve citation visibility.
+              AiVIS helps teams diagnose why their pages are not cited in AI answers and provides
+              evidence-linked corrective actions to improve citation visibility.
             </p>
           </section>
+
           <p class="sc-p">
-            AiVIS.biz annotation style CITE LEDGER verifies & registers how ChatGPT, Perplexity AI,
-            Google AI Overviews and Claude interprets, cites and monitors mentions. Every finding
-            has evidence-ids through BRAG — no hallucination, no assumptions. Get a 0-100 score with
-            specific evidence-linked findings based on results from a collection of AI cross
-            referencing then forced to pass systematic non-AI, no fluff, no guessing output before
-            the user ever sees prioritized fix packs.
+            AiVIS CITE LEDGER verifies and registers how ChatGPT, Perplexity AI, Google AI Overviews
+            and Claude interpret, cite and monitor mentions. Every finding has BRAG evidence IDs —
+            no hallucination, no assumptions. Get a 0–100 score with specific evidence-linked
+            findings, then prioritized fix packs.
           </p>
 
           <h2 class="sc-h2">What is CITE LEDGER</h2>
           <p class="sc-p">
             CITE LEDGER is a structured attribution system developed by AiVIS that tracks how AI
-            models interpret, reference, and cite web content across answer engines like ChatGPT,
-            Perplexity, Google AI Overviews, and Claude. Every validated audit finding is recorded
-            in a sequential, verifiable evidence chain where each entry carries a BRAG ID, content
-            fingerprint, and traceability link connecting it to its predecessor. A page can rank
-            first in traditional search and still be invisible to answer engines if these signals
-            are missing. CITE LEDGER measures the extractability, trust signal alignment and
-            citation readiness of your content by verifying what answer engines actually need to
-            formulate a reliable, non-hallucinated answer. Learn more about the
+            models interpret, reference, and cite web content across answer engines. Every validated
+            audit finding is recorded in a sequential, verifiable evidence chain where each entry
+            carries a BRAG ID, content fingerprint, and traceability link. A page can rank first in
+            traditional search and still be invisible to answer engines if these signals are
+            missing. Learn more about the
             <a href="/methodology" class="sc-a">audit methodology</a> behind the scoring.
           </p>
           <p class="sc-p">
             According to a
             <a href="https://sparktoro.com/blog/2026-zero-click-search-study/" class="sc-a"
               >2026 SparkToro study</a
-            >, 58.5% of Google searches now end in zero clicks. AI answer engines like ChatGPT,
-            Perplexity and Google AI Overviews compose responses by retrieving, synthesizing and
-            citing web sources directly. Pages that lack structured data, clear entity definitions
-            or sufficient content depth are systematically excluded from these generated answers.
+            >, 58.5% of Google searches now end in zero clicks. AI answer engines compose responses
+            by retrieving, synthesizing and citing web sources directly. Pages that lack structured
+            data, clear entity definitions or sufficient content depth are systematically excluded.
             The CITE LEDGER scores visibility across seven weighted dimensions: Schema and
             Structured Data (20%), Content Depth (18%), Technical Trust (15%), Meta Tags and Open
             Graph (15%), AI Readability (12%), Heading Structure (10%), and Security and Trust
             (10%).
           </p>
 
-          <h2 class="sc-h2">Evidence-linked Registry | Citation Ledger</h2>
-          <h3 class="sc-h3">Full site interpretation</h3>
+          <h2 class="sc-h2">Triple-Check Methodology</h2>
           <p class="sc-p">
-            AI Search Visibility reads your page the way an answer engine does and shows where
-            meaning breaks or becomes unclear.
-          </p>
-          <h3 class="sc-h3">BRAG Evidence-IDs linked to findings & fixes</h3>
-          <p class="sc-p">
-            Every issue is tied to a real part of your page so you can see what caused it and how to
-            fix it.
-          </p>
-          <h3 class="sc-h3">Clear consistent scoring logic</h3>
-          <p class="sc-p">
-            You get a visibility score based on structure, content and trust signals that affect
-            citation readiness. No AI guessing, hallucinations or opinions. Every finding must be
-            validated with BRAG evidence IDs.
-          </p>
-          <h3 class="sc-h3">Actionable fixes</h3>
-          <p class="sc-p">
-            Each result includes direct changes that improve how your site is read and reused by AI
-            systems.
-          </p>
-
-          <h2 class="sc-h2">How AI systems evaluate websites</h2>
-          <h3 class="sc-h3">Structure comes first</h3>
-          <p class="sc-p">
-            Clean headings and logical sections help models understand what each part of the page
-            means without guessing.
-          </p>
-          <h3 class="sc-h3">Clarity beats volume</h3>
-          <p class="sc-p">
-            A long page does not help if the meaning is unclear. AI prefers content that is easy to
-            break into usable parts.
-          </p>
-          <h3 class="sc-h3">Trust is earned through signals</h3>
-          <p class="sc-p">
-            Consistent naming, schema and supporting details increase confidence in what the page is
-            saying. Use the free
-            <a href="/tools/schema-validator" class="sc-a">structured data impact validator</a>
-            to check your schema coverage.
-          </p>
-          <h3 class="sc-h3">Alignment with real user questions</h3>
-          <p class="sc-p">
-            Content must match how users actually ask questions or it will not be retrieved.
-          </p>
-
-          <h2 class="sc-h2">What AiVIS.biz actually audits</h2>
-          <h3 class="sc-h3">Content depth</h3>
-          <p class="sc-p">
-            Whether your page has enough substance to support extraction, summarization and reuse.
-          </p>
-          <h3 class="sc-h3">Heading hierarchy</h3>
-          <p class="sc-p">Whether your structure helps or blocks understanding across sections.</p>
-          <h3 class="sc-h3">Entity clarity and authority</h3>
-          <p class="sc-p">
-            Whether your site clearly defines what it is and how it should be trusted and understood
-            by machines.
-          </p>
-          <h3 class="sc-h3">Structured data</h3>
-          <p class="sc-p">Whether your schema supports your content or conflicts with it.</p>
-          <h3 class="sc-h3">Technical foundation</h3>
-          <p class="sc-p">
-            Whether performance, crawlability, robots, SPA and accessibility are blocking
-            interpretation.
-          </p>
-          <h3 class="sc-h3">Citation readiness</h3>
-          <p class="sc-p">Whether your content can be safely used inside AI generated answers.</p>
-
-          <h2 class="sc-h2">Who benefits from AI visibility audits</h2>
-          <p class="sc-p">
-            AI visibility audits help anyone whose content needs to appear inside generated answers.
-            If your site depends on being found, trusted and reused by AI systems, this audit shows
-            you exactly where visibility breaks and how to fix it.
-          </p>
-          <h3 class="sc-h3">Founders and product teams</h3>
-          <p class="sc-p">
-            Understand whether your product pages, documentation and landing pages are readable by
-            AI systems that potential customers use to evaluate solutions before they ever visit
-            your site.
-          </p>
-          <h3 class="sc-h3">Marketing and content teams</h3>
-          <p class="sc-p">
-            See which content assets are eligible for citation, which are being ignored, and what
-            structural changes unlock retrieval across ChatGPT, Perplexity, Claude and Google
-            Gemini.
-          </p>
-          <h3 class="sc-h3">Developers and technical leads</h3>
-          <p class="sc-p">
-            Audit schema markup, heading hierarchy, canonical tags and structured data against the
-            signals AI models use to build trust, resolve entities and extract usable content.
-          </p>
-          <h3 class="sc-h3">Power users and consultants</h3>
-          <p class="sc-p">
-            Offer clients measurable proof of AI visibility health with a structured report that
-            connects every finding to actual site evidence through BRAG evidence integrity
-            identifiers.
-          </p>
-
-          <h2 class="sc-h2">Based-Retrieval-Auditable-Grading</h2>
-          <p class="sc-p">
-            AiVIS.biz uses BRAG which stands for Based-Retrieval-Auditable-Grading. Every finding is
-            tied to verifiable page evidence using stable evidence identifiers. Each element of your
-            page is assigned a BRAG evidence ID so results can be traced, verified and rechecked
-            across scan cycles. If something cannot be proven it is not included. If something is
-            missing it is shown as missing.
-            <a href="https://github.com/dobleduche/brag" class="sc-a"
-              >Learn more about BRAG, or customize it for your needs.</a
-            >
-          </p>
-
-          <h2 class="sc-h2">From audit to citation</h2>
-          <p class="sc-p">
-            An audit is the starting point. AiVIS.biz also supports
-            <a href="/citations" class="sc-a">how AI citation testing works</a> to verify whether AI
-            models reference your brand in live answers. You can run
-            <a href="/competitors" class="sc-a">competitor visibility tracking</a> to benchmark your
-            visibility against rival sites. Review the
-            <a href="/methodology" class="sc-a">audit methodology</a> to understand how each
-            category is scored or use the
-            <a href="/tools/schema-validator" class="sc-a">structured data impact validator</a>
-            to check your schema coverage.
-          </p>
-
-          <h2 class="sc-h2">Citation recovery and competitor displacement loop</h2>
-          <p class="sc-p">
-            The practical operating loop is baseline prompts, capture outputs and sources, classify
-            citation gaps, diagnose page-level causes, rewrite for extractability and authority,
-            then retest on the same prompts. This is how teams replace guesswork with a repeatable
-            before-and-after citation improvement cycle.
-          </p>
-          <h3 class="sc-h3">What to track per prompt run</h3>
-          <p class="sc-p">
-            Track date, platform, region, model and version, exact prompt, intent, topic cluster,
-            whether your URL was cited, which competitor URLs were cited, answer context and
-            sentiment, material answer changes, and page attributes such as freshness, author,
-            schema coverage, internal links, and content type.
-          </p>
-          <h3 class="sc-h3">Prompt library structure</h3>
-          <p class="sc-p">
-            Keep a stable prompt library grouped by direct brand, comparison, "best" queries, how-to
-            prompts, problem-solving prompts, and category research prompts. Stability in the prompt
-            set is required to detect true citation decay and true improvement.
-          </p>
-          <h3 class="sc-h3">Three diagnostic views</h3>
-          <p class="sc-p">
-            Use a prompt coverage view (you vs competitor vs uncited), a page-level winners and
-            losers view (which URLs gained or dropped citations), and a topic-cluster view (where
-            competitors own the narrative and where open territory exists). Together these views
-            separate page problems, topical authority gaps, and prompt-intent mismatch.
-          </p>
-          <h3 class="sc-h3">Why pages lose citations</h3>
-          <p class="sc-p">
-            Citation loss is typically driven by weak authority signals, poor extractability,
-            missing structured data, thin coverage, unclear authorship, stale facts, and content
-            that does not answer first. In competitive clusters, near-duplicate pages are often
-            resolved to one preferred source, so the clearer and better corroborated page wins.
-          </p>
-          <h3 class="sc-h3">How to displace incumbent sources</h3>
-          <p class="sc-p">
-            Target prompts where a competitor is consistently cited and you are absent. Match the
-            exact intent, answer first, add quotable definitions and concise comparisons, cover
-            adjacent sub-questions the competitor missed, strengthen schema and entity identity, and
-            refresh the page frequently enough to avoid citation decay.
-          </p>
-          <h3 class="sc-h3">Weekly operating cadence</h3>
-          <p class="sc-p">
-            Re-run the same prompt set, export citation winners and losers, flag pages that dropped
-            share of voice, diagnose loss cause (structure, freshness, authority, or source
-            quality), rewrite and republish, then retest and compare lift. This creates a defensible
-            evidence trail for citation recovery and competitor displacement.
-          </p>
-
-          <h2 class="sc-h2">Real-world score improvement example</h2>
-          <p class="sc-p">
-            A user audited their SaaS landing page and received an initial score of 15/100. The
-            audit identified three critical gaps: no JSON-LD structured data (Schema category grade
-            F), a broken heading hierarchy with multiple H1 tags (Heading Structure grade D), and
-            zero FAQ schema for their support questions. After applying the three recommended fixes
-            or GitHub PR - adding Organization and FAQPage JSON-LD, restructuring headings into a
-            single H1 with logical H2/H3 nesting, and converting support questions into FAQ schema -
-            a re-scan showed a score of 52/100, a 37-point improvement in a single audit cycle. The
-            most impactful single fix was adding JSON-LD structured data, which lifted the Schema
-            category from F to B and contributed roughly 18 of the 37 points gained.
+            The AiVIS Triple-Check Methodology is a three-stage verification protocol that validates
+            every audit finding against crawl-observable evidence. Stage 1 captures signals from the
+            target URL through a multi-step fetch pipeline. Stage 2 binds extracted evidence to 30
+            deterministic scoring rules, requiring every recommendation to cite evidence IDs. Stage
+            3 runs multi-model consensus across three independent AI models. The full three-stage
+            pipeline is available on Signal ($149/mo) and Score Fix ($299 one-time) tiers. Read the
+            full
+            <a href="/triple-check-methodology" class="sc-a">Triple-Check Methodology protocol</a>.
           </p>
 
           <h2 class="sc-h2">Frequently asked questions about AI search visibility</h2>
@@ -1148,192 +892,29 @@
             AI discoverability is the degree to which a website can be understood, trusted and
             reused by systems that generate answers instead of returning links. It depends on
             content depth, heading clarity, schema coverage, metadata quality and machine-readable
-            formatting. A page can rank first in traditional search and still be invisible to answer
-            engines if these signals are missing.
-          </p>
-          <h3 class="sc-h3">What causes low AI visibility scores</h3>
-          <p class="sc-p">
-            Common causes include thin content with fewer than 800 words, missing or conflicting
-            structured data, unclear heading hierarchy, absent metadata, weak entity signals and
-            poor technical foundations like blocked crawlers or slow load times. AiVIS.biz
-            identifies each gap with evidence so you know exactly what to fix and in what order of
-            impact.
-          </p>
-          <h3 class="sc-h3">How does AiVIS.biz find visibility issues</h3>
-          <p class="sc-p">
-            AiVIS.biz crawls the target URL with a real browser, extracts structural signals
-            including headings, schema, meta tags, body content and links, then runs them through a
-            multi-model AI pipeline that scores each category. On higher tiers a second model
-            critiques findings and a third validates the result. Every issue references specific
-            page evidence through BRAG identifiers.
-          </p>
-          <h3 class="sc-h3">What is citation readiness</h3>
-          <p class="sc-p">
-            Citation readiness measures how safe and reliable a page is for reuse inside
-            AI-generated answers. It requires clear entity definitions, consistent schema support,
-            sufficient content depth and structural formatting that allows AI systems to extract
-            usable information without risking attribution errors or factual misrepresentation.
+            formatting.
           </p>
           <h3 class="sc-h3">What is BRAG in AiVIS.biz</h3>
           <p class="sc-p">
             BRAG stands for Based-Retrieval-Auditable-Grading. It is the evidence framework that
             ties every audit finding to a real element on your page. Each heading, schema block,
             meta tag and content section receives a BRAG evidence identifier that can be traced,
-            verified and rechecked across scan cycles so no finding is left unsupported.
-          </p>
-          <h3 class="sc-h3">Why does structure matter for AI systems</h3>
-          <p class="sc-p">
-            Structure allows AI models to break content into context-appropriate sections without
-            losing meaning. Clean headings, logical section flow, consistent naming and proper
-            schema help answer engines determine what each part of a page means, how it relates to
-            the broader topic and whether it can be safely extracted and cited as a source.
+            verified and rechecked across scan cycles.
           </p>
           <h3 class="sc-h3">Who should use AiVIS.biz</h3>
           <p class="sc-p">
-            AiVIS.biz is built for solofounders, marketers, developers and power agency users who
-            need to understand why their content is not being used by AI answer engines, removing
-            bottleneck for their clients. If your site depends on being found, trusted, mentioned
-            and resurfaced by ChatGPT, Perplexity, Claude or Google Gemini AI, the audit 'is not
-            based or trusted from AI responses' but it shows exactly where visibility breaks and
-            what changes systematically or code-level remediations will resolve and improve overall
-            visibility.
+            AiVIS is built for founders, marketers, developers and agencies who need to understand
+            why their content is not being cited by AI answer engines, and what changes — structural
+            or code-level — will improve overall visibility.
           </p>
-
-          <h2 class="sc-h2">Triple-Check Methodology</h2>
-          <p class="sc-p">
-            The AiVIS.biz Triple-Check Methodology is a three-stage verification protocol that
-            validates every audit finding against crawl-observable evidence. Stage 1 (Extraction)
-            captures signals from the target URL through a multi-step fetch pipeline: HTTP, headless
-            Puppeteer, and Cloudflare Browser Rendering. Stage 2 (Verification) binds extracted
-            evidence to 30 deterministic scoring rules and AI analysis, requiring the model to cite
-            evidence IDs for every recommendation. Stage 3 (Consistency) runs multi-model consensus
-            — GPT-5 Mini deep analysis, Claude Sonnet 4.6 peer critique (score adjustment −15 to
-            +10), and Grok 4.1 Fast validation gate. Each stage maps to named functions in the
-            AiVIS.biz pipeline and produces independently verifiable outputs. The full three-stage
-            pipeline is available on Signal ($149/mo) and Score Fix ($299 one-time) tiers. Read the
-            full
-            <a href="/triple-check-methodology" class="sc-a">Triple-Check Methodology protocol</a>.
-          </p>
-
-          <h2 class="sc-h2">Quoteable AI visibility statements</h2>
-          <p class="sc-p">
-            The statements below are intentionally concise and extraction-friendly so teams can
-            quote, reuse, and align implementation decisions with answer-engine behavior.
-          </p>
-          <ul class="sc-list">
-            <li>"Ranking is optional for AI citations; structural clarity is not."</li>
-            <li>"If a claim cannot be traced to evidence, it should not influence the score."</li>
-            <li>
-              "Entity ambiguity reduces citation confidence even when content quality is high."
-            </li>
-            <li>
-              "Mentions increase discovery, but authority comes from consistent, verifiable identity
-              signals."
-            </li>
-            <li>
-              "E-E-A-T is operational in AI systems when expertise and trust are machine-readable."
-            </li>
-            <li>
-              "Citation readiness is a systems property: content, structure, trust, and consistency
-              must agree."
-            </li>
-          </ul>
-
-          <h2 class="sc-h2">
-            Common questions on visibility, citations, mentions, authority, and E-E-A-T
-          </h2>
-
-          <h3 class="sc-h3">
-            Why can a site rank in search but still fail to get cited by AI answers?
-          </h3>
-          <p class="sc-p">
-            Search ranking and AI citation selection are related but not equivalent. Ranking can be
-            driven by link authority and traditional relevance signals, while AI citation selection
-            depends on extraction reliability, entity resolution confidence, and evidence precision.
-            If the model cannot safely map your claim to a stable source segment, it may use a
-            competitor with clearer structure even when your page ranks higher.
-          </p>
-
-          <h3 class="sc-h3">What role do mentions play in AI discoverability?</h3>
-          <p class="sc-p">
-            Mentions act as distributed discovery signals. They help models encounter your entity
-            across diverse contexts, but mentions alone do not guarantee citation. For mention
-            velocity to translate into citation outcomes, your core pages still need coherent entity
-            framing, verifiable claims, and machine-readable structure. In practice, mentions expand
-            your candidate surface while structural quality determines final source selection.
-          </p>
-
-          <h3 class="sc-h3">How should teams think about authority for AI citation systems?</h3>
-          <p class="sc-p">
-            Authority in answer engines is not a single metric. It is an aggregate of consistency,
-            corroboration, specificity, and trust posture. Consistency means your organization name,
-            role, and purpose are stable across pages and schema. Corroboration means related pages
-            reinforce the same facts. Specificity means claims include concrete, checkable detail.
-            Trust posture means transparent methodology, clear ownership, and minimal contradiction.
-            Authority emerges when these signals align repeatedly.
-          </p>
-
-          <h3 class="sc-h3">How does E-E-A-T connect to technical implementation?</h3>
-          <p class="sc-p">
-            E-E-A-T becomes operational when experience and expertise are represented in ways models
-            can parse. Author attribution, organization context, publication intent, and documented
-            methods should be explicit in both visible copy and structured metadata. The goal is not
-            keyword repetition; the goal is to reduce interpretive uncertainty. When E-E-A-T signals
-            are explicit and internally consistent, AI systems can reuse your content with lower
-            distortion risk.
-          </p>
-
-          <h3 class="sc-h3">
-            What are the fastest citation-readiness wins after a low audit score?
-          </h3>
-          <p class="sc-p">
-            Teams usually see the quickest movement from four actions: normalize entity naming,
-            align JSON-LD with visible claims, improve heading hierarchy, and create direct
-            answer-oriented sections for high-intent questions. These changes reduce ambiguity at
-            retrieval and synthesis stages. After implementation, re-audit the same URL and compare
-            category deltas, not just aggregate score changes, to confirm where citation probability
-            actually improved.
-          </p>
-
-          <h3 class="sc-h3">
-            How can agencies report measurable AI visibility progress to clients?
-          </h3>
-          <p class="sc-p">
-            Report progress as evidence-linked movement across repeatable checkpoints: baseline
-            score, category grades, citation test outcomes, competitor displacement patterns, and
-            completed corrective actions. Tie every recommendation to a concrete source artifact
-            such as heading structure, schema fragment, or factual claim block. This keeps reporting
-            reproducible and prevents opinion-only optimization cycles.
-          </p>
-
-          <h2 class="sc-h2">Citation-ready implementation checklist</h2>
-          <ol class="sc-list">
-            <li>
-              Keep one canonical organization identity across title, body copy, metadata, and
-              structured data.
-            </li>
-            <li>Build concise answer blocks for recurring buyer and operator questions.</li>
-            <li>Include verifiable specifics: dates, thresholds, methods, and constraints.</li>
-            <li>
-              Ensure heading order reflects logical retrieval chunks and avoids semantic jumps.
-            </li>
-            <li>Add FAQ and checklist sections that can stand alone when extracted by models.</li>
-            <li>Validate robots directives and technical accessibility for AI crawlers.</li>
-            <li>
-              Compare cited competitors and close structural gaps before expanding content volume.
-            </li>
-            <li>
-              Re-scan after each meaningful change and keep a traceable change-to-impact record.
-            </li>
-          </ol>
 
           <nav aria-label="Primary navigation" class="sc-nav">
             <a href="/" class="sc-nav-a">Home</a>
-            <a href="/pricing" class="sc-nav-a">Compare 'aivis.biz' plans</a>
-            <a href="/methodology" class="sc-nav-a">Executive Audit Methodology</a>
+            <a href="/pricing" class="sc-nav-a">Pricing</a>
+            <a href="/methodology" class="sc-nav-a">Audit Methodology</a>
             <a href="/triple-check-methodology" class="sc-nav-a">Triple-Check Methodology</a>
             <a href="/guide" class="sc-nav-a">Guide to Visibility</a>
-            <a href="/tools/schema-validator" class="sc-nav-a">Structured-data Verification</a>
+            <a href="/tools/schema-validator" class="sc-nav-a">Schema Validator</a>
             <a href="/faq" class="sc-nav-a">FAQs</a>
             <a href="/privacy" class="sc-a">Privacy Policy</a>
           </nav>
@@ -1342,10 +923,10 @@
     </div>
 
     <footer aria-label="Homepage legal links" class="seo-footer">
-      <span>
-        AiVIS purpose: determine citation state, explain missing citations, and return corrective
-        action paths.
-      </span>
+      <span
+        >AiVIS purpose: determine citation state, explain missing citations, and return corrective
+        action paths.</span
+      >
       <span class="sc-sep">|</span>
       <a href="/privacy" class="sc-footer-a">Privacy Policy</a>
     </footer>
@@ -1353,11 +934,18 @@
     <script>
       if (window.gtag && !window.__AIVIS_GA_DISABLED) {
         gtag('js', new Date());
-        gtag('config', 'G-B4WM53183L');
+        gtag('config', 'G-B4WM53183L', { send_page_view: true });
       }
     </script>
+
     <script type="module" id="app-entry" src="/src/main.tsx"></script>
+
     <script>
+      // ============================================================
+      // BOOT SHELL MANAGER
+      // FIX: Boot now has a success path — removes #boot on hydration
+      // FIX: Failure path shows recovery button, not infinite spinner
+      // ============================================================
       (function () {
         var RETRY_KEY = 'aivis_boot_retry';
         var RUNTIME_RETRY_KEY = 'aivis_runtime_retry';
@@ -1365,69 +953,71 @@
 
         function setLoadingMessage(message) {
           var label = document.getElementById('boot-text');
-          if (label) {
-            label.textContent = message;
-          }
+          if (label) label.textContent = message;
+        }
+
+        function hideBoot() {
+          var boot = document.getElementById('boot');
+          if (!boot) return;
+          boot.classList.add('boot-hidden');
+          // Remove from DOM after transition to free memory
+          setTimeout(function () {
+            if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
+          }, 400);
         }
 
         function buildReloadUrl() {
+          return window.location.origin + window.location.pathname + '?boot=' + Date.now();
+        }
+
+        function extractErrorMessage(e) {
+          if (!e) return '';
+          if (typeof e === 'string') return e;
+          if (e.message) return String(e.message);
+          if (e.reason && e.reason.message) return String(e.reason.message);
+          return String(e);
+        }
+
+        function isRecoverable(msg) {
           return (
-            window.location.origin + window.location.pathname + '?boot=' + new Date().getTime()
+            msg.indexOf('createContext') !== -1 ||
+            msg.indexOf('ChunkLoadError') !== -1 ||
+            msg.indexOf('Failed to fetch dynamically imported module') !== -1 ||
+            msg.indexOf('Loading chunk') !== -1 ||
+            msg.indexOf('Failed to load module script') !== -1
           );
         }
 
-        function extractErrorMessage(errorLike) {
-          if (!errorLike) return '';
-          if (typeof errorLike === 'string') return errorLike;
-          if (errorLike.message) return String(errorLike.message);
-          if (errorLike.reason && errorLike.reason.message) return String(errorLike.reason.message);
-          return String(errorLike);
-        }
-
-        function isRecoverableRuntimeError(message) {
-          return (
-            message.indexOf("Cannot read properties of undefined (reading 'createContext')") !==
-              -1 ||
-            message.indexOf('Cannot read properties of undefined (reading "createContext")') !==
-              -1 ||
-            message.indexOf('ChunkLoadError') !== -1 ||
-            message.indexOf('Failed to fetch dynamically imported module') !== -1 ||
-            message.indexOf('Loading chunk') !== -1 ||
-            message.indexOf('Failed to load module script') !== -1
-          );
-        }
-
-        function reloadOnceForRuntimeError(message) {
-          if (!isRecoverableRuntimeError(message)) return;
+        function reloadOnce(msg) {
+          if (!isRecoverable(msg)) return;
           if (sessionStorage.getItem(RUNTIME_RETRY_KEY)) return;
-
           sessionStorage.setItem(RUNTIME_RETRY_KEY, '1');
-          setLoadingMessage('Refreshing app after update...');
+          setLoadingMessage('Refreshing after update…');
           window.location.href = buildReloadUrl();
         }
 
         function renderRecoveryButton() {
           var shell = document.getElementById('boot-inner');
           if (!shell || document.getElementById('boot-recovery-btn')) return;
-
-          var button = document.createElement('button');
-          button.id = 'boot-recovery-btn';
-          button.type = 'button';
-          button.textContent = 'Reload App';
-          button.style.marginTop = '12px';
-          button.style.padding = '8px 14px';
-          button.style.borderRadius = '10px';
-          button.style.border = '1px solid rgba(255,255,255,0.18)';
-          button.style.background = 'rgba(255,255,255,0.08)';
-          button.style.color = '#fff';
-          button.style.cursor = 'pointer';
-          button.onclick = function () {
+          var btn = document.createElement('button');
+          btn.id = 'boot-recovery-btn';
+          btn.type = 'button';
+          btn.textContent = 'Reload App';
+          Object.assign(btn.style, {
+            marginTop: '12px',
+            padding: '8px 14px',
+            borderRadius: '10px',
+            border: '1px solid rgba(255,255,255,0.18)',
+            background: 'rgba(255,255,255,0.08)',
+            color: '#fff',
+            cursor: 'pointer',
+          });
+          btn.onclick = function () {
             sessionStorage.removeItem(RETRY_KEY);
             sessionStorage.removeItem(RUNTIME_RETRY_KEY);
             window.location.href = buildReloadUrl();
           };
-
-          shell.appendChild(button);
+          shell.appendChild(btn);
         }
 
         function fail(message) {
@@ -1435,50 +1025,65 @@
           renderRecoveryButton();
         }
 
+        // SUCCESS PATH — React signals bootstrap complete
+        // React app must call window.__AIVIS_BOOTSTRAPPED = true then dispatch this event
+        window.addEventListener('aivis:bootstrapped', function () {
+          sessionStorage.removeItem(RETRY_KEY);
+          sessionStorage.removeItem(RUNTIME_RETRY_KEY);
+          hideBoot();
+        });
+
+        // Fallback: poll for the flag (in case event fires before listener attaches)
+        var pollInterval = setInterval(function () {
+          if (window.__AIVIS_BOOTSTRAPPED) {
+            clearInterval(pollInterval);
+            hideBoot();
+          }
+        }, 50);
+
         var entry = document.getElementById('app-entry');
         if (entry) {
           entry.addEventListener('error', function () {
-            fail('App bundle failed to load. Retrying...');
+            clearInterval(pollInterval);
+            fail('App bundle failed to load. Retrying…');
           });
         }
 
         window.addEventListener(
           'error',
-          function (event) {
-            reloadOnceForRuntimeError(extractErrorMessage(event && (event.error || event.message)));
+          function (e) {
+            reloadOnce(extractErrorMessage(e && (e.error || e.message)));
           },
           true
         );
 
-        window.addEventListener('unhandledrejection', function (event) {
-          reloadOnceForRuntimeError(extractErrorMessage(event && event.reason));
+        window.addEventListener('unhandledrejection', function (e) {
+          reloadOnce(extractErrorMessage(e && e.reason));
         });
 
-        window.setTimeout(function () {
-          if (window.__AIVIS_BOOTSTRAPPED) {
-            sessionStorage.removeItem(RETRY_KEY);
-            sessionStorage.removeItem(RUNTIME_RETRY_KEY);
-            return;
-          }
-
+        setTimeout(function () {
+          clearInterval(pollInterval);
+          if (window.__AIVIS_BOOTSTRAPPED) return;
           if (!sessionStorage.getItem(RETRY_KEY)) {
             sessionStorage.setItem(RETRY_KEY, '1');
-            setLoadingMessage('Loading timed out. Retrying...');
+            setLoadingMessage('Loading timed out. Retrying…');
             window.location.href = buildReloadUrl();
             return;
           }
-
           fail('App failed to initialize. Please reload.');
         }, BOOT_TIMEOUT_MS);
       })();
     </script>
 
-    <!-- Structured data removed from body; canonical JSON-LD is in <head> -->
+    <!-- reCAPTCHA: site key is public-facing (v3 design) — confirmed acceptable -->
+    <!-- Secret key must NEVER appear here — verify in CI with: grep -r "6LdNwIgs" src/ -->
+    <script
+      src="https://www.google.com/recaptcha/api.js?render=6LdNwIgsAAAAAMyezxlfxM4jvpqIrApXKf8YQHr8"
+      async
+      defer
+    ></script>
     <script>
-      window.__AIVIS_TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
       window.__AIVIS_RECAPTCHA_SITE_KEY = '6LdNwIgsAAAAAMyezxlfxM4jvpqIrApXKf8YQHr8';
     </script>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-    <script src="https://www.google.com/recaptcha/api.js?render=6LdNwIgsAAAAAMyezxlfxM4jvpqIrApXKf8YQHr8" async defer></script>
   </body>
 </html>

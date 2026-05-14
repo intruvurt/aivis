@@ -136,15 +136,13 @@ export const STRIPE_PRICING = {
     },
   },
 
-  // SCOREFIX — $299/month continuous evidence repair subscription
+  // SCOREFIX — $299 one-time purchase for evidence repair
   scorefix: {
     name: PRICING.scorefix.name,
-    lookupKey: 'scorefix_monthly',
-    priceId: process.env.STRIPE_SCOREFIX_MONTHLY_PRICE_ID,
+    lookupKey: 'scorefix_onetime',
+    priceId: process.env.STRIPE_SCOREFIX_PRICE_ID || process.env.STRIPE_SCOREFIX_MONTHLY_PRICE_ID,
     amountCents: PRICING.scorefix.billing.monthly * 100,
-    yearlyPriceId: process.env.STRIPE_SCOREFIX_YEARLY_PRICE_ID,
-    yearlyAmountCents: PRICING.scorefix.billing.yearly * 100,
-    mode: 'subscription',
+    mode: 'one_time',
     metadata: {
       tier_key: 'scorefix',
       audits_per_month: PRICING.scorefix.limits.scans,
@@ -458,6 +456,13 @@ export function validateStripeConfig(): {
           `${tierKey}_monthly: not configured (checkout disabled; set ENABLE_STRIPE_${tierKey.toUpperCase()}_CHECKOUT=true to require this tier)`
         );
       }
+    } else if (tier.mode === 'one_time') {
+      if (checkoutEnabled) {
+        result.missingPrices.push(`${tierKey}_onetime: not configured`);
+        result.isValid = false;
+      } else {
+        result.warnings.push(`${tierKey}_onetime: not configured (checkout disabled)`);
+      }
     }
 
     // Check yearly price
@@ -474,6 +479,8 @@ export function validateStripeConfig(): {
       if (checkoutEnabled) {
         result.warnings.push(`${tierKey}_yearly: not configured (monthly fallback will be used)`);
       }
+    } else if (tier.mode === 'one_time') {
+      // One-time purchases don't have yearly variants
     }
   }
 

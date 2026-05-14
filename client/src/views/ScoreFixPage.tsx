@@ -562,8 +562,8 @@ export default function ScoreFixPage() {
               {isAuthenticated && packCreditsBalance === 0 && (
                 <div className="flex items-center gap-1.5 rounded-full border ui-accent-border-strong ui-accent-bg-soft px-3 py-1.5 text-xs font-medium ui-accent-text-soft w-fit mb-4">
                   <Sparkles className="h-3 w-3" />
-                  Score Fix credits: 0 — subscribe to Score Fix ($299/mo) to receive 250
-                  credits/month
+                  Score Fix credits: 0 — Purchase Score Fix ($299 one-time) to unlock 250 repair
+                  credits
                 </div>
               )}
               {!isAuthenticated && (

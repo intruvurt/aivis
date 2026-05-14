@@ -112,8 +112,8 @@ export const PAYPAL_TIER_PRICING: Record<string, PayPalTierConfig> = {
   scorefix: {
     name: PRICING.scorefix.name,
     amountUsd: PRICING.scorefix.billing.monthly.toFixed(2),
-    mode: 'subscription',
-    description: `AiVIS.biz Score Fix – ${PRICING.scorefix.credits} remediation credits/month with automated PR workflows`,
+    mode: 'one_time',
+    description: `AiVIS.biz Score Fix – $299 one-time purchase for 250 repair credits with automated PR workflows`,
   },
 };
 

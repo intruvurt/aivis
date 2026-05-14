@@ -431,7 +431,7 @@ const PRICING_FAQ_ITEMS = [
   {
     question: 'How does Score Fix billing work?',
     answer:
-      'Score Fix is a $299/month recurring subscription — not a one-time purchase. It includes 250 repair credits per month (resetting each billing cycle), always-on ledger monitoring, citation decay detection, and automated GitHub PR remediation. Annual billing reduces the effective monthly rate. Unused credits do not roll over.',
+      'Score Fix is a $299 one-time purchase that provides immediate access to automated GitHub PR remediation and 250 repair credits to fix evidence gaps. Credits do not roll over. Purchase Score Fix on demand to address citation gaps identified by your audits.',
   },
   {
     question: 'How does annual billing work?',

@@ -9,6 +9,7 @@
  */
 
 import { PRICING, BRAG_ACRONYM, BRAG_EXPANSION, META_TAG_CHAR_REQUIREMENTS } from '../../../shared/types';
+import { getLongTailKeywordString } from '../lib/longTailQueries';
 
 /* ── Brand identity ─────────────────────────────────────────────────────── */
 
@@ -74,7 +75,7 @@ export const META = {
     title: 'AI Visibility Audit: Why ChatGPT & Perplexity Don\'t Cite',
     description: 'AiVIS CITE LEDGER ties every score to stable on-page evidence; BRAG (Based-Retrieval-Auditable-Grading) reveals citation gaps and the highest-impact fixes fast.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim — enforced at build time.
-    keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis`,
+    keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis, ${getLongTailKeywordString(10)}`,
     author: BRAND.name,
     canonical: BRAND.domain,
     evidence: {

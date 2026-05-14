@@ -315,7 +315,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
   observer: {
     scansPerMonth: PRICING.observer.limits.scans, pagesPerScan: 2, competitors: PRICING.observer.limits.competitors, cacheDays: 7,
     hasExports: false, hasForceRefresh: false, hasApiAccess: false, hasWhiteLabel: false,
-    hasScheduledRescans: false, hasReportHistory: false, hasShareableLink: false,
+    hasScheduledRescans: false, hasReportHistory: false, hasShareableLink: true,
     hasMentionDigests: false, hasNicheDiscovery: false, hasTripleCheck: false,
     hasAlertIntegrations: false, hasAutomationWorkflows: false, hasPriorityQueue: false,
     hasAutoFixPR: false, hasBatchRemediation: false, hasEvidenceLinkedPRs: false,

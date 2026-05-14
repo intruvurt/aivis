@@ -21,6 +21,7 @@ import {
     BRAND,
     getTierSnapshot,
 } from './homepage.contract';
+import { HOMEPAGE_FAQ_QUERY_SEEDS } from '../lib/longTailQueries';
 
 /* ── FAQ items (contract-sourced definitions) ───────────────────────────── */
 
@@ -56,6 +57,22 @@ export const HOMEPAGE_FAQ_ITEMS = [
     {
         q: 'What is the most common citation blocker AiVIS finds?',
         a: 'The most common blocker AiVIS identifies is weak entity clarity combined with non-extractable answer structure. aivis.biz often finds pages that describe offerings broadly but fail to present concise, attributable statements supported by aligned headings and schema. When models cannot confidently resolve who the entity is and what claim is authoritative, citation likelihood drops quickly.',
+    },
+    {
+        q: HOMEPAGE_FAQ_QUERY_SEEDS[0],
+        a: 'SEO is changing faster in 2026 because answer engines compress discovery into cited summaries instead of link lists. AiVIS tracks that shift through CITE LEDGER evidence, showing whether your page is merely indexable or actually extractable, trusted, and citation-ready in AI answers. That difference is what turns search visibility into answer-engine inclusion.',
+    },
+    {
+        q: HOMEPAGE_FAQ_QUERY_SEEDS[1],
+        a: 'A site can sit near 1% visibility in AI answers when entity meaning, schema, headings, and reference-grade answer blocks do not line up clearly enough for machine extraction. AiVIS uses CITE LEDGER to isolate where citation probability collapses, then ranks the fixes that restore extractability and trust fastest. The result is a corrective path, not a vague score explanation.',
+    },
+    {
+        q: HOMEPAGE_FAQ_QUERY_SEEDS[2],
+        a: 'To make AI actually cite your business, the source page needs concise factual claims, aligned entity framing, machine-readable structure, and evidence continuity that survives retrieval. AiVIS audits those conditions directly, then shows which fixes improve citation probability for ChatGPT, Perplexity, Google AI Overviews, and Claude. The goal is not more generic traffic. The goal is becoming the source the model can quote safely.',
+    },
+    {
+        q: HOMEPAGE_FAQ_QUERY_SEEDS[3],
+        a: 'A CITE LEDGER score measures whether AI systems can read, resolve, trust, and cite your page using stable on-page evidence. It matters because AiVIS treats every score as a traceable citation state or a corrective action path, not as a decorative benchmark. If a recommendation cannot be tied back to evidence, BRAG keeps it out of the result.',
     },
 ] as const;
 

@@ -68,6 +68,9 @@ export interface ScanResult {
   cites:           CiteEntry[];
   entities:        EntityRef[];
   scores:          LayerScores;
+  audit_id?:       string;
+  analyzed_at?:    string;
+  sonar_score?:    number;
   timeline?:       TimelineEvent[];
   causality_graph?: CausalityGraph;
 }

@@ -27,6 +27,8 @@ import {
   HomepageGuard,
 } from '../homepage';
 import TopicClusterRail from '../components/TopicClusterRail';
+import ShareButtons from '../components/ShareButtons';
+import { HOMEPAGE_HERO_QUERY_ROTATION } from '../lib/longTailQueries';
 
 interface PublicBenchmarksPayload {
   total_audits?: number;
@@ -1317,6 +1319,31 @@ const Landing = () => {
                     analytics. AiVIS.biz detects citation gaps, verifies deterministic truth
                     boundaries, and routes fixes into a continuous remediation loop.
                   </p>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      justifyContent: 'center',
+                      gap: '0.5rem',
+                      maxWidth: 760,
+                      margin: '0 auto var(--space-7)',
+                    }}
+                  >
+                    {HOMEPAGE_HERO_QUERY_ROTATION.map((query) => (
+                      <span
+                        key={query}
+                        className="forensic-chip"
+                        style={{
+                          maxWidth: '100%',
+                          textTransform: 'none',
+                          letterSpacing: '0.01em',
+                          color: 'var(--text-secondary)',
+                        }}
+                      >
+                        "{query}"
+                      </span>
+                    ))}
+                  </div>
                 </>
               )}
 
@@ -3217,6 +3244,9 @@ function MismatchConversionEngine({
   const [activeCompilerTab, setActiveCompilerTab] = useState<'inference' | 'training'>('inference');
   const trainingData = useMemo(() => toTrainingMismatchData(mismatchData), [mismatchData]);
   const visibleMismatchData = activeCompilerTab === 'inference' ? mismatchData : trainingData;
+  const hasShareableLandingResult = Boolean(
+    scanResult.url && (scanResult.analyzed_at || scanResult.scanned_at)
+  );
 
   // Percentage of ledger "seen" — surface interpretation only
   const seenPct = Math.min(38, Math.round((scanResult.findings.length / 10) * 38 + 12));
@@ -3234,6 +3264,29 @@ function MismatchConversionEngine({
               <button className="dt-btn-primary" onClick={onSignInToUnlock}>
                 Unlock full audit
               </button>
+            </div>
+          </div>
+        </section>
+      )}
+      {hasShareableLandingResult && (
+        <section className="py-4 bg-[linear-gradient(180deg,#09110d_0%,#070b09_100%)] border-t border-[color:var(--border)]">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+            <div className="rounded-2xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.92)] p-4 sm:p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-[10px] uppercase tracking-widest text-white/35 mb-1">
+                  Share this result
+                </p>
+                <p className="text-sm text-white/60">
+                  Observer links stay redacted. Paid tiers keep the full public audit view.
+                </p>
+              </div>
+              <ShareButtons
+                url={scanResult.url}
+                score={scanResult.score}
+                analyzedAt={scanResult.analyzed_at || scanResult.scanned_at}
+                auditId={scanResult.audit_id}
+                title="AiVIS landing audit"
+              />
             </div>
           </div>
         </section>

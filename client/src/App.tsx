@@ -118,6 +118,7 @@ const BlogPostPage = React.lazy(() => import('./pages/BlogPostPage'));
 const AuditDetails = React.lazy(() => import('./pages/AuditDetails'));
 const AEOPlaybook2026 = React.lazy(() => import('./pages/AEOPlaybook2026'));
 const GeoAIRanking2026 = React.lazy(() => import('./pages/GeoAIRanking2026'));
+const AICitationStandards2026 = React.lazy(() => import('./pages/AICitationStandards2026'));
 const ConversationalQueryPlaybook2026 = React.lazy(
   () => import('./pages/ConversationalQueryPlaybook2026')
 );
@@ -601,6 +602,10 @@ export default function App() {
             <Route path="/branding/linked-data" element={<BrandingLinkedDataPage />} />
             <Route path="/aeo-playbook-2026" element={<AEOPlaybook2026 />} />
             <Route path="/geo-ai-ranking-2026" element={<GeoAIRanking2026 />} />
+            <Route
+              path="/ai-citation-standards-2026-cite-ledger-optimization"
+              element={<AICitationStandards2026 />}
+            />
 
             {/* Extractable answer-unit pages */}
             <Route path="/why-ai-doesnt-cite-your-site" element={<ExtractableAnswerUnitsPage />} />

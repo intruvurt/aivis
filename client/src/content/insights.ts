@@ -17,6 +17,46 @@ export interface InsightArticle {
 
 export const INSIGHT_ARTICLES: InsightArticle[] = [
   {
+    slug: 'ai-citation-standards-2026-cite-ledger-optimization',
+    path: '/ai-citation-standards-2026-cite-ledger-optimization',
+    title: 'AI Citation Standards in 2026: Practical CITE LEDGER Optimization',
+    description:
+      'A practical map of how ChatGPT, Perplexity, Claude, and Google AI Overviews select sources in 2026, and how to optimize extractability, trust, and citation probability with CITE LEDGER.',
+    category: 'Strategy',
+    publishedAt: '2026-05-13',
+    readMinutes: 10,
+    keywords: [
+      'AI citation standards 2026',
+      'CITE LEDGER optimization',
+      'answer engine source selection',
+      'citation probability',
+      'schema extractability',
+      'BRAG evidence chain',
+    ],
+    faq: [
+      {
+        question: 'What are AI citation standards in 2026?',
+        answer:
+          'AI citation standards in 2026 are operational patterns, not a single published rulebook. Models favor content they can crawl, parse, verify, and quote with low ambiguity. In practice, that means extractable structure, stable entity framing, and evidence continuity across pages.',
+      },
+      {
+        question: 'Which factors most strongly drive citation probability?',
+        answer:
+          'The strongest drivers are crawl accessibility, schema completeness, answer-first structure, transparent sourcing, and topical authority. If any upstream factor collapses, citation probability drops before ranking or backlink strength can compensate.',
+      },
+      {
+        question: 'How does CITE LEDGER improve AI citation readiness?',
+        answer:
+          'CITE LEDGER ties each score and recommendation to verifiable evidence, so teams can see exactly why a source was cited or ignored. This makes remediation deterministic and repeatable instead of relying on black-box explanations.',
+      },
+      {
+        question: 'What should teams implement first this quarter?',
+        answer:
+          'Start with crawlability checks, entity-consistent schema, and answer-first blocks on high-value pages. Then add author/source transparency and re-audit after each change to measure real movement in citation inclusion.',
+      },
+    ],
+  },
+  {
     slug: 'ai-search-visibility-2026',
     path: '/ai-search-visibility-2026',
     title: 'AI Visibility Auditing in 2026: Fix How AI Systems Interpret Your Site',

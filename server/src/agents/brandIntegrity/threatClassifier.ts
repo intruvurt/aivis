@@ -114,7 +114,7 @@ export function buildRemediationPath(threat: BrandThreat): string {
 
     case 'MISATTRIBUTION':
       return (
-        'URGENT: Use your ScoreFix subscription to generate a PR adding rich citations and ' +
+        'URGENT: Use your ScoreFix add-on credits to generate a PR adding rich citations and ' +
         'metadata that make your canonical URL unambiguous to AI crawlers. ' +
         'Also consider reaching out to the competitor mentioned — their content may be conflicting with yours.'
       );

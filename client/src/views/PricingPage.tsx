@@ -253,12 +253,12 @@ const TIER_COPY: Record<
   },
   scorefix: {
     headline: 'Continuous Remediation: Fix the gaps.',
-    body: 'Score Fix closes the Detect-Verify-Remediate loop with recurring evidence-triggered repairs. Every gap produces a remediation action, verified automatically.',
+    body: 'Score Fix closes the Detect-Verify-Remediate loop with one-time evidence-triggered repair credits. Every gap produces a remediation action, verified automatically.',
     includes: [
       '6-hour ledger watch-mode loop',
       'Citation decay detection & entity graph repair',
       'Auto-generated GitHub PRs (up to 5/week)',
-      '250 monthly repair credits — reset each cycle',
+      '250 one-time repair credits per purchase',
       'Evidence delta tracking across repair cycles',
     ],
     cta: 'Get Score Fix',

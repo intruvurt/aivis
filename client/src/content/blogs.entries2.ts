@@ -1967,7 +1967,7 @@ These features are available on <a href="/pricing">Alignment ($49/month)</a> and
 
 ## Pricing
 
-**$15/month** or **$180/year**. No setup fees, no per-scan charges, cancel anytime.
+**$15/month** or **$140/year**. No setup fees, no per-scan charges, cancel anytime.
 
 <a href="/pricing">See all plans →</a>
 
@@ -1987,7 +1987,7 @@ Read more about <a href="/blogs/choosing-the-right-ai-visibility-plan-observer-v
       'Uses the same paid AI model (GPT-5 Nano) as Alignment — no free-tier rate limits or truncation.',
       'Includes full recommendations with implementation code, PDF export, shareable links, and force-refresh.',
       'Does not include competitor tracking, citation testing, evidence clusters, or triple-check pipeline.',
-      'Annual billing available at $180/year.',
+      'Annual billing available at $140/year.',
     ],
     relatedPostSlugs: [
       'why-every-ai-visibility-audit-needs-an-evidence-trail',
@@ -2144,7 +2144,7 @@ Observer is for evaluation. Run your homepage through an <a href="/analyze">AI v
 
 ## Starter — The Full Fix Plan
 
-**$15/month (or $180/year), 15 scans**
+**$15/month (or $140/year), 15 scans**
 
 <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> is the first paid tier. It uses the same AI model as Alignment (GPT-5 Nano) and unlocks the full recommendation experience: every recommendation includes implementation code, content highlights surface key structural signals, and you can export, share, and force-refresh results.
 

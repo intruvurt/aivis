@@ -122,7 +122,11 @@ const TIER_WELCOME: Record<string, TierWelcomeConfig> = {
     unlocks: [
       { icon: Zap, label: '6-hour watch-mode loop', detail: 'Always-on ledger monitoring' },
       { icon: Shield, label: 'Auto PR generation', detail: 'Evidence-linked GitHub remediation' },
-      { icon: BarChart2, label: '250 monthly repair credits', detail: 'Reset each billing cycle' },
+      {
+        icon: BarChart2,
+        label: '250 one-time repair credits',
+        detail: 'Purchase another pack when depleted',
+      },
       { icon: Check, label: 'PR regression rollback', detail: 'Auto-reverts score-reducing PRs' },
     ],
     firstSteps: [

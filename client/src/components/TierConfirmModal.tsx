@@ -58,7 +58,7 @@ const TIER_META: Record<
     unlocks: [
       '6-hour ledger watch-mode loop',
       'Auto-generated GitHub PRs (up to 5/week)',
-      '250 monthly repair credits',
+      '250 one-time repair credits',
       'Citation decay detection & entity graph repair',
     ],
   },

@@ -82,7 +82,7 @@ const deliverables = [
   'Automated GitHub PR with schema patches, FAQ blocks, and answer-section additions',
   'PR regression rollback: auto-flags PRs that lowered your visibility score',
   'Weekly Visibility Repair Cycle summary — up to 5 auto-PRs/week',
-  '250 monthly repair credits (reset each billing cycle)',
+  '250 one-time repair credits per purchase',
 ];
 
 const bestFor = [

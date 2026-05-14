@@ -311,12 +311,12 @@ const CATEGORIES: HelpCategory[] = [
     articles: [
       {
         q: 'What are the tiers?',
-        a: 'Observer (free), Starter, Alignment, Signal, Agency, and Score Fix tiers are available. Plan limits and pricing are live-configured and always shown on the Pricing page. Starter, Alignment, Signal, Agency, and Score Fix are subscription tiers.',
+        a: 'Observer (free), Starter, Alignment, Signal, Agency, and Score Fix tiers are available. Plan limits and pricing are live-configured and always shown on the Pricing page. Starter, Alignment, Signal, and Agency are subscription tiers. Score Fix is a one-time add-on credit pack.',
         tags: ['pricing', 'tiers', 'plans', 'cost'],
       },
       {
         q: 'Can I cancel anytime?',
-        a: 'Yes. Subscriptions (Starter/Alignment/Signal/Score Fix) can be managed from Billing and cancellation takes effect at the end of the current cycle.',
+        a: 'Yes. Subscriptions (Starter/Alignment/Signal/Agency) can be managed from Billing and cancellation takes effect at the end of the current cycle. Score Fix is purchased as a one-time add-on pack.',
         tags: ['cancel', 'subscription', 'billing'],
       },
       {

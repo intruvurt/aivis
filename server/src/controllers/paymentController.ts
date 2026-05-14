@@ -2013,7 +2013,7 @@ export const getPricingInfo = async (req: Request, res: Response) => {
         features.push('Evidence delta tracking across repair cycles');
         features.push('Weekly Visibility Repair Cycle report');
         features.push('Up to 5 auto-generated PRs/week');
-        features.push('250 monthly repair credits (reset each billing cycle)');
+        features.push('250 one-time repair credits per purchase');
       }
 
       return features;

@@ -111,7 +111,7 @@ export const STRIPE_PRICING = {
     },
   },
 
-  // AGENCY TIER — $499/month or $4788/year (20% off)
+  // AGENCY TIER — $599/month or $4788/year (33% off)
   agency: {
     name: PRICING.agency.name,
     lookupKey: 'agency_monthly',
@@ -381,6 +381,19 @@ export const WEBHOOK_EVENTS = {
   CONNECT_V2_ACCOUNT_PERSON_UPDATED: 'v2.core.account_person.updated',
 };
 
+function isStripeTierCheckoutEnabled(tierKey: string): boolean {
+  const envKey = `ENABLE_STRIPE_${String(tierKey || '').toUpperCase()}_CHECKOUT`;
+  const raw = process.env[envKey];
+
+  // Core self-serve tiers are required by default.
+  if (raw == null) {
+    return tierKey === 'starter' || tierKey === 'alignment' || tierKey === 'signal' || tierKey === 'agency';
+  }
+
+  const normalized = String(raw).trim().toLowerCase();
+  return normalized === '1' || normalized === 'true' || normalized === 'yes' || normalized === 'on';
+}
+
 /**
  * Map subscription status to internal tier status
  */
@@ -423,6 +436,8 @@ export function validateStripeConfig(): {
       continue;
     }
 
+    const checkoutEnabled = isStripeTierCheckoutEnabled(tierKey);
+
     // Check monthly price
     if (tier.priceId) {
       if (typeof tier.priceId !== 'string' || !tier.priceId.startsWith('price_')) {
@@ -435,8 +450,14 @@ export function validateStripeConfig(): {
         result.configuredPrices[tierKey].monthly = tier.priceId;
       }
     } else if (tier.mode === 'subscription') {
-      result.missingPrices.push(`${tierKey}_monthly: not configured`);
-      result.isValid = false;
+      if (checkoutEnabled) {
+        result.missingPrices.push(`${tierKey}_monthly: not configured`);
+        result.isValid = false;
+      } else {
+        result.warnings.push(
+          `${tierKey}_monthly: not configured (checkout disabled; set ENABLE_STRIPE_${tierKey.toUpperCase()}_CHECKOUT=true to require this tier)`
+        );
+      }
     }
 
     // Check yearly price
@@ -450,7 +471,9 @@ export function validateStripeConfig(): {
         result.configuredPrices[tierKey].yearly = tier.yearlyPriceId;
       }
     } else if (tier.mode === 'subscription') {
-      result.warnings.push(`${tierKey}_yearly: not configured (monthly fallback will be used)`);
+      if (checkoutEnabled) {
+        result.warnings.push(`${tierKey}_yearly: not configured (monthly fallback will be used)`);
+      }
     }
   }
 

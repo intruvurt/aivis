@@ -292,8 +292,8 @@ export const PRICING = {
   },
   agency: {
     name: 'Agency (VaaS)',
-    billing: { monthly: 499, yearly: 4788, yearlyDiscount: 0.20 },
-    limits: { scans: 500, competitors: 50, citations: 1000 },
+    billing: { monthly: 599, yearly: 4788, yearlyDiscount: 0.33 },
+    limits: { scans: 1000, competitors: 50, citations: 1000 },
   },
   scorefix: {
     name: 'Score Fix',
@@ -382,7 +382,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     hasContinuousLedgerRepair: false, hasLedgerWatchMode: false, hasEvidenceDeltaTracking: false,
     hasTeamWorkspaces: true,
     maxScheduledRescans: -1, allowedRescanFrequencies: ['daily', 'weekly', 'biweekly', 'monthly'] as readonly string[],
-    maxApiKeys: 50, maxWebhooks: 100, maxReportDeliveries: -1, maxTeamMembers: 50, maxStoredAudits: -1,
+    maxApiKeys: 50, maxWebhooks: 100, maxReportDeliveries: -1, maxTeamMembers: 30, maxStoredAudits: -1,
     maxApiRequestsPerMonth: 20000,
     hasAgencyDashboard: true, hasBulkFix: true, hasOrgBranding: true,
     hasEmbedWidgets: true, hasIndustryBenchmarks: true, hasCustomDomain: true, maxProjects: -1,

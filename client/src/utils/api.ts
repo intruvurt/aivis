@@ -281,7 +281,7 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
       // If the token expired, try refreshing once and retry
       if (response.status === 401 && (authHeader || state.isAuthenticated)) {
         if (typeof refreshUser === 'function') {
-          const ok = await refreshUser();
+          const ok = await refreshUser({ force: true });
           if (ok) {
             const newToken = useAuthStore.getState().token;
             const nextAuthHeader = buildBearerHeader(newToken);

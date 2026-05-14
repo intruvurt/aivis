@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, Sparkles, Check } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
+import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
 import { apiFetch } from '../utils/api';
 import { emitGrowthBrainEvent } from '../services/growthBrainService';
 
@@ -35,7 +36,7 @@ export default function UpgradeWall({
 }: UpgradeWallProps) {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
-  const refreshUser = useAuthStore((s) => s.refreshUser);
+  const { restoreSession } = useAuthSessionRestore({ enabled: true, autoRun: false });
   const [starting, setStarting] = useState(false);
   const [trialError, setTrialError] = useState<string | null>(null);
 
@@ -80,7 +81,7 @@ export default function UpgradeWall({
         const body = await res.json().catch(() => ({}));
         throw new Error(body?.error || 'Failed to start trial');
       }
-      await refreshUser();
+      await restoreSession();
       // Page will re-render with the new tier, removing this wall
     } catch (err: any) {
       setTrialError(err?.message || 'Failed to start trial');

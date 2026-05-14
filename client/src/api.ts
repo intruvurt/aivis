@@ -77,7 +77,7 @@ function safeJson(text: string): any {
 // (signal checks, post-401 suppression, and cross-tab lock).
 async function tryRefreshTokenOnce(): Promise<boolean> {
   try {
-    return await useAuthStore.getState().refreshUser();
+    return await useAuthStore.getState().refreshUser({ force: true });
   } catch {
     return false;
   }

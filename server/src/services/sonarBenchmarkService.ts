@@ -16,6 +16,7 @@
  * + explicit overrides table.
  */
 
+import type { QueryResultRow } from 'pg';
 import { getPool } from './postgresql.js';
 
 const LEDGER_TABLE = 'visibility_event_ledger';
@@ -27,7 +28,7 @@ function isMissingRelationError(err: any): boolean {
   return code === '42P01' || message.includes('does not exist');
 }
 
-async function queryVisibility<T = any>(sqlTemplate: string, params: unknown[] = []): Promise<T[]> {
+async function queryVisibility<T extends QueryResultRow = QueryResultRow>(sqlTemplate: string, params: unknown[] = []): Promise<T[]> {
   const pool = getPool();
   const sqlLedger = sqlTemplate.replaceAll('__VIS_TABLE__', LEDGER_TABLE);
   try {

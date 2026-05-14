@@ -448,7 +448,9 @@ export async function generateDatasetEntriesFromAudit(args: {
             `INSERT INTO dataset_entries
        (user_id, vertical, stage, origin, source_url, title, content, labels, confidence, source_audit_id, source_dedupe_key)
        VALUES ($1, $2, 'annotated', 'real', $3, $4, $5, $6, $7, $8, $9)
-       ON CONFLICT (user_id, source_audit_id, source_dedupe_key) DO NOTHING
+       ON CONFLICT (user_id, source_audit_id, source_dedupe_key)
+       WHERE source_audit_id IS NOT NULL AND source_dedupe_key IS NOT NULL
+       DO NOTHING
        RETURNING id`,
             [args.userId, row.vertical, args.url, row.title, row.content, JSON.stringify(row.labels), 0.85, args.auditId, row.dedupeKey],
         );

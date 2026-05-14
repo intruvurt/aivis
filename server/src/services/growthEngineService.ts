@@ -51,6 +51,8 @@ async function ensureGrowthWorkflowTable(): Promise<void> {
       metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE growth_workflow_events
+      ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE;
     CREATE INDEX IF NOT EXISTS idx_growth_workflow_events_user_time
       ON growth_workflow_events(user_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_growth_workflow_events_workspace_time

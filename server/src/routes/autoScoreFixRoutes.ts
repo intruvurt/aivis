@@ -16,6 +16,7 @@ import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import { getBullMQConnection } from '../infra/queues/connection.js';
+import { getPool } from '../services/postgresql.js';
 import { getAvailablePackCredits } from '../services/scanPackCredits.js';
 import { isGitHubAppConfigured } from '../services/githubAppService.js';
 import {
@@ -261,15 +262,16 @@ router.post('/jobs', workspaceRequired, async (req: Request, res: Response) => {
     repo_owner?: string;
     repo_name?: string;
     repo_branch?: string;
-    audit_evidence?: Record<string, unknown>;
   };
 
+  const auditId = String(body.audit_id || '').trim();
   const targetUrl = String(body.target_url || '').trim();
   const vcsProvider = String(body.vcs_provider || '').toLowerCase() as VcsProvider;
   const repoOwner = String(body.repo_owner || '').trim();
   const repoName = String(body.repo_name || '').trim();
   const repoBranch = String(body.repo_branch || 'main').trim();
 
+  if (!auditId) return res.status(400).json({ error: 'audit_id is required' });
   if (!targetUrl) return res.status(400).json({ error: 'target_url is required' });
   if (!VALID_PROVIDERS.includes(vcsProvider)) {
     return res.status(400).json({ error: `vcs_provider must be one of: ${VALID_PROVIDERS.join(', ')}` });
@@ -277,9 +279,71 @@ router.post('/jobs', workspaceRequired, async (req: Request, res: Response) => {
   if (!repoOwner || !repoName) {
     return res.status(400).json({ error: 'repo_owner and repo_name are required' });
   }
-  if (!body.audit_evidence || typeof body.audit_evidence !== 'object') {
-    return res.status(400).json({ error: 'audit_evidence payload is required' });
+
+  const auditSnapshot = await getPool().query<{
+    visibility_score: number | null;
+    result: Record<string, unknown> | null;
+  }>(
+    `SELECT visibility_score, result
+     FROM audits
+     WHERE id = $1
+       AND user_id = $2
+       AND workspace_id = $3
+     LIMIT 1`,
+    [auditId, userId, workspaceId],
+  );
+
+  if (auditSnapshot.rowCount === 0) {
+    return res.status(404).json({ error: 'Audit not found for this workspace', code: 'AUDIT_NOT_FOUND' });
   }
+
+  const persistedResult = (auditSnapshot.rows[0]?.result || {}) as Record<string, unknown>;
+  const persistedRecommendations = Array.isArray(persistedResult.recommendations)
+    ? (persistedResult.recommendations as Array<Record<string, unknown>>)
+    : [];
+
+  if (persistedRecommendations.length === 0) {
+    return res.status(422).json({
+      error: 'Audit has no persisted recommendations for remediation',
+      code: 'AUDIT_EVIDENCE_INCOMPLETE',
+    });
+  }
+
+  const serverAuditEvidence = {
+    visibility_score:
+      Number(auditSnapshot.rows[0]?.visibility_score)
+      || Number(persistedResult.visibility_score)
+      || 0,
+    recommendations: persistedRecommendations.map((recommendation) => ({
+      title: String(recommendation.title || ''),
+      description: String(recommendation.description || ''),
+      priority: String(recommendation.priority || 'medium'),
+      category: String(recommendation.category || 'general'),
+      implementation:
+        typeof recommendation.implementation === 'string'
+          ? recommendation.implementation
+          : undefined,
+      evidence_ids: Array.isArray(recommendation.evidence_ids)
+        ? recommendation.evidence_ids.map((id) => String(id))
+        : [],
+    })),
+    technical_signals:
+      typeof persistedResult.technical_signals === 'object' && persistedResult.technical_signals !== null
+        ? (persistedResult.technical_signals as Record<string, unknown>)
+        : undefined,
+    schema_markup:
+      typeof persistedResult.schema_markup === 'object' && persistedResult.schema_markup !== null
+        ? (persistedResult.schema_markup as Record<string, unknown>)
+        : undefined,
+    content_analysis:
+      typeof persistedResult.content_analysis === 'object' && persistedResult.content_analysis !== null
+        ? (persistedResult.content_analysis as Record<string, unknown>)
+        : undefined,
+    private_exposure_scan:
+      typeof persistedResult.private_exposure_scan === 'object' && persistedResult.private_exposure_scan !== null
+        ? (persistedResult.private_exposure_scan as Record<string, unknown>)
+        : undefined,
+  };
 
   // Retrieve encrypted token
   const storedToken = await getVcsToken(userId, vcsProvider);
@@ -294,14 +358,14 @@ router.post('/jobs', workspaceRequired, async (req: Request, res: Response) => {
     const jobId = await submitAutoScoreFixJob({
       userId,
       workspaceId,
-      auditId: body.audit_id,
+      auditId,
       targetUrl,
       vcsProvider,
       repoOwner,
       repoName,
       repoBranch,
       encryptedToken: storedToken.encrypted,
-      auditEvidence: body.audit_evidence as any,
+      auditEvidence: serverAuditEvidence as any,
     });
 
     return res.status(202).json({

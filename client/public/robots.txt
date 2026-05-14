@@ -1,6 +1,6 @@
 # AiVIS.biz — AI Visibility Audit | Evidence-Backed by CITE LEDGER
 # https://aivis.biz
-# Auto-generated 2026-05-14 — 424 public routes
+# Auto-generated 2026-05-14 — 426 public routes
 
 User-agent: *
 Allow: /
@@ -191,6 +191,7 @@ Allow: /blog/implementation/7-step-implementation-roadmap-audit-to-live-citation
 Allow: /blog/implementation/aivis-api-access-explained-build-on-the-visibility-layer
 Allow: /blog/implementation/citation-testing-explained-how-to-verify-ai-models-can-find-you
 Allow: /blog/implementation/free-tools-schema-validator-robots-checker-content-extractability
+Allow: /blog/implementation/gap-evidence-fix-answer-compression-playbook
 Allow: /blog/implementation/google-search-console-data-ai-visibility-monitoring
 Allow: /blog/implementation/google-search-operators-citation-discovery-instruments
 Allow: /blog/implementation/how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation
@@ -201,6 +202,7 @@ Allow: /blog/implementation/scheduled-rescans-and-autopilot-monitoring-set-it-an
 Allow: /blog/implementation/stop-optimizing-for-keywords-start-engineering-for-entities
 Allow: /blog/implementation/team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing
 Allow: /blog/implementation/team-workspaces-how-aivis-handles-multi-client-agency-operations
+Allow: /blog/methodology/answer-compression-why-pages-lose-citations-even-when-retrieved
 Allow: /blog/playbook/authority-first-social-operating-set-for-ai-citation-teams
 Allow: /blog/seo/why-traditional-seo-tactics-fail-for-ai-visibility
 Allow: /blog/strategy/ai-seo-is-not-ai-transparency-what-buyers-actually-mean-by-visibility

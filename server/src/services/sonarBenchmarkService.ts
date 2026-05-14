@@ -18,6 +18,35 @@
 
 import { getPool } from './postgresql.js';
 
+const LEDGER_TABLE = 'visibility_event_ledger';
+const EVENTS_TABLE = 'visibility_events';
+
+function isMissingRelationError(err: any): boolean {
+  const code = String(err?.code || '').toUpperCase();
+  const message = String(err?.message || '').toLowerCase();
+  return code === '42P01' || message.includes('does not exist');
+}
+
+async function queryVisibility<T = any>(sqlTemplate: string, params: unknown[] = []): Promise<T[]> {
+  const pool = getPool();
+  const sqlLedger = sqlTemplate.replaceAll('__VIS_TABLE__', LEDGER_TABLE);
+  try {
+    const { rows } = await pool.query<T>(sqlLedger, params);
+    return rows;
+  } catch (err: any) {
+    if (!isMissingRelationError(err)) throw err;
+    const sqlEvents = sqlTemplate.replaceAll('__VIS_TABLE__', EVENTS_TABLE);
+    const { rows } = await pool.query<T>(sqlEvents, params);
+    return rows;
+  }
+}
+
+function safeIsoDate(value: unknown): string | null {
+  if (!value) return null;
+  const date = new Date(String(value));
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
 /* ── Industry taxonomy ─────────────────────────────────────────────────── */
 
 export type IndustrySegment =
@@ -177,17 +206,17 @@ export interface SonarQueryFanOut {
 export async function buildSonarBenchmark(
   options: { industry?: IndustrySegment; limit?: number } = {},
 ): Promise<SonarBenchmarkReport> {
-  const pool = getPool();
   const limit = options.limit ?? 200;
 
-  // Pull aggregated entity-level citation stats from the ledger
-  const { rows: ledgerRows } = await pool.query(`
+  try {
+    // Pull aggregated entity-level citation stats from the ledger
+    const ledgerRows = await queryVisibility(`
     SELECT
       entity                              AS domain,
       COUNT(*)::int                       AS total_probes,
       SUM(CASE WHEN entity_present THEN 1 ELSE 0 END)::int  AS citation_hits,
       MAX(probed_at)                      AS last_probed_at
-    FROM visibility_event_ledger
+    FROM __VIS_TABLE__
     WHERE entity IS NOT NULL
       AND entity != ''
     GROUP BY entity
@@ -195,15 +224,15 @@ export async function buildSonarBenchmark(
     LIMIT $1
   `, [limit * 3]); // over-fetch, then filter by industry
 
-  // Pull 30d / 90d recency windows for trend and share calculations
-  const { rows: recentRows } = await pool.query(`
+    // Pull 30d / 90d recency windows for trend and share calculations
+    const recentRows = await queryVisibility(`
     SELECT
       entity AS domain,
       COUNT(*) FILTER (WHERE probed_at >= NOW() - INTERVAL '30 days')::int AS total_probes_30d,
       SUM(CASE WHEN entity_present AND probed_at >= NOW() - INTERVAL '30 days' THEN 1 ELSE 0 END)::int AS citation_hits_30d,
       COUNT(*) FILTER (WHERE probed_at >= NOW() - INTERVAL '90 days')::int AS total_probes_90d,
       SUM(CASE WHEN entity_present AND probed_at >= NOW() - INTERVAL '90 days' THEN 1 ELSE 0 END)::int AS citation_hits_90d
-    FROM visibility_event_ledger
+    FROM __VIS_TABLE__
     WHERE entity IS NOT NULL
       AND entity != ''
     GROUP BY entity
@@ -229,8 +258,9 @@ export async function buildSonarBenchmark(
     });
   }
 
-  // Pull avg visibility scores from audits table
-  const { rows: auditRows } = await pool.query(`
+    // Pull avg visibility scores from audits table
+    const pool = getPool();
+    const { rows: auditRows } = await pool.query(`
     SELECT
       LOWER(url)                          AS domain,
       AVG(visibility_score)::float        AS avg_score
@@ -257,7 +287,7 @@ export async function buildSonarBenchmark(
     const totalProbes = Number(row.total_probes);
     const citationHits = Number(row.citation_hits);
     const citationRate = computeRate(citationHits, totalProbes);
-    const lastProbedAt = row.last_probed_at ? new Date(row.last_probed_at).toISOString() : null;
+    const lastProbedAt = safeIsoDate(row.last_probed_at);
 
     const recency = recencyMap.get(domain) || {
       total30d: 0,
@@ -298,67 +328,78 @@ export async function buildSonarBenchmark(
     });
   }
 
-  // Sort by citation_rate desc, take top `limit`
-  domainRows.sort((a, b) => b.citation_rate - a.citation_rate);
-  const topDomains = domainRows.slice(0, limit);
+    // Sort by citation_rate desc, take top `limit`
+    domainRows.sort((a, b) => b.citation_rate - a.citation_rate);
+    const topDomains = domainRows.slice(0, limit);
 
-  const industry30dTotals = new Map<IndustrySegment, number>();
-  for (const row of topDomains) {
-    const domainHits30dEstimate = row.citation_rate_30d > 0
-      ? (row.total_probes * row.citation_rate_30d) / 100
-      : 0;
-    industry30dTotals.set(
-      row.industry,
-      (industry30dTotals.get(row.industry) || 0) + domainHits30dEstimate,
-    );
+    const industry30dTotals = new Map<IndustrySegment, number>();
+    for (const row of topDomains) {
+      const domainHits30dEstimate = row.citation_rate_30d > 0
+        ? (row.total_probes * row.citation_rate_30d) / 100
+        : 0;
+      industry30dTotals.set(
+        row.industry,
+        (industry30dTotals.get(row.industry) || 0) + domainHits30dEstimate,
+      );
+    }
+
+    for (const row of topDomains) {
+      const industryTotal = industry30dTotals.get(row.industry) || 0;
+      const domainHits30dEstimate = row.citation_rate_30d > 0
+        ? (row.total_probes * row.citation_rate_30d) / 100
+        : 0;
+      row.citation_share_pct = industryTotal > 0 ? Math.round((domainHits30dEstimate / industryTotal) * 10000) / 100 : 0;
+    }
+
+    // Build industry summaries
+    const industryMap = new Map<IndustrySegment, {
+      domains: DomainCitationVelocity[];
+    }>();
+    for (const row of topDomains) {
+      if (!industryMap.has(row.industry)) industryMap.set(row.industry, { domains: [] });
+      industryMap.get(row.industry)!.domains.push(row);
+    }
+
+    const industry_summaries: IndustrySummary[] = [];
+    for (const [segment, { domains }] of industryMap.entries()) {
+      const avgCitationRate = domains.reduce((s, d) => s + d.citation_rate, 0) / domains.length;
+      const topDomain = [...domains].sort((a, b) => b.citation_rate - a.citation_rate)[0];
+      industry_summaries.push({
+        segment,
+        label: INDUSTRY_LABELS[segment],
+        domain_count: domains.length,
+        avg_citation_rate: Math.round(avgCitationRate * 100) / 100,
+        top_domain: topDomain?.domain ?? null,
+        top_domain_citation_rate: topDomain?.citation_rate ?? 0,
+        total_probes: domains.reduce((s, d) => s + d.total_probes, 0),
+        total_citation_hits_30d: domains.reduce(
+          (s, d) => s + Math.round((d.total_probes * d.citation_rate_30d) / 100),
+          0,
+        ),
+      });
+    }
+
+    industry_summaries.sort((a, b) => b.avg_citation_rate - a.avg_citation_rate);
+
+    return {
+      generated_at: new Date().toISOString(),
+      total_domains: topDomains.length,
+      total_probes: topDomains.reduce((s, d) => s + d.total_probes, 0),
+      industry_summaries,
+      top_cited_domains: topDomains,
+      model_version: 'sonar_benchmark_v1',
+    };
+  } catch (err: any) {
+    console.warn('[SonarBenchmark] build failed:', err?.message || err);
+    return {
+      generated_at: new Date().toISOString(),
+      total_domains: 0,
+      total_probes: 0,
+      industry_summaries: [],
+      top_cited_domains: [],
+      model_version: 'sonar_benchmark_v1',
+    };
   }
-
-  for (const row of topDomains) {
-    const industryTotal = industry30dTotals.get(row.industry) || 0;
-    const domainHits30dEstimate = row.citation_rate_30d > 0
-      ? (row.total_probes * row.citation_rate_30d) / 100
-      : 0;
-    row.citation_share_pct = industryTotal > 0 ? Math.round((domainHits30dEstimate / industryTotal) * 10000) / 100 : 0;
-  }
-
-  // Build industry summaries
-  const industryMap = new Map<IndustrySegment, {
-    domains: DomainCitationVelocity[];
-  }>();
-  for (const row of topDomains) {
-    if (!industryMap.has(row.industry)) industryMap.set(row.industry, { domains: [] });
-    industryMap.get(row.industry)!.domains.push(row);
-  }
-
-  const industry_summaries: IndustrySummary[] = [];
-  for (const [segment, { domains }] of industryMap.entries()) {
-    const avgCitationRate = domains.reduce((s, d) => s + d.citation_rate, 0) / domains.length;
-    const topDomain = [...domains].sort((a, b) => b.citation_rate - a.citation_rate)[0];
-    industry_summaries.push({
-      segment,
-      label: INDUSTRY_LABELS[segment],
-      domain_count: domains.length,
-      avg_citation_rate: Math.round(avgCitationRate * 100) / 100,
-      top_domain: topDomain?.domain ?? null,
-      top_domain_citation_rate: topDomain?.citation_rate ?? 0,
-      total_probes: domains.reduce((s, d) => s + d.total_probes, 0),
-      total_citation_hits_30d: domains.reduce(
-        (s, d) => s + Math.round((d.total_probes * d.citation_rate_30d) / 100),
-        0,
-      ),
-    });
-  }
-
-  industry_summaries.sort((a, b) => b.avg_citation_rate - a.avg_citation_rate);
-
-  return {
-    generated_at: new Date().toISOString(),
-    total_domains: topDomains.length,
-    total_probes: topDomains.reduce((s, d) => s + d.total_probes, 0),
-    industry_summaries,
-    top_cited_domains: topDomains,
-    model_version: 'sonar_benchmark_v1',
-  };
 }
 
 /**
@@ -366,24 +407,22 @@ export async function buildSonarBenchmark(
  * Feeds the "Sonar Query Patterns" section of the benchmark library.
  */
 export async function getSonarQueryPatterns(limit = 50): Promise<SonarQueryFanOut[]> {
-  const pool = getPool();
-
   try {
-    const { rows } = await pool.query(`
+    const rows = await queryVisibility(`
       SELECT
         prompt                                                        AS query,
         SUM(CASE WHEN entity_present THEN 1 ELSE 0 END)::int         AS hit_count,
         SUM(CASE WHEN NOT entity_present THEN 1 ELSE 0 END)::int     AS miss_count,
         (
           SELECT vel2.entity
-          FROM visibility_event_ledger vel2
+          FROM __VIS_TABLE__ vel2
           WHERE vel2.prompt = vel.prompt
             AND vel2.entity_present = true
           GROUP BY vel2.entity
           ORDER BY COUNT(*) DESC
           LIMIT 1
         )                                                             AS top_cited_domain
-      FROM visibility_event_ledger vel
+      FROM __VIS_TABLE__ vel
       WHERE prompt IS NOT NULL AND prompt != ''
       GROUP BY prompt
       HAVING COUNT(*) >= 3
@@ -406,11 +445,10 @@ export async function getSonarQueryPatterns(limit = 50): Promise<SonarQueryFanOu
  * Single domain lookup — returns velocity + industry classification.
  */
 export async function getDomainVelocity(domain: string): Promise<DomainCitationVelocity | null> {
-  const pool = getPool();
-
   try {
+    const pool = getPool();
     const normalized = normalizeDomainValue(domain);
-    const { rows } = await pool.query(`
+    const rows = await queryVisibility(`
       SELECT
         entity                              AS domain,
         COUNT(*)::int                       AS total_probes,
@@ -420,7 +458,7 @@ export async function getDomainVelocity(domain: string): Promise<DomainCitationV
         COUNT(*) FILTER (WHERE probed_at >= NOW() - INTERVAL '90 days')::int AS total_probes_90d,
         SUM(CASE WHEN entity_present AND probed_at >= NOW() - INTERVAL '90 days' THEN 1 ELSE 0 END)::int AS citation_hits_90d,
         MAX(probed_at)                      AS last_probed_at
-      FROM visibility_event_ledger
+      FROM __VIS_TABLE__
       WHERE LOWER(entity) = LOWER($1)
       GROUP BY entity
       LIMIT 1
@@ -438,7 +476,7 @@ export async function getDomainVelocity(domain: string): Promise<DomainCitationV
     const citationHits90d = Number(row.citation_hits_90d || 0);
     const citationRate30d = computeRate(citationHits30d, totalProbes30d);
     const citationRate90d = computeRate(citationHits90d, totalProbes90d);
-    const lastProbedAt = row.last_probed_at ? new Date(row.last_probed_at).toISOString() : null;
+    const lastProbedAt = safeIsoDate(row.last_probed_at);
     const windowDays = lastProbedAt
       ? Math.max(1, (new Date().getTime() - new Date(lastProbedAt).getTime()) / (1000 * 86400))
       : 30;

@@ -26,6 +26,7 @@ import {
   AuditEngineIcon,
 } from '../components/icons';
 import { useAuthStore } from '../stores/authStore';
+import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
 import ScanResultScreen from '../components/ScanResultScreen';
 import ShareButtons from '../components/ShareButtons';
 import { API_URL } from '../config';
@@ -519,7 +520,8 @@ const AnalyzePage: React.FC = () => {
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { token, isAuthenticated, isHydrated, refreshUser, logout, user } = useAuthStore();
+  const { token, isAuthenticated, logout, user } = useAuthStore();
+  const { isHydrated, isRestoring } = useAuthSessionRestore({ enabled: true, autoRun: true });
 
   // Keep target ref in sync with latest SSE percent.
   // When not loading (reset / completion) sync immediately so the bar snaps
@@ -551,18 +553,12 @@ const AnalyzePage: React.FC = () => {
   }, [loading]);
 
   useEffect(() => {
-    if (!isHydrated) return;
-    if (!isAuthenticated && token) {
-      refreshUser().then((success) => {
-        if (!success) {
-          logout();
-          navigate('/auth?mode=signin');
-        }
-      });
-    } else if (!isAuthenticated) {
+    if (!isHydrated || isRestoring) return;
+    if (!isAuthenticated) {
+      logout();
       navigate('/auth?mode=signin');
     }
-  }, [isAuthenticated, isHydrated, token, refreshUser, logout, navigate]);
+  }, [isAuthenticated, isHydrated, isRestoring, logout, navigate]);
 
   useEffect(() => {
     try {

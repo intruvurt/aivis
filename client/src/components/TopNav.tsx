@@ -719,16 +719,20 @@ export default function TopNav() {
       className="sticky top-0 z-[90] border-b border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] backdrop-blur-md overflow-visible"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 max-[390px]:gap-2 max-[390px]:px-3 max-[390px]:py-3 sm:flex-nowrap sm:px-6 sm:py-5 lg:px-8 lg:py-6">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 max-[390px]:gap-1.5 max-[390px]:px-3 max-[390px]:py-2 sm:flex-nowrap sm:px-6 sm:py-3.5 lg:px-8 lg:py-4">
         <div className="flex min-w-0 items-center gap-2 shrink-0">
           {/* Logo */}
-          <Link to="/" className="flex items-center py-0" aria-label="AiVIS home">
+          <Link
+            to="/"
+            className="flex items-center py-0 min-w-0 max-w-[142px] sm:max-w-[182px] lg:max-w-[230px]"
+            aria-label="AiVIS home"
+          >
             <img
               src={LOGO_URL}
               alt="AiVIS AI Visibility Audits banner logo"
               width={360}
               height={164}
-              className="h-[92px] w-[202px] shrink-0 rounded-md object-contain max-[390px]:h-[76px] max-[390px]:w-[168px] sm:h-[132px] sm:w-[290px] lg:h-[164px] lg:w-[360px]"
+              className="h-[40px] w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-[34px] sm:h-[46px] lg:h-[52px]"
             />
           </Link>
 

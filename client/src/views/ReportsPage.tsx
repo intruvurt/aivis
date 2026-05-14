@@ -37,6 +37,7 @@ import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
 import { type AnalysisResponse, type ScanEvent } from '@shared/types';
 
 import { useAuthStore } from '../stores/authStore';
+import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
 import { useAnalysisStore } from '../stores/analysisStore';
 import UpgradeWall from '../components/UpgradeWall';
 import FeatureInstruction, { ButtonTooltip, InfoTip } from '../components/FeatureInstruction';
@@ -703,7 +704,8 @@ function getReauditNarrative(step: string, url: string): ReauditNarrative {
 export default function ReportsPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { token, isAuthenticated, isHydrated, refreshUser, logout, user } = useAuthStore();
+  const { token, isAuthenticated, logout, user } = useAuthStore();
+  const { isHydrated, isRestoring } = useAuthSessionRestore({ enabled: true, autoRun: true });
   const { history, removeFromHistory } = useAnalysisStore();
 
   // Read ?audit=<id> param from notification deep-links
@@ -783,23 +785,12 @@ export default function ReportsPage() {
 
   // Auth guard
   useEffect(() => {
-    if (!isHydrated) return;
-
-    if (!isAuthenticated && token) {
-      refreshUser().then((success) => {
-        const snapshot = useAuthStore.getState();
-        if (!success && !snapshot.token) {
-          logout();
-          navigate('/auth?mode=signin');
-        }
-      });
-      return;
-    }
-
-    if (!isAuthenticated && !token) {
+    if (!isHydrated || isRestoring) return;
+    if (!isAuthenticated) {
+      logout();
       navigate('/auth?mode=signin');
     }
-  }, [isHydrated, isAuthenticated, token, refreshUser, logout, navigate]);
+  }, [isHydrated, isRestoring, isAuthenticated, logout, navigate]);
 
   useEffect(() => {
     if (!isAuthenticated) return;

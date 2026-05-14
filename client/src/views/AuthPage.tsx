@@ -17,6 +17,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../stores/authStore';
 import { useEffectiveTheme } from '../stores/settingsStore';
+import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
 
@@ -100,11 +101,12 @@ export default function AuthPage() {
   const isLightTheme = effectiveTheme === 'light';
   const initialMode = (searchParams.get('mode') as AuthMode) || 'signup';
   const apiBase = API_URL.replace(/\/+$/, '');
+  const redirectTarget = safeRedirect(searchParams.get('redirect'));
 
   // selectors (don’t destructure whole store)
   const login = useAuthStore((s) => s.login);
-  const refreshUser = useAuthStore((s) => s.refreshUser);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { restoreSession } = useAuthSessionRestore({ enabled: true, autoRun: true });
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState('');
@@ -229,7 +231,7 @@ export default function AuthPage() {
     const oauthEmail = String(searchParams.get('oauth_email') || '').trim();
     const verifyWindow = String(searchParams.get('verification_expires_minutes') || '').trim();
     const oauthSuccess = String(searchParams.get('oauth_success') || '').trim() === '1';
-    const redirect = safeRedirect(searchParams.get('redirect'));
+    const redirect = redirectTarget;
 
     if (oauthError) {
       setError(oauthError);
@@ -250,7 +252,7 @@ export default function AuthPage() {
 
     if (!oauthSuccess) return;
 
-    void refreshUser().then((ok) => {
+    void restoreSession().then((ok) => {
       clearOauthParamsFromUrl(redirect);
       if (ok) {
         navigate(redirect, { replace: true });
@@ -260,7 +262,7 @@ export default function AuthPage() {
         'OAuth sign-in completed, but the session could not be restored. Please sign in again.'
       );
     });
-  }, [searchParams, refreshUser, navigate]);
+  }, [searchParams, restoreSession, navigate, redirectTarget]);
 
   const handleResendVerification = useCallback(async () => {
     if (!email || resendCooldown > 0) return;
@@ -540,8 +542,7 @@ export default function AuthPage() {
   );
 
   if (isAuthenticated) {
-    const redirect = safeRedirect(searchParams.get('redirect'));
-    return <Navigate to={redirect} replace />;
+    return <Navigate to={redirectTarget} replace />;
   }
 
   return (

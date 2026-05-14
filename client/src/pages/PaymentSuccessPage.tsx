@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../stores/authStore';
+import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { emitGrowthBrainEvent } from '../services/growthBrainService';
 
@@ -13,12 +13,12 @@ export default function PaymentSuccessPage() {
   });
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get('session_id');
-  const refreshUser = useAuthStore((s) => s.refreshUser);
+  const { restoreSession } = useAuthSessionRestore({ enabled: true, autoRun: false });
   const navigate = useNavigate();
   const [refreshed, setRefreshed] = useState(false);
 
   useEffect(() => {
-    refreshUser().finally(() => {
+    restoreSession().finally(() => {
       setRefreshed(true);
       // Redirect to tier welcome page if we stored a pending tier before checkout
       const pendingTier = sessionStorage.getItem('aivis_pending_tier');
@@ -46,7 +46,7 @@ export default function PaymentSuccessPage() {
         navigate(`/app/welcome?tier=${encodeURIComponent(pendingTier)}`, { replace: true });
       }
     });
-  }, [refreshUser, navigate, sessionId]);
+  }, [restoreSession, navigate, sessionId]);
 
   return (
     <div className="flex flex-1 items-center justify-center p-8">

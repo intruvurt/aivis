@@ -35,7 +35,7 @@ export type AuthState = {
     setToken: (token: string | null) => void;
     login: (user: AuthUser, token?: string | null) => void;
     logout: () => void;
-    refreshUser: () => Promise<boolean>;
+    refreshUser: (options?: { force?: boolean }) => Promise<boolean>;
     hydrate: () => void;
     getAuthHeader: () => Record<string, string>;
 };
@@ -304,7 +304,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
     },
 
-    refreshUser: async () => {
+    refreshUser: async (options) => {
+        const forceRefresh = options?.force === true;
         if (refreshUserInFlight) return refreshUserInFlight;
 
         const snapshot = get();
@@ -312,18 +313,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         const hasCookieSignal = readRefreshHint();
 
         // No local auth signal: skip network refresh entirely.
-        if (!hasTokenSignal && !hasCookieSignal) {
+        if (!forceRefresh && !hasTokenSignal && !hasCookieSignal) {
             set({ isHydrated: true, isAuthenticated: !!snapshot.user || !!snapshot.token });
             return false;
         }
 
         // After a hard 401, do not retry refresh until a new login/token event resets the flag.
-        if (refreshBlockedAfter401 && !hasTokenSignal) {
+        if (!forceRefresh && refreshBlockedAfter401 && !hasTokenSignal) {
             set({ isHydrated: true, isAuthenticated: !!snapshot.user || !!snapshot.token });
             return false;
         }
 
-        if (lastRefreshFailureAt > 0 && nowMs() - lastRefreshFailureAt < REFRESH_MIN_FAILURE_COOLDOWN_MS) {
+        if (!forceRefresh && lastRefreshFailureAt > 0 && nowMs() - lastRefreshFailureAt < REFRESH_MIN_FAILURE_COOLDOWN_MS) {
             set({
                 isHydrated: true,
                 isAuthenticated: !!snapshot.user || !!snapshot.token,

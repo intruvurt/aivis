@@ -3,7 +3,7 @@ import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { Check, ArrowRight, Sparkles, Zap, Shield, BarChart2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { useAuthStore } from '../stores/authStore';
+import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
 
 interface TierWelcomeConfig {
   badge: string;
@@ -175,7 +175,7 @@ const FALLBACK_WELCOME: TierWelcomeConfig = {
 export default function TierWelcomePage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const refreshUser = useAuthStore((s) => s.refreshUser);
+  const { restoreSession } = useAuthSessionRestore({ enabled: true, autoRun: false });
 
   const tierParam = searchParams.get('tier') || '';
   const config = TIER_WELCOME[tierParam] ?? FALLBACK_WELCOME;
@@ -189,8 +189,8 @@ export default function TierWelcomePage() {
 
   // Ensure auth store is fresh after Stripe redirect
   useEffect(() => {
-    refreshUser().catch(() => {});
-  }, [refreshUser]);
+    restoreSession().catch(() => {});
+  }, [restoreSession]);
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-16">

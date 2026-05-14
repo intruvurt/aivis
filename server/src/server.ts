@@ -2803,6 +2803,57 @@ app.post(
 app.use("/api/features", featureRoutes);
 app.use("/api/workspaces", workspaceRoutes);
 app.use("/api/v1/platform", platformV1Routes);
+
+const canonicalV1AliasPrefixes = ["auth", "payments", "cite-ledger", "audit"] as const;
+const externalApiV1ReservedPrefixes = new Set([
+  "usage",
+  "page-validation",
+  "audits",
+  "analytics",
+  "competitors",
+  "evidence",
+  "benchmarks",
+  "project",
+  "audit",
+  "remediate",
+  "monitor",
+  "widgets",
+]);
+const collidingCanonicalV1Prefixes = canonicalV1AliasPrefixes.filter((prefix) =>
+  externalApiV1ReservedPrefixes.has(prefix),
+);
+if (collidingCanonicalV1Prefixes.length > 0) {
+  console.warn(
+    `[routes] /api/v1 canonical alias collision(s) detected for: ${collidingCanonicalV1Prefixes.join(
+      ", ",
+    )}. Using collision-safe mappings where required.`,
+  );
+}
+
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/payments", paymentRoutes);
+app.use("/api/v1/cite-ledger", citeLedgerRoutes);
+
+// Preserve external API /api/v1/audit routes and expose internal audit queue via /api/v1/audit/queue + /api/v1/audit/progress/:jobId.
+const v1AuditAliasRouter = express.Router();
+v1AuditAliasRouter.use((req, _res, next) => {
+  const normalizedPath = String(req.path || "").toLowerCase();
+  const isQueueDispatchPath = normalizedPath === "/queue" || normalizedPath === "/queue/";
+  const isProgressPath = normalizedPath.startsWith("/progress/");
+
+  if (isQueueDispatchPath) {
+    req.url = "/audit";
+  } else if (isProgressPath) {
+    req.url = `/audit${req.url}`;
+  } else {
+    return next();
+  }
+
+  return next();
+});
+v1AuditAliasRouter.use(auditQueueRoutes);
+app.use("/api/v1/audit", v1AuditAliasRouter);
+
 app.use("/api/v1", externalApiV1);
 app.use("/api/v1", openApiSpec);
 app.use("/api/oauth", oauthRoutes);

@@ -42,11 +42,16 @@ function sha256(input: string): string {
 async function loadMigrations(): Promise<MigrationFile[]> {
   const entries = await readdir(migrationsDir, { withFileTypes: true });
   const migrations: MigrationFile[] = [];
+  const seenVersions = new Set<number>();
 
   for (const entry of entries) {
     if (!entry.isFile()) continue;
     const version = parseMigrationFileName(entry.name);
     if (version === null) continue;
+    if (seenVersions.has(version)) {
+      throw new Error(`Duplicate migration version detected: ${version}`);
+    }
+    seenVersions.add(version);
     migrations.push({
       version,
       fileName: entry.name,
@@ -60,6 +65,19 @@ async function loadMigrations(): Promise<MigrationFile[]> {
 
 async function main(): Promise<void> {
   const dryRun = process.argv.includes('--dry-run');
+  const offline = process.argv.includes('--offline') || String(process.env.CANONICAL_MIGRATION_OFFLINE || '').toLowerCase() === 'true';
+  const migrations = await loadMigrations();
+
+  if (dryRun && offline) {
+    for (const migration of migrations) {
+      console.log(`[db:migrate:canonical] DRY-RUN (offline) would apply ${migration.fileName}`);
+    }
+    console.log(
+      `[db:migrate:canonical] planned ${migrations.length} migration(s) in offline mode; DB history checks skipped.`,
+    );
+    return;
+  }
+
   const pool = getPool();
   const client = await pool.connect();
 
@@ -74,7 +92,19 @@ async function main(): Promise<void> {
       appliedMap.set(Number(row.version), String(row.checksum_sha256 || ''));
     }
 
-    const migrations = await loadMigrations();
+    const maxAppliedVersion = Math.max(0, ...appliedMap.keys());
+    const outOfOrderCandidates = migrations.filter(
+      (migration) => !appliedMap.has(migration.version) && migration.version < maxAppliedVersion,
+    );
+    if (outOfOrderCandidates.length > 0) {
+      const detail = outOfOrderCandidates
+        .map((migration) => `${migration.fileName} (v${migration.version})`)
+        .join(', ');
+      throw new Error(
+        `Out-of-order migration(s) detected beneath already-applied max version ${maxAppliedVersion}: ${detail}`,
+      );
+    }
+
     let appliedCount = 0;
 
     for (const migration of migrations) {

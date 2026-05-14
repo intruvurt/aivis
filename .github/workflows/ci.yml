@@ -63,6 +63,50 @@ jobs:
       - name: Validate generated route floor
         run: node ./tools/validate-generated-routes.mjs
 
+  canonical-migration-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install server dependencies
+        run: npm --prefix server ci --no-audit --fund false
+
+      - name: Resolve migration policy refs
+        run: |
+          set -euo pipefail
+
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          else
+            BASE_SHA="${{ github.event.before }}"
+            HEAD_SHA="${{ github.sha }}"
+            if [[ -z "$BASE_SHA" || "$BASE_SHA" == "0000000000000000000000000000000000000000" ]]; then
+              BASE_SHA="$(git rev-list --max-parents=0 HEAD | tail -n 1)"
+            fi
+          fi
+
+          echo "CANONICAL_MIGRATION_BASE_SHA=$BASE_SHA" >> "$GITHUB_ENV"
+          echo "CANONICAL_MIGRATION_HEAD_SHA=$HEAD_SHA" >> "$GITHUB_ENV"
+
+      - name: Enforce canonical migration policy
+        run: npm --prefix server run db:migrate:canonical:policy
+
+      - name: Canonical migration dry-run (offline)
+        env:
+          CANONICAL_MIGRATION_OFFLINE: "true"
+        run: npm --prefix server run db:migrate:canonical:dry
+
   format:
     runs-on: ubuntu-latest
     timeout-minutes: 15

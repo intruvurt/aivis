@@ -31,6 +31,7 @@
     "verify:platform-contracts": "tsx tools/auditPlatformContracts.ts",
     "db:migrate:canonical": "tsx tools/runCanonicalSqlMigrations.ts",
     "db:migrate:canonical:dry": "tsx tools/runCanonicalSqlMigrations.ts --dry-run",
+    "db:migrate:canonical:policy": "tsx tools/validateCanonicalMigrationPolicy.ts",
     "smoke:analyze:e2e": "tsx tools/smokeAnalyzeCompilerE2E.ts",
     "audit:routes:coverage": "tsx tools/generateRouteCoverageMatrix.ts"
   },

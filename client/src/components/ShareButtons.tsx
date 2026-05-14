@@ -114,8 +114,8 @@ export default function ShareButtons({
       throw new Error('Public share link unavailable for this result.');
     }
 
-    try {
-      const response = await apiFetch('/api/audits/share-link', {
+    const requestShareLink = async (endpointPath: string) => {
+      const response = await apiFetch(endpointPath, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -126,9 +126,6 @@ export default function ShareButtons({
       });
 
       if (!response.ok) {
-        if (response.status === 403) {
-          throw new Error('Shareable public links require Alignment or Signal.');
-        }
         const errBody = await response.text().catch(() => '');
         let errMsg = `Could not create a public share link (${response.status}).`;
         try {
@@ -137,7 +134,7 @@ export default function ShareButtons({
         } catch {
           /* body not JSON */
         }
-        throw new Error(errMsg);
+        throw Object.assign(new Error(errMsg), { status: response.status });
       }
 
       // Guard against non-JSON responses (e.g. SPA fallback returning HTML)
@@ -147,7 +144,6 @@ export default function ShareButtons({
         throw new Error('Share endpoint returned a non-JSON response. Please try again.');
       }
 
-      // Read body as text first so we can diagnose parse failures
       const rawText = await response.text();
       let payload: {
         token?: string;
@@ -170,6 +166,23 @@ export default function ShareButtons({
         );
         throw new Error('Share endpoint returned an incomplete response. Please retry.');
       }
+
+      return payload;
+    };
+
+    try {
+      let payload;
+      try {
+        payload = await requestShareLink('/api/audits/share-link');
+      } catch (err: any) {
+        const status = Number(err?.status || 0);
+        const canFallbackToPublic = status === 401 || status === 403;
+        if (!canFallbackToPublic) throw err;
+
+        // Landing scans can run anonymously; use public endpoint fallback in that mode.
+        payload = await requestShareLink('/api/public/audits/share-link');
+      }
+
       const publicPath = payload.share_path || `/reports/public/${payload.slug || payload.token}`;
       const publicUrl = `${PUBLIC_APP_ORIGIN}${publicPath}`;
       setResolvedShareUrl(publicUrl);

@@ -160,7 +160,7 @@ export function verifyPublicReportToken(token: string): PublicReportTokenPayload
 
 export async function createOrRefreshPublicReportLink(args: {
   auditId: string;
-  userId: string;
+  userId?: string | null;
   workspaceId?: string | null;
   targetUrl: string;
   scanOrdinal?: number;
@@ -206,7 +206,7 @@ export async function createOrRefreshPublicReportLink(args: {
        expires_at = EXCLUDED.expires_at,
        is_active = TRUE,
        updated_at = NOW()`,
-    [args.auditId, args.userId, args.workspaceId || null, slug, token, expiresAt]
+    [args.auditId, args.userId || null, args.workspaceId || null, slug, token, expiresAt]
   );
 
   const shareLinkExpirationDays = 0; // permanent

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { getInsightBySlug } from '../content/insights';
+import FAQSchema from '../components/FAQSchema';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
@@ -99,6 +100,7 @@ export default function AICitationStandards2026() {
 
   return (
     <div className="text-white">
+      <FAQSchema count={8} path={ARTICLE.path} />
       <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
         <header className="mb-8 rounded-2xl border border-white/10 bg-white/[0.04] p-8">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300">

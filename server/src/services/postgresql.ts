@@ -2166,6 +2166,41 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 027: graph scans/claims workspace_id drift repair ──
+        // Ensures graph ingestion can write workspace-scoped rows even when older
+        // patch hashes were recorded after partial statement failures.
+        {
+          const inc027: string[] = [
+            `ALTER TABLE scans ADD COLUMN IF NOT EXISTS workspace_id UUID`,
+            `ALTER TABLE claims ADD COLUMN IF NOT EXISTS workspace_id UUID`,
+            `UPDATE scans s SET workspace_id = a.workspace_id FROM audits a WHERE s.audit_id = a.id AND s.workspace_id IS NULL`,
+            `UPDATE claims c SET workspace_id = s.workspace_id FROM scans s WHERE c.scan_id = s.id AND c.workspace_id IS NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_scans_workspace ON scans (workspace_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_claims_workspace ON claims (workspace_id)`,
+            `ALTER TABLE scans ADD CONSTRAINT IF NOT EXISTS scans_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc027Hash = computePatchHash(inc027);
+          const inc027Applied = await isPatchVersionApplied(client, inc027Hash);
+          if (inc027Applied) {
+            console.log(`[DB] Incremental patch 027 skipped — already applied`);
+          } else {
+            let ok027 = 0;
+            let fail027 = 0;
+            for (const stmt of inc027) {
+              try {
+                await client.query(stmt);
+                ok027++;
+              } catch (stmtErr: any) {
+                fail027++;
+                console.warn(`[DB] Inc027 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+              }
+            }
+            await recordPatchVersion(client, inc027Hash);
+            console.log(`[DB] Incremental patch 027 complete: ${ok027} applied, ${fail027} skipped`);
+          }
+        }
+
         markDatabaseAvailable();
         console.log("[DB] Database already initialized, schema verified");
         migrationsRan = true;

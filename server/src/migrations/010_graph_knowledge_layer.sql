@@ -21,6 +21,7 @@ CREATE EXTENSION IF NOT EXISTS vector;
 CREATE TABLE IF NOT EXISTS scans (
   id             UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   audit_id       UUID        REFERENCES audits(id) ON DELETE SET NULL,
+  workspace_id   UUID,
   url            TEXT        NOT NULL,
   status         TEXT        NOT NULL DEFAULT 'pending'
                              CHECK (status IN ('pending','running','complete','failed')),
@@ -33,6 +34,7 @@ CREATE TABLE IF NOT EXISTS scans (
 CREATE INDEX IF NOT EXISTS idx_scans_audit   ON scans (audit_id);
 CREATE INDEX IF NOT EXISTS idx_scans_url     ON scans (url);
 CREATE INDEX IF NOT EXISTS idx_scans_created ON scans (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_scans_workspace ON scans (workspace_id);
 
 -- ============================================================
 -- entities

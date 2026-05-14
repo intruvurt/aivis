@@ -12556,6 +12556,146 @@ app.post(
 );
 
 app.post(
+  "/api/public/audits/share-link",
+  ipRateLimit({ maxRequests: 20, windowMs: 60_000 }),
+  async (req: Request, res: Response) => {
+    try {
+      const {
+        url: rawUrl,
+        analyzedAt,
+        auditId,
+        entityName,
+        customMessage,
+      } = (req.body || {}) as {
+        url?: string;
+        analyzedAt?: string;
+        auditId?: string;
+        entityName?: string;
+        customMessage?: string;
+      };
+
+      if (!rawUrl || !rawUrl.trim()) {
+        return res.status(400).json({ error: "Missing url" });
+      }
+      if (!auditId || !String(auditId).trim()) {
+        return res.status(400).json({ error: "Missing auditId for public share" });
+      }
+      if (!analyzedAt || Number.isNaN(Date.parse(analyzedAt))) {
+        return res
+          .status(400)
+          .json({ error: "Missing or invalid analyzedAt timestamp" });
+      }
+      if (!PUBLIC_REPORT_SIGNING_SECRET) {
+        return res
+          .status(500)
+          .json({ error: "Public report signing is not configured" });
+      }
+
+      const pool = getPool();
+      const { rows } = await pool.query(
+        `SELECT id, created_at, url, user_id
+         FROM audits
+         WHERE id = $1
+         LIMIT 1`,
+        [String(auditId).trim()],
+      );
+
+      const audit = rows[0];
+      if (!audit?.id) {
+        return res.status(404).json({ error: "Matching audit not found for this report" });
+      }
+
+      const requestedKey = normalizeAuditTargetKey(rawUrl.trim());
+      const auditKey = normalizeAuditTargetKey(String(audit.url || ""));
+      if (!requestedKey || !auditKey || requestedKey !== auditKey) {
+        return res.status(404).json({ error: "Matching audit not found for this report" });
+      }
+
+      // Only allow anonymous/ownerless audits through this public endpoint.
+      // Signed-in accounts should use the authenticated /api/audits/share-link route.
+      if (audit.user_id) {
+        return res.status(403).json({
+          error: "Authenticated share link required for this audit",
+          code: "AUTH_REQUIRED",
+        });
+      }
+
+      const { rows: anonymousRows } = await pool.query(
+        `SELECT id, url, created_at
+         FROM audits
+         WHERE user_id IS NULL`,
+        [],
+      );
+
+      const matchingTargetAudits = anonymousRows
+        .filter(
+          (row: any) =>
+            normalizeAuditTargetKey(String(row.url || "")) === requestedKey,
+        )
+        .sort((left: any, right: any) => {
+          const leftTime = new Date(left.created_at).getTime();
+          const rightTime = new Date(right.created_at).getTime();
+          if (leftTime !== rightTime) return leftTime - rightTime;
+          return String(left.id || "").localeCompare(String(right.id || ""));
+        });
+
+      const scanOrdinalIndex = matchingTargetAudits.findIndex(
+        (row: any) => String(row.id) === String(audit.id),
+      );
+      const scanOrdinal = scanOrdinalIndex >= 0 ? scanOrdinalIndex + 1 : 1;
+      const scanLabel =
+        scanOrdinal <= 1 ? "First scan" : `Scan #${scanOrdinal}`;
+      const requestedShareMessage = String(customMessage || "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 420);
+      const fallbackEntity = String(entityName || "").trim() || rawUrl.trim();
+      const responseShareMessage =
+        requestedShareMessage ||
+        `${scanLabel}: ${fallbackEntity}. Public audit snapshot includes evidence context and benchmark framing.`;
+
+      const shareLink = await createOrRefreshPublicReportLink({
+        auditId: String(audit.id),
+        userId: null,
+        workspaceId: null,
+        targetUrl: rawUrl.trim(),
+        scanOrdinal,
+        entityName: String(entityName || "").trim() || undefined,
+      });
+
+      return res.json({
+        token: shareLink.token,
+        slug: shareLink.slug,
+        expires_at: shareLink.expiresAt,
+        share_path: shareLink.sharePath,
+        legacy_share_path: shareLink.legacySharePath,
+        graph_projection: {
+          mode: "observe",
+          node_id: shareLink.slug,
+          depth: 2,
+          view: "ledger",
+          snapshot: "latest",
+        },
+        scan_ordinal: scanOrdinal,
+        scan_count_for_target: matchingTargetAudits.length,
+        scan_label: scanLabel,
+        target_key: requestedKey,
+        share_message: responseShareMessage,
+        share_link_expiration_days: 0,
+        permanent: true,
+        public_view: {
+          tier: "observer",
+          redacted: true,
+        },
+      });
+    } catch (err: any) {
+      console.error("[Audits] Public share-link error:", err);
+      return res.status(500).json({ error: "Failed to create public share link" });
+    }
+  },
+);
+
+app.post(
   "/api/audits/share-events",
   authRequired,
   workspaceRequired,
@@ -12887,7 +13027,7 @@ app.get(
       const { rows } = await pool.query(
         `SELECT a.id, a.url, a.visibility_score, a.result, a.created_at, COALESCE(u.tier, 'observer') AS owner_tier
          FROM audits a
-         JOIN users u ON u.id = a.user_id
+         LEFT JOIN users u ON u.id = a.user_id
          WHERE a.id = $1
          LIMIT 1`,
         [auditId],
@@ -12951,7 +13091,7 @@ app.get(
         `SELECT a.id, a.url, a.visibility_score, a.result, a.created_at, COALESCE(u.tier, 'observer') AS owner_tier
        FROM audits
        a
-       JOIN users u ON u.id = a.user_id
+       LEFT JOIN users u ON u.id = a.user_id
        WHERE a.id = $1
        LIMIT 1`,
         [decoded.auditId],

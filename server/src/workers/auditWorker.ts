@@ -1090,7 +1090,29 @@ async function runSingleJob() {
       await persistRuleResults(auditRunId, ruleResults);
 
       // 7. Persist score snapshot to audit_score_snapshots table
-      await persistScoreSnapshot(auditRunId, job.payload.userId, scraped.url, scoreSnapshot);
+      const scoreLineageRefs = (() => {
+        const refs = Array.from(new Set(
+          (bragValidation?.cite_ledger || [])
+            .map((entry) => String(entry.chain_hash || entry.content_hash || '').trim())
+            .filter(Boolean),
+        ));
+        return {
+          crawl: refs,
+          semantic: refs,
+          authority: refs,
+          citation: refs,
+          trust: refs,
+          final: refs,
+        };
+      })();
+      await persistScoreSnapshot(
+        auditRunId,
+        job.payload.userId,
+        scraped.url,
+        scoreSnapshot,
+        undefined,
+        scoreLineageRefs,
+      );
 
       // 8. If BRAG findings exist, persist BRAG trail and cite ledger entries
       if (bragValidation.findings && bragValidation.findings.length > 0) {

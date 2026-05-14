@@ -150,10 +150,14 @@ export async function getCiteLedgerForRun(auditRunId: string) {
 export async function getEntityCiteLedgerSummary(entityId: string) {
   const pool = getPool();
   const { rows } = await pool.query(
-    `SELECT cl.audit_run_id, COUNT(*)::int AS entry_count,
-            MIN(cl.created_at) AS first_entry, MAX(cl.created_at) AS last_entry
+    `SELECT cl.audit_run_id,
+            COUNT(*)::int AS entry_count,
+            MIN(cl.created_at) AS first_entry,
+            MAX(cl.created_at) AS last_entry
      FROM cite_ledger cl
-     WHERE cl.entity_id = $1
+     INNER JOIN cite_ledger_entity_links link
+       ON link.cite_ledger_id = cl.id
+     WHERE link.entity_id = $1
      GROUP BY cl.audit_run_id
      ORDER BY MAX(cl.created_at) DESC
      LIMIT 50`,
@@ -165,8 +169,8 @@ export async function getEntityCiteLedgerSummary(entityId: string) {
 // ─── Entity-anchored cite ledger write ────────────────────────────────────────
 
 /**
- * Stamp entity_id onto cite_ledger entries for a given audit run.
- * Called after entity resolution, after persistCiteLedger has written the rows.
+ * Append entity linkage rows for cite ledger entries in a given audit run.
+ * Uses append-only joins instead of mutating cite_ledger rows.
  */
 export async function anchorCiteLedgerToEntity(
   auditRunId: string,
@@ -174,7 +178,11 @@ export async function anchorCiteLedgerToEntity(
 ): Promise<void> {
   const pool = getPool();
   await pool.query(
-    `UPDATE cite_ledger SET entity_id = $1 WHERE audit_run_id = $2 AND entity_id IS NULL`,
+    `INSERT INTO cite_ledger_entity_links (cite_ledger_id, audit_run_id, entity_id)
+     SELECT cl.id, cl.audit_run_id, $1
+     FROM cite_ledger cl
+     WHERE cl.audit_run_id = $2
+     ON CONFLICT (cite_ledger_id, entity_id) DO NOTHING`,
     [entityId, auditRunId],
   );
 }

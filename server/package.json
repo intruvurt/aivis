@@ -26,6 +26,7 @@
     "worker:fix:prod": "node --import ./dist/server/src/instrument.js dist/server/src/workers/fix.worker.js",
     "verify:audit-trace-determinism": "tsx tools/verifyAuditTraceDeterminism.ts",
     "verify:determinism": "tsx tools/verifyDeterminism.ts",
+    "verify:runtime-contracts": "tsx tools/runtimeVerificationHarness.ts",
     "smoke:analyze:e2e": "tsx tools/smokeAnalyzeCompilerE2E.ts",
     "audit:routes:coverage": "tsx tools/generateRouteCoverageMatrix.ts"
   },

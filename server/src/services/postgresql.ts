@@ -1987,6 +1987,88 @@ export async function runMigrations(): Promise<void> {
             `CREATE UNIQUE INDEX IF NOT EXISTS idx_cite_ledger_run_seq ON cite_ledger(audit_run_id, sequence)`,
             `ALTER TABLE cite_ledger ADD COLUMN IF NOT EXISTS entity_id TEXT`,
             `ALTER TABLE cite_ledger ADD COLUMN IF NOT EXISTS evidence_id VARCHAR(20)`,
+            `CREATE TABLE IF NOT EXISTS cite_ledger_entity_links (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              cite_ledger_id UUID NOT NULL REFERENCES cite_ledger(id) ON DELETE CASCADE,
+              audit_run_id UUID NOT NULL,
+              entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              UNIQUE(cite_ledger_id, entity_id)
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_clel_entity ON cite_ledger_entity_links(entity_id, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_clel_audit_run ON cite_ledger_entity_links(audit_run_id, created_at DESC)`,
+            `CREATE OR REPLACE FUNCTION block_citation_ledger_mutation()
+             RETURNS trigger AS $$
+             BEGIN
+               IF COALESCE(current_setting('app.allow_ledger_mutation', true), 'off') = 'on' THEN
+                 IF TG_OP = 'DELETE' THEN
+                   RETURN OLD;
+                 END IF;
+                 RETURN NEW;
+               END IF;
+               RAISE EXCEPTION 'immutable citation ledger: % is not allowed on %.%', TG_OP, TG_TABLE_SCHEMA, TG_TABLE_NAME;
+             END;
+             $$ LANGUAGE plpgsql`,
+            `DROP TRIGGER IF EXISTS trg_block_citation_ledger_update ON citation_ledger`,
+            `DROP TRIGGER IF EXISTS trg_block_citation_ledger_delete ON citation_ledger`,
+            `CREATE TRIGGER trg_block_citation_ledger_update
+             BEFORE UPDATE ON citation_ledger
+             FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
+            `CREATE TRIGGER trg_block_citation_ledger_delete
+             BEFORE DELETE ON citation_ledger
+             FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
+            `DROP TRIGGER IF EXISTS trg_block_cite_ledger_update ON cite_ledger`,
+            `DROP TRIGGER IF EXISTS trg_block_cite_ledger_delete ON cite_ledger`,
+            `CREATE TRIGGER trg_block_cite_ledger_update
+             BEFORE UPDATE ON cite_ledger
+             FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
+            `CREATE TRIGGER trg_block_cite_ledger_delete
+             BEFORE DELETE ON cite_ledger
+             FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
+            `CREATE TABLE IF NOT EXISTS audit_score_citation_refs (
+              audit_id UUID NOT NULL REFERENCES audit_score_snapshots(audit_id) ON DELETE CASCADE,
+              layer VARCHAR(24) NOT NULL CHECK (layer IN ('crawl','semantic','authority','citation','trust','final')),
+              cite_hash VARCHAR(128) NOT NULL,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              PRIMARY KEY (audit_id, layer, cite_hash)
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_ascr_audit_layer ON audit_score_citation_refs(audit_id, layer)`,
+            `CREATE OR REPLACE FUNCTION enforce_audit_score_citation_refs()
+             RETURNS trigger AS $$
+             DECLARE
+               required_layers TEXT[] := ARRAY['crawl','semantic','authority','citation','trust','final'];
+               required_layer TEXT;
+               has_ref BOOLEAN;
+             BEGIN
+               IF NEW.final_score IS NULL
+                  AND NEW.crawlability_score IS NULL
+                  AND NEW.content_score IS NULL
+                  AND NEW.citation_score IS NULL
+                  AND NEW.trust_score IS NULL THEN
+                 RETURN NEW;
+               END IF;
+
+               FOREACH required_layer IN ARRAY required_layers LOOP
+                 SELECT EXISTS(
+                   SELECT 1
+                   FROM audit_score_citation_refs refs
+                   WHERE refs.audit_id = NEW.audit_id
+                     AND refs.layer = required_layer
+                 ) INTO has_ref;
+
+                 IF NOT has_ref THEN
+                   RAISE EXCEPTION 'score snapshot % missing cite refs for layer %', NEW.audit_id, required_layer;
+                 END IF;
+               END LOOP;
+
+               RETURN NEW;
+             END;
+             $$ LANGUAGE plpgsql`,
+            `DROP TRIGGER IF EXISTS trg_enforce_audit_score_citation_refs ON audit_score_snapshots`,
+            `CREATE CONSTRAINT TRIGGER trg_enforce_audit_score_citation_refs
+             AFTER INSERT OR UPDATE ON audit_score_snapshots
+             DEFERRABLE INITIALLY DEFERRED
+             FOR EACH ROW EXECUTE FUNCTION enforce_audit_score_citation_refs()`,
             `DO $$
             DECLARE
               rec RECORD;

@@ -735,6 +735,7 @@ router.delete('/account', authRequired, async (req: any, res) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await client.query(`SELECT set_config('app.allow_ledger_mutation', 'on', true)`);
 
     // ── Phase 1: RESTRICT tables - must clear before user row ─────────────
     await client.query('DELETE FROM scheduled_platform_notifications WHERE created_by_user_id = $1', [userId]);

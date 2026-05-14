@@ -68,6 +68,15 @@ export interface ScoreSnapshot {
   avs: AVSScoreSummary;
 }
 
+export interface ScoreCitationLineage {
+  crawl: string[];
+  semantic: string[];
+  authority: string[];
+  citation: string[];
+  trust: string[];
+  final: string[];
+}
+
 export type AVSPillarKey = 'crawlability' | 'comprehension' | 'authority' | 'freshness';
 
 export interface AVSPillarScore {
@@ -1232,49 +1241,92 @@ export async function persistScoreSnapshot(
   url: string,
   snapshot: ScoreSnapshot,
   frameworkDetected?: string,
+  lineage?: ScoreCitationLineage,
 ): Promise<void> {
   const pool = getPool();
   const fs = snapshot.familyScores;
   const normalizedUrl = normalizeTrackedUrl(url);
 
-  await pool.query(
-    `INSERT INTO audit_score_snapshots
-       (audit_id, user_id, url, normalized_url,
-        visibility_score,
-        crawlability_score, indexability_score, renderability_score,
-        metadata_score, schema_score, entity_score,
-        content_score, citation_score, trust_score,
-        blocker_count, score_cap, final_score,
-        score_version, framework_detected)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
-     ON CONFLICT (audit_id)
-     DO UPDATE SET
-       normalized_url = EXCLUDED.normalized_url,
-       visibility_score = EXCLUDED.visibility_score,
-       crawlability_score = EXCLUDED.crawlability_score,
-       indexability_score = EXCLUDED.indexability_score,
-       renderability_score = EXCLUDED.renderability_score,
-       metadata_score = EXCLUDED.metadata_score,
-       schema_score = EXCLUDED.schema_score,
-       entity_score = EXCLUDED.entity_score,
-       content_score = EXCLUDED.content_score,
-       citation_score = EXCLUDED.citation_score,
-       trust_score = EXCLUDED.trust_score,
-       blocker_count = EXCLUDED.blocker_count,
-       score_cap = EXCLUDED.score_cap,
-       final_score = EXCLUDED.final_score,
-       score_version = EXCLUDED.score_version,
-       framework_detected = EXCLUDED.framework_detected`,
-    [
-      auditRunId, userId, url, normalizedUrl,
-      snapshot.finalScore,
-      fs.crawlability, fs.indexability, fs.renderability,
-      fs.metadata, fs.schema, fs.entity,
-      fs.content, fs.citation, fs.trust,
-      snapshot.hardBlockerCount, snapshot.scoreCap, snapshot.finalScore,
-      snapshot.scoreVersion, frameworkDetected ?? null,
-    ],
-  );
+  const requiredLayers: Array<keyof ScoreCitationLineage> = [
+    'crawl',
+    'semantic',
+    'authority',
+    'citation',
+    'trust',
+    'final',
+  ];
+
+  if (!lineage) {
+    throw new Error('Score snapshot write rejected: missing score-to-cite lineage payload');
+  }
+
+  for (const layer of requiredLayers) {
+    const refs = lineage[layer]?.filter((ref) => typeof ref === 'string' && ref.trim().length > 0) || [];
+    if (refs.length === 0) {
+      throw new Error(`Score snapshot write rejected: missing cite refs for layer ${layer}`);
+    }
+  }
+
+  await pool.query('BEGIN');
+  try {
+    await pool.query(
+      `INSERT INTO audit_score_snapshots
+         (audit_id, user_id, url, normalized_url,
+          visibility_score,
+          crawlability_score, indexability_score, renderability_score,
+          metadata_score, schema_score, entity_score,
+          content_score, citation_score, trust_score,
+          blocker_count, score_cap, final_score,
+          score_version, framework_detected)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
+       ON CONFLICT (audit_id)
+       DO UPDATE SET
+         normalized_url = EXCLUDED.normalized_url,
+         visibility_score = EXCLUDED.visibility_score,
+         crawlability_score = EXCLUDED.crawlability_score,
+         indexability_score = EXCLUDED.indexability_score,
+         renderability_score = EXCLUDED.renderability_score,
+         metadata_score = EXCLUDED.metadata_score,
+         schema_score = EXCLUDED.schema_score,
+         entity_score = EXCLUDED.entity_score,
+         content_score = EXCLUDED.content_score,
+         citation_score = EXCLUDED.citation_score,
+         trust_score = EXCLUDED.trust_score,
+         blocker_count = EXCLUDED.blocker_count,
+         score_cap = EXCLUDED.score_cap,
+         final_score = EXCLUDED.final_score,
+         score_version = EXCLUDED.score_version,
+         framework_detected = EXCLUDED.framework_detected`,
+      [
+        auditRunId, userId, url, normalizedUrl,
+        snapshot.finalScore,
+        fs.crawlability, fs.indexability, fs.renderability,
+        fs.metadata, fs.schema, fs.entity,
+        fs.content, fs.citation, fs.trust,
+        snapshot.hardBlockerCount, snapshot.scoreCap, snapshot.finalScore,
+        snapshot.scoreVersion, frameworkDetected ?? null,
+      ],
+    );
+
+    await pool.query(`DELETE FROM audit_score_citation_refs WHERE audit_id = $1`, [auditRunId]);
+
+    for (const layer of requiredLayers) {
+      const deduped = Array.from(new Set(lineage[layer].map((ref) => ref.trim()).filter(Boolean)));
+      for (const citeHash of deduped) {
+        await pool.query(
+          `INSERT INTO audit_score_citation_refs (audit_id, layer, cite_hash)
+           VALUES ($1, $2, $3)
+           ON CONFLICT (audit_id, layer, cite_hash) DO NOTHING`,
+          [auditRunId, layer, citeHash],
+        );
+      }
+    }
+
+    await pool.query('COMMIT');
+  } catch (err) {
+    await pool.query('ROLLBACK');
+    throw err;
+  }
 
   // Observer hook: score commit -> deterministic forensic alert event evaluation.
   await evaluateAndCreateForensicAlerts({

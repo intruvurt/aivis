@@ -19,7 +19,175 @@ import {
 import { registerCanonicalFacts, getCanonicalFacts } from '../agents/brandIntegrity/factsRegistry.js';
 import type { BrandThreat, CanonicalFact } from '../../../shared/types.js';
 
+type BrandIntegrityConfigResponse = {
+  monitoringEnabled: boolean;
+  checkIntervalMinutes: number;
+  nextCheckAt: string | null;
+  alertChannels: string[];
+  canonicalFacts: CanonicalFact[];
+};
+
+function isAllowedBrandIntegrityTier(tier: unknown): boolean {
+  return typeof tier === 'string' && ['signal', 'agency', 'scorefix'].includes(tier);
+}
+
+function normalizeAlertChannels(value: unknown): string[] {
+  if (!Array.isArray(value)) return ['email'];
+
+  const allowed = new Set(['email', 'webhook']);
+  const channels = value
+    .map((item) => String(item || '').trim().toLowerCase())
+    .filter((item): item is string => allowed.has(item));
+
+  return channels.length > 0 ? [...new Set(channels)] : ['email'];
+}
+
+function areCanonicalFactsValid(facts: CanonicalFact[]): boolean {
+  return facts.every((fact) =>
+    Boolean(fact.claim && fact.category && fact.verifiedAt && fact.sourceUrl),
+  );
+}
+
+async function readBrandIntegrityConfig(userId: string): Promise<BrandIntegrityConfigResponse> {
+  const pool = getPool();
+  const { rows } = await pool.query(
+    `SELECT monitoring_enabled, check_interval_minutes, next_check_at, alert_channels, canonical_facts
+     FROM brand_integrity_configs
+     WHERE user_id = $1`,
+    [userId],
+  );
+
+  if (!rows.length) {
+    return {
+      monitoringEnabled: false,
+      checkIntervalMinutes: 60,
+      nextCheckAt: null,
+      alertChannels: ['email'],
+      canonicalFacts: [],
+    };
+  }
+
+  const row = rows[0] as {
+    monitoring_enabled: boolean;
+    check_interval_minutes: number;
+    next_check_at: string | null;
+    alert_channels: string[] | null;
+    canonical_facts: CanonicalFact[] | null;
+  };
+
+  return {
+    monitoringEnabled: Boolean(row.monitoring_enabled),
+    checkIntervalMinutes: Number(row.check_interval_minutes || 60),
+    nextCheckAt: row.next_check_at || null,
+    alertChannels: Array.isArray(row.alert_channels) && row.alert_channels.length > 0 ? row.alert_channels : ['email'],
+    canonicalFacts: Array.isArray(row.canonical_facts) ? row.canonical_facts : [],
+  };
+}
+
 export const brandIntegrityRoutes = Router();
+
+brandIntegrityRoutes.get('/config', async (req, res) => {
+  const userId = req.user?.id;
+  if (!userId) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  const userTier = req.user?.tier;
+  if (!isAllowedBrandIntegrityTier(userTier)) {
+    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+  }
+
+  try {
+    const config = await readBrandIntegrityConfig(userId);
+    return res.json({ config });
+  } catch (err) {
+    console.error('[BrandIntegrity] GET /config error:', err);
+    return res.status(500).json({ error: 'Failed to fetch config' });
+  }
+});
+
+brandIntegrityRoutes.put('/config', express.json(), async (req, res) => {
+  const userId = req.user?.id;
+  if (!userId) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  const userTier = req.user?.tier;
+  if (!isAllowedBrandIntegrityTier(userTier)) {
+    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+  }
+
+  try {
+    const {
+      monitoringEnabled,
+      checkIntervalMinutes,
+      alertChannels,
+      canonicalFacts,
+    } = req.body as {
+      monitoringEnabled?: boolean;
+      checkIntervalMinutes?: number;
+      alertChannels?: unknown;
+      canonicalFacts?: CanonicalFact[];
+    };
+
+    if (typeof monitoringEnabled !== 'boolean') {
+      return res.status(400).json({ error: 'monitoringEnabled must be a boolean' });
+    }
+
+    const intervalMinutes = Number(checkIntervalMinutes);
+    if (!Number.isFinite(intervalMinutes) || intervalMinutes < 15 || intervalMinutes > 1440) {
+      return res.status(400).json({ error: 'checkIntervalMinutes must be between 15 and 1440' });
+    }
+
+    const facts = Array.isArray(canonicalFacts) ? canonicalFacts : [];
+    if (!areCanonicalFactsValid(facts)) {
+      return res.status(400).json({
+        error: 'Each canonical fact must have claim, category, verifiedAt, and sourceUrl',
+      });
+    }
+
+    const normalizedChannels = normalizeAlertChannels(alertChannels);
+    const pool = getPool();
+
+    await pool.query(
+      `INSERT INTO brand_integrity_configs (
+         user_id,
+         monitoring_enabled,
+         check_interval_minutes,
+         next_check_at,
+         alert_channels,
+         canonical_facts,
+         updated_at
+       )
+       VALUES (
+         $1,
+         $2,
+         $3,
+         CASE WHEN $2 THEN NOW() ELSE NOW() + ($3::text || ' minutes')::interval END,
+         $4::text[],
+         $5::jsonb,
+         NOW()
+       )
+       ON CONFLICT (user_id)
+       DO UPDATE SET monitoring_enabled = EXCLUDED.monitoring_enabled,
+                     check_interval_minutes = EXCLUDED.check_interval_minutes,
+                     next_check_at = CASE
+                       WHEN EXCLUDED.monitoring_enabled THEN NOW()
+                       ELSE NOW() + (EXCLUDED.check_interval_minutes::text || ' minutes')::interval
+                     END,
+                     alert_channels = EXCLUDED.alert_channels,
+                     canonical_facts = EXCLUDED.canonical_facts,
+                     updated_at = NOW()`,
+      [userId, monitoringEnabled, intervalMinutes, normalizedChannels, JSON.stringify(facts)],
+    );
+
+    const config = await readBrandIntegrityConfig(userId);
+    return res.json({ saved: true, config });
+  } catch (err) {
+    console.error('[BrandIntegrity] PUT /config error:', err);
+    return res.status(500).json({ error: 'Failed to save config' });
+  }
+});
 
 /**
  * GET /api/brand-integrity/threats
@@ -34,9 +202,8 @@ brandIntegrityRoutes.get('/threats', async (req, res) => {
   }
 
   // Tier gate: Signal+ only
-  const allowedTiers = ['signal', 'agency', 'scorefix'];
   const userTier = req.user?.tier;
-  if (!userTier || !allowedTiers.includes(userTier)) {
+  if (!isAllowedBrandIntegrityTier(userTier)) {
     return res.status(403).json({ error: 'Feature requires Signal tier or above' });
   }
 
@@ -62,9 +229,8 @@ brandIntegrityRoutes.get('/score', async (req, res) => {
   }
 
   // Tier gate: Signal+ only
-  const allowedTiers = ['signal', 'agency', 'scorefix'];
   const userTier = req.user?.tier;
-  if (!userTier || !allowedTiers.includes(userTier)) {
+  if (!isAllowedBrandIntegrityTier(userTier)) {
     return res.status(403).json({ error: 'Feature requires Signal tier or above' });
   }
 
@@ -89,9 +255,8 @@ brandIntegrityRoutes.get('/facts', async (req, res) => {
   }
 
   // Tier gate: Signal+ only
-  const allowedTiers = ['signal', 'agency', 'scorefix'];
   const userTier = req.user?.tier;
-  if (!userTier || !allowedTiers.includes(userTier)) {
+  if (!isAllowedBrandIntegrityTier(userTier)) {
     return res.status(403).json({ error: 'Feature requires Signal tier or above' });
   }
 
@@ -122,9 +287,8 @@ brandIntegrityRoutes.post('/facts', async (req, res) => {
   }
 
   // Tier gate: Signal+ only
-  const allowedTiers = ['signal', 'agency', 'scorefix'];
   const userTier = req.user?.tier;
-  if (!userTier || !allowedTiers.includes(userTier)) {
+  if (!isAllowedBrandIntegrityTier(userTier)) {
     return res.status(403).json({ error: 'Feature requires Signal tier or above' });
   }
 
@@ -170,9 +334,8 @@ brandIntegrityRoutes.post('/remediate/:threatId', async (req, res) => {
   }
 
   // Tier gate: Signal+ only (ScoreFix)
-  const allowedTiers = ['signal', 'agency', 'scorefix'];
   const userTier = req.user?.tier;
-  if (!userTier || !allowedTiers.includes(userTier)) {
+  if (!isAllowedBrandIntegrityTier(userTier)) {
     return res.status(403).json({ error: 'Feature requires Signal tier or above' });
   }
 
@@ -241,9 +404,8 @@ brandIntegrityRoutes.post('/resolve/:threatId', async (req, res) => {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  const allowedTiers = ['signal', 'agency', 'scorefix'];
   const userTier = req.user?.tier;
-  if (!userTier || !allowedTiers.includes(userTier)) {
+  if (!isAllowedBrandIntegrityTier(userTier)) {
     return res.status(403).json({ error: 'Feature requires Signal tier or above' });
   }
 

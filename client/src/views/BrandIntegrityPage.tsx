@@ -34,6 +34,8 @@ import type {
   BrandMentionScanResponse,
   BrandMentionTimelinePoint,
   MentionKPIData,
+  CanonicalFact,
+  FactCategory,
 } from '../../../shared/types';
 import PageQASection from '../components/PageQASection';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
@@ -192,6 +194,56 @@ const TIER_PATH = [
   },
 ];
 
+const FACT_CATEGORY_OPTIONS: Array<{ value: FactCategory; label: string }> = [
+  { value: 'founding_date', label: 'Founding date' },
+  { value: 'founder_name', label: 'Founder name' },
+  { value: 'product_description', label: 'Product description' },
+  { value: 'pricing', label: 'Pricing' },
+  { value: 'feature_capability', label: 'Feature capability' },
+  { value: 'company_identity', label: 'Company identity' },
+  { value: 'methodology', label: 'Methodology' },
+];
+
+type BrandIntegrityConfigResponse = {
+  monitoringEnabled: boolean;
+  checkIntervalMinutes: number;
+  nextCheckAt: string | null;
+  alertChannels: string[];
+  canonicalFacts: CanonicalFact[];
+};
+
+type EditableCanonicalFact = {
+  id: string;
+  claim: string;
+  category: FactCategory;
+  sourceUrl: string;
+};
+
+function makeEditableFact(fact?: Partial<CanonicalFact>): EditableCanonicalFact {
+  return {
+    id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`,
+    claim: String(fact?.claim || ''),
+    category: (fact?.category as FactCategory) || 'company_identity',
+    sourceUrl: String(fact?.sourceUrl || ''),
+  };
+}
+
+function toEditableFacts(facts: CanonicalFact[]): EditableCanonicalFact[] {
+  return facts.length > 0 ? facts.map((fact) => makeEditableFact(fact)) : [makeEditableFact()];
+}
+
+function serializeFacts(facts: EditableCanonicalFact[]): CanonicalFact[] {
+  return facts
+    .map((fact) => ({
+      claim: fact.claim.trim(),
+      category: fact.category,
+      sourceUrl: fact.sourceUrl.trim(),
+      verifiedAt: new Date().toISOString(),
+      bragId: '',
+    }))
+    .filter((fact) => fact.claim && fact.sourceUrl);
+}
+
 export default function BrandIntegrityPage() {
   const navigate = useNavigate();
   const { token, isAuthenticated, user } = useAuthStore();
@@ -230,7 +282,143 @@ export default function BrandIntegrityPage() {
   const [mentionKPI, setMentionKPI] = useState<MentionKPIData | null>(null);
   const [mentionTimeline, setMentionTimeline] = useState<BrandMentionTimelinePoint[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [configLoading, setConfigLoading] = useState(false);
+  const [configSaving, setConfigSaving] = useState(false);
+  const [configError, setConfigError] = useState<string | null>(null);
+  const [configSavedMessage, setConfigSavedMessage] = useState<string | null>(null);
+  const [monitoringEnabled, setMonitoringEnabled] = useState(false);
+  const [checkIntervalMinutes, setCheckIntervalMinutes] = useState(60);
+  const [nextCheckAt, setNextCheckAt] = useState<string | null>(null);
+  const [alertChannels, setAlertChannels] = useState<string[]>(['email']);
+  const [canonicalFacts, setCanonicalFacts] = useState<EditableCanonicalFact[]>([
+    makeEditableFact(),
+  ]);
   const resultsRef = useRef<HTMLDivElement>(null);
+
+  const loadConfig = useCallback(async () => {
+    if (!token || !hasAccess) return;
+
+    setConfigLoading(true);
+    setConfigError(null);
+    try {
+      const res = await apiFetch(`${API_URL}/api/brand-integrity/config`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.error || 'Failed to load Brand Integrity config');
+      }
+
+      const data = (await res.json()) as { config?: BrandIntegrityConfigResponse };
+      const config = data.config;
+      if (!config) return;
+
+      setMonitoringEnabled(Boolean(config.monitoringEnabled));
+      setCheckIntervalMinutes(Number(config.checkIntervalMinutes || 60));
+      setNextCheckAt(config.nextCheckAt || null);
+      setAlertChannels(
+        Array.isArray(config.alertChannels) && config.alertChannels.length > 0
+          ? config.alertChannels
+          : ['email']
+      );
+      setCanonicalFacts(
+        toEditableFacts(Array.isArray(config.canonicalFacts) ? config.canonicalFacts : [])
+      );
+
+      const firstFactUrl = config.canonicalFacts?.find((fact) => fact.sourceUrl)?.sourceUrl || '';
+      const firstFactBrand =
+        config.canonicalFacts
+          ?.find((fact) => fact.claim)
+          ?.claim?.split(
+            /\s+(?:is|was|offers|provides|helps|builds|delivers|enables|allows)\s+/i
+          )[0] || '';
+      setUrlInput((current) => current || firstFactUrl);
+      setBrandInput((current) => current || firstFactBrand);
+    } catch (err: any) {
+      setConfigError(err.message || 'Failed to load Brand Integrity config');
+    } finally {
+      setConfigLoading(false);
+    }
+  }, [token, hasAccess]);
+
+  React.useEffect(() => {
+    void loadConfig();
+  }, [loadConfig]);
+
+  const handleSaveConfig = useCallback(async () => {
+    if (!token) return;
+
+    const factsPayload = serializeFacts(canonicalFacts);
+    if (factsPayload.length === 0) {
+      setConfigError('Add at least one canonical fact with a source URL before saving.');
+      return;
+    }
+
+    setConfigSaving(true);
+    setConfigError(null);
+    setConfigSavedMessage(null);
+    try {
+      const res = await apiFetch(`${API_URL}/api/brand-integrity/config`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          monitoringEnabled,
+          checkIntervalMinutes,
+          alertChannels,
+          canonicalFacts: factsPayload,
+        }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.error || 'Failed to save Brand Integrity config');
+      }
+
+      const data = (await res.json()) as { config?: BrandIntegrityConfigResponse };
+      const config = data.config;
+      if (config) {
+        setMonitoringEnabled(Boolean(config.monitoringEnabled));
+        setCheckIntervalMinutes(Number(config.checkIntervalMinutes || 60));
+        setNextCheckAt(config.nextCheckAt || null);
+        setAlertChannels(
+          Array.isArray(config.alertChannels) && config.alertChannels.length > 0
+            ? config.alertChannels
+            : ['email']
+        );
+        setCanonicalFacts(
+          toEditableFacts(Array.isArray(config.canonicalFacts) ? config.canonicalFacts : [])
+        );
+      }
+      setConfigSavedMessage('Brand Integrity settings saved.');
+    } catch (err: any) {
+      setConfigError(err.message || 'Failed to save Brand Integrity config');
+    } finally {
+      setConfigSaving(false);
+    }
+  }, [token, monitoringEnabled, checkIntervalMinutes, alertChannels, canonicalFacts]);
+
+  const updateFact = useCallback(
+    (id: string, field: keyof EditableCanonicalFact, value: string) => {
+      setCanonicalFacts((current) =>
+        current.map((fact) => (fact.id === id ? { ...fact, [field]: value } : fact))
+      );
+    },
+    []
+  );
+
+  const addFact = useCallback(() => {
+    setCanonicalFacts((current) => [...current, makeEditableFact()]);
+  }, []);
+
+  const removeFact = useCallback((id: string) => {
+    setCanonicalFacts((current) => {
+      const next = current.filter((fact) => fact.id !== id);
+      return next.length > 0 ? next : [makeEditableFact()];
+    });
+  }, []);
 
   const handleScan = useCallback(
     async (e?: React.FormEvent) => {
@@ -397,6 +585,239 @@ export default function BrandIntegrityPage() {
           Monitor what AI and public sources say about your brand. Detect inaccuracies, track
           mention history, and protect your brand narrative.
         </p>
+
+        <div className="rounded-2xl border border-slate-700 bg-slate-900/90 p-5 mb-8 space-y-5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[10px] uppercase tracking-widest text-white/40 mb-2">
+                Monitoring Configuration
+              </p>
+              <h2 className="text-white font-semibold">Configure Brand Integrity monitoring</h2>
+              <p className="text-white/45 text-sm mt-1 max-w-2xl">
+                Persist the monitoring schedule and the canonical facts the runtime should defend.
+                These facts seed hallucination checks and give the loop a real brand source of
+                truth.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void loadConfig()}
+              disabled={configLoading}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-white/70 text-sm hover:text-white disabled:opacity-50"
+            >
+              <RefreshCw className={`w-4 h-4 ${configLoading ? 'animate-spin' : ''}`} /> Refresh
+            </button>
+          </div>
+
+          {configError && (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+              {configError}
+            </div>
+          )}
+
+          {configSavedMessage && !configError && (
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+              {configSavedMessage}
+            </div>
+          )}
+
+          <div className="grid lg:grid-cols-[1.2fr,0.8fr] gap-5">
+            <div className="space-y-4">
+              <div className="rounded-xl border border-slate-700 bg-slate-950 p-4 space-y-4">
+                <label className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-white text-sm font-medium">Enable continuous monitoring</p>
+                    <p className="text-white/45 text-xs mt-1">
+                      When enabled, the Brand Integrity loop schedules active protection checks.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={monitoringEnabled}
+                    onClick={() => setMonitoringEnabled((current) => !current)}
+                    className={`relative inline-flex h-7 w-12 items-center rounded-full transition ${monitoringEnabled ? 'bg-emerald-500/80' : 'bg-slate-700'}`}
+                  >
+                    <span
+                      className={`inline-block h-5 w-5 transform rounded-full bg-white transition ${monitoringEnabled ? 'translate-x-6' : 'translate-x-1'}`}
+                    />
+                  </button>
+                </label>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <label className="space-y-2 text-sm text-white/70">
+                    <span>Check interval</span>
+                    <select
+                      value={checkIntervalMinutes}
+                      onChange={(e) => setCheckIntervalMinutes(Number(e.target.value))}
+                      className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white focus:outline-none focus:border-orange-400"
+                    >
+                      <option value={15}>Every 15 minutes</option>
+                      <option value={30}>Every 30 minutes</option>
+                      <option value={60}>Every hour</option>
+                      <option value={180}>Every 3 hours</option>
+                      <option value={360}>Every 6 hours</option>
+                      <option value={720}>Every 12 hours</option>
+                      <option value={1440}>Every 24 hours</option>
+                    </select>
+                  </label>
+
+                  <div className="space-y-2 text-sm text-white/70">
+                    <span>Next scheduled check</span>
+                    <div className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white/70 min-h-[46px] flex items-center">
+                      {nextCheckAt ? new Date(nextCheckAt).toLocaleString() : 'Not scheduled yet'}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2 text-sm text-white/70">
+                  <span>Alert channels</span>
+                  <div className="flex flex-wrap gap-3">
+                    {[
+                      { value: 'email', label: 'Email' },
+                      { value: 'webhook', label: 'Webhook' },
+                    ].map((channel) => {
+                      const checked = alertChannels.includes(channel.value);
+                      return (
+                        <label
+                          key={channel.value}
+                          className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white/75"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setAlertChannels((current) =>
+                                checked
+                                  ? current.filter((item) => item !== channel.value)
+                                  : [...current, channel.value]
+                              )
+                            }
+                            className="rounded border-slate-600 bg-slate-950"
+                          />
+                          {channel.label}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-700 bg-slate-950 p-4 space-y-3">
+              <p className="text-sm font-medium text-white">Runtime status</p>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="rounded-xl border border-slate-700 bg-slate-900 p-3">
+                  <p className="text-white/40 text-[10px] uppercase tracking-wider mb-1">Mode</p>
+                  <p
+                    className={`font-semibold ${monitoringEnabled ? 'text-emerald-300' : 'text-white/75'}`}
+                  >
+                    {monitoringEnabled ? 'Monitoring enabled' : 'Monitoring paused'}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-slate-700 bg-slate-900 p-3">
+                  <p className="text-white/40 text-[10px] uppercase tracking-wider mb-1">
+                    Canonical facts
+                  </p>
+                  <p className="font-semibold text-white">
+                    {serializeFacts(canonicalFacts).length}
+                  </p>
+                </div>
+              </div>
+              <p className="text-white/45 text-xs leading-relaxed">
+                The monitoring worker only has enough context to defend your brand when these facts
+                are explicit, current, and tied to a real canonical source URL.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-white font-semibold">Canonical facts</h3>
+                <p className="text-white/45 text-xs mt-1">
+                  Add the facts that must remain stable across AI answers. Each fact needs a claim,
+                  category, and canonical URL.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={addFact}
+                className="px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-white/75 text-sm hover:text-white"
+              >
+                Add fact
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {canonicalFacts.map((fact, index) => (
+                <div
+                  key={fact.id}
+                  className="rounded-xl border border-slate-700 bg-slate-950 p-4 space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-white/70 text-xs uppercase tracking-widest">
+                      Fact {index + 1}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => removeFact(fact.id)}
+                      className="text-xs text-white/45 hover:text-white"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={fact.claim}
+                    onChange={(e) => updateFact(fact.id, 'claim', e.target.value)}
+                    placeholder="Claim to defend, e.g. AiVIS is an AI citation truth engine"
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white placeholder-white/25 focus:outline-none focus:border-orange-400"
+                  />
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <select
+                      value={fact.category}
+                      onChange={(e) => updateFact(fact.id, 'category', e.target.value)}
+                      className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white focus:outline-none focus:border-orange-400"
+                    >
+                      {FACT_CATEGORY_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="url"
+                      value={fact.sourceUrl}
+                      onChange={(e) => updateFact(fact.id, 'sourceUrl', e.target.value)}
+                      placeholder="Canonical source URL"
+                      className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white placeholder-white/25 focus:outline-none focus:border-orange-400"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void handleSaveConfig()}
+              disabled={configSaving || configLoading}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-cyan-600 text-white font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-cyan-500 disabled:opacity-50"
+            >
+              {configSaving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <ShieldCheck className="w-4 h-4" />
+              )}
+              Save monitoring config
+            </button>
+            <p className="text-white/45 text-xs">
+              Saving here updates the same persisted configuration the Brand Integrity worker reads.
+            </p>
+          </div>
+        </div>
 
         {/* Source badges */}
         <div className="flex flex-wrap gap-2 mb-8">

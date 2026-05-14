@@ -30,10 +30,19 @@ export async function registerCanonicalFacts(
   try {
     const factsJson = JSON.stringify(facts);
     await pool.query(
-      `UPDATE brand_integrity_configs
-       SET canonical_facts = $1, updated_at = NOW()
-       WHERE user_id = $2`,
-      [factsJson, userId],
+      `INSERT INTO brand_integrity_configs (
+         user_id,
+         monitoring_enabled,
+         check_interval_minutes,
+         next_check_at,
+         canonical_facts,
+         updated_at
+       )
+       VALUES ($1, TRUE, 60, NOW(), $2::jsonb, NOW())
+       ON CONFLICT (user_id)
+       DO UPDATE SET canonical_facts = EXCLUDED.canonical_facts,
+                     updated_at = NOW()`,
+      [userId, factsJson],
     );
   } catch (err) {
     console.error(`[BrandIntegrity] Failed to register facts for user ${userId}:`, err);

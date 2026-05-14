@@ -1,6 +1,6 @@
 # AiVIS.biz — AI Visibility Audit | Evidence-Backed by CITE LEDGER
 # https://aivis.biz
-# Auto-generated 2026-05-13 — 463 public routes
+# Auto-generated 2026-05-14 — 423 public routes
 
 User-agent: *
 Allow: /
@@ -14,11 +14,6 @@ Allow: /aeo-playbook-2026
 Allow: /ai-citation-readiness-explained
 Allow: /ai-content-structure-checklist
 Allow: /ai-parsability-audit
-Allow: /ai-parsability-audit-for-agencies
-Allow: /ai-parsability-audit-for-brands
-Allow: /ai-parsability-audit-for-content-creators
-Allow: /ai-parsability-audit-for-ecommerce
-Allow: /ai-parsability-audit-for-saas-companies
 Allow: /ai-search-visibility-2026
 Allow: /ai-site-crawl
 Allow: /ai-visibility-engineering
@@ -38,11 +33,6 @@ Allow: /brand-integrity
 Allow: /branding/linked-data
 Allow: /changelog
 Allow: /citation-likelihood-audit
-Allow: /citation-likelihood-audit-for-agencies
-Allow: /citation-likelihood-audit-for-brands
-Allow: /citation-likelihood-audit-for-content-creators
-Allow: /citation-likelihood-audit-for-ecommerce
-Allow: /citation-likelihood-audit-for-saas-companies
 Allow: /citation-readiness
 Allow: /citations
 Allow: /cite-ledger
@@ -56,20 +46,10 @@ Allow: /dataset
 Allow: /determinism
 Allow: /disclosures
 Allow: /distributed-signals-audit
-Allow: /distributed-signals-audit-for-agencies
-Allow: /distributed-signals-audit-for-brands
-Allow: /distributed-signals-audit-for-content-creators
-Allow: /distributed-signals-audit-for-ecommerce
-Allow: /distributed-signals-audit-for-saas-companies
 Allow: /docs
 Allow: /does-google-indexing-affect-ai-visibility
 Allow: /domain-rating
 Allow: /entity-resolution-audit
-Allow: /entity-resolution-audit-for-agencies
-Allow: /entity-resolution-audit-for-brands
-Allow: /entity-resolution-audit-for-content-creators
-Allow: /entity-resolution-audit-for-ecommerce
-Allow: /entity-resolution-audit-for-saas-companies
 Allow: /evidence/citation-reports
 Allow: /evidence/drift-analysis
 Allow: /evidence/ledger-index
@@ -95,11 +75,6 @@ Allow: /how-optimize-for-answer-engines
 Allow: /how-to-get-cited-by-ai
 Allow: /how-to-optimize-for-ai-answers
 Allow: /indexation-audit
-Allow: /indexation-audit-for-agencies
-Allow: /indexation-audit-for-brands
-Allow: /indexation-audit-for-content-creators
-Allow: /indexation-audit-for-ecommerce
-Allow: /indexation-audit-for-saas-companies
 Allow: /industries
 Allow: /insights
 Allow: /integrations
@@ -136,11 +111,6 @@ Allow: /score-fix
 Allow: /scorefix-tier
 Allow: /security
 Allow: /semantic-consistency-audit
-Allow: /semantic-consistency-audit-for-agencies
-Allow: /semantic-consistency-audit-for-brands
-Allow: /semantic-consistency-audit-for-content-creators
-Allow: /semantic-consistency-audit-for-ecommerce
-Allow: /semantic-consistency-audit-for-saas-companies
 Allow: /server-headers
 Allow: /share/audits
 Allow: /signal-tier
@@ -149,22 +119,12 @@ Allow: /site-crawl
 Allow: /sonar-benchmark
 Allow: /starter-tier
 Allow: /structured-data-audit
-Allow: /structured-data-audit-for-agencies
-Allow: /structured-data-audit-for-brands
-Allow: /structured-data-audit-for-content-creators
-Allow: /structured-data-audit-for-ecommerce
-Allow: /structured-data-audit-for-saas-companies
 Allow: /support
 Allow: /system-status-pipeline
 Allow: /team
 Allow: /terms
 Allow: /triple-check-methodology
 Allow: /trust-vectors-audit
-Allow: /trust-vectors-audit-for-agencies
-Allow: /trust-vectors-audit-for-brands
-Allow: /trust-vectors-audit-for-content-creators
-Allow: /trust-vectors-audit-for-ecommerce
-Allow: /trust-vectors-audit-for-saas-companies
 Allow: /verify-license
 Allow: /visibility-ledger
 Allow: /voice-search-ai-answer-optimization-2026

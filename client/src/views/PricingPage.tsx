@@ -33,6 +33,7 @@ import { PRICING, TIER_LIMITS } from '../../../shared/types';
 import TierConfirmModal from '../components/TierConfirmModal';
 import { emitGrowthBrainEvent } from '../services/growthBrainService';
 import { ForensicHero, ForensicStatStrip } from '../components/design/ForensicPrimitives';
+import TopicClusterRail from '../components/TopicClusterRail';
 
 type BillingPeriod = 'monthly' | 'yearly';
 
@@ -352,6 +353,37 @@ const TIER_SUMMARY: Record<
     bestFor: 'Best for teams that need always-on remediation with measurable proof.',
   },
 };
+
+const PRICING_TOPIC_CLUSTERS = [
+  {
+    title: 'Plan Decision Path',
+    summary:
+      'Compare what changes at each stage of the Detect -> Verify -> Remediate operating loop.',
+    links: [
+      {
+        label: 'Methodology breakdown',
+        to: '/methodology',
+        context: 'weight model + evidence gates',
+      },
+      { label: 'Execution guide', to: '/guide', context: 'operator workflow by phase' },
+      {
+        label: 'Compare alternatives',
+        to: '/compare',
+        context: 'positioning against other stacks',
+      },
+    ],
+  },
+  {
+    title: 'Activation And Integration',
+    summary:
+      'Route plan selection directly into implementation tracks for teams, APIs, and automation.',
+    links: [
+      { label: 'Integrations hub', to: '/integrations', context: 'alerts + workflow handoffs' },
+      { label: 'API docs', to: '/api-docs', context: 'programmatic execution paths' },
+      { label: 'Score Fix remediation', to: '/score-fix', context: 'evidence-linked repair loop' },
+    ],
+  },
+] as const;
 
 const VALUE_RAIL = [
   {
@@ -1497,6 +1529,14 @@ export default function PricingPage() {
               Signal or Score Fix.
             </p>
           </div>
+
+          <TopicClusterRail
+            className="mt-8 text-left"
+            eyebrow="Pricing navigation clusters"
+            heading="Choose a tier with implementation context"
+            description="These clusters route pricing decisions into the exact operating surfaces teams use after checkout."
+            clusters={PRICING_TOPIC_CLUSTERS}
+          />
         </div>
 
         {/* ── Social proof strip ──────────────────────────── */}

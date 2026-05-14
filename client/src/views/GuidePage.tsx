@@ -27,6 +27,7 @@ import GuideScanFlow from '../components/guide/GuideScanFlow';
 import GuideExecutionChecklist from '../components/guide/GuideExecutionChecklist';
 import type { GuideChecklistItem, GuideFlowStage } from '../components/guide/guideTypes';
 import SubtlePagination from '../components/SubtlePagination';
+import TopicClusterRail from '../components/TopicClusterRail';
 
 const GUIDE_SECTIONS = [
   { id: 'system-definition', label: 'What This System Actually Is' },
@@ -157,6 +158,27 @@ const GUIDE_CHECKLIST_ITEMS: GuideChecklistItem[] = [
   },
 ];
 
+const GUIDE_TOPIC_CLUSTERS = [
+  {
+    title: 'Detection Foundations',
+    summary: 'Start with structural diagnostics before making any content edits.',
+    links: [
+      { label: 'Run AI audit', to: '/app/analyze', context: 'baseline extraction state' },
+      { label: 'Methodology model', to: '/methodology', context: 'dimension logic + BRAG' },
+      { label: 'Schema validator', to: '/tools/schema-validator', context: 'fast schema checks' },
+    ],
+  },
+  {
+    title: 'Remediation And Proof',
+    summary: 'Close the loop from finding -> fix -> retest with deterministic artifacts.',
+    links: [
+      { label: 'Score Fix queue', to: '/app/score-fix', context: 'priority implementation path' },
+      { label: 'Audit reports', to: '/app/reports', context: 'before/after deltas' },
+      { label: 'Visibility ledger', to: '/visibility-ledger', context: 'evidence-state tracking' },
+    ],
+  },
+] as const;
+
 export default function GuidePage() {
   const [activeSectionPage, setActiveSectionPage] = useState(1);
   const { findings, loading: findingsLoading } = useLiveFindings();
@@ -224,6 +246,14 @@ export default function GuidePage() {
             prove measurable citation improvement.
           </p>
         </div>
+
+        <TopicClusterRail
+          className="mb-10"
+          eyebrow="Guide topic clusters"
+          heading="Navigate by execution intent"
+          description="Use these paths to move from baseline scan to validated remediation without losing context."
+          clusters={GUIDE_TOPIC_CLUSTERS}
+        />
 
         <GuideScanFlow stages={GUIDE_FLOW_STAGES} />
 

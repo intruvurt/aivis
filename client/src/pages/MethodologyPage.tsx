@@ -25,6 +25,7 @@ import {
 } from '../lib/seoSchema';
 import { API_URL } from '../config';
 import { useTranslation } from 'react-i18next';
+import TopicClusterRail from '../components/TopicClusterRail';
 
 const BRAG_PROTOCOL_LABEL = `${BRAG_TRAIL_LABEL} protocol`;
 
@@ -281,6 +282,27 @@ const methodologyFaq = [
     question: 'What is the CITE LEDGER?',
     answer:
       'CITE LEDGER is a structured attribution system developed by AiVIS that tracks how AI models interpret, reference, and cite web content across answer engines like ChatGPT, Perplexity, Google AI Overviews, and Claude. Every validated audit finding is recorded in a sequential, verifiable evidence chain where each entry carries a BRAG ID, content fingerprint, and traceability link connecting it to its predecessor. The pipeline uses three phases: Extraction (denoising raw DOM), Alignment (semantic mapping to entity schemas), and Validation (hallucination scoring against stable DOM anchors). Only evidence scoring above a 0.98 reliability threshold earns a citation handle.',
+  },
+] as const;
+
+const METHODOLOGY_TOPIC_CLUSTERS = [
+  {
+    title: 'Model And Evidence Layers',
+    summary: 'Understand how score computation maps to deterministic crawl evidence.',
+    links: [
+      { label: 'Execution guide', to: '/guide', context: 'operational sequence after scoring' },
+      { label: 'CITE LEDGER overview', to: '/visibility-ledger', context: 'evidence record layer' },
+      { label: 'FAQ fundamentals', to: '/faq', context: 'terminology and system boundaries' },
+    ],
+  },
+  {
+    title: 'Action Paths',
+    summary: 'Move from methodology understanding into implementation and monitoring.',
+    links: [
+      { label: 'Run an audit', to: '/app/analyze', context: 'capture live baseline' },
+      { label: 'Score Fix remediation', to: '/score-fix', context: 'fix loop from BRAG findings' },
+      { label: 'Integrations', to: '/integrations', context: 'automation and alert routing' },
+    ],
   },
 ] as const;
 
@@ -759,6 +781,15 @@ export default function MethodologyPage() {
             </li>
           </ul>
         </nav>
+
+        <TopicClusterRail
+          className="mb-10"
+          eyebrow="Methodology topic clusters"
+          heading="Navigate by evidence intent"
+          description="Use these cluster paths to connect scoring logic to implementation and verification surfaces."
+          clusters={METHODOLOGY_TOPIC_CLUSTERS}
+        />
+
         {/* ── Introduction ──────────────────────────────────────────────── */}
         <section className="space-y-6">
           {/* Answer-extractable direct definition */}

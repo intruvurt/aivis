@@ -8,6 +8,7 @@ import {
   buildWebPageSchema,
   buildSharedProductSchema,
 } from '../lib/seoSchema';
+import TopicClusterRail from '../components/TopicClusterRail';
 
 interface FAQItem {
   question: string;
@@ -756,6 +757,31 @@ const categories: FAQCategory[] = [
   },
 ];
 
+const FAQ_TOPIC_CLUSTERS = [
+  {
+    title: 'Understand The System',
+    summary: 'Core definitions and model behavior before workflow decisions.',
+    links: [
+      { label: 'Methodology', to: '/methodology', context: 'scoring + evidence protocol' },
+      { label: 'Guide', to: '/guide', context: 'operator execution flow' },
+      {
+        label: 'Why AI Visibility',
+        to: '/why-ai-visibility',
+        context: 'market context and stakes',
+      },
+    ],
+  },
+  {
+    title: 'Run And Improve',
+    summary: 'Go from diagnosis to implementation and verification quickly.',
+    links: [
+      { label: 'Start audit', to: '/app/analyze', context: 'capture baseline' },
+      { label: 'Score Fix', to: '/score-fix', context: 'repair paths and automation' },
+      { label: 'Compare platforms', to: '/compare', context: 'positioning and alternatives' },
+    ],
+  },
+] as const;
+
 function AccordionItem({
   item,
   isOpen,
@@ -859,6 +885,15 @@ export default function FAQ() {
             />
           </div>
         </section>
+
+        <div className="mt-6">
+          <TopicClusterRail
+            eyebrow="FAQ topic clusters"
+            heading="Follow intent-based paths"
+            description="These clusters route common FAQ intents into the pages that provide the next operational answer."
+            clusters={FAQ_TOPIC_CLUSTERS}
+          />
+        </div>
 
         <div className="mt-8 space-y-10">
           {filteredCategories.map((category) => (

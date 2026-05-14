@@ -218,7 +218,7 @@ export function isSubscriptionTier(tierKey: string) {
  */
 export function isOneTimePayment(tierKey: string) {
   const config = getTierConfig(tierKey);
-  return config?.mode === 'payment';
+  return config?.mode === 'one_time';
 }
 
 // ============================================================================
@@ -236,7 +236,7 @@ export function buildLineItems(tierKey: string, billingPeriod = 'monthly') {
 
   // Determine which price ID to use based on billing period
   let priceId;
-  if (config.mode === 'payment') {
+  if (config.mode === 'one_time') {
     priceId = config.priceId;
   } else if (billingPeriod === 'yearly' && config.yearlyPriceId) {
     priceId = config.yearlyPriceId;

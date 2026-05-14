@@ -109,6 +109,12 @@ export const PAYPAL_TIER_PRICING: Record<string, PayPalTierConfig> = {
     mode: 'subscription',
     description: `AiVIS.biz ${PRICING.signal.name} plan – ${PRICING.signal.limits.scans} audits/month, Triple-Check AI`,
   },
+  agency: {
+    name: PRICING.agency.name,
+    amountUsd: PRICING.agency.billing.monthly.toFixed(2),
+    mode: 'subscription',
+    description: `AiVIS.biz ${PRICING.agency.name} plan – ${PRICING.agency.limits.scans} audits/month, multi-client operations`,
+  },
   scorefix: {
     name: PRICING.scorefix.name,
     amountUsd: PRICING.scorefix.billing.monthly.toFixed(2),
@@ -223,6 +229,7 @@ export async function capturePayPalOrder(
 const PAYPAL_PLAN_IDS: Record<string, string | undefined> = {
   alignment: process.env.PAYPAL_PLAN_ID_ALIGNMENT,
   signal: process.env.PAYPAL_PLAN_ID_SIGNAL,
+  agency: process.env.PAYPAL_PLAN_ID_AGENCY,
   scorefix: process.env.PAYPAL_PLAN_ID_SCOREFIX,
 };
 

@@ -1999,7 +1999,7 @@ export const getPricingInfo = async (req: Request, res: Response) => {
       if (limits.hasScheduledRescans) features.push('Scheduled re-audits');
       if (limits.hasWhiteLabel) features.push('White-label reports');
 
-      if (tier === 'signal' || tier === 'scorefix') {
+      if (tier === 'signal' || tier === 'agency' || tier === 'scorefix') {
         features.push('Triple-check AI pipeline (3 models)');
       }
 

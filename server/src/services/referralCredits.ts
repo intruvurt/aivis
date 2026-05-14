@@ -7,7 +7,7 @@ const REFERRAL_CREDITS_TO_REFERRER = Number(process.env.REFERRAL_CREDITS_TO_REFE
 const REFERRAL_CREDITS_TO_REFERRED = Number(process.env.REFERRAL_CREDITS_TO_REFERRED || 5);
 const REFERRAL_MIN_AUDITS_FOR_REWARD = Number(process.env.REFERRAL_MIN_AUDITS_FOR_REWARD || 5);
 const REFERRAL_PAID_REWARD_MULTIPLIER = Number(process.env.REFERRAL_PAID_REWARD_MULTIPLIER || 3);
-const PAID_TIERS = new Set(['alignment', 'signal', 'scorefix']);
+const PAID_TIERS = new Set(['alignment', 'signal', 'agency', 'scorefix']);
 
 function sanitizeCode(code: string): string {
   return String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');

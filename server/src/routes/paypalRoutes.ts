@@ -33,7 +33,7 @@ const router = Router();
 const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')
   .split(',')[0].trim().replace(/\/+$/, '');
 
-const ALLOWED_TIERS = ['alignment', 'signal', 'scorefix'] as const;
+const ALLOWED_TIERS = ['alignment', 'signal', 'agency', 'scorefix'] as const;
 
 // ── Public: PayPal availability check ─────────────────────────────────────
 

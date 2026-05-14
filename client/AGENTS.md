@@ -80,15 +80,16 @@ Do not hardcode tier logic independently in client and server.
 
 ### 2) Canonical tier model
 
-The platform runs on a 5-tier canonical system.
+The platform runs on a 6-tier canonical system.
 
-| Canonical key | Display name           | Monthly scans |   Price |
-| ------------- | ---------------------- | ------------: | ------: |
-| `observer`    | Observer [Free]        |             3 |    Free |
-| `starter`     | Starter                |            15 |  $15/mo |
-| `alignment`   | Alignment [Core]       |            60 |  $49/mo |
-| `signal`      | Signal [Pro]           |           200 | $149/mo |
-| `scorefix`    | Score Fix [AutoFix PR] |   250 credits | $299/mo |
+| Canonical key | Display name           | Monthly scans |         Price |
+| ------------- | ---------------------- | ------------: | ------------: |
+| `observer`    | Observer [Free]        |             3 |          Free |
+| `starter`     | Starter                |            15 |        $15/mo |
+| `alignment`   | Alignment [Core]       |            60 |        $49/mo |
+| `signal`      | Signal [Pro]           |           200 |       $149/mo |
+| `agency`      | Agency [VaaS]          |          1000 |       $599/mo |
+| `scorefix`    | Score Fix [AutoFix PR] |   250 credits | $299 one-time |
 
 Legacy aliases must resolve through canonical helpers, never through ad hoc string checks.
 
@@ -269,13 +270,6 @@ Billing model:
 - legacy alias `elite` maps to `scorefix`
 
 ---
-
-Billing model:
-
-- $299/month recurring subscription
-- 250 repair credits per month (reset each billing cycle, unused credits do not roll over)
-- $2,868/year on annual billing
-- 10-25 credits per automated GitHub PR fix
 
 Current timing model:
 
@@ -573,7 +567,7 @@ Checkout requests must send:
 
 ```json
 {
-  "tier": "alignment | signal | scorefix",
+  "tier": "alignment | signal | agency | scorefix",
   "billingPeriod": "monthly | yearly"
 }
 ```

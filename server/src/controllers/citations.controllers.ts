@@ -3773,7 +3773,8 @@ export async function runCitationRankScoreHandler(req: Request, res: Response) {
   }
 
   const tier = (user.tier || 'observer') as string;
-  const rankTier: 'alignment' | 'signal' = tier === 'signal' || tier === 'scorefix' ? 'signal' : 'alignment';
+  const rankTier: 'alignment' | 'signal' =
+    tier === 'signal' || tier === 'agency' || tier === 'scorefix' ? 'signal' : 'alignment';
 
   try {
     const result = await computeCitationRankScore(

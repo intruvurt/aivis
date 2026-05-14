@@ -880,7 +880,8 @@ const executors: Record<string, ToolExecutor> = {
       [userId],
     );
     const tier = userRows[0]?.tier || 'alignment';
-    const rankTier: 'alignment' | 'signal' = tier === 'signal' || tier === 'scorefix' ? 'signal' : 'alignment';
+    const rankTier: 'alignment' | 'signal' =
+      tier === 'signal' || tier === 'agency' || tier === 'scorefix' ? 'signal' : 'alignment';
 
     const apiKey =
       process.env.OPEN_ROUTER_API_KEY ||

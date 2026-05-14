@@ -16,10 +16,16 @@ const PLATFORMS = [
   { key: 'claude' as const, name: 'Claude', icon: '💬' },
 ] as const;
 
+/**
+ * Visibility label thresholds MUST align with AuditForensicReport platformStatus:
+ * >= 70 = Cited / Likely cited
+ * 40-69 = Rare mentions / Occasionally mentioned
+ * < 40 = Not cited / Invisible
+ */
 function visibilityLabel(score: number) {
-  if (score >= 75) return { text: 'Likely cited', tone: 'text-emerald-300', bg: 'bg-emerald-400/10 border-emerald-400/20' };
-  if (score >= 50) return { text: 'Occasionally mentioned', tone: 'text-amber-300', bg: 'bg-amber-400/10 border-amber-400/20' };
-  if (score >= 25) return { text: 'Rarely mentioned', tone: 'text-orange-300', bg: 'bg-orange-400/10 border-orange-400/20' };
+  if (score >= 70) return { text: 'Likely cited', tone: 'text-emerald-300', bg: 'bg-emerald-400/10 border-emerald-400/20' };
+  if (score >= 40) return { text: 'Occasionally mentioned', tone: 'text-amber-300', bg: 'bg-amber-400/10 border-amber-400/20' };
+  if (score >= 20) return { text: 'Rarely mentioned', tone: 'text-orange-300', bg: 'bg-orange-400/10 border-orange-400/20' };
   return { text: 'Invisible', tone: 'text-rose-300', bg: 'bg-rose-400/10 border-rose-400/20' };
 }
 
@@ -32,7 +38,7 @@ const AIAnswerReality: React.FC<AIAnswerRealityProps> = ({
   const domain = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
   const brand = brandEntities[0] || domain.split('.')[0];
   const keywords = topicalKeywords.slice(0, 3);
-  const invisibleCount = PLATFORMS.filter(p => scores[p.key] < 50).length;
+  const invisibleCount = PLATFORMS.filter(p => scores[p.key] < 40).length;
   const avgScore = Math.round(PLATFORMS.reduce((s, p) => s + scores[p.key], 0) / PLATFORMS.length);
 
   // Generate realistic-looking queries from the brand + keywords
@@ -122,9 +128,11 @@ const AIAnswerReality: React.FC<AIAnswerRealityProps> = ({
         <p className="text-xs text-white/60 leading-relaxed">
           {invisibleCount >= 2
             ? `Every day you don't fix this, AI systems are recommending your competitors instead of you. The fixes below directly address what's blocking citation.`
-            : invisibleCount === 1
-              ? `One platform still can't reliably cite you. The fixes below target the specific gaps holding back full AI visibility.`
-              : `Your AI visibility is above average. The fixes below can push you from "occasionally mentioned" to "consistently cited".`
+            : invisibleCount >= 1
+              ? `${invisibleCount} platform${invisibleCount > 1 ? 's' : ''} can't reliably cite you yet. The fixes below target the specific gaps holding back full AI visibility.`
+              : avgScore >= 70
+                ? `Your visibility is strong across platforms. Optimization can improve consistency and push occasional mentions toward regular citation.`
+                : `Your AI visibility is growing. The fixes below can push you from occasional mentions to reliable citation across all platforms.`
           }
         </p>
       </div>

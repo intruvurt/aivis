@@ -398,6 +398,65 @@ export function mapSubscriptionStatus(stripeStatus: string) {
   return statusMap[stripeStatus] || 'unknown';
 }
 
+/**
+ * Validate Stripe price configuration
+ * Returns diagnostic info about configured prices
+ */
+export function validateStripeConfig(): {
+  isValid: boolean;
+  missingPrices: string[];
+  configuredPrices: Record<string, { monthly?: string; yearly?: string }>;
+  warnings: string[];
+} {
+  const result = {
+    isValid: true,
+    missingPrices: [] as string[],
+    configuredPrices: {} as Record<string, { monthly?: string; yearly?: string }>,
+    warnings: [] as string[],
+  };
+
+  for (const [tierKey, config] of Object.entries(STRIPE_PRICING)) {
+    const tier = config as any;
+    
+    // Skip free/observer tiers
+    if (!tier.mode || tier.mode === 'freemium') {
+      continue;
+    }
+
+    // Check monthly price
+    if (tier.priceId) {
+      if (typeof tier.priceId !== 'string' || !tier.priceId.startsWith('price_')) {
+        result.missingPrices.push(`${tierKey}_monthly: invalid format (${tier.priceId})`);
+        result.isValid = false;
+      } else {
+        if (!result.configuredPrices[tierKey]) {
+          result.configuredPrices[tierKey] = {};
+        }
+        result.configuredPrices[tierKey].monthly = tier.priceId;
+      }
+    } else if (tier.mode === 'subscription') {
+      result.missingPrices.push(`${tierKey}_monthly: not configured`);
+      result.isValid = false;
+    }
+
+    // Check yearly price
+    if (tier.yearlyPriceId) {
+      if (typeof tier.yearlyPriceId !== 'string' || !tier.yearlyPriceId.startsWith('price_')) {
+        result.warnings.push(`${tierKey}_yearly: invalid format (${tier.yearlyPriceId})`);
+      } else {
+        if (!result.configuredPrices[tierKey]) {
+          result.configuredPrices[tierKey] = {};
+        }
+        result.configuredPrices[tierKey].yearly = tier.yearlyPriceId;
+      }
+    } else if (tier.mode === 'subscription') {
+      result.warnings.push(`${tierKey}_yearly: not configured (monthly fallback will be used)`);
+    }
+  }
+
+  return result;
+}
+
 export type TierKey = keyof typeof STRIPE_PRICING;
 
 export default STRIPE_PRICING;

@@ -358,11 +358,26 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
       sessionId: session.id,
     });
   } catch (error: any) {
+    const errorMsg = error?.message || String(error);
+    
+    // Detect inactive price error
+    if (errorMsg.includes('inactive')) {
+      const priceEnvVar = normalizedBillingPeriod === 'yearly'
+        ? `STRIPE_${tier.toUpperCase()}_YEARLY_PRICE_ID`
+        : `STRIPE_${tier.toUpperCase()}_MONTHLY_PRICE_ID`;
+      console.error(`[Stripe] Inactive price for ${tier} (${normalizedBillingPeriod}): env var ${priceEnvVar} points to archived price in Stripe`);
+      return res.status(503).json({
+        success: false,
+        error: `The ${tier} pricing is temporarily unavailable. Please try again in a few moments or contact support.`,
+        statusCode: 503,
+      });
+    }
+    
     console.error('Stripe checkout error:', error);
     res.status(500).json({
       success: false,
       error: 'Failed to create checkout session',
-      details: process.env.NODE_ENV === 'development' ? error.message : undefined,
+      details: process.env.NODE_ENV === 'development' ? errorMsg : undefined,
       statusCode: 500,
     });
   }

@@ -20160,6 +20160,27 @@ function startHttpServer() {
     // Prevent MaxListenersExceededWarning from BullMQ + graceful-shutdown
     // attaching multiple 'close' listeners across restarts.
     server.setMaxListeners(0);
+    
+    // Validate Stripe configuration on startup
+    import("./config/stripeConfig.js").then(({ validateStripeConfig }) => {
+      const validation = validateStripeConfig();
+      if (!validation.isValid) {
+        console.error(
+          "[Stripe] Configuration invalid - missing prices:\n  " +
+          validation.missingPrices.join("\n  "),
+        );
+      }
+      if (validation.warnings.length) {
+        console.warn(
+          "[Stripe] Configuration warnings:\n  " +
+          validation.warnings.join("\n  "),
+        );
+      }
+      if (validation.isValid && validation.warnings.length === 0) {
+        console.log("[Stripe] Configuration validated ✓");
+      }
+    });
+    
     if (NODE_ENV === "development") {
       import("./config/stripeConfig.js").then(({ default: STRIPE_PRICING }) => {
         const driftErrors: string[] = [];

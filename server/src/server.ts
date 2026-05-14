@@ -683,7 +683,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
         );
         res.setHeader(
           "Access-Control-Allow-Headers",
-          "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma",
+          "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept",
         );
         res.setHeader("Access-Control-Max-Age", "86400");
         return res.status(204).end();
@@ -2267,6 +2267,7 @@ app.use(
     allowedHeaders: [
       "Content-Type",
       "Authorization",
+      "Accept",
       "X-CSRF-Token",
       "X-Admin-Key",
       "X-Requested-With",
@@ -2298,12 +2299,30 @@ app.options("/api/auth/(.*)", (req, res) => {
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma",
+      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept",
     );
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
     res.setHeader("Access-Control-Max-Age", "86400");
     res.setHeader("Vary", "Origin");
     return res.status(204).end();
+  }
+  return res.status(204).end();
+});
+
+// Explicit refresh preflight handler to avoid method/proxy ambiguities during
+// cross-origin session restoration (aivis.biz -> api.aivis.biz).
+app.options("/api/user/refresh", (req, res) => {
+  const origin = String(req.headers.origin || "");
+  if (origin && (isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin))) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type, Authorization, X-CSRF-Token, X-Requested-With, Accept",
+    );
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.setHeader("Access-Control-Max-Age", "86400");
+    res.setHeader("Vary", "Origin");
   }
   return res.status(204).end();
 });

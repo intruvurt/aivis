@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { PUBLIC_APP_ORIGIN } from '../config';
 import apiFetch from '../utils/api';
 import { trackShareEvent } from '../utils/shareEventTracker';
+import { useAuthStore } from '../stores/authStore';
 
 interface ShareButtonsProps {
   url: string;
@@ -66,6 +67,7 @@ export default function ShareButtons({
   const [resolvedShareUrl, setResolvedShareUrl] = useState<string | null>(null);
   const [resolvedExpiresAt, setResolvedExpiresAt] = useState<string | undefined>(undefined);
   const [resolvedScanLabel, setResolvedScanLabel] = useState<string | null>(null);
+  const hasAuthenticatedSession = useAuthStore((s) => Boolean(s.isAuthenticated || s.token));
   const shareBtnBase =
     'social-share-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-all text-outline-white-strong';
 
@@ -172,15 +174,45 @@ export default function ShareButtons({
 
     try {
       let payload;
-      try {
-        payload = await requestShareLink('/api/audits/share-link');
-      } catch (err: any) {
-        const status = Number(err?.status || 0);
-        const canFallbackToPublic = status === 401 || status === 403;
-        if (!canFallbackToPublic) throw err;
 
-        // Landing scans can run anonymously; use public endpoint fallback in that mode.
-        payload = await requestShareLink('/api/public/audits/share-link');
+      if (hasAuthenticatedSession) {
+        try {
+          payload = await requestShareLink('/api/audits/share-link');
+        } catch (privateErr: any) {
+          const status = Number(privateErr?.status || 0);
+          const canFallbackToPublic =
+            status === 400 || status === 401 || status === 403 || status >= 500 || !status;
+          if (!canFallbackToPublic) throw privateErr;
+          payload = await requestShareLink('/api/public/audits/share-link');
+        }
+      } else {
+        try {
+          payload = await requestShareLink('/api/public/audits/share-link');
+        } catch (publicErr: any) {
+          const status = Number(publicErr?.status || 0);
+          const canFallbackToPrivate = status === 401 || status === 403 || status >= 500 || !status;
+          if (canFallbackToPrivate) {
+            try {
+              payload = await requestShareLink('/api/audits/share-link');
+            } catch {
+              // Ignore nested failure and degrade below.
+            }
+          }
+
+          if (!payload && auditId) {
+            const directAuditUrl = `${PUBLIC_APP_ORIGIN}/audits/${encodeURIComponent(String(auditId))}`;
+            setResolvedShareUrl(directAuditUrl);
+            setResolvedExpiresAt(undefined);
+            setResolvedScanLabel(formatScanLabel(scanCount));
+            return { url: directAuditUrl, expiresAt: undefined };
+          }
+
+          throw publicErr;
+        }
+      }
+
+      if (!payload) {
+        throw new Error('Could not create a public share link.');
       }
 
       const publicPath = payload.share_path || `/reports/public/${payload.slug || payload.token}`;

@@ -8,6 +8,7 @@ const EXEMPT_PATH_PREFIXES = [
   '/api/auth/signup',
   '/api/auth/resend-verification',
   '/api/auth/forgot-password',
+  '/api/user/refresh',
   '/api/payment/webhook',
   '/api/billing/webhook',
   '/api/stripe/webhook',

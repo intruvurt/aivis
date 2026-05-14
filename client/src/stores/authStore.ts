@@ -357,14 +357,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 }
 
                 const currentToken = get().token;
-                const headers: Record<string, string> = { "Content-Type": "application/json" };
+                const headers: Record<string, string> = {};
                 if (currentToken) headers["Authorization"] = `Bearer ${currentToken}`;
 
                 let response = await fetchWithTimeout(`${API_URL}/api/user/refresh`, {
                     method: "POST",
                     headers,
                     credentials: "include",
-                    body: JSON.stringify({}),
                 });
 
                 if (

@@ -237,7 +237,8 @@ function assertStreamContracts(events: ScanEvent[]): void {
       assertOrThrow(Array.isArray(event.refs.authority) && event.refs.authority.length > 0, 'score:update missing authority refs');
     }
     if (event.type === 'cite:add') {
-      assertOrThrow(event.cite.source_type !== 'simulated', 'stream contract violation: simulated cite source emitted');
+      const sourceType = String((event.cite as { source_type?: unknown }).source_type || '').toLowerCase();
+      assertOrThrow(sourceType !== 'simulated', 'stream contract violation: simulated cite source emitted');
     }
   }
 }

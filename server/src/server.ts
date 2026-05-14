@@ -308,6 +308,7 @@ import analyticsGatewayRoutes from "./routes/analyticsGatewayRoutes.js";
 import cloudflareRoutes from "./routes/cloudflareRoutes.js";
 import portfolioRoutes from "./routes/portfolioRoutes.js";
 import growthEngineRoutes from "./routes/growthEngineRoutes.js";
+import platformV1Routes from "./routes/platformV1Routes.js";
 import agentCrewRoutes from "./routes/agentCrewRoutes.js";
 import orgRoutes from "./routes/orgRoutes.js";
 import v1Routes from "./routes/v1Routes.js";
@@ -2801,6 +2802,7 @@ app.post(
 );
 app.use("/api/features", featureRoutes);
 app.use("/api/workspaces", workspaceRoutes);
+app.use("/api/v1/platform", platformV1Routes);
 app.use("/api/v1", externalApiV1);
 app.use("/api/v1", openApiSpec);
 app.use("/api/oauth", oauthRoutes);
@@ -3282,7 +3284,7 @@ app.post("/api/user/refresh", async (req: Request, res: Response) => {
     const refreshExp = Number(decodedRefresh.exp || 0);
     const refreshTtlSec = refreshExp > 0
       ? Math.max(60, Math.floor(refreshExp - nowMs() / 1000))
-      : 7 * 24 * 60 * 60;
+      : 30 * 24 * 60 * 60;
     const marked = await markRefreshTokenUsed(decodedRefresh.jti, refreshTtlSec);
     if (!marked) {
       clearSessionCookie(res);

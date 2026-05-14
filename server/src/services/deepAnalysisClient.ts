@@ -10,13 +10,14 @@
  * response under `deep_analysis`.
  */
 
-const PYTHON_SERVICE_URL = process.env.PYTHON_SERVICE_URL || 'http://127.0.0.1:3002';
-const PYTHON_INTERNAL_KEY = process.env.PYTHON_INTERNAL_KEY || '';
-const PYTHON_TIMEOUT_MS = 15_000; // 15s max per call
+import { buildPythonEndpoint, getPythonEngineConfig } from '../config/pythonEngine.js';
+
+const PYTHON_CONFIG = getPythonEngineConfig({ requestTimeoutMs: 15_000 });
+const PYTHON_TIMEOUT_MS = PYTHON_CONFIG.requestTimeoutMs;
 
 let _serviceAvailable: boolean | null = null;
 let _lastHealthCheck = 0;
-const HEALTH_CHECK_INTERVAL_MS = 60_000; // Re-check every 60s
+const HEALTH_CHECK_INTERVAL_MS = PYTHON_CONFIG.healthCheckIntervalMs;
 
 // ---------------------------------------------------------------------------
 // Health check
@@ -37,7 +38,7 @@ export async function isPythonServiceAvailable(): Promise<boolean> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 3_000);
 
-    const res = await fetch(`${PYTHON_SERVICE_URL}/health`, {
+    const res = await fetch(buildPythonEndpoint('/health', PYTHON_CONFIG), {
       signal: controller.signal,
     });
     clearTimeout(timeout);
@@ -64,9 +65,9 @@ async function pyPost<T = unknown>(path: string, body: Record<string, unknown>):
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), PYTHON_TIMEOUT_MS);
 
-    const payload = { ...body, internal_key: PYTHON_INTERNAL_KEY };
+    const payload = { ...body, internal_key: PYTHON_CONFIG.internalKey };
 
-    const res = await fetch(`${PYTHON_SERVICE_URL}${path}`, {
+    const res = await fetch(buildPythonEndpoint(path, PYTHON_CONFIG), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),

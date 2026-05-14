@@ -3,17 +3,25 @@ import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 
 export type UserTokenPayload = {
+  sub: string;
   userId: string;
+  email?: string;
   tier: string;
+  typ: 'access';
+  family?: string;
+  jti: string;
   iat?: number;
   exp?: number;
 };
 
 export type RefreshTokenPayload = {
+  sub: string;
   userId: string;
+  email?: string;
   tier: string;
   typ: 'refresh';
   sid: string;
+  family?: string;
   jti: string;
   iat?: number;
   exp?: number;
@@ -33,26 +41,34 @@ function isObject(x: unknown): x is Record<string, unknown> {
 function asUserTokenPayload(decoded: unknown): UserTokenPayload {
   if (!isObject(decoded)) throw new Error("Invalid JWT payload");
 
-  const userId = typeof decoded.userId === "string" ? decoded.userId : "";
+  const sub = typeof decoded.sub === 'string' ? decoded.sub : '';
+  const userId = typeof decoded.userId === "string" ? decoded.userId : sub;
+  const email = typeof decoded.email === 'string' ? decoded.email : undefined;
   const tier = typeof decoded.tier === "string" ? decoded.tier : "";
+  const typ = typeof decoded.typ === 'string' ? decoded.typ : 'access';
+  const family = typeof decoded.family === 'string' ? decoded.family : undefined;
+  const jti = typeof decoded.jti === 'string' ? decoded.jti : '';
 
-  if (!userId || !tier) {
+  if (!userId || !tier || !jti || typ !== 'access') {
     throw new Error("JWT payload missing required fields");
   }
 
   const iat = typeof decoded.iat === "number" ? decoded.iat : undefined;
   const exp = typeof decoded.exp === "number" ? decoded.exp : undefined;
 
-  return { userId, tier, iat, exp };
+  return { sub: userId, userId, email, tier, typ: 'access', family, jti, iat, exp };
 }
 
 function asRefreshTokenPayload(decoded: unknown): RefreshTokenPayload {
   if (!isObject(decoded)) throw new Error('Invalid refresh JWT payload');
 
-  const userId = typeof decoded.userId === 'string' ? decoded.userId : '';
+  const sub = typeof decoded.sub === 'string' ? decoded.sub : '';
+  const userId = typeof decoded.userId === 'string' ? decoded.userId : sub;
+  const email = typeof decoded.email === 'string' ? decoded.email : undefined;
   const tier = typeof decoded.tier === 'string' ? decoded.tier : '';
   const typ = typeof decoded.typ === 'string' ? decoded.typ : '';
   const sid = typeof decoded.sid === 'string' ? decoded.sid : '';
+  const family = typeof decoded.family === 'string' ? decoded.family : undefined;
   const jti = typeof decoded.jti === 'string' ? decoded.jti : '';
 
   if (!userId || !tier || typ !== 'refresh' || !sid || !jti) {
@@ -62,30 +78,52 @@ function asRefreshTokenPayload(decoded: unknown): RefreshTokenPayload {
   const iat = typeof decoded.iat === 'number' ? decoded.iat : undefined;
   const exp = typeof decoded.exp === 'number' ? decoded.exp : undefined;
 
-  return { userId, tier, typ: 'refresh', sid, jti, iat, exp };
+  return { sub: userId, userId, email, tier, typ: 'refresh', sid, family, jti, iat, exp };
 }
 
-export function signUserToken(payload: Pick<UserTokenPayload, "userId" | "tier">): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: "7d" });
-}
-
-export function signRefreshToken(payload: {
-  userId: string;
-  tier: string;
-  sid: string;
+export function signUserToken(payload: Pick<UserTokenPayload, 'userId' | 'tier'> & {
+  email?: string;
+  family?: string;
   jti?: string;
 }): string {
   const jti = payload.jti || crypto.randomUUID();
   return jwt.sign(
     {
+      sub: payload.userId,
       userId: payload.userId,
+      email: payload.email,
       tier: payload.tier,
-      typ: 'refresh',
-      sid: payload.sid,
+      typ: 'access',
+      family: payload.family,
       jti,
     },
     JWT_SECRET,
-    { expiresIn: '7d' },
+    { expiresIn: process.env.ACCESS_TOKEN_TTL || '15m' },
+  );
+}
+
+export function signRefreshToken(payload: {
+  userId: string;
+  tier: string;
+  email?: string;
+  sid: string;
+  family?: string;
+  jti?: string;
+}): string {
+  const jti = payload.jti || crypto.randomUUID();
+  return jwt.sign(
+    {
+      sub: payload.userId,
+      userId: payload.userId,
+      email: payload.email,
+      tier: payload.tier,
+      typ: 'refresh',
+      sid: payload.sid,
+      family: payload.family,
+      jti,
+    },
+    JWT_SECRET,
+    { expiresIn: process.env.REFRESH_TOKEN_TTL || '30d' },
   );
 }
 

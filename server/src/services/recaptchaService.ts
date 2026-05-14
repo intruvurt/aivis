@@ -3,6 +3,29 @@ type CaptchaVerifyResult = {
   message?: string;
 };
 
+function auditCaptchaSecretExposure(): void {
+  const envPairs = Object.entries(process.env);
+  const leakedSecretVarNames = envPairs
+    .map(([key, value]) => ({ key, value: String(value || '').trim() }))
+    .filter(({ key, value }) =>
+      key.startsWith('VITE_') &&
+      /CAPTCHA|TURNSTILE/i.test(key) &&
+      /SECRET/i.test(key) &&
+      value.length > 0,
+    )
+    .map(({ key }) => key);
+
+  if (leakedSecretVarNames.length === 0) return;
+
+  const message = `[Security] CAPTCHA secret is mis-scoped to client-prefixed env var(s): ${leakedSecretVarNames.join(', ')}. Move these secrets to server-only env vars immediately.`;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(message);
+  }
+  console.warn(message);
+}
+
+auditCaptchaSecretExposure();
+
 function getTurnstileSecret(): string {
   return String(process.env.TURNSTILE_SECRET_KEY || '').trim();
 }

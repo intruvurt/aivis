@@ -5,7 +5,7 @@ import { decodeUserToken, signRefreshToken } from './utils/jwt.js';
 export const AUTH_SESSION_COOKIE = 'aivis_session';
 export const AUTH_REFRESH_COOKIE = 'aivis_refresh';
 export const AUTH_CSRF_COOKIE = 'aivis_csrf';
-const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 function getCookieSecurityOptions(): { secure: boolean; sameSite: 'none' | 'lax' } {
     const secure = process.env.NODE_ENV === 'production';
@@ -73,8 +73,10 @@ export function setSessionCookie(res: Response, token: string): void {
     const refreshToken = decoded
         ? signRefreshToken({
             userId: decoded.userId,
+            email: decoded.email,
             tier: decoded.tier,
             sid: sessionId,
+            family: decoded.family || sessionId,
         })
         : '';
 

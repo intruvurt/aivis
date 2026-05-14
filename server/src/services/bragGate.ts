@@ -16,9 +16,9 @@ import type { BragFinding, BragValidationResult, CiteLedgerEntry } from '../../.
 import type { EvidenceItem } from './audit/evidenceLedger.js';
 import type { RuleResult } from './audit/ruleEngine.js';
 import { isPythonServiceAvailable } from './deepAnalysisClient.js';
+import { buildPythonEndpoint, getPythonEngineConfig } from '../config/pythonEngine.js';
 
-const PYTHON_SERVICE_URL = process.env.PYTHON_SERVICE_URL || 'http://127.0.0.1:3002';
-const PYTHON_INTERNAL_KEY = process.env.PYTHON_INTERNAL_KEY || '';
+const PYTHON_CONFIG = getPythonEngineConfig({ requestTimeoutMs: 12_000 });
 const BRAG_GATE_TIMEOUT_MS = 12_000; // 12s max for BRAG validation
 
 /** Severity weight map — how many points each level deducts from 100 */
@@ -205,10 +205,10 @@ async function callPythonBragGate(input: BragGateInput): Promise<BragValidationR
                 category: rec.category || '',
             })),
             scrape_summary: input.scrapeSummary || {},
-            internal_key: PYTHON_INTERNAL_KEY,
+            internal_key: PYTHON_CONFIG.internalKey,
         };
 
-        const res = await fetch(`${PYTHON_SERVICE_URL}/validate/brag`, {
+        const res = await fetch(buildPythonEndpoint('/validate/brag', PYTHON_CONFIG), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),

@@ -20,9 +20,9 @@ import crypto from 'node:crypto';
 import { getPool } from './postgresql.js';
 import { appendScanEvent } from './scanEventStream.js';
 import type { ScanEvent, PipelineScanStage } from '../../../shared/types.js';
+import { buildPythonEndpoint, getPythonEngineConfig } from '../config/pythonEngine.js';
 
-const PYTHON_SERVICE_URL = process.env.PYTHON_SERVICE_URL || 'http://127.0.0.1:3002';
-const PYTHON_INTERNAL_KEY = process.env.PYTHON_INTERNAL_KEY || '';
+const PYTHON_CONFIG = getPythonEngineConfig({ requestTimeoutMs: 60_000 });
 const ENTITY_SIMILARITY_THRESHOLD = 0.88; // cosine similarity cutoff for entity merge
 const INGEST_TIMEOUT_MS = 60_000;
 
@@ -110,7 +110,7 @@ async function callPythonIngest(
   const timer = setTimeout(() => controller.abort(), INGEST_TIMEOUT_MS);
 
   try {
-    const resp = await fetch(`${PYTHON_SERVICE_URL}/ingest`, {
+    const resp = await fetch(buildPythonEndpoint('/ingest', PYTHON_CONFIG), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -118,7 +118,7 @@ async function callPythonIngest(
         url,
         html,
         text,
-        internal_key: PYTHON_INTERNAL_KEY,
+        internal_key: PYTHON_CONFIG.internalKey,
       }),
       signal: controller.signal,
     });

@@ -28,6 +28,9 @@
     "verify:determinism": "tsx tools/verifyDeterminism.ts",
     "verify:runtime-contracts": "tsx tools/runtimeVerificationHarness.ts",
     "verify:runtime-contracts:readonly": "tsx tools/runtimeVerificationHarness.ts --mode=read-only",
+    "verify:platform-contracts": "tsx tools/auditPlatformContracts.ts",
+    "db:migrate:canonical": "tsx tools/runCanonicalSqlMigrations.ts",
+    "db:migrate:canonical:dry": "tsx tools/runCanonicalSqlMigrations.ts --dry-run",
     "smoke:analyze:e2e": "tsx tools/smokeAnalyzeCompilerE2E.ts",
     "audit:routes:coverage": "tsx tools/generateRouteCoverageMatrix.ts"
   },

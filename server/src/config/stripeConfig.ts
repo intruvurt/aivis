@@ -140,7 +140,7 @@ export const STRIPE_PRICING = {
   scorefix: {
     name: PRICING.scorefix.name,
     lookupKey: 'scorefix_onetime',
-    priceId: process.env.STRIPE_SCOREFIX_PRICE_ID || process.env.STRIPE_SCOREFIX_MONTHLY_PRICE_ID,
+    priceId: process.env.STRIPE_SCOREFIX_PRICE_ID,
     amountCents: PRICING.scorefix.billing.monthly * 100,
     mode: 'one_time',
     metadata: {

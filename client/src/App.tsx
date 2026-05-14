@@ -250,6 +250,15 @@ export default function App() {
   const fetchWorkspaces = useWorkspaceStore((s) => s.fetchWorkspaces);
 
   useEffect(() => {
+    const globalWindow = window as any;
+    if (!globalWindow.__AIVIS_BOOTSTRAP_EVENT_EMITTED) {
+      globalWindow.__AIVIS_BOOTSTRAPPED = true;
+      globalWindow.__AIVIS_BOOTSTRAP_EVENT_EMITTED = true;
+      window.dispatchEvent(new Event('aivis:bootstrapped'));
+    }
+  }, []);
+
+  useEffect(() => {
     if (isHydrated && isAuthenticated) fetchWorkspaces();
   }, [isHydrated, isAuthenticated, fetchWorkspaces]);
 

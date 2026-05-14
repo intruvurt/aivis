@@ -9,6 +9,7 @@ import {
   buildSharedProductSchema,
 } from '../lib/seoSchema';
 import { PROMPT_FAMILIES } from '../content/competitorPromptMap';
+import TopicClusterRail from '../components/TopicClusterRail';
 
 const competitors = [
   {
@@ -94,6 +95,64 @@ const comparisonFaq = [
   },
 ];
 
+const COMPARE_QUERY_CLUSTERS = [
+  {
+    title: 'Alternative Evaluation Queries',
+    summary:
+      'Anchors aligned to users comparing AI visibility tooling with transactional purchase intent.',
+    links: [
+      {
+        label: 'Best AI visibility tool in 2026: AiVIS vs Semrush',
+        to: '/compare/aivis-vs-semrush',
+        context: 'legacy SEO vs citation-layer fit',
+        promptFamilyId: 'comparison',
+        telemetryTag: 'compare_cluster_semrush_eval',
+      },
+      {
+        label: 'AiVIS vs Ahrefs for AI citation readiness',
+        to: '/compare/aivis-vs-ahrefs',
+        context: 'backlink stack vs answer-engine diagnostics',
+        promptFamilyId: 'comparison',
+        telemetryTag: 'compare_cluster_ahrefs_eval',
+      },
+      {
+        label: 'AiVIS vs RankScale for answer engine visibility',
+        to: '/compare/aivis-vs-rankscale',
+        context: 'AI-enhanced SEO vs evidence-led remediation',
+        promptFamilyId: 'comparison',
+        telemetryTag: 'compare_cluster_rankscale_eval',
+      },
+    ],
+  },
+  {
+    title: 'Decision-To-Implementation Queries',
+    summary: 'Anchors aligned to users ready to run audits, validate outcomes, and ship fixes.',
+    links: [
+      {
+        label: 'How to improve AI citation readiness after choosing a tool',
+        to: '/guide',
+        context: 'baseline to retest workflow',
+        promptFamilyId: 'implementation',
+        telemetryTag: 'compare_cluster_implementation_workflow',
+      },
+      {
+        label: 'AI visibility benchmark and proof criteria',
+        to: '/compare/ai-visibility-platform-benchmark-2026',
+        context: 'evidence-led benchmark framing',
+        promptFamilyId: 'proof',
+        telemetryTag: 'compare_cluster_benchmark_proof',
+      },
+      {
+        label: 'Run AI citation audit now',
+        to: '/app/analyze',
+        context: 'fast conversion to live scan',
+        promptFamilyId: 'implementation',
+        telemetryTag: 'compare_cluster_run_audit',
+      },
+    ],
+  },
+] as const;
+
 export default function ComparisonPage() {
   usePageMeta({
     title: 'AiVIS.biz vs Alternatives | AI Visibility Tool Comparison',
@@ -139,6 +198,16 @@ export default function ComparisonPage() {
               evidence-linked corrective actions.
             </p>
           </section>
+
+          <TopicClusterRail
+            className="mb-6"
+            eyebrow="Compare hub conversion clusters"
+            heading="High-intent comparison query paths"
+            description="These anchors are tuned to converting comparison families: alternative evaluation, proof validation, and direct audit activation."
+            telemetrySource="compare_cluster_rail"
+            pageContext="compare_hub"
+            clusters={COMPARE_QUERY_CLUSTERS}
+          />
 
           <div className="mb-6 rounded-xl border border-white/10 bg-charcoal-light/40 p-3">
             <img

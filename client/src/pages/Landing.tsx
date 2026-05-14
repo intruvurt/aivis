@@ -26,6 +26,7 @@ import {
   HOMEPAGE_FAQ_ITEMS,
   HomepageGuard,
 } from '../homepage';
+import TopicClusterRail from '../components/TopicClusterRail';
 
 interface PublicBenchmarksPayload {
   total_audits?: number;
@@ -307,6 +308,65 @@ const HOMEPAGE_CONTENT_CLUSTER = [
       'Production guide for external agents: secure audit execution, quota controls, and deterministic cite-ledger outputs.',
     to: '/blog/external-agent-integration-webmcp-mcp-cite-ledger',
     tag: 'Integration spec',
+  },
+] as const;
+
+const HOMEPAGE_QUERY_CLUSTER_RAILS = [
+  {
+    title: 'High-Intent Citation Diagnosis',
+    summary:
+      'Anchors mapped to users trying to diagnose citation absence in ChatGPT, Perplexity, and Google AI Overviews.',
+    links: [
+      {
+        label: 'Why is my website not showing in Perplexity answers?',
+        to: '/problems/why-perplexity-doesnt-mention-my-brand',
+        context: 'diagnose platform-specific absence',
+        promptFamilyId: 'comparison',
+        telemetryTag: 'homepage_cluster_perplexity_absence',
+      },
+      {
+        label: 'Why does ChatGPT cite my competitor and not me?',
+        to: '/problems/why-chatgpt-uses-some-sites-not-mine',
+        context: 'entity displacement pattern',
+        promptFamilyId: 'comparison',
+        telemetryTag: 'homepage_cluster_competitor_displacement',
+      },
+      {
+        label: 'How does Google AI Overviews decide what to cite?',
+        to: '/how-ai-answer-engines-cite-sources',
+        context: 'citation selection mechanics',
+        promptFamilyId: 'proof',
+        telemetryTag: 'homepage_cluster_google_overviews_citation_logic',
+      },
+    ],
+  },
+  {
+    title: 'Conversion-Ready Remediation Paths',
+    summary:
+      'Anchors mapped to users moving from diagnosis into implementation and measurable score lift.',
+    links: [
+      {
+        label: 'How to get cited by ChatGPT, Perplexity, and Gemini',
+        to: '/blogs/how-to-get-cited-by-chatgpt-perplexity-gemini-ai-citation-guide',
+        context: 'practical fix sequence',
+        promptFamilyId: 'implementation',
+        telemetryTag: 'homepage_cluster_get_cited_playbook',
+      },
+      {
+        label: 'AI citation readiness score: what to fix first',
+        to: '/methodology',
+        context: 'weighted scoring and priority order',
+        promptFamilyId: 'proof',
+        telemetryTag: 'homepage_cluster_score_fix_order',
+      },
+      {
+        label: 'Best tool to audit AI visibility before shipping changes',
+        to: '/compare',
+        context: 'tool selection and proof surfaces',
+        promptFamilyId: 'comparison',
+        telemetryTag: 'homepage_cluster_tool_selection',
+      },
+    ],
   },
 ] as const;
 
@@ -2687,6 +2747,16 @@ const Landing = () => {
                     model.
                   </p>
                 </div>
+
+                <TopicClusterRail
+                  className="mb-6"
+                  eyebrow="Homepage conversion clusters"
+                  heading="Top converting query paths"
+                  description="Anchor text below is tuned to high-intent query families already tracked in the homepage query coverage map."
+                  telemetrySource="homepage_cluster_rail"
+                  pageContext="landing"
+                  clusters={HOMEPAGE_QUERY_CLUSTER_RAILS}
+                />
 
                 <div
                   style={{

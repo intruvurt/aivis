@@ -1,9 +1,14 @@
 import { Link } from 'react-router-dom';
+import { emitGrowthBrainEvent } from '../services/growthBrainService';
+
+export type TopicClusterPromptFamilyId = 'definition' | 'comparison' | 'implementation' | 'proof';
 
 export interface TopicClusterLink {
   label: string;
   to: string;
   context?: string;
+  promptFamilyId?: TopicClusterPromptFamilyId;
+  telemetryTag?: string;
 }
 
 export interface TopicCluster {
@@ -18,6 +23,8 @@ interface TopicClusterRailProps {
   description: string;
   clusters: TopicCluster[];
   className?: string;
+  telemetrySource?: string;
+  pageContext?: string;
 }
 
 export default function TopicClusterRail({
@@ -26,7 +33,34 @@ export default function TopicClusterRail({
   description,
   clusters,
   className = '',
+  telemetrySource = 'topic_cluster_rail',
+  pageContext,
 }: TopicClusterRailProps) {
+  const handleClusterLinkClick = (clusterTitle: string, link: TopicClusterLink) => {
+    const payload = {
+      source: telemetrySource,
+      clusterTitle,
+      linkLabel: link.label,
+      targetPath: link.to,
+      promptFamilyId: link.promptFamilyId || 'unknown',
+      telemetryTag: link.telemetryTag || 'none',
+      pageContext: pageContext || 'unknown',
+    };
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('aivis:cluster-link-click', { detail: payload }));
+    }
+
+    void emitGrowthBrainEvent({
+      eventType: 'finding_viewed',
+      source: telemetrySource,
+      metadata: {
+        event: 'cluster_link_click',
+        ...payload,
+      },
+    });
+  };
+
   return (
     <section
       className={`rounded-2xl border border-white/10 bg-white/[0.03] p-6 ${className}`.trim()}
@@ -50,12 +84,24 @@ export default function TopicClusterRail({
                 <li key={`${cluster.title}:${link.to}:${link.label}`}>
                   <Link
                     to={link.to}
+                    onClick={() => handleClusterLinkClick(cluster.title, link)}
                     className="text-sm text-cyan-200/90 hover:text-cyan-100 underline underline-offset-2 decoration-cyan-300/40"
+                    data-telemetry="cluster-link"
+                    data-telemetry-source={telemetrySource}
+                    data-telemetry-cluster={cluster.title}
+                    data-telemetry-label={link.label}
+                    data-telemetry-path={link.to}
+                    data-telemetry-prompt-family-id={link.promptFamilyId || 'unknown'}
+                    data-telemetry-tag={link.telemetryTag || 'none'}
+                    data-telemetry-page-context={pageContext || 'unknown'}
                   >
                     {link.label}
                   </Link>
-                  {link.context && (
-                    <span className="ml-2 text-xs text-white/45">{link.context}</span>
+                  {(link.context || link.promptFamilyId) && (
+                    <span className="ml-2 text-xs text-white/45">
+                      {link.context || 'cluster path'}
+                      {link.promptFamilyId ? ` • family:${link.promptFamilyId}` : ''}
+                    </span>
                   )}
                 </li>
               ))}

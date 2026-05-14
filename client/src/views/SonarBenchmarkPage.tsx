@@ -75,11 +75,21 @@ const INDUSTRY_ICONS: Record<string, string> = {
 };
 
 function CitationRateBar({ rate }: { rate: number }) {
-  const color = rate >= 70 ? 'bg-emerald-500' : rate >= 40 ? 'bg-blue-500' : rate >= 20 ? 'bg-amber-500' : 'bg-slate-600';
+  const color =
+    rate >= 70
+      ? 'bg-emerald-500'
+      : rate >= 40
+        ? 'bg-blue-500'
+        : rate >= 20
+          ? 'bg-amber-500'
+          : 'bg-slate-600';
   return (
     <div className="flex items-center gap-2">
       <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-        <div className={`h-full rounded-full ${color}`} style={{ width: `${Math.min(100, rate)}%` }} />
+        <div
+          className={`h-full rounded-full ${color}`}
+          style={{ width: `${Math.min(100, rate)}%` }}
+        />
       </div>
       <span className="text-xs tabular-nums text-slate-400 w-9 text-right">{rate}%</span>
     </div>
@@ -87,10 +97,27 @@ function CitationRateBar({ rate }: { rate: number }) {
 }
 
 function TrendBadge({ rate }: { rate: number }) {
-  if (rate >= 70) return <span className="text-xs text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full">High Authority</span>;
-  if (rate >= 40) return <span className="text-xs text-blue-400 bg-blue-400/10 px-2 py-0.5 rounded-full">Established</span>;
-  if (rate >= 20) return <span className="text-xs text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full">Emerging</span>;
-  return <span className="text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full">Low Signal</span>;
+  if (rate >= 70)
+    return (
+      <span className="text-xs text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full">
+        High Authority
+      </span>
+    );
+  if (rate >= 40)
+    return (
+      <span className="text-xs text-blue-400 bg-blue-400/10 px-2 py-0.5 rounded-full">
+        Established
+      </span>
+    );
+  if (rate >= 20)
+    return (
+      <span className="text-xs text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full">
+        Emerging
+      </span>
+    );
+  return (
+    <span className="text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full">Low Signal</span>
+  );
 }
 
 /* ── Page ───────────────────────────────────────────────────────────────── */
@@ -104,13 +131,20 @@ export default function SonarBenchmarkPage() {
   const [domainSearch, setDomainSearch] = useState('');
 
   useEffect(() => {
-    Promise.all([
-      apiFetch('/api/sonar/benchmark'),
-      apiFetch('/api/sonar/queries'),
-    ])
-      .then(([benchRes, queriesRes]: any[]) => {
-        setReport(benchRes?.data ?? null);
-        setQueryPatterns(queriesRes?.data ?? []);
+    Promise.all([apiFetch('/api/sonar/benchmark'), apiFetch('/api/sonar/queries')])
+      .then(async ([benchRes, queriesRes]) => {
+        const benchJson = await benchRes.json().catch(() => ({}) as any);
+        const queriesJson = await queriesRes.json().catch(() => ({}) as any);
+
+        if (!benchRes.ok || benchJson?.ok === false) {
+          throw new Error(benchJson?.error || 'Failed to load benchmark report.');
+        }
+        if (!queriesRes.ok || queriesJson?.ok === false) {
+          throw new Error(queriesJson?.error || 'Failed to load query patterns.');
+        }
+
+        setReport(benchJson?.data ?? null);
+        setQueryPatterns(Array.isArray(queriesJson?.data) ? queriesJson.data : []);
       })
       .catch((e: any) => setError(e?.message ?? 'Failed to load benchmark.'))
       .finally(() => setLoading(false));
@@ -139,8 +173,8 @@ export default function SonarBenchmarkPage() {
             </div>
             <h1 className="text-4xl font-bold text-white mb-3">Sonar Benchmark Library</h1>
             <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-              Real-time citation velocity index across industries. 
-              Who AI systems actually cite — measured from direct LLM probe data, not guesses.
+              Real-time citation velocity index across industries. Who AI systems actually cite —
+              measured from direct LLM probe data, not guesses.
             </p>
           </motion.div>
 
@@ -152,15 +186,21 @@ export default function SonarBenchmarkPage() {
               className="mt-8 flex justify-center gap-12"
             >
               <div>
-                <div className="text-3xl font-bold text-white">{report.total_domains.toLocaleString()}</div>
+                <div className="text-3xl font-bold text-white">
+                  {report.total_domains.toLocaleString()}
+                </div>
                 <div className="text-sm text-slate-500">Domains Tracked</div>
               </div>
               <div>
-                <div className="text-3xl font-bold text-emerald-400">{report.total_probes.toLocaleString()}</div>
+                <div className="text-3xl font-bold text-emerald-400">
+                  {report.total_probes.toLocaleString()}
+                </div>
                 <div className="text-sm text-slate-500">LLM Probes</div>
               </div>
               <div>
-                <div className="text-3xl font-bold text-blue-400">{report.industry_summaries.length}</div>
+                <div className="text-3xl font-bold text-blue-400">
+                  {report.industry_summaries.length}
+                </div>
                 <div className="text-sm text-slate-500">Industries Mapped</div>
               </div>
             </motion.div>
@@ -174,7 +214,16 @@ export default function SonarBenchmarkPage() {
             <div className="w-8 h-8 border-2 border-blue-500/40 border-t-blue-500 rounded-full animate-spin" />
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-6 text-red-400 text-sm">{error}</div>
+          <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-6 text-red-400 text-sm">
+            {error}
+          </div>
+        ) : !report ? (
+          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-8 text-center">
+            <div className="text-sm text-slate-400 mb-2">No benchmark data available yet.</div>
+            <div className="text-xs text-slate-600">
+              The Sonar ledger has not produced enough public probe records to render this surface.
+            </div>
+          </div>
         ) : (
           <>
             {/* ── Tab nav ── */}
@@ -214,7 +263,9 @@ export default function SonarBenchmarkPage() {
                         <span className="text-2xl">{INDUSTRY_ICONS[ind.segment] ?? '🌐'}</span>
                         <div>
                           <div className="text-sm font-medium text-white">{ind.label}</div>
-                          <div className="text-xs text-slate-500">{ind.domain_count} domains · {ind.total_probes.toLocaleString()} probes</div>
+                          <div className="text-xs text-slate-500">
+                            {ind.domain_count} domains · {ind.total_probes.toLocaleString()} probes
+                          </div>
                         </div>
                       </div>
                       <TrendBadge rate={ind.avg_citation_rate} />
@@ -222,9 +273,10 @@ export default function SonarBenchmarkPage() {
                     <CitationRateBar rate={ind.avg_citation_rate} />
                     {ind.top_domain && (
                       <div className="mt-3 text-xs text-slate-500">
-                        Top:{' '}
-                        <span className="text-slate-300 font-mono">{ind.top_domain}</span>
-                        <span className="ml-1 text-emerald-400">({ind.top_domain_citation_rate}%)</span>
+                        Top: <span className="text-slate-300 font-mono">{ind.top_domain}</span>
+                        <span className="ml-1 text-emerald-400">
+                          ({ind.top_domain_citation_rate}%)
+                        </span>
                       </div>
                     )}
                   </motion.button>
@@ -270,7 +322,9 @@ export default function SonarBenchmarkPage() {
                 </div>
 
                 {visibleDomains.length === 0 ? (
-                  <div className="text-center py-16 text-slate-500 text-sm">No domains match current filter.</div>
+                  <div className="text-center py-16 text-slate-500 text-sm">
+                    No domains match current filter.
+                  </div>
                 ) : (
                   <div className="space-y-2">
                     <div className="grid grid-cols-12 gap-4 px-4 py-2 text-xs text-slate-600 font-mono uppercase tracking-wider">
@@ -308,7 +362,9 @@ export default function SonarBenchmarkPage() {
                           {d.total_probes}
                         </div>
                         <div className="col-span-2 text-right">
-                          <span className={`text-sm font-mono ${d.velocity_per_day >= 1 ? 'text-emerald-400' : 'text-slate-500'}`}>
+                          <span
+                            className={`text-sm font-mono ${d.velocity_per_day >= 1 ? 'text-emerald-400' : 'text-slate-500'}`}
+                          >
                             {d.velocity_per_day}/d
                           </span>
                         </div>
@@ -323,8 +379,8 @@ export default function SonarBenchmarkPage() {
             {view === 'queries' && (
               <div className="space-y-2">
                 <p className="text-sm text-slate-400 mb-6">
-                  Queries that generated the most citation hits across all probed domains.
-                  These are the real questions AI systems use to surface entities.
+                  Queries that generated the most citation hits across all probed domains. These are
+                  the real questions AI systems use to surface entities.
                 </p>
                 <div className="grid grid-cols-12 gap-4 px-4 py-2 text-xs text-slate-600 font-mono uppercase tracking-wider">
                   <div className="col-span-6">Query</div>
@@ -333,7 +389,9 @@ export default function SonarBenchmarkPage() {
                   <div className="col-span-2">Top Domain</div>
                 </div>
                 {queryPatterns.length === 0 ? (
-                  <div className="text-center py-16 text-slate-500 text-sm">Query patterns will appear here once enough probes are recorded.</div>
+                  <div className="text-center py-16 text-slate-500 text-sm">
+                    Query patterns will appear here once enough probes are recorded.
+                  </div>
                 ) : (
                   queryPatterns.map((q, idx) => (
                     <motion.div
@@ -344,9 +402,15 @@ export default function SonarBenchmarkPage() {
                       className="grid grid-cols-12 gap-4 items-center px-4 py-3 rounded-lg bg-slate-900/60 border border-slate-800/50"
                     >
                       <div className="col-span-6 text-sm text-slate-300">{q.query}</div>
-                      <div className="col-span-2 text-right text-emerald-400 font-mono tabular-nums text-sm">{q.hit_count}</div>
-                      <div className="col-span-2 text-right text-slate-500 font-mono tabular-nums text-sm">{q.miss_count}</div>
-                      <div className="col-span-2 text-xs font-mono text-slate-400 truncate">{q.top_cited_domain ?? '—'}</div>
+                      <div className="col-span-2 text-right text-emerald-400 font-mono tabular-nums text-sm">
+                        {q.hit_count}
+                      </div>
+                      <div className="col-span-2 text-right text-slate-500 font-mono tabular-nums text-sm">
+                        {q.miss_count}
+                      </div>
+                      <div className="col-span-2 text-xs font-mono text-slate-400 truncate">
+                        {q.top_cited_domain ?? '—'}
+                      </div>
                     </motion.div>
                   ))
                 )}

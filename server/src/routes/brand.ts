@@ -1,6 +1,5 @@
-// @ts-nocheck -- TODO: fix legacy type errors in brand route handlers
 import express from "express";
-import { getBrand, createBrand, updateBrand, deleteBrand, getAllBrands } from "../controllers/brandController.ts";
+import { getBrand, createBrand, updateBrand, deleteBrand, getAllBrands } from "../controllers/brandController.js";
 import { body } from "express-validator";
 import { authRequired, requireRole } from "../middleware/authRequired.js";
 

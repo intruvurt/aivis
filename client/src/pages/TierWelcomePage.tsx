@@ -183,6 +183,7 @@ export default function TierWelcomePage() {
   usePageMeta({
     title: `Welcome to ${config.badge}`,
     description: config.subline,
+    path: '/app/welcome',
     noIndex: true,
   });
 

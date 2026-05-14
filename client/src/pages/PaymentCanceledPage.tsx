@@ -5,6 +5,7 @@ export default function PaymentCanceledPage() {
   usePageMeta({
     title: 'Payment Canceled',
     description: 'Your payment was canceled. You have not been charged.',
+    path: '/payment-canceled',
     noIndex: true,
   });
   return (

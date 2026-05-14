@@ -6,6 +6,7 @@ export default function NotFound() {
   usePageMeta({
     title: 'Page Not Found',
     description: 'The page you requested could not be found.',
+    path: '/404',
     noIndex: true,
   });
   const navigate = useNavigate();

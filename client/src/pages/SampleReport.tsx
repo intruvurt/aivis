@@ -49,7 +49,11 @@ const ringColor = (s: number) => {
 };
 
 const SampleReport = () => {
-  usePageMeta({ title: 'Sample Report', description: 'See what a real AiVIS.biz AI visibility audit looks like. Score breakdown, evidence-backed findings, and priority fixes.' });
+  usePageMeta({
+    title: 'Sample Report',
+    description: 'See what a real AiVIS.biz AI visibility audit looks like. Score breakdown, evidence-backed findings, and priority fixes.',
+    path: '/sample-report',
+  });
 
   return (
     <div className="min-h-screen bg-[#060607] text-white">

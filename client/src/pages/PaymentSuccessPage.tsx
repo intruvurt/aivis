@@ -8,6 +8,7 @@ export default function PaymentSuccessPage() {
   usePageMeta({
     title: 'Payment Successful',
     description: 'Your AiVIS.biz plan upgrade was successful. New features are now active.',
+    path: '/payment-success',
     noIndex: true,
   });
   const [searchParams] = useSearchParams();

@@ -7,6 +7,7 @@ import { useInitializeSettings } from './hooks/useInitializeSettings';
 import { useAuthStore } from './stores/authStore';
 import { useWorkspaceStore } from './stores/workspaceStore';
 import AppBootLoader from './components/AppBootLoader';
+import { AUDIT_DIMENSIONS, AUDIT_USE_CASES } from './data/sitemapExpansions';
 
 import PublicLayout from './components/PublicLayout';
 import AppLayout from './components/AppLayout';
@@ -511,167 +512,16 @@ export default function App() {
               element={<HowToAiPage slug="ai-reads-your-website" />}
             />
 
-            {/* ── Audit-for-* pages (8 dimensions × 5 use cases = 40) ── */}
-            <Route
-              path="/entity-resolution-audit-for-agencies"
-              element={<AuditForPage dimension="entity-resolution" useCase="agencies" />}
-            />
-            <Route
-              path="/entity-resolution-audit-for-saas-companies"
-              element={<AuditForPage dimension="entity-resolution" useCase="saas-companies" />}
-            />
-            <Route
-              path="/entity-resolution-audit-for-ecommerce"
-              element={<AuditForPage dimension="entity-resolution" useCase="ecommerce" />}
-            />
-            <Route
-              path="/entity-resolution-audit-for-content-creators"
-              element={<AuditForPage dimension="entity-resolution" useCase="content-creators" />}
-            />
-            <Route
-              path="/entity-resolution-audit-for-brands"
-              element={<AuditForPage dimension="entity-resolution" useCase="brands" />}
-            />
-            <Route
-              path="/indexation-audit-for-agencies"
-              element={<AuditForPage dimension="indexation" useCase="agencies" />}
-            />
-            <Route
-              path="/indexation-audit-for-saas-companies"
-              element={<AuditForPage dimension="indexation" useCase="saas-companies" />}
-            />
-            <Route
-              path="/indexation-audit-for-ecommerce"
-              element={<AuditForPage dimension="indexation" useCase="ecommerce" />}
-            />
-            <Route
-              path="/indexation-audit-for-content-creators"
-              element={<AuditForPage dimension="indexation" useCase="content-creators" />}
-            />
-            <Route
-              path="/indexation-audit-for-brands"
-              element={<AuditForPage dimension="indexation" useCase="brands" />}
-            />
-            <Route
-              path="/semantic-consistency-audit-for-agencies"
-              element={<AuditForPage dimension="semantic-consistency" useCase="agencies" />}
-            />
-            <Route
-              path="/semantic-consistency-audit-for-saas-companies"
-              element={<AuditForPage dimension="semantic-consistency" useCase="saas-companies" />}
-            />
-            <Route
-              path="/semantic-consistency-audit-for-ecommerce"
-              element={<AuditForPage dimension="semantic-consistency" useCase="ecommerce" />}
-            />
-            <Route
-              path="/semantic-consistency-audit-for-content-creators"
-              element={<AuditForPage dimension="semantic-consistency" useCase="content-creators" />}
-            />
-            <Route
-              path="/semantic-consistency-audit-for-brands"
-              element={<AuditForPage dimension="semantic-consistency" useCase="brands" />}
-            />
-            <Route
-              path="/citation-likelihood-audit-for-agencies"
-              element={<AuditForPage dimension="citation-likelihood" useCase="agencies" />}
-            />
-            <Route
-              path="/citation-likelihood-audit-for-saas-companies"
-              element={<AuditForPage dimension="citation-likelihood" useCase="saas-companies" />}
-            />
-            <Route
-              path="/citation-likelihood-audit-for-ecommerce"
-              element={<AuditForPage dimension="citation-likelihood" useCase="ecommerce" />}
-            />
-            <Route
-              path="/citation-likelihood-audit-for-content-creators"
-              element={<AuditForPage dimension="citation-likelihood" useCase="content-creators" />}
-            />
-            <Route
-              path="/citation-likelihood-audit-for-brands"
-              element={<AuditForPage dimension="citation-likelihood" useCase="brands" />}
-            />
-            <Route
-              path="/structured-data-audit-for-agencies"
-              element={<AuditForPage dimension="structured-data" useCase="agencies" />}
-            />
-            <Route
-              path="/structured-data-audit-for-saas-companies"
-              element={<AuditForPage dimension="structured-data" useCase="saas-companies" />}
-            />
-            <Route
-              path="/structured-data-audit-for-ecommerce"
-              element={<AuditForPage dimension="structured-data" useCase="ecommerce" />}
-            />
-            <Route
-              path="/structured-data-audit-for-content-creators"
-              element={<AuditForPage dimension="structured-data" useCase="content-creators" />}
-            />
-            <Route
-              path="/structured-data-audit-for-brands"
-              element={<AuditForPage dimension="structured-data" useCase="brands" />}
-            />
-            <Route
-              path="/distributed-signals-audit-for-agencies"
-              element={<AuditForPage dimension="distributed-signals" useCase="agencies" />}
-            />
-            <Route
-              path="/distributed-signals-audit-for-saas-companies"
-              element={<AuditForPage dimension="distributed-signals" useCase="saas-companies" />}
-            />
-            <Route
-              path="/distributed-signals-audit-for-ecommerce"
-              element={<AuditForPage dimension="distributed-signals" useCase="ecommerce" />}
-            />
-            <Route
-              path="/distributed-signals-audit-for-content-creators"
-              element={<AuditForPage dimension="distributed-signals" useCase="content-creators" />}
-            />
-            <Route
-              path="/distributed-signals-audit-for-brands"
-              element={<AuditForPage dimension="distributed-signals" useCase="brands" />}
-            />
-            <Route
-              path="/ai-parsability-audit-for-agencies"
-              element={<AuditForPage dimension="ai-parsability" useCase="agencies" />}
-            />
-            <Route
-              path="/ai-parsability-audit-for-saas-companies"
-              element={<AuditForPage dimension="ai-parsability" useCase="saas-companies" />}
-            />
-            <Route
-              path="/ai-parsability-audit-for-ecommerce"
-              element={<AuditForPage dimension="ai-parsability" useCase="ecommerce" />}
-            />
-            <Route
-              path="/ai-parsability-audit-for-content-creators"
-              element={<AuditForPage dimension="ai-parsability" useCase="content-creators" />}
-            />
-            <Route
-              path="/ai-parsability-audit-for-brands"
-              element={<AuditForPage dimension="ai-parsability" useCase="brands" />}
-            />
-            <Route
-              path="/trust-vectors-audit-for-agencies"
-              element={<AuditForPage dimension="trust-vectors" useCase="agencies" />}
-            />
-            <Route
-              path="/trust-vectors-audit-for-saas-companies"
-              element={<AuditForPage dimension="trust-vectors" useCase="saas-companies" />}
-            />
-            <Route
-              path="/trust-vectors-audit-for-ecommerce"
-              element={<AuditForPage dimension="trust-vectors" useCase="ecommerce" />}
-            />
-            <Route
-              path="/trust-vectors-audit-for-content-creators"
-              element={<AuditForPage dimension="trust-vectors" useCase="content-creators" />}
-            />
-            <Route
-              path="/trust-vectors-audit-for-brands"
-              element={<AuditForPage dimension="trust-vectors" useCase="brands" />}
-            />
+            {/* ── Audit-for-* pages (dimension × use-case, generated) ── */}
+            {AUDIT_DIMENSIONS.flatMap((dimension) =>
+              AUDIT_USE_CASES.map((useCase) => (
+                <Route
+                  key={`${dimension.slug}:${useCase.slug}`}
+                  path={`/${dimension.slug}-audit-for-${useCase.slug}`}
+                  element={<AuditForPage dimension={dimension.slug} useCase={useCase.slug} />}
+                />
+              ))
+            )}
 
             {/* ── Public dataset landing page ── */}
             <Route path="/dataset" element={<DatasetPublicPage />} />

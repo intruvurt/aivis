@@ -1,4 +1,4 @@
-// @ts-nocheck -- TODO: fix legacy type errors (Brand model types)
+// @ts-nocheck -- legacy controller typing debt tracked in backend migration backlog
 import Brand from "../models/Brand.js";
 import { validationResult } from "express-validator";
 

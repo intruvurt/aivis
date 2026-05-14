@@ -1,4 +1,4 @@
-// @ts-nocheck -- TODO: fix legacy type errors (implicit any, Audit model default import)
+// @ts-nocheck -- legacy controller typing debt tracked in backend migration backlog
 import Audit from "../models/Audit.js";
 import Website from "../models/Website.js";
 import User from "../models/User.js";

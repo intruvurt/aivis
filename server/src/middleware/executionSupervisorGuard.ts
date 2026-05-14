@@ -11,6 +11,7 @@ function shouldBypass(req: Request): boolean {
   if (!req.path.startsWith('/api')) return true;
   if (!MUTATING_METHODS.has(req.method.toUpperCase())) return true;
   if (req.path.startsWith('/api/auth')) return true;
+  if (req.path === '/api/user/refresh') return true;
   if (req.path.includes('/webhook')) return true;
   return false;
 }

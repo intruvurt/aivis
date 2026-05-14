@@ -55,12 +55,15 @@ async function getPublicBenchmarks(): Promise<PublicBenchmarksPayload | null> {
 }
 
 const paymentService = {
-  createStripeCheckout: async (tier: string): Promise<string> => {
+  createStripeCheckout: async (
+    tier: string,
+    billingPeriod: 'monthly' | 'yearly' = 'yearly'
+  ): Promise<string> => {
     const token = useAuthStore.getState().token;
-    const r = await fetch(`${API_URL}/api/payment/stripe`, {
+    const r = await fetch(`${API_URL}/api/payment/checkout`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ tier: tier.toLowerCase() }),
+      body: JSON.stringify({ tier: tier.toLowerCase(), billingPeriod }),
     });
     if (!r.ok) {
       const err = await r.json().catch(() => ({ error: 'Checkout request failed' }));
@@ -1228,7 +1231,7 @@ const Landing = () => {
       if (!tier || loadingTier) return;
       setLoadingTier(tier);
       try {
-        const url = await paymentService.createStripeCheckout(tier);
+        const url = await paymentService.createStripeCheckout(tier, 'yearly');
         window.location.href = url;
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Payment failed');

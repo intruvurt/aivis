@@ -30,7 +30,7 @@ export default function FreeTrialModal({ onClose }: Props) {
     setLoading(true);
     setApiError(null);
     try {
-      const res = await apiFetch('/api/payment/stripe', {
+      const res = await apiFetch('/api/payment/checkout', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -455,7 +455,7 @@ const OPENAPI_SPEC = {
                 type: 'object',
                 required: ['tier'],
                 properties: {
-                  tier: { type: 'string', enum: ['observer', 'starter', 'alignment', 'signal', 'scorefix'] },
+                  tier: { type: 'string', enum: ['observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'] },
                   brandDomain: { type: 'string', description: 'Optional FQDN for branding context' },
                 },
               },

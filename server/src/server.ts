@@ -18510,7 +18510,7 @@ app.post("/api/admin/set-tier", adminLimiter, async (req, res) => {
   if (!email || !tier)
     return res.status(400).json({ error: "email and tier required" });
 
-  const validTiers = ["observer", "starter", "alignment", "signal", "scorefix"];
+  const validTiers = ["observer", "starter", "alignment", "signal", "agency", "scorefix"];
   if (!validTiers.includes(tier))
     return res
       .status(400)
@@ -18691,7 +18691,7 @@ app.post("/api/admin/newsletter/preview", adminLimiter, async (req, res) => {
   const tier = String(body.tier || "observer")
     .trim()
     .toLowerCase();
-  const validTiers = ["observer", "starter", "alignment", "signal", "scorefix"];
+  const validTiers = ["observer", "starter", "alignment", "signal", "agency", "scorefix"];
 
   if (!validTiers.includes(tier)) {
     return res

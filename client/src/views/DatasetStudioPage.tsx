@@ -420,8 +420,8 @@ export default function DatasetStudioPage() {
   if (!canAccess) {
     return (
       <UpgradeWall
-        feature="Dataset Studio"
-        description="Build audit-verified, high-integrity datasets across AI Governance, Incident Response, and Agentic Interaction verticals with deterministic provenance trails."
+        feature="Invisible Visibility"
+        description="Answer compression monitoring (Invisible Visibility) is unlocked at Signal tier. Observer through Alignment can preview methodology and upgrade when citation loss is detected."
         requiredTier="signal"
         icon={<Database className="w-6 h-6" />}
       />
@@ -436,11 +436,10 @@ export default function DatasetStudioPage() {
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <h1 className="text-2xl font-bold text-white flex items-center gap-3">
           <Database className="w-6 h-6 ui-accent-text-strong" />
-          Dataset Studio
+          Invisible Visibility
         </h1>
         <p className="text-sm text-white/50 mt-1">
-          Build high-integrity, audit-verified datasets with four-stage pipeline: Ingest → Annotate
-          → Synthesize → Audit
+          Invisible Visibility measures answer compression (extraction yield): semantic fidelity, claim survival, entity preservation, specificity survival, and citation inclusion lag across the deterministic dataset pipeline.
         </p>
       </motion.div>
 

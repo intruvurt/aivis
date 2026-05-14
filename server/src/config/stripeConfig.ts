@@ -436,11 +436,16 @@ export function validateStripeConfig(): {
 
     const checkoutEnabled = isStripeTierCheckoutEnabled(tierKey);
 
-    // Check monthly price
+    // Check monthly/onetime price
     if (tier.priceId) {
       if (typeof tier.priceId !== 'string' || !tier.priceId.startsWith('price_')) {
-        result.missingPrices.push(`${tierKey}_monthly: invalid format (${tier.priceId})`);
-        result.isValid = false;
+        const label = tier.mode === 'one_time' ? `${tierKey}_onetime` : `${tierKey}_monthly`;
+        if (checkoutEnabled) {
+          result.missingPrices.push(`${label}: invalid format (${tier.priceId})`);
+          result.isValid = false;
+        } else {
+          result.warnings.push(`${label}: invalid format (${tier.priceId}) (checkout disabled)`);
+        }
       } else {
         if (!result.configuredPrices[tierKey]) {
           result.configuredPrices[tierKey] = {};

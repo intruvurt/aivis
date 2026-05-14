@@ -3318,6 +3318,14 @@ export interface DatasetVisibilityHeatEvent {
   drift_type?: 'none' | 'abrupt' | 'gradual';
   semantic_drift_index?: number;
   citation_probability: number;
+  answer_compression?: {
+    semantic_fidelity: number;
+    claim_survival_rate: number;
+    entity_preservation_rate: number;
+    specificity_survival_rate: number;
+    citation_inclusion_lag: number;
+    extraction_yield_score: number;
+  };
   status: 'alive' | 'dead' | 'drifting';
   last_seen: string;
 }

@@ -11,7 +11,7 @@ import { useScan } from '../../context/ScanContext';
 const TOOLS: Array<{ label: string; href: string }> = [
   { label: 'History', href: '/app/audits' },
   { label: 'Registry', href: '/app/cite-ledger' },
-  { label: 'Dataset Studio', href: '/dataset' },
+  { label: 'Invisible Visibility', href: '/dataset' },
   { label: 'Brand Integrity', href: '/brand-integrity' },
   { label: 'Upload Audit', href: '/app/analyze?mode=upload' },
   { label: 'Fixes', href: '/app/reverse-engineer' },

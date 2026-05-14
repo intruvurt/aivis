@@ -78,6 +78,58 @@ function safeParseJson(raw: string): Record<string, unknown> | null {
 
 /* ── Visibility helpers ───────────────────────────────────── */
 
+
+type AnswerCompressionSnapshot = {
+    semantic_fidelity: number;
+    claim_survival_rate: number;
+    entity_preservation_rate: number;
+    specificity_survival_rate: number;
+    citation_inclusion_lag: number;
+    extraction_yield_score: number;
+};
+
+function clamp01(value: number): number {
+    if (!Number.isFinite(value)) return 0;
+    return Math.max(0, Math.min(1, value));
+}
+
+function computeAnswerCompressionSnapshot(args: {
+    visibilityScore: number;
+    citationProbability: number;
+    driftIndex: number;
+    semanticDriftIndex: number;
+    adwinMean: number;
+}): AnswerCompressionSnapshot {
+    const visibility = clamp01(args.visibilityScore / 100);
+    const citationProb = clamp01(args.citationProbability / 100);
+    const driftPenalty = clamp01(args.driftIndex);
+    const semanticDriftPenalty = clamp01(args.semanticDriftIndex);
+    const adwinPenalty = clamp01(args.adwinMean);
+
+    const semantic_fidelity = clamp01(visibility * (1 - semanticDriftPenalty * 0.6));
+    const claim_survival_rate = clamp01(visibility * (1 - driftPenalty * 0.5));
+    const entity_preservation_rate = clamp01((visibility * 0.6) + (citationProb * 0.4));
+    const specificity_survival_rate = clamp01((visibility * 0.5) + ((1 - adwinPenalty) * 0.5));
+    const citation_inclusion_lag = clamp01((1 - citationProb) * semantic_fidelity);
+
+    const extraction_yield_score = clamp01(
+        semantic_fidelity * 0.30
+        + claim_survival_rate * 0.25
+        + entity_preservation_rate * 0.20
+        + specificity_survival_rate * 0.15
+        + (1 - citation_inclusion_lag) * 0.10,
+    );
+
+    return {
+        semantic_fidelity: Number(semantic_fidelity.toFixed(4)),
+        claim_survival_rate: Number(claim_survival_rate.toFixed(4)),
+        entity_preservation_rate: Number(entity_preservation_rate.toFixed(4)),
+        specificity_survival_rate: Number(specificity_survival_rate.toFixed(4)),
+        citation_inclusion_lag: Number(citation_inclusion_lag.toFixed(4)),
+        extraction_yield_score: Number((extraction_yield_score * 100).toFixed(2)),
+    };
+}
+
 function computeCitationHash(entryId: string, url: string, query: string): string {
     return crypto
         .createHash('sha256')
@@ -275,21 +327,37 @@ export async function getVisibilityHeatIndex(
         params,
     );
 
-    return rows.map((r: Record<string, unknown>) => ({
-        entry_id: String(r.entry_id),
-        title: String(r.title || ''),
-        vertical: r.vertical as DatasetVertical,
-        visibility_score: Number(r.visibility_score) || 0,
-        prepub_visibility_score: Number(r.prepub_visibility_score) || 0,
-        drift_index: Number(r.drift_index) || 0,
-        semantic_drift_index: Number(r.semantic_drift_index) || 0,
-        adwin_window_size: Number(r.adwin_window_size) || 0,
-        adwin_mean: Number(r.adwin_mean) || 0,
-        drift_type: (r.drift_type as 'none' | 'abrupt' | 'gradual' | undefined) || 'none',
-        citation_probability: Number(r.citation_probability) || 0,
-        status: deriveVisibilityStatus(Number(r.visibility_score), Number(r.drift_index)),
-        last_seen: r.last_seen ? String(r.last_seen) : new Date().toISOString(),
-    }));
+    return rows.map((r: Record<string, unknown>) => {
+        const visibilityScore = Number(r.visibility_score) || 0;
+        const citationProbability = Number(r.citation_probability) || 0;
+        const driftIndex = Number(r.drift_index) || 0;
+        const semanticDriftIndex = Number(r.semantic_drift_index) || 0;
+        const adwinMean = Number(r.adwin_mean) || 0;
+        const answerCompression = computeAnswerCompressionSnapshot({
+            visibilityScore,
+            citationProbability,
+            driftIndex,
+            semanticDriftIndex,
+            adwinMean,
+        });
+
+        return {
+            entry_id: String(r.entry_id),
+            title: String(r.title || ''),
+            vertical: r.vertical as DatasetVertical,
+            visibility_score: visibilityScore,
+            prepub_visibility_score: Number(r.prepub_visibility_score) || 0,
+            drift_index: driftIndex,
+            semantic_drift_index: semanticDriftIndex,
+            adwin_window_size: Number(r.adwin_window_size) || 0,
+            adwin_mean: adwinMean,
+            drift_type: (r.drift_type as 'none' | 'abrupt' | 'gradual' | undefined) || 'none',
+            citation_probability: citationProbability,
+            answer_compression: answerCompression,
+            status: deriveVisibilityStatus(visibilityScore, driftIndex),
+            last_seen: r.last_seen ? String(r.last_seen) : new Date().toISOString(),
+        };
+    });
 }
 
 export async function recordPrePublicationSimulation(

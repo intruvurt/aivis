@@ -17,6 +17,30 @@ import webhookStagingRoutes from "./webhookStagingRoutes.js";
 
 const router = Router();
 
+const CHECKOUT_MIGRATION_DOC = "https://aivis.biz/guide#billing-api-migration";
+
+function legacyStripeCheckoutDeprecation(
+  req: express.Request,
+  res: express.Response,
+  next: express.NextFunction,
+) {
+  const userId = String((req as any)?.user?.id || "anonymous");
+  const source = req.get("x-client-source") || req.get("user-agent") || "unknown";
+  console.warn(
+    `[Deprecation] Legacy checkout endpoint hit: POST /api/payment/stripe by user=${userId} source=${source}. ` +
+    `Migrate to POST /api/payment/checkout`,
+  );
+
+  // RFC-style deprecation hints for API consumers while keeping route functional.
+  res.setHeader("Deprecation", "true");
+  res.setHeader("Sunset", "Fri, 31 Dec 2027 23:59:59 GMT");
+  res.setHeader("Link", `<${CHECKOUT_MIGRATION_DOC}>; rel=\"deprecation\"`);
+  res.setHeader("X-AiVIS-Deprecated-Endpoint", "/api/payment/stripe");
+  res.setHeader("X-AiVIS-Replacement-Endpoint", "/api/payment/checkout");
+
+  return next();
+}
+
 /**
  * Stripe webhook requirements:
  * - This route MUST receive the RAW request body (Buffer) for signature verification.
@@ -69,7 +93,13 @@ const checkoutValidation = [
 ];
 
 // Create Stripe checkout session
-router.post("/stripe", authRequired, checkoutValidation, createStripeCheckout);
+router.post(
+  "/stripe",
+  authRequired,
+  legacyStripeCheckoutDeprecation,
+  checkoutValidation,
+  createStripeCheckout,
+);
 router.post("/checkout", authRequired, checkoutValidation, createStripeCheckout); // Alias
 router.post('/scan-pack/checkout', authRequired, createScanPackCheckout);
 router.get('/scan-pack/status', authRequired, getScanPackStatus);

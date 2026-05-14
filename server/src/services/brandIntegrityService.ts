@@ -8,10 +8,56 @@
 import { getPool } from './postgresql.js';
 import { BrandIntegrityMonitorAgent } from '../agents/brandIntegrity/monitorAgent.js';
 import { canAutoRemediate } from '../agents/brandIntegrity/threatClassifier.js';
-import type { BrandConfig, BrandThreat } from '../../../shared/types.js';
+import type { BrandConfig, BrandThreat, CanonicalFact } from '../../../shared/types.js';
 
 let loopRunning = false;
 let loopIntervalId: ReturnType<typeof setInterval> | null = null;
+
+type BrandIntegrityLoopRow = {
+  id: string;
+  email: string | null;
+  tier: string;
+  canonical_facts: CanonicalFact[] | null;
+  last_report: unknown;
+  next_check_at: string;
+};
+
+function buildBrandConfigFromRow(userRow: BrandIntegrityLoopRow): BrandConfig | null {
+  const canonicalFacts = Array.isArray(userRow.canonical_facts) ? userRow.canonical_facts : [];
+  const canonicalUrl = canonicalFacts.find((fact) => typeof fact?.sourceUrl === 'string' && fact.sourceUrl.trim().length > 0)?.sourceUrl?.trim() || '';
+
+  const brandTerms = new Set<string>();
+
+  const emailPrefix = String(userRow.email || '').split('@')[0]?.trim();
+  if (emailPrefix) {
+    brandTerms.add(emailPrefix);
+  }
+
+  for (const fact of canonicalFacts) {
+    const claim = String(fact?.claim || '').trim();
+    if (!claim) continue;
+
+    const leadingBrandPhrase = claim
+      .split(/\s+(?:is|was|are|offers|provides|helps|builds|delivers|enables|allows)\s+/i)[0]
+      ?.trim();
+
+    if (leadingBrandPhrase && leadingBrandPhrase.length >= 2 && leadingBrandPhrase.length <= 80) {
+      brandTerms.add(leadingBrandPhrase);
+    }
+  }
+
+  if (!canonicalUrl || brandTerms.size === 0) {
+    return null;
+  }
+
+  return {
+    userId: userRow.id,
+    brandId: userRow.id,
+    brandTerms: [...brandTerms],
+    canonicalUrl,
+    canonicalFacts,
+  };
+}
 
 /**
  * Start the 24/7 Brand Integrity supervisor loop.
@@ -41,7 +87,7 @@ export function startBrandIntegrityLoop(): void {
 
       // Fetch all Signal+ tier users with brand integrity monitoring enabled
       const { rows: userRows } = await pool.query(
-        `SELECT u.id, u.email, u.tier, bic.config, bic.canonical_facts,
+        `SELECT u.id, u.email, u.tier, bic.canonical_facts,
                 bic.last_report, bic.next_check_at
          FROM users u
          JOIN brand_integrity_configs bic ON bic.user_id = u.id
@@ -55,16 +101,23 @@ export function startBrandIntegrityLoop(): void {
         `[BrandIntegrity] Processing ${userRows.length} users in monitoring cycle`,
       );
 
-      for (const userRow of userRows as any[]) {
+      for (const userRow of userRows as BrandIntegrityLoopRow[]) {
         const userId = String(userRow.id);
 
         try {
-          // Reconstruct brand config
-          let config: BrandConfig;
-          try {
-            config = JSON.parse(userRow.config || '{}');
-          } catch {
-            console.warn(`[BrandIntegrity] Invalid config JSON for user ${userId}, skipping`);
+          const config = buildBrandConfigFromRow(userRow);
+          if (!config) {
+            console.warn(
+              `[BrandIntegrity] Missing canonical facts or source URL for user ${userId}, skipping monitoring cycle`,
+            );
+
+            await pool.query(
+              `UPDATE brand_integrity_configs
+               SET next_check_at = NOW() + INTERVAL '1 hour',
+                   updated_at = NOW()
+               WHERE user_id = $1`,
+              [userId],
+            );
             continue;
           }
 

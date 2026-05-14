@@ -363,7 +363,7 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
     // Detect inactive price error (Stripe returns this when a price_id is archived)
     if (errorMsg.includes('inactive')) {
       console.error(
-        `[Stripe] Inactive price error for tier="${tier}" (${normalizedBillingPeriod}). ` +
+        `[Stripe] Inactive price error detected. ` +
         `Check Stripe dashboard for archived prices and update env vars for STRIPE_*_PRICE_ID.`
       );
       return res.status(503).json({

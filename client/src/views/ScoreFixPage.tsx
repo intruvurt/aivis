@@ -118,7 +118,7 @@ const proofCards = [
 const faq = [
   {
     q: 'What is Score Fix?',
-    a: 'Score Fix is a continuous evidence repair system for AI visibility. It runs an always-on ledger monitoring loop that detects citation decay, entity graph drift, and schema @id breaks — then generates evidence-linked GitHub PRs to close each gap. It is not a one-time tool or a scan add-on. It is preventative infrastructure for AI-perceived existence.',
+    a: 'Score Fix is a continuous evidence repair system for AI visibility. It runs an always-on ledger monitoring loop that detects citation decay, entity graph drift, and schema @id breaks — then generates evidence-linked GitHub PRs to close each gap. It is purchased as a $299 one-time add-on pack with 250 repair credits.',
   },
   {
     q: 'What does the ledger watch mode do?',
@@ -126,7 +126,7 @@ const faq = [
   },
   {
     q: 'How many credits does each repair cycle use?',
-    a: 'Each automated GitHub PR costs 10-25 credits depending on fix scope. Simple schema patches cost fewer credits; multi-file entity rewrites with FAQ blocks and answer sections cost more. Your 250 monthly credits typically cover 10-25 full repair PRs. Credits reset each billing cycle.',
+    a: 'Each automated GitHub PR costs 10-25 credits depending on fix scope. Simple schema patches cost fewer credits; multi-file entity rewrites with FAQ blocks and answer sections cost more. Your 250 credits typically cover 10-25 full repair PRs from the one-time pack.',
   },
   {
     q: 'What is the rollback guarantee?',
@@ -511,7 +511,7 @@ export default function ScoreFixPage() {
               </div>
               <UpgradeWall
                 feature="Score Fix"
-                description="Activate Score Fix to run the remediation workflow: 250 monthly credits, always-on ledger monitoring, citation decay detection, competitor gap closure, and evidence-linked GitHub PRs."
+                description="Activate Score Fix to run the remediation workflow: 250 one-time credits, always-on ledger monitoring, citation decay detection, competitor gap closure, and evidence-linked GitHub PRs."
                 requiredTier="scorefix"
                 icon={<Sparkles className="w-12 h-12 ui-accent-text-strong" />}
                 featurePreview={[

@@ -1,14 +1,26 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import { Link, useSearchParams, useNavigate } from "react-router-dom";
-import { CreditCard, Sparkles, Receipt, WalletCards, ShieldCheck, Clock, TrendingUp, AlertTriangle, CheckCircle2, X as XIcon, ExternalLink } from "lucide-react";
-import toast from "react-hot-toast";
-import AppPageFrame from "../components/AppPageFrame";
-import { API_URL } from "../config";
-import { useAuthStore } from "../stores/authStore";
-import { usePageMeta } from "../hooks/usePageMeta";
-import useFeatureStatus from "../hooks/useFeatureStatus";
-import { CANONICAL_TIER_PRICING, type CanonicalTier, type TierBillingModel } from "@shared/types";
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import {
+  CreditCard,
+  Sparkles,
+  Receipt,
+  WalletCards,
+  ShieldCheck,
+  Clock,
+  TrendingUp,
+  AlertTriangle,
+  CheckCircle2,
+  X as XIcon,
+  ExternalLink,
+} from 'lucide-react';
+import toast from 'react-hot-toast';
+import AppPageFrame from '../components/AppPageFrame';
+import { API_URL } from '../config';
+import { useAuthStore } from '../stores/authStore';
+import { usePageMeta } from '../hooks/usePageMeta';
+import useFeatureStatus from '../hooks/useFeatureStatus';
+import { CANONICAL_TIER_PRICING, type CanonicalTier, type TierBillingModel } from '@shared/types';
 
 interface ScanPack {
   key: string;
@@ -52,7 +64,7 @@ interface InitialTierBonusGrant {
 
 interface SubscriptionData {
   planName: string;
-  status: "active" | "trialing" | "past_due" | "canceled" | "incomplete";
+  status: 'active' | 'trialing' | 'past_due' | 'canceled' | 'incomplete';
   currentPeriodEnd: string | null;
   packCreditsRemaining?: number;
   referralCreditsEarnedTotal?: number;
@@ -91,7 +103,7 @@ interface LivePricingTier {
     yearly: TierPrice | null;
     one_time?: TierPrice | null;
   };
-  billingModel?: "free" | "subscription" | "one_time";
+  billingModel?: 'free' | 'subscription' | 'one_time';
 }
 
 interface LivePricingResponse {
@@ -123,12 +135,12 @@ export default function BillingPage() {
   const [exportingCreditLedger, setExportingCreditLedger] = useState(false);
   const { status: featureStatus, updatedAtLabel: featureStatusUpdatedAt } = useFeatureStatus();
 
-  const packStatus = searchParams.get("pack");
+  const packStatus = searchParams.get('pack');
 
   // Prefer API_URL if defined, otherwise same-origin.
   const baseUrl = useMemo(() => {
-    const trimmed = (API_URL || "").trim();
-    return trimmed ? trimmed.replace(/\/+$/, "") : "";
+    const trimmed = (API_URL || '').trim();
+    return trimmed ? trimmed.replace(/\/+$/, '') : '';
   }, []);
 
   const buildUrl = (path: string) => (baseUrl ? `${baseUrl}${path}` : path);
@@ -153,9 +165,9 @@ export default function BillingPage() {
   };
 
   const formatUsd = (value: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
       maximumFractionDigits: value % 1 === 0 ? 0 : 2,
     }).format(value);
   };
@@ -164,17 +176,19 @@ export default function BillingPage() {
     if (!Array.isArray(input)) return [];
     return input
       .map((entry) => {
-        if (!entry || typeof entry !== "object") return null;
+        if (!entry || typeof entry !== 'object') return null;
         const candidate = entry as Record<string, unknown>;
 
         const scans = Number(candidate.scans ?? 0);
-        const key = String(candidate.key ?? "").trim();
+        const key = String(candidate.key ?? '').trim();
         if (!key || !Number.isFinite(scans) || scans <= 0) return null;
 
         const amountCentsRaw = candidate.amountCents ?? candidate.amount_cents;
         const amountUsdRaw = candidate.amountUsd ?? candidate.amount_usd;
         const amountCents = Number(amountCentsRaw ?? 0);
-        const amountUsd = Number(amountUsdRaw ?? (Number.isFinite(amountCents) ? amountCents / 100 : 0));
+        const amountUsd = Number(
+          amountUsdRaw ?? (Number.isFinite(amountCents) ? amountCents / 100 : 0)
+        );
 
         return {
           key,
@@ -183,7 +197,9 @@ export default function BillingPage() {
           bonusPercent: Number(candidate.bonusPercent ?? candidate.bonus_percent ?? 0),
           amountCents: Number.isFinite(amountCents) ? amountCents : undefined,
           amountUsd: Number.isFinite(amountUsd) ? amountUsd : undefined,
-          stripeConfigured: Boolean(candidate.stripeConfigured ?? candidate.stripe_configured ?? true),
+          stripeConfigured: Boolean(
+            candidate.stripeConfigured ?? candidate.stripe_configured ?? true
+          ),
         } as ScanPack;
       })
       .filter((pack): pack is ScanPack => Boolean(pack));
@@ -194,28 +210,38 @@ export default function BillingPage() {
 
     return input
       .map((entry) => {
-        if (!entry || typeof entry !== "object") return null;
+        if (!entry || typeof entry !== 'object') return null;
         const candidate = entry as Record<string, unknown>;
-        const key = String(candidate.key || "").toLowerCase() as CanonicalTier;
+        const key = String(candidate.key || '').toLowerCase() as CanonicalTier;
         if (!key || !(key in CANONICAL_TIER_PRICING)) return null;
 
         const baseline = CANONICAL_TIER_PRICING[key];
-        const pricing = (candidate.pricing && typeof candidate.pricing === "object")
-          ? (candidate.pricing as Record<string, unknown>)
-          : {};
+        const pricing =
+          candidate.pricing && typeof candidate.pricing === 'object'
+            ? (candidate.pricing as Record<string, unknown>)
+            : {};
 
         const monthlyAmount = Number((pricing.monthly as any)?.amount ?? baseline.monthlyUsd ?? 0);
         const yearlyAmount = Number((pricing.yearly as any)?.amount ?? baseline.yearlyUsd ?? 0);
-        const oneTimeAmount = Number((pricing.one_time as any)?.amount ?? (pricing.oneTime as any)?.amount ?? baseline.oneTimeUsd ?? 0);
+        const oneTimeAmount = Number(
+          (pricing.one_time as any)?.amount ??
+            (pricing.oneTime as any)?.amount ??
+            baseline.oneTimeUsd ??
+            0
+        );
 
-        const billingModelRaw = String(candidate.billingModel ?? candidate.billing_model ?? "").toLowerCase();
+        const billingModelRaw = String(
+          candidate.billingModel ?? candidate.billing_model ?? ''
+        ).toLowerCase();
         const billingModel: TierBillingModel =
-          billingModelRaw === "one_time" || billingModelRaw === "subscription" || billingModelRaw === "free"
+          billingModelRaw === 'one_time' ||
+          billingModelRaw === 'subscription' ||
+          billingModelRaw === 'free'
             ? (billingModelRaw as TierBillingModel)
             : oneTimeAmount > 0
-              ? "one_time"
+              ? 'one_time'
               : monthlyAmount > 0 || yearlyAmount > 0
-                ? "subscription"
+                ? 'subscription'
                 : baseline.billingModel;
 
         return {
@@ -223,21 +249,23 @@ export default function BillingPage() {
           name: String(candidate.name || key),
           billingModel,
           pricing: {
-            monthly: billingModel === "subscription" && monthlyAmount > 0
-              ? { amount: monthlyAmount, formatted: `$${monthlyAmount}` }
-              : null,
-            yearly: billingModel === "subscription" && yearlyAmount > 0
-              ? { amount: yearlyAmount, formatted: `$${yearlyAmount}` }
-              : null,
-            one_time: billingModel === "one_time" && oneTimeAmount > 0
-              ? { amount: oneTimeAmount, formatted: `$${oneTimeAmount}` }
-              : null,
+            monthly:
+              billingModel === 'subscription' && monthlyAmount > 0
+                ? { amount: monthlyAmount, formatted: `$${monthlyAmount}` }
+                : null,
+            yearly:
+              billingModel === 'subscription' && yearlyAmount > 0
+                ? { amount: yearlyAmount, formatted: `$${yearlyAmount}` }
+                : null,
+            one_time:
+              billingModel === 'one_time' && oneTimeAmount > 0
+                ? { amount: oneTimeAmount, formatted: `$${oneTimeAmount}` }
+                : null,
           },
         } as LivePricingTier;
       })
       .filter((tier): tier is LivePricingTier => Boolean(tier));
   }, []);
-
 
   useEffect(() => {
     let cancelled = false;
@@ -247,22 +275,25 @@ export default function BillingPage() {
       setError(null);
 
       try {
-        const res = await fetchWithFallback(["/api/billing/subscription", "/api/payment/subscription"], {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            ...authHeaders,
-          },
-          // Keep cookies for same-origin setups, harmless otherwise.
-          credentials: "include",
-        });
+        const res = await fetchWithFallback(
+          ['/api/billing/subscription', '/api/payment/subscription'],
+          {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              ...authHeaders,
+            },
+            // Keep cookies for same-origin setups, harmless otherwise.
+            credentials: 'include',
+          }
+        );
 
         if (!res) {
-          throw new Error("Failed to fetch subscription (network)");
+          throw new Error('Failed to fetch subscription (network)');
         }
 
         if (res.status === 401) {
-          throw new Error("Please sign in to view billing.");
+          throw new Error('Please sign in to view billing.');
         }
 
         if (!res.ok) {
@@ -272,54 +303,69 @@ export default function BillingPage() {
         const data = (await res.json()) as unknown;
 
         let rawPayload: Record<string, unknown> | null = null;
-        if (data && typeof data === "object") {
+        if (data && typeof data === 'object') {
           const obj = data as Record<string, unknown>;
-          if (obj.data && typeof obj.data === "object") {
+          if (obj.data && typeof obj.data === 'object') {
             rawPayload = obj.data as Record<string, unknown>;
           } else {
             rawPayload = obj;
           }
         }
 
-        const subscriptionPayload: SubscriptionData | null = rawPayload && typeof rawPayload.planName === "string"
-          ? {
-              planName: rawPayload.planName,
-              status: String(rawPayload.status || "active") as SubscriptionData["status"],
-              currentPeriodEnd: rawPayload.currentPeriodEnd ? String(rawPayload.currentPeriodEnd) : null,
-              packCreditsRemaining: Number(rawPayload.packCreditsRemaining || 0),
-              referralCreditsEarnedTotal: Number(rawPayload.referralCreditsEarnedTotal || 0),
-              totalAuditCreditsAvailable: Number(rawPayload.totalAuditCreditsAvailable ?? ((rawPayload.usage as any)?.remainingThisMonth || 0) + Number(rawPayload.packCreditsRemaining || 0)),
-              usage: rawPayload.usage && typeof rawPayload.usage === "object"
-                ? {
-                    monthlyLimit: Number((rawPayload.usage as any).monthlyLimit || 0),
-                    usedThisMonth: Number((rawPayload.usage as any).usedThisMonth || 0),
-                    remainingThisMonth: Number((rawPayload.usage as any).remainingThisMonth || 0),
-                  }
-                : undefined,
-              creditBonusPolicy: rawPayload.creditBonusPolicy && typeof rawPayload.creditBonusPolicy === "object"
-                ? (rawPayload.creditBonusPolicy as CreditBonusPolicy)
-                : undefined,
-              initialTierBonus: rawPayload.initialTierBonus && typeof rawPayload.initialTierBonus === "object"
-                ? (rawPayload.initialTierBonus as InitialTierBonusGrant)
-                : null,
-              scanPacks: normalizeScanPacks(rawPayload.scanPacks),
-              trial: rawPayload.trial && typeof rawPayload.trial === "object"
-                ? {
-                    active: Boolean((rawPayload.trial as any).active),
-                    endsAt: (rawPayload.trial as any).endsAt ? String((rawPayload.trial as any).endsAt) : null,
-                    daysRemaining: Number((rawPayload.trial as any).daysRemaining || 0),
-                    used: Boolean((rawPayload.trial as any).used),
-                  }
-                : undefined,
-            }
-          : null;
+        const subscriptionPayload: SubscriptionData | null =
+          rawPayload && typeof rawPayload.planName === 'string'
+            ? {
+                planName: rawPayload.planName,
+                status: String(rawPayload.status || 'active') as SubscriptionData['status'],
+                currentPeriodEnd: rawPayload.currentPeriodEnd
+                  ? String(rawPayload.currentPeriodEnd)
+                  : null,
+                packCreditsRemaining: Number(rawPayload.packCreditsRemaining || 0),
+                referralCreditsEarnedTotal: Number(rawPayload.referralCreditsEarnedTotal || 0),
+                totalAuditCreditsAvailable: Number(
+                  rawPayload.totalAuditCreditsAvailable ??
+                    ((rawPayload.usage as any)?.remainingThisMonth || 0) +
+                      Number(rawPayload.packCreditsRemaining || 0)
+                ),
+                usage:
+                  rawPayload.usage && typeof rawPayload.usage === 'object'
+                    ? {
+                        monthlyLimit: Number((rawPayload.usage as any).monthlyLimit || 0),
+                        usedThisMonth: Number((rawPayload.usage as any).usedThisMonth || 0),
+                        remainingThisMonth: Number(
+                          (rawPayload.usage as any).remainingThisMonth || 0
+                        ),
+                      }
+                    : undefined,
+                creditBonusPolicy:
+                  rawPayload.creditBonusPolicy && typeof rawPayload.creditBonusPolicy === 'object'
+                    ? (rawPayload.creditBonusPolicy as CreditBonusPolicy)
+                    : undefined,
+                initialTierBonus:
+                  rawPayload.initialTierBonus && typeof rawPayload.initialTierBonus === 'object'
+                    ? (rawPayload.initialTierBonus as InitialTierBonusGrant)
+                    : null,
+                scanPacks: normalizeScanPacks(rawPayload.scanPacks),
+                trial:
+                  rawPayload.trial && typeof rawPayload.trial === 'object'
+                    ? {
+                        active: Boolean((rawPayload.trial as any).active),
+                        endsAt: (rawPayload.trial as any).endsAt
+                          ? String((rawPayload.trial as any).endsAt)
+                          : null,
+                        daysRemaining: Number((rawPayload.trial as any).daysRemaining || 0),
+                        used: Boolean((rawPayload.trial as any).used),
+                      }
+                    : undefined,
+              }
+            : null;
 
         if (!cancelled) setSubscription(subscriptionPayload);
       } catch (err) {
         if (cancelled) return;
 
         if (err instanceof Error) setError(err.message);
-        else setError("Unexpected error occurred");
+        else setError('Unexpected error occurred');
         setSubscription(null);
       } finally {
         if (!cancelled) setLoading(false);
@@ -339,16 +385,16 @@ export default function BillingPage() {
       setLoadingLivePricing(true);
 
       try {
-        const res = await fetchWithFallback(["/api/payment/pricing"], {
-          method: "GET",
+        const res = await fetchWithFallback(['/api/payment/pricing'], {
+          method: 'GET',
           headers: {
-            "Content-Type": "application/json",
+            'Content-Type': 'application/json',
           },
-          credentials: "include",
+          credentials: 'include',
         });
 
         if (!res || !res.ok) {
-          throw new Error("Pricing unavailable");
+          throw new Error('Pricing unavailable');
         }
 
         const data = (await res.json()) as LivePricingResponse;
@@ -380,18 +426,20 @@ export default function BillingPage() {
     const fetchCreditLedger = async () => {
       setLoadingCreditLedger(true);
       try {
-        const res = await fetchWithFallback(["/api/features/credits/ledger?limit=20"], {
-          method: "GET",
+        const res = await fetchWithFallback(['/api/features/credits/ledger?limit=20'], {
+          method: 'GET',
           headers: {
-            "Content-Type": "application/json",
+            'Content-Type': 'application/json',
             ...authHeaders,
           },
-          credentials: "include",
+          credentials: 'include',
         });
 
-        if (!res || !res.ok) throw new Error("Ledger unavailable");
+        if (!res || !res.ok) throw new Error('Ledger unavailable');
 
-        const payload = (await res.json().catch(() => ({}))) as { data?: { entries?: CreditLedgerEntry[] } };
+        const payload = (await res.json().catch(() => ({}))) as {
+          data?: { entries?: CreditLedgerEntry[] };
+        };
         const entries = Array.isArray(payload?.data?.entries) ? payload.data!.entries! : [];
         if (!cancelled) setCreditLedger(entries);
       } catch {
@@ -414,22 +462,25 @@ export default function BillingPage() {
     setError(null);
 
     try {
-      const res = await fetchWithFallback(["/api/billing/scan-pack/checkout", "/api/payment/scan-pack/checkout"], {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...authHeaders,
-        },
-        credentials: "include",
-        body: JSON.stringify({ packKey }),
-      });
+      const res = await fetchWithFallback(
+        ['/api/billing/scan-pack/checkout', '/api/payment/scan-pack/checkout'],
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...authHeaders,
+          },
+          credentials: 'include',
+          body: JSON.stringify({ packKey }),
+        }
+      );
 
       if (!res) {
-        throw new Error("Failed to create audit credit checkout session (network)");
+        throw new Error('Failed to create audit credit checkout session (network)');
       }
 
       if (res.status === 401) {
-        throw new Error("Please sign in to buy audit credits.");
+        throw new Error('Please sign in to buy audit credits.');
       }
 
       if (!res.ok) {
@@ -437,20 +488,24 @@ export default function BillingPage() {
         try {
           const body = await res.json();
           serverError = body?.error || body?.message || '';
-        } catch { /* ignore */ }
-        throw new Error(serverError || `Failed to create audit credit checkout session (${res.status})`);
+        } catch {
+          /* ignore */
+        }
+        throw new Error(
+          serverError || `Failed to create audit credit checkout session (${res.status})`
+        );
       }
 
       const data = (await res.json()) as ScanPackCheckoutResponse;
       const checkoutUrl = data.url || data.data;
       if (!checkoutUrl) {
-        throw new Error("Invalid checkout URL returned");
+        throw new Error('Invalid checkout URL returned');
       }
 
       window.location.assign(checkoutUrl);
     } catch (err) {
       if (err instanceof Error) setError(err.message);
-      else setError("Unexpected audit credit checkout error");
+      else setError('Unexpected audit credit checkout error');
     } finally {
       setBuyingPackKey(null);
     }
@@ -459,13 +514,16 @@ export default function BillingPage() {
   const packCreditsRemaining = Number(subscription?.packCreditsRemaining || 0);
   const referralCreditsEarnedTotal = Number(subscription?.referralCreditsEarnedTotal || 0);
   const totalAuditCreditsAvailable = Number(
-    subscription?.totalAuditCreditsAvailable
-      ?? Number((subscription?.usage?.remainingThisMonth || 0) + packCreditsRemaining)
+    subscription?.totalAuditCreditsAvailable ??
+      Number((subscription?.usage?.remainingThisMonth || 0) + packCreditsRemaining)
   );
-  const formatCreditBalance = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(2));
+  const formatCreditBalance = (value: number) =>
+    Number.isInteger(value) ? String(value) : value.toFixed(2);
   const formatLedgerReason = (reason: string) => {
-    const raw = String(reason || "usage").replace(/_/g, " ").trim();
-    return raw ? `${raw.charAt(0).toUpperCase()}${raw.slice(1)}` : "Usage";
+    const raw = String(reason || 'usage')
+      .replace(/_/g, ' ')
+      .trim();
+    return raw ? `${raw.charAt(0).toUpperCase()}${raw.slice(1)}` : 'Usage';
   };
   const packCreditsLabel = formatCreditBalance(packCreditsRemaining);
   const totalAuditCreditsLabel = formatCreditBalance(totalAuditCreditsAvailable);
@@ -476,40 +534,40 @@ export default function BillingPage() {
   };
   const availableScanPacks = subscription?.scanPacks || [];
   const displayStatus = loading
-    ? "loading"
+    ? 'loading'
     : subscription?.status
       ? String(subscription.status)
-      : "not_active";
+      : 'not_active';
   const statusTone = displayStatus.toLowerCase();
   const statusClass =
-    statusTone === "active" || statusTone === "trialing"
-      ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-300/90"
-      : statusTone === "past_due"
-        ? "border-amber-400/30 bg-amber-500/10 text-amber-300/90"
-        : statusTone === "loading"
-          ? "border-white/20 bg-charcoal-light text-white/70"
-          : "border-red-400/30 bg-red-500/10 text-red-300/90";
+    statusTone === 'active' || statusTone === 'trialing'
+      ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300/90'
+      : statusTone === 'past_due'
+        ? 'border-amber-400/30 bg-amber-500/10 text-amber-300/90'
+        : statusTone === 'loading'
+          ? 'border-white/20 bg-charcoal-light text-white/70'
+          : 'border-red-400/30 bg-red-500/10 text-red-300/90';
 
   const handleManageBilling = async () => {
     setWorking(true);
     setError(null);
 
     try {
-      const res = await fetchWithFallback(["/api/billing/portal", "/api/payment/portal"], {
-        method: "POST",
+      const res = await fetchWithFallback(['/api/billing/portal', '/api/payment/portal'], {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
           ...authHeaders,
         },
-        credentials: "include",
+        credentials: 'include',
       });
 
       if (!res) {
-        throw new Error("Failed to create portal session (network)");
+        throw new Error('Failed to create portal session (network)');
       }
 
       if (res.status === 401) {
-        throw new Error("Please sign in to manage billing.");
+        throw new Error('Please sign in to manage billing.');
       }
 
       if (!res.ok) {
@@ -518,18 +576,18 @@ export default function BillingPage() {
 
       const data = (await res.json()) as PortalResponse | { data?: string };
       const portalUrl =
-        data && typeof data === "object" && "url" in data
+        data && typeof data === 'object' && 'url' in data
           ? (data as PortalResponse).url
           : (data as { data?: string }).data;
 
       if (!portalUrl) {
-        throw new Error("Invalid portal URL returned");
+        throw new Error('Invalid portal URL returned');
       }
 
       window.location.assign(portalUrl);
     } catch (err) {
       if (err instanceof Error) setError(err.message);
-      else setError("Unexpected billing error");
+      else setError('Unexpected billing error');
     } finally {
       setWorking(false);
     }
@@ -540,31 +598,31 @@ export default function BillingPage() {
     setError(null);
 
     try {
-      const res = await fetchWithFallback(["/api/features/credits/ledger?limit=200&format=csv"], {
-        method: "GET",
+      const res = await fetchWithFallback(['/api/features/credits/ledger?limit=200&format=csv'], {
+        method: 'GET',
         headers: {
-          "Content-Type": "text/csv",
+          'Content-Type': 'text/csv',
           ...authHeaders,
         },
-        credentials: "include",
+        credentials: 'include',
       });
 
       if (!res || !res.ok) {
-        throw new Error(`Failed to export credit trail (${res?.status || "network"})`);
+        throw new Error(`Failed to export credit trail (${res?.status || 'network'})`);
       }
 
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
+      const anchor = document.createElement('a');
       anchor.href = url;
       anchor.download = `aivis-credit-usage-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(anchor);
       anchor.click();
       document.body.removeChild(anchor);
       URL.revokeObjectURL(url);
-      toast.success("Credit trail CSV exported");
+      toast.success('Credit trail CSV exported');
     } catch (err: any) {
-      setError(err?.message || "Failed to export credit trail");
+      setError(err?.message || 'Failed to export credit trail');
     } finally {
       setExportingCreditLedger(false);
     }
@@ -572,7 +630,8 @@ export default function BillingPage() {
 
   usePageMeta({
     title: 'Billing & Subscription',
-    description: 'Manage your AiVIS.biz subscription, payment methods, invoices, and extra audit credit packs from one secure billing center.',
+    description:
+      'Manage your AiVIS.biz subscription, payment methods, invoices, and extra audit credit packs from one secure billing center.',
     path: '/billing',
     ogTitle: 'AiVIS.biz Billing Center',
   });
@@ -587,55 +646,92 @@ export default function BillingPage() {
       maxWidthClass="max-w-6xl"
     >
       <div>
-
         <div id="overview" className="section-anchor grid grid-cols-1 sm:grid-cols-4 gap-3 mb-5">
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0 }} className="rounded-xl border border-white/10 bg-charcoal p-4 surface-structured hover:border-white/20 transition-colors">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0 }}
+            className="rounded-xl border border-white/10 bg-charcoal p-4 surface-structured hover:border-white/20 transition-colors"
+          >
             <p className="text-[11px] uppercase tracking-wide text-white/55 mb-1">Plan status</p>
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-white/80" />
-              <span className={`text-xs px-2 py-0.5 rounded-full border ${statusClass}`}>{displayStatus}</span>
+              <span className={`text-xs px-2 py-0.5 rounded-full border ${statusClass}`}>
+                {displayStatus}
+              </span>
             </div>
           </motion.div>
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.06 }} className="rounded-xl border border-white/10 bg-charcoal p-4 surface-structured hover:border-white/20 transition-colors">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.06 }}
+            className="rounded-xl border border-white/10 bg-charcoal p-4 surface-structured hover:border-white/20 transition-colors"
+          >
             <p className="text-[11px] uppercase tracking-wide text-white/55 mb-1">Current plan</p>
-            <p className="text-sm font-semibold text-white">{subscription?.planName || 'No active plan'}</p>
+            <p className="text-sm font-semibold text-white">
+              {subscription?.planName || 'No active plan'}
+            </p>
           </motion.div>
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.12 }} className="rounded-xl border border-white/10 bg-charcoal p-4 surface-structured hover:border-white/20 transition-colors">
-            <p className="text-[11px] uppercase tracking-wide text-white/55 mb-1">Audit capacity now</p>
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.12 }}
+            className="rounded-xl border border-white/10 bg-charcoal p-4 surface-structured hover:border-white/20 transition-colors"
+          >
+            <p className="text-[11px] uppercase tracking-wide text-white/55 mb-1">
+              Audit capacity now
+            </p>
             <p className="text-sm font-semibold text-white">{totalAuditCreditsLabel}</p>
             <p className="mt-1 text-[11px] text-white/45">
               {usageSnapshot.remainingThisMonth} monthly remaining + {packCreditsLabel} pack credits
             </p>
           </motion.div>
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.18 }} className="rounded-xl border border-violet-400/30 bg-violet-500/10 p-4 surface-structured-muted hover:border-violet-400/50 transition-colors">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.18 }}
+            className="rounded-xl border border-violet-400/30 bg-violet-500/10 p-4 surface-structured-muted hover:border-violet-400/50 transition-colors"
+          >
             <p className="text-[11px] uppercase tracking-wide text-violet-200/90 mb-1">Referrals</p>
-            <p className="text-sm font-semibold text-violet-100">+{referralCreditsEarnedTotal} earned</p>
-            <Link to="/referrals" className="text-xs text-violet-100/80 hover:text-white transition-colors">Open Referral Hub</Link>
+            <p className="text-sm font-semibold text-violet-100">
+              +{referralCreditsEarnedTotal} earned
+            </p>
+            <Link
+              to="/referrals"
+              className="text-xs text-violet-100/80 hover:text-white transition-colors"
+            >
+              Open Referral Hub
+            </Link>
           </motion.div>
         </div>
 
         {/* Trial countdown banner */}
         {subscription?.trial?.active && subscription.trial.daysRemaining != null && (
-          <div className={`rounded-xl border p-4 mb-5 flex items-center justify-between gap-4 ${
-            (subscription.trial.daysRemaining ?? 0) <= 3
-              ? "border-amber-400/30 bg-gradient-to-r from-amber-600/15 to-red-600/10"
-              : "border-emerald-400/20 bg-gradient-to-r from-emerald-600/10 to-teal-600/10"
-          }`}>
+          <div
+            className={`rounded-xl border p-4 mb-5 flex items-center justify-between gap-4 ${
+              (subscription.trial.daysRemaining ?? 0) <= 3
+                ? 'border-amber-400/30 bg-gradient-to-r from-amber-600/15 to-red-600/10'
+                : 'border-emerald-400/20 bg-gradient-to-r from-emerald-600/10 to-teal-600/10'
+            }`}
+          >
             <div className="flex items-center gap-3">
-              <Clock className={`w-5 h-5 ${(subscription.trial.daysRemaining ?? 0) <= 3 ? "text-amber-400" : "text-emerald-400"}`} />
+              <Clock
+                className={`w-5 h-5 ${(subscription.trial.daysRemaining ?? 0) <= 3 ? 'text-amber-400' : 'text-emerald-400'}`}
+              />
               <div>
                 <p className="text-sm font-semibold text-white">
-                  Signal Trial - {subscription.trial.daysRemaining} day{subscription.trial.daysRemaining !== 1 ? "s" : ""} remaining
+                  Signal Trial - {subscription.trial.daysRemaining} day
+                  {subscription.trial.daysRemaining !== 1 ? 's' : ''} remaining
                 </p>
                 <p className="text-xs text-white/55">
                   {subscription.trial.endsAt
-                    ? `Expires ${new Date(subscription.trial.endsAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}`
-                    : "Subscribe to keep Signal features after the trial ends."}
+                    ? `Expires ${new Date(subscription.trial.endsAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}`
+                    : 'Subscribe to keep Signal features after the trial ends.'}
                 </p>
               </div>
             </div>
             <button
-              onClick={() => navigate("/pricing")}
+              onClick={() => navigate('/pricing')}
               className="px-4 py-2 bg-gradient-to-r from-white/28 to-white/14 text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
               type="button"
             >
@@ -651,11 +747,13 @@ export default function BillingPage() {
               <Clock className="w-5 h-5 text-red-400" />
               <div>
                 <p className="text-sm font-semibold text-white">Signal Trial Expired</p>
-                <p className="text-xs text-white/55">Your free trial has ended. Subscribe to restore Signal-tier features and limits.</p>
+                <p className="text-xs text-white/55">
+                  Your free trial has ended. Subscribe to restore Signal-tier features and limits.
+                </p>
               </div>
             </div>
             <button
-              onClick={() => navigate("/pricing")}
+              onClick={() => navigate('/pricing')}
               className="px-4 py-2 bg-gradient-to-r from-white/28 to-white/14 text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
               type="button"
             >
@@ -664,28 +762,43 @@ export default function BillingPage() {
           </div>
         )}
 
-        <motion.div id="usage" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.24 }} className="section-anchor rounded-xl border border-white/10 bg-charcoal p-4 mb-5 surface-structured">
-          <p className="text-[11px] uppercase tracking-wide text-white/55 mb-1">Real-time credit usage</p>
+        <motion.div
+          id="usage"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.24 }}
+          className="section-anchor rounded-xl border border-white/10 bg-charcoal p-4 mb-5 surface-structured"
+        >
+          <p className="text-[11px] uppercase tracking-wide text-white/55 mb-1">
+            Real-time credit usage
+          </p>
           <p className="text-sm text-white font-semibold">
-            {usageSnapshot.usedThisMonth}/{usageSnapshot.monthlyLimit} audits used • {usageSnapshot.remainingThisMonth} audits remaining this month
+            {usageSnapshot.usedThisMonth}/{usageSnapshot.monthlyLimit} audits used •{' '}
+            {usageSnapshot.remainingThisMonth} audits remaining this month
           </p>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/5">
             <motion.div
               className="h-full rounded-full bg-gradient-to-r from-amber-400/80 to-amber-500/40"
               initial={{ width: 0 }}
-              animate={{ width: `${usageSnapshot.monthlyLimit > 0 ? Math.min(100, (usageSnapshot.usedThisMonth / usageSnapshot.monthlyLimit) * 100) : 0}%` }}
-              transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
+              animate={{
+                width: `${usageSnapshot.monthlyLimit > 0 ? Math.min(100, (usageSnapshot.usedThisMonth / usageSnapshot.monthlyLimit) * 100) : 0}%`,
+              }}
+              transition={{ duration: 0.8, delay: 0.4, ease: 'easeOut' }}
             />
           </div>
           <p className="text-xs text-white/60 mt-1">
-            Usage updates after each audit and includes live tier limits. Current credit balance: <span className="text-amber-300 font-semibold">{packCreditsLabel}</span>.
+            Usage updates after each audit and includes live tier limits. Current credit balance:{' '}
+            <span className="text-amber-300 font-semibold">{packCreditsLabel}</span>.
           </p>
           {featureStatusUpdatedAt ? (
             <p className="text-[11px] text-white/50 mt-2">Last synced {featureStatusUpdatedAt}</p>
           ) : null}
         </motion.div>
 
-        <div id="automation" className="section-anchor rounded-xl border border-white/10 bg-charcoal p-4 mb-5 surface-structured">
+        <div
+          id="automation"
+          className="section-anchor rounded-xl border border-white/10 bg-charcoal p-4 mb-5 surface-structured"
+        >
           <div className="flex items-center justify-between gap-3 mb-3">
             <p className="text-sm font-semibold text-white">Automation & API</p>
             <Link
@@ -702,7 +815,7 @@ export default function BillingPage() {
               <p className="text-sm text-white font-medium">
                 {featureStatus?.features?.scheduledRescans?.available
                   ? `${Number(featureStatus?.features?.scheduledRescans?.count || 0)} active schedules`
-                  : "Not available on current tier"}
+                  : 'Not available on current tier'}
               </p>
             </div>
             <div className="rounded-lg border border-white/10 bg-charcoal-light/45 px-3 py-2">
@@ -710,13 +823,13 @@ export default function BillingPage() {
               <p className="text-sm text-white font-medium">
                 {featureStatus?.features?.apiAccess?.available
                   ? `${Number(featureStatus?.features?.apiAccess?.keyCount || 0)} API keys`
-                  : "Not available on current tier"}
+                  : 'Not available on current tier'}
               </p>
             </div>
           </div>
           <p className="text-xs text-white/55 mt-2">
             Values are loaded from live feature status and workspace-scoped configuration
-            {featureStatusUpdatedAt ? ` • Updated ${featureStatusUpdatedAt}` : ""}.
+            {featureStatusUpdatedAt ? ` • Updated ${featureStatusUpdatedAt}` : ''}.
           </p>
         </div>
 
@@ -728,19 +841,23 @@ export default function BillingPage() {
             </div>
           )}
 
-          {!loading && !error && packStatus === "success" && (
+          {!loading && !error && packStatus === 'success' && (
             <p className="mb-4 text-sm text-emerald-300/90 border border-emerald-400/25 bg-emerald-500/10 rounded-lg px-3 py-2">
               Audit credits purchased successfully. Your new credits are ready to use.
             </p>
           )}
 
-          {!loading && !error && packStatus === "cancel" && (
+          {!loading && !error && packStatus === 'cancel' && (
             <p className="mb-4 text-sm text-white/75 border border-white/10 bg-charcoal-light rounded-lg px-3 py-2">
               Audit credit checkout was canceled.
             </p>
           )}
 
-          {!loading && error && <p className="text-white/80 border border-red-400/25 bg-red-500/10 rounded-lg px-3 py-2">{error}</p>}
+          {!loading && error && (
+            <p className="text-white/80 border border-red-400/25 bg-red-500/10 rounded-lg px-3 py-2">
+              {error}
+            </p>
+          )}
 
           {!loading && !error && subscription && (
             <>
@@ -753,10 +870,10 @@ export default function BillingPage() {
                   Status: {subscription.status}
                 </p>
                 <p className="text-sm text-white/60 dark:text-white/55">
-                  Renews on:{" "}
+                  Renews on:{' '}
                   {subscription.currentPeriodEnd
                     ? new Date(subscription.currentPeriodEnd).toLocaleDateString()
-                    : "Not applicable"}
+                    : 'Not applicable'}
                 </p>
                 <p className="text-sm text-white/60 dark:text-white/55">
                   Pack credits wallet: {packCreditsLabel}
@@ -765,20 +882,28 @@ export default function BillingPage() {
                   Total audits available now: {formatCreditBalance(totalAuditCreditsAvailable)}
                 </p>
                 <p className="text-sm text-violet-200/90">
-                  Referral credits earned: +{referralCreditsEarnedTotal}. Program details and invite controls are managed in Referral Hub.
+                  Referral credits earned: +{referralCreditsEarnedTotal}. Program details and invite
+                  controls are managed in Referral Hub.
                 </p>
               </div>
 
               {subscription.initialTierBonus ? (
                 <div className="mb-5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-4">
-                  <p className="text-sm font-semibold text-emerald-200">Initial tier bonus applied</p>
+                  <p className="text-sm font-semibold text-emerald-200">
+                    Initial tier bonus applied
+                  </p>
                   <p className="text-xs text-emerald-100/90 mt-1">
-                    {subscription.initialTierBonus.tier} ({subscription.initialTierBonus.billingPeriod}) awarded +{subscription.initialTierBonus.totalCreditsAdded} credits
-                    (base {subscription.initialTierBonus.baseCredits} + bonus {subscription.initialTierBonus.bonusCredits} at {subscription.initialTierBonus.bonusPercent}%).
+                    {subscription.initialTierBonus.tier} (
+                    {subscription.initialTierBonus.billingPeriod}) awarded +
+                    {subscription.initialTierBonus.totalCreditsAdded} credits (base{' '}
+                    {subscription.initialTierBonus.baseCredits} + bonus{' '}
+                    {subscription.initialTierBonus.bonusCredits} at{' '}
+                    {subscription.initialTierBonus.bonusPercent}%).
                   </p>
                   {subscription.initialTierBonus.milestoneQualified ? (
                     <p className="text-xs text-emerald-100 mt-1">
-                      Milestone achieved: annual upgrade completed inside the first {Math.round(subscription.initialTierBonus.milestoneWindowMinutes / 60)} hours.
+                      Milestone achieved: annual upgrade completed inside the first{' '}
+                      {Math.round(subscription.initialTierBonus.milestoneWindowMinutes / 60)} hours.
                     </p>
                   ) : null}
                 </div>
@@ -791,11 +916,12 @@ export default function BillingPage() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-charcoal-light hover:bg-charcoal disabled:opacity-60 text-white transition border border-white/10"
               >
                 <Receipt className="w-4 h-4" />
-                {working ? "Opening…" : "Manage Billing"}
+                {working ? 'Opening…' : 'Manage Billing'}
               </button>
 
               <p className="mt-3 text-xs text-white/55">
-                Manage Billing opens your secure Stripe customer portal for payment methods, invoices, and subscription changes.
+                Manage Billing opens your secure Stripe customer portal for payment methods,
+                invoices, and subscription changes.
               </p>
 
               <div id="pricing" className="section-anchor mt-6 pt-5 border-t border-white/10">
@@ -805,23 +931,38 @@ export default function BillingPage() {
                 </h2>
 
                 {loadingLivePricing ? (
-                  <p className="text-white/60 dark:text-white/55 text-sm">Loading live plan pricing…</p>
+                  <p className="text-white/60 dark:text-white/55 text-sm">
+                    Loading live plan pricing…
+                  </p>
                 ) : livePricing.length === 0 ? (
-                  <p className="text-white/60 dark:text-white/55 text-sm">Live plan pricing is temporarily unavailable.</p>
+                  <p className="text-white/60 dark:text-white/55 text-sm">
+                    Live plan pricing is temporarily unavailable.
+                  </p>
                 ) : (
                   <div className="space-y-2.5">
                     {livePricing.map((tier) => {
                       const monthlyAmount = Number(tier.pricing?.monthly?.amount ?? 0);
                       const yearlyAmount = Number(tier.pricing?.yearly?.amount ?? 0);
                       const oneTimeAmount = Number(tier.pricing?.one_time?.amount ?? 0);
-                      const billingModel = tier.billingModel || (oneTimeAmount > 0 ? 'one_time' : monthlyAmount > 0 ? 'subscription' : 'free');
-                      const isCurrentPlan = subscription?.planName?.toLowerCase().includes(tier.key.toLowerCase());
+                      const billingModel =
+                        tier.billingModel ||
+                        (oneTimeAmount > 0
+                          ? 'one_time'
+                          : monthlyAmount > 0
+                            ? 'subscription'
+                            : 'free');
+                      const isCurrentPlan = subscription?.planName
+                        ?.toLowerCase()
+                        .includes(tier.key.toLowerCase());
 
-                      const pricingLabel = billingModel === 'one_time'
-                        ? (oneTimeAmount > 0 ? `${formatUsd(oneTimeAmount)} one-time` : 'One-time pricing unavailable')
-                        : billingModel === 'subscription'
-                          ? `${monthlyAmount > 0 ? `${formatUsd(monthlyAmount)}/mo` : 'N/A'} • ${yearlyAmount > 0 ? `${formatUsd(yearlyAmount)}/yr` : 'No annual option'}`
-                          : 'Free';
+                      const pricingLabel =
+                        billingModel === 'one_time'
+                          ? oneTimeAmount > 0
+                            ? `${formatUsd(oneTimeAmount)} one-time`
+                            : 'One-time pricing unavailable'
+                          : billingModel === 'subscription'
+                            ? `${monthlyAmount > 0 ? `${formatUsd(monthlyAmount)}/mo` : 'N/A'} • ${yearlyAmount > 0 ? `${formatUsd(yearlyAmount)}/yr` : 'No annual option'}`
+                            : 'Free';
 
                       return (
                         <div
@@ -831,7 +972,9 @@ export default function BillingPage() {
                           <div className="flex items-center gap-2">
                             <p className="text-sm font-medium text-white">{tier.name}</p>
                             {isCurrentPlan && (
-                              <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full border border-white/20 bg-charcoal-light text-white/75">Current</span>
+                              <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full border border-white/20 bg-charcoal-light text-white/75">
+                                Current
+                              </span>
                             )}
                           </div>
                           <p className="text-xs text-white/70">{pricingLabel}</p>
@@ -841,7 +984,9 @@ export default function BillingPage() {
                   </div>
                 )}
 
-                <p className="mt-3 text-xs text-white/55">Values are loaded from the live Stripe-backed pricing endpoint.</p>
+                <p className="mt-3 text-xs text-white/55">
+                  Values are loaded from the live Stripe-backed pricing endpoint.
+                </p>
               </div>
 
               <div id="packs" className="section-anchor mt-6 pt-5 border-t border-white/10">
@@ -850,26 +995,44 @@ export default function BillingPage() {
                   Buy Extra Audit Credits
                 </h2>
                 <p className="text-xs text-white/60 mb-3">
-                  Total audit credits available now: <span className="text-white/80 font-semibold">{formatCreditBalance(totalAuditCreditsAvailable)}</span>
+                  Total audit credits available now:{' '}
+                  <span className="text-white/80 font-semibold">
+                    {formatCreditBalance(totalAuditCreditsAvailable)}
+                  </span>
                 </p>
                 <p className="text-xs text-white/55 mb-4 rounded-lg border border-white/10 bg-white/5 p-3">
-                  <strong className="text-white/75">Note:</strong> These are audit credits for {userTier === 'signal' ? 'Signal' : userTier === 'alignment' ? 'Alignment' : 'your tier'}. Score Fix has a separate tier and credit pool.
+                  <strong className="text-white/75">Note:</strong> These are audit credits for{' '}
+                  {userTier === 'signal'
+                    ? 'Signal'
+                    : userTier === 'alignment'
+                      ? 'Alignment'
+                      : 'your tier'}
+                  . Score Fix has a separate tier and credit pool.
                 </p>
                 {userTier === 'observer' ? (
                   <p className="text-sm text-white/70 rounded-xl border border-white/10 bg-charcoal-light/45 px-4 py-3">
-                    Observer tier cannot purchase extra audit credits. Upgrade to Alignment, Signal, or Score Fix to unlock credit packs.
+                    Observer tier cannot purchase extra audit credits. Upgrade to Alignment, Signal,
+                    or Score Fix to unlock credit packs.
                   </p>
                 ) : (
                   <>
                     <p className="text-xs text-white/60 mb-3">
-                      Credit packs and bonus multipliers are shown live at checkout.
-                      Signal gets +20% pack credits, Score Fix gets +10% pack credits automatically.
+                      Credit packs and bonus multipliers are shown live at checkout. Signal gets
+                      +20% pack credits, Score Fix gets +10% pack credits automatically.
                     </p>
                     {subscription.creditBonusPolicy?.initialTierBonus ? (
                       <p className="text-xs text-white/55 mb-3">
-                        Initial tier bonuses (one-time): Signal +{subscription.creditBonusPolicy.initialTierBonus.signal?.monthlyPercent}% monthly / +{subscription.creditBonusPolicy.initialTierBonus.signal?.yearlyPercent}% annual,
-                        Score Fix +{subscription.creditBonusPolicy.initialTierBonus.scorefix?.monthlyPercent}% monthly / +{subscription.creditBonusPolicy.initialTierBonus.scorefix?.yearlyPercent}% annual.
-                        Annual upgrades inside {subscription.creditBonusPolicy.initialTierBonus.milestoneWindowHours} hours are tracked as milestone purchases.
+                        Initial tier bonuses (one-time): Signal +
+                        {subscription.creditBonusPolicy.initialTierBonus.signal?.monthlyPercent}%
+                        monthly / +
+                        {subscription.creditBonusPolicy.initialTierBonus.signal?.yearlyPercent}%
+                        annual, Score Fix +
+                        {subscription.creditBonusPolicy.initialTierBonus.scorefix?.monthlyPercent}%
+                        monthly / +
+                        {subscription.creditBonusPolicy.initialTierBonus.scorefix?.yearlyPercent}%
+                        annual. Annual upgrades inside{' '}
+                        {subscription.creditBonusPolicy.initialTierBonus.milestoneWindowHours} hours
+                        are tracked as milestone purchases.
                       </p>
                     ) : null}
                     {availableScanPacks.length === 0 ? (
@@ -882,9 +1045,10 @@ export default function BillingPage() {
                           const packPrice = Number(pack.amountUsd ?? 0);
                           const effectiveScans = Number(pack.effectiveScans || pack.scans || 0);
                           const bonusPercent = Number(pack.bonusPercent || 0);
-                          const buttonLabel = Number.isFinite(packPrice) && packPrice > 0
-                            ? `Buy ${effectiveScans} audits: ${formatUsd(packPrice)}`
-                            : `Buy ${effectiveScans} audits`;
+                          const buttonLabel =
+                            Number.isFinite(packPrice) && packPrice > 0
+                              ? `Buy ${effectiveScans} audits: ${formatUsd(packPrice)}`
+                              : `Buy ${effectiveScans} audits`;
 
                           return (
                             <div
@@ -911,9 +1075,9 @@ export default function BillingPage() {
                                 className="px-4 py-2 rounded-full bg-charcoal hover:bg-charcoal disabled:opacity-60 text-white text-sm transition border border-white/10"
                               >
                                 {buyingPackKey === pack.key
-                                  ? "Opening…"
+                                  ? 'Opening…'
                                   : !pack.stripeConfigured
-                                    ? "Unavailable"
+                                    ? 'Unavailable'
                                     : buttonLabel}
                               </button>
                             </div>
@@ -937,11 +1101,12 @@ export default function BillingPage() {
                     disabled={exportingCreditLedger}
                     className="text-xs px-3 py-1.5 rounded-full border border-white/10 bg-charcoal-light text-white/80 hover:text-white disabled:opacity-60"
                   >
-                    {exportingCreditLedger ? "Exporting…" : "Export CSV"}
+                    {exportingCreditLedger ? 'Exporting…' : 'Export CSV'}
                   </button>
                 </div>
                 <p className="text-xs text-white/60 mb-3">
-                  Every credit add/spend is tracked with purpose and resulting balance for auditability.
+                  Every credit add/spend is tracked with purpose and resulting balance for
+                  auditability.
                 </p>
 
                 {loadingCreditLedger ? (
@@ -954,9 +1119,10 @@ export default function BillingPage() {
                       const delta = Number(entry.delta_credits || 0);
                       const positive = delta > 0;
                       const createdAt = entry.created_at ? new Date(entry.created_at) : null;
-                      const createdLabel = createdAt && !Number.isNaN(createdAt.getTime())
-                        ? createdAt.toLocaleString()
-                        : "Unknown time";
+                      const createdLabel =
+                        createdAt && !Number.isNaN(createdAt.getTime())
+                          ? createdAt.toLocaleString()
+                          : 'Unknown time';
 
                       return (
                         <div
@@ -964,14 +1130,21 @@ export default function BillingPage() {
                           className="rounded-xl border border-white/10 bg-charcoal-light/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
                         >
                           <div>
-                            <p className="text-sm text-white font-medium">{formatLedgerReason(entry.reason)}</p>
+                            <p className="text-sm text-white font-medium">
+                              {formatLedgerReason(entry.reason)}
+                            </p>
                             <p className="text-xs text-white/60">{createdLabel}</p>
                           </div>
                           <div className="text-right">
-                            <p className={`text-sm font-semibold ${positive ? "text-emerald-300" : "text-amber-300"}`}>
-                              {positive ? "+" : ""}{formatCreditBalance(delta)}
+                            <p
+                              className={`text-sm font-semibold ${positive ? 'text-emerald-300' : 'text-amber-300'}`}
+                            >
+                              {positive ? '+' : ''}
+                              {formatCreditBalance(delta)}
                             </p>
-                            <p className="text-xs text-white/60">Balance {formatCreditBalance(Number(entry.balance_after || 0))}</p>
+                            <p className="text-xs text-white/60">
+                              Balance {formatCreditBalance(Number(entry.balance_after || 0))}
+                            </p>
                           </div>
                         </div>
                       );
@@ -979,7 +1152,6 @@ export default function BillingPage() {
                   </div>
                 )}
               </div>
-
             </>
           )}
 
@@ -1009,29 +1181,39 @@ export default function BillingPage() {
         </div>
 
         {/* ─── Usage Value Analytics ───────────────────────────────────── */}
-        <div id="usage-value" className="section-anchor mt-6 rounded-2xl border border-white/10 bg-charcoal p-5 surface-structured">
+        <div
+          id="usage-value"
+          className="section-anchor mt-6 rounded-2xl border border-white/10 bg-charcoal p-5 surface-structured"
+        >
           <h2 className="text-base font-semibold mb-1 flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-cyan-400" />
             Usage &amp; Value Summary
           </h2>
-          <p className="text-xs text-white/50 mb-4">How your subscription translates to real audit value.</p>
+          <p className="text-xs text-white/50 mb-4">
+            How your subscription translates to real audit value.
+          </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
             <div className="rounded-xl border border-white/10 bg-charcoal-light/45 p-3 text-center">
               <p className="text-[10px] uppercase tracking-wide text-white/45 mb-1">Audits used</p>
               <p className="text-lg font-bold text-white">{usageSnapshot.usedThisMonth}</p>
-              <p className="text-[10px] text-white/40">of {usageSnapshot.monthlyLimit} this month</p>
+              <p className="text-[10px] text-white/40">
+                of {usageSnapshot.monthlyLimit} this month
+              </p>
             </div>
             <div className="rounded-xl border border-white/10 bg-charcoal-light/45 p-3 text-center">
-              <p className="text-[10px] uppercase tracking-wide text-white/45 mb-1">Effective cost / audit</p>
+              <p className="text-[10px] uppercase tracking-wide text-white/45 mb-1">
+                Effective cost / audit
+              </p>
               <p className="text-lg font-bold text-emerald-300">
                 {(() => {
                   const tierKey = userTier as CanonicalTier;
                   const tierData = CANONICAL_TIER_PRICING[tierKey];
-                  if (!tierData || tierData.monthlyUsd === 0) return "Free";
-                  const monthlyPrice = tierData.billingModel === "one_time"
-                    ? (tierData.oneTimeUsd || 0)
-                    : tierData.monthlyUsd;
+                  if (!tierData || tierData.monthlyUsd === 0) return 'Free';
+                  const monthlyPrice =
+                    tierData.billingModel === 'one_time'
+                      ? tierData.oneTimeUsd || 0
+                      : tierData.monthlyUsd;
                   const limit = usageSnapshot.monthlyLimit || 1;
                   const costPerAudit = monthlyPrice / limit;
                   return `$${costPerAudit.toFixed(2)}`;
@@ -1040,24 +1222,30 @@ export default function BillingPage() {
               <p className="text-[10px] text-white/40">based on plan allowance</p>
             </div>
             <div className="rounded-xl border border-white/10 bg-charcoal-light/45 p-3 text-center">
-              <p className="text-[10px] uppercase tracking-wide text-white/45 mb-1">Credits remaining</p>
-              <p className="text-lg font-bold text-amber-300">{formatCreditBalance(totalAuditCreditsAvailable)}</p>
+              <p className="text-[10px] uppercase tracking-wide text-white/45 mb-1">
+                Credits remaining
+              </p>
+              <p className="text-lg font-bold text-amber-300">
+                {formatCreditBalance(totalAuditCreditsAvailable)}
+              </p>
               <p className="text-[10px] text-white/40">monthly + pack credits</p>
             </div>
           </div>
 
           <div className="rounded-xl border border-white/8 bg-white/[0.02] p-3">
-            <p className="text-[10px] uppercase tracking-wider text-white/40 mb-2">What each audit includes</p>
+            <p className="text-[10px] uppercase tracking-wider text-white/40 mb-2">
+              What each audit includes
+            </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
-                "50+ AI-readiness signals",
-                "Schema & entity analysis",
-                "Technical SEO check",
-                "8–12 recommendations",
-                "Keyword intelligence",
-                "Content authority score",
-                "Multi-model AI pipeline",
-                "Exportable report",
+                '50+ AI-readiness signals',
+                'Schema & entity analysis',
+                'Technical SEO check',
+                '8–12 recommendations',
+                'Keyword intelligence',
+                'Content authority score',
+                'Multi-model AI pipeline',
+                'Exportable report',
               ].map((item) => (
                 <div key={item} className="flex items-start gap-1.5">
                   <CheckCircle2 className="w-3 h-3 text-emerald-400/70 mt-0.5 flex-shrink-0" />
@@ -1069,12 +1257,18 @@ export default function BillingPage() {
         </div>
 
         {/* ─── Platform Cost Comparison ───────────────────────────────── */}
-        <div id="cost-comparison" className="section-anchor mt-6 rounded-2xl border border-cyan-400/15 bg-gradient-to-br from-cyan-500/5 to-blue-500/5 p-5">
+        <div
+          id="cost-comparison"
+          className="section-anchor mt-6 rounded-2xl border border-cyan-400/15 bg-gradient-to-br from-cyan-500/5 to-blue-500/5 p-5"
+        >
           <h2 className="text-base font-semibold mb-1 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-cyan-400" />
             How AiVIS.biz Compares
           </h2>
-          <p className="text-xs text-white/50 mb-5">Estimated monthly cost for comparable AI visibility capabilities on other platforms - if they even offer them.</p>
+          <p className="text-xs text-white/50 mb-5">
+            Estimated monthly cost for comparable AI visibility capabilities on other platforms - if
+            they even offer them.
+          </p>
 
           {/* Comparison Table */}
           <div className="overflow-x-auto -mx-1">
@@ -1090,20 +1284,143 @@ export default function BillingPage() {
               </thead>
               <tbody className="text-white/65">
                 {[
-                  { cap: "AI visibility audits", aivis: true, aivisCost: "Included", otterly: true, otterlyCost: "$149+/mo", profound: true, profoundCost: "$14+/mo", reaudit: true, reauditCost: "$79+/mo" },
-                  { cap: "Multi-model AI pipeline", aivis: true, aivisCost: "Included", otterly: false, otterlyCost: "-", profound: false, profoundCost: "-", reaudit: false, reauditCost: "-" },
-                  { cap: "Triple-check validation", aivis: true, aivisCost: "Signal+", otterly: false, otterlyCost: "-", profound: false, profoundCost: "-", reaudit: false, reauditCost: "-" },
-                  { cap: "Citation testing (4 AI engines)", aivis: true, aivisCost: "Signal+", otterly: true, otterlyCost: "$149+/mo", profound: false, profoundCost: "-", reaudit: false, reauditCost: "-" },
-                  { cap: "Brand mention tracking (17 sources)", aivis: true, aivisCost: "Alignment+", otterly: false, otterlyCost: "-", profound: false, profoundCost: "-", reaudit: false, reauditCost: "-" },
-                  { cap: "Competitor tracking", aivis: true, aivisCost: "Alignment+", otterly: true, otterlyCost: "$149+/mo", profound: true, profoundCost: "$14+/mo", reaudit: false, reauditCost: "-" },
-                  { cap: "Reverse engineer AI answers", aivis: true, aivisCost: "Alignment+", otterly: false, otterlyCost: "-", profound: false, profoundCost: "-", reaudit: false, reauditCost: "-" },
-                  { cap: "MCP protocol (AI agent access)", aivis: true, aivisCost: "Alignment+", otterly: false, otterlyCost: "-", profound: false, profoundCost: "-", reaudit: false, reauditCost: "-" },
-                  { cap: "Niche URL discovery", aivis: true, aivisCost: "Alignment+", otterly: false, otterlyCost: "-", profound: false, profoundCost: "-", reaudit: false, reauditCost: "-" },
-                  { cap: "Scheduled rescans & webhooks", aivis: true, aivisCost: "Alignment+", otterly: true, otterlyCost: "$149+/mo", profound: false, profoundCost: "-", reaudit: true, reauditCost: "$79+/mo" },
-                  { cap: "REST API + OAuth 2.0", aivis: true, aivisCost: "Alignment+", otterly: false, otterlyCost: "-", profound: false, profoundCost: "-", reaudit: false, reauditCost: "-" },
-                  { cap: "Automated PR generation (AutoFix PR)", aivis: true, aivisCost: "Score Fix", otterly: false, otterlyCost: "-", profound: false, profoundCost: "-", reaudit: false, reauditCost: "-" },
+                  {
+                    cap: 'AI visibility audits',
+                    aivis: true,
+                    aivisCost: 'Included',
+                    otterly: true,
+                    otterlyCost: '$149+/mo',
+                    profound: true,
+                    profoundCost: '$14+/mo',
+                    reaudit: true,
+                    reauditCost: '$79+/mo',
+                  },
+                  {
+                    cap: 'Multi-model AI pipeline',
+                    aivis: true,
+                    aivisCost: 'Included',
+                    otterly: false,
+                    otterlyCost: '-',
+                    profound: false,
+                    profoundCost: '-',
+                    reaudit: false,
+                    reauditCost: '-',
+                  },
+                  {
+                    cap: 'Triple-check validation',
+                    aivis: true,
+                    aivisCost: 'Signal+',
+                    otterly: false,
+                    otterlyCost: '-',
+                    profound: false,
+                    profoundCost: '-',
+                    reaudit: false,
+                    reauditCost: '-',
+                  },
+                  {
+                    cap: 'Citation testing (4 AI engines)',
+                    aivis: true,
+                    aivisCost: 'Signal+',
+                    otterly: true,
+                    otterlyCost: '$149+/mo',
+                    profound: false,
+                    profoundCost: '-',
+                    reaudit: false,
+                    reauditCost: '-',
+                  },
+                  {
+                    cap: 'Brand mention tracking (17 sources)',
+                    aivis: true,
+                    aivisCost: 'Alignment+',
+                    otterly: false,
+                    otterlyCost: '-',
+                    profound: false,
+                    profoundCost: '-',
+                    reaudit: false,
+                    reauditCost: '-',
+                  },
+                  {
+                    cap: 'Competitor tracking',
+                    aivis: true,
+                    aivisCost: 'Alignment+',
+                    otterly: true,
+                    otterlyCost: '$149+/mo',
+                    profound: true,
+                    profoundCost: '$14+/mo',
+                    reaudit: false,
+                    reauditCost: '-',
+                  },
+                  {
+                    cap: 'Reverse engineer AI answers',
+                    aivis: true,
+                    aivisCost: 'Alignment+',
+                    otterly: false,
+                    otterlyCost: '-',
+                    profound: false,
+                    profoundCost: '-',
+                    reaudit: false,
+                    reauditCost: '-',
+                  },
+                  {
+                    cap: 'MCP protocol (AI agent access)',
+                    aivis: true,
+                    aivisCost: 'Alignment+',
+                    otterly: false,
+                    otterlyCost: '-',
+                    profound: false,
+                    profoundCost: '-',
+                    reaudit: false,
+                    reauditCost: '-',
+                  },
+                  {
+                    cap: 'Niche URL discovery',
+                    aivis: true,
+                    aivisCost: 'Alignment+',
+                    otterly: false,
+                    otterlyCost: '-',
+                    profound: false,
+                    profoundCost: '-',
+                    reaudit: false,
+                    reauditCost: '-',
+                  },
+                  {
+                    cap: 'Scheduled rescans & webhooks',
+                    aivis: true,
+                    aivisCost: 'Alignment+',
+                    otterly: true,
+                    otterlyCost: '$149+/mo',
+                    profound: false,
+                    profoundCost: '-',
+                    reaudit: true,
+                    reauditCost: '$79+/mo',
+                  },
+                  {
+                    cap: 'REST API + OAuth 2.0',
+                    aivis: true,
+                    aivisCost: 'Alignment+',
+                    otterly: false,
+                    otterlyCost: '-',
+                    profound: false,
+                    profoundCost: '-',
+                    reaudit: false,
+                    reauditCost: '-',
+                  },
+                  {
+                    cap: 'Automated PR generation (AutoFix PR)',
+                    aivis: true,
+                    aivisCost: 'Score Fix',
+                    otterly: false,
+                    otterlyCost: '-',
+                    profound: false,
+                    profoundCost: '-',
+                    reaudit: false,
+                    reauditCost: '-',
+                  },
                 ].map((row) => (
-                  <tr key={row.cap} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
+                  <tr
+                    key={row.cap}
+                    className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
+                  >
                     <td className="py-2 pr-3 text-white/75 font-medium">{row.cap}</td>
                     <td className="py-2 px-3 text-center">
                       {row.aivis ? (
@@ -1144,59 +1461,85 @@ export default function BillingPage() {
 
           <div className="mt-4 rounded-xl border border-white/8 bg-white/[0.02] p-3">
             <p className="text-[11px] text-white/55 leading-relaxed">
-              <strong className="text-white/70">Bottom line:</strong>{" "}
-              To match what AiVIS.biz Signal offers at $149/mo, you'd need multiple subscriptions totaling $300–$500+/mo - and you still wouldn't get MCP protocol access, reverse-engineering tools, brand mention tracking, niche discovery, or automated PR generation. Most platforms don't even offer multi-model validation or citation testing.
+              <strong className="text-white/70">Bottom line:</strong> To match what AiVIS.biz Signal
+              offers at $149/mo, you'd need multiple subscriptions totaling $300–$500+/mo - and you
+              still wouldn't get MCP protocol access, reverse-engineering tools, brand mention
+              tracking, niche discovery, or automated PR generation. Most platforms don't even offer
+              multi-model validation or citation testing.
             </p>
           </div>
 
           <div className="mt-3 flex flex-wrap gap-2">
-            <Link to="/compare/aivis-vs-otterly" className="inline-flex items-center gap-1 text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-charcoal-light text-white/70 hover:text-white transition-colors">
+            <Link
+              to="/compare/aivis-vs-otterly"
+              className="inline-flex items-center gap-1 text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-charcoal-light text-white/70 hover:text-white transition-colors"
+            >
               AiVIS.biz vs Otterly <ExternalLink className="w-3 h-3" />
             </Link>
-            <Link to="/compare/aivis-vs-profound" className="inline-flex items-center gap-1 text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-charcoal-light text-white/70 hover:text-white transition-colors">
+            <Link
+              to="/compare/aivis-vs-profound"
+              className="inline-flex items-center gap-1 text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-charcoal-light text-white/70 hover:text-white transition-colors"
+            >
               AiVIS.biz vs Profound <ExternalLink className="w-3 h-3" />
             </Link>
-            <Link to="/compare/aivis-vs-reaudit" className="inline-flex items-center gap-1 text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-charcoal-light text-white/70 hover:text-white transition-colors">
+            <Link
+              to="/compare/aivis-vs-reaudit"
+              className="inline-flex items-center gap-1 text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-charcoal-light text-white/70 hover:text-white transition-colors"
+            >
               AiVIS.biz vs Re:audit <ExternalLink className="w-3 h-3" />
             </Link>
           </div>
         </div>
 
         {/* ─── Secure Stripe Connection ───────────────────────────────── */}
-        <div id="stripe-security" className="section-anchor mt-6 rounded-2xl border border-emerald-400/15 bg-gradient-to-br from-emerald-500/5 to-teal-500/5 p-5">
+        <div
+          id="stripe-security"
+          className="section-anchor mt-6 rounded-2xl border border-emerald-400/15 bg-gradient-to-br from-emerald-500/5 to-teal-500/5 p-5"
+        >
           <h2 className="text-base font-semibold mb-1 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
             Secure Payment Connection
           </h2>
-          <p className="text-xs text-white/50 mb-3">Your billing is handled entirely through Stripe - AiVIS.biz never sees or stores your card details.</p>
+          <p className="text-xs text-white/50 mb-3">
+            Your billing is handled entirely through Stripe - AiVIS.biz never sees or stores your
+            card details.
+          </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex items-start gap-2.5 rounded-xl border border-white/8 bg-white/[0.02] p-3">
               <ShieldCheck className="w-4 h-4 text-emerald-400/80 mt-0.5 flex-shrink-0" />
               <div>
                 <p className="text-xs font-medium text-white/80">PCI DSS Level 1</p>
-                <p className="text-[10px] text-white/45">Stripe is certified to the highest PCI compliance level</p>
+                <p className="text-[10px] text-white/45">
+                  Stripe is certified to the highest PCI compliance level
+                </p>
               </div>
             </div>
             <div className="flex items-start gap-2.5 rounded-xl border border-white/8 bg-white/[0.02] p-3">
               <ShieldCheck className="w-4 h-4 text-emerald-400/80 mt-0.5 flex-shrink-0" />
               <div>
                 <p className="text-xs font-medium text-white/80">End-to-end encryption</p>
-                <p className="text-[10px] text-white/45">All payment data is encrypted in transit and at rest</p>
+                <p className="text-[10px] text-white/45">
+                  All payment data is encrypted in transit and at rest
+                </p>
               </div>
             </div>
             <div className="flex items-start gap-2.5 rounded-xl border border-white/8 bg-white/[0.02] p-3">
               <ShieldCheck className="w-4 h-4 text-emerald-400/80 mt-0.5 flex-shrink-0" />
               <div>
                 <p className="text-xs font-medium text-white/80">No card storage on AiVIS.biz</p>
-                <p className="text-[10px] text-white/45">Payment methods managed exclusively through Stripe portal</p>
+                <p className="text-[10px] text-white/45">
+                  Payment methods managed exclusively through Stripe portal
+                </p>
               </div>
             </div>
             <div className="flex items-start gap-2.5 rounded-xl border border-white/8 bg-white/[0.02] p-3">
               <ShieldCheck className="w-4 h-4 text-emerald-400/80 mt-0.5 flex-shrink-0" />
               <div>
                 <p className="text-xs font-medium text-white/80">Webhook signature verification</p>
-                <p className="text-[10px] text-white/45">All Stripe events verified via HMAC before processing</p>
+                <p className="text-[10px] text-white/45">
+                  All Stripe events verified via HMAC before processing
+                </p>
               </div>
             </div>
           </div>

@@ -2661,7 +2661,7 @@ Alignment ($49/mo) unlocks WebMCP tools for core analysis (Phases 1 and 2) and A
 
 Signal ($149/mo) unlocks everything. Full WebMCP toolset including citation testing and remediation. Full REST API access. This is the tier for teams running automated monitoring pipelines and AI agent integrations simultaneously.
 
-Score Fix ($299 per 250-credit pack) includes the same full access as Signal plus deeper remediation tooling and higher rate limits.
+Score Fix ($299 one-time add-on, 250 credits) includes the same full access as Signal plus deeper remediation tooling and higher rate limits.
 
 Rate limits scale with tier. Alignment gets 60 requests per minute with 2 concurrent audits. Signal gets 120 per minute with 5 concurrent. Score Fix gets 300 per minute with 10 concurrent.
 
@@ -2751,9 +2751,9 @@ Starter is the entry paid tier at $15 per month. Fifteen audits per month. Full 
 
 Alignment is the core paid tier at $49 per month. Sixty audits per month. Thirty-five-page multi-page crawls. One competitor tracked. Exports in CSV, JSON, and PDF. Force-refresh audits. Report history. Shareable links. Scheduled weekly or monthly rescans with up to 2 schedules. One API key and two webhooks. MCP Server access with OpenAPI spec and OAuth 2.0 support. And three Alignment-exclusive tools: Mention Digests, Reverse Engineer, and Niche Discovery.
 
-Signal is the premium tier at $149 per month, or $116 per month billed annually at $1,394 per year. Two hundred audits per month. Hundred-page crawls. Ten competitors. Ninety-day cache retention. Up to ten API keys and twenty webhooks. Up to twenty scheduled rescans at any frequency. White-label reports. And the five Signal-exclusive capabilities: Triple-Check AI Pipeline, Citation Testing, Alert Integrations, Automation Workflows, and Priority Queue.
+Signal is the premium tier at $149 per month, or $1,348 billed annually. Two hundred audits per month. Hundred-page crawls. Ten competitors. Ninety-day cache retention. Up to ten API keys and twenty webhooks. Up to twenty scheduled rescans at any frequency. White-label reports. And the five Signal-exclusive capabilities: Triple-Check AI Pipeline, Citation Testing, Alert Integrations, Automation Workflows, and Priority Queue.
 
-Score Fix is the AutoFix PR remediation tier. Not a subscription - a $299 credit pack containing 250 credits. Each automated GitHub PR costs 10 to 25 credits depending on fix complexity. Two-hundred-twenty-page crawls. Five competitors. All Signal features inherited. Plus three scorefix-exclusive tools: Automated PR Generation, Batch Remediation, and Evidence-Linked PRs.
+Score Fix is the AutoFix PR remediation add-on at $299 one-time. 250 repair credits. Each automated GitHub PR costs 10 to 25 credits depending on fix complexity. Two-hundred-twenty-page crawls. Five competitors. All Signal features inherited. Plus three scorefix-exclusive tools: Automated PR Generation, Batch Remediation, and Evidence-Linked PRs.
 
 **The Visibility Audit Engine**
 
@@ -2829,7 +2829,7 @@ Each PR is evidence-linked: the PR description references the specific audit fin
 
 Batch Remediation handles multiple issues across multiple pages in a single operation. Evidence-Linked PRs ensure every automated change has a traceable audit trail.
 
-Credits are consumed per PR based on complexity. Simple schema patches cost 10 credits. Complex multi-file heading rewrites can cost 25. The 250-credit pack at $299 gives most teams 10 to 25 automated fixes.
+Credits are consumed per PR based on complexity. Simple schema patches cost 10 credits. Complex multi-file heading rewrites can cost 25. The 250 credits from a $299 one-time pack gives most teams 10 to 25 automated fixes.
 
 **Scheduled Rescans**
 
@@ -3025,9 +3025,9 @@ Starter is $15 per month. Fifteen audits. Full recommendations with implementati
 
 Alignment is $49 per month. Sixty audits. Multi-page crawls. Competitor tracking. Brand mentions. Exports. API key. The operational foundation.
 
-Signal is $149 per month, or $116 per month billed annually. Two hundred audits. Triple-Check Pipeline. Citation testing. Alert integrations. Automation workflows. Priority queue. White-label reports. The full intelligence stack.
+Signal is $149 per month, or $1,348 billed annually. Two hundred audits. Triple-Check Pipeline. Citation testing. Alert integrations. Automation workflows. Priority queue. White-label reports. The full intelligence stack.
 
-Score Fix is $299 per 250-credit pack. Not a subscription. You buy credits, use them for automated PR generation at 10 to 25 credits per fix, and repurchase when exhausted.
+Score Fix is a $299 one-time add-on with 250 repair credits. Credits do not reset monthly. Use them for automated PR generation at 10 to 25 credits per fix.
 
 Every tier has explicit, documented feature gates. No vague "contact sales for pricing." No features hidden behind undocumented paywalls. You know exactly what each tier includes because the canonical definitions are published in the shared type system.
 

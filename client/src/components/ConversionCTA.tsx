@@ -101,7 +101,7 @@ export default function ConversionCTA({
               </Link>
             </div>
             <p className="mt-3 text-xs text-white/45">
-              Alignment: 60 scans/mo for $49 &middot; Score Fix: 250 credits/mo · $299/mo
+              Alignment: 60 scans/mo for $49 &middot; Score Fix: 250 credits · $299 one-time
             </p>
           </div>
         </div>

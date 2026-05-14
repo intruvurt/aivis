@@ -8,8 +8,8 @@
  * - Live polling for active bulk-fix jobs
  * - Quick-add project modal
  */
-import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Spinner from '../components/Spinner';
 import {
   AlertTriangle,
@@ -26,13 +26,13 @@ import {
   TrendingUp,
   X,
   Zap,
-} from "lucide-react";
-import { API_URL } from "../config";
-import { useAuthStore } from "../stores/authStore";
-import { meetsMinimumTier } from "@shared/types";
-import type { CanonicalTier } from "@shared/types";
+} from 'lucide-react';
+import { API_URL } from '../config';
+import { useAuthStore } from '../stores/authStore';
+import { meetsMinimumTier } from '@shared/types';
+import type { CanonicalTier } from '@shared/types';
 
-const API = API_URL.replace(/\/+$/, "");
+const API = API_URL.replace(/\/+$/, '');
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -45,7 +45,7 @@ interface PortfolioProject {
   prev_score?: number | null;
   score_delta?: number | null;
   last_scanned_at?: string | null;
-  status?: "stable" | "warning" | "critical" | null;
+  status?: 'stable' | 'warning' | 'critical' | null;
 }
 
 interface PortfolioOverview {
@@ -58,7 +58,7 @@ interface PortfolioOverview {
 
 interface BulkFixJob {
   id: string;
-  status: "pending" | "running" | "completed" | "failed";
+  status: 'pending' | 'running' | 'completed' | 'failed';
   fix_type: string;
   progress: {
     total: number;
@@ -75,10 +75,13 @@ interface BulkFixJob {
 async function apiFetch(path: string, opts?: RequestInit) {
   const token = useAuthStore.getState().token;
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
-  const res = await fetch(`${API}${path}`, { ...opts, headers: { ...headers, ...(opts?.headers as any) } });
+  const res = await fetch(`${API}${path}`, {
+    ...opts,
+    headers: { ...headers, ...(opts?.headers as any) },
+  });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new Error((data as any).error || `HTTP ${res.status}`);
@@ -88,8 +91,7 @@ async function apiFetch(path: string, opts?: RequestInit) {
 
 function scoreBadge(score: number | null | undefined) {
   if (score == null) return <span className="text-white/30 text-xs">-</span>;
-  const color =
-    score >= 70 ? "text-emerald-400" : score >= 45 ? "text-amber-400" : "text-rose-400";
+  const color = score >= 70 ? 'text-emerald-400' : score >= 45 ? 'text-amber-400' : 'text-rose-400';
   return <span className={`font-mono font-bold text-sm ${color}`}>{score}</span>;
 }
 
@@ -104,22 +106,23 @@ function deltaBadge(delta: number | null | undefined) {
   if (delta < 0)
     return (
       <span className="inline-flex items-center gap-0.5 text-rose-400 text-xs">
-        <TrendingDown className="w-3 h-3" />{delta}
+        <TrendingDown className="w-3 h-3" />
+        {delta}
       </span>
     );
   return <span className="text-white/30 text-xs">±0</span>;
 }
 
-function statusDot(status: PortfolioProject["status"]) {
+function statusDot(status: PortfolioProject['status']) {
   if (!status) return null;
   const map: Record<string, string> = {
-    stable: "bg-emerald-500",
-    warning: "bg-amber-500",
-    critical: "bg-rose-500",
+    stable: 'bg-emerald-500',
+    warning: 'bg-amber-500',
+    critical: 'bg-rose-500',
   };
   return (
     <span
-      className={`inline-block w-2 h-2 rounded-full ${map[status] ?? "bg-white/30"}`}
+      className={`inline-block w-2 h-2 rounded-full ${map[status] ?? 'bg-white/30'}`}
       title={status}
     />
   );
@@ -151,9 +154,7 @@ function StatCard({
       </div>
       <div>
         <p className="text-white/50 text-xs">{label}</p>
-        <p className="text-white font-bold text-xl leading-tight">
-          {value ?? "-"}
-        </p>
+        <p className="text-white font-bold text-xl leading-tight">{value ?? '-'}</p>
       </div>
     </div>
   );
@@ -161,30 +162,24 @@ function StatCard({
 
 // ── Add-project modal ─────────────────────────────────────────────────────────
 
-function AddProjectModal({
-  onClose,
-  onAdded,
-}: {
-  onClose: () => void;
-  onAdded: () => void;
-}) {
-  const [name, setName] = useState("");
-  const [domain, setDomain] = useState("");
-  const [plan, setPlan] = useState("observer");
+function AddProjectModal({ onClose, onAdded }: { onClose: () => void; onAdded: () => void }) {
+  const [name, setName] = useState('');
+  const [domain, setDomain] = useState('');
+  const [plan, setPlan] = useState('observer');
   const [loading, setLoading] = useState(false);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState('');
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setErr("");
+    setErr('');
     if (!name.trim() || !domain.trim()) {
-      setErr("Organization name and domain are required.");
+      setErr('Organization name and domain are required.');
       return;
     }
     setLoading(true);
     try {
-      await apiFetch("/api/portfolio/projects", {
-        method: "POST",
+      await apiFetch('/api/portfolio/projects', {
+        method: 'POST',
         body: JSON.stringify({
           organization_name: name.trim(),
           domain: domain.trim(),
@@ -209,10 +204,7 @@ function AddProjectModal({
         className="aurora-card p-6 w-full max-w-md relative"
         onClick={(e) => e.stopPropagation()}
       >
-        <button
-          className="absolute top-3 right-3 text-white/40 hover:text-white"
-          onClick={onClose}
-        >
+        <button className="absolute top-3 right-3 text-white/40 hover:text-white" onClick={onClose}>
           <X className="w-4 h-4" />
         </button>
         <h2 className="text-white font-semibold text-base mb-4">Add Project</h2>
@@ -271,8 +263,8 @@ function AddProjectModal({
 
 function BulkFixProgressBar({ job, onDone }: { job: BulkFixJob; onDone: () => void }) {
   const pct = jobProgressPct(job);
-  const done = job.status === "completed" || job.status === "failed";
-  const color = job.status === "failed" ? "bg-rose-500" : "bg-indigo-500";
+  const done = job.status === 'completed' || job.status === 'failed';
+  const color = job.status === 'failed' ? 'bg-rose-500' : 'bg-indigo-500';
 
   useEffect(() => {
     if (done) onDone();
@@ -284,7 +276,9 @@ function BulkFixProgressBar({ job, onDone }: { job: BulkFixJob; onDone: () => vo
         <div className="flex items-center gap-2 text-white/80 text-sm">
           <Zap className="w-4 h-4 text-indigo-400" />
           <span>Bulk Fix - {job.fix_type}</span>
-          <span className="text-white/40 text-xs">{new Date(job.created_at).toLocaleTimeString()}</span>
+          <span className="text-white/40 text-xs">
+            {new Date(job.created_at).toLocaleTimeString()}
+          </span>
         </div>
         <span className="text-white/50 text-xs">
           {job.progress.completed + job.progress.failed}/{job.progress.total} done
@@ -297,8 +291,10 @@ function BulkFixProgressBar({ job, onDone }: { job: BulkFixJob; onDone: () => vo
         />
       </div>
       {done && (
-        <p className={`text-xs ${job.status === "completed" ? "text-emerald-400" : "text-rose-400"}`}>
-          {job.status === "completed"
+        <p
+          className={`text-xs ${job.status === 'completed' ? 'text-emerald-400' : 'text-rose-400'}`}
+        >
+          {job.status === 'completed'
             ? `✓ All ${job.progress.total} projects queued successfully`
             : `${job.progress.failed} project(s) failed`}
         </p>
@@ -312,23 +308,23 @@ function BulkFixProgressBar({ job, onDone }: { job: BulkFixJob; onDone: () => vo
 export default function AgencyPage() {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
-  const tier = (user?.tier ?? "observer") as CanonicalTier;
+  const tier = (user?.tier ?? 'observer') as CanonicalTier;
 
   const [overview, setOverview] = useState<PortfolioOverview | null>(null);
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
   const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [showAdd, setShowAdd] = useState(false);
   const [activeJob, setActiveJob] = useState<BulkFixJob | null>(null);
-  const [sortField, setSortField] = useState<"latest_score" | "domain" | "status">("latest_score");
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const [sortField, setSortField] = useState<'latest_score' | 'domain' | 'status'>('latest_score');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // ── Gate: agency or enterprise only ───────────────────────────────────────
 
-  if (!meetsMinimumTier(tier, "agency")) {
+  if (!meetsMinimumTier(tier, 'agency')) {
     return (
       <div className="aurora-page-container flex items-center justify-center min-h-[60vh]">
         <div className="text-center max-w-sm">
@@ -339,7 +335,7 @@ export default function AgencyPage() {
           </p>
           <button
             className="aurora-btn aurora-btn-primary"
-            onClick={() => navigate("/app/billing")}
+            onClick={() => navigate('/app/billing')}
           >
             Upgrade to Agency
           </button>
@@ -352,11 +348,11 @@ export default function AgencyPage() {
 
   async function load() {
     setLoading(true);
-    setErr("");
+    setErr('');
     try {
       const [ov, pr] = await Promise.all([
-        apiFetch("/api/portfolio/overview"),
-        apiFetch("/api/portfolio/projects"),
+        apiFetch('/api/portfolio/overview'),
+        apiFetch('/api/portfolio/projects'),
       ]);
       setOverview(ov.portfolio ?? null);
       setProjects(pr.projects ?? []);
@@ -380,7 +376,7 @@ export default function AgencyPage() {
         const res = await apiFetch(`/api/portfolio/bulk-fix/${jobId}`);
         const job: BulkFixJob = res.job;
         setActiveJob(job);
-        if (job.status === "completed" || job.status === "failed") {
+        if (job.status === 'completed' || job.status === 'failed') {
           clearInterval(pollRef.current!);
           load();
         }
@@ -390,19 +386,24 @@ export default function AgencyPage() {
     }, 2500);
   }
 
-  useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current); }, []);
+  useEffect(
+    () => () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    },
+    []
+  );
 
   // ── Bulk actions ───────────────────────────────────────────────────────────
 
   async function runBulkFix(fixType: string) {
     const ids = [...selected];
     if (!ids.length) {
-      alert("Select at least one project first.");
+      alert('Select at least one project first.');
       return;
     }
     try {
-      const res = await apiFetch("/api/portfolio/bulk-fix", {
-        method: "POST",
+      const res = await apiFetch('/api/portfolio/bulk-fix', {
+        method: 'POST',
         body: JSON.stringify({ project_ids: ids, fix_type: fixType }),
       });
       setActiveJob(res.job);
@@ -414,8 +415,8 @@ export default function AgencyPage() {
 
   async function runDailyAudits() {
     try {
-      await apiFetch("/api/portfolio/run-daily", { method: "POST" });
-      alert("Daily audit cycle queued for all projects.");
+      await apiFetch('/api/portfolio/run-daily', { method: 'POST' });
+      alert('Daily audit cycle queued for all projects.');
       load();
     } catch (e: any) {
       alert(`Error: ${e.message}`);
@@ -426,19 +427,19 @@ export default function AgencyPage() {
 
   function toggleSort(field: typeof sortField) {
     if (sortField === field) {
-      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
     } else {
       setSortField(field);
-      setSortDir("desc");
+      setSortDir('desc');
     }
   }
 
   const sorted = [...projects].sort((a, b) => {
-    const mult = sortDir === "asc" ? 1 : -1;
-    if (sortField === "domain") return mult * a.domain.localeCompare(b.domain);
-    if (sortField === "status") {
+    const mult = sortDir === 'asc' ? 1 : -1;
+    if (sortField === 'domain') return mult * a.domain.localeCompare(b.domain);
+    if (sortField === 'status') {
       const order: Record<string, number> = { critical: 0, warning: 1, stable: 2 };
-      return mult * ((order[a.status ?? "stable"] ?? 2) - (order[b.status ?? "stable"] ?? 2));
+      return mult * ((order[a.status ?? 'stable'] ?? 2) - (order[b.status ?? 'stable'] ?? 2));
     }
     const sa = a.latest_score ?? -1;
     const sb = b.latest_score ?? -1;
@@ -467,7 +468,7 @@ export default function AgencyPage() {
 
   function SortIcon({ field }: { field: typeof sortField }) {
     if (sortField !== field) return <ChevronDown className="w-3 h-3 text-white/20" />;
-    return sortDir === "asc" ? (
+    return sortDir === 'asc' ? (
       <ChevronUp className="w-3 h-3 text-indigo-400" />
     ) : (
       <ChevronDown className="w-3 h-3 text-indigo-400" />
@@ -494,7 +495,7 @@ export default function AgencyPage() {
             onClick={load}
             disabled={loading}
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
           <button
@@ -558,29 +559,24 @@ export default function AgencyPage() {
       )}
 
       {/* Active bulk-fix job */}
-      {activeJob && (
-        <BulkFixProgressBar
-          job={activeJob}
-          onDone={() => {}}
-        />
-      )}
+      {activeJob && <BulkFixProgressBar job={activeJob} onDone={() => {}} />}
 
       {/* Bulk action bar */}
       {selected.size > 0 && (
         <div className="aurora-card p-3 flex flex-wrap items-center gap-3 border border-indigo-500/30">
           <span className="text-white/60 text-sm">
-            {selected.size} project{selected.size > 1 ? "s" : ""} selected
+            {selected.size} project{selected.size > 1 ? 's' : ''} selected
           </span>
           <button
             className="aurora-btn aurora-btn-ghost text-sm flex items-center gap-1.5"
-            onClick={() => runBulkFix("schema")}
+            onClick={() => runBulkFix('schema')}
           >
             <Zap className="w-3.5 h-3.5 text-indigo-400" />
             Bulk Schema Fix
           </button>
           <button
             className="aurora-btn aurora-btn-ghost text-sm flex items-center gap-1.5"
-            onClick={() => runBulkFix("meta")}
+            onClick={() => runBulkFix('meta')}
           >
             <Zap className="w-3.5 h-3.5 text-amber-400" />
             Bulk Meta Fix
@@ -627,7 +623,7 @@ export default function AgencyPage() {
                   </th>
                   <th
                     className="text-left p-3 cursor-pointer text-white/50 hover:text-white select-none"
-                    onClick={() => toggleSort("domain")}
+                    onClick={() => toggleSort('domain')}
                   >
                     <span className="flex items-center gap-1">
                       Domain <SortIcon field="domain" />
@@ -636,7 +632,7 @@ export default function AgencyPage() {
                   <th className="text-left p-3 hidden sm:table-cell">Client</th>
                   <th
                     className="text-left p-3 cursor-pointer text-white/50 hover:text-white select-none"
-                    onClick={() => toggleSort("latest_score")}
+                    onClick={() => toggleSort('latest_score')}
                   >
                     <span className="flex items-center gap-1">
                       Score <SortIcon field="latest_score" />
@@ -645,7 +641,7 @@ export default function AgencyPage() {
                   <th className="text-left p-3">Change</th>
                   <th
                     className="text-left p-3 cursor-pointer text-white/50 hover:text-white select-none hidden md:table-cell"
-                    onClick={() => toggleSort("status")}
+                    onClick={() => toggleSort('status')}
                   >
                     <span className="flex items-center gap-1">
                       Status <SortIcon field="status" />
@@ -660,7 +656,7 @@ export default function AgencyPage() {
                   <tr
                     key={project.id}
                     className={`border-b border-white/05 hover:bg-white/03 transition-colors ${
-                      selected.has(project.id) ? "bg-indigo-500/05" : ""
+                      selected.has(project.id) ? 'bg-indigo-500/05' : ''
                     }`}
                   >
                     <td className="p-3">
@@ -682,13 +678,15 @@ export default function AgencyPage() {
                     <td className="p-3 hidden md:table-cell">
                       <div className="flex items-center gap-1.5">
                         {statusDot(project.status)}
-                        <span className="text-white/50 text-xs capitalize">{project.status ?? "-"}</span>
+                        <span className="text-white/50 text-xs capitalize">
+                          {project.status ?? '-'}
+                        </span>
                       </div>
                     </td>
                     <td className="p-3 text-white/30 text-xs hidden lg:table-cell">
                       {project.last_scanned_at
                         ? new Date(project.last_scanned_at).toLocaleDateString()
-                        : "Never"}
+                        : 'Never'}
                     </td>
                     <td className="p-3">
                       <a
@@ -708,12 +706,7 @@ export default function AgencyPage() {
       </div>
 
       {/* Add project modal */}
-      {showAdd && (
-        <AddProjectModal
-          onClose={() => setShowAdd(false)}
-          onAdded={load}
-        />
-      )}
+      {showAdd && <AddProjectModal onClose={() => setShowAdd(false)} onAdded={load} />}
     </div>
   );
 }

@@ -44,7 +44,7 @@ export const STRIPE_PRICING = {
     },
   },
 
-  // STARTER TIER — $15/month or $140/year (22% off)
+  // STARTER TIER — $15/month or $140/year
   starter: {
     name: PRICING.starter.name,
     lookupKey: 'starter_monthly',
@@ -64,7 +64,7 @@ export const STRIPE_PRICING = {
     },
   },
 
-  // ALIGNMENT TIER — $49/month or $458/year (22% off)
+  // ALIGNMENT TIER — $49/month or $348/year
   alignment: {
     name: PRICING.alignment.name,
     lookupKey: 'alignment_monthly',
@@ -86,7 +86,7 @@ export const STRIPE_PRICING = {
     },
   },
 
-  // SIGNAL TIER — $149/month or $1394/year (22% off)
+  // SIGNAL TIER — $149/month or $1,348/year
   signal: {
     name: PRICING.signal.name,
     lookupKey: 'signal_monthly',
@@ -111,7 +111,7 @@ export const STRIPE_PRICING = {
     },
   },
 
-  // AGENCY TIER — $599/month or $4788/year (33% off)
+  // AGENCY TIER — $599/month or $6,469/year
   agency: {
     name: PRICING.agency.name,
     lookupKey: 'agency_monthly',
@@ -136,7 +136,7 @@ export const STRIPE_PRICING = {
     },
   },
 
-  // SCOREFIX — $299 one-time purchase for evidence repair
+  // SCOREFIX — $299 one-time add-on, 250 repair credits (not a subscription)
   scorefix: {
     name: PRICING.scorefix.name,
     lookupKey: 'scorefix_onetime',

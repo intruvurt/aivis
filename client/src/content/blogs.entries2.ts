@@ -107,7 +107,7 @@ Alignment is 49 dollars per month. Sixty scans. Paid models with better consiste
 
 Signal is 149 dollars per month. Two hundred scans. Triple-check AI pipeline. Citation testing. Citation intelligence with drop alerts. Notification system. This is for agencies and businesses that need verification, not just scoring.
 
-Score Fix is 299 dollars per 250-credit pack. Automated GitHub PR generation via MCP. The AI does not just tell you what to fix. It opens a pull request with the actual code changes. Ten to twenty-five credits per PR depending on complexity.
+Score Fix is a 299 dollar one-time add-on with 250 repair credits. Automated GitHub PR generation via MCP. The AI does not just tell you what to fix. It opens a pull request with the actual code changes. Ten to twenty-five credits per PR depending on complexity.
 
 Every tier builds on the one before it. No feature is arbitrarily locked. The tiers reflect the cost of the underlying AI model chain and the depth of the pipeline.
 
@@ -715,11 +715,11 @@ The AI model chain for Score Fix runs on high-quality models with looser timeout
 
 ## The Credit System
 
-Score Fix uses a credit-based system. You purchase 250-credit packs for $299. Each automated PR costs between 10 and 25 credits depending on the complexity of the fix.
+Score Fix uses a credit-based system. Your $299 one-time purchase includes 250 repair credits. Each automated PR costs between 10 and 25 credits depending on the complexity of the fix.
 
 A simple fix like adding a missing JSON-LD Organization block costs around 10 credits. A complex fix like restructuring heading hierarchy across multiple page components might cost 20 to 25 credits.
 
-This is not a subscription. You buy credits when you need them. When they run out, you buy another pack. There are no monthly recurring charges for Score Fix specifically.
+Score Fix is a one-time purchase. Credits do not expire on a monthly cycle.
 
 ## What Can Be Fixed Automatically
 
@@ -757,10 +757,10 @@ Score Fix removes the implementation barrier. The fix is written. The PR is open
 
 For agencies managing multiple clients, this is transformative. Instead of writing recommendations, waiting for client dev teams to implement them, and then following up weeks later, you can deliver the actual code changes. Client sees the PR. Client merges it. Score improves. Citation appears. That is end-to-end delivery.
 
-Score Fix is available as a 250-credit pack at [aivis.ing/pricing](https://aivis.ing/pricing).`,
+Score Fix is available as a $299 one-time add-on at [aivis.biz/pricing](https://aivis.biz/pricing).`,
     keyPoints: [
       'Score Fix generates actual code changes and opens GitHub PRs with audit-based fixes instead of just producing recommendations.',
-      'Credit-based pricing: $299 per 250-credit pack, 10-25 credits per PR depending on fix complexity.',
+      'Credit-based pricing: $299 one-time add-on with 250 repair credits, 10-25 credits per PR depending on fix complexity.',
       'Common automated fixes: schema markup, meta tags, heading restructuring, alt text generation, structured data repair.',
       'PRs are never auto-merged. Teams review, comment, approve, or reject with 80% credit refund on rejection.',
       'Post-merge monitoring tracks score delta and creates direct attribution: audit finding to code fix to visibility improvement.',
@@ -1967,7 +1967,7 @@ These features are available on <a href="/pricing">Alignment ($49/month)</a> and
 
 ## Pricing
 
-**$15/month** or **$140/year** (~22% annual discount). No setup fees, no per-scan charges, cancel anytime.
+**$15/month** or **$180/year**. No setup fees, no per-scan charges, cancel anytime.
 
 <a href="/pricing">See all plans →</a>
 
@@ -1987,7 +1987,7 @@ Read more about <a href="/blogs/choosing-the-right-ai-visibility-plan-observer-v
       'Uses the same paid AI model (GPT-5 Nano) as Alignment — no free-tier rate limits or truncation.',
       'Includes full recommendations with implementation code, PDF export, shareable links, and force-refresh.',
       'Does not include competitor tracking, citation testing, evidence clusters, or triple-check pipeline.',
-      'Annual billing available at $140/year (~22% discount).',
+      'Annual billing available at $180/year.',
     ],
     relatedPostSlugs: [
       'why-every-ai-visibility-audit-needs-an-evidence-trail',
@@ -2120,7 +2120,7 @@ AiVIS.biz uses a 5-tier model designed around usage patterns, not artificial fea
 | <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> | $15/mo | 15 | GPT-5 Nano | Full recs + code + exports |
 | <a href="/pricing">Alignment</a> | $49/mo | 60 | GPT-5 Nano | Competitors + keywords + crawl |
 | <a href="/pricing">Signal</a> | $149/mo | 200 | Triple-check (3 models) | Citations + multi-model consensus |
-| <a href="/score-fix">Score Fix</a> | $299/mo | 250 credits/mo | Full pipeline | Automated GitHub PRs |
+| <a href="/score-fix">Score Fix</a> | $299 one-time | 250 credits | Full pipeline | Automated GitHub PRs |
 
 ## Observer — Try Before You Buy
 
@@ -2144,7 +2144,7 @@ Observer is for evaluation. Run your homepage through an <a href="/analyze">AI v
 
 ## Starter — The Full Fix Plan
 
-**$15/month (or $140/year), 15 scans**
+**$15/month (or $180/year), 15 scans**
 
 <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> is the first paid tier. It uses the same AI model as Alignment (GPT-5 Nano) and unlocks the full recommendation experience: every recommendation includes implementation code, content highlights surface key structural signals, and you can export, share, and force-refresh results.
 
@@ -2171,7 +2171,7 @@ Observer is for evaluation. Run your homepage through an <a href="/analyze">AI v
 
 ## Alignment — Competitive Intelligence
 
-**$49/month (or $458/year), 60 scans**
+**$49/month (or $348/year billed annually), 60 scans**
 
 Alignment is for teams and professionals who need to track competitors, research keywords, and crawl multiple pages per domain. It is the most popular tier for agencies and in-house SEO teams transitioning to AI visibility.
 
@@ -2189,7 +2189,7 @@ Alignment is for teams and professionals who need to track competitors, research
 
 ## Signal — Multi-Model Consensus
 
-**$149/month (or $1,394/year), 200 scans**
+**$149/month (or $1,348/year billed annually), 200 scans**
 
 Signal is for organisations that need the highest audit accuracy and citation verification. The triple-check pipeline runs every audit through 3 independent AI models: the first performs deep analysis, the second provides peer critique (adjusting the score by −15 to +10), and the third acts as a validation gate.
 
@@ -2208,7 +2208,7 @@ Signal is for organisations that need the highest audit accuracy and citation ve
 
 **$299 one-time, 250 credits**
 
-<a href="/score-fix">Score Fix</a> is not a subscription tier — it is an add-on that automates the fix process. Connect your GitHub repository, select the recommendations you want to implement, and AiVIS.biz generates pull requests with the actual code patches.
+<a href="/score-fix">Score Fix</a> is a one-time add-on that automates the fix process. Connect your GitHub repository, select the recommendations you want to implement, and AiVIS.biz generates pull requests with the actual code patches. Credits do not expire monthly.
 
 **Best for:** Development teams that want to skip manual implementation and ship fixes directly from the audit results.
 
@@ -2222,11 +2222,11 @@ Signal is for organisations that need the highest audit accuracy and citation ve
 
 **Move to Signal if** you need citation verification, multi-model consensus, or enterprise-grade audit accuracy.
 
-All plans support annual billing with discounts ranging from 22% (Starter) to 23% (Alignment and Signal).
+Annual billing is available for subscription tiers. Alignment billed annually is $348/yr. Signal billed annually is $1,348/yr. Starter annual is $140/yr.
 
 <a href="/pricing">Compare all plans →</a>`,
     keyPoints: [
-      'AiVIS.biz uses a 5-tier model: Observer (free), Starter ($15), Alignment ($49), Signal ($149), and Score Fix ($299/month).',
+      'AiVIS.biz uses a 5-tier model: Observer (free), Starter ($15/mo), Alignment ($49/mo), Signal ($149/mo), and Score Fix ($299 one-time add-on).',
       'Observer is for evaluation — 3 free scans with basic recommendations. Starter adds paid-model accuracy and the full fix plan.',
       'Alignment adds competitive intelligence: competitor tracking, keyword research, brand mentions, and multi-page crawl.',
       'Signal adds multi-model consensus (triple-check pipeline) and citation testing across 10 platforms.',
@@ -3428,9 +3428,9 @@ function ensureValidResponse(data: unknown): asserts data is ResponseData {
     throw new Error('Unexpected response data from Google IP ranges endpoint');
   }
 }
-  **$299/month (or $2,868/year), 250 repair credits/month**
+  **$299 one-time, 250 repair credits**
 
-  <a href="/score-fix">Score Fix</a> is a recurring subscription — the continuous evidence repair layer. It runs always-on ledger monitoring, detects citation decay and entity graph drift, and generates evidence-linked GitHub pull requests to close each gap. Credits reset each billing cycle; unused credits do not roll over.
+  <a href="/score-fix">Score Fix</a> is a one-time add-on — the evidence repair layer. It runs always-on ledger monitoring, detects citation decay and entity graph drift, and generates evidence-linked GitHub pull requests to close each gap. Credits do not expire on a monthly billing cycle.
 
   **Best for:** Development teams and agencies that need continuous gap repair and automated PR remediation.
 
@@ -3473,9 +3473,9 @@ The goal is the same as any infrastructure dependency: fail fast on unexpected c
   // ── Brand positioning & market trajectory ────────────────────────────
   {
     slug: 'why-aivis-is-built-on-evidence-not-opinions',
-    path: '/blogs/why-aivis-is-built-on-evidence-not-opinions',
+    **$299 one-time, 250 repair credits**
     title: 'Why AiVIS.biz Is Built on Evidence, Not Opinions: Data Transparency in AI Visibility',
-    description:
+    <a href="/score-fix">Score Fix</a> is a one-time add-on — the evidence repair layer. It runs always-on ledger monitoring, detects citation decay and entity graph drift, and generates evidence-linked GitHub pull requests to close each gap. Credits do not expire on a monthly billing cycle.
       'How AiVIS.biz differentiates from traditional SEO tools by anchoring every audit finding to verifiable evidence through the Cite Ledger, BRAG trails, and deterministic scoring.',
     excerpt:
       'Most visibility tools give you a number and expect you to trust it. AiVIS.biz gives you a number, then shows you every piece of evidence behind it.',

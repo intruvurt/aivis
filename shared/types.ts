@@ -277,27 +277,27 @@ export const PRICING = {
   },
   starter: {
     name: 'Starter',
-    billing: { monthly: 15, yearly: 140, yearlyDiscount: 0.22 },
+    billing: { monthly: 15, yearly: 140, yearlyDiscount: 0.10 },
     limits: { scans: 15, competitors: 0, citations: 5 },
   },
   alignment: {
     name: 'Alignment',
-    billing: { monthly: 49, yearly: 458, yearlyDiscount: 0.22 },
+    billing: { monthly: 49, yearly: 348, yearlyDiscount: 0.10 },
     limits: { scans: 60, competitors: 1, citations: 50 },
   },
   signal: {
     name: 'Signal',
-    billing: { monthly: 149, yearly: 1394, yearlyDiscount: 0.22 },
+    billing: { monthly: 149, yearly: 1348, yearlyDiscount: 0.10 },
     limits: { scans: 200, competitors: 10, citations: 250 },
   },
   agency: {
     name: 'Agency (VaaS)',
-    billing: { monthly: 599, yearly: 4788, yearlyDiscount: 0.33 },
+    billing: { monthly: 599, yearly: 6469, yearlyDiscount: 0.10 },
     limits: { scans: 1000, competitors: 50, citations: 1000 },
   },
   scorefix: {
     name: 'Score Fix',
-    billing: { monthly: 299, yearly: 2868, yearlyDiscount: 0.2 },
+    billing: { monthly: 299, yearly: 0, yearlyDiscount: 0 },
     credits: 250,
     /** Output range (code lines) varies by issue complexity — internal only */
     output: { low: 1000, medium: 700, high: 400 },
@@ -450,7 +450,7 @@ export const CANONICAL_TIER_PRICING: Readonly<Record<CanonicalTier, TierPricing>
   starter: { monthlyUsd: PRICING.starter.billing.monthly, yearlyUsd: PRICING.starter.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
   alignment: { monthlyUsd: PRICING.alignment.billing.monthly, yearlyUsd: PRICING.alignment.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
   signal: { monthlyUsd: PRICING.signal.billing.monthly, yearlyUsd: PRICING.signal.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
-  scorefix: { monthlyUsd: PRICING.scorefix.billing.monthly, yearlyUsd: PRICING.scorefix.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
+  scorefix: { monthlyUsd: 0, yearlyUsd: 0, oneTimeUsd: PRICING.scorefix.billing.monthly, billingModel: 'one_time' },
   agency: { monthlyUsd: PRICING.agency.billing.monthly, yearlyUsd: PRICING.agency.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
 };
 

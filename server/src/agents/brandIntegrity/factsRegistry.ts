@@ -7,7 +7,7 @@
  * Example facts:
  * - "AiVIS was founded in 2026"
  * - "AiVIS is the AI Citation Truth Engine"
- * - "AiVIS pricing starts at $99/month for Signal tier"
+ * - "AiVIS pricing starts at $15month for Signal tier"
  */
 
 import { getPool } from '../../services/postgresql.js';

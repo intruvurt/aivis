@@ -572,8 +572,8 @@ export default function DisclosuresPage() {
               14. Score Fix and Automated Remediation
             </h2>
             <p>
-              Score Fix ($299/month subscription, 250 credits per billing cycle) includes automated
-              code-level remediation that can generate pull requests with evidence-linked fixes.
+              Score Fix ($299 one-time add-on, 250 repair credits) includes automated code-level
+              remediation that can generate pull requests with evidence-linked fixes.
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>
@@ -586,8 +586,8 @@ export default function DisclosuresPage() {
                 application logic.
               </li>
               <li>
-                Score Fix credits are non-refundable once any credits have been consumed in the
-                current billing cycle. Unused monthly credits do not carry over.
+                Score Fix credits are non-refundable once any credits have been consumed. Credits
+                are purchased as a one-time pack and do not operate on a monthly reset cycle.
               </li>
               <li>
                 Generated PRs require GitHub App authorization. AiVIS.biz accesses only the

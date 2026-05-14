@@ -416,7 +416,7 @@ const PRICING_FAQ_ITEMS = [
   {
     question: 'What is the difference between Observer, Starter, Alignment, and Signal?',
     answer:
-      'Observer provides baseline scoring and a 3-scan/month probe. Starter ($15/mo) adds full evidence traces, exports, shareable reports, and manual remediation playbooks. Alignment ($49/mo) adds API access, scheduled rescans, competitor tracking, mention digests, and automated Fixpack payload generation. Signal ($149/mo) adds triple-model verification (3-AI consensus), alert integrations, automation webhooks, and batch remediation. Score Fix ($299/mo) adds continuous 6-hour ledger repair loops and automated GitHub PRs.',
+      'Observer provides baseline scoring and a 3-scan/month probe. Starter ($15/mo) adds full evidence traces, exports, shareable reports, and manual remediation playbooks. Alignment ($49/mo) adds competitor tracking, mention digests, and multi-model verification. Signal ($149/mo) adds triple-model verification (3-AI consensus), alert integrations, automation webhooks, API access, and batch remediation. Agency ($599/mo) adds 1,000 scans, 30 team seats, 50 client workspaces, 2,500 Score Fix credits, and white-label infrastructure. Score Fix ($299 one-time) is a purchase add-on with 250 repair credits, continuous ledger monitoring, and automated GitHub PRs.',
   },
   {
     question: 'How are pricing and limits enforced?',
@@ -431,7 +431,7 @@ const PRICING_FAQ_ITEMS = [
   {
     question: 'How does Score Fix billing work?',
     answer:
-      'Score Fix is a $299 one-time purchase that provides immediate access to automated GitHub PR remediation and 250 repair credits to fix evidence gaps. Credits do not roll over. Purchase Score Fix on demand to address citation gaps identified by your audits.',
+      'Score Fix is a $299 one-time add-on that includes 250 repair credits, automated GitHub PR remediation, continuous ledger monitoring, and citation decay detection. Purchase Score Fix on top of any plan to unlock automated repairs. Credits do not expire on a monthly cycle.',
   },
   {
     question: 'How does annual billing work?',
@@ -470,7 +470,7 @@ function buildReferencePricingTiers(): TierPricing[] {
       key,
       name: pricingEntry?.name ?? key,
       displayName: pricingEntry?.name ?? key,
-      billingModel: key === 'observer' ? 'free' : 'subscription',
+      billingModel: key === 'observer' ? 'free' : key === 'scorefix' ? 'one_time' : 'subscription',
       stripeReady: false,
       pricing: {
         monthly:
@@ -1223,7 +1223,7 @@ export default function PricingPage() {
             availability: 'https://schema.org/InStock',
             priceValidUntil: rollingPriceValidUntil,
             description:
-              'Recurring AutoFix PR remediation subscription with monthly credits and evidence-linked GitHub remediation.',
+              'One-time AutoFix PR remediation add-on with 250 repair credits and evidence-linked GitHub remediation.',
           },
         ],
       },
@@ -1768,6 +1768,7 @@ export default function PricingPage() {
                   <th className="px-3 py-3 font-medium text-center">Starter</th>
                   <th className="px-3 py-3 font-medium text-center">Alignment</th>
                   <th className="px-3 py-3 font-medium text-center">Signal</th>
+                  <th className="px-3 py-3 font-medium text-center">Agency</th>
                   <th className="px-3 py-3 font-medium text-center">Score Fix</th>
                 </tr>
               </thead>
@@ -1779,37 +1780,40 @@ export default function PricingPage() {
                     '15/mo',
                     '60/mo',
                     '200/mo',
-                    `${PRICING.scorefix.credits} credits/mo`,
+                    '1,000/mo',
+                    `${PRICING.scorefix.credits} credits`,
                   ],
-                  ['Visibility score + recs', true, true, true, true, true],
-                  ['BRAG evidence IDs', true, true, true, true, true],
-                  ['Implementation-ready guidance', false, true, true, true, true],
-                  ['Shareable report links', false, true, true, true, true],
-                  ['Export (PDF / JSON)', false, true, true, true, true],
-                  ['Competitor tracking', false, false, true, true, true],
-                  ['Brand mention tracking', false, false, true, true, true],
-                  ['Reverse-engineer workflows', false, false, true, true, true],
+                  ['Visibility score + recs', true, true, true, true, true, true],
+                  ['BRAG evidence IDs', true, true, true, true, true, true],
+                  ['Implementation-ready guidance', false, true, true, true, true, true],
+                  ['Shareable report links', false, true, true, true, true, true],
+                  ['Export (PDF / JSON)', false, true, true, true, true, true],
+                  ['Competitor tracking', false, false, true, true, true, true],
+                  ['Brand mention tracking', false, false, true, true, true, true],
+                  ['Reverse-engineer workflows', false, false, true, true, true, true],
                   [
                     'API + OAuth access',
                     false,
                     false,
                     TIER_LIMITS.alignment.hasApiAccess,
                     TIER_LIMITS.signal.hasApiAccess,
+                    TIER_LIMITS.agency.hasApiAccess,
                     TIER_LIMITS.scorefix.hasApiAccess,
                   ],
-                  ['Triple-check AI validation', false, false, false, true, true],
-                  ['Citation testing', false, false, false, true, true],
-                  ['MCP Server (AI agents)', false, false, true, true, true],
+                  ['Triple-check AI validation', false, false, false, true, true, true],
+                  ['Citation testing', false, false, false, true, true, true],
+                  ['MCP Server (AI agents)', false, false, true, true, true, true],
                   [
                     'Team seats',
                     '0',
                     '0',
                     String(TIER_LIMITS.alignment.maxTeamMembers),
                     String(TIER_LIMITS.signal.maxTeamMembers),
+                    String(TIER_LIMITS.agency.maxTeamMembers),
                     String(TIER_LIMITS.scorefix.maxTeamMembers),
                   ],
-                  ['White-label reports', false, false, false, true, true],
-                  ['Auto GitHub PRs via MCP', false, false, false, false, true],
+                  ['White-label reports', false, false, false, true, true, true],
+                  ['Auto GitHub PRs via MCP', false, false, false, false, false, true],
                 ].map(([label, ...vals], idx) => (
                   <tr
                     key={idx}

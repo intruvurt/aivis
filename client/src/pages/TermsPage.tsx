@@ -289,18 +289,18 @@ export default function TermsPage() {
                 highlights.
               </li>
               <li>
-                <strong className="text-white">Alignment ($49/mo or $458/yr):</strong> Expanded scan
+                <strong className="text-white">Alignment ($49/mo or $348/yr):</strong> Expanded scan
                 allowance, exports, force refresh, competitor tracking, mention digests.
               </li>
               <li>
-                <strong className="text-white">Signal ($149/mo or $1,394/yr):</strong> Full platform
+                <strong className="text-white">Signal ($149/mo or $1,348/yr):</strong> Full platform
                 access including triple-check workflows, citation testing, team workspaces, API,
                 webhooks, and scheduled rescans.
               </li>
               <li>
-                <strong className="text-white">Score Fix ($299/mo or $2,868/yr):</strong> 250
-                monthly remediation credits with automated GitHub PR generation, evidence-linked
-                pull request generation, and batch operations. Credits reset each billing cycle.
+                <strong className="text-white">Score Fix ($299 one-time per pack):</strong> 250
+                remediation credits with automated GitHub PR generation, evidence-linked pull
+                request generation, and batch operations. Credits do not expire monthly.
               </li>
             </ul>
             <p className="mt-2">
@@ -312,8 +312,8 @@ export default function TermsPage() {
             <p className="mt-2">
               <strong className="text-white">Refund policy:</strong> Refund requests are evaluated
               on a case-by-case basis if submitted within 14 calendar days of the initial charge.
-              After this period, all charges are final. Score Fix subscription credits are
-              non-refundable once any credits have been consumed in the current billing cycle.
+              After this period, all charges are final. Score Fix one-time credits are
+              non-refundable once any credits have been consumed.
             </p>
             <p className="mt-2">
               Pricing, scan limits, and feature availability are published on the{' '}

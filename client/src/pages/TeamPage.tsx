@@ -20,11 +20,7 @@ import {
   Settings,
   Target,
 } from 'lucide-react';
-import {
-  useWorkspaceStore,
-  WorkspaceMember,
-  WorkspaceRole,
-} from '../stores/workspaceStore';
+import { useWorkspaceStore, WorkspaceMember, WorkspaceRole } from '../stores/workspaceStore';
 import { useAuthStore } from '../stores/authStore';
 import { apiFetch } from '../utils/api';
 import { API_URL } from '../config';

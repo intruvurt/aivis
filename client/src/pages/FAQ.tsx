@@ -523,9 +523,9 @@ const categories: FAQCategory[] = [
       {
         question: 'What is Score Fix and how does the credit model work?',
         answer: [
-          'Score Fix (AutoFix PR) is a $299/month subscription that includes 250 remediation credits per billing cycle. Each automated GitHub PR costs 10–25 credits depending on fix complexity — simple schema patches use fewer credits while multi-file content rewrites with FAQ blocks use more. 250 monthly credits typically cover 10–25 full remediation PRs.',
+          'Score Fix (AutoFix PR) is a $299 one-time add-on that includes 250 repair credits. Each automated GitHub PR costs 10–25 credits depending on fix complexity — simple schema patches use fewer credits while multi-file content rewrites with FAQ blocks use more. 250 credits typically cover 10–25 full remediation PRs.',
           'Score Fix includes everything in Signal plus automated GitHub PR generation via MCP, batch remediation across multiple URLs, and evidence-linked PR commits. AiVIS.biz generates a pull request (or equivalent deployment-ready code) for critical and high-priority findings across your site.',
-          'Credits reset each billing cycle and are not carried over. A typical allocation for a 20-page site might use 5–15 credits per critical page. The generated implementations are reviewed before deployment and include verification audit runs.',
+          'Credits do not expire on a monthly cycle. A typical allocation for a 20-page site might use 5–15 credits per critical page. The generated implementations are reviewed before deployment and include verification audit runs.',
         ],
       },
       {

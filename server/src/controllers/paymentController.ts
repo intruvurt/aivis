@@ -1934,7 +1934,7 @@ async function markInvoicePaymentFailedTransactional(
 export const getPricingInfo = async (req: Request, res: Response) => {
   try {
     // Only expose active consumer tiers
-    const ACTIVE_TIERS = ['observer', 'starter', 'alignment', 'signal', 'scorefix'] as const;
+    const ACTIVE_TIERS = ['observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'] as const;
     const uploadFilesByTier: Record<CanonicalTier, number> = {
       observer: 0,
       starter: 2,
@@ -2034,7 +2034,7 @@ export const getPricingInfo = async (req: Request, res: Response) => {
       const oneTimeAmount = baselinePricing.oneTimeUsd || 0;
       const billingModel: TierBillingModel = config.mode === 'subscription'
         ? 'subscription'
-        : config.mode === 'payment'
+        : config.mode === 'one_time' || config.mode === 'payment'
           ? 'one_time'
           : baselinePricing.billingModel;
       const isPaid = billingModel !== 'free';

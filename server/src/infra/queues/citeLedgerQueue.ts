@@ -1,5 +1,6 @@
 import { Queue } from 'bullmq';
 import { getBullMQConnection, registerQueueReset } from './connection.js';
+import { buildSafeBullJobId } from './jobId.js';
 
 export interface CiteLedgerPipelineJobData {
   userId: string | null;
@@ -41,7 +42,7 @@ export async function enqueueCiteLedgerPipelineJob(
   const queue = getCiteLedgerQueue();
   if (!queue) return false;
 
-  const jobId = `cite-ledger:${data.auditRunId}`.slice(0, 240);
+  const jobId = buildSafeBullJobId(['cite-ledger', data.auditRunId]);
   await queue.add('run-cite-ledger-pipeline', data, { jobId });
   return true;
 }

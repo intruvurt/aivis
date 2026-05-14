@@ -1,5 +1,6 @@
 import { Queue } from 'bullmq';
 import { getBullMQConnection, registerQueueReset } from './connection.js';
+import { buildSafeBullJobId } from './jobId.js';
 import type { AnalyzeStageCommand } from '../../services/pageCompiler/types.js';
 
 export interface AnalyzeCompilerJobData {
@@ -34,7 +35,7 @@ export async function enqueueAnalyzeCompilerJob(data: AnalyzeCompilerJobData): P
     if (!queue) throw new Error('Analyze compiler queue unavailable - Redis not configured');
 
     const job = await queue.add(`stage:${data.stage}`, data, {
-        jobId: `analyze-compiler:${data.jobId}:${data.stage}`,
+        jobId: buildSafeBullJobId(['analyze-compiler', data.jobId, data.stage]),
         priority: 2,
     });
 

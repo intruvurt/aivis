@@ -1,5 +1,6 @@
 import { Queue } from 'bullmq';
 import { getBullMQConnection, registerQueueReset } from './connection.js';
+import { buildSafeBullJobId } from './jobId.js';
 
 export interface TrackingJobData {
   runId: string;
@@ -40,7 +41,7 @@ export async function enqueueTrackingRun(data: TrackingJobData): Promise<string>
   // P0 (priority 1) for signal/agency; P1 (priority 3) for everything else.
   const bullPriority = (data.tenantTier === 'signal' || data.tenantTier === 'agency') ? 1 : 3;
   const job = await queue.add('run-tracking', data, {
-    jobId: `tracking:${data.runId}`,
+    jobId: buildSafeBullJobId(['tracking', data.runId]),
     priority: bullPriority,
   });
   return String(job.id || data.runId);

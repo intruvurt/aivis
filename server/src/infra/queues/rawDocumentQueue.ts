@@ -1,5 +1,6 @@
 import { Queue, QueueEvents } from 'bullmq';
 import { getBullMQConnection, registerQueueReset } from './connection.js';
+import { buildSafeBullJobId } from './jobId.js';
 
 export interface RawDocumentEngagement {
     likes?: number;
@@ -55,7 +56,7 @@ export async function enqueueRawDocument(data: RawDocumentEvent): Promise<string
     if (!queue) throw new Error('Raw-document queue unavailable - Redis not configured');
 
     const job = await queue.add('process-raw-document', data, {
-        jobId: `raw-document:${data.docId}`,
+        jobId: buildSafeBullJobId(['raw-document', data.docId]),
         priority: 2,
     });
 
@@ -72,7 +73,7 @@ export async function enqueueRawDocumentAndWait(
     if (!connection) throw new Error('Raw-document queue connection unavailable - Redis not configured');
 
     const job = await queue.add('process-raw-document', data, {
-        jobId: `raw-document:${data.docId}`,
+        jobId: buildSafeBullJobId(['raw-document', data.docId]),
         priority: 2,
     });
 

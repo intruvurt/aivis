@@ -7,6 +7,7 @@
 
 import { Queue } from 'bullmq';
 import { getBullMQConnection, registerQueueReset } from './connection.js';
+import { buildSafeBullJobId } from './jobId.js';
 
 export interface DatasetVisibilityJobData {
   entryId: string;
@@ -58,7 +59,13 @@ export async function enqueueVisibilityObservation(
 ): Promise<void> {
   const queue = getDatasetVisibilityQueue();
   if (!queue) return; // Redis not configured — degrade gracefully
-  const citationId = data.citation?.retrievalEventId ? `:${data.citation.retrievalEventId}` : '';
-  const jobId = `dv:${data.userId}:${data.entryId}:${data.querySource}:${data.url}${citationId}`.slice(0, 240);
+  const jobId = buildSafeBullJobId([
+    'dv',
+    data.userId,
+    data.entryId,
+    data.querySource,
+    data.url,
+    data.citation?.retrievalEventId,
+  ]);
   await queue.add('observe-visibility', data, { jobId });
 }

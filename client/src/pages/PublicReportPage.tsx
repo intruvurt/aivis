@@ -79,7 +79,7 @@ function deriveEntitySlug(targetUrl: string): string {
 function buildPublicReportOgImageUrl(domain: string, score: number, shareId: string): string {
   const query = new URLSearchParams({
     domain,
-    score: String(Math.max(0, Math.min(100, Math.round(Number(score) || 0))),
+    score: String(Math.max(0, Math.min(100, Math.round(Number(score) || 0)))),
     token: shareId,
   });
   return `https://aivis.biz/api/public/audits/og-image?${query.toString()}`;

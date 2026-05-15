@@ -8,6 +8,7 @@ import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { isCfBrowserRunAvailable, cfFetchContent } from './cfBrowserRun.js';
 import { scrapeGeekflare, isGeekflareAvailable } from './geekflareService.js';
 import { isFirecrawlAvailable, extractPage } from './firecrawlService.js';
+import { fetchBrowserWorkerCitableSignals } from './browserWorkerClient.js';
 import { getPool } from './postgresql.js';
 import { hashNormalizedUrl } from '../utils/urlHash.js';
 import { getCachedOrFreshExtraction as getIngestPipelineCache } from './ingestPipeline.js';
@@ -51,6 +52,7 @@ function normalizeScrapeTier(tier?: CanonicalTier | string): ScrapeExecutionTier
 
 function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile {
   const normalized = normalizeScrapeTier(tier);
+  const browserWorkerEnabled = isBrowserWorkerScrapeEnabled();
   switch (normalized) {
     case 'observer':
       return {
@@ -78,7 +80,13 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
       };
     case 'scorefix':
       return {
-        primaryMethods: ['cf_browser_run', 'firecrawl', 'geekflare_scrape', 'python_nlp'],
+        primaryMethods: [
+          ...(browserWorkerEnabled ? (['browser_worker'] as ScrapeMethod[]) : []),
+          'cf_browser_run',
+          'firecrawl',
+          'geekflare_scrape',
+          'python_nlp',
+        ],
         confirmMethods: [],
         fallbackMethods: [],
         allowThinHttpFallback: false,
@@ -87,7 +95,14 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
     case 'agency':
     case 'signal':
       return {
-        primaryMethods: ['cf_browser_run', 'firecrawl', 'geekflare_scrape', 'python_nlp', 'http_fetch'],
+        primaryMethods: [
+          ...(browserWorkerEnabled ? (['browser_worker'] as ScrapeMethod[]) : []),
+          'cf_browser_run',
+          'firecrawl',
+          'geekflare_scrape',
+          'python_nlp',
+          'http_fetch',
+        ],
         confirmMethods: [],
         fallbackMethods: [],
         allowThinHttpFallback: false,
@@ -119,10 +134,36 @@ function isScrapeMethod(value: unknown): value is ScrapeMethod {
   return (
     value === 'http_fetch' ||
     value === 'python_nlp' ||
+    value === 'browser_worker' ||
     value === 'cf_browser_run' ||
     value === 'geekflare_scrape' ||
     value === 'firecrawl'
   );
+}
+
+function isTruthy(value: string): boolean {
+  return /^(1|true|yes|on)$/i.test(String(value || '').trim());
+}
+
+function isBrowserWorkerScrapeEnabled(): boolean {
+  const enabledRaw = String(process.env.ENABLE_BROWSER_WORKER_SCRAPE || '').trim();
+  if (!isTruthy(enabledRaw)) return false;
+  return Boolean(String(process.env.CF_BIX_WORKER_URL || process.env.BROWSER_WORKER_URL || '').trim());
+}
+
+function deriveBrandFromUrl(inputUrl: string): string {
+  try {
+    const hostname = new URL(inputUrl).hostname.toLowerCase();
+    const base = hostname.replace(/^www\./, '').split('.')[0] || hostname;
+    return base
+      .split(/[-_]+/g)
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ')
+      .trim() || 'Brand';
+  } catch {
+    return 'Brand';
+  }
 }
 
 /**
@@ -1214,7 +1255,9 @@ function getMethodTierBonus(method: ScrapeMethod, tier: ScrapeExecutionTier): nu
       return method === 'geekflare_scrape' ? 38 : method === 'python_nlp' ? 34 : 0;
     case 'signal':
     case 'agency':
-      return method === 'cf_browser_run'
+      return method === 'browser_worker'
+        ? 48
+        : method === 'cf_browser_run'
         ? 46
         : method === 'geekflare_scrape'
           ? 32
@@ -1222,7 +1265,9 @@ function getMethodTierBonus(method: ScrapeMethod, tier: ScrapeExecutionTier): nu
             ? 28
             : 10;
     case 'scorefix':
-      return method === 'cf_browser_run'
+      return method === 'browser_worker'
+        ? 56
+        : method === 'cf_browser_run'
         ? 52
         : method === 'geekflare_scrape'
           ? 34
@@ -1877,6 +1922,83 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     }
   };
 
+  const runBrowserWorkerScrape = async (): Promise<void> => {
+    attemptedMethods.add('browser_worker');
+    const remaining = SCRAPE_BUDGET_MS - (new Date().getTime() - startTime);
+    if (remaining <= 3000) {
+      pipelineSteps.push({
+        method: 'browser_worker', attempted: false, success: false, duration_ms: 0, word_count: 0,
+        note: 'budget_exhausted',
+      });
+      return;
+    }
+    if (!isBrowserWorkerScrapeEnabled()) {
+      pipelineSteps.push({
+        method: 'browser_worker', attempted: false, success: false, duration_ms: 0, word_count: 0,
+        note: 'not_configured_or_disabled',
+      });
+      return;
+    }
+
+    const stepStart = new Date().getTime();
+    try {
+      const workerPayload = await fetchBrowserWorkerCitableSignals({
+        url: parsedUrl.href,
+        brandName: deriveBrandFromUrl(parsedUrl.href),
+        maxQueries: 12,
+        maxBlocks: 14,
+      });
+
+      if (!workerPayload) {
+        pipelineSteps.push({
+          method: 'browser_worker', attempted: true, success: false,
+          duration_ms: new Date().getTime() - stepStart, word_count: 0,
+          note: 'no_payload',
+        });
+        return;
+      }
+
+      const body = Array.isArray(workerPayload.citable_blocks)
+        ? workerPayload.citable_blocks
+          .map((block) => String(block?.text || '').trim())
+          .filter(Boolean)
+          .join('\n\n')
+        : '';
+      const title = String(workerPayload.page_signals?.title || '').trim();
+      const description = String(workerPayload.page_signals?.meta_description || '').trim();
+      const wordCount = body.split(/\s+/).filter(Boolean).length;
+
+      const result: ScrapeResult = {
+        url: parsedUrl.href,
+        data: {
+          title,
+          body: body.substring(0, MAX_BODY_CAPTURE_CHARS),
+          html: '',
+          wordCount,
+          ...(description ? { meta: { description } } : {}),
+        } as ScrapeResult['data'],
+      };
+
+      const usable = isScrapeResultUsable(result);
+      pipelineSteps.push({
+        method: 'browser_worker', attempted: true, success: usable,
+        duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
+        note: 'edge_citable_extract',
+      });
+      if (usable) {
+        console.log(`[Scraper] Browser Worker produced ${wordCount} words`);
+        pushCandidate('browser_worker', result);
+      }
+    } catch (error: any) {
+      pipelineSteps.push({
+        method: 'browser_worker', attempted: true, success: false,
+        duration_ms: new Date().getTime() - stepStart, word_count: 0,
+        note: (error?.message || String(error)).slice(0, 120),
+      });
+      console.log(`[Scraper] Browser Worker failed (${error?.message || error})`);
+    }
+  };
+
   const attemptMethod = async (method: ScrapeMethod, phase: 'primary' | 'confirm' | 'fallback') => {
     if (attemptedMethods.has(method)) return;
     if (method === 'python_nlp') {
@@ -1893,6 +2015,10 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     }
     if (method === 'cf_browser_run') {
       await runCfBrowserRun();
+      return;
+    }
+    if (method === 'browser_worker') {
+      await runBrowserWorkerScrape();
       return;
     }
     if (method === 'http_fetch') {

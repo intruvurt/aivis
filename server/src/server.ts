@@ -3489,16 +3489,6 @@ app.post("/api/user/refresh", async (req: Request, res: Response) => {
 app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.id || (req as any).userId;
-    const analyticsTier = uiTierFromCanonical(
-      ((req as any).user?.tier || "observer") as CanonicalTier,
-    );
-    if (!meetsMinimumTier(analyticsTier, "alignment")) {
-      return res.status(403).json({
-        success: false,
-        error: "Analytics requires Alignment tier or higher.",
-        code: "TIER_INSUFFICIENT",
-      });
-    }
     const range = (req.query.range as string) || "all";
     const days =
       range === "7d" ? 7 : range === "30d" ? 30 : range === "90d" ? 90 : null;
@@ -4505,16 +4495,6 @@ app.get(
   async (req: Request, res: Response) => {
     try {
       const userId = (req as any).user?.id || (req as any).userId;
-      const miniTier = uiTierFromCanonical(
-        ((req as any).user?.tier || "observer") as CanonicalTier,
-      );
-      if (!meetsMinimumTier(miniTier, "alignment")) {
-        return res.status(403).json({
-          success: false,
-          error: "Analytics requires Alignment tier or higher.",
-          code: "TIER_INSUFFICIENT",
-        });
-      }
       const pool = getPool();
 
       const result = await pool.query(
@@ -4638,18 +4618,6 @@ app.get(
   authRequired,
   async (req: Request, res: Response) => {
     try {
-      const analyticsUser = (req as any).user;
-      const analyticsTier = (analyticsUser?.tier || "observer") as
-        | CanonicalTier
-        | LegacyTier;
-      if (!meetsMinimumTier(analyticsTier, "alignment")) {
-        return res.status(403).json({
-          error: "Analytics requires an Alignment, Signal, or Score Fix plan.",
-          code: "TIER_INSUFFICIENT",
-          requiredTier: "alignment",
-        });
-      }
-
       const userId = (req as any).user?.id || (req as any).userId;
       const range = (req.query.range as string) || "all";
       const days =
@@ -4829,18 +4797,6 @@ app.get(
   authRequired,
   async (req: Request, res: Response) => {
     try {
-      const analyticsUser = (req as any).user;
-      const analyticsTier = (analyticsUser?.tier || "observer") as
-        | CanonicalTier
-        | LegacyTier;
-      if (!meetsMinimumTier(analyticsTier, "alignment")) {
-        return res.status(403).json({
-          error: "Analytics requires an Alignment, Signal, or Score Fix plan.",
-          code: "TIER_INSUFFICIENT",
-          requiredTier: "alignment",
-        });
-      }
-
       const pool = getPool();
       const rowsResult = await pool.query(
         `WITH windows AS (

@@ -59,7 +59,6 @@ import { useAuthStore } from '../stores/authStore';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
 import UpgradeWall from '../components/UpgradeWall';
-import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import FeatureInstruction, { InfoTip } from '../components/FeatureInstruction';
 import PageQASection from '../components/PageQASection';
@@ -996,8 +995,7 @@ export default function AnalyticsPage() {
     ],
   });
 
-  const userTier = uiTierFromCanonical(user?.tier || 'observer');
-  const hasAccess = meetsMinimumTier(userTier, 'alignment');
+  const hasAccess = Boolean(token);
 
   const [data, setData] = useState(EMPTY_ANALYTICS_DATA);
   const [platformMetrics, setPlatformMetrics] =

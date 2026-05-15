@@ -1,0 +1,123 @@
+{
+  "nav": {
+    "home": "Home",
+    "research": "Onderzoek",
+    "aiTools": "AI-tools",
+    "docs": "Docs",
+    "pricing": "Prijzen",
+    "signIn": "Inloggen",
+    "signUp": "Registreren",
+    "signOut": "Uitloggen",
+    "logIn": "Inloggen",
+    "checkAiPresence": "Controleer AI-aanwezigheid",
+    "getStarted": "Starten",
+    "free": "GRATIS",
+    "settings": "Instellingen",
+    "upgrade": "Upgrade"
+  },
+  "common": {
+    "loading": "Laden…",
+    "error": "Er ging iets mis",
+    "retry": "Opnieuw proberen",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "close": "Sluiten",
+    "back": "Terug",
+    "next": "Volgende",
+    "submit": "Verzenden",
+    "export": "Exporteren",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd!",
+    "search": "Zoeken",
+    "noResults": "Geen resultaten gevonden",
+    "learnMore": "Meer informatie",
+    "viewAll": "Alles bekijken"
+  },
+  "language": {
+    "change": "Taal wijzigen",
+    "current": "Huidige taal",
+    "select": "Interfacetaal kiezen",
+    "translatedCoverage": "Belangrijkste pagina’s gelokaliseerd",
+    "direction": "Tekstrichting: {{dir}}"
+  },
+  "hero": {
+    "title": "Verbeter hoe AI-systemen de website interpreteren en citeren",
+    "signedOutSubtitle": "De meeste AI-zichtbaarheidstools stoppen bij een dashboard. AiVIS.biz diagnosticeert waarom AI een site overslaat, koppelt dit aan paginaproblemen en stuurt de correctie aan.",
+    "cta": "Audit starten",
+    "ctaSecondary": "Methodologie bekijken"
+  },
+  "landing": {
+    "hero": {
+      "directAnswer": "AiVIS is een evidence-backed AI-zichtbaarheidsengine die controleert of answer engines de website kunnen lezen, vertrouwen en citeren, en niet-geciteerde gaten omzet in corrigerende acties.",
+      "support": "CITE LEDGER koppelt elke score aan bewijs op de live pagina, met BRAG-identifiers voor traceerbare en reproduceerbare fixes.",
+      "title": "Infrastructuur voor AI-citatie-observability",
+      "subtitle": "Extractie- en remediation-engine voor teams die bewijs nodig hebben, geen vanity analytics. AiVIS.biz detecteert citatiegaten, verifieert deterministische waarheidsgrenzen en stuurt fixes naar een continue remediation-loop.",
+      "uploadLink": "Bestandsupload of OCR-bewijs nodig? Open de volledige extractieconsole ->",
+      "liveExecution": "live uitvoering",
+      "runningAudit": "Extractie-audit wordt uitgevoerd...",
+      "pipelineComplete": "pipeline voltooid",
+      "mismatchDetected": "Mismatch gedetecteerd"
+    },
+    "quickAnswers": {
+      "heading": "Snelle antwoorden die answer engines kunnen extraheren",
+      "badge": "Direct antwoord",
+      "q1": "Wat meet AiVIS?",
+      "a1": "AiVIS scoort citatiegereedheid van 0-100 met schema, contentdiepte, technische trust, metadata, AI-leesbaarheid, koppenstructuur en beveiligingssignalen.",
+      "q2": "Waarom kan een leesbare pagina toch ongeciteerd blijven?",
+      "a2": "Answer engines kunnen tekst lezen maar citaties overslaan als de structuur zwak is.",
+      "q3": "Hoe is elke score uitlegbaar?",
+      "a3": "AiVIS koppelt bevindingen aan CITE LEDGER-bewijs zodat elke diagnose naar een citatiestatus of actiepad verwijst.",
+      "q4": "Wat is de snelste remediation-loop?",
+      "a4": "Houd de URL vast, publiceer één structurele fix, audit dezelfde URL opnieuw en vergelijk scorebeweging."
+    },
+    "pricingTeaser": {
+      "heading": "Start gratis. Upgrade wanneer dieper bewijs vereist is.",
+      "mostTeams": "De meeste teams starten hier",
+      "seeFull": "Bekijk alle prijzen →"
+    },
+    "purpose": {
+      "heading": "Doel van AiVIS.biz",
+      "body": "AiVIS.biz is een evidence-backed engine voor AI-zichtbaarheid en citaties. Het bepaalt of pagina’s worden geciteerd in AI-antwoorden, verklaart ontbrekende citaties en geeft corrigerende paden met verifieerbaar bewijs.",
+      "legal": "Juridisch en gegevensverwerking:",
+      "privacy": "Privacybeleid"
+    }
+  },
+  "pricing": {
+    "title": "Stop met raden waarom AI de site negeert.",
+    "monthly": "Maandelijks",
+    "yearly": "Jaarlijks",
+    "currentPlan": "Huidig plan",
+    "getStarted": "Starten",
+    "popular": "Populairst",
+    "perMonth": "/maand"
+  },
+  "pricingPage": {
+    "platformBadge": "AiVIS - AI Visibility Intelligence Platform",
+    "heroTitle": "Citatie-lagen voor extraheerbare antwoorden",
+    "heroBody": "Elke laag vergroot hoe diep een workspace member citatiegaten kan detecteren, diagnosticeren, verifiëren en remediëren met traceerbaar bewijs.",
+    "quickAnswer": "Snel antwoord",
+    "designedTitle": "Ontworpen voor citatie-extractie, niet vanity metrics",
+    "compareTitle": "Vergelijk plannen in één oogopslag",
+    "pricingQuestions": "Vragen over prijzen",
+    "architectureEyebrow": "AiVIS planarchitectuur",
+    "architectureTitle": "Kies de operationele laag, niet alleen een prijs",
+    "architectureSubtitle": "Elke laag koppelt aan een concrete fase van de citatieloop: detecteren, verifiëren, remediëren en automatiseren met deterministisch bewijs.",
+    "limitChip": "Server-autoritatieve limieten",
+    "ledgerChip": "Onveranderlijke bewijsoutputs",
+    "noTheaterChip": "Geen synthetisch scoretheater",
+    "totalAudits": "Audits voltooid",
+    "averageScore": "Gemiddelde zichtbaarheidsscore",
+    "annualSavings": "Maximale jaarbesparing",
+    "freeTier": "Gratis laag live",
+    "trial": "14-daagse Signal-trial beschikbaar",
+    "evidenceBacked": "Onderbouwd door CITE LEDGER",
+    "quickAnswerBody": "Als bewijs nodig is dat AI een pagina kan citeren, start met Observer. Voor gestructureerde remediation en herhaalbare loops gebruik Starter of Alignment. Voor multi-modelvalidatie, automatisering en continue reparatie gebruik Signal of Score Fix."
+  },
+  "footer": {
+    "product": "Product",
+    "resources": "Resources",
+    "legal": "Juridisch",
+    "contact": "Contact",
+    "copyright": "© {{year}} AiVIS.biz. Alle rechten voorbehouden."
+  }
+}

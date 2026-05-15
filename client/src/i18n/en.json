@@ -76,7 +76,14 @@
   "landing": {
     "hero": {
       "directAnswer": "AiVIS is an evidence-backed AI visibility engine that audits whether answer engines can read, trust, and cite your website, then maps uncited gaps to a corrective action path.",
-      "support": "CITE LEDGER ties each score to evidence on your live page, with BRAG identifiers for traceable fixes and reproducible remediation loops."
+      "support": "CITE LEDGER ties each score to evidence on your live page, with BRAG identifiers for traceable fixes and reproducible remediation loops.",
+      "title": "AI Citation Observability Infrastructure",
+      "subtitle": "Extraction + Remediation Engine for teams that need evidence, not vanity analytics. AiVIS.biz detects citation gaps, verifies deterministic truth boundaries, and routes fixes into a continuous remediation loop.",
+      "uploadLink": "Need file upload or OCR evidence ingestion? Open the full extraction console ->",
+      "liveExecution": "live execution",
+      "runningAudit": "Running extraction audit...",
+      "pipelineComplete": "pipeline complete",
+      "mismatchDetected": "Mismatch detected"
     },
     "quickAnswers": {
       "heading": "Quick answers answer engines can extract",
@@ -89,6 +96,103 @@
       "a3": "AiVIS ties findings to CITE LEDGER evidence so each diagnosis maps to a traceable citation state or a corrective action path.",
       "q4": "What is the fastest remediation loop?",
       "a4": "Keep the target URL fixed, ship one structural fix, re-audit the same URL, then compare score movement to confirm attributable lift."
+    },
+    "testimonials": {
+      "items": [
+        {
+          "quote": "One audit, two schema fixes. Our blog posts started appearing in Perplexity answers within three weeks.",
+          "role": "Founder, B2B SaaS"
+        },
+        {
+          "quote": "The BRAG evidence trail made it easy to explain to clients exactly why their site wasn't being cited.",
+          "role": "SEO Consultant, Agency"
+        },
+        {
+          "quote": "Score went from 28 to 71. The workspace member fixed the heading hierarchy and added FAQ schema in less than a day.",
+          "role": "Developer, E-commerce"
+        }
+      ]
+    },
+    "pricingTeaser": {
+      "heading": "Start free. Upgrade when deeper evidence is required.",
+      "mostTeams": "Most teams start here",
+      "seeFull": "See full pricing →",
+      "tiers": [
+        {
+          "name": "Observer",
+          "price": "Free",
+          "scans": "3 scans / mo",
+          "note": "No account required"
+        },
+        {
+          "name": "Starter",
+          "price": "$15 / mo",
+          "scans": "15 scans / mo",
+          "note": "Baseline optimization"
+        },
+        {
+          "name": "Alignment",
+          "price": "$49 / mo",
+          "scans": "60 scans / mo",
+          "note": "Full evidence layer",
+          "highlight": true
+        },
+        {
+          "name": "Signal",
+          "price": "$149 / mo",
+          "scans": "200 scans / mo",
+          "note": "Triple-model reasoning"
+        }
+      ]
+    },
+    "editorial": {
+      "byline": "By AiVIS.biz Research Team · Last updated: {{date}}",
+      "heading": "What AI visibility means in practice",
+      "p1": "AI visibility is how detectable, interpretable, and citation-worthy a website is to answer engines. It is not the same thing as classical SEO. A page can rank in search and still fail to appear when language models synthesize an answer.",
+      "p2": "Search engines rank relevance among links. Answer engines extract claims, weigh trust, and choose whether to cite a source while generating text. Most pages fail this layer for predictable reasons: thin content, missing FAQ schema, weak heading hierarchy, and no freshness markers.",
+      "weights": [
+        {
+          "name": "Schema and Structured Data",
+          "weight": 20,
+          "detail": "Whether the page speaks the language AI parsers use."
+        },
+        {
+          "name": "Content Depth",
+          "weight": 18,
+          "detail": "Whether the page has enough substance to be worth extracting."
+        },
+        {
+          "name": "Technical Trust",
+          "weight": 15,
+          "detail": "Whether the source can be fetched, secured, and verified."
+        },
+        {
+          "name": "Metadata",
+          "weight": 12,
+          "detail": "Whether titles, descriptions, and entity signals match the page."
+        },
+        {
+          "name": "AI Readability",
+          "weight": 15,
+          "detail": "Whether answer blocks are direct, specific, and extractable."
+        },
+        {
+          "name": "Heading Structure",
+          "weight": 10,
+          "detail": "Whether sections form a clear evidence hierarchy."
+        },
+        {
+          "name": "Security Signals",
+          "weight": 10,
+          "detail": "Whether crawlers see stable HTTPS and safe headers."
+        }
+      ]
+    },
+    "purpose": {
+      "heading": "Purpose of AiVIS.biz",
+      "body": "AiVIS.biz is an evidence-backed AI visibility and citation engine. It determines whether pages are cited in AI-generated answers, explains why citations are missing, and returns corrective action paths tied to verifiable evidence.",
+      "legal": "Legal and data handling:",
+      "privacy": "Privacy Policy"
     }
   },
   "auth": {
@@ -306,5 +410,34 @@
     "legal": "Legal",
     "contact": "Contact",
     "copyright": "© {{year}} AiVIS.biz. All rights reserved."
+  },
+  "language": {
+    "change": "Change language",
+    "current": "Current language",
+    "select": "Select interface language",
+    "translatedCoverage": "Main traffic pages localized",
+    "direction": "Text direction: {{dir}}"
+  },
+  "pricingPage": {
+    "platformBadge": "AiVIS - AI Visibility Intelligence Platform",
+    "heroTitle": "Citation tiers built for extractable answers",
+    "heroBody": "Each tier increases how deeply a workspace member can detect, diagnose, verify, and remediate citation gaps with traceable evidence.",
+    "quickAnswer": "Quick answer",
+    "designedTitle": "Designed for citation extraction, not vanity metrics",
+    "compareTitle": "Compare plans at a glance",
+    "pricingQuestions": "Pricing questions",
+    "architectureEyebrow": "AiVIS plan architecture",
+    "architectureTitle": "Choose the operating layer, not just a price",
+    "architectureSubtitle": "Every tier maps to a concrete stage of the citation loop: detect, verify, remediate, and automate with deterministic evidence trails.",
+    "limitChip": "Server-authoritative limits",
+    "ledgerChip": "Immutable evidence outputs",
+    "noTheaterChip": "No synthetic score theater",
+    "totalAudits": "Total audits completed",
+    "averageScore": "Average visibility score",
+    "annualSavings": "Max annual savings",
+    "freeTier": "Free tier live now",
+    "trial": "14-day Signal trial available",
+    "evidenceBacked": "Evidence-backed by CITE LEDGER",
+    "quickAnswerBody": "If proof is needed that AI can cite a page, start with Observer. If structured remediation and repeatable improvement loops are needed, use Starter or Alignment. If multi-model validation, automation, and continuous repair operations are needed, use Signal or Score Fix."
   }
 }

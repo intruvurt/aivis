@@ -1,0 +1,123 @@
+{
+  "nav": {
+    "home": "Home",
+    "research": "Ricerca",
+    "aiTools": "Strumenti IA",
+    "docs": "Docs",
+    "pricing": "Prezzi",
+    "signIn": "Accedi",
+    "signUp": "Registrati",
+    "signOut": "Esci",
+    "logIn": "Accedi",
+    "checkAiPresence": "Verifica presenza IA",
+    "getStarted": "Inizia",
+    "free": "GRATIS",
+    "settings": "Impostazioni",
+    "upgrade": "Upgrade"
+  },
+  "common": {
+    "loading": "Caricamento…",
+    "error": "Qualcosa è andato storto",
+    "retry": "Riprova",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "close": "Chiudi",
+    "back": "Indietro",
+    "next": "Avanti",
+    "submit": "Invia",
+    "export": "Esporta",
+    "copy": "Copia",
+    "copied": "Copiato!",
+    "search": "Cerca",
+    "noResults": "Nessun risultato trovato",
+    "learnMore": "Scopri di più",
+    "viewAll": "Vedi tutto"
+  },
+  "language": {
+    "change": "Cambia lingua",
+    "current": "Lingua corrente",
+    "select": "Seleziona lingua interfaccia",
+    "translatedCoverage": "Pagine principali localizzate",
+    "direction": "Direzione testo: {{dir}}"
+  },
+  "hero": {
+    "title": "Correggi come i sistemi IA interpretano e citano il sito",
+    "signedOutSubtitle": "La maggior parte degli strumenti di visibilità IA si ferma a una dashboard. AiVIS.biz diagnostica perché l’IA ignora il sito, collega il problema a failure di pagina e instrada la correzione.",
+    "cta": "Avvia audit",
+    "ctaSecondary": "Vedi metodologia"
+  },
+  "landing": {
+    "hero": {
+      "directAnswer": "AiVIS è un motore di visibilità IA basato su evidenze che verifica se gli answer engine possono leggere, fidarsi e citare il sito, poi mappa le lacune non citate in azioni correttive.",
+      "support": "CITE LEDGER collega ogni punteggio a evidenze sulla pagina live, con identificatori BRAG per correzioni tracciabili e riproducibili.",
+      "title": "Infrastruttura di osservabilità delle citazioni IA",
+      "subtitle": "Motore di estrazione e remediation per team che richiedono evidenze, non vanity analytics. AiVIS.biz rileva lacune di citazione, verifica confini deterministici di verità e instrada correzioni in un ciclo continuo.",
+      "uploadLink": "Serve upload file o ingestione OCR? Apri la console completa di estrazione ->",
+      "liveExecution": "esecuzione live",
+      "runningAudit": "Audit di estrazione in corso...",
+      "pipelineComplete": "pipeline completata",
+      "mismatchDetected": "Mismatch rilevato"
+    },
+    "quickAnswers": {
+      "heading": "Risposte rapide estraibili dagli answer engine",
+      "badge": "Risposta diretta",
+      "q1": "Che cosa misura AiVIS?",
+      "a1": "AiVIS valuta la readiness di citazione su scala 0-100 usando schema, profondità contenuto, fiducia tecnica, metadata, leggibilità IA, struttura heading e segnali sicurezza.",
+      "q2": "Perché una pagina leggibile può non essere citata?",
+      "a2": "Gli answer engine possono leggere il testo ma saltare citazioni quando la struttura è debole.",
+      "q3": "Come viene spiegato ogni punteggio?",
+      "a3": "AiVIS collega i risultati alle evidenze CITE LEDGER, così ogni diagnosi mappa uno stato di citazione o una correzione.",
+      "q4": "Qual è il ciclo più rapido?",
+      "a4": "Mantieni la URL, pubblica una correzione strutturale, riesegui l’audit e confronta il movimento."
+    },
+    "pricingTeaser": {
+      "heading": "Inizia gratis. Effettua upgrade quando servono evidenze più profonde.",
+      "mostTeams": "La maggior parte dei team inizia qui",
+      "seeFull": "Vedi tutti i prezzi →"
+    },
+    "purpose": {
+      "heading": "Scopo di AiVIS.biz",
+      "body": "AiVIS.biz è un motore di visibilità e citazione IA basato su evidenze. Determina se le pagine sono citate nelle risposte IA, spiega citazioni mancanti e restituisce percorsi correttivi legati a evidenze verificabili.",
+      "legal": "Aspetti legali e dati:",
+      "privacy": "Privacy Policy"
+    }
+  },
+  "pricing": {
+    "title": "Smetti di indovinare perché l’IA ignora il sito.",
+    "monthly": "Mensile",
+    "yearly": "Annuale",
+    "currentPlan": "Piano attuale",
+    "getStarted": "Inizia",
+    "popular": "Più popolare",
+    "perMonth": "/mese"
+  },
+  "pricingPage": {
+    "platformBadge": "AiVIS - Piattaforma di intelligence per visibilità IA",
+    "heroTitle": "Livelli di citazione per risposte estraibili",
+    "heroBody": "Ogni livello aumenta la profondità con cui un membro del workspace può rilevare, diagnosticare, verificare e correggere lacune di citazione con evidenze tracciabili.",
+    "quickAnswer": "Risposta rapida",
+    "designedTitle": "Progettato per estrazione di citazioni, non vanity metrics",
+    "compareTitle": "Confronta i piani a colpo d’occhio",
+    "pricingQuestions": "Domande sui prezzi",
+    "architectureEyebrow": "Architettura piani AiVIS",
+    "architectureTitle": "Scegli il livello operativo, non solo il prezzo",
+    "architectureSubtitle": "Ogni livello mappa una fase concreta del loop di citazione: rilevare, verificare, correggere e automatizzare con evidenze deterministiche.",
+    "limitChip": "Limiti autoritativi server",
+    "ledgerChip": "Output evidenziali immutabili",
+    "noTheaterChip": "Nessun teatro di score sintetici",
+    "totalAudits": "Audit completati",
+    "averageScore": "Punteggio medio visibilità",
+    "annualSavings": "Risparmio annuo massimo",
+    "freeTier": "Livello gratuito attivo",
+    "trial": "Trial Signal di 14 giorni disponibile",
+    "evidenceBacked": "Supportato da CITE LEDGER",
+    "quickAnswerBody": "Se serve provare se l’IA può citare una pagina, inizia con Observer. Per remediation strutturata e cicli ripetibili usa Starter o Alignment. Per validazione multi-modello, automazione e riparazione continua usa Signal o Score Fix."
+  },
+  "footer": {
+    "product": "Prodotto",
+    "resources": "Risorse",
+    "legal": "Legale",
+    "contact": "Contatto",
+    "copyright": "© {{year}} AiVIS.biz. Tutti i diritti riservati."
+  }
+}

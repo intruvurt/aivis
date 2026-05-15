@@ -221,16 +221,40 @@ export function isSafeExternalUrl(value: string): boolean {
 
     if (!["http:", "https:"].includes(url.protocol)) return false;
 
-    const h = url.hostname;
+    const h = url.hostname.trim().toLowerCase().replace(/^\[|\]$/g, "");
+    const isIpv4 = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(h);
+    const isIpv6 = h.includes(":");
+
+    if (h.length === 0) return false;
+    if (h.endsWith(".internal") || h.endsWith(".localhost") || h.endsWith(".localdomain")) return false;
+    if (h === "metadata.google.internal" || h.endsWith(".metadata.google.internal")) return false;
 
     return !(
       h === "localhost" ||
       h === "127.0.0.1" ||
       h === "::1" ||
       h.endsWith(".local") ||
+      /^0\./.test(h) ||
       /^10\./.test(h) ||
+      /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h) ||
+      /^127\./.test(h) ||
+      /^169\.254\./.test(h) ||
       /^192\.168\./.test(h) ||
-      /^172\.(1[6-9]|2\d|3[01])\./.test(h)
+      /^172\.(1[6-9]|2\d|3[01])\./.test(h) ||
+      /^198\.(1[89])\./.test(h) ||
+      /^224\./.test(h) ||
+      /^25[0-5]\./.test(h) ||
+      (isIpv6 && (
+        h === "::" ||
+        h.startsWith("fc") ||
+        h.startsWith("fd") ||
+        h.startsWith("fe80:") ||
+        h.startsWith("::ffff:127.") ||
+        h.startsWith("::ffff:10.") ||
+        h.startsWith("::ffff:192.168.") ||
+        /^::ffff:172\.(1[6-9]|2\d|3[01])\./.test(h)
+      )) ||
+      (isIpv4 && h.split(".").some((octet) => Number(octet) > 255))
     );
   } catch {
     return false;

@@ -240,14 +240,14 @@ const TIER_COPY: Record<
   },
   agency: {
     headline: 'Multi-Client VaaS: Built for agencies.',
-    body: 'Agency is built for agencies and VaaS operators. Run the full Detect-Verify-Remediate stack across unlimited client projects with branded infrastructure, team seats, and built-in Score Fix credits for automated remediation.',
+    body: 'Agency is built for agencies and VaaS operators. Run the full Detect-Verify-Remediate stack across large client portfolios with team seats, custom domain support, and org-level automation controls.',
     includes: [
-      '1,000 scans/month across 50 client workspaces',
-      '2,500 Score Fix credits included monthly',
+      '1,000 scans/month with multi-client orchestration',
       '30 team seats for collaboration',
       'Custom domain and org branding',
       'Agency dashboard with multi-client registry',
       'Bulk remediation workflows and automation',
+      'Unlimited projects under agency policy',
     ],
     cta: 'Get Agency',
   },
@@ -416,8 +416,8 @@ const PRICING_FAQ_ITEMS = [
   {
     question: 'What is the difference between Observer, Starter, Alignment, and Signal?',
     answer:
-      'Observer provides baseline scoring and a 3-scan/month probe. Starter ($15/mo) adds full evidence traces, exports, shareable reports, and manual remediation playbooks. Alignment ($49/mo) adds competitor tracking, mention digests, and multi-model verification. Signal ($149/mo) adds triple-model verification (3-AI consensus), alert integrations, automation webhooks, API access, and batch remediation. Agency ($599/mo) adds 1,000 scans, 30 team seats, 50 client workspaces, 2,500 Score Fix credits, and white-label infrastructure. Score Fix ($299 one-time) is a purchase add-on with 250 repair credits, continuous ledger monitoring, and automated GitHub PRs.',
-  },
+      'Observer provides baseline scoring, analytics at observer depth, and a 3-scan/month probe. Starter ($15/mo) adds full evidence traces, exports, shareable reports, and manual remediation playbooks. Alignment ($49/mo) adds competitor tracking, mention digests, and multi-model verification. Signal ($149/mo) adds triple-model verification (3-AI consensus), alert integrations, automation webhooks, API access, and batch remediation. Agency ($599/mo) adds 1,000 scans, 30 team seats, and enterprise orchestration controls. Score Fix ($299 one-time) is a purchase add-on with 250 repair credits, continuous ledger monitoring, and automated GitHub PRs.',
+  }
   {
     question: 'How are pricing and limits enforced?',
     answer:
@@ -1753,21 +1753,39 @@ export default function PricingPage() {
                 {[
                   [
                     'Ledger reconstructions / month',
-                    '3/mo',
-                    '15/mo',
-                    '60/mo',
-                    '200/mo',
-                    '1,000/mo',
-                    `${PRICING.scorefix.credits} credits`,
+                    `${PRICING.observer.limits.scans}/mo`,
+                    `${PRICING.starter.limits.scans}/mo`,
+                    `${PRICING.alignment.limits.scans}/mo`,
+                    `${PRICING.signal.limits.scans}/mo`,
+                    `${PRICING.agency.limits.scans}/mo`,
+                    `${PRICING.scorefix.limits.scans}/mo`,
+                  ],
+                  [
+                    'Score Fix repair credits (one-time)',
+                    '-',
+                    '-',
+                    '-',
+                    '-',
+                    '-',
+                    String(PRICING.scorefix.credits),
                   ],
                   ['Visibility score + recs', true, true, true, true, true, true],
                   ['BRAG evidence IDs', true, true, true, true, true, true],
                   ['Implementation-ready guidance', false, true, true, true, true, true],
-                  ['Shareable report links', false, true, true, true, true, true],
+                  [
+                    'Shareable report links',
+                    TIER_LIMITS.observer.hasShareableLink,
+                    TIER_LIMITS.starter.hasShareableLink,
+                    TIER_LIMITS.alignment.hasShareableLink,
+                    TIER_LIMITS.signal.hasShareableLink,
+                    TIER_LIMITS.agency.hasShareableLink,
+                    TIER_LIMITS.scorefix.hasShareableLink,
+                  ],
                   ['Export (PDF / JSON)', false, true, true, true, true, true],
                   ['Competitor tracking', false, false, true, true, true, true],
                   ['Brand mention tracking', false, false, true, true, true, true],
                   ['Reverse-engineer workflows', false, false, true, true, true, true],
+                  ['Analytics dashboard', true, true, true, true, true, true],
                   [
                     'API + OAuth access',
                     false,
@@ -1789,7 +1807,15 @@ export default function PricingPage() {
                     String(TIER_LIMITS.agency.maxTeamMembers),
                     String(TIER_LIMITS.scorefix.maxTeamMembers),
                   ],
-                  ['White-label reports', false, false, false, true, true, true],
+                  [
+                    'White-label reports',
+                    TIER_LIMITS.observer.hasWhiteLabel,
+                    TIER_LIMITS.starter.hasWhiteLabel,
+                    TIER_LIMITS.alignment.hasWhiteLabel,
+                    TIER_LIMITS.signal.hasWhiteLabel,
+                    TIER_LIMITS.agency.hasWhiteLabel,
+                    TIER_LIMITS.scorefix.hasWhiteLabel,
+                  ],
                   ['Auto GitHub PRs via MCP', false, false, false, false, false, true],
                 ].map(([label, ...vals], idx) => (
                   <tr

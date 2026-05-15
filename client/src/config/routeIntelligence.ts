@@ -94,7 +94,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         iconClass: "text-[#ffb830]",
         iconBg: "bg-[#ffb830]/10",
         items: [
-            { to: "/app/analytics", labelKey: "sidebar.analytics", iconName: "BarChart3", minTier: "alignment" },
+            { to: "/app/analytics", labelKey: "sidebar.analytics", iconName: "BarChart3", minTier: "observer" },
             { to: "/app/evidence", labelKey: "sidebar.evidenceRegistry", iconName: "Database", minTier: "alignment" },
             { to: "/app/citations", labelKey: "sidebar.citations", iconName: "FlaskConical", minTier: "alignment" },
             { to: "/app/competitors", labelKey: "sidebar.competitors", iconName: "Users", minTier: "alignment" },

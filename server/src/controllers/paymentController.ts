@@ -1984,6 +1984,7 @@ export const getPricingInfo = async (req: Request, res: Response) => {
         features.push('Schema markup audit');
         features.push('Core recommendations');
         features.push('Single-page audit');
+        features.push('Analytics dashboard & trends (observer depth)');
         return features;
       }
 

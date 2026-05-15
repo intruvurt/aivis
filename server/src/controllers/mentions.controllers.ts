@@ -23,6 +23,7 @@ import {
   type MentionRow,
 } from '../services/mentionJuiceService.js';
 import { gateToolAction } from '../services/toolCreditGate.js';
+import { buildBrandMentionQueryBlocks } from '../services/searchOperatorIntelligence.js';
 
 /**
  * POST /api/mentions/scan
@@ -113,6 +114,21 @@ export async function runMentionScan(req: Request, res: Response) {
     const workspaceId = String(req.headers['x-workspace-id'] || '').trim() || null;
 
     const result = await trackBrandMentions(cleanBrand, cleanDomain, undefined, safeOperatorConfig);
+    const queryBlocks = buildBrandMentionQueryBlocks({
+      brand: cleanBrand,
+      domain: cleanDomain,
+      exactPhrase: safeOperatorConfig?.exactPhrase,
+      additionalTerms: safeOperatorConfig?.additionalTerms,
+      requiredIndustryTerms: safeOperatorConfig?.requiredIndustryTerms,
+      disambiguationExcludeTerms: safeOperatorConfig?.disambiguationExcludeTerms,
+      afterDate: safeOperatorConfig?.afterDate,
+      siteFilters: {
+        includeOnlySite: safeOperatorConfig?.includeOnlySite,
+        excludeSites: safeOperatorConfig?.excludeSites,
+        ownDomain: cleanDomain,
+        includeOwnDomain: false,
+      },
+    });
     const entityInfluence = await buildEntityInfluenceGraph(
       cleanBrand,
       result.entity_aliases,
@@ -136,6 +152,7 @@ export async function runMentionScan(req: Request, res: Response) {
       domain: result.domain,
       sources_checked: result.sources_checked,
       mentions: result.mentions,
+      query_blocks: queryBlocks,
       entity_aliases: result.entity_aliases,
       entity_influence: entityInfluence,
       scanned_at: result.scanned_at,

@@ -525,6 +525,151 @@ function buildVisibilityDiagnosisModel(result: AnalysisResponse): VisibilityDiag
   };
 }
 
+type AhaTriggerCard = {
+  key: string;
+  title: string;
+  value: string;
+  helper?: string;
+  tone: 'neutral' | 'warning' | 'success';
+  proofQuery?: string;
+  proofLabel?: string;
+};
+
+function toDisplayBrand(result: AnalysisResponse): string {
+  const entity = String(result.brand_entities?.[0] || '').trim();
+  if (entity) return entity;
+  try {
+    const host = new URL(result.url || '').hostname.replace(/^www\./i, '');
+    const root = host.split('.')[0] || host;
+    return root.charAt(0).toUpperCase() + root.slice(1);
+  } catch {
+    return 'Your brand';
+  }
+}
+
+function buildRecognitionLine(result: AnalysisResponse): string {
+  const primaryTopics = [
+    ...(result.domain_intelligence?.primary_topics || []),
+    ...(result.topical_keywords || []),
+  ]
+    .map((item) => String(item || '').trim())
+    .filter(Boolean)
+    .slice(0, 3);
+
+  if (primaryTopics.length >= 2) {
+    return `${primaryTopics[0]} and ${primaryTopics[1]}${primaryTopics[2] ? ` with emphasis on ${primaryTopics[2]}` : ''}`;
+  }
+  if (primaryTopics.length === 1) {
+    return `${primaryTopics[0]} workflows and related implementation guidance`;
+  }
+  return 'general web visibility with limited category specificity';
+}
+
+function buildProofQuery(result: AnalysisResponse, domain: string): { query: string; label: string } | null {
+  const firstMissing = (result.answer_presence?.evidence || []).find((entry) => !entry.mentioned && entry.query);
+  if (firstMissing?.query) {
+    return {
+      query: String(firstMissing.query),
+      label: 'Run this search to verify the gap',
+    };
+  }
+
+  const gapQuery = (result.answer_presence?.gaps || []).find((gap) => gap.query)?.query;
+  if (gapQuery) {
+    return {
+      query: String(gapQuery),
+      label: 'Check this query manually',
+    };
+  }
+
+  const topic = String(result.topical_keywords?.[0] || '').trim();
+  if (topic) {
+    return {
+      query: `"best ${topic}" -site:${domain}`,
+      label: 'Quick proof query',
+    };
+  }
+
+  return null;
+}
+
+function buildFixSnippet(result: AnalysisResponse, brand: string): string {
+  const topicA = String(result.topical_keywords?.[0] || '').trim() || 'AI visibility';
+  const topicB = String(result.topical_keywords?.[1] || '').trim() || 'citation readiness';
+  return `${brand} is a ${topicA} platform that helps teams structure content so it can be understood, extracted, and cited by AI systems across ${topicB} workflows.`;
+}
+
+function buildAhaTriggerCards(result: AnalysisResponse, domain: string): AhaTriggerCard[] {
+  const brand = toDisplayBrand(result);
+  const recognition = buildRecognitionLine(result);
+  const proof = buildProofQuery(result, domain);
+  const gaps = result.answer_presence?.gaps || [];
+  const competitorDomains = Array.from(
+    new Set(
+      (result.answer_presence?.evidence || [])
+        .flatMap((entry) => entry.competitor_sources || [])
+        .map((item) => String(item || '').replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0])
+        .filter(Boolean)
+    )
+  ).slice(0, 3);
+
+  const visibilityScore = Number(result.answer_presence?.synthesis_inclusion?.ai_visibility_score || 0);
+  const mentionRate = Number(result.answer_presence?.synthesis_inclusion?.brand_mention_rate || 0);
+
+  const cards: AhaTriggerCard[] = [
+    {
+      key: 'recognition',
+      title: 'AI currently understands your brand as',
+      value: recognition,
+      helper: 'Recognition trigger: this is the inferred positioning from your visible signals.',
+      tone: 'neutral',
+    },
+    {
+      key: 'problem',
+      title: 'Immediate positioning gap',
+      value:
+        gaps.length > 0
+          ? `You are missing from ${gaps.length} high-impact query contexts where citations are being assigned elsewhere.`
+          : visibilityScore < 55
+            ? 'Your inclusion profile is below citation-safe threshold for answer engines.'
+            : 'Your positioning is visible, but still under-specified in high-intent contexts.',
+      helper:
+        competitorDomains.length > 0
+          ? `Competitor displacement detected: ${competitorDomains.join(', ')}`
+          : 'No explicit competitor domains were resolved in this run.',
+      tone: gaps.length > 0 || visibilityScore < 55 ? 'warning' : 'neutral',
+      proofQuery: proof?.query,
+      proofLabel: proof?.label,
+    },
+    {
+      key: 'insight',
+      title: 'Non-obvious insight',
+      value:
+        mentionRate < 35
+          ? 'AI learns category authority from repeated third-party mentions. Your current footprint is still mostly self-referential.'
+          : 'Your mention rate is healthy, but category framing needs stronger repeatability across external sources.',
+      helper: `Brand mention rate: ${Math.round(mentionRate)}% · AI visibility score: ${Math.round(visibilityScore)}/100`,
+      tone: mentionRate < 35 ? 'warning' : 'neutral',
+    },
+    {
+      key: 'fix',
+      title: 'Immediate fix to paste',
+      value: buildFixSnippet(result, brand),
+      helper: 'Deploy to homepage or docs intro block, then re-run audit to verify movement.',
+      tone: 'success',
+    },
+    {
+      key: 'progress',
+      title: 'Progress already unlocked',
+      value: `You now have ${Math.max(result.recommendations?.length || 0, 1)} prioritized fix paths tied to this audit evidence.`,
+      helper: 'Momentum trigger: move one fix live, then verify the delta in your next run.',
+      tone: 'success',
+    },
+  ];
+
+  return cards;
+}
+
 const URL_FIELDS = [
   'url',
   'source_url',
@@ -1833,6 +1978,7 @@ export default function ScanResultScreen({
   const [viewMode, setViewMode] = useState<'summary' | 'technical'>('summary');
   const [diagnosisTab, setDiagnosisTab] = useState<DiagnosisTab>('inference');
   const [shareCopied, setShareCopied] = useState(false);
+  const [proofCopiedKey, setProofCopiedKey] = useState<string | null>(null);
 
   const canSeeDimensions = atLeast(tier, 'starter');
   const canSeeIssues = atLeast(tier, 'alignment');
@@ -1937,6 +2083,7 @@ export default function ScanResultScreen({
         })();
   const touchpoints = useMemo(() => collectAuditTouchpoints(result), [result]);
   const analysisCoverage = useMemo(() => getAnalysisCoverageState(result), [result]);
+  const ahaTriggers = useMemo(() => buildAhaTriggerCards(result, domain), [domain, result]);
   const citeLedgerFlow = useMemo(() => {
     const queriesTested = Number(result.answer_presence?.queries_tested || 0);
     const extractedEvidence = Number(result.answer_presence?.evidence?.length || 0);
@@ -2066,6 +2213,44 @@ export default function ScanResultScreen({
     setTimeout(() => setShareCopied(false), 2200);
   };
 
+  const handleCopyProofQuery = async (cardKey: string, query: string) => {
+    if (!query) return;
+    let copied = false;
+    if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(query);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (!copied) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = query;
+        ta.style.cssText = 'position:fixed;top:-9999px;opacity:0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (!copied) {
+      window.prompt('Copy this proof query:', query);
+      return;
+    }
+
+    setProofCopiedKey(cardKey);
+    setTimeout(() => {
+      setProofCopiedKey((current) => (current === cardKey ? null : current));
+    }, 1800);
+  };
+
   return (
     <div className="max-w-full overflow-x-clip space-y-4 pb-28">
       {onboardingHintVisible && (
@@ -2137,6 +2322,53 @@ export default function ScanResultScreen({
               {(result.processing_time_ms / 1000).toFixed(1)}s
             </span>
           )}
+        </div>
+      </div>
+
+      <div className="max-w-full rounded-xl border border-[#f4b860]/25 bg-[rgba(18,16,11,0.94)] p-4 shadow-[0_16px_32px_rgba(0,0,0,0.22)]">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-[#f4b860]/80">
+            First 60 Seconds
+          </p>
+          <span className="rounded border border-[#f4b860]/30 bg-[#f4b860]/10 px-2 py-0.5 text-[10px] font-semibold text-[#ffe5bf]">
+            Aha Trigger Sequence
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+          {ahaTriggers.map((card) => {
+            const toneClass =
+              card.tone === 'warning'
+                ? 'border-amber-400/35 bg-amber-500/[0.06]'
+                : card.tone === 'success'
+                  ? 'border-emerald-400/30 bg-emerald-500/[0.05]'
+                  : 'border-white/10 bg-white/[0.03]';
+            return (
+              <div key={card.key} className={`rounded-lg border px-3 py-3 ${toneClass}`}>
+                <p className="text-[10px] uppercase tracking-widest text-white/45">{card.title}</p>
+                <p className="mt-1.5 text-sm font-semibold text-white/85 leading-relaxed">{card.value}</p>
+                {card.helper && (
+                  <p className="mt-1.5 text-xs leading-relaxed text-white/58">{card.helper}</p>
+                )}
+
+                {card.proofQuery && (
+                  <div className="mt-2 rounded-md border border-white/10 bg-[#0b0d14]/70 px-2.5 py-2">
+                    <p className="text-[10px] uppercase tracking-widest text-white/35">
+                      {card.proofLabel || 'Verify this now'}
+                    </p>
+                    <p className="mt-1 font-mono text-xs text-[#ffe9c9] break-all">{card.proofQuery}</p>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyProofQuery(card.key, card.proofQuery || '')}
+                      className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-[#f4b860]/30 bg-[#f4b860]/12 px-2.5 py-1 text-[11px] font-semibold text-[#ffe7c2] hover:bg-[#f4b860]/20"
+                    >
+                      {proofCopiedKey === card.key ? <Check className="h-3 w-3" /> : <ClipboardPaste className="h-3 w-3" />}
+                      {proofCopiedKey === card.key ? 'Proof query copied' : 'Copy proof query'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 

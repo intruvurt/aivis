@@ -20,7 +20,11 @@ import { gateToolAction } from '../services/toolCreditGate.js';
 import { checkCompetitorMilestones } from '../services/milestoneService.js';
 import { scrapeDDGRaw, scrapeBingRaw } from '../services/webSearch.js';
 import { searchExaRaw } from '../services/exaService.js';
-import { buildCompetitorMonitoringOperatorQueries } from '../services/searchOperatorIntelligence.js';
+import {
+  buildCompetitorMonitoringOperatorQueries,
+  buildCompetitorQueryBlocks,
+  buildCitationReadinessQueryBlocks,
+} from '../services/searchOperatorIntelligence.js';
 import { textMentionsBrand } from '../services/searchDisambiguation.js';
 import { getFingerprint } from '../services/entityFingerprint.js';
 import { isUrlscanAvailable, scanAndEnrich } from '../services/urlscanService.js';
@@ -393,6 +397,7 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
     // ── Phase 1: Smart discovery from user's audit history ────────────────
     let discovered: CompetitorSuggestion[] = [];
     let usedWebSearch = false;
+    let citeReadyBlocks: ReturnType<typeof buildCompetitorQueryBlocks> = [];
 
     if (targetUrl) {
       let targetDomain = '';
@@ -470,6 +475,15 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
               const searchQuery = targetKeywords.slice(0, 4).join(' ');
               const categoryHint = targetKeywords[0] || searchQuery || 'software';
               const targetBrandHint = targetDomain.split('.')[0] || categoryHint;
+              citeReadyBlocks = [
+                ...buildCompetitorQueryBlocks({
+                  brand: targetBrandHint,
+                  category: categoryHint,
+                  ownDomain: targetDomain,
+                  afterDate: `${new Date().getFullYear()}-01-01`,
+                }),
+                ...buildCitationReadinessQueryBlocks(categoryHint, targetDomain),
+              ];
               const operatorQueries = buildCompetitorMonitoringOperatorQueries({
                 brand: targetBrandHint,
                 category: categoryHint,
@@ -610,6 +624,7 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
       selected_niche: selectedNiche || null,
       niches: nicheOptions,
       suggestions,
+      query_blocks: citeReadyBlocks,
       discovery_source: discovered.length > 0
         ? (usedWebSearch ? 'web_search' : 'audit_history')
         : selectedNiche

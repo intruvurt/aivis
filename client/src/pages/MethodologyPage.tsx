@@ -10,7 +10,6 @@ import {
   Search,
   FileCode2,
   BarChart3,
-  Layers,
 } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PublicPageFrame from '../components/PublicPageFrame';
@@ -26,76 +25,19 @@ import {
 import { API_URL } from '../config';
 import { useTranslation } from 'react-i18next';
 import TopicClusterRail from '../components/TopicClusterRail';
+import { CITE_LEDGER_DIMENSIONS } from '../config/citeLedgerDimensions';
 
 const BRAG_PROTOCOL_LABEL = `${BRAG_TRAIL_LABEL} protocol`;
 
 /* ─── Scoring dimensions ─────────────────────────────────────────────── */
 
-const dimensions = [
-  {
-    name: 'Content Depth',
-    weight: '18 %',
-    icon: Layers,
-    signals:
-      'Word count, topical coverage breadth, factual claim density, evidence presence, explanatory depth, and originality of claims. AI models compress pages into latent representations — a page with shallow content produces a weak, easily overridden representation.',
-    whyItMatters:
-      'When two sources cover the same topic, AI models preferentially extract from the source with denser, more specific claims. Thin pages are treated as confirmatory noise, not primary sources.',
-  },
-  {
-    name: 'Schema & Structured Data',
-    weight: '20 %',
-    icon: FileCode2,
-    signals:
-      'JSON-LD presence, type appropriateness (Organization, Article, FAQ, Product, HowTo), relationship completeness, entity references, and schema validity. AiVIS.biz evaluates over 18 schema.org types.',
-    whyItMatters:
-      'Structured data is the only machine-readable declaration of what a page is, who published it, and when. Without JSON-LD, AI models must infer entity identity from context — and they frequently infer incorrectly. Hard-blocker: zero structured data caps the composite score at 52 regardless of all other signals.',
-  },
-  {
-    name: 'AI Readability',
-    weight: '12 %',
-    icon: Search,
-    signals:
-      'Direct answer density, Q&A structure, extractable factual claims, concise phrasing, answer completeness, and resistance to hallucination triggers.',
-    whyItMatters:
-      'AI answer engines extract fragments, not full pages. Content that embeds clear, atomic claims surrounded by supporting context is extracted more faithfully than prose-heavy narrative.',
-  },
-  {
-    name: 'Technical Trust',
-    weight: '15 %',
-    icon: ShieldCheck,
-    signals:
-      'Robots.txt crawler access (GPTBot, ClaudeBot, PerplexityBot, Googlebot, Applebot-Extended), sitemap presence, llms.txt governance, canonical correctness, and machine-readable delivery paths including markdown negotiation.',
-    whyItMatters:
-      'If an AI crawler is blocked at the robots.txt level, the rest of the audit is irrelevant. Technical trust is the floor on which all other signals stand.',
-  },
-  {
-    name: 'Meta Tags & Open Graph',
-    weight: '15 %',
-    icon: BarChart3,
-    signals:
-      'Title specificity, meta description quality, Open Graph completeness, canonical URL consistency, hreflang presence, and image metadata.',
-    whyItMatters:
-      'AI models use meta descriptions and OG tags as pre-compressed summaries. A missing or generic description forces the model to generate its own — introducing distortion risk.',
-  },
-  {
-    name: 'Heading Structure',
-    weight: '10 %',
-    icon: AlertTriangle,
-    signals:
-      'Single H1 presence, title-H1 alignment, heading hierarchy logic, section density, specificity of sub-headings, and question-oriented structure.',
-    whyItMatters:
-      'Headings are the primary structural signal for AI extraction. A page with a logical H1 → H2 → H3 hierarchy is parsed into a coherent outline; a flat or duplicated heading structure produces fragmented, unreliable extraction.',
-  },
-  {
-    name: 'Security & Trust',
-    weight: '10 %',
-    icon: CheckCircle2,
-    signals:
-      'HTTPS enforcement, mixed-content safety, certificate validity, and baseline trust signals that reduce citation risk during retrieval and rendering.',
-    whyItMatters:
-      'Answer systems avoid citing sources that look unstable or unsafe. Trust and transport integrity are direct inputs into whether your page is considered reliable enough to quote.',
-  },
-] as const;
+const dimensions = CITE_LEDGER_DIMENSIONS.map(({ methodologyName, weight, icon, signals, whyItMatters }) => ({
+  name: methodologyName,
+  weight: `${weight} %`,
+  icon,
+  signals,
+  whyItMatters,
+})) as const;
 
 /* ─── Score bands ────────────────────────────────────────────────────── */
 

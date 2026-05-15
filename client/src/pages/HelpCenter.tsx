@@ -357,6 +357,7 @@ const CATEGORIES: HelpCategory[] = [
         q: 'What threat intelligence providers are used?',
         a: 'Three layers: (1) URLhaus from abuse.ch, a database of known malicious URLs with threat types and tags, (2) Google Safe Browsing API v4, which checks for social engineering, malware, and unwanted software, and (3) hostname heuristics that detect punycode homograph attacks, raw IP hosting, suspicious URL patterns, and risky top-level domains.',
         tags: ['urlhaus', 'google', 'safe browsing', 'heuristics', 'providers'],
+      },
       {
         q: 'How do I verify dataset visibility capabilities and live feeds?',
         a: 'Signal+ users can validate dataset visibility surfaces from the Dataset and API layers. User-facing routes include /dataset and /visibility-ledger. API surfaces include /api/dataset/visibility/heat (snapshot ranking) and /api/dataset/visibility/stream (SSE updates). Use these together to verify retrieval context, visibility movement, and drift status over time.',

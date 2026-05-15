@@ -7,6 +7,39 @@ const { Client } = pg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 
+function normalizeConnectionString(rawUrl, tlsMode = "compat") {
+  const value = String(rawUrl || "").trim();
+  if (!value) return null;
+  try {
+    const parsed = new URL(value);
+    // The pg parser may enforce sslmode semantics from URL params. Normalize
+    // here so this script controls TLS behavior without global env overrides.
+    parsed.searchParams.delete("channel_binding");
+    if (tlsMode === "strict") {
+      parsed.searchParams.set("sslmode", "verify-full");
+    } else {
+      parsed.searchParams.set("sslmode", "no-verify");
+    }
+    return parsed.toString();
+  } catch {
+    return value;
+  }
+}
+
+function resolveTlsMode() {
+  const raw = String(process.env.BACKFILL_TLS_MODE || "compat").toLowerCase();
+  return raw === "strict" ? "strict" : "compat";
+}
+
+function buildPgConfig(connectionString, tlsMode) {
+  return {
+    connectionString: normalizeConnectionString(connectionString, tlsMode),
+    ssl: {
+      rejectUnauthorized: tlsMode === "strict",
+    },
+  };
+}
+
 function loadEnv() {
   const envPath = path.join(ROOT, "server", ".env");
   if (!fs.existsSync(envPath)) return;
@@ -134,9 +167,15 @@ async function tableExists(client, tableName) {
 async function main() {
   loadEnv();
 
+  // Avoid inherited global TLS disable; this script manages TLS per-client.
+  if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0") {
+    process.env.NODE_TLS_REJECT_UNAUTHORIZED = "1";
+  }
+
   const sourceUrl =
     process.env.LEGACY_DATABASE_URL || process.env.OLD_DATABASE_URL;
   const targetUrl = process.env.DATABASE_URL || process.env.NEW_DATABASE_URL;
+  const tlsMode = resolveTlsMode();
   const dryRun = process.argv.includes("--dry-run");
 
   if (!sourceUrl || !targetUrl) {
@@ -147,14 +186,8 @@ async function main() {
     process.exit(1);
   }
 
-  const source = new Client({
-    connectionString: sourceUrl,
-    ssl: { rejectUnauthorized: false },
-  });
-  const target = new Client({
-    connectionString: targetUrl,
-    ssl: { rejectUnauthorized: false },
-  });
+  const source = new Client(buildPgConfig(sourceUrl, tlsMode));
+  const target = new Client(buildPgConfig(targetUrl, tlsMode));
 
   await source.connect();
   await target.connect();
@@ -269,7 +302,7 @@ async function main() {
     }
 
     console.log(
-      `Benchmark corpus backfill ${dryRun ? "dry run " : ""}complete.`,
+      `Benchmark corpus backfill ${dryRun ? "dry run " : ""}complete (tls mode: ${tlsMode}).`,
     );
     console.log(`  Legacy audit rows queued: ${insertedAudits}`);
     console.log(`  Legacy cache rows queued: ${insertedCache}`);

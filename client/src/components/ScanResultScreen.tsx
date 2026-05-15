@@ -2091,6 +2091,10 @@ export default function ScanResultScreen({
   const touchpoints = useMemo(() => collectAuditTouchpoints(result), [result]);
   const analysisCoverage = useMemo(() => getAnalysisCoverageState(result), [result]);
   const ahaTriggers = useMemo(() => buildAhaTriggerCards(result, domain), [domain, result]);
+  const showPostOnboardingHook = useMemo(
+    () => ahaTriggers.slice(0, ahaVisibleCount).some((card) => card.key === 'fix'),
+    [ahaTriggers, ahaVisibleCount]
+  );
 
   useEffect(() => {
     setAhaVisibleCount(1);
@@ -2420,6 +2424,41 @@ export default function ScanResultScreen({
             );
           })}
         </div>
+
+        {showPostOnboardingHook && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+            className="mt-3 rounded-lg border border-[#f4b860]/35 bg-[#1d1710]/85 p-3"
+          >
+            <p className="text-[10px] uppercase tracking-[0.16em] text-[#f4b860]/80">Return Hook</p>
+            <p className="mt-1.5 text-sm font-semibold text-[#fff2de]">
+              Want to track this and improve it automatically?
+            </p>
+            <p className="mt-1 text-xs text-[#ffe6c3]/70 leading-relaxed">
+              Turn this one-time fix into a monitoring loop with scheduled rescans, drift alerts,
+              and guided Score Fix follow-ups.
+            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <Link
+                to="/app/score-fix"
+                onClick={() => onOnboardingNext?.()}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#f4b860]/45 bg-[#f4b860]/18 px-3 py-1.5 text-xs font-semibold text-[#ffe8c4] hover:bg-[#f4b860]/28"
+              >
+                <Activity className="h-3.5 w-3.5" />
+                Track this automatically
+              </Link>
+              <Link
+                to="/pricing?source=post-aha-return-hook"
+                className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.03] px-3 py-1.5 text-xs font-semibold text-white/75 hover:text-white"
+              >
+                See monitoring plans
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </motion.div>
+        )}
       </div>
 
       <div className="max-w-full rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.9)] px-4 py-3 shadow-[0_12px_24px_rgba(0,0,0,0.18)]">

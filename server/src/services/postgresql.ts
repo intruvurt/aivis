@@ -133,14 +133,17 @@ export function getPool(): Pool {
       // If URL parsing fails, use as-is
     }
 
+    const poolMin = Number.parseInt(process.env.DB_POOL_MIN || "8", 10);
+    const poolMax = Number.parseInt(process.env.DB_POOL_MAX || "30", 10);
+    const poolIdleTimeoutMillis = Number.parseInt(process.env.DB_POOL_IDLE_TIMEOUT_MS || "45000", 10);
+    const poolConnectionTimeoutMillis = Number.parseInt(process.env.DB_POOL_CONNECTION_TIMEOUT_MS || "8000", 10);
+
     const poolConfig: any = {
       connectionString,
-      max: 30,
-      min: 2,
-      // Supabase/Railway proxies may close idle connections after 5-10 minutes
-      // Keep our timeout shorter (3 min) to detect and recreate before proxy closes
-      idleTimeoutMillis: 180_000, // 3 minutes (safeguard against proxy timeout)
-      connectionTimeoutMillis: 8_000, // 8 seconds to establish connection (assert early)
+      max: Number.isFinite(poolMax) ? poolMax : 30,
+      min: Number.isFinite(poolMin) ? poolMin : 8,
+      idleTimeoutMillis: Number.isFinite(poolIdleTimeoutMillis) ? poolIdleTimeoutMillis : 45_000,
+      connectionTimeoutMillis: Number.isFinite(poolConnectionTimeoutMillis) ? poolConnectionTimeoutMillis : 8_000,
       statement_timeout: 120_000, // 2 minutes for queries (was 30s, too short for large scans)
       allowExitOnIdle: false, // Keep pool alive even if idle
       application_name: 'aivis-server',
@@ -162,6 +165,9 @@ export function getPool(): Pool {
     }
 
     poolInstance = new PgPool(poolConfig);
+    console.log(
+      `[DB Pool] Config min=${poolConfig.min} max=${poolConfig.max} idleTimeoutMillis=${poolConfig.idleTimeoutMillis} connectionTimeoutMillis=${poolConfig.connectionTimeoutMillis}`,
+    );
 
     // Add error handlers for connection pool events
     poolInstance.on('error', (err: any) => {

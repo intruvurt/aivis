@@ -683,6 +683,11 @@ export async function processDueCompetitorAutopilot(
 
 let competitorIntervalId: ReturnType<typeof setInterval> | null = null;
 let discoveryIntervalId: ReturnType<typeof setInterval> | null = null;
+const LOOP_JITTER_MS = 5_000;
+
+function withLoopJitter(baseMs: number): number {
+  return baseMs + Math.floor(Math.random() * LOOP_JITTER_MS);
+}
 
 /**
  * Auto-discover niche competitors for each user by finding keyword-overlapping
@@ -860,12 +865,18 @@ export function startCompetitorAutopilotLoop(
 
   console.log(' Competitor autopilot loop started (10-min interval)');
   competitorIntervalId = setInterval(async () => {
-    await runWithDistributedLock('locks:scheduled:competitor-autopilot', async () => {
-      const count = await processDueCompetitorAutopilot(analyzeInternally);
-      console.log(`[competitor-autopilot] Cycle processed=${count}`);
-      return count;
-    }, { ttlMs: 9 * 60 * 1000 });
-  }, 10 * 60 * 1000);
+    try {
+      await runWithDistributedLock('locks:scheduled:competitor-autopilot', async () => {
+        const count = await processDueCompetitorAutopilot(analyzeInternally);
+        if (count > 0) {
+          console.log(`[competitor-autopilot] Cycle processed=${count}`);
+        }
+        return count;
+      }, { ttlMs: 9 * 60 * 1000 });
+    } catch (err: any) {
+      console.error(`[competitor-autopilot] Loop iteration failed: ${err?.message || err}`);
+    }
+  }, withLoopJitter(10 * 60 * 1000));
 
   setTimeout(async () => {
     await runWithDistributedLock('locks:scheduled:competitor-autopilot', async () => {
@@ -877,12 +888,16 @@ export function startCompetitorAutopilotLoop(
 
   // Auto-discovery: find and add niche competitors from audit history every 6 hours.
   discoveryIntervalId = setInterval(async () => {
-    await runWithDistributedLock('locks:scheduled:competitor-discovery', async () => {
-      const added = await processCompetitorAutoDiscovery();
-      if (added > 0) console.log(`[competitor-discovery] Auto-added ${added} niche competitor(s)`);
-      return added;
-    }, { ttlMs: 5 * 60 * 1000 });
-  }, 6 * 60 * 60 * 1000);
+    try {
+      await runWithDistributedLock('locks:scheduled:competitor-discovery', async () => {
+        const added = await processCompetitorAutoDiscovery();
+        if (added > 0) console.log(`[competitor-discovery] Auto-added ${added} niche competitor(s)`);
+        return added;
+      }, { ttlMs: 5 * 60 * 1000 });
+    } catch (err: any) {
+      console.error(`[competitor-discovery] Loop iteration failed: ${err?.message || err}`);
+    }
+  }, withLoopJitter(6 * 60 * 60 * 1000));
 
   // Initial discovery run after 3 minutes (let the DB warm up first)
   setTimeout(async () => {
@@ -912,12 +927,16 @@ export function startRescanLoop(
 
   console.log(' Scheduled rescan loop started (5-min interval)');
   rescanIntervalId = setInterval(async () => {
-    await runWithDistributedLock('locks:scheduled:rescans', async () => {
-      const count = await processDueRescans(analyzeInternally, hooks);
-      if (count > 0) console.log(`[rescan] Processed ${count} scheduled rescans`);
-      return count;
-    }, { ttlMs: 4 * 60 * 1000 });
-  }, 5 * 60 * 1000);
+    try {
+      await runWithDistributedLock('locks:scheduled:rescans', async () => {
+        const count = await processDueRescans(analyzeInternally, hooks);
+        if (count > 0) console.log(`[rescan] Processed ${count} scheduled rescans`);
+        return count;
+      }, { ttlMs: 4 * 60 * 1000 });
+    } catch (err: any) {
+      console.error(`[rescan] Loop iteration failed: ${err?.message || err}`);
+    }
+  }, withLoopJitter(5 * 60 * 1000));
 
   // Also run immediately on startup after a short delay
   setTimeout(() => {

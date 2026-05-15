@@ -1860,13 +1860,20 @@ const normalizeOrigin = (origin: string): string => {
 // without changing FRONTEND_URL, which is used for OAuth redirects.
 const EXTRA_CORS_ORIGINS = process.env.EXTRA_CORS_ORIGINS || "";
 
+const PROD_CORS_ORIGINS = [
+  normalizeOrigin("https://aivis.biz"),
+  normalizeOrigin("https://www.aivis.biz"),
+  normalizeOrigin("https://api.aivis.biz"),
+];
+const DEV_CORS_ORIGINS = [
+  normalizeOrigin("http://localhost:5173"),
+  normalizeOrigin("http://localhost:3000"),
+];
+
 const ALLOWED_ORIGINS = [
   ...new Set([
-    normalizeOrigin("https://aivis.biz"),
-    normalizeOrigin("https://www.aivis.biz"),
-    normalizeOrigin("https://api.aivis.biz"),
-    normalizeOrigin("http://localhost:5173"),
-    normalizeOrigin("http://localhost:3000"),
+    ...PROD_CORS_ORIGINS,
+    ...(!IS_PRODUCTION ? DEV_CORS_ORIGINS : []),
     ...(FRONTEND_URL
       ? FRONTEND_URL.split(",")
         .map((o: string) => normalizeOrigin(o.trim()))

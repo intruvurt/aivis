@@ -417,7 +417,7 @@ const PRICING_FAQ_ITEMS = [
     question: 'What is the difference between Observer, Starter, Alignment, and Signal?',
     answer:
       'Observer provides baseline scoring, analytics at observer depth, and a 3-scan/month probe. Starter ($15/mo) adds full evidence traces, exports, shareable reports, and manual remediation playbooks. Alignment ($49/mo) adds competitor tracking, mention digests, and multi-model verification. Signal ($149/mo) adds triple-model verification (3-AI consensus), alert integrations, automation webhooks, API access, and batch remediation. Agency ($599/mo) adds 1,000 scans, 30 team seats, and enterprise orchestration controls. Score Fix ($299 one-time) is a purchase add-on with 250 repair credits, continuous ledger monitoring, and automated GitHub PRs.',
-  }
+  },
   {
     question: 'How are pricing and limits enforced?',
     answer:

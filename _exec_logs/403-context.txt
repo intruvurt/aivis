@@ -1,0 +1,913 @@
+server/src\licensing\verification-api.ts-646-      
+server/src\licensing\verification-api.ts-647-      if (!result.valid) {
+server/src\licensing\verification-api.ts:648:        return res.status(403).json({
+server/src\licensing\verification-api.ts-649-          valid: false,
+server/src\licensing\verification-api.ts-650-          reason: result.reason,
+--
+server/src\licensing\verification-api.ts-685-      
+server/src\licensing\verification-api.ts-686-      if (!result.success) {
+server/src\licensing\verification-api.ts:687:        return res.status(403).json({
+server/src\licensing\verification-api.ts-688-          success: false,
+server/src\licensing\verification-api.ts-689-          reason: result.reason,
+--
+server/src\middleware\workspaceRequired.ts-36-
+server/src\middleware\workspaceRequired.ts-37-    if (!ctx) {
+server/src\middleware\workspaceRequired.ts:38:      return res.status(403).json({
+server/src\middleware\workspaceRequired.ts-39-        error: 'No accessible workspace found for this account',
+server/src\middleware\workspaceRequired.ts-40-        code: 'WORKSPACE_ACCESS_DENIED',
+--
+server/src\middleware\workspacePermission.ts-29-    }
+server/src\middleware\workspacePermission.ts-30-
+server/src\middleware\workspacePermission.ts:31:    return res.status(403).json({
+server/src\middleware\workspacePermission.ts-32-      success: false,
+server/src\middleware\workspacePermission.ts-33-      error: 'Forbidden for this workspace role',
+--
+server/src\middleware\usageGate.ts-64-    }
+server/src\middleware\usageGate.ts-65-
+server/src\middleware\usageGate.ts:66:    return res.status(403).json({
+server/src\middleware\usageGate.ts-67-      error: 'Monthly scan limit reached',
+server/src\middleware\usageGate.ts-68-      code: 'USAGE_LIMIT_REACHED',
+--
+server/src\middleware\usageEnforcement.ts-38-    const tier = uiTierFromCanonical((user.tier || 'observer') as CanonicalTier | LegacyTier);
+server/src\middleware\usageEnforcement.ts-39-    if (!hasFeatureEnabled(tier, feature)) {
+server/src\middleware\usageEnforcement.ts:40:      return res.status(403).json({
+server/src\middleware\usageEnforcement.ts-41-        success: false,
+server/src\middleware\usageEnforcement.ts-42-        error: `Feature not available at ${tier} tier. Upgrade to access.`,
+--
+server/src\middleware\executionSupervisorGuard.ts-45-
+server/src\middleware\executionSupervisorGuard.ts-46-  if (!decision.approved) {
+server/src\middleware\executionSupervisorGuard.ts:47:    res.status(403).json({
+server/src\middleware\executionSupervisorGuard.ts-48-      error: 'Execution rejected by supervisor policy',
+server/src\middleware\executionSupervisorGuard.ts-49-      code: 'SUPERVISOR_REJECTED',
+--
+server/src\middleware\tierGate.ts-7-    const userTier = (req.user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\middleware\tierGate.ts-8-    if (!meetsMinimumTier(userTier, minimum)) {
+server/src\middleware\tierGate.ts:9:      return res.status(403).json({
+server/src\middleware\tierGate.ts-10-        success: false,
+server/src\middleware\tierGate.ts-11-        error: `This feature requires an ${minimum} or higher plan.`,
+--
+server/src\middleware\csrfGuard.ts-46-  const csrfHeader = String(req.headers['x-csrf-token'] || '').trim();
+server/src\middleware\csrfGuard.ts-47-  if (!csrfCookie || !csrfHeader || csrfCookie !== csrfHeader) {
+server/src\middleware\csrfGuard.ts:48:    res.status(403).json({
+server/src\middleware\csrfGuard.ts-49-      error: 'CSRF token missing or invalid',
+server/src\middleware\csrfGuard.ts-50-      code: 'CSRF_INVALID',
+--
+server/src\middleware\authRequired.ts-21-    const role = (req as any).user?.role;
+server/src\middleware\authRequired.ts-22-    if (!role || !allowedRoles.includes(role)) {
+server/src\middleware\authRequired.ts:23:      res.status(403).json({ error: 'Insufficient permissions', code: 'FORBIDDEN' });
+server/src\middleware\authRequired.ts-24-      return;
+server/src\middleware\authRequired.ts-25-    }
+--
+server/src\middleware\authRequired.ts-59-    if (!user.is_verified) {
+server/src\middleware\authRequired.ts-60-      logEmailUnverified(req, user.id, user.email);
+server/src\middleware\authRequired.ts:61:      return res.status(403).json({
+server/src\middleware\authRequired.ts-62-        error: 'Email verification required. Please check your email for the verification link.',
+server/src\middleware\authRequired.ts-63-        code: 'EMAIL_NOT_VERIFIED',
+--
+server/src\middleware\authRequired.ts-110-export function requireScoreFixTier(req: Request, res: Response, next: NextFunction): void {
+server/src\middleware\authRequired.ts-111-  if ((req as any).user?.tier !== 'scorefix') {
+server/src\middleware\authRequired.ts:112:    res.status(403).json({
+server/src\middleware\authRequired.ts-113-      error: 'Score Fix tier required. Subscribe at /pricing#scorefix to unlock continuous evidence repair.',
+server/src\middleware\authRequired.ts-114-      code: 'SCOREFIX_TIER_REQUIRED',
+--
+server/src\middleware\auth.ts-105-
+server/src\middleware\auth.ts-106-  if (!req.user.is_verified) {
+server/src\middleware\auth.ts:107:    return res.status(403).json({
+server/src\middleware\auth.ts-108-      success: false,
+server/src\middleware\auth.ts-109-      error: "Email verification required. Please check your email for the verification link.",
+--
+server/src\middleware\auth.ts-133-    const userRole = req.user.role || 'user';
+server/src\middleware\auth.ts-134-    if (!roles.includes(userRole)) {
+server/src\middleware\auth.ts:135:      return res.status(403).json({
+server/src\middleware\auth.ts-136-        success: false,
+server/src\middleware\auth.ts-137-        error: "Forbidden - insufficient permissions",
+--
+server/src\controllers\siteCrawlController.ts-81-
+server/src\controllers\siteCrawlController.ts-82-  if (!pageCap) {
+server/src\controllers\siteCrawlController.ts:83:    return res.status(403).json({
+server/src\controllers\siteCrawlController.ts-84-      success: false,
+server/src\controllers\siteCrawlController.ts-85-      code: "TIER_INSUFFICIENT",
+--
+server/src\controllers\paymentController.ts-478-
+server/src\controllers\paymentController.ts-479-    if (!meetsMinimumTier(normalizedTier as any, 'alignment')) {
+server/src\controllers\paymentController.ts:480:      return res.status(403).json({
+server/src\controllers\paymentController.ts-481-        success: false,
+server/src\controllers\paymentController.ts-482-        error: 'Observer tier is not eligible to purchase extra audit credits',
+--
+server/src\controllers\paymentController.ts-492-
+server/src\controllers\paymentController.ts-493-    if (!isTierEligibleForPack(normalizedTier, packKey)) {
+server/src\controllers\paymentController.ts:494:      return res.status(403).json({
+server/src\controllers\paymentController.ts-495-        success: false,
+server/src\controllers\paymentController.ts-496-        error: `The ${pack.key} pack is not available for your current tier. Upgrade to access this pack.`,
+--
+server/src\middleware\featureGate.ts-213-      const upgradeTier = getUpgradeTierForFeature(feature);
+server/src\middleware\featureGate.ts-214-
+server/src\middleware\featureGate.ts:215:      return res.status(403).json({
+server/src\middleware\featureGate.ts-216-        error: `This feature requires an upgraded plan`,
+server/src\middleware\featureGate.ts-217-        code: 'FEATURE_LOCKED',
+--
+server/src\middleware\featureGate.ts-253-
+server/src\middleware\featureGate.ts-254-    if (requestedValue > maxAllowed) {
+server/src\middleware\featureGate.ts:255:      return res.status(403).json({
+server/src\middleware\featureGate.ts-256-        error: `Your plan allows up to ${maxAllowed} ${limitKey === 'pagesPerScan' ? 'pages per scan' : 'competitor comparisons'}${user.isTrialing ? ' (trial)' : ''}`,
+server/src\middleware\featureGate.ts-257-        code: 'LIMIT_EXCEEDED',
+--
+server/src\middleware\featureGate.ts-310-    // Delegate to shared/types.ts TIER_HIERARCHY — canonical, all tiers covered
+server/src\middleware\featureGate.ts-311-    if (!meetsMinimumTier(userTier, requiredTier)) {
+server/src\middleware\featureGate.ts:312:      return res.status(403).json({
+server/src\middleware\featureGate.ts-313-        error: 'Feature not available for your plan',
+server/src\middleware\featureGate.ts-314-        requiredTier,
+--
+server/src\controllers\competitors.controllers.ts-698-
+server/src\controllers\competitors.controllers.ts-699-    if (currentCount >= maxCompetitors) {
+server/src\controllers\competitors.controllers.ts:700:      return res.status(403).json({
+server/src\controllers\competitors.controllers.ts-701-        error: `Your ${user.tier} plan allows ${maxCompetitors} competitor${maxCompetitors !== 1 ? 's' : ''}. Upgrade to track more.`,
+server/src\controllers\competitors.controllers.ts-702-        code: 'COMPETITOR_LIMIT_REACHED'
+--
+server/src\controllers\competitors.controllers.ts-1095-
+server/src\controllers\competitors.controllers.ts-1096-    if (!meetsMinimumTier(userTier, 'signal')) {
+server/src\controllers\competitors.controllers.ts:1097:      return res.status(403).json({
+server/src\controllers\competitors.controllers.ts-1098-        error: 'Competitor fix generation requires Signal tier or higher.',
+server/src\controllers\competitors.controllers.ts-1099-        code: 'TIER_INSUFFICIENT',
+--
+server/src\controllers\citations.controllers.ts-1918-
+server/src\controllers\citations.controllers.ts-1919-    if (normalizedQueries.length > maxQueries) {
+server/src\controllers\citations.controllers.ts:1920:      return res.status(403).json({
+server/src\controllers\citations.controllers.ts-1921-        error: `Your ${tier} plan allows ${maxQueries} queries per test. Upgrade for more.`,
+server/src\controllers\citations.controllers.ts-1922-        code: 'QUERY_LIMIT_EXCEEDED',
+--
+server/src\controllers\authControllerFixed.ts-449-    // Check if account is locked
+server/src\controllers\authControllerFixed.ts-450-    if (user.locked_until && new Date(user.locked_until) > new Date()) {
+server/src\controllers\authControllerFixed.ts:451:      return res.status(403).json({
+server/src\controllers\authControllerFixed.ts-452-        success: false,
+server/src\controllers\authControllerFixed.ts-453-        error: 'Account temporarily locked due to too many failed login attempts. Try again later.',
+--
+server/src\controllers\authControllerFixed.ts-505-        verificationGraceUntil = new Date(graceUntilMs).toISOString();
+server/src\controllers\authControllerFixed.ts-506-      } else {
+server/src\controllers\authControllerFixed.ts:507:        return res.status(403).json({
+server/src\controllers\authControllerFixed.ts-508-          success: false,
+server/src\controllers\authControllerFixed.ts-509-          error: 'Please verify your email before logging in. Check your inbox for the verification link.',
+--
+server/src\controllers\auditController.ts-86-
+server/src\controllers\auditController.ts-87-    if (!usageCheck.allowed) {
+server/src\controllers\auditController.ts:88:      return res.status(403).json({
+server/src\controllers\auditController.ts-89-        success: false,
+server/src\controllers\auditController.ts-90-        error: usageCheck.error || "Usage limit exceeded",
+--
+server/src\routes\citeLedger.ts-45-    const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\citeLedger.ts-46-    if (!meetsMinimumTier(userTier, 'alignment')) {
+server/src\routes\citeLedger.ts:47:        return res.status(403).json({
+server/src\routes\citeLedger.ts-48-            error: 'Cite Ledger access requires an Alignment or Signal plan.',
+server/src\routes\citeLedger.ts-49-            code: 'TIER_INSUFFICIENT',
+--
+server/src\routes\citations.ts-60-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\citations.ts-61-  if (!meetsMinimumTier(userTier, 'alignment')) {
+server/src\routes\citations.ts:62:    return res.status(403).json({
+server/src\routes\citations.ts-63-      error: 'Authority check is a paid feature (Alignment or Signal).',
+server/src\routes\citations.ts-64-      code: 'TIER_INSUFFICIENT',
+--
+server/src\routes\citations.ts-73-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\citations.ts-74-  if (!meetsMinimumTier(userTier, 'starter')) {
+server/src\routes\citations.ts:75:    return res.status(403).json({
+server/src\routes\citations.ts-76-      error: 'Citation Testing requires a Starter plan or higher.',
+server/src\routes\citations.ts-77-      code: 'TIER_INSUFFICIENT',
+--
+server/src\routes\citations.ts-86-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\citations.ts-87-  if (!meetsMinimumTier(userTier, 'signal')) {
+server/src\routes\citations.ts:88:    return res.status(403).json({
+server/src\routes\citations.ts-89-      error: 'Advanced Citation features require a Signal plan.',
+server/src\routes\citations.ts-90-      code: 'TIER_INSUFFICIENT',
+--
+server/src\routes\brandIntegrityRoutes.ts-95-  const userTier = req.user?.tier;
+server/src\routes\brandIntegrityRoutes.ts-96-  if (!isAllowedBrandIntegrityTier(userTier)) {
+server/src\routes\brandIntegrityRoutes.ts:97:    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+server/src\routes\brandIntegrityRoutes.ts-98-  }
+server/src\routes\brandIntegrityRoutes.ts-99-
+--
+server/src\routes\brandIntegrityRoutes.ts-115-  const userTier = req.user?.tier;
+server/src\routes\brandIntegrityRoutes.ts-116-  if (!isAllowedBrandIntegrityTier(userTier)) {
+server/src\routes\brandIntegrityRoutes.ts:117:    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+server/src\routes\brandIntegrityRoutes.ts-118-  }
+server/src\routes\brandIntegrityRoutes.ts-119-
+--
+server/src\routes\brandIntegrityRoutes.ts-205-  const userTier = req.user?.tier;
+server/src\routes\brandIntegrityRoutes.ts-206-  if (!isAllowedBrandIntegrityTier(userTier)) {
+server/src\routes\brandIntegrityRoutes.ts:207:    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+server/src\routes\brandIntegrityRoutes.ts-208-  }
+server/src\routes\brandIntegrityRoutes.ts-209-
+--
+server/src\routes\brandIntegrityRoutes.ts-232-  const userTier = req.user?.tier;
+server/src\routes\brandIntegrityRoutes.ts-233-  if (!isAllowedBrandIntegrityTier(userTier)) {
+server/src\routes\brandIntegrityRoutes.ts:234:    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+server/src\routes\brandIntegrityRoutes.ts-235-  }
+server/src\routes\brandIntegrityRoutes.ts-236-
+--
+server/src\routes\brandIntegrityRoutes.ts-258-  const userTier = req.user?.tier;
+server/src\routes\brandIntegrityRoutes.ts-259-  if (!isAllowedBrandIntegrityTier(userTier)) {
+server/src\routes\brandIntegrityRoutes.ts:260:    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+server/src\routes\brandIntegrityRoutes.ts-261-  }
+server/src\routes\brandIntegrityRoutes.ts-262-
+--
+server/src\routes\brandIntegrityRoutes.ts-290-  const userTier = req.user?.tier;
+server/src\routes\brandIntegrityRoutes.ts-291-  if (!isAllowedBrandIntegrityTier(userTier)) {
+server/src\routes\brandIntegrityRoutes.ts:292:    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+server/src\routes\brandIntegrityRoutes.ts-293-  }
+server/src\routes\brandIntegrityRoutes.ts-294-
+--
+server/src\routes\brandIntegrityRoutes.ts-337-  const userTier = req.user?.tier;
+server/src\routes\brandIntegrityRoutes.ts-338-  if (!isAllowedBrandIntegrityTier(userTier)) {
+server/src\routes\brandIntegrityRoutes.ts:339:    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+server/src\routes\brandIntegrityRoutes.ts-340-  }
+server/src\routes\brandIntegrityRoutes.ts-341-
+--
+server/src\routes\brandIntegrityRoutes.ts-407-  const userTier = req.user?.tier;
+server/src\routes\brandIntegrityRoutes.ts-408-  if (!isAllowedBrandIntegrityTier(userTier)) {
+server/src\routes\brandIntegrityRoutes.ts:409:    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+server/src\routes\brandIntegrityRoutes.ts-410-  }
+server/src\routes\brandIntegrityRoutes.ts-411-
+--
+server/src\routes\autoVisibilityFixRoutes.ts-11-  const userTier = String((req as any).user?.tier || 'observer');
+server/src\routes\autoVisibilityFixRoutes.ts-12-  if (!meetsMinimumTier(userTier as any, 'alignment')) {
+server/src\routes\autoVisibilityFixRoutes.ts:13:    return res.status(403).json({ success: false, error: 'Auto Visibility Fix requires Alignment tier or above.' });
+server/src\routes\autoVisibilityFixRoutes.ts-14-  }
+server/src\routes\autoVisibilityFixRoutes.ts-15-  next();
+--
+server/src\routes\authRoutes.ts-631-    const valid = await bcrypt.compare(currentPassword, userRow.rows[0].password_hash);
+server/src\routes\authRoutes.ts-632-    if (!valid) {
+server/src\routes\authRoutes.ts:633:      return res.status(403).json({ error: 'Current password is incorrect' });
+server/src\routes\authRoutes.ts-634-    }
+server/src\routes\authRoutes.ts-635-    const hash = await bcrypt.hash(newPassword, 12);
+--
+server/src\routes\auditTraceSessionRoutes.ts-93-        // Public surface must only expose homepage artifact sessions.
+server/src\routes\auditTraceSessionRoutes.ts-94-        if (artifact.session.session_type !== 'homepage') {
+server/src\routes\auditTraceSessionRoutes.ts:95:            return res.status(403).json({ ok: false, code: 'SESSION_NOT_PUBLIC' });
+server/src\routes\auditTraceSessionRoutes.ts-96-        }
+server/src\routes\auditTraceSessionRoutes.ts-97-
+--
+server/src\routes\auditTraceSessionRoutes.ts-147-
+server/src\routes\auditTraceSessionRoutes.ts-148-        if (replay.session.session_type !== 'homepage') {
+server/src\routes\auditTraceSessionRoutes.ts:149:            return res.status(403).json({ ok: false, code: 'SESSION_NOT_PUBLIC' });
+server/src\routes\auditTraceSessionRoutes.ts-150-        }
+server/src\routes\auditTraceSessionRoutes.ts-151-
+--
+server/src\routes\auditQueueRoutes.ts-53-    } catch (error: unknown) {
+server/src\routes\auditQueueRoutes.ts-54-      if (error instanceof QuotaEnforcementError) {
+server/src\routes\auditQueueRoutes.ts:55:        return res.status(403).json({
+server/src\routes\auditQueueRoutes.ts-56-          success: false,
+server/src\routes\auditQueueRoutes.ts-57-          error: 'Monthly scan limit reached',
+--
+server/src\routes\auditQueueRoutes.ts-113-    }
+server/src\routes\auditQueueRoutes.ts-114-    if (!actorUserId || String(job.payload?.userId || '') !== actorUserId) {
+server/src\routes\auditQueueRoutes.ts:115:      return res.status(403).json({ success: false, error: 'Forbidden' });
+server/src\routes\auditQueueRoutes.ts-116-    }
+server/src\routes\auditQueueRoutes.ts-117-
+--
+server/src\routes\agreementRoutes.ts-92-    const { token, email } = getAgreementAccessParams(req);
+server/src\routes\agreementRoutes.ts-93-    if (!agreement.access_token || token !== agreement.access_token) {
+server/src\routes\agreementRoutes.ts:94:      return res.status(403).json({ error: 'Access denied. A valid access token is required.' });
+server/src\routes\agreementRoutes.ts-95-    }
+server/src\routes\agreementRoutes.ts-96-
+server/src\routes\agreementRoutes.ts-97-    if (!canAccessAgreement(agreement, token, email)) {
+server/src\routes\agreementRoutes.ts:98:      return res.status(403).json({
+server/src\routes\agreementRoutes.ts-99-        error: 'Access denied. A valid party email is required.',
+server/src\routes\agreementRoutes.ts-100-        email_required: true,
+--
+server/src\routes\agreementRoutes.ts-190-
+server/src\routes\agreementRoutes.ts-191-    if (!canAccessAgreement(agreement, parsed.data.token, normalizeEmail(parsed.data.email))) {
+server/src\routes\agreementRoutes.ts:192:      return res.status(403).json({ error: 'Access denied. Valid agreement token and party email required.' });
+server/src\routes\agreementRoutes.ts-193-    }
+server/src\routes\agreementRoutes.ts-194-
+server/src\routes\agreementRoutes.ts-195-    const authorizedParty = getAuthorizedParty(agreement, parsed.data.email);
+server/src\routes\agreementRoutes.ts-196-    if (authorizedParty !== parsed.data.party) {
+server/src\routes\agreementRoutes.ts:197:      return res.status(403).json({ error: 'Selected signing party does not match the verified email for this agreement.' });
+server/src\routes\agreementRoutes.ts-198-    }
+server/src\routes\agreementRoutes.ts-199-
+--
+server/src\routes\agreementRoutes.ts-243-
+server/src\routes\agreementRoutes.ts-244-    if (!canAccessAgreement(agreement, parsed.data.token, normalizeEmail(parsed.data.email))) {
+server/src\routes\agreementRoutes.ts:245:      return res.status(403).json({ error: 'Access denied. Valid agreement token and party email required.' });
+server/src\routes\agreementRoutes.ts-246-    }
+server/src\routes\agreementRoutes.ts-247-
+server/src\routes\agreementRoutes.ts-248-    const authorizedParty = getAuthorizedParty(agreement, parsed.data.email);
+server/src\routes\agreementRoutes.ts-249-    if (authorizedParty !== party) {
+server/src\routes\agreementRoutes.ts:250:      return res.status(403).json({ error: 'Selected signing party does not match the verified email for this agreement.' });
+server/src\routes\agreementRoutes.ts-251-    }
+server/src\routes\agreementRoutes.ts-252-
+--
+server/src\routes\agreementRoutes.ts-299-    const { token, email } = getAgreementAccessParams(req);
+server/src\routes\agreementRoutes.ts-300-    if (!canAccessAgreement(agreement, token, email)) {
+server/src\routes\agreementRoutes.ts:301:      return res.status(403).json({ error: 'Access denied. Valid agreement token and party email required.' });
+server/src\routes\agreementRoutes.ts-302-    }
+server/src\routes\agreementRoutes.ts-303-
+--
+server/src\routes\agreementRoutes.ts-335-    const { token, email } = getAgreementAccessParams(req);
+server/src\routes\agreementRoutes.ts-336-    if (!canAccessAgreement(agreement, token, email)) {
+server/src\routes\agreementRoutes.ts:337:      return res.status(403).json({ error: 'Access denied. Valid agreement token and party email required.' });
+server/src\routes\agreementRoutes.ts-338-    }
+server/src\routes\agreementRoutes.ts-339-    if (agreement.status !== 'fully_signed') {
+--
+server/src\routes\agreementRoutes.ts-373-router.post('/:slug/create-invite', async (req: Request, res: Response) => {
+server/src\routes\agreementRoutes.ts-374-  if (!isValidAdminKey(req.headers['x-admin-key'] as string | undefined)) {
+server/src\routes\agreementRoutes.ts:375:    return res.status(403).json({ error: 'Forbidden.' });
+server/src\routes\agreementRoutes.ts-376-  }
+server/src\routes\agreementRoutes.ts-377-
+--
+server/src\routes\agreementRoutes.ts-397-router.get('/:slug/referral-stats', async (req: Request, res: Response) => {
+server/src\routes\agreementRoutes.ts-398-  if (!isValidAdminKey(req.headers['x-admin-key'] as string | undefined)) {
+server/src\routes\agreementRoutes.ts:399:    return res.status(403).json({ error: 'Forbidden.' });
+server/src\routes\agreementRoutes.ts-400-  }
+server/src\routes\agreementRoutes.ts-401-
+--
+server/src\routes\agreementRoutes.ts-435-router.post('/:slug/extend', async (req: Request, res: Response) => {
+server/src\routes\agreementRoutes.ts-436-  if (!isValidAdminKey(req.headers['x-admin-key'] as string | undefined)) {
+server/src\routes\agreementRoutes.ts:437:    return res.status(403).json({ error: 'Forbidden.' });
+server/src\routes\agreementRoutes.ts-438-  }
+server/src\routes\agreementRoutes.ts-439-
+--
+server/src\routes\agreementRoutes.ts-483-router.post('/seed', async (req: Request, res: Response) => {
+server/src\routes\agreementRoutes.ts-484-  if (!isValidAdminKey(req.headers['x-admin-key'] as string | undefined)) {
+server/src\routes\agreementRoutes.ts:485:    return res.status(403).json({ error: 'Forbidden.' });
+server/src\routes\agreementRoutes.ts-486-  }
+server/src\routes\agreementRoutes.ts-487-
+--
+server/src\routes\agreementRoutes.ts-727-router.post('/:slug/invoices', async (req: Request, res: Response) => {
+server/src\routes\agreementRoutes.ts-728-  if (!isValidAdminKey(req.headers['x-admin-key'] as string | undefined)) {
+server/src\routes\agreementRoutes.ts:729:    return res.status(403).json({ error: 'Forbidden.' });
+server/src\routes\agreementRoutes.ts-730-  }
+server/src\routes\agreementRoutes.ts-731-
+--
+server/src\routes\agreementRoutes.ts-762-      req.query.email as string | undefined,
+server/src\routes\agreementRoutes.ts-763-    );
+server/src\routes\agreementRoutes.ts:764:    if (!gate) return res.status(403).json({ error: 'Access denied.' });
+server/src\routes\agreementRoutes.ts-765-
+server/src\routes\agreementRoutes.ts-766-    const pool = getPool();
+--
+server/src\routes\agreementRoutes.ts-788-      (req.body as any)?.email || req.query.email as string | undefined,
+server/src\routes\agreementRoutes.ts-789-    );
+server/src\routes\agreementRoutes.ts:790:    if (!gate) return res.status(403).json({ error: 'Access denied.' });
+server/src\routes\agreementRoutes.ts-791-
+server/src\routes\agreementRoutes.ts-792-    const pool = getPool();
+--
+server/src\routes\agreementRoutes.ts-864-      (req.body as any)?.email || req.query.email as string | undefined,
+server/src\routes\agreementRoutes.ts-865-    );
+server/src\routes\agreementRoutes.ts:866:    if (!gate) return res.status(403).json({ error: 'Access denied.' });
+server/src\routes\agreementRoutes.ts-867-
+server/src\routes\agreementRoutes.ts-868-    const pool = getPool();
+--
+server/src\routes\agentCrewRoutes.ts-96-  const userTier = ((req as any).user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\agentCrewRoutes.ts-97-  if (!meetsMinimumTier(userTier, 'signal')) {
+server/src\routes\agentCrewRoutes.ts:98:    res.status(403).json({
+server/src\routes\agentCrewRoutes.ts-99-      success: false,
+server/src\routes\agentCrewRoutes.ts-100-      error: 'Agent Crew workflows require Signal or higher tier.',
+--
+server/src\routes\aloeRoutes.ts-44-function requireAlignment(req: Request, res: Response): boolean {
+server/src\routes\aloeRoutes.ts-45-  if (!meetsMinimumTier(userTier(req) as any, 'alignment')) {
+server/src\routes\aloeRoutes.ts:46:    res.status(403).json({
+server/src\routes\aloeRoutes.ts-47-      success: false,
+server/src\routes\aloeRoutes.ts-48-      error: 'ALOE requires Alignment tier or above.',
+--
+server/src\routes\featureRoutes.ts-164-function ensureNotificationAdmin(req: Request, res: Response): boolean {
+server/src\routes\featureRoutes.ts-165-  if (hasNotificationAdminAccess(req)) return true;
+server/src\routes\featureRoutes.ts:166:  res.status(403).json({ success: false, error: 'Admin or workspace owner/admin role is required' });
+server/src\routes\featureRoutes.ts-167-  return false;
+server/src\routes\featureRoutes.ts-168-}
+--
+server/src\routes\featureRoutes.ts-404-    const userTier = (req.user?.tier || 'observer') as any;
+server/src\routes\featureRoutes.ts-405-    if (!meetsMinimumTier(userTier, 'alignment')) {
+server/src\routes\featureRoutes.ts:406:      return res.status(403).json({
+server/src\routes\featureRoutes.ts-407-        success: false,
+server/src\routes\featureRoutes.ts-408-        error: 'Private Exposure Scan requires an Alignment, Signal, or scorefix plan.',
+--
+server/src\routes\featureRoutes.ts-1410-    const tier = uiTierFromCanonical((req.user?.tier as any) || 'observer');
+server/src\routes\featureRoutes.ts-1411-    if (!TIER_LIMITS[tier].hasWhiteLabel) {
+server/src\routes\featureRoutes.ts:1412:      return res.status(403).json({ success: false, error: 'Branded PDF export requires Signal or Score Fix.' });
+server/src\routes\featureRoutes.ts-1413-    }
+server/src\routes\featureRoutes.ts-1414-
+--
+server/src\routes\featureRoutes.ts-1472-    const tier = uiTierFromCanonical((req.user?.tier as any) || 'observer');
+server/src\routes\featureRoutes.ts-1473-    if (!TIER_LIMITS[tier].hasWhiteLabel) {
+server/src\routes\featureRoutes.ts:1474:      return res.status(403).json({ success: false, error: 'Branded PDF export requires Signal or Score Fix.' });
+server/src\routes\featureRoutes.ts-1475-    }
+server/src\routes\featureRoutes.ts-1476-    const branding = await getBranding(req.user!.id, req.workspace!.id);
+--
+server/src\routes\featureFlagsRoutes.ts-147-
+server/src\routes\featureFlagsRoutes.ts-148-        if (!requireActorUserId(req, userId).ok) {
+server/src\routes\featureFlagsRoutes.ts:149:            return res.status(403).json({ success: false, error: 'Forbidden: user scope violation' });
+server/src\routes\featureFlagsRoutes.ts-150-        }
+server/src\routes\featureFlagsRoutes.ts-151-
+--
+server/src\routes\featureFlagsRoutes.ts-224-
+server/src\routes\featureFlagsRoutes.ts-225-        if (!requireActorUserId(req, userId).ok) {
+server/src\routes\featureFlagsRoutes.ts:226:            return res.status(403).json({ success: false, error: 'Forbidden: user scope violation' });
+server/src\routes\featureFlagsRoutes.ts-227-        }
+server/src\routes\featureFlagsRoutes.ts-228-
+--
+server/src\routes\featureFlagsRoutes.ts-318-
+server/src\routes\featureFlagsRoutes.ts-319-        if (!requireActorUserId(req, userId).ok) {
+server/src\routes\featureFlagsRoutes.ts:320:            return res.status(403).json({ success: false, error: 'Forbidden: user scope violation' });
+server/src\routes\featureFlagsRoutes.ts-321-        }
+server/src\routes\featureFlagsRoutes.ts-322-
+--
+server/src\routes\externalApiV1.ts-45-    if (!result.ok) {
+server/src\routes\externalApiV1.ts-46-      if (result.reason === 'tier_blocked') {
+server/src\routes\externalApiV1.ts:47:        return res.status(403).json({
+server/src\routes\externalApiV1.ts-48-          error: 'API access is not available for the current plan tier',
+server/src\routes\externalApiV1.ts-49-          code: 'FEATURE_LOCKED',
+--
+server/src\routes\externalApiV1.ts-82-    const tier = uiTierFromCanonical((userRows[0]?.tier || 'observer') as CanonicalTier | LegacyTier);
+server/src\routes\externalApiV1.ts-83-    if (!TIER_LIMITS[tier]?.hasApiAccess) {
+server/src\routes\externalApiV1.ts:84:      return res.status(403).json({ error: 'API access is not available for the current plan tier', code: 'FEATURE_LOCKED' });
+server/src\routes\externalApiV1.ts-85-    }
+server/src\routes\externalApiV1.ts-86-
+--
+server/src\routes\externalApiV1.ts-139-    const scopes: string[] = (req as any).apiScopes || [];
+server/src\routes\externalApiV1.ts-140-    if (!scopes.includes(scope)) {
+server/src\routes\externalApiV1.ts:141:      return res.status(403).json({
+server/src\routes\externalApiV1.ts-142-        error: `API key missing required scope: ${scope}`,
+server/src\routes\externalApiV1.ts-143-        code: 'INSUFFICIENT_SCOPE',
+--
+server/src\routes\externalApiV1.ts-179-  const quota = TIER_LIMITS[canonicalTier].maxApiRequestsPerMonth;
+server/src\routes\externalApiV1.ts-180-  if (quota <= 0) {
+server/src\routes\externalApiV1.ts:181:    return res.status(403).json({
+server/src\routes\externalApiV1.ts-182-      error: 'API access is not available for the current plan tier',
+server/src\routes\externalApiV1.ts-183-      code: 'FEATURE_LOCKED',
+--
+server/src\routes\entity.ts-40-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\entity.ts-41-  if (!meetsMinimumTier(userTier, 'alignment')) {
+server/src\routes\entity.ts:42:    return res.status(403).json({
+server/src\routes\entity.ts-43-      error: 'Entity fingerprinting requires an Alignment or Signal plan.',
+server/src\routes\entity.ts-44-      code: 'TIER_INSUFFICIENT',
+--
+server/src\routes\datasetRoutes.ts-56-    const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\datasetRoutes.ts-57-    if (!meetsMinimumTier(userTier, 'signal')) {
+server/src\routes\datasetRoutes.ts:58:        return res.status(403).json({
+server/src\routes\datasetRoutes.ts-59-            error: 'Dataset Pipeline requires Signal tier or higher.',
+server/src\routes\datasetRoutes.ts-60-            code: 'TIER_INSUFFICIENT',
+--
+server/src\routes\competitors.ts-28-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\competitors.ts-29-  if (!meetsMinimumTier(userTier, 'alignment')) {
+server/src\routes\competitors.ts:30:    return res.status(403).json({
+server/src\routes\competitors.ts-31-      error: 'Competitor tracking requires an Alignment or Signal plan.',
+server/src\routes\competitors.ts-32-      code: 'TIER_INSUFFICIENT',
+--
+server/src\routes\mentions.ts-29-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\mentions.ts-30-  if (!meetsMinimumTier(userTier, 'alignment')) {
+server/src\routes\mentions.ts:31:    return res.status(403).json({
+server/src\routes\mentions.ts-32-      error: 'Brand mention tracking requires Alignment tier or higher.',
+server/src\routes\mentions.ts-33-      code: 'TIER_INSUFFICIENT',
+--
+server/src\routes\mcpServer.ts-118-    const resolvedTier = uiTierFromCanonical((tierRows[0]?.tier || 'observer') as CanonicalTier | LegacyTier);
+server/src\routes\mcpServer.ts-119-    if (!meetsMinimumTier(resolvedTier, MCP_BASE_TIER)) {
+server/src\routes\mcpServer.ts:120:      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan.' });
+server/src\routes\mcpServer.ts-121-    }
+server/src\routes\mcpServer.ts-122-    (req as any).mcpUserId = result.userId;
+--
+server/src\routes\mcpServer.ts-146-    const resolvedTier = uiTierFromCanonical((userRows[0]?.tier || 'observer') as CanonicalTier | LegacyTier);
+server/src\routes\mcpServer.ts-147-    if (!meetsMinimumTier(resolvedTier, MCP_BASE_TIER)) {
+server/src\routes\mcpServer.ts:148:      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan.' });
+server/src\routes\mcpServer.ts-149-    }
+server/src\routes\mcpServer.ts-150-
+--
+server/src\routes\mcpServer.ts-183-    const resolvedTier = uiTierFromCanonical((effectiveTier || 'observer') as CanonicalTier | LegacyTier);
+server/src\routes\mcpServer.ts-184-    if (!meetsMinimumTier(resolvedTier, MCP_BASE_TIER)) {
+server/src\routes\mcpServer.ts:185:      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan.' });
+server/src\routes\mcpServer.ts-186-    }
+server/src\routes\mcpServer.ts-187-    (req as any).mcpUserId = user.id;
+--
+server/src\routes\mcpServer.ts-954-    const scopes: string[] = ((req as any).mcpScopes) || [];
+server/src\routes\mcpServer.ts-955-    if (!scopes.includes(tool.requiredScope)) {
+server/src\routes\mcpServer.ts:956:      return res.status(403).json({ error: `Missing scope: ${tool.requiredScope}` });
+server/src\routes\mcpServer.ts-957-    }
+server/src\routes\mcpServer.ts-958-
+--
+server/src\routes\mcpServer.ts-960-    const requiredTier = getToolMinTier(tool.name);
+server/src\routes\mcpServer.ts-961-    if (!canAccessTool(tool.name, tier)) {
+server/src\routes\mcpServer.ts:962:      return res.status(403).json({
+server/src\routes\mcpServer.ts-963-        error: `This tool requires ${requiredTier} tier or higher.`,
+server/src\routes\mcpServer.ts-964-        requiredTier,
+--
+server/src\routes\mcpServer.ts-1001-    const quota = TIER_LIMITS[tier]?.maxApiRequestsPerMonth ?? 0;
+server/src\routes\mcpServer.ts-1002-    if (quota <= 0) {
+server/src\routes\mcpServer.ts:1003:      return res.status(403).json({
+server/src\routes\mcpServer.ts-1004-        error: 'MCP tool access is not available for the current plan tier',
+server/src\routes\mcpServer.ts-1005-        code: 'FEATURE_LOCKED',
+--
+server/src\routes\mcpServer.ts-1022-      });
+server/src\routes\mcpServer.ts-1023-      if (!verified.ok) {
+server/src\routes\mcpServer.ts:1024:        return res.status(403).json({ error: verified.error, code: verified.code });
+server/src\routes\mcpServer.ts-1025-      }
+server/src\routes\mcpServer.ts-1026-    }
+--
+server/src\routes\mcpServer.ts-1107-
+server/src\routes\mcpServer.ts-1108-    if (!supervisorDecision.approved) {
+server/src\routes\mcpServer.ts:1109:      return res.status(403).json({
+server/src\routes\mcpServer.ts-1110-        error: 'MCP execution rejected by supervisor policy',
+server/src\routes\mcpServer.ts-1111-        code: 'SUPERVISOR_REJECTED',
+--
+server/src\routes\healthRoutes.ts-17-  const token = Array.isArray(provided) ? provided[0] : provided;
+server/src\routes\healthRoutes.ts-18-  if (!expected || token !== expected) {
+server/src\routes\healthRoutes.ts:19:    return res.status(403).json({ success: false, error: 'Forbidden' });
+server/src\routes\healthRoutes.ts-20-  }
+server/src\routes\healthRoutes.ts-21-  next();
+--
+server/src\routes\gscRoutes.ts-102-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\gscRoutes.ts-103-  if (!meetsMinimumTier(userTier, 'alignment')) {
+server/src\routes\gscRoutes.ts:104:    return res.status(403).json({
+server/src\routes\gscRoutes.ts-105-      error: 'GSC Intelligence Console requires an Alignment or higher plan.',
+server/src\routes\gscRoutes.ts-106-      code: 'TIER_INSUFFICIENT',
+--
+server/src\routes\growthEngineRoutes.ts-22-  const userTier = ((req as any).user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\growthEngineRoutes.ts-23-  if (!meetsMinimumTier(userTier, 'alignment')) {
+server/src\routes\growthEngineRoutes.ts:24:    res.status(403).json({
+server/src\routes\growthEngineRoutes.ts-25-      success: false,
+server/src\routes\growthEngineRoutes.ts-26-      error: 'Growth engine automation requires Alignment or higher.',
+--
+server/src\routes\forensicWorkbenchRoutes.ts-16-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\forensicWorkbenchRoutes.ts-17-  if (!meetsMinimumTier(userTier, 'alignment')) {
+server/src\routes\forensicWorkbenchRoutes.ts:18:    res.status(403).json({
+server/src\routes\forensicWorkbenchRoutes.ts-19-      error: 'Forensic Workbench requires Alignment tier or higher.',
+server/src\routes\forensicWorkbenchRoutes.ts-20-      code: 'TIER_INSUFFICIENT',
+--
+server/src\routes\workspaceRoutes.ts-69-      const limits = getUserTierLimits(req);
+server/src\routes\workspaceRoutes.ts-70-      if (!limits.hasTeamWorkspaces) {
+server/src\routes\workspaceRoutes.ts:71:        return res.status(403).json({
+server/src\routes\workspaceRoutes.ts-72-          success: false,
+server/src\routes\workspaceRoutes.ts-73-          error: 'Team workspaces require Signal or higher. Upgrade to create shared workspaces.',
+--
+server/src\routes\workspaceRoutes.ts-101-  } catch (err: any) {
+server/src\routes\workspaceRoutes.ts-102-    if (String(err?.message || '').includes('WORKSPACE_ACCESS_DENIED')) {
+server/src\routes\workspaceRoutes.ts:103:      return res.status(403).json({ success: false, error: 'You do not have access to this workspace' });
+server/src\routes\workspaceRoutes.ts-104-    }
+server/src\routes\workspaceRoutes.ts-105-    internalServerError(res, 'Failed to list workspace members');
+--
+server/src\routes\workspaceRoutes.ts-120-      const limits = getOwnerTierLimits(ownerTier);
+server/src\routes\workspaceRoutes.ts-121-      if (!limits.hasTeamWorkspaces) {
+server/src\routes\workspaceRoutes.ts:122:        return res.status(403).json({
+server/src\routes\workspaceRoutes.ts-123-          success: false,
+server/src\routes\workspaceRoutes.ts-124-          error: 'Team workspaces require Signal or higher.',
+--
+server/src\routes\workspaceRoutes.ts-137-        const currentCount = await getWorkspaceMemberCount(workspaceId);
+server/src\routes\workspaceRoutes.ts-138-        if (currentCount >= maxSeats) {
+server/src\routes\workspaceRoutes.ts:139:          return res.status(403).json({
+server/src\routes\workspaceRoutes.ts-140-            success: false,
+server/src\routes\workspaceRoutes.ts-141-            error: `This workspace allows a maximum of ${maxSeats} team members. The workspace owner needs to upgrade to add more.`,
+--
+server/src\routes\workspaceRoutes.ts-163-      const msg = String(err?.message || '');
+server/src\routes\workspaceRoutes.ts-164-      if (msg.includes('WORKSPACE_ROLE_INSUFFICIENT')) {
+server/src\routes\workspaceRoutes.ts:165:        return res.status(403).json({ success: false, error: 'Only owners/admins can manage members' });
+server/src\routes\workspaceRoutes.ts-166-      }
+server/src\routes\workspaceRoutes.ts-167-      if (msg.includes('CANNOT_CHANGE_OWNER_ROLE')) {
+server/src\routes\workspaceRoutes.ts:168:        return res.status(403).json({ success: false, error: 'Cannot change the workspace owner role' });
+server/src\routes\workspaceRoutes.ts-169-      }
+server/src\routes\workspaceRoutes.ts-170-      if (msg.includes('WORKSPACE_ACCESS_DENIED')) {
+server/src\routes\workspaceRoutes.ts:171:        return res.status(403).json({ success: false, error: 'You do not have access to this workspace' });
+server/src\routes\workspaceRoutes.ts-172-      }
+server/src\routes\workspaceRoutes.ts-173-      internalServerError(res, 'Failed to add workspace member');
+--
+server/src\routes\workspaceRoutes.ts-199-      const msg = String(err?.message || '');
+server/src\routes\workspaceRoutes.ts-200-      if (msg.includes('WORKSPACE_ROLE_INSUFFICIENT')) {
+server/src\routes\workspaceRoutes.ts:201:        return res.status(403).json({ success: false, error: 'Only owners/admins can change roles' });
+server/src\routes\workspaceRoutes.ts-202-      }
+server/src\routes\workspaceRoutes.ts-203-      if (msg.includes('CANNOT_CHANGE_OWNER_ROLE')) {
+server/src\routes\workspaceRoutes.ts:204:        return res.status(403).json({ success: false, error: 'Cannot change the owner role' });
+server/src\routes\workspaceRoutes.ts-205-      }
+server/src\routes\workspaceRoutes.ts-206-      if (msg.includes('MEMBER_NOT_FOUND')) {
+--
+server/src\routes\workspaceRoutes.ts-230-    const msg = String(err?.message || '');
+server/src\routes\workspaceRoutes.ts-231-    if (msg.includes('WORKSPACE_ROLE_INSUFFICIENT')) {
+server/src\routes\workspaceRoutes.ts:232:      return res.status(403).json({ success: false, error: 'Only owners/admins can remove members' });
+server/src\routes\workspaceRoutes.ts-233-    }
+server/src\routes\workspaceRoutes.ts-234-    if (msg.includes('CANNOT_REMOVE_OWNER')) {
+server/src\routes\workspaceRoutes.ts:235:      return res.status(403).json({ success: false, error: 'Cannot remove the workspace owner' });
+server/src\routes\workspaceRoutes.ts-236-    }
+server/src\routes\workspaceRoutes.ts-237-    if (msg.includes('MEMBER_NOT_FOUND')) {
+--
+server/src\routes\workspaceRoutes.ts-264-      const msg = String(err?.message || '');
+server/src\routes\workspaceRoutes.ts-265-      if (msg.includes('WORKSPACE_ROLE_INSUFFICIENT')) {
+server/src\routes\workspaceRoutes.ts:266:        return res.status(403).json({ success: false, error: 'Only owners/admins can rename' });
+server/src\routes\workspaceRoutes.ts-267-      }
+server/src\routes\workspaceRoutes.ts-268-      internalServerError(res, 'Failed to rename workspace');
+--
+server/src\routes\workspaceRoutes.ts-289-      const limits = getOwnerTierLimits(ownerTier);
+server/src\routes\workspaceRoutes.ts-290-      if (!limits.hasTeamWorkspaces) {
+server/src\routes\workspaceRoutes.ts:291:        return res.status(403).json({
+server/src\routes\workspaceRoutes.ts-292-          success: false,
+server/src\routes\workspaceRoutes.ts-293-          error: 'Team workspaces require Signal or higher.',
+--
+server/src\routes\workspaceRoutes.ts-306-        const currentCount = await getWorkspaceMemberCount(workspaceId);
+server/src\routes\workspaceRoutes.ts-307-        if (currentCount >= maxSeats) {
+server/src\routes\workspaceRoutes.ts:308:          return res.status(403).json({
+server/src\routes\workspaceRoutes.ts-309-            success: false,
+server/src\routes\workspaceRoutes.ts-310-            error: `This workspace allows a maximum of ${maxSeats} team members. The workspace owner needs to upgrade to invite more.`,
+--
+server/src\routes\workspaceRoutes.ts-350-      const msg = String(err?.message || '');
+server/src\routes\workspaceRoutes.ts-351-      if (msg.includes('WORKSPACE_ROLE_INSUFFICIENT')) {
+server/src\routes\workspaceRoutes.ts:352:        return res.status(403).json({ success: false, error: 'Only owners/admins can invite' });
+server/src\routes\workspaceRoutes.ts-353-      }
+server/src\routes\workspaceRoutes.ts-354-      console.error('[workspace invite error]', err);
+--
+server/src\routes\workspaceRoutes.ts-376-    const msg = String(err?.message || '');
+server/src\routes\workspaceRoutes.ts-377-    if (msg.includes('WORKSPACE_ROLE_INSUFFICIENT')) {
+server/src\routes\workspaceRoutes.ts:378:      return res.status(403).json({ success: false, error: 'Only owners/admins can revoke invites' });
+server/src\routes\workspaceRoutes.ts-379-    }
+server/src\routes\workspaceRoutes.ts-380-    if (msg.includes('INVITE_NOT_FOUND')) {
+--
+server/src\routes\workspaceRoutes.ts-395-    const msg = String(err?.message || '');
+server/src\routes\workspaceRoutes.ts-396-    if (msg.includes('WORKSPACE_ACCESS_DENIED')) {
+server/src\routes\workspaceRoutes.ts:397:      return res.status(403).json({ success: false, error: 'Access denied' });
+server/src\routes\workspaceRoutes.ts-398-    }
+server/src\routes\workspaceRoutes.ts-399-    internalServerError(res, 'Failed to list invites');
+--
+server/src\routes\workspaceRoutes.ts-424-    const msg = String(err?.message || '');
+server/src\routes\workspaceRoutes.ts-425-    if (msg.includes('WORKSPACE_ACCESS_DENIED')) {
+server/src\routes\workspaceRoutes.ts:426:      return res.status(403).json({ success: false, error: 'You do not have access to this workspace' });
+server/src\routes\workspaceRoutes.ts-427-    }
+server/src\routes\workspaceRoutes.ts-428-    internalServerError(res, 'Failed to load workspace activity');
+--
+server/src\routes\workspaceRoutes.ts-450-    }
+server/src\routes\workspaceRoutes.ts-451-    if (msg.includes('INVITE_EMAIL_MISMATCH')) {
+server/src\routes\workspaceRoutes.ts:452:      return res.status(403).json({ success: false, error: 'This invite was sent to a different email address' });
+server/src\routes\workspaceRoutes.ts-453-    }
+server/src\routes\workspaceRoutes.ts-454-    internalServerError(res, 'Failed to accept invite');
+--
+server/src\routes\fixpackCorrelationRoutes.ts-25-  const tier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\fixpackCorrelationRoutes.ts-26-  if (!meetsMinimumTier(tier, 'alignment')) {
+server/src\routes\fixpackCorrelationRoutes.ts:27:    res.status(403).json({
+server/src\routes\fixpackCorrelationRoutes.ts-28-      error: 'Fixpack Correlation requires Alignment tier or higher.',
+server/src\routes\fixpackCorrelationRoutes.ts-29-      code: 'TIER_INSUFFICIENT',
+--
+server/src\routes\webMcp.ts-569-    const tier = uiTierFromCanonical((userRows[0]?.tier || 'observer') as CanonicalTier | LegacyTier);
+server/src\routes\webMcp.ts-570-    if (!TIER_LIMITS[tier]?.hasApiAccess) {
+server/src\routes\webMcp.ts:571:      return res.status(403).json({ error: 'Your plan does not include API access. Upgrade to Alignment or higher.' });
+server/src\routes\webMcp.ts-572-    }
+server/src\routes\webMcp.ts-573-
+--
+server/src\routes\webMcp.ts-605-    const tier = uiTierFromCanonical((effectiveTier || 'observer') as CanonicalTier | LegacyTier);
+server/src\routes\webMcp.ts-606-    if (!TIER_LIMITS[tier]?.hasApiAccess) {
+server/src\routes\webMcp.ts:607:      return res.status(403).json({ error: 'Your plan does not include API access. Upgrade to Alignment or higher.' });
+server/src\routes\webMcp.ts-608-    }
+server/src\routes\webMcp.ts-609-
+--
+server/src\routes\webMcp.ts-1467-
+server/src\routes\webMcp.ts-1468-    if (!meetsMinimumTier(tier, 'alignment')) {
+server/src\routes\webMcp.ts:1469:      return res.status(403).json({
+server/src\routes\webMcp.ts-1470-        error: 'WebMCP audit requires Alignment tier or higher.',
+server/src\routes\webMcp.ts-1471-        code: 'TIER_INSUFFICIENT',
+--
+server/src\routes\webMcp.ts-1525-
+server/src\routes\webMcp.ts-1526-    if (!meetsMinimumTier(tier, 'alignment')) {
+server/src\routes\webMcp.ts:1527:      return res.status(403).json({
+server/src\routes\webMcp.ts-1528-        error: 'Auto PR requires Alignment tier or higher.',
+server/src\routes\webMcp.ts-1529-        code: 'TIER_INSUFFICIENT',
+--
+server/src\routes\webMcp.ts-1627-
+server/src\routes\webMcp.ts-1628-    if (!meetsMinimumTier(tier, 'alignment')) {
+server/src\routes\webMcp.ts:1629:      return res.status(403).json({ error: 'GitHub issue access requires Alignment tier or higher.' });
+server/src\routes\webMcp.ts-1630-    }
+server/src\routes\webMcp.ts-1631-
+--
+server/src\routes\webMcp.ts-1702-
+server/src\routes\webMcp.ts-1703-    if (!meetsMinimumTier(tier, 'alignment')) {
+server/src\routes\webMcp.ts:1704:      return res.status(403).json({ error: 'GitHub issue comments require Alignment tier or higher.' });
+server/src\routes\webMcp.ts-1705-    }
+server/src\routes\webMcp.ts-1706-
+--
+server/src\routes\webMcp.ts-1803-    const tier = (req as any).mcpTier as CanonicalTier;
+server/src\routes\webMcp.ts-1804-    if (!meetsMinimumTier(tier, tool.minimumTier)) {
+server/src\routes\webMcp.ts:1805:      return res.status(403).json({
+server/src\routes\webMcp.ts-1806-        error: `Tool "${toolName}" requires ${tool.minimumTier} tier or higher. Current tier: ${tier}`,
+server/src\routes\webMcp.ts-1807-      });
+--
+server/src\routes\webhookStagingRoutes.ts-40-router.post('/replay', (req: Request, res: Response) => {
+server/src\routes\webhookStagingRoutes.ts-41-  if (!STAGING_ENABLED) {
+server/src\routes\webhookStagingRoutes.ts:42:    return res.status(403).json({
+server/src\routes\webhookStagingRoutes.ts-43-      error: 'Webhook staging is disabled. Set WEBHOOK_STAGING_ENABLED=true to enable.',
+server/src\routes\webhookStagingRoutes.ts-44-    });
+--
+server/src\routes\webhookStagingRoutes.ts-84-router.get('/status', (req: Request, res: Response) => {
+server/src\routes\webhookStagingRoutes.ts-85-  if (!STAGING_ENABLED) {
+server/src\routes\webhookStagingRoutes.ts:86:    return res.status(403).json({
+server/src\routes\webhookStagingRoutes.ts-87-      enabled: false,
+server/src\routes\webhookStagingRoutes.ts-88-      message: 'Webhook staging is disabled',
+--
+server/src\routes\schemaGeneratorRoutes.ts-47-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\schemaGeneratorRoutes.ts-48-  if (!meetsMinimumTier(userTier, 'alignment')) {
+server/src\routes\schemaGeneratorRoutes.ts:49:    return res.status(403).json({
+server/src\routes\schemaGeneratorRoutes.ts-50-      success: false,
+server/src\routes\schemaGeneratorRoutes.ts-51-      error: 'Schema Generator requires an Alignment or higher plan.',
+--
+server/src\routes\reverseEngineerApi.ts-44-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\reverseEngineerApi.ts-45-  if (!meetsMinimumTier(userTier, 'alignment')) {
+server/src\routes\reverseEngineerApi.ts:46:    return res.status(403).json({
+server/src\routes\reverseEngineerApi.ts-47-      success: false,
+server/src\routes\reverseEngineerApi.ts-48-      error: 'Reverse Engineer tools require an Alignment or Signal plan.',
+--
+server/src\routes\portfolioRoutes.ts-22-  const userTier = ((req as any).user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\portfolioRoutes.ts-23-  if (!meetsMinimumTier(userTier, 'alignment')) {
+server/src\routes\portfolioRoutes.ts:24:    res.status(403).json({
+server/src\routes\portfolioRoutes.ts-25-      success: false,
+server/src\routes\portfolioRoutes.ts-26-      error: 'Portfolio automation requires Alignment or higher.',
+--
+server/src\routes\portfolioRoutes.ts-35-  const userTier = ((req as any).user?.tier || 'observer') as CanonicalTier | LegacyTier;
+server/src\routes\portfolioRoutes.ts-36-  if (!meetsMinimumTier(userTier, 'signal')) {
+server/src\routes\portfolioRoutes.ts:37:    res.status(403).json({
+server/src\routes\portfolioRoutes.ts-38-      success: false,
+server/src\routes\portfolioRoutes.ts-39-      error: 'Bulk fix and agency features require Signal tier or higher.',
+--
+server/src\routes\orgRoutes.ts-35-function requireAgency(req: Request, res: Response): boolean {
+server/src\routes\orgRoutes.ts-36-  if (!meetsMinimumTier(userTier(req), 'signal')) {
+server/src\routes\orgRoutes.ts:37:    res.status(403).json({
+server/src\routes\orgRoutes.ts-38-      success: false,
+server/src\routes\orgRoutes.ts-39-      error: 'This feature requires Signal tier or higher.',
+--
+server/src\routes\orgRoutes.ts-47-function requireSignal(req: Request, res: Response): boolean {
+server/src\routes\orgRoutes.ts-48-  if (!meetsMinimumTier(userTier(req), 'signal')) {
+server/src\routes\orgRoutes.ts:49:    res.status(403).json({
+server/src\routes\orgRoutes.ts-50-      success: false,
+server/src\routes\orgRoutes.ts-51-      error: 'This feature requires Signal tier or higher.',
+--
+server/src\routes\oauthRoutes.ts-57-    const normalizedTier = uiTierFromCanonical((user.tier || 'observer') as CanonicalTier | LegacyTier);
+server/src\routes\oauthRoutes.ts-58-    if (!meetsMinimumTier((user.tier || 'observer') as CanonicalTier | LegacyTier, 'alignment')) {
+server/src\routes\oauthRoutes.ts:59:      return res.status(403).json({ error: 'OAuth 2.0 client registration requires an Alignment or higher plan.' });
+server/src\routes\oauthRoutes.ts-60-    }
+server/src\routes\oauthRoutes.ts-61-    const { name, redirect_uris, scopes } = req.body || {};
+--
+server/src\routes\oauthRoutes.ts-192-    const normalizedTier = uiTierFromCanonical((user.tier || 'observer') as CanonicalTier | LegacyTier);
+server/src\routes\oauthRoutes.ts-193-    if (!meetsMinimumTier((user.tier || 'observer') as CanonicalTier | LegacyTier, 'alignment')) {
+server/src\routes\oauthRoutes.ts:194:      return res.status(403).json({ error: 'OAuth 2.0 access requires an Alignment or higher plan.' });
+server/src\routes\oauthRoutes.ts-195-    }
+server/src\routes\oauthRoutes.ts-196-    const { client_id, redirect_uri, scopes, state, approved } = req.body || {};
+--
+server/src\routes\oauthRoutes.ts-294-    const tokenTier = uiTierFromCanonical(((userRows[0]?.tier || 'observer') as CanonicalTier | LegacyTier));
+server/src\routes\oauthRoutes.ts-295-    if (!TIER_LIMITS[tokenTier]?.hasApiAccess) {
+server/src\routes\oauthRoutes.ts:296:      return res.status(403).json({ error: 'invalid_grant', error_description: 'User plan does not include API access' });
+server/src\routes\oauthRoutes.ts-297-    }
+server/src\routes\oauthRoutes.ts-298-
+--
+server/src\routes\trackingRoutes.ts-133-        return res.status(202).json({ runId, totalQueries, jobId, status: 'enqueued' });
+server/src\routes\trackingRoutes.ts-134-    } catch (err: any) {
+server/src\routes\trackingRoutes.ts:135:        return res.status(403).json({ error: 'Unauthorized or invalid project' });
+server/src\routes\trackingRoutes.ts-136-    }
+server/src\routes\trackingRoutes.ts-137-});
+--
+server/src\routes\trackingRoutes.ts-148-        return res.json(run);
+server/src\routes\trackingRoutes.ts-149-    } catch {
+server/src\routes\trackingRoutes.ts:150:        return res.status(403).json({ error: 'Access denied' });
+server/src\routes\trackingRoutes.ts-151-    }
+server/src\routes\trackingRoutes.ts-152-});
+--
+server/src\routes\trackingRoutes.ts-163-        return res.json(insights);
+server/src\routes\trackingRoutes.ts-164-    } catch {
+server/src\routes\trackingRoutes.ts:165:        return res.status(403).json({ error: 'Access denied' });
+server/src\routes\trackingRoutes.ts-166-    }
+server/src\routes\trackingRoutes.ts-167-});
+--
+server/src\routes\trackingRoutes.ts-200-            [projectId, userId],
+server/src\routes\trackingRoutes.ts-201-        );
+server/src\routes\trackingRoutes.ts:202:        if (!access.rowCount) return res.status(403).json({ error: 'Access denied' });
+server/src\routes\trackingRoutes.ts-203-
+server/src\routes\trackingRoutes.ts-204-        const runsRes = await getPool().query(
+--
+server/src\routes\trackingRoutes.ts-227-        return res.json({ competitors });
+server/src\routes\trackingRoutes.ts-228-    } catch (err: any) {
+server/src\routes\trackingRoutes.ts:229:        if (err?.message === 'Unauthorized') return res.status(403).json({ error: 'Access denied' });
+server/src\routes\trackingRoutes.ts-230-        return res.status(500).json({ error: 'Failed to retrieve competitor data' });
+server/src\routes\trackingRoutes.ts-231-    }
+--
+server/src\routes\trackingRoutes.ts-245-        return res.json(nerSummary);
+server/src\routes\trackingRoutes.ts-246-    } catch (err: any) {
+server/src\routes\trackingRoutes.ts:247:        if (err?.message === 'Unauthorized') return res.status(403).json({ error: 'Access denied' });
+server/src\routes\trackingRoutes.ts-248-        return res.status(500).json({ error: 'Failed to retrieve NER data' });
+server/src\routes\trackingRoutes.ts-249-    }
+--
+server/src\routes\v1Routes.ts-42-  const orgId = getOrgId(req);
+server/src\routes\v1Routes.ts-43-  if (!orgId) {
+server/src\routes\v1Routes.ts:44:    res.status(403).json({ error: 'Organization context required', code: 'NO_ORG' });
+server/src\routes\v1Routes.ts-45-    return null;
+server/src\routes\v1Routes.ts-46-  }
+--
+server/src\routes\v1Routes.ts-140-  if (!job) return res.status(404).json({ error: 'Job not found' });
+server/src\routes\v1Routes.ts-141-  if (!userId || String(job.payload?.userId || '') !== userId) {
+server/src\routes\v1Routes.ts:142:    return res.status(403).json({ error: 'Forbidden' });
+server/src\routes\v1Routes.ts-143-  }
+server/src\routes\v1Routes.ts-144-
+--
+server/src\routes\visibilityIntelligenceRoutes.ts-169-    const topicParam = String(req.params.topic || '').trim();
+server/src\routes\visibilityIntelligenceRoutes.ts-170-    if (!PRODUCE_TOPIC_ALLOWLIST.has(topicParam as StreamTopic)) {
+server/src\routes\visibilityIntelligenceRoutes.ts:171:      return res.status(403).json({ error: 'Topic not allowed for produce' });
+server/src\routes\visibilityIntelligenceRoutes.ts-172-    }
+server/src\routes\visibilityIntelligenceRoutes.ts-173-    const topic = topicParam as StreamTopic;
+--
+server/src\routes\visibilityIntelligenceRoutes.ts-265-    const topicParam = String(req.params.topic || '').trim();
+server/src\routes\visibilityIntelligenceRoutes.ts-266-    if (!PRODUCE_TOPIC_ALLOWLIST.has(topicParam as StreamTopic)) {
+server/src\routes\visibilityIntelligenceRoutes.ts:267:      return res.status(403).json({ error: 'Topic not allowed for consume' });
+server/src\routes\visibilityIntelligenceRoutes.ts-268-    }
+server/src\routes\visibilityIntelligenceRoutes.ts-269-    const topic = topicParam as StreamTopic;
+--
+server/src\server.ts-6944-      );
+server/src\server.ts-6945-      if (!meetsMinimumTier(normalizedTier, "alignment")) {
+server/src\server.ts:6946:        return res.status(403).json({
+server/src\server.ts-6947-          success: false,
+server/src\server.ts-6948-          error:
+--
+server/src\server.ts-10768-    if (entry.owner_user_id !== viewerUserId) {
+server/src\server.ts-10769-      return res
+server/src\server.ts:10770:        .status(403)
+server/src\server.ts-10771-        .json({ error: "Forbidden", code: "PROGRESS_FORBIDDEN" });
+server/src\server.ts-10772-    }
+--
+server/src\server.ts-10870-    );
+server/src\server.ts-10871-    if (!TIER_LIMITS[auditTier].hasReportHistory) {
+server/src\server.ts:10872:      return res.status(403).json({
+server/src\server.ts-10873-        error: "Audit history is not enabled for your current plan.",
+server/src\server.ts-10874-        code: "FEATURE_LOCKED",
+--
+server/src\server.ts-11326-        !meetsMinimumTier(auditTier, "starter")
+server/src\server.ts-11327-      ) {
+server/src\server.ts:11328:        return res.status(403).json({
+server/src\server.ts-11329-          error: "Exports are not enabled for your current plan.",
+server/src\server.ts-11330-          code: "FEATURE_LOCKED",
+--
+server/src\server.ts-11472-        !meetsMinimumTier(auditTier, "alignment")
+server/src\server.ts-11473-      ) {
+server/src\server.ts:11474:        return res.status(403).json({
+server/src\server.ts-11475-          error: "Queued exports require Alignment tier or higher.",
+server/src\server.ts-11476-          code: "FEATURE_LOCKED",
+--
+server/src\server.ts-11587-      );
+server/src\server.ts-11588-      if (!meetsMinimumTier(auditTier, "alignment")) {
+server/src\server.ts:11589:        return res.status(403).json({
+server/src\server.ts-11590-          error: "Queued exports require Alignment tier or higher.",
+server/src\server.ts-11591-          code: "FEATURE_LOCKED",
+--
+server/src\server.ts-11630-      );
+server/src\server.ts-11631-      if (!meetsMinimumTier(auditTier, "alignment")) {
+server/src\server.ts:11632:        return res.status(403).json({
+server/src\server.ts-11633-          error: "Queued exports require Alignment tier or higher.",
+server/src\server.ts-11634-          code: "FEATURE_LOCKED",
+--
+server/src\server.ts-11671-      );
+server/src\server.ts-11672-      if (!meetsMinimumTier(auditTier, "alignment")) {
+server/src\server.ts:11673:        return res.status(403).json({
+server/src\server.ts-11674-          error: "Export logs require Alignment tier or higher.",
+server/src\server.ts-11675-          code: "FEATURE_LOCKED",
+--
+server/src\server.ts-11714-      );
+server/src\server.ts-11715-      if (!meetsMinimumTier(auditTier, "alignment")) {
+server/src\server.ts:11716:        return res.status(403).json({
+server/src\server.ts-11717-          error: "Queued exports require Alignment tier or higher.",
+server/src\server.ts-11718-          code: "FEATURE_LOCKED",
+--
+server/src\server.ts-11754-      );
+server/src\server.ts-11755-      if (!TIER_LIMITS[auditTier].hasReportHistory) {
+server/src\server.ts:11756:        return res.status(403).json({
+server/src\server.ts-11757-          error: "Audit history is not enabled for your current plan.",
+server/src\server.ts-11758-          code: "FEATURE_LOCKED",
+--
+server/src\server.ts-11810-      );
+server/src\server.ts-11811-      if (!TIER_LIMITS[auditTier].hasReportHistory) {
+server/src\server.ts:11812:        return res.status(403).json({
+server/src\server.ts-11813-          error: "Audit history is not enabled for your current plan.",
+server/src\server.ts-11814-          code: "FEATURE_LOCKED",
+--
+server/src\server.ts-11857-      );
+server/src\server.ts-11858-      if (!TIER_LIMITS[auditTier].hasReportHistory) {
+server/src\server.ts:11859:        return res.status(403).json({
+server/src\server.ts-11860-          error: "Audit history is not enabled for your current plan.",
+server/src\server.ts-11861-          code: "FEATURE_LOCKED",
+--
+server/src\server.ts-12338-      const shareLinkUiTier = uiTierFromCanonical(shareLinkTier);
+server/src\server.ts-12339-      if (!TIER_LIMITS[shareLinkUiTier].hasShareableLink) {
+server/src\server.ts:12340:        return res.status(403).json({
+server/src\server.ts-12341-          error:
+server/src\server.ts-12342-            "Shareable report links are not enabled for your current plan.",
+--
+server/src\server.ts-12621-      // Signed-in accounts should use the authenticated /api/audits/share-link route.
+server/src\server.ts-12622-      if (audit.user_id) {
+server/src\server.ts:12623:        return res.status(403).json({
+server/src\server.ts-12624-          error: "Authenticated share link required for this audit",
+server/src\server.ts-12625-          code: "AUTH_REQUIRED",
+--
+server/src\server.ts-17613-      if (!meetsMinimumTier(userTier, "alignment")) {
+server/src\server.ts-17614-        logInsufficientTier(req, ownerUserId, "alignment", String(userTier));
+server/src\server.ts:17615:        return res.status(403).json({
+server/src\server.ts-17616-          error:
+server/src\server.ts-17617-            "Document upload analysis requires Alignment, Signal, or Score Fix.",
+--
+server/src\server.ts-18493-  const adminKey = req.headers["x-admin-key"];
+server/src\server.ts-18494-  if (!adminKey || typeof adminKey !== "string") {
+server/src\server.ts:18495:    res.status(403).json({ error: "Unauthorized", code: "INVALID_ADMIN_KEY" });
+server/src\server.ts-18496-    return false;
+server/src\server.ts-18497-  }
+--
+server/src\server.ts-18499-  const actual = Buffer.from(adminKey);
+server/src\server.ts-18500-  if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+server/src\server.ts:18501:    res.status(403).json({ error: "Unauthorized", code: "INVALID_ADMIN_KEY" });
+server/src\server.ts-18502-    return false;
+server/src\server.ts-18503-  }
+--
+server/src\server.ts-20044-
+server/src\server.ts-20045-  if (!INTERNAL_API_SECRET || !provided || provided !== INTERNAL_API_SECRET) {
+server/src\server.ts:20046:    res.status(403).json({ error: "Forbidden" });
+server/src\server.ts-20047-    return false;
+server/src\server.ts-20048-  }

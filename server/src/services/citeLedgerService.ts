@@ -2,15 +2,14 @@
  * Cite Ledger Service — Express-equivalent of the Cloudflare Worker queue pipeline.
  *
  * Architecture mapping:
- *   CF Worker fetch()   → enqueueJob()      (job_queue_log INSERT)
- *   CF Worker queue()   → processJob()      (evidence extraction + cite ledger write)
- *   CF EVIDENCE_QUEUE   → job_queue_log     (PostgreSQL-backed queue)
+ *   CF Worker fetch()   → runCiteLedgerPipeline() (audit status logging + pipeline execution)
+ *   CF Worker queue()   → processCiteLedgerPipeline() (entity anchor + drift + warnings)
  *   CF BROWSER binding  → existing scraper  (Puppeteer)
  *
  * Key invariants (from Worker spec):
  *   1. No score without evidence (hard guard)
  *   2. Entity anchor on every write (no entity drift)
- *   3. Job tracking for every pipeline run
+ *   3. Pipeline status tracked on audit.result JSON
  *   4. Deterministic evidence IDs at extraction time
  */
 
@@ -30,63 +29,82 @@ import type {
 } from '../../../shared/types.js';
 import type { PoolClient } from 'pg';
 
-// ─── Job queue operations (Express equivalent of CF Queue) ────────────────────
-
-type JobStatus = 'queued' | 'processing' | 'completed' | 'failed';
-
-/**
- * Enqueue a new audit job. Returns the job ID.
- * Express equivalent of `env.EVIDENCE_QUEUE.send()`.
- */
-export async function enqueueJob(
-  url: string,
-  entityId: string | null,
-): Promise<string> {
-  const pool = getPool();
-  const { rows } = await pool.query(
-    `INSERT INTO job_queue_log (url, entity_id, status)
-     VALUES ($1, $2, 'queued')
-     RETURNING id`,
-    [url, entityId],
-  );
-  return rows[0].id;
-}
-
-/**
- * Transition job status. Used by the pipeline to track progress.
- */
-export async function updateJobStatus(
-  jobId: string,
-  status: JobStatus,
-  errorMessage?: string,
+async function updateAuditPipelineStatus(
+  auditRunId: string,
+  status: 'queued' | 'processing' | 'completed' | 'failed',
+  details?: Record<string, unknown>,
 ): Promise<void> {
   const pool = getPool();
-  const completedAt = status === 'completed' || status === 'failed'
-    ? new Date().toISOString()
-    : null;
-
   await pool.query(
-    `UPDATE job_queue_log
-     SET status = $1, error_message = $2, completed_at = $3
-     WHERE id = $4`,
-    [status, errorMessage || null, completedAt, jobId],
+    `UPDATE audits
+     SET result = jsonb_set(
+       COALESCE(result, '{}'::jsonb),
+       '{cite_ledger_pipeline}',
+       COALESCE(result->'cite_ledger_pipeline', '{}'::jsonb)
+         || jsonb_build_object(
+           'status', $2,
+           'updated_at', NOW(),
+           'details', COALESCE($3::jsonb, '{}'::jsonb)
+         ),
+       true
+     ),
+     updated_at = NOW()
+     WHERE id = $1`,
+    [auditRunId, status, JSON.stringify(details || {})],
   );
 }
 
-/**
- * Get recent jobs for an entity (newest first).
- */
-export async function getEntityJobs(entityId: string, limit = 20) {
+async function appendDriftWarningToAudit(
+  auditRunId: string,
+  warning: {
+    entityId: string;
+    currentScore: number;
+    priorAverage: number;
+    driftDelta: number;
+  },
+): Promise<void> {
   const pool = getPool();
-  const { rows } = await pool.query(
-    `SELECT id, url, status, error_message, created_at, completed_at
-     FROM job_queue_log
-     WHERE entity_id = $1
-     ORDER BY created_at DESC
-     LIMIT $2`,
-    [entityId, limit],
+  await pool.query(
+    `UPDATE audits
+     SET result = jsonb_set(
+       jsonb_set(
+         COALESCE(result, '{}'::jsonb),
+         '{drift_warning}',
+         $2::jsonb,
+         true
+       ),
+       '{warnings}',
+       COALESCE(result->'warnings', '[]'::jsonb) || to_jsonb(
+         ARRAY[
+           format(
+             'Visibility drift detected for %s: score delta %.1f vs last-3 average %.1f',
+             $3,
+             $4,
+             $5
+           )
+         ]
+       ),
+       true
+     ),
+     updated_at = NOW()
+     WHERE id = $1`,
+    [
+      auditRunId,
+      JSON.stringify({
+        severity: 'warning',
+        type: 'visibility_drift_drop',
+        entity_id: warning.entityId,
+        current_score: warning.currentScore,
+        prior_average: warning.priorAverage,
+        drift_delta: warning.driftDelta,
+        threshold_points: 10,
+        triggered_at: new Date().toISOString(),
+      }),
+      warning.entityId,
+      warning.driftDelta,
+      warning.priorAverage,
+    ],
   );
-  return rows;
 }
 
 // ─── Cite Ledger queries ──────────────────────────────────────────────────────
@@ -210,7 +228,7 @@ export async function anchorEvidenceToEntity(
  *   3. Record drift score (and detect if score dropped >10 points)
  *
  * This is fire-and-forget — errors are logged, not thrown.
- * Note: job_queue_log is observability-only (no background consumer).
+ * Pipeline status is persisted directly to audits.result.cite_ledger_pipeline.
  */
 export async function runCiteLedgerPipeline(opts: {
   userId: string | null;
@@ -222,6 +240,12 @@ export async function runCiteLedgerPipeline(opts: {
   scoreSource: string;
   brandName?: string;
 }): Promise<void> {
+  await updateAuditPipelineStatus(opts.auditRunId, 'queued', {
+    queue: 'bullmq:cite-ledger',
+    score: opts.score,
+    evidence_count: opts.evidenceCount,
+  }).catch(() => undefined);
+
   const queued = await enqueueCiteLedgerPipelineJob(opts);
   if (queued) return;
 
@@ -233,6 +257,12 @@ export async function processCiteLedgerPipeline(
   opts: CiteLedgerPipelineJobData,
 ): Promise<void> {
   try {
+    await updateAuditPipelineStatus(opts.auditRunId, 'processing', {
+      mode: 'inline',
+      score: opts.score,
+      evidence_count: opts.evidenceCount,
+    }).catch(() => undefined);
+
     // 1. Resolve entity
     const entityId = await resolveEntity(
       opts.userId,
@@ -244,7 +274,22 @@ export async function processCiteLedgerPipeline(
     await anchorCiteLedgerToEntity(opts.auditRunId, entityId);
     await anchorEvidenceToEntity(opts.auditRunId, entityId);
 
-    // 3. Record drift score snapshot and detect drift
+    // 3. Query prior drift scores before writing the current snapshot.
+    const pool = getPool();
+    const { rows: priorRows } = await pool.query<{ score: number }>(
+      `SELECT score
+         FROM drift_scores
+        WHERE entity_id = $1
+        ORDER BY computed_at DESC
+        LIMIT 3`,
+      [entityId],
+    );
+    const priorAverage =
+      priorRows.length > 0
+        ? priorRows.reduce((sum, row) => sum + Number(row.score || 0), 0) / priorRows.length
+        : null;
+
+    // 4. Record drift score snapshot and persist drift_delta.
     const driftDelta = await recordDriftScore(
       entityId,
       opts.score,
@@ -252,18 +297,35 @@ export async function processCiteLedgerPipeline(
       opts.scoreSource,
     );
 
-    // Log drift warning if score dropped significantly
-    if (driftDelta !== null && driftDelta < -10) {
+    // 5. Persist drift warning to audit JSON when score dropped significantly.
+    if (priorAverage !== null && opts.score < priorAverage - 10) {
+      const computedDelta = Number((opts.score - priorAverage).toFixed(1));
+      await appendDriftWarningToAudit(opts.auditRunId, {
+        entityId,
+        currentScore: opts.score,
+        priorAverage: Number(priorAverage.toFixed(1)),
+        driftDelta: computedDelta,
+      }).catch(() => undefined);
+
       console.warn(
-        `[cite-ledger] Drift warning: entity=${entityId}, score dropped ${Math.abs(driftDelta).toFixed(1)} points (audit=${opts.auditRunId})`,
+        `[cite-ledger] Drift warning: entity=${entityId}, score dropped ${Math.abs(computedDelta).toFixed(1)} points (audit=${opts.auditRunId})`,
       );
     }
+
+    await updateAuditPipelineStatus(opts.auditRunId, 'completed', {
+      entity_id: entityId,
+      drift_delta: driftDelta,
+      evidence_count: opts.evidenceCount,
+    }).catch(() => undefined);
 
     console.log(
       `[cite-ledger] Pipeline complete: entity=${entityId}, audit=${opts.auditRunId}, score=${opts.score}, drift=${driftDelta !== null ? driftDelta.toFixed(1) : 'N/A'}`,
     );
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
+    await updateAuditPipelineStatus(opts.auditRunId, 'failed', {
+      error: msg,
+    }).catch(() => undefined);
     console.error(`[cite-ledger] Pipeline error: audit=${opts.auditRunId}, ${msg}`);
   }
 }

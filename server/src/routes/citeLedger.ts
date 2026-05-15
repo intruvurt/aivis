@@ -12,7 +12,6 @@ import { getDriftHistory, getLatestDriftScore } from '../services/entityService.
 import {
     getCiteLedgerForRun,
     getEntityCiteLedgerSummary,
-    getEntityJobs,
 } from '../services/citeLedgerService.js';
 import { getPool } from '../services/postgresql.js';
 
@@ -132,26 +131,6 @@ router.get('/entity/:entityId/summary', requireAlignmentOrHigher, async (req: Re
     } catch (err: any) {
         console.error('[cite-ledger] GET /entity summary error:', err?.message);
         res.status(500).json({ error: 'Failed to fetch entity summary' });
-    }
-});
-
-// ── Job queue history for an entity ──────────────────────────────────────────
-
-router.get('/jobs/:entityId', requireAlignmentOrHigher, async (req: Request, res: Response) => {
-    try {
-        const userId = String((req as any).user?.id || '');
-        const eid = String(req.params.entityId);
-
-        const entities = await getUserEntities(userId);
-        if (!entities.some((e: any) => e.id === eid)) {
-            return res.status(404).json({ error: 'Entity not found' });
-        }
-
-        const jobs = await getEntityJobs(eid);
-        res.json({ entity_id: eid, jobs });
-    } catch (err: any) {
-        console.error('[cite-ledger] GET /jobs error:', err?.message);
-        res.status(500).json({ error: 'Failed to fetch job history' });
     }
 });
 

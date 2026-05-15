@@ -40,7 +40,6 @@ export interface RuleResult {
   severity: 'critical' | 'high' | 'medium' | 'low';
   scoreImpact: number;
   hardBlocker: boolean;
-  evidenceKeys: string[]; // Original key names for lookups and validation
   evidenceIds: string[]; // EV-hash IDs for database traceability
   remediationKey: string | null;
 }
@@ -285,7 +284,11 @@ function buildFreshnessPillar(evidenceMap: Map<string, EvidenceItem>): AVSPillar
   };
 }
 
-function buildAVSReasons(ruleResults: RuleResult[], evidenceMap: Map<string, EvidenceItem>): AVSReason[] {
+function buildAVSReasons(
+  ruleResults: RuleResult[],
+  evidenceById: Map<string, EvidenceItem>,
+  evidenceByKey: Map<string, EvidenceItem>,
+): AVSReason[] {
   const reasons = ruleResults
     .filter((result) => !result.passed)
     .map((result) => {
@@ -297,8 +300,8 @@ function buildAVSReasons(ruleResults: RuleResult[], evidenceMap: Map<string, Evi
         1,
         pillarConfig.families.reduce((sum, family) => sum + Math.max(0, FAMILY_WEIGHT[family]), 0),
       );
-      const evidenceLabel = result.evidenceKeys
-        .map((key) => evidenceMap.get(key)?.label)
+      const evidenceLabel = result.evidenceIds
+        .map((id) => evidenceById.get(id)?.label)
         .filter((label): label is string => typeof label === 'string' && label.length > 0)
         .join(', ');
 
@@ -314,7 +317,7 @@ function buildAVSReasons(ruleResults: RuleResult[], evidenceMap: Map<string, Evi
     })
     .sort((left, right) => left.impact - right.impact);
 
-  const freshnessPillar = buildFreshnessPillar(evidenceMap);
+  const freshnessPillar = buildFreshnessPillar(evidenceByKey);
   if (freshnessPillar.score < 10) {
     reasons.push({
       pillar: 'freshness',
@@ -358,7 +361,11 @@ function buildAVSSummary(
   contradictionCount: number,
 ): AVSScoreSummary {
   const evidenceMap = new Map<string, EvidenceItem>();
-  for (const item of evidence) evidenceMap.set(item.key, item);
+  const evidenceById = new Map<string, EvidenceItem>();
+  for (const item of evidence) {
+    evidenceMap.set(item.key, item);
+    evidenceById.set(item.evidence_id, item);
+  }
 
   const pillars = {} as Record<AVSPillarKey, AVSPillarScore>;
   for (const key of ['crawlability', 'comprehension', 'authority'] as const) {
@@ -391,7 +398,7 @@ function buildAVSSummary(
     name: 'AI Visibility Score',
     methodology: 'AVS combines evidence-backed crawlability, comprehension, authority, and freshness pillars. Each pillar is derived from deterministic rule results or direct recency evidence rather than opaque averages.',
     pillars,
-    reasons: buildAVSReasons(ruleResults, evidenceMap),
+    reasons: buildAVSReasons(ruleResults, evidenceById, evidenceMap),
     confidence: buildAVSConfidence(evidence, contradictionCount),
   };
 }
@@ -1141,7 +1148,6 @@ export function evaluateRules(
       severity: rule.severity,
       scoreImpact: actualPassed ? 0 : -rule.weight,
       hardBlocker: rule.hardBlocker && !actualPassed,
-      evidenceKeys: keys,
       evidenceIds,
       remediationKey: actualPassed ? null : rule.remediationKey,
     });

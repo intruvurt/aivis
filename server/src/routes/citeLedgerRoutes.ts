@@ -6,7 +6,6 @@
  * Routes:
  *   GET  /api/cite-ledger/user/summary         → entity-scoped summary (all runs)
  *   GET  /api/cite-ledger/audit/:auditRunId     → cite entries for one run
- *   GET  /api/cite-ledger/entity/:entityId/jobs → recent jobs for an entity
  *   POST /api/cite-ledger/pipeline/run          → trigger pipeline for an audit
  */
 
@@ -15,7 +14,6 @@ import {
   getCiteLedgerForRun,
   getEvidenceLedgerProjectionForAudit,
   getEntityCiteLedgerSummary,
-  getEntityJobs,
   runCiteLedgerPipeline,
 } from "../services/citeLedgerService.js";
 import { authRequired } from "../middleware/authRequired.js";
@@ -125,26 +123,6 @@ citeLedgerRoutes.get(
       return res.json({ entityId, summary });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to fetch entity summary";
-      return res.status(500).json({ error: msg });
-    }
-  },
-);
-
-// ── GET /api/cite-ledger/entity/:entityId/jobs ────────────────────────────────
-citeLedgerRoutes.get(
-  "/entity/:entityId/jobs",
-  authRequired,
-  async (req, res) => {
-    try {
-      const { entityId } = req.params;
-      const limit = Math.min(Number(req.query.limit) || 20, 100);
-      if (!entityId || typeof entityId !== "string") {
-        return res.status(400).json({ error: "entityId is required" });
-      }
-      const jobs = await getEntityJobs(entityId, limit);
-      return res.json({ entityId, jobs, count: jobs.length });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to fetch jobs";
       return res.status(500).json({ error: msg });
     }
   },

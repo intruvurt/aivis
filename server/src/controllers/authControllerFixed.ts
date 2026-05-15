@@ -34,6 +34,7 @@ import { enrichOrgProfileFromWebsite } from '../services/profileEnrichmentServic
 import { ensureDefaultWorkspaceForUser } from '../services/tenantService.js';
 import { isRecaptchaEnforced, verifyRecaptchaToken } from '../services/recaptchaService.js';
 import { enforceEffectiveTier, getAllowlistedElevatedEmails } from '../services/entitlementGuard.js';
+import { trackEvent } from '../lib/analytics.js';
 import { discoverCompetitorsFromHistory } from './competitors.controllers.js';
 import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
 import { profileUpdateSchema, sanitizeHtmlServer } from '../middleware/securityMiddleware.js';
@@ -335,6 +336,16 @@ export const register = async (req: Request, res: Response) => {
         console.warn('[Register] GA4 sign_up tracking failed:', err?.message || err);
       });
     }
+
+    trackEvent(
+      'user_registered',
+      {
+        source: 'email_signup',
+        referralAttached,
+        emailDomain: emailDomainFromAddress(user.email),
+      },
+      user.id,
+    );
 
     return res.status(201).json({
       success: true,

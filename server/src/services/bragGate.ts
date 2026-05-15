@@ -194,7 +194,7 @@ async function callPythonBragGate(input: BragGateInput): Promise<BragValidationR
                 severity: rr.severity,
                 score_impact: rr.scoreImpact,
                 is_hard_blocker: rr.hardBlocker,
-                evidence_keys: rr.evidenceKeys,
+                evidence_ids: rr.evidenceIds,
                 remediation: rr.remediationKey,
             })),
             ai_recommendations: input.aiRecommendations.map(rec => ({

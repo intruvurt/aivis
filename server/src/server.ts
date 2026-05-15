@@ -352,7 +352,7 @@ import {
   logSocialShareEvent,
 } from "./services/socialShareEventService.js";
 import { recordFixOutcome } from "./services/fixLearning.js";
-import { initAnalytics } from "./lib/analytics.js";
+import { initAnalytics, trackEvent } from "./lib/analytics.js";
 import {
   tieredRateLimit,
   ipRateLimit,
@@ -13640,6 +13640,16 @@ app.post(
         });
       }
 
+      trackEvent(
+        "audit_started",
+        {
+          source: "live_analyze",
+          requestId,
+          path: "/api/analyze",
+        },
+        ownerUserId,
+      );
+
       // Zod shape validation on the request body
       const zParsed = analyzeRequestSchema.safeParse(req.body);
       if (!zParsed.success) {
@@ -17260,6 +17270,18 @@ For each recommendation:
                 model_count: result.model_count || 1,
                 has_scrape_warning: Boolean(result.scrape_warning),
               });
+
+              trackEvent(
+                "audit_completed",
+                {
+                  source: "live_analyze",
+                  requestId,
+                  workspaceId: String(workspaceId || ""),
+                  visibilityScore: Number(result.visibility_score || 0),
+                  modelCount: Number(result.model_count || 1),
+                },
+                String((req as any).user?.id || ""),
+              );
             }
           }
 
@@ -17584,6 +17606,16 @@ For each recommendation:
       return;
     } catch (err: any) {
       console.error(`[${requestId}] Analysis error:`, err);
+      trackEvent(
+        "audit_failed",
+        {
+          source: "live_analyze",
+          requestId,
+          path: "/api/analyze",
+          error: String(err?.message || "Analysis failed"),
+        },
+        String((req as any).user?.id || ""),
+      );
       if (process.env.SENTRY_DSN) Sentry.captureException(err);
       appendTimelineEvent(requestId, {
         type: "ERROR",

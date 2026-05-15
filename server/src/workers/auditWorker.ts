@@ -821,6 +821,15 @@ async function runSingleJob() {
 
   try {
     console.log(`[audit-worker] trace=${traceId} starting job ${job.id} for ${job.payload.url}`);
+    trackEvent(
+      'audit_started',
+      {
+        auditId: String(job.id),
+        url: job.payload.url,
+        workspaceId: job.payload.workspaceId || null,
+      },
+      job.payload.userId,
+    );
     const auditTier = await resolveUserTier(job.payload.userId, job.payload.tier);
     const pageBudget = resolveMultipageBudget(auditTier, job.payload.pagesPerScan);
     const discoverySelection = await resolveTierTargets(job.payload.url, pageBudget, auditTier);
@@ -1347,14 +1356,18 @@ async function runSingleJob() {
     });
 
     // Track successful audit completion
-    trackEvent('audit_completed', {
-      userId: job.payload.userId,
-      score: finalScore,
-      url: scraped.url,
-      evidenceCount: finalResult.evidence_count || 0,
-      ruleCount: finalResult.rule_count || 0,
-      bragFindingsCount: finalResult.brag_findings_count || 0,
-    });
+    trackEvent(
+      'audit_completed',
+      {
+        auditId: String(job.id),
+        score: finalScore,
+        url: scraped.url,
+        evidenceCount: finalResult.evidence_count || 0,
+        ruleCount: finalResult.rule_count || 0,
+        bragFindingsCount: finalResult.brag_findings_count || 0,
+      },
+      job.payload.userId,
+    );
 
     await publishAuditCompleted({
       userId: job.payload.userId,
@@ -1379,6 +1392,15 @@ async function runSingleJob() {
     }
   } catch (err: any) {
     console.error(`[audit-worker] trace=${traceId} failed job ${job.id}: ${err?.message || err}`);
+    trackEvent(
+      'audit_failed',
+      {
+        auditId: String(job.id),
+        url: job.payload.url,
+        error: err?.message || 'Audit failed',
+      },
+      job.payload.userId,
+    );
     if (ingestionJobId && ingestionUrlHash) {
       await markIngestionFailed(ingestionJobId, ingestionUrlHash, err?.message || 'Audit failed');
     }

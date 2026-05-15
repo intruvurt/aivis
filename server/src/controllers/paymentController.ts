@@ -45,6 +45,7 @@ import {
   reserveStripeWebhookEvent,
   type StripeWebhookLedgerClient,
 } from '../services/stripeWebhookLedger.js';
+import { trackEvent } from '../lib/analytics.js';
 
 // FRONTEND_URL may be comma-separated (for CORS). Take the first origin for Stripe redirects.
 const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')
@@ -981,6 +982,17 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
       metadata: { tier: tierKey, stripeSessionId: session.id },
     }).catch((err: any) => { console.warn('[Checkout] Notification failed:', err?.message); });
 
+    trackEvent(
+      'plan_upgraded',
+      {
+        source: 'checkout.session.completed',
+        tier: tierKey,
+        stripeSessionId: String(session.id || ''),
+        subscriptionId: String(session.subscription || ''),
+      },
+      userId,
+    );
+
     // Send payment confirmation email (non-blocking)
     const user = await User.findById(userId);
     if (user?.email) {
@@ -1154,6 +1166,17 @@ async function handleSubscriptionUpdated(subscription: any, _client?: StripeWebh
       message: `Your subscription is now active on the ${newTierKey} plan.`,
       metadata: { tier: newTierKey },
     }).catch((err: any) => { console.warn('[Subscription Updated] Notification failed:', err?.message); });
+
+    trackEvent(
+      'plan_upgraded',
+      {
+        source: 'customer.subscription.updated',
+        tier: newTierKey,
+        subscriptionId: String(subscription.id || ''),
+        status: String(subscription.status || ''),
+      },
+      userId,
+    );
   } else if (['past_due', 'canceled', 'unpaid', 'incomplete_expired'].includes(subscription.status) && userId) {
     await updateUserTierTransactional(userId, 'observer', null, null, _client);
     // Also clear trial state

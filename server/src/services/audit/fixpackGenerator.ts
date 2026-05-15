@@ -34,7 +34,7 @@ export interface Fixpack {
   autoGeneratable: boolean;
   estimatedLiftMin: number;
   estimatedLiftMax: number;
-  evidenceKeys: string[];
+  evidenceIds: string[];
   ruleIds: string[];
   assets: FixpackAsset[];
 }
@@ -103,7 +103,7 @@ export function generateFixpacks(
       autoGeneratable: true,
       estimatedLiftMin: foundationRules.reduce((s, r) => s + Math.abs(r.scoreImpact) * 0.6, 0),
       estimatedLiftMax: foundationRules.reduce((s, r) => s + Math.abs(r.scoreImpact), 0),
-      evidenceKeys: [...new Set(foundationRules.flatMap((r) => r.evidenceKeys))],
+      evidenceIds: [...new Set(foundationRules.flatMap((r) => r.evidenceIds))],
       ruleIds: foundationRules.map((r) => r.ruleId),
       assets: foundationRules.flatMap((r) => generateFoundationAssets(r, evidenceMap, framework)),
     });
@@ -121,7 +121,7 @@ export function generateFixpacks(
       autoGeneratable: true,
       estimatedLiftMin: schemaRules.reduce((s, r) => s + Math.abs(r.scoreImpact) * 0.6, 0),
       estimatedLiftMax: schemaRules.reduce((s, r) => s + Math.abs(r.scoreImpact), 0),
-      evidenceKeys: [...new Set(schemaRules.flatMap((r) => r.evidenceKeys))],
+      evidenceIds: [...new Set(schemaRules.flatMap((r) => r.evidenceIds))],
       ruleIds: schemaRules.map((r) => r.ruleId),
       assets: schemaRules.flatMap((r) => generateSchemaAssets(r, evidenceMap, framework)),
     });
@@ -141,7 +141,7 @@ export function generateFixpacks(
       autoGeneratable: true,
       estimatedLiftMin: readabilityRules.reduce((s, r) => s + Math.abs(r.scoreImpact) * 0.6, 0),
       estimatedLiftMax: readabilityRules.reduce((s, r) => s + Math.abs(r.scoreImpact), 0),
-      evidenceKeys: [...new Set(readabilityRules.flatMap((r) => r.evidenceKeys))],
+      evidenceIds: [...new Set(readabilityRules.flatMap((r) => r.evidenceIds))],
       ruleIds: readabilityRules.map((r) => r.ruleId),
       assets: readabilityRules.flatMap((r) => generateReadabilityAssets(r, evidenceMap, framework)),
     });
@@ -161,7 +161,7 @@ export function generateFixpacks(
       autoGeneratable: true,
       estimatedLiftMin: proofRules.reduce((s, r) => s + Math.abs(r.scoreImpact) * 0.6, 0),
       estimatedLiftMax: proofRules.reduce((s, r) => s + Math.abs(r.scoreImpact), 0),
-      evidenceKeys: [...new Set(proofRules.flatMap((r) => r.evidenceKeys))],
+      evidenceIds: [...new Set(proofRules.flatMap((r) => r.evidenceIds))],
       ruleIds: proofRules.map((r) => r.ruleId),
       assets: proofRules.flatMap((r) => generateProofAssets(r, evidenceMap)),
     });
@@ -179,7 +179,7 @@ export function generateFixpacks(
       autoGeneratable: true,
       estimatedLiftMin: contentRules.reduce((s, r) => s + Math.abs(r.scoreImpact) * 0.6, 0),
       estimatedLiftMax: contentRules.reduce((s, r) => s + Math.abs(r.scoreImpact), 0),
-      evidenceKeys: [...new Set(contentRules.flatMap((r) => r.evidenceKeys))],
+      evidenceIds: [...new Set(contentRules.flatMap((r) => r.evidenceIds))],
       ruleIds: contentRules.map((r) => r.ruleId),
       assets: contentRules.flatMap((r) => generateContentAssets(r, evidenceMap)),
     });
@@ -562,7 +562,7 @@ export function buildBRAGTrail(
       entries.push({
         recommendationId: `${fp.type}:${ruleId}`,
         buildSource: 'rule_engine_v1',
-        referenceIds: rule.evidenceKeys,
+        referenceIds: rule.evidenceIds,
         auditLinkage: `rule:${ruleId}`,
         groundOutput: {
           fixpackType: fp.type,
@@ -603,7 +603,7 @@ export async function persistFixpacks(
         auditRunId, userId, fp.title, fp.summary, fp.priority, fp.type,
         JSON.stringify(fp.frameworkTargets), fp.autoGeneratable,
         fp.estimatedLiftMin, fp.estimatedLiftMax,
-        JSON.stringify(fp.evidenceKeys), JSON.stringify(fp.ruleIds),
+        JSON.stringify(fp.evidenceIds), JSON.stringify(fp.ruleIds),
       ],
     );
 

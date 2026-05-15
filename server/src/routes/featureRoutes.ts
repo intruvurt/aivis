@@ -197,22 +197,16 @@ router.get('/notifications/stream', async (req: Request, res: Response) => {
       return;
     }
 
-    // Prepare SSE headers - pass directly to writeHead to avoid conflicts
-    const origin = String(req.headers.origin || '*');
-    const headers = {
-      'Access-Control-Allow-Origin': origin,
-      'Access-Control-Allow-Credentials': 'true',
-      'Access-Control-Allow-Methods': 'GET, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-      'Access-Control-Max-Age': '3600',
-      'Vary': 'Origin',
-      'Content-Type': 'text/event-stream; charset=utf-8',
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache, no-store, no-transform',
       'Connection': 'keep-alive',
-      'X-Accel-Buffering': 'no', /* CRITICAL: Disables Cloudflare buffering */
-    };
-
-    res.writeHead(200, headers);
+      'X-Accel-Buffering': 'no',
+      'Alt-Svc': 'clear',
+      'Transfer-Encoding': 'identity',
+      'Access-Control-Allow-Origin': String(req.headers.origin || '*'),
+      'Vary': 'Origin',
+    });
     
     // Configure socket for streaming
     req.socket.setTimeout(0);

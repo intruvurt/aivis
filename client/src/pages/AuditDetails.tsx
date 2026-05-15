@@ -116,6 +116,25 @@ export default function AuditDetails() {
     return audit.recommendations;
   }, [audit]);
 
+  const citeChainEntries = useMemo(() => {
+    if (!Array.isArray(citeLedger)) return [];
+    return [...citeLedger]
+      .map((entry: any, index: number) => ({
+        ...entry,
+        _sequence: Number.isFinite(Number(entry.sequence)) ? Number(entry.sequence) : index + 1,
+      }))
+      .sort((a, b) => a._sequence - b._sequence);
+  }, [citeLedger]);
+
+  const getRecommendationEvidenceId = (item: any): string | null => {
+    if (!item || typeof item !== 'object') return null;
+    if (typeof item.evidence_id === 'string' && item.evidence_id.trim()) return item.evidence_id.trim();
+    if (typeof item.evidenceId === 'string' && item.evidenceId.trim()) return item.evidenceId.trim();
+    if (Array.isArray(item.evidence_ids) && typeof item.evidence_ids[0] === 'string') return item.evidence_ids[0];
+    if (Array.isArray(item.evidenceIds) && typeof item.evidenceIds[0] === 'string') return item.evidenceIds[0];
+    return null;
+  };
+
   const bragEvidence = useMemo(() => {
     if (!Array.isArray(audit?.brag_evidence)) return [];
     return audit.brag_evidence;
@@ -213,6 +232,38 @@ export default function AuditDetails() {
           {audit.summary ? (
             <p className="mt-5 text-sm leading-7 text-white/64">{audit.summary}</p>
           ) : null}
+
+          <details className="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-white">
+              Evidence Chain
+              <span className="ml-2 text-xs font-normal text-white/60">
+                ({citeChainEntries.length} entries)
+              </span>
+            </summary>
+            <div className="mt-3 space-y-2 text-xs text-white/70">
+              {loadingCites ? (
+                <p className="text-white/60">Loading evidence chain...</p>
+              ) : citeChainEntries.length > 0 ? (
+                citeChainEntries.map((entry: any) => (
+                  <div
+                    key={`${entry.brag_id || 'brag'}-${entry.chain_hash || entry._sequence}`}
+                    className="rounded-xl border border-white/10 bg-black/20 px-3 py-2"
+                  >
+                    <p>
+                      <span className="text-white/50">#{entry._sequence}</span>{' '}
+                      <span className="font-semibold text-cyan-200">{entry.brag_id || '-'}</span>
+                    </p>
+                    <p className="mt-1 break-all text-white/60">
+                      <span className="text-white/50">chain_hash:</span>{' '}
+                      {entry.chain_hash || '-'}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <p className="text-white/56">No cite chain is available for this audit.</p>
+              )}
+            </div>
+          </details>
         </article>
 
         {/* ── Fix panel (top recommendations) ──────────────────── */}
@@ -236,6 +287,11 @@ export default function AuditDetails() {
                       <p className="mt-2 text-xs leading-6 text-white/60">
                         {item.impact || 'No detail available.'}
                       </p>
+                      {getRecommendationEvidenceId(item) && (
+                        <p className="mt-2 text-[11px] text-cyan-200/90">
+                          evidence_id: {getRecommendationEvidenceId(item)}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -338,7 +394,14 @@ export default function AuditDetails() {
                         <td className="px-4 py-4 capitalize text-white/60">
                           {rec.priority || '-'}
                         </td>
-                        <td className="px-4 py-4 text-white/60">{rec.impact || '-'}</td>
+                        <td className="px-4 py-4 text-white/60">
+                          {rec.impact || '-'}
+                          {getRecommendationEvidenceId(rec) && (
+                            <div className="mt-1 text-[11px] text-cyan-200/90">
+                              evidence_id: {getRecommendationEvidenceId(rec)}
+                            </div>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -385,55 +448,6 @@ export default function AuditDetails() {
         </article>
       </section>
 
-      {/* ── Cite ledger chain (Alignment+ only) ────────────────────────────── */}
-      {citeLedger.length > 0 && (
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-          <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-purple-300" />
-            <h2 className="text-lg font-semibold text-white">Citation chain</h2>
-          </div>
-          <div className="mt-4 space-y-3">
-            {citeLedger.map((entry: any, index: number) => (
-              <details
-                key={`cite-${index}`}
-                className="group rounded-2xl border border-white/10 bg-white/[0.03] p-4"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-left text-sm font-semibold text-white">
-                  <span>
-                    {entry.recommendation_title || entry.title || `Citation ${index + 1}`}
-                  </span>
-                  <span className="text-white/40 transition group-open:rotate-45">+</span>
-                </summary>
-                <div className="mt-3 space-y-2 text-xs leading-6 text-white/60">
-                  {entry.entity_title && (
-                    <p>
-                      <span className="text-white/80 font-medium">Entity:</span>{' '}
-                      {entry.entity_title}
-                    </p>
-                  )}
-                  {entry.evidence_ids && (
-                    <p>
-                      <span className="text-white/80 font-medium">Evidence IDs:</span>{' '}
-                      {entry.evidence_ids}
-                    </p>
-                  )}
-                  {entry.created_at && (
-                    <p>
-                      <span className="text-white/80 font-medium">Traced at:</span>{' '}
-                      {new Date(entry.created_at).toLocaleString()}
-                    </p>
-                  )}
-                  {entry.note && (
-                    <p>
-                      <span className="text-white/80 font-medium">Note:</span> {entry.note}
-                    </p>
-                  )}
-                </div>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
     </AppPageFrame>
   );
 }

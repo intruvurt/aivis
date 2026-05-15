@@ -11,7 +11,6 @@ export async function initAnalytics() {
 
   const apiKey = process.env.POSTHOG_API_KEY;
   if (!apiKey) {
-    console.log('[Analytics] POSTHOG_API_KEY not set - analytics disabled');
     enabled = false;
     return;
   }
@@ -25,27 +24,23 @@ export async function initAnalytics() {
       flushInterval: 0,
     });
     enabled = true;
-    console.log('[Analytics] PostHog initialized');
   } catch (err: unknown) {
-    console.warn(
-      `[Analytics] Failed to initialize PostHog: ${err instanceof Error ? err.message : String(err)}`,
-    );
     enabled = false;
   }
 }
 
 export function trackEvent(
   eventName: string,
-  eventData?: Record<string, unknown> & { userId?: string },
+  eventData?: Record<string, unknown>,
+  userId?: string,
 ) {
   if (!enabled || !posthog) {
     return; // Silent no-op in production if PostHog unavailable
   }
 
   try {
-    const distinctId = eventData?.userId || 'anonymous';
-    const properties = { ...eventData };
-    delete properties.userId;
+    const distinctId = userId || 'anonymous';
+    const properties = { ...(eventData || {}) };
 
     posthog.capture({
       distinctId,
@@ -53,10 +48,8 @@ export function trackEvent(
       properties,
       timestamp: new Date().toISOString(),
     });
-  } catch (err: unknown) {
-    console.warn(
-      `[Analytics] Failed to track event: ${err instanceof Error ? err.message : String(err)}`,
-    );
+  } catch {
+    // Best-effort analytics only.
   }
 }
 
@@ -65,7 +58,7 @@ export async function flushAnalytics(): Promise<void> {
   if (!enabled || !posthog) return;
   try {
     await posthog.shutdown();
-  } catch (err: unknown) {
-    console.warn(`[Analytics] Failed to flush: ${err instanceof Error ? err.message : String(err)}`);
+  } catch {
+    // Best-effort analytics only.
   }
 }

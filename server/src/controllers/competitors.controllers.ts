@@ -20,6 +20,7 @@ import { gateToolAction } from '../services/toolCreditGate.js';
 import { checkCompetitorMilestones } from '../services/milestoneService.js';
 import { scrapeDDGRaw, scrapeBingRaw } from '../services/webSearch.js';
 import { searchExaRaw } from '../services/exaService.js';
+import { buildCompetitorMonitoringOperatorQueries } from '../services/searchOperatorIntelligence.js';
 import { textMentionsBrand } from '../services/searchDisambiguation.js';
 import { getFingerprint } from '../services/entityFingerprint.js';
 import { isUrlscanAvailable, scanAndEnrich } from '../services/urlscanService.js';
@@ -467,6 +468,15 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
           if (discovered.length < 3 && targetKeywords.length > 0) {
             try {
               const searchQuery = targetKeywords.slice(0, 4).join(' ');
+              const categoryHint = targetKeywords[0] || searchQuery || 'software';
+              const targetBrandHint = targetDomain.split('.')[0] || categoryHint;
+              const operatorQueries = buildCompetitorMonitoringOperatorQueries({
+                brand: targetBrandHint,
+                category: categoryHint,
+                ownDomain: targetDomain,
+                afterDate: `${new Date().getFullYear()}-01-01`,
+              }).slice(0, 5);
+              const discoveryQueries = Array.from(new Set([searchQuery, ...operatorQueries])).filter(Boolean);
               const keywordTokens = Array.from(
                 new Set(
                   targetKeywords
@@ -486,16 +496,21 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
                 'review',
                 'reviews',
               ]);
-              const [ddgResults, bingResults] = await Promise.all([
-                scrapeDDGRaw(searchQuery, 15).catch(() => []),
-                scrapeBingRaw(searchQuery, 10).catch(() => []),
+              const [ddgBatch, bingBatch, exaBatch] = await Promise.all([
+                Promise.all(discoveryQueries.map((q) => scrapeDDGRaw(q, 10).catch(() => []))),
+                Promise.all(discoveryQueries.map((q) => scrapeBingRaw(q, 8).catch(() => []))),
+                Promise.all(discoveryQueries.slice(0, 3).map((q) =>
+                  searchExaRaw(q, {
+                    numResults: 8,
+                    type: 'deep',
+                    includeText: false,
+                  }).catch(() => [])
+                )),
               ]);
 
-              const exaResults = await searchExaRaw(searchQuery, {
-                numResults: 12,
-                type: 'deep',
-                includeText: false,
-              }).catch(() => []);
+              const ddgResults = ddgBatch.flat();
+              const bingResults = bingBatch.flat();
+              const exaResults = exaBatch.flat();
 
               const exaNormalized = exaResults.map((r) => ({
                 href: r.href,

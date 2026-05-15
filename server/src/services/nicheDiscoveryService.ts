@@ -12,6 +12,7 @@ import { getPool } from './postgresql.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { scrapeDDGRaw, scrapeBingRaw } from './webSearch.js';
 import { createScheduledRescan } from './scheduledRescanService.js';
+import { buildCitationReadinessOperatorQueries } from './searchOperatorIntelligence.js';
 import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -98,7 +99,8 @@ function isBusinessUrl(href: string): boolean {
  */
 function buildSearchQueries(niche: string, location: string): string[] {
   const base = location ? `${niche} ${location}` : niche;
-  const queries = [base];
+  const citationReadinessQueries = buildCitationReadinessOperatorQueries(niche);
+  const queries = [base, ...citationReadinessQueries];
   if (location) {
     queries.push(`best ${niche} companies ${location}`);
     queries.push(`${niche} near ${location}`);
@@ -106,7 +108,7 @@ function buildSearchQueries(niche: string, location: string): string[] {
     queries.push(`top ${niche} companies`);
     queries.push(`best ${niche} businesses`);
   }
-  return queries;
+  return Array.from(new Set(queries.filter(Boolean))).slice(0, 8);
 }
 
 /**

@@ -63,6 +63,23 @@ export async function runMentionScan(req: Request, res: Response) {
           .map((t) => t.replace(/[^\w\s.-]/g, '').slice(0, 80));
         if (filtered.length > 0) built.additionalTerms = filtered;
       }
+      if (Array.isArray(operatorConfig.requiredIndustryTerms)) {
+        const filtered = (operatorConfig.requiredIndustryTerms as unknown[])
+          .filter((t): t is string => typeof t === 'string')
+          .slice(0, 4)
+          .map((t) => t.replace(/[^\w\s.-]/g, '').slice(0, 80));
+        if (filtered.length > 0) built.requiredIndustryTerms = filtered;
+      }
+      if (Array.isArray(operatorConfig.disambiguationExcludeTerms)) {
+        const filtered = (operatorConfig.disambiguationExcludeTerms as unknown[])
+          .filter((t): t is string => typeof t === 'string')
+          .slice(0, 6)
+          .map((t) => t.replace(/[^\w\s.-]/g, '').slice(0, 60));
+        if (filtered.length > 0) built.disambiguationExcludeTerms = filtered;
+      }
+      if (typeof operatorConfig.afterDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(operatorConfig.afterDate)) {
+        built.afterDate = operatorConfig.afterDate;
+      }
       if (Object.keys(built).length > 0) safeOperatorConfig = built;
     }
 

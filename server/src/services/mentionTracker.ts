@@ -4,6 +4,7 @@
 
 import { getPool } from './postgresql.js';
 import { textMentionsBrand } from './searchDisambiguation.js';
+import { buildBrandMentionOperatorQueries } from './searchOperatorIntelligence.js';
 
 export interface MentionRow {
   source: string;
@@ -44,6 +45,12 @@ export interface MentionOperatorConfig {
   exactPhrase?: string;
   /** Additional OR-joined terms appended to the dork query for alias expansion. */
   additionalTerms?: string[];
+  /** Add disambiguation terms that must be near the brand. */
+  requiredIndustryTerms?: string[];
+  /** Exclude noisy contexts when the brand collides with common words. */
+  disambiguationExcludeTerms?: string[];
+  /** Optional recency filter for engines that support after:YYYY-MM-DD. */
+  afterDate?: string;
 }
 
 const SOURCE_AUTHORITY_WEIGHT: Record<string, number> = {
@@ -392,28 +399,33 @@ async function scanMastodon(brand: string): Promise<MentionRow[]> {
 
 async function scanDuckDuckGoDork(brand: string, domain: string, operatorConfig?: MentionOperatorConfig): Promise<MentionRow[]> {
   const rows: MentionRow[] = [];
-  const query = buildDorkQuery(brand, domain, operatorConfig);
-  const url = `https://duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
-  const res = await fetchWithTimeout(url);
-  if (!res?.ok) return rows;
-  try {
-    const html = await res.text();
-    const resultRegex = /<a[^>]*class="result__a"[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>/gi;
-    let match: RegExpExecArray | null;
-    while ((match = resultRegex.exec(html)) !== null && rows.length < 20) {
-      const href = decodeURIComponent(match[1].replace(/\/\/duckduckgo\.com\/l\/\?uddg=/, '').split('&')[0]);
-      const title = stripHtml(match[2]);
-      const snippet = stripHtml(match[3]);
-      if (!href || href.includes(domain)) continue;
-      rows.push({
-        source: 'ddg_dork',
-        url: href,
-        title: truncate(title, 200),
-        snippet: truncate(snippet, 300),
-        detected_at: new Date().toISOString(),
-      });
-    }
-  } catch { /* skip */ }
+  const queries = buildDorkQueries(brand, domain, operatorConfig);
+  const seen = new Set<string>();
+  for (const query of queries.slice(0, 8)) {
+    if (rows.length >= 25) break;
+    const url = `https://duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
+    const res = await fetchWithTimeout(url);
+    if (!res?.ok) continue;
+    try {
+      const html = await res.text();
+      const resultRegex = /<a[^>]*class="result__a"[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>/gi;
+      let match: RegExpExecArray | null;
+      while ((match = resultRegex.exec(html)) !== null && rows.length < 25) {
+        const href = decodeURIComponent(match[1].replace(/\/\/duckduckgo\.com\/l\/\?uddg=/, '').split('&')[0]);
+        const title = stripHtml(match[2]);
+        const snippet = stripHtml(match[3]);
+        if (!href || href.includes(domain) || seen.has(href)) continue;
+        seen.add(href);
+        rows.push({
+          source: 'ddg_dork',
+          url: href,
+          title: truncate(title, 200),
+          snippet: truncate(snippet, 300),
+          detected_at: new Date().toISOString(),
+        });
+      }
+    } catch { /* skip */ }
+  }
   return rows;
 }
 
@@ -421,30 +433,35 @@ async function scanDuckDuckGoDork(brand: string, domain: string, operatorConfig?
 
 async function scanBingDork(brand: string, domain: string, operatorConfig?: MentionOperatorConfig): Promise<MentionRow[]> {
   const rows: MentionRow[] = [];
-  const query = buildDorkQuery(brand, domain, operatorConfig);
-  const url = `https://www.bing.com/search?q=${encodeURIComponent(query)}&count=20`;
-  const res = await fetchWithTimeout(url);
-  if (!res?.ok) return rows;
-  try {
-    const html = await res.text();
-    const blockRegex = /<li\s+class="b_algo"[^>]*>([\s\S]*?)<\/li>/gi;
-    let block: RegExpExecArray | null;
-    while ((block = blockRegex.exec(html)) !== null && rows.length < 20) {
-      const inner = block[1];
-      const linkMatch = inner.match(/<a[^>]*href="(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
-      const snippetMatch = inner.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
-      if (!linkMatch) continue;
-      const href = linkMatch[1];
-      if (href.includes(domain)) continue;
-      rows.push({
-        source: 'bing_dork',
-        url: href,
-        title: truncate(stripHtml(linkMatch[2]), 200),
-        snippet: truncate(stripHtml(snippetMatch?.[1] || ''), 300),
-        detected_at: new Date().toISOString(),
-      });
-    }
-  } catch { /* skip */ }
+  const queries = buildDorkQueries(brand, domain, operatorConfig);
+  const seen = new Set<string>();
+  for (const query of queries.slice(0, 8)) {
+    if (rows.length >= 25) break;
+    const url = `https://www.bing.com/search?q=${encodeURIComponent(query)}&count=20`;
+    const res = await fetchWithTimeout(url);
+    if (!res?.ok) continue;
+    try {
+      const html = await res.text();
+      const blockRegex = /<li\s+class="b_algo"[^>]*>([\s\S]*?)<\/li>/gi;
+      let block: RegExpExecArray | null;
+      while ((block = blockRegex.exec(html)) !== null && rows.length < 25) {
+        const inner = block[1];
+        const linkMatch = inner.match(/<a[^>]*href="(https?:\/\/[^\"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+        const snippetMatch = inner.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+        if (!linkMatch) continue;
+        const href = linkMatch[1];
+        if (href.includes(domain) || seen.has(href)) continue;
+        seen.add(href);
+        rows.push({
+          source: 'bing_dork',
+          url: href,
+          title: truncate(stripHtml(linkMatch[2]), 200),
+          snippet: truncate(stripHtml(snippetMatch?.[1] || ''), 300),
+          detected_at: new Date().toISOString(),
+        });
+      }
+    } catch { /* skip */ }
+  }
   return rows;
 }
 
@@ -940,40 +957,28 @@ function isMentionRelevant(row: MentionRow, brand: string, domain: string, alias
  * Applies source isolation (site:), competitor suppression (-site:),
  * exact-phrase control, and alias expansion (OR terms).
  */
-function buildDorkQuery(brand: string, domain: string, op?: MentionOperatorConfig): string {
-  const phrase = op?.exactPhrase ?? brand;
-  const parts: string[] = [`"${phrase}"`];
+function buildDorkQueries(brand: string, domain: string, op?: MentionOperatorConfig): string[] {
+  const queryPack = buildBrandMentionOperatorQueries({
+    brand,
+    domain,
+    exactPhrase: op?.exactPhrase,
+    additionalTerms: op?.additionalTerms,
+    requiredIndustryTerms: op?.requiredIndustryTerms,
+    disambiguationExcludeTerms: op?.disambiguationExcludeTerms,
+    afterDate: op?.afterDate,
+    includeUnlinkedMentions: true,
+    includeHandles: true,
+    includeContentTypeSlices: true,
+    siteFilters: {
+      includeOnlySite: op?.includeOnlySite,
+      excludeSites: op?.excludeSites,
+      ownDomain: domain,
+      includeOwnDomain: false,
+    },
+  });
 
-  // Source isolation: restrict to one domain
-  if (op?.includeOnlySite) {
-    const safe = op.includeOnlySite.replace(/[^a-zA-Z0-9._-]/g, '');
-    if (safe) parts.push(`site:${safe}`);
-  } else {
-    // Default: self-exclusion
-    if (domain) parts.push(`-site:${domain}`);
-  }
-
-  // Competitor suppression: additional excluded domains
-  if (op?.excludeSites?.length) {
-    for (const excl of op.excludeSites.slice(0, 5)) {
-      const safe = excl.replace(/[^a-zA-Z0-9._-]/g, '');
-      if (safe) parts.push(`-site:${safe}`);
-    }
-  }
-
-  // Alias / OR expansion
-  if (op?.additionalTerms?.length) {
-    const orTerms = op.additionalTerms
-      .slice(0, 4)
-      .map((t) => `"${t.replace(/"/g, '')}"`);
-    if (orTerms.length === 1) {
-      parts.push(`OR ${orTerms[0]}`);
-    } else if (orTerms.length > 1) {
-      parts.push(`OR (${orTerms.join(' OR ')})`);
-    }
-  }
-
-  return parts.join(' ');
+  if (queryPack.length > 0) return queryPack;
+  return [`"${brand}"${domain ? ` -site:${domain}` : ''}`.trim()];
 }
 
 /**

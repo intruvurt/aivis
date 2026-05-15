@@ -12,7 +12,7 @@
  *  8. Bottom bar    — Re-scan | Export PDF | Upgrade CTA
  */
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -527,6 +527,7 @@ function buildVisibilityDiagnosisModel(result: AnalysisResponse): VisibilityDiag
 
 type AhaTriggerCard = {
   key: string;
+  atSecond: string;
   title: string;
   value: string;
   helper?: string;
@@ -619,50 +620,55 @@ function buildAhaTriggerCards(result: AnalysisResponse, domain: string): AhaTrig
   const cards: AhaTriggerCard[] = [
     {
       key: 'recognition',
+      atSecond: '3-8s',
       title: 'AI currently understands your brand as',
       value: recognition,
-      helper: 'Recognition trigger: this is the inferred positioning from your visible signals.',
+      helper: 'This is the exact positioning signal AI can currently extract from your public footprint.',
       tone: 'neutral',
     },
     {
-      key: 'problem',
-      title: 'Immediate positioning gap',
+      key: 'gap',
+      atSecond: '8-15s',
+      title: 'You are missing from key AI conversations',
       value:
         gaps.length > 0
-          ? `You are missing from ${gaps.length} high-impact query contexts where citations are being assigned elsewhere.`
+          ? `Missing from ${gaps.length} high-intent answer contexts where AI is assigning citations to other sources.`
           : visibilityScore < 55
-            ? 'Your inclusion profile is below citation-safe threshold for answer engines.'
-            : 'Your positioning is visible, but still under-specified in high-intent contexts.',
+            ? 'Your brand is below the inclusion threshold where answer engines reliably cite a source.'
+            : 'Your brand appears, but category association is still weaker than expected for high-intent prompts.',
       helper:
         competitorDomains.length > 0
-          ? `Competitor displacement detected: ${competitorDomains.join(', ')}`
-          : 'No explicit competitor domains were resolved in this run.',
+          ? `Competitors appearing instead: ${competitorDomains.join(', ')}`
+          : 'Competitor displacement was not explicit in this run, but your inclusion density is still low.',
       tone: gaps.length > 0 || visibilityScore < 55 ? 'warning' : 'neutral',
-      proofQuery: proof?.query,
-      proofLabel: proof?.label,
     },
     {
-      key: 'insight',
-      title: 'Non-obvious insight',
+      key: 'proof',
+      atSecond: '15-22s',
+      title: 'You can verify this right now',
       value:
         mentionRate < 35
-          ? 'AI learns category authority from repeated third-party mentions. Your current footprint is still mostly self-referential.'
-          : 'Your mention rate is healthy, but category framing needs stronger repeatability across external sources.',
-      helper: `Brand mention rate: ${Math.round(mentionRate)}% · AI visibility score: ${Math.round(visibilityScore)}/100`,
-      tone: mentionRate < 35 ? 'warning' : 'neutral',
+          ? 'Your brand has low external repetition, so AI has fewer confidence anchors when selecting citations.'
+          : 'Your mention profile is active, but AI still favors stronger category-framing competitors in some prompts.',
+      helper: 'Run the proof query below. You should not see your brand in the top citation patterns yet.',
+      tone: 'warning',
+      proofQuery: proof?.query,
+      proofLabel: proof?.label || 'Search this',
     },
     {
       key: 'fix',
-      title: 'Immediate fix to paste',
+      atSecond: '22-30s',
+      title: 'Fix this in minutes. Start with this',
       value: buildFixSnippet(result, brand),
-      helper: 'Deploy to homepage or docs intro block, then re-run audit to verify movement.',
+      helper: 'Add this to your homepage, docs, or blog intro. Then rerun the audit to measure movement.',
       tone: 'success',
     },
     {
       key: 'progress',
-      title: 'Progress already unlocked',
-      value: `You now have ${Math.max(result.recommendations?.length || 0, 1)} prioritized fix paths tied to this audit evidence.`,
-      helper: 'Momentum trigger: move one fix live, then verify the delta in your next run.',
+      atSecond: '30s+',
+      title: 'Momentum signal',
+      value: `Most brands improve after shipping 2-3 clear positioning statements. You have ${Math.max(result.recommendations?.length || 0, 1)} evidence-backed fix paths ready now.`,
+      helper: `Brand mention rate: ${Math.round(mentionRate)}% · AI visibility score: ${Math.round(visibilityScore)}/100`,
       tone: 'success',
     },
   ];
@@ -1979,6 +1985,7 @@ export default function ScanResultScreen({
   const [diagnosisTab, setDiagnosisTab] = useState<DiagnosisTab>('inference');
   const [shareCopied, setShareCopied] = useState(false);
   const [proofCopiedKey, setProofCopiedKey] = useState<string | null>(null);
+  const [ahaVisibleCount, setAhaVisibleCount] = useState(1);
 
   const canSeeDimensions = atLeast(tier, 'starter');
   const canSeeIssues = atLeast(tier, 'alignment');
@@ -2084,6 +2091,23 @@ export default function ScanResultScreen({
   const touchpoints = useMemo(() => collectAuditTouchpoints(result), [result]);
   const analysisCoverage = useMemo(() => getAnalysisCoverageState(result), [result]);
   const ahaTriggers = useMemo(() => buildAhaTriggerCards(result, domain), [domain, result]);
+
+  useEffect(() => {
+    setAhaVisibleCount(1);
+    if (ahaTriggers.length <= 1) return;
+
+    const timer = window.setInterval(() => {
+      setAhaVisibleCount((current) => {
+        if (current >= ahaTriggers.length) {
+          window.clearInterval(timer);
+          return current;
+        }
+        return current + 1;
+      });
+    }, 3500);
+
+    return () => window.clearInterval(timer);
+  }, [ahaTriggers.length, result.analyzed_at, result.audit_id, result.url]);
   const citeLedgerFlow = useMemo(() => {
     const queriesTested = Number(result.answer_presence?.queries_tested || 0);
     const extractedEvidence = Number(result.answer_presence?.evidence?.length || 0);
@@ -2326,16 +2350,31 @@ export default function ScanResultScreen({
       </div>
 
       <div className="max-w-full rounded-xl border border-[#f4b860]/25 bg-[rgba(18,16,11,0.94)] p-4 shadow-[0_16px_32px_rgba(0,0,0,0.22)]">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-[#f4b860]/80">
-            First 60 Seconds
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-[#f4b860]/80">
+              First 30 Seconds
+            </p>
+            <span className="rounded border border-[#f4b860]/30 bg-[#f4b860]/10 px-2 py-0.5 text-[10px] font-semibold text-[#ffe5bf]">
+              Recognition -> Gap -> Proof -> Fix
+            </span>
+          </div>
+          <p className="text-[11px] text-[#ffe9cc]/70">
+            Step {Math.min(ahaVisibleCount, ahaTriggers.length)} of {ahaTriggers.length}
           </p>
-          <span className="rounded border border-[#f4b860]/30 bg-[#f4b860]/10 px-2 py-0.5 text-[10px] font-semibold text-[#ffe5bf]">
-            Aha Trigger Sequence
-          </span>
         </div>
+
+        <div className="mb-3 flex items-center gap-1.5">
+          {ahaTriggers.map((card, index) => (
+            <span
+              key={card.key}
+              className={`h-1.5 flex-1 rounded-full ${index < ahaVisibleCount ? 'bg-[#f4b860]/90' : 'bg-white/10'}`}
+            />
+          ))}
+        </div>
+
         <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
-          {ahaTriggers.map((card) => {
+          {ahaTriggers.slice(0, ahaVisibleCount).map((card, index) => {
             const toneClass =
               card.tone === 'warning'
                 ? 'border-amber-400/35 bg-amber-500/[0.06]'
@@ -2343,8 +2382,19 @@ export default function ScanResultScreen({
                   ? 'border-emerald-400/30 bg-emerald-500/[0.05]'
                   : 'border-white/10 bg-white/[0.03]';
             return (
-              <div key={card.key} className={`rounded-lg border px-3 py-3 ${toneClass}`}>
-                <p className="text-[10px] uppercase tracking-widest text-white/45">{card.title}</p>
+              <motion.div
+                key={card.key}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, ease: 'easeOut', delay: index * 0.06 }}
+                className={`rounded-lg border px-3 py-3 ${toneClass}`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] uppercase tracking-widest text-white/45">{card.title}</p>
+                  <span className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-white/55">
+                    {card.atSecond}
+                  </span>
+                </div>
                 <p className="mt-1.5 text-sm font-semibold text-white/85 leading-relaxed">{card.value}</p>
                 {card.helper && (
                   <p className="mt-1.5 text-xs leading-relaxed text-white/58">{card.helper}</p>
@@ -2366,7 +2416,7 @@ export default function ScanResultScreen({
                     </button>
                   </div>
                 )}
-              </div>
+              </motion.div>
             );
           })}
         </div>
@@ -2498,39 +2548,6 @@ export default function ScanResultScreen({
       </div>
 
       {/* ─── VIEW MODE TOGGLE ─────────────────────────────────────────── */}
-      <div className="flex items-center gap-2">
-        <div className="flex items-center gap-1 bg-white/5 border border-white/10 rounded-lg p-0.5">
-          <button
-            type="button"
-            onClick={() => setViewMode('summary')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
-              viewMode === 'summary'
-                ? 'bg-[#22ff6e]/15 border border-[#22ff6e]/30 text-[#dfffe9]'
-                : 'text-white/45 hover:text-white/70'
-            }`}
-          >
-            <BookOpen className="h-3 w-3" />
-            Summary
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('technical')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
-              viewMode === 'technical'
-                ? 'bg-white/10 border border-white/20 text-white/80'
-                : 'text-white/45 hover:text-white/70'
-            }`}
-          >
-            <Code2 className="h-3 w-3" />
-            Technical
-          </button>
-        </div>
-        <p className="text-[11px] text-white/25">
-          {viewMode === 'summary' ? 'Plain English — no jargon' : 'Full evidence breakdown'}
-        </p>
-      </div>
-
-      {/* ─── PLAIN SUMMARY VIEW ──────────────────────────────────────── */}
       {viewMode === 'summary' && (
         <>
           <PlainSummary
@@ -2540,9 +2557,11 @@ export default function ScanResultScreen({
             hardBlockers={hardBlockers}
             fixes={fixes}
             engines={engines}
-            dimensions={dims}
-            competitorGaps={result.answer_presence?.gaps ?? []}
-            canSeeCompetitorInsights={canSeeBrag}
+            dimensions={dims.map((item) => ({ label: item.label, score: item.score }))}
+            competitorGaps={(result.answer_presence?.gaps || []).filter(
+              (gap) => gap?.dominant_sources && gap.dominant_sources.length > 0
+            )}
+            canSeeCompetitorInsights={atLeast(tier, 'alignment')}
             onOpenTechnical={() => setViewMode('technical')}
             platformAverageScore={platformAverageScore}
             analysisCoverage={analysisCoverage}

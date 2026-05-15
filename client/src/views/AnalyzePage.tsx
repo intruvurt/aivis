@@ -343,35 +343,35 @@ const TOOL_LAUNCHERS: ToolLauncher[] = [
 
 const PROGRESS_LABELS: Record<string, string> = {
   idle: 'Idle',
-  starting: 'Preparing audit',
-  initializing: 'Preparing audit',
-  dns: 'Resolving domain',
-  crawl: 'Fetching page content',
-  extract: 'Extracting visible signals',
-  schema: 'Checking schema and entities',
-  technical: 'Checking technical trust',
-  security: 'Running security scan',
-  ai1: 'Running primary AI analysis',
-  ai2: 'Running peer critique',
-  ai3: 'Running validation gate',
-  compile: 'Compiling score',
-  finalize: 'Building report',
+  starting: 'Starting your brand scan',
+  initializing: 'Starting your brand scan',
+  dns: 'Checking your website',
+  crawl: 'Reading your page',
+  extract: 'Understanding your brand message',
+  schema: 'Checking brand clarity',
+  technical: 'Checking trust signals',
+  security: 'Checking risk signals',
+  ai1: 'Comparing against live AI conversations',
+  ai2: 'Double-checking competitor overlap',
+  ai3: 'Locking evidence confidence',
+  compile: 'Preparing your findings',
+  finalize: 'Building your fix plan',
   complete: 'Complete',
   timeout: 'Timed out',
 };
 
 const PIPELINE_STEPS = [
-  { key: 'dns', label: 'Resolving domain' },
-  { key: 'crawl', label: 'Fetching page' },
-  { key: 'extract', label: 'Extracting signals' },
-  { key: 'schema', label: 'Schema & entities' },
-  { key: 'technical', label: 'Technical trust' },
-  { key: 'security', label: 'Security scan' },
-  { key: 'ai1', label: 'Primary AI analysis' },
-  { key: 'ai2', label: 'Peer critique' },
-  { key: 'ai3', label: 'Validation gate' },
-  { key: 'compile', label: 'Compiling score' },
-  { key: 'finalize', label: 'Building report' },
+  { key: 'dns', label: 'Checking website' },
+  { key: 'crawl', label: 'Reading your page' },
+  { key: 'extract', label: 'Understanding your message' },
+  { key: 'schema', label: 'Checking brand clarity' },
+  { key: 'technical', label: 'Checking trust signals' },
+  { key: 'security', label: 'Checking risk signals' },
+  { key: 'ai1', label: 'Finding where AI sees you' },
+  { key: 'ai2', label: 'Checking who appears instead' },
+  { key: 'ai3', label: 'Verifying the evidence' },
+  { key: 'compile', label: 'Preparing findings' },
+  { key: 'finalize', label: 'Building fix plan' },
 ] as const;
 
 const PIPELINE_KEYS = PIPELINE_STEPS.map((s) => s.key);
@@ -385,10 +385,23 @@ function getProgressTone(percent: number): 'neutral' | 'good' {
 }
 
 function getProgressNarrative(percent: number): string {
-  if (percent >= 75) return 'Compiling the evidence into a verdict and fix path';
-  if (percent >= 40) return 'We are validating structure, trust, and extraction blockers';
-  if (percent > 0) return 'Collecting evidence of what AI can read, trust, and cite';
+  if (percent >= 75) return 'Finishing your exact gap and first fix.';
+  if (percent >= 40) return 'Showing where your brand is missing in AI answers.';
+  if (percent > 0) return 'Building your AI description and proof checks.';
   return 'Ready to run';
+}
+
+function getAhaPreviewSequence(percent: number, domainHint: string): Array<{ key: string; text: string }> {
+  const target = domainHint || 'your brand';
+  const sequence = [
+    { key: 'recognition', text: `AI currently understands ${target} as...` },
+    { key: 'gap', text: 'You are missing from key AI conversations.' },
+    { key: 'proof', text: 'You can verify this with one search query.' },
+    { key: 'fix', text: 'You will get a copy-ready statement to fix this fast.' },
+  ];
+
+  const unlockedCount = percent >= 82 ? 4 : percent >= 58 ? 3 : percent >= 32 ? 2 : 1;
+  return sequence.slice(0, unlockedCount);
 }
 
 function getStageMicrocopy(step: string): string[] {
@@ -1501,6 +1514,20 @@ const AnalyzePage: React.FC = () => {
     if (!url.trim() || validationError) return null;
     return normalizeUrl(url.trim());
   }, [url, validationError]);
+  const loadingTargetLabel = useMemo(() => {
+    if (normalizedPreview) {
+      try {
+        return new URL(normalizedPreview).hostname.replace(/^www\./i, '');
+      } catch {
+        return normalizedPreview;
+      }
+    }
+    return 'your brand';
+  }, [normalizedPreview]);
+  const ahaPreviewSequence = useMemo(
+    () => getAhaPreviewSequence(progress.percent, loadingTargetLabel),
+    [loadingTargetLabel, progress.percent]
+  );
 
   const activeResultUrl = useMemo(() => {
     if (!result?.url) return null;
@@ -2061,11 +2088,11 @@ function _LegacyRender_UNUSED(props: {
           <div>
             <div className="flex items-center gap-2">
               <Globe className="h-4 w-4 text-[color:var(--text-muted)]" />
-              <h2 className="text-lg font-semibold text-[color:var(--text)]">Start a new audit</h2>
+              <h2 className="text-lg font-semibold text-[color:var(--text)]">See how AI describes you</h2>
             </div>
             <p className="mt-2 text-sm leading-7 text-[color:var(--text-muted)]">
-              Enter a domain or full URL. We'll normalize it, validate it, and run the audit flow
-              from there.
+              Enter your brand or website. You will see what AI thinks, where you are missing, and
+              the fastest fix to deploy.
             </p>
 
             <div className="mt-5 space-y-4">
@@ -2074,7 +2101,7 @@ function _LegacyRender_UNUSED(props: {
                   htmlFor="url-input"
                   className="mb-2 block text-sm font-medium text-[color:var(--text-dim)]"
                 >
-                  Website URL
+                  Brand or website
                 </label>
                 <div className="relative">
                   <input
@@ -2084,7 +2111,7 @@ function _LegacyRender_UNUSED(props: {
                     onChange={(e) => setUrl(e.target.value)}
                     onKeyDown={handleKeyPress}
                     enterKeyHint="go"
-                    placeholder="example.com or https://example.com"
+                    placeholder="Enter your brand or website"
                     disabled={loading}
                     style={{
                       WebkitTextFillColor: '#ffffff',
@@ -2231,13 +2258,13 @@ function _LegacyRender_UNUSED(props: {
                 >
                   {loading ? (
                     <>
-                      <Spinner className="h-5 w-5" />
-                      Analyzing AI citation status…
+                      <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#1adf6f]" />
+                      Building your AI perception snapshot...
                     </>
                   ) : (
                     <>
                       <Zap className="h-4 w-4" />
-                      Check Citation Status
+                      See how AI describes you
                     </>
                   )}
                 </button>
@@ -2265,7 +2292,7 @@ function _LegacyRender_UNUSED(props: {
               <div className="flex items-center gap-2">
                 <Clock3 className="h-4 w-4 text-[color:var(--text-muted)]" />
                 <h3 className="text-sm font-semibold text-[color:var(--text-dim)]">
-                  Live audit progress
+                  30-second insight sequence
                 </h3>
               </div>
 
@@ -2291,9 +2318,25 @@ function _LegacyRender_UNUSED(props: {
                 {getProgressNarrative(progress.percent)}
               </div>
 
+              {loading && (
+                <div className="mt-3 rounded-xl border border-[#c8a96e]/25 bg-[#0f1118]/75 p-3">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-[#f0e4c8]/65">
+                    Aha preview
+                  </p>
+                  <div className="mt-2 space-y-1.5">
+                    {ahaPreviewSequence.map((item) => (
+                      <div key={item.key} className="flex items-start gap-2 text-xs text-[#ffe7bf]">
+                        <span className="mt-[5px] h-1.5 w-1.5 rounded-full bg-[#f4b860]" />
+                        <span>{item.text}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="mt-4 rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-xs leading-6 text-[color:var(--text-muted)]">
                 {loading ? (
-                  'Resolving the domain · extracting evidence · scoring trust and citation readiness · building the report.'
+                  'No waiting screen. We are building your recognition, gap, proof query, and first fix in sequence.'
                 ) : lastAnalyzedUrl ? (
                   <>
                     <span>Last audited: </span>
@@ -2303,7 +2346,7 @@ function _LegacyRender_UNUSED(props: {
                     . Enter a URL above to start a new audit.
                   </>
                 ) : (
-                  'No audits yet. Run your first audit and see what AI cannot verify, what is blocking trust, and what to fix first.'
+                  'No audits yet. Run one scan and get your first 30-second AI visibility diagnosis.'
                 )}
               </div>
 

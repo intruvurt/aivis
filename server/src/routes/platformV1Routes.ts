@@ -34,9 +34,10 @@ router.all('/user/refresh', (req, res) => {
   return res.redirect(307, '/api/user/refresh');
 });
 
-router.all('/admin/*', (req, res) => {
-  const tail = String(req.params[0] || '');
-  return res.redirect(307, `/api/admin/${tail}`);
+router.all(/^\/admin(?:\/(.*))?$/, (req, res) => {
+  const tail = String((req.params as Record<string, string | undefined>)['0'] || '');
+  const target = tail ? `/api/admin/${tail}` : '/api/admin';
+  return res.redirect(307, target);
 });
 
 export default router;

@@ -161,13 +161,6 @@ export default function CompareAhrefsPage() {
                 <tbody className="text-sm">
                   {[
                     [
-                      'Primary purpose',
-                      'AI citation readiness & visibility auditing',
-                      'Backlink analysis & keyword intelligence',
-                      true,
-                      true,
-                    ],
-                    [
                       'Backlink analysis',
                       'Not a focus',
                       'Extensive backlink index with link intersect',

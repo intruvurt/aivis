@@ -160,13 +160,6 @@ export default function CompareRankScalePage() {
                 <tbody className="text-sm">
                   {[
                     [
-                      'Primary purpose',
-                      'AI citation readiness & visibility auditing',
-                      'AI-enhanced content optimization for search rankings',
-                      true,
-                      true,
-                    ],
-                    [
                       'AI content generation',
                       'Not a focus (audits existing content)',
                       'AI-generated content recommendations',

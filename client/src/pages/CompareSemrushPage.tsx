@@ -172,13 +172,6 @@ export default function CompareSemrushPage() {
                 <tbody className="text-sm">
                   {[
                     [
-                      'Primary purpose',
-                      'AI citation readiness & visibility auditing',
-                      'Keyword rankings & SEO intelligence',
-                      true,
-                      true,
-                    ],
-                    [
                       'Keyword research',
                       'Not a focus',
                       '140+ country keyword databases',

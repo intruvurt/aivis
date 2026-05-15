@@ -29,6 +29,7 @@ import {
 import TopicClusterRail from '../components/TopicClusterRail';
 import ShareButtons from '../components/ShareButtons';
 import { HOMEPAGE_HERO_QUERY_ROTATION } from '../lib/longTailQueries';
+import { CITE_LEDGER_DIMENSIONS } from '../config/citeLedgerDimensions';
 
 interface PublicBenchmarksPayload {
   total_audits?: number;
@@ -81,43 +82,11 @@ const FAQ_ITEMS = HOMEPAGE_FAQ_ITEMS;
 
 const HOMEPAGE_LAST_UPDATED = 'May 2, 2026';
 
-const CITE_LEDGER_WEIGHTS = [
-  {
-    name: 'Schema and Structured Data',
-    weight: 20,
-    detail: 'Whether your page speaks the language AI parsers use.',
-  },
-  {
-    name: 'Content Depth',
-    weight: 18,
-    detail: 'Whether your page has enough substance to be worth extracting.',
-  },
-  {
-    name: 'Technical Trust',
-    weight: 15,
-    detail: 'Whether your delivery stack signals reliability to crawlers.',
-  },
-  {
-    name: 'Meta Tags and Open Graph',
-    weight: 15,
-    detail: 'Whether page identity and intent are clearly declared.',
-  },
-  {
-    name: 'AI Readability',
-    weight: 12,
-    detail: 'Whether content structure is machine-extractable.',
-  },
-  {
-    name: 'Heading Structure',
-    weight: 10,
-    detail: 'Whether topic hierarchy is clear and consistent.',
-  },
-  {
-    name: 'Security and Trust',
-    weight: 10,
-    detail: 'Whether domain and transport signals support legitimacy.',
-  },
-] as const;
+const CITE_LEDGER_WEIGHTS = CITE_LEDGER_DIMENSIONS.map(({ name, weight, detail }) => ({
+  name,
+  weight,
+  detail,
+})) as const;
 
 const SEO_VS_AIVIS_ROWS = [
   {

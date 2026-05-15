@@ -271,6 +271,268 @@ export interface SonarQueryFanOut {
   top_cited_domain: string | null;
 }
 
+interface AuditFallbackObservation {
+  url: string;
+  visibility_score: number;
+  observed_at: string | Date | null;
+}
+
+interface AuditFallbackAggregate {
+  domain: string;
+  totalProbes: number;
+  citationHitsEstimate: number;
+  avgVisibilityScore: number;
+  lastObservedAt: string | null;
+  total30d: number;
+  hits30dEstimate: number;
+  avgVisibility30d: number;
+  total90d: number;
+  hits90dEstimate: number;
+  avgVisibility90d: number;
+}
+
+async function loadAuditFallbackAggregates(): Promise<AuditFallbackAggregate[]> {
+  const pool = getPool();
+  const { rows } = await pool.query<AuditFallbackObservation>(`
+    WITH historical_audits AS (
+      SELECT
+        url,
+        visibility_score::float AS visibility_score,
+        created_at AS observed_at
+      FROM audits
+      WHERE visibility_score IS NOT NULL
+        AND url IS NOT NULL
+
+      UNION ALL
+
+      SELECT
+        ac.url,
+        (ac.result->>'visibility_score')::float AS visibility_score,
+        COALESCE(ac.analyzed_at, ac.created_at, NOW()) AS observed_at
+      FROM analysis_cache ac
+      WHERE ac.result->>'visibility_score' IS NOT NULL
+        AND ac.url IS NOT NULL
+        AND ac.url NOT IN (
+          SELECT DISTINCT a.url
+          FROM audits a
+          WHERE a.url IS NOT NULL
+        )
+    )
+    SELECT url, visibility_score, observed_at
+    FROM historical_audits
+  `);
+
+  const now = Date.now();
+  const aggregateMap = new Map<string, {
+    totalScore: number;
+    totalProbes: number;
+    lastObservedAtMs: number | null;
+    total30d: number;
+    totalScore30d: number;
+    total90d: number;
+    totalScore90d: number;
+  }>();
+
+  for (const row of rows) {
+    const domain = normalizeDomainValue(String(row.url || ''));
+    const score = Number(row.visibility_score || 0);
+    if (!domain || !Number.isFinite(score)) continue;
+
+    const observedAt = row.observed_at ? new Date(String(row.observed_at)) : null;
+    const observedAtMs = observedAt && !Number.isNaN(observedAt.getTime()) ? observedAt.getTime() : null;
+    const ageDays = observedAtMs === null ? Number.POSITIVE_INFINITY : (now - observedAtMs) / (1000 * 86400);
+
+    const current = aggregateMap.get(domain) || {
+      totalScore: 0,
+      totalProbes: 0,
+      lastObservedAtMs: null,
+      total30d: 0,
+      totalScore30d: 0,
+      total90d: 0,
+      totalScore90d: 0,
+    };
+
+    current.totalScore += score;
+    current.totalProbes += 1;
+    if (observedAtMs !== null && (current.lastObservedAtMs === null || observedAtMs > current.lastObservedAtMs)) {
+      current.lastObservedAtMs = observedAtMs;
+    }
+    if (ageDays <= 30) {
+      current.total30d += 1;
+      current.totalScore30d += score;
+    }
+    if (ageDays <= 90) {
+      current.total90d += 1;
+      current.totalScore90d += score;
+    }
+
+    aggregateMap.set(domain, current);
+  }
+
+  return [...aggregateMap.entries()].map(([domain, current]) => {
+    const avgVisibilityScore = current.totalProbes > 0 ? current.totalScore / current.totalProbes : 0;
+    const hits30dEstimate = current.total30d > 0 ? Math.round(current.totalScore30d / 100) : 0;
+    const hits90dEstimate = current.total90d > 0 ? Math.round(current.totalScore90d / 100) : 0;
+
+    return {
+      domain,
+      totalProbes: current.totalProbes,
+      citationHitsEstimate: Math.round(current.totalScore / 100),
+      avgVisibilityScore: Math.round(avgVisibilityScore * 100) / 100,
+      lastObservedAt: current.lastObservedAtMs ? new Date(current.lastObservedAtMs).toISOString() : null,
+      total30d: current.total30d,
+      hits30dEstimate,
+      avgVisibility30d: current.total30d > 0
+        ? Math.round((current.totalScore30d / current.total30d) * 100) / 100
+        : 0,
+      total90d: current.total90d,
+      hits90dEstimate,
+      avgVisibility90d: current.total90d > 0
+        ? Math.round((current.totalScore90d / current.total90d) * 100) / 100
+        : 0,
+    };
+  });
+}
+
+function mapAuditFallbackDomains(
+  aggregates: AuditFallbackAggregate[],
+  options: { industry?: IndustrySegment; limit?: number } = {},
+): DomainCitationVelocity[] {
+  const limit = options.limit ?? 200;
+  const now = Date.now();
+
+  const rows = aggregates
+    .map((aggregate) => {
+      const industry = classifyDomainIndustry(aggregate.domain);
+      if (options.industry && industry !== options.industry) return null;
+
+      const citationRate = Math.round(aggregate.avgVisibilityScore * 100) / 100;
+      const citationRate30d = Math.round(aggregate.avgVisibility30d * 100) / 100;
+      const citationRate90d = Math.round(aggregate.avgVisibility90d * 100) / 100;
+      const trend = computeTrend(citationRate30d, citationRate90d);
+      const trustAnchors = INDUSTRY_TRUST_ANCHORS[industry] || [];
+      const benchmarkAnchor = trustAnchors[0] || null;
+      const isAnchor = trustAnchors.includes(aggregate.domain);
+      const windowDays = aggregate.lastObservedAt
+        ? Math.max(1, (now - new Date(aggregate.lastObservedAt).getTime()) / (1000 * 86400))
+        : 30;
+
+      return {
+        domain: aggregate.domain,
+        industry,
+        citation_hits: aggregate.citationHitsEstimate,
+        total_probes: aggregate.totalProbes,
+        citation_rate: citationRate,
+        last_probed_at: aggregate.lastObservedAt,
+        avg_visibility_score: aggregate.avgVisibilityScore,
+        velocity_per_day: Math.round((aggregate.citationHitsEstimate / windowDays) * 100) / 100,
+        citation_rate_30d: citationRate30d,
+        citation_rate_90d: citationRate90d,
+        velocity_trend: trend,
+        citation_share_pct: 0,
+        benchmark_trust_anchor: benchmarkAnchor,
+        trust_anchor_alignment: isAnchor ? 'authoritative-peer' : 'low-signal',
+        co_cited_with_anchor_pct: isAnchor ? 100 : 0,
+      } satisfies DomainCitationVelocity;
+    })
+    .filter((row): row is DomainCitationVelocity => row !== null);
+
+  rows.sort((a, b) => {
+    if (b.citation_rate !== a.citation_rate) return b.citation_rate - a.citation_rate;
+    return b.total_probes - a.total_probes;
+  });
+
+  const topDomains = rows.slice(0, limit);
+  const industry30dTotals = new Map<IndustrySegment, number>();
+  for (const row of topDomains) {
+    const domainHits30dEstimate = row.citation_rate_30d > 0
+      ? (row.total_probes * row.citation_rate_30d) / 100
+      : 0;
+    industry30dTotals.set(
+      row.industry,
+      (industry30dTotals.get(row.industry) || 0) + domainHits30dEstimate,
+    );
+  }
+
+  for (const row of topDomains) {
+    const industryTotal = industry30dTotals.get(row.industry) || 0;
+    const domainHits30dEstimate = row.citation_rate_30d > 0
+      ? (row.total_probes * row.citation_rate_30d) / 100
+      : 0;
+    row.citation_share_pct = industryTotal > 0
+      ? Math.round((domainHits30dEstimate / industryTotal) * 10000) / 100
+      : 0;
+  }
+
+  return topDomains;
+}
+
+function buildBenchmarkReport(topDomains: DomainCitationVelocity[]): SonarBenchmarkReport {
+  topDomains.sort((a, b) => {
+    if (b.citation_rate !== a.citation_rate) return b.citation_rate - a.citation_rate;
+    return b.total_probes - a.total_probes;
+  });
+
+  const industry30dTotals = new Map<IndustrySegment, number>();
+  for (const row of topDomains) {
+    const domainHits30dEstimate = row.citation_rate_30d > 0
+      ? (row.total_probes * row.citation_rate_30d) / 100
+      : 0;
+    industry30dTotals.set(
+      row.industry,
+      (industry30dTotals.get(row.industry) || 0) + domainHits30dEstimate,
+    );
+  }
+
+  for (const row of topDomains) {
+    const industryTotal = industry30dTotals.get(row.industry) || 0;
+    const domainHits30dEstimate = row.citation_rate_30d > 0
+      ? (row.total_probes * row.citation_rate_30d) / 100
+      : 0;
+    row.citation_share_pct = industryTotal > 0
+      ? Math.round((domainHits30dEstimate / industryTotal) * 10000) / 100
+      : 0;
+  }
+
+  const industryMap = new Map<IndustrySegment, {
+    domains: DomainCitationVelocity[];
+  }>();
+  for (const row of topDomains) {
+    if (!industryMap.has(row.industry)) industryMap.set(row.industry, { domains: [] });
+    industryMap.get(row.industry)!.domains.push(row);
+  }
+
+  const industry_summaries: IndustrySummary[] = [];
+  for (const [segment, { domains }] of industryMap.entries()) {
+    const avgCitationRate = domains.reduce((s, d) => s + d.citation_rate, 0) / domains.length;
+    const topDomain = [...domains].sort((a, b) => b.citation_rate - a.citation_rate)[0];
+    industry_summaries.push({
+      segment,
+      label: INDUSTRY_LABELS[segment],
+      domain_count: domains.length,
+      avg_citation_rate: Math.round(avgCitationRate * 100) / 100,
+      top_domain: topDomain?.domain ?? null,
+      top_domain_citation_rate: topDomain?.citation_rate ?? 0,
+      total_probes: domains.reduce((s, d) => s + d.total_probes, 0),
+      total_citation_hits_30d: domains.reduce(
+        (s, d) => s + Math.round((d.total_probes * d.citation_rate_30d) / 100),
+        0,
+      ),
+    });
+  }
+
+  industry_summaries.sort((a, b) => b.avg_citation_rate - a.avg_citation_rate);
+
+  return {
+    generated_at: new Date().toISOString(),
+    total_domains: topDomains.length,
+    total_probes: topDomains.reduce((s, d) => s + d.total_probes, 0),
+    industry_summaries,
+    top_cited_domains: topDomains,
+    model_version: 'sonar_benchmark_v1',
+  };
+}
+
 /* ── Data fetching ─────────────────────────────────────────────────────── */
 
 /**
@@ -297,6 +559,11 @@ export async function buildSonarBenchmark(
     ORDER BY total_probes DESC
     LIMIT $1
   `, [limit * 3]); // over-fetch, then filter by industry
+
+    if (ledgerRows.length === 0) {
+      const auditFallback = await loadAuditFallbackAggregates();
+      return buildBenchmarkReport(mapAuditFallbackDomains(auditFallback, options));
+    }
 
     // Pull 30d / 90d recency windows for trend and share calculations
     const recentRows = await queryVisibility(`
@@ -402,67 +669,12 @@ export async function buildSonarBenchmark(
     });
   }
 
-    // Sort by citation_rate desc, take top `limit`
-    domainRows.sort((a, b) => b.citation_rate - a.citation_rate);
-    const topDomains = domainRows.slice(0, limit);
+    domainRows.sort((a, b) => {
+      if (b.citation_rate !== a.citation_rate) return b.citation_rate - a.citation_rate;
+      return b.total_probes - a.total_probes;
+    });
 
-    const industry30dTotals = new Map<IndustrySegment, number>();
-    for (const row of topDomains) {
-      const domainHits30dEstimate = row.citation_rate_30d > 0
-        ? (row.total_probes * row.citation_rate_30d) / 100
-        : 0;
-      industry30dTotals.set(
-        row.industry,
-        (industry30dTotals.get(row.industry) || 0) + domainHits30dEstimate,
-      );
-    }
-
-    for (const row of topDomains) {
-      const industryTotal = industry30dTotals.get(row.industry) || 0;
-      const domainHits30dEstimate = row.citation_rate_30d > 0
-        ? (row.total_probes * row.citation_rate_30d) / 100
-        : 0;
-      row.citation_share_pct = industryTotal > 0 ? Math.round((domainHits30dEstimate / industryTotal) * 10000) / 100 : 0;
-    }
-
-    // Build industry summaries
-    const industryMap = new Map<IndustrySegment, {
-      domains: DomainCitationVelocity[];
-    }>();
-    for (const row of topDomains) {
-      if (!industryMap.has(row.industry)) industryMap.set(row.industry, { domains: [] });
-      industryMap.get(row.industry)!.domains.push(row);
-    }
-
-    const industry_summaries: IndustrySummary[] = [];
-    for (const [segment, { domains }] of industryMap.entries()) {
-      const avgCitationRate = domains.reduce((s, d) => s + d.citation_rate, 0) / domains.length;
-      const topDomain = [...domains].sort((a, b) => b.citation_rate - a.citation_rate)[0];
-      industry_summaries.push({
-        segment,
-        label: INDUSTRY_LABELS[segment],
-        domain_count: domains.length,
-        avg_citation_rate: Math.round(avgCitationRate * 100) / 100,
-        top_domain: topDomain?.domain ?? null,
-        top_domain_citation_rate: topDomain?.citation_rate ?? 0,
-        total_probes: domains.reduce((s, d) => s + d.total_probes, 0),
-        total_citation_hits_30d: domains.reduce(
-          (s, d) => s + Math.round((d.total_probes * d.citation_rate_30d) / 100),
-          0,
-        ),
-      });
-    }
-
-    industry_summaries.sort((a, b) => b.avg_citation_rate - a.avg_citation_rate);
-
-    return {
-      generated_at: new Date().toISOString(),
-      total_domains: topDomains.length,
-      total_probes: topDomains.reduce((s, d) => s + d.total_probes, 0),
-      industry_summaries,
-      top_cited_domains: topDomains,
-      model_version: 'sonar_benchmark_v1',
-    };
+    return buildBenchmarkReport(domainRows.slice(0, limit));
   } catch (err: any) {
     if (!isMissingRelationError(err)) {
       console.warn('[SonarBenchmark] build failed:', err?.message || err);
@@ -540,7 +752,13 @@ export async function getDomainVelocity(domain: string): Promise<DomainCitationV
       LIMIT 1
     `, [domain]);
 
-    if (!rows.length) return null;
+    if (!rows.length) {
+      const auditFallback = await loadAuditFallbackAggregates();
+      const match = mapAuditFallbackDomains(auditFallback, { limit: auditFallback.length }).find(
+        (item) => normalizeDomainValue(item.domain) === normalized,
+      );
+      return match || null;
+    }
     const row = rows[0];
 
     const totalProbes = Number(row.total_probes);

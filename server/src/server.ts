@@ -98,6 +98,7 @@ import { scoreSchema, deriveContentSignals } from "./services/schemaScorer.js";
 import type { CitationStrength } from "../../shared/types.js";
 import { safeJsonParse } from "./lib/jsonUtils.js";
 import { AnalysisCacheService } from "./services/cacheService.js";
+import { getPublicBenchmarkPayload } from "./services/publicBenchmarkService.js";
 import { renderPrompt } from "./services/promptRegistry.js";
 import { validateAuditResponseStrict } from "./services/auditResponseValidator.js";
 import {
@@ -2947,17 +2948,7 @@ app.use("/api/sonar", publicToolLimiter, sonarBenchmarkRoutes);
 app.use("/api/workbench", forensicWorkbenchRoutes);
 app.use("/api/portfolio", portfolioRoutes);
 app.use("/api/growth", growthEngineRoutes);
-if (String(process.env.AGENT_CREW_ENABLED || "false").toLowerCase() === "true") {
-  app.use("/api/agent-crew", agentCrewRoutes);
-} else {
-  app.use("/api/agent-crew", (_req, res) => {
-    res.status(404).json({
-      success: false,
-      error: "Not found",
-      code: "FEATURE_DISABLED",
-    });
-  });
-}
+app.use("/api/agent-crew", agentCrewRoutes);
 app.use("/api/orgs", orgRoutes);
 app.use("/api/agreements", agreementRoutes);
 app.use("/api/public", auditTraceSessionRoutes);
@@ -5251,97 +5242,7 @@ app.get(
     }
 
     try {
-      const pool = getPool();
-      // UNION audits + analysis_cache entries not yet in audits.
-      // audits table keeps every scan (including re-scans of the same URL).
-      // analysis_cache has one row per URL. Cache rows are included only when
-      // their URL has no corresponding audits row, to avoid double-counting.
-      // NULL visibility_score rows are INCLUDED so total_audits matches
-      // platform-metrics analyses_ran. Aggregate functions (AVG, PERCENTILE_CONT,
-      // MIN, MAX) and FILTER clauses naturally skip NULLs.
-      const allScoresCte = `
-      WITH all_audits AS (
-        SELECT visibility_score, result FROM audits
-        UNION ALL
-        SELECT (result->>'visibility_score')::int AS visibility_score, result
-        FROM analysis_cache
-        WHERE result->>'visibility_score' IS NOT NULL
-          AND url NOT IN (SELECT url FROM audits)
-      )`;
-      const [scoreResult, categoryResult, sourceResult] = await Promise.all([
-        pool.query(`
-        ${allScoresCte}
-        SELECT
-          COUNT(*)::int                            AS total_audits,
-          ROUND(AVG(visibility_score))::int        AS avg_score,
-          PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY visibility_score)::int AS median_score,
-          MIN(visibility_score)::int               AS min_score,
-          MAX(visibility_score)::int               AS max_score,
-          COUNT(*) FILTER (WHERE visibility_score < 30)::int  AS bucket_0_29,
-          COUNT(*) FILTER (WHERE visibility_score >= 30 AND visibility_score < 50)::int AS bucket_30_49,
-          COUNT(*) FILTER (WHERE visibility_score >= 50 AND visibility_score < 70)::int AS bucket_50_69,
-          COUNT(*) FILTER (WHERE visibility_score >= 70)::int AS bucket_70_plus
-        FROM all_audits
-      `),
-        pool.query(`
-        ${allScoresCte}
-        SELECT
-          g->>'label'                          AS label,
-          ROUND(AVG((g->>'score')::numeric))::int AS avg_score,
-          COUNT(*)::int                        AS sample_count
-        FROM all_audits,
-             jsonb_array_elements(result->'category_grades') AS g
-        WHERE jsonb_typeof(result->'category_grades') = 'array'
-          AND g->>'label' IS NOT NULL
-          AND g->>'score' IS NOT NULL
-        GROUP BY g->>'label'
-        ORDER BY avg_score ASC
-      `),
-        pool.query(`
-        SELECT
-          (SELECT COUNT(*)::int FROM audits) AS audits_rows,
-          (
-            SELECT COUNT(*)::int
-            FROM analysis_cache ac
-            WHERE ac.result->>'visibility_score' IS NOT NULL
-              AND ac.url NOT IN (SELECT DISTINCT a.url FROM audits a WHERE a.url IS NOT NULL)
-          ) AS cache_only_rows,
-          (SELECT MAX(created_at) FROM audits) AS latest_audit_at
-      `),
-      ]);
-      const r = scoreResult.rows[0] || {};
-      const source = sourceResult.rows[0] || {};
-      const categoryAverages = (categoryResult.rows || []).map((row: any) => ({
-        label: row.label,
-        avg_score: row.avg_score || 0,
-        sample_count: row.sample_count || 0,
-      }));
-
-      const generatedAt = new Date().toISOString();
-      const payload = {
-        success: true,
-        benchmarks: {
-          total_audits: r.total_audits || 0,
-          avg_score: r.avg_score || 0,
-          median_score: r.median_score || 0,
-          min_score: r.min_score || 0,
-          max_score: r.max_score || 0,
-          distribution: {
-            "0-29": r.bucket_0_29 || 0,
-            "30-49": r.bucket_30_49 || 0,
-            "50-69": r.bucket_50_69 || 0,
-            "70+": r.bucket_70_plus || 0,
-          },
-          category_averages: categoryAverages,
-          generated_at: generatedAt,
-          source_breakdown: {
-            audits_rows: Number(source.audits_rows || 0),
-            cache_only_rows: Number(source.cache_only_rows || 0),
-          },
-          latest_audit_at: source.latest_audit_at || null,
-          methodology: "Scores are aggregated from completed audit corpus (audits) plus uncaptured URL snapshots from analysis_cache, deduplicated by URL to prevent double counting.",
-        },
-      };
+      const payload = await getPublicBenchmarkPayload(new Date().toISOString());
 
       publicBenchmarkCache = {
         expiresAt: now + PUBLIC_BENCHMARK_CACHE_TTL_MS,

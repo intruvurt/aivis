@@ -31,7 +31,7 @@ interface BenchmarkData {
   category_averages?: Array<{ label: string; avg_score: number; sample_count: number }>;
   generated_at?: string;
   latest_audit_at?: string | null;
-  source_breakdown?: { audits_rows: number; cache_only_rows: number };
+  source_breakdown?: { audits_rows: number; cache_only_rows: number; imported_rows?: number };
   methodology?: string;
 }
 
@@ -283,6 +283,15 @@ export default function AiVisibilityBenchmark() {
                 <p className="text-sm text-white/88">
                   {live?.source_breakdown?.cache_only_rows?.toLocaleString() || 0} deduped
                   cache-only rows
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-black/20 p-4">
+                <p className="text-[11px] uppercase tracking-wider text-white/45 mb-1">
+                  Legacy import source
+                </p>
+                <p className="text-sm text-white/88">
+                  {live?.source_breakdown?.imported_rows?.toLocaleString() || 0} backfilled
+                  historical rows
                 </p>
               </div>
               <div className="rounded-xl border border-white/10 bg-black/20 p-4">

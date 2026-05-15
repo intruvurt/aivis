@@ -22,11 +22,8 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { buildWebPageSchema } from '../lib/seoSchema';
 import {
   EMPTY_ANALYTICS_DATA,
-  EMPTY_PLATFORM_METRICS,
   mapAnalyticsApiResponse,
-  mapPlatformMetricsResponse,
   type AnalyticsData,
-  type PlatformMetricsData,
 } from '../utils/analyticsUtils';
 
 const CHECK_LABELS: Record<string, string> = {
@@ -69,8 +66,6 @@ export default function VisibilityIntelligencePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<AnalyticsData>(EMPTY_ANALYTICS_DATA);
-  const [platformMetrics, setPlatformMetrics] =
-    useState<PlatformMetricsData>(EMPTY_PLATFORM_METRICS);
   const [publicInsights, setPublicInsights] = useState<PublicInsights | null>(null);
   const [publicProof, setPublicProof] = useState<PublicProof | null>(null);
 
@@ -104,9 +99,8 @@ export default function VisibilityIntelligencePage() {
       setLoading(true);
       setError(null);
       try {
-        const [analyticsRes, platformRes, insightsRes, proofRes] = await Promise.all([
+        const [analyticsRes, insightsRes, proofRes] = await Promise.all([
           apiFetch(`${API_URL}/api/analytics?range=30d`, { headers: {} }),
-          apiFetch(`${API_URL}/api/analytics/platform-metrics`, { headers: {} }),
           fetch(`${API_URL}/api/public/insights`),
           fetch(`${API_URL}/api/public/proof`),
         ]);
@@ -115,10 +109,6 @@ export default function VisibilityIntelligencePage() {
 
         const analyticsJson = await analyticsRes.json();
         const nextAnalytics = mapAnalyticsApiResponse(analyticsJson);
-
-        const nextPlatform = platformRes.ok
-          ? mapPlatformMetricsResponse(await platformRes.json())
-          : EMPTY_PLATFORM_METRICS;
 
         const nextInsights = insightsRes.ok
           ? ((await insightsRes.json()) as { success?: boolean; insights?: PublicInsights })
@@ -130,7 +120,6 @@ export default function VisibilityIntelligencePage() {
 
         if (cancelled) return;
         setAnalytics(nextAnalytics);
-        setPlatformMetrics(nextPlatform);
         setPublicInsights(nextInsights?.success ? nextInsights.insights || null : null);
         setPublicProof(nextProof?.success ? nextProof.proof || null : null);
       } catch (err: any) {
@@ -193,9 +182,8 @@ export default function VisibilityIntelligencePage() {
   }, [analytics.schemaInsights.coveragePct, platformAverage]);
 
   const auditsCompleted = useMemo(() => {
-    const metric24h = platformMetrics.timeframeMetrics.find((metric) => metric.key === '24h');
-    return metric24h?.analysesRan ?? analytics.totalAnalyses;
-  }, [platformMetrics.timeframeMetrics, analytics.totalAnalyses]);
+    return analytics.totalAnalyses;
+  }, [analytics.totalAnalyses]);
 
   const fixesApplied = useMemo(() => {
     return analytics.improvementDeltas.filter((item) => Number(item.delta || 0) > 0).length;
@@ -413,6 +401,12 @@ export default function VisibilityIntelligencePage() {
             className="inline-flex items-center gap-2 rounded-xl border ui-accent-border-soft ui-accent-bg-soft px-4 py-2 text-sm font-semibold ui-accent-text-faint hover:bg-[color:var(--accent-bg-strong)]"
           >
             <CheckCircle2 className="h-4 w-4" /> Open Score Fix
+          </Link>
+          <Link
+            to="/app/benchmarks"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold text-white/85 hover:bg-white/8"
+          >
+            <TrendingUp className="h-4 w-4" /> Compare against benchmarks
           </Link>
           <Link
             to="/methodology"

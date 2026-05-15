@@ -50,6 +50,7 @@
     "worker:bix": "npm --prefix server run worker:bix",
     "worker:citations": "npm --prefix server run worker:citations",
     "worker:fix": "npm --prefix server run worker:fix",
+    "benchmark:backfill": "node ./scripts/backfill-benchmark-corpus.mjs",
     "worker:bix:prod": "npm --prefix server run worker:bix:prod",
     "worker:citations:prod": "npm --prefix server run worker:citations:prod",
     "worker:fix:prod": "npm --prefix server run worker:fix:prod",

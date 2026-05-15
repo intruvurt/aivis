@@ -851,7 +851,26 @@ const CATEGORIES: HelpCategory[] = [
   },
 ];
 
-const HELP_UI_COPY = {
+type HelpLocale = 'en' | 'es' | 'de' | 'fr' | 'uk';
+
+const HELP_UI_COPY: Record<
+  HelpLocale,
+  {
+    title: string;
+    navKnowledge: string;
+    navGuides: string;
+    navTickets: string;
+    newTicket: string;
+    searchPlaceholder: string;
+    noResultsPrefix: string;
+    clearSearch: string;
+    ctaTitle: string;
+    ctaBody: string;
+    submitTicket: string;
+    signInSubmit: string;
+    emailSupport: string;
+  }
+> = {
   en: {
     title: 'Help Center',
     navKnowledge: 'Knowledge Base',
@@ -900,6 +919,22 @@ const HELP_UI_COPY = {
     signInSubmit: 'Anmelden, um Tickets zu senden',
     emailSupport: 'Support per E-Mail',
   },
+  fr: {
+    title: 'Centre d aide',
+    navKnowledge: 'Base de connaissances',
+    navGuides: 'Guides d apprentissage',
+    navTickets: 'Mes tickets',
+    newTicket: 'Nouveau ticket',
+    searchPlaceholder: 'Rechercher des articles, sujets et fonctions...',
+    noResultsPrefix: 'Aucun article ne correspond a',
+    clearSearch: 'Effacer la recherche',
+    ctaTitle: 'Vous ne trouvez pas ce dont vous avez besoin ?',
+    ctaBody:
+      'Envoyez un ticket support et notre equipe repondra sous 24 heures. Ou discutez avec AiVIS.biz Guide pour une aide immediate.',
+    submitTicket: 'Envoyer un ticket',
+    signInSubmit: 'Connectez-vous pour envoyer des tickets',
+    emailSupport: 'Support par email',
+  },
   uk: {
     title: 'Центр допомоги',
     navKnowledge: 'База знань',
@@ -920,7 +955,7 @@ const HELP_UI_COPY = {
 
 const CATEGORY_LABELS: Record<
   string,
-  Record<'es' | 'de' | 'uk', { label: string; description: string }>
+  Record<'es' | 'de' | 'fr' | 'uk', { label: string; description: string }>
 > = {
   'getting-started': {
     es: {
@@ -928,6 +963,10 @@ const CATEGORY_LABELS: Record<
       description: 'Primeros pasos: cuentas, auditorias y puntuaciones.',
     },
     de: { label: 'Erste Schritte', description: 'Erste Schritte: Konten, Audits und Scores.' },
+    fr: {
+      label: 'Demarrage',
+      description: 'Premieres etapes: comptes, audits et scores.',
+    },
     uk: { label: 'Початок роботи', description: 'Перші кроки: акаунти, аудити та оцінки.' },
   },
   analysis: {
@@ -939,6 +978,10 @@ const CATEGORY_LABELS: Record<
       label: 'Analyse und Scores',
       description: 'Wie Audits funktionieren und wie Ergebnisse zu lesen sind.',
     },
+    fr: {
+      label: 'Analyse et scores',
+      description: 'Comment fonctionnent les audits et comment lire les resultats.',
+    },
     uk: { label: 'Аналіз і оцінки', description: 'Як працюють аудити та як читати результати.' },
   },
   bra: {
@@ -949,6 +992,10 @@ const CATEGORY_LABELS: Record<
     de: {
       label: 'BRA Authority Checker',
       description: 'Reputations- und Autoritaetspruefung auf wichtigen Plattformen.',
+    },
+    fr: {
+      label: 'Verificateur d autorite BRA',
+      description: 'Verification de reputation et d autorite sur les plateformes cle.',
     },
     uk: {
       label: 'Перевірка BRA Authority',
@@ -964,6 +1011,10 @@ const CATEGORY_LABELS: Record<
       label: 'Plattformfunktionen',
       description: 'Wettbewerber, Zitate, Reverse Engineering, Keywords und Reports.',
     },
+    fr: {
+      label: 'Fonctionnalites de la plateforme',
+      description: 'Concurrents, citations, retro-ingenierie, mots-cles et rapports.',
+    },
     uk: {
       label: 'Функції платформи',
       description: 'Конкуренти, цитування, reverse engineering, ключові слова та звіти.',
@@ -975,6 +1026,10 @@ const CATEGORY_LABELS: Record<
       label: 'Plaene und Abrechnung',
       description: 'Preise, Upgrades, Kuendigungen und Zahlung.',
     },
+    fr: {
+      label: 'Plans et facturation',
+      description: 'Tarifs, upgrades, annulations et paiements.',
+    },
     uk: { label: 'Плани й білінг', description: 'Ціни, апгрейди, скасування та оплати.' },
   },
   security: {
@@ -985,6 +1040,10 @@ const CATEGORY_LABELS: Record<
     de: {
       label: 'Datenschutz und Sicherheit',
       description: 'Datenverarbeitung, DSGVO und Sicherheitsinformationen.',
+    },
+    fr: {
+      label: 'Confidentialite et securite',
+      description: 'Gestion des donnees, RGPD et informations de securite.',
     },
     uk: {
       label: 'Приватність і безпека',
@@ -1000,6 +1059,10 @@ const CATEGORY_LABELS: Record<
       label: 'AEO und Content-Strategie',
       description: 'AEO-Grundlagen und extrahierbare Content-Formate.',
     },
+    fr: {
+      label: 'AEO et strategie de contenu',
+      description: 'Fondamentaux AEO et formats de contenu extractibles.',
+    },
     uk: {
       label: 'AEO та контент-стратегія',
       description: 'Основи AEO та формати контенту, придатні до екстракції.',
@@ -1013,6 +1076,10 @@ const CATEGORY_LABELS: Record<
     de: {
       label: 'Schema und strukturierte Daten',
       description: 'JSON-LD-Typen, Validierung und Implementierung.',
+    },
+    fr: {
+      label: 'Schema et donnees structurees',
+      description: 'Types JSON-LD, validation et implementation.',
     },
     uk: {
       label: 'Schema та структуровані дані',
@@ -1028,6 +1095,10 @@ const CATEGORY_LABELS: Record<
       label: 'So verbesserst du deinen Score',
       description: 'Praktische Schritte zur Steigerung des Sichtbarkeits-Scores.',
     },
+    fr: {
+      label: 'Comment ameliorer votre score',
+      description: 'Etapes pratiques pour augmenter votre score de visibilite.',
+    },
     uk: {
       label: 'Як покращити оцінку',
       description: 'Практичні кроки для підвищення вашого score видимості.',
@@ -1042,6 +1113,10 @@ const CATEGORY_LABELS: Record<
       label: 'Zitationstests und Marken-Sichtbarkeit',
       description: 'Erwaehnungsraten, False Positives und Zitierstrategie.',
     },
+    fr: {
+      label: 'Tests de citation et visibilite de marque',
+      description: 'Mentions, faux positifs et strategie de citation.',
+    },
     uk: {
       label: 'Тести цитування та видимість бренду',
       description: 'Згадки, false positive і стратегія цитування.',
@@ -1049,10 +1124,11 @@ const CATEGORY_LABELS: Record<
   },
 };
 
-function normalizeLocale(raw?: string): 'en' | 'es' | 'de' | 'uk' {
+function normalizeLocale(raw?: string): HelpLocale {
   const normalized = String(raw || 'en').toLowerCase();
   if (normalized.startsWith('es')) return 'es';
   if (normalized.startsWith('de')) return 'de';
+  if (normalized.startsWith('fr')) return 'fr';
   if (normalized.startsWith('uk') || normalized.startsWith('ua')) return 'uk';
   return 'en';
 }

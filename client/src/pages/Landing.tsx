@@ -29,7 +29,11 @@ import {
 import TopicClusterRail from '../components/TopicClusterRail';
 import ShareButtons from '../components/ShareButtons';
 import { HOMEPAGE_HERO_QUERY_ROTATION } from '../lib/longTailQueries';
-import { CITE_LEDGER_DIMENSIONS } from '../config/citeLedgerDimensions';
+import {
+  CITE_LEDGER_DIMENSIONS,
+  CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY,
+  CITE_LEDGER_WEIGHT_SUMMARY,
+} from '../config/citeLedgerDimensions';
 
 interface PublicBenchmarksPayload {
   total_audits?: number;
@@ -181,7 +185,7 @@ const HOMEPAGE_PROOF_SECTIONS = [
     moduleLabel: 'CITE LEDGER weight model',
     gap: 'Most competitor pages say they produce an AI score without exposing how the score is actually assembled.',
     evidence:
-      'AiVIS breaks the 0-100 CITE LEDGER score into seven explicit dimensions already shown on this page: schema and structured data, content depth, technical trust, meta tags and open graph, AI readability, heading structure, and security trust. Each dimension carries a fixed weight, which gives you a defensible explanation for why a score moves up or down after a change.',
+      `AiVIS breaks the 0-100 CITE LEDGER score into seven explicit dimensions already shown on this page: ${CITE_LEDGER_WEIGHT_SUMMARY}. Each dimension carries a fixed weight, which gives you a defensible explanation for why a score moves up or down after a change.`,
     fix: 'Promote the weighting model as homepage proof, not buried methodology detail. That turns the score from a vague headline number into a citable explanation of what AiVIS measures and why it differs from generic answer-engine checklists.',
     ctaHref: '#hero-scanner',
     ctaLabel: 'Run your citation scan',
@@ -1100,7 +1104,7 @@ const Landing = () => {
         q: t('landing.quickAnswers.q1', 'What does AiVIS.biz measure?'),
         a: t(
           'landing.quickAnswers.a1',
-          'AiVIS.biz scores citation readiness on a 0-100 scale using seven weighted categories: schema, content depth, technical trust, metadata, AI readability, heading structure, and security signals.'
+          `AiVIS.biz scores citation readiness on a 0-100 scale using seven weighted categories: ${CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY}. Full weighting model: ${CITE_LEDGER_WEIGHT_SUMMARY}.`
         ),
       },
       {

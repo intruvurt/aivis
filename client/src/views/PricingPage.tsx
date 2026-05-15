@@ -30,6 +30,10 @@ import {
   buildWebPageSchema,
 } from '../lib/seoSchema';
 import { PRICING, TIER_LIMITS } from '../../../shared/types';
+import {
+  CITE_LEDGER_SCORING_MANIFEST,
+  CITE_LEDGER_WEIGHT_SUMMARY,
+} from '../config/citeLedgerDimensions';
 import TierConfirmModal from '../components/TierConfirmModal';
 import { emitGrowthBrainEvent } from '../services/growthBrainService';
 import { ForensicHero, ForensicStatStrip } from '../components/design/ForensicPrimitives';
@@ -410,8 +414,7 @@ const VALUE_RAIL = [
 const PRICING_FAQ_ITEMS = [
   {
     question: 'Is AiVIS.biz free to use?',
-    answer:
-      'Yes. Observer is permanently free and includes 3 audits per month, 0-100 visibility scoring, seven-dimension analysis, and prioritized findings. No card is required.',
+    answer: `Yes. Observer is permanently free and includes 3 audits per month, 0-100 visibility scoring, seven-dimension analysis (${CITE_LEDGER_WEIGHT_SUMMARY}), and prioritized findings. No card is required.`,
   },
   {
     question: 'What is the difference between Observer, Starter, Alignment, and Signal?',
@@ -989,7 +992,10 @@ export default function PricingPage() {
     annualSavings: t('pricingPage.annualSavings', 'Max annual savings'),
     freeTier: t('pricingPage.freeTier', 'Free tier live now'),
     trial: t('pricingPage.trial', '14-day Signal trial available'),
-    evidenceBacked: t('pricingPage.evidenceBacked', 'Evidence-backed by CITE LEDGER'),
+    evidenceBacked: t(
+      'pricingPage.evidenceBacked',
+      `Evidence-backed by CITE LEDGER · scoring contract ${CITE_LEDGER_SCORING_MANIFEST.version}`
+    ),
     quickAnswerBody: t(
       'pricingPage.quickAnswerBody',
       'If proof is needed that AI can cite a page, start with Observer. If structured remediation and repeatable improvement loops are needed, use Starter or Alignment. If multi-model validation, automation, and continuous repair operations are needed, use Signal or Score Fix.'

@@ -9,6 +9,28 @@ function fnv1aHash(input: string): string {
   return hash.toString(16).padStart(8, '0');
 }
 
+function toPlainLanguageLabel(
+  methodologyName: (typeof CITE_LEDGER_DIMENSIONS)[number]['methodologyName']
+): string {
+  switch (methodologyName) {
+    case 'Schema & Structured Data':
+      return 'schema';
+    case 'Meta Tags & Open Graph':
+      return 'metadata';
+    case 'Security & Trust':
+      return 'security signals';
+    default:
+      return methodologyName.toLowerCase();
+  }
+}
+
+function toOxfordList(items: string[]): string {
+  if (items.length === 0) return '';
+  if (items.length === 1) return items[0];
+  if (items.length === 2) return `${items[0]} and ${items[1]}`;
+  return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+}
+
 export const CITE_LEDGER_DIMENSIONS = [
   {
     name: 'Schema and Structured Data',
@@ -92,6 +114,10 @@ export const CITE_LEDGER_DIMENSIONS = [
 export const CITE_LEDGER_WEIGHT_SUMMARY = CITE_LEDGER_DIMENSIONS
   .map((dimension) => `${dimension.methodologyName} (${dimension.weight}%)`)
   .join(', ');
+
+export const CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY = toOxfordList(
+  CITE_LEDGER_DIMENSIONS.map((dimension) => toPlainLanguageLabel(dimension.methodologyName))
+);
 
 export const CITE_LEDGER_COMPOSITE_FORMULA = CITE_LEDGER_DIMENSIONS.map(
   (dimension) => `${dimension.methodologyName} * ${(dimension.weight / 100).toFixed(2)}`

@@ -9,6 +9,10 @@ import {
   buildSharedProductSchema,
 } from '../lib/seoSchema';
 import TopicClusterRail from '../components/TopicClusterRail';
+import {
+  CITE_LEDGER_WEIGHT_SUMMARY,
+  CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY,
+} from '../config/citeLedgerDimensions';
 
 interface FAQItem {
   question: string;
@@ -238,13 +242,14 @@ const categories: FAQCategory[] = [
         question: 'What are the seven scored dimensions and how are they weighted?',
         answer: [
           'AiVIS.biz scores every page across seven extraction readiness dimensions, each reflecting a different layer of how AI systems evaluate and use web content.',
-          'Schema & Structured Data (20%): Is structured data present and complete? This includes Organization, Article, FAQ, Product, Service, BreadcrumbList, and HowTo types. Partial schema — a block missing required properties — scores lower than complete, valid markup and hard-caps the score at 52 when absent.',
-          'Content depth (18%): Does the page provide enough specific, verifiable claims for a model to extract something useful? Thin pages, promotional copy with no factual claims, and pages that restate the same idea multiple times all score poorly here.',
-          'Technical trust (15%): Can answer engines reliably access, govern, and classify the page? This covers robots.txt, sitemap consistency, llms.txt, canonical access, and machine-readable delivery paths.',
-          'Meta Tags & Open Graph (15%): Title tag, meta description, Open Graph tags, and canonical consistency. These are the fields AI systems use to attribute and contextualize pages before reading the full body.',
-          'AI readability (12%): Can the content be extracted structurally? This measures semantic HTML quality, heading hierarchy, paragraph granularity, and the presence of answer-ready sections.',
-          'Heading structure (10%): H1 through H3 hierarchy, consistency between H1 and page title, and whether headings segment content into extractable sections or serve decorative purposes only.',
-          'Security & Trust (10%): HTTPS integrity, trust-page coverage, author or organization attribution, and other site-reliability signals that reduce citation risk.',
+          `Canonical weighting model: ${CITE_LEDGER_WEIGHT_SUMMARY}. These dimensions map to ${CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY}.`,
+          'Schema & Structured Data: Is structured data present and complete? This includes Organization, Article, FAQ, Product, Service, BreadcrumbList, and HowTo types. Partial schema — a block missing required properties — scores lower than complete, valid markup and hard-caps the score at 52 when absent.',
+          'Content depth: Does the page provide enough specific, verifiable claims for a model to extract something useful? Thin pages, promotional copy with no factual claims, and pages that restate the same idea multiple times all score poorly here.',
+          'Technical trust: Can answer engines reliably access, govern, and classify the page? This covers robots.txt, sitemap consistency, llms.txt, canonical access, and machine-readable delivery paths.',
+          'Meta Tags & Open Graph: Title tag, meta description, Open Graph tags, and canonical consistency. These are the fields AI systems use to attribute and contextualize pages before reading the full body.',
+          'AI readability: Can the content be extracted structurally? This measures semantic HTML quality, heading hierarchy, paragraph granularity, and the presence of answer-ready sections.',
+          'Heading structure: H1 through H3 hierarchy, consistency between H1 and page title, and whether headings segment content into extractable sections or serve decorative purposes only.',
+          'Security & Trust: HTTPS integrity, trust-page coverage, author or organization attribution, and other site-reliability signals that reduce citation risk.',
         ],
       },
       {
@@ -704,9 +709,9 @@ const categories: FAQCategory[] = [
       {
         question: 'Why does content depth matter and how is it measured?',
         answer: [
-          "Content depth (20% of the AiVIS.biz score) measures whether a page provides enough specific, verifiable information for an AI model to extract something genuinely useful. A page that says 'We help businesses grow with AI-powered solutions' gives an extraction pipeline almost nothing: no specific claims, no verifiable facts, no attributable statements.",
+          "Content depth is a weighted part of the AiVIS.biz score and measures whether a page provides enough specific, verifiable information for an AI model to extract something genuinely useful. A page that says 'We help businesses grow with AI-powered solutions' gives an extraction pipeline almost nothing: no specific claims, no verifiable facts, no attributable statements.",
           'AiVIS.biz measures content depth by analyzing word count, claim specificity, factual density (ratio of verifiable statements to promotional language), and structural segmentation (whether headings break content into extractable sections). A page scores high on depth if it contains multiple specific, independently verifiable claims organized under clear headings.',
-          "The practical improvement is not about writing longer content — it is about writing more specifically. Replace 'Our platform helps you understand your AI visibility' with 'Our audit runs across seven scored dimensions: schema & structured data (20%), content depth (18%), technical trust (15%), meta tags & Open Graph (15%), AI readability (12%), heading structure (10%), and security & trust (10%).' The second version has extractable specificity; the first does not.",
+          `The practical improvement is not about writing longer content — it is about writing more specifically. Replace 'Our platform helps you understand your AI visibility' with 'Our audit runs across seven scored dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}.' The second version has extractable specificity; the first does not.`,
         ],
       },
       {

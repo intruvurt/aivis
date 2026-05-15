@@ -7,7 +7,12 @@ const rootLlms = path.resolve(repoRoot, "llms.txt");
 const publicLlms = path.resolve(repoRoot, "client", "public", "llms.txt");
 const robotsPath = path.resolve(repoRoot, "client", "public", "robots.txt");
 const sitemapPath = path.resolve(repoRoot, "client", "public", "sitemap.xml");
-const sitemapCorePath = path.resolve(repoRoot, "client", "public", "sitemap-core.xml");
+const sitemapCorePath = path.resolve(
+  repoRoot,
+  "client",
+  "public",
+  "sitemap-core.xml",
+);
 
 function readUtf8(filePath) {
   if (!fs.existsSync(filePath)) {
@@ -31,7 +36,9 @@ function main() {
   const publicLlmsText = normalize(readUtf8(publicLlms));
 
   if (rootLlmsText !== publicLlmsText) {
-    throw new Error("llms.txt drift detected between root and client/public copies");
+    throw new Error(
+      "llms.txt drift detected between root and client/public copies",
+    );
   }
 
   const robotsText = readUtf8(robotsPath);
@@ -39,14 +46,20 @@ function main() {
   const sitemapCoreText = readUtf8(sitemapCorePath);
 
   assertNoMatch(robotsText, "Allow: /partnership-terms", "robots.txt");
-  assertNoMatch(sitemapText, "https://aivis.biz/partnership-terms", "sitemap.xml");
+  assertNoMatch(
+    sitemapText,
+    "https://aivis.biz/partnership-terms",
+    "sitemap.xml",
+  );
   assertNoMatch(
     sitemapCoreText,
     "https://aivis.biz/partnership-terms",
     "sitemap-core.xml",
   );
 
-  console.log("[policy-surface] ok: llms parity + private route exposure checks passed");
+  console.log(
+    "[policy-surface] ok: llms parity + private route exposure checks passed",
+  );
 }
 
 try {

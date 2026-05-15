@@ -39,6 +39,8 @@
     "smoke:prod": "node ./tools/verify-prod-endpoints-smoke.mjs",
     "smoke:prod:crawl": "node ./tools/verify-prod-crawl-surface.mjs",
     "smoke:visibility:gate": "node ./tools/verify-visibility-gate.mjs",
+    "policy:validate": "node ./tools/validate-policy-surface.mjs",
+    "headers:contract": "node ./tools/verify-host-header-contract.mjs",
     "schema:validate": "node ./tools/validate-schema-integrity.mjs",
     "evidence:validate": "node ./tools/validate-evidence-invariants.mjs",
     "generated-routes:validate": "node ./tools/validate-generated-routes.mjs",

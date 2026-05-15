@@ -2356,7 +2356,7 @@ export default function ScanResultScreen({
               First 30 Seconds
             </p>
             <span className="rounded border border-[#f4b860]/30 bg-[#f4b860]/10 px-2 py-0.5 text-[10px] font-semibold text-[#ffe5bf]">
-              Recognition -> Gap -> Proof -> Fix
+              Recognition -&gt; Gap -&gt; Proof -&gt; Fix
             </span>
           </div>
           <p className="text-[11px] text-[#ffe9cc]/70">

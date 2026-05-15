@@ -42,6 +42,7 @@
     "policy:validate": "node ./tools/validate-policy-surface.mjs",
     "headers:contract": "node ./tools/verify-host-header-contract.mjs",
     "schema:validate": "node ./tools/validate-schema-integrity.mjs",
+    "scoring:contract:validate": "node ./tools/validate-scoring-contract-consistency.mjs",
     "evidence:validate": "node ./tools/validate-evidence-invariants.mjs",
     "generated-routes:validate": "node ./tools/validate-generated-routes.mjs",
     "smoke:audit-trace:determinism": "npm --prefix server run verify:audit-trace-determinism",

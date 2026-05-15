@@ -63,6 +63,20 @@ jobs:
       - name: Validate generated route floor
         run: node ./tools/validate-generated-routes.mjs
 
+  scoring-contract-consistency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: Validate scoring contract consistency
+        run: npm run scoring:contract:validate
+
   canonical-migration-policy:
     runs-on: ubuntu-latest
     timeout-minutes: 10

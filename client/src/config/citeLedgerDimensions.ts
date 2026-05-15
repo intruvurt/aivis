@@ -1,5 +1,14 @@
 import { AlertTriangle, BarChart3, CheckCircle2, FileCode2, Layers, Search, ShieldCheck } from 'lucide-react';
 
+function fnv1aHash(input: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
+}
+
 export const CITE_LEDGER_DIMENSIONS = [
   {
     name: 'Schema and Structured Data',
@@ -87,3 +96,23 @@ export const CITE_LEDGER_WEIGHT_SUMMARY = CITE_LEDGER_DIMENSIONS
 export const CITE_LEDGER_COMPOSITE_FORMULA = CITE_LEDGER_DIMENSIONS.map(
   (dimension) => `${dimension.methodologyName} * ${(dimension.weight / 100).toFixed(2)}`
 ).join(' + ');
+
+const CITE_LEDGER_CONTRACT_SOURCE = CITE_LEDGER_DIMENSIONS.map(
+  (dimension) => `${dimension.methodologyName}:${dimension.weight}`
+).join('|');
+
+const CITE_LEDGER_CONTRACT_HASH_INPUT = [
+  CITE_LEDGER_CONTRACT_SOURCE,
+  CITE_LEDGER_WEIGHT_SUMMARY,
+  CITE_LEDGER_COMPOSITE_FORMULA,
+].join('||');
+
+export const CITE_LEDGER_SCORING_MANIFEST = {
+  version: '2026.05.15',
+  lastUpdated: '2026-05-15',
+  dimensionCount: CITE_LEDGER_DIMENSIONS.length,
+  weightTotal: CITE_LEDGER_DIMENSIONS.reduce((sum, dimension) => sum + dimension.weight, 0),
+  weightSummary: CITE_LEDGER_WEIGHT_SUMMARY,
+  compositeFormula: CITE_LEDGER_COMPOSITE_FORMULA,
+  contractHash: fnv1aHash(CITE_LEDGER_CONTRACT_HASH_INPUT),
+} as const;

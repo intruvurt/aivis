@@ -25,7 +25,12 @@ import {
 import { API_URL } from '../config';
 import { useTranslation } from 'react-i18next';
 import TopicClusterRail from '../components/TopicClusterRail';
-import { CITE_LEDGER_COMPOSITE_FORMULA, CITE_LEDGER_DIMENSIONS } from '../config/citeLedgerDimensions';
+import {
+  CITE_LEDGER_COMPOSITE_FORMULA,
+  CITE_LEDGER_DIMENSIONS,
+  CITE_LEDGER_SCORING_MANIFEST,
+  CITE_LEDGER_WEIGHT_SUMMARY,
+} from '../config/citeLedgerDimensions';
 
 const BRAG_PROTOCOL_LABEL = `${BRAG_TRAIL_LABEL} protocol`;
 
@@ -184,7 +189,7 @@ const methodologyFaq = [
   {
     question: 'What does the AiVIS.biz score actually measure?',
     answer:
-      'The AiVIS.biz score measures how confidently AI answer engines can parse, trust, extract from, and cite a page. It is a weighted composite across seven evidence-backed dimensions: schema & structured data (20%), content depth (18%), technical trust (15%), meta tags & Open Graph (15%), AI readability (12%), heading structure (10%), and security & trust (10%). The score is not a generic SEO grade — it is specific to AI extraction fidelity.',
+      `The AiVIS.biz score measures how confidently AI answer engines can parse, trust, extract from, and cite a page. It is a weighted composite across seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. The score is not a generic SEO grade — it is specific to AI extraction fidelity.`,
   },
   {
     question: `What is the ${BRAG_TRAIL_LABEL}?`,
@@ -816,6 +821,16 @@ export default function MethodologyPage() {
               trust, and readability, headings, and security controlling extraction stability at
               answer time.
             </p>
+            <div className="mt-5 grid gap-2 text-xs text-white/50 sm:grid-cols-2">
+              <p>
+                Manifest {CITE_LEDGER_SCORING_MANIFEST.version} · Last updated{' '}
+                {CITE_LEDGER_SCORING_MANIFEST.lastUpdated}
+              </p>
+              <p className="sm:text-right">
+                Hash {CITE_LEDGER_SCORING_MANIFEST.contractHash} · Total weight{' '}
+                {CITE_LEDGER_SCORING_MANIFEST.weightTotal}%
+              </p>
+            </div>
           </div>
         </section>
 

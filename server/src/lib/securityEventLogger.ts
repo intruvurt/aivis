@@ -66,6 +66,11 @@ export interface SecurityEvent {
   userAgent?: string;
 }
 
+function getRequestPathForLog(req?: Request | null): string | undefined {
+  const path = req?.originalUrl || req?.path;
+  return path ? path.split('?')[0] : undefined;
+}
+
 /**
  * Log a security event.
  * All sensitive data is automatically redacted.
@@ -87,7 +92,7 @@ export function logSecurityEvent(
     userId,
     email, // Will be masked if present
     ip: req?.ip || req?.socket?.remoteAddress, // May be redacted if contains secrets
-    path: req?.path,
+    path: getRequestPathForLog(req),
     method: req?.method,
     message,
     details: details ? redactSensitive(details) : undefined,
@@ -97,11 +102,19 @@ export function logSecurityEvent(
   // Redact everything before logging
   const safeEvent = redactSensitive(event);
 
-  // Log with level-appropriate method
-  const logger = console[level === 'critical' ? 'error' : level === 'alert' ? 'warn' : level === 'warn' ? 'warn' : 'info'];
+  const serializedEvent = JSON.stringify(safeEvent);
+  const logLine = `[${type.toUpperCase()}] ${message} ${serializedEvent}`;
 
-  // Format for structured logging (JSON)
-  logger(`[${type.toUpperCase()}] ${message}`, safeEvent);
+  // Emit as a single log argument so concurrent requests cannot interleave
+  // multi-line object inspection output in container logs. Expected missing-token
+  // denials stay on stdout; actionable warnings and alerts continue to stderr.
+  if (level === 'critical') {
+    console.error(logLine);
+  } else if (level === 'alert' || level === 'warn') {
+    console.warn(logLine);
+  } else {
+    console.info(logLine);
+  }
 }
 
 /**
@@ -115,7 +128,7 @@ export function logAuthFailure(req: Request, reason: string, userId?: string): v
  * Auth failure: Missing bearer token
  */
 export function logMissingToken(req: Request): void {
-  logSecurityEvent('warn', 'auth.missing_token', 'Missing bearer token in Authorization header', req);
+  logSecurityEvent('info', 'auth.missing_token', 'Missing bearer token in Authorization header', req);
 }
 
 /**

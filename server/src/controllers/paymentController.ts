@@ -702,19 +702,25 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
 // ============================================================================
 
 export const handleStripeWebhook = async (req: Request, res: Response) => {
-  const stripe = getStripeInstance();
   const sig = req.headers['stripe-signature'] as string;
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim() || '';
 
   if (!webhookSecret) {
     console.error('[Stripe Webhook] STRIPE_WEBHOOK_SECRET is not set - all webhook events will be rejected. Configure this env var in your deployment.');
-    // Return 200 to prevent Stripe retry loops — the endpoint is misconfigured, retries won't help
-    return res.status(200).json({ success: false, error: 'Webhook endpoint not configured' });
+    return res.status(503).json({ success: false, error: 'Webhook endpoint not configured', statusCode: 503 });
   }
 
   if (!sig) {
     logWebhookSignatureFailure(req, 'stripe');
     return res.status(400).json({ success: false, error: 'Missing stripe-signature header' });
+  }
+
+  let stripe;
+  try {
+    stripe = getStripeInstance();
+  } catch (stripeErr: any) {
+    console.error('[Stripe Webhook] STRIPE_SECRET_KEY is not set - cannot verify webhook signature:', stripeErr?.message || stripeErr);
+    return res.status(503).json({ success: false, error: 'Stripe client not configured', statusCode: 503 });
   }
 
   let event;

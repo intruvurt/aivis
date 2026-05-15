@@ -125,8 +125,8 @@ async function logRateLimitEvent(
        VALUES ($1, $2, $3, $4, $5)`,
       [userId, ip, endpoint, tier, blocked],
     );
-  } catch {
-    // Best-effort - don't break request flow
+  } catch (error) {
+    console.warn('[tieredRateLimiter] Failed to persist rate limit event (non-fatal):', (error as Error)?.message || error);
   }
 }
 

@@ -33,8 +33,8 @@ export function incrementUsage(req: Request, res: Response, next: NextFunction) 
             [userId],
           );
         });
-      } catch {
-        // Metering failures should not block successful requests.
+      } catch (error) {
+        console.warn('[incrementUsage] Failed to persist usage event (non-fatal):', (error as Error)?.message || error);
       }
     })();
   });

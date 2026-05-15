@@ -13685,7 +13685,7 @@ app.post(
       }
 
       const requestedAnalyzeMode =
-        String((req.body as any)?.mode || req.query.mode || process.env.ANALYZE_EXECUTION_MODE || "async")
+        String((req.body as any)?.mode || req.query.mode || process.env.ANALYZE_EXECUTION_MODE || "sync")
           .trim()
           .toLowerCase();
       const useAsyncAnalyzeFlow = requestedAnalyzeMode !== "sync";

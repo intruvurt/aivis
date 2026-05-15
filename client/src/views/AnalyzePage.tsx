@@ -221,6 +221,27 @@ type ProgressEventPayload = {
   progress?: number;
   artifacts?: ProgressState['artifacts'];
 };
+
+type AsyncAnalyzeAckResponse = {
+  success?: boolean;
+  mode?: string;
+  request_id?: string;
+  session_id?: string;
+  job_id?: string;
+  status?: string;
+  stream?: {
+    session_timeline?: string;
+    queue_progress?: string;
+  };
+};
+
+function isAsyncAnalyzeAckResponse(value: unknown): value is AsyncAnalyzeAckResponse {
+  if (!value || typeof value !== 'object') return false;
+  const payload = value as Record<string, unknown>;
+  const mode = String(payload.mode || '').toLowerCase();
+  const status = String(payload.status || '').toLowerCase();
+  return mode === 'async' && status === 'queued';
+}
 type TimelineEvent = { id: string; seq: number; timestamp: number; event: ScanEvent };
 type TimelineResponse = {
   success: boolean;
@@ -919,6 +940,129 @@ const AnalyzePage: React.FC = () => {
     };
   }
 
+  async function waitForAsyncAnalyzeCompletion(
+    ack: AsyncAnalyzeAckResponse,
+    fallbackUrl: string,
+    abortSignal: AbortSignal
+  ): Promise<AnalysisResponse> {
+    const queueProgressPath = String(ack.stream?.queue_progress || '').trim();
+    if (!queueProgressPath) {
+      throw new Error('Analysis was queued, but no queue progress stream was provided.');
+    }
+
+    const queueProgressUrl = new URL(
+      queueProgressPath,
+      typeof window !== 'undefined' ? window.location.origin : API_URL
+    );
+
+    return await new Promise<AnalysisResponse>((resolve, reject) => {
+      let settled = false;
+      let source: EventSource | null = null;
+
+      const cleanup = () => {
+        try {
+          source?.close();
+        } catch {
+          /* no-op */
+        }
+        source = null;
+        abortSignal.removeEventListener('abort', handleAbort);
+      };
+
+      const finishResolve = (value: AnalysisResponse) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(value);
+      };
+
+      const finishReject = (error: Error) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(error);
+      };
+
+      const handleAbort = () => {
+        finishReject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+      };
+
+      if (abortSignal.aborted) {
+        handleAbort();
+        return;
+      }
+      abortSignal.addEventListener('abort', handleAbort, { once: true });
+
+      source = new EventSource(queueProgressUrl.toString(), { withCredentials: true });
+
+      source.onmessage = (evt) => {
+        if (settled) return;
+        try {
+          const payload = JSON.parse(evt.data || '{}') as {
+            state?: string;
+            progress?: number;
+            stage?: string;
+            failedReason?: string;
+            result?: Record<string, unknown>;
+          };
+
+          if (typeof payload.progress === 'number') {
+            setProgress((prev) => ({
+              requestId: ack.session_id || prev.requestId,
+              step: payload.stage || prev.step || 'processing',
+              percent: Math.max(prev.percent || 0, Math.min(99, Math.round(payload.progress))),
+            }));
+          }
+
+          if (payload.state === 'failed') {
+            finishReject(new Error(payload.failedReason || 'Analysis failed in background queue.'));
+            return;
+          }
+
+          if (payload.state !== 'completed') return;
+
+          const resultPayload = payload.result || {};
+          const rawAnalysis =
+            resultPayload && typeof resultPayload.analysis_result === 'object'
+              ? (resultPayload.analysis_result as Record<string, unknown>)
+              : resultPayload;
+
+          if (!rawAnalysis || typeof rawAnalysis !== 'object') {
+            finishReject(new Error('Analysis completed, but no result payload was returned.'));
+            return;
+          }
+
+          const normalized: AnalysisResponse = {
+            ...(rawAnalysis as AnalysisResponse),
+            url:
+              typeof rawAnalysis.url === 'string' && rawAnalysis.url.trim().length > 0
+                ? rawAnalysis.url
+                : fallbackUrl,
+            timeline_scan_id:
+              typeof rawAnalysis.timeline_scan_id === 'string' &&
+              rawAnalysis.timeline_scan_id.trim().length > 0
+                ? rawAnalysis.timeline_scan_id
+                : ack.session_id || undefined,
+            request_id:
+              typeof rawAnalysis.request_id === 'string' && rawAnalysis.request_id.trim().length > 0
+                ? rawAnalysis.request_id
+                : ack.request_id || undefined,
+          };
+
+          finishResolve(normalized);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          finishReject(new Error(`Failed to parse async analyze progress payload: ${message}`));
+        }
+      };
+
+      source.onerror = () => {
+        if (settled) return;
+        finishReject(new Error('Lost connection while waiting for queued analysis result.'));
+      };
+    });
+  }
+
   async function fetchWithRetry(
     requestUrl: string,
     options: ApiFetchOptions,
@@ -1209,10 +1353,21 @@ const AnalyzePage: React.FC = () => {
           errorData?.error || `Analysis failed with status ${response.status}. Please try again.`
         );
       }
-      const data: AnalysisResponse = await sanitizeResponseJson<AnalysisResponse>(response);
-      if (!data || typeof data !== 'object') {
+      const parsedPayload: unknown = await sanitizeResponseJson<unknown>(response);
+      if (!parsedPayload || typeof parsedPayload !== 'object') {
         closeProgressStream();
         throw new Error('Invalid response from server. Please try again.');
+      }
+      let data: AnalysisResponse;
+      if (isAsyncAnalyzeAckResponse(parsedPayload)) {
+        setProgress((prev) => ({
+          requestId: parsedPayload.session_id || prev.requestId,
+          step: chooseMonotonicStep(prev.step, 'processing'),
+          percent: Math.max(prev.percent, 5),
+        }));
+        data = await waitForAsyncAnalyzeCompletion(parsedPayload, normalizedUrl, abortSignal);
+      } else {
+        data = parsedPayload as AnalysisResponse;
       }
       setResult(data);
       setShowReplay(false);

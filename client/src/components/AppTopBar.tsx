@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../stores/authStore';
+import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types';
 import useNotifications from '../hooks/useNotifications';
 import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity';
 import useGlobalSearch, {
@@ -92,6 +93,8 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
   const auditsFetched = useRef(false);
   useEffect(() => {
     if (auditsFetched.current) return;
+    const effectiveTier = uiTierFromCanonical(user?.tier || 'observer');
+    if (!TIER_LIMITS[effectiveTier].hasReportHistory) return;
     auditsFetched.current = true;
     apiFetch('/api/audits?limit=100')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
@@ -107,7 +110,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
         );
       })
       .catch(() => {});
-  }, []);
+  }, [user?.tier]);
 
   const { query, setQuery, results, clear, isOpen } = useGlobalSearch({ audits });
   const wrapperRef = useRef<HTMLDivElement>(null);

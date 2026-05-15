@@ -1023,6 +1023,11 @@ export default function AnalyticsPage() {
   } | null>(null);
 
   const fetchAnalytics = useCallback(async () => {
+    if (!hasAccess) {
+      setLoading(false);
+      setError(null);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -1049,12 +1054,16 @@ export default function AnalyticsPage() {
     } finally {
       setLoading(false);
     }
-  }, [range]);
+  }, [hasAccess, range]);
 
   useEffect(() => {
+    if (!hasAccess) {
+      setLoading(false);
+      return;
+    }
     if (token) fetchAnalytics();
     else setLoading(false);
-  }, [token, range, fetchAnalytics]);
+  }, [hasAccess, token, range, fetchAnalytics]);
 
   useEffect(() => {
     const fetchCompliance = async () => {

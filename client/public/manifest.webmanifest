@@ -9,43 +9,64 @@
   "theme_color": "#0891b2",
   "icons": [
     {
-      "src": "/app-install-icon.png",
+      "src": "/pwa-icons/icon-48.png",
       "type": "image/png",
-      "sizes": "1254x1254",
-      "purpose": "any maskable"
+      "sizes": "48x48",
+      "purpose": "any"
     },
     {
-      "src": "/android-chrome-192x192.png",
+      "src": "/pwa-icons/icon-72.png",
+      "type": "image/png",
+      "sizes": "72x72",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icons/icon-96.png",
+      "type": "image/png",
+      "sizes": "96x96",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icons/icon-128.png",
+      "type": "image/png",
+      "sizes": "128x128",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icons/icon-192.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any"
     },
     {
-      "src": "/aivis-adaptive-icon-1024.png",
+      "src": "/pwa-icons/icon-256.png",
       "type": "image/png",
-      "sizes": "1024x1024",
+      "sizes": "256x256",
       "purpose": "any"
     },
     {
-      "src": "/aivis-adaptive-icon-1024.png",
+      "src": "/pwa-icons/icon-384.png",
       "type": "image/png",
-      "sizes": "1024x1024",
+      "sizes": "384x384",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icons/maskable-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
       "purpose": "maskable"
     },
     {
-      "src": "/aivis-symbol.png",
+      "src": "/pwa-icons/maskable-512.png",
       "type": "image/png",
-      "sizes": "16x16"
-    },
-    {
-      "src": "/aivis-symbol.png",
-      "type": "image/png",
-      "sizes": "32x32"
-    },
-    {
-      "src": "/favicon.ico",
-      "type": "image/x-icon",
-      "sizes": "16x16 32x32 48x48"
+      "sizes": "512x512",
+      "purpose": "maskable"
     }
   ],
   "screenshots": [

@@ -1348,11 +1348,22 @@ async function runSingleJob() {
 
     await completeAuditJob(job.id, {
       success: true,
+      audit_id: auditRunId,
+      url: scraped.url,
       score: finalScore,
       reused: false,
       changedPages: diff.changedPages,
       checkedPages: diff.checked,
       runtimeMs: new Date().getTime() - startedAt,
+      analysis_result: {
+        ...finalResult,
+        url:
+          typeof (finalResult as any)?.url === 'string' &&
+          String((finalResult as any).url).trim().length > 0
+            ? String((finalResult as any).url)
+            : scraped.url,
+        timeline_scan_id: traceId,
+      },
     });
 
     // Track successful audit completion

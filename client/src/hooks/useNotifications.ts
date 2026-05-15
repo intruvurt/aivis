@@ -164,7 +164,8 @@ export default function useNotifications() {
           const payload = await res.json().catch(() => ({} as { code?: string }));
           const code = String(payload?.code || "").toUpperCase();
           if (code === "TOKEN_EXPIRED" || code === "INVALID_TOKEN" || code === "NO_TOKEN") {
-            logout();
+            // Notification polling is non-critical. Do not force a global logout from this path.
+            return false;
           }
         }
         throw new Error(`Notification fetch failed (${res.status})`);

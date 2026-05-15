@@ -184,8 +184,7 @@ const HOMEPAGE_PROOF_SECTIONS = [
     informationGain: 'New insight',
     moduleLabel: 'CITE LEDGER weight model',
     gap: 'Most competitor pages say they produce an AI score without exposing how the score is actually assembled.',
-    evidence:
-      `AiVIS breaks the 0-100 CITE LEDGER score into seven explicit dimensions already shown on this page: ${CITE_LEDGER_WEIGHT_SUMMARY}. Each dimension carries a fixed weight, which gives you a defensible explanation for why a score moves up or down after a change.`,
+    evidence: `AiVIS breaks the 0-100 CITE LEDGER score into seven explicit dimensions already shown on this page: ${CITE_LEDGER_WEIGHT_SUMMARY}. Each dimension carries a fixed weight, which gives you a defensible explanation for why a score moves up or down after a change.`,
     fix: 'Promote the weighting model as homepage proof, not buried methodology detail. That turns the score from a vague headline number into a citable explanation of what AiVIS measures and why it differs from generic answer-engine checklists.',
     ctaHref: '#hero-scanner',
     ctaLabel: 'Run your citation scan',
@@ -1326,7 +1325,10 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    {t('landing.hero.title', 'If AI Cannot Cite Your URL, You Do Not Exist In The Answer')}
+                    {t(
+                      'landing.hero.title',
+                      'If AI Cannot Cite Your URL, You Do Not Exist In The Answer'
+                    )}
                   </h1>
                   <p
                     className="forensic-subtitle"
@@ -1364,8 +1366,8 @@ const Landing = () => {
                       }}
                       data-speakable
                     >
-                      Pages are ignored by answer engines when extraction is weak, entity identity is
-                      inconsistent, or claims are not citation-safe. AiVIS reports the blocker as
+                      Pages are ignored by answer engines when extraction is weak, entity identity
+                      is inconsistent, or claims are not citation-safe. AiVIS reports the blocker as
                       forensic evidence and maps the shortest corrective path.
                     </p>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
@@ -1384,7 +1386,11 @@ const Landing = () => {
                       margin: '0 auto var(--space-6)',
                     }}
                   >
-                    <a href="#hero-scanner" className="dt-btn-primary" style={{ textDecoration: 'none' }}>
+                    <a
+                      href="#hero-scanner"
+                      className="dt-btn-primary"
+                      style={{ textDecoration: 'none' }}
+                    >
                       Audit Your URL Free
                     </a>
                     <Link to="/sample-report" className="dt-link">
@@ -1549,8 +1555,12 @@ const Landing = () => {
                       }}
                     >
                       <li>Trace root: scan ID + timestamp + model path</li>
-                      <li>Scoring proof: seven weighted dimensions with explicit movement drivers</li>
-                      <li>Remediation chain: blocker, evidence excerpt, and next corrective action</li>
+                      <li>
+                        Scoring proof: seven weighted dimensions with explicit movement drivers
+                      </li>
+                      <li>
+                        Remediation chain: blocker, evidence excerpt, and next corrective action
+                      </li>
                     </ul>
                     <div style={{ marginTop: 'var(--space-3)' }}>
                       <Link to="/sample-report" className="dt-link">

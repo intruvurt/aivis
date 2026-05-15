@@ -941,7 +941,7 @@ function PricingPageSkeleton() {
 }
 
 export default function PricingPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { user, token, isAuthenticated, logout } = useAuthStore();
@@ -958,61 +958,43 @@ export default function PricingPage() {
   const [totalAudits, setTotalAudits] = useState<number | null>(null);
   const [avgScore, setAvgScore] = useState<number | null>(null);
 
-  const locale = String(i18n.resolvedLanguage || i18n.language || 'en').toLowerCase();
-  const copy = locale.startsWith('es')
-    ? {
-        platformBadge: 'AiVIS - Plataforma de inteligencia de visibilidad IA',
-        heroTitle: 'Tiers de citacion para respuestas extraibles',
-        heroBody:
-          'Cada tier aumenta la profundidad con la que puedes detectar, diagnosticar, verificar y remediar brechas de citacion con evidencia trazable.',
-        quickAnswer: 'Respuesta rapida',
-        designedTitle: 'Disenado para extraccion de citas, no para metricas vanidosas',
-        compareTitle: 'Compara planes de un vistazo',
-        pricingQuestions: 'Preguntas sobre precios',
-      }
-    : locale.startsWith('de')
-      ? {
-          platformBadge: 'AiVIS - KI-Sichtbarkeits-Intelligence-Plattform',
-          heroTitle: 'Zitationsstufen fuer extrahierbare Antworten',
-          heroBody:
-            'Jede Stufe erhoeht die Tiefe, mit der du Zitationsluecken erkennen, diagnostizieren, verifizieren und beheben kannst.',
-          quickAnswer: 'Kurzantwort',
-          designedTitle: 'Fuer Zitations-Extraktion gebaut, nicht fuer Vanity-Metriken',
-          compareTitle: 'Plaene im Schnellvergleich',
-          pricingQuestions: 'Preisfragen',
-        }
-      : locale.startsWith('fr')
-        ? {
-            platformBadge: 'AiVIS - Plateforme d intelligence de visibilite IA',
-            heroTitle: 'Niveaux de citation pour des reponses extractibles',
-            heroBody:
-              'Chaque niveau augmente la profondeur avec laquelle vous pouvez detecter, diagnostiquer, verifier et corriger les lacunes de citation avec des preuves tracables.',
-            quickAnswer: 'Reponse rapide',
-            designedTitle: 'Concu pour l extraction de citations, pas pour des metriques de vanite',
-            compareTitle: 'Comparez les plans en un coup d oeil',
-            pricingQuestions: 'Questions sur les prix',
-          }
-        : locale.startsWith('uk') || locale.startsWith('ua')
-          ? {
-              platformBadge: 'AiVIS - платформа AI Visibility Intelligence',
-              heroTitle: 'Рівні цитування для витягуваних відповідей',
-              heroBody:
-                'Кожен рівень поглиблює здатність виявляти, діагностувати, перевіряти та усувати прогалини цитування з трасованими доказами.',
-              quickAnswer: 'Швидка відповідь',
-              designedTitle: 'Створено для extraction цитувань, а не vanity-метрик',
-              compareTitle: 'Порівняння планів одним поглядом',
-              pricingQuestions: 'Питання щодо цін',
-            }
-          : {
-              platformBadge: 'AiVIS - AI Visibility Intelligence Platform',
-              heroTitle: 'Citation tiers built for extractable answers',
-              heroBody:
-                'Each tier increases how deeply you can detect, diagnose, verify, and remediate citation gaps with evidence you can trace.',
-              quickAnswer: 'Quick answer',
-              designedTitle: 'Designed for citation extraction, not vanity metrics',
-              compareTitle: 'Compare plans at a glance',
-              pricingQuestions: 'Pricing questions',
-            };
+  const copy = {
+    platformBadge: t('pricingPage.platformBadge', 'AiVIS - AI Visibility Intelligence Platform'),
+    heroTitle: t('pricingPage.heroTitle', 'Citation tiers built for extractable answers'),
+    heroBody: t(
+      'pricingPage.heroBody',
+      'Each tier increases how deeply a workspace member can detect, diagnose, verify, and remediate citation gaps with evidence that can be traced.'
+    ),
+    quickAnswer: t('pricingPage.quickAnswer', 'Quick answer'),
+    designedTitle: t(
+      'pricingPage.designedTitle',
+      'Designed for citation extraction, not vanity metrics'
+    ),
+    compareTitle: t('pricingPage.compareTitle', 'Compare plans at a glance'),
+    pricingQuestions: t('pricingPage.pricingQuestions', 'Pricing questions'),
+    architectureEyebrow: t('pricingPage.architectureEyebrow', 'AiVIS plan architecture'),
+    architectureTitle: t(
+      'pricingPage.architectureTitle',
+      'Choose the operating layer, not just a price'
+    ),
+    architectureSubtitle: t(
+      'pricingPage.architectureSubtitle',
+      'Every tier maps to a concrete stage of the citation loop: detect, verify, remediate, and automate with deterministic evidence trails.'
+    ),
+    limitChip: t('pricingPage.limitChip', 'Server-authoritative limits'),
+    ledgerChip: t('pricingPage.ledgerChip', 'Immutable evidence outputs'),
+    noTheaterChip: t('pricingPage.noTheaterChip', 'No synthetic score theater'),
+    totalAudits: t('pricingPage.totalAudits', 'Total audits completed'),
+    averageScore: t('pricingPage.averageScore', 'Average visibility score'),
+    annualSavings: t('pricingPage.annualSavings', 'Max annual savings'),
+    freeTier: t('pricingPage.freeTier', 'Free tier live now'),
+    trial: t('pricingPage.trial', '14-day Signal trial available'),
+    evidenceBacked: t('pricingPage.evidenceBacked', 'Evidence-backed by CITE LEDGER'),
+    quickAnswerBody: t(
+      'pricingPage.quickAnswerBody',
+      'If proof is needed that AI can cite a page, start with Observer. If structured remediation and repeatable improvement loops are needed, use Starter or Alignment. If multi-model validation, automation, and continuous repair operations are needed, use Signal or Score Fix.'
+    ),
+  };
 
   useEffect(() => {
     apiFetch('/api/public/benchmarks')
@@ -1462,30 +1444,30 @@ export default function PricingPage() {
     <div className="text-white forensic-frame forensic-frame--pricing">
       <div className="max-w-6xl mx-auto px-4 py-16 relative">
         <ForensicHero
-          eyebrow="AiVIS plan architecture"
-          title="Choose the operating layer, not just a price"
-          subtitle="Every tier maps to a concrete stage of the citation loop: detect, verify, remediate, and automate with deterministic evidence trails."
+          eyebrow={copy.architectureEyebrow}
+          title={copy.architectureTitle}
+          subtitle={copy.architectureSubtitle}
           className="mb-10"
           actions={
             <>
-              <span className="forensic-chip">Server-authoritative limits</span>
-              <span className="forensic-chip">Immutable evidence outputs</span>
-              <span className="forensic-chip">No synthetic score theater</span>
+              <span className="forensic-chip">{copy.limitChip}</span>
+              <span className="forensic-chip">{copy.ledgerChip}</span>
+              <span className="forensic-chip">{copy.noTheaterChip}</span>
             </>
           }
         >
           <ForensicStatStrip
             items={[
               {
-                label: 'Total audits completed',
+                label: copy.totalAudits,
                 value: totalAudits ? `${totalAudits.toLocaleString()}+` : '...',
               },
               {
-                label: 'Average visibility score',
+                label: copy.averageScore,
                 value: avgScore ? `${avgScore}/100` : '...',
               },
               {
-                label: 'Max annual savings',
+                label: copy.annualSavings,
                 value: yearlySavingsPercent > 0 ? `${yearlySavingsPercent}%` : '0%',
               },
             ]}
@@ -1508,27 +1490,22 @@ export default function PricingPage() {
 
             <div className="mt-10 flex flex-wrap justify-center gap-2 text-[11px] text-white/65">
               <span className="px-2.5 py-1 rounded-full border ui-accent-border-strong ui-accent-bg-soft ui-accent-text-soft font-black tracking-[0.1em] uppercase">
-                Free tier live now
+                {copy.freeTier}
               </span>
               {canStartTrial && (
                 <span className="px-2.5 py-1 rounded-full border border-[#c8a96e]/35 bg-[#c8a96e]/12 text-[#f0e4c8] font-black tracking-[0.1em] uppercase">
-                  14-day Signal trial available
+                  {copy.trial}
                 </span>
               )}
               <span className="px-2.5 py-1 rounded-full border ui-accent-border-soft ui-accent-bg-soft ui-accent-text">
-                Evidence-backed by CITE LEDGER
+                {copy.evidenceBacked}
               </span>
             </div>
           </div>
 
           <div className="mt-8 max-w-3xl mx-auto rounded-2xl border border-cyan-400/20 bg-cyan-500/[0.08] p-5 text-left">
             <h2 className="text-lg font-semibold text-white mb-2">{copy.quickAnswer}</h2>
-            <p className="text-sm text-white/75 leading-relaxed">
-              If you need proof of whether AI can cite your pages, start with Observer. If you need
-              structured remediation and repeatable improvement loops, use Starter or Alignment. If
-              you need multi-model validation, automation, and continuous repair operations, use
-              Signal or Score Fix.
-            </p>
+            <p className="text-sm text-white/75 leading-relaxed">{copy.quickAnswerBody}</p>
           </div>
 
           <TopicClusterRail

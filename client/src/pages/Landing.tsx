@@ -1160,6 +1160,51 @@ const Landing = () => {
   );
   const anchorFaq = useMemo(() => heroQuickAnswers.slice(0, 3), [heroQuickAnswers]);
 
+  const translatedWeights = t('landing.editorial.weights', {
+    returnObjects: true,
+    defaultValue: CITE_LEDGER_WEIGHTS,
+  }) as typeof CITE_LEDGER_WEIGHTS;
+  const translatedTestimonials = t('landing.testimonials.items', {
+    returnObjects: true,
+    defaultValue: [
+      {
+        quote:
+          'One audit, two schema fixes. Our blog posts started appearing in Perplexity answers within three weeks.',
+        role: 'Founder, B2B SaaS',
+      },
+      {
+        quote:
+          "The BRAG evidence trail made it easy to explain to clients exactly why their site wasn't being cited.",
+        role: 'SEO Consultant, Agency',
+      },
+      {
+        quote:
+          'Score went from 28 to 71. The workspace member fixed the heading hierarchy and added FAQ schema in less than a day.',
+        role: 'Developer, E-commerce',
+      },
+    ],
+  }) as Array<{ quote: string; role: string }>;
+  const translatedPricingTiers = t('landing.pricingTeaser.tiers', {
+    returnObjects: true,
+    defaultValue: [
+      { name: 'Observer', price: 'Free', scans: '3 scans / mo', note: 'No account required' },
+      { name: 'Starter', price: '$15 / mo', scans: '15 scans / mo', note: 'Baseline optimization' },
+      {
+        name: 'Alignment',
+        price: '$49 / mo',
+        scans: '60 scans / mo',
+        note: 'Full evidence layer',
+        highlight: true,
+      },
+      {
+        name: 'Signal',
+        price: '$149 / mo',
+        scans: '200 scans / mo',
+        note: 'Triple-model reasoning',
+      },
+    ],
+  }) as Array<{ name: string; price: string; scans: string; note: string; highlight?: boolean }>;
+
   // ── Scan state machine ──────────────────────────────────────────────────────
   // idle → scanning → result
   type LandingPhase = 'idle' | 'scanning' | 'result';
@@ -1308,7 +1353,7 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    AI Citation Observability Infrastructure
+                    {t('landing.hero.title', 'AI Citation Observability Infrastructure')}
                   </h1>
                   <p
                     className="forensic-subtitle"
@@ -1320,9 +1365,10 @@ const Landing = () => {
                       margin: '0 auto var(--space-7)',
                     }}
                   >
-                    Extraction + Remediation Engine for teams that need evidence, not vanity
-                    analytics. AiVIS.biz detects citation gaps, verifies deterministic truth
-                    boundaries, and routes fixes into a continuous remediation loop.
+                    {t(
+                      'landing.hero.subtitle',
+                      'Extraction + Remediation Engine for teams that need evidence, not vanity analytics. AiVIS.biz detects citation gaps, verifies deterministic truth boundaries, and routes fixes into a continuous remediation loop.'
+                    )}
                   </p>
                   <div
                     style={{
@@ -1356,7 +1402,7 @@ const Landing = () => {
               {landingPhase === 'scanning' && (
                 <div style={{ marginBottom: 'var(--space-5)' }}>
                   <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
-                    live execution
+                    {t('landing.hero.liveExecution', 'live execution')}
                   </p>
                   <h2
                     style={{
@@ -1365,7 +1411,7 @@ const Landing = () => {
                       color: 'var(--text-primary)',
                     }}
                   >
-                    Running extraction audit...
+                    {t('landing.hero.runningAudit', 'Running extraction audit...')}
                   </h2>
                   <div
                     className="dt-progress-track"
@@ -1384,7 +1430,7 @@ const Landing = () => {
               {landingPhase === 'result' && previewResult && (
                 <div style={{ marginBottom: 'var(--space-5)' }}>
                   <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
-                    pipeline complete
+                    {t('landing.hero.pipelineComplete', 'pipeline complete')}
                   </p>
                   <h2
                     style={{
@@ -1393,7 +1439,7 @@ const Landing = () => {
                       color: 'var(--text-primary)',
                     }}
                   >
-                    Mismatch detected
+                    {t('landing.hero.mismatchDetected', 'Mismatch detected')}
                     <span
                       className="ml-3 tabular-nums"
                       style={{ color: 'var(--color-score-d)', fontWeight: 'var(--fw-medium)' }}
@@ -1420,8 +1466,10 @@ const Landing = () => {
                     className="dt-link"
                     style={{ fontSize: 'var(--text-xs)', color: 'var(--text-link)' }}
                   >
-                    Need file upload or OCR evidence ingestion? Open the full extraction console
-                    -&gt;
+                    {t(
+                      'landing.hero.uploadLink',
+                      'Need file upload or OCR evidence ingestion? Open the full extraction console ->'
+                    )}
                   </Link>
                 </div>
               )}
@@ -1767,23 +1815,7 @@ const Landing = () => {
                     gap: 'var(--space-5)',
                   }}
                 >
-                  {[
-                    {
-                      quote:
-                        'One audit, two schema fixes. Our blog posts started appearing in Perplexity answers within three weeks.',
-                      role: 'Founder, B2B SaaS',
-                    },
-                    {
-                      quote:
-                        "The BRAG evidence trail made it easy to explain to clients exactly why their site wasn't being cited.",
-                      role: 'SEO Consultant, Agency',
-                    },
-                    {
-                      quote:
-                        'Score went from 28 to 71. We fixed the heading hierarchy and added FAQ schema. Took less than a day.',
-                      role: 'Developer, E-commerce',
-                    },
-                  ].map((t) => (
+                  {translatedTestimonials.map((t) => (
                     <blockquote
                       key={t.role}
                       style={{
@@ -1830,7 +1862,10 @@ const Landing = () => {
                     marginBottom: 'var(--space-7)',
                   }}
                 >
-                  Start free. Upgrade when you need deeper evidence.
+                  {t(
+                    'landing.pricingTeaser.heading',
+                    'Start free. Upgrade when deeper evidence is required.'
+                  )}
                 </h2>
                 <div
                   style={{
@@ -1839,33 +1874,7 @@ const Landing = () => {
                     gap: 'var(--space-4)',
                   }}
                 >
-                  {[
-                    {
-                      name: 'Observer',
-                      price: 'Free',
-                      scans: '3 scans / mo',
-                      note: 'No account required',
-                    },
-                    {
-                      name: 'Starter',
-                      price: '$15 / mo',
-                      scans: '15 scans / mo',
-                      note: 'Baseline optimization',
-                    },
-                    {
-                      name: 'Alignment',
-                      price: '$49 / mo',
-                      scans: '60 scans / mo',
-                      note: 'Full evidence layer',
-                      highlight: true,
-                    },
-                    {
-                      name: 'Signal',
-                      price: '$149 / mo',
-                      scans: '200 scans / mo',
-                      note: 'Triple-model reasoning',
-                    },
-                  ].map((tier) => (
+                  {translatedPricingTiers.map((tier) => (
                     <div
                       key={tier.name}
                       style={{
@@ -1892,7 +1901,7 @@ const Landing = () => {
                             zIndex: 1,
                           }}
                         >
-                          Most teams start here
+                          {t('landing.pricingTeaser.mostTeams', 'Most teams start here')}
                         </div>
                       )}
                       <p
@@ -1933,7 +1942,7 @@ const Landing = () => {
                 </div>
                 <p style={{ textAlign: 'center', marginTop: 'var(--space-5)' }}>
                   <Link to="/pricing" className="dt-link">
-                    See full pricing →
+                    {t('landing.pricingTeaser.seeFull', 'See full pricing →')}
                   </Link>
                 </p>
               </div>
@@ -1954,7 +1963,10 @@ const Landing = () => {
                     marginBottom: 'var(--space-4)',
                   }}
                 >
-                  By AiVIS.biz Research Team · Last updated: {HOMEPAGE_LAST_UPDATED}
+                  {t('landing.editorial.byline', {
+                    date: HOMEPAGE_LAST_UPDATED,
+                    defaultValue: 'By AiVIS.biz Research Team · Last updated: {{date}}',
+                  })}
                 </p>
                 <h2
                   style={{
@@ -1965,7 +1977,7 @@ const Landing = () => {
                   }}
                   data-speakable
                 >
-                  What AI visibility means in practice
+                  {t('landing.editorial.heading', 'What AI visibility means in practice')}
                 </h2>
                 <p
                   style={{
@@ -1975,9 +1987,10 @@ const Landing = () => {
                     marginBottom: 'var(--space-4)',
                   }}
                 >
-                  AI visibility is how detectable, interpretable, and citation-worthy your website
-                  is to answer engines. It is not the same thing as classical SEO. A page can rank
-                  in search and still fail to appear when language models synthesize an answer.
+                  {t(
+                    'landing.editorial.p1',
+                    'AI visibility is how detectable, interpretable, and citation-worthy a website is to answer engines. It is not the same thing as classical SEO. A page can rank in search and still fail to appear when language models synthesize an answer.'
+                  )}
                 </p>
                 <p
                   style={{
@@ -1987,10 +2000,10 @@ const Landing = () => {
                     marginBottom: 'var(--space-7)',
                   }}
                 >
-                  Search engines rank relevance among links. Answer engines extract claims, weigh
-                  trust, and choose whether to cite a source while generating text. Most pages fail
-                  this layer for predictable reasons: thin content, missing FAQ schema, weak heading
-                  hierarchy, and no freshness markers.
+                  {t(
+                    'landing.editorial.p2',
+                    'Search engines rank relevance among links. Answer engines extract claims, weigh trust, and choose whether to cite a source while generating text. Most pages fail this layer for predictable reasons: thin content, missing FAQ schema, weak heading hierarchy, and no freshness markers.'
+                  )}
                 </p>
 
                 <div
@@ -2001,7 +2014,7 @@ const Landing = () => {
                     marginBottom: 'var(--space-7)',
                   }}
                 >
-                  {CITE_LEDGER_WEIGHTS.map((item) => (
+                  {translatedWeights.map((item) => (
                     <div key={item.name} className="dt-card" style={{ padding: 'var(--space-4)' }}>
                       <p
                         style={{
@@ -2278,7 +2291,7 @@ const Landing = () => {
                       marginBottom: 'var(--space-3)',
                     }}
                   >
-                    Purpose of AiVIS.biz
+                    {t('landing.purpose.heading', 'Purpose of AiVIS.biz')}
                   </h2>
                   <p
                     style={{
@@ -2288,15 +2301,15 @@ const Landing = () => {
                       marginBottom: 'var(--space-3)',
                     }}
                   >
-                    AiVIS.biz is an evidence-backed AI visibility and citation engine. It determines
-                    whether your pages are being cited in AI-generated answers, explains why
-                    citations are missing, and returns corrective action paths tied to verifiable
-                    evidence.
+                    {t(
+                      'landing.purpose.body',
+                      'AiVIS.biz is an evidence-backed AI visibility and citation engine. It determines whether pages are being cited in AI-generated answers, explains why citations are missing, and returns corrective action paths tied to verifiable evidence.'
+                    )}
                   </p>
                   <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
-                    Legal and data handling:{' '}
+                    {t('landing.purpose.legal', 'Legal and data handling:')}{' '}
                     <Link to="/privacy" className="dt-link">
-                      Privacy Policy
+                      {t('landing.purpose.privacy', 'Privacy Policy')}
                     </Link>
                   </p>
                 </div>

@@ -127,7 +127,6 @@
     "tools": "Outils d'Intelligence",
     "analyze": "Analyser"
   },
-
   "bix": {
     "placeholder": "Envoyez une URL à auditer ou dites-moi quoi faire…",
     "voiceInput": "Entrée vocale",
@@ -250,5 +249,62 @@
     "legal": "Mentions légales",
     "contact": "Contact",
     "copyright": "© {{year}} AiVIS.biz. Tous droits réservés."
+  },
+  "language": {
+    "change": "Changer de langue",
+    "current": "Langue actuelle",
+    "select": "Sélectionner la langue de l’interface",
+    "translatedCoverage": "Pages principales localisées",
+    "direction": "Direction du texte : {{dir}}"
+  },
+  "landing": {
+    "hero": {
+      "title": "Infrastructure d’observabilité des citations IA",
+      "subtitle": "Moteur d’extraction et de remédiation pour les équipes qui ont besoin de preuves, pas de métriques de vanité. AiVIS.biz détecte les lacunes de citation, vérifie les frontières de vérité déterministes et oriente les corrections vers une boucle de remédiation continue.",
+      "uploadLink": "Besoin d’import de fichier ou d’ingestion OCR ? Ouvrir la console d’extraction complète ->",
+      "liveExecution": "exécution en direct",
+      "runningAudit": "Audit d’extraction en cours...",
+      "pipelineComplete": "pipeline terminé",
+      "mismatchDetected": "Décalage détecté"
+    },
+    "pricingTeaser": {
+      "heading": "Commencez gratuitement. Passez à un niveau supérieur quand des preuves plus profondes sont requises.",
+      "mostTeams": "La plupart des équipes commencent ici",
+      "seeFull": "Voir tous les tarifs →"
+    },
+    "editorial": {
+      "byline": "Équipe de recherche AiVIS.biz · Dernière mise à jour : {{date}}",
+      "heading": "Ce que signifie la visibilité IA en pratique",
+      "p1": "La visibilité IA mesure à quel point un site est détectable, interprétable et citable par les moteurs de réponse. Ce n’est pas du SEO classique. Une page peut se classer en recherche et rester absente lorsque les modèles synthétisent une réponse.",
+      "p2": "Les moteurs de recherche classent les liens par pertinence. Les moteurs de réponse extraient des affirmations, pondèrent la confiance et choisissent de citer ou non une source pendant la génération de texte."
+    },
+    "purpose": {
+      "heading": "Rôle d’AiVIS.biz",
+      "body": "AiVIS.biz est un moteur de visibilité et de citation IA fondé sur des preuves. Il détermine si les pages sont citées dans les réponses générées par IA, explique les citations manquantes et retourne des actions correctives liées à des preuves vérifiables.",
+      "legal": "Juridique et données :",
+      "privacy": "Politique de confidentialité"
+    }
+  },
+  "pricingPage": {
+    "platformBadge": "AiVIS - Plateforme d’intelligence de visibilité IA",
+    "heroTitle": "Niveaux de citation pour réponses extractibles",
+    "heroBody": "Chaque niveau augmente la profondeur avec laquelle un membre du workspace peut détecter, diagnostiquer, vérifier et corriger les lacunes de citation avec des preuves traçables.",
+    "quickAnswer": "Réponse rapide",
+    "designedTitle": "Conçu pour l’extraction de citations, pas pour les métriques de vanité",
+    "compareTitle": "Comparer les plans en un coup d’œil",
+    "pricingQuestions": "Questions sur les prix",
+    "architectureEyebrow": "Architecture des plans AiVIS",
+    "architectureTitle": "Choisir la couche opérationnelle, pas seulement un prix",
+    "architectureSubtitle": "Chaque niveau correspond à une étape concrète de la boucle de citation : détecter, vérifier, corriger et automatiser avec des preuves déterministes.",
+    "limitChip": "Limites autoritatives côté serveur",
+    "ledgerChip": "Sorties de preuve immuables",
+    "noTheaterChip": "Pas de scores synthétiques",
+    "totalAudits": "Audits terminés",
+    "averageScore": "Score moyen de visibilité",
+    "annualSavings": "Économie annuelle maximale",
+    "freeTier": "Niveau gratuit actif",
+    "trial": "Essai Signal de 14 jours disponible",
+    "evidenceBacked": "Appuyé par CITE LEDGER",
+    "quickAnswerBody": "Si une preuve est nécessaire pour savoir si l’IA peut citer une page, commencez avec Observer. Pour la remédiation structurée et les boucles répétables, utilisez Starter ou Alignment. Pour la validation multi-modèle, l’automatisation et les opérations de réparation continue, utilisez Signal ou Score Fix."
   }
 }

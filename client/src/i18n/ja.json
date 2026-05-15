@@ -1,0 +1,123 @@
+{
+  "nav": {
+    "home": "ホーム",
+    "research": "調査",
+    "aiTools": "AIツール",
+    "docs": "ドキュメント",
+    "pricing": "料金",
+    "signIn": "サインイン",
+    "signUp": "登録",
+    "signOut": "サインアウト",
+    "logIn": "ログイン",
+    "checkAiPresence": "AI上の存在を確認",
+    "getStarted": "開始",
+    "free": "無料",
+    "settings": "設定",
+    "upgrade": "アップグレード"
+  },
+  "common": {
+    "loading": "読み込み中…",
+    "error": "問題が発生しました",
+    "retry": "再試行",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "close": "閉じる",
+    "back": "戻る",
+    "next": "次へ",
+    "submit": "送信",
+    "export": "エクスポート",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "search": "検索",
+    "noResults": "結果がありません",
+    "learnMore": "詳しく見る",
+    "viewAll": "すべて表示"
+  },
+  "language": {
+    "change": "言語を変更",
+    "current": "現在の言語",
+    "select": "インターフェース言語を選択",
+    "translatedCoverage": "主要ページをローカライズ済み",
+    "direction": "文字方向: {{dir}}"
+  },
+  "hero": {
+    "title": "AIシステムがサイトを解釈し引用する方法を修正",
+    "signedOutSubtitle": "多くのAI可視性ツールはダッシュボードで止まります。AiVIS.bizはAIがサイトを見落とす理由を診断し、ページ単位の失敗に結びつけ、修正へつなげます。",
+    "cta": "監査を開始",
+    "ctaSecondary": "方法論を見る"
+  },
+  "landing": {
+    "hero": {
+      "directAnswer": "AiVISは、回答エンジンがWebサイトを読み取り、信頼し、引用できるかを監査し、未引用のギャップを是正アクションに変換する証拠ベースのAI可視性エンジンです。",
+      "support": "CITE LEDGERは各スコアをライブページ上の証拠に結びつけ、BRAG識別子で追跡可能かつ再現可能な修正を支えます。",
+      "title": "AI引用オブザーバビリティ基盤",
+      "subtitle": "虚栄的な分析ではなく証拠を必要とするチーム向けの抽出＋修復エンジン。AiVIS.bizは引用ギャップを検出し、決定論的な真実境界を検証し、継続的な修復ループへ修正を送ります。",
+      "uploadLink": "ファイルアップロードまたはOCR証拠が必要ですか？完全な抽出コンソールを開く ->",
+      "liveExecution": "ライブ実行",
+      "runningAudit": "抽出監査を実行中...",
+      "pipelineComplete": "パイプライン完了",
+      "mismatchDetected": "ミスマッチを検出"
+    },
+    "quickAnswers": {
+      "heading": "回答エンジンが抽出できる短い回答",
+      "badge": "直接回答",
+      "q1": "AiVISは何を測定しますか？",
+      "a1": "AiVISは、schema、コンテンツ深度、技術的信頼、メタデータ、AI可読性、見出し構造、セキュリティ信号で引用準備度を0〜100で採点します。",
+      "q2": "読みやすいページが引用されないのはなぜですか？",
+      "a2": "回答エンジンは文章を読めても、構造が弱いと引用を避けることがあります。",
+      "q3": "各スコアはどう説明されますか？",
+      "a3": "AiVISは結果をCITE LEDGER証拠に結びつけ、各診断を引用状態または是正アクションに対応させます。",
+      "q4": "最短の修復ループは？",
+      "a4": "対象URLを固定し、構造修正を1つ公開し、同じURLを再監査してスコア変化を比較します。"
+    },
+    "pricingTeaser": {
+      "heading": "無料で開始。より深い証拠が必要になったらアップグレード。",
+      "mostTeams": "多くのチームはここから開始",
+      "seeFull": "すべての料金を見る →"
+    },
+    "purpose": {
+      "heading": "AiVIS.bizの目的",
+      "body": "AiVIS.bizは証拠ベースのAI可視性・引用エンジンです。ページがAI生成回答で引用されるかを判定し、引用不足の理由を説明し、検証可能な証拠に紐づく是正経路を返します。",
+      "legal": "法務とデータ処理:",
+      "privacy": "プライバシーポリシー"
+    }
+  },
+  "pricing": {
+    "title": "AIがサイトを無視する理由を推測で終わらせない。",
+    "monthly": "月額",
+    "yearly": "年額",
+    "currentPlan": "現在のプラン",
+    "getStarted": "開始",
+    "popular": "最も人気",
+    "perMonth": "/月"
+  },
+  "pricingPage": {
+    "platformBadge": "AiVIS - AI可視性インテリジェンス基盤",
+    "heroTitle": "抽出可能な回答のための引用ティア",
+    "heroBody": "各ティアは、workspace memberが追跡可能な証拠で引用ギャップを検出、診断、検証、修復できる深さを広げます。",
+    "quickAnswer": "短い回答",
+    "designedTitle": "虚栄的な指標ではなく引用抽出のために設計",
+    "compareTitle": "プランを一目で比較",
+    "pricingQuestions": "料金に関する質問",
+    "architectureEyebrow": "AiVISプラン構造",
+    "architectureTitle": "価格だけでなく運用レイヤーを選択",
+    "architectureSubtitle": "各ティアは引用ループの具体的な段階、検出、検証、修復、決定論的証拠による自動化に対応します。",
+    "limitChip": "サーバー権威の制限",
+    "ledgerChip": "不変の証拠出力",
+    "noTheaterChip": "合成スコア演出なし",
+    "totalAudits": "完了した監査",
+    "averageScore": "平均可視性スコア",
+    "annualSavings": "年間最大節約",
+    "freeTier": "無料ティア提供中",
+    "trial": "Signal 14日間トライアル利用可",
+    "evidenceBacked": "CITE LEDGERによる証拠",
+    "quickAnswerBody": "AIがページを引用できるかの証明が必要ならObserverから開始します。構造化された修復と反復改善にはStarterまたはAlignment、マルチモデル検証、自動化、継続修復にはSignalまたはScore Fixを使用します。"
+  },
+  "footer": {
+    "product": "プロダクト",
+    "resources": "リソース",
+    "legal": "法務",
+    "contact": "お問い合わせ",
+    "copyright": "© {{year}} AiVIS.biz. All rights reserved."
+  }
+}

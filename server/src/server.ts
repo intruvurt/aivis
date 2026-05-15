@@ -2503,6 +2503,24 @@ function xmlEscape(value: unknown): string {
     .replace(/'/g, "&apos;");
 }
 
+function sanitizeOgText(value: unknown, fallback: string): string {
+  const normalized = String(value ?? "").replace(/\s+/g, " ").trim();
+  if (!normalized) return fallback;
+  return normalized.slice(0, 72);
+}
+
+function clampOgScore(value: unknown): number {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return 0;
+  return Math.max(0, Math.min(100, Math.round(parsed)));
+}
+
+function getOgScoreBand(score: number): string {
+  if (score >= 80) return "High citation readiness";
+  if (score >= 55) return "Mixed citation coverage";
+  return "Citation trust gaps detected";
+}
+
 function inferEntityLabelFromAudit(auditRow: any): string {
   const result = auditRow?.result && typeof auditRow.result === "object" ? auditRow.result : {};
   const candidates = [
@@ -2744,6 +2762,42 @@ app.get("/api/public/audit-share-feed", async (req, res) => {
     console.error("[PublicAuditShareFeed] Failed to build feed", err);
     return res.status(500).json({ error: "Public audit share feed unavailable" });
   }
+});
+
+app.get("/api/public/audits/og-image", (req, res) => {
+  const domain = sanitizeOgText(req.query.domain, "aivis.biz");
+  const score = clampOgScore(req.query.score);
+  const token = sanitizeOgText(req.query.token, "public");
+  const scoreBand = getOgScoreBand(score);
+
+  const scoreColor = score >= 80 ? "#34d399" : score >= 55 ? "#fbbf24" : "#f87171";
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="AiVIS shared audit score card">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#030712" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#3b82f6" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <rect x="72" y="72" width="1056" height="486" rx="26" fill="#0f172a" stroke="#334155" stroke-width="2" />
+  <rect x="72" y="72" width="1056" height="6" fill="url(#accent)" />
+  <text x="120" y="154" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="600">AiVIS Public Audit Snapshot</text>
+  <text x="120" y="220" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="56" font-weight="700">${xmlEscape(domain)}</text>
+  <text x="120" y="286" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30">${xmlEscape(scoreBand)}</text>
+  <text x="120" y="510" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22">Token: ${xmlEscape(token)}</text>
+  <rect x="858" y="166" width="230" height="230" rx="22" fill="#020617" stroke="#334155" stroke-width="2" />
+  <text x="973" y="264" text-anchor="middle" fill="${scoreColor}" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="92" font-weight="800">${score}</text>
+  <text x="973" y="318" text-anchor="middle" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" font-weight="600">/ 100</text>
+</svg>`;
+
+  res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=1800, stale-while-revalidate=300");
+  return res.status(200).send(svg);
 });
 
 app.get("/sitemap-public-audits.xml", async (_req, res) => {

@@ -6,7 +6,7 @@ import apiFetch from '../utils/api';
 import { trackShareEvent } from '../utils/shareEventTracker';
 import { useAuthStore } from '../stores/authStore';
 
-interface ShareButtonsProps {
+interface AuditShareButtonsProps {
   url: string;
   score: number;
   title?: string;
@@ -17,6 +17,24 @@ interface ShareButtonsProps {
 
 function formatScanLabel(scanCount?: number): string {
   return `Audit #${Math.max(1, Number(scanCount || 1))}`;
+}
+
+function getDisplayDomain(rawUrl: string): string {
+  try {
+    return new URL(rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`).hostname;
+  } catch {
+    return rawUrl;
+  }
+}
+
+function buildAuditScoreShareMessage(score: number, displayDomain: string): string {
+  if (score >= 80) {
+    return `Audit complete for ${displayDomain}: ${score}/100. High citation readiness across ChatGPT, Perplexity, Claude, and Google AI.`;
+  }
+  if (score >= 55) {
+    return `Audit complete for ${displayDomain}: ${score}/100. Mixed citation coverage with clear structural fixes to raise trust.`;
+  }
+  return `Audit complete for ${displayDomain}: ${score}/100. AI engines are missing this domain due to unresolved citation trust gaps.`;
 }
 
 /**
@@ -55,14 +73,14 @@ async function writeToClipboard(text: string): Promise<boolean> {
   return false;
 }
 
-export default function ShareButtons({
+export default function AuditShareButtons({
   url,
   score,
   title,
   analyzedAt,
   scanCount,
   auditId,
-}: ShareButtonsProps) {
+}: AuditShareButtonsProps) {
   const [copied, setCopied] = useState(false);
   const [resolvedShareUrl, setResolvedShareUrl] = useState<string | null>(null);
   const [resolvedExpiresAt, setResolvedExpiresAt] = useState<string | undefined>(undefined);
@@ -71,28 +89,11 @@ export default function ShareButtons({
   const shareBtnBase =
     'social-share-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-all text-outline-white-strong';
 
-  const displayDomain = (() => {
-    try {
-      return new URL(url.startsWith('http') ? url : `https://${url}`).hostname;
-    } catch {
-      return url;
-    }
-  })();
+  const displayDomain = getDisplayDomain(url);
 
   const shareLabel = resolvedScanLabel || formatScanLabel(scanCount);
 
-  // Score-based unique share messages - authentic, not AI-formatted
-  const shareText = (() => {
-    if (score >= 90)
-      return `Visibility benchmark for ${displayDomain}: ${score}/100 - citation-ready across ChatGPT, Perplexity, Claude, and Google AI.`;
-    if (score >= 75)
-      return `Visibility benchmark for ${displayDomain}: ${score}/100 - strong AI visibility with room to tighten structured data and citation signals.`;
-    if (score >= 60)
-      return `Visibility benchmark for ${displayDomain}: ${score}/100 - decent foundation but missing key signals that AI models look for.`;
-    if (score >= 40)
-      return `Visibility benchmark for ${displayDomain}: ${score}/100 - most answer engines are overlooking this site. Fixable with structured markup.`;
-    return `Visibility benchmark for ${displayDomain}: ${score}/100 - answer engines can barely read this site. Real fixes needed.`;
-  })();
+  const scoreMessage = buildAuditScoreShareMessage(score, displayDomain);
 
   function formatShareExpiryLabel(expiresAt?: string): string {
     if (!expiresAt) return 'Expiration follows your current share-link policy.';
@@ -229,16 +230,18 @@ export default function ShareButtons({
     }
   }
 
-  async function openSocial(platform: 'twitter' | 'linkedin' | 'facebook') {
+  async function openSocial(platform: 'twitter' | 'linkedin' | 'facebook' | 'reddit') {
     try {
       const resolved = await resolveShareUrl();
       const shareUrl = resolved.url;
       const socialUrl =
         platform === 'twitter'
-          ? `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`
+          ? `https://twitter.com/intent/tweet?text=${encodeURIComponent(scoreMessage)}&url=${encodeURIComponent(shareUrl)}`
           : platform === 'linkedin'
             ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`
-            : `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareText)}`;
+            : platform === 'facebook'
+              ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(scoreMessage)}`
+              : `https://www.reddit.com/submit?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(scoreMessage)}`;
 
       void trackShareEvent({
         context: 'audit',
@@ -247,7 +250,7 @@ export default function ShareButtons({
         auditId,
         canonicalUrl: `https://aivis.biz/app/audits/${auditId || ''}`,
         shareUrl,
-        hookText: shareText,
+        hookText: scoreMessage,
         badgeLabel: shareLabel,
         metadata: { source: 'audit_share_buttons' },
       });
@@ -271,7 +274,7 @@ export default function ShareButtons({
       return;
     }
 
-    const copyPayload = `${shareLabel}: ${shareText}\n${shareUrl}`;
+    const copyPayload = `${shareLabel}: ${scoreMessage}\n${shareUrl}`;
     const copied = await writeToClipboard(copyPayload);
     if (copied) {
       setCopied(true);
@@ -283,7 +286,7 @@ export default function ShareButtons({
         auditId,
         canonicalUrl: `https://aivis.biz/app/audits/${auditId || ''}`,
         shareUrl,
-        hookText: shareText,
+        hookText: scoreMessage,
         badgeLabel: shareLabel,
         metadata: { source: 'audit_share_buttons' },
       });
@@ -312,7 +315,7 @@ export default function ShareButtons({
       navigator
         .share({
           title: title || `Citation Probability: ${score}/100`,
-          text: shareText,
+          text: scoreMessage,
           url: shareUrl,
         })
         .then(() => {
@@ -323,7 +326,7 @@ export default function ShareButtons({
             auditId,
             canonicalUrl: `https://aivis.biz/app/audits/${auditId || ''}`,
             shareUrl,
-            hookText: shareText,
+            hookText: scoreMessage,
             badgeLabel: shareLabel,
             metadata: { source: 'audit_share_buttons' },
           });
@@ -369,6 +372,15 @@ export default function ShareButtons({
         title="Share on Facebook"
       >
         Facebook
+      </button>
+
+      <button
+        type="button"
+        onClick={() => void openSocial('reddit')}
+        className={`${shareBtnBase} brand-border-violet`}
+        title="Share on Reddit"
+      >
+        Reddit
       </button>
 
       {/* Copy link */}

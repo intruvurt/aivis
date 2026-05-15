@@ -53,6 +53,13 @@ async function detectVisibilityTable(): Promise<string | null> {
   return resolvedVisibilityTable;
 }
 
+export async function getSonarVisibilitySourceDiagnostics(): Promise<{
+  sourceTable: string | null;
+}> {
+  const sourceTable = await detectVisibilityTable();
+  return { sourceTable };
+}
+
 async function queryVisibility<T extends QueryResultRow = QueryResultRow>(sqlTemplate: string, params: unknown[] = []): Promise<T[]> {
   const detectedTable = await detectVisibilityTable();
   if (!detectedTable) return [];

@@ -352,6 +352,7 @@ import {
   logSocialShareEvent,
 } from "./services/socialShareEventService.js";
 import { recordFixOutcome } from "./services/fixLearning.js";
+import { getSonarVisibilitySourceDiagnostics } from "./services/sonarBenchmarkService.js";
 import { initAnalytics, trackEvent } from "./lib/analytics.js";
 import {
   tieredRateLimit,
@@ -20827,6 +20828,24 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     console.log(
       "[Startup] Schema readiness gate disabled",
     );
+  }
+
+  if (!databaseReady) {
+    console.warn("[Startup] SonarBenchmark source table: none (database unavailable)");
+  } else {
+    try {
+      const sonarDiagnostics = await getSonarVisibilitySourceDiagnostics();
+      if (sonarDiagnostics.sourceTable) {
+        console.log(`[Startup] SonarBenchmark source table: ${sonarDiagnostics.sourceTable}`);
+      } else {
+        console.warn("[Startup] SonarBenchmark source table: none (visibility tables missing)");
+      }
+    } catch (err: any) {
+      console.warn(
+        "[Startup] SonarBenchmark source diagnostics failed:",
+        err?.message || err,
+      );
+    }
   }
 
   // Bind HTTP server only after startup gates have had a chance to hard-fail.

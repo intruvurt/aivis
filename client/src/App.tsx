@@ -22,7 +22,6 @@ import Landing from './pages/Landing';
 const Dashboard = React.lazy(() => import('./views/Dashboard'));
 const AnalyzePage = React.lazy(() => import('./views/AnalyzePage'));
 const PricingPage = React.lazy(() => import('./views/PricingPage'));
-const PartnershipTermsPage = React.lazy(() => import('./pages/PartnershipAgreementPage'));
 const PartnershipPaymentPage = React.lazy(() => import('./pages/PartnershipPaymentPage'));
 const ReferralRedirect = React.lazy(() => import('./pages/ReferralRedirect'));
 const AuthPage = React.lazy(() => import('./views/AuthPage'));
@@ -567,7 +566,6 @@ export default function App() {
             <Route path="/evidence/drift-analysis" element={<DriftAnalysisPage />} />
             <Route path="/evidence/query-results-log" element={<QueryResultsLogPage />} />
 
-            <Route path="/partnership-terms" element={<PartnershipTermsPage />} />
             <Route path="/partnership-payments" element={<PartnershipPaymentPage />} />
             <Route path="/r/:code" element={<ReferralRedirect />} />
             <Route path="/changelog" element={<ChangelogPage />} />

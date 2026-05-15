@@ -93,7 +93,6 @@ Allow: /methodology/triple-check-protocol
 Allow: /niche-discovery
 Allow: /observer-tier
 Allow: /partnership-payments
-Allow: /partnership-terms
 Allow: /pipeline
 Allow: /platforms
 Allow: /press

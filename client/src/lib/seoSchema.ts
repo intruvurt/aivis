@@ -27,7 +27,7 @@ export const FOUNDER_SAME_AS = [
 ] as const;
 export const ORGANIZATION_SAME_AS = [
   BASE_URL,
-  'https://www.linkedin.com/in/web4aidev',
+  'https://linkedin.com/company/aivis-cite-ledger',
   'https://github.com/intruvurt',
   'https://www.tiktok.com/@aivis_citeledger',
   'https://www.reddit.com/r/AiVIS.biz/',

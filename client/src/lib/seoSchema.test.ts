@@ -7,11 +7,11 @@ import {
 } from './seoSchema';
 
 describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
-  it('should include founder profile URLs in Organization sameAs', () => {
+  it('should include company authority profile URLs in Organization sameAs', () => {
     const orgSchema = buildOrganizationSchema();
     const sameAs = orgSchema.sameAs as string[];
 
-    expect(sameAs).toContain('https://www.linkedin.com/in/web4aidev');
+    expect(sameAs).toContain('https://linkedin.com/company/aivis-cite-ledger');
     expect(sameAs).toContain('https://github.com/intruvurt');
   });
 
@@ -30,7 +30,7 @@ describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
     const sameAs = founder.sameAs as string[];
 
     expect(sameAs).toContain('https://twitter.com/aivis_biz');
-    expect(sameAs).toContain('https://www.linkedin.com/in/web4aidev');
+    expect(sameAs).toContain('https://linkedin.com/in/web4aidev');
     expect(sameAs).toContain('https://www.reddit.com/user/renomase');
     expect(sameAs).toContain('https://github.com/intruvurt');
   });

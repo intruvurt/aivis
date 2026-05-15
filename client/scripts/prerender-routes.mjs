@@ -1046,12 +1046,6 @@ const routes = [
     ogType: 'article',
   },
   {
-    path: '/partnership-terms',
-    title: 'Referral and Delivery Partnership Terms | AI Visibility',
-    description:
-      'Official partnership terms for referral and delivery partnerships with AiVIS.biz AI Visibility Audit.',
-  },
-  {
     path: '/conversational-query-playbook-2026',
     title: 'Conversational Query Playbook 2026 | AI Visibility',
     description:
@@ -2220,7 +2214,6 @@ const SPA_ONLY_PATTERNS = [
   '/press',
   '/changelog',
   '/security',
-  '/partnership-terms',
   '/tools/*',
   '/audit-methodology',
   '/entity-resolution-audit',
@@ -2303,7 +2296,6 @@ const INDEX_ALLOWLIST_PATTERNS = [
   '/terms',
   '/disclosures',
   '/security',
-  '/partnership-terms',
 ];
 
 function normalizeRoutePath(pathname) {

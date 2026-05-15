@@ -23,6 +23,7 @@ const LEDGER_TABLE = 'visibility_event_ledger';
 const EVENTS_TABLE = 'visibility_events';
 
 let resolvedVisibilityTable: string | null | undefined;
+let visibilityTableProbeWarningEmitted = false;
 
 function isMissingRelationError(err: any): boolean {
   const code = String(err?.code || '').toUpperCase();
@@ -44,9 +45,18 @@ async function detectVisibilityTable(): Promise<string | null> {
         resolvedVisibilityTable = candidate;
         return resolvedVisibilityTable;
       }
-    } catch {
+    } catch (error) {
+      if (!visibilityTableProbeWarningEmitted) {
+        visibilityTableProbeWarningEmitted = true;
+        console.warn('[SonarBenchmark] Visibility table probe failed; benchmark data may be unavailable:', (error as Error)?.message || error);
+      }
       // Continue probing candidates; we degrade to empty benchmark data if none can be resolved.
     }
+  }
+
+  if (!visibilityTableProbeWarningEmitted) {
+    visibilityTableProbeWarningEmitted = true;
+    console.warn('[SonarBenchmark] No visibility table detected; returning empty benchmark report.');
   }
 
   resolvedVisibilityTable = null;

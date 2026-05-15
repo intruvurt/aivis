@@ -2933,7 +2933,7 @@ app.use("/api/tracking", trackingRoutes);
 app.use("/api/visibility-intelligence", visibilityIntelligenceRoutes);
 app.use("/api/dataset", datasetRoutes);
 app.use("/api/dataset", fixpackCorrelationRoutes);
-app.use("/api/sonar", sonarBenchmarkRoutes);
+app.use("/api/sonar", publicToolLimiter, sonarBenchmarkRoutes);
 app.use("/api/workbench", forensicWorkbenchRoutes);
 app.use("/api/portfolio", portfolioRoutes);
 app.use("/api/growth", growthEngineRoutes);

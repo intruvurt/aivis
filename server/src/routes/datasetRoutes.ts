@@ -32,7 +32,15 @@ const router = Router();
 // POST /api/dataset/visibility/record → accepts X-Service-Key, no JWT required
 const requireServiceKey = (req: Request, res: Response, next: NextFunction) => {
     const serviceKey = process.env.AIVIS_SERVICE_KEY;
-    if (!serviceKey) return next(); // not configured — skip gate (dev mode)
+    if (!serviceKey) {
+        if (String(process.env.NODE_ENV || '').toLowerCase() === 'production') {
+            return res.status(503).json({
+                error: 'Dataset visibility service key is not configured',
+                code: 'SERVICE_KEY_NOT_CONFIGURED',
+            });
+        }
+        return next(); // local/dev fallback
+    }
     const provided = req.headers['x-service-key'];
     if (!provided || provided !== serviceKey) {
         return res.status(401).json({ error: 'Invalid service key' });

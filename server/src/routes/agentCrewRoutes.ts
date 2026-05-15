@@ -28,25 +28,22 @@ import {
 
 const router = Router();
 
-// ── DISABLED: Agent Crew is in closed beta ────────────────────────────────────
-// All routes return 503 until internal testing is complete.
-// Remove this middleware block when ready to enable for Signal tier.
-router.use((_req: Request, res: Response) => {
-  res.status(503).json({
-    success: false,
-    status: 'coming_soon',
-    feature: 'agent_crew',
-    message: 'Agent Crew workflows are in final testing. Full access opens to Signal tier users in the next release.',
-    roadmap: {
-      eta: 'upcoming',
-      tier: 'signal',
-      mode: 'closed_beta',
-    },
-  });
-});
+const CLOSED_BETA_PAYLOAD = {
+  success: false,
+  status: 'coming_soon',
+  feature: 'agent_crew',
+  message: 'Agent Crew workflows are in final testing. Full access opens to Signal tier users in the next release.',
+  roadmap: {
+    eta: 'upcoming',
+    tier: 'signal',
+    mode: 'closed_beta',
+  },
+} as const;
 
-router.use(authRequired);
-router.use(workspaceRequired);
+function isAgentCrewClosedBeta(): boolean {
+  const raw = String(process.env.AGENT_CREW_CLOSED_BETA ?? 'true').trim().toLowerCase();
+  return raw !== 'false' && raw !== '0' && raw !== 'off';
+}
 
 // ── Zod schemas ───────────────────────────────────────────────────────────────
 const workflowCreateSchema = z.object({
@@ -140,6 +137,7 @@ function handleCrewError(err: unknown, res: Response): void {
 router.get('/capabilities', (_req: Request, res: Response) => {
   res.json({
     success: true,
+    feature_status: isAgentCrewClosedBeta() ? 'closed_beta' : 'enabled',
     tier: {
       name: 'growth',
       monthlyUsd: { min: 1000, max: 4000 },
@@ -159,6 +157,29 @@ router.get('/capabilities', (_req: Request, res: Response) => {
     tonePresets: ['forensic_technical', 'authoritative_consultative', 'custom'],
   });
 });
+
+// ── GET /status ───────────────────────────────────────────────────────────────
+router.get('/status', (_req: Request, res: Response) => {
+  if (isAgentCrewClosedBeta()) {
+    return res.status(503).json(CLOSED_BETA_PAYLOAD);
+  }
+  return res.json({
+    success: true,
+    status: 'enabled',
+    feature: 'agent_crew',
+  });
+});
+
+// Keep capability/status discoverable, but gate operational routes in closed beta.
+router.use((req: Request, res: Response, next) => {
+  if (isAgentCrewClosedBeta()) {
+    return res.status(503).json(CLOSED_BETA_PAYLOAD);
+  }
+  return next();
+});
+
+router.use(authRequired);
+router.use(workspaceRequired);
 
 // ── GET /workflows ─────────────────────────────────────────────────────────────
 router.get('/workflows', async (req: Request, res: Response) => {

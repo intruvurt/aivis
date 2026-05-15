@@ -10,7 +10,6 @@
  * DLQ: Failed writes after 3 attempts move to dead-letter queue for inspection.
  */
 
-import { createHash } from 'crypto';
 import { getPool } from '../services/postgresql.js';
 import {
   claimNextCitationJob,
@@ -33,9 +32,11 @@ let isRunning = false;
  * 4. Mark job complete
  * 5. On error: failCitationJob (retry up to 3x, then DLQ)
  */
-async function processCitationJob(jobId: string): Promise<void> {
+export async function processCitationJobOnce(): Promise<void> {
   const job = await claimNextCitationJob();
   if (!job) return; // Queue empty
+
+  const jobId = job.id;
 
   const { payload } = job;
   const { citationTestId, userId, url, query, platform, mentioned, position, excerpt } = payload;
@@ -163,7 +164,7 @@ export function startCitationWorker(): void {
     const promises: Promise<void>[] = [];
     for (let i = 0; i < 3; i++) {
       promises.push(
-        processCitationJob(`${Date.now()}-${i}`).catch((e) => {
+        processCitationJobOnce().catch((e) => {
           console.error('[CitationWorker] Unhandled error:', e?.message || String(e));
         }),
       );

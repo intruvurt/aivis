@@ -27,7 +27,11 @@ router.use('/analytics', workspaceRequired);
 router.get('/analytics/events', async (req: Request, res: Response) => {
     try {
         const eventType = (req.query.event as string) || undefined;
-        const timeRangeMs = req.query.timeRangMs ? Number(req.query.timeRangMs) : 24 * 60 * 60 * 1000;
+        const rawTimeRange = req.query.timeRangeMs ?? req.query.timeRangMs;
+        const parsedTimeRange = Number(rawTimeRange);
+        const timeRangeMs = Number.isFinite(parsedTimeRange) && parsedTimeRange > 0
+            ? parsedTimeRange
+            : 24 * 60 * 60 * 1000;
 
         if (eventType) {
             const validation = validateEventPayload(eventType as AnalyticsEventType, {});

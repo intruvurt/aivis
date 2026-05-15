@@ -208,6 +208,13 @@ const GDPR_DATA_TABLE = [
     retention: 'Policy + legal retention rules',
     action: 'Consent exported; security log actor identity is scrubbed on deletion',
   },
+  {
+    dataClass: 'Account deletion dependency sweep',
+    source: '35 cleanup tables + users row delete (auth deletion flow)',
+    retention: 'Executed immediately on confirmed deletion request',
+    action:
+      'Explicit cleanup runs before final user delete; remaining linked data removed by cascade',
+  },
 ] as const;
 
 /* ================================================================== */

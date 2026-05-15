@@ -345,7 +345,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'Can I delete my account?',
-        a: 'Yes. Go to Settings → Data Management (GDPR) section. You can download all your data or permanently delete your account and all associated data.',
+        a: 'Yes. Go to Settings → Data Management (GDPR) section. You can download all your data or permanently delete your account and all associated data. The deletion workflow explicitly clears 35 dependent tables before deleting your user row, then relies on ON DELETE CASCADE for remaining linked tables.',
         tags: ['delete', 'account', 'gdpr', 'data'],
       },
       {
@@ -357,6 +357,26 @@ const CATEGORIES: HelpCategory[] = [
         q: 'What threat intelligence providers are used?',
         a: 'Three layers: (1) URLhaus from abuse.ch, a database of known malicious URLs with threat types and tags, (2) Google Safe Browsing API v4, which checks for social engineering, malware, and unwanted software, and (3) hostname heuristics that detect punycode homograph attacks, raw IP hosting, suspicious URL patterns, and risky top-level domains.',
         tags: ['urlhaus', 'google', 'safe browsing', 'heuristics', 'providers'],
+      {
+        q: 'How do I verify dataset visibility capabilities and live feeds?',
+        a: 'Signal+ users can validate dataset visibility surfaces from the Dataset and API layers. User-facing routes include /dataset and /visibility-ledger. API surfaces include /api/dataset/visibility/heat (snapshot ranking) and /api/dataset/visibility/stream (SSE updates). Use these together to verify retrieval context, visibility movement, and drift status over time.',
+        tags: ['dataset', 'visibility', 'stream', 'heat index', 'signal', 'api'],
+      },
+      {
+        q: 'Which MCP and WebMCP endpoints are live for agent integrations?',
+        a: 'The discovery manifests are published at /.well-known/mcp.json and /.well-known/webmcp.json. Tool execution surfaces are exposed on the API host and require valid bearer credentials according to your tier. Start from /api-docs and /integrations to confirm endpoint contract versions before wiring an external agent.',
+        tags: ['mcp', 'webmcp', 'manifest', 'agent integration', 'api docs'],
+      },
+      {
+        q: 'How do support ticket triggers and responses work?',
+        a: 'Support triggers are available in the Help Center support widget and in the Settings support path. Ticket APIs include /api/support/tickets for list/create, /api/support/tickets/:id for ticket detail updates, and /api/support/tickets/stream for SSE state updates. Authenticated responses return scoped workspace data; unauthenticated calls return authorization errors.',
+        tags: ['support', 'tickets', 'stream', 'sse', 'triggers', 'responses'],
+      },
+      {
+        q: 'Where can I verify compliance policy, export, and audit-log endpoints?',
+        a: 'Use /api/compliance/policy for the public policy contract and /api/compliance/audit-logs plus /api/compliance/export for authenticated compliance operations. These endpoints back the GDPR data management panel and provide verifiable response payloads for rights handling workflows.',
+        tags: ['compliance', 'policy', 'gdpr', 'export', 'audit logs', 'api'],
+      },
       },
     ],
   },

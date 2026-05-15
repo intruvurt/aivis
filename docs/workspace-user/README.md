@@ -40,3 +40,4 @@ This prevents false interpretation that sampled pages represent total site inven
 ## Implemented Specs
 
 - [audit-coverage-disclosure-spec.md](./audit-coverage-disclosure-spec.md)
+- [platform-capability-matrix.md](./platform-capability-matrix.md)

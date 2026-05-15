@@ -22,6 +22,34 @@ interface Props {
   slug: string;
 }
 
+const HOWTO_CAPABILITY_SURFACES = [
+  {
+    label: 'Audit trigger',
+    path: '/app/analyze',
+    detail: 'Runs baseline and retest scans for the selected URL.',
+  },
+  {
+    label: 'Fix trigger',
+    path: '/app/score-fix',
+    detail: 'Executes remediation workflow from evidence-linked findings.',
+  },
+  {
+    label: 'Report trigger',
+    path: '/app/reports',
+    detail: 'Verifies score deltas and category movement after changes.',
+  },
+  {
+    label: 'API contract',
+    path: '/api-docs',
+    detail: 'Reference response payloads, status codes, and auth requirements.',
+  },
+  {
+    label: 'MCP/WebMCP discovery',
+    path: '/mcp',
+    detail: 'Maps tool discovery and agent execution surfaces for integrations.',
+  },
+] as const;
+
 export default function HowToAiPage({ slug }: Props) {
   const guide = HOW_TO_GUIDES.find((g) => g.slug === slug);
 
@@ -80,6 +108,29 @@ export default function HowToAiPage({ slug }: Props) {
         </Link>{' '}
         — the citation readiness framework behind every recommendation.
       </p>
+
+      <section className="mb-10">
+        <h2 className="text-xl font-bold text-white mb-4">
+          Platform capabilities used in this guide
+        </h2>
+        <div className="grid gap-3 md:grid-cols-2">
+          {HOWTO_CAPABILITY_SURFACES.map((surface) => (
+            <article
+              key={surface.path}
+              className="rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3"
+            >
+              <p className="text-white text-sm font-semibold mb-1">{surface.label}</p>
+              <p className="text-slate-400 text-xs leading-relaxed mb-2">{surface.detail}</p>
+              <Link
+                to={surface.path}
+                className="text-orange-400 hover:underline text-xs font-medium"
+              >
+                {surface.path}
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {/* Steps */}
       <section className="mb-10">

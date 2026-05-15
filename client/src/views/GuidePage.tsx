@@ -37,6 +37,7 @@ const GUIDE_SECTIONS = [
   { id: 'execute-fixes', label: 'Execute Fixes in Impact Order' },
   { id: 'retest-and-prove', label: 'Retest & Prove Improvement' },
   { id: 'evidence-clusters', label: 'Evidence Clusters Strategy' },
+  { id: 'platform-capabilities', label: 'Platform Capability Coverage' },
   { id: 'operating-cadence', label: 'Weekly Operating Cadence' },
   { id: 'tool-routing', label: 'Full Tool Map' },
   { id: 'deep-dive-reading', label: 'Deep-Dive Reading' },
@@ -175,6 +176,48 @@ const GUIDE_TOPIC_CLUSTERS = [
       { label: 'Score Fix queue', to: '/app/score-fix', context: 'priority implementation path' },
       { label: 'Audit reports', to: '/app/reports', context: 'before/after deltas' },
       { label: 'Visibility ledger', to: '/visibility-ledger', context: 'evidence-state tracking' },
+    ],
+  },
+] as const;
+
+const PLATFORM_CAPABILITY_COVERAGE = [
+  {
+    title: 'Audit and scoring core',
+    detail:
+      'Run baseline and retest cycles with deterministic seven-dimension scoring and evidence-linked findings.',
+    links: [
+      { label: 'Run audit', to: '/app/analyze' },
+      { label: 'Methodology', to: '/methodology' },
+      { label: 'Reports', to: '/app/reports' },
+    ],
+  },
+  {
+    title: 'Remediation and verification loop',
+    detail:
+      'Move from issue detection to fixpack execution and verify uplift with same-URL rescans.',
+    links: [
+      { label: 'Score Fix', to: '/app/score-fix' },
+      { label: 'Pipeline', to: '/pipeline' },
+      { label: 'Visibility Ledger', to: '/visibility-ledger' },
+    ],
+  },
+  {
+    title: 'Programmatic and agent interfaces',
+    detail: 'Use API, MCP, and WebMCP surfaces for audit automation and agent-driven workflows.',
+    links: [
+      { label: 'API docs', to: '/api-docs' },
+      { label: 'MCP', to: '/mcp' },
+      { label: 'Integrations', to: '/integrations' },
+    ],
+  },
+  {
+    title: 'Monitoring and operations',
+    detail:
+      'Track runtime health, mention signals, and support ticket operations from user-facing surfaces.',
+    links: [
+      { label: 'System status', to: '/system-status-pipeline' },
+      { label: 'Mentions', to: '/mentions' },
+      { label: 'Help Center', to: '/help' },
     ],
   },
 ] as const;
@@ -321,6 +364,37 @@ export default function GuidePage() {
         </section>
 
         {/* Remaining sections follow the same pattern... */}
+
+        <section id="platform-capabilities" className="section-anchor mt-16">
+          <h2 className="text-2xl font-semibold">Platform Capability Coverage</h2>
+          <p className="mt-4 text-white/75 max-w-3xl">
+            Use this capability map to verify what is live, where to trigger it, and which
+            user-facing route or endpoint documents each operational surface.
+          </p>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {PLATFORM_CAPABILITY_COVERAGE.map((capability) => (
+              <article
+                key={capability.title}
+                className="rounded-xl border border-white/10 bg-white/[0.03] p-5"
+              >
+                <h3 className="text-white font-semibold">{capability.title}</h3>
+                <p className="mt-2 text-sm text-white/70 leading-relaxed">{capability.detail}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {capability.links.map((link) => (
+                    <Link
+                      key={link.to}
+                      to={link.to}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/80 hover:text-white hover:border-white/30"
+                    >
+                      {link.label}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
 
         {/* Live Findings */}
         <section id="live-findings" className="section-anchor mt-16">

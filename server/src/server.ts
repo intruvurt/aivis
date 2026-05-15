@@ -2877,11 +2877,21 @@ const externalApiV1ReservedPrefixes = new Set([
 const collidingCanonicalV1Prefixes = canonicalV1AliasPrefixes.filter((prefix) =>
   externalApiV1ReservedPrefixes.has(prefix),
 );
-if (collidingCanonicalV1Prefixes.length > 0) {
+const handledCanonicalV1Collisions = new Set(["audit"]);
+const actionableCanonicalV1Collisions = collidingCanonicalV1Prefixes.filter(
+  (prefix) => !handledCanonicalV1Collisions.has(prefix),
+);
+if (actionableCanonicalV1Collisions.length > 0) {
   console.warn(
-    `[routes] /api/v1 canonical alias collision(s) detected for: ${collidingCanonicalV1Prefixes.join(
+    `[routes] /api/v1 canonical alias collision(s) detected for: ${actionableCanonicalV1Collisions.join(
       ", ",
     )}. Using collision-safe mappings where required.`,
+  );
+} else if (collidingCanonicalV1Prefixes.length > 0) {
+  console.info(
+    `[routes] /api/v1 canonical alias overlap detected for: ${collidingCanonicalV1Prefixes.join(
+      ", ",
+    )}. Handled by collision-safe mappings.`,
   );
 }
 

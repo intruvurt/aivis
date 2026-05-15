@@ -812,7 +812,7 @@ router.delete('/account', authRequired, async (req: any, res) => {
     // audit_score_timeline, alert_subscriptions, alert_notifications, fix_outcomes,
     // badge_events, workspace_activity_log, license_verifications, license_activations,
     // licenses, brand_mentions, mention_kpi_snapshots, serp_snapshots, drift_scores,
-    // job_queue_log, entities. (30 tables explicitly + 60+ via cascade)
+    // job_queue_log, entities. (35 cleanup tables explicitly + users delete + 60+ via cascade)
     await client.query('DELETE FROM users WHERE id = $1', [userId]);
 
     await client.query('COMMIT');

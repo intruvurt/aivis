@@ -22,23 +22,62 @@ import { getPool } from './postgresql.js';
 const LEDGER_TABLE = 'visibility_event_ledger';
 const EVENTS_TABLE = 'visibility_events';
 
+let resolvedVisibilityTable: string | null | undefined;
+
 function isMissingRelationError(err: any): boolean {
   const code = String(err?.code || '').toUpperCase();
   const message = String(err?.message || '').toLowerCase();
   return code === '42P01' || message.includes('does not exist');
 }
 
-async function queryVisibility<T extends QueryResultRow = QueryResultRow>(sqlTemplate: string, params: unknown[] = []): Promise<T[]> {
+async function detectVisibilityTable(): Promise<string | null> {
+  if (resolvedVisibilityTable !== undefined) return resolvedVisibilityTable;
+
   const pool = getPool();
-  const sqlLedger = sqlTemplate.replaceAll('__VIS_TABLE__', LEDGER_TABLE);
+  for (const candidate of [LEDGER_TABLE, EVENTS_TABLE]) {
+    try {
+      const { rows } = await pool.query<{ rel: string | null }>(
+        `SELECT to_regclass($1) AS rel`,
+        [candidate],
+      );
+      if (rows[0]?.rel) {
+        resolvedVisibilityTable = candidate;
+        return resolvedVisibilityTable;
+      }
+    } catch {
+      // Continue probing candidates; we degrade to empty benchmark data if none can be resolved.
+    }
+  }
+
+  resolvedVisibilityTable = null;
+  return resolvedVisibilityTable;
+}
+
+async function queryVisibility<T extends QueryResultRow = QueryResultRow>(sqlTemplate: string, params: unknown[] = []): Promise<T[]> {
+  const detectedTable = await detectVisibilityTable();
+  if (!detectedTable) return [];
+
+  const pool = getPool();
+  const sqlPrimary = sqlTemplate.replaceAll('__VIS_TABLE__', detectedTable);
   try {
-    const { rows } = await pool.query<T>(sqlLedger, params);
+    const { rows } = await pool.query<T>(sqlPrimary, params);
     return rows;
   } catch (err: any) {
     if (!isMissingRelationError(err)) throw err;
-    const sqlEvents = sqlTemplate.replaceAll('__VIS_TABLE__', EVENTS_TABLE);
-    const { rows } = await pool.query<T>(sqlEvents, params);
-    return rows;
+
+    const fallbackTable = detectedTable === LEDGER_TABLE ? EVENTS_TABLE : LEDGER_TABLE;
+    const sqlFallback = sqlTemplate.replaceAll('__VIS_TABLE__', fallbackTable);
+    try {
+      const { rows } = await pool.query<T>(sqlFallback, params);
+      resolvedVisibilityTable = fallbackTable;
+      return rows;
+    } catch (fallbackErr: any) {
+      if (isMissingRelationError(fallbackErr)) {
+        resolvedVisibilityTable = null;
+        return [];
+      }
+      throw fallbackErr;
+    }
   }
 }
 
@@ -391,7 +430,9 @@ export async function buildSonarBenchmark(
       model_version: 'sonar_benchmark_v1',
     };
   } catch (err: any) {
-    console.warn('[SonarBenchmark] build failed:', err?.message || err);
+    if (!isMissingRelationError(err)) {
+      console.warn('[SonarBenchmark] build failed:', err?.message || err);
+    }
     return {
       generated_at: new Date().toISOString(),
       total_domains: 0,

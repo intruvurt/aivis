@@ -5024,6 +5024,15 @@ export async function runMigrations(): Promise<void> {
       _q(
         `ALTER TABLE brand_mentions ADD COLUMN IF NOT EXISTS sentiment VARCHAR(10) DEFAULT 'neutral'`,
       );
+      _q(
+        `ALTER TABLE brand_mentions ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_brand_mentions_workspace_brand ON brand_mentions(workspace_id, LOWER(brand), detected_at DESC)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_brand_mentions_workspace_source ON brand_mentions(workspace_id, source)`,
+      );
       _q(`
       CREATE TABLE IF NOT EXISTS mention_kpi_snapshots (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

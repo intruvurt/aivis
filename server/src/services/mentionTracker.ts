@@ -134,6 +134,54 @@ function stripHtml(input: string): string {
     .trim();
 }
 
+
+function parseMetaDescription(html: string): string {
+  const match = html.match(/<meta[^>]+(?:name|property)=["'](?:description|og:description)["'][^>]*content=["']([^"']+)["'][^>]*>/i)
+    || html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*(?:name|property)=["'](?:description|og:description)["'][^>]*>/i);
+  return truncate(stripHtml(match?.[1] || ''), 220);
+}
+
+function parseSchemaEntityName(html: string): string {
+  const scripts = html.match(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi) || [];
+  for (const block of scripts.slice(0, 8)) {
+    const jsonMatch = block.match(/<script[^>]*>([\s\S]*?)<\/script>/i);
+    const raw = (jsonMatch?.[1] || '').trim();
+    if (!raw) continue;
+    try {
+      const parsed = JSON.parse(raw);
+      const candidates = Array.isArray(parsed) ? parsed : [parsed];
+      for (const node of candidates) {
+        const name = typeof node?.name === 'string' ? node.name : typeof node?.headline === 'string' ? node.headline : '';
+        if (name && name.length >= 3) return truncate(stripHtml(name), 140);
+      }
+    } catch {
+      continue;
+    }
+  }
+  return '';
+}
+
+async function enrichMentionContext(row: MentionRow): Promise<MentionRow> {
+  const res = await fetchWithTimeout(row.url, 9000);
+  if (!res?.ok) return row;
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (!contentType.includes('text/html')) return row;
+  const html = await res.text();
+  const metaDescription = parseMetaDescription(html);
+  const schemaEntityName = parseSchemaEntityName(html);
+  if (!metaDescription && !schemaEntityName) return row;
+
+  const context = [
+    metaDescription ? `meta:${metaDescription}` : '',
+    schemaEntityName ? `schema_name:${schemaEntityName}` : '',
+  ].filter(Boolean).join(' | ');
+
+  return {
+    ...row,
+    snippet: truncate(`${row.snippet ? `${row.snippet} | ` : ''}${context}`, 300),
+  };
+}
+
 function normalizeForMatch(value: string): string {
   return value
     .toLowerCase()
@@ -404,7 +452,8 @@ async function scanBingDork(brand: string, domain: string, operatorConfig?: Ment
 
 async function scanGoogleNewsRss(brand: string): Promise<MentionRow[]> {
   const rows: MentionRow[] = [];
-  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(brand)}&hl=en-US&gl=US&ceid=US:en`;
+  const strictQuery = `("${brand}") OR ("${brand}.biz") OR ("${brand.toLowerCase()}.biz") -Landmanis -Latvia -Ministry -Transport`
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(strictQuery)}&hl=en-US&gl=US&ceid=US:en`;
   const res = await fetchWithTimeout(url);
   if (!res?.ok) return rows;
   try {
@@ -965,12 +1014,13 @@ export async function trackBrandMentions(
       if (!row.url || seenUrls.has(row.url)) continue;
       const relevance = isMentionRelevant(row, brand, domain, entityAliases);
       if (!relevance.relevant) continue;
-      row.search_identifier = SOURCE_SEARCH_IDENTIFIER[source] || source;
-      row.authority_weight = relevance.authorityWeight;
-      row.relevance_score = relevance.score;
-      row.relevance_reasons = relevance.reasons;
-      seenUrls.add(row.url);
-      mentions.push(row);
+      const enriched = await enrichMentionContext(row);
+      enriched.search_identifier = SOURCE_SEARCH_IDENTIFIER[source] || source;
+      enriched.authority_weight = relevance.authorityWeight;
+      enriched.relevance_score = relevance.score;
+      enriched.relevance_reasons = relevance.reasons;
+      seenUrls.add(enriched.url);
+      mentions.push(enriched);
     }
   }
 

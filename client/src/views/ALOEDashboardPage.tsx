@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import AppPageFrame from '../components/AppPageFrame';
 import { apiFetch } from '../utils/api';
+import { useAuthStore } from '../stores/authStore';
 import { ALOE_SEED_PROMPTS, ALOE_INTENT_COLORS, ALOE_GAP_META } from '../constants/aloeSeedPrompts';
 import {
   LineChart,
@@ -241,6 +242,7 @@ export default function ALOEDashboardPage() {
   const [liveNotifications, setLiveNotifications] = useState<LiveNotification[]>([]);
   const [liveForensicAlerts, setLiveForensicAlerts] = useState<LiveForensicAlert[]>([]);
   const [pageSummaries, setPageSummaries] = useState<LivePageSummary[]>([]);
+  const token = useAuthStore((s) => s.token);
 
   useEffect(() => {
     let cancelled = false;
@@ -259,7 +261,7 @@ export default function ALOEDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     let cancelled = false;
@@ -267,7 +269,9 @@ export default function ALOEDashboardPage() {
     const fetchLiveCards = async () => {
       try {
         const [notificationsRes, alertsRes, pagesRes] = await Promise.allSettled([
-          apiFetch('/api/features/notifications?limit=12'),
+          token
+            ? apiFetch('/api/features/notifications?limit=12')
+            : Promise.resolve(new Response(null, { status: 204 })),
           apiFetch('/api/features/alerts?limit=12&status=ALL'),
           apiFetch('/api/aloe/pages'),
         ]);
@@ -357,7 +361,7 @@ export default function ALOEDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [token]);
 
   const handleRunAll = async () => {
     setRunning(true);

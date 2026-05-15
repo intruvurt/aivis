@@ -150,6 +150,16 @@ export default function useNotifications() {
       return true;
     }
 
+    // Guard against hydrated-user / expired-token state where isAuthenticated=true but
+    // token is null — apiFetch would send the request without an Authorization header,
+    // producing 401 AUTH.MISSING_TOKEN noise on the server.
+    if (!useAuthStore.getState().token) {
+      setNotifications([]);
+      setUnreadCount(0);
+      setLoading(false);
+      return true;
+    }
+
     setLoading(true);
 
     try {

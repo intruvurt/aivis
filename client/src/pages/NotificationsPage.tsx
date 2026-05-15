@@ -9,12 +9,12 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { API_URL } from '../config';
 import AppPageFrame from '../components/AppPageFrame';
 import { useAuthStore } from '../stores/authStore';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { getNotificationDestination } from '../hooks/useNotifications';
 import NotificationPreferencesPanel from '../components/NotificationPreferencesPanel';
+import { apiFetch } from '../utils/api';
 import { getSupabaseClient, isSupabaseConfigured } from '../utils/supabase';
 
 type NotificationItem = {
@@ -116,7 +116,7 @@ export default function NotificationsPage() {
   });
 
   const fetchNotifications = useCallback(async () => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !token) {
       setNotifications([]);
       setUnreadCount(0);
       setLoading(false);
@@ -127,14 +127,8 @@ export default function NotificationsPage() {
     setError(null);
 
     try {
-      const base = (API_URL || '').replace(/\/+$/, '');
-      const res = await fetch(`${base}/api/features/notifications?limit=120`, {
+      const res = await apiFetch('/api/features/notifications?limit=120', {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        credentials: 'include',
       });
 
       if (!res.ok) {
@@ -162,7 +156,7 @@ export default function NotificationsPage() {
   }, [isAuthenticated, token]);
 
   const fetchAlertCenter = useCallback(async () => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !token) {
       setAlerts([]);
       setQueue([]);
       setAlertsLoading(false);
@@ -173,25 +167,9 @@ export default function NotificationsPage() {
     setAlertsError(null);
 
     try {
-      const base = (API_URL || '').replace(/\/+$/, '');
-
       const [alertsRes, queueRes] = await Promise.all([
-        fetch(`${base}/api/features/alerts?limit=80&status=ALL`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          credentials: 'include',
-        }),
-        fetch(`${base}/api/features/alerts/remediation-queue?status=OPEN&limit=80`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          credentials: 'include',
-        }),
+        apiFetch('/api/features/alerts?limit=80&status=ALL', { method: 'GET' }),
+        apiFetch('/api/features/alerts/remediation-queue?status=OPEN&limit=80', { method: 'GET' }),
       ]);
 
       if (!alertsRes.ok) {

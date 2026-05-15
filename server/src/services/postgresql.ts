@@ -2980,6 +2980,56 @@ export async function runMigrations(): Promise<void> {
         `CREATE INDEX IF NOT EXISTS idx_citation_results_test_id ON citation_results(citation_test_id)`,
       );
 
+      // ── Visibility event lineage (Sonar + forensic benchmark sources) ──────
+      _q(`
+      CREATE TABLE IF NOT EXISTS visibility_events (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        scan_id TEXT,
+        entity TEXT NOT NULL,
+        prompt TEXT NOT NULL,
+        model_used TEXT NOT NULL,
+        cited_sources TEXT[] NOT NULL DEFAULT '{}',
+        missing_sources TEXT[] NOT NULL DEFAULT '{}',
+        position_rank INTEGER,
+        entity_present BOOLEAN NOT NULL DEFAULT FALSE,
+        raw_answer TEXT,
+        probed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_visibility_events_entity_probed ON visibility_events(LOWER(entity), probed_at DESC)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_visibility_events_prompt_probed ON visibility_events(prompt, probed_at DESC)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_visibility_events_scan ON visibility_events(scan_id, probed_at DESC) WHERE scan_id IS NOT NULL`,
+      );
+
+      // Legacy compatibility surface used by some analytics readers.
+      _q(`
+      DO $$
+      BEGIN
+        IF to_regclass('public.visibility_event_ledger') IS NULL THEN
+          EXECUTE 'CREATE VIEW visibility_event_ledger AS
+            SELECT
+              id,
+              scan_id,
+              entity,
+              prompt,
+              model_used,
+              cited_sources,
+              missing_sources,
+              position_rank,
+              entity_present,
+              raw_answer,
+              probed_at
+            FROM visibility_events';
+        END IF;
+      END
+      $$;
+    `);
+
       _q(`
       CREATE TABLE IF NOT EXISTS citation_prompt_ledger (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

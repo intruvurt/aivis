@@ -28,6 +28,14 @@
 import { getPool } from './postgresql.js';
 import { sanitizePromptInput } from '../utils/sanitize.js';
 
+let missingTableWarned = false;
+
+function isMissingRelationError(err: unknown): boolean {
+    const code = String((err as any)?.code || '').toUpperCase();
+    const message = String((err as any)?.message || '').toLowerCase();
+    return code === '42P01' || message.includes('does not exist');
+}
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export interface VisibilityEvent {
@@ -109,7 +117,11 @@ export async function writeVisibilityEvent(event: VisibilityEvent): Promise<stri
         }
 
         return eventId ?? null;
-    } catch {
+    } catch (err) {
+        if (!missingTableWarned && isMissingRelationError(err)) {
+            missingTableWarned = true;
+            console.warn('[VisibilityEventLedger] visibility_events table missing; writes are being skipped until schema bootstrap runs');
+        }
         return null;
     }
 }

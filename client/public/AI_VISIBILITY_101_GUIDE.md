@@ -371,6 +371,7 @@ Most sites see 10-30 point gains within a week.
 
 ### Content & Copywriting for AI
 
+[SEO did not die, the engine changed (infographic)](https://www.linkedin.com/posts/seo-didnt-die-the-engine-changed-i-kept-share-7460847885476085760-qP8i)  
 [How LLMs parse your content (technical breakdown)](https://aivis.biz/blogs/how-llms-parse-your-content-technical-breakdown)  
 [Entity disambiguation for founders](https://aivis.biz/blogs/entity-disambiguation-for-founders)  
 [Semantic consistency across your website](https://aivis.biz/guide/entity-consistency-guide)  

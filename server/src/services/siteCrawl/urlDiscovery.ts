@@ -13,18 +13,34 @@ interface RobotsRules {
 const robotsCache = new Map<string, RobotsRules>();
 
 async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Response> {
-  if (!isSafeExternalUrl(url)) throw new Error(`Blocked SSRF target: ${url}`);
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    return await fetch(url, {
-      signal: ctrl.signal,
-      headers: { "User-Agent": DISCOVERY_CONFIG.userAgent },
-      redirect: "follow",
-    });
-  } finally {
-    clearTimeout(timer);
+  let currentUrl = url;
+  const maxRedirects = 5;
+
+  for (let redirectCount = 0; redirectCount <= maxRedirects; redirectCount += 1) {
+    if (!isSafeExternalUrl(currentUrl)) throw new Error(`Blocked SSRF target: ${currentUrl}`);
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+
+    try {
+      const res = await fetch(currentUrl, {
+        signal: ctrl.signal,
+        headers: { "User-Agent": DISCOVERY_CONFIG.userAgent },
+        redirect: "manual",
+      });
+
+      const location = res.headers.get("location");
+      if (!location || (res.status < 300 || res.status > 399)) return res;
+
+      const next = normalizeUrl(location, currentUrl);
+      if (!next) throw new Error(`Invalid redirect target: ${location}`);
+      currentUrl = next;
+    } finally {
+      clearTimeout(timer);
+    }
   }
+
+  throw new Error(`Redirect limit exceeded for ${url}`);
 }
 
 async function fetchRobots(origin: string): Promise<RobotsRules> {

@@ -65,14 +65,31 @@ async function queryVisibility<T extends QueryResultRow = QueryResultRow>(sqlTem
   if (!detectedTable) return [];
 
   const pool = getPool();
+  const fallbackTable = detectedTable === LEDGER_TABLE ? EVENTS_TABLE : LEDGER_TABLE;
   const sqlPrimary = sqlTemplate.replaceAll('__VIS_TABLE__', detectedTable);
   try {
     const { rows } = await pool.query<T>(sqlPrimary, params);
+
+    // If the detected source exists but is empty, probe the alternate table once.
+    // This supports mixed deployments where one visibility table is present but cold
+    // while the other table contains historical probe data.
+    if (rows.length === 0) {
+      const sqlFallback = sqlTemplate.replaceAll('__VIS_TABLE__', fallbackTable);
+      try {
+        const { rows: fallbackRows } = await pool.query<T>(sqlFallback, params);
+        if (fallbackRows.length > 0) {
+          resolvedVisibilityTable = fallbackTable;
+          return fallbackRows;
+        }
+      } catch {
+        // Keep primary empty result if fallback table is unavailable or incompatible.
+      }
+    }
+
     return rows;
   } catch (err: any) {
     if (!isMissingRelationError(err)) throw err;
 
-    const fallbackTable = detectedTable === LEDGER_TABLE ? EVENTS_TABLE : LEDGER_TABLE;
     const sqlFallback = sqlTemplate.replaceAll('__VIS_TABLE__', fallbackTable);
     try {
       const { rows } = await pool.query<T>(sqlFallback, params);

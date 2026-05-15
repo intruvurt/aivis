@@ -1554,7 +1554,7 @@ const Landing = () => {
                     </ul>
                     <div style={{ marginTop: 'var(--space-3)' }}>
                       <Link to="/sample-report" className="dt-link">
-                        Open full sample report ->
+                        Open full sample report &rarr;
                       </Link>
                     </div>
                   </div>

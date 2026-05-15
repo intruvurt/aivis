@@ -21219,9 +21219,22 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     });
     await bootstrapInfrastructureOrchestrator({ streamGroups: [] });
 
+    const redisAvailable = Boolean(getRedis());
+    if (!redisAvailable) {
+      console.warn(
+        "[Startup] Redis unavailable - skipping Redis-backed queue workers to preserve API health",
+      );
+    }
+
     startCompetitorAutopilotLoop(analyzeInternally);
     startFrontierRecoveryLoop();
-    startFrontierConsumerWorker();
+    if (redisAvailable) {
+      startFrontierConsumerWorker();
+    } else {
+      console.warn(
+        "[Startup] Frontier consumer worker skipped (Redis unavailable)",
+      );
+    }
     startNewsletterLoop();
     startAutoScoreFixWorkerLoop();
     startAutoScoreFixExpiryLoop();
@@ -21430,37 +21443,44 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
     // Initialize worker progress tracking
     const progressTracker = getProgressTracker();
-    progressTracker.registerWorker('audit_worker', { transport: 'queue' });
-    progressTracker.registerWorker('tracking_worker', { transport: 'queue' });
-    progressTracker.registerWorker('citation_worker', { transport: 'queue' });
-    progressTracker.registerWorker('raw_document_worker', { transport: 'queue' });
-    progressTracker.registerWorker('analyze_compiler_worker', { transport: 'queue' });
-    progressTracker.registerWorker('dataset_visibility_worker', { transport: 'queue' });
-    progressTracker.registerWorker('cite_ledger_worker', { transport: 'queue' });
+    if (redisAvailable) {
+      progressTracker.registerWorker('audit_worker', { transport: 'queue' });
+      progressTracker.registerWorker('tracking_worker', { transport: 'queue' });
+      progressTracker.registerWorker('citation_worker', { transport: 'queue' });
+      progressTracker.registerWorker('raw_document_worker', { transport: 'queue' });
+      progressTracker.registerWorker('analyze_compiler_worker', { transport: 'queue' });
+      progressTracker.registerWorker('dataset_visibility_worker', { transport: 'queue' });
+      progressTracker.registerWorker('cite_ledger_worker', { transport: 'queue' });
+      progressTracker.registerWorker('frontier_consumer_worker', { transport: 'queue' });
+    }
     progressTracker.registerWorker('mcp_audit_loop', { transport: 'loop' });
     progressTracker.registerWorker('rescan_loop', { transport: 'loop' });
     progressTracker.registerWorker('competitor_autopilot_loop', { transport: 'loop' });
-    progressTracker.registerWorker('frontier_consumer_worker', { transport: 'queue' });
     progressTracker.registerWorker('citation_revalidation_loop', { transport: 'loop' });
-    if (runFixPrWorkers) {
+    if (runFixPrWorkers && redisAvailable) {
       progressTracker.registerWorker('fix_worker', { transport: 'queue' });
       progressTracker.registerWorker('pr_worker', { transport: 'queue' });
     }
 
     // Worker registration complete; start workers next.
-    startAuditWorkerLoop();
-    startTrackingWorker();
-    startRawDocumentWorker();
-    startAnalyzeCompilerWorker();
-    startDatasetVisibilityWorker();
-    startCiteLedgerWorker();
-    startCitationWorker();
-    if (runFixPrWorkers) {
-      startFixWorker();
-      startPRWorker();
-      console.log('[Workers] Dedicated fix/pr worker role enabled');
+    if (redisAvailable) {
+      startAuditWorkerLoop();
+      startTrackingWorker();
+      startRawDocumentWorker();
+      startAnalyzeCompilerWorker();
+      startDatasetVisibilityWorker();
+      startCiteLedgerWorker();
+      startCitationWorker();
+      if (runFixPrWorkers) {
+        startFixWorker();
+        startPRWorker();
+        console.log('[Workers] Dedicated fix/pr worker role enabled');
+      } else {
+        console.log('[Workers] Fix/PR workers disabled in API process (set WORKER_ROLE=fix to enable)');
+      }
+      console.log("[AuditQueue] Redis queue worker loop started");
     } else {
-      console.log('[Workers] Fix/PR workers disabled in API process (set WORKER_ROLE=fix to enable)');
+      console.warn('[Workers] Redis queue workers disabled (Redis unavailable)');
     }
 
     progressTracker.startSync(5000); // Sync metrics every 5 seconds
@@ -21469,7 +21489,6 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     startSelfHealingLoop();
     bootstrapAgencyAutomation();
     startCitationRevalidationLoop();
-    console.log("[AuditQueue] Redis queue worker loop started");
   } else if (!databaseReady) {
     console.warn(
       "[Startup] Skipping DB-backed worker loops because database is unavailable",

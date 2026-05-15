@@ -1322,7 +1322,7 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    {t('landing.hero.title', 'AI Citation Observability Infrastructure')}
+                    {t('landing.hero.title', 'If AI Cannot Cite Your URL, You Do Not Exist In The Answer')}
                   </h1>
                   <p
                     className="forensic-subtitle"
@@ -1336,9 +1336,60 @@ const Landing = () => {
                   >
                     {t(
                       'landing.hero.subtitle',
-                      'Extraction + Remediation Engine for teams that need evidence, not vanity analytics. AiVIS.biz detects citation gaps, verifies deterministic truth boundaries, and routes fixes into a continuous remediation loop.'
+                      'AiVIS turns citation absence into a verified remediation path: detect the exact gap, attach evidence to each claim, and ship fixes that increase citation probability on the next scan.'
                     )}
                   </p>
+                  <div
+                    className="dt-card"
+                    style={{
+                      maxWidth: 620,
+                      margin: '0 auto var(--space-6)',
+                      padding: 'var(--space-4)',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
+                      Above-the-fold answer
+                    </p>
+                    <p
+                      style={{
+                        fontSize: 'var(--text-sm)',
+                        color: 'var(--text-secondary)',
+                        lineHeight: 'var(--lh-sm)',
+                        marginBottom: 'var(--space-3)',
+                      }}
+                      data-speakable
+                    >
+                      Pages are ignored by answer engines when extraction is weak, entity identity is
+                      inconsistent, or claims are not citation-safe. AiVIS reports the blocker as
+                      forensic evidence and maps the shortest corrective path.
+                    </p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+                      <span className="forensic-chip">Gap: where citation breaks</span>
+                      <span className="forensic-chip">Evidence: traceable ledger state</span>
+                      <span className="forensic-chip">Fix: scoped remediation sequence</span>
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      gap: 'var(--space-3)',
+                      margin: '0 auto var(--space-6)',
+                    }}
+                  >
+                    <a href="#hero-scanner" className="dt-btn-primary" style={{ textDecoration: 'none' }}>
+                      Audit Your URL Free
+                    </a>
+                    <Link to="/sample-report" className="dt-link">
+                      View sample evidence packet
+                    </Link>
+                    <Link to="/methodology" className="dt-link">
+                      See scoring methodology
+                    </Link>
+                  </div>
                   <div
                     style={{
                       display: 'flex',
@@ -1461,13 +1512,47 @@ const Landing = () => {
                       gap: 'var(--space-4)',
                     }}
                   >
-                    {['No account required', 'Results in ~8 seconds', 'Free tier available'].map(
-                      (item) => (
-                        <span key={item} className="dt-trust-pill">
-                          {item}
-                        </span>
-                      )
-                    )}
+                    {[
+                      'No account required',
+                      'First evidence packet in ~8 seconds',
+                      'CITE LEDGER + BRAG-linked diagnostics',
+                    ].map((item) => (
+                      <span key={item} className="dt-trust-pill">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                  <div
+                    className="dt-card"
+                    style={{
+                      maxWidth: 640,
+                      width: '100%',
+                      padding: 'var(--space-4)',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
+                      Sample evidence packet (first scan)
+                    </p>
+                    <ul
+                      style={{
+                        margin: 0,
+                        paddingLeft: '1rem',
+                        display: 'grid',
+                        gap: 'var(--space-2)',
+                        color: 'var(--text-secondary)',
+                        fontSize: 'var(--text-sm)',
+                      }}
+                    >
+                      <li>Trace root: scan ID + timestamp + model path</li>
+                      <li>Scoring proof: seven weighted dimensions with explicit movement drivers</li>
+                      <li>Remediation chain: blocker, evidence excerpt, and next corrective action</li>
+                    </ul>
+                    <div style={{ marginTop: 'var(--space-3)' }}>
+                      <Link to="/sample-report" className="dt-link">
+                        Open full sample report ->
+                      </Link>
+                    </div>
                   </div>
                   {/* Trial links */}
                   <div

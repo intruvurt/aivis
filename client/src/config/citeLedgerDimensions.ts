@@ -79,3 +79,11 @@ export const CITE_LEDGER_DIMENSIONS = [
       'Answer systems avoid citing sources that look unstable or unsafe.',
   },
 ] as const;
+
+export const CITE_LEDGER_WEIGHT_SUMMARY = CITE_LEDGER_DIMENSIONS
+  .map((dimension) => `${dimension.methodologyName} (${dimension.weight}%)`)
+  .join(', ');
+
+export const CITE_LEDGER_COMPOSITE_FORMULA = CITE_LEDGER_DIMENSIONS.map(
+  (dimension) => `${dimension.methodologyName} * ${(dimension.weight / 100).toFixed(2)}`
+).join(' + ');

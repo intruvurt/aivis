@@ -25,7 +25,7 @@ import {
 import { API_URL } from '../config';
 import { useTranslation } from 'react-i18next';
 import TopicClusterRail from '../components/TopicClusterRail';
-import { CITE_LEDGER_DIMENSIONS } from '../config/citeLedgerDimensions';
+import { CITE_LEDGER_COMPOSITE_FORMULA, CITE_LEDGER_DIMENSIONS } from '../config/citeLedgerDimensions';
 
 const BRAG_PROTOCOL_LABEL = `${BRAG_TRAIL_LABEL} protocol`;
 
@@ -806,9 +806,7 @@ export default function MethodologyPage() {
               Weighted model
             </p>
             <p className="mt-3 text-sm leading-7 text-white/66">
-              Score = Schema & Structured Data × 0.20 + Content Depth × 0.18 + Technical Trust ×
-              0.15 + Meta Tags & Open Graph × 0.15 + AI Readability × 0.12 + Heading Structure ×
-              0.10 + Security & Trust × 0.10
+              Score = {CITE_LEDGER_COMPOSITE_FORMULA}
             </p>
             <p className="mt-4 text-sm leading-7 text-white/54">
               Each dimension is scored independently from 0 to 100 before weighting is applied.

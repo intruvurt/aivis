@@ -42,6 +42,7 @@ import PageQASection from '../components/PageQASection';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../utils/onboardingTour';
 import { emitGrowthBrainEvent } from '../services/growthBrainService';
+import { CITE_LEDGER_WEIGHT_SUMMARY } from '../config/citeLedgerDimensions';
 
 // ---------------------------------------------------------------------------
 // Design tokens (amber palette, no green)
@@ -78,7 +79,7 @@ const ANALYZE_FAQ = [
   {
     question: 'What do the audit scores mean?',
     answer:
-      'The overall visibility score is a composite out of 100 that combines seven evidence-backed dimensions: Schema & Structured Data (20%), Content Depth (18%), Technical Trust (15%), Meta Tags & Open Graph (15%), AI Readability (12%), Heading Structure (10%), and Security & Trust (10%). Scores below 20 indicate critical extractability blockers (grade F). Scores 20-39 are Poor (grade D) — significant structural barriers. Scores 40-59 are Fair (grade C) — parseable but deprioritized. Scores 60-79 are Good (grade B) — citation-ready with minor gaps. Scores 80 and above are Excellent (grade A) — consistently citable across major AI engines.',
+      `The overall visibility score is a composite out of 100 that combines seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. Scores below 20 indicate critical extractability blockers (grade F). Scores 20-39 are Poor (grade D) - significant structural barriers. Scores 40-59 are Fair (grade C) - parseable but deprioritized. Scores 60-79 are Good (grade B) - citation-ready with minor gaps. Scores 80 and above are Excellent (grade A) - consistently citable across major AI engines.`,
   },
   {
     question: 'Which AI platforms does AiVIS.biz check against?',

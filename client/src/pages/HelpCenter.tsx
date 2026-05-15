@@ -378,7 +378,6 @@ const CATEGORIES: HelpCategory[] = [
         a: 'Use /api/compliance/policy for the public policy contract and /api/compliance/audit-logs plus /api/compliance/export for authenticated compliance operations. These endpoints back the GDPR data management panel and provide verifiable response payloads for rights handling workflows.',
         tags: ['compliance', 'policy', 'gdpr', 'export', 'audit logs', 'api'],
       },
-      },
     ],
   },
   {

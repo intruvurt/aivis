@@ -256,8 +256,8 @@ const TIER_COPY: Record<
     cta: 'Get Agency',
   },
   scorefix: {
-    headline: 'Continuous Remediation: Fix the gaps.',
-    body: 'Score Fix closes the Detect-Verify-Remediate loop with one-time evidence-triggered repair credits. Every gap produces a remediation action, verified automatically.',
+    headline: 'Continuous Fixes: Close the gaps.',
+    body: 'Score Fix closes the Detect-Verify-Fix loop with one-time repair credits. Every gap creates a fix action that is verified automatically.',
     includes: [
       '6-hour ledger watch-mode loop',
       'Citation decay detection & entity graph repair',
@@ -345,17 +345,17 @@ const TIER_SUMMARY: Record<
     bestFor: 'Best for digital agencies, consultancies, and VaaS operators.',
   },
   scorefix: {
-    label: 'Stage 6: Remediation Loop',
+    label: 'Stage 6: Fix Loop',
     outcome:
       'Automates repair workflows, then verifies post-fix citation outcomes against prior evidence.',
     extractability:
       'Designed for continuous correction where extractable answer blocks must improve month over month.',
     evidence: [
       'Decay detection and repair triggers',
-      'Evidence-linked Auto PR remediation',
+      'Evidence-linked Auto PR fixes',
       'Credit-metered verification cycles',
     ],
-    bestFor: 'Best for teams that need always-on remediation with measurable proof.',
+    bestFor: 'Best for teams that need always-on fixes with measurable proof.',
   },
 };
 
@@ -385,7 +385,7 @@ const PRICING_TOPIC_CLUSTERS = [
     links: [
       { label: 'Integrations hub', to: '/integrations', context: 'alerts + workflow handoffs' },
       { label: 'API docs', to: '/api-docs', context: 'programmatic execution paths' },
-      { label: 'Score Fix remediation', to: '/score-fix', context: 'evidence-linked repair loop' },
+      { label: 'Score Fix fixes', to: '/score-fix', context: 'evidence-linked repair loop' },
     ],
   },
 ] as const;
@@ -982,7 +982,7 @@ export default function PricingPage() {
     ),
     architectureSubtitle: t(
       'pricingPage.architectureSubtitle',
-      'Every tier maps to a concrete stage of the citation loop: detect, verify, remediate, and automate with deterministic evidence trails.'
+      'Every tier maps to a clear stage of the citation loop: detect, verify, fix, and automate with evidence trails.'
     ),
     limitChip: t('pricingPage.limitChip', 'Server-authoritative limits'),
     ledgerChip: t('pricingPage.ledgerChip', 'Immutable evidence outputs'),
@@ -998,7 +998,7 @@ export default function PricingPage() {
     ),
     quickAnswerBody: t(
       'pricingPage.quickAnswerBody',
-      'If proof is needed that AI can cite a page, start with Observer. If structured remediation and repeatable improvement loops are needed, use Starter or Alignment. If multi-model validation, automation, and continuous repair operations are needed, use Signal or Score Fix.'
+      'If proof is needed that AI can cite a page, start with Observer. If structured fixes and repeatable improvement loops are needed, use Starter or Alignment. If multi-model validation, automation, and continuous repair operations are needed, use Signal or Score Fix.'
     ),
   };
 

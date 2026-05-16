@@ -60,7 +60,11 @@ import {
   requeueDeadLetterJob,
 } from "./workers/exportQueueWorker.js";
 import { getPricingInfo } from "./controllers/paymentController.js";
-import { AGENT_ACTION_PRICING, AGENT_CREDIT_RATE_USD } from "./middleware/agentMeteringGate.js";
+import {
+  AGENT_ACTION_PRICING,
+  AGENT_CREDIT_RATE_USD,
+  AGENT_SUITE_PLANS,
+} from "./middleware/agentMeteringGate.js";
 import { getUserById } from "./models/User.js";
 import {
   BRAG_TRAIL_LABEL,
@@ -2502,8 +2506,15 @@ app.get("/api/agent/pricing", (_req, res) => {
   res.json({
     version: "1.0",
     credit_rate_usd: AGENT_CREDIT_RATE_USD,
-    description: "Per-action credit costs for AI agent API access. Pass X-Aivis-Agent-Key header with a valid agent key to use these routes.",
+    value_prop: {
+      utility_pricing: "Single tool = utility pricing (pay per use).",
+      suite_pricing: "20 tools = suite pricing (pay for access + usage limits).",
+      positioning: "SaaS-style packaging with monthly credits and tool-access caps.",
+    },
+    description:
+      "Per-action credit costs for AI agent API access. Pass X-Aivis-Agent-Key header with a valid agent key to use these routes.",
     credit_top_up_url: "https://aivis.biz/pricing",
+    suite_plans: AGENT_SUITE_PLANS,
     actions: AGENT_ACTION_PRICING,
     notes: [
       "Credits are deducted before the request is processed.",

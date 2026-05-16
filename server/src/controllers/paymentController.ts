@@ -51,6 +51,51 @@ import { trackEvent } from '../lib/analytics.js';
 const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')
   .split(',')[0].trim();
 
+type AgentSuitePlanKey = 'starter' | 'builder' | 'pro';
+
+const AGENT_SUITE_PLANS: Record<
+  AgentSuitePlanKey,
+  {
+    displayName: string;
+    monthlyCredits: number;
+    toolsAccess: number;
+    bestFor: string;
+    priceEnvKey: string;
+    priceId: string;
+  }
+> = {
+  starter: {
+    displayName: 'Starter',
+    monthlyCredits: 500,
+    toolsAccess: 5,
+    bestFor: 'Testing agents',
+    priceEnvKey: 'MCP_AGENT_TOOL_500',
+    priceId: String(process.env.MCP_AGENT_TOOL_500 || '').trim(),
+  },
+  builder: {
+    displayName: 'Builder',
+    monthlyCredits: 2000,
+    toolsAccess: 15,
+    bestFor: 'Active dev',
+    priceEnvKey: 'MCP_AGENT_TOOL_2000',
+    priceId: String(process.env.MCP_AGENT_TOOL_2000 || '').trim(),
+  },
+  pro: {
+    displayName: 'Pro',
+    monthlyCredits: 8000,
+    toolsAccess: 20,
+    bestFor: 'Production agents',
+    priceEnvKey: 'MCP_AGENT_TOOL_8000',
+    priceId: String(process.env.MCP_AGENT_TOOL_8000 || '').trim(),
+  },
+};
+
+function getAgentSuitePlan(planKeyInput: string) {
+  const key = String(planKeyInput || '').trim().toLowerCase() as AgentSuitePlanKey;
+  if (!Object.prototype.hasOwnProperty.call(AGENT_SUITE_PLANS, key)) return null;
+  return { key, ...AGENT_SUITE_PLANS[key] };
+}
+
 const TIER_INITIAL_BONUS_PERCENT: Record<string, { monthly: number; yearly: number }> = {
   signal: { monthly: 14, yearly: 30 },
   scorefix: { monthly: 30, yearly: 59 },
@@ -565,6 +610,102 @@ export const createScanPackCheckout = async (req: Request, res: Response) => {
   }
 };
 
+export const createAgentSuiteCheckout = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    const userEmail = req.user?.email;
+    const planKey = String((req.body as any)?.planKey || '').trim().toLowerCase();
+
+    if (!userId) {
+      return res.status(401).json({ success: false, error: 'Unauthorized', statusCode: 401 });
+    }
+
+    const plan = getAgentSuitePlan(planKey);
+    if (!plan) {
+      return res.status(400).json({ success: false, error: 'Invalid external agent plan', statusCode: 400 });
+    }
+
+    if (!plan.priceId || !/^price_[A-Za-z0-9]{14,}$/.test(plan.priceId)) {
+      return res.status(500).json({
+        success: false,
+        error: `Stripe price ID not configured for ${plan.displayName}. Set env var: ${plan.priceEnvKey}`,
+        statusCode: 500,
+      });
+    }
+
+    const stripe = getStripeInstance();
+    const stripePrice = await stripe.prices.retrieve(plan.priceId);
+    const checkoutMode: 'subscription' | 'payment' = stripePrice.recurring ? 'subscription' : 'payment';
+
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      mode: checkoutMode,
+      line_items: [{ price: plan.priceId, quantity: 1 }],
+      success_url: `${FRONTEND_URL}/pricing?agent_plan=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${FRONTEND_URL}/pricing?agent_plan=cancel`,
+      customer_email: userEmail,
+      client_reference_id: userId,
+      metadata: {
+        userId,
+        purchase_type: 'agent_suite_credits',
+        agent_suite_plan: plan.key,
+        monthly_credits: String(plan.monthlyCredits),
+        tools_access: String(plan.toolsAccess),
+        best_for: plan.bestFor,
+      },
+    });
+
+    await executeTransaction(async (client) => {
+      await upsertPaymentBySessionIdTransactional(client, {
+        userId,
+        tier: `agent_suite_${plan.key}`,
+        sessionId: session.id,
+        customerId: null,
+        subscriptionId: null,
+        amountCents: stripePrice.unit_amount || 0,
+        currency: stripePrice.currency || 'usd',
+        status: 'pending',
+      });
+
+      await recordPaymentMutation(client, {
+        userId,
+        mutationType: 'agent_suite_checkout_recorded',
+        source: 'checkout',
+        stripeSessionId: session.id,
+        newStatus: 'pending',
+        newTier: `agent_suite_${plan.key}`,
+        metadata: {
+          purchase_type: 'agent_suite_credits',
+          plan_key: plan.key,
+          monthly_credits: plan.monthlyCredits,
+          tools_access: plan.toolsAccess,
+          stripe_price_id: plan.priceId,
+        },
+      });
+    });
+
+    return res.json({
+      success: true,
+      data: session.url,
+      sessionId: session.id,
+      plan: {
+        key: plan.key,
+        name: plan.displayName,
+        monthlyCredits: plan.monthlyCredits,
+        toolsAccess: plan.toolsAccess,
+      },
+    });
+  } catch (error: any) {
+    console.error('Stripe external agent plan checkout error:', error);
+    return res.status(500).json({
+      success: false,
+      error: 'Failed to create external agent plan checkout session',
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined,
+      statusCode: 500,
+    });
+  }
+};
+
 export const getCurrentSubscription = async (req: Request, res: Response) => {
   try {
     const userId = req.user?.id;
@@ -957,6 +1098,38 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
     console.log(
       `[Checkout Completed] Scan pack processed for user ${userId}: granted=${grant.granted} +${grant.creditsAdded}, remaining=${grant.totalRemaining}`
     );
+    return;
+  }
+
+  // External agent suite purchase (credit grant, no canonical tier change)
+  if (purchaseType === 'agent_suite_credits') {
+    const planKey = String(session.metadata?.agent_suite_plan || '').trim().toLowerCase();
+    const plan = getAgentSuitePlan(planKey);
+    const credits = Number(session.metadata?.monthly_credits || plan?.monthlyCredits || 0);
+
+    if (credits > 0) {
+      await appendCreditLedgerEvent({
+        userId,
+        type: 'topup',
+        delta: credits,
+        source: 'stripe',
+        requestId: `agent-suite:${session.id}`,
+        metadata: {
+          purchase_type: 'agent_suite_credits',
+          agent_suite_plan: planKey || null,
+          monthly_credits: credits,
+          tools_access: Number(session.metadata?.tools_access || plan?.toolsAccess || 0),
+          session_id: session.id,
+        },
+      });
+      console.log(
+        `[Checkout Completed] Agent suite credits granted for user ${userId}: +${credits} plan=${planKey || 'unknown'}`
+      );
+    } else {
+      console.warn(
+        `[Checkout Completed] Agent suite purchase missing credit quantity for user ${userId} session=${session.id}`
+      );
+    }
     return;
   }
 

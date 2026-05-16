@@ -411,6 +411,32 @@ const VALUE_RAIL = [
   },
 ] as const;
 
+const EXTERNAL_AGENT_PRICING = [
+  {
+    plan: 'Starter',
+    monthly: '$29/mo',
+    credits: '500',
+    toolsAccess: '5 tools',
+    bestFor: 'Testing agents',
+  },
+  {
+    plan: 'Builder',
+    monthly: '$79/mo',
+    credits: '2,000',
+    toolsAccess: '15 tools',
+    bestFor: 'Active dev',
+  },
+  {
+    plan: 'Pro',
+    monthly: '$199/mo',
+    credits: '8,000',
+    toolsAccess: 'All 20 tools',
+    bestFor: 'Production agents',
+  },
+] as const;
+
+type ExternalAgentPlanKey = 'starter' | 'builder' | 'pro';
+
 const PRICING_FAQ_ITEMS = [
   {
     question: 'Is AiVIS Cite Ledger free to use?',
@@ -956,6 +982,7 @@ export default function PricingPage() {
   const [error, setError] = useState<string | null>(null);
   const [canStartTrial, setCanStartTrial] = useState(false);
   const [isStartingTrial, setIsStartingTrial] = useState(false);
+  const [isCheckingOutAgentPlan, setIsCheckingOutAgentPlan] = useState<ExternalAgentPlanKey | null>(null);
   const [pendingTierKey, setPendingTierKey] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
   const [totalAudits, setTotalAudits] = useState<number | null>(null);
@@ -1417,6 +1444,48 @@ export default function PricingPage() {
     }
   }
 
+  async function handleExternalAgentCheckout(planKey: ExternalAgentPlanKey) {
+    if (!isAuthenticated || !token) {
+      navigate('/auth?mode=signin&redirect=/pricing#external-agent-pricing');
+      return;
+    }
+
+    setIsCheckingOutAgentPlan(planKey);
+    setError(null);
+    try {
+      const response = await apiFetch('/api/payment/agent-suite/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          planKey,
+        }),
+      });
+
+      if (response.status === 401) {
+        logout();
+        navigate('/auth?mode=signin&redirect=/pricing#external-agent-pricing');
+        return;
+      }
+
+      const data = (await response.json()) as CheckoutResponse;
+      const checkoutUrl = data.url || data.data;
+      if (!response.ok || !checkoutUrl) {
+        setError(data.error || `Failed to create external agent plan checkout (${response.status})`);
+        return;
+      }
+
+      sessionStorage.setItem('aivis_pending_agent_plan', planKey);
+      window.location.assign(checkoutUrl);
+    } catch (err) {
+      console.error('External agent checkout error:', err);
+      setError('Failed to start external agent plan checkout. Please try again.');
+    } finally {
+      setIsCheckingOutAgentPlan(null);
+    }
+  }
+
   async function handleModalStartTrial() {
     if (!isAuthenticated || !token) {
       navigate('/auth?mode=signup&redirect=/pricing');
@@ -1852,6 +1921,77 @@ export default function PricingPage() {
             </table>
           </div>
         </div>
+
+        <section id="external-agent-pricing" className="section-anchor mb-12 rounded-2xl border border-white/10 bg-charcoal-light/60 overflow-hidden">
+          <div className="p-6 border-b border-white/8">
+            <h2 className="text-lg font-semibold text-white">External Agent Pricing</h2>
+            <p className="text-xs text-white/55 mt-1">
+              Single tool = utility pricing. Full suite = SaaS pricing with monthly credit limits.
+            </p>
+          </div>
+          <div className="grid gap-3 p-5 md:grid-cols-3">
+            <div className="rounded-xl border border-white/10 bg-charcoal/50 p-4">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-white/55">Utility model</p>
+              <p className="mt-2 text-sm text-white/80 leading-relaxed">
+                Pay per tool action with deterministic per-call credit costs.
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-charcoal/50 p-4">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-white/55">Suite model</p>
+              <p className="mt-2 text-sm text-white/80 leading-relaxed">
+                Buy monthly access bands that cap credits and available tools.
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-charcoal/50 p-4">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-white/55">Commercial frame</p>
+              <p className="mt-2 text-sm text-white/80 leading-relaxed">
+                Structured like SaaS with usage ceilings, not pure commodity API billing.
+              </p>
+            </div>
+          </div>
+          <div className="overflow-x-auto border-t border-white/8">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-white/8 text-white/50">
+                  <th className="px-5 py-3 font-medium">Plan</th>
+                  <th className="px-5 py-3 font-medium">Monthly</th>
+                  <th className="px-5 py-3 font-medium">Credits</th>
+                  <th className="px-5 py-3 font-medium">Tools Access</th>
+                  <th className="px-5 py-3 font-medium">Best For</th>
+                  <th className="px-5 py-3 font-medium text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="text-white/75">
+                {EXTERNAL_AGENT_PRICING.map((row) => (
+                  <tr key={row.plan} className="border-b border-white/5 hover:bg-white/[0.02]">
+                    <td className="px-5 py-3 text-white/90 font-semibold">{row.plan}</td>
+                    <td className="px-5 py-3">{row.monthly}</td>
+                    <td className="px-5 py-3">{row.credits}</td>
+                    <td className="px-5 py-3">{row.toolsAccess}</td>
+                    <td className="px-5 py-3">{row.bestFor}</td>
+                    <td className="px-5 py-3 text-right">
+                      <button
+                        onClick={() => handleExternalAgentCheckout(row.plan.toLowerCase() as ExternalAgentPlanKey)}
+                        disabled={isCheckingOutAgentPlan !== null}
+                        className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-charcoal px-3.5 py-1.5 text-[11px] font-semibold text-white/85 transition-colors hover:bg-charcoal-light hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+                        type="button"
+                      >
+                        {isCheckingOutAgentPlan === row.plan.toLowerCase() ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            Redirecting...
+                          </>
+                        ) : (
+                          <>Buy {row.plan}</>
+                        )}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-12 mb-12">
           {VALUE_RAIL.map((item) => {

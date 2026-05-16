@@ -5859,5 +5859,127 @@ This turns answer compression from an abstract concept into a reproducible remed
     tier: 'free',
   },
 
+  {
+    slug: 'zero-click-decoupling-ai-citation-readiness-2026',
+    path: '/blogs/zero-click-decoupling-ai-citation-readiness-2026',
+    title: 'Zero-Click Decoupling and AI Citation Readiness in 2026',
+    description:
+      'A forensic brief on the zero-click shift and the structural changes required to maintain citation inclusion in AI answer engines.',
+    excerpt:
+      'Search volume is rising while open-web click share is constrained. This brief maps Gap, Evidence, and Fix for citation-ready operations.',
+    publishedAt: '2026-05-16',
+    readMinutes: 9,
+    category: 'strategy',
+    tags: ['AEO', 'SEO', 'Citations', 'Visibility', 'Strategy', 'Advanced'],
+    keywords: [
+      'zero-click search 2026',
+      'ai citation readiness',
+      'ai overviews ctr impact',
+      'answer engine optimization',
+      'citation strategy',
+    ],
+    author: {
+      name: 'AiVIS Cite Ledger Team',
+      title: 'AI Visibility Research',
+      expertise: ['AEO', 'Search Intelligence', 'Citation Diagnostics'],
+      credentials: ['AiVIS Cite Ledger Editorial'],
+      experience: 'Evidence-backed AI visibility analysis and remediation playbooks',
+    },
+    content: `Zero-click behavior is no longer an edge case. It is now a structural characteristic of modern search and answer surfaces.
+
+## Gap
+The old optimization model assumed that higher ranking naturally compounds into predictable click volume. That assumption is increasingly incomplete as more query intent is resolved directly in AI-mediated answer surfaces.
+
+## Evidence
+Primary clickstream research from SparkToro/Datos shows US and EU zero-click levels near sixty percent, with open-web click allocation under half of total query behavior. Search Engine Land coverage reinforces the directional pressure on traditional click-through assumptions. 2025-2026 aggregate analyses indicate continued compression where AI answer features are present.
+
+## Fix
+Teams need a citation-first operating model: entity clarity, structural extractability, schema coherence, and evidence-linked remediation loops. Ranking remains useful, but ranking without inclusion in answer surfaces underperforms. The practical KPI shift is from traffic-only reporting to citation-share plus conversion-quality tracking.
+
+This is why visibility engineering now requires deterministic measurement and repeatable correction paths, not generic SEO scorecards.`,
+    keyPoints: [
+      'Zero-click search is structural, not temporary.',
+      'Citation inclusion now influences decision formation before clicks occur.',
+      'Ranking signals remain relevant but are insufficient on their own.',
+      'Evidence-linked remediation loops are required for reliable gains.',
+    ],
+    relatedPostSlugs: [
+      'answer-engine-optimization-2026-why-citation-readiness-matters',
+      'why-traditional-seo-tactics-fail-for-ai-visibility',
+    ],
+    externalSources: [
+      {
+        title: '2024 Zero-Click Search Study',
+        url: 'https://sparktoro.com/blog/2024-zero-click-search-study-for-every-1000-us-google-searches-only-374-clicks-go-to-the-open-web-in-the-eu-its-360/',
+        publisher: 'SparkToro',
+        author: 'Rand Fishkin',
+        publishedAt: '2024-07-01',
+      },
+      {
+        title: 'Nearly 60% of Google searches end without a click in 2024',
+        url: 'https://searchengineland.com/google-search-zero-click-study-2024-443869',
+        publisher: 'Search Engine Land',
+        author: 'Danny Goodwin',
+        publishedAt: '2024-07-02',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/strategy/zero-click-decoupling-ai-citation-readiness-2026',
+    tier: 'free',
+    featured: true,
+  },
+
+  {
+    slug: 'agent-economy-mcp-monetization-playbook-2026',
+    path: '/blogs/agent-economy-mcp-monetization-playbook-2026',
+    title: 'The Agent Economy Monetization Playbook: MCP, Credits, and Control Layers',
+    description:
+      'A production playbook for monetizing MCP and WebMCP tools with deterministic metering, entitlement controls, and dual pricing models.',
+    excerpt:
+      'Ship the control plane before scale: identity gates, credit checks, usage ledgers, and machine-readable 402 recovery paths.',
+    publishedAt: '2026-05-16',
+    readMinutes: 10,
+    category: 'implementation',
+    tags: ['AI-Tech', 'Implementation', 'Citations', 'Advanced', 'Technical'],
+    keywords: [
+      'mcp monetization',
+      'webmcp pricing',
+      'agent credits',
+      'usage metering',
+      'ai tool billing',
+    ],
+    author: {
+      name: 'AiVIS Cite Ledger Team',
+      title: 'Execution Integrity Research',
+      expertise: ['MCP infrastructure', 'Billing Controls', 'Platform Security'],
+      credentials: ['AiVIS Cite Ledger Engineering'],
+      experience: 'Production implementation of external agent billing and control planes',
+    },
+    content: `Most external agent launches fail in the same place: tooling ships before monetization controls are deterministic.
+
+## Gap
+If execution can happen before entitlement and balance checks, spend scales faster than revenue and abuse windows appear immediately.
+
+## Evidence
+As answer-surface behavior grows, more workflows move to agent-mediated calls. That increases demand for MCP/WebMCP tool execution and raises the cost of weak gates. Utility-only billing often produces unpredictable spend for buyers and unstable margins for operators.
+
+## Fix
+Use a six-layer control stack: identity, entitlement, preflight credit gate, execution sandbox, immutable metering, and billing reconciliation. Pair utility pricing for high-cost actions with suite pricing for broader access envelopes. Expose machine-readable 402 payloads so autonomous agents can recover gracefully.
+
+A scalable agent economy is not a checkout page; it is a runtime contract enforced on every invocation.`,
+    keyPoints: [
+      'Control-plane design determines monetization reliability.',
+      'Preflight credit gates prevent margin leakage.',
+      'Utility pricing and suite pricing solve different buying behaviors.',
+      'Machine-readable 402 handling is mandatory for autonomous callers.',
+    ],
+    relatedPostSlugs: [
+      'how-mcp-audit-workflows-change-everything-for-dev-teams',
+      'webmcp-third-party-tool-calling-aivis-the-headless-audit-engine',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/implementation/agent-economy-mcp-monetization-playbook-2026',
+    tier: 'free',
+    featured: true,
+  },
+
 ];
 

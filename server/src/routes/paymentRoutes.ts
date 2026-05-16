@@ -5,6 +5,7 @@ import { body } from "express-validator";
 import {
   createStripeCheckout,
   createScanPackCheckout,
+  createAgentSuiteCheckout,
   createCustomerPortal,
   getCurrentSubscription,
   getScanPackStatus,
@@ -102,6 +103,7 @@ router.post(
 );
 router.post("/checkout", authRequired, checkoutValidation, createStripeCheckout); // Alias
 router.post('/scan-pack/checkout', authRequired, createScanPackCheckout);
+router.post('/agent-suite/checkout', authRequired, createAgentSuiteCheckout);
 router.get('/scan-pack/status', authRequired, getScanPackStatus);
 
 // Create Stripe Customer Portal session (for managing subscriptions)

@@ -108,6 +108,55 @@ export const AGENT_ACTION_PRICING: Readonly<Record<string, AgentActionPrice>> = 
 /** Credit rate in USD — used for display only, not for billing logic */
 export const AGENT_CREDIT_RATE_USD = 0.01;
 
+export interface AgentSuitePlan {
+  key: "starter" | "builder" | "pro";
+  name: string;
+  monthly_usd: number;
+  monthly_credits: number;
+  tools_access: number;
+  best_for: string;
+  stripe_price_env: string;
+  stripe_price_id: string | null;
+}
+
+/**
+ * External agent monetization rails.
+ * Utility pricing remains action-based (AGENT_ACTION_PRICING), while these plans
+ * define suite access + monthly credit budgets for SaaS-style packaging.
+ */
+export const AGENT_SUITE_PLANS: Readonly<AgentSuitePlan[]> = [
+  {
+    key: "starter",
+    name: "Starter",
+    monthly_usd: 29,
+    monthly_credits: 500,
+    tools_access: 5,
+    best_for: "Testing agents",
+    stripe_price_env: "MCP_AGENT_TOOL_500",
+    stripe_price_id: String(process.env.MCP_AGENT_TOOL_500 || "").trim() || null,
+  },
+  {
+    key: "builder",
+    name: "Builder",
+    monthly_usd: 79,
+    monthly_credits: 2000,
+    tools_access: 15,
+    best_for: "Active dev",
+    stripe_price_env: "MCP_AGENT_TOOL_2000",
+    stripe_price_id: String(process.env.MCP_AGENT_TOOL_2000 || "").trim() || null,
+  },
+  {
+    key: "pro",
+    name: "Pro",
+    monthly_usd: 199,
+    monthly_credits: 8000,
+    tools_access: 20,
+    best_for: "Production agents",
+    stripe_price_env: "MCP_AGENT_TOOL_8000",
+    stripe_price_id: String(process.env.MCP_AGENT_TOOL_8000 || "").trim() || null,
+  },
+];
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Middleware factory
 // Usage: router.post('/analyze', agentMeteringGate('audit_trigger'), handler)

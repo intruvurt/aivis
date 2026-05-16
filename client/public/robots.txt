@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger — AI Visibility Audit | Evidence-Backed by CITE LEDGER
 # https://aivis.biz
-# Auto-generated 2026-05-16 — 425 public routes
+# Auto-generated 2026-05-16 — 427 public routes
 
 User-agent: *
 Allow: /
@@ -187,6 +187,7 @@ Allow: /blog/founder-notes/why-i-built-aivis-when-i-realized-most-websites-are-i
 Allow: /blog/geo/best-generative-engine-optimization-tools-2026-evidence-matrix
 Allow: /blog/geo/geo-adaptive-ai-ranking-location-intelligence-shapes-answers
 Allow: /blog/implementation/7-step-implementation-roadmap-audit-to-live-citations-30-days
+Allow: /blog/implementation/agent-economy-mcp-monetization-playbook-2026
 Allow: /blog/implementation/aivis-api-access-explained-build-on-the-visibility-layer
 Allow: /blog/implementation/citation-testing-explained-how-to-verify-ai-models-can-find-you
 Allow: /blog/implementation/free-tools-schema-validator-robots-checker-content-extractability
@@ -228,6 +229,7 @@ Allow: /blog/strategy/why-agencies-and-smbs-are-switching-to-aivis-for-real-visi
 Allow: /blog/strategy/why-aivis-is-built-on-evidence-not-opinions
 Allow: /blog/strategy/why-aivis-is-different-from-every-other-seo-aeo-platform
 Allow: /blog/strategy/your-real-competitors-arent-who-you-think
+Allow: /blog/strategy/zero-click-decoupling-ai-citation-readiness-2026
 Allow: /blog/technology/aivis-platform-source-of-truth-every-feature-and-tool-explained
 Allow: /blog/technology/bix-boundaries-in-excess-how-guidebot-redefines-ai-platform-assistants
 Allow: /blog/technology/cannot-access-before-initialization-react-vite-production-tdz-fix

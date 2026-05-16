@@ -43,6 +43,12 @@ import {
   getAgentRequestUsageSummary,
   type AgentRequestSource,
 } from '../services/agentRequestLog.js';
+import {
+  checkMcpCredits,
+  deductToolCredits,
+  getMcpCreditSummary,
+  getToolCreditCost,
+} from '../services/mcpBillingService.js';
 
 const router = Router();
 
@@ -288,6 +294,7 @@ function listToolCatalog() {
     inputSchema: t.inputSchema,
     min_tier: TOOL_MIN_TIERS[t.name] || 'signal',
     alias_of: null as string | null,
+    credit_cost: getToolCreditCost(t.name),
   }));
 
   const aliasTools = Object.entries(TOOL_ALIASES)
@@ -300,6 +307,7 @@ function listToolCatalog() {
         inputSchema: base.inputSchema,
         min_tier: TOOL_MIN_TIERS[canonical] || 'signal',
         alias_of: canonical,
+        credit_cost: getToolCreditCost(canonical),
       };
     })
     .filter(Boolean);
@@ -828,7 +836,11 @@ const executors: Record<string, ToolExecutor> = {
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
     const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
     const requestsThisMonth = await getMonthlyMcpUsage(userId, workspaceId, monthStart, monthEnd);
-    return { month_start: monthStart, month_end: monthEnd, requests_this_month: requestsThisMonth };
+    const pool = getPool();
+    const { rows: tierRows } = await pool.query(`SELECT tier FROM users WHERE id = $1`, [userId]);
+    const userTier: string = tierRows[0]?.tier || 'observer';
+    const creditSummary = await getMcpCreditSummary(userId, userTier);
+    return { month_start: monthStart, month_end: monthEnd, requests_this_month: requestsThisMonth, ...creditSummary };
   },
 
   async run_citation_test(params, userId, _workspaceId) {
@@ -1087,6 +1099,18 @@ async function handleMcpCall(req: Request, res: Response) {
       quotaLimit: quota,
     });
 
+    // ── Credit billing gate (402 for autonomous agents) ──────────────────────
+    const creditGate = await checkMcpCredits({
+      userId: String(userId),
+      toolName: tool.name,
+      tier: String(tier),
+    });
+    if (!creditGate.allowed) {
+      await cancelMcpQuotaSlot(reservationId);
+      reservationId = '';
+      return res.status(402).json(creditGate.payload);
+    }
+
     const supervisorDecision = await supervisorIntercept({
       traceId,
       userId: String(userId),
@@ -1118,6 +1142,17 @@ async function handleMcpCall(req: Request, res: Response) {
 
     await commitMcpQuotaSlot(reservationId);
     reservationId = '';
+
+    // ── Deduct credits post-success (non-fatal) ───────────────────────────────
+    if (!creditGate.isFreeCall && creditGate.creditCost > 0) {
+      deductToolCredits({
+        userId: String(userId),
+        toolName: tool.name,
+        creditCost: creditGate.creditCost,
+        traceId,
+        requestId: idempotencyKey,
+      }).catch(() => undefined);
+    }
 
     const responsePayload = {
       content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],

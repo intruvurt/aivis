@@ -2941,9 +2941,9 @@ But most AEO tools stop at observation. They tell you whether your content appea
 
 Tracking whether you showed up in an answer is like tracking whether it rained. Useful to know. Does nothing to help you build a roof.
 
-**The Seven Pressure Points**
+**The Seven Weighted Dimensions**
 
-AiVIS.biz audits seven dimensions that determine whether AI systems will use your content:
+AiVIS.biz audits seven weighted dimensions that determine whether AI systems will use your content:
 
 1) Technical crawlability - can machines reach and parse your content without obstruction? Blocked resources, JavaScript-rendered content that fails to hydrate, broken canonical tags, malformed sitemaps - these prevent AI systems from ever seeing your content in the first place.
 
@@ -2959,7 +2959,7 @@ AiVIS.biz audits seven dimensions that determine whether AI systems will use you
 
 7) Operational follow-through - does the platform actually help you fix what it finds? Score Fix generates real GitHub pull requests with evidence-linked code changes. Not a checklist. Not a PDF recommendations report. Actual patches pushed to your repository with audit trail references.
 
-This seven-dimension model aligns with the platform score architecture and keeps recommendations traceable to evidence.
+This model across seven weighted dimensions aligns with the platform score architecture and keeps recommendations traceable to evidence.
 
 No other platform audits all seven.
 

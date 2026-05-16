@@ -77,7 +77,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Step 1: Audit your current extraction readiness",
                 content: [
-                    "Before fixing anything, you need a baseline. Run an AiVIS.biz audit to see exactly how AI models interpret your site right now. The audit scores seven dimensions: schema & structured data, content depth, technical trust, meta tags & Open Graph, AI readability, heading structure, and security & trust.",
+                    "Before fixing anything, you need a baseline. Run an AiVIS.biz audit to see exactly how AI models interpret your site right now. The audit scores seven weighted dimensions: schema & structured data, content depth, technical trust, meta tags & Open Graph, AI readability, heading structure, and security & trust.",
                     "Each dimension targets a specific failure mode in the AI extraction pipeline. Your lowest-scoring dimensions reveal the highest-impact fixes.",
                 ],
             },
@@ -351,7 +351,7 @@ export const problemExtendedPages: KeywordPage[] = [
                 heading: "What an AI readiness audit measures",
                 content: [
                     "Unlike a traditional SEO audit focused on rankings and backlinks, an AI readiness audit evaluates extraction fidelity: can AI models access your page, parse the content, identify the publisher, and reproduce claims accurately?",
-                    "AiVIS.biz audits seven dimensions: schema & structured data (20%), content depth (18%), technical trust (15%), meta tags & Open Graph (15%), AI readability (12%), heading structure (10%), and security & trust (10%). Each dimension targets a specific extraction failure mode.",
+                    "AiVIS.biz audits seven weighted dimensions: schema & structured data (20%), content depth (18%), technical trust (15%), meta tags & Open Graph (15%), AI readability (12%), heading structure (10%), and security & trust (10%). Each dimension targets a specific extraction failure mode.",
                 ],
             },
             {
@@ -364,7 +364,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Running your first audit",
                 content: [
-                    "Enter any public URL into AiVIS.biz. The system crawls the page via headless browser, extracts all structural signals, scores seven dimensions, and delivers a composite score from 0 to 100 with prioritized fix recommendations.",
+                    "Enter any public URL into AiVIS.biz. The system crawls the page via headless browser, extracts all structural signals, scores seven weighted dimensions, and delivers a composite score from 0 to 100 with prioritized fix recommendations.",
                     "Observer tier (free) provides the score and top blockers. Starter and above provide all recommendations with implementation code and evidence detail.",
                 ],
             },
@@ -476,7 +476,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Test with an extraction-focused audit",
                 content: [
-                    "Traditional SEO tools test for ranking signals. AiVIS.biz tests for extraction readiness — whether AI models can access, parse, and cite your content. The audit scores seven dimensions and provides specific code-level fixes.",
+                    "Traditional SEO tools test for ranking signals. AiVIS.biz tests for extraction readiness — whether AI models can access, parse, and cite your content. The audit scores seven weighted dimensions and provides specific code-level fixes.",
                 ],
             },
         ],
@@ -685,7 +685,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Measuring AEO performance",
                 content: [
-                    "AiVIS.biz provides an evidence-backed AEO score across seven dimensions. Unlike generic SEO scores, the AiVIS.biz score is specifically calibrated for AI extraction readiness. Each finding maps to a crawl-observable signal through the BRAG evidence protocol.",
+                    "AiVIS.biz provides an evidence-backed AEO score across seven weighted dimensions. Unlike generic SEO scores, the AiVIS.biz score is specifically calibrated for AI extraction readiness. Each finding maps to a crawl-observable signal through the BRAG evidence protocol.",
                 ],
             },
         ],
@@ -769,7 +769,7 @@ export const problemExtendedPages: KeywordPage[] = [
         title: "How to Test If AI Can Extract Your Content",
         metaTitle: "Test If AI Can Extract Your Content | AiVIS.biz",
         metaDescription:
-            "Test whether AI models can extract and cite your content with an evidence-backed audit. Check rendering, schema, headings, and readability across seven dimensions.",
+            "Test whether AI models can extract and cite your content with an evidence-backed audit. Check rendering, schema, headings, and readability across seven weighted dimensions.",
         primaryKeyword: "test if ai can extract content",
         secondaryKeyword: "ai content extraction test",
         hook: "You think your content is visible to AI. But have you tested it? AI crawlers see a different version of your site than your browser shows you.",

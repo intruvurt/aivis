@@ -579,7 +579,7 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
 
         {/* Score hint */}
         <p className="text-[10px] font-mono text-white/30 text-center">
-          schema · content · trust · citations — 7 dimensions · scored out of 100
+          schema · content · trust · citations — seven weighted dimensions · scored out of 100
         </p>
       </div>
     </motion.div>

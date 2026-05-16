@@ -23,7 +23,7 @@ function buildDatasetSchema(): Record<string, unknown> {
     '@id': `${BASE_URL}/dataset#dataset`,
     name: 'AiVIS Citation Readiness Benchmark Dataset',
     description:
-      'Weekly-updated benchmark dataset of AI citation readiness scores across 500+ web entities, measuring citation rates across ChatGPT, Perplexity, and Bing Copilot using the 7-dimension AiVIS audit methodology. Includes entity clarity, schema coverage, parsability, and trust vector scores.',
+      'Weekly-updated benchmark dataset of AI citation readiness scores across 500+ web entities, measuring citation rates across ChatGPT, Perplexity, and Bing Copilot using the seven weighted dimensions AiVIS audit methodology. Includes entity clarity, schema coverage, parsability, and trust vector scores.',
     url: `${BASE_URL}/dataset`,
     creator: { '@id': ORGANIZATION_ID },
     publisher: { '@id': ORGANIZATION_ID },
@@ -76,7 +76,7 @@ export default function DatasetPublicPage() {
     <PublicPageFrame
       icon={Database}
       title="AiVIS Citation Readiness Dataset"
-      subtitle="Weekly-updated AI visibility benchmark — 500+ entities × 7 audit dimensions"
+      subtitle="Weekly-updated AI visibility benchmark — 500+ entities × seven weighted dimensions"
       backTo="/"
     >
       {/* Direct answer */}
@@ -88,7 +88,7 @@ export default function DatasetPublicPage() {
           <Link to="/audit-methodology" className="text-emerald-400 hover:underline font-medium">
             AiVIS AI visibility audit methodology
           </Link>
-          —the 7-dimension citation readiness framework. Each entity record includes entity clarity,
+          —the seven weighted dimensions citation readiness framework. Each entity record includes entity clarity,
           schema coverage, parsability, trust vector, and displacement scores.
         </p>
       </section>

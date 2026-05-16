@@ -622,7 +622,7 @@ const categories: FAQCategory[] = [
       {
         question: 'What is the competitor tracking feature?',
         answer: [
-          'Competitor tracking (Alignment and above) lets you add competitor domains and run extraction readiness comparisons side-by-side. For each shared topic page, you can see your score vs. their score across all seven dimensions and identify where the extraction gap exists.',
+          'Competitor tracking (Alignment and above) lets you add competitor domains and run extraction readiness comparisons side-by-side. For each shared topic page, you can see your score vs. their score across all seven weighted dimensions and identify where the extraction gap exists.',
           'The comparison shows you not just that a competitor scores higher but specifically why: they have FAQ schema on five pages you have it on one; their Organization sameAs links to seven profiles, yours links to two; their content pages have Article schema with datePublished, yours do not.',
           'Opportunity detection analysis identifies topic areas where you have content but a competitor has stronger extraction signals — these are the highest-leverage pages to prioritize for schema and content improvements.',
         ],

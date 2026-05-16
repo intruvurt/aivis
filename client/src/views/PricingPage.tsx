@@ -414,7 +414,7 @@ const VALUE_RAIL = [
 const PRICING_FAQ_ITEMS = [
   {
     question: 'Is AiVIS.biz free to use?',
-    answer: `Yes. Observer is permanently free and includes 3 audits per month, 0-100 visibility scoring, seven-dimension analysis (${CITE_LEDGER_WEIGHT_SUMMARY}), and prioritized findings. No card is required.`,
+    answer: `Yes. Observer is permanently free and includes 3 audits per month, 0-100 visibility scoring, analysis across seven weighted dimensions (${CITE_LEDGER_WEIGHT_SUMMARY}), and prioritized findings. No card is required.`,
   },
   {
     question: 'What is the difference between Observer, Starter, Alignment, and Signal?',

@@ -135,7 +135,7 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
           >
             AiVIS AI visibility audit methodology
           </Link>{' '}
-          — 7-dimension citation readiness framework.
+          — seven weighted dimensions citation readiness framework.
         </p>
         {/* Direct answer — 40–60 words for AEO extraction */}
         <p className="text-white text-base font-medium leading-relaxed">{dim.directAnswer}</p>

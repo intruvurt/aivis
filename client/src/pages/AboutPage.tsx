@@ -1230,8 +1230,8 @@ export default function AboutPage() {
               <p>
                 The output is a structured JSON report containing the overall visibility score, a
                 per-platform citation readiness score for each AI engine, category grades across
-                seven dimensions (content depth, heading structure, schema completeness, technical
-                SEO, AI readability, security signals, and meta tags), a prioritized list of BRAG
+                seven weighted dimensions (content depth, heading structure, schema completeness,
+                technical trust, AI readability, security signals, and meta tags), a prioritized list of BRAG
                 deductions with specific remediation steps, and the full CITE LEDGER evidence trail.
               </p>
               <p>

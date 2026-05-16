@@ -2129,7 +2129,7 @@ AiVIS.biz uses a 5-tier model designed around usage patterns, not artificial fea
 Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI visibility audit</a>, see the score, read the recommendations, and decide whether the structural issues AiVIS.biz identifies are real. The audit uses free AI models (Gemma 4 via OpenRouter) so there is no cost to AiVIS.biz per scan.
 
 **What you get:**
-- AI visibility score (0–100) across 7 dimensions
+- AI visibility score (0–100) across seven weighted dimensions
 - Recommendations with evidence IDs and verified evidence counts
 - Evidence benchmark score
 - Basic result sharing (redacted)
@@ -5592,7 +5592,7 @@ If you want a realistic "best GEO tools" view, you have to score platforms by re
 
 ## Methodology (What Actually Matters)
 
-We score platforms across six comparison dimensions (separate from AiVIS's canonical 7-dimension platform scoring model):
+We score platforms across six comparison dimensions (separate from AiVIS's canonical platform scoring model across seven weighted dimensions):
 
 1. Citation verification depth: can you test and prove inclusion across multiple engines?
 2. Evidence integrity: can findings be traced to reproducible source events?

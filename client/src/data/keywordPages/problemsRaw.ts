@@ -197,7 +197,7 @@ export const problemRawPages: KeywordPage[] = [
                     "1. Robots.txt audit — verify GPTBot, ClaudeBot, PerplexityBot are all allowed. This takes five minutes and unblocks everything downstream.",
                     "2. View Source check — right-click, View Source (not Inspect Element). If the body is empty, you need server-side rendering.",
                     "3. JSON-LD add — one Organization schema block with name, url, sameAs links is enough to establish entity identity.",
-                    "4. Full AiVIS.biz audit — once the basics are in place, run a full extraction audit to find secondary and tertiary blockers across all seven dimensions.",
+                    "4. Full AiVIS.biz audit — once the basics are in place, run a full extraction audit to find secondary and tertiary blockers across all seven weighted dimensions.",
                 ],
             },
         ],
@@ -592,7 +592,7 @@ export const problemRawPages: KeywordPage[] = [
         hook: "AI search visibility is not the same as Google search visibility. The signals are different. This is the complete picture.",
         sections: [
             {
-                heading: "The seven dimensions AI search evaluates",
+                heading: "The seven weighted dimensions AI search evaluates",
                 content: [
                     "1. Schema & Structured Data (20%): Is JSON-LD present to declare entity identity and content type?",
                     "2. Content Depth & Quality (18%): Does your page provide enough specific, verifiable claims for AI to extract something useful?",
@@ -814,7 +814,7 @@ export const problemRawPages: KeywordPage[] = [
                 content: [
                     "First: rewrite your top three pages. Replace vague benefit statements with specific factual claims. Add or restructure headings so each H2 answers a discrete question.",
                     "Second: add FAQ schema to every page with Q&A content. Takes 15 minutes per page and is the single highest-leverage schema change for AI result inclusion.",
-                    "Third: run an AiVIS.biz audit to see the full extraction signal picture — schema coverage, rendering issues, heading structure, and metadata across all seven dimensions.",
+                    "Third: run an AiVIS.biz audit to see the full extraction signal picture — schema coverage, rendering issues, heading structure, and metadata across all seven weighted dimensions.",
                 ],
             },
         ],
@@ -1175,7 +1175,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 heading: "After manual checks: run a full audit",
                 content: [
-                    "Manual checks cover the four most critical failure points. But there are 50+ extraction signals across seven dimensions. An AiVIS.biz audit checks all of them in under two minutes, assigns a composite score, and provides prioritized fix recommendations with BRAG evidence IDs.",
+                    "Manual checks cover the four most critical failure points. But there are 50+ extraction signals across seven weighted dimensions. An AiVIS.biz audit checks all of them in under two minutes, assigns a composite score, and provides prioritized fix recommendations with BRAG evidence IDs.",
                     "Observer tier is free. Enter any URL and get your extraction readiness assessment with your top blockers identified.",
                 ],
             },

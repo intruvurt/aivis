@@ -49,7 +49,7 @@ const TOPICS: TopicSeed[] = [
       ]},
       { heading: "What Makes a Page Citable?", content: [
         `For ${m.name}, citable pages have: accessible raw HTML, complete structured data (JSON-LD, Schema.org), clear entity markup (Organization, Author), and content depth that demonstrates expertise.`,
-        `Pages with thin content, broken schema, or blocked crawlers are systematically excluded. Run an AiVIS Cite Ledger audit to check all seven dimensions of citation readiness.`,
+        `Pages with thin content, broken schema, or blocked crawlers are systematically excluded. Run an AiVIS Cite Ledger audit to check all seven weighted dimensions of citation readiness.`,
       ]},
     ],
     faqs: (m) => [

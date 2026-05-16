@@ -26,7 +26,7 @@ const schema = {
       headline: PAGE_TITLE,
       name: PAGE_TITLE,
       description:
-        'Defines the seven-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure for transforming web content into structured, verifiable citation-ready records. Bridges the gap between traditional SEO and structural requirements of retrieval-augmented generation systems.',
+        'Defines the scoring model across seven weighted dimensions, BRAG evidence protocol, and CITE LEDGER infrastructure for transforming web content into structured, verifiable citation-ready records. Bridges the gap between traditional SEO and structural requirements of retrieval-augmented generation systems.',
       url: PAGE_URL,
       sameAs: [WHITE_PAPER_PDF_URL],
       datePublished: '2026-05-01',
@@ -44,7 +44,7 @@ const schema = {
         { '@type': 'Thing', name: 'answer engine optimization' },
       ],
       keywords:
-        'AI citation readiness, CITE LEDGER, BRAG evidence, structured data, RAG, AEO, entity authority, seven-dimension scoring',
+        'AI citation readiness, CITE LEDGER, BRAG evidence, structured data, RAG, AEO, entity authority, scoring across seven weighted dimensions',
       isAccessibleForFree: true,
       encoding: {
         '@type': 'MediaObject',
@@ -59,7 +59,7 @@ const schema = {
       path: '/white-paper',
       name: 'White Paper | AiVIS.biz — AI Citation Readiness & CITE LEDGER Framework',
       description:
-        'Full white paper PDF defining the seven-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
+        'Full white paper PDF defining the scoring model across seven weighted dimensions, BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
     }),
     buildBreadcrumbSchema([
       { name: 'Home', path: '/' },
@@ -74,7 +74,7 @@ const SECTIONS = [
     label: 'Abstract',
     content: [
       'Retrieval-augmented generation (RAG) systems and AI answer engines do not rank websites. They extract structured representations of entities, claims, and authorities from web content and encode them into citation decisions that are invisible to traditional analytics.',
-      'This paper defines the CITE LEDGER framework — a deterministic pipeline for measuring, recording, and improving the probability that a web entity is correctly identified, attributed, and cited within AI-generated answers. The framework operationalizes citation readiness as a seven-dimensional composite score grounded in crawl-observable, hash-locked evidence records.',
+      'This paper defines the CITE LEDGER framework — a deterministic pipeline for measuring, recording, and improving the probability that a web entity is correctly identified, attributed, and cited within AI-generated answers. The framework operationalizes citation readiness as a composite score across seven weighted dimensions grounded in crawl-observable, hash-locked evidence records.',
       'We introduce the BRAG zero-hallucination evidence gate as the audit trail that connects each dimension score to a real on-page or off-page signal. Claims that cannot be retrieved or verified are marked unknown rather than being smoothed into the score. We describe the pipeline architecture, scoring model, grade thresholds, and corrective action path that collectively form the AiVIS.biz visibility engine.',
     ],
   },
@@ -90,7 +90,7 @@ const SECTIONS = [
   },
   {
     id: 'dimensions',
-    label: '2. Seven-Dimension Scoring Model',
+    label: '2. Scoring Across Seven Weighted Dimensions',
     content: [
       'The AiVIS.biz composite score is computed across seven weighted dimensions. Each dimension maps to a measurable class of on-page or technical signals. The weights below are the canonical production weights and are aligned with the live platform scoring system.',
     ],
@@ -275,7 +275,7 @@ const SECTIONS = [
     content: [
       'The transition from search-ranking optimization to citation-readiness engineering requires a different set of instruments. PageRank, domain authority, and backlink counts measure properties that AI answer systems do not directly evaluate.',
       'Citation readiness is a structural property of a web entity: how completely it is declared, how densely it embeds verifiable claims, and how accessible it is to AI crawlers. These properties are measurable, auditable, and improvable through targeted structural changes.',
-      'The CITE LEDGER framework provides a deterministic basis for measuring citation readiness, recording evidence, and generating traceable corrective actions. The seven-dimension scoring model is calibrated to be honest — most websites score C or D — because the purpose of the audit is to identify real gaps, not to generate optimistic reports.',
+      'The CITE LEDGER framework provides a deterministic basis for measuring citation readiness, recording evidence, and generating traceable corrective actions. The scoring model across seven weighted dimensions is calibrated to be honest — most websites score C or D — because the purpose of the audit is to identify real gaps, not to generate optimistic reports.',
       'Version 1.0 of this white paper defines the foundational architecture. Future versions will address multi-entity citation graphs, temporal visibility decay, and adversarial citation displacement patterns.',
     ],
   },
@@ -292,7 +292,7 @@ export default function WhitePaperPage() {
   usePageMeta({
     title: 'White Paper | AiVIS.biz — AI Citation Readiness & CITE LEDGER Framework',
     description:
-      'Full white paper defining the seven-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
+      'Full white paper defining the scoring model across seven weighted dimensions, BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
     path: '/white-paper',
     structuredData: schema,
   });

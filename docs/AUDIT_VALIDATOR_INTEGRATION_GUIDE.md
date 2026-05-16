@@ -38,7 +38,7 @@ router.post(
       return res.status(422).json({
         error: "Audit response failed validation",
         message: error instanceof Error ? error.message : "Unknown error",
-        hint: "Response must contain exactly 7 dimensions with canonical names and weights (20,18,15,15,12,10,10)",
+        hint: "Response must contain exactly seven weighted dimensions with canonical names and weights (20,18,15,15,12,10,10)",
       });
     }
   },
@@ -147,7 +147,7 @@ Before validator enforcement:
 
 After validator enforcement:
 
-- Response must contain exactly 7 dimensions.
+- Response must contain exactly seven weighted dimensions.
 - Names must match canonical set.
 - Weights must match canonical contract `(20,18,15,15,12,10,10)`.
 - Legacy labels are hard-rejected.

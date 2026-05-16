@@ -36,13 +36,15 @@ const BRAG_PROTOCOL_LABEL = `${BRAG_TRAIL_LABEL} protocol`;
 
 /* ─── Scoring dimensions ─────────────────────────────────────────────── */
 
-const dimensions = CITE_LEDGER_DIMENSIONS.map(({ methodologyName, weight, icon, signals, whyItMatters }) => ({
-  name: methodologyName,
-  weight: `${weight} %`,
-  icon,
-  signals,
-  whyItMatters,
-})) as const;
+const dimensions = CITE_LEDGER_DIMENSIONS.map(
+  ({ methodologyName, weight, icon, signals, whyItMatters }) => ({
+    name: methodologyName,
+    weight: `${weight} %`,
+    icon,
+    signals,
+    whyItMatters,
+  })
+) as const;
 
 /* ─── Score bands ────────────────────────────────────────────────────── */
 
@@ -118,7 +120,7 @@ const pipelineSteps = [
   },
   {
     title: 'Dimension scoring',
-    text: 'Each of the seven dimensions is scored independently against the extracted fields. Weights are applied after individual scoring, not before. This prevents a strong performance in one area from masking a critical failure in another.',
+    text: 'Each of the seven weighted dimensions is scored independently against the extracted fields. Weights are applied after individual scoring, not before. This prevents a strong performance in one area from masking a critical failure in another.',
   },
   {
     title: 'Evidence mapping',
@@ -188,8 +190,7 @@ const citeLedgerPrinciples = [
 const methodologyFaq = [
   {
     question: 'What does the AiVIS.biz score actually measure?',
-    answer:
-      `The AiVIS.biz score measures how confidently AI answer engines can parse, trust, extract from, and cite a page. It is a weighted composite across seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. The score is not a generic SEO grade — it is specific to AI extraction fidelity.`,
+    answer: `The AiVIS.biz score measures how confidently AI answer engines can parse, trust, extract from, and cite a page. It is a weighted composite across seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. The score is not a generic SEO grade — it is specific to AI extraction fidelity.`,
   },
   {
     question: `What is the ${BRAG_TRAIL_LABEL}?`,
@@ -269,7 +270,7 @@ const METHODOLOGY_COPY = {
     introP1:
       'AI answer engines do not rank pages - they extract fragments, compress them into internal representations, and reconstruct answers. A page that ranks #1 in Google may score below 30 in AiVIS.biz if the extraction pipeline fails silently.',
     introP2:
-      'Every AiVIS.biz finding traces back to a crawl-observable signal: an HTML element, JSON-LD block, meta tag, or server header. The audit score is a weighted composite across seven dimensions, each targeting a distinct failure point in the AI extraction pipeline.',
+      'Every AiVIS.biz finding traces back to a crawl-observable signal: an HTML element, JSON-LD block, meta tag, or server header. The audit score is a weighted composite across seven weighted dimensions, each targeting a distinct failure point in the AI extraction pipeline.',
     faqHeading: 'Methodology FAQ',
   },
   es: {
@@ -587,7 +588,7 @@ export default function MethodologyPage() {
     description: `How AiVIS Cite Ledger audits AI answer readiness: seven weighted dimensions, the CITE LEDGER evidence pipeline, and the ${BRAG_PROTOCOL_LABEL} that ground every finding in crawl-observable data.`,
     path: '/methodology',
     ogTitle: 'AiVIS Cite Ledger Methodology — CITE LEDGER & BRAG Evidence Protocol',
-    ogDescription: `Complete scoring framework: CITE LEDGER pipeline, ${BRAG_PROTOCOL_LABEL}, seven dimension weights, triple-check consensus, and methodology FAQ.`,
+    ogDescription: `Complete scoring framework: CITE LEDGER pipeline, ${BRAG_PROTOCOL_LABEL}, seven weighted dimensions, triple-check consensus, and methodology FAQ.`,
     ogType: 'article',
     structuredData: [
       buildWebPageSchema({

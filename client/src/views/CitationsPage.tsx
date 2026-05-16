@@ -105,23 +105,23 @@ const QUICK_STATS = [
 const WORKFLOW_STEPS = [
   {
     step: 1,
-    label: 'Enter URL',
-    detail: 'Paste any URL - queries are generated from page content, entities, and keywords.',
+    label: 'Pick page',
+    detail: 'Choose one exact URL you want cited in AI answers.',
   },
   {
     step: 2,
-    label: 'AI generates queries',
-    detail: 'Realistic prompts are built from your audited entity profile and topic signals.',
+    label: 'Set context',
+    detail: 'Optionally add a brand or product context phrase to steer query intent.',
   },
   {
     step: 3,
-    label: 'Multi-platform test',
-    detail: 'Each query runs across 4 AI platforms + 3 web search engines simultaneously.',
+    label: 'Run test',
+    detail: 'AiVIS runs the query pack across AI + web engines and captures evidence.',
   },
   {
     step: 4,
-    label: 'Review & act',
-    detail: 'See mention rates, excerpts, competitor presence, and diagnostic fixes.',
+    label: 'Ship fixes',
+    detail: 'Use citation gaps and competitor wins to prioritize remediation changes.',
   },
 ];
 
@@ -445,23 +445,55 @@ export default function CitationsPage() {
             </div>
 
             <div className="mt-3 rounded-xl border border-white/8 bg-charcoal-deep/60 p-4">
+              <div className="mb-3 rounded-lg border border-white/8 bg-charcoal/50 p-3">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-white/65">
+                  How query generation works
+                </div>
+                <div className="mt-1 text-xs leading-relaxed text-white/50">
+                  1) We read your active URL, 2) combine it with this optional context field,
+                  3) produce realistic buyer-style prompts, 4) test citation outcomes.
+                </div>
+              </div>
+
               <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
                 <div className="flex-1">
                   <label className="text-xs uppercase tracking-wide text-white/45">
-                    Brand query seed
+                    Optional context seed (brand / offer / audience)
                   </label>
                   <input
                     type="text"
                     value={brandSeed}
                     onChange={(e) => setBrandSeed(e.target.value)}
-                    placeholder={activeHost || 'Your brand name'}
+                    placeholder={activeHost ? `${activeHost} AI visibility platform` : 'e.g. Acme CRM for agencies'}
                     className="mt-1 w-full rounded-lg border border-white/12 bg-charcoal px-3 py-2 text-sm text-white placeholder:text-white/35"
                   />
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setBrandSeed(activeHost || '')}
+                      className="rounded-md border border-white/12 bg-charcoal px-2.5 py-1 text-[11px] text-white/70 hover:text-white/90"
+                    >
+                      Use domain
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBrandSeed('')}
+                      className="rounded-md border border-white/12 bg-charcoal px-2.5 py-1 text-[11px] text-white/70 hover:text-white/90"
+                    >
+                      Clear
+                    </button>
+                    <span className="text-[11px] text-white/45">
+                      Current query context: <span className="text-white/70">{brandOrHost}</span>
+                    </span>
+                  </div>
                 </div>
                 <div className="text-[11px] text-white/45 lg:max-w-sm">
-                  Query packs are generated from URL structure and this brand seed so citations are
-                  verified against realistic buyer prompts.
+                  These preview prompts are examples of the query family that will be tested. Edit
+                  the context seed if the intent feels off for your market.
                 </div>
+              </div>
+              <div className="mt-3 text-[11px] text-white/50">
+                Preview query pack (editable context, deterministic structure):
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {suggestedQueries.map((query) => (

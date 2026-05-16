@@ -341,17 +341,14 @@ export function ScanProvider({ children }: { children: ReactNode }) {
                 });
               }
 
-              const unresolvedLayers = (['crawl', 'semantic', 'authority'] as const).filter(
-                (layer) =>
-                  typeof acc.scores[layer] !== 'number' ||
-                  !Array.isArray(acc.scoreRefs[layer]) ||
-                  (acc.scoreRefs[layer]?.length ?? 0) === 0
+              const missingScoreLayers = (['crawl', 'semantic', 'authority'] as const).filter(
+                (layer) => typeof acc.scores[layer] !== 'number'
               );
 
-              if (unresolvedLayers.length > 0) {
+              if (missingScoreLayers.length > 0) {
                 engine.ingest(sid, {
                   type: 'SCAN_ERROR',
-                  message: `Missing cite-backed score lineage for ${unresolvedLayers.join(', ')}.`,
+                  message: `Missing score payload for ${missingScoreLayers.join(', ')}.`,
                 });
                 tap.tapEvent(raw, sid, currentSeq);
                 engine.flush(sid);

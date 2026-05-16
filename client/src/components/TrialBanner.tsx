@@ -1,8 +1,7 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Clock, Sparkles, Zap } from "lucide-react";
-import { useAuthStore } from "../stores/authStore";
-import FreeTrialModal from "./FreeTrialModal";
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Clock, Sparkles, Zap } from 'lucide-react';
+import { useAuthStore } from '../stores/authStore';
 
 /**
  * Global banner displayed in the app shell:
@@ -12,7 +11,7 @@ import FreeTrialModal from "./FreeTrialModal";
 export default function TrialBanner() {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
-  const [showModal, setShowModal] = useState(false);
+  const [showModal] = useState(false);
 
   if (!user) return null;
 
@@ -30,20 +29,20 @@ export default function TrialBanner() {
       <div
         className={`w-full px-4 py-2 text-center text-sm font-medium flex items-center justify-center gap-2 ${
           isUrgent
-            ? "bg-gradient-to-r from-amber-600/90 to-red-600/80 text-white"
-            : "bg-gradient-to-r from-emerald-600/80 to-teal-600/80 text-white"
+            ? 'bg-gradient-to-r from-amber-600/90 to-red-600/80 text-white'
+            : 'bg-gradient-to-r from-emerald-600/80 to-teal-600/80 text-white'
         }`}
       >
-        {isUrgent ? (
-          <Clock className="w-4 h-4 shrink-0" />
-        ) : (
-          <Zap className="w-4 h-4 shrink-0" />
-        )}
+        {isUrgent ? <Clock className="w-4 h-4 shrink-0" /> : <Zap className="w-4 h-4 shrink-0" />}
         <span>
-          Signal trial: <strong>{daysRemaining} day{daysRemaining !== 1 ? "s" : ""}</strong> remaining
+          Alignment trial:{' '}
+          <strong>
+            {daysRemaining} day{daysRemaining !== 1 ? 's' : ''}
+          </strong>{' '}
+          remaining
         </span>
         <button
-          onClick={() => navigate("/pricing")}
+          onClick={() => navigate('/pricing')}
           className="ml-2 px-3 py-0.5 rounded bg-white/20 hover:bg-white/30 transition-colors text-xs font-semibold"
           type="button"
         >
@@ -54,16 +53,18 @@ export default function TrialBanner() {
   }
 
   // ── Eligible for trial: observer who hasn't used it yet ──
-  const isObserver = !user.tier || user.tier === "observer";
+  const isObserver = !user.tier || user.tier === 'observer';
   if (isObserver && !user.trial_used) {
     return (
       <>
-        {showModal && <FreeTrialModal onClose={() => setShowModal(false)} />}
+        {showModal && null}
         <div className="w-full px-4 py-2 text-center text-sm font-medium flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600/80 to-indigo-600/80 text-white">
           <Sparkles className="w-4 h-4 shrink-0" />
-          <span>Try Signal free for 14 days — unlock triple-check AI, citation testing, and more</span>
+          <span>
+            Try Alignment free for 14 days — unlock deeper diagnostics and remediation workflows
+          </span>
           <button
-            onClick={() => setShowModal(true)}
+            onClick={() => navigate('/pricing?intent=alignment-trial')}
             className="ml-2 px-3 py-0.5 rounded bg-white/20 hover:bg-white/30 transition-colors text-xs font-semibold"
             type="button"
           >

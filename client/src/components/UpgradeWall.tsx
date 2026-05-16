@@ -25,7 +25,7 @@ interface UpgradeWallProps {
 /**
  * Upgrade prompt shown to Observer-tier users when they try to access
  * a feature restricted to Alignment / Signal plans.
- * Also offers a free 14-day Signal trial if the user hasn't used one already.
+ * Also offers a free 14-day Alignment trial if the user hasn't used one already.
  */
 export default function UpgradeWall({
   feature,
@@ -66,7 +66,7 @@ export default function UpgradeWall({
       metadata: {
         feature,
         action: 'start_trial',
-        requiredTier: requiredTier || 'signal',
+        requiredTier: requiredTier || 'alignment',
       },
     });
     setStarting(true);
@@ -119,8 +119,8 @@ export default function UpgradeWall({
 
       {canStartTrial && requiredTier !== 'scorefix' && (
         <p className="text-emerald-400/70 text-sm mb-4 max-w-sm mx-auto">
-          Signal includes a real 14-day trial - full triple-check pipeline, competitor tracking,
-          citation testing, and every premium feature. No credit card required.
+          Alignment includes a real 14-day trial - advanced diagnostics, deeper evidence traces, and
+          implementation-ready remediation workflows. No credit card required.
         </p>
       )}
 
@@ -149,7 +149,7 @@ export default function UpgradeWall({
             type="button"
           >
             <Sparkles className="w-4 h-4" />
-            {starting ? 'Starting...' : 'Start Real 14-Day Signal Trial'}
+            {starting ? 'Starting...' : 'Start Real 14-Day Alignment Trial'}
           </button>
         )}
         <button
@@ -179,7 +179,7 @@ export default function UpgradeWall({
 
       {trialUsed && (
         <p className="text-amber-400/70 text-sm mt-3">
-          Your free trial has been used. Subscribe to continue with Signal features.
+          Your free trial has been used. Subscribe to continue with Alignment features.
         </p>
       )}
       {trialError && <p className="text-red-400/80 text-sm mt-3">{trialError}</p>}

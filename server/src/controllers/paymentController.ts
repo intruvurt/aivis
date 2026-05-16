@@ -2161,9 +2161,9 @@ export const getScanPackStatus = async (req: Request, res: Response) => {
 };
 
 /**
- * Start a 14-day Signal trial without requiring a credit card.
+ * Start a 14-day Alignment trial without requiring a credit card.
  * - Only allowed once per user (trial_used flag).
- * - Sets tier to 'signal', trial_ends_at to NOW() + 14 days, trial_used = true.
+ * - Sets tier to 'alignment', trial_ends_at to NOW() + 14 days, trial_used = true.
  * - Allowlisted users don't need trials - they already have permanent access.
  */
 export const startFreeTrial = async (req: Request, res: Response) => {
@@ -2189,7 +2189,7 @@ export const startFreeTrial = async (req: Request, res: Response) => {
     if (trial_used) {
       return res.status(409).json({
         success: false,
-        error: 'Free trial has already been used. Please subscribe to continue with Signal.',
+        error: 'Free trial has already been used. Please subscribe to continue with Alignment.',
         code: 'TRIAL_ALREADY_USED',
       });
     }
@@ -2207,23 +2207,23 @@ export const startFreeTrial = async (req: Request, res: Response) => {
 
     await pool.query(
       `UPDATE users
-       SET tier = 'signal',
+       SET tier = 'alignment',
            trial_ends_at = $2,
            trial_used = TRUE,
-           trial_tier = 'signal',
+           trial_tier = 'alignment',
            trial_started_at = NOW(),
            updated_at = NOW()
        WHERE id = $1`,
       [userId, trialEndsAt.toISOString()]
     );
 
-    console.log(`[StartTrial] User ${userId} started 14-day Signal trial, expires ${trialEndsAt.toISOString()}`);
+    console.log(`[StartTrial] User ${userId} started 14-day Alignment trial, expires ${trialEndsAt.toISOString()}`);
 
     return res.json({
       success: true,
       trial: {
         active: true,
-        tier: 'signal',
+        tier: 'alignment',
         endsAt: trialEndsAt.toISOString(),
         daysRemaining: 14,
       },

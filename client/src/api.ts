@@ -18,8 +18,18 @@ type BackoffState = {
 
 const ANON_BACKOFF_BASE_MS = 3_000;
 const ANON_BACKOFF_MAX_MS = 60_000;
+const AUTH_REFRESH_HINT_KEY = 'aivis_auth_refresh_hint';
 const anonBackoffByKey = new Map<string, BackoffState>();
 const anonInFlightGetByKey = new Map<string, Promise<unknown>>();
+
+function hasRefreshHint(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(AUTH_REFRESH_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function resolvePathname(path: string): string {
   try {
@@ -78,7 +88,7 @@ function safeJson(text: string): any {
 async function tryRefreshTokenOnce(): Promise<boolean> {
   try {
     const auth = useAuthStore.getState();
-    const hasAuthSignal = !!auth.token || !!auth.user || !!auth.isAuthenticated;
+    const hasAuthSignal = !!auth.token || hasRefreshHint();
     if (!hasAuthSignal) return false;
     return await auth.refreshUser({ force: true });
   } catch {

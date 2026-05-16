@@ -1581,9 +1581,7 @@ const Landing = () => {
                     <Link to="/pricing?intent=alignment-trial" className="dt-badge">
                       Alignment: 14-day trial
                     </Link>
-                    <Link to="/pricing?intent=signal-trial" className="dt-badge">
-                      Signal: 7-day trial
-                    </Link>
+                    <span className="dt-badge">Signal: no free trial</span>
                   </div>
                   <div
                     style={{

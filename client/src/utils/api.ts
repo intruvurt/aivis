@@ -8,6 +8,7 @@ const OUTAGE_BASE_BACKOFF_MS = 5_000;
 const OUTAGE_MAX_BACKOFF_MS = 120_000;
 const ANON_BACKOFF_BASE_MS = 3_000;
 const ANON_BACKOFF_MAX_MS = 60_000;
+const AUTH_REFRESH_HINT_KEY = 'aivis_auth_refresh_hint';
 
 type OutageState = {
   failures: number;
@@ -69,6 +70,16 @@ function isTransientGatewayStatus(status: number): boolean {
 
 function isAnonymousSession(token: string | null | undefined, isAuthenticated: boolean): boolean {
   return !token && !isAuthenticated;
+}
+
+function hasLocalRefreshSignal(token: string | null | undefined): boolean {
+  if (token) return true;
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(AUTH_REFRESH_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
 }
 
 function resolvePathname(input: RequestInfo): string {
@@ -279,7 +290,7 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
       }
 
       // If the token expired, try refreshing once and retry
-      if (response.status === 401 && (authHeader || state.isAuthenticated)) {
+      if (response.status === 401 && hasLocalRefreshSignal(token)) {
         if (typeof refreshUser === 'function') {
           const ok = await refreshUser({ force: true });
           if (ok) {

@@ -882,7 +882,7 @@ function PricingCard({
           )}
         </button>
 
-        {canStartTrial && tier.key === 'signal' && !isCurrent && onStartTrial && (
+        {canStartTrial && tier.key === 'alignment' && !isCurrent && onStartTrial && (
           <button
             onClick={onStartTrial}
             disabled={isStartingTrial}
@@ -991,7 +991,7 @@ export default function PricingPage() {
     averageScore: t('pricingPage.averageScore', 'Average visibility score'),
     annualSavings: t('pricingPage.annualSavings', 'Max annual savings'),
     freeTier: t('pricingPage.freeTier', 'Free tier live now'),
-    trial: t('pricingPage.trial', '14-day Signal trial available'),
+    trial: t('pricingPage.trial', '14-day Alignment trial available'),
     evidenceBacked: t(
       'pricingPage.evidenceBacked',
       `Evidence-backed by CITE LEDGER · scoring contract ${CITE_LEDGER_SCORING_MANIFEST.version}`
@@ -1328,7 +1328,7 @@ export default function PricingPage() {
         return;
       }
       // Navigate to welcome page so user sees what they just unlocked
-      navigate('/app/welcome?tier=signal');
+      navigate('/app/welcome?tier=alignment');
     } catch (err: any) {
       console.error('[PricingPage] Start trial error:', err);
       setError('Failed to start trial. Please try again.');
@@ -2085,7 +2085,7 @@ export default function PricingPage() {
           isOpen={pendingTierKey !== null}
           onClose={() => setPendingTierKey(null)}
           onConfirm={() => handleConfirmCheckout(pendingTierKey)}
-          canStartTrial={canStartTrial && pendingTierKey === 'signal'}
+          canStartTrial={canStartTrial && pendingTierKey === 'alignment'}
           onStartTrial={handleModalStartTrial}
           isCheckingOut={isCheckingOutTier === pendingTierKey}
           isStartingTrial={isStartingTrial}

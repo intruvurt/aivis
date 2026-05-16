@@ -110,7 +110,7 @@ router.post("/portal", authRequired, createCustomerPortal);
 // Read current subscription details for billing page
 router.get('/subscription', authRequired, getCurrentSubscription);
 
-// Start a 14-day Signal trial (no credit card required, one-time only)
+// Start a 14-day Alignment trial (no credit card required, one-time only)
 router.post('/start-trial', authRequired, startFreeTrial);
 
 // ============================================================================

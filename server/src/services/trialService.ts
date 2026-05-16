@@ -1,5 +1,5 @@
 /**
- * Trial Service - manages 14-day Signal trial lifecycle.
+ * Trial Service - manages 14-day tier trial lifecycle.
  *
  * Responsibilities:
  *   • start trial (guard: one per account, observer-only)
@@ -16,7 +16,7 @@ import { createUserNotification } from './notificationService.js';
 import type { CanonicalTier } from '../../../shared/types.js';
 
 const TRIAL_DURATION_DAYS = 14;
-const TRIAL_TIER: CanonicalTier = 'signal';
+const TRIAL_TIER: CanonicalTier = 'alignment';
 const WARNING_DAYS: readonly { day: number; emailType: TrialEmailType }[] = [
   { day: 10, emailType: 'trial_warning_day10' },
   { day: 13, emailType: 'trial_warning_day13' },
@@ -89,8 +89,8 @@ export async function startTrial(userId: string, email: string): Promise<StartTr
   createUserNotification({
     userId,
     eventType: 'trial_started',
-    title: '14-Day Signal Trial Activated',
-    message: `Your free Signal trial is active until ${trialEndsAt.toLocaleDateString()}. Enjoy triple-check analysis, citation testing, and more.`,
+    title: '14-Day Alignment Trial Activated',
+    message: `Your free Alignment trial is active until ${trialEndsAt.toLocaleDateString()}. Enjoy advanced visibility diagnostics and remediation workflows.`,
     metadata: { tier: TRIAL_TIER, trialEndsAt: trialEndsAt.toISOString() },
   }).catch(() => {});
 
@@ -192,7 +192,7 @@ export async function expireStaleTrials(): Promise<number> {
        AND trial_ends_at < NOW()
        AND trial_converted = FALSE
        AND (tier != 'observer' OR trial_ends_at IS NOT NULL)
-     RETURNING id, email`,
+      RETURNING id, email, COALESCE(trial_tier, 'signal') AS trial_tier`,
   );
 
   for (const row of result.rows) {
@@ -201,9 +201,9 @@ export async function expireStaleTrials(): Promise<number> {
     createUserNotification({
       userId: row.id,
       eventType: 'trial_expired',
-      title: 'Signal Trial Ended',
-      message: 'Your 14-day Signal trial has expired. Upgrade to keep premium features.',
-      metadata: { previousTier: TRIAL_TIER },
+      title: `${String(row.trial_tier || 'signal').charAt(0).toUpperCase()}${String(row.trial_tier || 'signal').slice(1)} Trial Ended`,
+      message: `Your 14-day ${String(row.trial_tier || 'signal')} trial has expired. Upgrade to keep premium features.`,
+      metadata: { previousTier: String(row.trial_tier || 'signal') },
     }).catch(() => {});
 
     if (row.email) {

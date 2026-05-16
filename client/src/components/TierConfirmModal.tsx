@@ -48,7 +48,7 @@ const TIER_META: Record<
       'Workspace-level intelligence workflows',
       'Automation, webhooks, and team operations',
     ],
-    trialLine: '14-day free trial available — no credit card required.',
+    trialLine: 'No free trial on this tier.',
   },
   scorefix: {
     badge: 'Score Fix',
@@ -85,7 +85,7 @@ interface TierConfirmModalProps {
   onClose: () => void;
   /** Called when user confirms subscription checkout */
   onConfirm: () => Promise<void>;
-  /** True if user can still claim a free Signal trial */
+  /** True if user can still claim a free Alignment trial */
   canStartTrial?: boolean;
   /** Called when user clicks Start Trial in the modal */
   onStartTrial?: () => Promise<void>;
@@ -111,8 +111,8 @@ export default function TierConfirmModal({
   const meta = TIER_META[tierKey];
   if (!meta) return null;
 
-  const isSignal = tierKey === 'signal';
-  const showTrial = isSignal && canStartTrial && typeof onStartTrial === 'function';
+  const isAlignment = tierKey === 'alignment';
+  const showTrial = isAlignment && canStartTrial && typeof onStartTrial === 'function';
 
   const displayPrice =
     billingPeriod === 'yearly' && priceYearly
@@ -195,7 +195,7 @@ export default function TierConfirmModal({
                   </ul>
                 </div>
 
-                {/* Trial callout for Signal */}
+                {/* Trial callout for Alignment */}
                 {showTrial && (
                   <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/8 p-4 mb-5">
                     <div className="flex items-start gap-2.5">
@@ -205,8 +205,8 @@ export default function TierConfirmModal({
                           Start with a free 14-day trial
                         </p>
                         <p className="text-xs text-white/45 leading-relaxed">
-                          Full Signal access — triple-check pipeline, citation testing, API, and
-                          every feature. No credit card required.
+                          Full Alignment access — deeper diagnostics, expanded evidence traces, and
+                          remediation workflows. No credit card required.
                         </p>
                       </div>
                     </div>

@@ -3422,7 +3422,7 @@ app.post("/api/user/refresh", async (req: Request, res: Response) => {
       });
     }
 
-    const user = await getUserById(decodedAccess.userId);
+    const user = await getUserById(decodedRefresh.userId);
     if (!user) {
       clearSessionCookie(res);
       return res.status(401).json({ success: false, authenticated: false, token: null, user: null });

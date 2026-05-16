@@ -499,8 +499,8 @@ export default function PromptIntelligencePage() {
             </span>
           </div>
           <p className="text-white/70 text-sm max-w-3xl">
-            What people ask AI and why you do not show up. Use this page as a deterministic prompt
-            operations surface: find blind spots, map cause to evidence, and launch remediation.
+            What people ask AI and why you do not show up. This deterministic prompt operations
+            surface exposes blind spots, maps cause to evidence, and launches remediation.
           </p>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-xl border border-white/10 bg-white/5 p-3">

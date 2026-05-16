@@ -79,12 +79,12 @@ export default function PublicPageFrame({
         {showStandardBlocks && (
           <section className="mb-8 rounded-xl border border-white/10 bg-[#141417] p-5 sm:p-6">
             <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#c8a96e]">
-              Route Summary
+              Page Summary
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-white/75">
               {routeSummary ||
                 subtitle ||
-                `${title} defines this route's purpose and expected audit outcome.`}
+                `${title} defines this page's purpose and expected audit outcome.`}
             </p>
             <p className="mt-2 text-xs text-white/45">Canonical reference: {canonical}</p>
           </section>

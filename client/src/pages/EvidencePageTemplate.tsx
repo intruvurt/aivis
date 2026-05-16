@@ -51,7 +51,7 @@ function EvidencePageContent({
     {
       question: 'How should this page be used in remediation?',
       answer:
-        'Use this page as a remediation brief: map its fix guidance to the audited URL, then validate completion through a follow-up scan and evidence comparison.',
+        'Treat this page as your remediation brief: map its fix guidance to the audited URL, then validate completion through a follow-up scan and evidence comparison.',
     },
   ];
   const mergedFaqs = page.faqs.length > 0 ? page.faqs : fallbackFaqs;

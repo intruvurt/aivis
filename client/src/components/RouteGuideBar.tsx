@@ -12,7 +12,7 @@ export default function RouteGuideBar({ guide }: RouteGuideBarProps) {
   const whatThisDoes = guide.whatThisDoes || guide.summary;
   const whyItMatters =
     guide.whyItMatters ||
-    `This route controls a critical step in the evidence-to-action workflow. If skipped, outcomes become harder to verify and compare.`;
+    `This page controls a critical step in the evidence-to-action workflow. If skipped, outcomes become harder to verify and compare.`;
   const whatToDoNext = guide.whatToDoNext || guide.nextStep;
 
   return (
@@ -32,10 +32,10 @@ export default function RouteGuideBar({ guide }: RouteGuideBarProps) {
       <div className="route-guide-main">
         <div className="route-guide-copy">
           <h2 className="route-guide-title">{guide.title}</h2>
-          <p className="route-guide-summary" title="Concise purpose of this route in the workflow.">
+          <p className="route-guide-summary" title="Concise purpose of this page in the workflow.">
             <span className="font-semibold text-white/85">What this does:</span> {whatThisDoes}
           </p>
-          <p className="route-guide-summary" title="Operational impact if this route is ignored.">
+          <p className="route-guide-summary" title="Operational impact if this page is ignored.">
             <span className="font-semibold text-white/85">Why it matters:</span> {whyItMatters}
           </p>
           <p className="route-guide-next">

@@ -319,7 +319,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
 
         // After a hard 401, do not retry refresh until a new login/token event resets the flag.
-        if (!forceRefresh && refreshBlockedAfter401 && !hasTokenSignal) {
+        // This applies even to force refresh attempts to prevent repeated 401 loops.
+        if (refreshBlockedAfter401 && !hasTokenSignal) {
             set({ isHydrated: true, isAuthenticated: !!snapshot.user || !!snapshot.token });
             return false;
         }

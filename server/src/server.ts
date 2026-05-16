@@ -205,6 +205,7 @@ import {
 import {
   startMcpCreditDeductionRecoveryLoop,
   stopMcpCreditDeductionRecoveryLoop,
+  getMcpDeductionRecoverySnapshot,
 } from "./services/mcpBillingService.js";
 import {
   extractDeployHookPayload,
@@ -18697,6 +18698,20 @@ app.get("/api/admin/provider-failures", adminLimiter, async (req, res) => {
     success: true,
     snapshot: getProviderFailureSnapshot(limit),
   });
+});
+
+app.get("/api/admin/mcp/deduction-recovery", adminLimiter, async (req, res) => {
+  if (!requireAdminKey(req, res)) return;
+  try {
+    const snapshot = await getMcpDeductionRecoverySnapshot();
+    return res.json({
+      success: true,
+      snapshot,
+    });
+  } catch (error: any) {
+    console.error("[Admin] MCP deduction recovery snapshot failed:", error);
+    return res.status(500).json({ error: "Failed to load MCP deduction recovery snapshot" });
+  }
 });
 
 app.post("/api/admin/verify-user", adminLimiter, async (req, res) => {

@@ -415,6 +415,50 @@ export interface McpCreditSummary {
   observer_free_calls_limit: number | null;
 }
 
+export interface McpDeductionRecoverySnapshot {
+  pending: number;
+  failed: number;
+  retried: number;
+  completed: number;
+  total: number;
+  max_attempts: number;
+  last_updated_at: string | null;
+}
+
+export async function getMcpDeductionRecoverySnapshot(): Promise<McpDeductionRecoverySnapshot> {
+  const pool = getPool();
+  const { rows } = await pool.query<{
+    pending: string;
+    failed: string;
+    retried: string;
+    completed: string;
+    total: string;
+    max_attempts: string;
+    last_updated_at: string | null;
+  }>(
+    `SELECT
+       COUNT(*) FILTER (WHERE status = 'pending')::int AS pending,
+       COUNT(*) FILTER (WHERE status = 'failed')::int AS failed,
+       COUNT(*) FILTER (WHERE attempts > 0)::int AS retried,
+       COUNT(*) FILTER (WHERE status = 'completed')::int AS completed,
+       COUNT(*)::int AS total,
+       COALESCE(MAX(attempts), 0)::int AS max_attempts,
+       MAX(updated_at) AS last_updated_at
+     FROM mcp_credit_deduction_failures`,
+  );
+
+  const row = rows[0] || {};
+  return {
+    pending: Number(row.pending || 0),
+    failed: Number(row.failed || 0),
+    retried: Number(row.retried || 0),
+    completed: Number(row.completed || 0),
+    total: Number(row.total || 0),
+    max_attempts: Number(row.max_attempts || 0),
+    last_updated_at: row.last_updated_at || null,
+  };
+}
+
 export async function getMcpCreditSummary(userId: string, tier: string): Promise<McpCreditSummary> {
   const balance = await getCreditLedgerBalance(userId);
   const isObserver = tier === 'observer';

@@ -280,6 +280,13 @@ type DocsLink = {
 };
 
 const DOCS_LINKS: DocsLink[] = [
+  {
+    to: '/tools',
+    label: 'Tools',
+    labelKey: 'navItems.tools',
+    icon: Wrench,
+    color: 'text-amber-300',
+  },
   { to: '/guide', label: 'Guide', labelKey: 'nav.guide', icon: BookOpen, color: 'text-[#c8ffd8]' },
   {
     to: '/api-docs',

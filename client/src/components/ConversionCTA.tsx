@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Zap, Sparkles, Lock } from 'lucide-react';
+import { useAuthStore } from '../stores/authStore';
 
 /* ── Variants ──────────────────────────────────────────────────────────── */
 
@@ -24,6 +25,9 @@ export default function ConversionCTA({
   scansLimit = 3,
   className = '',
 }: ConversionCTAProps) {
+  const hasSession = useAuthStore((s) => s.isAuthenticated || Boolean(s.token));
+  const scanCtaDestination = hasSession ? '/app/scan' : '/auth?mode=signup';
+
   if (variant === 'usage-nudge') {
     const remaining = Math.max(0, scansLimit - scansUsed);
     const pct = scansLimit > 0 ? Math.min(100, Math.round((scansUsed / scansLimit) * 100)) : 0;
@@ -123,7 +127,7 @@ export default function ConversionCTA({
             </p>
           </div>
           <Link
-            to="/analyze"
+            to={scanCtaDestination}
             className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-orange-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-orange-300"
           >
             Run free audit
@@ -148,7 +152,7 @@ export default function ConversionCTA({
             </p>
           </div>
           <Link
-            to="/analyze"
+            to={scanCtaDestination}
             className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-orange-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-orange-300"
           >
             Audit your site

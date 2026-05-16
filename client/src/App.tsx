@@ -76,6 +76,7 @@ const SchemaValidatorPage = React.lazy(() => import('./pages/SchemaValidatorPage
 const RobotsCheckerPage = React.lazy(() => import('./pages/RobotsCheckerPage'));
 const ContentExtractabilityPage = React.lazy(() => import('./pages/ContentExtractabilityPage'));
 const LanguageCheckerPage = React.lazy(() => import('./pages/LanguageCheckerPage'));
+const ToolsHubPage = React.lazy(() => import('./pages/ToolsHubPage'));
 const DomainRatingPage = React.lazy(() => import('./pages/DomainRatingPage'));
 const ComparisonPage = React.lazy(() => import('./pages/ComparisonPage'));
 const PlatformWorkflowPage = React.lazy(() => import('./pages/PlatformWorkflowPage'));
@@ -330,6 +331,7 @@ export default function App() {
             <Route path="/compare/aivis-vs-rankscale" element={<CompareRankScalePage />} />
             <Route path="/competitive-landscape" element={<CompetitiveLandscapePage />} />
             <Route path="/integrations" element={<IntegrationsHubPage />} />
+            <Route path="/tools" element={<ToolsHubPage />} />
             <Route path="/tools/schema-validator" element={<SchemaValidatorPage />} />
             <Route path="/tools/robots-checker" element={<RobotsCheckerPage />} />
             <Route path="/tools/content-extractability" element={<ContentExtractabilityPage />} />
@@ -682,6 +684,7 @@ export default function App() {
 
           {/* ═══ Free Tools (no auth required — server rate-limits) ═══ */}
           <Route path="/tools" element={<AppLayout />}>
+            <Route index element={<ToolsHubPage />} />
             <Route path="schema-validator" element={<SchemaValidatorPage />} />
             <Route path="robots-checker" element={<RobotsCheckerPage />} />
             <Route path="content-extractability" element={<ContentExtractabilityPage />} />

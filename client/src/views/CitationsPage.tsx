@@ -66,13 +66,13 @@ const CITATIONS_FAQ = [
   },
   {
     question: 'What is co-occurrence and why does it matter for AI citations?',
-      'The highest-impact improvements are: restructuring long-form content into concise direct-answer blocks with clear question headings, adding FAQ schema with questions that mirror actual AI prompts, ensuring your entity is unambiguously defined in the first paragraph of every page, removing or fixing JavaScript rendering issues that prevent full content extraction, and building topical co-occurrence through consistent publication on the core topics where you want to be cited. Citation tests show which specific query types and platforms are blocking your brand.',
+    answer:
       "Co-occurrence is when your brand or entity appears in the same context as target topics across multiple sources. AI models train on web-scale text and learn entity associations through co-occurrence patterns. If your brand consistently appears alongside 'AI visibility', 'answer engine optimization', or 'citation readiness' across your own site, earned mentions, and third-party references, the model builds a stronger association that increases the probability of citation in relevant answer contexts.",
   },
   {
     question: 'How do I increase my citation rate across AI platforms?',
     answer:
-      'The highest-impact improvements are: restructuring long-form content into concise direct-answer blocks with clear question headings, adding FAQ schema with questions that mirror actual AI prompts, ensuring your entity is unambiguously defined in the first paragraph of every page, removing or fixing JavaScript rendering issues that prevent full content extraction, and building topical co-occurrence through consistent publication on the core topics where you want to be cited. AiVIS.biz citation tests show which specific query types and platforms are blocking your brand.',
+      'The highest-impact improvements are: restructuring long-form content into concise direct-answer blocks with clear question headings, adding FAQ schema with questions that mirror actual AI prompts, ensuring your entity is unambiguously defined in the first paragraph of every page, removing or fixing JavaScript rendering issues that prevent full content extraction, and building topical co-occurrence through consistent publication on the core topics where you want to be cited. Citation tests show which specific query types and platforms are blocking your brand.',
   },
   {
     question: 'What is the difference between a brand mention and a citation?',

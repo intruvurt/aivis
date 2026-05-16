@@ -36,8 +36,7 @@ const DASHBOARD_FAQ = [
   },
   {
     question: 'How is my AI visibility score calculated?',
-    answer:
-      `Your score is a composite of seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. Each dimension maps to specific evidence items detected during the live page crawl. Hard-blocker caps apply when critical signals are missing - for example, missing robots.txt caps the score at 30, and blocked AI crawlers cap it at 35. The deterministic scoring engine produces the same result for the same page state every time.`,
+    answer: `Your score is a composite of seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. Each dimension maps to specific evidence items detected during the live page crawl. Hard-blocker caps apply when critical signals are missing - for example, missing robots.txt caps the score at 30, and blocked AI crawlers cap it at 35. The deterministic scoring engine produces the same result for the same page state every time.`,
   },
   {
     question: 'What should I do first after my initial audit?',
@@ -214,7 +213,7 @@ function buildShareTemplatePack(args: {
     'We audited how AI synthesizes and trusts your brand representation, then mapped correction paths.',
     'Live evidence:',
     integrityUrl,
-    '#BrandReputation #AI #DigitalStrategy #AiVIS',
+    '#BrandReputation #AI #DigitalStrategy #AnswerEngine',
     '',
     'Client Update (non-technical):',
     `Hi team — we completed a representation check for ${brandName} across ChatGPT/Perplexity.`,
@@ -248,7 +247,7 @@ export default function Dashboard() {
     structuredData: [
       buildWebPageSchema({
         path: '/dashboard',
-        name: 'AI Visibility Dashboard | AiVIS.biz',
+        name: 'AI Visibility Dashboard | Workspace',
         description:
           'Monitor your AI visibility scores, manage audits, track usage, and access citation testing, competitor tracking, and answer engineering tools.',
       }),
@@ -394,7 +393,7 @@ export default function Dashboard() {
       const scoreText =
         typeof audit.overallScore === 'number' ? ` · ${audit.overallScore}/100 citation score` : '';
       const domain = audit.url ? domainLabel(String(audit.url)) : data.slug;
-      const shareMessage = `AiVIS AI Visibility Audit — ${domain}${scoreText}\nSee how this entity is understood and cited by AI answer engines:`;
+      const shareMessage = `Workspace AI Visibility Audit — ${domain}${scoreText}\nSee how this entity is understood and cited by AI answer engines:`;
       await navigator.clipboard.writeText(`${shareMessage}\n${prettyUrl}`);
       setCopiedId(id);
       setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1500);

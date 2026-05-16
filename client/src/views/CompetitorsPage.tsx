@@ -53,7 +53,7 @@ export default function CompetitorsPage() {
     structuredData: [
       buildWebPageSchema({
         path: '/competitors',
-        name: 'Competitor AI Visibility Comparison | AiVIS.biz',
+        name: 'Competitor AI Visibility Comparison | Workspace',
         description:
           'Compare your AI visibility scores against competitors. Identify structural gaps, evidence deficits, and schema mismatches that explain why competitors appear in AI answers where you do not.',
       }),

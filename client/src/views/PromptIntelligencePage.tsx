@@ -174,7 +174,7 @@ export default function PromptIntelligencePage() {
     structuredData: [
       buildWebPageSchema({
         path: '/prompt-intelligence',
-        name: 'Prompt Intelligence — AI Query Pattern Analysis | AiVIS.biz',
+        name: 'Prompt Intelligence — AI Query Pattern Analysis | Workspace',
         description:
           'Test how AI models respond to different query phrasings about your brand. Map prompt variant patterns to citation inclusion, exclusion, and competitor displacement outcomes.',
       }),

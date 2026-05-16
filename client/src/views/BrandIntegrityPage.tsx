@@ -259,7 +259,7 @@ export default function BrandIntegrityPage() {
     structuredData: [
       buildWebPageSchema({
         path: '/brand-integrity',
-        name: 'Brand Integrity Monitor | AiVIS.biz',
+        name: 'Brand Integrity Monitor | Workspace',
         description:
           'Monitor what AI platforms and public sources say about your brand. Detect misrepresentations, track accuracy over time across 19 sources including Reddit, Hacker News, Google News, and GitHub.',
       }),
@@ -890,7 +890,7 @@ export default function BrandIntegrityPage() {
                     type="text"
                     value={fact.claim}
                     onChange={(e) => updateFact(fact.id, 'claim', e.target.value)}
-                    placeholder="Claim to defend, e.g. AiVIS is an AI citation truth engine"
+                    placeholder="Claim to defend, e.g. Acme is an enterprise AI observability platform"
                     className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white placeholder-white/25 focus:outline-none focus:border-orange-400"
                   />
                   <div className="grid sm:grid-cols-2 gap-3">

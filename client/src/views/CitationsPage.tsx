@@ -116,7 +116,7 @@ const WORKFLOW_STEPS = [
   {
     step: 3,
     label: 'Run test',
-    detail: 'AiVIS runs the query pack across AI + web engines and captures evidence.',
+    detail: 'The platform runs the query pack across AI + web engines and captures evidence.',
   },
   {
     step: 4,
@@ -230,7 +230,7 @@ export default function CitationsPage() {
     structuredData: [
       buildWebPageSchema({
         path: '/citations',
-        name: 'AI Citation Tracker | AiVIS.biz',
+        name: 'AI Citation Tracker | Workspace',
         description:
           'Generate citation queries from any URL and test whether AI platforms like ChatGPT, Perplexity, and Claude cite your brand in generated answers.',
       }),

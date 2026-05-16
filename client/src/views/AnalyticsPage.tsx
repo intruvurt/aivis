@@ -987,7 +987,7 @@ export default function AnalyticsPage() {
     structuredData: [
       buildWebPageSchema({
         path: '/analytics',
-        name: 'AI Visibility Analytics — Score Trends & Platform Performance | AiVIS.biz',
+        name: 'AI Visibility Analytics — Score Trends & Platform Performance | Workspace',
         description:
           'Track AI visibility score trends across ChatGPT, Perplexity, Claude, and Google AIO. Monitor citation rates, entity recognition, evidence scores, and cross-platform performance over time.',
       }),

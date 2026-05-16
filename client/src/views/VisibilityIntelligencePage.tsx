@@ -80,7 +80,7 @@ export default function VisibilityIntelligencePage() {
     structuredData: [
       buildWebPageSchema({
         path: '/analytics',
-        name: 'Visibility Intelligence | AiVIS.biz',
+        name: 'Visibility Intelligence | Workspace',
         description:
           'AI visibility state, interpretation blockers, active remediation activity, and projected citation impact.',
       }),
@@ -267,8 +267,8 @@ export default function VisibilityIntelligencePage() {
         </p>
         <h1 className="mt-2 text-2xl sm:text-3xl font-black text-white">Your Visibility Health</h1>
         <p className="mt-2 max-w-3xl text-sm text-white/72">
-          AiVIS measures visibility state, not vanity analytics. Every signal below traces to audit
-          evidence, citation behavior, or an active corrective action path.
+          The platform measures visibility state, not vanity analytics. Every signal below traces to
+          audit evidence, citation behavior, or an active corrective action path.
         </p>
       </section>
 

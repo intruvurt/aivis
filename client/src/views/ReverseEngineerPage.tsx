@@ -2010,10 +2010,10 @@ function GhostResult({ data }: { data: any }) {
             </div>
           )}
 
-          {/* Closing CTA */}
+          {/* Closing action */}
           {bp.closingCTA && (
             <div className="mt-4 rounded-xl border border-white/10 bg-charcoal-deep p-4">
-              <p className="text-[10px] uppercase tracking-wide text-white/40 mb-2">Closing CTA</p>
+              <p className="text-[10px] uppercase tracking-wide text-white/40 mb-2">Closing action</p>
               <p className="text-sm leading-7 text-white/75">{bp.closingCTA}</p>
             </div>
           )}

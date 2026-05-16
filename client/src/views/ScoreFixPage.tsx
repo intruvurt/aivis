@@ -429,7 +429,7 @@ export default function ScoreFixPage() {
         </h1>
         <p className="text-sm text-slate-400 mt-1">
           24/7 evidence repair for agencies, multi-site operators, and BI&P teams that need
-          self-healing remediation
+          automatic fixes
         </p>
       </div>
       {isAuthenticated && onboardingStep === 'scorefix' && (
@@ -437,7 +437,7 @@ export default function ScoreFixPage() {
           <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">
             Guided onboarding · step 3 of 3
           </p>
-          <p className="mt-1 text-sm font-semibold text-[#fff3df]">Apply your first remediation</p>
+          <p className="mt-1 text-sm font-semibold text-[#fff3df]">Apply your first fix</p>
           <p className="mt-1 text-xs leading-5 text-[#ffe5c1]/65">
             Score Fix converts evidence into action. Start the fix flow on your latest audit, then
             mark onboarding complete.
@@ -500,23 +500,23 @@ export default function ScoreFixPage() {
                   Public product view · execution locked
                 </p>
                 <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">
-                  View the remediation system now. Unlock automated fixes only when the Score Fix
+                  View the fix system now. Unlock automated fixes only when the Score Fix
                   tier is active.
                 </h2>
                 <p className="mt-3 max-w-4xl text-sm leading-7 ui-accent-text-faint sm:text-base">
                   Score Fix is intentionally overbuilt for a single site. It is recommended when you
                   manage multiple sites or clients, or when you need 24/7 Brand Integrity and
-                  Protection with self-healing remediation focused on competitor gap closure.
+                  Protection with automatic fixes focused on competitor gap closure.
                 </p>
               </div>
               <UpgradeWall
                 feature="Score Fix"
-                description="Activate Score Fix to run the remediation workflow: 250 one-time credits, always-on ledger monitoring, citation decay detection, competitor gap closure, and evidence-linked GitHub PRs."
+                description="Activate Score Fix to run the fix workflow: 250 one-time credits, always-on ledger monitoring, citation decay detection, competitor gap closure, and evidence-linked GitHub PRs."
                 requiredTier="scorefix"
                 icon={<Sparkles className="w-12 h-12 ui-accent-text-strong" />}
                 featurePreview={[
                   '24/7 ledger watch mode across citation presence, entity integrity, and schema continuity',
-                  'Self-healing remediation focused on competitor gap closure and citation decay recovery',
+                  'Automatic fixes focused on competitor gap closure and citation decay recovery',
                   'Evidence-linked GitHub PRs with regression detection and rollback flags',
                 ]}
               />
@@ -536,13 +536,13 @@ export default function ScoreFixPage() {
                 SCORE FIX
               </div>
               <h2 className="mt-3 max-w-4xl text-2xl font-semibold tracking-tight sm:text-3xl lg:text-4xl lg:leading-[1.08]">
-                Score Fix AutoFix PR — Automated GitHub Remediation for Citation Readiness
+                Score Fix AutoFix PR — Automated GitHub Fixes for Citation Readiness
               </h2>
               <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-300 sm:text-[15px]">
-                Score Fix turns audit findings into evidence-linked remediation for teams that need
+                Score Fix turns audit findings into evidence-linked fixes for teams that need
                 continuous coverage, not occasional cleanup. When the automation pipeline is
                 configured, it can open GitHub pull requests with schema patches, H1 rewrites, FAQ
-                blocks, and structural improvements across active properties. Each remediation job
+                blocks, and structural improvements across active properties. Each fix job
                 costs 10-25 credits depending on complexity.
               </p>
 
@@ -596,13 +596,13 @@ export default function ScoreFixPage() {
                     label: 'Goal',
                     value: 'Continuous competitor gap closure',
                   },
-                  { icon: Search, label: 'Focus', value: '24/7 BI&P remediation ops' },
+                  { icon: Search, label: 'Focus', value: '24/7 BI&P fix ops' },
                   {
                     icon: Workflow,
                     label: 'Method',
                     value: scoreFixPipelineReady
                       ? 'Evidence to automated PR'
-                      : 'Evidence to PR-ready remediation plan',
+                      : 'Evidence to PR-ready fix plan',
                   },
                   {
                     icon: ScoreFixIcon,
@@ -642,7 +642,7 @@ export default function ScoreFixPage() {
                 <div className="mb-5 overflow-hidden rounded-2xl border border-white/10">
                   <img
                     src="/score-fix.png"
-                    alt="Score Fix remediation workflow preview"
+                    alt="Score Fix fix workflow preview"
                     className="h-32 w-full object-cover object-center"
                     loading="lazy"
                   />
@@ -688,7 +688,7 @@ export default function ScoreFixPage() {
                 <h2 className="text-2xl brand-title">What Score Fix AutoFix PR does</h2>
               </div>
               <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
-                Score Fix AutoFix PR translates audit findings into remediation packages containing
+                Score Fix AutoFix PR translates audit findings into fix packages containing
                 schema patches, content rewrites, and structural fixes. When the automation pipeline
                 is ready, those packages can be opened as GitHub pull requests. Every change
                 references evidence IDs so you can verify exactly which audit signal drove it. It is
@@ -741,7 +741,7 @@ export default function ScoreFixPage() {
               <p className="mt-4 text-sm leading-6 text-slate-400">
                 If you run one site and only need periodic fixes, keep this as a later-stage
                 upgrade. If you manage clients, multiple domains, or always-on competitive pressure,
-                this is the correct remediation layer.
+                this is the right fix layer.
               </p>
             </CardContent>
           </Card>
@@ -758,7 +758,7 @@ export default function ScoreFixPage() {
               </div>
               <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
                 This is the spine of the page. Each issue is named, each weakness is explained, and
-                each remediation path is tied to a practical reason it matters.
+                each fix path is tied to a practical reason it matters.
               </p>
 
               <div className="mt-6 hidden overflow-hidden rounded-[24px] border border-white/10 lg:block">
@@ -957,7 +957,7 @@ export default function ScoreFixPage() {
               <h2 className="text-2xl brand-title">Implementation checklist</h2>
               <div className="mt-6 grid gap-3">
                 {[
-                  'Exact H1 aligned to service intent',
+                  'Clear H1 that matches the service',
                   'Hero copy with audience and outcome clarity',
                   'Direct answer section near top of page',
                   'Proof-backed claim sections',
@@ -965,7 +965,7 @@ export default function ScoreFixPage() {
                   'Schema aligned to visible copy',
                   'Internal links to pricing, reports, methodology, and proof pages',
                   'Freshness marker or last updated signal',
-                  'Clear remediation CTA',
+                  'Clear next-step action button',
                 ].map((item) => (
                   <div
                     key={item}
@@ -980,7 +980,7 @@ export default function ScoreFixPage() {
 
           <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
             <CardContent className="p-4 sm:p-5">
-              <h2 className="text-2xl brand-title">FAQ for retrieval and buyer clarity</h2>
+              <h2 className="text-2xl brand-title">FAQ for buyers</h2>
               <div className="mt-6 space-y-4">
                 {faq.map((item) => (
                   <div
@@ -1053,7 +1053,7 @@ export default function ScoreFixPage() {
         </motion.section>
 
         <footer className="px-1 pb-6 pt-8 text-sm text-slate-500">
-          Last updated: March 2026 · Evidence-validated remediation for enterprise white-label
+          Last updated: March 2026 · Evidence-validated fixes for enterprise white-label
           delivery.
         </footer>
       </div>

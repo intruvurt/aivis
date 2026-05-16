@@ -3346,6 +3346,13 @@ async function applySoftIpRefreshThrottle(req: Request, res: Response): Promise<
 app.post("/api/user/refresh", async (req: Request, res: Response) => {
   let lockKey = "";
   try {
+    // Session refresh responses must never be cached at any layer.
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+    res.append("Vary", "Authorization");
+    res.append("Vary", "Cookie");
+
     const accessToken = getRequestAuthToken(req);
     const refreshToken = getRefreshCookieToken(req);
 

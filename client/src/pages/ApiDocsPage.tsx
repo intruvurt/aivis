@@ -51,7 +51,7 @@ const interfaces: InterfaceSpec[] = [
     title: 'External REST API',
     icon: Braces,
     description:
-      'The AiVIS.biz external REST API exposes audit, analytics, evidence, competitor, usage, and page validation resources for workspace-scoped integrations.',
+      'The AiVIS Cite Ledger external REST API exposes audit, analytics, evidence, competitor, usage, and page validation resources for workspace-scoped integrations.',
     usage:
       'Use this surface when you need paginated records, evidence-linked responses, or scheduled integration jobs that pull data into internal reporting systems.',
     methods: [
@@ -356,7 +356,7 @@ const interfaces: InterfaceSpec[] = [
     title: 'MCP and WebMCP API',
     icon: Cpu,
     description:
-      'The MCP interfaces expose AiVIS audit and analytics capabilities to AI agents over JSON-RPC style HTTP endpoints, with support for API keys, OAuth tokens, and session JWTs.',
+      'The MCP interfaces expose AiVIS Cite Ledger audit and analytics capabilities to AI agents over JSON-RPC style HTTP endpoints, with support for API keys, OAuth tokens, and session JWTs.',
     usage:
       'Use MCP for agent-native tool discovery and invocation. Use WebMCP for browser-oriented agent integrations with explicit tool endpoints.',
     methods: [
@@ -455,7 +455,7 @@ const interfaces: InterfaceSpec[] = [
         method: 'GET',
         path: '/api/github-app/callback',
         summary:
-          'Finalizes the installation flow after GitHub redirects the browser back to AiVIS.',
+          'Finalizes the installation flow after GitHub redirects the browser back to AiVIS Cite Ledger.',
         auth: 'Signed state parameter',
         parameters: [
           {
@@ -558,44 +558,44 @@ const API_DOCS_COPY = {
   en: {
     title: 'API Documentation',
     subtitle:
-      'MDN-style reference for AiVIS.biz REST, OAuth, MCP, GitHub App, and compliance surfaces',
-    h1: 'AiVIS.biz API',
+      'MDN-style reference for AiVIS Cite Ledger REST, OAuth, MCP, GitHub App, and compliance surfaces',
+    h1: 'AiVIS Cite Ledger API',
     intro:
-      'The AiVIS.biz API audits whether a site is machine-readable, structurally extractable, and citation-ready inside AI-generated answers. This reference documents the public REST API, delegated OAuth flow, agent-facing MCP interfaces, GitHub App lifecycle, and compliance endpoints.',
-    conceptsTitle: 'AiVIS.biz API concepts and usage',
+      'The AiVIS Cite Ledger API audits whether a site is machine-readable, structurally extractable, and citation-ready inside AI-generated answers. This reference documents the public REST API, delegated OAuth flow, agent-facing MCP interfaces, GitHub App lifecycle, and compliance endpoints.',
+    conceptsTitle: 'AiVIS Cite Ledger API concepts and usage',
     interfacesTitle: 'Interfaces',
     authTitle: 'Authentication',
   },
   es: {
     title: 'Documentación de API',
     subtitle:
-      'Referencia estilo MDN para las superficies REST, OAuth, MCP, GitHub App y cumplimiento de AiVIS.biz',
-    h1: 'API de AiVIS.biz',
+      'Referencia estilo MDN para las superficies REST, OAuth, MCP, GitHub App y cumplimiento de AiVIS Cite Ledger',
+    h1: 'API de AiVIS Cite Ledger',
     intro:
-      'La API de AiVIS.biz audita si un sitio es legible por máquinas, estructuralmente extraíble y apto para citas en respuestas generadas por IA. Esta referencia documenta la API REST pública, el flujo OAuth delegado, las interfaces MCP para agentes, el ciclo de vida de GitHub App y los endpoints de cumplimiento.',
-    conceptsTitle: 'Conceptos y uso de la API de AiVIS.biz',
+      'La API de AiVIS Cite Ledger audita si un sitio es legible por máquinas, estructuralmente extraíble y apto para citas en respuestas generadas por IA. Esta referencia documenta la API REST pública, el flujo OAuth delegado, las interfaces MCP para agentes, el ciclo de vida de GitHub App y los endpoints de cumplimiento.',
+    conceptsTitle: 'Conceptos y uso de la API de AiVIS Cite Ledger',
     interfacesTitle: 'Interfaces',
     authTitle: 'Autenticación',
   },
   de: {
     title: 'API-Dokumentation',
     subtitle:
-      'MDN-Referenz fuer die REST-, OAuth-, MCP-, GitHub-App- und Compliance-Schnittstellen von AiVIS.biz',
-    h1: 'AiVIS.biz API',
+      'MDN-Referenz fuer die REST-, OAuth-, MCP-, GitHub-App- und Compliance-Schnittstellen von AiVIS Cite Ledger',
+    h1: 'AiVIS Cite Ledger API',
     intro:
-      'Die AiVIS.biz API prueft, ob eine Website maschinenlesbar, strukturell extrahierbar und fuer Zitate in KI-generierten Antworten geeignet ist. Diese Referenz dokumentiert die oeffentliche REST-API, den delegierten OAuth-Flow, agentenfaehige MCP-Schnittstellen, den GitHub-App-Lebenszyklus und Compliance-Endpunkte.',
-    conceptsTitle: 'AiVIS.biz API-Konzepte und Nutzung',
+      'Die AiVIS Cite Ledger API prueft, ob eine Website maschinenlesbar, strukturell extrahierbar und fuer Zitate in KI-generierten Antworten geeignet ist. Diese Referenz dokumentiert die oeffentliche REST-API, den delegierten OAuth-Flow, agentenfaehige MCP-Schnittstellen, den GitHub-App-Lebenszyklus und Compliance-Endpunkte.',
+    conceptsTitle: 'AiVIS Cite Ledger API-Konzepte und Nutzung',
     interfacesTitle: 'Schnittstellen',
     authTitle: 'Authentifizierung',
   },
   uk: {
     title: 'API документація',
     subtitle:
-      'Довідник у стилі MDN для REST, OAuth, MCP, GitHub App та compliance-поверхонь AiVIS.biz',
-    h1: 'API AiVIS.biz',
+      'Довідник у стилі MDN для REST, OAuth, MCP, GitHub App та compliance-поверхонь AiVIS Cite Ledger',
+    h1: 'API AiVIS Cite Ledger',
     intro:
-      'API AiVIS.biz перевіряє, чи сайт є машиночитним, структурно придатним до витягування та готовим до цитування в AI-відповідях. У цьому довіднику описано публічний REST API, делегований OAuth-потік, MCP-інтерфейси для агентів, життєвий цикл GitHub App і compliance-ендпойнти.',
-    conceptsTitle: 'Концепти та використання API AiVIS.biz',
+      'API AiVIS Cite Ledger перевіряє, чи сайт є машиночитним, структурно придатним до витягування та готовим до цитування в AI-відповідях. У цьому довіднику описано публічний REST API, делегований OAuth-потік, MCP-інтерфейси для агентів, життєвий цикл GitHub App і compliance-ендпойнти.',
+    conceptsTitle: 'Концепти та використання API AiVIS Cite Ledger',
     interfacesTitle: 'Інтерфейси',
     authTitle: 'Автентифікація',
   },
@@ -606,7 +606,7 @@ const INTERFACE_COPY = {
     'rest-overview': {
       title: 'API REST Externa',
       description:
-        'La API REST externa de AiVIS.biz expone recursos de auditoria, analitica, evidencia, competidores, uso y validacion de pagina para integraciones por workspace.',
+        'La API REST externa de AiVIS Cite Ledger expone recursos de auditoria, analitica, evidencia, competidores, uso y validacion de pagina para integraciones por workspace.',
       usage:
         'Usa esta superficie cuando necesites registros paginados, respuestas vinculadas a evidencia o trabajos de integracion programados.',
     },
@@ -620,7 +620,7 @@ const INTERFACE_COPY = {
     'mcp-interface': {
       title: 'API MCP y WebMCP',
       description:
-        'Las interfaces MCP exponen auditoria y analitica de AiVIS a agentes de IA por endpoints HTTP tipo JSON-RPC.',
+        'Las interfaces MCP exponen auditoria y analitica de AiVIS Cite Ledger a agentes de IA por endpoints HTTP tipo JSON-RPC.',
       usage:
         'Usa MCP para descubrimiento de herramientas por agentes y WebMCP para integraciones orientadas a navegador.',
     },
@@ -643,7 +643,7 @@ const INTERFACE_COPY = {
     'rest-overview': {
       title: 'Externe REST-API',
       description:
-        'Die externe REST-API von AiVIS.biz stellt Audit-, Analyse-, Evidenz-, Wettbewerbs-, Nutzungs- und Seitenvalidierungsressourcen bereit.',
+        'Die externe REST-API von AiVIS Cite Ledger stellt Audit-, Analyse-, Evidenz-, Wettbewerbs-, Nutzungs- und Seitenvalidierungsressourcen bereit.',
       usage:
         'Nutze diese Schnittstelle fuer paginierte Datensaetze, evidenzgebundene Antworten und geplante Integrationsjobs.',
     },
@@ -680,7 +680,7 @@ const INTERFACE_COPY = {
     'rest-overview': {
       title: 'Зовнішній REST API',
       description:
-        'Зовнішній REST API AiVIS.biz надає ресурси аудиту, аналітики, доказів, конкурентів, використання та валідації сторінок.',
+        'Зовнішній REST API AiVIS Cite Ledger надає ресурси аудиту, аналітики, доказів, конкурентів, використання та валідації сторінок.',
       usage:
         'Використовуйте цей інтерфейс для пагінованих записів, evidence-first відповідей і планових інтеграційних задач.',
     },
@@ -694,7 +694,7 @@ const INTERFACE_COPY = {
     'mcp-interface': {
       title: 'MCP та WebMCP API',
       description:
-        'Інтерфейси MCP відкривають можливості аудиту й аналітики AiVIS для AI-агентів через HTTP-ендпойнти у стилі JSON-RPC.',
+        'Інтерфейси MCP відкривають можливості аудиту й аналітики AiVIS Cite Ledger для AI-агентів через HTTP-ендпойнти у стилі JSON-RPC.',
       usage:
         'Використовуйте MCP для агентного discovery/invoke, а WebMCP для браузерно-орієнтованих інтеграцій.',
     },
@@ -927,22 +927,22 @@ export default function ApiDocsPage() {
   usePageMeta({
     title: 'API Docs | MDN-Style Developer Reference',
     description:
-      'MDN-style reference documentation for the AiVIS.biz API: overview, auth models, resource interfaces, method details, return values, errors, and agent discovery endpoints.',
+      'MDN-style reference documentation for the AiVIS Cite Ledger API: overview, auth models, resource interfaces, method details, return values, errors, and agent discovery endpoints.',
     path: '/api-docs',
     structuredData: [
       buildTechArticleSchema({
-        title: 'AiVIS.biz API Documentation',
+        title: 'AiVIS Cite Ledger API Documentation',
         description:
-          'MDN-style reference documentation for the AiVIS.biz API including overview, interfaces, methods, parameters, return values, and error semantics.',
+          'MDN-style reference documentation for the AiVIS Cite Ledger API including overview, interfaces, methods, parameters, return values, and error semantics.',
         path: '/api-docs',
         proficiencyLevel: 'Expert',
-        dependencies: 'AiVIS.biz account · API key or OAuth token · Workspace access',
+        dependencies: 'AiVIS Cite Ledger account · API key or OAuth token · Workspace access',
       }),
       buildWebPageSchema({
         path: '/api-docs',
-        name: 'AiVIS.biz API Documentation',
+        name: 'AiVIS Cite Ledger API Documentation',
         description:
-          'Structured reference documentation for the AiVIS.biz external API, OAuth, MCP, GitHub App, and compliance endpoints.',
+          'Structured reference documentation for the AiVIS Cite Ledger external API, OAuth, MCP, GitHub App, and compliance endpoints.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -1265,3 +1265,4 @@ export default function ApiDocsPage() {
     </PublicPageFrame>
   );
 }
+

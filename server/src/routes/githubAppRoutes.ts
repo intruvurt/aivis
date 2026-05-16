@@ -2,7 +2,7 @@
  * GitHub App Routes
  *
  * Handles GitHub App installation lifecycle, webhooks, and repo introspection
- * for the AiVIS Auto Score Fix PR app.
+ * for the AiVIS Cite Ledger Auto Score Fix PR app.
  *
  * Webhook endpoint is unauthenticated (verified via HMAC-SHA256 signature).
  * All other endpoints require user authentication.
@@ -385,3 +385,4 @@ router.delete('/installation', requireWorkspacePermission('integrations:manage')
 });
 
 export default router;
+

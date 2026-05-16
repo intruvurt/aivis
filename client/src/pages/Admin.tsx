@@ -1116,7 +1116,7 @@ const Admin: React.FC = () => {
                 type="text"
                 value={kgBrandName}
                 onChange={(e) => setKgBrandName(e.target.value)}
-                placeholder="Brand name (e.g., AiVIS)"
+                placeholder="Brand name (e.g., AiVIS Cite Ledger)"
                 className="w-full px-3 py-2 rounded-md bg-[#323a4c] border border-white/10 text-sm text-white placeholder:text-white/40"
               />
               <input
@@ -1836,3 +1836,4 @@ const Admin: React.FC = () => {
 };
 
 export default Admin;
+

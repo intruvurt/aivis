@@ -47,7 +47,7 @@ const BrandingContext = createContext<BrandingContextValue>({
 const BRAND_VAR_DEFAULTS = {
   "--brand-primary": "#6366f1",
   "--brand-accent": "#8b5cf6",
-  "--brand-name": "AiVIS.biz",
+  "--brand-name": "AiVIS Cite Ledger",
 };
 
 function injectBrandVars(b: BrandingConfig | null) {
@@ -120,3 +120,4 @@ export function BrandingProvider({ children }: { children: React.ReactNode }) {
 export function useBranding() {
   return useContext(BrandingContext);
 }
+

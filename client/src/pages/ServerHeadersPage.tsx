@@ -161,7 +161,7 @@ export default function ServerHeadersPage() {
     structuredData: [
       buildWebPageSchema({
         path: "/server-headers",
-        name: "Server Headers Check \u2014 HTTP Security & Caching Analysis | AiVIS.biz",
+        name: "Server Headers Check \u2014 HTTP Security & Caching Analysis | AiVIS Cite Ledger",
         description: "Inspect HTTP response headers for security policy (HSTS, CSP, X-Frame-Options), caching, and server behavior affecting AI crawler access and citation eligibility.",
       }),
       buildFaqSchema(SERVER_HEADERS_FAQ, { path: "/server-headers" }),
@@ -784,3 +784,4 @@ function HistoryCard({ entry, onSelect, onRemove }: { entry: CheckHistoryEntry; 
     </div>
   );
 }
+

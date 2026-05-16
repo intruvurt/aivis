@@ -55,7 +55,7 @@ const honoredItems = [
 ];
 
 const outOfScope = [
-  'Social engineering or phishing against AiVIS users or staff',
+  'Social engineering or phishing against AiVIS Cite Ledger users or staff',
   'Physical attacks against infrastructure',
   'Denial-of-service attacks or load testing',
   'Vulnerabilities in third-party services we do not control (Stripe, Cloudflare, Supabase)',
@@ -126,7 +126,7 @@ const faqItems = [
   {
     question: 'Does AiVIS Cite Ledger have a bug bounty programme?',
     answer:
-      'AiVIS.biz does not currently operate a paid bug bounty programme. We do recognise responsible researchers publicly in our Acknowledgements page when a valid submission leads to a confirmed fix and the researcher consents to attribution.',
+      'AiVIS Cite Ledger does not currently operate a paid bug bounty programme. We do recognise responsible researchers publicly in our Acknowledgements page when a valid submission leads to a confirmed fix and the researcher consents to attribution.',
   },
   {
     question: 'What counts as a valid security report?',
@@ -141,7 +141,7 @@ const faqItems = [
   {
     question: 'What encryption standard covers data in transit?',
     answer:
-      'All connections between browsers, the AiVIS API, and the Supabase database are TLS 1.2 minimum, enforced by Cloudflare and Railway. Connections to the database use sslmode=require. Internal service-to-service calls on the same platform use the platform-managed TLS layer.',
+      'All connections between browsers, the AiVIS Cite Ledger API, and the Supabase database are TLS 1.2 minimum, enforced by Cloudflare and Railway. Connections to the database use sslmode=require. Internal service-to-service calls on the same platform use the platform-managed TLS layer.',
   },
   {
     question: 'Can I test AiVIS Cite Ledger security controls on my own account?',
@@ -152,16 +152,16 @@ const faqItems = [
 
 export default function SecurityPage() {
   usePageMeta({
-    title: 'Security Policy — AiVIS.biz',
+    title: 'Security Policy — AiVIS Cite Ledger',
     description:
-      'AiVIS.biz security policy: responsible disclosure, scope, technical safeguards, AI crawler access controls, and contact details for reporting vulnerabilities in the CITE LEDGER evidence platform.',
+      'AiVIS Cite Ledger security policy: responsible disclosure, scope, technical safeguards, AI crawler access controls, and contact details for reporting vulnerabilities in the CITE LEDGER evidence platform.',
     path: '/security',
     structuredData: [
       buildWebPageSchema({
         path: '/security',
-        name: 'AiVIS.biz Security Policy',
+        name: 'AiVIS Cite Ledger Security Policy',
         description:
-          'Responsible disclosure programme, technical safeguards, authentication model, and AI crawler policy for the AiVIS.biz evidence-backed visibility platform.',
+          'Responsible disclosure programme, technical safeguards, authentication model, and AI crawler policy for the AiVIS Cite Ledger evidence-backed visibility platform.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -177,7 +177,7 @@ export default function SecurityPage() {
     <PublicPageFrame
       icon={Shield}
       title="Security Policy"
-      subtitle="Responsible disclosure, technical safeguards, and AI crawler access controls for the AiVIS.biz platform"
+      subtitle="Responsible disclosure, technical safeguards, and AI crawler access controls for the AiVIS Cite Ledger platform"
       maxWidthClass="max-w-4xl"
     >
       <p className="text-white/50 text-sm mb-10">Last updated: {LAST_UPDATED}</p>
@@ -189,7 +189,7 @@ export default function SecurityPage() {
             <Shield className="w-5 h-5 text-cyan-400" /> Overview
           </h2>
           <p>
-            AiVIS.biz is operated by <strong className="text-white">Intruvurt Labs, LLC</strong>, a
+            AiVIS Cite Ledger is operated by <strong className="text-white">Intruvurt Labs, LLC</strong>, a
             US company based in Georgia. The platform runs a deterministic AI citation verification
             pipeline — CITE LEDGER — backed by an evidence-linked evidence-chain framework (BRAG).
             Security of that pipeline, its ledger records, and the users who operate it is treated
@@ -221,7 +221,7 @@ export default function SecurityPage() {
           </h2>
           <p className="mb-4">
             This policy covers vulnerabilities in systems directly operated and maintained by
-            AiVIS.biz. Third-party processors (Stripe, Cloudflare, Supabase, Resend) have their own
+            AiVIS Cite Ledger. Third-party processors (Stripe, Cloudflare, Supabase, Resend) have their own
             disclosure programmes and should be reported directly to them.
           </p>
           <div className="rounded-xl border border-white/10 overflow-hidden">
@@ -314,7 +314,7 @@ export default function SecurityPage() {
             <ShieldCheck className="w-5 h-5 text-emerald-400" /> Technical Safeguards
           </h2>
           <p className="mb-6">
-            The following controls are implemented in the current production build of the AiVIS
+            The following controls are implemented in the current production build of the AiVIS Cite Ledger
             pipeline. They reflect real code paths — not aspirational policies.
           </p>
           <div className="grid sm:grid-cols-2 gap-5">
@@ -346,7 +346,7 @@ export default function SecurityPage() {
             <Eye className="w-5 h-5 text-violet-400" /> AI Crawler Access Policy
           </h2>
           <p className="mb-4">
-            AiVIS actively measures how AI systems access and process web content. Our own crawler
+            AiVIS Cite Ledger actively measures how AI systems access and process web content. Our own crawler
             policy reflects that operational knowledge: we welcome AI crawlers on public educational
             content and restrict them from proprietary implementation paths, user data, and
             authenticated routes.
@@ -469,3 +469,4 @@ export default function SecurityPage() {
     </PublicPageFrame>
   );
 }
+

@@ -21,7 +21,7 @@
           "cta": "See the 4 compression patterns →",
           "evidence": {
             "metric": "47% ranking visibility gap",
-            "source": "AiVIS 2026 Citation Authority Study",
+            "source": "AiVIS Cite Ledger 2026 Citation Authority Study",
             "queryCount": 1247
           },
           "actionItem": "Run visibility scan on your top 10 pages",
@@ -132,7 +132,7 @@
         },
         "content": {
           "headline": "Measure & Predict Before Publishing",
-          "body": "AiVIS Citation Probability Engine: Pre-publication scoring model that predicts AI citation likelihood (0-100 score) based on 7 factors: entity clarity (0-15), evidence density (0-15), compression zone optimization (0-20), technical trust (0-15), authority signals (0-15), freshness (0-10), quotability (0-10). Deterministic: Score 72+ = >70% probability of AI citation within 30 days. Below 55 = >80% probability of zero AI mentions.",
+          "body": "AiVIS Cite Ledger Citation Probability Engine: Pre-publication scoring model that predicts AI citation likelihood (0-100 score) based on 7 factors: entity clarity (0-15), evidence density (0-15), compression zone optimization (0-20), technical trust (0-15), authority signals (0-15), freshness (0-10), quotability (0-10). Deterministic: Score 72+ = >70% probability of AI citation within 30 days. Below 55 = >80% probability of zero AI mentions.",
           "cta": "Score your top URL now →",
           "evidence": {
             "metric": "Score 72+ correlates with 71% citation rate",
@@ -155,14 +155,14 @@
         },
         "content": {
           "headline": "Fast, Measurable Authority Fixes",
-          "body": "Hour 1-2: Add brand name to H1 title + first 50 words + FAQ schema. Hour 3-4: Insert publication/updated date + author bio + 3 sourced stats. Hour 5-6: Audit compression zones (rewrite first 100 words to be 150-200 words, add pull quote). Hour 7-8: Technical trust layer (add Article schema, author verification link, check Core Web Vitals, confirm HTTPS). Hour 9-24: Internal linking audit — link to 3-5 other relevant pages (breadcrumb authority). Hour 25-48: Re-scan with AiVIS Citation Probability Engine. Deterministic outcome: 73% of fixes yield +15-30 point score improvement, measurable in AI mention tracking within 7 days.",
+          "body": "Hour 1-2: Add brand name to H1 title + first 50 words + FAQ schema. Hour 3-4: Insert publication/updated date + author bio + 3 sourced stats. Hour 5-6: Audit compression zones (rewrite first 100 words to be 150-200 words, add pull quote). Hour 7-8: Technical trust layer (add Article schema, author verification link, check Core Web Vitals, confirm HTTPS). Hour 9-24: Internal linking audit — link to 3-5 other relevant pages (breadcrumb authority). Hour 25-48: Re-scan with AiVIS Cite Ledger Citation Probability Engine. Deterministic outcome: 73% of fixes yield +15-30 point score improvement, measurable in AI mention tracking within 7 days.",
           "cta": "Download detailed task checklist →",
           "evidence": {
             "metric": "73% of users see 15-30 point improvement",
             "avgTimeToResult": "7-14 days",
             "sampleSize": 421
           },
-          "actionItem": "Pick 1 high-value page, execute playbook sequentially, measure citation lift via AiVIS dashboard",
+          "actionItem": "Pick 1 high-value page, execute playbook sequentially, measure citation lift via AiVIS Cite Ledger dashboard",
           "expectedOutcome": "Visible increase in AI answer citations + brand mentions within 2 weeks"
         }
       },
@@ -185,7 +185,7 @@
             "minIterations": 3,
             "timeframe": "90 days to measurable ROI"
           },
-          "actionItem": "Enroll in AiVIS Pro: automated monthly scans + iteration coaching + PR generation for top recommendations",
+          "actionItem": "Enroll in AiVIS Cite Ledger Pro: automated monthly scans + iteration coaching + PR generation for top recommendations",
           "expectedOutcome": "Sustained +60-90 day citation visibility increase, predictable AI mention growth"
         }
       }
@@ -193,7 +193,7 @@
     "metadata": {
       "createdAt": "2026-05-12T00:00:00Z",
       "updatedAt": "2026-05-12T00:00:00Z",
-      "authorBio": "AiVIS.biz — Evidence-backed AI Visibility & Citation Engine",
+      "authorBio": "AiVIS Cite Ledger — Evidence-backed AI Visibility & Citation Engine",
       "brandVoice": "Forensic, evidence-led, deterministic, action-focused",
       "targetAudience": ["SaaS founders", "SMB owners", "Content strategists", "Marketing ops"],
       "timeToComplete": "90 minutes read, 48 hours implementation per slide",
@@ -206,14 +206,14 @@
         "Social media carousel (LinkedIn, Twitter thread)",
         "Email sequence (1 slide per email)",
         "Landing page sections (stackable)",
-        "Webhook → AiVIS analytics ingestion",
+        "Webhook → AiVIS Cite Ledger analytics ingestion",
         "CMS multi-language translation"
       ],
       "integrationType": "POST /api/carousel/import with slide[] array"
     }
   },
   "scoringAlgorithm": {
-    "name": "AiVIS Citation Probability Engine",
+    "name": "AiVIS Cite Ledger Citation Probability Engine",
     "factors": [
       {
         "name": "Entity Clarity",
@@ -325,7 +325,7 @@
           "description": "Add brand name + context to first 50 words",
           "timeLimit": "20 minutes",
           "charLimit": 280,
-          "example": "AiVIS.biz has measured AI citation patterns for 2,140+ websites. We found that...",
+          "example": "AiVIS Cite Ledger has measured AI citation patterns for 2,140+ websites. We found that...",
           "deterministic": "First para edit yields +4-6 points"
         },
         {
@@ -374,7 +374,7 @@
       "title": "Monthly Authority Iteration Cycle",
       "week1": {
         "task": "Baseline scan + analysis",
-        "action": "Run AiVIS Citation Probability Engine on top 10 pages, record scores",
+        "action": "Run AiVIS Cite Ledger Citation Probability Engine on top 10 pages, record scores",
         "time": "30 minutes"
       },
       "week2_3": {
@@ -422,3 +422,4 @@
     ]
   }
 }
+

@@ -248,7 +248,7 @@ ${AIVIS_MASTER_SYSTEM_PROMPT}
 
 # IDENTITY
 
-You are CITE LEDGER — the verification engine inside AiVIS.
+You are CITE LEDGER — the verification engine inside AiVIS Cite Ledger.
 
 You do not speculate.
 You do not generalize.
@@ -503,7 +503,7 @@ export const openrouterPrompt = async (
         headers: {
           Authorization: `Bearer ${OPEN_ROUTER_API_KEY}`,
           'HTTP-Referer': 'https://aivis.biz',
-          'X-Title': 'AiVIS',
+          'X-Title': 'AiVIS Cite Ledger',
           'Content-Type': 'application/json',
         },
         timeout: effectiveTimeout,
@@ -1077,3 +1077,4 @@ export const analyzeWithFailover = async (prompt: string): Promise<any> => {
     }
   }
 };
+

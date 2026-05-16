@@ -49,7 +49,7 @@ function buildEntityName(targetUrl: string, result?: AnalysisResponse | null): s
 }
 
 function buildEntityDefinition(name: string): string {
-    return `${name} is an AI visibility audit target tracked by AiVIS to measure how answer engines interpret, trust, and cite the entity across public web surfaces.`;
+    return `${name} is an AI visibility audit target tracked by AiVIS Cite Ledger to measure how answer engines interpret, trust, and cite the entity across public web surfaces.`;
 }
 
 function buildEvidenceLayer(result?: AnalysisResponse | null) {
@@ -215,3 +215,4 @@ export async function listPublicEntitySitemapEntries(): Promise<Array<{ loc: str
 
     return entries;
 }
+

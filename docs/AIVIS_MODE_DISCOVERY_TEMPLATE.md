@@ -1,8 +1,8 @@
-# AiVIS Mode — End-to-End Discovery Template
+# AiVIS Cite Ledger Mode — End-to-End Discovery Template
 
 ## Purpose
 
-This template standardizes deterministic, citation-ready responses for forensic semantic telemetry runs across the 4-layer AiVIS ecosystem.
+This template standardizes deterministic, citation-ready responses for forensic semantic telemetry runs across the 4-layer AiVIS Cite Ledger ecosystem.
 
 It is designed for copy-paste survival, JSON-LD compatibility, and explicit implementation-gap disclosure.
 
@@ -77,10 +77,10 @@ One standalone paragraph. No edits required after generation. Must preserve zero
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "name": "AiVIS 4-Layer Discovery Run",
+  "name": "AiVIS Cite Ledger 4-Layer Discovery Run",
   "about": {
     "@type": "SoftwareApplication",
-    "name": "AiVIS",
+    "name": "AiVIS Cite Ledger",
     "applicationCategory": "Forensic Semantic Telemetry"
   },
   "hasPart": [
@@ -113,3 +113,4 @@ One standalone paragraph. No edits required after generation. Must preserve zero
 - Next test blocks (short-form, long-form, adversarial phrasing)
 - Authority plays (entity graph expansion, citation anchor hardening)
 - Student outreach angles (institutional pages, scholarship narratives, faculty entity mapping)
+

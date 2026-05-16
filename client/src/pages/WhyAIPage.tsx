@@ -25,7 +25,7 @@ export default function WhyAIPage({ slug }: Props) {
   const page = WHY_AI_PAGES.find((p) => p.slug === slug);
 
   usePageMeta({
-    title: page?.title ?? 'Why AI Visibility Matters | AiVIS',
+    title: page?.title ?? 'Why AI Visibility Matters | AiVIS Cite Ledger',
     description: page?.directAnswer?.slice(0, 160) ?? '',
     path: page?.path,
     structuredData: page
@@ -63,7 +63,7 @@ export default function WhyAIPage({ slug }: Props) {
     <PublicPageFrame
       icon={FileText}
       title={page.topic}
-      subtitle="AiVIS — Evidence-backed AI visibility research"
+      subtitle="AiVIS Cite Ledger — Evidence-backed AI visibility research"
       backTo="/audit-methodology"
     >
       <main id="why-ai-main-content" aria-label="Why AI content">
@@ -76,7 +76,7 @@ export default function WhyAIPage({ slug }: Props) {
         <p className="text-slate-400 text-sm mb-8">
           This article is part of the{' '}
           <Link to="/audit-methodology" className="text-violet-400 hover:underline font-medium">
-            AiVIS AI visibility audit methodology
+            AiVIS Cite Ledger AI visibility audit methodology
           </Link>{' '}
           — the evidence framework for measuring and improving AI citation readiness.
         </p>
@@ -136,3 +136,4 @@ export default function WhyAIPage({ slug }: Props) {
     </PublicPageFrame>
   );
 }
+

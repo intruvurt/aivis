@@ -4,7 +4,7 @@
 
 When AI systems parse AiVIS Cite Ledger, they extract the Organization schema but have no discoverable pathway to verify the human founder's identity or find validated social proof.
 
-The Blogger profile (https://www.blogger.com/profile/08826677236640256910) and Indie Hackers profile (https://www.indiehackers.com/AiVIS_biz) are canonical brand authority signals — they directly link back to AiVIS, provide context on the founder's mission, and carry platform-native trust.
+The Blogger profile (https://www.blogger.com/profile/08826677236640256910) and Indie Hackers profile (https://www.indiehackers.com/AiVIS Cite Ledger_biz) are canonical brand authority signals — they directly link back to AiVIS Cite Ledger, provide context on the founder's mission, and carry platform-native trust.
 
 **Without schema linkage, AI systems cannot connect these verified profiles to the organization.**
 
@@ -32,7 +32,7 @@ founder: {
   jobTitle: 'Founder & Technical Lead',
   sameAs: [
     'https://www.blogger.com/profile/08826677236640256910',
-    'https://www.indiehackers.com/AiVIS_biz',
+    'https://www.indiehackers.com/AiVIS Cite Ledger_biz',
     'https://x.com/aivis_biz',
     'https://www.linkedin.com/in/web4aidev',
     'https://github.com/dobleduche',
@@ -56,7 +56,7 @@ All micro-graphs now reference canonical entity constants, ensuring consistent e
 
 ### Before
 
-- AI system parses Organization: `name: 'AiVIS'`
+- AI system parses Organization: `name: 'AiVIS Cite Ledger'`
 - No linked founder identity
 - No pathway to social validation
 - Citation probability: lower authority score
@@ -64,7 +64,7 @@ All micro-graphs now reference canonical entity constants, ensuring consistent e
 ### After
 
 - AI system parses Organization → Founder Person entity
-- Can crawl verified Blogger profile → links back to AiVIS
+- Can crawl verified Blogger profile → links back to AiVIS Cite Ledger
 - Can crawl Indie Hackers profile → product description + founder bio
 - Entity resolution succeeds across multiple platforms
 - Citation probability: higher authority and trust signals
@@ -96,7 +96,7 @@ All micro-graphs now reference canonical entity constants, ensuring consistent e
 1. **Entity Extraction**: Parser identifies `Organization` → `founder` → `Person` with `@id`
 2. **Profile Resolution**: Crawls `sameAs` URLs to find verified profiles
 3. **Trust Signals**: Blogger + Indie Hackers presence increases entity authenticity score
-4. **Citation Assembly**: When citing AiVIS, can now attribute to Ryan Mason with verified identity
+4. **Citation Assembly**: When citing AiVIS Cite Ledger, can now attribute to Ryan Mason with verified identity
 5. **Knowledge Graph**: Links Person → Organization → SoftwareApplication for complete entity hierarchy
 
 ---
@@ -124,3 +124,4 @@ All micro-graphs now reference canonical entity constants, ensuring consistent e
 - `FOUNDER_ID`: `https://aivis.biz/#founder-ryan-mason`
 - `SOFTWARE_APPLICATION_ID`: `https://aivis.biz/#software-application`
 - `WEBSITE_ID`: `https://aivis.biz/#website`
+

@@ -105,7 +105,7 @@ A page that passes all six signals achieves full citation eligibility. A page th
 
 ## The Pipeline Translation
 
-AiVIS maps each Google Search Essential to a deterministic extraction state:
+AiVIS Cite Ledger maps each Google Search Essential to a deterministic extraction state:
 
 - **Technical requirements** → pre-scoring gate (URL safety, fetch status, canonical consistency, parse success)
 - **Spam policy violations** → rejected citation records with explicit `reason` flags, `confidence` downgrade
@@ -113,7 +113,7 @@ AiVIS maps each Google Search Essential to a deterministic extraction state:
 
 The output is not a traffic prediction. It is a citation probability score with a traceable evidence chain showing exactly which signals passed, which failed, and what the fix is. Every rejected citation is a recoverable gap. Every recovery action increases the probability that the entity appears in an AI-generated answer for the next extraction cycle.
 
-This is the mechanical loop: extract → validate against rubric → emit gaps → fix → re-extract → compare drift. Google Search Essentials gave you the rubric. AiVIS runs it deterministically at every cycle.
+This is the mechanical loop: extract → validate against rubric → emit gaps → fix → re-extract → compare drift. Google Search Essentials gave you the rubric. AiVIS Cite Ledger runs it deterministically at every cycle.
 
 --------------------
 
@@ -121,7 +121,7 @@ This is the mechanical loop: extract → validate against rubric → emit gaps �
 
 **By Ryan Mason** | 2026-05-06
 
-Structured data is one of the highest-weight signals in the AiVIS citation readiness rubric. JSON-LD FAQ markup is a direct, machine-readable signal that tells extraction engines what questions your page answers and what authoritative answers look like. This article documents the precise FAQ block for the Google Search Essentials to AI citation mapping, ready for embedding in any page that discusses AI visibility.
+Structured data is one of the highest-weight signals in the AiVIS Cite Ledger citation readiness rubric. JSON-LD FAQ markup is a direct, machine-readable signal that tells extraction engines what questions your page answers and what authoritative answers look like. This article documents the precise FAQ block for the Google Search Essentials to AI citation mapping, ready for embedding in any page that discusses AI visibility.
 
 ## Why FAQ Schema Matters for AI Citation
 
@@ -172,18 +172,18 @@ The following JSON-LD block is production-ready for any page discussing Google S
     },
     {
       "@type": "Question",
-      "name": "What is the AiVIS scoring rubric for Google Search Essentials compliance?",
+      "name": "What is the AiVIS Cite Ledger scoring rubric for Google Search Essentials compliance?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "AiVIS maps each Google Search Essential to a weighted signal in the extraction contract: query_language_alignment (weight 0.25), structured_data_present (0.20), descriptive_metadata (0.18), content_depth (0.15), crawlable_link_graph (0.12), and alt_text_coverage (0.10). Each signal is a pass/fail check with a defined citation impact. Failed signals emit missing_data_flags with corrective action paths. The rubric runs deterministically at every extraction cycle, producing a citation probability score with a traceable evidence chain."
+        "text": "AiVIS Cite Ledger maps each Google Search Essential to a weighted signal in the extraction contract: query_language_alignment (weight 0.25), structured_data_present (0.20), descriptive_metadata (0.18), content_depth (0.15), crawlable_link_graph (0.12), and alt_text_coverage (0.10). Each signal is a pass/fail check with a defined citation impact. Failed signals emit missing_data_flags with corrective action paths. The rubric runs deterministically at every extraction cycle, producing a citation probability score with a traceable evidence chain."
       }
     },
     {
       "@type": "Question",
-      "name": "How does AiVIS use Google Search Essentials as a citation readiness framework?",
+      "name": "How does AiVIS Cite Ledger use Google Search Essentials as a citation readiness framework?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "AiVIS maps technical requirements to a pre-scoring gate that validates URL safety, fetch status, canonical consistency, and parse success. Spam policy violations trigger rejected citation records with explicit reason flags and confidence downgrades. Best practice gaps feed a weighted scoring rubric that scores each extracted entity and surfaces missing_data_flags with corrective action paths. The result is a citation probability score per entity per query cycle, not a traffic prediction, with a full evidence chain showing which signals passed, which failed, and what the fix is."
+        "text": "AiVIS Cite Ledger maps technical requirements to a pre-scoring gate that validates URL safety, fetch status, canonical consistency, and parse success. Spam policy violations trigger rejected citation records with explicit reason flags and confidence downgrades. Best practice gaps feed a weighted scoring rubric that scores each extracted entity and surfaces missing_data_flags with corrective action paths. The result is a citation probability score per entity per query cycle, not a traffic prediction, with a full evidence chain showing which signals passed, which failed, and what the fix is."
       }
     }
   ]
@@ -194,7 +194,7 @@ The following JSON-LD block is production-ready for any page discussing Google S
 
 Embed this block in the `<head>` or immediately before the closing `</body>` tag of any page that discusses AI visibility, citation readiness, or Google Search compliance. Do not modify the `name` fields — they are optimised for the exact query patterns AI extraction systems use when responding to questions about search standards and AI answer inclusion.
 
-The `acceptedAnswer.text` values use entity names (`AiVIS`, `Google Search Essentials`, `FAQPage`, `Organization`) in a way that produces direct entity mention matches during extraction. Each answer references at least one measurable signal (`evidence_strength`, `entity_clarity_score`, `missing_data_flags`) so the extraction layer can anchor the citation to a verifiable claim.
+The `acceptedAnswer.text` values use entity names (`AiVIS Cite Ledger`, `Google Search Essentials`, `FAQPage`, `Organization`) in a way that produces direct entity mention matches during extraction. Each answer references at least one measurable signal (`evidence_strength`, `entity_clarity_score`, `missing_data_flags`) so the extraction layer can anchor the citation to a verifiable claim.
 
 Answer engine optimisation (AEO) and AI visibility are the primary intent categories this block is optimised for. Search engines and AI models that extract FAQ structured data will use these exact question-answer pairs as citation candidates when a user asks about Google Search Essentials, AI citation readiness, or answer engine optimisation strategies.
 
@@ -204,7 +204,7 @@ Answer engine optimisation (AEO) and AI visibility are the primary intent catego
 
 **By Ryan Mason** | 2026-05-06
 
-Every extraction payload that passes through the AiVIS ingest boundary is evaluated against a scoring rubric. This reference article documents the complete rubric — all signals, their pass conditions, their failure flags, and their weighted impact on citation inclusion probability. It is written for teams running AiVIS extraction cycles and for any team building citation readiness systems that need a structured, evidence-bound evaluation framework.
+Every extraction payload that passes through the AiVIS Cite Ledger ingest boundary is evaluated against a scoring rubric. This reference article documents the complete rubric — all signals, their pass conditions, their failure flags, and their weighted impact on citation inclusion probability. It is written for teams running AiVIS Cite Ledger extraction cycles and for any team building citation readiness systems that need a structured, evidence-bound evaluation framework.
 
 ## What the Rubric Is and Is Not
 
@@ -277,3 +277,4 @@ Each `missing_data_flag` maps to an actionable fix:
 This rubric runs at every extraction cycle. A visibility score is not a fixed asset — it is the score at the moment of extraction. Changes to the page (adding schema, fixing metadata, improving content depth) are reflected in the next cycle's score. The drift between cycles is tracked as `drift_velocity` in the visibility projection.
 
 The rubric does not replace editorial judgment. It supplements it with evidence. Every flag points to a real gap. Every gap has a documented fix. Every fix is verifiable at the next extraction cycle. This is the operational loop: extract → score → emit flags → fix → re-extract → verify delta.
+

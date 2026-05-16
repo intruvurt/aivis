@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -7,16 +7,16 @@ import PublicPageFrame from '../components/PublicPageFrame';
 
 export default function DisclosuresPage() {
   usePageMeta({
-    title: 'Consumer Disclosures | AiVIS.biz — AI Answer Audit System',
+    title: 'Consumer Disclosures | AiVIS Cite Ledger — AI Answer Audit System',
     description:
-      'AiVIS.biz consumer disclosures covering AI accuracy limitations, competitive intelligence boundaries, threat detection scope, third-party dependencies and platform disclaimers.',
+      'AiVIS Cite Ledger consumer disclosures covering AI accuracy limitations, competitive intelligence boundaries, threat detection scope, third-party dependencies and platform disclaimers.',
     path: '/disclosures',
     structuredData: [
       buildWebPageSchema({
         path: '/disclosures',
-        name: 'AiVIS.biz Consumer Disclosures',
+        name: 'AiVIS Cite Ledger Consumer Disclosures',
         description:
-          'Consumer-facing disclosures and disclaimers for the AiVIS.biz AI visibility auditing platform.',
+          'Consumer-facing disclosures and disclaimers for the AiVIS Cite Ledger AI visibility auditing platform.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -32,7 +32,7 @@ export default function DisclosuresPage() {
     <PublicPageFrame
       icon={AlertTriangle}
       title="Consumer Disclosures"
-      subtitle="Disclaimers, limitations, and transparency notices for the AiVIS.biz platform"
+      subtitle="Disclaimers, limitations, and transparency notices for the AiVIS Cite Ledger platform"
       maxWidthClass="max-w-4xl"
     >
       <main id="disclosures-main-content" aria-label="Consumer disclosures content">
@@ -91,7 +91,7 @@ export default function DisclosuresPage() {
             <h2 className="text-xl font-semibold text-white mb-3">About This Document</h2>
             <p>
               This page provides consumer-facing disclosures and transparency notices about the
-              AiVIS.biz platform operated by AiVIS.biz. It supplements our{' '}
+              AiVIS Cite Ledger platform operated by AiVIS Cite Ledger. It supplements our{' '}
               <Link to="/terms" className={linkCls}>
                 Terms of Service
               </Link>{' '}
@@ -114,7 +114,7 @@ export default function DisclosuresPage() {
               1. AI Analysis Accuracy and Limitations
             </h2>
             <p>
-              AiVIS.biz uses large language models (LLMs) to evaluate web page structure, content
+              AiVIS Cite Ledger uses large language models (LLMs) to evaluate web page structure, content
               and machine-readability signals. These models are provided by third-party
               organizations through an intermediary routing service (OpenRouter).
             </p>
@@ -151,7 +151,7 @@ export default function DisclosuresPage() {
               </li>
             </ul>
             <p className="mt-2">
-              AiVIS.biz applies deterministic floor and ceiling bounds to constrain AI-generated
+              AiVIS Cite Ledger applies deterministic floor and ceiling bounds to constrain AI-generated
               scores within evidence-supported ranges. However, the final score should be treated as
               a <strong className="text-white">diagnostic indicator</strong>, not an absolute
               measurement.
@@ -187,7 +187,7 @@ export default function DisclosuresPage() {
           <section id="disclosures-threat-detection" className="scroll-mt-24">
             <h2 className="text-xl font-semibold text-white mb-3">2. Not Professional Advice</h2>
             <p>
-              AiVIS.biz analysis reports do not constitute professional advice of any kind.
+              AiVIS Cite Ledger analysis reports do not constitute professional advice of any kind.
               Specifically:
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
@@ -230,7 +230,7 @@ export default function DisclosuresPage() {
               3. Competitive Intelligence Boundaries
             </h2>
             <p>
-              AiVIS.biz competitor tracking analyzes the publicly accessible version of competitor
+              AiVIS Cite Ledger competitor tracking analyzes the publicly accessible version of competitor
               web pages. It does not:
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
@@ -252,7 +252,7 @@ export default function DisclosuresPage() {
             <h2 className="text-xl font-semibold text-white mb-3">
               4. Threat Detection Scope and Limitations
             </h2>
-            <p>AiVIS.biz performs automated threat scanning on submitted URLs using:</p>
+            <p>AiVIS Cite Ledger performs automated threat scanning on submitted URLs using:</p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>
                 <strong className="text-white">URLhaus</strong> (abuse.ch) - community-maintained
@@ -316,7 +316,7 @@ export default function DisclosuresPage() {
               <li>
                 False positives may occur when common words or phrases overlap with your brand name.
               </li>
-              <li>AiVIS.biz does not guarantee comprehensive coverage of all online mentions.</li>
+              <li>AiVIS Cite Ledger does not guarantee comprehensive coverage of all online mentions.</li>
             </ul>
           </section>
 
@@ -356,7 +356,7 @@ export default function DisclosuresPage() {
               7. Web Scraping and Page Analysis
             </h2>
             <p>
-              AiVIS.biz uses a headless browser (Puppeteer) to load and extract content from the URL
+              AiVIS Cite Ledger uses a headless browser (Puppeteer) to load and extract content from the URL
               you submit. This process:
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
@@ -374,7 +374,7 @@ export default function DisclosuresPage() {
               </li>
             </ul>
             <p className="mt-2">
-              AiVIS.biz blocks analysis of private IP ranges, localhost, and reserved addresses in
+              AiVIS Cite Ledger blocks analysis of private IP ranges, localhost, and reserved addresses in
               production. However, users bear responsibility for ensuring they have authorization to
               analyze the submitted URL.
             </p>
@@ -386,7 +386,7 @@ export default function DisclosuresPage() {
               8. Third-Party Service Dependencies
             </h2>
             <p>
-              AiVIS.biz depends on external services to operate. Outages, policy changes, or
+              AiVIS Cite Ledger depends on external services to operate. Outages, policy changes, or
               disruptions at any of these providers may affect Service availability or
               functionality:
             </p>
@@ -418,7 +418,7 @@ export default function DisclosuresPage() {
               </li>
             </ul>
             <p className="mt-2">
-              AiVIS.biz does not guarantee the uptime or performance of third-party providers. We
+              AiVIS Cite Ledger does not guarantee the uptime or performance of third-party providers. We
               monitor these dependencies and implement fallback chains where feasible (e.g., the AI
               provider fallback chain includes up to 6 models for free-tier analyses).
             </p>
@@ -430,7 +430,7 @@ export default function DisclosuresPage() {
               9. Webhook and Integration Reliability
             </h2>
             <p>
-              AiVIS.biz supports webhook delivery to external endpoints (Slack, Discord, Zapier,
+              AiVIS Cite Ledger supports webhook delivery to external endpoints (Slack, Discord, Zapier,
               Notion, Microsoft Teams, Google Chat, and generic HTTPS endpoints). Webhooks are
               delivered on a <strong className="text-white">best-effort basis</strong>.
             </p>
@@ -496,15 +496,15 @@ export default function DisclosuresPage() {
               <li>
                 <strong className="text-white">Observer (Free):</strong> Free-tier model variants
                 (non-reasoning models selected for reliable JSON output). Extended fallback chain of
-                up to 6 models. $0.00 cost per scan to AiVIS.biz.
+                up to 6 models. $0.00 cost per scan to AiVIS Cite Ledger.
               </li>
               <li>
                 <strong className="text-white">Alignment ($49/mo):</strong> Higher-capability
-                models. Approximately $0.002 cost per scan to AiVIS.biz.
+                models. Approximately $0.002 cost per scan to AiVIS Cite Ledger.
               </li>
               <li>
                 <strong className="text-white">Signal ($149/mo):</strong> Triple-check pipeline (3
-                sequential models). Approximately $0.004 cost per scan to AiVIS.biz.
+                sequential models). Approximately $0.004 cost per scan to AiVIS Cite Ledger.
               </li>
             </ul>
             <p className="mt-2">
@@ -542,7 +542,7 @@ export default function DisclosuresPage() {
             <h2 className="text-xl font-semibold text-white mb-3">
               13. Report Exports and Shared Links
             </h2>
-            <p>AiVIS.biz supports PDF report generation and shareable link creation.</p>
+            <p>AiVIS Cite Ledger supports PDF report generation and shareable link creation.</p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>
                 Exported reports capture the analysis state at the time of export. They are not
@@ -554,7 +554,7 @@ export default function DisclosuresPage() {
               </li>
               <li>
                 You are responsible for the distribution of exported reports and shared links. Once
-                shared, AiVIS.biz cannot control who accesses the content.
+                shared, AiVIS Cite Ledger cannot control who accesses the content.
               </li>
               <li>
                 GDPR data exports (JSON format) are available via account settings or by emailing{' '}
@@ -590,7 +590,7 @@ export default function DisclosuresPage() {
                 are purchased as a one-time pack and do not operate on a monthly reset cycle.
               </li>
               <li>
-                Generated PRs require GitHub App authorization. AiVIS.biz accesses only the
+                Generated PRs require GitHub App authorization. AiVIS Cite Ledger accesses only the
                 repositories you explicitly authorize.
               </li>
             </ul>
@@ -623,7 +623,7 @@ export default function DisclosuresPage() {
             <h2 className="text-xl font-semibold text-white mb-3">16. Email Delivery</h2>
             <p>
               Transactional emails (verification, password reset, analysis reports, billing
-              receipts) and optional marketing emails are delivered through Resend. AiVIS.biz does
+              receipts) and optional marketing emails are delivered through Resend. AiVIS Cite Ledger does
               not guarantee email delivery. Factors outside our control include:
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
@@ -647,7 +647,7 @@ export default function DisclosuresPage() {
           <section>
             <h2 className="text-xl font-semibold text-white mb-3">17. Service Availability</h2>
             <p>
-              AiVIS.biz does not offer a formal Service Level Agreement (SLA). We target high
+              AiVIS Cite Ledger does not offer a formal Service Level Agreement (SLA). We target high
               availability but the Service may experience downtime for maintenance, infrastructure
               updates, or provider outages. We will communicate planned maintenance in advance when
               possible.
@@ -666,7 +666,7 @@ export default function DisclosuresPage() {
               18. Reverse Engineering and Prompt Intelligence
             </h2>
             <p>
-              AiVIS.biz includes tools that analyze how AI models perceive and process web content
+              AiVIS Cite Ledger includes tools that analyze how AI models perceive and process web content
               (prompt decompilation, ghost queries, model-diff, answer simulation). These tools:
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
@@ -687,7 +687,7 @@ export default function DisclosuresPage() {
           <section>
             <h2 className="text-xl font-semibold text-white mb-3">19. Referral Program</h2>
             <p>
-              AiVIS.biz may offer referral credits for inviting new users. Referral credits are
+              AiVIS Cite Ledger may offer referral credits for inviting new users. Referral credits are
               promotional and may be modified or discontinued at any time without notice. Credits
               cannot be exchanged for cash, transferred between accounts, or combined with other
               promotions unless explicitly stated.
@@ -700,13 +700,13 @@ export default function DisclosuresPage() {
               20. Regulatory and Compliance Notice
             </h2>
             <p>
-              AiVIS.biz is a software tool, not a regulated financial, legal, medical, or
+              AiVIS Cite Ledger is a software tool, not a regulated financial, legal, medical, or
               cybersecurity service. Outputs should not be relied upon to satisfy regulatory
               compliance obligations (SOC 2, HIPAA, PCI DSS, etc.) unless independently validated.
             </p>
             <p className="mt-2">
               If you operate in a regulated industry, consult your compliance team before using
-              AiVIS.biz outputs in compliance documentation or audit evidence.
+              AiVIS Cite Ledger outputs in compliance documentation or audit evidence.
             </p>
           </section>
 
@@ -742,10 +742,11 @@ export default function DisclosuresPage() {
                 </a>
               </li>
             </ul>
-            <p className="mt-4 text-white/60 text-sm">AiVIS.biz · Georgia, USA</p>
+            <p className="mt-4 text-white/60 text-sm">AiVIS Cite Ledger · Georgia, USA</p>
           </section>
         </div>
       </main>
     </PublicPageFrame>
   );
 }
+

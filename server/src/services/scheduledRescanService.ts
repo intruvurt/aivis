@@ -830,7 +830,7 @@ export async function processCompetitorAutoDiscovery(): Promise<number> {
             userId: String(user.user_id),
             eventType: 'competitor_auto_discovery',
             title: 'New competitors auto-discovered',
-            message: `AiVIS auto-added ${addedForUser} competitor${addedForUser > 1 ? 's' : ''} for continuous monitoring.`,
+            message: `AiVIS Cite Ledger auto-added ${addedForUser} competitor${addedForUser > 1 ? 's' : ''} for continuous monitoring.`,
             metadata: {
               added_count: addedForUser,
               workspace_id: user.workspace_id || null,
@@ -961,3 +961,4 @@ export function stopRescanLoop(): void {
     discoveryIntervalId = null;
   }
 }
+

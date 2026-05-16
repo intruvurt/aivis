@@ -154,14 +154,14 @@ export default function KeywordsPage() {
   };
 
   usePageMeta({
-    title: 'Evidence Clusters • AiVIS.biz',
+    title: 'Evidence Clusters • AiVIS Cite Ledger',
     description:
       'Discover high-opportunity topics where your content exists but AI systems fail to extract or cite it. Prioritize fixes with the biggest citation impact.',
     path: '/keywords',
     structuredData: [
       buildWebPageSchema({
         path: '/keywords',
-        name: 'Evidence Clusters | AiVIS.biz',
+        name: 'Evidence Clusters | AiVIS Cite Ledger',
         description: 'AI extractability and citation opportunity analysis.',
       }),
       buildFaqSchema(KEYWORDS_FAQ, { path: '/keywords' }),

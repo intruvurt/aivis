@@ -73,3 +73,4 @@ If a participant believes rewards were misapplied, open support via `/help` with
 - Approximate event timestamp
 
 Support review is based on stored referral events and account-state evidence.
+

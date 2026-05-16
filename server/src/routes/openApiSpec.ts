@@ -10,11 +10,11 @@ const router = Router();
 const OPENAPI_SPEC = {
   openapi: '3.0.3',
   info: {
-    title: 'AiVIS.biz API',
+    title: 'AiVIS Cite Ledger API',
     version: '1.0.0',
     description:
-      'AiVIS.biz REST API. Audit whether websites are machine-readable, structurally extractable, and citation-ready inside AI-generated answers.',
-    contact: { name: 'AiVIS.biz Support', url: 'https://aivis.biz', email: 'support@aivis.biz' },
+      'AiVIS Cite Ledger REST API. Audit whether websites are machine-readable, structurally extractable, and citation-ready inside AI-generated answers.',
+    contact: { name: 'AiVIS Cite Ledger Support', url: 'https://aivis.biz', email: 'support@aivis.biz' },
     license: { name: 'Proprietary' },
   },
   servers: [
@@ -424,7 +424,7 @@ const OPENAPI_SPEC = {
                               query: 'what is ai visibility',
                               cited: true,
                               rank: 2,
-                              excerpt: 'AiVIS evidence and citation-readiness reference block...',
+                              excerpt: 'AiVIS Cite Ledger evidence and citation-readiness reference block...',
                             },
                           ],
                         },
@@ -567,7 +567,7 @@ const OPENAPI_SPEC = {
         type: 'http',
         scheme: 'bearer',
         bearerFormat: 'avis_*',
-        description: 'API key authentication. Keys are prefixed with avis_ and managed from your AiVIS.biz account settings.',
+        description: 'API key authentication. Keys are prefixed with avis_ and managed from your AiVIS Cite Ledger account settings.',
       },
     },
     schemas: {
@@ -986,3 +986,4 @@ router.get('/openapi.json', (_req: Request, res: Response) => {
 });
 
 export default router;
+

@@ -34,7 +34,7 @@ export async function checkWikipediaPresence(
       method: 'GET',
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'AiVIS.biz-CitationTester/1.0 (+https://aivis.biz)',
+        'User-Agent': 'AiVIS Cite Ledger-CitationTester/1.0 (+https://aivis.biz)',
       },
       signal: controller.signal,
     });
@@ -93,3 +93,4 @@ function emptyWikipediaResult(): WebSearchPresenceResult {
     source: 'wikipedia_web',
   };
 }
+

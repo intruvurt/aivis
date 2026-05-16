@@ -21,7 +21,7 @@ export default function DriftAnalysisPage() {
       }),
       buildBreadcrumbSchema([
         { name: "Home", path: "/" },
-        { name: "About AiVIS", path: "/about-aivis" },
+        { name: "About AiVIS Cite Ledger", path: "/about-aivis" },
         { name: "Evidence", path: "/evidence/ledger-index" },
         { name: "Drift Analysis", path: "/evidence/drift-analysis" },
       ]),
@@ -38,7 +38,7 @@ export default function DriftAnalysisPage() {
     {
       title: "Entity Substitution",
       description:
-        "The AI system replaced the canonical entity name ('AiVIS') with a different entity or generic concept. This is detected by comparing the entity resolution match score across runs.",
+        "The AI system replaced the canonical entity name ('AiVIS Cite Ledger') with a different entity or generic concept. This is detected by comparing the entity resolution match score across runs.",
       metric: "Entity mismatches / total entity references",
     },
     {
@@ -67,7 +67,7 @@ export default function DriftAnalysisPage() {
         <p className="text-slate-300 leading-relaxed">
           Drift Analysis compares Cite Ledger entries across audit runs for the same URL. Each run
           produces a complete evidence chain. By aligning entries by their {BRAG_ACRONYM} IDs and
-          evidence keys, AiVIS computes how citations, entity attributions, and structural signals
+          evidence keys, AiVIS Cite Ledger computes how citations, entity attributions, and structural signals
           change over time. All drift metrics trace back to {BRAG_TRAIL_LABEL} entries.
         </p>
       </section>
@@ -136,3 +136,4 @@ export default function DriftAnalysisPage() {
     </PublicPageFrame>
   );
 }
+

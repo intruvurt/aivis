@@ -56,3 +56,4 @@ These changes make the static audit layer more real and evidence-backed, but the
 - authenticated/private route verification
 
 Those remain separate layers and should be wired into the main `/api/analyze` pipeline.
+

@@ -60,15 +60,15 @@ const CONSENT_LABELS: Record<string, { label: string; desc: string }> = {
   },
   terms: {
     label: 'Terms of Service',
-    desc: 'Acceptance of the AiVIS.biz Terms of Service.',
+    desc: 'Acceptance of the AiVIS Cite Ledger Terms of Service.',
   },
   privacy: {
     label: 'Privacy Policy',
-    desc: 'Acknowledgment of the AiVIS.biz Privacy Policy.',
+    desc: 'Acknowledgment of the AiVIS Cite Ledger Privacy Policy.',
   },
   consumer_disclaimer: {
     label: 'Consumer Disclaimer',
-    desc: 'Acknowledgment that AiVIS.biz provides technical diagnostics, not legal advice.',
+    desc: 'Acknowledgment that AiVIS Cite Ledger provides technical diagnostics, not legal advice.',
   },
 };
 
@@ -670,7 +670,7 @@ function ExportTab() {
 export default function ComplianceDashboardPage() {
   usePageMeta({
     title: 'Compliance Dashboard',
-    description: 'Audit logs, consent tracking, and GDPR data export for your AiVIS.biz account.',
+    description: 'Audit logs, consent tracking, and GDPR data export for your AiVIS Cite Ledger account.',
     path: '/app/compliance-dashboard',
   });
 
@@ -728,3 +728,4 @@ export default function ComplianceDashboardPage() {
     </div>
   );
 }
+

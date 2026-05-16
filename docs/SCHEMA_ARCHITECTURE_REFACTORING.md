@@ -198,9 +198,9 @@ Landing (@graph)
 
    const Methodology = () => {
      usePageMeta({
-       title: "Audit Methodology - AiVIS",
+       title: "Audit Methodology - AiVIS Cite Ledger",
        description:
-         "How AiVIS audits AI visibility: BRAG framework, scoring, audit loop, evidence scoring.",
+         "How AiVIS Cite Ledger audits AI visibility: BRAG framework, scoring, audit loop, evidence scoring.",
        path: "/methodology",
        structuredData: buildMethodologyPageSchema(),
      });
@@ -215,7 +215,7 @@ Landing (@graph)
 
    const Guide = () => {
      usePageMeta({
-       title: "Terminology - AiVIS",
+       title: "Terminology - AiVIS Cite Ledger",
        description:
          "Canonical definitions: AI Visibility, Citation Readiness, BRAG, CITE LEDGER...",
        path: "/guide",
@@ -232,7 +232,7 @@ Landing (@graph)
 
    const Dataset = () => {
      usePageMeta({
-       title: "Public Dataset - AiVIS",
+       title: "Public Dataset - AiVIS Cite Ledger",
        description:
          "Machine-readable dataset: public audit reports, evidence structures, JSON API.",
        path: "/dataset",
@@ -248,7 +248,7 @@ Landing (@graph)
 
 ### 1. Clear Entity Identity
 
-- **Before:** Homepage was a database of 5+ entity types → Google confused about what AiVIS is
+- **Before:** Homepage was a database of 5+ entity types → Google confused about what AiVIS Cite Ledger is
 - **After:** Clear hierarchy: Landing = Platform Identity, Methodology = How it Works, Guide = Terminology
 
 ### 2. Reduced LLM Confusion
@@ -408,11 +408,11 @@ import { buildMethodologyPageSchema } from "../lib/seoSchema"; // or other build
 
 const MethodologyPage = () => {
   usePageMeta({
-    title: "Audit Methodology - AiVIS",
+    title: "Audit Methodology - AiVIS Cite Ledger",
     description:
       "How AI visibility audits work: BRAG framework, scoring, audit loop.",
     path: "/methodology",
-    ogTitle: "How AiVIS Audits Work",
+    ogTitle: "How AiVIS Cite Ledger Audits Work",
     structuredData: buildMethodologyPageSchema(),
   });
 
@@ -434,3 +434,4 @@ export default MethodologyPage;
 - Pattern: Entity-locking via @id anchors (schema.org best practice)
 - Files Modified: `seoSchema.ts`, `Landing.tsx`, `PricingPage.tsx`
 - Documentation: This file + code comments in seoSchema.ts
+

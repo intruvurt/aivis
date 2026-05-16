@@ -8,22 +8,22 @@ const CACHE_BUST = '20260510-branding-v1';
 
 const BRAND_ASSETS = [
   {
-    name: 'AiVIS Primary Logo',
+    name: 'AiVIS Cite Ledger Primary Logo',
     src: `/aivis-logo.png?v=${CACHE_BUST}`,
     note: 'Primary horizontal lockup for docs, profile headers, and partner references.',
   },
   {
-    name: 'AiVIS Symbol',
+    name: 'AiVIS Cite Ledger Symbol',
     src: `/aivis-symbol.png?v=${CACHE_BUST}`,
     note: 'Icon-safe mark for favicons, social avatars, and compact placements.',
   },
   {
-    name: 'AiVIS Full Logo',
+    name: 'AiVIS Cite Ledger Full Logo',
     src: `/full-logo.png?v=${CACHE_BUST}`,
     note: 'Legacy-compatible full logo for press and long-form collateral.',
   },
   {
-    name: 'AiVIS Social Banner',
+    name: 'AiVIS Cite Ledger Social Banner',
     src: `/social-card.png?v=${CACHE_BUST}`,
     note: 'Default social preview banner for link shares and campaign cards.',
   },
@@ -48,14 +48,14 @@ export default function BrandingLinkedDataPage() {
   usePageMeta({
     title: 'Entity Branding and Linked Data Kit',
     description:
-      'AiVIS branding and linked-data standards page for entity identity consistency, JSON-LD integrity, and deterministic machine-readable signals.',
+      'AiVIS Cite Ledger branding and linked-data standards page for entity identity consistency, JSON-LD integrity, and deterministic machine-readable signals.',
     path: '/branding/linked-data',
     structuredData: [
       buildWebPageSchema({
         path: '/branding/linked-data',
-        name: 'AiVIS Entity Branding and Linked Data Kit',
+        name: 'AiVIS Cite Ledger Entity Branding and Linked Data Kit',
         description:
-          'Official AiVIS standards for entity identity consistency, JSON-LD integrity, and linked-data references.',
+          'Official AiVIS Cite Ledger standards for entity identity consistency, JSON-LD integrity, and linked-data references.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -64,7 +64,7 @@ export default function BrandingLinkedDataPage() {
       {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
-        name: 'AiVIS Branding Assets for JSON-LD and Entity Identity',
+        name: 'AiVIS Cite Ledger Branding Assets for JSON-LD and Entity Identity',
         itemListElement: BRAND_ASSETS.map((asset, index) => ({
           '@type': 'ImageObject',
           position: index + 1,
@@ -79,8 +79,8 @@ export default function BrandingLinkedDataPage() {
   return (
     <PublicPageFrame
       icon={ShieldCheck}
-      title="AiVIS Entity Branding and Linked Data Kit"
-      subtitle="Canonical identity rules, supported assets, and JSON-LD reference links used by the AiVIS citation engine."
+      title="AiVIS Cite Ledger Entity Branding and Linked Data Kit"
+      subtitle="Canonical identity rules, supported assets, and JSON-LD reference links used by the AiVIS Cite Ledger citation engine."
       maxWidthClass="max-w-6xl"
     >
       <section className="mx-auto max-w-5xl py-4 md:py-8">
@@ -96,7 +96,7 @@ export default function BrandingLinkedDataPage() {
       </section>
 
       <section className="mx-auto max-w-5xl py-6">
-        <h3 className="mb-3 text-lg font-semibold text-white">AiVIS Branding Assets</h3>
+        <h3 className="mb-3 text-lg font-semibold text-white">AiVIS Cite Ledger Branding Assets</h3>
         <div className="grid gap-4 md:grid-cols-2">
           {BRAND_ASSETS.map((asset) => (
             <article key={asset.name} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
@@ -169,3 +169,4 @@ export default function BrandingLinkedDataPage() {
     </PublicPageFrame>
   );
 }
+

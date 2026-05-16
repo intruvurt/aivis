@@ -41,7 +41,7 @@ export default function AboutAivisPage() {
       <section className="mb-12">
         <h2 className="text-2xl font-bold text-white mb-4">What AiVIS Cite Ledger Is</h2>
         <p className="text-slate-300 leading-relaxed text-lg">
-          AiVIS is a deterministic citation visibility engine. It measures whether answer systems
+          AiVIS Cite Ledger is a deterministic citation visibility engine. It measures whether answer systems
           can parse, trust, and cite a page, then links each conclusion to proof. The core invariant
           is simple: no evidence, no claim.
         </p>
@@ -90,9 +90,9 @@ export default function AboutAivisPage() {
         </Link>
       </section>
 
-      {/* ─── What AiVIS Is NOT ───────────────────────────────────── */}
+      {/* ─── What AiVIS Cite Ledger Is NOT ───────────────────────────────────── */}
       <section className="mb-12">
-        <h2 className="text-2xl font-bold text-white mb-4">What AiVIS Is Not</h2>
+        <h2 className="text-2xl font-bold text-white mb-4">What AiVIS Cite Ledger Is Not</h2>
         <ul className="space-y-3 text-slate-300">
           <li className="flex items-start gap-3">
             <span className="text-red-400 mt-1">✕</span>
@@ -146,7 +146,7 @@ export default function AboutAivisPage() {
         >
           <BookOpen className="w-4 h-4 text-blue-400 mb-2" />
           <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">
-            What Is AiVIS
+            What Is AiVIS Cite Ledger
           </div>
           <div className="text-xs text-slate-500 mt-1">Simplified ingestion page</div>
         </Link>
@@ -156,7 +156,7 @@ export default function AboutAivisPage() {
         >
           <Shield className="w-4 h-4 text-orange-400 mb-2" />
           <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">
-            Why AiVIS Exists
+            Why AiVIS Cite Ledger Exists
           </div>
           <div className="text-xs text-slate-500 mt-1">Problem space justification</div>
         </Link>
@@ -174,3 +174,4 @@ export default function AboutAivisPage() {
     </PublicPageFrame>
   );
 }
+

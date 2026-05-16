@@ -50,7 +50,7 @@ function wrapLines(text: string, maxCharsPerLine = 34, maxLines = 3): string[] {
 
   if (current && lines.length < maxLines) lines.push(current);
 
-  if (lines.length === 0) return ['AiVIS Blog'];
+  if (lines.length === 0) return ['AiVIS Cite Ledger Blog'];
   const hasOverflow = words.join(' ').length > lines.join(' ').length;
   if (hasOverflow) {
     const last = lines[lines.length - 1];
@@ -63,7 +63,7 @@ router.get('/blog/:slug.svg', (req: Request, res: Response) => {
   const slug = clamp(String(req.params.slug || ''), 120) || 'aivis-blog-post';
   const title = clamp(String(req.query.title || ''), 180) || titleFromSlug(slug);
   const hook = clamp(String(req.query.hook || ''), 180) || 'Evidence-backed AI visibility insights';
-  const badge = clamp(String(req.query.badge || ''), 48) || 'AiVIS Blog';
+  const badge = clamp(String(req.query.badge || ''), 48) || 'AiVIS Cite Ledger Blog';
   const category = clamp(String(req.query.category || ''), 60) || 'AI Visibility';
 
   const titleLines = wrapLines(title, 34, 3);
@@ -135,3 +135,4 @@ router.get('/blog/:slug.svg', (req: Request, res: Response) => {
 });
 
 export default router;
+

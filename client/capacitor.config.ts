@@ -1,6 +1,6 @@
 const config = {
   appId: 'biz.aivis.app',
-  appName: 'AiVIS.biz ~ AI Visibility Audit',
+  appName: 'AiVIS Cite Ledger ~ AI Visibility Audit',
   webDir: 'dist',
   bundledWebRuntime: false,
   server: {
@@ -11,3 +11,4 @@ const config = {
 };
 
 export default config;
+

@@ -1,5 +1,5 @@
 /**
- * PostHog Event Schema for AiVIS
+ * PostHog Event Schema for AiVIS Cite Ledger
  * 
  * Tied directly to deterministic scoring and decision signals.
  * All events feed into: behavior → signal → scoring pipeline.
@@ -122,3 +122,4 @@ export const POSTHOG_ENV_KEYS = {
     PROJECT_ID: 'POSTHOG_PROJECT_ID', // optional; auto-resolved from key if not set
     API_ENDPOINT: 'POSTHOG_API_ENDPOINT', // default: https://app.posthog.com
 } as const;
+

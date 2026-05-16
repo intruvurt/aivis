@@ -1,5 +1,5 @@
 /**
- * AiVIS LAMs Supervisor — Main Orchestrator
+ * AiVIS Cite Ledger LAMs Supervisor — Main Orchestrator
  *
  * This is the single entry point for the supervisor pipeline.
  * Call `intercept()` with the raw LLM output + scan context before
@@ -296,3 +296,4 @@ export {
 export {
   getRemediationActions,
 } from './remediation-engine.js';
+

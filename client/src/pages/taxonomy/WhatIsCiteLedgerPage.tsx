@@ -13,7 +13,7 @@ import {
 
 /* ── Canonical definition (portable, one sentence) ─────────────────── */
 const CANONICAL_DEFINITION =
-  'CITE LEDGER is a structured attribution system developed by AiVIS that tracks how AI models interpret, reference, and cite web content across answer engines like ChatGPT, Perplexity, Google AI Overviews, and Claude.';
+  'CITE LEDGER is a structured attribution system developed by AiVIS Cite Ledger that tracks how AI models interpret, reference, and cite web content across answer engines like ChatGPT, Perplexity, Google AI Overviews, and Claude.';
 
 const TECHNICAL_DEFINITION =
   'Every validated audit finding is recorded in a sequential, verifiable evidence chain where each entry carries a BRAG ID, content fingerprint, and traceability link connecting it to its predecessor.';
@@ -32,7 +32,7 @@ const FAQ_ITEMS = [
   {
     question: 'Who developed CITE LEDGER?',
     answer:
-      'CITE LEDGER was developed by AiVIS (aivis.biz) as the attribution layer for its AI visibility auditing platform. It was designed to ensure that every audit finding is evidence-backed and reproducible.',
+      'CITE LEDGER was developed by AiVIS Cite Ledger (aivis.biz) as the attribution layer for its AI visibility auditing platform. It was designed to ensure that every audit finding is evidence-backed and reproducible.',
   },
   {
     question: 'What answer engines does CITE LEDGER cover?',
@@ -71,7 +71,7 @@ export default function WhatIsCiteLedgerPage() {
         description: CANONICAL_DEFINITION,
         inDefinedTermSet: {
           '@type': 'DefinedTermSet',
-          name: 'AiVIS Terminology',
+          name: 'AiVIS Cite Ledger Terminology',
           url: `${BASE_URL}/glossary`,
         },
         url: `${BASE_URL}/what-is-cite-ledger`,
@@ -197,7 +197,7 @@ export default function WhatIsCiteLedgerPage() {
           to="/about-aivis"
           className="inline-flex items-center gap-2 text-orange-400 hover:text-orange-300 text-sm font-medium transition-colors"
         >
-          About AiVIS <ArrowRight className="w-3.5 h-3.5" />
+          About AiVIS Cite Ledger <ArrowRight className="w-3.5 h-3.5" />
         </Link>
         <Link
           to="/methodology/brag-evidence-trails"
@@ -209,3 +209,4 @@ export default function WhatIsCiteLedgerPage() {
     </PublicPageFrame>
   );
 }
+

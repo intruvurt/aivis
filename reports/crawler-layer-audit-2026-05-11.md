@@ -84,7 +84,7 @@ File exists at canonical location `https://aivis.biz/content-signals.txt`. Refer
 
 Original file `client/public/crawlers.txt` contained a self-sabotaging policy: `GPTBot = Deny`, `ClaudeBot = Deny`, `Google-Extended = Deny`, `PerplexityBot = Deny`, `DefaultPolicy = Deny`. This blocked every citation-eligible inference surface while the intent was to block training harvesters only.
 
-Evidence classification: **citation probability impact HIGH** — the file that was intended to protect AiVIS was actively suppressing the agents that produce citations.
+Evidence classification: **citation probability impact HIGH** — the file that was intended to protect AiVIS Cite Ledger was actively suppressing the agents that produce citations.
 
 Root cause: conflation of `ai-train=no` with `access=deny`. These are orthogonal:
 
@@ -135,3 +135,4 @@ Remediation applied:
 | 4 sitemaps declared               | present ✅ |
 | llms.txt entity identity          | present ✅ |
 | content-signals.txt               | present ✅ |
+

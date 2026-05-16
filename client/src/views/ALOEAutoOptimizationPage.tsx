@@ -41,7 +41,7 @@ const DEPLOYMENT_MODES: {
   {
     id: 'autonomous',
     label: 'Autonomous',
-    desc: 'Full closed-loop operation. AiVIS discovers, fixes, deploys, and re-tests without manual steps.',
+    desc: 'Full closed-loop operation. AiVIS Cite Ledger discovers, fixes, deploys, and re-tests without manual steps.',
     badge: 'Fully autonomous',
     badgeColor: 'text-rose-400 border-rose-400/25 bg-rose-400/10',
   },
@@ -176,7 +176,7 @@ export default function ALOEAutoOptimizationPage() {
     <AppPageFrame
       icon={Zap}
       title="Auto-Optimize"
-      subtitle="Configure the AiVIS closed-loop engine, from safe recommendations to fully autonomous remediation"
+      subtitle="Configure the AiVIS Cite Ledger closed-loop engine, from safe recommendations to fully autonomous remediation"
       maxWidthClass="max-w-3xl"
     >
       {loading ? (
@@ -300,3 +300,4 @@ export default function ALOEAutoOptimizationPage() {
     </AppPageFrame>
   );
 }
+

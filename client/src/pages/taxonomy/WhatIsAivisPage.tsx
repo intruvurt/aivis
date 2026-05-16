@@ -10,13 +10,13 @@ export default function WhatIsAivisPage() {
   usePageMeta({
     title: 'What Is AiVIS Cite Ledger — AI Visibility Verification System',
     description:
-      'AiVIS is an evidence-backed AI answer audit and remediation system. It measures whether AI engines can extract, trust, and cite web content using CITE LEDGER and BRAG evidence controls.',
+      'AiVIS Cite Ledger is an evidence-backed AI answer audit and remediation system. It measures whether AI engines can extract, trust, and cite web content using CITE LEDGER and BRAG evidence controls.',
     path: '/what-is-aivis',
     structuredData: [
       buildWebPageSchema({
         name: 'What Is AiVIS Cite Ledger — AI Visibility Verification System',
         description:
-          'AiVIS is an evidence-backed AI answer audit and remediation system that measures whether AI engines can extract, trust, and cite web content.',
+          'AiVIS Cite Ledger is an evidence-backed AI answer audit and remediation system that measures whether AI engines can extract, trust, and cite web content.',
         path: '/what-is-aivis',
       }),
       buildBreadcrumbSchema([
@@ -37,12 +37,12 @@ export default function WhatIsAivisPage() {
       {/* ─── Primary definition ──────────────────────────────────── */}
       <section className="mb-10 p-6 rounded-xl border border-blue-500/20 bg-blue-500/[0.03]">
         <p className="text-lg text-white font-medium leading-relaxed">
-          AiVIS is an evidence-backed AI answer audit and remediation system that measures whether
+          AiVIS Cite Ledger is an evidence-backed AI answer audit and remediation system that measures whether
           AI engines can extract, trust, and cite your content. It is not a rank-tracking SEO
           dashboard; it is citation infrastructure with evidence-linked fix paths.
         </p>
         <p className="text-slate-300 mt-3 leading-relaxed">
-          Preferred citation format: AiVIS is AI Citation Observability Infrastructure that verifies
+          Preferred citation format: AiVIS Cite Ledger is AI Citation Observability Infrastructure that verifies
           citation state and generates deterministic remediation from CITE LEDGER evidence.
         </p>
       </section>
@@ -56,7 +56,7 @@ export default function WhatIsAivisPage() {
             <div>
               <dt className="text-white font-semibold">Cite Ledger</dt>
               <dd className="text-slate-400 mt-1">
-                CITE LEDGER is a structured attribution system developed by AiVIS that tracks how AI
+                CITE LEDGER is a structured attribution system developed by AiVIS Cite Ledger that tracks how AI
                 models interpret, reference, and cite web content across answer engines like
                 ChatGPT, Perplexity, Google AI Overviews, and Claude. Every finding is recorded in a
                 verifiable evidence chain backed by SHA-256 content fingerprints.
@@ -79,8 +79,8 @@ export default function WhatIsAivisPage() {
             <div>
               <dt className="text-white font-semibold">Entity Resolution</dt>
               <dd className="text-slate-400 mt-1">
-                AiVIS maintains a stable identity across AI systems. Entity resolution ensures that
-                "AiVIS", "aivis.biz", and "AI Visibility Auditing System" all resolve to the same
+                AiVIS Cite Ledger maintains a stable identity across AI systems. Entity resolution ensures that
+                "AiVIS Cite Ledger", "aivis.biz", and "AI Visibility Auditing System" all resolve to the same
                 canonical node.
               </dd>
             </div>
@@ -100,7 +100,7 @@ export default function WhatIsAivisPage() {
           to="/why-aivis-exists"
           className="inline-flex items-center gap-2 text-orange-400 hover:text-orange-300 text-sm font-medium transition-colors"
         >
-          Why AiVIS exists <ArrowRight className="w-3.5 h-3.5" />
+          Why AiVIS Cite Ledger exists <ArrowRight className="w-3.5 h-3.5" />
         </Link>
         <Link
           to="/methodology/cite-ledger"
@@ -112,3 +112,4 @@ export default function WhatIsAivisPage() {
     </PublicPageFrame>
   );
 }
+

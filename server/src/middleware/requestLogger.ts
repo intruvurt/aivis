@@ -1,5 +1,5 @@
 /**
- * Request logging middleware for AiVIS.biz
+ * Request logging middleware for AiVIS Cite Ledger
  *
  * Logs all incoming requests with:
  * - Method, path, and status code
@@ -292,3 +292,4 @@ export function createLogsEndpoint() {
     },
   };
 }
+

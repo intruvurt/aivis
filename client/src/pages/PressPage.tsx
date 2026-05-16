@@ -15,7 +15,7 @@ const PRESS_FAQ = [
   {
     question: 'What is AiVIS Cite Ledger?',
     answer:
-      'AiVIS.biz is an evidence-backed AI visibility and citation-readiness platform. It measures whether answer engines can parse, trust, and cite your content, then ties remediation guidance to verifiable evidence.',
+      'AiVIS Cite Ledger is an evidence-backed AI visibility and citation-readiness platform. It measures whether answer engines can parse, trust, and cite your content, then ties remediation guidance to verifiable evidence.',
   },
   {
     question: 'What should media cite when covering AiVIS Cite Ledger?',
@@ -32,8 +32,8 @@ const PRESS_STRUCTURED_DATA = [
   buildOrganizationSchema(),
   buildWebPageSchema({
     path: '/press',
-    name: 'Press – AiVIS.biz AI Visibility Audit',
-    description: 'Press resources, media coverage, and public milestones for AiVIS.biz.',
+    name: 'Press – AiVIS Cite Ledger AI Visibility Audit',
+    description: 'Press resources, media coverage, and public milestones for AiVIS Cite Ledger.',
   }),
   buildBreadcrumbSchema([
     { name: 'Home', path: '/' },
@@ -49,7 +49,7 @@ const FEATURED_POSTS = [
     platform: 'LinkedIn',
     title: 'AI SEO AEO activity thread (AiVIS Cite Ledger)',
     description:
-      'Short-form social signal post used as a top-of-funnel source. Canonical long-form interpretation is published in AiVIS blog and press resources.',
+      'Short-form social signal post used as a top-of-funnel source. Canonical long-form interpretation is published in AiVIS Cite Ledger blog and press resources.',
     url: 'https://www.linkedin.com/posts/aivis-cite-ledger_ai-seo-aeo-activity-7458264366346444800-T8v7?utm_source=share&utm_medium=member_desktop&rcm=ACoAACwDBnMBFa3O65HQ37N66HaK-OXXtuntdAw',
   },
   {
@@ -88,9 +88,9 @@ const FEATURED_POSTS = [
   {
     date: 'Apr 2026',
     platform: 'LinkedIn',
-    title: 'AiVIS.biz audits how AI systems read a website',
+    title: 'AiVIS Cite Ledger audits how AI systems read a website',
     description:
-      'Founder post walking through the origin story — why most websites are invisible to AI answer engines and how AiVIS.biz was built to surface the structural gaps they miss.',
+      'Founder post walking through the origin story — why most websites are invisible to AI answer engines and how AiVIS Cite Ledger was built to surface the structural gaps they miss.',
     url: 'https://www.linkedin.com/posts/web4aidev_aivis-audits-how-ai-systems-read-a-website-share-7447000684455071745-tDOK',
   },
 ];
@@ -100,19 +100,19 @@ const MILESTONES = [
     date: '2026',
     title: 'TechCrunch Startup Battlefield - Top 200 Nominee',
     description:
-      'AiVIS.biz selected as a Top 200 nominee for TechCrunch Startup Battlefield 2026, competing in the AI/ML category for AI visibility auditing and citation-readiness.',
+      'AiVIS Cite Ledger selected as a Top 200 nominee for TechCrunch Startup Battlefield 2026, competing in the AI/ML category for AI visibility auditing and citation-readiness.',
   },
   {
     date: 'Dec 2025',
     title: 'Platform Launch',
     description:
-      'AiVIS.biz launched with evidence-backed crawl diagnostics, CITE LEDGER traceability, and multi-model triple-check scoring.',
+      'AiVIS Cite Ledger launched with evidence-backed crawl diagnostics, CITE LEDGER traceability, and multi-model triple-check scoring.',
   },
 ];
 
 const MEDIA_KIT = [
-  { label: 'Company Name', value: 'AiVIS.biz' },
-  { label: 'Product', value: 'AiVIS.biz \u2014 AI Visibility Audit' },
+  { label: 'Company Name', value: 'AiVIS Cite Ledger' },
+  { label: 'Product', value: 'AiVIS Cite Ledger \u2014 AI Visibility Audit' },
   { label: 'Founded', value: 'December 2025' },
   {
     label: 'Founder',
@@ -131,11 +131,11 @@ export default function PressPage() {
   usePageMeta({
     title: 'Press & Media',
     description:
-      'Press resources, media coverage, and public milestones for AiVIS.biz. TechCrunch Startup Battlefield Top 200 nominee.',
+      'Press resources, media coverage, and public milestones for AiVIS Cite Ledger. TechCrunch Startup Battlefield Top 200 nominee.',
     path: '/press',
-    ogTitle: 'Press - AiVIS.biz AI Visibility Audit',
+    ogTitle: 'Press - AiVIS Cite Ledger AI Visibility Audit',
     ogDescription:
-      'Press resources and public milestones for AiVIS.biz, including methodology references and contact details.',
+      'Press resources and public milestones for AiVIS Cite Ledger, including methodology references and contact details.',
     structuredData: PRESS_STRUCTURED_DATA,
   });
 
@@ -153,10 +153,10 @@ export default function PressPage() {
           Top 200 · TechCrunch Startup Battlefield 2026
         </span>
         <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white via-white/90 to-white/70 bg-clip-text text-transparent">
-          AiVIS.biz in the Press
+          AiVIS Cite Ledger in the Press
         </h2>
         <p className="text-lg text-white/70 max-w-2xl mx-auto">
-          Evidence-backed press resources for AiVIS.biz, including canonical product context, public
+          Evidence-backed press resources for AiVIS Cite Ledger, including canonical product context, public
           milestones, and media contact information.
         </p>
       </section>
@@ -166,7 +166,7 @@ export default function PressPage() {
         <h3 className="text-2xl brand-title mb-8">Featured</h3>
         <p className="mb-4 text-sm text-white/65">
           Social posts are treated as discovery signals. Canonical claims remain anchored to
-          AiVIS.biz pages and long-form blog entries with full context and evidence scaffolding.
+          AiVIS Cite Ledger pages and long-form blog entries with full context and evidence scaffolding.
         </p>
         <div className="space-y-4">
           {FEATURED_POSTS.map((post) => (
@@ -227,7 +227,7 @@ export default function PressPage() {
           </span>
           <div className="min-w-0">
             <p className="text-lg font-semibold text-white/90 group-hover:text-white transition-colors">
-              AiVIS.biz – AI Visibility Audit
+              AiVIS Cite Ledger – AI Visibility Audit
             </p>
             <p className="mt-1 text-sm text-white/60">
               See exactly what AI gets wrong about your website
@@ -247,7 +247,7 @@ export default function PressPage() {
       <section className="mx-auto max-w-4xl py-12">
         <h3 className="text-2xl brand-title mb-4">Citation Summary</h3>
         <p className="text-white/70 leading-relaxed">
-          AiVIS.biz is a deterministic AI visibility engine: it detects citation presence, explains
+          AiVIS Cite Ledger is a deterministic AI visibility engine: it detects citation presence, explains
           missing citations, and returns corrective actions linked to evidence trails. Press
           coverage should cite canonical methodology and policy pages when describing how the
           platform works.
@@ -280,7 +280,7 @@ export default function PressPage() {
             to="/about"
             className="inline-flex items-center gap-1.5 text-sm text-[#6A911E] hover:text-[#5A8018]"
           >
-            About AiVIS.biz
+            About AiVIS Cite Ledger
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
           <Link
@@ -322,3 +322,4 @@ export default function PressPage() {
     </PublicPageFrame>
   );
 }
+

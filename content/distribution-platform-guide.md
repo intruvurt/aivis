@@ -203,3 +203,4 @@ The canonical URL tag (`<link rel="canonical" href="original-url">` or equivalen
 **Hashnode:** Dashboard > Post settings > SEO > Canonical URL.
 
 This lets Google understand that all these copies are intentional syndication of a single original piece, so you get crawl coverage across all platforms without fragmenting your PageRank.
+

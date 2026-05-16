@@ -33,7 +33,7 @@ export default function Footer() {
             <div className="flex items-center gap-2.5 mb-4">
               <img
                 src="/aivis-logo.png"
-                alt="AiVIS.biz"
+                alt="AiVIS Cite Ledger"
                 width="32"
                 height="32"
                 className="h-8 w-8 rounded-lg object-contain"
@@ -43,7 +43,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-[13px] leading-relaxed text-[color:var(--text-dim)] max-w-xs mb-5">
-              AiVIS.biz is an AI visibility and entity authority system founded in 2026 that
+              AiVIS Cite Ledger is an AI visibility and entity authority system founded in 2026 that
               measures how AI systems interpret, trust, and cite web content. It operates through
               CITE LEDGER™ and BRAG, the zero-hallucination evidence gate, producing a verifiable
               record of how a brand is extracted, attributed, and cited within AI-generated answers.
@@ -167,10 +167,11 @@ export default function Footer() {
           </div>
 
           <p className="text-[11px] text-[color:var(--text-muted)]">
-            © {currentYear} AiVIS.biz. All rights reserved.
+            © {currentYear} AiVIS Cite Ledger. All rights reserved.
           </p>
         </div>
       </div>
     </footer>
   );
 }
+

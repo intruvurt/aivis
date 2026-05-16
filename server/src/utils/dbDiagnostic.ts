@@ -12,7 +12,7 @@ const { Pool } = pg;
 
 async function runDiagnostic() {
   console.log("\n╔════════════════════════════════════════════════════════════╗");
-  console.log("║        AiVIS Database Connection Diagnostic v1.0        ║");
+  console.log("║        AiVIS Cite Ledger Database Connection Diagnostic v1.0        ║");
   console.log("╚════════════════════════════════════════════════════════════╝\n");
 
   // 1. Check environment
@@ -156,3 +156,4 @@ runDiagnostic().catch(err => {
   console.error("Diagnostic error:", err);
   process.exit(1);
 });
+

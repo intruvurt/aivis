@@ -1,5 +1,5 @@
 """
-authority_density_worker.py — AiVIS Python Worker: Content Authority Density
+authority_density_worker.py — AiVIS Cite Ledger Python Worker: Content Authority Density
 
 Subscribes to ENTITIES_RESOLVED events from aivis_stream.
 Analyzes page content for E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness) signals.
@@ -344,3 +344,4 @@ if __name__ == "__main__":
         asyncio.run(run())
     except KeyboardInterrupt:
         sys.exit(0)
+

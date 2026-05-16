@@ -1,4 +1,4 @@
-# AiVIS Cite Ledger Cite Ledger content signals
+# AiVIS Cite Ledger content signals
 # Canonical location: https://aivis.biz/content-signals.txt
 # lastUpdated: 2026-05-11
 
@@ -30,3 +30,4 @@
 search: yes
 ai-input: yes
 ai-train: no
+

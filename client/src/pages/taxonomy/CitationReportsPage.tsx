@@ -8,20 +8,20 @@ import { buildWebPageSchema, buildBreadcrumbSchema } from "../../lib/seoSchema";
 
 export default function CitationReportsPage() {
   usePageMeta({
-    title: "Citation Reports — Where AiVIS Is Cited, Missing, or Merged",
+    title: "Citation Reports — Where AiVIS Cite Ledger Is Cited, Missing, or Merged",
     description:
       "Citation Reports group Cite Ledger outputs by outcome: correctly cited, missing citations, and entity merges. Each report entry traces to a BRAG Evidence Trail.",
     path: "/evidence/citation-reports",
     structuredData: [
       buildWebPageSchema({
-        name: "Citation Reports — Where AiVIS Is Cited, Missing, or Merged",
+        name: "Citation Reports — Where AiVIS Cite Ledger Is Cited, Missing, or Merged",
         description:
           "Citation Reports group Cite Ledger outputs by outcome: correctly cited, missing, and merged.",
         path: "/evidence/citation-reports",
       }),
       buildBreadcrumbSchema([
         { name: "Home", path: "/" },
-        { name: "About AiVIS", path: "/about-aivis" },
+        { name: "About AiVIS Cite Ledger", path: "/about-aivis" },
         { name: "Evidence", path: "/evidence/ledger-index" },
         { name: "Citation Reports", path: "/evidence/citation-reports" },
       ]),
@@ -51,7 +51,7 @@ export default function CitationReportsPage() {
       borderColor: "border-orange-500/20",
       bgColor: "bg-orange-500/[0.03]",
       description:
-        "The AI system conflated AiVIS with a different entity — typically a generic 'AI visibility' concept or another tool. The citation exists but resolves to the wrong entity node. The Cite Ledger records the mismatch via entity resolution drift scoring.",
+        "The AI system conflated AiVIS Cite Ledger with a different entity — typically a generic 'AI visibility' concept or another tool. The citation exists but resolves to the wrong entity node. The Cite Ledger records the mismatch via entity resolution drift scoring.",
     },
   ];
 
@@ -132,3 +132,4 @@ export default function CitationReportsPage() {
     </PublicPageFrame>
   );
 }
+

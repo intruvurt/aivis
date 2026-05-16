@@ -64,9 +64,9 @@ export default function EntityNodePage() {
     if (!node) {
       return {
         title: 'Entity Audit Node',
-        description: 'Public AiVIS entity node with evidence-backed AI visibility audit snapshots and CITE ledger hashes.',
+        description: 'Public AiVIS Cite Ledger entity node with evidence-backed AI visibility audit snapshots and CITE ledger hashes.',
         path,
-        ogTitle: 'AiVIS Entity Audit Node',
+        ogTitle: 'AiVIS Cite Ledger Entity Audit Node',
       };
     }
 
@@ -81,7 +81,7 @@ export default function EntityNodePage() {
       datePublished: latest.created_at,
       creator: {
         '@type': 'Organization',
-        name: 'AiVIS',
+        name: 'AiVIS Cite Ledger',
       },
       about: {
         '@type': 'Thing',
@@ -143,7 +143,7 @@ export default function EntityNodePage() {
       description: `${node.entity_name} knowledge node with score ${latest.visibility_score}/100, evidence signals, and public audit snapshots.`,
       path: node.canonical_entity_path,
       ogTitle: `${node.entity_name} AI Visibility Audit`,
-      ogDescription: `${node.entity_name} is tracked by AiVIS as a public, evidence-backed AI visibility node.`,
+      ogDescription: `${node.entity_name} is tracked by AiVIS Cite Ledger as a public, evidence-backed AI visibility node.`,
       ogType: 'article',
       structuredData: [dataset, ledger, webpage],
     };
@@ -210,7 +210,7 @@ export default function EntityNodePage() {
       <nav className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2 flex items-center justify-between">
         <Link to="/" className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white transition-colors">
           <ArrowLeft className="w-4 h-4" />
-          Back to AiVIS.biz
+          Back to AiVIS Cite Ledger
         </Link>
         {node && (
           <a
@@ -285,7 +285,7 @@ export default function EntityNodePage() {
                 <div className="rounded-xl border border-white/10 bg-black/20 p-4">
                   <p className="text-xs uppercase tracking-wide text-white/45">Definition Anchor</p>
                   <p className="text-sm text-white/75 mt-2">
-                    {node.entity_name} is an AI visibility audit target measured by AiVIS to see how answer engines interpret and cite the entity.
+                    {node.entity_name} is an AI visibility audit target measured by AiVIS Cite Ledger to see how answer engines interpret and cite the entity.
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-black/20 p-4">
@@ -385,3 +385,4 @@ export default function EntityNodePage() {
     </div>
   );
 }
+

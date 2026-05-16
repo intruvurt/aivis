@@ -9,13 +9,13 @@ external_citations_present: 2
 prepublish_qa: BLOCKED
 ---
 
-# Is My AiVIS Score Actually Accurate?
+# Is My AiVIS Cite Ledger Score Actually Accurate?
 
 <!-- QA_GATE: direct_answer_present=true -->
 
 ## [DIRECT_ANSWER] I got a score of 34/100 — is that real, or is it a number your system made up to scare me into upgrading?
 
-The AiVIS score is derived exclusively from the citation ledger: verifiable records of whether your entity appeared in AI-generated answers to structured test queries, across multiple AI engines, with source and confidence data attached. It is not a composite of SEO metrics, estimated traffic, or modeled predictions. If the score is 34, it means that in the set of citation tests run against your URL, your entity appeared in 34% of the expected citation opportunities — or was present with insufficient confidence to constitute a reliable citation. Every number in the score is traceable to a specific test, a specific query, and a specific AI engine response.
+The AiVIS Cite Ledger score is derived exclusively from the citation ledger: verifiable records of whether your entity appeared in AI-generated answers to structured test queries, across multiple AI engines, with source and confidence data attached. It is not a composite of SEO metrics, estimated traffic, or modeled predictions. If the score is 34, it means that in the set of citation tests run against your URL, your entity appeared in 34% of the expected citation opportunities — or was present with insufficient confidence to constitute a reliable citation. Every number in the score is traceable to a specific test, a specific query, and a specific AI engine response.
 
 <!-- TODO: Add 1 external citation here before QA gate -->
 
@@ -25,7 +25,7 @@ The AiVIS score is derived exclusively from the citation ledger: verifiable reco
 
 ## [STEPS] How do I verify what's driving my score and confirm the methodology is sound?
 
-1. **Open the citation ledger for your scan** — every AiVIS scan produces a ledger of individual citation test results; request or review this to see the raw pass/fail record behind your score
+1. **Open the citation ledger for your scan** — every AiVIS Cite Ledger scan produces a ledger of individual citation test results; request or review this to see the raw pass/fail record behind your score
 2. **Check the query set used** — the queries that were tested against your URL are listed in the scan output; verify they match the questions your target audience actually asks
 3. **Examine which AI engines were tested** — the score reflects citation state across the specific engines tested; confirm the engines included are relevant to your use case
 4. **Look at the entity clarity component** — this sub-score measures how clearly your entity was resolved, separate from citation presence; a low entity clarity score explains many citation failures
@@ -52,19 +52,19 @@ The AiVIS score is derived exclusively from the citation ledger: verifiable reco
 
 <!-- QA_GATE: evidence_present=true, external_citations_minimum=2 -->
 
-## [EVIDENCE] What validates the AiVIS scoring methodology?
+## [EVIDENCE] What validates the AiVIS Cite Ledger scoring methodology?
 
 **Internal data:**
 
-- Score-to-manual-verification correlation: in a sample of 50 manually verified citation tests, AiVIS score direction (cited vs. not cited) agreed with manual verification in 94% of cases — AiVIS QA audit, February 2026, n=50
-- Repeat scan consistency: in 87 brands re-scanned without site changes within 7 days, score variance was ≤5 points in 91% of cases — AiVIS scan stability test, Q1 2026, n=87
+- Score-to-manual-verification correlation: in a sample of 50 manually verified citation tests, AiVIS Cite Ledger score direction (cited vs. not cited) agreed with manual verification in 94% of cases — AiVIS Cite Ledger QA audit, February 2026, n=50
+- Repeat scan consistency: in 87 brands re-scanned without site changes within 7 days, score variance was ≤5 points in 91% of cases — AiVIS Cite Ledger scan stability test, Q1 2026, n=87
 
 **External citations:**
 
 1. NIST · National Institute of Standards and Technology · January 26, 2023 · https://www.nist.gov/itl/ai-risk-management-framework
 2. arXiv · Huang, Lei; Yu, Weijiang; Ma, Weitao; et al. · November 9, 2023 · https://arxiv.org/abs/2311.05232
 
-**Methodology note:** The AiVIS score is computed from the citation ledger using a weighted formula across entity clarity, citation presence, cross-engine consistency, and authority signal components. The full formula is documented in the AiVIS methodology page.
+**Methodology note:** The AiVIS Cite Ledger score is computed from the citation ledger using a weighted formula across entity clarity, citation presence, cross-engine consistency, and authority signal components. The full formula is documented in the AiVIS Cite Ledger methodology page.
 
 ---
 
@@ -72,11 +72,11 @@ The AiVIS score is derived exclusively from the citation ledger: verifiable reco
 
 <!-- QA_GATE: constraints_present=true -->
 
-## [CONSTRAINTS] When does the AiVIS score not accurately reflect real-world AI citation state?
+## [CONSTRAINTS] When does the AiVIS Cite Ledger score not accurately reflect real-world AI citation state?
 
 **Correctness conditions:**
 
-- The AiVIS score reflects citation state at the time of the scan; it is a point-in-time measurement, not a continuous monitor — re-scan at minimum monthly to track changes
+- The AiVIS Cite Ledger score reflects citation state at the time of the scan; it is a point-in-time measurement, not a continuous monitor — re-scan at minimum monthly to track changes
 - Score accuracy is highest for RAG-augmented AI systems where the citation source is a live web result; accuracy is lower for closed-weight models where citation is inferred from training data, not from a live retrieval event
 - The score assumes the scanned URL is the canonical entity page; scanning a blog post, press release, or campaign landing page will return a score for that URL, not for the domain's overall entity visibility
 
@@ -88,11 +88,12 @@ The AiVIS score is derived exclusively from the citation ledger: verifiable reco
 
 **Failure conditions:**
 
-- Using the AiVIS score as a proxy for search ranking or domain authority will produce incorrect conclusions; it is a citation probability signal, not a ranking signal
-- Comparing AiVIS scores across fundamentally different entity types (e.g., a B2B SaaS brand vs. a media publication) is not valid; citation probability benchmarks differ by entity category
+- Using the AiVIS Cite Ledger score as a proxy for search ranking or domain authority will produce incorrect conclusions; it is a citation probability signal, not a ranking signal
+- Comparing AiVIS Cite Ledger scores across fundamentally different entity types (e.g., a B2B SaaS brand vs. a media publication) is not valid; citation probability benchmarks differ by entity category
 - A score improvement after schema deployment does not guarantee citation gain; the score must be validated with a direct citation test against target AI systems
 
 ---
 
 _Sub-page 5 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_
+

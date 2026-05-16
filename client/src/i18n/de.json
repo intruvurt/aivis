@@ -69,16 +69,16 @@
   },
   "hero": {
     "title": "KI-Sichtbarkeits-Engine",
-    "signedOutSubtitle": "Die meisten KI-Sichtbarkeitstools enden beim Dashboard. AiVIS.biz diagnostiziert, warum KI Ihre Website überspringt, verfolgt es bis zu spezifischen Seitenfehlern und liefert den Fix - bis zum Pull Request.",
+    "signedOutSubtitle": "Die meisten KI-Sichtbarkeitstools enden beim Dashboard. AiVIS Cite Ledger diagnostiziert, warum KI Ihre Website überspringt, verfolgt es bis zu spezifischen Seitenfehlern und liefert den Fix - bis zum Pull Request.",
     "cta": "Audit starten",
     "ctaSecondary": "Methodik ansehen"
   },
   "landing": {
     "hero": {
-      "directAnswer": "AiVIS ist eine evidenzbasierte KI-Sichtbarkeits-Engine, die prüft, ob Antwortsysteme Ihre Website lesen, vertrauen und zitieren können, und unzitierte Lücken in konkrete Korrekturpfade überführt.",
+      "directAnswer": "AiVIS Cite Ledger ist eine evidenzbasierte KI-Sichtbarkeits-Engine, die prüft, ob Antwortsysteme Ihre Website lesen, vertrauen und zitieren können, und unzitierte Lücken in konkrete Korrekturpfade überführt.",
       "support": "CITE LEDGER verknüpft jeden Score mit Evidenz auf Ihrer Live-Seite, inklusive BRAG-IDs für nachvollziehbare und reproduzierbare Verbesserungen.",
       "title": "Infrastruktur für KI-Zitationsbeobachtung",
-      "subtitle": "Extraktions- und Remediations-Engine für Teams, die Nachweise statt Vanity Analytics benötigen. AiVIS.biz erkennt Zitationslücken, verifiziert deterministische Wahrheitsgrenzen und leitet Korrekturen in eine kontinuierliche Remediation-Schleife.",
+      "subtitle": "Extraktions- und Remediations-Engine für Teams, die Nachweise statt Vanity Analytics benötigen. AiVIS Cite Ledger erkennt Zitationslücken, verifiziert deterministische Wahrheitsgrenzen und leitet Korrekturen in eine kontinuierliche Remediation-Schleife.",
       "uploadLink": "Datei-Upload oder OCR-Nachweise nötig? Vollständige Extraktionskonsole öffnen ->",
       "liveExecution": "Live-Ausführung",
       "runningAudit": "Extraktionsaudit läuft...",
@@ -88,12 +88,12 @@
     "quickAnswers": {
       "heading": "Schnelle Antworten, die Antwortmaschinen extrahieren können",
       "badge": "Direkte Antwort",
-      "q1": "Was misst AiVIS?",
-      "a1": "AiVIS bewertet die Zitierbereitschaft auf einer Skala von 0 bis 100 über sieben gewichtete Kategorien: Schema, Inhaltstiefe, technisches Vertrauen, Metadaten, KI-Lesbarkeit, Überschriftenstruktur und Sicherheitssignale.",
+      "q1": "Was misst AiVIS Cite Ledger?",
+      "a1": "AiVIS Cite Ledger bewertet die Zitierbereitschaft auf einer Skala von 0 bis 100 über sieben gewichtete Kategorien: Schema, Inhaltstiefe, technisches Vertrauen, Metadaten, KI-Lesbarkeit, Überschriftenstruktur und Sicherheitssignale.",
       "q2": "Warum kann eine lesbare Seite trotzdem unzitiert bleiben?",
       "a2": "Antwortmaschinen können Text lesen, aber Zitate auslassen, wenn die Struktur schwach ist. Mehrere Hauptüberschriften, schwache Antwortblöcke oder inkonsistente Entitätsdarstellung verringern das Zitiervertrauen.",
       "q3": "Wie ist jeder Score nachvollziehbar?",
-      "a3": "AiVIS verknüpft Befunde mit CITE-LEDGER-Evidenz, damit jede Diagnose einem Zitierstatus oder Korrekturpfad zugeordnet ist.",
+      "a3": "AiVIS Cite Ledger verknüpft Befunde mit CITE-LEDGER-Evidenz, damit jede Diagnose einem Zitierstatus oder Korrekturpfad zugeordnet ist.",
       "q4": "Was ist der schnellste Verbesserungszyklus?",
       "a4": "Behalten Sie dieselbe URL bei, liefern Sie eine strukturelle Korrektur, auditieren Sie erneut und vergleichen Sie die Score-Veränderung für eindeutig zuordenbaren Lift."
     },
@@ -103,8 +103,8 @@
       "seeFull": "Alle Preise ansehen →"
     },
     "purpose": {
-      "heading": "Zweck von AiVIS.biz",
-      "body": "AiVIS.biz ist eine evidenzbasierte Engine für KI-Sichtbarkeit und Zitationen. Sie bestimmt, ob Seiten in KI-generierten Antworten zitiert werden, erklärt fehlende Zitationen und liefert Korrekturpfade mit verifizierbaren Nachweisen.",
+      "heading": "Zweck von AiVIS Cite Ledger",
+      "body": "AiVIS Cite Ledger ist eine evidenzbasierte Engine für KI-Sichtbarkeit und Zitationen. Sie bestimmt, ob Seiten in KI-generierten Antworten zitiert werden, erklärt fehlende Zitationen und liefert Korrekturpfade mit verifizierbaren Nachweisen.",
       "legal": "Rechtliches und Datenverarbeitung:",
       "privacy": "Datenschutzerklärung"
     }
@@ -313,7 +313,7 @@
     "resources": "Ressourcen",
     "legal": "Rechtliches",
     "contact": "Kontakt",
-    "copyright": "© {{year}} AiVIS.biz. Alle Rechte vorbehalten."
+    "copyright": "© {{year}} AiVIS Cite Ledger. Alle Rechte vorbehalten."
   },
   "language": {
     "change": "Sprache ändern",
@@ -323,14 +323,14 @@
     "direction": "Textrichtung: {{dir}}"
   },
   "pricingPage": {
-    "platformBadge": "AiVIS - KI-Sichtbarkeits-Intelligence-Plattform",
+    "platformBadge": "AiVIS Cite Ledger - KI-Sichtbarkeits-Intelligence-Plattform",
     "heroTitle": "Zitationsstufen für extrahierbare Antworten",
     "heroBody": "Jede Stufe erhöht, wie tief ein Workspace-Mitglied Zitationslücken mit nachvollziehbarer Evidenz erkennen, diagnostizieren, verifizieren und beheben kann.",
     "quickAnswer": "Kurzantwort",
     "designedTitle": "Für Zitationsextraktion gebaut, nicht für Vanity-Metriken",
     "compareTitle": "Pläne im Schnellvergleich",
     "pricingQuestions": "Preisfragen",
-    "architectureEyebrow": "AiVIS Planarchitektur",
+    "architectureEyebrow": "AiVIS Cite Ledger Planarchitektur",
     "architectureTitle": "Die operative Ebene wählen, nicht nur einen Preis",
     "architectureSubtitle": "Jede Stufe entspricht einer konkreten Phase der Zitationsschleife: erkennen, verifizieren, beheben und mit deterministischer Evidenz automatisieren.",
     "limitChip": "Serverautorisierte Limits",
@@ -345,3 +345,4 @@
     "quickAnswerBody": "Wenn ein Nachweis benötigt wird, ob KI eine Seite zitieren kann, mit Observer beginnen. Für strukturierte Remediation und wiederholbare Verbesserungsschleifen Starter oder Alignment nutzen. Für Multi-Modell-Validierung, Automatisierung und kontinuierliche Reparaturprozesse Signal oder Score Fix nutzen."
   }
 }
+

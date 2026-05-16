@@ -2,7 +2,7 @@
  * Scoring Engine - Calculate category and overall scores based on evidence
  */
 
-// ── AiVIS CITE LEDGER Canonical Seven-Dimension Scoring Framework ─────────────
+// ── AiVIS Cite Ledger Canonical Seven-Dimension Scoring Framework ─────────────
 // Aligned with services/scoringEngine.ts, UI/FAQ, and masterSystemProfile:
 //   Composite = (Schema & Structured Data × 0.20) + (Content Depth × 0.18) +
 //               (Technical Trust × 0.15) + (Meta Tags & Open Graph × 0.15) +
@@ -308,3 +308,4 @@ export const generateRecommendations = (scores: ScoreResult, risks: any[]) => {
 
   return recommendations;
 };
+

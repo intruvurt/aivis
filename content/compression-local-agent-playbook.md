@@ -143,7 +143,7 @@ async function initWebMCPWithFallback() {
   const hasWebMCP = "modelContext" in navigator;
 
   if (hasWebMCP) {
-    console.log("WebMCP supported - registering AiVIS tools");
+    console.log("WebMCP supported - registering AiVIS Cite Ledger tools");
     await registerAivisTools();
   } else {
     console.log("WebMCP not supported - falling back to standard UI");
@@ -199,7 +199,7 @@ if ("modelContext" in navigator) {
   navigator.modelContext.registerTool({
     name: "runAivisAudit",
     description:
-      "Run retrieval-focused AiVIS audit with machine-readable evidence output",
+      "Run retrieval-focused AiVIS Cite Ledger audit with machine-readable evidence output",
     handler: async (params) => smartToolHandler("runAivisAudit", params),
   });
 }
@@ -291,3 +291,4 @@ Local pages fail retrieval when entity relationships and service definitions are
 Run a forensic local scan and prioritize fixes by citation impact.
 
 [Run Local Audit](https://aivis.biz/analyze)
+

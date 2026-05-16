@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>
-      Markdown Negotiation in AiVIS: How AI Agents Get Clean Structured
+      Markdown Negotiation in AiVIS Cite Ledger: How AI Agents Get Clean Structured
       Responses
     </title>
     <meta
       name="description"
-      content="AiVIS supports Accept: text/markdown content negotiation so AI agents receive clean structured responses instead of HTML. Reduced token overhead, better reasoning context, and no DOM parsing required."
+      content="AiVIS Cite Ledger supports Accept: text/markdown content negotiation so AI agents receive clean structured responses instead of HTML. Reduced token overhead, better reasoning context, and no DOM parsing required."
     />
-    <meta name="author" content="AiVIS" />
+    <meta name="author" content="AiVIS Cite Ledger" />
     <meta name="robots" content="index, follow" />
     <link
       rel="canonical"
@@ -19,25 +19,25 @@
     />
     <meta
       property="og:title"
-      content="Markdown Negotiation in AiVIS: How AI Agents Get Clean Structured Responses"
+      content="Markdown Negotiation in AiVIS Cite Ledger: How AI Agents Get Clean Structured Responses"
     />
     <meta
       property="og:description"
-      content="When an AI agent sends Accept: text/markdown to AiVIS it receives a token-efficient markdown response instead of HTML — better for reasoning chains, fewer wasted tokens."
+      content="When an AI agent sends Accept: text/markdown to AiVIS Cite Ledger it receives a token-efficient markdown response instead of HTML — better for reasoning chains, fewer wasted tokens."
     />
     <meta property="og:type" content="article" />
     <meta
       property="og:url"
       content="https://aivis.biz/blog/markdown-negotiation-ai-agents"
     />
-    <meta property="og:site_name" content="AiVIS" />
+    <meta property="og:site_name" content="AiVIS Cite Ledger" />
     <meta property="article:published_time" content="2026-04-29T00:00:00Z" />
     <meta property="article:modified_time" content="2026-04-29T00:00:00Z" />
-    <meta property="article:author" content="AiVIS" />
+    <meta property="article:author" content="AiVIS Cite Ledger" />
     <meta property="article:section" content="AI Agent Infrastructure" />
     <meta
       property="article:tag"
-      content="markdown negotiation, Accept header, AI agent responses, content negotiation, AiVIS API, token efficiency"
+      content="markdown negotiation, Accept header, AI agent responses, content negotiation, AiVIS Cite Ledger API, token efficiency"
     />
 
     <script type="application/ld+json">
@@ -45,18 +45,18 @@
         "@context": "https://schema.org",
         "@type": "TechArticle",
         "@id": "https://aivis.biz/blog/markdown-negotiation-ai-agents",
-        "headline": "Markdown Negotiation in AiVIS: How AI Agents Get Clean Structured Responses",
-        "description": "AiVIS supports Accept: text/markdown content negotiation so AI agents receive clean structured responses instead of HTML. Reduced token overhead, better reasoning context, and no DOM parsing required.",
+        "headline": "Markdown Negotiation in AiVIS Cite Ledger: How AI Agents Get Clean Structured Responses",
+        "description": "AiVIS Cite Ledger supports Accept: text/markdown content negotiation so AI agents receive clean structured responses instead of HTML. Reduced token overhead, better reasoning context, and no DOM parsing required.",
         "datePublished": "2026-04-29T00:00:00Z",
         "dateModified": "2026-04-29T00:00:00Z",
         "author": {
           "@type": "Organization",
-          "name": "AiVIS",
+          "name": "AiVIS Cite Ledger",
           "url": "https://aivis.biz"
         },
         "publisher": {
           "@type": "Organization",
-          "name": "AiVIS",
+          "name": "AiVIS Cite Ledger",
           "url": "https://aivis.biz",
           "logo": {
             "@type": "ImageObject",
@@ -73,7 +73,7 @@
           "AI agent response format",
           "token efficiency",
           "HTML to markdown",
-          "AiVIS API"
+          "AiVIS Cite Ledger API"
         ],
         "articleSection": "AI Agent Infrastructure",
         "wordCount": "1100"
@@ -95,10 +95,10 @@
           },
           {
             "@type": "Question",
-            "name": "How does AiVIS handle the Accept: text/markdown header?",
+            "name": "How does AiVIS Cite Ledger handle the Accept: text/markdown header?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "AiVIS middleware checks the Accept header on incoming requests. When it contains text/markdown the server converts the response body to clean markdown using htmlToAgentMarkdown() before sending. The Content-Type header on the response is set to text/markdown so the client knows what format it received."
+              "text": "AiVIS Cite Ledger middleware checks the Accept header on incoming requests. When it contains text/markdown the server converts the response body to clean markdown using htmlToAgentMarkdown() before sending. The Content-Type header on the response is set to text/markdown so the client knows what format it received."
             }
           }
         ]
@@ -109,10 +109,10 @@
     <article>
       <header>
         <h1>
-          Markdown Negotiation in AiVIS: How AI Agents Get Clean Structured
+          Markdown Negotiation in AiVIS Cite Ledger: How AI Agents Get Clean Structured
           Responses
         </h1>
-        <p>Published April 29, 2026 · AiVIS Engineering</p>
+        <p>Published April 29, 2026 · AiVIS Cite Ledger Engineering</p>
       </header>
 
       <section>
@@ -120,7 +120,7 @@
           An AI agent reading an HTML page to extract information spends a
           significant portion of its token budget processing markup that adds no
           meaning. Tags, attributes, and inline styles are noise when the agent
-          only needs the text and structure. AiVIS now supports content
+          only needs the text and structure. AiVIS Cite Ledger now supports content
           negotiation for markdown so agents can request the same content in a
           format built for machine reading rather than browser rendering.
         </p>
@@ -137,7 +137,7 @@
         <p>
           Most web browsers send <code>Accept: text/html</code> and receive HTML
           back. AI agents that implement the markdown negotiation standard send
-          <code>Accept: text/markdown</code>. AiVIS middleware detects that
+          <code>Accept: text/markdown</code>. AiVIS Cite Ledger middleware detects that
           header and converts the response to clean markdown before sending it.
           The agent receives the same semantic content — headings, paragraphs,
           lists, code blocks — with all the HTML scaffolding stripped out.
@@ -145,7 +145,7 @@
 
         <h2>Why This Matters for Token Efficiency</h2>
         <p>
-          A typical AiVIS API response serialized as HTML might contain several
+          A typical AiVIS Cite Ledger API response serialized as HTML might contain several
           hundred tokens of markup for every hundred tokens of actual content.
           That ratio worsens for responses that include nested navigation,
           metadata blocks, or inline scripts. An agent processing that HTML in a
@@ -156,7 +156,7 @@
         <p>
           The same response as markdown typically reduces token count by 40 to
           60 percent depending on how much markup the original HTML contains.
-          For agents that run multiple AiVIS queries in a single session — an
+          For agents that run multiple AiVIS Cite Ledger queries in a single session — an
           audit trigger, a CITE LEDGER query, and an analytics retrieval — the
           cumulative token savings are substantial. More of the agent's context
           window is available for reasoning about the actual findings rather
@@ -211,7 +211,7 @@
 
         <h2>How to Use It</h2>
         <p>
-          Add the <code>Accept: text/markdown</code> header to any AiVIS API
+          Add the <code>Accept: text/markdown</code> header to any AiVIS Cite Ledger API
           request:
         </p>
         <pre><code>GET /api/audits/scan_abc123
@@ -228,3 +228,4 @@ Accept: text/markdown</code></pre>
     </article>
   </body>
 </html>
+

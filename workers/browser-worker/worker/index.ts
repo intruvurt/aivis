@@ -337,7 +337,7 @@ async function handleCitableExtract(request: Request): Promise<Response> {
   const upstream = await fetch(target.toString(), {
     method: 'GET',
     headers: {
-      'user-agent': 'AiVIS-CITE-LEDGER/1.0 (+https://aivis.biz)',
+      'user-agent': 'AiVIS Cite Ledger-CITE-LEDGER/1.0 (+https://aivis.biz)',
       accept: 'text/html,application/xhtml+xml',
     },
     redirect: 'follow',
@@ -410,3 +410,4 @@ export default {
     return Response.json({ error: 'not_found' }, { status: 404 });
   },
 } satisfies ExportedHandler<Env>;
+

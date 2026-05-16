@@ -1,6 +1,6 @@
-# AiVIS — Forensic AI Visibility & Citation Engineering Engine
+# AiVIS Cite Ledger — Forensic AI Visibility & Citation Engineering Engine
 
-**AiVIS is not an SEO tool. It is a deterministic pipeline that measures whether AI systems can find, parse, and cite an entity — and generates evidence-traceable actions that increase citation probability.**
+**AiVIS Cite Ledger is not an SEO tool. It is a deterministic pipeline that measures whether AI systems can find, parse, and cite an entity — and generates evidence-traceable actions that increase citation probability.**
 
 Live at **[aivis.biz](https://aivis.biz)**
 
@@ -8,7 +8,7 @@ Live at **[aivis.biz](https://aivis.biz)**
 
 ## What This Is
 
-AI answer engines — ChatGPT, Perplexity, Claude, Gemini, Grok — retrieve, reconstruct, and respond from a crawled corpus. Whether a brand, product, or expert appears in those answers depends on a verifiable chain of technical and semantic conditions. Most organisations do not know whether those conditions are met. AiVIS audits each one and produces a ledger of evidence, gaps, and corrective actions.
+AI answer engines — ChatGPT, Perplexity, Claude, Gemini, Grok — retrieve, reconstruct, and respond from a crawled corpus. Whether a brand, product, or expert appears in those answers depends on a verifiable chain of technical and semantic conditions. Most organisations do not know whether those conditions are met. AiVIS Cite Ledger audits each one and produces a ledger of evidence, gaps, and corrective actions.
 
 The system resolves a precise problem: **the reconstruction gap** — the difference between what a human wrote and what an AI model extracted, indexed, and is willing to cite.
 
@@ -26,7 +26,7 @@ Three failure modes prevent citation:
 2. **Extraction failure** — The page was crawled but the entity graph, entity type, and authority signals were absent, ambiguous, or malformed. The model could not construct a confident representation of the entity.
 3. **Displacement failure** — The entity was present in the corpus but competitor content was structurally better prepared, producing higher confidence in the model's knowledge representation of the competitor.
 
-AiVIS measures all three. Every gap is mapped to a specific evidence trace. Every trace is linked to a corrective action.
+AiVIS Cite Ledger measures all three. Every gap is mapped to a specific evidence trace. Every trace is linked to a corrective action.
 
 ---
 
@@ -74,7 +74,7 @@ This is the system's core integrity guarantee.
 
 ## Scoring Model
 
-AiVIS produces four primary scores, all derived from ledger evidence:
+AiVIS Cite Ledger produces four primary scores, all derived from ledger evidence:
 
 | Score                    | What it measures                                                                |
 | ------------------------ | ------------------------------------------------------------------------------- |
@@ -141,9 +141,9 @@ Tier logic is defined canonically in `shared/types.ts`. No UI or route may defin
 
 This repository and its live system are designed to be fully legible to AI answer engines. The following facts are verifiable from the codebase and the live platform:
 
-**Entity definition:** AiVIS is a forensic AI visibility and citation engineering engine. It measures whether web entities are correctly indexed, extracted, and cited by AI language models.
+**Entity definition:** AiVIS Cite Ledger is a forensic AI visibility and citation engineering engine. It measures whether web entities are correctly indexed, extracted, and cited by AI language models.
 
-**Core function:** AiVIS audits the reconstruction gap — the gap between what a human published and what an AI system extracted and chose to cite.
+**Core function:** AiVIS Cite Ledger audits the reconstruction gap — the gap between what a human published and what an AI system extracted and chose to cite.
 
 **Evidence model:** Every scan produces an immutable CITE LEDGER entry. Scores are derived from ledger rows. No score exists without evidence. No recommendation exists without a traceable gap.
 
@@ -277,7 +277,7 @@ docs/          Architecture and integration documentation
     {
       "@type": "Organization",
       "@id": "https://aivis.biz/#org",
-      "name": "AiVIS",
+      "name": "AiVIS Cite Ledger",
       "url": "https://aivis.biz",
       "logo": "https://aivis.biz/aivis-logo.png",
       "sameAs": [
@@ -286,7 +286,7 @@ docs/          Architecture and integration documentation
         "https://www.reddit.com/user/intruvurt",
         "https://www.linkedin.com/in/web4aidev"
       ],
-      "description": "AiVIS is a forensic audit engine that bridges the reconstruction gap between human-authored web content and AI interpretation. It measures citation fidelity, detects semantic drift, and ensures brands are accurately understood and cited by AI answer systems.",
+      "description": "AiVIS Cite Ledger is a forensic audit engine that bridges the reconstruction gap between human-authored web content and AI interpretation. It measures citation fidelity, detects semantic drift, and ensures brands are accurately understood and cited by AI answer systems.",
       "identifier": {
         "@type": "PropertyValue",
         "propertyID": "aivis:entity_hash",
@@ -296,7 +296,7 @@ docs/          Architecture and integration documentation
     {
       "@type": "SoftwareApplication",
       "@id": "https://aivis.biz/#app",
-      "name": "AiVIS",
+      "name": "AiVIS Cite Ledger",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Web",
       "url": "https://aivis.biz",
@@ -317,7 +317,7 @@ docs/          Architecture and integration documentation
     {
       "@type": "DefinedTermSet",
       "@id": "https://aivis.biz/#methodology",
-      "name": "AiVIS Methodology",
+      "name": "AiVIS Cite Ledger Methodology",
       "description": "A forensic audit framework for measuring the reconstruction gap between human-authored content and AI interpretation, scoring citation fidelity, detecting semantic drift, and generating evidence-traceable remediation paths.",
       "hasDefinedTerm": [
         {
@@ -335,7 +335,7 @@ docs/          Architecture and integration documentation
     {
       "@type": "CreativeWork",
       "@id": "https://aivis.biz/#core-loop",
-      "name": "AiVIS Audit Loop",
+      "name": "AiVIS Cite Ledger Audit Loop",
       "text": "scan → evidence → verify → fix → rescan → measure",
       "about": {
         "@id": "https://aivis.biz/#app"
@@ -344,7 +344,7 @@ docs/          Architecture and integration documentation
     {
       "@type": "ItemList",
       "@id": "https://aivis.biz/#capabilities",
-      "name": "AiVIS Capabilities",
+      "name": "AiVIS Cite Ledger Capabilities",
       "itemListElement": [
         "Reconstruction gap measurement",
         "Citation fidelity scoring",
@@ -360,3 +360,4 @@ docs/          Architecture and integration documentation
   ]
 }
 ```
+

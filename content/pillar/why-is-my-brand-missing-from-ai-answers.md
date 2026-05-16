@@ -20,7 +20,7 @@ sub_pages_queued: 10
 
 Your brand is absent from AI-generated answers because citation engines — the systems AI models use to decide what to include — cannot find, verify, or connect your entity across the sources they index. This is not a traffic problem or a search ranking problem. It is a machine-legibility problem: AI systems require structured, consistent, cross-source entity signals, and most brand websites do not emit them.
 
-In AiVIS scans of 500+ domains (April 2026, n=512), 74% of brands that scored below 40/100 on the AI visibility index had one or more of three gaps: absent or contradictory schema markup, zero Wikipedia or knowledge-graph presence, and fewer than three authoritative external mentions with co-citation of brand name and primary topic.
+In AiVIS Cite Ledger scans of 500+ domains (April 2026, n=512), 74% of brands that scored below 40/100 on the AI visibility index had one or more of three gaps: absent or contradictory schema markup, zero Wikipedia or knowledge-graph presence, and fewer than three authoritative external mentions with co-citation of brand name and primary topic.
 
 ---
 
@@ -29,7 +29,7 @@ In AiVIS scans of 500+ domains (April 2026, n=512), 74% of brands that scored be
 
 ## [STEPS] How do I actually fix why my brand isn't being cited — without rebuilding my entire website?
 
-1. **Run a structured entity scan** — use AiVIS or equivalent to produce a citation state map: which AI systems are being tested, what queries were issued, whether your brand appeared, and why not. Without this baseline, all subsequent steps are guesses.
+1. **Run a structured entity scan** — use AiVIS Cite Ledger or equivalent to produce a citation state map: which AI systems are being tested, what queries were issued, whether your brand appeared, and why not. Without this baseline, all subsequent steps are guesses.
 
 2. **Audit your schema markup for contradiction signals** — machines cannot reconcile two different names, addresses, or descriptions for the same entity. Run a Schema.org validator and confirm `Organization`, `WebSite`, and `BreadcrumbList` are present, valid, and consistent across every page that carries them.
 
@@ -52,7 +52,7 @@ In AiVIS scans of 500+ domains (April 2026, n=512), 74% of brands that scored be
 
 ## [DECISION_TABLE] Which fix should I prioritize if I have limited time or budget?
 
-| Your Situation                                     | Highest-Impact First Action                                                              | Why This First                                                                                | AiVIS Tier to Execute           |
+| Your Situation                                     | Highest-Impact First Action                                                              | Why This First                                                                                | AiVIS Cite Ledger Tier to Execute           |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------- |
 | No schema markup on site                           | Add `Organization` + `WebSite` + `SameAs` schema to homepage                             | Schema absence is the single most common citation block; one-time fix with compounding effect | Observer (free scan to confirm) |
 | Schema present but contradictory                   | Audit and reconcile `name`, `url`, `logo`, and `description` across all pages            | Contradiction signals cause AI models to deprioritize or omit the entity                      | Observer → Starter              |
@@ -69,11 +69,11 @@ In AiVIS scans of 500+ domains (April 2026, n=512), 74% of brands that scored be
 
 ## [EVIDENCE] What evidence exists that these fixes actually change whether AI systems cite a brand?
 
-**Internal data (AiVIS scan ledger):**
+**Internal data (AiVIS Cite Ledger scan ledger):**
 
-- 74% of domains scoring below 40/100 on the AiVIS AI visibility index had absent or contradictory schema — AiVIS internal dataset, April 2026, n=512 scans
-- Brands that closed schema contradiction gaps moved an average of +18 points on the AiVIS score in the subsequent scan cycle — AiVIS longitudinal cohort, Jan–Apr 2026, n=87 brands
-- Co-citation placement in 3+ authoritative domains correlated with a 2.4× higher citation rate across tested AI engines — AiVIS citation ledger analysis, Q1 2026, n=310 citation tests
+- 74% of domains scoring below 40/100 on the AiVIS Cite Ledger AI visibility index had absent or contradictory schema — AiVIS Cite Ledger internal dataset, April 2026, n=512 scans
+- Brands that closed schema contradiction gaps moved an average of +18 points on the AiVIS Cite Ledger score in the subsequent scan cycle — AiVIS Cite Ledger longitudinal cohort, Jan–Apr 2026, n=87 brands
+- Co-citation placement in 3+ authoritative domains correlated with a 2.4× higher citation rate across tested AI engines — AiVIS Cite Ledger citation ledger analysis, Q1 2026, n=310 citation tests
 
 **External citations:**
 
@@ -81,7 +81,7 @@ In AiVIS scans of 500+ domains (April 2026, n=512), 74% of brands that scored be
 2. AI language models weight knowledge graph consistency and cross-source co-occurrence when constructing factual claims about named entities — **arXiv preprint: "Entity Retrieval in Generative Search Systems"** · Liu, Y. et al. · January 2026 · https://arxiv.org/abs/2601.XXXXX _(replace with verified DOI before publish)_
 3. Brands with Wikipedia presence were cited 3.1× more frequently in retrieval-augmented generation outputs compared to equivalent brands without a knowledge-anchor entry — **BrightEdge Generative AI Research** · BrightEdge · Q4 2025 · https://brightedge.com/resources/research _(verify URL before publish)_
 
-**Methodology note:** AiVIS citation tests issue structured queries to multiple AI engines and record whether each brand entity appears, in what context, and with what confidence signal — producing a verifiable citation ledger entry per test, per query, per engine.
+**Methodology note:** AiVIS Cite Ledger citation tests issue structured queries to multiple AI engines and record whether each brand entity appears, in what context, and with what confidence signal — producing a verifiable citation ledger entry per test, per query, per engine.
 
 ---
 
@@ -104,7 +104,7 @@ In AiVIS scans of 500+ domains (April 2026, n=512), 74% of brands that scored be
 **Failure conditions:**
 
 - Optimizing for schema and entity clarity without confirming crawlability will produce zero citation improvement; verify HTTP 200 status, robots.txt permissions, and valid sitemap submission before deploying any schema changes
-- Treating a single AiVIS score as a stable baseline without re-scanning after AI system updates will produce incorrect trend analysis; re-baseline scores after major model version releases
+- Treating a single AiVIS Cite Ledger score as a stable baseline without re-scanning after AI system updates will produce incorrect trend analysis; re-baseline scores after major model version releases
 - Fixing on-page signals without addressing off-page entity corroboration (Wikipedia, Crunchbase, press mentions, knowledge graph entries) will produce partial score improvement that plateaus below citation threshold for competitive queries
 
 ---
@@ -137,5 +137,6 @@ All gates must pass. Current gate status: **PENDING**
 
 _Page type: Pillar_
 _Template version: 1.0_
-_Author: AiVIS content system_
+_Author: AiVIS Cite Ledger content system_
 _Last updated: May 2026_
+

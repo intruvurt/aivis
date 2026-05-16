@@ -26,9 +26,9 @@
     {
       "title": "Foundations",
       "links": [
-        { "label": "About AiVIS", "to": "/about-aivis" },
-        { "label": "What Is AiVIS", "to": "/what-is-aivis" },
-        { "label": "Why AiVIS Exists", "to": "/why-aivis-exists" },
+        { "label": "About AiVIS Cite Ledger", "to": "/about-aivis" },
+        { "label": "What Is AiVIS Cite Ledger", "to": "/what-is-aivis" },
+        { "label": "Why AiVIS Cite Ledger Exists", "to": "/why-aivis-exists" },
         { "label": "Observer Tier", "to": "/observer-tier" },
         { "label": "Starter Tier", "to": "/starter-tier" }
       ]
@@ -48,8 +48,9 @@
   "prerenderLinks": [
     { "label": "Privacy Policy", "to": "https://aivis.biz/privacy" },
     { "label": "Terms of Service", "to": "https://aivis.biz/terms" },
-    { "label": "About AiVIS", "to": "https://aivis.biz/about-aivis" },
+    { "label": "About AiVIS Cite Ledger", "to": "https://aivis.biz/about-aivis" },
     { "label": "Methodology", "to": "https://aivis.biz/methodology" },
     { "label": "Disclosures", "to": "https://aivis.biz/disclosures" }
   ]
 }
+

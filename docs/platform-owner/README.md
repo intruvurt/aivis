@@ -1,6 +1,6 @@
 # Platform Owner Documentation
 
-Audience: Internal AiVIS operators (infrastructure, SRE, security, billing, governance).
+Audience: Internal AiVIS Cite Ledger operators (infrastructure, SRE, security, billing, governance).
 
 ## Scope
 
@@ -52,3 +52,4 @@ A sampling cap must never be interpreted as total discovered site size.
 ## Implemented Specs
 
 - [crawl-budget-policy.md](./crawl-budget-policy.md)
+

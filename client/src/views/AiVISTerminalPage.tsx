@@ -99,7 +99,7 @@ const pipelineStages: StageItem[] = [
 
 const pulseBars = [40, 72, 66, 90, 52, 84, 97, 74, 88];
 
-export default function AiVISTerminalPage() {
+export default function AiVIS Cite LedgerTerminalPage() {
   const [ticks, setTicks] = useState<Tick[]>(initialTicks);
   const [pulse, setPulse] = useState(0);
 
@@ -160,7 +160,7 @@ export default function AiVISTerminalPage() {
             <div className="flex items-center gap-2 mb-4">
               <Brain className="w-5 h-5 text-cyan-400" />
               <div>
-                <div className="text-sm text-white/50">AiVIS</div>
+                <div className="text-sm text-white/50">AiVIS Cite Ledger</div>
                 <div className="font-semibold tracking-wide">Cite Ledger</div>
               </div>
             </div>
@@ -370,3 +370,4 @@ export default function AiVISTerminalPage() {
     </div>
   );
 }
+

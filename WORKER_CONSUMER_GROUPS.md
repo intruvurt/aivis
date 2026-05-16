@@ -274,7 +274,7 @@ await redis.xgroup("DESTROY", "aivis_stream", "workers");
 
 ---
 
-## Integration with AiVIS
+## Integration with AiVIS Cite Ledger
 
 ### Using StreamConsumerGroup Helper
 
@@ -349,3 +349,4 @@ es.onmessage = (e) => {
 | **Template** | `workers/exampleStreamWorker.template.ts` | Copy and adapt this |
 | **SSE Service** | `services/workerProgressSSE.ts` | Real-time progress tracking |
 | **Routes** | `routes/workerProgressRoutes.ts` | Progress API endpoints |
+

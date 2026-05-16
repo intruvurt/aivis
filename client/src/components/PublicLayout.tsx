@@ -10,7 +10,7 @@ import { useTheme } from '../stores/settingsStore';
 const BASE_URL = 'https://aivis.biz';
 
 function buildFallbackHeading(pathname: string): string {
-  if (pathname === '/') return 'AiVIS Home';
+  if (pathname === '/') return 'AiVIS Cite Ledger Home';
   const label = pathname
     .replace(/^\//, '')
     .split('/')
@@ -19,7 +19,7 @@ function buildFallbackHeading(pathname: string): string {
     .replace(/-/g, ' ')
     .trim();
 
-  if (!label) return 'AiVIS Page';
+  if (!label) return 'AiVIS Cite Ledger Page';
   return label.replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
@@ -109,3 +109,4 @@ export default function PublicLayout() {
     </div>
   );
 }
+

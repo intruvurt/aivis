@@ -12,7 +12,7 @@ These sources should be cited FROM the carousel to boost trust signals and provi
 
 ### Tier 1: Foundational Authority (Deterministic Frameworks)
 
-**Why link:** Establish third-party validation of AiVIS methodology
+**Why link:** Establish third-party validation of AiVIS Cite Ledger methodology
 
 1. **Schema.org Official Documentation**
    - URL: `https://schema.org/Article`, `https://schema.org/FAQPage`, `https://schema.org/Organization`
@@ -107,7 +107,7 @@ Each path represents a conversion funnel or exploration depth. Links are bidirec
 └─ SLIDE 8: Measure Loop /products/aivis-pro-membership
    ├─ Internal link → /case-studies/saaS-founders-authority-sprint (social proof)
    ├─ Internal link → /pricing#pro-features (detail)
-   └─ CTA: "Enroll in AiVIS Pro"
+   └─ CTA: "Enroll in AiVIS Cite Ledger Pro"
 ```
 
 **Key metrics to track:** Time from carousel view → scoring tool use → conversion rate
@@ -363,7 +363,7 @@ Close the gap in 48 hours → [CTA: Get playbook]
 **Mechanism:** Show results tested across multiple AI systems (not just one)
 
 ```
-When you optimize with AiVIS:
+When you optimize with AiVIS Cite Ledger:
 
 ✓ GPT-5 citations increase by avg. 18% (156 URLs tested)
 ✓ Claude citations increase by avg. 22% (142 URLs tested)
@@ -476,3 +476,4 @@ Not siloed to one model. Works across the ecosystem.
 ---
 
 _This strategy bridges awareness through conversion using deterministic proof, role-based personalization, and outcome-focused messaging. Implement in phases; measure each phase independently._
+

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aivis.biz/schemas/runtime/audit-telemetry-1.0.0.schema.json",
-  "title": "AiVIS Audit Telemetry Contract v1.0.0",
+  "title": "AiVIS Cite Ledger Audit Telemetry Contract v1.0.0",
   "description": "Canonical runtime telemetry payload separating discovery, sampling, and analysis counts.",
   "type": "object",
   "additionalProperties": false,
@@ -119,3 +119,4 @@
     }
   }
 }
+

@@ -1,5 +1,5 @@
 /**
- * XSS audit checklist for the AiVIS.biz codebase.
+ * XSS audit checklist for the AiVIS Cite Ledger codebase.
  *
  * Each entry documents a known risk surface, its current mitigation status,
  * and references to the relevant code. Run this as a living security register:
@@ -101,3 +101,4 @@ export const XSS_AUDIT_CHECKLIST = [
 ] as const;
 
 export type AuditChecklistEntry = (typeof XSS_AUDIT_CHECKLIST)[number];
+

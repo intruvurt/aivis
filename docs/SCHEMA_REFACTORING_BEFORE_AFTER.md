@@ -123,7 +123,7 @@ Properly uses `buildPricingPageSchema()` which focuses on product offerings with
 https://aivis.biz/#org          → Organization (Intruvurt Labs) [Landing]
 https://aivis.biz/#founder      → Person (Mase Bly) [Landing]
 https://aivis.biz/#website      → WebSite (aivis.biz) [Landing]
-https://aivis.biz/#app          → SoftwareApplication (AiVIS) [Landing]
+https://aivis.biz/#app          → SoftwareApplication (AiVIS Cite Ledger) [Landing]
 ```
 
 ### Page-Owned Semantic Layers (NEW)
@@ -271,3 +271,4 @@ curl https://aivis.biz/ | grep -A 200 'application/ld+json'
 ---
 
 **Status:** ✅ Ready for phase 2 implementation
+

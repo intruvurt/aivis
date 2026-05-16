@@ -7,7 +7,7 @@ export const authoritySignalsPages: EvidencePage[] = [
     cluster: "authority-signals",
     pillar: "core",
     title: "Defining AI Authority: How Models Build Trust in Your Brand",
-    metaTitle: "AI Authority Signals Explained | AiVIS",
+    metaTitle: "AI Authority Signals Explained | AiVIS Cite Ledger",
     metaDescription:
       "AI models assign authority to entities, not domains. This guide explains how trust is built inside AI systems and which signals change it.",
     gapStatement:
@@ -90,7 +90,7 @@ export const authoritySignalsPages: EvidencePage[] = [
     cluster: "authority-signals",
     pillar: "subtopic",
     title: "Domain Authority vs. AI Trust: What Actually Drives Citations",
-    metaTitle: "Domain Authority vs AI Entity Trust | AiVIS",
+    metaTitle: "Domain Authority vs AI Entity Trust | AiVIS Cite Ledger",
     metaDescription:
       "Domain authority measures backlink graphs. AI trust measures entity precision. This guide explains which metric matters for AI citations — and which does not.",
     gapStatement:
@@ -156,7 +156,7 @@ export const authoritySignalsPages: EvidencePage[] = [
     cluster: "authority-signals",
     pillar: "subtopic",
     title: "The Entity Mapping Framework: How to Define Your AI Brand Identity",
-    metaTitle: "Entity Mapping for AI Visibility | AiVIS",
+    metaTitle: "Entity Mapping for AI Visibility | AiVIS Cite Ledger",
     metaDescription:
       "Entity mapping defines the machine-readable identity of your brand across AI systems. This framework shows how to build, audit, and defend your entity map.",
     gapStatement:
@@ -180,7 +180,7 @@ export const authoritySignalsPages: EvidencePage[] = [
         content: [
           "An entity map defines five dimensions for your brand: Identity (legal name, trading name, founding date, location), Category (industry, product type, application category), Capability (specific features, use cases, differentiators), Relationships (investors, partners, integrations, customers), and Evidence (anchors, press citations, registry entries).",
           "Each dimension has a current AI state (what AI models report) and a target state (what is accurate). The gap between current and target is your remediation priority.",
-          "AiVIS scans produce a partial entity map automatically from AI query results. Manual completion requires querying AI systems directly and comparing to ground-truth documentation.",
+          "AiVIS Cite Ledger scans produce a partial entity map automatically from AI query results. Manual completion requires querying AI systems directly and comparing to ground-truth documentation.",
         ],
       },
       {
@@ -196,7 +196,7 @@ export const authoritySignalsPages: EvidencePage[] = [
         content: [
           "For identity fixes: update Organization JSON-LD with founding date, legal name, and sameAs array including Wikipedia, Wikidata, LinkedIn, and Crunchbase.",
           "For capability fixes: create dedicated landing pages for each omitted capability with appropriate schema (Product, Service, or SoftwareApplication) and FAQ blocks addressing common AI query patterns.",
-          "For confusion fixes (competitor attributes misassigned): add explicit disambiguating language to your Organization description: 'Unlike [competitor category], AiVIS focuses exclusively on [specific differentiator].'",
+          "For confusion fixes (competitor attributes misassigned): add explicit disambiguating language to your Organization description: 'Unlike [competitor category], AiVIS Cite Ledger focuses exclusively on [specific differentiator].'",
         ],
       },
     ],
@@ -232,7 +232,7 @@ export const authoritySignalsPages: EvidencePage[] = [
     cluster: "authority-signals",
     pillar: "subtopic",
     title: "Social Proof as an AI Citation Signal: What Works and What Doesn't",
-    metaTitle: "Social Proof & AI Citation Signals | AiVIS",
+    metaTitle: "Social Proof & AI Citation Signals | AiVIS Cite Ledger",
     metaDescription:
       "Not all social proof is an AI signal. Reviews, case studies, and press mentions have different citation weights. This guide shows which formats AI engines extract.",
     gapStatement:
@@ -256,7 +256,7 @@ export const authoritySignalsPages: EvidencePage[] = [
         content: [
           "Human-readable social proof: slideshows of logos, anonymous star ratings, pull quotes in image format, testimonial carousels. These are invisible to AI parsers.",
           "AI-extractable social proof: text-based case studies with named entities, Review JSON-LD blocks, third-party review platform listings (G2, Capterra, Trustpilot), and press mentions with brand name and outcome attribution.",
-          "The key difference: AI models need named entities with attributable claims. 'A Fortune 500 company improved efficiency by 30%' is AI-invisible. 'Acme Corp (a Fortune 500 retail firm) reduced operational overhead by 32% within 60 days using AiVIS' is AI-extractable.",
+          "The key difference: AI models need named entities with attributable claims. 'A Fortune 500 company improved efficiency by 30%' is AI-invisible. 'Acme Corp (a Fortune 500 retail firm) reduced operational overhead by 32% within 60 days using AiVIS Cite Ledger' is AI-extractable.",
         ],
       },
       {
@@ -308,7 +308,7 @@ export const authoritySignalsPages: EvidencePage[] = [
     cluster: "authority-signals",
     pillar: "subtopic",
     title: "Fixing Entity Drift: When AI Describes a Version of You That No Longer Exists",
-    metaTitle: "Entity Drift: AI Describes Outdated Brand | AiVIS",
+    metaTitle: "Entity Drift: AI Describes Outdated Brand | AiVIS Cite Ledger",
     metaDescription:
       "Entity drift happens when AI models have accurate information about an older version of your brand. This guide diagnoses and fixes temporal entity gaps.",
     gapStatement:
@@ -378,3 +378,4 @@ export const authoritySignalsPages: EvidencePage[] = [
     ctaLink: "/",
   },
 ];
+

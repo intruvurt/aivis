@@ -1,7 +1,7 @@
 /**
  * visibilityEventLedger.ts
  *
- * Immutable VisibilityEvent persistence layer for the AiVIS pipeline.
+ * Immutable VisibilityEvent persistence layer for the AiVIS Cite Ledger pipeline.
  *
  * Records every LLM probe result as structured data — transforming
  * one-time model responses into a durable retrieval behavior record.
@@ -270,3 +270,4 @@ export async function getTopCitedCompetitors(
         return [];
     }
 }
+

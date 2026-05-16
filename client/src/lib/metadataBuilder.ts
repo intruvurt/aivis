@@ -59,7 +59,7 @@ export function validateCanonical(canonical: string): boolean {
  */
 export function buildHomepageMetadata(): FullPageMetadata {
     const base: MetadataBase = {
-        title: 'AiVIS.biz | CITE LEDGER — BRAG Evidence-Linked Scores',
+        title: 'AiVIS Cite Ledger | CITE LEDGER — BRAG Evidence-Linked Scores',
         description: 'Audit whether ChatGPT, Perplexity, Google AI Overviews, and Claude extract, trust, and cite your website. Evidence-linked fixes across content depth, schema, metadata, and AI readability.',
         image: `${BASE_URL}/og-image.png`,
         canonical: BASE_URL + '/',
@@ -224,3 +224,4 @@ export function verifyCanonicalUniqueness(metadatas: FullPageMetadata[]): boolea
 
     return true;
 }
+

@@ -1,4 +1,4 @@
-# AiVIS.biz Deep Analysis Engine (Python)
+# AiVIS Cite Ledger Deep Analysis Engine (Python)
 
 FastAPI microservice providing NLP-powered content analysis, cryptographic evidence ledger, enhanced document parsing, and content fingerprinting.
 
@@ -102,3 +102,4 @@ On Render, add a second service:
 2. **Start Command**: `cd python && uvicorn app:app --host 0.0.0.0 --port $PORT`
 3. Set `PYTHON_SERVICE_URL` in the Node service's env to this service's internal URL
 4. Set matching `PYTHON_INTERNAL_KEY` on both services
+

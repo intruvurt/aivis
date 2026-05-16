@@ -49,7 +49,7 @@ const MOCK_PLAN_JSON = JSON.stringify({
     projected_score_lift: '+18',
     evidence_count: 3,
     file_changes: [{ path: 'index.html', content: '<h1>Test</h1>', operation: 'update', justification: 'SEO' }],
-    pr_title: 'fix: AiVIS score improvements',
+    pr_title: 'fix: AiVIS Cite Ledger score improvements',
     pr_body: 'Evidence-backed fixes.',
 });
 
@@ -69,7 +69,7 @@ const MOCK_PLAN = {
     projected_score_lift: '+18',
     evidence_count: 3,
     file_changes: [{ path: 'index.html', content: '<h1>Test</h1>', operation: 'update', justification: 'SEO' }],
-    pr_title: 'fix: AiVIS score improvements',
+    pr_title: 'fix: AiVIS Cite Ledger score improvements',
     pr_body: 'Evidence-backed fixes.',
 };
 
@@ -187,3 +187,4 @@ describe('AutoScoreFixService — mode enforcement', () => {
         }
     });
 });
+

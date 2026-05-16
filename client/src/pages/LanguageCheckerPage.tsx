@@ -116,7 +116,7 @@ export default function LanguageCheckerPage() {
     structuredData: [
       buildWebPageSchema({
         path: '/tools/language-checker',
-        name: 'Language & Hreflang Checker \u2014 Multilingual AI Visibility | AiVIS.biz',
+        name: 'Language & Hreflang Checker \u2014 Multilingual AI Visibility | AiVIS Cite Ledger',
         description:
           'Audit html[lang], hreflang, x-default, charset, and RTL language signals for multilingual AI visibility. Free language and internationalization checker.',
       }),
@@ -579,3 +579,4 @@ export default function LanguageCheckerPage() {
     </>
   );
 }
+

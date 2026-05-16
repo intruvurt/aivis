@@ -181,7 +181,7 @@ export function buildStrategicBreakdown(
         positioning: {
             core_question: 'Will AI quote you or skip you entirely?',
             value_proposition:
-                'AiVIS measures AI citation probability and maps evidence-backed corrective actions.',
+                'AiVIS Cite Ledger measures AI citation probability and maps evidence-backed corrective actions.',
         },
         master_system: {
             version: AIVIS_MASTER_SYSTEM_PROFILE.version,
@@ -229,3 +229,4 @@ export function buildStrategicBreakdown(
         generated_at: new Date().toISOString(),
     };
 }
+

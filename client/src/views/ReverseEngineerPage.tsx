@@ -62,7 +62,7 @@ const REVERSE_ENGINEER_FAQ = [
   {
     question: 'What is the BRAG evidence framework?',
     answer:
-      "BRAG stands for Benchmark, Rationale, Authority, and Gap — the four evidence-quality dimensions that AiVIS.biz uses to score whether a page's claims are backed by extractable proof. Benchmark evidence is specific, measurable data (numbers, rates, comparisons). Rationale evidence explains the 'why' behind claims (methodology, mechanism, causal logic). Authority evidence signals credibility (credentials, track record, verifiable history). Gap evidence explicitly addresses common objections or alternative interpretations. Pages with dense BRAG-aligned evidence are significantly more likely to be cited by AI answer engines because their claims can be surfaced as trustworthy specifics.",
+      "BRAG stands for Benchmark, Rationale, Authority, and Gap — the four evidence-quality dimensions that AiVIS Cite Ledger uses to score whether a page's claims are backed by extractable proof. Benchmark evidence is specific, measurable data (numbers, rates, comparisons). Rationale evidence explains the 'why' behind claims (methodology, mechanism, causal logic). Authority evidence signals credibility (credentials, track record, verifiable history). Gap evidence explicitly addresses common objections or alternative interpretations. Pages with dense BRAG-aligned evidence are significantly more likely to be cited by AI answer engines because their claims can be surfaced as trustworthy specifics.",
   },
   {
     question: 'What is the Content Blueprint tool?',
@@ -2956,7 +2956,7 @@ export default function ReverseEngineerPage() {
     structuredData: [
       buildWebPageSchema({
         path: '/reverse-engineer',
-        name: 'AI Answer Reverse Engineer — Decompile, Blueprint, Diff | AiVIS.biz',
+        name: 'AI Answer Reverse Engineer — Decompile, Blueprint, Diff | AiVIS Cite Ledger',
         description:
           'Reverse-engineer how AI models construct answers. Decompile answer structure, generate content blueprints, diff platform behavior, and simulate AI answer variants with the BRAG evidence framework.',
       }),
@@ -3645,3 +3645,4 @@ export default function ReverseEngineerPage() {
     </div>
   );
 }
+

@@ -74,3 +74,4 @@ Dashboard/report surfaces should include a concise “Since last scan” block w
 - competitor movement
 - new blockers detected
 - fix impact delta
+

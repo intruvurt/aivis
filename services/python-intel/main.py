@@ -12,7 +12,7 @@ import requests
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="AiVIS Python Intel + Agent Crew")
+app = FastAPI(title="AiVIS Cite Ledger Python Intel + Agent Crew")
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip()
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
@@ -229,3 +229,4 @@ def auditor_check(payload: CitationAuditIn, x_agent_secret: Optional[str] = Head
 async def orchestrator_run(payload: DiscoveryRunIn, x_agent_secret: Optional[str] = Header(default=None)):
     _check_secret(x_agent_secret)
     return await orchestrator.run_growth_loop(payload)
+

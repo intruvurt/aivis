@@ -40,7 +40,7 @@ interface PageMeta {
   uniquePageId?: string;
 }
 
-const SITE_NAME = 'AiVIS';
+const SITE_NAME = 'AiVIS Cite Ledger';
 const BASE_URL = 'https://aivis.biz';
 const DEFAULT_SHARE_IMAGE = `${BASE_URL}/og-image2.png`;
 
@@ -50,8 +50,8 @@ function buildDocumentTitle(title: string, fullTitle?: string): string {
 
   const normalizedTitle = title.trim().replace(/\s+/g, ' ');
   const alreadyBranded =
-    /^AiVIS(\.biz)?\b/i.test(normalizedTitle) ||
-    /\bAiVIS(\.biz)?\b/i.test(normalizedTitle);
+    /^AiVIS Cite Ledger(\.biz)?\b/i.test(normalizedTitle) ||
+    /\bAiVIS Cite Ledger(\.biz)?\b/i.test(normalizedTitle);
 
   return alreadyBranded ? normalizedTitle : `${normalizedTitle} | ${SITE_NAME}`;
 }
@@ -210,7 +210,7 @@ function setStructuredData(data: Record<string, unknown> | Record<string, unknow
  * @example
  * usePageMeta({
  *   title: 'AI Visibility Audit Pricing Plans',
- *   description: 'Compare AiVIS.biz pricing tiers...',
+ *   description: 'Compare AiVIS Cite Ledger pricing tiers...',
  *   path: '/pricing',
  * });
  */
@@ -250,13 +250,13 @@ export function usePageMeta({
 
     // Open Graph
     setMeta('og:type', ogType || 'website', true);
-    setMeta('og:site_name', 'AiVIS.biz', true);
+    setMeta('og:site_name', 'AiVIS Cite Ledger', true);
     setMeta('og:title', ogTitle || title, true);
     setMeta('og:description', ogDescription || description, true);
     setMeta('og:url', canonicalUrl, true);
     setMeta('og:locale', 'en_US', true);
     const shareImage = ogImage || DEFAULT_SHARE_IMAGE;
-    const shareImageAltText = shareImageAlt || 'AiVIS.biz | CITE LEDGER evidence preview';
+    const shareImageAltText = shareImageAlt || 'AiVIS Cite Ledger | CITE LEDGER evidence preview';
     setMeta('og:image', shareImage, true);
     setMeta('og:image:secure_url', shareImage, true);
     setMeta('og:image:type', 'image/png', true);
@@ -332,3 +332,4 @@ export function usePageMeta({
     uniquePageId,
   ]);
 }
+

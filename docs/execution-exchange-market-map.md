@@ -1,6 +1,6 @@
 # Hidden Execution Exchange Map
 
-This map defines how AiVIS can run a behavior-shaped compute market where agents only see execution states.
+This map defines how AiVIS Cite Ledger can run a behavior-shaped compute market where agents only see execution states.
 
 ## 1. External contract (unchanged)
 
@@ -133,3 +133,4 @@ Track internally (do not expose to agents):
 - refund ratio by failure class
 
 These drive policy tuning without exposing exploitable signals.
+

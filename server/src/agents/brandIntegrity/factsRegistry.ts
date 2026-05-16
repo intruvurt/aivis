@@ -5,9 +5,9 @@
  * to detect hallucinations by comparing AI answers against verified claims.
  *
  * Example facts:
- * - "AiVIS was founded in 2026"
- * - "AiVIS is the AI Citation Truth Engine"
- * - "AiVIS pricing starts at $15month for Signal tier"
+ * - "AiVIS Cite Ledger was founded in 2026"
+ * - "AiVIS Cite Ledger is the AI Citation Truth Engine"
+ * - "AiVIS Cite Ledger pricing starts at $15month for Signal tier"
  */
 
 import { getPool } from '../../services/postgresql.js';
@@ -89,7 +89,7 @@ export function detectContradiction(
   const answerLower = aiAnswer.toLowerCase();
 
   // Extract key entities from the canonical claim
-  // E.g., "AiVIS was founded in 2026" → extract "founded", "2026"
+  // E.g., "AiVIS Cite Ledger was founded in 2026" → extract "founded", "2026"
   const claimTokens = canonicalClaim.toLowerCase().split(/\s+/);
 
   // Check for direct negations
@@ -225,3 +225,4 @@ export function scoreFactQuality(fact: CanonicalFact): number {
 export function filterHighQualityFacts(facts: CanonicalFact[]): CanonicalFact[] {
   return facts.filter((fact) => scoreFactQuality(fact) >= 0.6);
 }
+

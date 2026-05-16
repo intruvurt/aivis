@@ -187,7 +187,7 @@ Without intervention, decay typically completes in 21 days.
         },
         {
             heading: 'Continuous Monitoring Thresholds',
-            content: `Set AiVIS monitoring on this entity with alerts at:
+            content: `Set AiVIS Cite Ledger monitoring on this entity with alerts at:
 - Citation frequency down >15% week-over-week
 - Authority score declining >0.05 per week
 - Competitor emergence in your top query clusters
@@ -481,3 +481,4 @@ export function compileDiagnosticPages(
 }
 
 export type { DiagnosticPageContext };
+

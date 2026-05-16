@@ -1,5 +1,5 @@
 /**
- * AiVIS E2E Smoke Test Harness
+ * AiVIS Cite Ledger E2E Smoke Test Harness
  * Railway-backed. Hits real endpoints. No mocks.
  * Every test here costs real compute — run deliberately.
  *
@@ -75,7 +75,7 @@ export async function req<T = unknown>(
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    'User-Agent': 'AiVIS-Smoke-Test/1.0',
+    'User-Agent': 'AiVIS Cite Ledger-Smoke-Test/1.0',
     ...opts.headers,
   }
 
@@ -241,3 +241,4 @@ export async function runSuite(
   console.log(`\n  Result: ${passed} passed, ${failed} failed, ${skipped} skipped\n`)
   return { passed, failed, skipped }
 }
+

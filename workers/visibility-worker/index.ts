@@ -26,7 +26,7 @@ type Env = {
     run(model: string, input: { text: string | string[] }): Promise<{ data?: number[][]; shape?: number[] }>;
   };
   VISIBILITY_STATE: WorkerKVNamespace;
-  /** Optional: AiVIS server URL for direct dataset visibility posting */
+  /** Optional: AiVIS Cite Ledger server URL for direct dataset visibility posting */
   AIVIS_API_URL?: string;
   /** Service key for authenticated internal API calls */
   AIVIS_SERVICE_KEY?: string;
@@ -309,7 +309,7 @@ async function probe(query: string, env: Env): Promise<string | null> {
         "Content-Type": "application/json",
         Authorization: `Bearer ${env.OPEN_ROUTER_API_KEY}`,
         "HTTP-Referer": "https://aivis.biz",
-        "X-Title": "AiVIS Visibility Worker"
+        "X-Title": "AiVIS Cite Ledger Visibility Worker"
       },
       body: JSON.stringify({
         model,
@@ -447,7 +447,7 @@ async function publishFeedback(
   await upstashCommand(env, ["XADD", outputStreamKey(env), "*", "data", JSON.stringify(event)]);
 }
 
-/** POST visibility observation directly to AiVIS server API (if configured) */
+/** POST visibility observation directly to AiVIS Cite Ledger server API (if configured) */
 async function postVisibilityToAPI(
   env: Env,
   result: VisibilityResult,
@@ -569,7 +569,7 @@ async function processPublishedEvent(event: PipelineEvent, env: Env): Promise<vo
   const result = await runVisibilityProbe(entity, env);
   await publishFeedback(env, event.job_id, result, datasetEntryId, userId);
 
-  // If dataset entry context is available, POST directly to AiVIS API
+  // If dataset entry context is available, POST directly to AiVIS Cite Ledger API
   if (datasetEntryId && userId) {
     await postVisibilityToAPI(env, result, datasetEntryId, userId, vertical, event.job_id);
   }

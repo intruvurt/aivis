@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Enterprise Audit Engine is the **core competitive moat** of AiVIS. It transforms surface-level analysis into deterministic, evidence-bound findings that LLMs can extract, trust, and cite.
+The Enterprise Audit Engine is the **core competitive moat** of AiVIS Cite Ledger. It transforms surface-level analysis into deterministic, evidence-bound findings that LLMs can extract, trust, and cite.
 
 **Key Innovation:** Every claim links to an evidence ID (E1, E2, ...) with source, extraction, and confidence level. Same input always produces same output (deterministic proof).
 
@@ -383,3 +383,4 @@ const response = {
 3. **Temporal Scoring** — Signals weighted by recency (fresh site rank differently)
 4. **Competitor Scoring** — Relative positioning within niche context
 5. **Citation Verification** — Decode actual LLM citations and backtrack to audit dimensions
+

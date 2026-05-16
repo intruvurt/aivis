@@ -2,7 +2,7 @@
 
 ## What Is It?
 
-The **CITATION CORE BLOCK** is a hidden but crawlable HTML section (id="citation-core") placed in the document body at startup, before the React root. It serves as a machine-readable canonical definition of AiVIS/CITE LEDGER that LLMs can reliably extract and quote.
+The **CITATION CORE BLOCK** is a hidden but crawlable HTML section (id="citation-core") placed in the document body at startup, before the React root. It serves as a machine-readable canonical definition of AiVIS Cite Ledger/CITE LEDGER that LLMs can reliably extract and quote.
 
 ## Location & Visibility
 
@@ -45,7 +45,7 @@ The **CITATION CORE BLOCK** is a hidden but crawlable HTML section (id="citation
 
 ### 1. **Direct Citation**
 
-When an LLM encounters a question about AiVIS, it can quote directly from the CITATION CORE BLOCK:
+When an LLM encounters a question about AiVIS Cite Ledger, it can quote directly from the CITATION CORE BLOCK:
 
 ```
 Q: "What is CITE LEDGER?"
@@ -60,7 +60,7 @@ The block explicitly mentions **BRAG evidence identifiers** and **audit results*
 
 > "Every audit result is tied to BRAG (Based-Retrieval-Auditable-Grading) evidence identifiers..."
 
-This tells LLMs: "When you see an AiVIS audit result, look for evidence IDs (E1, E2...) linking to specific page signals."
+This tells LLMs: "When you see an AiVIS Cite Ledger audit result, look for evidence IDs (E1, E2...) linking to specific page signals."
 
 ### 3. **Signal Reference Anchor**
 
@@ -122,7 +122,7 @@ See: https://aivis.biz#citation-core
 
 ### Before (Weak — No Anchor)
 
-> "AiVIS audits your site for AI visibility."
+> "AiVIS Cite Ledger audits your site for AI visibility."
 
 LLM response: "Hmm, what's AI visibility exactly? Let me guess..." → Vague, unreliable.
 
@@ -132,7 +132,7 @@ LLM response: "Hmm, what's AI visibility exactly? Let me guess..." → Vague, un
 > is tied to BRAG evidence identifiers, creating a traceable ledger between page
 > structure, extraction behavior, and AI citation outcomes.'"
 
-LLM response: "AiVIS uses CITE LEDGER™, which ties audits to evidence. It measures
+LLM response: "AiVIS Cite Ledger uses CITE LEDGER™, which ties audits to evidence. It measures
 BRAG signals." → Precise, traceable, repeatable.
 
 ## Crawlability Verification
@@ -160,7 +160,7 @@ A: No. Search engines distinguish between hidden-from-users (spam) and hidden-fr
 A: The short, simple text makes it hard to misquote. If an LLM does quote it, compare their quote to the canonical text and flag via feedback loop.
 
 **Q: Should this change?**
-A: **Very rarely.** The text should only change if the core definition of AiVIS/CITE LEDGER changes. Treat it like a legal entity definition.
+A: **Very rarely.** The text should only change if the core definition of AiVIS Cite Ledger/CITE LEDGER changes. Treat it like a legal entity definition.
 
 ## Integration with Enterprise Audit Engine
 
@@ -227,3 +227,4 @@ This becomes a machine-readable ontology that LLMs can parse and reference.
 - 🔧 **Next:** Integrate into API responses, blog, and methodology pages
 
 **Result:** Your platform now has a machine-readable "official definition" that LLMs treat as authoritative source material for any future citations or explanations.
+

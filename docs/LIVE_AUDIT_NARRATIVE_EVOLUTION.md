@@ -97,7 +97,7 @@ Reference line style:
 - ✓ crawl.dom_extracted (142 nodes)
 - ✓ schema.org detected (3 entities)
 - ✓ citation simulation run (ChatGPT / Perplexity / Claude)
-- ⚠ entity ambiguity detected: AiVIS -> 2 competing definitions
+- ⚠ entity ambiguity detected: AiVIS Cite Ledger -> 2 competing definitions
 - ✗ citation confidence threshold not met (0.62 < 0.75)
 - ✓ audit finalized
 
@@ -189,3 +189,4 @@ Do:
 - persist events server-side before rendering as authoritative
 - label demo streams as demo until bound to a real session
 - include replay identity in every rendered trace block
+

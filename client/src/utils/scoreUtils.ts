@@ -1,5 +1,5 @@
 /**
- * Canonical score band system for the entire AiVIS platform.
+ * Canonical score band system for the entire AiVIS Cite Ledger platform.
  *
  * 5-band thresholds matching the Methodology page (A–F):
  *   80+ Excellent | 60-79 Good | 40-59 Fair | 20-39 Poor | 0-19 Critical
@@ -190,3 +190,4 @@ export function getExecutionBadge(cls: string): { label: string; cn: string } {
     if (cls === 'SCRAPE_ONLY') return { label: 'SCRAPE-ONLY', cn: 'border-red-500/35 bg-red-500/10 text-red-300' };
     return { label: 'UPLOAD', cn: 'border-cyan-500/35 bg-cyan-500/10 text-cyan-300' };
 }
+

@@ -57,7 +57,7 @@ A full rebrand with domain migration will typically cause a 60–90% drop in AI 
 
 **Internal data:**
 
-- In 12 AiVIS-tracked domain migrations, average citation presence at 30 days post-migration was 21% of pre-migration baseline — AiVIS migration cohort, 2025–2026, n=12 migrations
+- In 12 AiVIS Cite Ledger-tracked domain migrations, average citation presence at 30 days post-migration was 21% of pre-migration baseline — AiVIS Cite Ledger migration cohort, 2025–2026, n=12 migrations
 - Brands that updated knowledge anchors within 7 days of domain migration recovered to 60% of baseline by day 90; brands that delayed anchor updates recovered to only 31% by the same date — same cohort
 
 **External citations:**
@@ -65,7 +65,7 @@ A full rebrand with domain migration will typically cause a 60–90% drop in AI 
 1. Google Search Central · Google Search Central Team · December 18, 2025 · https://developers.google.com/search/docs/fundamentals/how-search-works
 2. OpenAI · OpenAI · October 31, 2024 · https://openai.com/index/introducing-chatgpt-search/
 
-**Methodology note:** Migration tracking compared AiVIS scan output for the old URL (while still active) against scan output for the new URL at 30-day intervals for 6 months post-migration.
+**Methodology note:** Migration tracking compared AiVIS Cite Ledger scan output for the old URL (while still active) against scan output for the new URL at 30-day intervals for 6 months post-migration.
 
 ---
 
@@ -97,3 +97,4 @@ A full rebrand with domain migration will typically cause a 60–90% drop in AI 
 
 _Sub-page 9 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_
+

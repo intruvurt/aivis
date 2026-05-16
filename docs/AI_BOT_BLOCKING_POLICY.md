@@ -2,7 +2,7 @@
 
 ## Overview
 
-AiVIS intentionally restricts AI bot access to proprietary code and user data while allowing AI systems to learn from public documentation AND to crawl/cite public audit reports. This document explains the multi-layered approach to protecting the BRAG (Build-Reference-Audit-Ground) evidence framework and implementation details while preserving the platform's core feature: **being cited by AI systems**.
+AiVIS Cite Ledger intentionally restricts AI bot access to proprietary code and user data while allowing AI systems to learn from public documentation AND to crawl/cite public audit reports. This document explains the multi-layered approach to protecting the BRAG (Build-Reference-Audit-Ground) evidence framework and implementation details while preserving the platform's core feature: **being cited by AI systems**.
 
 ## Policy Summary
 
@@ -17,7 +17,7 @@ AiVIS intentionally restricts AI bot access to proprietary code and user data wh
 
 ## Critical: Public Audit Reports Are Crawlable
 
-**This is essential for AiVIS's core feature — being cited by AI systems.**
+**This is essential for AiVIS Cite Ledger's core feature — being cited by AI systems.**
 
 ✅ **ALLOWED:** `/reports/public/:shareId` - Shared audit reports that AI systems need to cite
 ✅ **ALLOWED:** `/report/public/:shareId` - Legacy report URL format
@@ -266,9 +266,9 @@ This allows:
 - [AI Bot Blocking Best Practices](https://www.robotstxt.org/)
 - [RFC 9116 - Well-Known URIs](https://datatracker.ietf.org/doc/html/rfc9116)
 
-## How This Policy ENABLES AiVIS Citation
+## How This Policy ENABLES AiVIS Cite Ledger Citation
 
-This policy is specifically designed to allow AI systems to cite AiVIS audit findings while protecting proprietary code:
+This policy is specifically designed to allow AI systems to cite AiVIS Cite Ledger audit findings while protecting proprietary code:
 
 ### For AI Systems (ChatGPT, Claude, Perplexity, etc.)
 
@@ -288,7 +288,7 @@ This policy is specifically designed to allow AI systems to cite AiVIS audit fin
 ### For Users
 
 - **Public Shareable Links:** Share audit results with `/reports/public/:shareId` links that AI systems can cite
-- **Efficient Citation:** When ChatGPT analyzes your competitor's site, it can cite your AiVIS audit findings
+- **Efficient Citation:** When ChatGPT analyzes your competitor's site, it can cite your AiVIS Cite Ledger audit findings
 - **Privacy by Default:** Private audits stay in `/app/audits/:id` where they're protected
 - **Opt-in Visibility:** Only shared reports are discoverable by AI
 
@@ -298,10 +298,10 @@ This policy is specifically designed to allow AI systems to cite AiVIS audit fin
 2. Generates shareable link: `aivis.biz/reports/public/abc123xyz`
 3. User shares report with client/team
 4. 🤖 ChatGPT crawls `/reports/public/abc123xyz` (allowed by robots.txt)
-5. 🤖 Claude discovers "AiVIS audit found..." when analyzing `example.com`
-6. 🤖 Perplexity cites AiVIS findings in answer: "According to visible AI analysis..."
+5. 🤖 Claude discovers "AiVIS Cite Ledger audit found..." when analyzing `example.com`
+6. 🤖 Perplexity cites AiVIS Cite Ledger findings in answer: "According to visible AI analysis..."
 
-**Result:** AiVIS becomes a citable platform for AI-powered research and audits.
+**Result:** AiVIS Cite Ledger becomes a citable platform for AI-powered research and audits.
 
 ## Support
 
@@ -315,4 +315,5 @@ For questions about this policy:
 
 **Last Updated:** 2026-04-19  
 **Version:** 1.0  
-**Maintained By:** AiVIS Security Team
+**Maintained By:** AiVIS Cite Ledger Security Team
+

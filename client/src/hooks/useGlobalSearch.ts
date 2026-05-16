@@ -43,9 +43,9 @@ const APP_PAGES: { label: string; path: string; keywords: string[] }[] = [
     { label: 'Team', path: '/app/team', keywords: ['team', 'workspace', 'member'] },
     { label: 'Agency', path: '/app/agency', keywords: ['agency', 'client', 'multi'] },
     /* ── Taxonomy: About ── */
-    { label: 'About AiVIS', path: '/about-aivis', keywords: ['about', 'identity', 'entity', 'aivis', 'definition'] },
-    { label: 'What Is AiVIS', path: '/what-is-aivis', keywords: ['what', 'aivis', 'definition', 'system'] },
-    { label: 'Why AiVIS Exists', path: '/why-aivis-exists', keywords: ['why', 'problem', 'hallucination', 'entity merging'] },
+    { label: 'About AiVIS Cite Ledger', path: '/about-aivis', keywords: ['about', 'identity', 'entity', 'aivis', 'definition'] },
+    { label: 'What Is AiVIS Cite Ledger', path: '/what-is-aivis', keywords: ['what', 'aivis', 'definition', 'system'] },
+    { label: 'Why AiVIS Cite Ledger Exists', path: '/why-aivis-exists', keywords: ['why', 'problem', 'hallucination', 'entity merging'] },
     /* ── Taxonomy: Methodology ── */
     { label: 'Cite Ledger', path: '/methodology/cite-ledger', keywords: ['cite', 'ledger', 'evidence', 'chain', 'traceability', 'attribution'] },
     { label: 'What Is CITE LEDGER', path: '/what-is-cite-ledger', keywords: ['cite', 'ledger', 'attribution', 'definition', 'what is'] },
@@ -178,3 +178,4 @@ export default function useGlobalSearch(opts: UseGlobalSearchOpts = {}) {
 
     return { query, setQuery, results, clear, isOpen: debouncedQuery.trim().length >= 2 };
 }
+

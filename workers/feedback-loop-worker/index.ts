@@ -1,5 +1,5 @@
 /**
- * feedback-loop-worker — AiVIS Citation Engine: Stage 6 — Analytics & Velocity
+ * feedback-loop-worker — AiVIS Cite Ledger Citation Engine: Stage 6 — Analytics & Velocity
  *
  * Consumes PUBLISHED from aivis_stream.
  * Tracks citation feedback events in PostHog for behavioral analytics.
@@ -264,4 +264,5 @@ async function run(): Promise<never> {
 }
 
 run().catch(err => { console.error("[feedback-worker] fatal:", err); process.exit(1); });
+
 

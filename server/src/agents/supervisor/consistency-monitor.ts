@@ -1,5 +1,5 @@
 /**
- * AiVIS LAMs Supervisor — Consistency Monitor
+ * AiVIS Cite Ledger LAMs Supervisor — Consistency Monitor
  *
  * Tracks score drift across scans for the same entity / user.
  * A sudden jump or collapse in visibility, authority, or entity clarity scores
@@ -227,3 +227,4 @@ export async function getEntityScoreHistory(
     capturedAt: r.captured_at.toISOString(),
   }));
 }
+

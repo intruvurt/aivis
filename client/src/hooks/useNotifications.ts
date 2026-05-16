@@ -208,7 +208,7 @@ export default function useNotifications() {
             Notification.permission === "granted"
           ) {
             try {
-              const browserNotice = new Notification(item.title || "AiVIS.biz Notification", {
+              const browserNotice = new Notification(item.title || "AiVIS Cite Ledger Notification", {
                 body: item.message || "You have a new update.",
                 tag: `aivis-notification-${item.id}`,
                 silent: true,
@@ -469,7 +469,7 @@ export default function useNotifications() {
       let show = true;
       blinkIntervalRef.current = setInterval(() => {
         document.title = show
-          ? `(${unreadCount}) New notification — AiVIS.biz`
+          ? `(${unreadCount}) New notification — AiVIS Cite Ledger`
           : originalTitleRef.current;
         show = !show;
       }, 1200);
@@ -503,3 +503,4 @@ export default function useNotifications() {
     dismissAll,
   };
 }
+

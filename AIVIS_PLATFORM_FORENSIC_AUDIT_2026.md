@@ -1,4 +1,4 @@
-# AiVIS Cite Ledger Cite Ledger Platform Forensic Audit — May 2026
+# AiVIS Cite Ledger Platform Forensic Audit — May 2026
 
 **Evidence-Backed Teardown: What's Real, What's Partial, What Needs Production Hardening**
 
@@ -8,7 +8,7 @@
 
 **Reality Check:**
 
-AiVIS Cite Ledger Cite Ledger is a **functional but deliberately incomplete** platform. It is:
+AiVIS Cite Ledger is a **functional but deliberately incomplete** platform. It is:
 
 - ✅ **Core citation detection engine**: REAL, operational, deterministic
 - ✅ **Tier enforcement**: REAL, coded, database-backed
@@ -1286,7 +1286,7 @@ Continuous background monitoring + auto-fix PR submissions.
 
 ### ❌ Do NOT build SEO dashboard
 
-- AiVIS Cite Ledger Cite Ledger is citation detection, not ranking
+- AiVIS Cite Ledger is citation detection, not ranking
 - Dashboard features are distraction from core value
 
 ### ❌ Do NOT build competitor matrix
@@ -1355,7 +1355,7 @@ Continuous background monitoring + auto-fix PR submissions.
 
 ## Final Verdict
 
-**AiVIS Cite Ledger Cite Ledger is not broken. It is unfinished.**
+**AiVIS Cite Ledger is not broken. It is unfinished.**
 
 The core engine works. The moat exists (immutable evidence ledger). The pricing is sound (can sustain high margins). The differentiation is real (deterministic execution vs LLM dashboards).
 
@@ -1366,3 +1366,4 @@ Fix the critical bugs (webhook, ScoreFix, consensus), unlock the Alignment featu
 **Don't add more features. Finish the ones you promised.**
 
 **Your honest ARR projection**: $25k–$100k in 6 months (if you fix everything), $500k–$2M in 18 months (if you add code review).
+

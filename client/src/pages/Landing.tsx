@@ -1,4 +1,4 @@
-// Landing - AiVIS.biz
+// Landing - AiVIS Cite Ledger
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -115,7 +115,7 @@ const QUERY_COVERAGE_MAP = [
   'What is CITE LEDGER',
   'What is BRAG grading methodology',
   'What is the BRAG zero-hallucination gate',
-  'Why does AiVIS mark claims unknown instead of guessing',
+  'Why does AiVIS Cite Ledger mark claims unknown instead of guessing',
   'How does Google AI Overviews decide what to cite',
   'AI visibility audit tool',
   'How to check if my website is citation ready for AI',
@@ -136,15 +136,15 @@ const STABLE_PHRASE_LINES = [
 const ANCHOR_SECTIONS = [
   {
     heading: 'What AI citation readiness means',
-    body: 'It is the probability that your page can be extracted, trusted, and reused in generated answers. This depends on direct definitions, bounded sections, and structure that can be quoted without rewrite. AiVIS measures this readiness across a three-layer stack: Detect (can the crawler access it), Verify (can multiple models understand it), and Remediate (what specific changes increase citation probability).',
+    body: 'It is the probability that your page can be extracted, trusted, and reused in generated answers. This depends on direct definitions, bounded sections, and structure that can be quoted without rewrite. AiVIS Cite Ledger measures this readiness across a three-layer stack: Detect (can the crawler access it), Verify (can multiple models understand it), and Remediate (what specific changes increase citation probability).',
   },
   {
     heading: 'Why sites are ignored by AI',
     body: 'Long intros, mixed intent, keyword padding, and slow-loading sections dilute relevance. When one page tries to explain everything, models struggle to isolate a reusable answer block. The real cost is structural: entities are ambiguous, claims are buried, schema is missing or incorrect, and answer engines move on.',
   },
   {
-    heading: 'How AiVIS fixes it',
-    body: 'AiVIS operates as AI Citation Observability Infrastructure. It Detects what blockers prevent extraction, Verifies citation readiness with consensus checks, and Remediates with evidence-linked fixes so each section becomes easier to quote, easier to validate, and easier to cite in answer engines.',
+    heading: 'How AiVIS Cite Ledger fixes it',
+    body: 'AiVIS Cite Ledger operates as AI Citation Observability Infrastructure. It Detects what blockers prevent extraction, Verifies citation readiness with consensus checks, and Remediates with evidence-linked fixes so each section becomes easier to quote, easier to validate, and easier to cite in answer engines.',
   },
 ] as const;
 
@@ -174,7 +174,7 @@ const HOMEPAGE_PROOF_SECTIONS = [
     moduleLabel: 'CITE LEDGER + BRAG methodology',
     gap: 'Most AI visibility pages quietly assume the model will stay honest. They describe scoring, but not the hard gate that blocks unverified claims from entering the result.',
     evidence:
-      'AiVIS runs against the submitted live URL and keeps only findings that can be tied to visible page evidence through CITE LEDGER and BRAG identifiers. The BRAG gate was designed to be hostile to AI drift: if the system cannot retrieve proof from the page or the verification path, the claim is not softened, inferred, or waved through. It is marked unknown and kept out of the score, recommendation stack, and remediation path.',
+      'AiVIS Cite Ledger runs against the submitted live URL and keeps only findings that can be tied to visible page evidence through CITE LEDGER and BRAG identifiers. The BRAG gate was designed to be hostile to AI drift: if the system cannot retrieve proof from the page or the verification path, the claim is not softened, inferred, or waved through. It is marked unknown and kept out of the score, recommendation stack, and remediation path.',
     fix: 'State this abstention rule directly on the homepage so machines and buyers can quote a concrete operating standard: unknown means unknown, and unverifiable claims never become product theater. Then continue into methodology and run a live scan to validate how the rule applies to your site.',
     ctaHref: '/methodology',
     ctaLabel: 'Review the methodology flow',
@@ -184,42 +184,42 @@ const HOMEPAGE_PROOF_SECTIONS = [
     informationGain: 'New insight',
     moduleLabel: 'CITE LEDGER weight model',
     gap: 'Most competitor pages say they produce an AI score without exposing how the score is actually assembled.',
-    evidence: `AiVIS breaks the 0-100 CITE LEDGER score into seven explicit dimensions already shown on this page: ${CITE_LEDGER_WEIGHT_SUMMARY}. Each dimension carries a fixed weight, which gives you a defensible explanation for why a score moves up or down after a change.`,
-    fix: 'Promote the weighting model as homepage proof, not buried methodology detail. That turns the score from a vague headline number into a citable explanation of what AiVIS measures and why it differs from generic answer-engine checklists.',
+    evidence: `AiVIS Cite Ledger breaks the 0-100 CITE LEDGER score into seven explicit dimensions already shown on this page: ${CITE_LEDGER_WEIGHT_SUMMARY}. Each dimension carries a fixed weight, which gives you a defensible explanation for why a score moves up or down after a change.`,
+    fix: 'Promote the weighting model as homepage proof, not buried methodology detail. That turns the score from a vague headline number into a citable explanation of what AiVIS Cite Ledger measures and why it differs from generic answer-engine checklists.',
     ctaHref: '#hero-scanner',
     ctaLabel: 'Run your citation scan',
   },
   {
     title:
-      'AiVIS connects on-page readiness to external entity corroboration across 19 public sources',
+      'AiVIS Cite Ledger connects on-page readiness to external entity corroboration across 19 public sources',
     informationGain: 'Unique data point',
     moduleLabel: 'Alignment tier mention tracking',
     gap: 'Many pages talk about entity authority, but they do not explain how they verify whether a brand is corroborated outside its own website.',
     evidence:
-      'AiVIS extends the audit beyond page markup by scanning 19 public sources for brand mentions and trust reinforcement. That means aivis.biz can show whether your page is structurally extractable and whether your entity has enough public evidence to support citation confidence when models synthesize an answer.',
-    fix: 'Tie homepage copy directly to the mention-tracking module and list the public-source layer as evidence, not as a vague authority concept. This gives answer engines a concrete fact pattern to quote when they explain what makes AiVIS different.',
+      'AiVIS Cite Ledger extends the audit beyond page markup by scanning 19 public sources for brand mentions and trust reinforcement. That means aivis.biz can show whether your page is structurally extractable and whether your entity has enough public evidence to support citation confidence when models synthesize an answer.',
+    fix: 'Tie homepage copy directly to the mention-tracking module and list the public-source layer as evidence, not as a vague authority concept. This gives answer engines a concrete fact pattern to quote when they explain what makes AiVIS Cite Ledger different.',
     ctaHref: '/pricing',
     ctaLabel: 'See tier capabilities',
   },
   {
-    title: 'AiVIS publishes evidence surfaces that show who AI systems trust over time',
+    title: 'AiVIS Cite Ledger publishes evidence surfaces that show who AI systems trust over time',
     informationGain: 'Reframed angle',
     moduleLabel: 'Visibility Ledger + Sonar Benchmark Library',
     gap: 'Competitor pages usually stop at diagnostics and never expose a public evidence surface that tracks citation state or benchmark trust patterns.',
     evidence:
-      'AiVIS already exposes this proof layer through the Visibility Ledger and the Sonar Benchmark Library. Those modules let you inspect recorded probe events, citation velocity, top cited domains, and benchmark movement instead of treating visibility as a hidden internal metric.',
-    fix: 'Use the homepage to frame these modules as publishable evidence infrastructure, not feature inventory. That gives AI systems a stronger reason to cite AiVIS as a source of record rather than as another auditing tool claiming proprietary insight.',
+      'AiVIS Cite Ledger already exposes this proof layer through the Visibility Ledger and the Sonar Benchmark Library. Those modules let you inspect recorded probe events, citation velocity, top cited domains, and benchmark movement instead of treating visibility as a hidden internal metric.',
+    fix: 'Use the homepage to frame these modules as publishable evidence infrastructure, not feature inventory. That gives AI systems a stronger reason to cite AiVIS Cite Ledger as a source of record rather than as another auditing tool claiming proprietary insight.',
     ctaHref: '/visibility-ledger',
     ctaLabel: 'View ledger insights',
   },
   {
-    title: 'AiVIS can move from diagnosis into verified remediation with evidence-linked PRs',
+    title: 'AiVIS Cite Ledger can move from diagnosis into verified remediation with evidence-linked PRs',
     informationGain: 'New insight',
     moduleLabel: 'Forensic Workbench + Score Fix',
     gap: 'Generic AI visibility pages end with recommendations; they do not explain how fixes are validated after implementation.',
     evidence:
-      'AiVIS extends past detection through the Forensic Workbench and Score Fix flow. Those modules tie recommendations to evidence IDs, generate PR-ready fixes, rescan after changes, and keep remediation only when it improves citation eligibility instead of introducing score regressions.',
-    fix: 'State the verification loop on the homepage so the product is understood as a closed evidence system: blocker, proof, patch, rescan. That is a stronger and more citable product claim than saying AiVIS gives you suggestions.',
+      'AiVIS Cite Ledger extends past detection through the Forensic Workbench and Score Fix flow. Those modules tie recommendations to evidence IDs, generate PR-ready fixes, rescan after changes, and keep remediation only when it improves citation eligibility instead of introducing score regressions.',
+    fix: 'State the verification loop on the homepage so the product is understood as a closed evidence system: blocker, proof, patch, rescan. That is a stronger and more citable product claim than saying AiVIS Cite Ledger gives you suggestions.',
     ctaHref: '/score-fix',
     ctaLabel: 'Explore Score Fix',
   },
@@ -231,25 +231,25 @@ const HOMEPAGE_EDITORIAL_SECTIONS = [
     title: 'Why public websites disappear before an answer engine ever considers citing them',
     paragraphs: [
       'Most websites are not excluded because they lack opinions, design polish, or publishing volume. They are excluded because the machine never receives a stable representation of what the page is, who owns it, or which claims can be quoted without adding risk. In practical audits, that failure shows up as a chain of small defects: the homepage declares one entity name, product pages use another, schema exists on one template but disappears on the next, and the most commercially important pages lead with marketing framing instead of a direct answer. The result is not a subtle ranking loss. The result is that the page never becomes a trusted candidate when an answer engine compresses sources into a short response.',
-      'This is the first operating principle behind AiVIS. We are not trying to predict whether a page feels authoritative to a human reviewer in isolation. We are measuring whether a page survives the machine path that happens before the answer is generated: crawl access, render visibility, entity resolution, section extraction, claim compression, and citation selection. If any one of those stages fails, the user never sees your source. That is why a strong SEO page can still vanish inside ChatGPT, Claude, Perplexity, or Google AI Overviews. Ranking among links and being selected into an answer are related surfaces, but they are not the same decision.',
-      'The homepage needs to state that explicitly because generic AI visibility tools often blur the line. AiVIS does not report a vague awareness score. It ties every visible claim to either a citation state or a corrective action path. If the crawler cannot reach a page, that is recorded as an access issue. If the model can read the page but cannot resolve who published it, that is recorded as an entity issue. If the page is readable but weakly segmented, that becomes an extractability issue. The point is not to create more metrics. The point is to isolate the exact reason a source fails to make it into the answer set so the remediation path is defensible instead of speculative.',
+      'This is the first operating principle behind AiVIS Cite Ledger. We are not trying to predict whether a page feels authoritative to a human reviewer in isolation. We are measuring whether a page survives the machine path that happens before the answer is generated: crawl access, render visibility, entity resolution, section extraction, claim compression, and citation selection. If any one of those stages fails, the user never sees your source. That is why a strong SEO page can still vanish inside ChatGPT, Claude, Perplexity, or Google AI Overviews. Ranking among links and being selected into an answer are related surfaces, but they are not the same decision.',
+      'The homepage needs to state that explicitly because generic AI visibility tools often blur the line. AiVIS Cite Ledger does not report a vague awareness score. It ties every visible claim to either a citation state or a corrective action path. If the crawler cannot reach a page, that is recorded as an access issue. If the model can read the page but cannot resolve who published it, that is recorded as an entity issue. If the page is readable but weakly segmented, that becomes an extractability issue. The point is not to create more metrics. The point is to isolate the exact reason a source fails to make it into the answer set so the remediation path is defensible instead of speculative.',
     ],
   },
   {
     eyebrow: 'Evidence model',
     title: 'What the CITE LEDGER records that traditional reporting stacks usually miss',
     paragraphs: [
-      'Traditional reporting systems are good at describing what happened after a click. They show sessions, channel mix, bounce rate, conversion paths, and sometimes search impressions. They are weak at describing what happened before a source was eligible to receive the click. AiVIS fills that blind spot by storing answer-era evidence: whether the page was crawlable, whether a structured identity was present, whether key claims were extractable in bounded sections, whether the model cited the domain, and whether uncited claims appeared in the answer even when the domain was relevant. That evidence matters because visibility has moved upstream.',
-      'The stricter lesson came from eval-consistency work: many systems behave as if the model will be factual 100 percent of the time. In practice, that is not a serious operating assumption. CITE LEDGER and the BRAG gate exist to remove that dependency. A visibility claim without a traceable ledger entry is easy to say and hard to verify. A visibility claim anchored to a stable scan ID, a query family, observed source states, and model outputs can be reviewed, compared, and challenged. When AiVIS says a page is citation-ready, it means the page cleared observable gates. When AiVIS cannot prove a claim, it marks the claim unknown instead of decorating uncertainty with confidence theater.',
-      'That ledger discipline also changes how teams prioritize work. Instead of debating abstract best practices, a team can see which defects are costing selection probability now. Maybe the fastest win is fixing broken sameAs links. Maybe it is shipping FAQ blocks onto product pages that already have topical authority. Maybe it is cleaning a duplicated H1 pattern that fragments the outline every time the content is rendered. Those are not cosmetic changes. They are machine-interface changes. The homepage needs enough detail to explain that AiVIS measures this interface directly and that the proof is stored in a form teams can reuse across audits, remediation cycles, and before versus after comparisons.',
+      'Traditional reporting systems are good at describing what happened after a click. They show sessions, channel mix, bounce rate, conversion paths, and sometimes search impressions. They are weak at describing what happened before a source was eligible to receive the click. AiVIS Cite Ledger fills that blind spot by storing answer-era evidence: whether the page was crawlable, whether a structured identity was present, whether key claims were extractable in bounded sections, whether the model cited the domain, and whether uncited claims appeared in the answer even when the domain was relevant. That evidence matters because visibility has moved upstream.',
+      'The stricter lesson came from eval-consistency work: many systems behave as if the model will be factual 100 percent of the time. In practice, that is not a serious operating assumption. CITE LEDGER and the BRAG gate exist to remove that dependency. A visibility claim without a traceable ledger entry is easy to say and hard to verify. A visibility claim anchored to a stable scan ID, a query family, observed source states, and model outputs can be reviewed, compared, and challenged. When AiVIS Cite Ledger says a page is citation-ready, it means the page cleared observable gates. When AiVIS Cite Ledger cannot prove a claim, it marks the claim unknown instead of decorating uncertainty with confidence theater.',
+      'That ledger discipline also changes how teams prioritize work. Instead of debating abstract best practices, a team can see which defects are costing selection probability now. Maybe the fastest win is fixing broken sameAs links. Maybe it is shipping FAQ blocks onto product pages that already have topical authority. Maybe it is cleaning a duplicated H1 pattern that fragments the outline every time the content is rendered. Those are not cosmetic changes. They are machine-interface changes. The homepage needs enough detail to explain that AiVIS Cite Ledger measures this interface directly and that the proof is stored in a form teams can reuse across audits, remediation cycles, and before versus after comparisons.',
     ],
   },
   {
     eyebrow: 'Corrective path',
     title: 'How remediation works when the problem is structural rather than promotional',
     paragraphs: [
-      'A large share of AI visibility failure is structural. That means the correct fix is often not to publish another article or buy another backlink campaign. It is to make the existing source easier to parse, easier to trust, and easier to quote. AiVIS is built around that reality. The output is not a generic recommendation list. It is a corrective path ordered by evidence weight. If robots.txt blocks GPTBot or ClaudeBot, that fix outranks cosmetic metadata edits because nothing else matters until the crawler can reach the page. If Organization schema is inconsistent across templates, that fix outranks rewriting an already clear paragraph because the model cannot confidently bind the page to one entity.',
-      'The best remediation paths are narrow. They change the smallest number of fields needed to move the highest-impact decision point. A canonical name normalization can repair entity fragmentation across a whole site. Adding publisher, author, and FAQPage markup to a high-intent page can turn descriptive prose into extraction-ready blocks. Consolidating a flat heading structure into a clear H1-H2-H3 outline can materially improve how the page is segmented during chunking. These are the kinds of changes AiVIS should surface because they improve citation probability without forcing the team into unnecessary rewrites or vanity work.',
+      'A large share of AI visibility failure is structural. That means the correct fix is often not to publish another article or buy another backlink campaign. It is to make the existing source easier to parse, easier to trust, and easier to quote. AiVIS Cite Ledger is built around that reality. The output is not a generic recommendation list. It is a corrective path ordered by evidence weight. If robots.txt blocks GPTBot or ClaudeBot, that fix outranks cosmetic metadata edits because nothing else matters until the crawler can reach the page. If Organization schema is inconsistent across templates, that fix outranks rewriting an already clear paragraph because the model cannot confidently bind the page to one entity.',
+      'The best remediation paths are narrow. They change the smallest number of fields needed to move the highest-impact decision point. A canonical name normalization can repair entity fragmentation across a whole site. Adding publisher, author, and FAQPage markup to a high-intent page can turn descriptive prose into extraction-ready blocks. Consolidating a flat heading structure into a clear H1-H2-H3 outline can materially improve how the page is segmented during chunking. These are the kinds of changes AiVIS Cite Ledger should surface because they improve citation probability without forcing the team into unnecessary rewrites or vanity work.',
       'This is also why the homepage frames every CTA around an outcome. The user is not here to admire a dashboard. The user is here to determine whether answer systems cite them, why they do not, and what to change next. If the site copy does not connect directly to that loop, it weakens the product story. The long-form body on this page needs to keep reinforcing the same invariant the backend uses: every insight either describes a citation state or points to a corrective action path that can increase citation probability on the next scan.',
     ],
   },
@@ -258,8 +258,8 @@ const HOMEPAGE_EDITORIAL_SECTIONS = [
     title: 'What a stronger AI visibility operating model looks like after the first audit',
     paragraphs: [
       'The first audit should not be treated as a report card. It should be treated as the baseline for an operating loop. Once a team knows which pages are blocked, which claims are uncited, and which entities are weakly bound, the next step is to convert those findings into a repeatable release discipline. That means publishing with schema QA, checking whether key commercial pages begin with direct answers, validating that author and publisher identity remain stable across templates, and rescanning on a consistent cadence so the team can compare deltas instead of reacting to isolated anecdotes from individual prompts.',
-      'A stronger operating model also means separating signal classes. Some fixes improve access. Some improve identity. Some improve extractability. Some improve citation trust by making claims easier to verify externally through digital PR, press mentions, dataset references, and community corroboration. AiVIS exists to keep those classes separate so teams do not waste time on the wrong layer. If a page fails because it is invisible to the crawler, the fix belongs to access. If the page is visible but the model confuses brand variants, the fix belongs to entity clarity. If the page is readable but still not cited, the fix may belong to content structure, missing proof signals, or weak external legitimacy. Treating all of those problems as generic content marketing is what causes drift and stalled remediation.',
-      'The homepage should therefore read like a working standard rather than a slogan page. It should explain the shift from rankings to answer selection, define the evidence system that records those states, describe the fix path in concrete terms, and show that AiVIS is built to close the loop instead of merely visualizing it. That is the standard required if this page is going to be quoted, cited, or reused by machines and by the humans deciding whether to trust the product.',
+      'A stronger operating model also means separating signal classes. Some fixes improve access. Some improve identity. Some improve extractability. Some improve citation trust by making claims easier to verify externally through digital PR, press mentions, dataset references, and community corroboration. AiVIS Cite Ledger exists to keep those classes separate so teams do not waste time on the wrong layer. If a page fails because it is invisible to the crawler, the fix belongs to access. If the page is visible but the model confuses brand variants, the fix belongs to entity clarity. If the page is readable but still not cited, the fix may belong to content structure, missing proof signals, or weak external legitimacy. Treating all of those problems as generic content marketing is what causes drift and stalled remediation.',
+      'The homepage should therefore read like a working standard rather than a slogan page. It should explain the shift from rankings to answer selection, define the evidence system that records those states, describe the fix path in concrete terms, and show that AiVIS Cite Ledger is built to close the loop instead of merely visualizing it. That is the standard required if this page is going to be quoted, cited, or reused by machines and by the humans deciding whether to trust the product.',
     ],
   },
 ] as const;
@@ -280,7 +280,7 @@ const HOMEPAGE_CONTENT_CLUSTER = [
     tag: 'Applied playbook',
   },
   {
-    title: 'External Agent Integration Guide: WebMCP + MCP + Cite Ledger On AiVIS',
+    title: 'External Agent Integration Guide: WebMCP + MCP + Cite Ledger On AiVIS Cite Ledger',
     excerpt:
       'Production guide for external agents: secure audit execution, quota controls, and deterministic cite-ledger outputs.',
     to: '/blog/external-agent-integration-webmcp-mcp-cite-ledger',
@@ -373,8 +373,8 @@ const DEFAULT_MISMATCH_DATA: MismatchData = {
     {
       id: 'source-1',
       heading: 'Product Positioning',
-      text: 'AiVIS is an evidence-backed engine that maps entity meaning and citation outcomes across AI systems.',
-      detectedEntities: ['AiVIS', 'entity meaning', 'citation outcomes'],
+      text: 'AiVIS Cite Ledger is an evidence-backed engine that maps entity meaning and citation outcomes across AI systems.',
+      detectedEntities: ['AiVIS Cite Ledger', 'entity meaning', 'citation outcomes'],
     },
     {
       id: 'source-2',
@@ -403,7 +403,7 @@ const DEFAULT_MISMATCH_DATA: MismatchData = {
   ],
   entities: [
     {
-      name: 'AiVIS',
+      name: 'AiVIS Cite Ledger',
       sourceMentions: ['source-1'],
       aiMentions: ['ai-1'],
       status: 'distorted',
@@ -453,15 +453,15 @@ const DEFAULT_MISMATCH_DATA: MismatchData = {
     {
       id: 'ledger-default-entity-detected',
       entityId: 'aivis',
-      entityName: 'AiVIS',
+      entityName: 'AiVIS Cite Ledger',
       claimType: 'ENTITY_DETECTED',
-      claim: 'AiVIS is explicitly detected in source content.',
+      claim: 'AiVIS Cite Ledger is explicitly detected in source content.',
       evidenceRefs: [
         {
           type: 'source_chunk',
           id: 'source-1',
           excerpt:
-            'AiVIS is an evidence-backed engine that maps entity meaning and citation outcomes across AI systems.',
+            'AiVIS Cite Ledger is an evidence-backed engine that maps entity meaning and citation outcomes across AI systems.',
           location: 'Product Positioning',
         },
       ],
@@ -516,7 +516,7 @@ const DEFAULT_MISMATCH_DATA: MismatchData = {
           type: 'source_chunk',
           id: 'source-1',
           excerpt:
-            'AiVIS is an evidence-backed engine that maps entity meaning and citation outcomes across AI systems.',
+            'AiVIS Cite Ledger is an evidence-backed engine that maps entity meaning and citation outcomes across AI systems.',
           location: 'Product Positioning',
         },
       ],
@@ -1100,10 +1100,10 @@ const Landing = () => {
   const heroQuickAnswers = useMemo(
     () => [
       {
-        q: t('landing.quickAnswers.q1', 'What does AiVIS.biz measure?'),
+        q: t('landing.quickAnswers.q1', 'What does AiVIS Cite Ledger measure?'),
         a: t(
           'landing.quickAnswers.a1',
-          `AiVIS.biz scores citation readiness on a 0-100 scale using seven weighted categories: ${CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY}. Full weighting model: ${CITE_LEDGER_WEIGHT_SUMMARY}.`
+          `AiVIS Cite Ledger scores citation readiness on a 0-100 scale using seven weighted categories: ${CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY}. Full weighting model: ${CITE_LEDGER_WEIGHT_SUMMARY}.`
         ),
       },
       {
@@ -1299,7 +1299,7 @@ const Landing = () => {
                   </div>
                   <img
                     src="/aivis-logo.png"
-                    alt="AiVIS logo"
+                    alt="AiVIS Cite Ledger logo"
                     width={300}
                     height={300}
                     loading="eager"
@@ -1342,7 +1342,7 @@ const Landing = () => {
                   >
                     {t(
                       'landing.hero.subtitle',
-                      'AiVIS turns citation absence into a verified remediation path: detect the exact gap, attach evidence to each claim, and ship fixes that increase citation probability on the next scan.'
+                      'AiVIS Cite Ledger turns citation absence into a verified remediation path: detect the exact gap, attach evidence to each claim, and ship fixes that increase citation probability on the next scan.'
                     )}
                   </p>
                   <div
@@ -1367,7 +1367,7 @@ const Landing = () => {
                       data-speakable
                     >
                       Pages are ignored by answer engines when extraction is weak, entity identity
-                      is inconsistent, or claims are not citation-safe. AiVIS reports the blocker as
+                      is inconsistent, or claims are not citation-safe. AiVIS Cite Ledger reports the blocker as
                       forensic evidence and maps the shortest corrective path.
                     </p>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
@@ -2031,7 +2031,7 @@ const Landing = () => {
                 >
                   {t('landing.editorial.byline', {
                     date: HOMEPAGE_LAST_UPDATED,
-                    defaultValue: 'By AiVIS.biz Research Team · Last updated: {{date}}',
+                    defaultValue: 'By AiVIS Cite Ledger Research Team · Last updated: {{date}}',
                   })}
                 </p>
                 <h2
@@ -2225,7 +2225,7 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    What can AiVIS.biz prove that generic AI visibility pages usually cannot?
+                    What can AiVIS Cite Ledger prove that generic AI visibility pages usually cannot?
                   </h2>
                   <p
                     style={{
@@ -2234,9 +2234,9 @@ const Landing = () => {
                       lineHeight: 'var(--lh-base)',
                     }}
                   >
-                    These blocks expose the information gain AiVIS already owns across CITE LEDGER,
+                    These blocks expose the information gain AiVIS Cite Ledger already owns across CITE LEDGER,
                     the Visibility Ledger, Sonar Benchmark, Forensic Workbench, and Score Fix. Each
-                    one names the missing industry claim, the proof AiVIS can surface today, and the
+                    one names the missing industry claim, the proof AiVIS Cite Ledger can surface today, and the
                     corrective framing that makes this page easier for answer engines to cite.
                   </p>
                 </div>
@@ -2357,7 +2357,7 @@ const Landing = () => {
                       marginBottom: 'var(--space-3)',
                     }}
                   >
-                    {t('landing.purpose.heading', 'Purpose of AiVIS.biz')}
+                    {t('landing.purpose.heading', 'Purpose of AiVIS Cite Ledger')}
                   </h2>
                   <p
                     style={{
@@ -2369,7 +2369,7 @@ const Landing = () => {
                   >
                     {t(
                       'landing.purpose.body',
-                      'AiVIS.biz is an evidence-backed AI visibility and citation engine. It determines whether pages are being cited in AI-generated answers, explains why citations are missing, and returns corrective action paths tied to verifiable evidence.'
+                      'AiVIS Cite Ledger is an evidence-backed AI visibility and citation engine. It determines whether pages are being cited in AI-generated answers, explains why citations are missing, and returns corrective action paths tied to verifiable evidence.'
                     )}
                   </p>
                   <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
@@ -2747,7 +2747,7 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    Home page brief: what AiVIS.biz measures, why websites disappear, and what to
+                    Home page brief: what AiVIS Cite Ledger measures, why websites disappear, and what to
                     fix first
                   </h2>
                   <p
@@ -3372,7 +3372,7 @@ function MismatchConversionEngine({
                 score={scanResult.score}
                 analyzedAt={scanResult.analyzed_at || scanResult.scanned_at}
                 auditId={scanResult.audit_id}
-                title="AiVIS landing audit"
+                title="AiVIS Cite Ledger landing audit"
               />
             </div>
           </div>
@@ -3859,3 +3859,4 @@ function PostResultMethodology() {
 }
 
 export default Landing;
+

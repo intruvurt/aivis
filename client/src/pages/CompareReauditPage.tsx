@@ -7,27 +7,27 @@ import { buildBreadcrumbSchema, buildFaqSchema, buildSharedProductSchema } from 
 
 const REAUDIT_FAQ = [
   {
-    question: 'What is the core difference between AiVIS and Reaudit?',
+    question: 'What is the core difference between AiVIS Cite Ledger and Reaudit?',
     answer:
-      'Reaudit provides directional GEO scoring. AiVIS ties citation outcomes to evidence and returns corrective action paths for structural blockers.',
+      'Reaudit provides directional GEO scoring. AiVIS Cite Ledger ties citation outcomes to evidence and returns corrective action paths for structural blockers.',
   },
   {
-    question: 'When should I pick AiVIS first?',
+    question: 'When should I pick AiVIS Cite Ledger first?',
     answer:
-      'Pick AiVIS when you need deterministic evidence mapping, page-level remediation, and repeatable citation-state verification.',
+      'Pick AiVIS Cite Ledger when you need deterministic evidence mapping, page-level remediation, and repeatable citation-state verification.',
   },
 ];
 
 export default function CompareReauditPage() {
   usePageMeta({
-    title: `AiVIS.biz vs Reaudit: Evidence-Backed AI Visibility Comparison`,
+    title: `AiVIS Cite Ledger vs Reaudit: Evidence-Backed AI Visibility Comparison`,
     description: `Detailed comparison of ${SITE_NAME} vs Reaudit with answer-first differentiation, citation-state logic, and structural remediation depth.`,
     path: '/compare/aivis-vs-reaudit',
     structuredData: [
       {
         '@context': 'https://schema.org',
         '@type': 'Article',
-        headline: `AiVIS.biz vs Reaudit for Technical AEO`,
+        headline: `AiVIS Cite Ledger vs Reaudit for Technical AEO`,
         author: { '@id': 'https://aivis.biz/#author' },
         publisher: { '@id': 'https://aivis.biz/#organization' },
       },
@@ -35,7 +35,7 @@ export default function CompareReauditPage() {
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Comparison', path: '/compare' },
-        { name: 'AiVIS.biz vs Reaudit', path: '/compare/aivis-vs-reaudit' },
+        { name: 'AiVIS Cite Ledger vs Reaudit', path: '/compare/aivis-vs-reaudit' },
       ]),
       buildSharedProductSchema(),
     ],
@@ -44,11 +44,11 @@ export default function CompareReauditPage() {
   return (
     <div className="max-w-4xl mx-auto py-12 px-6">
       <h1 className="text-4xl font-extrabold mb-6 tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
-        AiVIS.biz vs. Reaudit
+        AiVIS Cite Ledger vs. Reaudit
       </h1>
       <p className="text-xl text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
         Reaudit provides GEO scoring.{' '}
-        <strong>AiVIS.biz is AI Citation Observability Infrastructure</strong>—it detects extraction
+        <strong>AiVIS Cite Ledger is AI Citation Observability Infrastructure</strong>—it detects extraction
         blockers, verifies with consensus checks, and routes evidence-backed remediation. Not
         inspection-only; infrastructure-grade.
       </p>
@@ -67,7 +67,7 @@ export default function CompareReauditPage() {
           AI models don't rank documents like Google does. They interpret, rewrite, and choose who
           to cite based on extractability, entity clarity, and trust signals. If you can't measure
           it in that layer, you can't control it. Traditional tools measure downstream signals.
-          AiVIS.biz measures the upstream extraction layer where semantic control begins.
+          AiVIS Cite Ledger measures the upstream extraction layer where semantic control begins.
         </p>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
           This comparison explains what each platform measures — and where they operate on entirely
@@ -79,7 +79,7 @@ export default function CompareReauditPage() {
       <section className="mb-8 rounded-xl border border-indigo-200/60 dark:border-white/10 bg-indigo-50 dark:bg-white/[0.03] p-5">
         <h2 className="text-xl font-bold text-indigo-700 dark:text-white mb-2">Quick answer</h2>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
-          Reaudit gives directional visibility scoring. AiVIS is built for evidence-backed citation
+          Reaudit gives directional visibility scoring. AiVIS Cite Ledger is built for evidence-backed citation
           recovery: it identifies structural blockers, maps them to deterministic reason codes, and
           outputs remediation actions tied to traceable evidence.
         </p>
@@ -94,7 +94,7 @@ export default function CompareReauditPage() {
                   Feature Focus
                 </th>
                 <th className="p-4 border-b dark:border-gray-700 font-semibold border-r">
-                  AiVIS.biz
+                  AiVIS Cite Ledger
                 </th>
                 <th className="p-4 border-b dark:border-gray-700 font-semibold">Reaudit</th>
               </tr>
@@ -139,7 +139,7 @@ export default function CompareReauditPage() {
       </section>
 
       <section className="bg-blue-50 dark:bg-blue-900/20 p-8 rounded-2xl border border-blue-100 dark:border-blue-800">
-        <h3 className="text-2xl font-bold mb-3">Why Developers Choose AiVIS.biz</h3>
+        <h3 className="text-2xl font-bold mb-3">Why Developers Choose AiVIS Cite Ledger</h3>
         <p className="mb-4 text-gray-700 dark:text-gray-300">
           We don't just tell you that your site is unreadable. We provide targeted structured data
           patterns and ARIA landmark guidance that can improve how Perplexity and ChatGPT parse your
@@ -155,7 +155,7 @@ export default function CompareReauditPage() {
 
       <section className="mt-8">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/80 mb-4">
-          Compare AiVIS.biz with other tools
+          Compare AiVIS Cite Ledger with other tools
         </h3>
         <div className="flex flex-wrap gap-3">
           <Link
@@ -193,3 +193,4 @@ export default function CompareReauditPage() {
     </div>
   );
 }
+

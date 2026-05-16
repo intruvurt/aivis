@@ -1,4 +1,4 @@
-# AiVIS UI/UX Redesign Specification — 2026
+# AiVIS Cite Ledger UI/UX Redesign Specification — 2026
 
 ## Mission
 
@@ -909,4 +909,5 @@ STAGE 4: EXECUTION     STAGE 5: VERIFICATION
 - [ ] Zero route crashes after full rebuild
 - [ ] All pages use routeIntelligence config (no hardcoded labels)
 - [ ] 255+ prerendered pages build without timeout
+
 

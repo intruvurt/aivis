@@ -6,18 +6,18 @@ import { buildBreadcrumbSchema, buildSharedProductSchema } from '../lib/seoSchem
 
 export default function CompareRankScalePage() {
   usePageMeta({
-    title: 'AiVIS.biz vs RankScale: AI Visibility Audit vs AI-Enhanced SEO (2026 Comparison)',
+    title: 'AiVIS Cite Ledger vs RankScale: AI Visibility Audit vs AI-Enhanced SEO (2026 Comparison)',
     description:
-      'RankScale uses AI for content optimization within search rankings. AiVIS.biz audits whether AI answer engines can extract, trust, and cite your content. 2026 comparison.',
+      'RankScale uses AI for content optimization within search rankings. AiVIS Cite Ledger audits whether AI answer engines can extract, trust, and cite your content. 2026 comparison.',
     path: '/compare/aivis-vs-rankscale',
     structuredData: [
       {
         '@context': 'https://schema.org',
         '@type': 'Article',
         headline:
-          'AiVIS.biz vs RankScale: AI Citation Observability Infrastructure vs AI-Enhanced SEO',
+          'AiVIS Cite Ledger vs RankScale: AI Citation Observability Infrastructure vs AI-Enhanced SEO',
         description:
-          'RankScale optimizes for search rankings. AiVIS.biz is AI Citation Observability Infrastructure for answer engines—it detects extraction blockers, verifies, and remediates. Different channels, different infrastructure.',
+          'RankScale optimizes for search rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure for answer engines—it detects extraction blockers, verifies, and remediates. Different channels, different infrastructure.',
         author: { '@id': 'https://aivis.biz/#author' },
         publisher: { '@id': 'https://aivis.biz/#organization' },
         datePublished: '2026-03-24',
@@ -29,10 +29,10 @@ export default function CompareRankScalePage() {
         mainEntity: [
           {
             '@type': 'Question',
-            name: 'Is AiVIS.biz a RankScale alternative?',
+            name: 'Is AiVIS Cite Ledger a RankScale alternative?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'No. RankScale optimizes for search engine rankings. AiVIS.biz is AI Citation Observability Infrastructure for answer engines—it detects extraction blockers, verifies readiness with consensus checks, and remediates at scale. Different optimization channels.',
+              text: 'No. RankScale optimizes for search engine rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure for answer engines—it detects extraction blockers, verifies readiness with consensus checks, and remediates at scale. Different optimization channels.',
             },
           },
           {
@@ -40,7 +40,7 @@ export default function CompareRankScalePage() {
             name: 'What is the difference between AI-enhanced SEO and AI Citation Observability Infrastructure?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'AI-enhanced SEO uses AI to generate content for search rankings. AiVIS.biz is infrastructure for AI answer engines—it detects extraction failures, verifies readiness, and remediates evidence-backed fixes. One is a tool for search. The other is infrastructure for the answer layer.',
+              text: 'AI-enhanced SEO uses AI to generate content for search rankings. AiVIS Cite Ledger is infrastructure for AI answer engines—it detects extraction failures, verifies readiness, and remediates evidence-backed fixes. One is a tool for search. The other is infrastructure for the answer layer.',
             },
           },
         ],
@@ -48,7 +48,7 @@ export default function CompareRankScalePage() {
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Comparison', path: '/compare' },
-        { name: 'AiVIS.biz vs RankScale', path: '/compare/aivis-vs-rankscale' },
+        { name: 'AiVIS Cite Ledger vs RankScale', path: '/compare/aivis-vs-rankscale' },
       ]),
       buildSharedProductSchema(),
     ],
@@ -64,7 +64,7 @@ export default function CompareRankScalePage() {
           </p>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-violet-400">
-            AiVIS.biz vs RankScale
+            AiVIS Cite Ledger vs RankScale
           </h1>
 
           <p className="text-lg text-white/75 mb-8 leading-relaxed">
@@ -72,7 +72,7 @@ export default function CompareRankScalePage() {
               RankScale uses AI to optimize content for search engine rankings.
             </strong>{' '}
             <strong className="text-white">
-              AiVIS.biz audits whether AI answer engines can read, trust, and cite your website.
+              AiVIS Cite Ledger audits whether AI answer engines can read, trust, and cite your website.
             </strong>{' '}
             Both platforms involve AI. One uses AI as a tool to improve ranking signals. The other
             measures whether AI systems can consume your content as a source. These are
@@ -94,7 +94,7 @@ export default function CompareRankScalePage() {
               AI models don't rank documents like Google does. They interpret, rewrite, and choose
               who to cite based on extractability, entity clarity, and trust signals. If you can't
               measure it in that layer, you can't control it. Traditional tools measure downstream
-              signals. AiVIS.biz measures the upstream extraction layer where semantic control
+              signals. AiVIS Cite Ledger measures the upstream extraction layer where semantic control
               begins.
             </p>
             <p className="text-white/70 leading-relaxed">
@@ -121,13 +121,13 @@ export default function CompareRankScalePage() {
             </p>
           </section>
 
-          {/* ── What AiVIS.biz Does ── */}
+          {/* ── What AiVIS Cite Ledger Does ── */}
           <section className="mb-10">
-            <h2 className="text-2xl font-bold mb-3 text-white">What AiVIS.biz Does</h2>
+            <h2 className="text-2xl font-bold mb-3 text-white">What AiVIS Cite Ledger Does</h2>
             <p className="text-white/70 mb-4 leading-relaxed">
-              AiVIS.biz is not an SEO tool. It is a purpose-built platform to measure and improve
+              AiVIS Cite Ledger is not an SEO tool. It is a purpose-built platform to measure and improve
               whether AI answer engines can read, trust, and cite your website. Rather than using AI
-              to write content that ranks in search engines, AiVIS.biz uses AI to audit content for
+              to write content that ranks in search engines, AiVIS Cite Ledger uses AI to audit content for
               structural readiness across five dimensions: crawlability, extractability, trust
               signals, cross-model scoring consistency, and automated remediation.
             </p>
@@ -150,7 +150,7 @@ export default function CompareRankScalePage() {
                       Capability
                     </th>
                     <th className="p-4 border-b border-white/10 font-semibold text-cyan-300 border-r border-r-white/10">
-                      AiVIS.biz
+                      AiVIS Cite Ledger
                     </th>
                     <th className="p-4 border-b border-white/10 font-semibold text-white/70">
                       RankScale
@@ -288,7 +288,7 @@ export default function CompareRankScalePage() {
           {/* ── When to Use Each ── */}
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3 text-white">
-              When to Use RankScale vs AiVIS.biz
+              When to Use RankScale vs AiVIS Cite Ledger
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-purple-400/20 bg-purple-500/[0.06] p-5">
@@ -301,7 +301,7 @@ export default function CompareRankScalePage() {
                 </ul>
               </div>
               <div className="rounded-xl border border-cyan-400/20 bg-cyan-500/[0.06] p-5">
-                <h3 className="text-lg font-bold text-cyan-300 mb-2">Use AiVIS.biz When</h3>
+                <h3 className="text-lg font-bold text-cyan-300 mb-2">Use AiVIS Cite Ledger When</h3>
                 <ul className="space-y-2 text-sm text-white/70">
                   <li>You need to know if AI systems can parse and cite your content</li>
                   <li>You want validated audit findings across multiple AI models</li>
@@ -317,7 +317,7 @@ export default function CompareRankScalePage() {
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3 text-white">The Core Distinction</h2>
             <p className="text-white/70 mb-4 leading-relaxed">
-              RankScale uses AI to help you create content. AiVIS.biz uses AI to evaluate whether
+              RankScale uses AI to help you create content. AiVIS Cite Ledger uses AI to evaluate whether
               your content is ready to be used by AI. One is an AI-powered writing assistant focused
               on search rankings. The other is an AI-powered diagnostic engine focused on citation
               readiness.
@@ -325,7 +325,7 @@ export default function CompareRankScalePage() {
             <p className="text-white/70 leading-relaxed">
               As AI answer engines become a primary discovery channel, optimizing content for search
               rankings alone is no longer sufficient. Content also needs to be structurally
-              extractable, entity-coherent, and verifiable. That is the measurement layer AiVIS.biz
+              extractable, entity-coherent, and verifiable. That is the measurement layer AiVIS Cite Ledger
               provides.
             </p>
           </section>
@@ -337,7 +337,7 @@ export default function CompareRankScalePage() {
               {[
                 {
                   q: 'Is AiVIS Cite Ledger a RankScale alternative?',
-                  a: 'They overlap in using AI for optimization but serve different channels. RankScale optimizes content for search engine rankings. AiVIS.biz audits content for AI answer engine citation readiness. You may benefit from both depending on your traffic sources.',
+                  a: 'They overlap in using AI for optimization but serve different channels. RankScale optimizes content for search engine rankings. AiVIS Cite Ledger audits content for AI answer engine citation readiness. You may benefit from both depending on your traffic sources.',
                 },
                 {
                   q: 'What is the difference between AI-enhanced SEO and AI visibility?',
@@ -345,7 +345,7 @@ export default function CompareRankScalePage() {
                 },
                 {
                   q: 'Can I use RankScale content and then audit it with AiVIS Cite Ledger?',
-                  a: 'Yes. You can use any content creation tool (RankScale, Clearscope, Surfer) to write optimized content, then use AiVIS.biz to audit whether that content is structurally ready for AI answer engine citation. The creation and audit steps are complementary.',
+                  a: 'Yes. You can use any content creation tool (RankScale, Clearscope, Surfer) to write optimized content, then use AiVIS Cite Ledger to audit whether that content is structurally ready for AI answer engine citation. The creation and audit steps are complementary.',
                 },
               ].map((faq, i) => (
                 <div key={i} className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
@@ -375,7 +375,7 @@ export default function CompareRankScalePage() {
 
           <section className="mt-10">
             <h3 className="text-lg font-semibold text-white/80 mb-4">
-              Compare AiVIS.biz with other tools
+              Compare AiVIS Cite Ledger with other tools
             </h3>
             <div className="flex flex-wrap gap-3">
               <Link
@@ -413,7 +413,7 @@ export default function CompareRankScalePage() {
 
           <p className="text-xs text-white/40 mt-6">
             RankScale is a trademark of its respective owner. This comparison reflects publicly
-            available feature information as of March 2026. AiVIS.biz is not affiliated with
+            available feature information as of March 2026. AiVIS Cite Ledger is not affiliated with
             RankScale.
           </p>
         </div>
@@ -421,3 +421,4 @@ export default function CompareRankScalePage() {
     </div>
   );
 }
+

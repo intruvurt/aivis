@@ -1,5 +1,5 @@
 /**
- * PayPal payment routes for AiVIS.biz.
+ * PayPal payment routes for AiVIS Cite Ledger.
  *
  * Provides an alternative payment method alongside Stripe.
  * Routes mirror the Stripe flow: create checkout → PayPal approval → capture/activate.
@@ -228,3 +228,4 @@ router.post(
 );
 
 export default router;
+

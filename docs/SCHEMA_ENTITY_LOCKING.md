@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes the entity-locking pattern implemented in AiVIS's structured data (schema.org) architecture. This pattern consolidates all canonical entities into a single source of truth, eliminating duplication and ensuring consistency across all pages.
+This document describes the entity-locking pattern implemented in AiVIS Cite Ledger's structured data (schema.org) architecture. This pattern consolidates all canonical entities into a single source of truth, eliminating duplication and ensuring consistency across all pages.
 
 ## Problem Solved
 
@@ -31,7 +31,7 @@ export const SCHEMA_ENTITIES = {
   organization: {
     "@type": "Organization",
     "@id": "https://aivis.biz/#org",
-    name: "AiVIS",
+    name: "AiVIS Cite Ledger",
     // ... full organization definition
   },
 
@@ -78,10 +78,10 @@ export const SCHEMA_ENTITIES = {
 
 | Entity               | @id                          | Scope                                      |
 | -------------------- | ---------------------------- | ------------------------------------------ |
-| Organization         | `https://aivis.biz/#org`     | Legal entity: Intruvurt Labs → AiVIS brand |
+| Organization         | `https://aivis.biz/#org`     | Legal entity: Intruvurt Labs → AiVIS Cite Ledger brand |
 | Founder              | `https://aivis.biz/#founder` | Person: Mase Bly                           |
 | Website              | `https://aivis.biz/#website` | WebSite: aivis.biz primary domain          |
-| Software Application | `https://aivis.biz/#app`     | SoftwareApplication: AiVIS platform        |
+| Software Application | `https://aivis.biz/#app`     | SoftwareApplication: AiVIS Cite Ledger platform        |
 | Terminology          | `https://aivis.biz/#terms`   | DefinedTermSet: AI visibility glossary     |
 | Dataset              | `https://aivis.biz/#dataset` | Dataset: Public audit reports              |
 | Methodology          | `https://aivis.biz/#method`  | CreativeWork: Audit methodology            |
@@ -238,7 +238,7 @@ function getPricingStructuredData() {
 ### 2. Consistent Entity Identity
 
 - Same `@id` across all pages ensures search engines recognize entity
-- Helps Google, Bing recognize AiVIS as single organization
+- Helps Google, Bing recognize AiVIS Cite Ledger as single organization
 - Improves knowledge panel and entity recognition
 
 ### 3. Reduced Bytes
@@ -304,7 +304,7 @@ function buildCustomPageSchema() {
 ```typescript
 {
   '@type': 'SoftwareApplication',
-  name: 'AiVIS',
+  name: 'AiVIS Cite Ledger',
   creator: builder.buildOrganizationRef(), // → { '@id': '#org' }
   publisher: buildOrganizationRef(),
 }
@@ -399,3 +399,4 @@ If adding a new page, follow this pattern:
 - **Phase 3 (Complete)**: Updated PricingPage.tsx to use buildPricingPageSchema()
 - **Phase 4 (Remaining)**: Update MethodologyPage.tsx, GuidePage.tsx, and other pages
 - **Phase 5 (Optional)**: Full schema validation across all routes
+

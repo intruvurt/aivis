@@ -851,7 +851,7 @@ export default function EvidenceRegistryPage() {
                 Side by Side
               </p>
               <h2 className="mt-0.5 text-base font-bold text-white">
-                SEO Tools vs AiVIS CITE LEDGER
+                SEO Tools vs AiVIS Cite Ledger
               </h2>
             </div>
             <table className="w-full text-sm">
@@ -860,7 +860,7 @@ export default function EvidenceRegistryPage() {
                   <th className="px-5 py-3 text-left font-semibold">Feature</th>
                   <th className="px-5 py-3 text-center font-semibold">SEO Tools</th>
                   <th className="px-5 py-3 text-center font-semibold text-orange-400">
-                    AiVIS CITE LEDGER
+                    AiVIS Cite Ledger
                   </th>
                 </tr>
               </thead>
@@ -909,3 +909,4 @@ export default function EvidenceRegistryPage() {
     </AppPageFrame>
   );
 }
+

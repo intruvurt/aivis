@@ -21,7 +21,7 @@ describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
     expect(founder['@type']).toBe('Person');
     expect(founder['@id']).toBe(FOUNDER_ID);
     expect(founder.name).toBe('Ryan Mason');
-    expect(founder.jobTitle).toBe('Founder, AiVIS.biz');
+    expect(founder.jobTitle).toBe('Founder, AiVIS Cite Ledger');
     expect(founder.email).toBe('founder@aivis.biz');
   });
 
@@ -53,3 +53,4 @@ describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
     expect(founderSchema['@id']).toBe(FOUNDER_ID);
   });
 });
+

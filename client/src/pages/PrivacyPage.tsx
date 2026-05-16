@@ -9,14 +9,14 @@ export default function PrivacyPage() {
   usePageMeta({
     title: 'Privacy Policy',
     description:
-      'How AiVIS.biz collects, uses, and protects data across AI analysis, citation testing, competitor tracking, and evidence-led visibility workflows.',
+      'How AiVIS Cite Ledger collects, uses, and protects data across AI analysis, citation testing, competitor tracking, and evidence-led visibility workflows.',
     path: '/privacy',
     structuredData: [
       buildWebPageSchema({
         path: '/privacy',
-        name: 'AiVIS.biz Privacy Policy',
+        name: 'AiVIS Cite Ledger Privacy Policy',
         description:
-          'Data collection, usage, retention, and protection practices for the AiVIS.biz evidence-backed visibility platform.',
+          'Data collection, usage, retention, and protection practices for the AiVIS Cite Ledger evidence-backed visibility platform.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -27,12 +27,12 @@ export default function PrivacyPage() {
           {
             question: 'What data does AiVIS Cite Ledger send to AI providers during analysis?',
             answer:
-              'AiVIS.biz sends extracted public page content and structural signals required to run visibility analysis. Account credentials, payment details, and private billing data are not sent to AI model providers.',
+              'AiVIS Cite Ledger sends extracted public page content and structural signals required to run visibility analysis. Account credentials, payment details, and private billing data are not sent to AI model providers.',
           },
           {
             question: 'Does AiVIS Cite Ledger sell personal data?',
             answer:
-              'No. AiVIS.biz does not sell, rent, or trade personal information. Data sharing is limited to processors required to operate hosting, payments, email, security checks, and model routing.',
+              'No. AiVIS Cite Ledger does not sell, rent, or trade personal information. Data sharing is limited to processors required to operate hosting, payments, email, security checks, and model routing.',
           },
           {
             question: 'How long are audit evidence records retained?',
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
           {
             question: 'How can I request export or deletion of my data?',
             answer:
-              'You can request access, export, correction, restriction, or deletion by contacting privacy@aivis.biz. AiVIS.biz responds within 30 days and applies the same rights baseline across supported regions.',
+              'You can request access, export, correction, restriction, or deletion by contacting privacy@aivis.biz. AiVIS Cite Ledger responds within 30 days and applies the same rights baseline across supported regions.',
           },
         ],
         { path: '/privacy' }
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
     <PublicPageFrame
       icon={Shield}
       title="Privacy Policy"
-      subtitle="How AiVIS.biz collects, uses, and protects data in an evidence-backed visibility system"
+      subtitle="How AiVIS Cite Ledger collects, uses, and protects data in an evidence-backed visibility system"
       maxWidthClass="max-w-4xl"
     >
       <main id="privacy-main-content" aria-label="Privacy policy content">
@@ -123,7 +123,7 @@ export default function PrivacyPage() {
           <section id="privacy-summary" className="scroll-mt-24">
             <h2 className="text-xl font-semibold text-white mb-3">Summary</h2>
             <p>
-              AiVIS.biz is operated by <strong className="text-white">AiVIS.biz</strong> (a product
+              AiVIS Cite Ledger is operated by <strong className="text-white">AiVIS Cite Ledger</strong> (a product
               of Intruvurt Labs, LLC), a company based in Georgia, USA. We are the data controller
               for personal information collected through this Service.
             </p>
@@ -215,7 +215,7 @@ export default function PrivacyPage() {
               Payments are processed by <strong className="text-white">Stripe, Inc.</strong> (PCI
               DSS Level 1 compliant) and/or <strong className="text-white">PayPal, Inc.</strong>{' '}
               (PCI DSS Level 1 compliant), depending on the payment method you select at checkout.
-              AiVIS.biz never receives, processes, or stores full payment card numbers or bank
+              AiVIS Cite Ledger never receives, processes, or stores full payment card numbers or bank
               account details. We retain only: payment processor customer ID, subscription status,
               plan tier, billing period, and invoice history.
             </p>
@@ -660,7 +660,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-xl font-semibold text-white mb-3">10. Children's Privacy</h2>
             <p>
-              AiVIS.biz is not intended for users under 16 years of age. We do not knowingly collect
+              AiVIS Cite Ledger is not intended for users under 16 years of age. We do not knowingly collect
               personal information from children. If you believe a child has created an account,
               contact us at{' '}
               <a href="mailto:privacy@aivis.biz" className={emailCls}>
@@ -676,7 +676,7 @@ export default function PrivacyPage() {
               11. International Data Transfers
             </h2>
             <p>
-              AiVIS.biz is operated from the United States. If you access the Service from outside
+              AiVIS Cite Ledger is operated from the United States. If you access the Service from outside
               the US, your personal data will be transferred to and processed in the United States.
             </p>
             <p className="mt-2">
@@ -754,10 +754,11 @@ export default function PrivacyPage() {
               </li>
             </ul>
             <p className="mt-3">We respond to privacy inquiries within 30 calendar days.</p>
-            <p className="mt-4 text-white/60 text-sm">AiVIS.biz · Georgia, USA</p>
+            <p className="mt-4 text-white/60 text-sm">AiVIS Cite Ledger · Georgia, USA</p>
           </section>
         </div>
       </main>
     </PublicPageFrame>
   );
 }
+

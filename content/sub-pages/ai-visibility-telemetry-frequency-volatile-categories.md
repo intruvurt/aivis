@@ -55,8 +55,8 @@ Cadence should be risk-weighted, not fixed by calendar habit: daily for high-sta
 
 **Internal data:**
 
-- AiVIS operators using risk-weighted cadence detected high-intent displacement changes earlier than teams using uniform weekly schedules — AiVIS operations telemetry, Q1 2026, n=51 active programs.
-- Uniform high-frequency scanning in low-risk clusters increased noise and reduced remediation throughput compared with tiered cadence plans — AiVIS workflow analysis, March 2026, n=19 teams.
+- AiVIS Cite Ledger operators using risk-weighted cadence detected high-intent displacement changes earlier than teams using uniform weekly schedules — AiVIS Cite Ledger operations telemetry, Q1 2026, n=51 active programs.
+- Uniform high-frequency scanning in low-risk clusters increased noise and reduced remediation throughput compared with tiered cadence plans — AiVIS Cite Ledger workflow analysis, March 2026, n=19 teams.
 
 **External citations:**
 
@@ -93,3 +93,4 @@ Cadence should be risk-weighted, not fixed by calendar habit: daily for high-sta
 
 _Sub-page 5 of 6 · Parent: [The Rise of Semantic Telemetry and the Death of Traditional Visibility](../pillar/rise-of-semantic-telemetry-and-death-of-traditional-visibility.md)_
 _QA gate: READY (2/2 external citations)_
+

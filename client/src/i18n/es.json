@@ -69,16 +69,16 @@
   },
   "hero": {
     "title": "Motor de Visibilidad IA",
-    "signedOutSubtitle": "La mayoría de herramientas de visibilidad IA se quedan en un panel. AiVIS.biz diagnostica por qué la IA omite tu sitio, lo rastrea hasta fallos específicos y envía la corrección - hasta el pull request.",
+    "signedOutSubtitle": "La mayoría de herramientas de visibilidad IA se quedan en un panel. AiVIS Cite Ledger diagnostica por qué la IA omite tu sitio, lo rastrea hasta fallos específicos y envía la corrección - hasta el pull request.",
     "cta": "Iniciar Auditoría",
     "ctaSecondary": "Ver Metodología"
   },
   "landing": {
     "hero": {
-      "directAnswer": "AiVIS es un motor de visibilidad IA basado en evidencia que audita si los motores de respuesta pueden leer, confiar y citar tu sitio web, y convierte brechas sin cita en acciones correctivas.",
+      "directAnswer": "AiVIS Cite Ledger es un motor de visibilidad IA basado en evidencia que audita si los motores de respuesta pueden leer, confiar y citar tu sitio web, y convierte brechas sin cita en acciones correctivas.",
       "support": "CITE LEDGER vincula cada puntuación con evidencia de tu página en vivo, con identificadores BRAG para correcciones trazables y repetibles.",
       "title": "Infraestructura de observabilidad de citas IA",
-      "subtitle": "Motor de extracción y remediación para equipos que necesitan evidencia, no analíticas de vanidad. AiVIS.biz detecta brechas de citación, verifica límites de verdad determinísticos y enruta correcciones a un ciclo continuo de remediación.",
+      "subtitle": "Motor de extracción y remediación para equipos que necesitan evidencia, no analíticas de vanidad. AiVIS Cite Ledger detecta brechas de citación, verifica límites de verdad determinísticos y enruta correcciones a un ciclo continuo de remediación.",
       "uploadLink": "¿Necesitas carga de archivos o ingesta OCR? Abre la consola completa de extracción ->",
       "liveExecution": "ejecución en vivo",
       "runningAudit": "Ejecutando auditoría de extracción...",
@@ -88,12 +88,12 @@
     "quickAnswers": {
       "heading": "Respuestas rápidas que los motores de respuesta pueden extraer",
       "badge": "Respuesta directa",
-      "q1": "¿Qué mide AiVIS?",
-      "a1": "AiVIS puntúa la preparación para citas de 0 a 100 usando siete categorías ponderadas: schema, profundidad de contenido, confianza técnica, metadatos, legibilidad para IA, estructura de encabezados y señales de seguridad.",
+      "q1": "¿Qué mide AiVIS Cite Ledger?",
+      "a1": "AiVIS Cite Ledger puntúa la preparación para citas de 0 a 100 usando siete categorías ponderadas: schema, profundidad de contenido, confianza técnica, metadatos, legibilidad para IA, estructura de encabezados y señales de seguridad.",
       "q2": "¿Por qué una página legible puede seguir sin citas?",
       "a2": "Los motores de respuesta pueden leer el texto pero omitir citas si la estructura es débil. Encabezados principales múltiples, bloques de respuesta débiles o un encuadre inconsistente reducen la confianza de citación.",
       "q3": "¿Cómo se explica cada puntuación?",
-      "a3": "AiVIS vincula los hallazgos con evidencia de CITE LEDGER para que cada diagnóstico mapee a un estado de cita o a una ruta de acción correctiva.",
+      "a3": "AiVIS Cite Ledger vincula los hallazgos con evidencia de CITE LEDGER para que cada diagnóstico mapee a un estado de cita o a una ruta de acción correctiva.",
       "q4": "¿Cuál es el ciclo de corrección más rápido?",
       "a4": "Mantén la misma URL, aplica una corrección estructural, vuelve a auditar y compara el movimiento de la puntuación para confirmar una mejora atribuible."
     },
@@ -130,14 +130,14 @@
       ]
     },
     "editorial": {
-      "byline": "Equipo de investigación de AiVIS.biz · Última actualización: {{date}}",
+      "byline": "Equipo de investigación de AiVIS Cite Ledger · Última actualización: {{date}}",
       "heading": "Qué significa la visibilidad IA en la práctica",
       "p1": "La visibilidad IA mide qué tan detectable, interpretable y citable es un sitio para motores de respuesta. No es SEO clásico. Una página puede posicionar en búsqueda y aun así no aparecer cuando los modelos sintetizan una respuesta.",
       "p2": "Los motores de búsqueda ordenan enlaces por relevancia. Los motores de respuesta extraen afirmaciones, ponderan confianza y deciden si citar una fuente al generar texto. Muchas páginas fallan por contenido débil, schema FAQ ausente, jerarquía de encabezados débil y falta de señales de frescura."
     },
     "purpose": {
-      "heading": "Propósito de AiVIS.biz",
-      "body": "AiVIS.biz es un motor de visibilidad y citación IA basado en evidencia. Determina si las páginas se citan en respuestas generadas por IA, explica por qué faltan citas y devuelve rutas de acción correctiva ligadas a evidencia verificable.",
+      "heading": "Propósito de AiVIS Cite Ledger",
+      "body": "AiVIS Cite Ledger es un motor de visibilidad y citación IA basado en evidencia. Determina si las páginas se citan en respuestas generadas por IA, explica por qué faltan citas y devuelve rutas de acción correctiva ligadas a evidencia verificable.",
       "legal": "Legal y tratamiento de datos:",
       "privacy": "Política de privacidad"
     }
@@ -346,7 +346,7 @@
     "resources": "Recursos",
     "legal": "Legal",
     "contact": "Contacto",
-    "copyright": "© {{year}} AiVIS.biz. Todos los derechos reservados."
+    "copyright": "© {{year}} AiVIS Cite Ledger. Todos los derechos reservados."
   },
   "language": {
     "change": "Cambiar idioma",
@@ -356,14 +356,14 @@
     "direction": "Dirección del texto: {{dir}}"
   },
   "pricingPage": {
-    "platformBadge": "AiVIS - Plataforma de inteligencia de visibilidad IA",
+    "platformBadge": "AiVIS Cite Ledger - Plataforma de inteligencia de visibilidad IA",
     "heroTitle": "Niveles de citación para respuestas extraíbles",
     "heroBody": "Cada nivel aumenta la profundidad con la que un miembro del workspace puede detectar, diagnosticar, verificar y remediar brechas de citación con evidencia trazable.",
     "quickAnswer": "Respuesta rápida",
     "designedTitle": "Diseñado para extracción de citas, no para métricas de vanidad",
     "compareTitle": "Compara planes de un vistazo",
     "pricingQuestions": "Preguntas sobre precios",
-    "architectureEyebrow": "Arquitectura de planes AiVIS",
+    "architectureEyebrow": "Arquitectura de planes AiVIS Cite Ledger",
     "architectureTitle": "Elige la capa operativa, no solo un precio",
     "architectureSubtitle": "Cada nivel corresponde a una etapa concreta del ciclo de citación: detectar, verificar, remediar y automatizar con evidencia determinística.",
     "limitChip": "Límites autoritativos del servidor",
@@ -378,3 +378,4 @@
     "quickAnswerBody": "Si se necesita probar si la IA puede citar una página, empieza con Observer. Para remediación estructurada y ciclos repetibles, usa Starter o Alignment. Para validación multimodelo, automatización y reparación continua, usa Signal o Score Fix."
   }
 }
+

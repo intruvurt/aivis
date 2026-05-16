@@ -54,7 +54,7 @@ function KeywordPageContent({
     {
       question: 'What should I do after reading this page?',
       answer:
-        'Run a live AiVIS audit on the target URL, confirm which blocker appears in your evidence trail, then implement the highest-priority fix and re-audit.',
+        'Run a live AiVIS Cite Ledger audit on the target URL, confirm which blocker appears in your evidence trail, then implement the highest-priority fix and re-audit.',
     },
   ];
   const mergedFaqs = page.faqs.length > 0 ? page.faqs : fallbackFaqs;
@@ -79,7 +79,7 @@ function KeywordPageContent({
         <aside className="hidden lg:flex lg:w-[220px] lg:min-w-[220px] flex-col border-r border-white/10 bg-[#141417]">
           <div className="px-5 py-4 border-b border-white/10">
             <p className="text-sm font-semibold tracking-wide">
-              AiVIS<span className="text-[#c8a96e]">.biz</span>
+              AiVIS Cite Ledger<span className="text-[#c8a96e]">.biz</span>
             </p>
             <p className="text-[10px] uppercase tracking-[0.16em] text-white/35 mt-1">
               Cite Ledger
@@ -285,3 +285,4 @@ function FaqAccordion({ question, answer }: { question: string; answer: string }
     </div>
   );
 }
+

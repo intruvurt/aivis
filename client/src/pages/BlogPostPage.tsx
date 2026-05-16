@@ -269,7 +269,7 @@ function getSourceLabel(rawUrl: string): string {
     const hostname = new URL(rawUrl).hostname.toLowerCase();
     if (hostname.includes('medium.com')) return 'Medium';
     if (hostname.includes('blogspot.com') || hostname.includes('blogger.com')) return 'Blogger';
-    if (hostname.includes('aivis.biz') || hostname.includes('aivis.ing')) return 'AiVIS.biz';
+    if (hostname.includes('aivis.biz') || hostname.includes('aivis.ing')) return 'AiVIS Cite Ledger';
   } catch {
     return 'canonical source';
   }
@@ -340,18 +340,18 @@ export default function BlogPostPage() {
   const ogTemplateUrl = `${API_URL}/api/og/blog/${encodeURIComponent(entry.slug)}.svg?title=${encodeURIComponent(
     entry.title
   )}&hook=${encodeURIComponent(shareDescription.slice(0, 160))}&badge=${encodeURIComponent(
-    'AiVIS Blog'
+    'AiVIS Cite Ledger Blog'
   )}&category=${encodeURIComponent(categoryLabels[entry.category] ?? entry.category)}`;
 
   usePageMeta({
-    title: `${entry.title} | AiVIS.biz Blogs`,
+    title: `${entry.title} | AiVIS Cite Ledger Blogs`,
     description: entry.description,
     path: canonicalPath,
     ogTitle: entry.title,
     ogDescription: entry.excerpt || entry.description,
     ogType: 'article',
     ogImage: ogTemplateUrl,
-    shareImageAlt: `${entry.title} | AiVIS blog card with hook and category badge`,
+    shareImageAlt: `${entry.title} | AiVIS Cite Ledger blog card with hook and category badge`,
     articleMetadata: {
       publishedTime: entry.publishedAt,
       modifiedTime: entry.updatedAt,
@@ -468,7 +468,7 @@ export default function BlogPostPage() {
           </button>
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300/72">
-              AiVIS.biz blog
+              AiVIS Cite Ledger blog
             </p>
             <p className="mt-1 text-sm text-white/56">Canonical publication on aivis.biz</p>
           </div>
@@ -591,11 +591,11 @@ export default function BlogPostPage() {
           ) : (
             <div className="mb-8 rounded-3xl border border-amber-400/20 bg-amber-500/10 p-5 text-sm text-white/78">
               <p className="font-semibold text-amber-200">
-                Full article body not mirrored on AiVIS.biz yet.
+                Full article body not mirrored on AiVIS Cite Ledger yet.
               </p>
               <p className="mt-2 leading-7 text-white/72">
                 This post currently includes the canonical summary, author context, and key points
-                here on AiVIS.biz. The complete article is still hosted at the original publication
+                here on AiVIS Cite Ledger. The complete article is still hosted at the original publication
                 source.
               </p>
               {hasExternalCanonicalSource ? (
@@ -621,7 +621,7 @@ export default function BlogPostPage() {
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/72">
                 Validate whether your page resolves to a citation state, an unknown state, or a
-                corrective action path. AiVIS ties each finding to CITE LEDGER evidence so the next
+                corrective action path. AiVIS Cite Ledger ties each finding to CITE LEDGER evidence so the next
                 fix cycle is measurable instead of speculative.
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
@@ -775,9 +775,9 @@ export default function BlogPostPage() {
             <p className="text-sm text-white/70">
               {hasMirroredContent
                 ? hasExternalCanonicalSource
-                  ? `This article is canonically mirrored on AiVIS.biz and linked back to ${sourceLabel} for source clarity and schema consistency.`
-                  : 'This article is published directly on AiVIS.biz with a full mirrored body and on-site structured metadata.'
-                : `This article is originally published at ${sourceLabel}. AiVIS.biz currently mirrors the metadata and key takeaways, with the full body still hosted on the original publication.`}
+                  ? `This article is canonically mirrored on AiVIS Cite Ledger and linked back to ${sourceLabel} for source clarity and schema consistency.`
+                  : 'This article is published directly on AiVIS Cite Ledger with a full mirrored body and on-site structured metadata.'
+                : `This article is originally published at ${sourceLabel}. AiVIS Cite Ledger currently mirrors the metadata and key takeaways, with the full body still hosted on the original publication.`}
             </p>
             {hasExternalCanonicalSource ? (
               <a
@@ -819,3 +819,4 @@ export default function BlogPostPage() {
     </div>
   );
 }
+

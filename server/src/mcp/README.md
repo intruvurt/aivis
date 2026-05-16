@@ -1,10 +1,10 @@
-# AiVIS.biz MCP Server
+# AiVIS Cite Ledger MCP Server
 
-Production-ready Model Context Protocol server for AiVIS.biz.
+Production-ready Model Context Protocol server for AiVIS Cite Ledger.
 
 ## What is MCP?
 
-Model Context Protocol is an open-source standard for AI agents (like Claude) to access tools and data. This server exposes AiVIS.biz audit, analytics, and competitor analysis tools to Claude Desktop, Cursor, and other MCP-compatible clients.
+Model Context Protocol is an open-source standard for AI agents (like Claude) to access tools and data. This server exposes AiVIS Cite Ledger audit, analytics, and competitor analysis tools to Claude Desktop, Cursor, and other MCP-compatible clients.
 
 ## Features
 
@@ -62,7 +62,7 @@ Add to `~/.config/Claude/claude_desktop_config.json` (macOS/Linux) or `%APPDATA%
 }
 ```
 
-Restart Claude. AiVIS.biz tools should appear.
+Restart Claude. AiVIS Cite Ledger tools should appear.
 
 ### Via HTTP (For Custom Integrations)
 
@@ -131,7 +131,7 @@ npm run mcp:test
 The server:
 
 1. Authenticates via `AIVIS_API_KEY` environment variable
-2. Makes HTTP requests to the AiVIS.biz backend (`AIVIS_BASE_URL`)
+2. Makes HTTP requests to the AiVIS Cite Ledger backend (`AIVIS_BASE_URL`)
 3. Exposes tools via MCP protocol (stdio transport)
 4. Streams results back to the client
 
@@ -184,3 +184,4 @@ Monthly scan limits are enforced separately (see tier limits).
 - **Docs:** <https://aivis.biz/docs/mcp>
 - **Issues:** <support@aivis.biz>
 - **Status:** <https://status.aivis.biz>
+

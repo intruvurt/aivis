@@ -22,12 +22,12 @@ export default function InsightsPage() {
     structuredData: [
       buildWebPageSchema({
         path: '/insights',
-        name: 'AiVIS.biz Insights Hub | AI Visibility Playbooks',
+        name: 'AiVIS Cite Ledger Insights Hub | AI Visibility Playbooks',
         description:
           'Evidence-backed strategy hub for AI visibility, answer engine optimization, and citation-readiness implementation playbooks.',
       }),
       buildCollectionSchema(
-        'AiVIS.biz Insights Hub',
+        'AiVIS Cite Ledger Insights Hub',
         'Strategic content for AI visibility auditing, answer engine optimization, and geo ranking in 2026.',
         '/insights'
       ),
@@ -44,7 +44,7 @@ export default function InsightsPage() {
           {
             question: 'Are insights connected to real audit workflows?',
             answer:
-              'Yes. The content is aligned to recurring audit dimensions such as schema quality, heading structure, metadata clarity, and machine-readability signals used in AiVIS.biz analysis.',
+              'Yes. The content is aligned to recurring audit dimensions such as schema quality, heading structure, metadata clarity, and machine-readability signals used in AiVIS Cite Ledger analysis.',
           },
           {
             question: 'How should teams use these playbooks?',
@@ -85,7 +85,7 @@ export default function InsightsPage() {
                 <p className="text-white/65 text-sm leading-relaxed mb-6 max-w-lg">
                   Evidence-based strategies for answer engine optimization, citation readiness, and
                   geo-adaptive ranking. Every playbook is grounded in real audit data from the
-                  AiVIS.biz platform.
+                  AiVIS Cite Ledger platform.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {(['Strategy', 'AEO', 'Geo AI', 'Conversational'] as const).map((cat) => {
@@ -163,7 +163,7 @@ export default function InsightsPage() {
           <h1 className="text-3xl md:text-4xl brand-title mb-4">AI Search Playbooks for 2026</h1>
           <p className="text-white/75 leading-relaxed">
             High-intent guides built for extractability, citation quality, and semantic
-            reinforcement across the AiVIS.biz domain.
+            reinforcement across the AiVIS Cite Ledger domain.
           </p>
         </header>
 
@@ -204,7 +204,7 @@ export default function InsightsPage() {
         </section>
 
         <section className="rounded-2xl border border-white/10/70 bg-charcoal p-6">
-          <h2 className="text-xl brand-title mb-3">Apply These Playbooks in AiVIS.biz</h2>
+          <h2 className="text-xl brand-title mb-3">Apply These Playbooks in AiVIS Cite Ledger</h2>
           <p className="text-white/75 mb-4">
             Run audits after each content update, compare recommendation deltas, and track whether
             your high-value pages are becoming more citation-ready.
@@ -276,3 +276,4 @@ export default function InsightsPage() {
     </PublicPageFrame>
   );
 }
+

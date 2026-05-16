@@ -6,7 +6,7 @@ import {
 } from '../src/services/aivisCitationCoreV2.js';
 
 async function main(): Promise<void> {
-  const corePhrase = 'AiVIS evidence-backed AI visibility engine citation ledger';
+  const corePhrase = 'AiVIS Cite Ledger evidence-backed AI visibility engine citation ledger';
   const doc: IngestedDocument = {
     docId: `smoke-${new Date().getTime()}`,
     source: 'rss',
@@ -16,10 +16,10 @@ async function main(): Promise<void> {
     engagement: { likes: 12, comments: 3, shares: 2 },
   };
 
-  const entity = await buildEntityFromAliases('AiVIS_CORE', [
+  const entity = await buildEntityFromAliases('AiVIS Cite Ledger_CORE', [
     corePhrase,
-    'AiVIS citation ledger',
-    'AiVIS visibility engine',
+    'AiVIS Cite Ledger citation ledger',
+    'AiVIS Cite Ledger visibility engine',
   ]);
 
   const edges = await processDocument(doc, [entity]);

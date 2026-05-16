@@ -19,15 +19,15 @@ export default function CiteLedgerPage() {
   const canonicalPath = '/methodology/cite-ledger';
 
   usePageMeta({
-    title: 'What Is AiVIS CITE LEDGER? | Citation Readiness Framework',
+    title: 'What Is AiVIS Cite Ledger? | Citation Readiness Framework',
     description:
-      'AiVIS CITE LEDGER is the citation readiness and verification framework that measures whether AI systems can read, trust, and cite your website using evidence-linked signals.',
+      'AiVIS Cite Ledger is the citation readiness and verification framework that measures whether AI systems can read, trust, and cite your website using evidence-linked signals.',
     path: canonicalPath,
     structuredData: [
       buildWebPageSchema({
-        name: 'What Is AiVIS CITE LEDGER? | Citation Readiness Framework',
+        name: 'What Is AiVIS Cite Ledger? | Citation Readiness Framework',
         description:
-          'Long-form definition and disambiguation page for AiVIS CITE LEDGER, including weighted signal model and citation verification semantics.',
+          'Long-form definition and disambiguation page for AiVIS Cite Ledger, including weighted signal model and citation verification semantics.',
         path: canonicalPath,
       }),
       buildBreadcrumbSchema([
@@ -41,8 +41,8 @@ export default function CiteLedgerPage() {
   return (
     <PublicPageFrame
       icon={Database}
-      title="What Is AiVIS CITE LEDGER?"
-      subtitle="AiVIS CITE LEDGER is the AI visibility and citation readiness framework that evaluates whether your site can be read, trusted, and cited by answer engines."
+      title="What Is AiVIS Cite Ledger?"
+      subtitle="AiVIS Cite Ledger is the AI visibility and citation readiness framework that evaluates whether your site can be read, trusted, and cited by answer engines."
       backTo="/methodology"
     >
       <section className="mb-10 rounded-2xl border border-cyan-300/20 bg-cyan-400/6 p-5">
@@ -50,8 +50,8 @@ export default function CiteLedgerPage() {
           Clear definition
         </p>
         <p className="text-slate-100 leading-relaxed text-lg">
-          AiVIS CITE LEDGER is a proprietary AI visibility scoring and citation verification system
-          developed by AiVIS.biz. It evaluates whether a page can be extracted and cited by systems
+          AiVIS Cite Ledger is a proprietary AI visibility scoring and citation verification system
+          developed by AiVIS Cite Ledger. It evaluates whether a page can be extracted and cited by systems
           such as ChatGPT, Perplexity, Google AI Overviews, and Claude.
         </p>
         <p className="text-slate-300 leading-relaxed mt-3">
@@ -61,7 +61,7 @@ export default function CiteLedgerPage() {
       </section>
 
       <section className="mb-10">
-        <h2 className="text-2xl font-bold text-white mb-4">What AiVIS CITE LEDGER is not</h2>
+        <h2 className="text-2xl font-bold text-white mb-4">What AiVIS Cite Ledger is not</h2>
         <ul className="space-y-2 text-slate-300 leading-relaxed list-disc pl-5">
           <li>Not a blockchain or cryptocurrency ledger.</li>
           <li>Not a music project or artist identity.</li>
@@ -94,7 +94,7 @@ export default function CiteLedgerPage() {
             {
               icon: <Network className="w-5 h-5 text-cyan-300" />,
               title: 'Structured signal extraction',
-              desc: 'AiVIS crawls the live page and maps schema, metadata, heading hierarchy, readability, security posture, and trust-bearing signals.',
+              desc: 'AiVIS Cite Ledger crawls the live page and maps schema, metadata, heading hierarchy, readability, security posture, and trust-bearing signals.',
             },
             {
               icon: <Fingerprint className="w-5 h-5 text-violet-300" />,
@@ -274,3 +274,4 @@ export default function CiteLedgerPage() {
     </PublicPageFrame>
   );
 }
+

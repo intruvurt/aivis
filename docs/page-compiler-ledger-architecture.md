@@ -1,6 +1,6 @@
 # Page Compiler Ledger Architecture
 
-This maps the scan-to-page compiler model into deterministic, replayable system contracts for AiVIS.
+This maps the scan-to-page compiler model into deterministic, replayable system contracts for AiVIS Cite Ledger.
 
 ## Pipeline Contract
 
@@ -110,3 +110,4 @@ A job is replayable by reading:
 3. Materialized outputs (`page_specs`, `page_builds`, `page_schema_bindings`, `publish_artifacts`)
 
 This yields an inspectable compiler trace from scan input to generated publish surfaces.
+

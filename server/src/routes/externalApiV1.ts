@@ -238,7 +238,7 @@ async function runPageValidation(targetUrl: string) {
     redirect: 'follow',
     signal: AbortSignal.timeout(15000),
     headers: {
-      'User-Agent': 'AiVIS.biz-ExternalAPI/1.0 (+https://aivis.biz)',
+      'User-Agent': 'AiVIS Cite Ledger-ExternalAPI/1.0 (+https://aivis.biz)',
       'Accept': 'text/html,application/xhtml+xml',
     },
   });
@@ -1054,4 +1054,5 @@ widgetPublicRouter.options('/:token', (_req: Request, res: Response) => {
   res.set('Access-Control-Allow-Headers', 'Content-Type');
   res.sendStatus(204);
 });
+
 

@@ -21,7 +21,7 @@ export default function LedgerIndexPage() {
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
-        { name: 'About AiVIS', path: '/about-aivis' },
+        { name: 'About AiVIS Cite Ledger', path: '/about-aivis' },
         { name: 'Ledger Index', path: '/evidence/ledger-index' },
       ]),
     ],
@@ -156,3 +156,4 @@ export default function LedgerIndexPage() {
     </PublicPageFrame>
   );
 }
+

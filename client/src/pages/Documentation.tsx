@@ -4,7 +4,7 @@ import { buildTechArticleSchema, buildBreadcrumbSchema } from "../lib/seoSchema"
 
 const PAGE_TITLE = "Machine-First Content Formatting Guidelines";
 const PAGE_DESCRIPTION =
-  "How to structure web content for AI answer engines. Covers heading hierarchy, definition-first sections, retrieval-friendly blocks, schema alignment, and the formatting patterns AiVIS.biz uses to audit citation readiness.";
+  "How to structure web content for AI answer engines. Covers heading hierarchy, definition-first sections, retrieval-friendly blocks, schema alignment, and the formatting patterns AiVIS Cite Ledger uses to audit citation readiness.";
 
 const Documentation = () => {
   usePageMeta({
@@ -41,7 +41,7 @@ const Documentation = () => {
         creative phrasing.
       </p>
       <p className="mb-4 text-gray-300 leading-relaxed">
-        For AI ingestion, format beats style. AiVIS.biz audits every page against these patterns
+        For AI ingestion, format beats style. AiVIS Cite Ledger audits every page against these patterns
         and scores how likely the content is to be extracted, summarized, and cited by large language
         models.
       </p>
@@ -74,7 +74,7 @@ const Documentation = () => {
       </h2>
       <div className="mb-6 bg-gray-700 p-4 rounded-lg">
         <h3 className="text-xl font-bold mb-3 text-accent">
-          How AiVIS.biz Audits Content
+          How AiVIS Cite Ledger Audits Content
         </h3>
         <ul className="list-disc ml-6 text-gray-300 space-y-2">
           <li>Scans page structure, headings, and metadata for extraction clarity</li>
@@ -108,14 +108,14 @@ const Documentation = () => {
         attributed correctly, and linked as a source in AI-generated answers.
       </p>
       <p className="mb-4 text-gray-300 leading-relaxed">
-        AiVIS.biz scores every audited page on entity clarity, heading structure, answer blocks,
+        AiVIS Cite Ledger scores every audited page on entity clarity, heading structure, answer blocks,
         evidence depth, schema alignment, internal support, freshness, and trust signals. These
         guidelines reflect the same patterns the scoring engine evaluates.
       </p>
 
       <div className="mt-12 pt-6 border-t border-gray-600 text-xs text-gray-400">
         <p>
-          © {new Date().getFullYear()} AiVIS.biz. All rights reserved.
+          © {new Date().getFullYear()} AiVIS Cite Ledger. All rights reserved.
           <br />
           Powered by icōd.ai
         </p>
@@ -125,3 +125,4 @@ const Documentation = () => {
 };
 
 export default Documentation;
+

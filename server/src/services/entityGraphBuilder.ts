@@ -1,8 +1,8 @@
 /**
- * Entity Graph Builder — Layer 3 of the AiVIS RAG Pipeline
+ * Entity Graph Builder — Layer 3 of the AiVIS Cite Ledger RAG Pipeline
  *
  * Constructs an in-memory evidence graph from extracted page context.
- * At this layer AiVIS stops thinking in documents and starts thinking in
+ * At this layer AiVIS Cite Ledger stops thinking in documents and starts thinking in
  * truth fragments — the distinction between a RAG system and an evidence
  * reasoning engine.
  *
@@ -198,7 +198,7 @@ function claimsContradict(a: ClaimNode, b: ClaimNode): boolean {
 /**
  * Build an EvidenceGraph from extracted page context.
  *
- * This is the core AiVIS reasoning layer. It transforms a list of pages
+ * This is the core AiVIS Cite Ledger reasoning layer. It transforms a list of pages
  * with claims into a structured evidence graph where every assertion is
  * traceable to its source and contradiction/corroboration relationships
  * are explicit.
@@ -368,3 +368,4 @@ export function serialiseGraph(graph: EvidenceGraph): Record<string, unknown> {
         stats: graph.stats,
     };
 }
+

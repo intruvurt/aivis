@@ -55,8 +55,8 @@ The most reliable gains usually come from a combined sequence: entity consistenc
 
 **Internal data:**
 
-- AiVIS remediation cycles that combined identity, extractability, and authority actions produced larger inclusion gains than schema-only or content-only interventions — AiVIS comparative remediation analysis, Q1 2026, n=88 domains.
-- Programs that prioritized commercial-intent displacement clusters improved business-relevant inclusion faster than programs optimizing broad informational sets first — AiVIS impact scoring review, April 2026, n=34 active workstreams.
+- AiVIS Cite Ledger remediation cycles that combined identity, extractability, and authority actions produced larger inclusion gains than schema-only or content-only interventions — AiVIS Cite Ledger comparative remediation analysis, Q1 2026, n=88 domains.
+- Programs that prioritized commercial-intent displacement clusters improved business-relevant inclusion faster than programs optimizing broad informational sets first — AiVIS Cite Ledger impact scoring review, April 2026, n=34 active workstreams.
 
 **External citations:**
 
@@ -93,3 +93,4 @@ The most reliable gains usually come from a combined sequence: entity consistenc
 
 _Sub-page 6 of 6 · Parent: [The Rise of Semantic Telemetry and the Death of Traditional Visibility](../pillar/rise-of-semantic-telemetry-and-death-of-traditional-visibility.md)_
 _QA gate: READY (2/2 external citations)_
+

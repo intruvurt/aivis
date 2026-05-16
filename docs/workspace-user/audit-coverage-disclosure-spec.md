@@ -53,7 +53,7 @@ Workspace-facing payload must include:
 
 Workspace docs/help center must answer:
 
-1. Did AiVIS audit all pages?
+1. Did AiVIS Cite Ledger audit all pages?
 2. Why does sampling exist?
 3. How are sampled pages chosen?
 4. How can I increase sampling depth?
@@ -64,3 +64,4 @@ Workspace docs/help center must answer:
 2. No customer-visible string uses ambiguous "you" actor language for platform internals.
 3. QA test case exists for enterprise domain where discovered >> sampled.
 4. Trust/legal review can trace all visible counts to emitted telemetry fields.
+

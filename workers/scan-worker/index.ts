@@ -1,5 +1,5 @@
 /**
- * scan-worker — AiVIS Citation Engine: Stage 1 — URL Scraper
+ * scan-worker — AiVIS Cite Ledger Citation Engine: Stage 1 — URL Scraper
  *
  * Consumes ANALYZE_CREATED from aivis_stream.
  * Performs real URL scraping via CF Browser Run (primary) or HTTPS fallback.
@@ -377,3 +377,4 @@ async function run(): Promise<never> {
 }
 
 run().catch(err => { console.error("[scan-worker] fatal:", err); process.exit(1); });
+

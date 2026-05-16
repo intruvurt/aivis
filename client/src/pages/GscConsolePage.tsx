@@ -40,7 +40,7 @@ const GSC_FAQ = [
     question:
       'What is Search Console Intelligence and how is it different from Google Search Console?',
     answer:
-      "Google Search Console shows you raw performance data: impressions, clicks, CTR, and position for your pages in Google Search. AiVIS.biz Search Console Intelligence takes that same data and runs it through a pattern analysis layer that identifies: pages with declining CTR that need answer-block optimization, queries where your page ranks highly but doesn't drive clicks (a sign that a featured snippet or AI Overview is intercepting traffic before the click), evidence clusters where the gap between what your brand offers and what AI engines surface is widening, and structural gaps between your GSC performance profile and AI citation readiness benchmarks.",
+      "Google Search Console shows you raw performance data: impressions, clicks, CTR, and position for your pages in Google Search. AiVIS Cite Ledger Search Console Intelligence takes that same data and runs it through a pattern analysis layer that identifies: pages with declining CTR that need answer-block optimization, queries where your page ranks highly but doesn't drive clicks (a sign that a featured snippet or AI Overview is intercepting traffic before the click), evidence clusters where the gap between what your brand offers and what AI engines surface is widening, and structural gaps between your GSC performance profile and AI citation readiness benchmarks.",
   },
   {
     question: "What does 'declining CTR' in the GSC analysis mean for AI visibility?",
@@ -60,7 +60,7 @@ const GSC_FAQ = [
   {
     question: 'Does connecting Google Search Console require sharing login credentials?',
     answer:
-      "No. AiVIS.biz uses Google's official OAuth 2.0 flow and only receives read-only access needed to analyze search performance and content signals. That data is used solely to generate your AI visibility audit, including citation readiness scoring, entity analysis, content structure analysis, and performance insights. AiVIS.biz does not modify your Search Console data, does not publish anything on your behalf, and does not share your data with third parties. You can revoke access from your Google account settings at any time.",
+      "No. AiVIS Cite Ledger uses Google's official OAuth 2.0 flow and only receives read-only access needed to analyze search performance and content signals. That data is used solely to generate your AI visibility audit, including citation readiness scoring, entity analysis, content structure analysis, and performance insights. AiVIS Cite Ledger does not modify your Search Console data, does not publish anything on your behalf, and does not share your data with third parties. You can revoke access from your Google account settings at any time.",
   },
 ];
 
@@ -160,14 +160,14 @@ const GSC_TOOLS = [
 
 export default function GscConsolePage() {
   usePageMeta({
-    title: 'Search Console Intelligence | AiVIS.biz',
+    title: 'Search Console Intelligence | AiVIS Cite Ledger',
     description:
       'Connect Google Search Console to analyze real performance data, detect declining pages, find CTR opportunities, and generate evidence-backed recommendations.',
     path: '/gsc',
     structuredData: [
       buildWebPageSchema({
         path: '/gsc',
-        name: 'Search Console Intelligence | AiVIS.biz',
+        name: 'Search Console Intelligence | AiVIS Cite Ledger',
         description:
           'Connect Google Search Console to detect declining CTR pages, AI Overview intercepts, and keyword opportunity gaps. Evidence-backed recommendations for AI visibility improvement.',
       }),
@@ -584,7 +584,7 @@ export default function GscConsolePage() {
                 </h3>
                 <div className="max-w-xl space-y-2 text-xs text-white/50">
                   <p>
-                    AiVIS uses read-only access to analyze search performance and content signals to
+                    AiVIS Cite Ledger uses read-only access to analyze search performance and content signals to
                     determine how AI systems interpret, extract, and cite your pages.
                   </p>
                   <p>
@@ -593,11 +593,11 @@ export default function GscConsolePage() {
                     insights.
                   </p>
                   <p>
-                    AiVIS does not modify your data, does not publish anything on your behalf, and
+                    AiVIS Cite Ledger does not modify your data, does not publish anything on your behalf, and
                     does not share your data with third parties.
                   </p>
                   <p>
-                    You can revoke access at any time. AiVIS focuses on AI citation readiness, not
+                    You can revoke access at any time. AiVIS Cite Ledger focuses on AI citation readiness, not
                     traditional SEO rankings.
                   </p>
                 </div>
@@ -1060,3 +1060,4 @@ export default function GscConsolePage() {
     </div>
   );
 }
+

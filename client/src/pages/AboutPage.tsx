@@ -149,22 +149,22 @@ const ABOUT_FAQ_ITEMS = [
   {
     question: 'What is BRAG and why is it used?',
     answer:
-      'BRAG is the zero-hallucination evidence gate inside AiVIS. It was designed to be hostile to guessing: if a claim cannot be retrieved from the live page or verified through the citation path, it is marked unknown and kept out of scoring and remediation output. The gate then applies deterministic deductions for confirmed gaps only, which keeps the result reproducible instead of speculative.',
+      'BRAG is the zero-hallucination evidence gate inside AiVIS Cite Ledger. It was designed to be hostile to guessing: if a claim cannot be retrieved from the live page or verified through the citation path, it is marked unknown and kept out of scoring and remediation output. The gate then applies deterministic deductions for confirmed gaps only, which keeps the result reproducible instead of speculative.',
   },
   {
     question: 'Who is this platform built for?',
     answer:
-      'It is built for founders, marketers, developers, and agencies that need to diagnose why AI systems ignore or misattribute content, then execute evidence-backed corrective actions. Any organization that depends on being found or cited by AI-generated answers can use AiVIS to measure and improve their citation readiness.',
+      'It is built for founders, marketers, developers, and agencies that need to diagnose why AI systems ignore or misattribute content, then execute evidence-backed corrective actions. Any organization that depends on being found or cited by AI-generated answers can use AiVIS Cite Ledger to measure and improve their citation readiness.',
   },
   {
-    question: 'How does AiVIS differ from traditional SEO tools?',
+    question: 'How does AiVIS Cite Ledger differ from traditional SEO tools?',
     answer:
-      'Traditional SEO tools measure search-engine ranking signals like backlinks and keyword density. AiVIS measures citation readiness for AI answer systems — whether ChatGPT, Perplexity, Google AI Overviews, and Claude can extract and trust your content. These are different signal sets: schema completeness, entity clarity, factual density, and structured heading hierarchy matter more for AI citation than raw backlink count.',
+      'Traditional SEO tools measure search-engine ranking signals like backlinks and keyword density. AiVIS Cite Ledger measures citation readiness for AI answer systems — whether ChatGPT, Perplexity, Google AI Overviews, and Claude can extract and trust your content. These are different signal sets: schema completeness, entity clarity, factual density, and structured heading hierarchy matter more for AI citation than raw backlink count.',
   },
   {
-    question: 'What AI platforms does AiVIS test against?',
+    question: 'What AI platforms does AiVIS Cite Ledger test against?',
     answer:
-      'AiVIS tests citation readiness against ChatGPT, Perplexity, Google AI, and Claude as the primary platforms, producing a per-platform score and an aggregate platform average. Advanced tiers include a triple-check pipeline using GPT-5 Mini, Claude Sonnet 4.6, and Grok for peer-validated citation verification.',
+      'AiVIS Cite Ledger tests citation readiness against ChatGPT, Perplexity, Google AI, and Claude as the primary platforms, producing a per-platform score and an aggregate platform average. Advanced tiers include a triple-check pipeline using GPT-5 Mini, Claude Sonnet 4.6, and Grok for peer-validated citation verification.',
   },
   {
     question: 'How long does an audit take?',
@@ -174,7 +174,7 @@ const ABOUT_FAQ_ITEMS = [
   {
     question: 'What pricing tiers are available?',
     answer:
-      'AiVIS offers five tiers: Observer (free, 3 scans/month for baseline detection), Starter (15 scans/month for growth optimization), Alignment (60 scans/month for structured visibility engineering), Signal (200 scans/month with triple-model reasoning and SERP enrichment), and ScoreFix (250 one-time remediation credits for automated fix generation). All tiers include the CITE LEDGER evidence trail.',
+      'AiVIS Cite Ledger offers five tiers: Observer (free, 3 scans/month for baseline detection), Starter (15 scans/month for growth optimization), Alignment (60 scans/month for structured visibility engineering), Signal (200 scans/month with triple-model reasoning and SERP enrichment), and ScoreFix (250 one-time remediation credits for automated fix generation). All tiers include the CITE LEDGER evidence trail.',
   },
 ];
 
@@ -184,27 +184,27 @@ const ABOUT_LONGFORM_SECTIONS = [
     title:
       'AiVIS Cite Ledger was built to measure the part of visibility most teams still cannot see',
     paragraphs: [
-      'The product exists because a growing share of discovery no longer begins with a click through ten blue links. Users ask a model for an answer, the model compresses a source set, and the winning domains are selected before the visit ever happens. Most software built for marketing teams still reports what happened after the visit. That leaves a blind spot where citation loss, entity confusion, and extraction failure can compound quietly for months. AiVIS was built to close that blind spot with evidence rather than intuition.',
+      'The product exists because a growing share of discovery no longer begins with a click through ten blue links. Users ask a model for an answer, the model compresses a source set, and the winning domains are selected before the visit ever happens. Most software built for marketing teams still reports what happened after the visit. That leaves a blind spot where citation loss, entity confusion, and extraction failure can compound quietly for months. AiVIS Cite Ledger was built to close that blind spot with evidence rather than intuition.',
       'That matters because the failure mode is usually misdiagnosed. Teams see a drop in demand capture or notice that competitors keep getting quoted by answer engines, then assume the solution is more content volume or another ranking campaign. In many cases the issue is more fundamental: the site does not expose a stable organization entity, product pages do not contain bounded answer blocks, authorship is visually present but not machine-readable, or important claims are spread across prose that compresses poorly. These are visibility engineering problems, not publishing cadence problems.',
-      'The About page should make that mission explicit. AiVIS is not a general analytics dashboard and it is not a cosmetic AI SEO layer. It is a closed-loop visibility engine built to detect whether an entity is cited, explain why it is not cited, and map the shortest corrective path back to a scan ID and observed evidence. The company story is inseparable from that operating principle, because the platform only matters if it helps teams turn invisible sources into citable ones through reproducible fixes.',
+      'The About page should make that mission explicit. AiVIS Cite Ledger is not a general analytics dashboard and it is not a cosmetic AI SEO layer. It is a closed-loop visibility engine built to detect whether an entity is cited, explain why it is not cited, and map the shortest corrective path back to a scan ID and observed evidence. The company story is inseparable from that operating principle, because the platform only matters if it helps teams turn invisible sources into citable ones through reproducible fixes.',
     ],
   },
   {
     eyebrow: 'How the team works',
     title: 'The product and research posture are evidence-led by design',
     paragraphs: [
-      'AiVIS uses an evidence-led posture because this category is crowded with generic claims. Pages say they improve discoverability, strengthen authority, or increase visibility, but they often stop short of explaining what was measured and how the recommendation was derived. The internal standard here is narrower. A finding only belongs in the product if it can be traced to something the system observed: a rendered section, a JSON-LD node, a robots directive, a canonical URL, a citation outcome, or an external source relationship. The same rule should shape how the company describes itself in public.',
+      'AiVIS Cite Ledger uses an evidence-led posture because this category is crowded with generic claims. Pages say they improve discoverability, strengthen authority, or increase visibility, but they often stop short of explaining what was measured and how the recommendation was derived. The internal standard here is narrower. A finding only belongs in the product if it can be traced to something the system observed: a rendered section, a JSON-LD node, a robots directive, a canonical URL, a citation outcome, or an external source relationship. The same rule should shape how the company describes itself in public.',
       'That is why the platform vocabulary stays anchored to CITE LEDGER, BRAG, entity clarity, extractability, and corrective action paths. These are not branding flourishes. They are the core abstractions that let a user move from diagnosis to remediation without hand-waving. If a page receives a low score because schema is missing, that should be visible. If a page receives a middling score because its sections are shallow or contradictory, that should also be visible. Evidence-first language is the only way to preserve trust when the product is making claims about machine behavior that users cannot inspect manually at scale.',
-      'The team model follows the same logic. Product, engineering, and content all work against the same source of truth: the server-side pipeline that records scan evidence and assembles outputs without breaking response shape. The About page needs enough depth to show that this is intentional. AiVIS is designed so the backend remains authoritative, the UI projects system truth, and remediation advice is tied back to the evidence that triggered it. That architecture is part of the company story because it is how the platform avoids becoming another unverifiable reporting layer.',
+      'The team model follows the same logic. Product, engineering, and content all work against the same source of truth: the server-side pipeline that records scan evidence and assembles outputs without breaking response shape. The About page needs enough depth to show that this is intentional. AiVIS Cite Ledger is designed so the backend remains authoritative, the UI projects system truth, and remediation advice is tied back to the evidence that triggered it. That architecture is part of the company story because it is how the platform avoids becoming another unverifiable reporting layer.',
     ],
   },
   {
     eyebrow: 'What trust looks like',
     title: 'Trust on this page means clear ownership, constrained claims, and usable contact paths',
     paragraphs: [
-      'About pages often fail the same trust test they are supposed to satisfy. They hide ownership behind vague team language, make security claims without evidence, or scatter contact routes until the entity behind the product is harder to verify than the product itself. AiVIS should do the opposite. This page should explain who operates the platform, which principles shape the product, and how a user can route support or feedback through a clear contact path without pretending to expose infrastructure that does not exist. Clarity is part of the trust signal.',
+      'About pages often fail the same trust test they are supposed to satisfy. They hide ownership behind vague team language, make security claims without evidence, or scatter contact routes until the entity behind the product is harder to verify than the product itself. AiVIS Cite Ledger should do the opposite. This page should explain who operates the platform, which principles shape the product, and how a user can route support or feedback through a clear contact path without pretending to expose infrastructure that does not exist. Clarity is part of the trust signal.',
       'That also means being careful with what is not claimed. If a compliance program is live, it can be referenced. If it is not, the page should say so or omit it. If security controls are implemented, the wording should describe the control rather than imply a certification that has not been earned. This kind of restraint matters because answer engines and human evaluators increasingly converge on the same question: is this source precise, accountable, and internally consistent. Overstated About pages are not just a brand problem; they are a machine trust problem.',
-      'The long-form explanation on this page therefore supports the same citation outcome the product is designed to improve. Clear ownership, constrained claims, and a direct support route reduce ambiguity for both humans and machines. They make the AiVIS entity easier to resolve and easier to trust. That is the real purpose of a strong About page in an answer-engine environment: not to sound impressive, but to remove ambiguity that would otherwise make the product less citable.',
+      'The long-form explanation on this page therefore supports the same citation outcome the product is designed to improve. Clear ownership, constrained claims, and a direct support route reduce ambiguity for both humans and machines. They make the AiVIS Cite Ledger entity easier to resolve and easier to trust. That is the real purpose of a strong About page in an answer-engine environment: not to sound impressive, but to remove ambiguity that would otherwise make the product less citable.',
     ],
   },
 ] as const;
@@ -214,7 +214,7 @@ const ABOUT_STRUCTURED_DATA = [
   buildSoftwareApplicationSchema({
     name: 'AiVIS Cite Ledger — AI Visibility & Citation Engine',
     description:
-      'AiVIS is an evidence-backed AI visibility engine that measures whether answer systems can extract, trust, and cite web content. It detects citation presence, explains absence, and outputs structured fix paths tied to verifiable crawl evidence.',
+      'AiVIS Cite Ledger is an evidence-backed AI visibility engine that measures whether answer systems can extract, trust, and cite web content. It detects citation presence, explains absence, and outputs structured fix paths tied to verifiable crawl evidence.',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     featureList: [
@@ -275,10 +275,10 @@ const ABOUT_STRUCTURED_DATA = [
   buildPersonSchema({
     id: AUTHOR_ID,
     name: 'Ryan Mason',
-    jobTitle: 'Founder, AiVIS.biz',
+    jobTitle: 'Founder, AiVIS Cite Ledger',
     url: `${BASE_URL}/about`,
     description:
-      'Founder profile for the AiVIS instrumentation layer focused on semantic telemetry, citation pathways, entity distortion, and corrective visibility infrastructure.',
+      'Founder profile for the AiVIS Cite Ledger instrumentation layer focused on semantic telemetry, citation pathways, entity distortion, and corrective visibility infrastructure.',
     worksForId: ORGANIZATION_ID,
     knowsAbout: [
       'AI visibility',
@@ -296,7 +296,7 @@ const ABOUT_STRUCTURED_DATA = [
     path: '/about',
     name: 'About AiVIS Cite Ledger - AI Citation Audit & Remediation Platform',
     description:
-      'AiVIS is an evidence-backed visibility engine that measures whether answer systems can extract, trust, and cite web content, then ties every claim to verifiable crawl evidence.',
+      'AiVIS Cite Ledger is an evidence-backed visibility engine that measures whether answer systems can extract, trust, and cite web content, then ties every claim to verifiable crawl evidence.',
   }),
   buildBreadcrumbSchema([
     { name: 'Home', path: '/' },
@@ -336,12 +336,12 @@ export default function AboutPage() {
   usePageMeta({
     title: 'About AiVIS Cite Ledger | AI Visibility Audit & Fix Platform',
     description:
-      'AiVIS is an evidence-backed visibility engine that detects citation presence, explains absence, and maps corrective actions to traceable crawl evidence across answer engines.',
+      'AiVIS Cite Ledger is an evidence-backed visibility engine that detects citation presence, explains absence, and maps corrective actions to traceable crawl evidence across answer engines.',
     path: '/about',
     ogType: 'website',
     ogTitle: 'About AiVIS Cite Ledger - AI Visibility Audit & Fix Platform',
     ogDescription:
-      'AiVIS measures citation readiness with evidence-linked diagnostics and remediation paths so teams can improve citation probability with traceable fixes.',
+      'AiVIS Cite Ledger measures citation readiness with evidence-linked diagnostics and remediation paths so teams can improve citation probability with traceable fixes.',
     structuredData: ABOUT_STRUCTURED_DATA,
   });
   return (
@@ -352,7 +352,7 @@ export default function AboutPage() {
       backTo="/"
       maxWidthClass="max-w-6xl"
     >
-      <main id="about-main-content" aria-label="About AiVIS content">
+      <main id="about-main-content" aria-label="About AiVIS Cite Ledger content">
         {/* ── Hero ── */}
         <section
           className="relative py-6 md:py-10 overflow-hidden"
@@ -377,7 +377,7 @@ export default function AboutPage() {
               <div className="flex items-center justify-center gap-3 mb-4">
                 <img
                   src="/aivis-logo.png"
-                  alt="AiVIS.biz"
+                  alt="AiVIS Cite Ledger"
                   width={36}
                   height={36}
                   className="h-9 w-9 shrink-0 rounded-lg object-contain"
@@ -399,7 +399,7 @@ export default function AboutPage() {
             </FadeUp>
             <FadeUp delay={0.15}>
               <p className="text-base md:text-lg text-white/65 max-w-2xl mx-auto leading-relaxed">
-                AiVIS is <strong>AI Citation Observability Infrastructure</strong>. The platform
+                AiVIS Cite Ledger is <strong>AI Citation Observability Infrastructure</strong>. The platform
                 runs a deterministic three-stage workflow: <strong>Detect</strong> whether answer
                 engines can extract and cite your page, <strong>Verify</strong> extraction readiness
                 with consensus checks across models, and <strong>Remediate</strong> with
@@ -510,7 +510,7 @@ export default function AboutPage() {
               Not because they were bad. Because they were unclear to machines.
             </p>
             <p className="text-xs text-white/30 mt-3">
-              AiVIS is a product of{' '}
+              AiVIS Cite Ledger is a product of{' '}
               <span className="text-white/45 font-medium">Intruvurt Labs, LLC</span> — incorporated
               in the State of Georgia, United States.
             </p>
@@ -577,7 +577,7 @@ export default function AboutPage() {
                   <div className="flex items-center gap-4 mb-4">
                     <img
                       src="/founder.jfif"
-                      alt="Ryan Mason portrait, founder of AiVIS.biz"
+                      alt="Ryan Mason portrait, founder of AiVIS Cite Ledger"
                       width={56}
                       height={56}
                       className="w-14 h-14 rounded-full object-cover border border-blue-400/20 shadow-lg shadow-blue-500/10"
@@ -585,7 +585,7 @@ export default function AboutPage() {
                     />
                     <div>
                       <h3 className="text-lg font-bold text-blue-200">Ryan Mason</h3>
-                      <p className="text-sm text-white/50">Founder, AiVIS.biz</p>
+                      <p className="text-sm text-white/50">Founder, AiVIS Cite Ledger</p>
                     </div>
                   </div>
 
@@ -595,7 +595,7 @@ export default function AboutPage() {
                     distorted, or forgotten.
                   </p>
                   <p className="text-sm text-white/55 leading-relaxed mb-4">
-                    AiVIS is not optimization. It is instrumentation: a semantic telemetry engine
+                    AiVIS Cite Ledger is not optimization. It is instrumentation: a semantic telemetry engine
                     that measures presence inside LLM responses, tracks persistence and decay, maps
                     citation pathways and authority formation, detects competitor displacement and
                     identity drift, and closes the loop with automated correction.
@@ -692,7 +692,7 @@ export default function AboutPage() {
                   <div className="flex items-center gap-4 mb-4">
                     <img
                       src="/marketer.png"
-                      alt="Kayla Richardson, AiVIS.biz marketing manager"
+                      alt="Kayla Richardson, AiVIS Cite Ledger marketing manager"
                       width={56}
                       height={56}
                       className="w-14 h-14 rounded-full object-cover border border-cyan-400/20 shadow-lg shadow-cyan-500/10"
@@ -706,7 +706,7 @@ export default function AboutPage() {
                   </div>
 
                   <p className="text-sm text-white/60 leading-relaxed mb-3">
-                    Leads AiVIS marketing strategy with a focus on how brands are discovered,
+                    Leads AiVIS Cite Ledger marketing strategy with a focus on how brands are discovered,
                     interpreted, and surfaced across AI-driven search environments.
                   </p>
                   <p className="text-sm text-white/55 leading-relaxed mb-4">
@@ -1003,7 +1003,7 @@ export default function AboutPage() {
                   What this company page needs to prove in the answer-engine era
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-white/58">
-                  These sections explain why AiVIS exists, how the product team keeps claims tied to
+                  These sections explain why AiVIS Cite Ledger exists, how the product team keeps claims tied to
                   evidence, and what trust signals matter on a public entity page.
                 </p>
               </div>
@@ -1195,11 +1195,11 @@ export default function AboutPage() {
               id="platform-overview-heading"
               className="text-2xl font-bold mb-6 bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent"
             >
-              How AiVIS Works
+              How AiVIS Cite Ledger Works
             </h2>
             <div className="max-w-4xl mx-auto space-y-6 text-sm text-white/65 leading-relaxed">
               <p>
-                AiVIS is a closed-loop AI visibility engine built to answer a single question for
+                AiVIS Cite Ledger is a closed-loop AI visibility engine built to answer a single question for
                 any URL: can answer engines extract, trust, and cite this content? The system does
                 not speculate. Every finding maps back to a crawl-observable signal. Every score is
                 reproducible from the same inputs.
@@ -1220,7 +1220,7 @@ export default function AboutPage() {
                 back to the original crawl evidence.
               </p>
               <p>
-                The BRAG gate — AiVIS's zero-hallucination evidence gate — then evaluates the crawl
+                The BRAG gate — AiVIS Cite Ledger's zero-hallucination evidence gate — then evaluates the crawl
                 findings against a fixed rubric. The score starts at 100 and decrements for each
                 confirmed gap. Critical findings (missing product schema, absent canonical URL,
                 response time above three seconds) each cost 15 points. High-priority gaps like thin
@@ -1254,7 +1254,7 @@ export default function AboutPage() {
               </p>
               <p>
                 The gap between traditional SEO performance and AI citation readiness is the problem
-                AiVIS was built to quantify and close. Structured data tells AI systems what a page
+                AiVIS Cite Ledger was built to quantify and close. Structured data tells AI systems what a page
                 is about. Content depth gives them enough signal to trust and extract specific
                 claims. Entity clarity (clear organization name, product names, service
                 descriptions, authorship) reduces attribution ambiguity. Each of these signals is
@@ -1331,7 +1331,7 @@ export default function AboutPage() {
       {/* Footer */}
       <footer className="px-4 py-8 border-t border-white/8">
         <p className="text-[10px] text-white/35 text-center leading-relaxed">
-          AiVIS &bull; Fix how AI systems interpret and cite your website
+          AiVIS Cite Ledger &bull; Fix how AI systems interpret and cite your website
           <br />
           US Federal Registration Pending &bull; Security posture from live controls only
         </p>
@@ -1339,3 +1339,4 @@ export default function AboutPage() {
     </PublicPageFrame>
   );
 }
+

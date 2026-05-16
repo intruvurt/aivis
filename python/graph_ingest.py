@@ -1,4 +1,4 @@
-"""Graph ingestion endpoint for AiVIS knowledge layer.
+"""Graph ingestion endpoint for AiVIS Cite Ledger knowledge layer.
 
 Receives raw HTML/text from the Node orchestrator and returns:
 - Semantic chunks with embeddings
@@ -453,7 +453,7 @@ async def _validate_claims_with_llm(
                     "Authorization": f"Bearer {OPENROUTER_KEY}",
                     "Content-Type": "application/json",
                     "HTTP-Referer": "https://aivis.biz",
-                    "X-Title": "AiVIS Graph Ingest",
+                    "X-Title": "AiVIS Cite Ledger Graph Ingest",
                 },
                 json={
                     "model": OPENROUTER_VALIDATION_MODEL,
@@ -598,3 +598,4 @@ async def handle_ingest(req: IngestRequest) -> IngestResponse:
         total_entities=len(all_entities),
         total_claims=len(all_claims),
     )
+

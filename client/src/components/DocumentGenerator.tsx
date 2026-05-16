@@ -35,7 +35,7 @@ interface Branding {
   footer_text?: string;
 }
 
-const DEFAULT_EXPORT_BRAND_NAME = 'AiVIS.biz';
+const DEFAULT_EXPORT_BRAND_NAME = 'AiVIS Cite Ledger';
 const DEFAULT_EXPORT_LOGO_URL = '/aivis-logo.png';
 const ENTERPRISE_EXPORT_LOGO_URL = '/full-logo.png';
 const BRANDED_EXPORT_CREDIT_COST = 1;
@@ -279,11 +279,11 @@ function generateHTMLReport(
     : '';
 
   const enterpriseLogoHeaderHTML = includeEnterpriseAivisBranding
-    ? `<div style="margin-top: 12px;"><img src="${ENTERPRISE_EXPORT_LOGO_URL}" alt="AiVIS.biz" style="height: 32px; width: auto;" /></div>`
+    ? `<div style="margin-top: 12px;"><img src="${ENTERPRISE_EXPORT_LOGO_URL}" alt="AiVIS Cite Ledger" style="height: 32px; width: auto;" /></div>`
     : '';
 
   const enterpriseLogoFooterHTML = includeEnterpriseAivisBranding
-    ? `<div style="margin-bottom: 10px;"><img src="${ENTERPRISE_EXPORT_LOGO_URL}" alt="AiVIS.biz" style="height: 28px; width: auto;" /></div>`
+    ? `<div style="margin-bottom: 10px;"><img src="${ENTERPRISE_EXPORT_LOGO_URL}" alt="AiVIS Cite Ledger" style="height: 28px; width: auto;" /></div>`
     : '';
 
   return `
@@ -885,7 +885,7 @@ function generateHTMLReport(
     ${enterpriseLogoFooterHTML}
     <p><strong>${brandName}</strong> - Professional SEO & AI Search Analysis</p>
     <p>${brandFooter || 'This report provides actionable insights for improving your visibility in AI-powered search engines.'}</p>
-    ${brandName !== DEFAULT_EXPORT_BRAND_NAME ? '<p style="font-size: 11px; color: #9ca3af; margin-top: 8px;">Powered by AiVIS.biz</p>' : ''}
+    ${brandName !== DEFAULT_EXPORT_BRAND_NAME ? '<p style="font-size: 11px; color: #9ca3af; margin-top: 8px;">Powered by AiVIS Cite Ledger</p>' : ''}
   </div>
 </body>
 </html>
@@ -1179,3 +1179,4 @@ const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({ result }) => {
 };
 
 export default DocumentGenerator;
+

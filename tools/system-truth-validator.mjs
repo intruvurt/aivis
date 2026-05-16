@@ -755,7 +755,7 @@ function summarize() {
 
 (async function main() {
   console.log(
-    `[AiVIS system truth validator] base=${BASE_URL} testUrl=${TEST_URL}`,
+    `[AiVIS Cite Ledger system truth validator] base=${BASE_URL} testUrl=${TEST_URL}`,
   );
 
   const pricing = await auditPricingContract();
@@ -767,3 +767,4 @@ function summarize() {
 
   summarize();
 })();
+

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This design defines how AiVIS keeps the visibility pipeline continuously fed so downstream engines (scheduled rescans, competitor autopilot, scorefix, and evidence generation) do not stall with zero candidates.
+This design defines how AiVIS Cite Ledger keeps the visibility pipeline continuously fed so downstream engines (scheduled rescans, competitor autopilot, scorefix, and evidence generation) do not stall with zero candidates.
 
 It is aligned with the canonical execution model where all visibility truth is derived from ledger-backed scan outputs.
 
@@ -132,3 +132,4 @@ The system is healthy when:
 - registry remains fully derived and read-only from ledger rows
 - no automation path may emit unverifiable visibility assertions
 - every generated output must trace back to scan lifecycle + stored evidence
+

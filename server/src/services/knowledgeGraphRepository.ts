@@ -1,7 +1,7 @@
 /**
  * knowledgeGraphRepository.ts
  *
- * Typed repository layer for the AiVIS knowledge graph tables.
+ * Typed repository layer for the AiVIS Cite Ledger knowledge graph tables.
  *
  * Provides five canonical access functions that wrap the underlying
  * pg pool with proper typings and consistent error handling.
@@ -353,3 +353,4 @@ export async function getConflictsForScan(scanId: string): Promise<ConflictingCl
     );
     return rows;
 }
+

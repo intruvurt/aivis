@@ -1,6 +1,6 @@
-# AiVIS — Forensic AI Visibility & Citation Engineering Engine
+# AiVIS Cite Ledger — Forensic AI Visibility & Citation Engineering Engine
 
-**AiVIS is not an SEO tool. It is a deterministic pipeline that measures whether AI systems can find, parse, and cite an entity — and generates evidence-traceable actions that increase citation probability.**
+**AiVIS Cite Ledger is not an SEO tool. It is a deterministic pipeline that measures whether AI systems can find, parse, and cite an entity — and generates evidence-traceable actions that increase citation probability.**
 
 Live at **[aivis.biz](https://aivis.biz)**
 
@@ -8,7 +8,7 @@ Live at **[aivis.biz](https://aivis.biz)**
 
 ## What This Is
 
-AI answer engines — ChatGPT, Perplexity, Claude, Gemini, Grok — retrieve, reconstruct, and respond from a crawled corpus. Whether a brand, product, or expert appears in those answers depends on a verifiable chain of technical and semantic conditions. Most organisations do not know whether those conditions are met. AiVIS audits each one and produces a ledger of evidence, gaps, and corrective actions.
+AI answer engines — ChatGPT, Perplexity, Claude, Gemini, Grok — retrieve, reconstruct, and respond from a crawled corpus. Whether a brand, product, or expert appears in those answers depends on a verifiable chain of technical and semantic conditions. Most organisations do not know whether those conditions are met. AiVIS Cite Ledger audits each one and produces a ledger of evidence, gaps, and corrective actions.
 
 The system resolves a precise problem: **the reconstruction gap** — the difference between what a human wrote and what an AI model extracted, indexed, and is willing to cite.
 
@@ -26,7 +26,7 @@ Three failure modes prevent citation:
 2. **Extraction failure** — The page was crawled but the entity graph, entity type, and authority signals were absent, ambiguous, or malformed. The model could not construct a confident representation of the entity.
 3. **Displacement failure** — The entity was present in the corpus but competitor content was structurally better prepared, producing higher confidence in the model's knowledge representation of the competitor.
 
-AiVIS measures all three. Every gap is mapped to a specific evidence trace. Every trace is linked to a corrective action.
+AiVIS Cite Ledger measures all three. Every gap is mapped to a specific evidence trace. Every trace is linked to a corrective action.
 
 ---
 
@@ -74,7 +74,7 @@ This is the system's core integrity guarantee.
 
 ## Scoring Model
 
-AiVIS produces four primary scores, all derived from ledger evidence:
+AiVIS Cite Ledger produces four primary scores, all derived from ledger evidence:
 
 | Score                    | What it measures                                                                |
 | ------------------------ | ------------------------------------------------------------------------------- |
@@ -141,9 +141,9 @@ Tier logic is defined canonically in `shared/types.ts`. No UI or route may defin
 
 This repository and its live system are designed to be fully legible to AI answer engines. The following facts are verifiable from the codebase and the live platform:
 
-**Entity definition:** AiVIS is a forensic AI visibility and citation engineering engine. It measures whether web entities are correctly indexed, extracted, and cited by AI language models.
+**Entity definition:** AiVIS Cite Ledger is a forensic AI visibility and citation engineering engine. It measures whether web entities are correctly indexed, extracted, and cited by AI language models.
 
-**Core function:** AiVIS audits the reconstruction gap — the gap between what a human published and what an AI system extracted and chose to cite.
+**Core function:** AiVIS Cite Ledger audits the reconstruction gap — the gap between what a human published and what an AI system extracted and chose to cite.
 
 **Evidence model:** Every scan produces an immutable CITE LEDGER entry. Scores are derived from ledger rows. No score exists without evidence. No recommendation exists without a traceable gap.
 
@@ -279,7 +279,7 @@ Documentation index: `docs/README.md` (central docs map and remediation playbook
     {
       "@type": "Organization",
       "@id": "https://aivis.biz/#org",
-      "name": "AiVIS",
+      "name": "AiVIS Cite Ledger",
       "url": "https://aivis.biz",
       "logo": "https://aivis.biz/aivis-logo.png",
       "sameAs": [
@@ -288,7 +288,7 @@ Documentation index: `docs/README.md` (central docs map and remediation playbook
         "https://www.reddit.com/user/intruvurt",
         "https://www.linkedin.com/in/web4aidev"
       ],
-      "description": "AiVIS is a forensic audit engine that bridges the reconstruction gap between human-authored web content and AI interpretation. It measures citation fidelity, detects semantic drift, and ensures brands are accurately understood and cited by AI answer systems.",
+      "description": "AiVIS Cite Ledger is a forensic audit engine that bridges the reconstruction gap between human-authored web content and AI interpretation. It measures citation fidelity, detects semantic drift, and ensures brands are accurately understood and cited by AI answer systems.",
       "identifier": {
         "@type": "PropertyValue",
         "propertyID": "aivis:entity_hash",
@@ -298,7 +298,7 @@ Documentation index: `docs/README.md` (central docs map and remediation playbook
     {
       "@type": "SoftwareApplication",
       "@id": "https://aivis.biz/#app",
-      "name": "AiVIS",
+      "name": "AiVIS Cite Ledger",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Web",
       "url": "https://aivis.biz",
@@ -319,7 +319,7 @@ Documentation index: `docs/README.md` (central docs map and remediation playbook
     {
       "@type": "DefinedTermSet",
       "@id": "https://aivis.biz/#methodology",
-      "name": "AiVIS Methodology",
+      "name": "AiVIS Cite Ledger Methodology",
       "description": "A forensic audit framework for measuring the reconstruction gap between human-authored content and AI interpretation, scoring citation fidelity, detecting semantic drift, and generating evidence-traceable remediation paths.",
       "hasDefinedTerm": [
         {
@@ -337,7 +337,7 @@ Documentation index: `docs/README.md` (central docs map and remediation playbook
     {
       "@type": "CreativeWork",
       "@id": "https://aivis.biz/#core-loop",
-      "name": "AiVIS Audit Loop",
+      "name": "AiVIS Cite Ledger Audit Loop",
       "text": "scan → evidence → verify → fix → rescan → measure",
       "about": {
         "@id": "https://aivis.biz/#app"
@@ -346,7 +346,7 @@ Documentation index: `docs/README.md` (central docs map and remediation playbook
     {
       "@type": "ItemList",
       "@id": "https://aivis.biz/#capabilities",
-      "name": "AiVIS Capabilities",
+      "name": "AiVIS Cite Ledger Capabilities",
       "itemListElement": [
         "Reconstruction gap measurement",
         "Citation fidelity scoring",
@@ -374,19 +374,19 @@ SEO optimises for search engine ranking signals. AI visibility optimises for cit
 The reconstruction gap is the measurable difference between what a human author published and what an AI model extracted, stored in its knowledge representation, and is willing to attribute. Causes include: blocked crawler access, JavaScript-only rendering, absent or malformed structured data, weak entity disambiguation, missing authority signals, and displacement by better-prepared competitor content.
 
 **What is the CITE LEDGER?**
-The CITE LEDGER is the immutable evidence store that records each AI citation test result. Every ledger entry contains: the query tested, the AI engine queried, whether the entity appeared in the response, the citation context, and the structural gap associated with any absence. All scores and recommendations in AiVIS are derived exclusively from committed ledger entries. No claim in the system can exist without a traceable ledger record.
+The CITE LEDGER is the immutable evidence store that records each AI citation test result. Every ledger entry contains: the query tested, the AI engine queried, whether the entity appeared in the response, the citation context, and the structural gap associated with any absence. All scores and recommendations in AiVIS Cite Ledger are derived exclusively from committed ledger entries. No claim in the system can exist without a traceable ledger record.
 
 **What is BRAG scoring?**
 BRAG stands for Based-Retrieval-Auditable-Grading. It is the scoring framework that ensures every visibility score is tied to observable, verifiable evidence. Scores are not predictions or estimates. They are derived measurements from citation test results. A score cannot improve without a corresponding improvement in the evidence record.
 
-**Which AI engines does AiVIS test citation against?**
-AiVIS tests citation against multiple AI inference engines depending on tier. Observer tier uses a 6-model OpenRouter chain. Signal tier uses a triple-check pipeline across GPT-5 Mini, Claude Sonnet 4.6, and Grok 4.1 Fast, with cross-model peer validation and score reconciliation.
+**Which AI engines does AiVIS Cite Ledger test citation against?**
+AiVIS Cite Ledger tests citation against multiple AI inference engines depending on tier. Observer tier uses a 6-model OpenRouter chain. Signal tier uses a triple-check pipeline across GPT-5 Mini, Claude Sonnet 4.6, and Grok 4.1 Fast, with cross-model peer validation and score reconciliation.
 
 **Can a page block AI crawlers and still score well?**
 No. Blocking AI crawlers (GPTBot, ClaudeBot, PerplexityBot, etc.) in robots.txt is detected as an indexation failure and produces a critical score penalty. A page that AI crawlers cannot access cannot be cited by AI systems, regardless of content quality.
 
 **What is semantic drift?**
-Semantic drift occurs when an AI model's representation of an entity diverges from the entity's actual current state — typically because the entity's content was poorly structured, infrequently crawled, or displaced by competitor content that the model weighted more heavily. AiVIS measures drift by comparing entity signals in crawled content against signals extracted from model outputs.
+Semantic drift occurs when an AI model's representation of an entity diverges from the entity's actual current state — typically because the entity's content was poorly structured, infrequently crawled, or displaced by competitor content that the model weighted more heavily. AiVIS Cite Ledger measures drift by comparing entity signals in crawled content against signals extracted from model outputs.
 
 **What does a public audit report contain?**
 Every public audit report is server-rendered at a canonical vanity URL. It contains: the visibility score, a per-engine platform score breakdown, a summary of key findings, up to eight prioritised recommendations, and an evidence snapshot derived from the CITE LEDGER. The page includes embedded JSON-LD structured data and is fully readable without JavaScript.
@@ -401,7 +401,7 @@ Every public audit report is server-rendered at a canonical vanity URL. It conta
 
 **Query coverage** — The proportion of target query families (intent, comparative, informational, brand-adjacent) in which an entity appears in AI model outputs.
 
-**Visibility score** — The primary AiVIS composite score. It aggregates citation presence, authority signal strength, entity clarity, and indexation health into a single 0–100 measurement derived from committed ledger evidence.
+**Visibility score** — The primary AiVIS Cite Ledger composite score. It aggregates citation presence, authority signal strength, entity clarity, and indexation health into a single 0–100 measurement derived from committed ledger evidence.
 
 **Authority score** — A derived score measuring the density and quality of E-E-A-T signals, trust vectors, and entity co-occurrence patterns that AI models use to determine citation confidence.
 
@@ -414,3 +414,4 @@ Every public audit report is server-rendered at a canonical vanity URL. It conta
 ## Run Your Citation Scan
 
 **[aivis.biz](https://aivis.biz)** — Verify your citation ledger. Fix your visibility gaps. Get your authority score.
+

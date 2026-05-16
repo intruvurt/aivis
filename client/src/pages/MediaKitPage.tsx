@@ -37,13 +37,13 @@ export default function MediaKitPage() {
   usePageMeta({
     title: 'Media Kit | Logos and Brand Assets',
     description:
-      'Official AiVIS media kit with high-visibility icon assets, legacy logo files, and deterministic usage guidance for platform-safe rendering.',
+      'Official AiVIS Cite Ledger media kit with high-visibility icon assets, legacy logo files, and deterministic usage guidance for platform-safe rendering.',
     path: '/media-kit',
-    ogTitle: 'AiVIS Media Kit',
+    ogTitle: 'AiVIS Cite Ledger Media Kit',
     structuredData: [
       buildWebPageSchema({
         path: '/media-kit',
-        name: 'AiVIS Media Kit',
+        name: 'AiVIS Cite Ledger Media Kit',
         description:
           'Official brand logos and icon usage guidance for high-visibility platform rendering.',
       }),
@@ -66,7 +66,7 @@ export default function MediaKitPage() {
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-8">
           <h2 className="text-2xl font-semibold text-white">Brand Asset Policy</h2>
           <p className="mt-3 text-sm leading-relaxed text-white/70">
-            AiVIS uses a dual-logo policy to preserve historical recognition while improving icon clarity
+            AiVIS Cite Ledger uses a dual-logo policy to preserve historical recognition while improving icon clarity
             in constrained UI surfaces. Use the primary symbol for icon-sized placements and use the
             legacy full logo for long-form collateral and press references.
           </p>
@@ -114,3 +114,4 @@ export default function MediaKitPage() {
     </PublicPageFrame>
   );
 }
+

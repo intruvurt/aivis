@@ -107,10 +107,10 @@ export function validateHomepageContract(): ValidationError[] {
     }
 
     /* ── 7. Brand name must appear in CITE LEDGER definition ──────────────── */
-    if (!CITE_LEDGER_DEFINITION.includes('AiVIS')) {
+    if (!CITE_LEDGER_DEFINITION.includes('AiVIS Cite Ledger')) {
         errors.push({
             code: 'CITE_LEDGER_BRAND',
-            message: 'CITE LEDGER definition does not mention AiVIS',
+            message: 'CITE LEDGER definition does not mention AiVIS Cite Ledger',
         });
     }
 
@@ -207,3 +207,4 @@ export function validateHomepageContract(): ValidationError[] {
 
     return errors;
 }
+

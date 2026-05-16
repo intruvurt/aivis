@@ -463,7 +463,7 @@ router.get('/github/callback', async (req, res) => {
       headers: {
         Authorization: `Bearer ${accessToken}`,
         Accept: 'application/vnd.github+json',
-        'User-Agent': 'AiVIS.biz-Auth',
+        'User-Agent': 'AiVIS Cite Ledger-Auth',
       },
     });
     const profile: any = await profileRes.json().catch(() => ({}));
@@ -472,7 +472,7 @@ router.get('/github/callback', async (req, res) => {
       headers: {
         Authorization: `Bearer ${accessToken}`,
         Accept: 'application/vnd.github+json',
-        'User-Agent': 'AiVIS.biz-Auth',
+        'User-Agent': 'AiVIS Cite Ledger-Auth',
       },
     });
     const emailsPayload: any[] = await emailsRes.json().catch(() => []);
@@ -827,3 +827,4 @@ router.delete('/account', authRequired, async (req: any, res) => {
 });
 
 export default router;
+

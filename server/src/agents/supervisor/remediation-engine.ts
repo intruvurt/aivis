@@ -1,5 +1,5 @@
 /**
- * AiVIS LAMs Supervisor — Remediation Engine
+ * AiVIS Cite Ledger LAMs Supervisor — Remediation Engine
  *
  * Takes hallucination flags + evidence gaps and produces corrective actions.
  * These are NOT suggestions — they are applied immediately to the LLM output
@@ -284,3 +284,4 @@ export async function getRemediationActions(scanId: string): Promise<Remediation
     failureReason: r.failure_reason ?? undefined,
   }));
 }
+

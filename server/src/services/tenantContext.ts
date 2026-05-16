@@ -1,5 +1,5 @@
 /**
- * Tenant Context Service — AiVIS Multi-Tenant Isolation Layer
+ * Tenant Context Service — AiVIS Cite Ledger Multi-Tenant Isolation Layer
  *
  * The canonical isolation primitive for all multi-tenant operations.
  * Every CCPR call, agent job, and DB write that touches user data
@@ -236,3 +236,4 @@ export function createTenantJob<T extends Record<string, unknown>>(
     ...data,
   };
 }
+

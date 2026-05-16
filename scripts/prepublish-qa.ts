@@ -1,6 +1,6 @@
 #!/usr/bin/env ts-node
 /**
- * AiVIS Prepublish QA Gate
+ * AiVIS Cite Ledger Prepublish QA Gate
  *
  * Validates a content file against the canonical response template rules.
  * ALL gates must pass. Any failure exits with code 1 and blocks publish.
@@ -389,7 +389,7 @@ function main(): void {
     process.exit(1);
   }
 
-  console.log(`\nAiVIS Prepublish QA Gate — checking ${files.length} file(s)\n${'─'.repeat(60)}`);
+  console.log(`\nAiVIS Cite Ledger Prepublish QA Gate — checking ${files.length} file(s)\n${'─'.repeat(60)}`);
 
   const reports = files.map(validateFile);
   reports.forEach(printReport);
@@ -410,3 +410,4 @@ function main(): void {
 }
 
 main();
+

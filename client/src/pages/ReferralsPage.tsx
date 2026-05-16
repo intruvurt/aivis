@@ -48,14 +48,14 @@ export default function ReferralsPage() {
   usePageMeta({
     title: 'Referrals',
     description:
-      'Invite colleagues to AiVIS.biz and earn bonus scan credits with transparent AiVIS Cite Ledger-ready referral mechanics and policy links.',
+      'Invite colleagues to AiVIS Cite Ledger and earn bonus scan credits with transparent AiVIS Cite Ledger-ready referral mechanics and policy links.',
     path: '/referrals',
     structuredData: [
       buildWebPageSchema({
         path: '/referrals',
-        name: 'AiVIS.biz Referral Program',
+        name: 'AiVIS Cite Ledger Referral Program',
         description:
-          'Earn bonus credits by referring others to the AiVIS.biz evidence-backed audit system.',
+          'Earn bonus credits by referring others to the AiVIS Cite Ledger evidence-backed audit system.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -204,10 +204,10 @@ export default function ReferralsPage() {
   const handleEmailInvite = () => {
     if (!inviteLink || !summary) return;
     const subject = encodeURIComponent(
-      'Try AiVIS.biz - AI Evidence-backed Visibility Audit Platform'
+      'Try AiVIS Cite Ledger - AI Evidence-backed Visibility Audit Platform'
     );
     const body = encodeURIComponent(
-      `I've been using AiVIS.biz to audit how AI sees websites.\n\nSign up with my referral link and we both earn ${summary.constants.creditsToReferred} bonus scan credits:\n${inviteLink}\n\nIt scores your site for machine readability, structured data, and citation readiness across ChatGPT, Perplexity, Claude and Google AI.`
+      `I've been using AiVIS Cite Ledger to audit how AI sees websites.\n\nSign up with my referral link and we both earn ${summary.constants.creditsToReferred} bonus scan credits:\n${inviteLink}\n\nIt scores your site for machine readability, structured data, and citation readiness across ChatGPT, Perplexity, Claude and Google AI.`
     );
     window.open(`mailto:?subject=${subject}&body=${body}`, '_self');
   };
@@ -215,7 +215,7 @@ export default function ReferralsPage() {
   const handleTwitterShare = () => {
     if (!inviteLink) return;
     const text = encodeURIComponent(
-      `I'm using AiVIS.biz to audit how AI sees my website. Check it out; we both earn bonus credits:\n${inviteLink}`
+      `I'm using AiVIS Cite Ledger to audit how AI sees my website. Check it out; we both earn bonus credits:\n${inviteLink}`
     );
     window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank', 'noopener');
   };
@@ -625,3 +625,4 @@ export default function ReferralsPage() {
     </div>
   );
 }
+

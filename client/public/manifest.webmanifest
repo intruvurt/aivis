@@ -1,7 +1,7 @@
 {
   "id": "/",
   "name": "AiVIS Cite Ledger",
-  "short_name": "AiVIS",
+  "short_name": "AiVIS Cite Ledger",
   "description": "Evidence-backed AI citation visibility audits. Detect citation gaps, verify attribution evidence, and ship corrective fixes.",
   "start_url": "/",
   "display": "standalone",
@@ -75,7 +75,8 @@
       "type": "image/png",
       "sizes": "512x512",
       "form_factor": "wide",
-      "label": "AiVIS.biz AI Visibility Audit - Desktop"
+      "label": "AiVIS Cite Ledger AI Visibility Audit - Desktop"
     }
   ]
 }
+

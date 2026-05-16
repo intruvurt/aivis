@@ -79,7 +79,7 @@ const sampleDraft: ContentDraft = {
         content:
           'AI models require complete JSON-LD Organization schema to attribute claims to a specific entity. ' +
           'Pages with Organization + WebPage + Speakable triples score an average of 22 points higher on ' +
-          'the AiVIS schema dimension than pages with no structured data.',
+          'the AiVIS Cite Ledger schema dimension than pages with no structured data.',
         brag_evidence_refs: ['ev_schema_01', 'ev_schema_02', 'ev_schema_03'],
         confidence_score: 0.98,
       },
@@ -97,7 +97,7 @@ const sampleDraft: ContentDraft = {
         id: 'sec_03',
         header: 'Evidence Scorer: 8 Dimensions',
         content:
-          'The AiVIS evidence scorer computes eight independently derived signals: visibility_score (composite), ' +
+          'The AiVIS Cite Ledger evidence scorer computes eight independently derived signals: visibility_score (composite), ' +
           'source_credibility (weighted credibility of citing sources), recency_score (velocity-weighted freshness), ' +
           'consensus_score (cross-source agreement ratio), contradiction_penalty (contested claim deduction), ' +
           'momentum_score (mention acceleration), hype_index (opinion:stat ratio), and risk_score. ' +
@@ -153,7 +153,7 @@ const sampleDraft: ContentDraft = {
       brag_id: 'ev_schema_02',
       claim:
         'Pages with complete JSON-LD triples (Organization + WebPage + Speakable) score 22 points higher ' +
-        'on the AiVIS schema dimension versus pages with no structured data.',
+        'on the AiVIS Cite Ledger schema dimension versus pages with no structured data.',
       source_url: 'https://aivis.biz/evidence/entity-consistency',
       reliability: 0.96,
     },
@@ -318,7 +318,7 @@ export default function AgentCrewPage() {
   };
 
   usePageMeta({
-    title: 'Agent Crew Mission Control | AiVIS',
+    title: 'Agent Crew Mission Control | AiVIS Cite Ledger',
     description:
       'Engineering-grade review inbox with forensic evidence mapping and human-in-the-loop governance. Coming soon for Signal tier.',
     path: '/app/agent-crew',
@@ -493,3 +493,4 @@ export default function AgentCrewPage() {
     </div>
   );
 }
+

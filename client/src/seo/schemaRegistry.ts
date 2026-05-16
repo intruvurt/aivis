@@ -55,12 +55,12 @@ export const landingSchema = {
     {
       '@type': 'Organization',
       '@id': SHARED_IDS.org,
-      name: 'AiVIS.biz',
+      name: 'AiVIS Cite Ledger',
       legalName: 'Intruvurt Labs, LLC',
       alternateName: 'AiVIS Cite Ledger',
       url: BASE_URL,
       description:
-        'AiVIS.biz is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG, the zero-hallucination evidence gate that marks unverified claims unknown and ties each audit finding to verifiable on-page signals.',
+        'AiVIS Cite Ledger is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG, the zero-hallucination evidence gate that marks unverified claims unknown and ties each audit finding to verifiable on-page signals.',
       logo: {
         '@type': 'ImageObject',
         url: `${BASE_URL}/aivis-logo.png`,
@@ -106,7 +106,7 @@ export const landingSchema = {
       '@type': 'Person',
       '@id': SHARED_IDS.founder,
       name: 'Ryan Mason',
-      jobTitle: 'Founder, AiVIS.biz',
+      jobTitle: 'Founder, AiVIS Cite Ledger',
       url: 'https://aivis.biz',
       email: 'founder@aivis.biz',
       sameAs: [...FOUNDER_SAME_AS],
@@ -127,7 +127,7 @@ export const landingSchema = {
     {
       '@type': 'WebSite',
       '@id': SHARED_IDS.website,
-      name: 'AiVIS - AI Visibility Intelligence Platform',
+      name: 'AiVIS Cite Ledger - AI Visibility Intelligence Platform',
       url: BASE_URL,
       publisher: { '@id': SHARED_IDS.org },
     },
@@ -136,7 +136,7 @@ export const landingSchema = {
     {
       '@type': ['SoftwareApplication', 'WebApplication'],
       '@id': SHARED_IDS.app,
-      name: 'AiVIS',
+      name: 'AiVIS Cite Ledger',
       url: 'https://aivis.biz/',
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web',
@@ -151,7 +151,7 @@ export const landingSchema = {
       '@type': 'WebPage',
       '@id': 'https://aivis.biz/#webpage',
       url: 'https://aivis.biz/',
-      name: 'AiVIS - AI Visibility Intelligence Platform',
+      name: 'AiVIS Cite Ledger - AI Visibility Intelligence Platform',
       description: 'Measure and improve whether AI answer engines can read, trust, cite your site.',
       isPartOf: { '@id': SHARED_IDS.website },
       about: { '@id': SHARED_IDS.org },
@@ -207,11 +207,11 @@ export const landingSchema = {
     {
       '@type': 'Product',
       '@id': SHARED_IDS.app + '#product',
-      name: 'AiVIS - AI Visibility Intelligence Platform',
+      name: 'AiVIS Cite Ledger - AI Visibility Intelligence Platform',
       description:
         'AI visibility audit platform that scores how ChatGPT, Perplexity, Google AI and Claude read, trust cite your website.',
       url: 'https://aivis.biz/',
-      brand: { '@type': 'Brand', name: 'AiVIS' },
+      brand: { '@type': 'Brand', name: 'AiVIS Cite Ledger' },
       offers: [
         {
           '@type': 'Offer',
@@ -273,15 +273,15 @@ export const landingSchema = {
       mainEntity: [
         {
           '@type': 'Question',
-          name: 'What does AiVIS measure?',
+          name: 'What does AiVIS Cite Ledger measure?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'AiVIS measures whether AI answer systems can cite your entity with traceable evidence. It does not measure traffic or keyword rank; it measures cited vs uncited presence tied to ledger records.',
+            text: 'AiVIS Cite Ledger measures whether AI answer systems can cite your entity with traceable evidence. It does not measure traffic or keyword rank; it measures cited vs uncited presence tied to ledger records.',
           },
         },
         {
           '@type': 'Question',
-          name: 'What is entity authority in AiVIS?',
+          name: 'What is entity authority in AiVIS Cite Ledger?',
           acceptedAnswer: {
             '@type': 'Answer',
             text: 'Entity authority is the consistency and trust score of your brand identity across structured data, source references, and answer-engine citations. Higher authority means AI systems are more likely to attribute answers to your domain.',
@@ -327,7 +327,7 @@ export const methodologySchema = {
     {
       '@type': 'Organization',
       '@id': SHARED_IDS.org,
-      name: 'AiVIS',
+      name: 'AiVIS Cite Ledger',
       url: 'https://aivis.biz/',
     },
 
@@ -335,7 +335,7 @@ export const methodologySchema = {
     {
       '@type': 'WebSite',
       '@id': SHARED_IDS.website,
-      name: 'AiVIS - AI Visibility Intelligence Platform',
+      name: 'AiVIS Cite Ledger - AI Visibility Intelligence Platform',
       url: BASE_URL,
     },
 
@@ -346,18 +346,18 @@ export const methodologySchema = {
       name: 'BRAG Methodology – Zero-Hallucination Evidence Gate',
       url: 'https://aivis.biz/methodology',
       description:
-        'AiVIS audit methodology using the BRAG zero-hallucination gate. Evidence-backed grading with immutable CITE LEDGER IDs for every score.',
+        'AiVIS Cite Ledger audit methodology using the BRAG zero-hallucination gate. Evidence-backed grading with immutable CITE LEDGER IDs for every score.',
       author: { '@id': SHARED_IDS.org },
       datePublished: '2025-12-01',
       inLanguage: 'en',
       abstract:
-        'BRAG is the AiVIS zero-hallucination evidence gate for measuring AI visibility. Claims that cannot be retrieved from the page or verified through the citation path are marked unknown and excluded from score and remediation output.',
+        'BRAG is the AiVIS Cite Ledger zero-hallucination evidence gate for measuring AI visibility. Claims that cannot be retrieved from the page or verified through the citation path are marked unknown and excluded from score and remediation output.',
       hasPart: [
         {
           '@type': 'DefinedTerm',
           name: 'BRAG',
           description:
-            'AiVIS zero-hallucination evidence gate. Every score links to extracted evidence via CITE LEDGER ID, and unverifiable claims are marked unknown instead of guessed.',
+            'AiVIS Cite Ledger zero-hallucination evidence gate. Every score links to extracted evidence via CITE LEDGER ID, and unverifiable claims are marked unknown instead of guessed.',
         },
         {
           '@type': 'DefinedTerm',
@@ -418,7 +418,7 @@ export const methodologySchema = {
           name: 'What is BRAG scoring?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: "BRAG is AiVIS's zero-hallucination evidence gate for scoring AI visibility. Every score is backed by evidence extracted from your page with an immutable CITE LEDGER ID, and claims that cannot be verified are marked unknown instead of forced into the result.",
+            text: "BRAG is AiVIS Cite Ledger's zero-hallucination evidence gate for scoring AI visibility. Every score is backed by evidence extracted from your page with an immutable CITE LEDGER ID, and claims that cannot be verified are marked unknown instead of forced into the result.",
           },
         },
         {
@@ -445,7 +445,7 @@ export const vocabularySchema = {
     {
       '@type': 'Organization',
       '@id': SHARED_IDS.org,
-      name: 'AiVIS',
+      name: 'AiVIS Cite Ledger',
       url: 'https://aivis.biz/',
     },
 
@@ -453,7 +453,7 @@ export const vocabularySchema = {
     {
       '@type': 'WebSite',
       '@id': SHARED_IDS.website,
-      name: 'AiVIS - AI Visibility Intelligence Platform',
+      name: 'AiVIS Cite Ledger - AI Visibility Intelligence Platform',
       url: BASE_URL,
     },
 
@@ -473,7 +473,7 @@ export const vocabularySchema = {
           identifier: 'brag',
           url: 'https://aivis.biz/guide#brag',
           description:
-            'AiVIS zero-hallucination evidence gate. Every score attaches an immutable CITE LEDGER ID and every unverifiable claim is marked unknown.',
+            'AiVIS Cite Ledger zero-hallucination evidence gate. Every score attaches an immutable CITE LEDGER ID and every unverifiable claim is marked unknown.',
           sameAs: ['https://schema.org/DefinedTerm'],
         },
         {
@@ -571,7 +571,7 @@ export const datasetSchema = {
     {
       '@type': 'Organization',
       '@id': SHARED_IDS.org,
-      name: 'AiVIS',
+      name: 'AiVIS Cite Ledger',
       url: 'https://aivis.biz/',
     },
 
@@ -579,7 +579,7 @@ export const datasetSchema = {
     {
       '@type': 'WebSite',
       '@id': SHARED_IDS.website,
-      name: 'AiVIS - AI Visibility Intelligence Platform',
+      name: 'AiVIS Cite Ledger - AI Visibility Intelligence Platform',
       url: BASE_URL,
     },
 
@@ -587,7 +587,7 @@ export const datasetSchema = {
     {
       '@type': 'Dataset',
       '@id': SHARED_IDS.dataset,
-      name: 'AiVIS Public Audit Dataset',
+      name: 'AiVIS Cite Ledger Public Audit Dataset',
       url: 'https://aivis.biz/dataset',
       description:
         'Public AI visibility audits. Machine-readable evidence stacks, CITE LEDGER mappings, scoring breakdowns.',
@@ -656,3 +656,4 @@ export const schemas = {
   vocabulary: vocabularySchema,
   dataset: datasetSchema,
 } as const;
+

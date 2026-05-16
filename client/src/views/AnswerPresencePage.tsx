@@ -537,7 +537,7 @@ export default function AnswerPresencePage() {
     structuredData: [
       buildWebPageSchema({
         path: '/answer-presence',
-        name: 'AI Answer Presence Engine | AiVIS.biz',
+        name: 'AI Answer Presence Engine | AiVIS Cite Ledger',
         description:
           'Evidence-led answer visibility diagnostics that classify citation state and produce corrective action paths.',
       }),
@@ -1111,3 +1111,4 @@ export default function AnswerPresencePage() {
     </div>
   );
 }
+

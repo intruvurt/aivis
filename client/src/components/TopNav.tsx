@@ -732,11 +732,11 @@ export default function TopNav() {
           <Link
             to="/"
             className="flex items-center py-0 min-w-0 max-w-[142px] sm:max-w-[182px] lg:max-w-[230px]"
-            aria-label="AiVIS home"
+            aria-label="AiVIS Cite Ledger home"
           >
             <img
               src={LOGO_URL}
-              alt="AiVIS AI Visibility Audits banner logo"
+              alt="AiVIS Cite Ledger AI Visibility Audits banner logo"
               width={360}
               height={164}
               className="h-[40px] w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-[34px] sm:h-[46px] lg:h-[52px]"
@@ -1642,3 +1642,4 @@ export default function TopNav() {
     </nav>
   );
 }
+

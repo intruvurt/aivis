@@ -57,8 +57,8 @@ AI systems generate incorrect claims about brands when the training data or retr
 
 **Internal data:**
 
-- In AiVIS factual accuracy tests across 50 brands, 38% had at least one materially incorrect claim returned by at least one AI engine — AiVIS factual accuracy audit, February 2026, n=50 brands
-- In 14 tracked source corrections, 71% showed AI response improvement within 60 days of the source correction being indexed — AiVIS correction-tracking cohort, 2025–2026, n=14 cases
+- In AiVIS Cite Ledger factual accuracy tests across 50 brands, 38% had at least one materially incorrect claim returned by at least one AI engine — AiVIS Cite Ledger factual accuracy audit, February 2026, n=50 brands
+- In 14 tracked source corrections, 71% showed AI response improvement within 60 days of the source correction being indexed — AiVIS Cite Ledger correction-tracking cohort, 2025–2026, n=14 cases
 
 **External citations:**
 
@@ -97,3 +97,4 @@ AI systems generate incorrect claims about brands when the training data or retr
 
 _Sub-page 10 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_
+

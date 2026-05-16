@@ -2036,7 +2036,7 @@ export interface AnswerPresenceResult {
 
 /**
  * NIST AI Risk Management Framework (AI RMF 1.0) Pillar.
- * Aligns AiVIS citation evidence with NIST governance framework.
+ * Aligns AiVIS Cite Ledger citation evidence with NIST governance framework.
  */
 export type NistRmfPillar = 'transparency' | 'interpretability' | 'reliability';
 
@@ -3201,7 +3201,7 @@ export interface DatasetEntry {
   created_at: string;
   updated_at: string;
   // ── Visibility Layer (migration 025) ──────────────────────────────────────
-  /** AiVIS visibility score derived from live retrieval signals (0–100) */
+  /** AiVIS Cite Ledger visibility score derived from live retrieval signals (0–100) */
   visibility_score?: number | null;
   /** Semantic drift index — measures meaning shift over time (0–1) */
   drift_index?: number | null;
@@ -3861,7 +3861,7 @@ export type FactCategory =
   | 'methodology';
 
 export interface CanonicalFact {
-  claim: string;           // "AiVIS was founded in 2026"
+  claim: string;           // "AiVIS Cite Ledger was founded in 2026"
   category: FactCategory;
   verifiedAt: string;      // ISO timestamp
   sourceUrl: string;       // canonical page that proves it
@@ -4275,3 +4275,4 @@ export interface CiteLedgerAggregate {
   /** ISO 8601 timestamp of most recent outcome probe */
   last_probed_at: string | null;
 }
+

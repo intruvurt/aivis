@@ -20,7 +20,7 @@ export default function QueryResultsLogPage() {
       }),
       buildBreadcrumbSchema([
         { name: "Home", path: "/" },
-        { name: "About AiVIS", path: "/about-aivis" },
+        { name: "About AiVIS Cite Ledger", path: "/about-aivis" },
         { name: "Evidence", path: "/evidence/ledger-index" },
         { name: "Query Results Log", path: "/evidence/query-results-log" },
       ]),
@@ -125,3 +125,4 @@ export default function QueryResultsLogPage() {
     </PublicPageFrame>
   );
 }
+

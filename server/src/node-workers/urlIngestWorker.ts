@@ -89,7 +89,7 @@ async function fetchUrlBody(url: string): Promise<{ body: string; contentType: s
         const response = await fetch(url, {
             method: 'GET',
             headers: {
-                'User-Agent': 'AiVISBot/2.0 (+https://aivis.biz)',
+                'User-Agent': 'AiVIS Cite LedgerBot/2.0 (+https://aivis.biz)',
                 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,text/xml;q=0.9,*/*;q=0.8',
                 'Accept-Language': 'en-US,en;q=0.9',
             },
@@ -141,3 +141,4 @@ export async function ingestUrlForReplay(params: {
 
     return enqueueRawDocumentAndWait(event, params.timeoutMs || 30_000);
 }
+

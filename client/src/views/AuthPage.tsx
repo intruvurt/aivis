@@ -399,7 +399,7 @@ export default function AuthPage() {
           msg.includes('networkerror') ||
           msg.includes('load failed')
         ) {
-          setError('Could not reach the AiVIS.biz API in time. Please try again.');
+          setError('Could not reach the AiVIS Cite Ledger API in time. Please try again.');
         } else {
           setError(err?.message || 'Sign in failed. Please try again.');
         }
@@ -565,7 +565,7 @@ export default function AuthPage() {
           <div className="flex items-center gap-3">
             <img
               src="/aivis-logo.png"
-              alt="AiVIS.biz"
+              alt="AiVIS Cite Ledger"
               width={36}
               height={36}
               className="h-9 w-9 shrink-0 rounded-lg object-contain"
@@ -573,7 +573,7 @@ export default function AuthPage() {
             <span
               className={`text-xl font-bold tracking-tight ${isLightTheme ? 'text-slate-900' : 'text-white'}`}
             >
-              AiVIS.biz
+              AiVIS Cite Ledger
             </span>
           </div>
         </div>
@@ -1125,3 +1125,4 @@ export default function AuthPage() {
     </div>
   );
 }
+

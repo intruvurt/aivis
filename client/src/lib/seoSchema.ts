@@ -15,7 +15,7 @@ export const FOUNDER_SAME_AS = [
   'https://www.youtube.com/@mediatechmele',
   'https://www.reddit.com/user/renomase',
   'https://intruvurt.blogspot.com',
-  'https://www.reddit.com/r/AiVIS',
+  'https://www.reddit.com/r/AiVIS Cite Ledger',
   'https://stackoverflow.com/users/29677022/intruvurt',
   'https://intruvurt.medium.com',
   'https://dobleduche.substack.com',
@@ -31,7 +31,7 @@ export const ORGANIZATION_SAME_AS = [
   'https://linkedin.com/company/aivis-cite-ledger',
   'https://github.com/intruvurt',
   'https://www.tiktok.com/@aivis_citeledger',
-  'https://www.reddit.com/r/AiVIS.biz/',
+  'https://www.reddit.com/r/AiVIS Cite Ledger/',
   'https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit',
   'https://dev.to/aivisbiz',
 ] as const;
@@ -55,19 +55,19 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': ORGANIZATION_ID,
-    name: 'AiVIS.biz',
+    name: 'AiVIS Cite Ledger',
     legalName: 'Intruvurt Labs, LLC',
     alternateName: 'AiVIS Cite Ledger',
     url: BASE_URL,
     disambiguatingDescription:
-      'AiVIS.biz (Intruvurt Labs, LLC) is a US-based citation-readiness and verification platform focused on CITE LEDGER and BRAG evidence trails. It is a distinct entity from similarly named organizations on aivis.kr and aivis.ai.',
+      'AiVIS Cite Ledger (Intruvurt Labs, LLC) is a US-based citation-readiness and verification platform focused on CITE LEDGER and BRAG evidence trails. It is a distinct entity from similarly named organizations on aivis.kr and aivis.ai.',
     description:
-      'AiVIS.biz is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG, the zero-hallucination evidence gate that marks unverified claims unknown and ties each audit finding to verifiable on-page signals. Together, these systems define citation readiness by quantifying extractability, entity clarity, and trust alignment, producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers, based on traceable evidence from source content.',
+      'AiVIS Cite Ledger is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG, the zero-hallucination evidence gate that marks unverified claims unknown and ties each audit finding to verifiable on-page signals. Together, these systems define citation readiness by quantifying extractability, entity clarity, and trust alignment, producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers, based on traceable evidence from source content.',
     founder: {
       '@type': 'Person',
       '@id': FOUNDER_ID,
       name: 'Ryan Mason',
-      jobTitle: 'Founder, AiVIS.biz',
+      jobTitle: 'Founder, AiVIS Cite Ledger',
       sameAs: [...FOUNDER_SAME_AS],
     },
     employee: [
@@ -109,7 +109,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     sameAs: [...ORGANIZATION_SAME_AS],
     knowsAbout: [
       'AiVIS Cite Ledger',
-      'AiVIS Verification',
+      'AiVIS Cite Ledger Verification',
       'AI citation verification',
       'BRAG evidence framework',
       'evidence-linked audit',
@@ -128,7 +128,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     ],
     keywords: [
       'AiVIS Cite Ledger',
-      'AiVIS Verification',
+      'AiVIS Cite Ledger Verification',
       'CITE LEDGER',
       'BRAG evidence trails',
       'citation readiness',
@@ -139,7 +139,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
   };
 }
 
-/** Canonical organization reference - always use this instead of bare { name: 'AiVIS.biz' } */
+/** Canonical organization reference - always use this instead of bare { name: 'AiVIS Cite Ledger' } */
 export function buildOrganizationRef(): Record<string, unknown> {
   return {
     '@id': ORGANIZATION_ID,
@@ -152,7 +152,7 @@ export function buildFounderPersonSchema(): Record<string, unknown> {
     '@type': 'Person',
     '@id': FOUNDER_ID,
     name: 'Ryan Mason',
-    jobTitle: 'Founder, AiVIS.biz',
+    jobTitle: 'Founder, AiVIS Cite Ledger',
     email: 'founder@aivis.biz',
     sameAs: [...FOUNDER_SAME_AS],
   };
@@ -193,7 +193,7 @@ export function buildAuthorRef(): Record<string, unknown> {
   };
 }
 
-export function buildWebSiteSchema(name = 'AiVIS.biz | CITE LEDGER — BRAG Evidence-Linked Scores'): Record<string, unknown> {
+export function buildWebSiteSchema(name = 'AiVIS Cite Ledger | CITE LEDGER — BRAG Evidence-Linked Scores'): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -646,7 +646,7 @@ export function buildTaxonomySchema(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'DefinedTermSet',
-    name: 'AiVIS Citation Gravity Taxonomy',
+    name: 'AiVIS Cite Ledger Citation Gravity Taxonomy',
     description: 'Three-layer taxonomy for AI ingestion: About (entity lock), Methodology (trust layer), Evidence (truth output). Canonical system: Cite Ledger. Supporting system: BRAG Evidence Trails. Principle: no evidence, no claim.',
     url: 'https://aivis.biz/about-aivis',
     publisher: buildOrganizationRef(),
@@ -654,7 +654,7 @@ export function buildTaxonomySchema(): Record<string, unknown> {
       {
         '@type': 'DefinedTerm',
         name: 'About Layer',
-        description: 'Entity lock — defines what AiVIS is, what it is not, and why it exists.',
+        description: 'Entity lock — defines what AiVIS Cite Ledger is, what it is not, and why it exists.',
         url: 'https://aivis.biz/about-aivis',
         inDefinedTermSet: 'https://aivis.biz/about-aivis',
       },
@@ -677,17 +677,17 @@ export function buildTaxonomySchema(): Record<string, unknown> {
 }
 
 /* ─────────────────────────────────────────────────────────
- * Canonical AiVIS Product schema — shared across all public pages.
+ * Canonical AiVIS Cite Ledger Product schema — shared across all public pages.
  * Satisfies the "Product JSON-LD schema present" BRAG requirement.
  * ─────────────────────────────────────────────────────────*/
 export function buildSharedProductSchema(): Record<string, unknown> {
   return buildProductSchema({
-    name: 'AiVIS AI Visibility & Citation Audit Platform',
+    name: 'AiVIS Cite Ledger AI Visibility & Citation Audit Platform',
     description:
-      'AiVIS measures how AI answer engines interpret, extract, trust, and cite your web content. Produces a 0-100 citation readiness score backed by CITE LEDGER evidence, BRAG gate deductions, and per-platform visibility scores for ChatGPT, Perplexity, Google AI, and Claude.',
+      'AiVIS Cite Ledger measures how AI answer engines interpret, extract, trust, and cite your web content. Produces a 0-100 citation readiness score backed by CITE LEDGER evidence, BRAG gate deductions, and per-platform visibility scores for ChatGPT, Perplexity, Google AI, and Claude.',
     url: `${BASE_URL}/`,
     image: `${BASE_URL}/aivis-logo.png`,
-    brand: 'AiVIS',
+    brand: 'AiVIS Cite Ledger',
     offers: [
       {
         name: 'Observer — Free AI Visibility Probe',
@@ -720,3 +720,4 @@ export function buildSharedProductSchema(): Record<string, unknown> {
     }),
   });
 }
+

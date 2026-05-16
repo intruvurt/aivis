@@ -44,7 +44,7 @@ const WhyAIVisibility = () => {
         publisher: {
           '@type': 'Organization',
           '@id': 'https://aivis.biz/#organization',
-          name: 'AiVIS.biz',
+          name: 'AiVIS Cite Ledger',
           url: 'https://aivis.biz/',
           logo: {
             '@type': 'ImageObject',
@@ -522,3 +522,4 @@ const WhyAIVisibility = () => {
 };
 
 export default WhyAIVisibility;
+

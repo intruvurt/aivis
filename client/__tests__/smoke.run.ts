@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * AiVIS E2E Smoke Runner
+ * AiVIS Cite Ledger E2E Smoke Runner
  * Orchestrates all Railway-backed smoke test suites.
  *
  * Usage:
@@ -84,7 +84,7 @@ async function main(): Promise<void> {
   }
 
   console.log('\n══════════════════════════════════════════════════════════')
-  console.log('  AiVIS E2E Smoke Tests — Railway-Backed')
+  console.log('  AiVIS Cite Ledger E2E Smoke Tests — Railway-Backed')
   console.log(`  Target: ${process.env.AIVIS_API_URL}`)
   console.log(`  Suites: ${selected.join(', ')}`)
   console.log(`  Time:   ${new Date().toISOString()}`)
@@ -130,3 +130,4 @@ main().catch(err => {
   console.error('Fatal smoke runner error:', err)
   process.exit(1)
 })
+

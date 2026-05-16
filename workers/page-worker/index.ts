@@ -1,5 +1,5 @@
 /**
- * page-worker — AiVIS Citation Engine: Stage 4 — Remediation Content Generation
+ * page-worker — AiVIS Cite Ledger Citation Engine: Stage 4 — Remediation Content Generation
  *
  * Consumes GAPS_DETECTED from aivis_stream.
  * For each citation gap, generates AI-ready remediation structures:
@@ -100,7 +100,7 @@ async function generateFAQForGap(
         "Content-Type": "application/json",
         Authorization: `Bearer ${OPEN_ROUTER_API_KEY}`,
         "HTTP-Referer": "https://aivis.biz",
-        "X-Title": "AiVIS Content Generation",
+        "X-Title": "AiVIS Cite Ledger Content Generation",
       },
       body: JSON.stringify({
         model: CONTENT_MODEL,
@@ -330,4 +330,5 @@ async function run(): Promise<never> {
 }
 
 run().catch(err => { console.error("[page-worker] fatal:", err); process.exit(1); });
+
 

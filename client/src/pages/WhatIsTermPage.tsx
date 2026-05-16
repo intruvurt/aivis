@@ -31,7 +31,7 @@ function buildDefinedTermSchema(
     inDefinedTermSet: {
       '@type': 'DefinedTermSet',
       '@id': `${BASE_URL}/glossary#termset`,
-      name: 'AiVIS AI Visibility Glossary',
+      name: 'AiVIS Cite Ledger AI Visibility Glossary',
       url: `${BASE_URL}/glossary`,
     },
     url: `${BASE_URL}${path}`,
@@ -42,7 +42,7 @@ export default function WhatIsTermPage({ slug }: Props) {
   const entry = ONTOLOGY_TERMS.find((t) => t.slug === slug);
 
   usePageMeta({
-    title: entry?.title ?? 'AiVIS Glossary',
+    title: entry?.title ?? 'AiVIS Cite Ledger Glossary',
     description: entry?.definition?.slice(0, 160) ?? '',
     path: entry?.path,
     structuredData: entry
@@ -78,7 +78,7 @@ export default function WhatIsTermPage({ slug }: Props) {
     <PublicPageFrame
       icon={BookOpen}
       title={`What Is ${entry.term}?`}
-      subtitle="AiVIS AI Visibility Glossary — Evidence-backed definitions"
+      subtitle="AiVIS Cite Ledger AI Visibility Glossary — Evidence-backed definitions"
       backTo="/glossary"
     >
       <main id="what-is-term-main-content" aria-label="Glossary term content">
@@ -92,7 +92,7 @@ export default function WhatIsTermPage({ slug }: Props) {
         <p className="text-slate-400 text-sm mb-8">
           This term is part of the{' '}
           <Link to="/audit-methodology" className="text-cyan-400 hover:underline font-medium">
-            AiVIS AI visibility audit methodology
+            AiVIS Cite Ledger AI visibility audit methodology
           </Link>
           . Understanding it helps you improve your citation readiness score.
         </p>
@@ -127,10 +127,11 @@ export default function WhatIsTermPage({ slug }: Props) {
             to="/glossary"
             className="text-slate-500 hover:text-slate-300 text-sm transition-colors"
           >
-            ← Browse the full AiVIS AI Visibility Glossary
+            ← Browse the full AiVIS Cite Ledger AI Visibility Glossary
           </Link>
         </div>
       </main>
     </PublicPageFrame>
   );
 }
+

@@ -55,8 +55,8 @@ Report AI visibility using evidence chains: query cluster -> citation outcome ->
 
 **Internal data:**
 
-- Agency accounts using evidence-chain reporting structures had fewer monthly reporting disputes than accounts using summary-only scorecards — AiVIS partner operations review, Q1 2026, n=28 agency workspaces.
-- Reports that included fixed-query deltas produced higher remediation approval rates in subsequent cycles — AiVIS service delivery analysis, April 2026, n=113 report cycles.
+- Agency accounts using evidence-chain reporting structures had fewer monthly reporting disputes than accounts using summary-only scorecards — AiVIS Cite Ledger partner operations review, Q1 2026, n=28 agency workspaces.
+- Reports that included fixed-query deltas produced higher remediation approval rates in subsequent cycles — AiVIS Cite Ledger service delivery analysis, April 2026, n=113 report cycles.
 
 **External citations:**
 
@@ -93,3 +93,4 @@ Report AI visibility using evidence chains: query cluster -> citation outcome ->
 
 _Sub-page 3 of 6 · Parent: [The Rise of Semantic Telemetry and the Death of Traditional Visibility](../pillar/rise-of-semantic-telemetry-and-death-of-traditional-visibility.md)_
 _QA gate: READY (2/2 external citations)_
+

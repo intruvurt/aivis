@@ -58,8 +58,8 @@ SEO optimizes for click-through from a ranked list of results; AI visibility det
 
 **Internal data:**
 
-- In AiVIS tests, 41% of pages ranking in position 1–3 on Google for their primary query were not cited in the corresponding AI answer — AiVIS citation test dataset, Q1 2026, n=185 query/URL pairs
-- Domains with FAQPage schema were cited 2.1× more frequently in AI answer blocks versus equivalent domains without it — AiVIS citation ledger, Q1 2026, n=310 citation tests
+- In AiVIS Cite Ledger tests, 41% of pages ranking in position 1–3 on Google for their primary query were not cited in the corresponding AI answer — AiVIS Cite Ledger citation test dataset, Q1 2026, n=185 query/URL pairs
+- Domains with FAQPage schema were cited 2.1× more frequently in AI answer blocks versus equivalent domains without it — AiVIS Cite Ledger citation ledger, Q1 2026, n=310 citation tests
 
 **External citations:**
 
@@ -99,3 +99,4 @@ SEO optimizes for click-through from a ranked list of results; AI visibility det
 
 _Sub-page 4 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (3/3 external citations)_
+

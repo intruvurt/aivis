@@ -163,7 +163,7 @@ router.post(
       const pr = body.pull_request as Record<string, unknown>;
       const repoFullName = String((body.repository as Record<string, unknown>)?.full_name ?? '');
 
-      // Extract AiVIS job ID from PR body / branch name if present
+      // Extract AiVIS Cite Ledger job ID from PR body / branch name if present
       const prBody = String(pr.body ?? '');
       const branch = String((pr.head as Record<string, unknown>)?.ref ?? '');
 
@@ -199,3 +199,4 @@ router.post(
 );
 
 export default router;
+

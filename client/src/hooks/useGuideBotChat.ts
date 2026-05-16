@@ -89,7 +89,7 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
     async (text: string): Promise<boolean> => {
       if (!text.trim() || isLoading) return false;
       if (!token) {
-        setError('Please log in to use AiVIS.biz Guide.');
+        setError('Please log in to use AiVIS Cite Ledger Guide.');
         return false;
       }
 
@@ -156,7 +156,7 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
               }`
             );
           } else if (parsed.code === 'EMAIL_NOT_VERIFIED') {
-            setError('Please verify your email to use AiVIS.biz Guide. Check your inbox for the verification link.');
+            setError('Please verify your email to use AiVIS Cite Ledger Guide. Check your inbox for the verification link.');
           } else if (parsed.code === 'USER_NOT_FOUND' || parsed.code === 'NO_USER') {
             setError('Your session is out of sync. Please sign out and log back in.');
           } else if (parsed.code === 'NO_TOKEN' || parsed.code === 'INVALID_TOKEN') {
@@ -212,3 +212,4 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
 
   return { messages, isLoading, error, usageInfo, isFallbackMode, sendMessage, clearChat, token };
 }
+

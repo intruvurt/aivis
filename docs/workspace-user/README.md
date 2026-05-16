@@ -1,6 +1,6 @@
 # Workspace User Documentation
 
-Audience: Workspace members (customers using AiVIS SaaS features).
+Audience: Workspace members (customers using AiVIS Cite Ledger SaaS features).
 
 ## Scope
 
@@ -41,3 +41,4 @@ This prevents false interpretation that sampled pages represent total site inven
 
 - [audit-coverage-disclosure-spec.md](./audit-coverage-disclosure-spec.md)
 - [platform-capability-matrix.md](./platform-capability-matrix.md)
+

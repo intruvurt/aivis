@@ -1,4 +1,4 @@
-# AiVIS Stripe Safety Audit — May 2026
+# AiVIS Cite Ledger Stripe Safety Audit — May 2026
 
 ## Revenue Leakage & Entitlement Integrity Analysis
 
@@ -636,3 +636,4 @@ The event claiming pattern (ON CONFLICT) is textbook correct.
 **Timeline**: 1-2 weeks to move from "medium risk" to "production-safe."
 
 **Next Step**: Run Phase 1 audit to identify which vectors actually exist in your codebase.
+

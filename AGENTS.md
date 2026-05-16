@@ -385,3 +385,4 @@ All exported from `server/src/services/datasetPipeline.ts`:
 - `AIVIS_API_URL` + `AIVIS_SERVICE_KEY` env vars for direct server integration
 
 See `browser-worker/AGENTS.md` for full event schema and env var reference.
+

@@ -2,7 +2,7 @@
  * GitHub App Service
  *
  * Manages GitHub App authentication (JWT + installation tokens),
- * installation lifecycle, and repository access for the AiVIS Auto Score Fix PR app.
+ * installation lifecycle, and repository access for the AiVIS Cite Ledger Auto Score Fix PR app.
  *
  * GitHub App ≠ OAuth: acts as a system identity with fine-grained per-repo permissions.
  * Uses RS256 JWT signed with the app's private key to obtain short-lived installation tokens.
@@ -18,7 +18,7 @@
 import crypto from 'crypto';
 import { getPool } from './postgresql.js';
 
-const DEFAULT_GITHUB_APP_NAME = 'AiVIS Auto Score Fix PR';
+const DEFAULT_GITHUB_APP_NAME = 'AiVIS Cite Ledger Auto Score Fix PR';
 const DEFAULT_GITHUB_APP_SLUG = 'aivis-auto-score-fix-pr';
 
 export interface GitHubAppMetadata {
@@ -168,7 +168,7 @@ export async function getInstallationToken(installationId: number): Promise<stri
         Authorization: `Bearer ${jwt}`,
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
-        'User-Agent': 'AiVIS.biz-AutoFix-Engine/1.0',
+        'User-Agent': 'AiVIS Cite Ledger-AutoFix-Engine/1.0',
       },
     }
   );
@@ -318,7 +318,7 @@ export async function listInstallationRepos(
         Authorization: `Bearer ${token}`,
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
-        'User-Agent': 'AiVIS.biz-AutoFix-Engine/1.0',
+        'User-Agent': 'AiVIS Cite Ledger-AutoFix-Engine/1.0',
       },
     }
   );
@@ -357,7 +357,7 @@ export async function listInstallationBranches(
         Authorization: `Bearer ${token}`,
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
-        'User-Agent': 'AiVIS.biz-AutoFix-Engine/1.0',
+        'User-Agent': 'AiVIS Cite Ledger-AutoFix-Engine/1.0',
       },
     }
   );
@@ -423,7 +423,7 @@ export async function createPRViaApp(input: GitHubPRInput): Promise<{ pr_number:
     Accept: 'application/vnd.github+json',
     'Content-Type': 'application/json',
     'X-GitHub-Api-Version': '2022-11-28',
-    'User-Agent': 'AiVIS.biz-AutoFix-Engine/1.0',
+    'User-Agent': 'AiVIS Cite Ledger-AutoFix-Engine/1.0',
   };
 
   // 1. Get base branch SHA
@@ -504,3 +504,4 @@ export async function createPRViaApp(input: GitHubPRInput): Promise<{ pr_number:
     branch: fixBranch,
   };
 }
+

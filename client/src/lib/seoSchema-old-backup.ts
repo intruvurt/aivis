@@ -6,12 +6,12 @@ export const SCHEMA_ENTITIES = {
   organization: {
     '@type': 'Organization',
     '@id': 'https://aivis.biz/#org',
-    name: 'AiVIS',
+    name: 'AiVIS Cite Ledger',
     legalName: 'Intruvurt Labs',
     alternateName: 'AI Visibility Intelligence Platform',
     url: 'https://aivis.biz/',
     description:
-      'AiVIS is the first platform built specifically to measure and improve whether AI answer engines can read, trust, and cite your website. Built by Intruvurt Labs for AI visibility audits, answer-engine readiness, and evidence-backed optimization workflows.',
+      'AiVIS Cite Ledger is the first platform built specifically to measure and improve whether AI answer engines can read, trust, and cite your website. Built by Intruvurt Labs for AI visibility audits, answer-engine readiness, and evidence-backed optimization workflows.',
     logo: {
       '@type': 'ImageObject',
       url: `${BASE_URL}/aivis-logo.png`,
@@ -37,7 +37,7 @@ export const SCHEMA_ENTITIES = {
       'https://x.com/aivis_biz',
       'https://bsky.app/profile/intruvurt.bsky.social',
       'https://www.reddit.com/user/intruvurt',
-      'https://www.reddit.com/r/AiVIS/',
+      'https://www.reddit.com/r/AiVIS Cite Ledger/',
       'https://linkedin.com/in/web4aidev',
       'https://dobleduche.substack.com/',
     ],
@@ -62,7 +62,7 @@ export const SCHEMA_ENTITIES = {
     name: 'Mase Bly',
     jobTitle: 'Founder, CTO',
     url: 'https://aivis.biz',
-    description: 'Founder and CTO of AiVIS, AI visibility intelligence researcher',
+    description: 'Founder and CTO of AiVIS Cite Ledger, AI visibility intelligence researcher',
     knowsAbout: [
       'AI answer engine optimization',
       'WebSockets and real-time systems',
@@ -81,7 +81,7 @@ export const SCHEMA_ENTITIES = {
   website: {
     '@type': 'WebSite',
     '@id': 'https://aivis.biz/#website',
-    name: 'AiVIS - AI Visibility Intelligence Platform',
+    name: 'AiVIS Cite Ledger - AI Visibility Intelligence Platform',
     url: BASE_URL,
     publisher: { '@id': 'https://aivis.biz/#org' },
     potentialAction: {
@@ -94,7 +94,7 @@ export const SCHEMA_ENTITIES = {
   softwareApplication: {
     '@type': ['SoftwareApplication', 'WebApplication'],
     '@id': 'https://aivis.biz/#app',
-    name: 'AiVIS',
+    name: 'AiVIS Cite Ledger',
     url: 'https://aivis.biz/',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
@@ -167,7 +167,7 @@ export const SCHEMA_ENTITIES = {
   dataset: {
     '@type': 'Dataset',
     '@id': 'https://aivis.biz/#dataset',
-    name: 'AiVIS Public Audit Reports',
+    name: 'AiVIS Cite Ledger Public Audit Reports',
     description: 'Publicly shared audit findings, citations, and AI visibility analysis data',
     url: 'https://aivis.biz/reports/public',
     creator: { '@id': 'https://aivis.biz/#org' },
@@ -182,7 +182,7 @@ export const SCHEMA_ENTITIES = {
   auditMethodology: {
     '@type': 'CreativeWork',
     '@id': 'https://aivis.biz/#method',
-    name: 'AiVIS AI Visibility Audit Methodology',
+    name: 'AiVIS Cite Ledger AI Visibility Audit Methodology',
     description: 'Multi-stage auditing process for measuring AI readiness and citation potential',
     url: 'https://aivis.biz/methodology',
     creator: { '@id': 'https://aivis.biz/#org' },
@@ -483,7 +483,7 @@ export function buildTechArticleSchema(input: {
     mainEntityOfPage: `${BASE_URL}${input.path}`,
     url: `${BASE_URL}${input.path}`,
     proficiencyLevel: 'Expert',
-    dependencies: 'AiVIS API key · Alignment+ plan',
+    dependencies: 'AiVIS Cite Ledger API key · Alignment+ plan',
   };
 }
 
@@ -756,7 +756,7 @@ export function buildLandingPageSchema(): Record<string, unknown> {
         '@type': 'WebPage',
         '@id': 'https://aivis.biz/#webpage',
         url: 'https://aivis.biz/',
-        name: 'AiVIS - AI Visibility Intelligence Platform',
+        name: 'AiVIS Cite Ledger - AI Visibility Intelligence Platform',
         description:
           'Measure and improve whether AI answer engines can read, trust, and cite your website. Evidence-backed audits, citation tracking, and answer engine optimization.',
         isPartOf: { '@id': WEBSITE_ID },
@@ -779,7 +779,7 @@ export function buildPricingPageSchema(): Record<string, unknown> {
         '@type': 'WebPage',
         '@id': 'https://aivis.biz/pricing#webpage',
         url: 'https://aivis.biz/pricing',
-        name: 'Pricing - AiVIS',
+        name: 'Pricing - AiVIS Cite Ledger',
         description:
           'Transparent pricing for AI visibility audits, answer engine optimization, and citation tracking.',
         isPartOf: { '@id': WEBSITE_ID },
@@ -804,9 +804,9 @@ export function buildMethodologyPageSchema(): Record<string, unknown> {
         '@type': 'WebPage',
         '@id': 'https://aivis.biz/methodology#webpage',
         url: 'https://aivis.biz/methodology',
-        name: 'Methodology - AiVIS',
+        name: 'Methodology - AiVIS Cite Ledger',
         description:
-          'AiVIS audit methodology: evidence-backed auditing, BRAG framework, and citation readiness measurement.',
+          'AiVIS Cite Ledger audit methodology: evidence-backed auditing, BRAG framework, and citation readiness measurement.',
         isPartOf: { '@id': WEBSITE_ID },
         about: buildOrganizationRef(),
         mainEntity: { '@id': 'https://aivis.biz/#method' },
@@ -829,7 +829,7 @@ export function buildGuidePageSchema(): Record<string, unknown> {
         '@type': 'WebPage',
         '@id': 'https://aivis.biz/guide#webpage',
         url: 'https://aivis.biz/guide',
-        name: 'Guide - AiVIS',
+        name: 'Guide - AiVIS Cite Ledger',
         description: 'AI visibility terminology, audit flow, and answer engine readiness guide.',
         isPartOf: { '@id': WEBSITE_ID },
         about: buildOrganizationRef(),
@@ -838,3 +838,4 @@ export function buildGuidePageSchema(): Record<string, unknown> {
     ],
   };
 }
+

@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0.0",
-  "name": "AiVIS",
-  "display_name": "AiVIS.biz - Cite Ledger | AI Visibility Audits & Remediation",
+  "name": "AiVIS Cite Ledger",
+  "display_name": "AiVIS Cite Ledger - Cite Ledger | AI Visibility Audits & Remediation",
   "description": "Audit, measure, and improve how AI answer engines see your website. Tools for visibility scoring, citation testing, competitor comparison, and remediation planning.",
   "url": "https://api.aivis.biz/api/mcp",
   "transport": "http",
   "auth": {
     "type": "bearer",
-    "instructions": "Use an API key (avis_*) from your AiVIS.biz dashboard under Settings → API Keys."
+    "instructions": "Use an API key (avis_*) from your AiVIS Cite Ledger dashboard under Settings → API Keys."
   },
   "tools_endpoint": "https://api.aivis.biz/api/mcp/tools",
   "invoke_endpoint": "https://api.aivis.biz/api/mcp/call",
@@ -42,3 +42,4 @@
     "api_key_source": "https://aivis.biz/pricing"
   }
 }
+

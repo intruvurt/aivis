@@ -15,7 +15,7 @@ description: >
 
 # AEO Page Auditor
 
-Scores content against the AiVIS Cite Ledger CITE LEDGER seven-dimension framework and returns
+Scores content against the AiVIS Cite Ledger seven-dimension framework and returns
 evidence-linked findings with prioritized fixes.
 
 ## Scoring formula
@@ -169,3 +169,4 @@ ignoring Schema & Structured Data (20%) and Content Depth (18%).
 
 - `references/schema-patterns.md` — Common JSON-LD patterns for each schema type
 - `references/dimension-examples.md` — Before/after examples per dimension
+

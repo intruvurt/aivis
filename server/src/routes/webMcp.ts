@@ -1,8 +1,8 @@
 /**
- * WebMCP - Browser-native agent tool surface for AiVIS.biz
+ * WebMCP - Browser-native agent tool surface for AiVIS Cite Ledger
  *
  * Exposes structured, typed tools so AI browser agents can discover and
- * invoke AiVIS.biz workflows without relying on DOM scraping.
+ * invoke AiVIS Cite Ledger workflows without relying on DOM scraping.
  *
  * Discovery:  GET  /.well-known/webmcp.json
  * Metadata:   GET  /api/webmcp
@@ -443,7 +443,7 @@ async function assertGithubRepoAccess(token: string, owner: string, repo: string
         Authorization: `Bearer ${token}`,
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
-        'User-Agent': 'AiVIS.biz-WebMCP/1.0',
+        'User-Agent': 'AiVIS Cite Ledger-WebMCP/1.0',
       },
       signal: AbortSignal.timeout(10_000),
     },
@@ -848,7 +848,7 @@ const TOOLS: WebMcpTool[] = [
   {
     name: 'get_methodology',
     description:
-      'Retrieve AiVIS.biz scoring methodology, including category weights, grading logic, and interpretation notes. Optionally filter to a specific category.',
+      'Retrieve AiVIS Cite Ledger scoring methodology, including category weights, grading logic, and interpretation notes. Optionally filter to a specific category.',
     phase: 1,
     minimumTier: 'observer',
     inputSchema: {
@@ -995,7 +995,7 @@ const executors: Record<string, ToolExecutor> = {
     const recs: any[] = r.recommendations || [];
     const grades: any[] = r.category_grades || [];
     const lines: string[] = [
-      `"AiVIS.biz Audit Export"`,
+      `"AiVIS Cite Ledger Audit Export"`,
       `"URL","${escapeCsv(audit.url)}"`,
       `"Analyzed","${escapeCsv(String(audit.created_at))}"`,
       `"Visibility Score","${audit.visibility_score}"`,
@@ -1342,7 +1342,7 @@ const executors: Record<string, ToolExecutor> = {
     const METHODOLOGY = {
       version: '2.0',
       description:
-        'AiVIS.biz scores websites on AI visibility - how readable, extractable, and citation-ready they are for AI answer engines.',
+        'AiVIS Cite Ledger scores websites on AI visibility - how readable, extractable, and citation-ready they are for AI answer engines.',
       scoring_range: { min: 0, max: 100 },
       categories: [
         {
@@ -1435,7 +1435,7 @@ router.get('/manifest', (_req: Request, res: Response) => {
   res.json({
     schema_version: '0.1.0',
     name: 'aivis',
-    display_name: 'AiVIS.biz — AI visibility audit and fix platform',
+    display_name: 'AiVIS Cite Ledger — AI visibility audit and fix platform',
     description:
       'Audit, measure, and improve how AI answer engines see your website. Structured tools for visibility scoring, citation testing, competitor comparison, and remediation planning.',
     logo_url: 'https://aivis.biz/icon-512.png',
@@ -1443,7 +1443,7 @@ router.get('/manifest', (_req: Request, res: Response) => {
     auth: {
       type: 'bearer',
       instructions:
-        'Obtain an API key (avis_*) from your AiVIS.biz dashboard under Settings → API Keys, or use an OAuth token (avist_*).',
+        'Obtain an API key (avis_*) from your AiVIS Cite Ledger dashboard under Settings → API Keys, or use an OAuth token (avist_*).',
     },
     tools_endpoint: '/api/webmcp/tools',
     invoke_endpoint: '/api/webmcp/tools/{tool_name}',
@@ -1658,7 +1658,7 @@ router.post('/github/issues/list', webMcpAuth, async (req: Request, res: Respons
         Authorization: `Bearer ${github.token}`,
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
-        'User-Agent': 'AiVIS.biz-WebMCP/1.0',
+        'User-Agent': 'AiVIS Cite Ledger-WebMCP/1.0',
       },
       signal: AbortSignal.timeout(10_000),
     });
@@ -1738,7 +1738,7 @@ router.post('/github/issues/comment', webMcpAuth, async (req: Request, res: Resp
           Authorization: `Bearer ${github.token}`,
           Accept: 'application/vnd.github+json',
           'X-GitHub-Api-Version': '2022-11-28',
-          'User-Agent': 'AiVIS.biz-WebMCP/1.0',
+          'User-Agent': 'AiVIS Cite Ledger-WebMCP/1.0',
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ body: comment }),
@@ -1824,3 +1824,4 @@ router.post('/tools/:toolName', webMcpAuth, async (req: Request, res: Response) 
 });
 
 export default router;
+

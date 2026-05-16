@@ -177,3 +177,4 @@ If you want to run a fresh baseline, the full audit is at [aivis.biz/analyze](ht
 ---
 
 _Next issue: How AI models use your competitor's citations to build their internal ranking of authorities in your category. The mechanism is different from how most people think, and understanding it changes how you approach content strategy entirely._
+

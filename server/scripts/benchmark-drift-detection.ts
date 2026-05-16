@@ -698,7 +698,7 @@ async function runBenchmark(): Promise<void> {
   const options = parseRuntimeOptions(process.argv.slice(2));
 
   console.log('');
-  console.log('AiVIS Drift Detection Benchmark');
+  console.log('AiVIS Cite Ledger Drift Detection Benchmark');
   console.log('================================');
   console.log(`Mode: ${options.mode}`);
 
@@ -778,3 +778,4 @@ void runBenchmark().catch((error) => {
   console.error('Benchmark failed:', error);
   process.exitCode = 1;
 });
+

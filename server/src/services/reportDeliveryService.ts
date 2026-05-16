@@ -223,7 +223,7 @@ function buildFilename(url: string, branded: boolean): string {
 async function postJson(target: string, payload: Record<string, any>) {
   const response = await fetch(target, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-AiVIS.biz-Event': 'audit.report.ready' },
+    headers: { 'Content-Type': 'application/json', 'X-AiVIS Cite Ledger-Event': 'audit.report.ready' },
     body: JSON.stringify(payload),
   });
   if (!response.ok) {
@@ -290,7 +290,7 @@ async function deliverWebhookTarget(args: {
       blocks: [
         {
           type: 'header',
-          text: { type: 'plain_text', text: 'AiVIS.biz audit report ready', emoji: true },
+          text: { type: 'plain_text', text: 'AiVIS Cite Ledger audit report ready', emoji: true },
         },
         {
           type: 'section',
@@ -313,7 +313,7 @@ async function deliverWebhookTarget(args: {
       content: `${shareMessage}${linkSuffix}`,
       embeds: [
         {
-          title: 'AiVIS.biz audit report ready',
+          title: 'AiVIS Cite Ledger audit report ready',
           description: payload.result?.summary || 'Evidence-backed audit completed.',
           fields: [
             { name: 'URL', value: payload.url },
@@ -470,3 +470,4 @@ export async function dispatchAuditReportDeliveries(args: {
     }
   }
 }
+

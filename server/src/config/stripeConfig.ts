@@ -1,5 +1,5 @@
 /**
- * Stripe Configuration for AiVIS.biz
+ * Stripe Configuration for AiVIS Cite Ledger
  * 
  * This file contains all Stripe-related configuration including:
  * - Price IDs and lookup keys
@@ -495,3 +495,4 @@ export function validateStripeConfig(): {
 export type TierKey = keyof typeof STRIPE_PRICING;
 
 export default STRIPE_PRICING;
+

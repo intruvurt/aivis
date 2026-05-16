@@ -1,7 +1,7 @@
 /**
  * Visibility Ledger Insights Page
  *
- * Public-facing longitudinal view of the AiVIS visibility event ledger.
+ * Public-facing longitudinal view of the AiVIS Cite Ledger visibility event ledger.
  * Shows aggregate citation patterns, model behavior over time, and
  * the gap between what entities claim and where AI systems actually cite.
  *
@@ -143,7 +143,7 @@ export default function VisibilityLedgerInsightsPage() {
             </div>
             <h1 className="text-4xl font-bold text-white mb-4">Visibility Ledger</h1>
             <p className="text-slate-400 text-xl leading-relaxed max-w-2xl">
-              Every AI answer is a data point. The AiVIS Visibility Ledger captures each LLM probe —
+              Every AI answer is a data point. The AiVIS Cite Ledger Visibility Ledger captures each LLM probe —
               which entity appeared, in which model, for which query — and stores it permanently.
             </p>
             <p className="text-slate-500 text-sm mt-4 max-w-xl">
@@ -264,7 +264,7 @@ export default function VisibilityLedgerInsightsPage() {
             >
               <h2 className="text-xl font-bold text-white mb-3">What the Ledger Proves</h2>
               <p className="text-slate-400 text-sm leading-relaxed mb-6">
-                The AiVIS Visibility Ledger is the evidentiary foundation of every visibility score,
+                The AiVIS Cite Ledger Visibility Ledger is the evidentiary foundation of every visibility score,
                 citation gap report, and fixpack recommendation the platform produces. Unlike SEO
                 tools that infer ranking signals, this ledger captures direct LLM output — the
                 actual AI answer, the actual presence or absence of your entity.
@@ -322,3 +322,4 @@ export default function VisibilityLedgerInsightsPage() {
     </div>
   );
 }
+

@@ -69,12 +69,12 @@ const competitors = [
 ];
 
 const comparisonLinks: { name: string; path: string }[] = [
-  { name: 'AiVIS.biz vs Semrush', path: '/compare/aivis-vs-semrush' },
-  { name: 'AiVIS.biz vs Ahrefs', path: '/compare/aivis-vs-ahrefs' },
-  { name: 'AiVIS.biz vs RankScale', path: '/compare/aivis-vs-rankscale' },
-  { name: 'AiVIS.biz vs Otterly.AI', path: '/compare/aivis-vs-otterly' },
-  { name: 'AiVIS.biz vs Profound.ai', path: '/compare/aivis-vs-profound' },
-  { name: 'AiVIS.biz vs Reaudit', path: '/compare/aivis-vs-reaudit' },
+  { name: 'AiVIS Cite Ledger vs Semrush', path: '/compare/aivis-vs-semrush' },
+  { name: 'AiVIS Cite Ledger vs Ahrefs', path: '/compare/aivis-vs-ahrefs' },
+  { name: 'AiVIS Cite Ledger vs RankScale', path: '/compare/aivis-vs-rankscale' },
+  { name: 'AiVIS Cite Ledger vs Otterly.AI', path: '/compare/aivis-vs-otterly' },
+  { name: 'AiVIS Cite Ledger vs Profound.ai', path: '/compare/aivis-vs-profound' },
+  { name: 'AiVIS Cite Ledger vs Reaudit', path: '/compare/aivis-vs-reaudit' },
 ];
 
 const comparisonFaq = [
@@ -102,21 +102,21 @@ const COMPARE_QUERY_CLUSTERS = [
       'Anchors aligned to users comparing AI visibility tooling with transactional purchase intent.',
     links: [
       {
-        label: 'Best AI visibility tool in 2026: AiVIS vs Semrush',
+        label: 'Best AI visibility tool in 2026: AiVIS Cite Ledger vs Semrush',
         to: '/compare/aivis-vs-semrush',
         context: 'legacy SEO vs citation-layer fit',
         promptFamilyId: 'comparison',
         telemetryTag: 'compare_cluster_semrush_eval',
       },
       {
-        label: 'AiVIS vs Ahrefs for AI citation readiness',
+        label: 'AiVIS Cite Ledger vs Ahrefs for AI citation readiness',
         to: '/compare/aivis-vs-ahrefs',
         context: 'backlink stack vs answer-engine diagnostics',
         promptFamilyId: 'comparison',
         telemetryTag: 'compare_cluster_ahrefs_eval',
       },
       {
-        label: 'AiVIS vs RankScale for answer engine visibility',
+        label: 'AiVIS Cite Ledger vs RankScale for answer engine visibility',
         to: '/compare/aivis-vs-rankscale',
         context: 'AI-enhanced SEO vs evidence-led remediation',
         promptFamilyId: 'comparison',
@@ -155,9 +155,9 @@ const COMPARE_QUERY_CLUSTERS = [
 
 export default function ComparisonPage() {
   usePageMeta({
-    title: 'AiVIS.biz vs Alternatives | AI Visibility Tool Comparison',
+    title: 'AiVIS Cite Ledger vs Alternatives | AI Visibility Tool Comparison',
     description:
-      'Compare AiVIS.biz vs Semrush, Ahrefs, Surfer SEO, Clearscope, and MarketMuse for AI citation-readiness and answer engine visibility.',
+      'Compare AiVIS Cite Ledger vs Semrush, Ahrefs, Surfer SEO, Clearscope, and MarketMuse for AI citation-readiness and answer engine visibility.',
     path: '/compare',
     structuredData: [
       buildItemListSchema(
@@ -165,9 +165,9 @@ export default function ComparisonPage() {
       ),
       buildWebPageSchema({
         path: '/compare',
-        name: 'AiVIS.biz vs Alternatives | AI Visibility Tool Comparison',
+        name: 'AiVIS Cite Ledger vs Alternatives | AI Visibility Tool Comparison',
         description:
-          'Side-by-side comparison of AiVIS.biz against traditional SEO and AI visibility tools.',
+          'Side-by-side comparison of AiVIS Cite Ledger against traditional SEO and AI visibility tools.',
       }),
       buildFaqSchema(comparisonFaq, { path: '/compare' }),
       buildBreadcrumbSchema([
@@ -183,9 +183,9 @@ export default function ComparisonPage() {
       <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-12">
         <div className="card-charcoal rounded-2xl p-6 border border-white/10">
           <div className="mb-5">
-            <h1 className="text-2xl font-semibold text-white">AiVIS.biz vs Top Alternatives</h1>
+            <h1 className="text-2xl font-semibold text-white">AiVIS Cite Ledger vs Top Alternatives</h1>
             <p className="text-white/60 text-sm mt-1">
-              See the exact boundary: what AiVIS.biz audits that traditional SEO suites and lighter
+              See the exact boundary: what AiVIS Cite Ledger audits that traditional SEO suites and lighter
               AI tools usually miss.
             </p>
           </div>
@@ -193,7 +193,7 @@ export default function ComparisonPage() {
           <section className="mb-6 rounded-xl border border-cyan-400/20 bg-cyan-500/[0.08] p-4">
             <h2 className="text-lg font-semibold text-white mb-2">Quick answer</h2>
             <p className="text-sm text-white/75 leading-relaxed">
-              Traditional SEO platforms optimize rank and backlinks. AiVIS focuses on answer-engine
+              Traditional SEO platforms optimize rank and backlinks. AiVIS Cite Ledger focuses on answer-engine
               citation readiness: whether AI systems can extract, trust, and cite your content with
               evidence-linked corrective actions.
             </p>
@@ -233,8 +233,8 @@ export default function ComparisonPage() {
               </thead>
               <tbody>
                 <tr className="border-b border-white/10/60 bg-charcoal/30">
-                  <td className="py-3 pr-4 font-semibold text-white">AiVIS.biz</td>
-                  <td className="py-3 pr-4 text-white/80">AiVIS.biz | CITE LEDGER </td>
+                  <td className="py-3 pr-4 font-semibold text-white">AiVIS Cite Ledger</td>
+                  <td className="py-3 pr-4 text-white/80">AiVIS Cite Ledger | CITE LEDGER </td>
                   <td className="py-3 pr-4 text-white/80">Yes</td>
                   <td className="py-3 pr-4 text-white/80">Yes (Signal + Score Fix)</td>
                   <td className="py-3 pr-4 text-white/80">Yes (BRAG)</td>
@@ -316,3 +316,4 @@ export default function ComparisonPage() {
     </div>
   );
 }
+

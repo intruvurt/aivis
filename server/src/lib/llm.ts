@@ -41,7 +41,7 @@ function headersFor(provider: Provider): Record<string, string> {
       "Content-Type": "application/json",
       // Required OpenRouter attribution headers (https://openrouter.ai/docs)
       "HTTP-Referer": process.env.OPEN_ROUTER_SITE_URL || "https://aivis.biz",
-      "X-Title": process.env.OPEN_ROUTER_APP_NAME || "AiVIS",
+      "X-Title": process.env.OPEN_ROUTER_APP_NAME || "AiVIS Cite Ledger",
     };
   }
 
@@ -185,3 +185,4 @@ export function safeJsonFromModel(text: string): any {
   const slice = text.slice(start, end + 1);
   return JSON.parse(slice);
 }
+

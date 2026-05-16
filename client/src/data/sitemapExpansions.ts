@@ -7,7 +7,7 @@
  * Hub-and-spoke linking rule:
  *   - Pillar: /audit-methodology
  *   - Every cluster page links back to the pillar in first 1–3 paragraphs.
- *   - Anchor text for pillar: "AiVIS AI visibility audit methodology"
+ *   - Anchor text for pillar: "AiVIS Cite Ledger AI visibility audit methodology"
  */
 
 import { PRICING, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '../../../shared/types';
@@ -26,7 +26,7 @@ export interface AuditDimensionConfig {
   summary: string;
   what: string;
   why: string;
-  howAiVISMeasures: string;
+  howAiVIS Cite LedgerMeasures: string;
   signals: { label: string; detail: string }[];
   faq: { q: string; a: string }[];
   relatedDimensions: string[];  // paths
@@ -43,13 +43,13 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     directAnswer:
       'An entity resolution audit measures whether AI answer engines can unambiguously identify your brand, product, or organization as a distinct named entity. Without clear entity signals, AI systems conflate or omit your brand in generated answers—even when your content is crawled.',
     summary:
-      'Entity resolution is the process by which AI systems map a name, URL, or description to a single canonical identity node. AiVIS audits seven entity signals—name disambiguation, co-occurrence context, Knowledge Graph alignment, canonical URL consistency, Organization schema, sameAs coverage, and entity mention density—and scores each against a citation-readiness threshold.',
+      'Entity resolution is the process by which AI systems map a name, URL, or description to a single canonical identity node. AiVIS Cite Ledger audits seven entity signals—name disambiguation, co-occurrence context, Knowledge Graph alignment, canonical URL consistency, Organization schema, sameAs coverage, and entity mention density—and scores each against a citation-readiness threshold.',
     what:
-      'Entity resolution determines whether "AiVIS", "aivis.biz", and "AI Visibility Auditing System" resolve to the same node in an AI knowledge graph. When resolution fails, the same brand produces different embeddings across queries—reducing citation probability to near zero.',
+      'Entity resolution determines whether "AiVIS Cite Ledger", "aivis.biz", and "AI Visibility Auditing System" resolve to the same node in an AI knowledge graph. When resolution fails, the same brand produces different embeddings across queries—reducing citation probability to near zero.',
     why:
       'AI answer engines build compressed semantic representations of content before generating responses. If your entity boundary is unclear, the model treats multiple near-identical signals as noise rather than as a single authoritative source. Clear entity resolution is the prerequisite for all other citation improvements.',
-    howAiVISMeasures:
-      'AiVIS runs entity probes against ChatGPT, Perplexity, and Bing Copilot using 12 intent-matched queries. Each response is parsed for exact entity name match, partial match, and displacement. Results are stored in the CITE LEDGER with SHA-256 content fingerprints for reproducibility.',
+    howAiVIS Cite LedgerMeasures:
+      'AiVIS Cite Ledger runs entity probes against ChatGPT, Perplexity, and Bing Copilot using 12 intent-matched queries. Each response is parsed for exact entity name match, partial match, and displacement. Results are stored in the CITE LEDGER with SHA-256 content fingerprints for reproducibility.',
     signals: [
       { label: 'Name disambiguation', detail: 'Does the page establish a single, unambiguous brand name and prevent conflation with competitors?' },
       { label: 'Organization schema', detail: 'Is an Organization or Person JSON-LD node present with name, url, and sameAs properties?' },
@@ -62,7 +62,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     faq: [
       { q: 'What is entity resolution in AI search?', a: 'Entity resolution is the process by which AI systems map a text string or URL to a single canonical node in their knowledge representation. Without resolution, the same brand can produce different embeddings across queries.' },
       { q: 'Why does entity resolution affect AI citations?', a: 'AI answer engines generate responses from compressed semantic representations. If your entity boundary is ambiguous, the model cannot reliably select your content as a citation source—even if your page is crawled and indexed.' },
-      { q: 'How does AiVIS measure entity resolution?', a: 'AiVIS audits seven signals including Organization schema, sameAs coverage, Knowledge Graph alignment, and canonical URL consistency. Each signal is tested against live AI model probes and scored in the CITE LEDGER.' },
+      { q: 'How does AiVIS Cite Ledger measure entity resolution?', a: 'AiVIS Cite Ledger audits seven signals including Organization schema, sameAs coverage, Knowledge Graph alignment, and canonical URL consistency. Each signal is tested against live AI model probes and scored in the CITE LEDGER.' },
       { q: 'How long does it take to fix entity resolution failures?', a: 'Adding Organization JSON-LD and sameAs links typically takes under an hour. Knowledge Graph propagation can take 2–8 weeks depending on existing authority signals.' },
     ],
     relatedDimensions: ['/semantic-consistency-audit', '/trust-vectors-audit', '/structured-data-audit'],
@@ -77,13 +77,13 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     directAnswer:
       'An indexation audit confirms that AI crawlers—GPTBot, ClaudeBot, PerplexityBot, Applebot-Extended—can access, fetch, and parse your pages. Blocked or mis-directed crawlers cannot generate citation evidence, regardless of content quality.',
     summary:
-      'Indexation for AI systems goes beyond Googlebot access. AiVIS checks robots.txt directives for all known AI crawlers, llms.txt presence, sitemap validity, crawl governance headers, and JavaScript render requirements that block AI agents unable to execute scripts.',
+      'Indexation for AI systems goes beyond Googlebot access. AiVIS Cite Ledger checks robots.txt directives for all known AI crawlers, llms.txt presence, sitemap validity, crawl governance headers, and JavaScript render requirements that block AI agents unable to execute scripts.',
     what:
       'AI indexation is the structural prerequisite for citation. A page that blocks GPTBot in robots.txt, serves no sitemap, or renders entirely via JavaScript is invisible to AI answer engines at the crawl layer—before any content evaluation takes place.',
     why:
       'Traditional SEO indexation tools check for Googlebot access. AI citation audits require checking the specific user-agent strings used by ChatGPT (GPTBot), Perplexity (PerplexityBot), Claude (ClaudeBot), Gemini (Google-Extended), and Apple Intelligence (Applebot-Extended). Missing any one blocks that model from citing you.',
-    howAiVISMeasures:
-      'AiVIS fetches robots.txt and parses rules for 9 AI crawler user-agents. It checks for an llms.txt file, validates sitemap URL reachability, tests HTTPS enforcement, and identifies JavaScript-gated content that requires browser rendering. All findings are stored in the CITE LEDGER.',
+    howAiVIS Cite LedgerMeasures:
+      'AiVIS Cite Ledger fetches robots.txt and parses rules for 9 AI crawler user-agents. It checks for an llms.txt file, validates sitemap URL reachability, tests HTTPS enforcement, and identifies JavaScript-gated content that requires browser rendering. All findings are stored in the CITE LEDGER.',
     signals: [
       { label: 'GPTBot directive', detail: 'Is GPTBot explicitly allowed or blocked in robots.txt?' },
       { label: 'ClaudeBot / PerplexityBot', detail: 'Are Anthropic and Perplexity crawlers allowed?' },
@@ -94,10 +94,10 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
       { label: 'HTTPS enforcement', detail: 'Is the canonical URL served over HTTPS with valid TLS?' },
     ],
     faq: [
-      { q: 'Which AI crawlers does AiVIS check?', a: 'AiVIS checks GPTBot (OpenAI), ClaudeBot (Anthropic), PerplexityBot, Google-Extended (Gemini), Applebot-Extended, Cohere-AI, Meta-ExternalAgent, Bytespider, and CCBot.' },
+      { q: 'Which AI crawlers does AiVIS Cite Ledger check?', a: 'AiVIS Cite Ledger checks GPTBot (OpenAI), ClaudeBot (Anthropic), PerplexityBot, Google-Extended (Gemini), Applebot-Extended, Cohere-AI, Meta-ExternalAgent, Bytespider, and CCBot.' },
       { q: 'What is llms.txt and why does it matter?', a: 'llms.txt is a plain-text file placed at the root of your domain that guides AI language model crawlers to your most citable content. It follows a convention similar to robots.txt but is designed for LLM training and retrieval agents.' },
       { q: 'Does blocking GPTBot hurt SEO?', a: 'Blocking GPTBot has no direct impact on Google Search rankings. However, it prevents ChatGPT from including your content in AI-generated answers, which reduces AI citation exposure.' },
-      { q: 'My site is indexed on Google but AI systems don\'t cite me—why?', a: 'Google indexation and AI crawler access use different mechanisms. Your site may allow Googlebot while blocking GPTBot or ClaudeBot. AiVIS checks both standard and AI-specific crawl gates.' },
+      { q: 'My site is indexed on Google but AI systems don\'t cite me—why?', a: 'Google indexation and AI crawler access use different mechanisms. Your site may allow Googlebot while blocking GPTBot or ClaudeBot. AiVIS Cite Ledger checks both standard and AI-specific crawl gates.' },
     ],
     relatedDimensions: ['/ai-parsability-audit', '/structured-data-audit', '/entity-resolution-audit'],
     schemaDate: '2026-04-28',
@@ -116,8 +116,8 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
       'Semantic consistency means that every mention of a concept on your page, and across your site, uses the same vocabulary, framing, and contextual anchors. AI systems that parse your content should produce the same meaning regardless of which passage they sample.',
     why:
       'Embedding-based retrieval is sensitive to lexical variation. A page that calls its core feature "AI visibility" in one section, "AI citation tracking" in another, and "answer engine monitoring" in a third produces a fragmented embedding that matches no query intent cleanly.',
-    howAiVISMeasures:
-      'AiVIS extracts named concepts, checks terminology variance across sections, measures claim-to-evidence ratio, and tests whether the AI-generated summary of the page matches the stated purpose. Divergence above threshold is flagged as a semantic gap.',
+    howAiVIS Cite LedgerMeasures:
+      'AiVIS Cite Ledger extracts named concepts, checks terminology variance across sections, measures claim-to-evidence ratio, and tests whether the AI-generated summary of the page matches the stated purpose. Divergence above threshold is flagged as a semantic gap.',
     signals: [
       { label: 'Terminology consistency', detail: 'Is the same concept referred to with consistent language across all page sections?' },
       { label: 'Claim-evidence alignment', detail: 'Are factual claims followed by supporting evidence in the same section?' },
@@ -141,15 +141,15 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     title: 'Citation Likelihood Audit — AI Answer Source Selection',
     headline: 'Citation Likelihood Audit',
     directAnswer:
-      'A citation likelihood audit predicts the probability that AI answer engines will select your page as a cited source for a specific set of queries. AiVIS tests 12+ real queries per entity and records whether the AI names, paraphrases, displaces, or ignores your content.',
+      'A citation likelihood audit predicts the probability that AI answer engines will select your page as a cited source for a specific set of queries. AiVIS Cite Ledger tests 12+ real queries per entity and records whether the AI names, paraphrases, displaces, or ignores your content.',
     summary:
-      'Citation likelihood is the central metric in AI visibility. AiVIS measures it directly by submitting probe queries to AI systems and recording citation outcomes—not by inferring from proxy signals. Each outcome is stored in the CITE LEDGER as an immutable citation record.',
+      'Citation likelihood is the central metric in AI visibility. AiVIS Cite Ledger measures it directly by submitting probe queries to AI systems and recording citation outcomes—not by inferring from proxy signals. Each outcome is stored in the CITE LEDGER as an immutable citation record.',
     what:
       'Citation likelihood measures the probability that a specific AI answer engine will reference your brand, URL, or content as a source when generating a response to an intent-matched query. It is not the same as web search ranking—it requires direct AI model probing.',
     why:
       'Traditional SEO tools cannot measure AI citation likelihood because they track search engine positions, not AI answer inclusion. Citation likelihood requires submitting natural language queries to the actual AI systems and evaluating whether your entity appears in the response.',
-    howAiVISMeasures:
-      'AiVIS generates 12 intent-matched queries per entity across 4 intent categories: definition, how-to, comparison, and recommendation. Each query is submitted to 3+ AI engines. Responses are parsed for exact entity match, partial match, and displacement. Citation rate is stored per query, per engine, in the CITE LEDGER.',
+    howAiVIS Cite LedgerMeasures:
+      'AiVIS Cite Ledger generates 12 intent-matched queries per entity across 4 intent categories: definition, how-to, comparison, and recommendation. Each query is submitted to 3+ AI engines. Responses are parsed for exact entity match, partial match, and displacement. Citation rate is stored per query, per engine, in the CITE LEDGER.',
     signals: [
       { label: 'Direct citation rate', detail: 'What percentage of probe queries result in your entity being named in the AI response?' },
       { label: 'Displacement analysis', detail: 'When your entity is not cited, which competitors are? What is your displacement rate?' },
@@ -158,9 +158,9 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
       { label: 'Paraphrase detection', detail: 'Is your entity described accurately when it appears, or is the description distorted?' },
     ],
     faq: [
-      { q: 'What is a good citation likelihood score?', a: 'AiVIS benchmarks show that 60%+ citation rate across 12 queries is strong for established brands. New entities typically start at 10–20% and can reach 60%+ with targeted structural improvements within 60–90 days.' },
+      { q: 'What is a good citation likelihood score?', a: 'AiVIS Cite Ledger benchmarks show that 60%+ citation rate across 12 queries is strong for established brands. New entities typically start at 10–20% and can reach 60%+ with targeted structural improvements within 60–90 days.' },
       { q: 'Does citation likelihood correlate with web traffic?', a: 'Not directly. AI citation probability is determined by structural content signals—entity clarity, schema markup, answer density—not by domain authority or backlink count. Sites with low DA can achieve high citation rates with the right structure.' },
-      { q: 'Which AI systems does AiVIS probe for citation testing?', a: 'AiVIS tests against ChatGPT (OpenAI), Perplexity AI, Bing Copilot (Microsoft), and optionally Claude (Anthropic) and Gemini (Google). The triple-check pipeline (Signal tier) cross-validates results across all three primary models.' },
+      { q: 'Which AI systems does AiVIS Cite Ledger probe for citation testing?', a: 'AiVIS Cite Ledger tests against ChatGPT (OpenAI), Perplexity AI, Bing Copilot (Microsoft), and optionally Claude (Anthropic) and Gemini (Google). The triple-check pipeline (Signal tier) cross-validates results across all three primary models.' },
     ],
     relatedDimensions: ['/entity-resolution-audit', '/semantic-consistency-audit', '/trust-vectors-audit'],
     schemaDate: '2026-04-28',
@@ -174,13 +174,13 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     directAnswer:
       'A structured data audit checks whether your JSON-LD schema markup gives AI systems machine-readable declarations of what your page is, who published it, and what claims it makes. Without valid schema, AI models must infer entity identity from context—and they frequently infer incorrectly.',
     summary:
-      'Structured data is the only explicit machine-readable signal on a web page. AiVIS audits JSON-LD presence, schema type appropriateness, property completeness, and relationship validity across 18+ schema.org types including Organization, Article, FAQPage, HowTo, and SoftwareApplication.',
+      'Structured data is the only explicit machine-readable signal on a web page. AiVIS Cite Ledger audits JSON-LD presence, schema type appropriateness, property completeness, and relationship validity across 18+ schema.org types including Organization, Article, FAQPage, HowTo, and SoftwareApplication.',
     what:
       'Structured data is JSON-LD markup embedded in page HTML that declares the entity type, attributes, and relationships of page content in a format AI systems can parse without natural language inference. It is the most direct signal available for entity disambiguation.',
     why:
       'AI answer engines use schema markup as a high-confidence shortcut for entity identification. A page with a complete Organization schema reduces ambiguity risk. A FAQPage schema makes specific questions directly extractable without semantic inference. Missing or invalid schema forces models to rely on probabilistic content parsing.',
-    howAiVISMeasures:
-      'AiVIS extracts all JSON-LD from the page, validates against schema.org specs, checks for required and recommended properties, detects type mismatches, and measures schema coverage against the page content type. It also checks for BreadcrumbList, Article datePublished, and canonical @id alignment.',
+    howAiVIS Cite LedgerMeasures:
+      'AiVIS Cite Ledger extracts all JSON-LD from the page, validates against schema.org specs, checks for required and recommended properties, detects type mismatches, and measures schema coverage against the page content type. It also checks for BreadcrumbList, Article datePublished, and canonical @id alignment.',
     signals: [
       { label: 'Organization schema', detail: 'Is an Organization node present with name, url, logo, contactPoint, sameAs, and founder?' },
       { label: 'Article / TechArticle', detail: 'Are blog posts and documentation pages marked with Article or TechArticle with datePublished and author?' },
@@ -193,7 +193,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     faq: [
       { q: 'Does schema markup directly improve AI citations?', a: 'Schema markup does not guarantee AI citations, but it is the most reliable structural signal available. AI systems that support structured data parsing use it to reduce entity ambiguity—which is the primary cause of citation failure for known brands.' },
       { q: 'What schema types matter most for AI citation?', a: 'Organization (entity identity), FAQPage (direct Q&A extraction), Article/TechArticle (content authority), SoftwareApplication (product identity), and HowTo (instructional content) are the highest-value types for AI citation readiness.' },
-      { q: 'Can I have too much schema?', a: 'Yes. Adding schema types that do not match your page content (e.g., FAQPage on a product listing without a FAQ section) can cause validation errors and reduce trust signals. AiVIS flags type-content mismatches.' },
+      { q: 'Can I have too much schema?', a: 'Yes. Adding schema types that do not match your page content (e.g., FAQPage on a product listing without a FAQ section) can cause validation errors and reduce trust signals. AiVIS Cite Ledger flags type-content mismatches.' },
     ],
     relatedDimensions: ['/entity-resolution-audit', '/ai-parsability-audit', '/trust-vectors-audit'],
     schemaDate: '2026-04-28',
@@ -207,13 +207,13 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     directAnswer:
       'A distributed signals audit measures whether your entity appears with consistent, authoritative descriptions across the external web—Reddit, Wikipedia, LinkedIn, GitHub, news sources, and other platforms AI systems use as secondary knowledge sources when building answer context.',
     summary:
-      'AI knowledge graphs are built from multiple source layers. Distributed signals are the off-site references that corroborate your on-site entity claims. AiVIS tracks 19 external platforms for entity mentions, checks consistency of descriptions, and measures citation co-occurrence with authoritative sources.',
+      'AI knowledge graphs are built from multiple source layers. Distributed signals are the off-site references that corroborate your on-site entity claims. AiVIS Cite Ledger tracks 19 external platforms for entity mentions, checks consistency of descriptions, and measures citation co-occurrence with authoritative sources.',
     what:
       'Distributed signals are external references to your entity that reinforce its identity, claims, and authority. When AI systems encounter your brand name, they cross-reference their training data from external sources—Wikipedia, news coverage, social profiles, developer communities—to validate or challenge your on-site claims.',
     why:
       'An entity that only asserts itself on its own website is treated with less confidence than one that appears consistently across independent authoritative sources. Distributed signal density is a trust multiplier—it increases the probability that AI models will treat your self-assertions as credible.',
-    howAiVISMeasures:
-      'AiVIS queries 19 external platforms including Reddit, Hacker News, Wikipedia, LinkedIn, GitHub, Product Hunt, and Google News for entity mentions. It checks description consistency, tracks co-occurrence with authority sources, and measures mention velocity to detect coverage gaps.',
+    howAiVIS Cite LedgerMeasures:
+      'AiVIS Cite Ledger queries 19 external platforms including Reddit, Hacker News, Wikipedia, LinkedIn, GitHub, Product Hunt, and Google News for entity mentions. It checks description consistency, tracks co-occurrence with authority sources, and measures mention velocity to detect coverage gaps.',
     signals: [
       { label: 'Wikipedia presence', detail: 'Does the entity have a Wikipedia article or mention in a relevant article?' },
       { label: 'News coverage', detail: 'Has the entity been mentioned in Google News or major industry publications?' },
@@ -225,7 +225,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     faq: [
       { q: 'Do backlinks affect AI citation likelihood?', a: 'Backlinks in the traditional SEO sense do not directly affect AI citation probability. What matters is consistent entity description across authoritative platforms—Wikipedia, news articles, developer communities—that feed AI training and retrieval.' },
       { q: 'How do I build distributed signals quickly?', a: 'Focus on the highest-signal platforms first: a Product Hunt listing, GitHub presence, and consistent LinkedIn company page. A single Wikipedia mention in a relevant article can significantly improve entity confidence scores.' },
-      { q: 'What external signals does AiVIS monitor continuously?', a: 'Signal and Agency tier plans include continuous monitoring of 19 external sources including Reddit, Hacker News, Mastodon, GitHub, Wikipedia, YouTube, Dev.to, Medium, and Stack Overflow.' },
+      { q: 'What external signals does AiVIS Cite Ledger monitor continuously?', a: 'Signal and Agency tier plans include continuous monitoring of 19 external sources including Reddit, Hacker News, Mastodon, GitHub, Wikipedia, YouTube, Dev.to, Medium, and Stack Overflow.' },
     ],
     relatedDimensions: ['/trust-vectors-audit', '/entity-resolution-audit', '/citation-likelihood-audit'],
     schemaDate: '2026-04-28',
@@ -239,13 +239,13 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     directAnswer:
       'An AI parsability audit measures how easily AI language models can extract clean, accurate, atomic claims from your page content. Pages with answer-dense structure, short extractable sections, and direct Q&A formatting are parsed more reliably and cited more frequently.',
     summary:
-      'AI systems do not read pages—they extract fragments. Parsability measures how well your content structure supports accurate fragment extraction. AiVIS analyzes heading hierarchy, direct answer density, paragraph atomicity, Q&A structure, reading level, word count, and JavaScript-gating that prevents server-side rendering.',
+      'AI systems do not read pages—they extract fragments. Parsability measures how well your content structure supports accurate fragment extraction. AiVIS Cite Ledger analyzes heading hierarchy, direct answer density, paragraph atomicity, Q&A structure, reading level, word count, and JavaScript-gating that prevents server-side rendering.',
     what:
       'AI parsability is the structural property that determines how accurately an LLM can extract a specific claim from your page without contextual error. A parsable page leads every section with a direct answer, uses question-style headings, keeps paragraphs to 3–4 sentences, and avoids prose that embeds claims inside narrative.',
     why:
       'LLMs tokenize and compress page content before generating responses. If the content structure buries claims inside long paragraphs, mixes unrelated concepts in single sections, or requires multi-sentence inference to extract a fact, the model either skips that content or extracts it with distortion.',
-    howAiVISMeasures:
-      'AiVIS calculates direct answer density (ratio of assertion sentences to total sentences), heading-body coherence, paragraph length distribution, Q&A pattern presence, reading level (Flesch-Kincaid), and JavaScript render requirement. It also checks for article semantic markup (<article>, <section>) and heading hierarchy compliance.',
+    howAiVIS Cite LedgerMeasures:
+      'AiVIS Cite Ledger calculates direct answer density (ratio of assertion sentences to total sentences), heading-body coherence, paragraph length distribution, Q&A pattern presence, reading level (Flesch-Kincaid), and JavaScript render requirement. It also checks for article semantic markup (<article>, <section>) and heading hierarchy compliance.',
     signals: [
       { label: 'Direct answer density', detail: 'What percentage of sections begin with a direct, extractable answer sentence?' },
       { label: 'Heading hierarchy', detail: 'Is H1 → H2 → H3 structure followed? Do headings function as questions or clear topic statements?' },
@@ -257,8 +257,8 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     ],
     faq: [
       { q: 'What is the most impactful change for AI parsability?', a: 'Leading every section with a direct answer sentence is the single highest-impact change. It reduces the inference burden on the AI model and increases the probability of accurate extraction.' },
-      { q: 'Does content length affect AI parsability?', a: 'Yes. Pages under 300 words often lack sufficient context for entity disambiguation. Pages over 5,000 words with poor structure increase extraction noise. AiVIS recommends 800–3,000 words with strong heading hierarchy for optimal parsability.' },
-      { q: 'How does JavaScript gating affect AI citations?', a: 'AI crawlers that do not execute JavaScript (including many LLM training crawlers) cannot see content rendered client-side. AiVIS checks whether your page\'s core claims are present in the HTML source received by a non-JS-executing crawler.' },
+      { q: 'Does content length affect AI parsability?', a: 'Yes. Pages under 300 words often lack sufficient context for entity disambiguation. Pages over 5,000 words with poor structure increase extraction noise. AiVIS Cite Ledger recommends 800–3,000 words with strong heading hierarchy for optimal parsability.' },
+      { q: 'How does JavaScript gating affect AI citations?', a: 'AI crawlers that do not execute JavaScript (including many LLM training crawlers) cannot see content rendered client-side. AiVIS Cite Ledger checks whether your page\'s core claims are present in the HTML source received by a non-JS-executing crawler.' },
     ],
     relatedDimensions: ['/semantic-consistency-audit', '/structured-data-audit', '/citation-likelihood-audit'],
     schemaDate: '2026-04-28',
@@ -272,13 +272,13 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     directAnswer:
       'A trust vectors audit measures the E-E-A-T signals—Experience, Expertise, Authoritativeness, Trustworthiness—that AI answer engines use to evaluate whether your content is a reliable citation source. Without trust signals, AI models treat your content as unverified and deprioritize it in answers.',
     summary:
-      'AI systems apply implicit trust scoring to content based on author identity, publication date, citation of primary sources, organization credentials, privacy and terms pages, contact information, and corroboration from external sources. AiVIS audits 12 trust vectors and scores each against citation-readiness thresholds.',
+      'AI systems apply implicit trust scoring to content based on author identity, publication date, citation of primary sources, organization credentials, privacy and terms pages, contact information, and corroboration from external sources. AiVIS Cite Ledger audits 12 trust vectors and scores each against citation-readiness thresholds.',
     what:
       'Trust vectors are structural and content signals that give AI systems confidence in the reliability, recency, and authoritativeness of your content. They include author byline with credentials, clear publication and update dates, citations to primary sources, organization identity signals, and legal pages that establish accountability.',
     why:
       'AI answer engines are increasingly reluctant to cite sources they cannot verify as authoritative. Content without an identified author, without source citations, without clear publication dates, or from organizations with no verifiable identity is treated as low-confidence—reducing citation probability even when the content is accurate.',
-    howAiVISMeasures:
-      'AiVIS checks for author byline with credential markers, publication and lastModified dates in schema and HTML, presence of citations to .gov, .edu, or major industry sources, Organization schema completeness, privacy policy and terms pages, contact information, HTTPS, and corroborating external mentions.',
+    howAiVIS Cite LedgerMeasures:
+      'AiVIS Cite Ledger checks for author byline with credential markers, publication and lastModified dates in schema and HTML, presence of citations to .gov, .edu, or major industry sources, Organization schema completeness, privacy policy and terms pages, contact information, HTTPS, and corroborating external mentions.',
     signals: [
       { label: 'Author identity', detail: 'Is the content attributed to a named author with credentials or professional context?' },
       { label: 'Publication recency', detail: 'Is the datePublished and dateModified clearly stated in both HTML and JSON-LD schema?' },
@@ -290,7 +290,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     ],
     faq: [
       { q: 'What is E-E-A-T and does it apply to AI citations?', a: 'E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness) is Google\'s quality framework for human raters. AI answer engines apply analogous signals—author identity, source citations, organizational accountability—when evaluating citation worthiness.' },
-      { q: 'Does having an "About" page improve AI citation likelihood?', a: 'Yes. An About page with Organization schema, founder identity, founding date, and mission statement gives AI systems clear entity context. AiVIS treats a well-structured About page as a high-value trust signal.' },
+      { q: 'Does having an "About" page improve AI citation likelihood?', a: 'Yes. An About page with Organization schema, founder identity, founding date, and mission statement gives AI systems clear entity context. AiVIS Cite Ledger treats a well-structured About page as a high-value trust signal.' },
       { q: 'How important are citations to primary sources?', a: 'Very important. AI systems treat pages that cite .gov, .edu, or major industry research as higher-confidence sources. Including one or two verifiable primary source citations per key claim significantly improves trust vector scores.' },
     ],
     relatedDimensions: ['/entity-resolution-audit', '/distributed-signals-audit', '/citation-likelihood-audit'],
@@ -358,8 +358,8 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
     path: '/what-is-citation-likelihood',
     title: 'What Is Citation Likelihood — AI Answer Engine Scoring',
     term: 'Citation Likelihood',
-    definition: 'Citation likelihood is the measured probability that a specific AI answer engine will reference your entity as a source when generating a response to an intent-matched query. AiVIS measures it directly via model probing—not by inferring from proxy metrics.',
-    elaboration: 'Unlike domain authority or search ranking, citation likelihood cannot be inferred from traditional SEO signals. It requires submitting actual queries to AI systems and evaluating whether your entity appears in the generated answer. AiVIS records each probe result in the CITE LEDGER as an immutable citation record.',
+    definition: 'Citation likelihood is the measured probability that a specific AI answer engine will reference your entity as a source when generating a response to an intent-matched query. AiVIS Cite Ledger measures it directly via model probing—not by inferring from proxy metrics.',
+    elaboration: 'Unlike domain authority or search ranking, citation likelihood cannot be inferred from traditional SEO signals. It requires submitting actual queries to AI systems and evaluating whether your entity appears in the generated answer. AiVIS Cite Ledger records each probe result in the CITE LEDGER as an immutable citation record.',
     relatedPaths: [
       { label: 'Citation Likelihood Audit', path: '/citation-likelihood-audit' },
       { label: 'What Is CITE LEDGER', path: '/what-is-cite-ledger' },
@@ -429,7 +429,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
     title: 'What Is AI Visibility — Definition and Measurement',
     term: 'AI Visibility',
     definition: 'AI visibility is the measurable state of an entity being recognized, accurately described, and cited by AI answer engines when they generate responses to relevant queries. It is distinct from SEO ranking—it is determined by structural content signals, not by search position or domain authority.',
-    elaboration: 'AI visibility is a multi-dimensional property. An entity can have high web traffic and low AI visibility if its content lacks entity clarity, structural parsability, schema markup, or trust signals. AiVIS measures AI visibility across 7 audit dimensions to produce a composite citation-readiness score.',
+    elaboration: 'AI visibility is a multi-dimensional property. An entity can have high web traffic and low AI visibility if its content lacks entity clarity, structural parsability, schema markup, or trust signals. AiVIS Cite Ledger measures AI visibility across 7 audit dimensions to produce a composite citation-readiness score.',
     relatedPaths: [
       { label: 'Start an AI Visibility Audit', path: '/audit-methodology' },
       { label: 'What Is AEO', path: '/what-is-aeo' },
@@ -446,7 +446,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
     elaboration: 'AEO differs from SEO in that the goal is not search position but citation inclusion. An AI answer engine generates a response and may or may not cite the source. AEO makes citation more probable by reducing the AI\'s need for inference: entity identity is explicit, claims are directly extractable, and authority is verifiable.',
     relatedPaths: [
       { label: 'What Is AI Visibility', path: '/what-is-ai-visibility' },
-      { label: 'AiVIS Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger Audit Methodology', path: '/audit-methodology' },
       { label: 'What Is CITE LEDGER', path: '/what-is-cite-ledger' },
       { label: 'Citation Likelihood Audit', path: '/citation-likelihood-audit' },
     ],
@@ -454,9 +454,9 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'cite-ledger',
     path: '/what-is-cite-ledger',
-    title: 'What Is CITE LEDGER — AiVIS Attribution System',
+    title: 'What Is CITE LEDGER — AiVIS Cite Ledger Attribution System',
     term: 'CITE LEDGER',
-    definition: 'CITE LEDGER is AiVIS\'s structured attribution layer that records every citation probe result as an immutable ledger entry. Each entry includes a SHA-256 content fingerprint, query text, AI engine response, and citation outcome—creating a verifiable audit trail for every visibility claim.',
+    definition: 'CITE LEDGER is AiVIS Cite Ledger\'s structured attribution layer that records every citation probe result as an immutable ledger entry. Each entry includes a SHA-256 content fingerprint, query text, AI engine response, and citation outcome—creating a verifiable audit trail for every visibility claim.',
     elaboration: 'CITE LEDGER was designed to solve the reproducibility problem in AI visibility measurement. Without a ledger, citation results are ephemeral—a model\'s response changes between queries. CITE LEDGER locks each probe result to a specific content state, enabling drift detection, regression analysis, and evidence-backed remediation.',
     relatedPaths: [
       { label: 'CITE LEDGER Documentation', path: '/what-is-cite-ledger' },
@@ -468,10 +468,10 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'brag-evidence',
     path: '/what-is-brag-evidence',
-    title: 'What Is BRAG Evidence — AiVIS Scoring Framework',
+    title: 'What Is BRAG Evidence — AiVIS Cite Ledger Scoring Framework',
     term: 'BRAG Evidence (Zero-Hallucination Gate)',
-    definition: 'BRAG is AiVIS\'s zero-hallucination evidence gate that assigns a deterministic ID to every verified audit finding. Each BRAG trail maps citation history across AI systems, measures attribution drift, and blocks unverifiable claims by marking them unknown instead of scoring them.',
-    elaboration: 'BRAG was built on the principle that AI visibility scores must be traceable to specific evidence. A visibility score without an evidence trail is an opinion. BRAG trails allow any claim in an AiVIS audit to be verified by tracing it back to the exact probe query, AI response, and content state that produced it.',
+    definition: 'BRAG is AiVIS Cite Ledger\'s zero-hallucination evidence gate that assigns a deterministic ID to every verified audit finding. Each BRAG trail maps citation history across AI systems, measures attribution drift, and blocks unverifiable claims by marking them unknown instead of scoring them.',
+    elaboration: 'BRAG was built on the principle that AI visibility scores must be traceable to specific evidence. A visibility score without an evidence trail is an opinion. BRAG trails allow any claim in an AiVIS Cite Ledger audit to be verified by tracing it back to the exact probe query, AI response, and content state that produced it.',
     relatedPaths: [
       { label: 'BRAG Methodology', path: '/brag-methodology' },
       { label: 'CITE LEDGER', path: '/what-is-cite-ledger' },
@@ -666,23 +666,23 @@ export const USE_CASES: UseCaseConfig[] = [
   {
     slug: 'agencies',
     path: '/for-agencies',
-    title: 'AiVIS for Agencies — AI Visibility at Scale',
+    title: 'AiVIS Cite Ledger for Agencies — AI Visibility at Scale',
     audience: 'Digital Agencies',
-    directAnswer: 'AiVIS gives agencies a white-label AI visibility audit platform with multi-client CITE LEDGER management, bulk scanning, competitor tracking, and exportable evidence reports. Run AI citation audits for every client from one workspace.',
+    directAnswer: 'AiVIS Cite Ledger gives agencies a white-label AI visibility audit platform with multi-client CITE LEDGER management, bulk scanning, competitor tracking, and exportable evidence reports. Run AI citation audits for every client from one workspace.',
     pain: 'Agencies face increasing client demand to explain why their sites are not cited by ChatGPT, Perplexity, or Google AI Overviews. Traditional SEO tools have no answer—they track search positions, not AI citations.',
-    solution: 'AiVIS provides the evidence layer agencies need: a direct citation probe engine that tests real AI models, records results in the CITE LEDGER, and generates client-ready reports with prioritized fix actions—all under your own brand.',
+    solution: 'AiVIS Cite Ledger provides the evidence layer agencies need: a direct citation probe engine that tests real AI models, records results in the CITE LEDGER, and generates client-ready reports with prioritized fix actions—all under your own brand.',
     keyFeatures: [
       { label: 'Multi-client workspace', detail: 'Manage all client entities from one dashboard with per-entity CITE LEDGER segregation.' },
-      { label: 'White-label reports', detail: 'Export citation evidence reports with your agency brand, not AiVIS branding.' },
+      { label: 'White-label reports', detail: 'Export citation evidence reports with your agency brand, not AiVIS Cite Ledger branding.' },
       { label: 'Bulk scanning', detail: 'Queue multiple URL scans simultaneously and receive email summaries on completion.' },
       { label: 'Competitor comparison', detail: 'Show clients exactly which competitors are displacing them in AI answers—and why.' },
-      { label: 'API access', detail: 'Integrate AiVIS citation data into your existing reporting stack via the REST API.' },
+      { label: 'API access', detail: 'Integrate AiVIS Cite Ledger citation data into your existing reporting stack via the REST API.' },
     ],
     testimonialContext: 'Used by digital agencies managing AI visibility for SaaS, e-commerce, and media clients.',
     recommendedTier: 'Signal or Agency',
     relatedPaths: [
       { label: 'Signal Tier', path: '/signal-tier' },
-      { label: 'AiVIS AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
       { label: 'Citation Likelihood Audit', path: '/citation-likelihood-audit' },
       { label: 'Pricing', path: '/pricing' },
     ],
@@ -690,11 +690,11 @@ export const USE_CASES: UseCaseConfig[] = [
   {
     slug: 'seo-professionals',
     path: '/for-seo-professionals',
-    title: 'AiVIS for SEO Professionals — AI Citation Layer',
+    title: 'AiVIS Cite Ledger for SEO Professionals — AI Citation Layer',
     audience: 'SEO Professionals',
-    directAnswer: 'AiVIS extends your SEO toolkit with a direct AI citation probe engine. It answers the questions your existing tools cannot: which AI systems cite your client, which queries trigger citations, and exactly which structural fixes will increase citation probability.',
+    directAnswer: 'AiVIS Cite Ledger extends your SEO toolkit with a direct AI citation probe engine. It answers the questions your existing tools cannot: which AI systems cite your client, which queries trigger citations, and exactly which structural fixes will increase citation probability.',
     pain: 'SEO professionals have mastered search ranking—but AI visibility is a different discipline. Clients ask why they rank #1 on Google but do not appear in ChatGPT answers. No existing SEO tool has an answer.',
-    solution: 'AiVIS bridges the gap between search SEO and AI AEO. It maps your existing on-page work to AI citation signals, shows exactly what is missing, and generates specific, evidence-backed fixes tied to real citation probe results.',
+    solution: 'AiVIS Cite Ledger bridges the gap between search SEO and AI AEO. It maps your existing on-page work to AI citation signals, shows exactly what is missing, and generates specific, evidence-backed fixes tied to real citation probe results.',
     keyFeatures: [
       { label: 'Citation probe engine', detail: 'Test real AI systems with intent-matched queries and record exact citation outcomes.' },
       { label: 'Gap-to-fix mapping', detail: 'Every citation gap links to a specific structural fix—schema, parsability, trust, or entity clarity.' },
@@ -706,7 +706,7 @@ export const USE_CASES: UseCaseConfig[] = [
     recommendedTier: 'Alignment',
     relatedPaths: [
       { label: 'Alignment Tier', path: '/alignment-tier' },
-      { label: 'AiVIS AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
       { label: 'Structured Data Audit', path: '/structured-data-audit' },
       { label: 'Indexation Audit', path: '/indexation-audit' },
     ],
@@ -714,11 +714,11 @@ export const USE_CASES: UseCaseConfig[] = [
   {
     slug: 'content-teams',
     path: '/for-content-teams',
-    title: 'AiVIS for Content Teams — Make Every Page Citable',
+    title: 'AiVIS Cite Ledger for Content Teams — Make Every Page Citable',
     audience: 'Content Teams',
-    directAnswer: 'AiVIS audits every page your content team publishes for AI citation readiness—checking answer density, heading structure, schema markup, and trust signals—and returns a prioritized list of specific changes that increase the probability of AI systems citing your content.',
+    directAnswer: 'AiVIS Cite Ledger audits every page your content team publishes for AI citation readiness—checking answer density, heading structure, schema markup, and trust signals—and returns a prioritized list of specific changes that increase the probability of AI systems citing your content.',
     pain: 'Content teams invest heavily in well-researched, accurate content—and then watch AI systems cite competitors with thinner coverage. The difference is structure, not quality.',
-    solution: 'AiVIS gives content teams a citation-readiness checklist for every page: direct answer placement, question-style headings, FAQ schema, author attribution, source citations, and publication dates. Each check ties back to CITE LEDGER evidence of what actually drives AI citations.',
+    solution: 'AiVIS Cite Ledger gives content teams a citation-readiness checklist for every page: direct answer placement, question-style headings, FAQ schema, author attribution, source citations, and publication dates. Each check ties back to CITE LEDGER evidence of what actually drives AI citations.',
     keyFeatures: [
       { label: 'Parsability scoring', detail: 'Measure how easily AI systems can extract clean claims from each section.' },
       { label: 'FAQ generation', detail: 'AI-assisted FAQ generation from existing content, formatted for FAQPage schema.' },
@@ -730,7 +730,7 @@ export const USE_CASES: UseCaseConfig[] = [
     recommendedTier: 'Starter or Alignment',
     relatedPaths: [
       { label: 'Starter Tier', path: '/starter-tier' },
-      { label: 'AiVIS AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
       { label: 'AI Parsability Audit', path: '/ai-parsability-audit' },
       { label: 'Trust Vectors Audit', path: '/trust-vectors-audit' },
     ],
@@ -738,11 +738,11 @@ export const USE_CASES: UseCaseConfig[] = [
   {
     slug: 'brands',
     path: '/for-brands',
-    title: 'AiVIS for Brands — Control Your AI Narrative',
+    title: 'AiVIS Cite Ledger for Brands — Control Your AI Narrative',
     audience: 'Brand Teams',
-    directAnswer: 'AiVIS helps brand teams measure and control how AI answer engines describe their brand—detecting misrepresentation, displacement by competitors, and entity confusion—and provides the structural fixes needed to establish accurate AI brand presence.',
+    directAnswer: 'AiVIS Cite Ledger helps brand teams measure and control how AI answer engines describe their brand—detecting misrepresentation, displacement by competitors, and entity confusion—and provides the structural fixes needed to establish accurate AI brand presence.',
     pain: 'Brands invest millions in brand identity, then find AI systems describing them inaccurately, conflating them with competitors, or failing to mention them at all in relevant answer contexts. Traditional brand monitoring tools do not cover AI-generated content.',
-    solution: 'AiVIS monitors your brand\'s AI citation state continuously: probing ChatGPT, Perplexity, and Bing Copilot with brand-relevant queries, detecting misrepresentation, tracking competitor displacement, and generating entity clarity fixes that reduce AI confusion.',
+    solution: 'AiVIS Cite Ledger monitors your brand\'s AI citation state continuously: probing ChatGPT, Perplexity, and Bing Copilot with brand-relevant queries, detecting misrepresentation, tracking competitor displacement, and generating entity clarity fixes that reduce AI confusion.',
     keyFeatures: [
       { label: 'Brand monitoring', detail: 'Continuous AI citation monitoring across ChatGPT, Perplexity, and Bing Copilot.' },
       { label: 'Misrepresentation detection', detail: 'Alert when AI systems describe your brand inaccurately or conflate it with competitors.' },
@@ -756,17 +756,17 @@ export const USE_CASES: UseCaseConfig[] = [
       { label: 'Alignment Tier', path: '/alignment-tier' },
       { label: 'Entity Resolution Audit', path: '/entity-resolution-audit' },
       { label: 'Distributed Signals Audit', path: '/distributed-signals-audit' },
-      { label: 'AiVIS AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
     ],
   },
   {
     slug: 'saas-companies',
     path: '/for-saas-companies',
-    title: 'AiVIS for SaaS Companies — AI Citation as a Growth Channel',
+    title: 'AiVIS Cite Ledger for SaaS Companies — AI Citation as a Growth Channel',
     audience: 'SaaS Companies',
-    directAnswer: 'AiVIS helps SaaS companies appear in AI-generated software recommendations, comparison answers, and category queries. It audits your product pages for entity clarity, structured data, and citation readiness—turning your documentation and landing pages into citable AI sources.',
+    directAnswer: 'AiVIS Cite Ledger helps SaaS companies appear in AI-generated software recommendations, comparison answers, and category queries. It audits your product pages for entity clarity, structured data, and citation readiness—turning your documentation and landing pages into citable AI sources.',
     pain: 'SaaS companies compete for the same AI answer slots as their entire category. When a user asks "what\'s the best [category] tool?" the AI cites 3–5 tools. Getting into that citation set requires structural optimization that most SaaS teams have never done.',
-    solution: 'AiVIS audits your product pages, documentation, and comparison content for SoftwareApplication schema completeness, feature claim extractability, comparison query coverage, and entity clarity—then generates specific fixes that increase your probability of appearing in category-level AI recommendations.',
+    solution: 'AiVIS Cite Ledger audits your product pages, documentation, and comparison content for SoftwareApplication schema completeness, feature claim extractability, comparison query coverage, and entity clarity—then generates specific fixes that increase your probability of appearing in category-level AI recommendations.',
     keyFeatures: [
       { label: 'SoftwareApplication schema', detail: 'Check and generate SoftwareApplication JSON-LD with offers, featureList, and applicationCategory.' },
       { label: 'Category query coverage', detail: 'Test whether your product appears in category-level AI queries ("best [X] tool for [Y]").' },
@@ -780,17 +780,17 @@ export const USE_CASES: UseCaseConfig[] = [
       { label: 'Signal Tier', path: '/signal-tier' },
       { label: 'Structured Data Audit', path: '/structured-data-audit' },
       { label: 'Citation Likelihood Audit', path: '/citation-likelihood-audit' },
-      { label: 'AiVIS AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
     ],
   },
   {
     slug: 'publishers',
     path: '/for-publishers',
-    title: 'AiVIS for Publishers — Make Your Journalism Citable by AI',
+    title: 'AiVIS Cite Ledger for Publishers — Make Your Journalism Citable by AI',
     audience: 'Publishers and Media',
-    directAnswer: 'AiVIS helps publishers ensure their articles, reports, and research are cited in AI-generated news summaries, research answers, and topic explanations—auditing NewsArticle schema, author credentials, source citations, and AI crawler access that most CMSes fail to configure correctly.',
+    directAnswer: 'AiVIS Cite Ledger helps publishers ensure their articles, reports, and research are cited in AI-generated news summaries, research answers, and topic explanations—auditing NewsArticle schema, author credentials, source citations, and AI crawler access that most CMSes fail to configure correctly.',
     pain: 'Publishers produce the authoritative content AI systems should cite—but are often bypassed in favor of summary sites and aggregators with better structural signals. Paywall gating, JavaScript rendering, and missing schema are the primary structural barriers.',
-    solution: 'AiVIS identifies and fixes the three structural barriers most publishers face: robots.txt blocking AI crawlers, JavaScript-gated paywalls that prevent content extraction, and missing Article/NewsArticle schema that strips authorship and publication date context from AI parsing.',
+    solution: 'AiVIS Cite Ledger identifies and fixes the three structural barriers most publishers face: robots.txt blocking AI crawlers, JavaScript-gated paywalls that prevent content extraction, and missing Article/NewsArticle schema that strips authorship and publication date context from AI parsing.',
     keyFeatures: [
       { label: 'NewsArticle schema check', detail: 'Validate Article/NewsArticle JSON-LD with author, datePublished, and publisher properties.' },
       { label: 'Paywall/JS gate detection', detail: 'Identify content gated behind JavaScript or login walls that blocks AI crawlers.' },
@@ -804,7 +804,7 @@ export const USE_CASES: UseCaseConfig[] = [
       { label: 'Alignment Tier', path: '/alignment-tier' },
       { label: 'Trust Vectors Audit', path: '/trust-vectors-audit' },
       { label: 'Indexation Audit', path: '/indexation-audit' },
-      { label: 'AiVIS AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
     ],
   },
 ];
@@ -825,7 +825,7 @@ export const WHY_AI_PAGES: WhyAIConfig[] = [
   {
     slug: 'citation-tracking',
     path: '/why-ai-citation-tracking',
-    title: 'Why AI Citation Tracking Matters — AiVIS',
+    title: 'Why AI Citation Tracking Matters — AiVIS Cite Ledger',
     topic: 'AI Citation Tracking',
     directAnswer: 'AI citation tracking matters because AI answer engines are replacing search engine clicks as the primary way users discover information. If your brand is not tracked in AI citations, you cannot measure or improve your presence in the answers that now drive discovery.',
     body: 'Traditional analytics tracks visits and clicks. AI citation tracking tracks a fundamentally different event: the moment an AI system names your brand, cites your URL, or paraphrases your content in a generated answer. These citation events are invisible to Google Analytics and SEMrush—they require direct AI model probing with structured query sets.',
@@ -838,13 +838,13 @@ export const WHY_AI_PAGES: WhyAIConfig[] = [
     relatedPaths: [
       { label: 'Citation Likelihood Audit', path: '/citation-likelihood-audit' },
       { label: 'What Is CITE LEDGER', path: '/what-is-cite-ledger' },
-      { label: 'AiVIS AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
     ],
   },
   {
     slug: 'answer-engine-optimization',
     path: '/why-ai-answer-engine-optimization',
-    title: 'Why Answer Engine Optimization Is the New SEO — AiVIS',
+    title: 'Why Answer Engine Optimization Is the New SEO — AiVIS Cite Ledger',
     topic: 'Answer Engine Optimization',
     directAnswer: 'Answer engine optimization (AEO) is replacing traditional SEO as the primary traffic driver because AI systems now generate direct answers for a majority of informational queries—bypassing search results entirely. Optimizing for citations in these answers requires different signals than optimizing for search rank.',
     body: 'SEO was built to optimize for a ranking algorithm that sorts 10 blue links. AEO optimizes for an inference system that generates one composite answer. The signals are different: entity clarity, direct answer density, schema markup, and trust vectors matter far more than keyword density and backlink count.',
@@ -852,23 +852,23 @@ export const WHY_AI_PAGES: WhyAIConfig[] = [
       'AI answer engines serve as the new first-click layer for informational queries, with 40–60% of users reading the AI answer without clicking a source.',
       'The structural signals that drive AEO (schema, parsability, entity clarity) are measurable, fixable, and reproducible—unlike traditional authority signals.',
       'AEO amplifies SEO: pages optimized for AI citation are also more parsable by search bots, producing dual benefits.',
-      'AiVIS provides the only evidence-backed AEO audit system with direct AI model probing and immutable CITE LEDGER records.',
+      'AiVIS Cite Ledger provides the only evidence-backed AEO audit system with direct AI model probing and immutable CITE LEDGER records.',
     ],
     relatedPaths: [
       { label: 'What Is AEO', path: '/what-is-aeo' },
-      { label: 'AiVIS AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
       { label: 'AI Parsability Audit', path: '/ai-parsability-audit' },
     ],
   },
   {
     slug: 'structured-data',
     path: '/why-ai-structured-data',
-    title: 'Why Structured Data Is Critical for AI Citations — AiVIS',
+    title: 'Why Structured Data Is Critical for AI Citations — AiVIS Cite Ledger',
     topic: 'Structured Data for AI',
     directAnswer: 'Structured data (JSON-LD schema) is critical for AI citations because it gives AI systems an explicit, machine-readable declaration of what your page is and who published it—eliminating the need for inference that frequently produces entity confusion and citation failure.',
     body: 'AI models that parse your content without schema must infer entity identity from natural language patterns. This inference is probabilistic and inconsistent across queries. A page with complete Organization, Article, and FAQPage schema eliminates ambiguity at the entity layer—the single most common cause of citation failure for known brands.',
     keyPoints: [
-      'Pages with complete Organization schema are 3× more likely to produce accurate entity citations in AiVIS benchmark data.',
+      'Pages with complete Organization schema are 3× more likely to produce accurate entity citations in AiVIS Cite Ledger benchmark data.',
       'FAQPage schema makes specific Q&A pairs directly extractable by AI systems without semantic parsing.',
       'Missing datePublished in Article schema causes AI systems to treat content as undated—reducing trust weighting.',
       'The @id anchor pattern in JSON-LD links pages into a coherent entity graph that AI systems can traverse.',
@@ -876,13 +876,13 @@ export const WHY_AI_PAGES: WhyAIConfig[] = [
     relatedPaths: [
       { label: 'Structured Data Audit', path: '/structured-data-audit' },
       { label: 'What Is Structured Data', path: '/what-is-structured-data' },
-      { label: 'AiVIS AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
     ],
   },
   {
     slug: 'parsability-matters',
     path: '/why-ai-parsability-matters',
-    title: 'Why AI Content Parsability Determines Citation Outcomes — AiVIS',
+    title: 'Why AI Content Parsability Determines Citation Outcomes — AiVIS Cite Ledger',
     topic: 'AI Content Parsability',
     directAnswer: 'AI content parsability determines citation outcomes because LLMs extract fragments from pages—not full documents. Content that buries claims inside narrative prose produces distorted or incomplete extractions. Direct-answer-first structure produces clean, accurate fragments that match query intent and get cited.',
     body: 'The insight behind AI parsability is counterintuitive: making content shorter and more direct—not longer and more comprehensive—often improves citation probability. An AI system presented with a 4,000-word article and a 400-word answer block will consistently cite the answer block when the query is informational.',
@@ -895,7 +895,7 @@ export const WHY_AI_PAGES: WhyAIConfig[] = [
     relatedPaths: [
       { label: 'AI Parsability Audit', path: '/ai-parsability-audit' },
       { label: 'What Is AI Parsability', path: '/what-is-ai-parsability' },
-      { label: 'AiVIS AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
     ],
   },
 ];
@@ -925,7 +925,7 @@ export const HOW_TO_GUIDES: HowToGuideConfig[] = [
   {
     slug: 'ai-answer-engines-cite-sources',
     path: '/how-ai-answer-engines-cite-sources',
-    title: 'How AI Answer Engines Cite Sources — AiVIS Guide',
+    title: 'How AI Answer Engines Cite Sources — AiVIS Cite Ledger Guide',
     topic: 'How AI Answer Engines Select Citation Sources',
     directAnswer: 'AI answer engines cite sources by first retrieving candidate passages from their training data or live search index, then ranking them by entity clarity, semantic alignment to the query, content authority, and structural parsability. Pages that score highest across all four dimensions are cited.',
     steps: [
@@ -937,14 +937,14 @@ export const HOW_TO_GUIDES: HowToGuideConfig[] = [
       { name: 'Citation selection', detail: 'Top-scored candidates are included in the response with attribution—or paraphrased without attribution if citation confidence is below threshold.' },
     ],
     faq: [
-      { q: 'Can I see which AI systems cite my site?', a: 'Yes. AiVIS probes ChatGPT, Perplexity, and Bing Copilot with intent-matched queries and records whether your entity appears in the response—stored in the CITE LEDGER with full context.' },
+      { q: 'Can I see which AI systems cite my site?', a: 'Yes. AiVIS Cite Ledger probes ChatGPT, Perplexity, and Bing Copilot with intent-matched queries and records whether your entity appears in the response—stored in the CITE LEDGER with full context.' },
       { q: 'Do AI systems cite the same sources as Google?', a: 'Not reliably. AI citation selection uses different signals than Google\'s PageRank. High-DA sites are not automatically cited, and low-DA sites with strong entity clarity and structured data are frequently cited.' },
-      { q: 'How can I increase my citation probability?', a: 'Run an AiVIS audit to identify your specific citation gaps, then implement the prioritized fixes: entity clarity schema, FAQ structure, trust signals, and AI crawler access.' },
+      { q: 'How can I increase my citation probability?', a: 'Run an AiVIS Cite Ledger audit to identify your specific citation gaps, then implement the prioritized fixes: entity clarity schema, FAQ structure, trust signals, and AI crawler access.' },
     ],
     relatedPaths: [
       { label: 'Citation Likelihood Audit', path: '/citation-likelihood-audit' },
       { label: 'What Is AEO', path: '/what-is-aeo' },
-      { label: 'AiVIS AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
     ],
   },
   {
@@ -954,18 +954,18 @@ export const HOW_TO_GUIDES: HowToGuideConfig[] = [
     topic: 'How to Improve AI Visibility',
     directAnswer: 'To improve AI visibility, you need to fix your entity clarity, structured data, content parsability, and trust signals in that order. Each fix targets a specific citation failure mode and is measurable via before/after CITE LEDGER comparison.',
     steps: [
-      { name: 'Run a baseline citation audit', detail: 'Use AiVIS to probe your entity across 12+ queries and record the current citation rate in the CITE LEDGER. This is your baseline.' },
+      { name: 'Run a baseline citation audit', detail: 'Use AiVIS Cite Ledger to probe your entity across 12+ queries and record the current citation rate in the CITE LEDGER. This is your baseline.' },
       { name: 'Fix entity clarity first', detail: 'Add Organization JSON-LD with name, url, sameAs, and logo. Standardize your brand name across all pages and social profiles. This is the highest-impact single change.' },
       { name: 'Add FAQPage schema to core pages', detail: 'Identify 5–10 questions your brand should answer in AI responses. Add them as FAQPage schema to your homepage and key product pages.' },
       { name: 'Improve content parsability', detail: 'Restructure 3–5 core pages to lead with direct answer sentences, use question-style H2 headings, and keep paragraphs to 3–4 sentences maximum.' },
       { name: 'Fix AI crawler access', detail: 'Check robots.txt for GPTBot, ClaudeBot, and PerplexityBot blocks. Add an llms.txt file directing agents to your key pages.' },
       { name: 'Add trust signals', detail: 'Ensure all blog posts and documentation pages have author byline, datePublished, and 1–2 primary source citations per key claim.' },
-      { name: 'Measure and iterate', detail: 'Re-run the AiVIS citation audit after 2–4 weeks to measure improvement. Compare CITE LEDGER entries to quantify the citation rate change.' },
+      { name: 'Measure and iterate', detail: 'Re-run the AiVIS Cite Ledger citation audit after 2–4 weeks to measure improvement. Compare CITE LEDGER entries to quantify the citation rate change.' },
     ],
     faq: [
       { q: 'How long does it take to see AI citation improvements?', a: 'Structural fixes like JSON-LD and robots.txt take effect within days of crawl. Content changes require re-indexation (1–4 weeks). CITE LEDGER measurements in 2–4 weeks typically show improvement for entity clarity fixes.' },
-      { q: 'Do I need to rewrite all my content?', a: 'Rarely. Most citation improvements come from adding schema markup and restructuring existing content sections—not from rewriting. AiVIS identifies exactly which sections need restructuring.' },
-      { q: 'Which AI systems should I prioritize?', a: 'ChatGPT (OpenAI), Perplexity, and Bing Copilot cover approximately 70% of AI answer engine usage. AiVIS audits all three by default.' },
+      { q: 'Do I need to rewrite all my content?', a: 'Rarely. Most citation improvements come from adding schema markup and restructuring existing content sections—not from rewriting. AiVIS Cite Ledger identifies exactly which sections need restructuring.' },
+      { q: 'Which AI systems should I prioritize?', a: 'ChatGPT (OpenAI), Perplexity, and Bing Copilot cover approximately 70% of AI answer engine usage. AiVIS Cite Ledger audits all three by default.' },
     ],
     relatedPaths: [
       { label: 'Start an AI Visibility Audit', path: '/audit-methodology' },
@@ -980,7 +980,7 @@ export const HOW_TO_GUIDES: HowToGuideConfig[] = [
     topic: 'How to Optimize for Answer Engines',
     directAnswer: 'To optimize for answer engines, structure your content around direct answers: lead every section with the answer, use question-style headings, add FAQPage schema, establish clear entity identity with Organization JSON-LD, and ensure all AI crawlers have access. These five changes cover 80% of AEO impact.',
     steps: [
-      { name: 'Identify answer-worthy queries', detail: 'Use AiVIS query builder or existing search analytics to identify the 10–20 questions your target audience asks that AI systems should cite you for.' },
+      { name: 'Identify answer-worthy queries', detail: 'Use AiVIS Cite Ledger query builder or existing search analytics to identify the 10–20 questions your target audience asks that AI systems should cite you for.' },
       { name: 'Write direct-answer content blocks', detail: 'For each query, write a 40–60 word direct answer. This is the content AI systems extract. It must be self-contained and accurate as a standalone paragraph.' },
       { name: 'Structure headings as questions', detail: 'Convert informational H2s from statements to questions: "The Benefits of X" → "What Are the Benefits of X?". This signals answer-type to AI extraction systems.' },
       { name: 'Add FAQPage JSON-LD', detail: 'For your top 10 priority queries, create matching Question/Answer pairs in FAQPage schema. This is the most direct path to FAQ box citations in AI responses.' },
@@ -995,7 +995,7 @@ export const HOW_TO_GUIDES: HowToGuideConfig[] = [
     relatedPaths: [
       { label: 'What Is AEO', path: '/what-is-aeo' },
       { label: 'AI Parsability Audit', path: '/ai-parsability-audit' },
-      { label: 'AiVIS AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
     ],
   },
   {
@@ -1013,14 +1013,15 @@ export const HOW_TO_GUIDES: HowToGuideConfig[] = [
       { name: 'Citation selection stage', detail: 'Retrieved passages are ranked by authority, recency, and entity alignment. Top passages are included in the response with or without attribution depending on system configuration.' },
     ],
     faq: [
-      { q: 'Does Google AI Overviews read pages differently than ChatGPT?', a: 'Yes. Google AI Overviews uses Google\'s indexation pipeline (Googlebot-based), while ChatGPT uses GPTBot. The same content may be indexed differently by each system, which is why AiVIS tests multiple engines independently.' },
-      { q: 'Can I see the embedding quality of my pages?', a: 'Indirectly. AiVIS measures semantic consistency and parsability scores as proxies for embedding quality. A high parsability score correlates with cleaner, more query-specific embeddings.' },
-      { q: 'How do JavaScript-heavy sites affect AI indexation?', a: 'Severely. AI training crawlers typically do not execute JavaScript. A site that renders all content via React or Vue with no server-side rendering may be completely empty to AI crawlers. AiVIS detects JavaScript-gated content.' },
+      { q: 'Does Google AI Overviews read pages differently than ChatGPT?', a: 'Yes. Google AI Overviews uses Google\'s indexation pipeline (Googlebot-based), while ChatGPT uses GPTBot. The same content may be indexed differently by each system, which is why AiVIS Cite Ledger tests multiple engines independently.' },
+      { q: 'Can I see the embedding quality of my pages?', a: 'Indirectly. AiVIS Cite Ledger measures semantic consistency and parsability scores as proxies for embedding quality. A high parsability score correlates with cleaner, more query-specific embeddings.' },
+      { q: 'How do JavaScript-heavy sites affect AI indexation?', a: 'Severely. AI training crawlers typically do not execute JavaScript. A site that renders all content via React or Vue with no server-side rendering may be completely empty to AI crawlers. AiVIS Cite Ledger detects JavaScript-gated content.' },
     ],
     relatedPaths: [
       { label: 'Indexation Audit', path: '/indexation-audit' },
       { label: 'AI Parsability Audit', path: '/ai-parsability-audit' },
-      { label: 'AiVIS AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
     ],
   },
 ];
+

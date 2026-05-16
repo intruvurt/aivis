@@ -107,3 +107,4 @@ Enterprise plans may provide custom limits and dedicated controls.
 - token operations proxied server-side,
 - no raw GitHub tokens exposed to browser agents,
 - full audit trail through usage and alert records.
+

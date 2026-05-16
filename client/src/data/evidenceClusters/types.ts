@@ -1,13 +1,13 @@
 /* ── Evidence Cluster System Types ──────────────────────────────────────────
  *
- * AiVIS is a forensic AI visibility engine. These pages are "Evidence Clusters"
+ * AiVIS Cite Ledger is a forensic AI visibility engine. These pages are "Evidence Clusters"
  * — not keyword clusters. Each page addresses a specific gap between what a
  * brand offers and what AI engines report, report wrong, or omit entirely.
  *
  * Three pillars:
  *   citation-readiness      → How AI engines decide to cite a source
  *   authority-signals       → How AI models build entity trust
- *   ai-visibility-engineering → The AiVIS workflow: audit → evidence → fix
+ *   ai-visibility-engineering → The AiVIS Cite Ledger workflow: audit → evidence → fix
  */
 
 export type EvidenceCluster =
@@ -87,9 +87,10 @@ export const EVIDENCE_CLUSTER_META: Record<EvidenceCluster, EvidenceClusterMeta>
   "ai-visibility-engineering": {
     cluster: "ai-visibility-engineering",
     label: "AI Visibility Engineering",
-    pillarTitle: "The AiVIS Engineering Workflow: From Audit to Remediation",
+    pillarTitle: "The AiVIS Cite Ledger Engineering Workflow: From Audit to Remediation",
     description:
       "AI visibility is engineered, not guessed. These guides cover the full diagnostic-to-fix pipeline: audit, evidence collection, gap analysis, and remediation.",
     basePath: "/ai-visibility-engineering",
   },
 };
+

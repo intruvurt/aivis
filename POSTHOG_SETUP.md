@@ -1,8 +1,8 @@
-# PostHog Setup Guide for AiVIS
+# PostHog Setup Guide for AiVIS Cite Ledger
 
 ## Overview
 
-AiVIS uses PostHog to capture user behavior events and feed them into the deterministic scoring pipeline. This guide configures minimal-scope analytics access (read-only, no platform control).
+AiVIS Cite Ledger uses PostHog to capture user behavior events and feed them into the deterministic scoring pipeline. This guide configures minimal-scope analytics access (read-only, no platform control).
 
 ## 1. Railway Configuration
 
@@ -71,7 +71,7 @@ POSTHOG_API_ENDPOINT="https://app.posthog.com"  # default; EU: https://eu.postho
 
 ### Frontend (Automatic Browser Tracking)
 
-AiVIS frontend captures events automatically when PostHog SDK is initialized:
+AiVIS Cite Ledger frontend captures events automatically when PostHog SDK is initialized:
 
 ```typescript
 // In main client init (src/main.tsx)
@@ -354,7 +354,7 @@ curl -X POST https://api.aivis.biz/api/analytics/events \
 │ PostHog Cloud               │  (events + persons + cohorts)
 └─────────────────────────────┘
           ↓
-┌─ AiVIS Backend ─────────────┐
+┌─ AiVIS Cite Ledger Backend ─────────────┐
 │ /api/analytics/query        │  (read-only gateway)
 │ /api/analytics/person       │  (person properties)
 │ /api/analytics/flags        │  (feature flag eval)
@@ -411,3 +411,4 @@ Once events flow, connect them to the deterministic scoring pipeline:
 5. Feed cohort membership to recommendation engine
 
 See: `server/src/config/posthogEvents.ts` for event schema and signals mapping.
+

@@ -42,16 +42,16 @@
   },
   "hero": {
     "title": "Correggi come i sistemi IA interpretano e citano il sito",
-    "signedOutSubtitle": "La maggior parte degli strumenti di visibilità IA si ferma a una dashboard. AiVIS.biz diagnostica perché l’IA ignora il sito, collega il problema a failure di pagina e instrada la correzione.",
+    "signedOutSubtitle": "La maggior parte degli strumenti di visibilità IA si ferma a una dashboard. AiVIS Cite Ledger diagnostica perché l’IA ignora il sito, collega il problema a failure di pagina e instrada la correzione.",
     "cta": "Avvia audit",
     "ctaSecondary": "Vedi metodologia"
   },
   "landing": {
     "hero": {
-      "directAnswer": "AiVIS è un motore di visibilità IA basato su evidenze che verifica se gli answer engine possono leggere, fidarsi e citare il sito, poi mappa le lacune non citate in azioni correttive.",
+      "directAnswer": "AiVIS Cite Ledger è un motore di visibilità IA basato su evidenze che verifica se gli answer engine possono leggere, fidarsi e citare il sito, poi mappa le lacune non citate in azioni correttive.",
       "support": "CITE LEDGER collega ogni punteggio a evidenze sulla pagina live, con identificatori BRAG per correzioni tracciabili e riproducibili.",
       "title": "Infrastruttura di osservabilità delle citazioni IA",
-      "subtitle": "Motore di estrazione e remediation per team che richiedono evidenze, non vanity analytics. AiVIS.biz rileva lacune di citazione, verifica confini deterministici di verità e instrada correzioni in un ciclo continuo.",
+      "subtitle": "Motore di estrazione e remediation per team che richiedono evidenze, non vanity analytics. AiVIS Cite Ledger rileva lacune di citazione, verifica confini deterministici di verità e instrada correzioni in un ciclo continuo.",
       "uploadLink": "Serve upload file o ingestione OCR? Apri la console completa di estrazione ->",
       "liveExecution": "esecuzione live",
       "runningAudit": "Audit di estrazione in corso...",
@@ -61,12 +61,12 @@
     "quickAnswers": {
       "heading": "Risposte rapide estraibili dagli answer engine",
       "badge": "Risposta diretta",
-      "q1": "Che cosa misura AiVIS?",
-      "a1": "AiVIS valuta la readiness di citazione su scala 0-100 usando schema, profondità contenuto, fiducia tecnica, metadata, leggibilità IA, struttura heading e segnali sicurezza.",
+      "q1": "Che cosa misura AiVIS Cite Ledger?",
+      "a1": "AiVIS Cite Ledger valuta la readiness di citazione su scala 0-100 usando schema, profondità contenuto, fiducia tecnica, metadata, leggibilità IA, struttura heading e segnali sicurezza.",
       "q2": "Perché una pagina leggibile può non essere citata?",
       "a2": "Gli answer engine possono leggere il testo ma saltare citazioni quando la struttura è debole.",
       "q3": "Come viene spiegato ogni punteggio?",
-      "a3": "AiVIS collega i risultati alle evidenze CITE LEDGER, così ogni diagnosi mappa uno stato di citazione o una correzione.",
+      "a3": "AiVIS Cite Ledger collega i risultati alle evidenze CITE LEDGER, così ogni diagnosi mappa uno stato di citazione o una correzione.",
       "q4": "Qual è il ciclo più rapido?",
       "a4": "Mantieni la URL, pubblica una correzione strutturale, riesegui l’audit e confronta il movimento."
     },
@@ -76,8 +76,8 @@
       "seeFull": "Vedi tutti i prezzi →"
     },
     "purpose": {
-      "heading": "Scopo di AiVIS.biz",
-      "body": "AiVIS.biz è un motore di visibilità e citazione IA basato su evidenze. Determina se le pagine sono citate nelle risposte IA, spiega citazioni mancanti e restituisce percorsi correttivi legati a evidenze verificabili.",
+      "heading": "Scopo di AiVIS Cite Ledger",
+      "body": "AiVIS Cite Ledger è un motore di visibilità e citazione IA basato su evidenze. Determina se le pagine sono citate nelle risposte IA, spiega citazioni mancanti e restituisce percorsi correttivi legati a evidenze verificabili.",
       "legal": "Aspetti legali e dati:",
       "privacy": "Privacy Policy"
     }
@@ -92,14 +92,14 @@
     "perMonth": "/mese"
   },
   "pricingPage": {
-    "platformBadge": "AiVIS - Piattaforma di intelligence per visibilità IA",
+    "platformBadge": "AiVIS Cite Ledger - Piattaforma di intelligence per visibilità IA",
     "heroTitle": "Livelli di citazione per risposte estraibili",
     "heroBody": "Ogni livello aumenta la profondità con cui un membro del workspace può rilevare, diagnosticare, verificare e correggere lacune di citazione con evidenze tracciabili.",
     "quickAnswer": "Risposta rapida",
     "designedTitle": "Progettato per estrazione di citazioni, non vanity metrics",
     "compareTitle": "Confronta i piani a colpo d’occhio",
     "pricingQuestions": "Domande sui prezzi",
-    "architectureEyebrow": "Architettura piani AiVIS",
+    "architectureEyebrow": "Architettura piani AiVIS Cite Ledger",
     "architectureTitle": "Scegli il livello operativo, non solo il prezzo",
     "architectureSubtitle": "Ogni livello mappa una fase concreta del loop di citazione: rilevare, verificare, correggere e automatizzare con evidenze deterministiche.",
     "limitChip": "Limiti autoritativi server",
@@ -118,6 +118,7 @@
     "resources": "Risorse",
     "legal": "Legale",
     "contact": "Contatto",
-    "copyright": "© {{year}} AiVIS.biz. Tutti i diritti riservati."
+    "copyright": "© {{year}} AiVIS Cite Ledger. Tutti i diritti riservati."
   }
 }
+

@@ -24,7 +24,7 @@ const BLOG_FAQ: Array<{ question: string; answer: string }> = [
   {
     question: 'What is AiVIS Cite Ledger and what does this blog cover?',
     answer:
-      'AiVIS.biz is an AI visibility and citation-readiness platform. This blog covers answer-engine optimization, entity clarity, evidence design, and implementation patterns that improve whether AI systems cite your site.',
+      'AiVIS Cite Ledger is an AI visibility and citation-readiness platform. This blog covers answer-engine optimization, entity clarity, evidence design, and implementation patterns that improve whether AI systems cite your site.',
   },
   {
     question: 'Who should read this blog?',
@@ -32,9 +32,9 @@ const BLOG_FAQ: Array<{ question: string; answer: string }> = [
       'Growth teams, SEO leaders, content strategists, and technical operators who need evidence-backed guidance on improving AI visibility and citation probability.',
   },
   {
-    question: 'Does AiVIS focus on rankings or citations?',
+    question: 'Does AiVIS Cite Ledger focus on rankings or citations?',
     answer:
-      'AiVIS is citation-first. The methodology focuses on whether AI models can reconstruct your claims accurately and cite your pages, not just where a page ranks in traditional SERPs.',
+      'AiVIS Cite Ledger is citation-first. The methodology focuses on whether AI models can reconstruct your claims accurately and cite your pages, not just where a page ranks in traditional SERPs.',
   },
   {
     question: 'How is this different from a typical SEO blog?',
@@ -227,12 +227,12 @@ export default function BlogsPage() {
   usePageMeta({
     title: 'AI Visibility Blog | Citation & AEO Insights',
     description:
-      'AiVIS.biz blog for AI visibility engineering: citation readiness, entity clarity, extractability, and evidence-backed implementation playbooks.',
+      'AiVIS Cite Ledger blog for AI visibility engineering: citation readiness, entity clarity, extractability, and evidence-backed implementation playbooks.',
     path: '/blog',
-    ogTitle: 'AiVIS Blog: AI Citation & Visibility Insights',
+    ogTitle: 'AiVIS Cite Ledger Blog: AI Citation & Visibility Insights',
     structuredData: [
       buildCollectionSchema(
-        'AiVIS.biz Blogs',
+        'AiVIS Cite Ledger Blogs',
         'Enterprise blog on AI visibility, Answer Engine Optimization, citation readiness, and visionary content strategy.',
         '/blog'
       ),
@@ -251,7 +251,7 @@ export default function BlogsPage() {
   return (
     <PublicPageFrame
       icon={BookOpen}
-      title="AiVIS.biz Insights"
+      title="AiVIS Cite Ledger Insights"
       subtitle="Enterprise blog on AI visibility, extractability, and citations."
       maxWidthClass="max-w-6xl"
       showStandardBlocks={false}
@@ -340,10 +340,10 @@ export default function BlogsPage() {
         <section className="mb-10 space-y-4">
           <div className="rounded-2xl border border-white/10 bg-charcoal p-5">
             <h2 className="text-sm font-semibold text-orange-300 uppercase tracking-wider mb-2">
-              AiVIS Editorial Focus
+              AiVIS Cite Ledger Editorial Focus
             </h2>
             <p className="text-sm text-white/75 leading-6">
-              AiVIS.biz publishes evidence-first guidance on one question: whether AI engines will
+              AiVIS Cite Ledger publishes evidence-first guidance on one question: whether AI engines will
               cite your content or skip it. Each post is built to support implementation, audit
               replay, and measurable citation-state improvement.
             </p>
@@ -572,3 +572,4 @@ export default function BlogsPage() {
     </PublicPageFrame>
   );
 }
+

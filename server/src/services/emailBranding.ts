@@ -1,10 +1,10 @@
 export const EMAIL_BRAND = {
-  name: 'AiVIS.biz',
+  name: 'AiVIS Cite Ledger',
   tagline: 'CITE LEDGER - BRAG Evidence-Linked Scores',
   logoUrl: 'https://aivis.biz/aivis-logo.png',
   siteUrl: 'https://aivis.biz',
   supportEmail: 'support@aivis.biz',
-  company: 'AiVIS.biz',
+  company: 'AiVIS Cite Ledger',
   location: 'Georgia, USA',
 } as const;
 
@@ -98,3 +98,4 @@ export function renderBrandedEmailFrame(options: FrameOptions): string {
 </body>
 </html>`;
 }
+

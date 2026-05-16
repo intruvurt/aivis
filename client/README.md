@@ -2,7 +2,7 @@
 
 AiVIS Cite Ledger is an AI visibility and citation intelligence system that evaluates how web content is interpreted, trusted, and referenced by large language models and answer engines.
 
-At its core, AiVIS operates through the CITE LEDGER system, a structured attribution framework that tracks how AI systems such as ChatGPT, Perplexity, and Gemini extract, transform, and cite information from public websites.
+At its core, AiVIS Cite Ledger operates through the CITE LEDGER system, a structured attribution framework that tracks how AI systems such as ChatGPT, Perplexity, and Gemini extract, transform, and cite information from public websites.
 
 CITE LEDGER converts AI interpretation behavior into measurable signals, allowing users to detect when content is:
 
@@ -41,3 +41,4 @@ The platform follows a closed loop:
 AiVIS Cite Ledger and CITE LEDGER are not separate products.
 CITE LEDGER is the internal attribution mechanism that powers AiVIS Cite Ledger.
 Every audit finding, every score, and every recommendation in AiVIS Cite Ledger traces back to a CITE LEDGER entry. If it cannot be traced to CITE LEDGER, it does not exist in system logic.
+

@@ -90,7 +90,7 @@ The new system is represented directly in product flow and route intent.
 
 ### Layer A: Entity Core
 
-- stable anchors: `AiVIS`, `CITE LEDGER`, `Answer Engines`, `BRAG scoring`
+- stable anchors: `AiVIS Cite Ledger`, `CITE LEDGER`, `Answer Engines`, `BRAG scoring`
 - UI implication: entity names are treated as immutable system references
 
 ### Layer B: Topic Kernels
@@ -135,3 +135,4 @@ The new system is represented directly in product flow and route intent.
 5. Confirm lock tier behavior (if applicable).
 6. Confirm route guide copy explains purpose, next step, and executable primary action.
 7. Run build and verify no route crashes.
+

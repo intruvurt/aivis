@@ -339,7 +339,7 @@ export default function ExtractableAnswerUnitsPage() {
   const page = PAGES[location.pathname];
 
   usePageMeta({
-    title: page?.title ?? 'AI Citation Page | AiVIS',
+    title: page?.title ?? 'AI Citation Page | AiVIS Cite Ledger',
     description: page?.directAnswer ?? '',
     path: page?.path,
     structuredData: page
@@ -460,3 +460,4 @@ export default function ExtractableAnswerUnitsPage() {
     </PublicPageFrame>
   );
 }
+

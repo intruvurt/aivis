@@ -42,7 +42,7 @@ If the application uses Durable Objects or Workflows, refer to the relevant best
 
 ---
 
-## AiVIS Dataset Visibility — Visibility Worker Event Types
+## AiVIS Cite Ledger Dataset Visibility — Visibility Worker Event Types
 
 The `workers/visibility-worker/` processes Upstash Redis stream events from `aivis_stream`.
 
@@ -50,8 +50,8 @@ The `workers/visibility-worker/` processes Upstash Redis stream events from `aiv
 
 | Event Type                 | Source                            | Purpose                                                                                                                                                                                                                     |
 | -------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PUBLISHED`                | AiVIS publish pipeline            | Runs 4-query visibility probe against entity URL; computes BRAG confidence + drift index; posts feedback to `aivis_feedback_stream`; POSTs to `/api/dataset/visibility/record` if `dataset_entry_id` + `user_id` in payload |
-| `DATASET_VISIBILITY_PROBE` | Dataset pipeline or admin trigger | Explicit probe with required `dataset_entry_id` + `user_id`; always POSTs to AiVIS API                                                                                                                                      |
+| `PUBLISHED`                | AiVIS Cite Ledger publish pipeline            | Runs 4-query visibility probe against entity URL; computes BRAG confidence + drift index; posts feedback to `aivis_feedback_stream`; POSTs to `/api/dataset/visibility/record` if `dataset_entry_id` + `user_id` in payload |
+| `DATASET_VISIBILITY_PROBE` | Dataset pipeline or admin trigger | Explicit probe with required `dataset_entry_id` + `user_id`; always POSTs to AiVIS Cite Ledger API                                                                                                                                      |
 
 ### Event payload schema
 
@@ -80,7 +80,7 @@ The `workers/visibility-worker/` processes Upstash Redis stream events from `aiv
 | `STREAM_KEY`               | No       | Input stream key (default: `aivis_stream`)             |
 | `OUTPUT_STREAM_KEY`        | No       | Feedback stream key (default: `aivis_feedback_stream`) |
 | `VISIBILITY_STATE`         | Yes      | KV namespace binding for cursor + drift baselines      |
-| `AIVIS_API_URL`            | No       | AiVIS server base URL (enables direct API posting)     |
+| `AIVIS_API_URL`            | No       | AiVIS Cite Ledger server base URL (enables direct API posting)     |
 | `AIVIS_SERVICE_KEY`        | No       | Service key for `X-Service-Key` header                 |
 
 ### Drift detection
@@ -88,3 +88,4 @@ The `workers/visibility-worker/` processes Upstash Redis stream events from `aiv
 Each entity URL gets a KV baseline stored at `baseline:<entity_key>`.
 Drift index (0–1) = 1 − Jaccard overlap between new response fingerprint and baseline.
 Baseline is updated via exponential smoothing on every probe.
+

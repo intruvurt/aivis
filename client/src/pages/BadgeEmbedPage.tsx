@@ -15,14 +15,14 @@ export default function BadgeEmbedPage() {
   usePageMeta({
     title: 'Visibility Badge',
     description:
-      'Embed the AiVIS.biz visibility badge on your website to signal AI citation readiness and track impressions.',
+      'Embed the AiVIS Cite Ledger visibility badge on your website to signal AI citation readiness and track impressions.',
     path: '/badge',
     structuredData: [
       buildWebPageSchema({
         path: '/badge',
-        name: 'Visibility Badge — AiVIS',
+        name: 'Visibility Badge — AiVIS Cite Ledger',
         description:
-          'Embed the AiVIS.biz visibility badge on your website to signal AI citation readiness and track impressions.',
+          'Embed the AiVIS Cite Ledger visibility badge on your website to signal AI citation readiness and track impressions.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -49,7 +49,7 @@ export default function BadgeEmbedPage() {
 
   const snippet = useMemo(
     () =>
-      `<!-- AiVIS.biz Visibility Badge -->\n<a href="${clickUrl}" target="_blank" rel="dofollow">\n  <img src="${badgeImageUrl}" alt="Audited by AiVIS.biz – AI Visibility Audit" width="150" height="42" style="border:0;" loading="lazy" />\n</a>\n<img src="${trackPixelUrl}" alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none;" aria-hidden="true" />`,
+      `<!-- AiVIS Cite Ledger Visibility Badge -->\n<a href="${clickUrl}" target="_blank" rel="dofollow">\n  <img src="${badgeImageUrl}" alt="Audited by AiVIS Cite Ledger – AI Visibility Audit" width="150" height="42" style="border:0;" loading="lazy" />\n</a>\n<img src="${trackPixelUrl}" alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none;" aria-hidden="true" />`,
     [clickUrl, badgeImageUrl, trackPixelUrl]
   );
 
@@ -82,7 +82,7 @@ export default function BadgeEmbedPage() {
         {/* Header */}
         <div className="mb-10 text-center">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            AiVIS.biz Dofollow <span className="text-cyan-400">Backlink Badge</span>
+            AiVIS Cite Ledger Dofollow <span className="text-cyan-400">Backlink Badge</span>
           </h1>
           <p className="mt-3 text-sm text-gray-400 max-w-xl mx-auto">
             Add a professionally designed badge to your website footer. You earn a high-quality{' '}
@@ -102,11 +102,11 @@ export default function BadgeEmbedPage() {
               href={clickUrl}
               target="_blank"
               rel="dofollow noopener"
-              title="AI Visibility Audit by AiVIS.biz"
+              title="AI Visibility Audit by AiVIS Cite Ledger"
             >
               <img
                 src="/aivis-footer-badge-dofollow.png"
-                alt="Audited by AiVIS.biz – AI Visibility Audit"
+                alt="Audited by AiVIS Cite Ledger – AI Visibility Audit"
                 width={150}
                 height={42}
                 className="h-auto"
@@ -133,7 +133,7 @@ export default function BadgeEmbedPage() {
             {snippet}
           </pre>
           <p className="mt-3 text-xs text-gray-500">
-            Paste this snippet into your website footer HTML. The badge links back to AiVIS.biz with
+            Paste this snippet into your website footer HTML. The badge links back to AiVIS Cite Ledger with
             a <code className="text-cyan-400/80">rel="dofollow"</code> attribute and includes a 1×1
             tracking pixel for impression counting.
           </p>
@@ -152,7 +152,7 @@ export default function BadgeEmbedPage() {
               <div>
                 <p className="text-sm font-medium text-white">Dofollow Link</p>
                 <p className="text-xs text-gray-400 mt-0.5">
-                  Search engines follow the link, passing authority to your site and AiVIS.biz.
+                  Search engines follow the link, passing authority to your site and AiVIS Cite Ledger.
                 </p>
               </div>
             </div>
@@ -259,3 +259,4 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string
     </div>
   );
 }
+

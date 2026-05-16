@@ -2,7 +2,7 @@ import { redactSensitive } from '../lib/safeLogging.js';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const RESEND_KEY_VALID = RESEND_API_KEY.length > 0 && !RESEND_API_KEY.includes('replace_with') && RESEND_API_KEY.startsWith('re_');
-const FROM_EMAIL = process.env.FROM_EMAIL || 'AiVIS.biz <noreply@mailer.aivis.biz>';
+const FROM_EMAIL = process.env.FROM_EMAIL || 'AiVIS Cite Ledger <noreply@mailer.aivis.biz>';
 // FRONTEND_URL may be comma-separated (dev). Take the first origin for email links.
 const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')
   .split(',')[0]
@@ -11,18 +11,18 @@ const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL 
 
 // ─── Brand constants for email templates ──────────────────────────────────────
 const BRAND = {
-  name: 'AiVIS.biz',
+  name: 'AiVIS Cite Ledger',
   tagline: 'CITE LEDGER — BRAG Evidence-Linked Scores',
   logoUrl: 'https://aivis.biz/aivis-logo.png',
   siteUrl: 'https://aivis.biz',
   supportEmail: 'support@aivis.biz',
-  company: 'AiVIS.biz',
+  company: 'AiVIS Cite Ledger',
   location: 'Georgia, USA',
   year: new Date().getFullYear(),
 } as const;
 
 // Marketing / newsletter sender addresses
-const MARKETING_FROM = 'AiVIS.biz Marketing <marketing@aivis.biz>';
+const MARKETING_FROM = 'AiVIS Cite Ledger Marketing <marketing@aivis.biz>';
 const MARKETING_REPLY_TO = 'kimsupport@aivis.biz';
 
 // Only treat as dev mode if explicitly running locally - default to production behavior
@@ -295,12 +295,12 @@ export async function sendWelcomeOnboardingEmail(email: string, userName: string
   try {
     await resendSend({
       to: email,
-      subject: `Your AiVIS workspace is active (The Visibility Compiler)`,
+      subject: `Your AiVIS Cite Ledger workspace is active (The Visibility Compiler)`,
       html: welcomeOnboardingHtml(email, userName),
       text: [
         `Hi ${userName || 'there'},`,
         ``,
-        `Your email is verified, and your workspace is live. You are now running on the AiVIS Visibility Compiler.`,
+        `Your email is verified, and your workspace is live. You are now running on the AiVIS Cite Ledger Visibility Compiler.`,
         ``,
         `We don't do vanity metrics. We do evidence-linked visibility engineering.`,
         ``,
@@ -318,7 +318,7 @@ export async function sendWelcomeOnboardingEmail(email: string, userName: string
         `Go to your dashboard: ${FRONTEND_URL}/dashboard`,
         ``,
         `Welcome to the future of search.`,
-        `The AiVIS Team`,
+        `The AiVIS Cite Ledger Team`,
       ].join('\n'),
     });
   } catch (err: any) {
@@ -460,7 +460,7 @@ export function renderPlatformNewsletterEmail(args: PlatformNewsletterEmailArgs)
 
   const html = newsletterHtml(args);
   const text = [
-    `AiVIS.biz Biweekly - ${args.editionLabel}`,
+    `AiVIS Cite Ledger Biweekly - ${args.editionLabel}`,
     `Hi ${firstName},`,
     '',
     `Your tier: ${args.tierLabel}`,
@@ -833,11 +833,11 @@ function welcomeOnboardingHtml(email: string, userName: string): string {
           <!-- Body -->
           <tr>
             <td style="padding:40px;">
-              <h1 style="margin:0 0 8px;font-size:26px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;">Welcome to AiVIS.biz, ${greeting}.</h1>
+              <h1 style="margin:0 0 8px;font-size:26px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;">Welcome to AiVIS Cite Ledger, ${greeting}.</h1>
               <p style="margin:0 0 28px;color:#94a3b8;font-size:14px;font-weight:500;">Your account is verified and ready to go.</p>
 
               <p style="margin:0 0 20px;color:#cbd5e1;font-size:15px;line-height:1.7;">
-                AiVIS.biz is the <strong style="color:#22d3ee;">CITE LEDGER</strong> — the verification platform
+                AiVIS Cite Ledger is the <strong style="color:#22d3ee;">CITE LEDGER</strong> — the verification platform
                 that proves whether AI search engines like ChatGPT, Perplexity, Google AI Overviews, and Claude
                 can understand, cite, and recommend your website. Every finding is evidence-linked
                 through BRAG (Based-Retrieval-Auditable-Grading) — no hallucination, no assumptions.
@@ -848,7 +848,7 @@ function welcomeOnboardingHtml(email: string, userName: string): string {
                 <tr><td style="border-top:1px solid #334155;"></td></tr>
               </table>
 
-              <h2 style="margin:0 0 20px;font-size:18px;font-weight:700;color:#ffffff;">How to use AiVIS.biz - Step by step</h2>
+              <h2 style="margin:0 0 20px;font-size:18px;font-weight:700;color:#ffffff;">How to use AiVIS Cite Ledger - Step by step</h2>
 
               <!-- Step 1 -->
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
@@ -860,7 +860,7 @@ function welcomeOnboardingHtml(email: string, userName: string): string {
                     <p style="margin:0 0 6px;color:#ffffff;font-size:15px;font-weight:600;">Run your first citation audit</p>
                     <p style="margin:0;color:#94a3b8;font-size:14px;line-height:1.6;">
                       Head to your <a href="${dashboardUrl}" style="color:#22d3ee;text-decoration:underline;">Dashboard</a>
-                      and paste any URL into the analyzer. AiVIS.biz will crawl the live page in real time and score it across
+                      and paste any URL into the analyzer. AiVIS Cite Ledger will crawl the live page in real time and score it across
                       seven evidence-linked categories using frontier AI models. Your first scan takes about 15–25 seconds.
                       You get 3 free scans per month on the Observer plan.
                     </p>
@@ -945,7 +945,7 @@ function welcomeOnboardingHtml(email: string, userName: string): string {
               </table>
 
               <!-- What's scored -->
-              <h2 style="margin:0 0 16px;font-size:18px;font-weight:700;color:#ffffff;">The 7 categories AiVIS.biz scores</h2>
+              <h2 style="margin:0 0 16px;font-size:18px;font-weight:700;color:#ffffff;">The 7 categories AiVIS Cite Ledger scores</h2>
 
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0f172a;border:1px solid #334155;border-radius:12px;margin-bottom:28px;">
                 <tr>
@@ -1049,7 +1049,7 @@ function usageCapHtml(email: string, userName: string, tierName: string, limit: 
               <p style="margin:0 0 28px;color:#94a3b8;font-size:14px;font-weight:500;">Your ${tierName} plan resets on ${resetFormatted}.</p>
 
               <p style="margin:0 0 24px;color:#cbd5e1;font-size:15px;line-height:1.7;">
-                You hit your monthly audit limit; which means you're actively using AiVIS.biz CITE LEDGER to improve your citation readiness.
+                You hit your monthly audit limit; which means you're actively using AiVIS Cite Ledger to improve your citation readiness.
                 That's a good sign. The fact that you need more scans means your site is in active optimization, and that's
                 exactly where the higher tiers pay for themselves.
               </p>
@@ -1105,7 +1105,7 @@ function usageCapHtml(email: string, userName: string, tierName: string, limit: 
                   <td>
                     <p style="margin:0 0 4px;color:#ffffff;font-size:15px;font-weight:600;">Citation testing proves whether AI actually mentions you</p>
                     <p style="margin:0;color:#94a3b8;font-size:14px;line-height:1.6;">
-                      Signal tier includes <strong style="color:#cbd5e1;">Citation Testing</strong> - you submit real queries and AiVIS.biz checks
+                      Signal tier includes <strong style="color:#cbd5e1;">Citation Testing</strong> - you submit real queries and AiVIS Cite Ledger checks
                       whether ChatGPT, Perplexity, and Claude mention your brand, link to your site, or recommend you in their answers.
                       This is the ultimate validation: not just "is my content AI-ready" but "is AI actually citing me?"
                     </p>
@@ -1555,3 +1555,4 @@ export async function sendBroadcastEmail(args: BroadcastEmailArgs, recipientEmai
     },
   });
 }
+

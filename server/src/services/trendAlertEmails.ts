@@ -6,7 +6,7 @@
 import { EMAIL_BRAND, escapeEmailHtml, renderBrandedEmailFrame } from './emailBranding.js';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
-const FROM_EMAIL = process.env.FROM_EMAIL || 'AiVIS.biz <noreply@mailer.aivis.biz>';
+const FROM_EMAIL = process.env.FROM_EMAIL || 'AiVIS Cite Ledger <noreply@mailer.aivis.biz>';
 const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')
   .split(',')[0]
   .trim()
@@ -90,7 +90,7 @@ export async function sendScoreDropAlert(payload: ScoreDropAlertPayload): Promis
     accentGradient: 'linear-gradient(135deg,#c8a96e,#9f7f47)',
   });
 
-  const text = `Score Drop Alert\n\nYour AI visibility score for ${url} dropped by ${drop} points (${previousScore} → ${currentScore}).\n\nCheck your dashboard: ${dashboardUrl}\n\nThis alert was triggered by a scheduled rescan in AiVIS.biz.`;
+  const text = `Score Drop Alert\n\nYour AI visibility score for ${url} dropped by ${drop} points (${previousScore} → ${currentScore}).\n\nCheck your dashboard: ${dashboardUrl}\n\nThis alert was triggered by a scheduled rescan in AiVIS Cite Ledger.`;
 
   await resendSend({ to, subject, html, text });
 }
@@ -143,7 +143,8 @@ export async function sendCitationDropAlert(payload: CitationDropAlertPayload): 
     accentGradient: 'linear-gradient(135deg,#c8a96e,#9f7f47)',
   });
 
-  const text = `Citation Drop Alert\n\nThe AI mention rate for ${url} dropped by ${drop.toFixed(0)} percentage points (${previousMentionRate.toFixed(0)}% -> ${currentMentionRate.toFixed(0)}%).\n\nOpen your citation tracker: ${dashboardUrl}\n\nThis alert was triggered by a scheduled citation ranking job in AiVIS.biz.`;
+  const text = `Citation Drop Alert\n\nThe AI mention rate for ${url} dropped by ${drop.toFixed(0)} percentage points (${previousMentionRate.toFixed(0)}% -> ${currentMentionRate.toFixed(0)}%).\n\nOpen your citation tracker: ${dashboardUrl}\n\nThis alert was triggered by a scheduled citation ranking job in AiVIS Cite Ledger.`;
 
   await resendSend({ to, subject, html, text });
 }
+

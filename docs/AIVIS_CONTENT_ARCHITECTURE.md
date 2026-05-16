@@ -1,4 +1,4 @@
-# AiVIS Content Architecture — Citation Attractor System
+# AiVIS Cite Ledger Content Architecture — Citation Attractor System
 
 ## Core Insight
 
@@ -572,7 +572,7 @@ At build time, the compiler:
     {
       "@type": "Organization",
       "@id": "https://aivis.biz#org",
-      "name": "AiVIS",
+      "name": "AiVIS Cite Ledger",
       "description": "AI visibility, entity resolution, and citation behavior in generative answer engines",
       "knowsAbout": [
         "AI visibility",
@@ -763,7 +763,7 @@ du -sh public/
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                  Your AiVIS System                          │
+│                  Your AiVIS Cite Ledger System                          │
 ├─────────────────────────────────────────────────────────────┤
 │                                                              │
 │  ┌──────────────────────────────┐  ┌──────────────────────┐ │
@@ -1120,7 +1120,7 @@ export default {
   plugins: [
     AIVISSitemapCompiler({
       url: "https://aivis.biz",
-      org: "AiVIS",
+      org: "AiVIS Cite Ledger",
       routesPath: "./routes.json",
     }),
   ],
@@ -1184,3 +1184,4 @@ https://aivis.biz/* served globally with unified entity graph
 ```
 
 **This is deployable. Not theoretical. 1063 pages with coherent, retrieval-spine-united entity graph.**
+

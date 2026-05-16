@@ -538,7 +538,7 @@ export default function EntityFingerprintPanel() {
               type="text"
               value={brandName}
               onChange={(e) => setBrandName(e.target.value)}
-              placeholder="AiVIS.biz"
+              placeholder="AiVIS Cite Ledger"
               maxLength={200}
               className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder-white/25 focus:border-cyan-400/50 focus:outline-none"
             />
@@ -809,7 +809,7 @@ export default function EntityFingerprintPanel() {
               <p>LLM Retrieval + AI Search Inclusion</p>
             </div>
             <p className="mt-3 text-[11px] text-white/45">
-              This belongs in the AiVIS ingestion and enrichment layer, not as a frontend gimmick.
+              This belongs in the AiVIS Cite Ledger ingestion and enrichment layer, not as a frontend gimmick.
             </p>
           </div>
 
@@ -819,7 +819,7 @@ export default function EntityFingerprintPanel() {
                 Resolution stack
               </p>
               <p className="mt-1 text-xs text-white/70">
-                Example lookup flow for a raw entity like <span className="font-mono">AiVIS</span>
+                Example lookup flow for a raw entity like <span className="font-mono">AiVIS Cite Ledger</span>
                 , <span className="font-mono">SoftwareApplication</span>,
                 <span className="font-mono"> https://aivis.biz</span>:
               </p>
@@ -1063,7 +1063,7 @@ export default function EntityFingerprintPanel() {
                 </button>
               </div>
               <p className="text-[11px] leading-5 text-white/45">
-                AiVIS will use your saved workspace key when present. Operator environments may
+                AiVIS Cite Ledger will use your saved workspace key when present. Operator environments may
                 also provide a server-side key for internal diagnostics.
               </p>
             </div>
@@ -1416,3 +1416,4 @@ export default function EntityFingerprintPanel() {
     </div>
   );
 }
+

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   FileText,
   Check,
@@ -64,8 +64,8 @@ interface VerifyResult {
 
 export default function PartnershipAgreementPage() {
   usePageMeta({
-    title: 'Referral and Delivery Partnership Terms | AiVIS.biz.biz',
-    description: 'Private commercial terms for AiVIS.biz referral and delivery partnerships.',
+    title: 'Referral and Delivery Partnership Terms | AiVIS Cite Ledger.biz',
+    description: 'Private commercial terms for AiVIS Cite Ledger referral and delivery partnerships.',
     path: '/partnership-terms',
     noIndex: true,
   });
@@ -255,7 +255,7 @@ export default function PartnershipAgreementPage() {
     <PublicPageFrame
       icon={FileText}
       title="Partnership Terms"
-      subtitle="AiVIS.biz × Zeeniith"
+      subtitle="AiVIS Cite Ledger × Zeeniith"
       maxWidthClass="max-w-[980px]"
     >
       <div className="space-y-5">
@@ -267,11 +267,11 @@ export default function PartnershipAgreementPage() {
                 Private — restricted access
               </span>
               <h2 className="text-lg font-semibold text-white mb-1">
-                AiVIS.biz × Zeeniith Referral & Delivery Partnership
+                AiVIS Cite Ledger × Zeeniith Referral & Delivery Partnership
               </h2>
               <p className="text-white/60 text-sm leading-relaxed">
                 This is a private, legally-binding partnership agreement between{' '}
-                <strong className="text-white/80">AiVIS.biz (AiVIS.biz)</strong> and{' '}
+                <strong className="text-white/80">AiVIS Cite Ledger (AiVIS Cite Ledger)</strong> and{' '}
                 <strong className="text-white/80">Zeeniith.in</strong> covering referral commission
                 structure, development delivery obligations, client exclusivity protections, payment
                 handling, and dispute resolution. Access is restricted to the named parties only.
@@ -807,7 +807,7 @@ export default function PartnershipAgreementPage() {
                 >
                   <img
                     src="/aivis-logo.png"
-                    alt="AiVIS.biz"
+                    alt="AiVIS Cite Ledger"
                     width="40"
                     height="40"
                     className="h-10 w-10 rounded-xl"
@@ -816,7 +816,7 @@ export default function PartnershipAgreementPage() {
                   />
                   <div>
                     <p className="font-semibold text-white group-hover:text-cyan-300 transition-colors">
-                      AiVIS.biz
+                      AiVIS Cite Ledger
                     </p>
                     <p className="text-xs text-white/40">aivis.biz</p>
                   </div>
@@ -928,3 +928,4 @@ function MetaBox({ label, value, mono }: { label: string; value: string; mono?: 
     </div>
   );
 }
+

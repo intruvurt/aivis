@@ -501,7 +501,7 @@ ${agreement.terms_html}
 </div>
 
 <div class="footer">
-  <p>AiVIS.biz Partnership Agreement - Generated ${new Date().toISOString()}</p>
+  <p>AiVIS Cite Ledger Partnership Agreement - Generated ${new Date().toISOString()}</p>
   <p>This document is a machine-verifiable signed copy. Verify integrity from the private partnership terms page using the original access link.</p>
 </div>
 </body>
@@ -515,3 +515,4 @@ function escapeHtml(str: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+

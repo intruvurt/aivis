@@ -56,8 +56,8 @@ interface AgreementBasic {
 
 export default function PartnershipPaymentPage() {
   usePageMeta({
-    title: 'Partnership Payments | AiVIS.biz',
-    description: 'Private payment portal for AiVIS.biz partnership agreements.',
+    title: 'Partnership Payments | AiVIS Cite Ledger',
+    description: 'Private payment portal for AiVIS Cite Ledger partnership agreements.',
     path: '/partnership-payments',
     noIndex: true,
   });
@@ -552,3 +552,4 @@ export default function PartnershipPaymentPage() {
     </PublicPageFrame>
   );
 }
+

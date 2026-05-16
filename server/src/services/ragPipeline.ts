@@ -1,7 +1,7 @@
 /**
  * RAG Pipeline Orchestrator
  *
- * Single entry point that runs the full AiVIS evidence pipeline in order:
+ * Single entry point that runs the full AiVIS Cite Ledger evidence pipeline in order:
  *
  *   Layer 0 — Intent Shaping     (intentShaper.ts)
  *   Layer 1 — Search Router      (searchRouter.ts)   ← multi-provider fanout
@@ -253,3 +253,4 @@ export async function runRAGPipeline(input: RAGPipelineInput): Promise<RAGPipeli
         execution_class,
     };
 }
+

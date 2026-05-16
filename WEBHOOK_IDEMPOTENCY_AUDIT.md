@@ -8,7 +8,7 @@
 
 ## Executive Summary
 
-AiVIS webhook idempotency has **partially hardened claim logic** but **unprotected fulfillment side effects**.
+AiVIS Cite Ledger webhook idempotency has **partially hardened claim logic** but **unprotected fulfillment side effects**.
 
 | Component                        | Idempotency            | Risk         | Status   |
 | -------------------------------- | ---------------------- | ------------ | -------- |
@@ -570,7 +570,7 @@ ALTER TABLE stripe_events ADD COLUMN (
 
 ## Conclusion
 
-AiVIS webhook claim pattern is **production-ready and safe**. However, **fulfillment side effects are unprotected**:
+AiVIS Cite Ledger webhook claim pattern is **production-ready and safe**. However, **fulfillment side effects are unprotected**:
 
 - ✅ Credit grants: Safe (request_id dedup)
 - ✅ Event claiming: Safe (ON CONFLICT)
@@ -580,3 +580,4 @@ AiVIS webhook claim pattern is **production-ready and safe**. However, **fulfill
 - ⚠️ Subscription upserts: Partially safe (missing uniqueness constraint)
 
 **Immediate next step**: Run staging endpoint replay test to confirm duplicate email/notification behavior in production. Then implement fixes from "Critical" section.
+

@@ -631,9 +631,9 @@ export default function BillingPage() {
   usePageMeta({
     title: 'Billing & Subscription',
     description:
-      'Manage your AiVIS.biz subscription, payment methods, invoices, and extra audit credit packs from one secure billing center.',
+      'Manage your AiVIS Cite Ledger subscription, payment methods, invoices, and extra audit credit packs from one secure billing center.',
     path: '/billing',
-    ogTitle: 'AiVIS.biz Billing Center',
+    ogTitle: 'AiVIS Cite Ledger Billing Center',
   });
 
   const navigate = useNavigate();
@@ -1263,7 +1263,7 @@ export default function BillingPage() {
         >
           <h2 className="text-base font-semibold mb-1 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-cyan-400" />
-            How AiVIS.biz Compares
+            How AiVIS Cite Ledger Compares
           </h2>
           <p className="text-xs text-white/50 mb-5">
             Estimated monthly cost for comparable AI visibility capabilities on other platforms - if
@@ -1276,7 +1276,7 @@ export default function BillingPage() {
               <thead>
                 <tr className="border-b border-white/10 text-[10px] uppercase tracking-wider text-white/40">
                   <th className="pb-2 pr-3 font-medium">Capability</th>
-                  <th className="pb-2 px-3 font-medium text-center">AiVIS.biz</th>
+                  <th className="pb-2 px-3 font-medium text-center">AiVIS Cite Ledger</th>
                   <th className="pb-2 px-3 font-medium text-center">Otterly.ai</th>
                   <th className="pb-2 px-3 font-medium text-center">Profound</th>
                   <th className="pb-2 px-3 font-medium text-center">Re:audit</th>
@@ -1461,7 +1461,7 @@ export default function BillingPage() {
 
           <div className="mt-4 rounded-xl border border-white/8 bg-white/[0.02] p-3">
             <p className="text-[11px] text-white/55 leading-relaxed">
-              <strong className="text-white/70">Bottom line:</strong> To match what AiVIS.biz Signal
+              <strong className="text-white/70">Bottom line:</strong> To match what AiVIS Cite Ledger Signal
               offers at $149/mo, you'd need multiple subscriptions totaling $300–$500+/mo - and you
               still wouldn't get MCP protocol access, reverse-engineering tools, brand mention
               tracking, niche discovery, or automated PR generation. Most platforms don't even offer
@@ -1474,19 +1474,19 @@ export default function BillingPage() {
               to="/compare/aivis-vs-otterly"
               className="inline-flex items-center gap-1 text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-charcoal-light text-white/70 hover:text-white transition-colors"
             >
-              AiVIS.biz vs Otterly <ExternalLink className="w-3 h-3" />
+              AiVIS Cite Ledger vs Otterly <ExternalLink className="w-3 h-3" />
             </Link>
             <Link
               to="/compare/aivis-vs-profound"
               className="inline-flex items-center gap-1 text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-charcoal-light text-white/70 hover:text-white transition-colors"
             >
-              AiVIS.biz vs Profound <ExternalLink className="w-3 h-3" />
+              AiVIS Cite Ledger vs Profound <ExternalLink className="w-3 h-3" />
             </Link>
             <Link
               to="/compare/aivis-vs-reaudit"
               className="inline-flex items-center gap-1 text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-charcoal-light text-white/70 hover:text-white transition-colors"
             >
-              AiVIS.biz vs Re:audit <ExternalLink className="w-3 h-3" />
+              AiVIS Cite Ledger vs Re:audit <ExternalLink className="w-3 h-3" />
             </Link>
           </div>
         </div>
@@ -1501,7 +1501,7 @@ export default function BillingPage() {
             Secure Payment Connection
           </h2>
           <p className="text-xs text-white/50 mb-3">
-            Your billing is handled entirely through Stripe - AiVIS.biz never sees or stores your
+            Your billing is handled entirely through Stripe - AiVIS Cite Ledger never sees or stores your
             card details.
           </p>
 
@@ -1527,7 +1527,7 @@ export default function BillingPage() {
             <div className="flex items-start gap-2.5 rounded-xl border border-white/8 bg-white/[0.02] p-3">
               <ShieldCheck className="w-4 h-4 text-emerald-400/80 mt-0.5 flex-shrink-0" />
               <div>
-                <p className="text-xs font-medium text-white/80">No card storage on AiVIS.biz</p>
+                <p className="text-xs font-medium text-white/80">No card storage on AiVIS Cite Ledger</p>
                 <p className="text-[10px] text-white/45">
                   Payment methods managed exclusively through Stripe portal
                 </p>
@@ -1548,3 +1548,4 @@ export default function BillingPage() {
     </AppPageFrame>
   );
 }
+

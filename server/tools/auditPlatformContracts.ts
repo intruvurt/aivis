@@ -98,7 +98,7 @@ async function main(): Promise<void> {
 
   const failed = checks.filter((check) => !check.ok);
 
-  console.log('[contracts] AiVIS platform contract audit');
+  console.log('[contracts] AiVIS Cite Ledger platform contract audit');
   for (const check of checks) {
     console.log(`[contracts] ${check.ok ? 'PASS' : 'FAIL'} :: ${check.name} :: ${check.details}`);
   }
@@ -113,3 +113,4 @@ main().catch((error) => {
   console.error('[contracts] FAIL :: unhandled error', error instanceof Error ? error.message : error);
   process.exit(1);
 });
+

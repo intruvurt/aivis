@@ -1,5 +1,5 @@
 /**
- * Evidence Scorer — Layer 4 of the AiVIS RAG Pipeline
+ * Evidence Scorer — Layer 4 of the AiVIS Cite Ledger RAG Pipeline
  *
  * Produces dynamic, multi-dimensional scores for each entity in the graph.
  * This is the product layer. Raw evidence is turned into monetisable signal.
@@ -26,7 +26,7 @@ import type { EvidenceGraph, ClaimNode, SourceNode } from './entityGraphBuilder.
 export interface EntityScore {
     entity_id: string;
     entity_label: string;
-    /** Composite AiVIS visibility score 0–100 */
+    /** Composite AiVIS Cite Ledger visibility score 0–100 */
     visibility_score: number;
     /** Average credibility of sources citing this entity */
     source_credibility: number;
@@ -347,3 +347,4 @@ export function scoreEvidence(graph: EvidenceGraph): EvidenceScorerResult {
         execution_ms: new Date().getTime() - t0,
     };
 }
+

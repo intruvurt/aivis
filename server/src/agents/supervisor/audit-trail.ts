@@ -1,5 +1,5 @@
 /**
- * AiVIS LAMs Supervisor — Immutable Audit Trail
+ * AiVIS Cite Ledger LAMs Supervisor — Immutable Audit Trail
  *
  * Every supervisor event is written to `supervisor_audit_log` with:
  *   - SHA-256 integrity hash of the payload
@@ -185,3 +185,4 @@ export async function verifyAuditChain(scanId: string): Promise<{
   }
   return { valid: true, totalEntries: entries.length };
 }
+

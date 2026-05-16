@@ -7,12 +7,12 @@ export const citationReadinessPages: EvidencePage[] = [
     cluster: "citation-readiness",
     pillar: "core",
     title: "What is Citation Readiness? The Guide to How AI Engines Cite You",
-    metaTitle: "Citation Readiness Explained | AiVIS",
+    metaTitle: "Citation Readiness Explained | AiVIS Cite Ledger",
     metaDescription:
       "Citation readiness is the measurable gap between what your content says and what AI engines report about you. This guide explains the diagnostic framework.",
     gapStatement:
       "Most brands assume AI will cite them if their SEO is good. The evidence shows AI citation and search ranking are independent systems.",
-    hook: "Citation readiness is not an SEO score. It is a structural measurement — the degree to which your content can be parsed, attributed, and reproduced by AI answer engines without hallucination or omission. This guide explains the evidence-based diagnostic framework AiVIS uses to close that gap.",
+    hook: "Citation readiness is not an SEO score. It is a structural measurement — the degree to which your content can be parsed, attributed, and reproduced by AI answer engines without hallucination or omission. This guide explains the evidence-based diagnostic framework AiVIS Cite Ledger uses to close that gap.",
     evidenceGaps: [
       {
         aiState: "AI answer includes brand name but attributes wrong product category",
@@ -36,7 +36,7 @@ export const citationReadinessPages: EvidencePage[] = [
         content: [
           "Citation readiness measures three dimensions: structural parsability (can AI extract your content?), entity clarity (does AI know what you are?), and claim verifiability (can AI trace your claims to evidence?).",
           "A site can rank #1 in search and score near-zero on citation readiness. The signals are different. Search rewards content volume and backlink authority. AI citation rewards entity precision, structured data completeness, and traceable claims.",
-          "AiVIS measures all three dimensions in a single scan and produces a 0–100 citation readiness score with gap-specific remediation steps.",
+          "AiVIS Cite Ledger measures all three dimensions in a single scan and produces a 0–100 citation readiness score with gap-specific remediation steps.",
         ],
       },
       {
@@ -60,7 +60,7 @@ export const citationReadinessPages: EvidencePage[] = [
       {
         question: "What is a citation readiness score?",
         answer:
-          "AiVIS produces a 0–100 score measuring structural parsability, entity clarity, and claim verifiability across 30+ signals. Anything below 60 indicates material citation risk.",
+          "AiVIS Cite Ledger produces a 0–100 score measuring structural parsability, entity clarity, and claim verifiability across 30+ signals. Anything below 60 indicates material citation risk.",
       },
       {
         question: "Does good SEO mean good citation readiness?",
@@ -73,9 +73,9 @@ export const citationReadinessPages: EvidencePage[] = [
           "Structural fixes like JSON-LD and llms.txt can be deployed in hours. Entity re-training in AI models typically takes weeks to months as models update their retrieval indexes.",
       },
       {
-        question: "Which AI engines does AiVIS test for citation?",
+        question: "Which AI engines does AiVIS Cite Ledger test for citation?",
         answer:
-          "AiVIS tests citation presence across ChatGPT, Claude, Perplexity, and Gemini. Each engine has different retrieval behaviour — a presence gap on one may not appear on another.",
+          "AiVIS Cite Ledger tests citation presence across ChatGPT, Claude, Perplexity, and Gemini. Each engine has different retrieval behaviour — a presence gap on one may not appear on another.",
       },
     ],
     internalLinks: [
@@ -94,7 +94,7 @@ export const citationReadinessPages: EvidencePage[] = [
     cluster: "citation-readiness",
     pillar: "subtopic",
     title: "How to Structure Your Data for AI Citation",
-    metaTitle: "Data Structuring for AI Citation | AiVIS",
+    metaTitle: "Data Structuring for AI Citation | AiVIS Cite Ledger",
     metaDescription:
       "AI engines cite structured content. This guide shows exactly how to organise HTML, schema, and entity data so AI systems can extract and attribute your claims.",
     gapStatement:
@@ -124,7 +124,7 @@ export const citationReadinessPages: EvidencePage[] = [
       {
         heading: "Entity-First Writing",
         content: [
-          "Write claims at the entity level, not the keyword level. Instead of 'our tool helps with AI visibility', write 'AiVIS measures citation readiness across ChatGPT, Claude, Perplexity, and Gemini'.",
+          "Write claims at the entity level, not the keyword level. Instead of 'our tool helps with AI visibility', write 'AiVIS Cite Ledger measures citation readiness across ChatGPT, Claude, Perplexity, and Gemini'.",
           "Every claim should answer: WHO makes this claim? WHAT exactly is claimed? WHEN was this true? WHERE does this apply? Entity-first writing produces citable content.",
           "Use definition lists, comparison tables, and claim-evidence pairs throughout key pages. AI models extract these structures reliably because they have clear semantic boundaries.",
         ],
@@ -133,7 +133,7 @@ export const citationReadinessPages: EvidencePage[] = [
         heading: "Common Structuring Errors",
         content: [
           "Claim burying: key differentiators mentioned once in body text, never in headings or structured data. AI models assign low salience to single-mention claims.",
-          "Entity ambiguity: using your brand name inconsistently (AiVIS, Aivis, aivis.biz) creates separate, competing entities in AI model memory.",
+          "Entity ambiguity: using your brand name inconsistently (AiVIS Cite Ledger, Aivis, aivis.biz) creates separate, competing entities in AI model memory.",
           "Date gaps: undated content is treated as potentially stale by AI retrieval systems. Add dateModified to every page.",
         ],
       },
@@ -170,7 +170,7 @@ export const citationReadinessPages: EvidencePage[] = [
     cluster: "citation-readiness",
     pillar: "subtopic",
     title: "Schema.org vs Semantic HTML: What AI Engines Actually Use",
-    metaTitle: "Schema.org vs Semantic Markup for AI Citation | AiVIS",
+    metaTitle: "Schema.org vs Semantic Markup for AI Citation | AiVIS Cite Ledger",
     metaDescription:
       "Schema.org JSON-LD and semantic HTML serve different AI parsing layers. This guide explains what each layer does and which gaps each one closes.",
     gapStatement:
@@ -246,12 +246,12 @@ export const citationReadinessPages: EvidencePage[] = [
     cluster: "citation-readiness",
     pillar: "subtopic",
     title: "Anatomy of an AI-Ready FAQ Block",
-    metaTitle: "AI-Ready FAQ Block Design | AiVIS",
+    metaTitle: "AI-Ready FAQ Block Design | AiVIS Cite Ledger",
     metaDescription:
       "FAQ blocks with FAQPage JSON-LD are the single highest-yield citation signal available. This guide shows exactly how to build one that AI engines extract reliably.",
     gapStatement:
       "Most FAQ sections are designed for human readers. An AI-ready FAQ is designed for machine extraction — the structure and vocabulary must match AI query patterns.",
-    hook: "FAQPage schema is consistently one of the strongest citation signals in the AiVIS scoring model. An FAQ block built for AI extraction can close a 15–25 point citation readiness gap in a single deployment. This is the anatomy of one that works.",
+    hook: "FAQPage schema is consistently one of the strongest citation signals in the AiVIS Cite Ledger scoring model. An FAQ block built for AI extraction can close a 15–25 point citation readiness gap in a single deployment. This is the anatomy of one that works.",
     evidenceGaps: [
       {
         aiState: "AI answers questions about your category but cites generic sources",
@@ -322,7 +322,7 @@ export const citationReadinessPages: EvidencePage[] = [
     cluster: "citation-readiness",
     pillar: "subtopic",
     title: "Why AI Hallucinations Happen — and How to Audit Yours",
-    metaTitle: "AI Hallucination Audit Guide | AiVIS",
+    metaTitle: "AI Hallucination Audit Guide | AiVIS Cite Ledger",
     metaDescription:
       "AI hallucinations about your brand are a citation readiness failure. This guide explains the structural causes and provides a five-step audit process.",
     gapStatement:
@@ -369,7 +369,7 @@ export const citationReadinessPages: EvidencePage[] = [
         content: [
           "For a new brand with no AI training data, hallucination risk is highest. The model has no internal anchor — it fills the gap from superficially similar entities.",
           "Prevention strategy: establish entity anchors before launching. Create Wikipedia drafts (must meet notability requirements), add Wikidata entries, get cited in credible industry publications.",
-          "AiVIS scans test your current AI presence and flag hallucination vectors before they become established. Running a scan during launch preparation is more effective than remediation after hallucinations propagate.",
+          "AiVIS Cite Ledger scans test your current AI presence and flag hallucination vectors before they become established. Running a scan during launch preparation is more effective than remediation after hallucinations propagate.",
         ],
       },
     ],
@@ -399,3 +399,4 @@ export const citationReadinessPages: EvidencePage[] = [
     ctaLink: "/",
   },
 ];
+

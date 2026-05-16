@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1.0",
-  "name": "AiVIS",
-  "display_name": "AiVIS.biz - Cite Ledger | AI Visibility Audits & Remediation",
+  "name": "AiVIS Cite Ledger",
+  "display_name": "AiVIS Cite Ledger - Cite Ledger | AI Visibility Audits & Remediation",
   "description": "Audit, measure and improve how AI answer engines cites your content on your website.",
   "tools_endpoint": "https://api.aivis.biz/api/webmcp/tools",
   "invoke_endpoint": "https://api.aivis.biz/api/webmcp/tools/{tool_name}",
@@ -11,3 +11,4 @@
     "prefix": "avis_"
   }
 }
+

@@ -476,7 +476,7 @@ async function dispatchSlackAlert(settings: AlertDeliverySettings, alert: Forens
 
   const payload = alert.payload;
   const text = [
-    `AiVIS Forensic Alert: ${alert.severity} ${alert.trigger_type}`,
+    `AiVIS Cite Ledger Forensic Alert: ${alert.severity} ${alert.trigger_type}`,
     `URL: ${alert.url}`,
     `Module: ${payload.module}`,
     `Score: ${payload.previous_score} -> ${payload.new_score}`,
@@ -506,7 +506,7 @@ async function dispatchWebhookAlert(settings: AlertDeliverySettings, alert: Fore
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'User-Agent': 'AiVIS-ForensicAlertService/1.0',
+      'User-Agent': 'AiVIS Cite Ledger-ForensicAlertService/1.0',
     },
     body: JSON.stringify({
       alert,
@@ -532,9 +532,9 @@ async function dispatchEmailAlert(settings: AlertDeliverySettings, alert: Forens
     return;
   }
 
-  const fromEmail = process.env.FROM_EMAIL || 'AiVIS.biz <noreply@mailer.aivis.biz>';
+  const fromEmail = process.env.FROM_EMAIL || 'AiVIS Cite Ledger <noreply@mailer.aivis.biz>';
   const payload = alert.payload;
-  const subject = `[AiVIS] ${alert.severity} ${alert.trigger_type.replace(/_/g, ' ')}`;
+  const subject = `[AiVIS Cite Ledger] ${alert.severity} ${alert.trigger_type.replace(/_/g, ' ')}`;
   const text = [
     `${alert.severity} ${alert.trigger_type}`,
     `URL: ${alert.url}`,
@@ -1054,3 +1054,4 @@ export async function upsertAlertDeliverySettings(args: {
 
   return rows[0] as AlertDeliverySettings;
 }
+

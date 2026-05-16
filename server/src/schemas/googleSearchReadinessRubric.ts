@@ -1,5 +1,5 @@
 /**
- * Google Search Essentials → AiVIS Citation Readiness Rubric
+ * Google Search Essentials → AiVIS Cite Ledger Citation Readiness Rubric
  *
  * Deterministic pass/fail + weighted scoring contract applied at extraction ingest.
  * Every signal maps to a missing_data_flag, a confidence delta, and an actionable fix.
@@ -406,3 +406,4 @@ export function evaluateRubric(params: {
     authorityScoreBoost: totalAuthorityScoreBoost,
   };
 }
+

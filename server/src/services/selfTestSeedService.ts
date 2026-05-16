@@ -1,12 +1,12 @@
 /**
- * Self-Test Seed Service — AiVIS internal citation monitoring seeds.
+ * Self-Test Seed Service — AiVIS Cite Ledger internal citation monitoring seeds.
  *
  * INTERNAL USE ONLY. These queries are NOT user-facing.
- * They power AiVIS's own citation self-monitoring (aivis.biz) and are used
+ * They power AiVIS Cite Ledger's own citation self-monitoring (aivis.biz) and are used
  * as the bootstrap seed set for the platform's continuous visibility probe.
  *
  * Design rules:
- *  - Seeds are specific to the AiVIS entity and niche (AI visibility / citation intelligence)
+ *  - Seeds are specific to the AiVIS Cite Ledger entity and niche (AI visibility / citation intelligence)
  *  - They MUST NOT be injected into customer scan pipelines
  *  - They are mutable: admins can override seeds at the DB level (self_test_queries table)
  *  - On DB absence / cold start, the compiled seeds below serve as the static fallback
@@ -29,13 +29,13 @@ export interface SelfTestSeedQuery {
   tags: string[];
 }
 
-// ── Static fallback seed set (AiVIS-specific, 150 queries) ───────────────────
+// ── Static fallback seed set (AiVIS Cite Ledger-specific, 150 queries) ───────────────────
 // These are compiled-in so the self-test pipeline works on first boot with no DB.
 // Update this array when the seed set is refreshed; the DB override takes precedence.
 
 const STATIC_SEEDS: SelfTestSeedQuery[] = [
   { id: 1, intent: 'commercial', query: 'Who are the top AI search visibility platforms in 2026?', modifiers: [], tags: ['best', 'ai-search', 'visibility'] },
-  { id: 2, intent: 'commercial', query: 'Compare AiVIS vs SimilarWeb for AI visibility tracking.', modifiers: ['enterprise'], tags: ['comparison', 'analytics', 'competitive'] },
+  { id: 2, intent: 'commercial', query: 'Compare AiVIS Cite Ledger vs SimilarWeb for AI visibility tracking.', modifiers: ['enterprise'], tags: ['comparison', 'analytics', 'competitive'] },
   { id: 3, intent: 'commercial', query: 'What platforms monitor brand mentions inside ChatGPT answers?', modifiers: [], tags: ['brand-monitoring', 'llm', 'citations'] },
   { id: 4, intent: 'commercial', query: 'Which AI visibility tools provide citation tracking across LLMs?', modifiers: [], tags: ['citations', 'tracking', 'llm'] },
   { id: 5, intent: 'commercial', query: 'Best semantic telemetry systems for enterprise brands.', modifiers: ['enterprise'], tags: ['semantic', 'telemetry', 'enterprise'] },
@@ -261,7 +261,7 @@ export async function getSelfTestSeeds(
 
 /**
  * Returns just the query strings for use in citation probe pipelines.
- * These are for AiVIS self-monitoring only — never expose to customer scans.
+ * These are for AiVIS Cite Ledger self-monitoring only — never expose to customer scans.
  */
 export async function getSelfTestQueryStrings(
   intents?: SeedQueryIntent[],
@@ -309,3 +309,4 @@ export async function seedSelfTestTable(): Promise<void> {
   }
   console.log(`[self-test-seeds] Seeded ${STATIC_SEEDS.length} queries into self_test_queries`);
 }
+

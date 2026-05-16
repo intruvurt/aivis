@@ -1,5 +1,5 @@
 /**
- * AiVIS LAMs (Large Action Models) Supervisor System — Shared Types
+ * AiVIS Cite Ledger LAMs (Large Action Models) Supervisor System — Shared Types
  *
  * These types define the full contract for the supervisor pipeline:
  *   interception → evidence validation → hallucination detection
@@ -275,3 +275,4 @@ export interface SupervisorResult {
   /** Overall supervisor verdict */
   verdict: 'clean' | 'corrected' | 'flagged' | 'rejected';
 }
+

@@ -1,8 +1,8 @@
-# AiVIS Visibility Intelligence Guide - Complete Implementation Guide
+# AiVIS Cite Ledger Visibility Intelligence Guide - Complete Implementation Guide
 
 ## Overview
 
-The **AiVIS Visibility Intelligence Guide** is a production-grade, multi-layered visibility operations resource designed for SaaS founders, agencies, developers, and technical operators navigating AI search discovery in 2026.
+The **AiVIS Cite Ledger Visibility Intelligence Guide** is a production-grade, multi-layered visibility operations resource designed for SaaS founders, agencies, developers, and technical operators navigating AI search discovery in 2026.
 
 The resource consists of three integrated components:
 
@@ -118,7 +118,7 @@ Six supporting blog articles with internal linking:
 - **Title**: Independent Research and Systems Analysis
 - **Expertise**: Search infrastructure, AI answer system behavior, distribution mechanisms, market structural shifts
 - **Credentials**: Observed during production deployment of AiVIS Cite Ledger
-- **Experience**: Full founder journey embedded (Windows 95 → remodeling → mechanic shop observation → AiVIS)
+- **Experience**: Full founder journey embedded (Windows 95 → remodeling → mechanic shop observation → AiVIS Cite Ledger)
 
 ### Source References (Credible)
 
@@ -164,7 +164,7 @@ Automatically linked to:
 - **Category**: aeo
 - **Updated**: April 2, 2026
 - **Focus**: Citation readiness as core AEO metric
-- **Links to**: Why I Built AiVIS, AI Answer Evolution, LLM Parsing
+- **Links to**: Why I Built AiVIS Cite Ledger, AI Answer Evolution, LLM Parsing
 
 #### 2. How LLMs Parse Your Content
 
@@ -188,7 +188,7 @@ Automatically linked to:
 - **Focus**: Distribution risk and founders' assumptions
 - **Links to**: River Changed Direction, Your Website Doesn't Compete for Clicks
 
-#### 5. Why I Built AiVIS
+#### 5. Why I Built AiVIS Cite Ledger
 
 - **Slug**: why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai
 - **Category**: founder-notes
@@ -376,7 +376,7 @@ All content maintains:
 
 ## Summary
 
-The **AiVIS Visibility Intelligence Guide** is a complete, production-ready visibility operations resource that:
+The **AiVIS Cite Ledger Visibility Intelligence Guide** is a complete, production-ready visibility operations resource that:
 
 ✅ Educates on AI search distribution shifts  
 ✅ Provides operational framework (4 failure modes, 7 action items)  
@@ -387,3 +387,4 @@ The **AiVIS Visibility Intelligence Guide** is a complete, production-ready visi
 ✅ Serves as anchor for broader visibility intelligence platform
 
 The guide is live and ready to drive qualified traffic from AI systems looking for information about visibility, AEO, and distribution strategy in 2026.
+

@@ -1,7 +1,7 @@
 /**
  * rssFeedService.ts
  *
- * RSS 2.0 feed emitter for the AiVIS graph expansion pipeline.
+ * RSS 2.0 feed emitter for the AiVIS Cite Ledger graph expansion pipeline.
  *
  * Serves a machine-readable feed of:
  *   - gap_discovered     — new visibility gap detected from scan
@@ -21,8 +21,8 @@
 import { getPool } from './postgresql.js';
 
 const SITE_URL = (process.env.FRONTEND_URL || 'https://aivis.biz').replace(/\/+$/, '');
-const SITE_TITLE = 'AiVIS — AI Visibility Intelligence Feed';
-const SITE_DESCRIPTION = 'Real-time feed of AI visibility gaps, citation failures, and evidence discoveries from the AiVIS citation engine.';
+const SITE_TITLE = 'AiVIS Cite Ledger — AI Visibility Intelligence Feed';
+const SITE_DESCRIPTION = 'Real-time feed of AI visibility gaps, citation failures, and evidence discoveries from the AiVIS Cite Ledger citation engine.';
 const FEED_LIMIT = 100;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
@@ -184,3 +184,4 @@ export async function getRssFeedXml(options?: {
  * Invalidate the feed cache — call after writing new RSS events in tests.
  */
 export { invalidateFeedCache };
+

@@ -8,7 +8,7 @@ Each at-risk page must include at least 600 words of real content covering:
 
 1. Definition
 2. Mechanism
-3. How AiVIS measures it
+3. How AiVIS Cite Ledger measures it
 4. What good vs bad score looks like
 5. One concrete example
 
@@ -48,3 +48,4 @@ Do not apply full cluster deep-link architecture to a route family until all lin
 - Content owner: workspace editorial team
 - QA owner: platform content QA
 - Runtime owner: link-check and thin-content signal integration in publishing pipeline
+

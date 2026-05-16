@@ -18,9 +18,9 @@ export const PROMPT_FAMILIES: PromptFamily[] = [
     title: 'Definition and category prompts',
     objective: 'Validate whether AI can map your entity and category without ambiguity.',
     samplePrompts: [
-      'What is AiVIS and what problem does it solve?',
-      'What category does AiVIS belong to in AI visibility tooling?',
-      'Is AiVIS an SEO tool or an AI citation audit platform?',
+      'What is AiVIS Cite Ledger and what problem does it solve?',
+      'What category does AiVIS Cite Ledger belong to in AI visibility tooling?',
+      'Is AiVIS Cite Ledger an SEO tool or an AI citation audit platform?',
     ],
   },
   {
@@ -28,7 +28,7 @@ export const PROMPT_FAMILIES: PromptFamily[] = [
     title: 'Head-to-head comparison prompts',
     objective: 'Measure competitor displacement when buyers compare alternatives.',
     samplePrompts: [
-      'AiVIS vs Semrush for AI citations',
+      'AiVIS Cite Ledger vs Semrush for AI citations',
       'Ahrefs alternative for AI answer visibility',
       'Best tool to improve citation readiness in ChatGPT answers',
     ],
@@ -93,3 +93,4 @@ export const COMPETITOR_PROMPT_MAP: CompetitorPromptPosition[] = [
     suggestedPromptFamilies: ['definition', 'comparison'],
   },
 ];
+

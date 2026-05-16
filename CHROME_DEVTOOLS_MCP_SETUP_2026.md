@@ -1,17 +1,17 @@
-# Chrome DevTools MCP Setup for AiVIS (May 2026)
+# Chrome DevTools MCP Setup for AiVIS Cite Ledger (May 2026)
 
-This guide defines a reproducible setup for `chrome-devtools-mcp` in AiVIS workflows.
+This guide defines a reproducible setup for `chrome-devtools-mcp` in AiVIS Cite Ledger workflows.
 
 ## Intent
 
 - **Gap:** Browser-native evidence collection is inconsistent when agent runtime tools cannot inspect live DOM and network behavior.
 - **Evidence:** Chrome DevTools MCP exposes deterministic browser actions through MCP + CDP (`navigate`, script evaluation, network inspection, screenshots, tracing).
-- **Fix:** Configure `chrome-devtools-mcp` as a standard MCP server and bind it to AiVIS scan and ledger verification workflows.
+- **Fix:** Configure `chrome-devtools-mcp` as a standard MCP server and bind it to AiVIS Cite Ledger scan and ledger verification workflows.
 
 ## Scope and actor boundaries
 
 - **Platform owner:** installs and governs MCP server configuration standards.
-- **Workspace member:** consumes resulting scan evidence inside AiVIS outputs.
+- **Workspace member:** consumes resulting scan evidence inside AiVIS Cite Ledger outputs.
 - **Agent runtime:** executes browser probes, captures artifacts, and passes structured signals into evidence flows.
 
 ## Requirements
@@ -75,7 +75,7 @@ Then start MCP with browser URL binding:
 }
 ```
 
-## AiVIS evidence workflow mapping
+## AiVIS Cite Ledger evidence workflow mapping
 
 Map MCP operations into the canonical evidence pipeline:
 
@@ -105,3 +105,4 @@ Map MCP operations into the canonical evidence pipeline:
 
 - Keep MCP configuration under platform-owner control to avoid drift.
 - Keep scan outputs evidence-bound; browser findings should be linked to `scan_id` and ledger records before visibility claims are surfaced.
+

@@ -1,13 +1,13 @@
 # External Source Library By Topic Cluster
 
-This document defines the approved external source library for AiVIS editorial content.
+This document defines the approved external source library for AiVIS Cite Ledger editorial content.
 
 ## Usage Policy
 
 - Every article must use at least 2 external citations from the relevant cluster.
 - Claims about model behavior, legal policy, or platform capability require primary-source links.
 - If a source is paywalled, include a public corroborating source.
-- Internal AiVIS evidence can supplement but cannot replace external citations.
+- Internal AiVIS Cite Ledger evidence can supplement but cannot replace external citations.
 
 ## AI Search Behavior and Zero-Click
 
@@ -104,3 +104,4 @@ A content draft fails editorial QA if:
 - It makes a cluster-level claim with no matching cluster source.
 - It cites non-authoritative secondary summaries where a primary source exists.
 - It uses external citations that do not support the sentence they are attached to.
+

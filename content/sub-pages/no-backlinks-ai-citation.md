@@ -57,7 +57,7 @@ Yes, but with a specific constraint: a brand with no backlinks can appear in AI 
 
 **Internal data:**
 
-- In AiVIS scans of domains with Ahrefs DR < 10, brands with Wikidata records showed 3.2× higher citation rates than equivalent domains without a Wikidata record — AiVIS low-authority cohort analysis, Q1 2026, n=68 domains
+- In AiVIS Cite Ledger scans of domains with Ahrefs DR < 10, brands with Wikidata records showed 3.2× higher citation rates than equivalent domains without a Wikidata record — AiVIS Cite Ledger low-authority cohort analysis, Q1 2026, n=68 domains
 - Domains with complete Crunchbase profiles showed measurably higher entity clarity scores than structurally equivalent domains without one (avg. +14 points) — same cohort
 
 **External citations:**
@@ -97,3 +97,4 @@ Yes, but with a specific constraint: a brand with no backlinks can appear in AI 
 
 _Sub-page 8 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_
+

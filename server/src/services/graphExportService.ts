@@ -1,7 +1,7 @@
 /**
  * graphExportService.ts
  *
- * JSON-LD @graph export for the AiVIS knowledge graph.
+ * JSON-LD @graph export for the AiVIS Cite Ledger knowledge graph.
  *
  * Produces a schema.org-compatible @graph document from a scan's:
  *   - entity nodes
@@ -11,7 +11,7 @@
  *   - generated content pages
  *
  * This is the machine-readable representation that LLMs use to
- * understand entity structure when crawling the AiVIS domain.
+ * understand entity structure when crawling the AiVIS Cite Ledger domain.
  *
  * Output conforms to:
  *   https://schema.org/Dataset (container)
@@ -188,13 +188,13 @@ export async function buildGraphExport(scan_id: string): Promise<JsonLdGraphExpo
     return {
         '@context': 'https://schema.org',
         '@type': 'Dataset',
-        name: `AiVIS Graph Export — Scan ${scan_id}`,
-        description: `Structured knowledge graph of entity relationships, visibility events, and content pages derived from AiVIS scan ${scan_id}.`,
+        name: `AiVIS Cite Ledger Graph Export — Scan ${scan_id}`,
+        description: `Structured knowledge graph of entity relationships, visibility events, and content pages derived from AiVIS Cite Ledger scan ${scan_id}.`,
         url: `${SITE_URL}/api/graph/export/${scan_id}`,
         dateModified: new Date().toISOString(),
         publisher: {
             '@type': 'Organization',
-            name: 'AiVIS',
+            name: 'AiVIS Cite Ledger',
             url: SITE_URL,
         },
         scan_id,
@@ -252,3 +252,4 @@ export async function buildEmbeddableGraphSnippet(
         return { '@context': 'https://schema.org', '@type': 'Thing', name: entity };
     }
 }
+

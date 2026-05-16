@@ -4,7 +4,7 @@ description: >
   Detects and diagnoses why a brand, page, or piece of content is not being
   cited by AI answer engines — and identifies what competitors or unrelated
   entities are being cited instead. Maps the exact gap between current citation
-  status and citation-ready state using the AiVIS Cite Ledger CITE LEDGER framework.
+  status and citation-ready state using the AiVIS Cite Ledger framework.
   Produces a ranked gap report with evidence and a remediation sequence.
   Use this skill when the user says AI is ignoring their brand, ChatGPT or
   Perplexity cites a competitor instead of them, their content doesn't appear
@@ -146,3 +146,4 @@ Always produce:
 3. What is being cited instead and why
 4. Prioritized remediation sequence
 5. Estimated timeline to first citation improvement
+

@@ -139,7 +139,7 @@ For each page in `/public/`:
     <title>Why AI Skips SaaS Websites?</title>
     <meta
       name="description"
-      content="AI may skip SaaS websites due to lack of structured schema, poor entity resolution, and citation drift. Learn how AiVIS improves AI visibility and citation behavior in answer engines."
+      content="AI may skip SaaS websites due to lack of structured schema, poor entity resolution, and citation drift. Learn how AiVIS Cite Ledger improves AI visibility and citation behavior in answer engines."
     />
     <link rel="canonical" href="https://aivis.biz/why-ai-skips-saas" />
     <script type="application/ld+json">
@@ -149,8 +149,8 @@ For each page in `/public/`:
           {
             "@type": "Organization",
             "@id": "https://aivis.biz#org",
-            "name": "AiVIS - Cite Ledger",
-            "description": "AI may skip SaaS websites due to lack of structured schema, poor entity resolution, and citation drift. Learn how AiVIS improves AI visibility and citation behavior in answer engines.",
+            "name": "AiVIS Cite Ledger - Cite Ledger",
+            "description": "AI may skip SaaS websites due to lack of structured schema, poor entity resolution, and citation drift. Learn how AiVIS Cite Ledger improves AI visibility and citation behavior in answer engines.",
             "knowsAbout": [
               "AI visibility",
               "entity resolution",
@@ -163,7 +163,7 @@ For each page in `/public/`:
             "@type": "BlogPosting",
             "url": "https://aivis.biz/why-ai-skips-saas",
             "headline": "AI Visibility Insights",
-            "about": "AI may skip SaaS websites due to lack of structured schema, poor entity resolution, and citation drift. Learn how AiVIS improves AI visibility and citation behavior in answer engines."
+            "about": "AI may skip SaaS websites due to lack of structured schema, poor entity resolution, and citation drift. Learn how AiVIS Cite Ledger improves AI visibility and citation behavior in answer engines."
           }
         ]
       }
@@ -250,4 +250,5 @@ This appears in:
 - [Schema.org Documentation](https://schema.org/)
 - [JSON-LD Format](https://json-ld.org/)
 - [Cloudflare Pages](https://pages.cloudflare.com/)
-- [AiVIS Content Architecture](./docs/AIVIS_CONTENT_ARCHITECTURE.md)
+- [AiVIS Cite Ledger Content Architecture](./docs/AIVIS_CONTENT_ARCHITECTURE.md)
+

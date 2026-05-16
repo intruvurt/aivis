@@ -39,7 +39,7 @@ export const CITE_LEDGER_DIMENSIONS = [
     icon: FileCode2,
     detail: 'Whether your page speaks the language AI parsers use.',
     signals:
-      'JSON-LD presence, type appropriateness (Organization, Article, FAQ, Product, HowTo), relationship completeness, entity references, and schema validity. AiVIS.biz evaluates over 18 schema.org types.',
+      'JSON-LD presence, type appropriateness (Organization, Article, FAQ, Product, HowTo), relationship completeness, entity references, and schema validity. AiVIS Cite Ledger evaluates over 18 schema.org types.',
     whyItMatters:
       'Structured data is the only machine-readable declaration of what a page is, who published it, and when. Without JSON-LD, AI models must infer entity identity from context and often infer incorrectly. Hard-blocker: zero structured data caps composite score at 52.',
   },
@@ -142,3 +142,4 @@ export const CITE_LEDGER_SCORING_MANIFEST = {
   compositeFormula: CITE_LEDGER_COMPOSITE_FORMULA,
   contractHash: fnv1aHash(CITE_LEDGER_CONTRACT_HASH_INPUT),
 } as const;
+

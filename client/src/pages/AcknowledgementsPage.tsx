@@ -211,7 +211,7 @@ const standards = [
   },
   {
     name: 'JSON-RPC 2.0',
-    note: 'Protocol used by the AiVIS MCP and WebMCP server interfaces',
+    note: 'Protocol used by the AiVIS Cite Ledger MCP and WebMCP server interfaces',
     url: 'https://www.jsonrpc.org/specification',
   },
   {
@@ -226,7 +226,7 @@ const standards = [
   },
   {
     name: 'MCP (Anthropic)',
-    note: 'Model Context Protocol — used for the AiVIS tool-calling integration surface',
+    note: 'Model Context Protocol — used for the AiVIS Cite Ledger tool-calling integration surface',
     url: 'https://modelcontextprotocol.io',
   },
 ];
@@ -238,16 +238,16 @@ const researchers: Array<{ name: string; contribution: string; date?: string }> 
 
 export default function AcknowledgementsPage() {
   usePageMeta({
-    title: 'Acknowledgements — AiVIS.biz',
+    title: 'Acknowledgements — AiVIS Cite Ledger',
     description:
-      'Credits for the open-source libraries, third-party providers, industry standards, and security researchers that make the AiVIS.biz CITE LEDGER evidence platform possible.',
+      'Credits for the open-source libraries, third-party providers, industry standards, and security researchers that make the AiVIS Cite Ledger evidence platform possible.',
     path: '/acknowledgements',
     structuredData: [
       buildWebPageSchema({
         path: '/acknowledgements',
-        name: 'AiVIS.biz Acknowledgements',
+        name: 'AiVIS Cite Ledger Acknowledgements',
         description:
-          'Open-source dependencies, third-party providers, referenced standards, and security researcher credits for the AiVIS.biz AI visibility audit platform.',
+          'Open-source dependencies, third-party providers, referenced standards, and security researcher credits for the AiVIS Cite Ledger AI visibility audit platform.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -267,7 +267,7 @@ export default function AcknowledgementsPage() {
     <PublicPageFrame
       icon={Heart}
       title="Acknowledgements"
-      subtitle="The open-source libraries, API providers, standards, and researchers that make AiVIS.biz possible"
+      subtitle="The open-source libraries, API providers, standards, and researchers that make AiVIS Cite Ledger possible"
       maxWidthClass="max-w-4xl"
     >
       <main id="acknowledgements-main-content" aria-label="Acknowledgements content">
@@ -277,7 +277,7 @@ export default function AcknowledgementsPage() {
           {/* ── Intro ── */}
           <section>
             <p>
-              AiVIS.biz is built on a foundation of open-source software, public standards, and
+              AiVIS Cite Ledger is built on a foundation of open-source software, public standards, and
               hosted infrastructure services. This page documents all significant dependencies,
               providers, and referenced specifications to maintain full transparency about what
               powers the platform. It also credits security researchers who responsibly disclose
@@ -340,7 +340,7 @@ export default function AcknowledgementsPage() {
             </h2>
             <p className="text-sm text-white/45 mb-5">
               These services are integrated via API and are subject to their own terms of service
-              and privacy policies. AiVIS.biz holds data processor agreements where required.
+              and privacy policies. AiVIS Cite Ledger holds data processor agreements where required.
             </p>
             <div className="rounded-xl border border-white/10 overflow-hidden">
               {providers.map((p) => (
@@ -432,14 +432,14 @@ export default function AcknowledgementsPage() {
               <Heart className="w-5 h-5 text-red-400/70" /> Built on BRAG
             </h2>
             <p>
-              The evidence framework that powers every AiVIS audit — BRAG
+              The evidence framework that powers every AiVIS Cite Ledger audit — BRAG
               — originally developed as a belligerent anti-guessing RAG gate — is open source and available for adaptation.{' '}
               {extLink('https://github.com/dobleduche/brag', 'Explore BRAG on GitHub')} to
               understand the evidence-trailing methodology or customise it for your own audit use
               case.
             </p>
             <p className="mt-3">
-              AiVIS.biz is designed, built, and maintained by Ryan Mason / Intruvurt Labs, LLC. The
+              AiVIS Cite Ledger is designed, built, and maintained by Ryan Mason / Intruvurt Labs, LLC. The
               platform would not be possible without the collective work of the open-source
               community, the researchers and engineers at the provider organisations listed above,
               and the early users whose feedback shaped the core pipeline.
@@ -473,3 +473,4 @@ export default function AcknowledgementsPage() {
     </PublicPageFrame>
   );
 }
+

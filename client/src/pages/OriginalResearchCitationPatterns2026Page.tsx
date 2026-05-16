@@ -11,7 +11,7 @@ import {
 const PATH = '/research/ai-citation-patterns-2026';
 const TITLE = 'Original Research: AI Citation Patterns 2026';
 const DESCRIPTION =
-  'AiVIS original research on prompt-family citation behavior, competitor displacement, and structural blockers across answer-engine workflows.';
+  'AiVIS Cite Ledger original research on prompt-family citation behavior, competitor displacement, and structural blockers across answer-engine workflows.';
 
 const RESEARCH_ROWS = [
   {
@@ -159,3 +159,4 @@ export default function OriginalResearchCitationPatterns2026Page() {
     </div>
   );
 }
+

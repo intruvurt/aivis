@@ -142,7 +142,7 @@ export function scoreCitationModel(input: LedgerInput): CitationModelResult {
 
 // ─── Bridge: ScoringResult → LedgerInput ─────────────────────────────────
 //
-// Maps the canonical 7-dimension AiVIS scoring result to the LedgerInput
+// Maps the canonical 7-dimension AiVIS Cite Ledger scoring result to the LedgerInput
 // shape used by scoreCitationModel(). Call this immediately after
 // scoreEvidence() and pass the result straight into scoreCitationModel().
 //
@@ -192,3 +192,4 @@ export function mapScoringResultToLedgerInput(
 function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
+

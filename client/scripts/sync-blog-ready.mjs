@@ -10,7 +10,7 @@ const DEFAULT_AUTHOR = {
   name: 'Ryan Mason',
   title: 'AI Visibility Research',
   expertise: ['Full-Stack Developer', 'AI Search Strategies', 'Python', 'Typescript', 'Blogger', 'Technical SEO', 'Answer Engine Optimization', 'Machine Readability', 'Cite Ledger', 'Evidenced-Linked registry','On-page auditor'],
-  credentials: ['AiVIS.biz Editorial Team'],
+  credentials: ['AiVIS Cite Ledger Editorial Team'],
   experience: '8+ years in search and AI content management systems',
 };
 
@@ -219,3 +219,4 @@ if (skipped.length > 0) {
     console.warn(`[blog:sync] skipped (<800 words): ${item.title} (${item.words} words)`);
   }
 }
+

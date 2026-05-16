@@ -495,7 +495,7 @@ export const AutoScoreFixModal: React.FC<Props> = ({ open, onClose, auditResult 
   const hasConnectedProvider =
     connectedTokens.some((t) => t.provider === provider) ||
     (provider === 'github' && githubAppInstalled);
-  const githubAppName = githubAppInfo?.name || 'AiVIS Auto Score Fix PR';
+  const githubAppName = githubAppInfo?.name || 'AiVIS Cite Ledger Auto Score Fix PR';
 
   // ─── Render ──────────────────────────────────────────────────────────────────
   return (
@@ -1182,3 +1182,4 @@ export const AutoScoreFixModal: React.FC<Props> = ({ open, onClose, auditResult 
 };
 
 export default AutoScoreFixModal;
+

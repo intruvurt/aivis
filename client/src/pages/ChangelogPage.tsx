@@ -59,14 +59,14 @@ function formatDate(iso: string): string {
 export default function ChangelogPage() {
   usePageMeta({
     title: 'Changelog',
-    description: 'A permanent ledger of every update, fix, and improvement shipped to AiVIS.biz.',
+    description: 'A permanent ledger of every update, fix, and improvement shipped to AiVIS Cite Ledger.',
     path: '/changelog',
     structuredData: [
       buildWebPageSchema({
         path: '/changelog',
-        name: 'Changelog — AiVIS',
+        name: 'Changelog — AiVIS Cite Ledger',
         description:
-          'A permanent ledger of every update, fix, and improvement shipped to AiVIS.biz.',
+          'A permanent ledger of every update, fix, and improvement shipped to AiVIS Cite Ledger.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -137,3 +137,4 @@ export default function ChangelogPage() {
     </PublicPageFrame>
   );
 }
+

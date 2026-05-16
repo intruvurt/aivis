@@ -1,7 +1,7 @@
 /**
  * graphFeedbackLoop.ts
  *
- * Recursive graph expansion feedback loop for the AiVIS pipeline.
+ * Recursive graph expansion feedback loop for the AiVIS Cite Ledger pipeline.
  *
  * After every scan completes the core analysis pipeline, this service:
  *   1. Reads gap detection output
@@ -219,3 +219,4 @@ export async function runGraphFeedbackLoop(
 export function isFeedbackLoopActive(scan_id: string): boolean {
     return _activeFeedbackRuns.has(scan_id);
 }
+

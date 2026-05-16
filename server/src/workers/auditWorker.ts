@@ -202,7 +202,7 @@ async function fetchSitemapPaths(targetUrl: string): Promise<SitemapTraversalRes
 
       const response = await fetch(sitemapUrl, {
         headers: {
-          'user-agent': 'AiVIS.biz-AuditWorker/1.0',
+          'user-agent': 'AiVIS Cite Ledger-AuditWorker/1.0',
           accept: 'application/xml,text/xml,text/plain,*/*',
         },
         redirect: 'follow',
@@ -627,7 +627,7 @@ async function fetchFastHtml(target: string): Promise<string | null> {
     const response = await fetch(target, {
       signal: controller.signal,
       headers: {
-        'user-agent': 'AiVIS.biz-FastAudit/1.0',
+        'user-agent': 'AiVIS Cite Ledger-FastAudit/1.0',
         accept: 'text/html,application/xhtml+xml',
       },
       redirect: 'follow',
@@ -1440,3 +1440,4 @@ export function startAuditWorkerLoop() {
     }
   }, 800);
 }
+

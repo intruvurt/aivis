@@ -1,5 +1,5 @@
 /**
- * Express security middleware for AiVIS.biz Cite Ledger.
+ * Express security middleware for AiVIS Cite Ledger.
  *
  * Usage in server.ts:
  *   import { applySecurityMiddleware } from './middleware/securityMiddleware.js';
@@ -281,3 +281,4 @@ export const feedbackSchema = z.object({
   category: z.enum(["bug", "feature", "other"]),
   email: z.string().email().optional(),
 });
+

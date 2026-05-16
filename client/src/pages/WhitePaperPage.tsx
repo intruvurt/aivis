@@ -57,7 +57,7 @@ const schema = {
     },
     buildWebPageSchema({
       path: '/white-paper',
-      name: 'White Paper | AiVIS.biz — AI Citation Readiness & CITE LEDGER Framework',
+      name: 'White Paper | AiVIS Cite Ledger — AI Citation Readiness & CITE LEDGER Framework',
       description:
         'Full white paper PDF defining the scoring model across seven weighted dimensions, BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
     }),
@@ -75,7 +75,7 @@ const SECTIONS = [
     content: [
       'Retrieval-augmented generation (RAG) systems and AI answer engines do not rank websites. They extract structured representations of entities, claims, and authorities from web content and encode them into citation decisions that are invisible to traditional analytics.',
       'This paper defines the CITE LEDGER framework — a deterministic pipeline for measuring, recording, and improving the probability that a web entity is correctly identified, attributed, and cited within AI-generated answers. The framework operationalizes citation readiness as a composite score across seven weighted dimensions grounded in crawl-observable, hash-locked evidence records.',
-      'We introduce the BRAG zero-hallucination evidence gate as the audit trail that connects each dimension score to a real on-page or off-page signal. Claims that cannot be retrieved or verified are marked unknown rather than being smoothed into the score. We describe the pipeline architecture, scoring model, grade thresholds, and corrective action path that collectively form the AiVIS.biz visibility engine.',
+      'We introduce the BRAG zero-hallucination evidence gate as the audit trail that connects each dimension score to a real on-page or off-page signal. Claims that cannot be retrieved or verified are marked unknown rather than being smoothed into the score. We describe the pipeline architecture, scoring model, grade thresholds, and corrective action path that collectively form the AiVIS Cite Ledger visibility engine.',
     ],
   },
   {
@@ -92,7 +92,7 @@ const SECTIONS = [
     id: 'dimensions',
     label: '2. Scoring Across Seven Weighted Dimensions',
     content: [
-      'The AiVIS.biz composite score is computed across seven weighted dimensions. Each dimension maps to a measurable class of on-page or technical signals. The weights below are the canonical production weights and are aligned with the live platform scoring system.',
+      'The AiVIS Cite Ledger composite score is computed across seven weighted dimensions. Each dimension maps to a measurable class of on-page or technical signals. The weights below are the canonical production weights and are aligned with the live platform scoring system.',
     ],
     table: [
       {
@@ -188,7 +188,7 @@ const SECTIONS = [
     id: 'brag',
     label: '4. BRAG Evidence Protocol',
     content: [
-      'BRAG is the zero-hallucination evidence gate inside AiVIS. The protocol defines the evidence chain that connects each dimension score to a crawl-observable signal. No dimension score may be assigned without at least one traceable BRAG entry, and no unsupported claim is allowed to bypass the gate.',
+      'BRAG is the zero-hallucination evidence gate inside AiVIS Cite Ledger. The protocol defines the evidence chain that connects each dimension score to a crawl-observable signal. No dimension score may be assigned without at least one traceable BRAG entry, and no unsupported claim is allowed to bypass the gate.',
       'Each BRAG entry records: (1) the signal type (e.g., json_ld_schemas, robots_txt, word_count), (2) the measured value, (3) the target threshold, (4) the pass/fail status, and (5) the citation probability impact.',
       'BRAG entries are hash-locked at scan time and written to the CITE LEDGER. They cannot be retroactively modified. This makes the audit reproducible: any auditor running the same scan against the same URL state should arrive at the same BRAG entries and the same composite score.',
       'The protocol prevents two common audit failure modes: (a) fabricated findings not backed by observable signals, and (b) inflated scores from over-crediting partial signal presence. BRAG requires a measured value and a target threshold for every entry, and marks unsupported states unknown instead of guessing through them.',
@@ -199,7 +199,7 @@ const SECTIONS = [
     label: '5. CITE LEDGER Infrastructure',
     content: [
       'The CITE LEDGER is the persistent, immutable record layer that stores every citation test result, dimension score, BRAG entry, and scan metadata for a given URL at a given point in time.',
-      'Each ledger record is keyed to a scan_id that serves as the traceability root for all downstream outputs: recommendations, fix plans, score comparisons, and re-audit deltas. No output produced by the AiVIS.biz pipeline may reference a claim not traceable to a scan_id and its associated ledger entries.',
+      'Each ledger record is keyed to a scan_id that serves as the traceability root for all downstream outputs: recommendations, fix plans, score comparisons, and re-audit deltas. No output produced by the AiVIS Cite Ledger pipeline may reference a claim not traceable to a scan_id and its associated ledger entries.',
       'The ledger architecture separates three concerns: (1) the citation test layer, which records raw AI model outputs and search signal extractions; (2) the dimension scoring layer, which aggregates signal measurements into weighted scores; and (3) the registry layer, which maintains current and historical visibility state per entity.',
       'Registry values are always derived from committed ledger rows. They cannot be manually authored or overridden. This guarantees that visibility scores reflect actual crawl state rather than editorial claims.',
     ],
@@ -208,7 +208,7 @@ const SECTIONS = [
     id: 'pipeline',
     label: '6. Audit Execution Pipeline',
     content: [
-      'A full AiVIS.biz audit traverses eight stages in deterministic order. Stages 5–6 run concurrently. Stages 7–8 are strictly sequential and immutable.',
+      'A full AiVIS Cite Ledger audit traverses eight stages in deterministic order. Stages 5–6 run concurrently. Stages 7–8 are strictly sequential and immutable.',
     ],
     steps: [
       {
@@ -266,7 +266,7 @@ const SECTIONS = [
       'Entity authority measures how many independent, verifiable sources co-reference the same entity. In schema.org terms, this is the sameAs property — a list of external profile URLs that collectively anchor the entity identity across the web graph.',
       'For a person entity (founder, author, researcher), sameAs should include professional profiles (LinkedIn, ORCID, GitHub), community presence (Indie Hackers, Product Hunt), and academic records (Zenodo, ResearchGate). Each additional sameAs link reduces entity ambiguity and increases the probability that AI training corpora correctly identify the entity.',
       'For an organization entity, sameAs should include the canonical domain, official social profiles, community directories, and any third-party publisher listings. The completeness of the sameAs array is a primary signal in the Schema & Structured Data dimension.',
-      'AiVIS.biz treats incomplete sameAs arrays as a medium-priority finding. The fix is always the same: enumerate every verified, publicly accessible external profile and add it to the JSON-LD Person or Organization schema.',
+      'AiVIS Cite Ledger treats incomplete sameAs arrays as a medium-priority finding. The fix is always the same: enumerate every verified, publicly accessible external profile and add it to the JSON-LD Person or Organization schema.',
     ],
   },
   {
@@ -283,14 +283,14 @@ const SECTIONS = [
     id: 'citation',
     label: 'How to Cite',
     content: [
-      'Mason, R. (2026). AI Citation Readiness and Evidence-Linked Audit Systems: The CITE LEDGER Framework (Version 1.0). AiVIS.biz / Intruvurt Labs. https://aivis.biz/white-paper',
+      'Mason, R. (2026). AI Citation Readiness and Evidence-Linked Audit Systems: The CITE LEDGER Framework (Version 1.0). AiVIS Cite Ledger / Intruvurt Labs. https://aivis.biz/white-paper',
     ],
   },
 ];
 
 export default function WhitePaperPage() {
   usePageMeta({
-    title: 'White Paper | AiVIS.biz — AI Citation Readiness & CITE LEDGER Framework',
+    title: 'White Paper | AiVIS Cite Ledger — AI Citation Readiness & CITE LEDGER Framework',
     description:
       'Full white paper defining the scoring model across seven weighted dimensions, BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
     path: '/white-paper',
@@ -397,3 +397,4 @@ export default function WhitePaperPage() {
     </PublicPageFrame>
   );
 }
+

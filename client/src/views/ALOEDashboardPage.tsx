@@ -253,7 +253,7 @@ export default function ALOEDashboardPage() {
         if (!cancelled) setData(res);
       })
       .catch(() => {
-        if (!cancelled) setError('Could not load AiVIS command data.');
+        if (!cancelled) setError('Could not load AiVIS Cite Ledger command data.');
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -536,8 +536,8 @@ export default function ALOEDashboardPage() {
   return (
     <AppPageFrame
       icon={Zap}
-      title="AiVIS Command Center"
-      subtitle="See what is broken, why it is happening, and whether you want AiVIS to fix it for you."
+      title="AiVIS Cite Ledger Command Center"
+      subtitle="See what is broken, why it is happening, and whether you want AiVIS Cite Ledger to fix it for you."
       maxWidthClass="max-w-7xl"
       actions={
         <div className="flex flex-wrap items-center gap-2">
@@ -1031,3 +1031,4 @@ export default function ALOEDashboardPage() {
     </AppPageFrame>
   );
 }
+

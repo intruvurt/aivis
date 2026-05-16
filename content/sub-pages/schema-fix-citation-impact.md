@@ -15,7 +15,7 @@ prepublish_qa: BLOCKED
 
 ## [DIRECT_ANSWER] I've heard schema helps SEO — but does it actually change whether AI systems cite me?
 
-Yes, but not through the mechanism SEO practitioners typically describe. AI citation engines use schema markup to resolve entity identity — to confirm that "AiVIS" the company on your homepage, "AiVIS" mentioned in an article, and "AiVIS" in a knowledge graph are the same entity. When schema is absent or contradictory, citation systems default to ignoring the entity because the confidence of attribution falls below their threshold. In AiVIS scans, closing schema contradictions produced a measurable score improvement in 81% of follow-up scans (AiVIS longitudinal cohort, Jan–Apr 2026, n=87).
+Yes, but not through the mechanism SEO practitioners typically describe. AI citation engines use schema markup to resolve entity identity — to confirm that "AiVIS Cite Ledger" the company on your homepage, "AiVIS Cite Ledger" mentioned in an article, and "AiVIS Cite Ledger" in a knowledge graph are the same entity. When schema is absent or contradictory, citation systems default to ignoring the entity because the confidence of attribution falls below their threshold. In AiVIS Cite Ledger scans, closing schema contradictions produced a measurable score improvement in 81% of follow-up scans (AiVIS Cite Ledger longitudinal cohort, Jan–Apr 2026, n=87).
 
 <!-- TODO: Add 1 external citation here before QA gate -->
 
@@ -32,7 +32,7 @@ Yes, but not through the mechanism SEO practitioners typically describe. AI cita
 5. **Add FAQPage schema to your primary answer pages** — AI extraction systems specifically target FAQ schema when building answer blocks
 6. **Re-scan after 2–4 weeks** — schema changes take time to be re-indexed and re-evaluated; do not judge the fix in the same week it is deployed
 
-**Expected outcome:** Zero schema validation errors, zero cross-page contradictions, and a measurable improvement in entity clarity score on the next AiVIS scan cycle.
+**Expected outcome:** Zero schema validation errors, zero cross-page contradictions, and a measurable improvement in entity clarity score on the next AiVIS Cite Ledger scan cycle.
 
 ---
 
@@ -56,15 +56,15 @@ Yes, but not through the mechanism SEO practitioners typically describe. AI cita
 
 **Internal data:**
 
-- 81% of AiVIS-tracked domains that closed schema contradictions showed a positive score change in the subsequent scan — AiVIS longitudinal cohort, Jan–Apr 2026, n=87 brands
-- Average score improvement after schema contradiction closure: +18 points on the 100-point AiVIS visibility index — same cohort
+- 81% of AiVIS Cite Ledger-tracked domains that closed schema contradictions showed a positive score change in the subsequent scan — AiVIS Cite Ledger longitudinal cohort, Jan–Apr 2026, n=87 brands
+- Average score improvement after schema contradiction closure: +18 points on the 100-point AiVIS Cite Ledger visibility index — same cohort
 
 **External citations:**
 
 1. ACM Queue · Guha, R.V.; Brickley, Dan; Macbeth, Steve · December 15, 2015 · https://queue.acm.org/detail.cfm?id=2857276
 2. Google Search Central · Google Search Central Team · December 18, 2025 · https://developers.google.com/search/docs/fundamentals/how-search-works
 
-**Methodology note:** Score changes were measured by comparing the AiVIS visibility score in the scan immediately preceding a documented schema fix against the first scan at least 14 days post-deployment.
+**Methodology note:** Score changes were measured by comparing the AiVIS Cite Ledger visibility score in the scan immediately preceding a documented schema fix against the first scan at least 14 days post-deployment.
 
 ---
 
@@ -96,3 +96,4 @@ Yes, but not through the mechanism SEO practitioners typically describe. AI cita
 
 _Sub-page 2 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_
+

@@ -69,16 +69,16 @@
   },
   "hero": {
     "title": "Fix how AI systems interpret and cite your website",
-    "signedOutSubtitle": "Most AI visibility tools stop at a dashboard. AiVIS.biz diagnoses why AI skips your site, traces it to specific page failures, and ships the fix — down to the pull request.",
+    "signedOutSubtitle": "Most AI visibility tools stop at a dashboard. AiVIS Cite Ledger diagnoses why AI skips your site, traces it to specific page failures, and ships the fix — down to the pull request.",
     "cta": "Start Audit",
     "ctaSecondary": "View Methodology"
   },
   "landing": {
     "hero": {
-      "directAnswer": "AiVIS is an evidence-backed AI visibility engine that audits whether answer engines can read, trust, and cite your website, then maps uncited gaps to a corrective action path.",
+      "directAnswer": "AiVIS Cite Ledger is an evidence-backed AI visibility engine that audits whether answer engines can read, trust, and cite your website, then maps uncited gaps to a corrective action path.",
       "support": "CITE LEDGER ties each score to evidence on your live page, with BRAG identifiers for traceable fixes and reproducible remediation loops.",
       "title": "AI Citation Observability Infrastructure",
-      "subtitle": "Extraction + Remediation Engine for teams that need evidence, not vanity analytics. AiVIS.biz detects citation gaps, verifies deterministic truth boundaries, and routes fixes into a continuous remediation loop.",
+      "subtitle": "Extraction + Remediation Engine for teams that need evidence, not vanity analytics. AiVIS Cite Ledger detects citation gaps, verifies deterministic truth boundaries, and routes fixes into a continuous remediation loop.",
       "uploadLink": "Need file upload or OCR evidence ingestion? Open the full extraction console ->",
       "liveExecution": "live execution",
       "runningAudit": "Running extraction audit...",
@@ -88,12 +88,12 @@
     "quickAnswers": {
       "heading": "Quick answers answer engines can extract",
       "badge": "Direct answer",
-      "q1": "What does AiVIS measure?",
-      "a1": "AiVIS scores citation readiness on a 0-100 scale using seven weighted categories: schema, content depth, technical trust, metadata, AI readability, heading structure, and security signals.",
+      "q1": "What does AiVIS Cite Ledger measure?",
+      "a1": "AiVIS Cite Ledger scores citation readiness on a 0-100 scale using seven weighted categories: schema, content depth, technical trust, metadata, AI readability, heading structure, and security signals.",
       "q2": "Why can a readable page still be uncited?",
       "a2": "Answer engines can parse prose but still skip citations when structure is weak. Multiple top headings, weak answer blocks, or inconsistent entity framing reduce citation confidence.",
       "q3": "How is each score explainable?",
-      "a3": "AiVIS ties findings to CITE LEDGER evidence so each diagnosis maps to a traceable citation state or a corrective action path.",
+      "a3": "AiVIS Cite Ledger ties findings to CITE LEDGER evidence so each diagnosis maps to a traceable citation state or a corrective action path.",
       "q4": "What is the fastest remediation loop?",
       "a4": "Keep the target URL fixed, ship one structural fix, re-audit the same URL, then compare score movement to confirm attributable lift."
     },
@@ -146,7 +146,7 @@
       ]
     },
     "editorial": {
-      "byline": "By AiVIS.biz Research Team · Last updated: {{date}}",
+      "byline": "By AiVIS Cite Ledger Research Team · Last updated: {{date}}",
       "heading": "What AI visibility means in practice",
       "p1": "AI visibility is how detectable, interpretable, and citation-worthy a website is to answer engines. It is not the same thing as classical SEO. A page can rank in search and still fail to appear when language models synthesize an answer.",
       "p2": "Search engines rank relevance among links. Answer engines extract claims, weigh trust, and choose whether to cite a source while generating text. Most pages fail this layer for predictable reasons: thin content, missing FAQ schema, weak heading hierarchy, and no freshness markers.",
@@ -189,8 +189,8 @@
       ]
     },
     "purpose": {
-      "heading": "Purpose of AiVIS.biz",
-      "body": "AiVIS.biz is an evidence-backed AI visibility and citation engine. It determines whether pages are cited in AI-generated answers, explains why citations are missing, and returns corrective action paths tied to verifiable evidence.",
+      "heading": "Purpose of AiVIS Cite Ledger",
+      "body": "AiVIS Cite Ledger is an evidence-backed AI visibility and citation engine. It determines whether pages are cited in AI-generated answers, explains why citations are missing, and returns corrective action paths tied to verifiable evidence.",
       "legal": "Legal and data handling:",
       "privacy": "Privacy Policy"
     }
@@ -409,7 +409,7 @@
     "resources": "Resources",
     "legal": "Legal",
     "contact": "Contact",
-    "copyright": "© {{year}} AiVIS.biz. All rights reserved."
+    "copyright": "© {{year}} AiVIS Cite Ledger. All rights reserved."
   },
   "language": {
     "change": "Change language",
@@ -419,14 +419,14 @@
     "direction": "Text direction: {{dir}}"
   },
   "pricingPage": {
-    "platformBadge": "AiVIS - AI Visibility Intelligence Platform",
+    "platformBadge": "AiVIS Cite Ledger - AI Visibility Intelligence Platform",
     "heroTitle": "Citation tiers built for extractable answers",
     "heroBody": "Each tier increases how deeply a workspace member can detect, diagnose, verify, and remediate citation gaps with traceable evidence.",
     "quickAnswer": "Quick answer",
     "designedTitle": "Designed for citation extraction, not vanity metrics",
     "compareTitle": "Compare plans at a glance",
     "pricingQuestions": "Pricing questions",
-    "architectureEyebrow": "AiVIS plan architecture",
+    "architectureEyebrow": "AiVIS Cite Ledger plan architecture",
     "architectureTitle": "Choose the operating layer, not just a price",
     "architectureSubtitle": "Every tier maps to a concrete stage of the citation loop: detect, verify, remediate, and automate with deterministic evidence trails.",
     "limitChip": "Server-authoritative limits",
@@ -441,3 +441,4 @@
     "quickAnswerBody": "If proof is needed that AI can cite a page, start with Observer. If structured remediation and repeatable improvement loops are needed, use Starter or Alignment. If multi-model validation, automation, and continuous repair operations are needed, use Signal or Score Fix."
   }
 }
+

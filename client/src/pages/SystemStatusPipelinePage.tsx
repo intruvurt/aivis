@@ -58,12 +58,12 @@ const PROVENANCE_POINTS = [
 
 const FAQ_ITEMS = [
   {
-    question: 'What is the AiVIS system status pipeline page?',
+    question: 'What is the AiVIS Cite Ledger system status pipeline page?',
     answer:
-      'The System Status and Pipeline page explains the operational layers that produce AiVIS audit outputs: worker execution, queue throughput, extraction checks, fix pipeline runs, governance checks, and schema validation flow.',
+      'The System Status and Pipeline page explains the operational layers that produce AiVIS Cite Ledger audit outputs: worker execution, queue throughput, extraction checks, fix pipeline runs, governance checks, and schema validation flow.',
   },
   {
-    question: 'What is evidence provenance in AiVIS?',
+    question: 'What is evidence provenance in AiVIS Cite Ledger?',
     answer:
       'Evidence provenance is the trace metadata attached to findings and outputs, including crawl snapshot hash, extraction timestamp, model consensus version, and scoring engine revision. This makes remediation outputs reproducible and defensible.',
   },
@@ -76,15 +76,15 @@ const FAQ_ITEMS = [
 
 export default function SystemStatusPipelinePage() {
   usePageMeta({
-    title: 'System Status & Evidence Pipeline | AiVIS.biz',
+    title: 'System Status & Evidence Pipeline | AiVIS Cite Ledger',
     description:
-      'Operational status model for AiVIS citation infrastructure: worker activity, throughput, validation flow, and evidence provenance fields used for reproducible audits.',
+      'Operational status model for AiVIS Cite Ledger citation infrastructure: worker activity, throughput, validation flow, and evidence provenance fields used for reproducible audits.',
     path: '/system-status-pipeline',
     structuredData: [
       buildWebPageSchema({
         name: 'System Status & Evidence Pipeline',
         description:
-          'Operational status model for AiVIS citation infrastructure including worker activity, throughput, validation flow, and evidence provenance.',
+          'Operational status model for AiVIS Cite Ledger citation infrastructure including worker activity, throughput, validation flow, and evidence provenance.',
         path: '/system-status-pipeline',
       }),
       buildBreadcrumbSchema([
@@ -105,7 +105,7 @@ export default function SystemStatusPipelinePage() {
     >
       <section className="mb-10 rounded-xl border border-cyan-500/25 bg-cyan-500/[0.04] p-6">
         <p className="text-lg font-medium leading-relaxed text-white">
-          AiVIS is infrastructure, not a generic SEO dashboard. Every insight maps to citation state
+          AiVIS Cite Ledger is infrastructure, not a generic SEO dashboard. Every insight maps to citation state
           or a corrective action path.
         </p>
         <p className="mt-3 leading-relaxed text-slate-300">
@@ -176,3 +176,4 @@ export default function SystemStatusPipelinePage() {
     </PublicPageFrame>
   );
 }
+

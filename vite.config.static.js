@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => ({
     // Entity graph compiler - injects schema into every page
     AIVISSitemapCompiler({
       url: "https://aivis.biz",
-      org: "AiVIS - Cite Ledger",
+      org: "AiVIS Cite Ledger - Cite Ledger",
       routesPath: "./routes.json",
     }),
   ],
@@ -81,3 +81,4 @@ export default defineConfig(({ mode }) => ({
     strictPort: false,
   },
 }));
+

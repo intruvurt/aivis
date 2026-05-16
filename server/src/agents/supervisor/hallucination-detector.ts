@@ -1,5 +1,5 @@
 /**
- * AiVIS LAMs Supervisor — Hallucination Detector
+ * AiVIS Cite Ledger LAMs Supervisor — Hallucination Detector
  *
  * Cross-references every extracted claim against:
  *   1. Citation engine results (ddg_web, bing_web, ddg_instant)
@@ -306,3 +306,4 @@ export async function getHallucinationFlags(scanId: string): Promise<Hallucinati
     detectedAt: r.detected_at.toISOString(),
   }));
 }
+

@@ -93,7 +93,7 @@ export default function SchemaValidatorPage() {
     structuredData: [
       buildWebPageSchema({
         path: '/tools/schema-validator',
-        name: 'Schema Markup Validator \u2014 AI Citation Readiness Check | AiVIS.biz',
+        name: 'Schema Markup Validator \u2014 AI Citation Readiness Check | AiVIS Cite Ledger',
         description:
           "Validate JSON-LD, OpenGraph, and Twitter Cards for AI citation readiness. Free tool to check what AI models can extract from your page's structured data.",
       }),
@@ -512,3 +512,4 @@ export default function SchemaValidatorPage() {
     </>
   );
 }
+

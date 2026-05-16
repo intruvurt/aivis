@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   AiVIS Design Token System
+   AiVIS Cite Ledger Design Token System
    Semantic CSS custom properties for all public-facing pages.
    OS-native light/dark via prefers-color-scheme — zero JS toggling.
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -701,7 +701,7 @@
   }
 }
 
-/* ── Compare table AiVIS column ─────────────────────────────────────────── */
+/* ── Compare table AiVIS Cite Ledger column ─────────────────────────────────────────── */
 .dt-compare-aivis th {
   color: #fff;
   background: var(--accent-primary);
@@ -767,3 +767,4 @@
     opacity: 0;
   }
 }
+

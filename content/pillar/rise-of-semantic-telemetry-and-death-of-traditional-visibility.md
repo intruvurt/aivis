@@ -504,5 +504,6 @@ All gates must pass. Current gate status: **PENDING**
 
 _Page type: Pillar_
 _Template version: 1.0_
-_Author: AiVIS content system_
+_Author: AiVIS Cite Ledger content system_
 _Last updated: May 2026_
+

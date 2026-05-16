@@ -106,7 +106,7 @@ Allow: /
 
 - **AEO best practices**
   - add direct answer boxes at top of key pages.
-  - strengthen entity signals for AiVIS itself (`sameAs`, org publisher/person attribution, product identity).
+  - strengthen entity signals for AiVIS Cite Ledger itself (`sameAs`, org publisher/person attribution, product identity).
   - upgrade competitor pages with evidence-table diffs (signal coverage vs citation outcomes).
 
 - **Analytics / monitoring**
@@ -169,3 +169,4 @@ Output as:
 
 Reject unverifiable claims as "unknown".
 ```
+

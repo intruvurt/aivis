@@ -1,4 +1,4 @@
-AiVIS Citation Rail: The Visibility Compiler Architecture
+AiVIS Cite Ledger Citation Rail: The Visibility Compiler Architecture
 This system treats a URL as a compilation target. It does not interpret intent; it verifies the evidence surface required by Large Language Models to successfully extract, trust, and cite an entity.
 
 Phase 1: The Deterministic Trace (Evidence Capture)
@@ -36,4 +36,5 @@ Requirement: The exact technical correction (e.g., "Add JSON-LD Organization").
 Delta Impact: The quantitative score boost tied to the fix.
 
 Automation Pipeline: The Fixpack should be exportable as a .json configuration file, which the user can directly inject into their CMS or developer workflow.
+
 

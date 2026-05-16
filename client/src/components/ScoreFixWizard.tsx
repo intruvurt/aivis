@@ -356,7 +356,7 @@ function Step2Preview({
       type: 'deterministic',
       lines: [
         { kind: 'add', text: '+ Organization + SoftwareApplication schema injected' },
-        { kind: 'add', text: `+ Defines ${domain} as AiVIS.biz | CITE LEDGER ` },
+        { kind: 'add', text: `+ Defines ${domain} as AiVIS Cite Ledger | CITE LEDGER ` },
         { kind: 'add', text: '+ Author, datePublished, sameAs social links wired in' },
       ],
     },
@@ -590,7 +590,7 @@ function Step3Connect({
             <p className="text-xs text-white/40">
               Needs <code className="text-white/60">repo</code> scope.{' '}
               <a
-                href="https://github.com/settings/tokens/new?scopes=repo&description=AiVIS.biz+ScoreFix"
+                href="https://github.com/settings/tokens/new?scopes=repo&description=AiVIS Cite Ledger+ScoreFix"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-amber-300 underline hover:no-underline"
@@ -1474,3 +1474,4 @@ export default function ScoreFixWizard({
     </div>
   );
 }
+

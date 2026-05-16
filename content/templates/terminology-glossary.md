@@ -1,4 +1,4 @@
-# AiVIS Canonical Terminology Glossary
+# AiVIS Cite Ledger Canonical Terminology Glossary
 
 > **Source of truth for cross-page terminology.**
 > All sub-pages and pillar pages must use these exact definitions verbatim.
@@ -138,3 +138,4 @@ For steps that appear on multiple pages, use this canonical ordering:
 ---
 
 _This glossary is not published externally. It is a production consistency control document._
+

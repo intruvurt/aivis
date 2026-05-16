@@ -1,7 +1,7 @@
 /**
  * entityRelationshipEngine.ts
  *
- * Semantic relationship engine for the AiVIS graph expansion pipeline.
+ * Semantic relationship engine for the AiVIS Cite Ledger graph expansion pipeline.
  *
  * Builds and persists typed edges between entity nodes extracted from
  * scan results. This transforms the entity graph from flat nodes into
@@ -314,3 +314,4 @@ export async function getRelationshipsForScan(
         return [];
     }
 }
+

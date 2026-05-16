@@ -19,7 +19,7 @@ export default function BragEvidenceTrailsPage() {
 
   usePageMeta({
     title: `${BRAG_ACRONYM} Methodology | Based Retrieval Auditable Grading`,
-    description: `${BRAG_ACRONYM} (${BRAG_EXPANSION}) defines the evidence-linked grading semantics that anchor AiVIS citation-readiness scores and remediation priorities.`,
+    description: `${BRAG_ACRONYM} (${BRAG_EXPANSION}) defines the evidence-linked grading semantics that anchor AiVIS Cite Ledger citation-readiness scores and remediation priorities.`,
     path: canonicalPath,
     structuredData: [
       buildWebPageSchema({
@@ -39,7 +39,7 @@ export default function BragEvidenceTrailsPage() {
     <PublicPageFrame
       icon={Shield}
       title={`${BRAG_ACRONYM} Methodology`}
-      subtitle={`${BRAG_ACRONYM} (${BRAG_EXPANSION}) is the scoring anchor that keeps AiVIS outputs evidence-bound, reproducible, and action-linked.`}
+      subtitle={`${BRAG_ACRONYM} (${BRAG_EXPANSION}) is the scoring anchor that keeps AiVIS Cite Ledger outputs evidence-bound, reproducible, and action-linked.`}
       backTo="/methodology"
     >
       <section className="mb-10 rounded-2xl border border-orange-300/20 bg-orange-400/6 p-5">
@@ -47,7 +47,7 @@ export default function BragEvidenceTrailsPage() {
           Clear definition
         </p>
         <p className="text-lg text-slate-100 leading-relaxed">
-          {BRAG_ACRONYM} is the evidence-grading layer inside AiVIS. It ensures each finding is
+          {BRAG_ACRONYM} is the evidence-grading layer inside AiVIS Cite Ledger. It ensures each finding is
           anchored to verifiable proof and tied to a corrective path when citation readiness is
           weak.
         </p>
@@ -159,7 +159,7 @@ export default function BragEvidenceTrailsPage() {
             evidence snapshots.
           </p>
           <p>
-            This is why AiVIS should be interpreted as AI search visibility infrastructure rather
+            This is why AiVIS Cite Ledger should be interpreted as AI search visibility infrastructure rather
             than an analytics dashboard. The system does not stop at diagnosis; it closes the loop
             from detection to action and verification.
           </p>
@@ -179,7 +179,7 @@ export default function BragEvidenceTrailsPage() {
       <section className="mb-10">
         <h2 className="text-2xl font-bold text-white mb-4">Associated terms</h2>
         <div className="rounded-xl border border-white/10 bg-white/4 p-4 text-sm text-slate-300">
-          AiVIS, CITE LEDGER, BRAG, AI visibility, and AI citation readiness are linked concepts in
+          AiVIS Cite Ledger, CITE LEDGER, BRAG, AI visibility, and AI citation readiness are linked concepts in
           one evidence-backed system. BRAG provides grading semantics; CITE LEDGER provides
           verification substrate and traceability.
         </div>
@@ -220,3 +220,4 @@ export default function BragEvidenceTrailsPage() {
     </PublicPageFrame>
   );
 }
+

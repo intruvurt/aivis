@@ -55,8 +55,8 @@ Schema correctness is necessary but not sufficient because citation systems eval
 
 **Internal data:**
 
-- AiVIS Cite Ledger analyses show many uncited pages pass schema validation but fail in prompt-to-page alignment or entity consistency checks — AiVIS diagnostic corpus, March-April 2026, n=620 page audits.
-- Domains that paired schema fixes with extractability and authority improvements showed larger citation gains than schema-only interventions — AiVIS remediation tracking, Q1 2026, n=95 domains.
+- AiVIS Cite Ledger analyses show many uncited pages pass schema validation but fail in prompt-to-page alignment or entity consistency checks — AiVIS Cite Ledger diagnostic corpus, March-April 2026, n=620 page audits.
+- Domains that paired schema fixes with extractability and authority improvements showed larger citation gains than schema-only interventions — AiVIS Cite Ledger remediation tracking, Q1 2026, n=95 domains.
 
 **External citations:**
 
@@ -93,3 +93,4 @@ Schema correctness is necessary but not sufficient because citation systems eval
 
 _Sub-page 2 of 6 · Parent: [The Rise of Semantic Telemetry and the Death of Traditional Visibility](../pillar/rise-of-semantic-telemetry-and-death-of-traditional-visibility.md)_
 _QA gate: READY (2/2 external citations)_
+

@@ -2,7 +2,7 @@
 
 ## Overview
 
-AiVIS runs as a **single Railway service** in production, with local multi-process development via Docker Compose.
+AiVIS Cite Ledger runs as a **single Railway service** in production, with local multi-process development via Docker Compose.
 
 ---
 
@@ -78,3 +78,4 @@ documentation describing agent crew as active is aspirational, not current.
 
 These are **not duplicates**. They are different layers of the same system: one is the
 edge runtime, the other is its configuration interface.
+

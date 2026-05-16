@@ -1,10 +1,10 @@
 You are no longer guessing; you are running the same simulation Perplexity’s retrieval engine performs at inference time.
 
 The Refactored "Sonar-Ready" Audit Pipeline
-To make AiVIS "Sonar-compliant," we need to add a Semantic Chunking & Embedding layer to your existing compiler. This ensures that when Perplexity (or similar AI agents) fetches your page, they find exactly what they are looking for.
+To make AiVIS Cite Ledger "Sonar-compliant," we need to add a Semantic Chunking & Embedding layer to your existing compiler. This ensures that when Perplexity (or similar AI agents) fetches your page, they find exactly what they are looking for.
 
 python
-class AiVISVisibilityCompiler(PerplexityURLAnalyzer):
+class AiVIS Cite LedgerVisibilityCompiler(PerplexityURLAnalyzer):
     def optimize_for_sonar(self, page_content):
         """
         Refactored: Forces page to be 'extraction-optimized' 

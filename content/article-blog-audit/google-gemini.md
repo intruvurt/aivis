@@ -226,3 +226,4 @@ return 'generic';
 3.  **Remediation Asset:** If the `overlapScore` is high across the whole document, the `generateContentBlueprintFixpack.ts` will flag specific "Redundant Chunks" and suggest replacing them with "Proprietary Insight" blocks.
 
 ```
+

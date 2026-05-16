@@ -78,7 +78,7 @@ export default function QueryPage({ onScanTrigger }: QueryPageProps) {
       entities: [
         {
           id: 'aivis-query-page',
-          name: 'AiVIS Query Page',
+          name: 'AiVIS Cite Ledger Query Page',
           type: 'SoftwareApplication',
           clarity_score: 90,
           mention_count: 1,
@@ -98,8 +98,8 @@ export default function QueryPage({ onScanTrigger }: QueryPageProps) {
   // Set page metadata with cite-ledger injection
   useQueryPageMetadata(
     slug,
-    cache?.title || 'Query | AiVIS',
-    cache?.description || 'AiVIS Query Analysis',
+    cache?.title || 'Query | AiVIS Cite Ledger',
+    cache?.description || 'AiVIS Cite Ledger Query Analysis',
     undefined,
     citeLedgerMeta
   );
@@ -276,3 +276,4 @@ export default function QueryPage({ onScanTrigger }: QueryPageProps) {
     </div>
   );
 }
+

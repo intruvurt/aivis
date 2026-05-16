@@ -58,7 +58,7 @@ async function fetchRobots(origin: string): Promise<RobotsRules> {
     let inBlock = false;
     for (const raw of text.split("\n")) {
       const line = raw.trim();
-      if (/^user-agent:\s*\*/i.test(line) || /^user-agent:\s*AiVIS/i.test(line)) inBlock = true;
+      if (/^user-agent:\s*\*/i.test(line) || /^user-agent:\s*AiVIS Cite Ledger/i.test(line)) inBlock = true;
       else if (/^user-agent:/i.test(line)) inBlock = false;
       if (!inBlock) continue;
 
@@ -349,3 +349,4 @@ export async function discoverUrls(
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
+

@@ -1,5 +1,5 @@
 /**
- * Context Extractor — Layer 2 of the AiVIS RAG Pipeline
+ * Context Extractor — Layer 2 of the AiVIS Cite Ledger RAG Pipeline
  *
  * Deterministic, Geekflare-only extraction with format routing:
  *
@@ -183,3 +183,4 @@ export async function extractContext(
         execution_ms: new Date().getTime() - t0,
     };
 }
+

@@ -1,14 +1,14 @@
-﻿import type { BlogEntry } from './blogs.types';
+import type { BlogEntry } from './blogs.types';
 
 export const STATIC_BLOG_ENTRIES_PART2: BlogEntry[] = [
   {
     slug: 'why-agencies-and-smbs-are-switching-to-aivis-for-real-visibility',
     path: '/blogs/why-agencies-and-smbs-are-switching-to-aivis-for-real-visibility',
-    title: 'Why Agencies and SMBs Are Switching to AiVIS.biz for Real Visibility',
+    title: 'Why Agencies and SMBs Are Switching to AiVIS Cite Ledger for Real Visibility',
     description:
-      'The gap between traditional SEO tools and what AI answer engines actually need is costing businesses citations every day. AiVIS.biz closes that increasing gap for agencies managing multiple clients and SMBs competing against bigger brands.',
+      'The gap between traditional SEO tools and what AI answer engines actually need is costing businesses citations every day. AiVIS Cite Ledger closes that increasing gap for agencies managing multiple clients and SMBs competing against bigger brands.',
     excerpt:
-      'Your SEO tool says you are ranking. The AI answering your customer\'s question says you do not exist. That disconnect is the reason agencies and SMBs are moving to AiVIS.biz.',
+      'Your SEO tool says you are ranking. The AI answering your customer\'s question says you do not exist. That disconnect is the reason agencies and SMBs are moving to AiVIS Cite Ledger.',
     publishedAt: '2026-03-24',
     readMinutes: 9,
     category: 'strategy',
@@ -16,16 +16,16 @@ export const STATIC_BLOG_ENTRIES_PART2: BlogEntry[] = [
     keywords: ['aivis.biz  for agencies', 'smb visibility', 'ai answer engine optimization', 'agency seo tools', 'citation tracking'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'AI Discoverability', 'Agency Strategy'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in HTML, BLOGGING, AI annotation, AI dataset management, AI ranking strategy, and agency operations',
     },
     content: `Here is the reality nobody in the SEO industry wants to say out loud. Your client ranks on page one. Their meta description is sharp. Their backlink profile is clean. And when a potential customer asks ChatGPT or Perplexity about the exact problem your client solves, their brand does not get mentioned. Not once.
 
 That is not a ranking problem. That is a visibility problem. And the entire traditional SEO toolkit was not designed for it.
 
-This is the gap that is pushing agencies and SMBs to AiVIS.biz. Not because they want another dashboard. Because they need to know whether their content exists in the world where most discovery is about to happen.
+This is the gap that is pushing agencies and SMBs to AiVIS Cite Ledger. Not because they want another dashboard. Because they need to know whether their content exists in the world where most discovery is about to happen.
 
 ## The Shift Agencies Cannot Ignore
 
@@ -35,19 +35,19 @@ If your client is not one of those three to five brands, your entire SEO strateg
 
 Agencies running 10, 20, 50 client accounts need a tool that answers a different question than "where do we rank." They need to answer "do AI models know we exist and are they willing to cite us."
 
-That is what AiVIS.biz measures.
+That is what AiVIS Cite Ledger measures.
 
-## What Makes AiVIS.biz Different for Agency Workflows
+## What Makes AiVIS Cite Ledger Different for Agency Workflows
 
-Most SEO tools give you a score based on crawl data and link metrics. AiVIS.biz gives you a score based on whether an AI model can actually extract, trust, and cite your content. The difference is fundamental.
+Most SEO tools give you a score based on crawl data and link metrics. AiVIS Cite Ledger gives you a score based on whether an AI model can actually extract, trust, and cite your content. The difference is fundamental.
 
-**Team Workspaces.** Agencies manage multiple brands. AiVIS.biz supports multi-tenant workspaces where each team member gets role-based access. Owners and admins manage the workspace. Members run audits. Viewers review results. Every audit is scoped to the active workspace so client data stays isolated.
+**Team Workspaces.** Agencies manage multiple brands. AiVIS Cite Ledger supports multi-tenant workspaces where each team member gets role-based access. Owners and admins manage the workspace. Members run audits. Viewers review results. Every audit is scoped to the active workspace so client data stays isolated.
 
-**Competitor Tracking.** For each client you can add competitor URLs and run side-by-side comparisons. AiVIS.biz shows you the structural gap between your client and their competitors. Not just keyword overlap. Structural differences in schema completeness, answer block density, entity clarity, and citation strength. Opportunity detection highlights specific dimensions where your client can win.
+**Competitor Tracking.** For each client you can add competitor URLs and run side-by-side comparisons. AiVIS Cite Ledger shows you the structural gap between your client and their competitors. Not just keyword overlap. Structural differences in schema completeness, answer block density, entity clarity, and citation strength. Opportunity detection highlights specific dimensions where your client can win.
 
-**Citation Testing.** This is the feature that changed the game. After running an audit and implementing recommendations, you can verify whether those changes actually resulted in citations. AiVIS.biz tests brand presence across DuckDuckGo, Bing, and DDG Instant Answer in parallel. Three independent search engines. No paid APIs. Real verification.
+**Citation Testing.** This is the feature that changed the game. After running an audit and implementing recommendations, you can verify whether those changes actually resulted in citations. AiVIS Cite Ledger tests brand presence across DuckDuckGo, Bing, and DDG Instant Answer in parallel. Three independent search engines. No paid APIs. Real verification.
 
-**Brand Mention Tracking.** AiVIS.biz scans nineteen free sources where AI models discover new content: Reddit, Hacker News, Mastodon, DuckDuckGo dork results, Bing dork results, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions. These platforms feed the training and retrieval pipelines that models use for source selection. If your client is getting mentioned on Reddit but not credited in AI answers, the mention tracker tells you where the signal exists and where the citation gap is.
+**Brand Mention Tracking.** AiVIS Cite Ledger scans nineteen free sources where AI models discover new content: Reddit, Hacker News, Mastodon, DuckDuckGo dork results, Bing dork results, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions. These platforms feed the training and retrieval pipelines that models use for source selection. If your client is getting mentioned on Reddit but not credited in AI answers, the mention tracker tells you where the signal exists and where the citation gap is.
 
 **SSFR Evidence Framework.** Every audit breaks down into Source, Signal, Fact, and Relationship evidence. This gives agencies a granular view of exactly which structural elements are strong and which are holding the client back. No ambiguous "your SEO is 73% good" numbers. Specific evidence categories with specific pass and fail results.
 
@@ -59,7 +59,7 @@ A boutique accounting firm with perfectly structured FAQ schema, clean author en
 
 The playing field is structural, not financial. You do not need a massive domain authority. You need machine-readable content that answers the question better than anyone else.
 
-AiVIS.biz tells you exactly what "better" looks like for each page.
+AiVIS Cite Ledger tells you exactly what "better" looks like for each page.
 
 ## The Full Workflow When You Actually Use It
 
@@ -75,11 +75,11 @@ Step five. Set up competitor tracking for the 3 to 5 main rivals. Run comparison
 
 Step six. Monitor brand mentions. The mention tracker runs across nineteen platforms. When a new mention appears on Reddit or Hacker News, you know about it. When that mention eventually feeds into an AI model's retrieval index, you have the timeline of how discovery happened.
 
-Step seven. For agencies, set up scheduled rescans. AiVIS.biz autopilot rescans your tracked URLs on a cadence you choose. Score changes trigger notifications. You never have to manually check whether a client's visibility degraded.
+Step seven. For agencies, set up scheduled rescans. AiVIS Cite Ledger autopilot rescans your tracked URLs on a cadence you choose. Score changes trigger notifications. You never have to manually check whether a client's visibility degraded.
 
 ## What Agencies Report After Switching
 
-The consistent pattern we hear from agencies using AiVIS.biz is that it changed the conversation with clients. Instead of showing ranking position charts that the client does not really understand, they show citation presence data. "Your brand was cited in 3 out of 5 AI answer engines for this query last month. After implementing our recommendations, you are cited in 5 out of 5."
+The consistent pattern we hear from agencies using AiVIS Cite Ledger is that it changed the conversation with clients. Instead of showing ranking position charts that the client does not really understand, they show citation presence data. "Your brand was cited in 3 out of 5 AI answer engines for this query last month. After implementing our recommendations, you are cited in 5 out of 5."
 
 That is a result a client can feel. Not a number on a dashboard. A direct measurement of whether the work produced the outcome.
 
@@ -87,7 +87,7 @@ The second pattern is competitive differentiation. Agencies offering AI visibili
 
 ## The Tools That Actually Matter
 
-AiVIS.biz includes three free standalone tools that any business can use right now without even creating an account.
+AiVIS Cite Ledger includes three free standalone tools that any business can use right now without even creating an account.
 
 **Schema Validator.** Drop in a URL. Get a full breakdown of every JSON-LD block, microdata, and OpenGraph tag on the page. See exactly what AI models can extract from your structured data.
 
@@ -115,7 +115,7 @@ Every tier builds on the one before it. No feature is arbitrarily locked. The ti
 
 The market is moving in one direction. AI answer engines are becoming the primary discovery interface for most commercial queries. The brands that invest in structural visibility now compound that advantage over months and years as AI models learn to cite them consistently.
 
-AiVIS.biz exists because that investment needs measurement, verification, and actionable guidance. Not vibes. Not guesses. Evidence.
+AiVIS Cite Ledger exists because that investment needs measurement, verification, and actionable guidance. Not vibes. Not guesses. Evidence.
 
 If you manage client visibility for a living, or if you run a business that depends on being found, this is the tool that tells you the truth about where you stand.
 
@@ -141,11 +141,11 @@ Run your first audit at [aivis.biz](https://aivis.biz). It takes 30 seconds and 
   {
     slug: 'team-workspaces-how-aivis-handles-multi-client-agency-operations',
     path: '/blogs/team-workspaces-how-aivis-handles-multi-client-agency-operations',
-    title: 'Team Workspaces: How AiVIS.biz Handles Multi-Client Agency Operations',
+    title: 'Team Workspaces: How AiVIS Cite Ledger Handles Multi-Client Agency Operations',
     description:
       'A deep dive into the new team workspace layer. Role-based access, workspace scoping, invite management, and how agencies can isolate audit data per client.',
     excerpt:
-      'Managing visibility for 20 clients used to mean 20 logins or one messy dashboard. AiVIS.biz team workspaces fix that properly.',
+      'Managing visibility for 20 clients used to mean 20 logins or one messy dashboard. AiVIS Cite Ledger team workspaces fix that properly.',
     publishedAt: '2026-03-24',
     readMinutes: 7,
     category: 'implementation',
@@ -153,18 +153,18 @@ Run your first audit at [aivis.biz](https://aivis.biz). It takes 30 seconds and 
     keywords: ['team workspace', 'agency management', 'multi-tenant', 'role-based access', 'client isolation'],
     author: {
       name: 'Ryan Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Platform Architecture', 'Agency Operations', 'Multi-Tenant Systems'],
-      credentials: ['Founded AiVIS.biz'],
+      credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in platform engineering and Annotation, Dataset, SEO tooling',
     },
     content: `If you run an agency, you know the drill. You have 15 clients. Each one needs audits. Each one has different team members who need access. Each one has data that should never bleed into another client's view. And every tool you have tried either gives you one giant account where everything is visible to everyone, or forces you to manage separate logins for each client.
 
-AiVIS.biz team workspaces solve this by building multi-tenancy into the core of the platform. Not bolted on. Not a shared folder with permissions. A real workspace layer where every audit, every competitor, every citation test, and every mention scan is scoped to a workspace.
+AiVIS Cite Ledger team workspaces solve this by building multi-tenancy into the core of the platform. Not bolted on. Not a shared folder with permissions. A real workspace layer where every audit, every competitor, every citation test, and every mention scan is scoped to a workspace.
 
 ## How Workspaces Actually Work
 
-When you sign up for AiVIS.biz you get a personal workspace automatically. This is your default context. Every audit you run, every competitor you track, every citation you test lives under your personal workspace.
+When you sign up for AiVIS Cite Ledger you get a personal workspace automatically. This is your default context. Every audit you run, every competitor you track, every citation you test lives under your personal workspace.
 
 When you create a team workspace, you give it an organization name and a workspace name. That workspace gets its own UUID. Every API call from the workspace injects an X-Workspace-Id header so the server knows exactly which context you are operating in. There is no ambiguity. There is no accidental cross-contamination.
 
@@ -186,7 +186,7 @@ The role system is enforced server-side. It is not just a UI filter. The API val
 
 ## Invite Flow
 
-Inviting someone to a workspace works through email. You enter their email address, pick a role, and send the invite. They receive an email with a link. If they already have an AiVIS.biz account, the workspace appears in their switcher after they accept. If they do not have an account yet, they sign up first and the invite resolves on login.
+Inviting someone to a workspace works through email. You enter their email address, pick a role, and send the invite. They receive an email with a link. If they already have an AiVIS Cite Ledger account, the workspace appears in their switcher after they accept. If they do not have an account yet, they sign up first and the invite resolves on login.
 
 Invites expire after a configurable period. Admins and owners can see pending invites and revoke them. The invite list shows status, role, creation date, and expiration.
 
@@ -214,7 +214,7 @@ For the API-first users, the external API v1 endpoints also respect workspace co
 
 ## How to Set It Up
 
-One. Log into AiVIS.biz. Two. Click "New Workspace" in the team page. Three. Enter your organization name and workspace name. Four. Invite team members with their email and desired role. Five. Switch to the new workspace using the top nav switcher. Six. Run your first audit.
+One. Log into AiVIS Cite Ledger. Two. Click "New Workspace" in the team page. Three. Enter your organization name and workspace name. Four. Invite team members with their email and desired role. Five. Switch to the new workspace using the top nav switcher. Six. Run your first audit.
 
 That is it. No configuration files. No admin panels to navigate. No support tickets. The workspace is live immediately and every feature works within its scope.
 
@@ -251,10 +251,10 @@ Try it out at [aivis.biz/app/team](https://aivis.biz/app/team).`,
     tags: ['Citations', 'Mentions', 'Authority', 'AEO', 'Implementation', 'Visibility', 'Technical Schema', 'Advanced JSON-LD', 'Structured Data', 'Search Engine Optimization'],
     keywords: ['citation testing', 'ai citation verification', 'articles and code docs analysis', 'duckduckgo', 'bing', 'perplexity citations', 'brand verification'],
     author: {
-      name: 'R. Mason',  //R. Mason is Ryan Mason - Technical Founder of AiVIS.biz CITE LEDGER
-      title: 'Founder, AiVIS.biz',
+      name: 'R. Mason',  //R. Mason is Ryan Mason - Technical Founder of AiVIS Cite Ledger
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Citation Verification', 'AI Retrieval Systems', 'Search Engine Architecture'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research', 'Search Engine Analysis'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research', 'Search Engine Analysis'],
       experience: '8+ years in search infrastructure and AI systems',
     },
     content: `You ran the audit. You fixed the schema. You restructured your headings. You added FAQPage markup. Your visibility score went from 42 to 78. That is real progress.
@@ -267,7 +267,7 @@ Citation testing is how you close that gap.
 
 ## What Citation Testing Actually Does
 
-When you run a citation test in AiVIS.biz, you provide a query and your brand name or URL. The system then searches for that query across three independent search engines in parallel.
+When you run a citation test in AiVIS Cite Ledger, you provide a query and your brand name or URL. The system then searches for that query across three independent search engines in parallel.
 
 **DuckDuckGo HTML.** A full scrape of DuckDuckGo search results for your query. The system looks for your brand name, URL, or domain in the results page.
 
@@ -285,13 +285,13 @@ Perplexity uses a combination of its own crawler and web search APIs. If your br
 
 ChatGPT's browsing mode uses Bing. If Bing cannot find you, ChatGPT browsing cannot cite you.
 
-Google's AI Overviews use Google's own index, but the structural requirements for getting surfaced in an AI Overview versus a traditional result are different. AiVIS.biz tests the search layer that feeds the broadest range of AI retrieval systems.
+Google's AI Overviews use Google's own index, but the structural requirements for getting surfaced in an AI Overview versus a traditional result are different. AiVIS Cite Ledger tests the search layer that feeds the broadest range of AI retrieval systems.
 
 By testing three engines, you get a comprehensive view of citation coverage. If you appear on all three, your citation potential is high. If you appear on one but not the others, you have a coverage gap to investigate.
 
 ## How to Use Citation Testing
 
-Navigate to the citations section in AiVIS.biz. Enter a query that someone would naturally ask when looking for what you offer. Something like "best email marketing tool for small businesses" or "how to set up schema markup for local SEO."
+Navigate to the citations section in AiVIS Cite Ledger. Enter a query that someone would naturally ask when looking for what you offer. Something like "best email marketing tool for small businesses" or "how to set up schema markup for local SEO."
 
 Then enter your brand name or domain. Run the test.
 
@@ -303,7 +303,7 @@ If the score went up but citations did not appear, you have a different problem.
 
 ## Citation Intelligence for Deeper Analysis
 
-Beyond basic pass-fail testing, AiVIS.biz Signal tier includes citation intelligence features that give you ongoing monitoring.
+Beyond basic pass-fail testing, AiVIS Cite Ledger Signal tier includes citation intelligence features that give you ongoing monitoring.
 
 **Trend sparklines** show citation presence over time for your tracked queries. You can see whether citations are growing, stable, or declining.
 
@@ -364,7 +364,7 @@ Try it at [aivis.ing](https://aivis.ing). The first 3 audits are free.`,
   {
     slug: 'competitor-tracking-find-the-structural-gaps-and-win',
     path: '/blogs/competitor-tracking-find-the-structural-gaps-and-win',
-    title: 'Competitor Tracking on AiVIS.biz: Find the Structural Gaps and Win',
+    title: 'Competitor Tracking on AiVIS Cite Ledger: Find the Structural Gaps and Win',
     description:
       'Side-by-side visibility audits, opportunity detection, and structural gap analysis. How to use competitor tracking to overtake rivals in AI answer engine citations.',
     excerpt:
@@ -376,20 +376,20 @@ Try it at [aivis.ing](https://aivis.ing). The first 3 audits are free.`,
     keywords: ['competitor tracking', 'competitive analysis', 'ai visibility comparison', 'opportunity detection', 'structural gaps'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Competitive Intelligence', 'AI Visibility Strategy', 'Answer Engine Optimization'],
-      credentials: ['Founded AiVIS.biz'],
+      credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in SEO competitive analysis and AI systems',
     },
     content: `Someone is being cited by ChatGPT for the query your business should own. Someone is appearing in Perplexity's answers for comparison searches in your vertical. Someone is getting recommended by Gemini when a potential customer asks which tool to use.
 
 If it is not you, the question is not "what are they doing better." The question is "what specific structural differences between their page and mine cause the AI to choose them."
 
-That is what competitor tracking on AiVIS.biz answers.
+That is what competitor tracking on AiVIS Cite Ledger answers.
 
 ## How Competitor Tracking Works
 
-From the competitors section, you add rival URLs. AiVIS.biz runs full visibility audits on those URLs using the same pipeline that audits your own pages. Headless browser crawl, SSFR evidence framework, AI analysis, the full thing.
+From the competitors section, you add rival URLs. AiVIS Cite Ledger runs full visibility audits on those URLs using the same pipeline that audits your own pages. Headless browser crawl, SSFR evidence framework, AI analysis, the full thing.
 
 Then it compares. Side by side. Not just overall score versus overall score. The comparison breaks down across multiple structural dimensions.
 
@@ -411,7 +411,7 @@ The comparison does not just show you where you are behind. It identifies specif
 
 If your competitor has a strong schema game but weak answer block density, and you already have decent answer blocks, the opportunity is to match their schema and overtake them on the combined structural profile.
 
-AiVIS.biz ranks opportunities by potential impact. The dimensions that carry the most weight for AI citation selection are highlighted. You do not have to guess which gap to close first.
+AiVIS Cite Ledger ranks opportunities by potential impact. The dimensions that carry the most weight for AI citation selection are highlighted. You do not have to guess which gap to close first.
 
 ## Color-Coded Scoring
 
@@ -458,7 +458,7 @@ Add your first competitor at [aivis.ing/competitors](https://aivis.ing/competito
     path: '/blogs/brand-mention-tracking-where-ai-discovers-new-sources',
     title: 'Brand Mention Tracking: Where AI Models Discover New Sources',
     description:
-      'AI models learn about new brands from community platforms. AiVIS.biz scans 19 free sources to show you where your brand signal lives and where it is missing.',
+      'AI models learn about new brands from community platforms. AiVIS Cite Ledger scans 19 free sources to show you where your brand signal lives and where it is missing.',
     excerpt:
       'Reddit, Hacker News, Product Hunt. These are not just community platforms. They are the discovery layer that feeds AI answer engines.',
     publishedAt: '2026-03-24',
@@ -468,16 +468,16 @@ Add your first competitor at [aivis.ing/competitors](https://aivis.ing/competito
     keywords: ['brand mention tracking', 'ai source discovery', 'reddit mentions', 'hacker news', 'product hunt', 'community signals'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Brand Discovery', 'AI Training Pipelines', 'Community Signal Analysis'],
-      credentials: ['Founded AiVIS.biz'],
+      credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in search and digital brand presence',
     },
     content: `There is a step in the AI citation pipeline that most people skip because they do not know it exists. Before an AI answer engine can cite your brand, it has to know your brand exists. And the way most AI models discover new sources is not through your website. It is through the platforms where real people talk about real tools and real solutions.
 
 Reddit threads. Hacker News discussions. Product Hunt launches. GitHub repositories. Quora answers. These are not just community channels for engagement. They are the training data and retrieval sources that AI models use to learn about new brands, products, and authorities.
 
-AiVIS.biz brand mention tracking monitors 19 of these platforms to show you where your brand signal exists and where it does not.
+AiVIS Cite Ledger brand mention tracking monitors 19 of these platforms to show you where your brand signal exists and where it does not.
 
 ## The 19 Sources
 
@@ -501,7 +501,7 @@ The mention tracker scans across:
 
 **Product Hunt.** Product launches and discussions. A strong Product Hunt presence signals that real users have evaluated and discussed your product.
 
-All nineteen sources are free. No API keys required. No third-party subscriptions. AiVIS.biz scrapes them directly.
+All nineteen sources are free. No API keys required. No third-party subscriptions. AiVIS Cite Ledger scrapes them directly.
 
 **Stack Overflow.** Developer Q&A platform. When your product is referenced in accepted answers, AI models with Stack Overflow in their retrieval index surface you for technical queries.
 
@@ -523,7 +523,7 @@ All nineteen sources are free. No API keys required. No third-party subscription
 
 **GitHub Discussions.** Beyond code repositories - GitHub Discussions host product feedback, feature requests, and community support threads that AI models index for software-related queries.
 
-All 19 sources are free. No API keys required. No third-party subscriptions. AiVIS.biz scrapes them directly.
+All 19 sources are free. No API keys required. No third-party subscriptions. AiVIS Cite Ledger scrapes them directly.
 
 ## Why Mentions Matter for AI Visibility
 
@@ -553,7 +553,7 @@ Fourth, monitor over time. Set up regular scans. When new mentions appear, check
 
 Brand mention tracking is available for Alignment tier and above. Start scanning at [aivis.ing](https://aivis.ing).`,
     keyPoints: [
-      'AiVIS.biz scans 19 free platforms (Reddit, HN, Mastodon, DDG/Bing dorks, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, GitHub Discussions) for brand mentions.',
+      'AiVIS Cite Ledger scans 19 free platforms (Reddit, HN, Mastodon, DDG/Bing dorks, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, GitHub Discussions) for brand mentions.',
       'AI models discover new sources through community platforms and use corroboration across multiple sources to evaluate citation confidence.',
       'Timeline and history views show mention discovery patterns with timestamps, sources, and sentiment.',
       'Correlating mention presence with citation test results reveals whether the gap is discovery or structural extractability.',
@@ -570,7 +570,7 @@ Brand mention tracking is available for Alignment tier and above. Start scanning
   {
     slug: 'ssfr-evidence-framework-the-scoring-engine-behind-aivis',
     path: '/blogs/ssfr-evidence-framework-the-scoring-engine-behind-aivis',
-    title: 'The SSFR Evidence Framework: The Scoring Engine Behind Every AiVIS.biz Audit',
+    title: 'The SSFR Evidence Framework: The Scoring Engine Behind Every AiVIS Cite Ledger Audit',
     description:
       'Source, Signal, Fact, Relationship. The 27-rule deterministic evidence engine that evaluates machine readability before any AI model gets involved.',
     excerpt:
@@ -582,14 +582,14 @@ Brand mention tracking is available for Alignment tier and above. Start scanning
     keywords: ['ssfr framework', 'evidence scoring', 'source signal fact relationship', 'deterministic audit', 'machine readability'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Evidence-Based Scoring', 'AI Extractability', 'Machine Readability Frameworks'],
-      credentials: ['Founded AiVIS.biz'],
+      credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in search scoring systems and AI infrastructure',
     },
     content: `When you look at a web page, you see content. When an AI model looks at a web page, it sees evidence. Or the absence of it.
 
-The SSFR framework is the deterministic scoring engine that runs before any AI model evaluates your page in an AiVIS.biz audit. It answers one question: how much of this page's content is actually machine-extractable and trustworthy?
+The SSFR framework is the deterministic scoring engine that runs before any AI model evaluates your page in an AiVIS Cite Ledger audit. It answers one question: how much of this page's content is actually machine-extractable and trustworthy?
 
 SSFR stands for Source, Signal, Fact, Relationship. These are the four categories of evidence that AI answer engines evaluate when deciding whether to cite a source; 27 rules across four categories. No opinions. No model randomness. Deterministic pass-or-fail evaluation.
 
@@ -651,7 +651,7 @@ A page with high SSFR scores gives the AI model strong structural evidence to wo
 
 The SSFR breakdown is visible in every audit report. You can see exactly which rules passed and which failed. Every recommendation in the report traces back to a specific SSFR finding backed by a <a href="/methodology/brag-evidence-trails">BRAG evidence trail</a>. Not a guess. Not a heuristic. A deterministic rule that evaluated a specific structural element of your page. Each finding is appended to the <a href="/methodology/cite-ledger">Cite Ledger</a> — the write-once evidence chain that makes every audit reproducible and verifiable.
 
-This is what makes AiVIS.biz different from tools that run a crawler and assign a magic number. The number comes from evidence. The evidence is transparent. The fixes are specific.
+This is what makes AiVIS Cite Ledger different from tools that run a crawler and assign a magic number. The number comes from evidence. The evidence is transparent. The fixes are specific.
 
 See your SSFR breakdown at [aivis.ing](https://aivis.ing). Run your first audit free.`,
     keyPoints: [
@@ -676,7 +676,7 @@ See your SSFR breakdown at [aivis.ing](https://aivis.ing). Run your first audit 
     path: '/blogs/score-fix-autopr-how-ai-opens-pull-requests-to-fix-your-visibility',
     title: 'Score Fix AutoFix PR: How AI Opens Pull Requests to Fix Your Visibility',
     description:
-      'Most audit tools tell you what to fix. AiVIS.biz Score Fix generates the actual code changes and opens a GitHub PR. Here is how automated remediation works.',
+      'Most audit tools tell you what to fix. AiVIS Cite Ledger Score Fix generates the actual code changes and opens a GitHub PR. Here is how automated remediation works.',
     excerpt:
       'You got the audit. You see the problems. Now what if the platform opened a PR with the actual fix instead of just telling you what is wrong?',
     publishedAt: '2026-03-24',
@@ -686,9 +686,9 @@ See your SSFR breakdown at [aivis.ing](https://aivis.ing). Run your first audit 
     keywords: ['score fix', 'autopr', 'automated github pr', 'ai remediation', 'code fix', 'mcp integration'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Automated Remediation', 'MCP Integration', 'AI Code Generation'],
-      credentials: ['Founded AiVIS.biz'],
+      credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in development tooling and AI-assisted engineering',
     },
     content: `Every audit tool in the market does the same thing. Scan your site. Generate a list of problems. Hand you a PDF. Done.
@@ -699,7 +699,7 @@ Score Fix AutoFix PR changes this entire dynamic. Instead of telling you what is
 
 ## How It Works
 
-The process starts after a regular AiVIS.biz audit. You have your visibility score, your SSFR evidence breakdown, and your recommendations. For pages where the recommended fixes involve code changes like adding schema markup, fixing heading hierarchy, or updating meta tags, Score Fix takes over.
+The process starts after a regular AiVIS Cite Ledger audit. You have your visibility score, your SSFR evidence breakdown, and your recommendations. For pages where the recommended fixes involve code changes like adding schema markup, fixing heading hierarchy, or updating meta tags, Score Fix takes over.
 
 The system connects to your GitHub repository via secure token authentication. It reads the relevant source files, generates the code changes based on the audit recommendations, creates a new branch, commits the changes, and opens a pull request with a description explaining what was changed and why.
 
@@ -789,16 +789,16 @@ Score Fix is available as a $299 one-time add-on at [aivis.biz/pricing](https://
     keywords: ['reverse engineering', 'competitor decompile', 'ghost audit', 'ai simulation', 'structural analysis'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Competitive Intelligence', 'Reverse Engineering', 'AI Simulation'],
-      credentials: ['Founded AiVIS.biz'],
+      credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in competitive analysis and search systems',
     },
     content: `Competitor tracking tells you the scores. Reverse engineering tells you why.
 
 When you need to understand exactly why a competitor's page gets cited and yours does not, the reverse engineering suite breaks their page structure into its component parts. No guessing. No inference from public metrics. Direct structural decomposition.
 
-AiVIS.biz includes three reverse engineering tools: Decompile, Ghost Audit, and Simulate.
+AiVIS Cite Ledger includes three reverse engineering tools: Decompile, Ghost Audit, and Simulate.
 
 ## Decompile
 
@@ -826,7 +826,7 @@ Simulate takes the analysis further by modeling how different AI platforms would
 
 How would ChatGPT chunk and cite this content? Which sections would Perplexity select for its answer blocks? What would Gemini's source selection criteria favor or penalize on this page?
 
-The simulation is informed by the same research that powers AiVIS.biz platform-specific scoring. It is a prediction model, not a guarantee, but it gives you directional insight into why one page gets cited on Perplexity while another gets cited on ChatGPT and a third gets passed over entirely.
+The simulation is informed by the same research that powers AiVIS Cite Ledger platform-specific scoring. It is a prediction model, not a guarantee, but it gives you directional insight into why one page gets cited on Perplexity while another gets cited on ChatGPT and a third gets passed over entirely.
 
 ## Putting It Together
 
@@ -868,14 +868,14 @@ Try the reverse engineering tools at [aivis.ing/reverse-engineer](https://aivis.
     keywords: ['free schema validator', 'robots checker', 'content extractability', 'free seo tools', 'ai visibility tools'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Developer Tools', 'Schema Markup', 'Web Standards'],
-      credentials: ['Founded AiVIS.biz'],
+      credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in web standards and search tooling',
     },
     content: `Not everyone needs a full AI visibility audit right away. Sometimes you just want to check one thing. Is my schema markup correct? Can AI crawlers access my pages? Is my content actually machine-readable?
 
-AiVIS.biz offers three standalone tools that answer these questions. No account required. No paywall. No email gate. Just enter a URL and get results.
+AiVIS Cite Ledger offers three standalone tools that answer these questions. No account required. No paywall. No email gate. Just enter a URL and get results.
 
 ## Schema Validator
 
@@ -969,16 +969,16 @@ Start with the free tools. See what the machines see. Then decide if you want th
     keywords: ['scheduled rescans', 'autopilot monitoring', 'score tracking', 'delta tracking', 'ai visibility monitoring'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Monitoring Systems', 'Automated Workflows', 'Visibility Operations'],
-      credentials: ['Founded AiVIS.biz'],
+      credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in monitoring infrastructure and SEO operations',
     },
     content: `Visibility is not something you fix once. Websites change. Competitors improve. Search indexes refresh. AI models update their source evaluation. A score that was 85 last month might be 72 today because a CMS update broke your heading hierarchy or a deployment accidentally removed your JSON-LD blocks.
 
 If you are not monitoring, you are finding out too late.
 
-AiVIS.biz scheduled rescans and autopilot monitoring solve this by running recurring audits on your tracked URLs at a cadence you choose. Every rescan produces a score. Every score gets compared to the previous one. Every meaningful delta triggers a notification.
+AiVIS Cite Ledger scheduled rescans and autopilot monitoring solve this by running recurring audits on your tracked URLs at a cadence you choose. Every rescan produces a score. Every score gets compared to the previous one. Every meaningful delta triggers a notification.
 
 ## How Rescans Work
 
@@ -1066,9 +1066,9 @@ Set up your first scheduled rescan at [aivis.ing](https://aivis.ing). It starts 
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['React Architecture', 'Build Systems', 'Production Debugging'],
-      credentials: ['Founded AiVIS.biz'],
+      credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in production React and build tooling',
     },
     content: `Your React app works in dev. TypeScript passes. No circular dependencies. Then you deploy and the entire application crashes with a cryptic error pointing at a variable name you have never seen in your codebase.
@@ -1334,32 +1334,32 @@ The real lesson: production builds are a different runtime. Test against the run
     path: '/blogs/bix-boundaries-in-excess-how-guidebot-redefines-ai-platform-assistants',
     title: 'BIX - Boundaries in Excess: How GuideBot Redefines AI Platform Assistants',
     description:
-      'Meet BIX, the GuideBot behind AiVIS.biz. Learn how a bounded, context-aware assistant helps users navigate AI visibility audits, tier features, and platform strategy without overstepping into hallucination territory.',
+      'Meet BIX, the GuideBot behind AiVIS Cite Ledger. Learn how a bounded, context-aware assistant helps users navigate AI visibility audits, tier features, and platform strategy without overstepping into hallucination territory.',
     excerpt:
       'Most platform chatbots either do too little or hallucinate too much. BIX sits in a different category: an assistant with real boundaries that still delivers outsized value.',
     publishedAt: '2025-11-20',
     readMinutes: 10,
     category: 'technology',
     tags: ['AI-Tech', 'Strategy', 'Visibility', 'Foundational'],
-    keywords: ['guidebot', 'BIX', 'AI assistant', 'platform assistant', 'bounded AI', 'context-aware', 'AI visibility', 'AiVIS.biz'],
+    keywords: ['guidebot', 'BIX', 'AI assistant', 'platform assistant', 'bounded AI', 'context-aware', 'AI visibility', 'AiVIS Cite Ledger'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['AI Architecture', 'Platform UX', 'Bounded AI Systems'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in AI systems and platform engineering',
     },
     content: `# BIX - Boundaries in Excess: How GuideBot Redefines AI Platform Assistants
 
 Most AI assistants on SaaS platforms fall into one of two failure modes. They either parrot documentation with zero situational awareness, or they hallucinate confidently about features that do not exist. Both modes erode trust. Both modes waste the user's time.
 
-BIX - the GuideBot powering AiVIS.biz - was built to avoid both traps. Not by being less capable, but by being more bounded. This post explains how BIX works, what it can and cannot do, and why "boundaries in excess" is actually the design philosophy that makes it useful.
+BIX - the GuideBot powering AiVIS Cite Ledger - was built to avoid both traps. Not by being less capable, but by being more bounded. This post explains how BIX works, what it can and cannot do, and why "boundaries in excess" is actually the design philosophy that makes it useful.
 
 ---
 
 ## What Is BIX?
 
-BIX is the AI-powered assistant embedded in the AiVIS.biz platform. When you open the Guide panel on any page of the dashboard, BIX is the intelligence behind the responses. It knows your current page context, your subscription tier, your audit history, and the platform's real capabilities.
+BIX is the AI-powered assistant embedded in the AiVIS Cite Ledger platform. When you open the Guide panel on any page of the dashboard, BIX is the intelligence behind the responses. It knows your current page context, your subscription tier, your audit history, and the platform's real capabilities.
 
 BIX is not a general-purpose chatbot. It does not answer questions about the weather, write poetry, or pretend to be something it is not. It is a scoped, context-aware assistant that helps users get more value from their AI visibility audits.
 
@@ -1422,7 +1422,7 @@ These boundaries are just as important:
 
 - **BIX will not generate code** for you. If you need implementation help, it will point you to the relevant documentation or MCP integration guide.
 - **BIX will not make up features**. If a capability does not exist on the platform, BIX will say so clearly rather than improvising an answer.
-- **BIX will not access external websites**. It operates within the AiVIS.biz platform context only. External URL analysis happens through the audit engine, not through the assistant.
+- **BIX will not access external websites**. It operates within the AiVIS Cite Ledger platform context only. External URL analysis happens through the audit engine, not through the assistant.
 - **BIX will not override tier restrictions**. It explains what is available at your tier and what requires an upgrade, but it cannot bypass access controls.
 - **BIX will not provide medical, legal, or financial advice**. It is an AI visibility assistant, not a general-purpose oracle.
 
@@ -1472,7 +1472,7 @@ BIX is not an AI assistant that tries to be everything. It is an AI assistant th
 
 In a market saturated with general-purpose chatbots that confidently produce wrong answers, a bounded assistant that earns trust through precision is not a limitation - it is a competitive advantage.
 
-If you have not tried BIX yet, open the Guide panel on any page of your AiVIS.biz dashboard. Ask it about your latest audit score. Ask it what you should fix first. Ask it what your tier includes. You will notice something unusual: every answer is specific, actionable, and verifiable.
+If you have not tried BIX yet, open the Guide panel on any page of your AiVIS Cite Ledger dashboard. Ask it about your latest audit score. Ask it what you should fix first. Ask it what your tier includes. You will notice something unusual: every answer is specific, actionable, and verifiable.
 
 That is what boundaries in excess looks like in practice.`,
     keyPoints: [
@@ -1505,27 +1505,27 @@ That is what boundaries in excess looks like in practice.`,
     readMinutes: 9,
     category: 'technology',
     tags: ['AI-Tech', 'Technical', 'Implementation', 'AEO'],
-    keywords: ['MCP audit workflow', 'Claude Desktop audit', 'AI visibility pipeline', 'automated audit', 'model context protocol', 'AiVIS.biz MCP'],
+    keywords: ['MCP audit workflow', 'Claude Desktop audit', 'AI visibility pipeline', 'automated audit', 'model context protocol', 'AiVIS Cite Ledger MCP'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['MCP Integrations', 'AI Audit Pipelines', 'Developer Workflows'],
-      credentials: ['Founded AiVIS.biz', 'MCP Implementation Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'MCP Implementation Research'],
       experience: '8+ years in AI systems and developer tooling',
     },
     content: `Most teams treat audits like dentist visits. Something breaks, traffic drops, the CEO sends a Slack about why ChatGPT isn't mentioning them anymore, and then someone runs a scan.
 
 That is not a workflow. That is a postmortem.
 
-MCP changes the frame entirely. The Model Context Protocol lets AI assistants like Claude connect directly to external tools, your codebase, and live data sources. When AiVIS.biz is wired into that loop, auditing stops being an event and starts being a state.
+MCP changes the frame entirely. The Model Context Protocol lets AI assistants like Claude connect directly to external tools, your codebase, and live data sources. When AiVIS Cite Ledger is wired into that loop, auditing stops being an event and starts being a state.
 
 **What MCP actually does here**
 
-MCP gives Claude structured access to AiVIS.biz audit results without you having to copy and paste a JSON blob or describe your scores to it. The model can call the audit API, read the response, identify the gap between current structure and what a citation-ready page needs, and return a grounded fix.
+MCP gives Claude structured access to AiVIS Cite Ledger audit results without you having to copy and paste a JSON blob or describe your scores to it. The model can call the audit API, read the response, identify the gap between current structure and what a citation-ready page needs, and return a grounded fix.
 
 No hallucination about schema format. No generic "add JSON-LD" advice. The model sees your actual scores.
 
-The AiVIS.biz MCP spec exposes three primary operation surfaces: running a new audit by URL, pulling historical audit data for a domain, and reading the structured gap report. That is enough for a capable model to close a real issue in one session.
+The AiVIS Cite Ledger MCP spec exposes three primary operation surfaces: running a new audit by URL, pulling historical audit data for a domain, and reading the structured gap report. That is enough for a capable model to close a real issue in one session.
 
 **The remediation loop before MCP**
 
@@ -1542,7 +1542,7 @@ That cycle takes days when it should take minutes.
 
 **The remediation loop with MCP**
 
-1. Claude calls the AiVIS.biz audit endpoint directly via MCP.
+1. Claude calls the AiVIS Cite Ledger audit endpoint directly via MCP.
 2. Reads the visibility score, schema gaps, and missing structured data fields.
 3. Returns the specific fix: the exact JSON-LD block, the corrected FAQ schema, the missing entity markup.
 4. You apply it and trigger a re-audit in the same session.
@@ -1555,11 +1555,11 @@ Schema gaps are the most fixable visibility problems. They are not traffic probl
 
 A visibility score of 35 is not a content quality problem. It is a machine-readability problem. And machine-readability problems have deterministic fixes. MCP-connected auditing gets you to those fixes faster because the model can see the gap directly.
 
-**Connecting AiVIS.biz as an MCP server**
+**Connecting AiVIS Cite Ledger as an MCP server**
 
-AiVIS.biz ships as a compatible MCP server for Claude Desktop and other MCP-capable clients. You configure the endpoint in your Claude config, authenticate with your AiVIS.biz API key, and the audit data is immediately available as a callable tool.
+AiVIS Cite Ledger ships as a compatible MCP server for Claude Desktop and other MCP-capable clients. You configure the endpoint in your Claude config, authenticate with your AiVIS Cite Ledger API key, and the audit data is immediately available as a callable tool.
 
-The integration does not route your data through a third party. The audit runs on AiVIS.biz infrastructure, the result comes back to your local model client, and the fix stays in your session. Nothing is persisted externally that was not already in your audit history.
+The integration does not route your data through a third party. The audit runs on AiVIS Cite Ledger infrastructure, the result comes back to your local model client, and the fix stays in your session. Nothing is persisted externally that was not already in your audit history.
 
 **What teams are actually doing with this**
 
@@ -1569,10 +1569,10 @@ A page that loses JSON-LD on a deploy does not stay broken for three months anym
 
 That is the operational shift MCP enables. Not smarter AI. Just tighter loops.`,
     keyPoints: [
-      'MCP lets Claude call AiVIS.biz audit endpoints directly, eliminating the manual copy-paste cycle.',
+      'MCP lets Claude call AiVIS Cite Ledger audit endpoints directly, eliminating the manual copy-paste cycle.',
       'The remediation loop compresses from days to a single 10-minute session.',
       'Schema gaps are deterministic problems with deterministic fixes. MCP surfaces both in one pass.',
-      'AiVIS.biz ships as an MCP-compatible server for Claude Desktop and other model clients.',
+      'AiVIS Cite Ledger ships as an MCP-compatible server for Claude Desktop and other model clients.',
       'Automated audit triggers on deployment prevent visibility regressions from compounding.',
     ],
     relatedPostSlugs: [
@@ -1586,7 +1586,7 @@ That is the operational shift MCP enables. Not smarter AI. Just tighter loops.`,
   {
     slug: 'team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing',
     path: '/blogs/team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing',
-    title: 'Team Workspaces on AiVIS.biz: The Shared Audit Layer Builders Have Been Missing',
+    title: 'Team Workspaces on AiVIS Cite Ledger: The Shared Audit Layer Builders Have Been Missing',
     description:
       'Solo audits die in Notion. Shared workspaces move your team from findings to shipped fixes without the usual coordination overhead.',
     excerpt:
@@ -1595,12 +1595,12 @@ That is the operational shift MCP enables. Not smarter AI. Just tighter loops.`,
     readMinutes: 7,
     category: 'implementation',
     tags: ['Visibility', 'Implementation', 'Strategy', 'Technical'],
-    keywords: ['team workspace audit', 'shared AI visibility', 'collaborative audit workflow', 'AiVIS.biz team', 'multi-user audit', 'workspace audit management'],
+    keywords: ['team workspace audit', 'shared AI visibility', 'collaborative audit workflow', 'AiVIS Cite Ledger team', 'multi-user audit', 'workspace audit management'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Team Collaboration Systems', 'Audit Workflow Design', 'Visibility Operations'],
-      credentials: ['Founded AiVIS.biz'],
+      credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in distributed team tooling and content systems',
     },
     content: `Here is what actually happens when visibility work lives in individual accounts.
@@ -1617,9 +1617,9 @@ First: accountability becomes visible. The team audit feed shows who ran what, w
 
 Second: patterns surface faster. One audit is an event. Twenty audits across ten URLs over six weeks is a pattern. Shared workspaces accumulate data that individual accounts fragment. Pattern data is what lets you identify which category of fix will move the aggregate score fastest.
 
-**How the AiVIS.biz team workspace actually works**
+**How the AiVIS Cite Ledger team workspace actually works**
 
-The team workspace on AiVIS.biz is structured around three operational layers.
+The team workspace on AiVIS Cite Ledger is structured around three operational layers.
 
 The first is the member layer. Owners and admins control who has access, what role they have, and whether they can invite others. Roles are not cosmetic. Viewers see audit results but cannot run new scans. Members can run audits. Admins can manage the workspace.
 
@@ -1664,7 +1664,7 @@ That is what shared workspaces solve. Not the technical problem. The organizatio
   {
     slug: 'webmcp-third-party-tool-calling-aivis-the-headless-audit-engine',
     path: '/blogs/webmcp-third-party-tool-calling-aivis-the-headless-audit-engine',
-    title: 'WebMCP and Third-Party Tool Calling on AiVIS.biz: Treating Your Audit Tool Like an API-First Intelligence Layer',
+    title: 'WebMCP and Third-Party Tool Calling on AiVIS Cite Ledger: Treating Your Audit Tool Like an API-First Intelligence Layer',
     description:
       'What happens when you stop treating your audit tool as a dashboard and start treating it as a callable data source for AI agents, Zapier zaps, and custom tooling.',
     excerpt:
@@ -1673,19 +1673,19 @@ That is what shared workspaces solve. Not the technical problem. The organizatio
     readMinutes: 10,
     category: 'technology',
     tags: ['AI-Tech', 'Technical', 'Advanced', 'Citations'],
-    keywords: ['WebMCP', 'AiVIS.biz API', 'third party tool calling', 'headless audit', 'audit API integration', 'AI agent audit', 'Zapier audit workflow'],
+    keywords: ['WebMCP', 'AiVIS Cite Ledger API', 'third party tool calling', 'headless audit', 'audit API integration', 'AI agent audit', 'Zapier audit workflow'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['API Design', 'AI Agent Tooling', 'WebMCP Standards'],
-      credentials: ['Founded AiVIS.biz', 'MCP Implementation Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'MCP Implementation Research'],
       experience: '8+ years in API-driven systems and AI tooling',
     },
     content: `The dashboard is not the point.
 
 Every audit tool has a dashboard. Scores, charts, recommendations. You log in, check the numbers, close the tab, and the data stays in the tool. Nothing happens downstream. Nothing connects.
 
-The insight that drives AiVIS.biz's architecture is that the useful thing is not the dashboard. It is the structured data underneath it. The JSON audit payload with precise visibility scores, schema gap lists, evidence-cluster vectors, and technical signal readings. That is the part that can do real work when you surface it outside the dashboard.
+The insight that drives AiVIS Cite Ledger's architecture is that the useful thing is not the dashboard. It is the structured data underneath it. The JSON audit payload with precise visibility scores, schema gap lists, evidence-cluster vectors, and technical signal readings. That is the part that can do real work when you surface it outside the dashboard.
 
 WebMCP and third-party tool calling are how you get the data out and into the systems that act on it.
 
@@ -1693,19 +1693,19 @@ WebMCP and third-party tool calling are how you get the data out and into the sy
 
 WebMCP is a web-native implementation of the Model Context Protocol that lets browser-based and server-side AI agents call remote tools over standard HTTP. Where traditional MCP runs as a local process connected to a desktop client, WebMCP exposes the same interface over an authenticated endpoint, making it callable from any AI agent that can make HTTP requests.
 
-For AiVIS.biz, this means AI agents running in browser contexts, cloud functions, or managed agent runtimes can call the audit API directly as a structured tool call. The agent sends a URL and receives a structured audit result. Not a human-readable summary. The actual scored JSON with all fields populated.
+For AiVIS Cite Ledger, this means AI agents running in browser contexts, cloud functions, or managed agent runtimes can call the audit API directly as a structured tool call. The agent sends a URL and receives a structured audit result. Not a human-readable summary. The actual scored JSON with all fields populated.
 
 **Three integration patterns that actually get used**
 
-The first pattern is model-native tool calling. You configure AiVIS.biz as a tool in your agent's toolset. When the agent needs to assess a page's AI visibility before making a content recommendation, it calls the audit tool mid-conversation. The result feeds back into the agent's reasoning context. The recommendation the agent returns is grounded in real audit data, not generic SEO advice.
+The first pattern is model-native tool calling. You configure AiVIS Cite Ledger as a tool in your agent's toolset. When the agent needs to assess a page's AI visibility before making a content recommendation, it calls the audit tool mid-conversation. The result feeds back into the agent's reasoning context. The recommendation the agent returns is grounded in real audit data, not generic SEO advice.
 
-The second pattern is Zapier-mediated automation. The AiVIS.biz webhook can trigger a Zapier workflow on audit completion. That workflow can update a project management board, post a Slack alert with the score and top recommendation, create a JIRA ticket for schema fixes if the score drops below a threshold, or route the audit result to a Google Sheet tracking visibility trends across URLs. No code required for any of this.
+The second pattern is Zapier-mediated automation. The AiVIS Cite Ledger webhook can trigger a Zapier workflow on audit completion. That workflow can update a project management board, post a Slack alert with the score and top recommendation, create a JIRA ticket for schema fixes if the score drops below a threshold, or route the audit result to a Google Sheet tracking visibility trends across URLs. No code required for any of this.
 
-The third pattern is custom direct API integration. Teams with engineering capacity can call the AiVIS.biz REST API from their own services. The audit result is a structured JSON payload. You can ingest it into your data warehouse, feed it into a score-tracking service, compare it against historical baselines, or trigger CI/CD checks that fail a deployment if the visibility score for a critical URL degrades.
+The third pattern is custom direct API integration. Teams with engineering capacity can call the AiVIS Cite Ledger REST API from their own services. The audit result is a structured JSON payload. You can ingest it into your data warehouse, feed it into a score-tracking service, compare it against historical baselines, or trigger CI/CD checks that fail a deployment if the visibility score for a critical URL degrades.
 
 **What the audit payload actually contains**
 
-When a third-party system calls the AiVIS.biz audit endpoint, it does not get a score and a gradient bar. It gets a complete structured analysis.
+When a third-party system calls the AiVIS Cite Ledger audit endpoint, it does not get a score and a gradient bar. It gets a complete structured analysis.
 
 The payload includes: the headline visibility score from 0 to 100, a full breakdown by audit dimension (schema quality, technical signals, content extractability, trust indicators), an evidence-cluster object with topical themes and AI platform scores, a list of 8 to 12 prioritized recommendations with severity and fix guidance, and metadata about the audit including model chain used and processing time.
 
@@ -1713,7 +1713,7 @@ That is a complete data contract, not a summary. Third-party systems can work wi
 
 **The headless audit pattern for CI/CD**
 
-The most operationally advanced teams are running AiVIS.biz audits as part of their deployment pipeline. The pattern works like this: before a content deploy or site change goes live, an automated audit runs against the affected URLs. If any URL's visibility score drops by more than a defined threshold from its last cached audit, the check fails and the deploy is blocked pending review.
+The most operationally advanced teams are running AiVIS Cite Ledger audits as part of their deployment pipeline. The pattern works like this: before a content deploy or site change goes live, an automated audit runs against the affected URLs. If any URL's visibility score drops by more than a defined threshold from its last cached audit, the check fails and the deploy is blocked pending review.
 
 This is not overkill for teams that care about AI visibility. Schema markup can break on a deploy. JSON-LD can get stripped by templating engines. An hreflang update can change entity resolution in ways that affect extractability. Catching these regressions before they compound is worth the overhead.
 
@@ -1733,10 +1733,10 @@ AI visibility problems are not static. A schema change, a CMS update, or a CDN m
 
 When your audit data is callable from agents, automations, and pipelines, regressions get caught in the same cycle they occur. The fix can ship before the problem shows up in citation rates.
 
-That is the practical argument for third-party tool calling on AiVIS.biz. Not because dashboards are bad. Because the data is more useful when it moves.`,
+That is the practical argument for third-party tool calling on AiVIS Cite Ledger. Not because dashboards are bad. Because the data is more useful when it moves.`,
     keyPoints: [
       'The audit payload, not the dashboard, is the valuable output. Third-party tool calling surfaces it where it matters.',
-      'WebMCP enables browser-native and cloud AI agents to call AiVIS.biz as a structured tool over standard HTTP.',
+      'WebMCP enables browser-native and cloud AI agents to call AiVIS Cite Ledger as a structured tool over standard HTTP.',
       'Three core integration patterns: model-native tool calling, Zapier automation, and direct API integration.',
       'The full audit payload includes scored dimensions, evidence clusters, recommendations, and model metadata.',
       'CI/CD audit checks catch visibility regressions before they compound in production.',
@@ -1754,7 +1754,7 @@ That is the practical argument for third-party tool calling on AiVIS.biz. Not be
     path: '/blogs/your-website-is-not-competing-for-clicks-anymore',
     title: 'Your Website Is Not Competing for Clicks Anymore. It Is Competing to Be Included.',
     description:
-      'Why AI visibility audits matter now, what most sites still get wrong, and how AiVIS.biz already helps expose the gap between ranking and being understood by answer engines.',
+      'Why AI visibility audits matter now, what most sites still get wrong, and how AiVIS Cite Ledger already helps expose the gap between ranking and being understood by answer engines.',
     excerpt:
       'The internet is splitting between websites that are merely online and websites that are actually interpretable. That difference is where attention starts leaking.',
     publishedAt: '2026-03-27',
@@ -1763,10 +1763,10 @@ That is the practical argument for third-party tool calling on AiVIS.biz. Not be
     tags: ['AEO', 'Visibility', 'Citations', 'Strategy'],
     keywords: ['AI visibility', 'AI answers', 'citation readiness', 'answer engines', 'machine readability', 'AEO'],
     author: {
-      name: 'R. Mason / AiVIS.biz',
+      name: 'R. Mason / AiVIS Cite Ledger',
       title: 'AI Visibility Research',
       expertise: ['Answer Engine Optimization', 'AI Discoverability', 'Content Architecture'],
-      credentials: ['AiVIS.biz', 'AI Visibility Systems'],
+      credentials: ['AiVIS Cite Ledger', 'AI Visibility Systems'],
       experience: '8+ years in search and AI content systems',
     },
     keyPoints: [
@@ -1799,10 +1799,10 @@ That is the practical argument for third-party tool calling on AiVIS.biz. Not be
     tags: ['AEO', 'Visibility', 'Citations', 'Strategy', 'Foundational'],
     keywords: ['AI visibility', 'ranking vs citation', 'answer engine optimization', 'invisible to AI', 'citation gap', 'AEO strategy'],
     author: {
-      name: 'R. Mason / AiVIS.biz',
+      name: 'R. Mason / AiVIS Cite Ledger',
       title: 'AI Visibility Research',
       expertise: ['Answer Engine Optimization', 'AI Discoverability', 'Content Architecture'],
-      credentials: ['AiVIS.biz', 'AI Visibility Systems'],
+      credentials: ['AiVIS Cite Ledger', 'AI Visibility Systems'],
       experience: '8+ years in search and AI content systems',
     },
     content: `You check your Google rankings and everything looks fine. Position 3 for your primary keyword. Decent traffic. Good bounce rate. But when someone asks ChatGPT, Claude, or Perplexity a question your page answers perfectly, you are nowhere.
@@ -1852,7 +1852,7 @@ These are fixable problems. But you cannot fix what you cannot see.
 
 ## How to See the Gap
 
-An AI visibility audit tests what answer engines actually evaluate. AiVIS.biz runs your URL through the same structural checks that determine extractability:
+An AI visibility audit tests what answer engines actually evaluate. AiVIS Cite Ledger runs your URL through the same structural checks that determine extractability:
 
 1. Schema coverage and quality scoring
 2. Heading hierarchy and question-format density
@@ -1903,26 +1903,26 @@ The time to fix the ranking-citation gap is now, while the window is still open 
   {
     slug: 'aivis-starter-tier-evidence-backed-ai-audits-from-15',
     path: '/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15',
-    title: 'AiVIS.biz Starter Tier — Evidence-Backed AI Audits from $15',
+    title: 'AiVIS Cite Ledger Starter Tier — Evidence-Backed AI Audits from $15',
     description:
-      'Introducing the AiVIS.biz Starter tier: 15 scans per month, paid AI model, full recommendations with implementation code, PDF export, and shareable links — all for $15/month.',
+      'Introducing the AiVIS Cite Ledger Starter tier: 15 scans per month, paid AI model, full recommendations with implementation code, PDF export, and shareable links — all for $15/month.',
     excerpt:
       'The gap between a free audit and a $49 plan was too wide. Starter closes it with paid-model accuracy, implementation code, and export features at $15/month.',
     publishedAt: '2026-04-10',
     readMinutes: 6,
     category: 'strategy',
     tags: ['Strategy', 'Visibility', 'Foundational'],
-    keywords: ['AiVIS.biz Starter tier', 'AI visibility pricing', '$15 AI audit', 'paid AI model', 'evidence-backed audit', 'AiVIS.biz plans'],
+    keywords: ['AiVIS Cite Ledger Starter tier', 'AI visibility pricing', '$15 AI audit', 'paid AI model', 'evidence-backed audit', 'AiVIS Cite Ledger plans'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'AI Discoverability', 'Product Strategy'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in SEO, AI ranking strategy',
     },
     content: `## Why We Built the Starter Tier
 
-When we launched <a href="/pricing">AiVIS.biz pricing</a>, the jump from Observer (free, 3 scans/month) to Alignment ($49/month) left a gap. Freelancers running a handful of client sites, solo founders validating product pages, and content creators optimising a personal brand all needed more than 3 scans — but not 60. They needed a paid AI model, not the free-tier fallback. And they needed the full fix plan, not a truncated summary.
+When we launched <a href="/pricing">AiVIS Cite Ledger pricing</a>, the jump from Observer (free, 3 scans/month) to Alignment ($49/month) left a gap. Freelancers running a handful of client sites, solo founders validating product pages, and content creators optimising a personal brand all needed more than 3 scans — but not 60. They needed a paid AI model, not the free-tier fallback. And they needed the full fix plan, not a truncated summary.
 
 Starter fills that gap.
 
@@ -1975,7 +1975,7 @@ These features are available on <a href="/pricing">Alignment ($49/month)</a> and
 
 If you are on Observer, go to your <a href="/app/billing">billing settings</a> and select Starter. Your scan limit updates immediately. Any remaining Observer scans for the month carry over.
 
-If you are evaluating AiVIS.biz for the first time, <a href="/register">create a free account</a> and upgrade from the dashboard.
+If you are evaluating AiVIS Cite Ledger for the first time, <a href="/register">create a free account</a> and upgrade from the dashboard.
 
 ## The Evidence Trail Matters
 
@@ -2013,9 +2013,9 @@ Read more about <a href="/blogs/choosing-the-right-ai-visibility-plan-observer-v
     keywords: ['evidence trail', 'BRAG evidence', 'AI audit evidence', 'evidence-backed recommendations', 'audit transparency', 'structural proof'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'AI Diagnostics', 'Evidence-Based Auditing'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in SEO, AI ranking strategy',
     },
     content: `## The Problem with Black-Box Audits
@@ -2028,9 +2028,9 @@ An audit, by definition, traces findings back to verifiable evidence. Financial 
 
 ## What the BRAG Evidence Framework Does
 
-BRAG is the zero-hallucination evidence gate that AiVIS.biz uses to link every recommendation to structural proof extracted from the scanned page.
+BRAG is the zero-hallucination evidence gate that AiVIS Cite Ledger uses to link every recommendation to structural proof extracted from the scanned page.
 
-When AiVIS.biz scans a URL, it does not generate recommendations from a prompt and hope they are relevant. The pipeline works in stages:
+When AiVIS Cite Ledger scans a URL, it does not generate recommendations from a prompt and hope they are relevant. The pipeline works in stages:
 
 1. **Structural extraction** — Puppeteer crawls the page and extracts every machine-readable signal: <a href="/signals/json-ld">JSON-LD schemas</a>, meta tags, <a href="/signals/heading-hierarchy">heading hierarchy</a>, internal links, <a href="/signals/robots-txt">robots.txt</a> rules, <a href="/signals/llms-txt">llms.txt</a> presence, <a href="/signals/sitemap-xml">sitemap.xml</a> coverage, and content blocks.
 
@@ -2042,7 +2042,7 @@ When AiVIS.biz scans a URL, it does not generate recommendations from a prompt a
 
 ## What You See in an Audit Result
 
-Every AiVIS.biz audit result includes:
+Every AiVIS Cite Ledger audit result includes:
 
 - **Evidence IDs on recommendations** — each recommendation lists the evidence items that support it. Click an evidence ID to see the raw structural signal.
 - **Verified evidence count** — the number of evidence items that were verified against the page. A recommendation backed by 3 verified evidence items is stronger than one backed by 1.
@@ -2059,7 +2059,7 @@ When you are prioritising fixes, evidence counts help you triage. A recommendati
 
 ## Evidence Across Tiers
 
-All AiVIS.biz tiers preserve the core evidence trail:
+All AiVIS Cite Ledger tiers preserve the core evidence trail:
 
 - **<a href="/pricing">Observer</a> (free)** — evidence IDs and verified evidence count on every recommendation, plus the evidence benchmark score.
 - **<a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> ($15/mo)** — full evidence trail plus the evidence manifest (the complete structured record of all evidence items).
@@ -2070,7 +2070,7 @@ All AiVIS.biz tiers preserve the core evidence trail:
 
 The AI visibility space is young. Most tools launched in 2025 or 2026. Trust is earned by transparency, not marketing claims. When an audit platform shows you exactly which signals it found, which ones it verified, and how each recommendation connects to structural proof — that is a platform you can build decisions on.
 
-AiVIS.biz publishes its <a href="/methodology">scoring methodology</a>, its <a href="/signals/json-ld">signal definitions</a>, and its <a href="/blogs/how-aivis-works-under-the-hood-full-technical-breakdown">technical architecture</a>. The evidence trail is not a feature add-on. It is the foundation.
+AiVIS Cite Ledger publishes its <a href="/methodology">scoring methodology</a>, its <a href="/signals/json-ld">signal definitions</a>, and its <a href="/blogs/how-aivis-works-under-the-hood-full-technical-breakdown">technical architecture</a>. The evidence trail is not a feature add-on. It is the foundation.
 
 Read about <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">the Starter tier</a> that makes evidence-backed audits accessible from $15/month, or <a href="/blogs/choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment">compare all plans</a> to find the right fit.`,
     keyPoints: [
@@ -2078,7 +2078,7 @@ Read about <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15"
       'BRAG links every recommendation to specific evidence IDs, verified counts, and an evidence benchmark score while marking unsupported claims unknown.',
       'The evidence manifest provides a complete record of all evidence items, their categories, and the recommendations they support.',
       'Evidence counts help triage fixes: recommendations backed by multiple verified signals across dimensions are higher priority.',
-      'All AiVIS.biz tiers preserve core evidence (IDs, counts, benchmark). Paid tiers add the full manifest and deep artifacts.',
+      'All AiVIS Cite Ledger tiers preserve core evidence (IDs, counts, benchmark). Paid tiers add the full manifest and deep artifacts.',
     ],
     relatedPostSlugs: [
       'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
@@ -2095,24 +2095,24 @@ Read about <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15"
     path: '/blogs/choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment',
     title: 'Choosing the Right AI Visibility Plan: Observer vs Starter vs Alignment',
     description:
-      'A practical comparison of AiVIS.biz tiers — what each plan includes, who it is for, and how to decide which level of AI visibility auditing you need.',
+      'A practical comparison of AiVIS Cite Ledger tiers — what each plan includes, who it is for, and how to decide which level of AI visibility auditing you need.',
     excerpt:
       'Observer is free. Starter is $15. Alignment is $49. Signal is $149. Here is exactly what you get at each level and how to choose the right one.',
     publishedAt: '2026-04-10',
     readMinutes: 7,
     category: 'strategy',
     tags: ['Strategy', 'Visibility', 'Foundational'],
-    keywords: ['AiVIS.biz plans comparison', 'Observer vs Starter', 'Starter vs Alignment', 'AI visibility pricing', 'which AiVIS.biz plan', 'AiVIS.biz tier comparison'],
+    keywords: ['AiVIS Cite Ledger plans comparison', 'Observer vs Starter', 'Starter vs Alignment', 'AI visibility pricing', 'which AiVIS Cite Ledger plan', 'AiVIS Cite Ledger tier comparison'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'Product Strategy', 'AI Discoverability'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in SEO, AI ranking strategy',
     },
     content: `## The 5-Tier Model
 
-AiVIS.biz uses a 5-tier model designed around usage patterns, not artificial feature gates. Each tier unlocks capabilities that match a specific workflow:
+AiVIS Cite Ledger uses a 5-tier model designed around usage patterns, not artificial feature gates. Each tier unlocks capabilities that match a specific workflow:
 
 | Tier | Price | Scans/mo | AI Model | Key Capability |
 |------|-------|----------|----------|----------------|
@@ -2126,7 +2126,7 @@ AiVIS.biz uses a 5-tier model designed around usage patterns, not artificial fea
 
 **$0/month, 3 scans**
 
-Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI visibility audit</a>, see the score, read the recommendations, and decide whether the structural issues AiVIS.biz identifies are real. The audit uses free AI models (Gemma 4 via OpenRouter) so there is no cost to AiVIS.biz per scan.
+Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI visibility audit</a>, see the score, read the recommendations, and decide whether the structural issues AiVIS Cite Ledger identifies are real. The audit uses free AI models (Gemma 4 via OpenRouter) so there is no cost to AiVIS Cite Ledger per scan.
 
 **What you get:**
 - AI visibility score (0–100) across seven weighted dimensions
@@ -2208,7 +2208,7 @@ Signal is for organisations that need the highest audit accuracy and citation ve
 
 **$299 one-time, 250 credits**
 
-<a href="/score-fix">Score Fix</a> is a one-time add-on that automates the fix process. Connect your GitHub repository, select the recommendations you want to implement, and AiVIS.biz generates pull requests with the actual code patches. Credits do not expire monthly.
+<a href="/score-fix">Score Fix</a> is a one-time add-on that automates the fix process. Connect your GitHub repository, select the recommendations you want to implement, and AiVIS Cite Ledger generates pull requests with the actual code patches. Credits do not expire monthly.
 
 **Best for:** Development teams that want to skip manual implementation and ship fixes directly from the audit results.
 
@@ -2218,7 +2218,7 @@ Signal is for organisations that need the highest audit accuracy and citation ve
 
 **Move to Starter if** you want the full fix plan: implementation code, exports, shareable links, and 15 scans/month. This is enough for a small portfolio or a focused optimisation sprint.
 
-**Move to Alignment if** you need competitive analysis, evidence clusters, or multi-page crawls. This is the breakpoint where AiVIS.biz becomes a platform, not just an audit tool.
+**Move to Alignment if** you need competitive analysis, evidence clusters, or multi-page crawls. This is the breakpoint where AiVIS Cite Ledger becomes a platform, not just an audit tool.
 
 **Move to Signal if** you need citation verification, multi-model consensus, or enterprise-grade audit accuracy.
 
@@ -2226,7 +2226,7 @@ Annual billing is available for subscription tiers. Alignment billed annually is
 
 <a href="/pricing">Compare all plans →</a>`,
     keyPoints: [
-      'AiVIS.biz uses a 5-tier model: Observer (free), Starter ($15/mo), Alignment ($49/mo), Signal ($149/mo), and Score Fix ($299 one-time add-on).',
+      'AiVIS Cite Ledger uses a 5-tier model: Observer (free), Starter ($15/mo), Alignment ($49/mo), Signal ($149/mo), and Score Fix ($299 one-time add-on).',
       'Observer is for evaluation — 3 free scans with basic recommendations. Starter adds paid-model accuracy and the full fix plan.',
       'Alignment adds competitive intelligence: competitor tracking, keyword research, brand mentions, and multi-page crawl.',
       'Signal adds multi-model consensus (triple-check pipeline) and citation testing across 10 platforms.',
@@ -2256,9 +2256,9 @@ Annual billing is available for subscription tiers. Alignment billed annually is
     keywords: ['AI visibility', 'machine readability', 'answer engines', 'AI search', 'website structure', 'AI citations', 'AI trust signals', 'SEO vs AEO', 'AI understanding'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['AI Visibility', 'Machine Readability', 'Answer Engine Optimization', 'Web Infrastructure'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in web infrastructure, SaaS, and AI visibility systems',
     },
     keyPoints: [
@@ -2402,7 +2402,7 @@ And the sites that adapt to it will not just be easier to find.
 
 They will be harder to ignore.
 
-Curious how your site looks to AI systems? Run a free audit at [AiVIS.biz](https://aivis.biz) and see what is working, what is weak and what to fix first.`,
+Curious how your site looks to AI systems? Run a free audit at [AiVIS Cite Ledger](https://aivis.biz) and see what is working, what is weak and what to fix first.`,
     relatedPostSlugs: [
       'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
       'why-every-ai-visibility-audit-needs-an-evidence-trail',
@@ -2437,9 +2437,9 @@ Curious how your site looks to AI systems? Run a free audit at [AiVIS.biz](https
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Brand Authority', 'AI Mention Tracking', 'Entity Clarity', 'Answer Engine Optimization'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in SEO, AI ranking strategy',
     },
     content: `Most websites still operate under an old belief. Rank high enough, publish enough, build enough links, and visibility will follow.
@@ -2500,7 +2500,7 @@ A serious authority and mention tracking system should answer questions like the
 - Does your category identity stay consistent over time?
 - Which pages deserve fixes first to improve reuse and citation?
 
-This is where a platform like [AiVIS.biz](https://aivis.biz/) becomes useful. It is not trying to flatter the user. It is trying to show what AI gets wrong, what it cannot confidently cite, and what structural clarity is missing from the site.
+This is where a platform like [AiVIS Cite Ledger](https://aivis.biz/) becomes useful. It is not trying to flatter the user. It is trying to show what AI gets wrong, what it cannot confidently cite, and what structural clarity is missing from the site.
 
 That turns authority from a vague marketing word into something measurable.
 
@@ -2530,7 +2530,7 @@ Having enough entity clarity and trust to be repeated in the answer itself.
 
 If you want to know whether your brand is actually being mentioned, cited, and understood where modern discovery is happening, stop guessing.
 
-[Run a real AI visibility check with AiVIS.biz](https://aivis.biz/)`,
+[Run a real AI visibility check with AiVIS Cite Ledger](https://aivis.biz/)`,
     keyPoints: [
       'Brand authority is now determined by what AI systems can understand, repeat, and cite — not just what you publish.',
       'Mention tracking should measure repeatable visibility across live queries, not just one-time appearances.',
@@ -2568,18 +2568,18 @@ If you want to know whether your brand is actually being mentioned, cited, and u
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: [
         'Answer Engine Optimization', 'AI Citations', 'Zero Trust Content Strategy',
         'Structured Data', 'Entity Clarity', 'GEO',
       ],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research', 'Cloudflare Zero Trust Architecture'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research', 'Cloudflare Zero Trust Architecture'],
       experience: '8+ years in SEO, AEO, and next-generation discoverability strategy',
     },
     keyPoints: [
       'AI citation does not inherit from Google rankings — structured schema, entity clarity, and content extractability are independent prerequisites.',
       'Zero Trust applied to content means: never assume you are being cited. Test it, verify it, and schedule rescans to confirm it holds.',
-      'Organization JSON-LD is the identity layer — its absence triggers a hard-blocker cap of 50 in AiVIS.biz scoring regardless of all other signals.',
+      'Organization JSON-LD is the identity layer — its absence triggers a hard-blocker cap of 50 in AiVIS Cite Ledger scoring regardless of all other signals.',
       'Blocked AI crawlers (GPTBot, ClaudeBot, PerplexityBot) in robots.txt are self-defeating and cap scores at 35.',
       'Off-page authority signals (Reddit, Hacker News, LinkedIn, G2) contribute to citation confidence in retrieval-based models.',
       'Continuous verification via scheduled rescans and citation drop alerts prevents silent decay of AI visibility over time.',
@@ -2605,13 +2605,13 @@ AI answer engines do not inherit trust from Google rankings. When ChatGPT, Perpl
 
 A page that ranks number one for a competitive keyword may answer both questions with a silent "no" if it lacks JSON-LD schema, clear entity attribution, or machine-readable structure. The AI will either cite a competitor with better structural signals or generate an answer without attributing anyone.
 
-This is not a hypothetical. AiVIS.biz data across thousands of audits shows that sites ranking in the top five organic positions for their primary keywords have citation rates below 15% in AI answer engines when their structured data is absent or broken. Structurally optimized pages with complete Organization schema and FAQ markup achieve citation rates three to four times higher across equivalent query sets.
+This is not a hypothetical. AiVIS Cite Ledger data across thousands of audits shows that sites ranking in the top five organic positions for their primary keywords have citation rates below 15% in AI answer engines when their structured data is absent or broken. Structurally optimized pages with complete Organization schema and FAQ markup achieve citation rates three to four times higher across equivalent query sets.
 
 The Six Verification Layers
 
 Applying Zero Trust to AI visibility means continuously verifying six layers of evidence on every page, every time you publish or update. Each layer has a measurable failure mode that keeps high-ranking sites invisible to AI engines.
 
-- **Schema and Structured Data**: Organization JSON-LD is the identity layer. Without it, AI cannot attribute your content to a named business. FAQPage and HowTo schema encode your most extractable answers in a format AI models prioritize. Missing Organization schema is a hard-blocker in AiVIS.biz that caps your score at 50 regardless of every other signal.
+- **Schema and Structured Data**: Organization JSON-LD is the identity layer. Without it, AI cannot attribute your content to a named business. FAQPage and HowTo schema encode your most extractable answers in a format AI models prioritize. Missing Organization schema is a hard-blocker in AiVIS Cite Ledger that caps your score at 50 regardless of every other signal.
 
 - **Content Depth and Answer Density**: AI models extract fact-forward content. Write the direct answer in the first one or two sentences of every section. Paragraphs that require background context before reaching the point are routinely bypassed. Minimum viable answer density is one extractable answer per major heading.
 
@@ -2619,9 +2619,9 @@ Applying Zero Trust to AI visibility means continuously verifying six layers of 
 
 - **Meta Tags and Open Graph**: Meta descriptions are not a click-through rate signal alone. They are the first compressed representation of your page that any system — AI crawlers included — processes. A 155-character description containing your business name, primary topic, and a factual claim outperforms a generic welcome message in AI extraction contexts every time.
 
-- **Crawlability and AI Crawlers**: Blocking GPTBot, ClaudeBot, or PerplexityBot in your robots.txt shuts out the crawler before the AI can verify your identity. Many sites accidentally add these rules during a CMS migration or robots.txt reset. AiVIS.biz detects blocked AI crawlers on every audit and flags them as a hard-blocker capping scores at 35.
+- **Crawlability and AI Crawlers**: Blocking GPTBot, ClaudeBot, or PerplexityBot in your robots.txt shuts out the crawler before the AI can verify your identity. Many sites accidentally add these rules during a CMS migration or robots.txt reset. AiVIS Cite Ledger detects blocked AI crawlers on every audit and flags them as a hard-blocker capping scores at 35.
 
-- **AI Readability**: Dense passive voice, deeply nested conditionals, and legal-language paragraphs increase the cognitive load on extraction models. AI Readability in AiVIS.biz measures whether your content is short, direct, and entity-dense enough for reliable extraction. Pages scoring below 40 on this dimension are rarely cited as direct answers, regardless of schema completeness.
+- **AI Readability**: Dense passive voice, deeply nested conditionals, and legal-language paragraphs increase the cognitive load on extraction models. AI Readability in AiVIS Cite Ledger measures whether your content is short, direct, and entity-dense enough for reliable extraction. Pages scoring below 40 on this dimension are rarely cited as direct answers, regardless of schema completeness.
 
 Entity Clarity: The Identity Verification Problem
 
@@ -2629,7 +2629,7 @@ Zero Trust security requires a verified identity for every access request. AI ci
 
 If your business card says "Acme Web Services," your LinkedIn headline says "Acme Web Services Inc.," and your Organization schema says "Acme," you have three non-convergent entity signals. AI models that attempt entity resolution across these sources will lower their confidence in your entity and either cite a competitor with a cleaner identity graph or strip the attribution from their answer entirely.
 
-Entity clarity means your name, domain, description, logo, and sameAs links to verified external profiles — LinkedIn, Crunchbase, G2, Wikipedia where applicable — are consistent everywhere they appear. AiVIS.biz evaluates this through the Entity Clarity dimension in the Citation Audit and through Organization schema validation in every visibility audit. Inconsistent naming across even two sources measurably reduces citation frequency in retrieval-based AI models.
+Entity clarity means your name, domain, description, logo, and sameAs links to verified external profiles — LinkedIn, Crunchbase, G2, Wikipedia where applicable — are consistent everywhere they appear. AiVIS Cite Ledger evaluates this through the Entity Clarity dimension in the Citation Audit and through Organization schema validation in every visibility audit. Inconsistent naming across even two sources measurably reduces citation frequency in retrieval-based AI models.
 
 Authority Verification Beyond Your Domain
 
@@ -2637,13 +2637,13 @@ Zero Trust extends the authentication perimeter beyond your internal network. AI
 
 AI models weight off-page authority signals heavily in citation decisions. A brand discussed in Reddit threads, mentioned in Hacker News comments, listed on Stack Overflow, and published on LinkedIn carries implicit verification weight that a brand mentioned only on its own site does not. These co-occurrence signals confirm to AI models that the entity is real, contextually relevant, and worth citing in answers about the topic — not a self-promotional source inflating its own importance.
 
-AiVIS.biz Brand Mention Tracking scans 19 free sources including Reddit, Hacker News, Mastodon, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions for mentions of your brand. The Citation Testing feature verifies whether your brand actually appears when AI models answer relevant queries. Together they close the loop between off-page authority building and in-answer citation performance — the same way Zero Trust logs and verifies every access event, not just successful logins.
+AiVIS Cite Ledger Brand Mention Tracking scans 19 free sources including Reddit, Hacker News, Mastodon, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions for mentions of your brand. The Citation Testing feature verifies whether your brand actually appears when AI models answer relevant queries. Together they close the loop between off-page authority building and in-answer citation performance — the same way Zero Trust logs and verifies every access event, not just successful logins.
 
 Continuous Verification: The Scheduled Rescan Loop
 
 The final Zero Trust principle is that verification is not a one-time event. It is continuous. A page that was citation-ready last month may no longer be citation-ready after a CMS update overwrites your schema. A model's training cutoff shifts. A competitor publishes better FAQ content. A robots.txt rule gets inadvertently added in a config sync. Your mention rate drops before you notice.
 
-AiVIS.biz implements continuous verification through scheduled rescans (Alignment+ tiers), automated citation drop alerts, and the citation revalidation service that re-evaluates stored citation results on a six-hour loop. The visibility score history on your Analytics page is your continuous verification log — evidence that your citation signals are holding across time, not a report you check once after launch and forget.
+AiVIS Cite Ledger implements continuous verification through scheduled rescans (Alignment+ tiers), automated citation drop alerts, and the citation revalidation service that re-evaluates stored citation results on a six-hour loop. The visibility score history on your Analytics page is your continuous verification log — evidence that your citation signals are holding across time, not a report you check once after launch and forget.
 
 Citation decay is silent. Treat it as you would an expired certificate or a leaked credential: something that must be caught and corrected before it causes visible damage, not after.
 
@@ -2655,7 +2655,7 @@ The brands that will dominate AI answer engines over the next three years are no
 
 Zero Trust your content strategy. Verify every signal. Authenticate every claim. Schedule the rescan.
 
-Run your first AiVIS.biz audit to start the citation verification loop and find out exactly which of the six layers is holding you back.`,
+Run your first AiVIS Cite Ledger audit to start the citation verification loop and find out exactly which of the six layers is holding you back.`,
   },
   {
     slug: 'why-ai-doesnt-cite-websites',
@@ -2679,12 +2679,12 @@ Run your first AiVIS.biz audit to start the citation verification loop and find 
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: [
         'Answer Engine Optimization', 'AI Citation Strategy', 'Structured Data',
         'Content Architecture', 'GEO', 'E-E-A-T',
       ],
-      credentials: ['Founded AiVIS.biz', '968+ Website Audits', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', '968+ Website Audits', 'AI Visibility Research'],
       experience: '8+ years in SEO, AEO, and AI-readability research across 968+ live audits',
     },
     keyPoints: [
@@ -2817,9 +2817,9 @@ Not directly. Backlinks are a link-graph signal used by search engine ranking al
 
 How long does it take to improve AI visibility after fixing schema?
 
-Schema fixes — adding Organisation, FAQPage, and Article JSON-LD with correct properties — can be deployed in a single release and show measurable score improvement in your next AiVIS.biz audit immediately after. Content restructuring (heading fixes, FAQ section additions) typically takes one to two editing sessions per page depending on existing content depth.
+Schema fixes — adding Organisation, FAQPage, and Article JSON-LD with correct properties — can be deployed in a single release and show measurable score improvement in your next AiVIS Cite Ledger audit immediately after. Content restructuring (heading fixes, FAQ section additions) typically takes one to two editing sessions per page depending on existing content depth.
 
-Run a free AiVIS.biz audit at [aivis.biz](https://aivis.biz) to receive an evidence-backed score showing exactly which structural signals are failing on your site — with fixes generated specifically for your page content.`,
+Run a free AiVIS Cite Ledger audit at [aivis.biz](https://aivis.biz) to receive an evidence-backed score showing exactly which structural signals are failing on your site — with fixes generated specifically for your page content.`,
   },
   {
     slug: 'ai-citation-tracking-real-probabilistic-fix-2026',
@@ -2834,9 +2834,9 @@ Run a free AiVIS.biz audit at [aivis.biz](https://aivis.biz) to receive an evide
     keywords: ['ai citation tracking', 'citation rank score', 'ai visibility analytics', 'probabilistic citation monitoring', 'chatgpt citation tracking'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'AI Citation Analysis', 'Evidence-backed Auditing'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in AI annotation, AI dataset management, AI ranking strategy',
     },
     sourceMediumUrl: 'https://intruvurt.medium.com/',
@@ -2958,7 +2958,7 @@ A drop in CitationRankScore usually traces back to one of three causes:
 
 ## Start measuring what your analytics can't see
 
-Your dashboard has no record of whether AI models are citing you — AiVIS.biz does. Run a free audit at [aivis.biz](https://aivis.biz) and get your current visibility score with evidence-backed recommendations. Upgrade to Signal to run CitationRankScore scans with your own query set and get the per-query, per-model breakdown your competitors haven't started tracking yet.
+Your dashboard has no record of whether AI models are citing you — AiVIS Cite Ledger does. Run a free audit at [aivis.biz](https://aivis.biz) and get your current visibility score with evidence-backed recommendations. Upgrade to Signal to run CitationRankScore scans with your own query set and get the per-query, per-model breakdown your competitors haven't started tracking yet.
 
 **[Run your free audit →](https://aivis.biz)**`,
   },
@@ -2975,9 +2975,9 @@ Your dashboard has no record of whether AI models are citing you — AiVIS.biz d
     keywords: ['mention juice score', 'brand mention credibility', 'ai visibility metrics', 'source credibility weighting', 'mention tracking'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'AI Discoverability', 'Brand Mention Analysis'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in AI annotation, AI dataset management, AI ranking strategy',
     },
     sourceMediumUrl: 'https://intruvurt.medium.com/',
@@ -3102,7 +3102,7 @@ A low score typically indicates one or more of:
 
 ## Find out which source tiers are costing you the most
 
-Volume is not your problem — credibility weight is. Run a free AiVIS.biz audit at [aivis.biz](https://aivis.biz) to get your MentionJuice score across all 19 tracked sources. See exactly which Tier 1 gaps are holding your AI visibility back and get a prioritised action plan to close them.
+Volume is not your problem — credibility weight is. Run a free AiVIS Cite Ledger audit at [aivis.biz](https://aivis.biz) to get your MentionJuice score across all 19 tracked sources. See exactly which Tier 1 gaps are holding your AI visibility back and get a prioritised action plan to close them.
 
 **[Check your Mention Juice score →](https://aivis.biz)**`,
   },
@@ -3119,9 +3119,9 @@ Volume is not your problem — credibility weight is. Run a free AiVIS.biz audit
     keywords: ['mcp query validation', 'evidence id extraction', 'ai brand ranking', 'citation rank score', 'ai answer position tracking'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['MCP Integration', 'Citation Verification', 'AI Retrieval Systems'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in search infrastructure and AI systems',
     },
     sourceMediumUrl: 'https://intruvurt.medium.com/',
@@ -3134,7 +3134,7 @@ Volume is not your problem — credibility weight is. Run a free AiVIS.biz audit
     ],
     content: `## What the validate_queries_evidence MCP tool does
 
-The \`validate_queries_evidence\` tool is available to Alignment and Signal tier users through the AiVIS.biz MCP server at \`/api/mcp/call\`. It accepts a brand name, a brand URL, and a set of test queries, then runs each query across live AI models and extracts structured evidence from every response.
+The \`validate_queries_evidence\` tool is available to Alignment and Signal tier users through the AiVIS Cite Ledger MCP server at \`/api/mcp/call\`. It accepts a brand name, a brand URL, and a set of test queries, then runs each query across live AI models and extracts structured evidence from every response.
 
 The output is a CitationRankScore — a probabilistic 0-100 score representing your brand's AI citation strength — plus a full evidence record for every query × model combination tested.
 
@@ -3296,9 +3296,9 @@ Stop estimating where your brand appears in AI answers — measure it. Signal ti
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['AI Crawling Infrastructure', 'Bot Verification', 'Technical SEO'],
-      credentials: ['Founded AiVIS.biz', 'Crawling Infrastructure Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'Crawling Infrastructure Research'],
       experience: '8+ years in search infrastructure and AI visibility',
     },
     keyPoints: [
@@ -3473,11 +3473,11 @@ The goal is the same as any infrastructure dependency: fail fast on unexpected c
   // ── Brand positioning & market trajectory ────────────────────────────
   {
     slug: 'why-aivis-is-built-on-evidence-not-opinions',
-    title: 'Why AiVIS.biz Is Built on Evidence, Not Opinions: Data Transparency in AI Visibility',
+    title: 'Why AiVIS Cite Ledger Is Built on Evidence, Not Opinions: Data Transparency in AI Visibility',
     description:
-      '$299 one-time, 250 repair credits. Score Fix is a one-time add-on - the evidence repair layer. It runs always-on ledger monitoring, detects citation decay and entity graph drift, and generates evidence-linked GitHub pull requests to close each gap. Credits do not expire on a monthly billing cycle. How AiVIS.biz differentiates from traditional SEO tools by anchoring every audit finding to verifiable evidence through the Cite Ledger, BRAG trails, and deterministic scoring.',
+      '$299 one-time, 250 repair credits. Score Fix is a one-time add-on - the evidence repair layer. It runs always-on ledger monitoring, detects citation decay and entity graph drift, and generates evidence-linked GitHub pull requests to close each gap. Credits do not expire on a monthly billing cycle. How AiVIS Cite Ledger differentiates from traditional SEO tools by anchoring every audit finding to verifiable evidence through the Cite Ledger, BRAG trails, and deterministic scoring.',
     excerpt:
-      'Most visibility tools give you a number and expect you to trust it. AiVIS.biz gives you a number, then shows you every piece of evidence behind it.',
+      'Most visibility tools give you a number and expect you to trust it. AiVIS Cite Ledger gives you a number, then shows you every piece of evidence behind it.',
     publishedAt: '2026-04-17',
     readMinutes: 8,
     category: 'strategy',
@@ -3494,16 +3494,16 @@ The goal is the same as any infrastructure dependency: fail fast on unexpected c
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Evidence-Based Scoring', 'AI Visibility Strategy', 'Data Transparency'],
-      credentials: ['Founded AiVIS.biz'],
+      credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in search scoring systems and AI infrastructure',
     },
     content: `Most visibility tools work the same way. They crawl your page, run some heuristics, and hand you a score. If you ask where the score came from, you get a vague reference to "our proprietary algorithm." If you ask why one page scored higher than another, you get a support article that restates the same vague reference with more words.
 
 That model worked when the only consumer of your score was a human marketer deciding where to spend next quarter's budget. It does not work when the consumers are AI answer engines deciding, in real time, whether to cite your content in a response seen by thousands of people.
 
-AiVIS.biz was built to close that gap. Every score, every recommendation, every finding traces back to a specific piece of structural evidence extracted from your page. Not an opinion. Not a heuristic guess. A deterministic, reproducible observation recorded in a verifiable evidence chain.
+AiVIS Cite Ledger was built to close that gap. Every score, every recommendation, every finding traces back to a specific piece of structural evidence extracted from your page. Not an opinion. Not a heuristic guess. A deterministic, reproducible observation recorded in a verifiable evidence chain.
 
 ## The problem with opaque scores
 
@@ -3515,7 +3515,7 @@ The result is a generation of website operators optimizing for a scoring system 
 
 ## Evidence-backed scoring: what it means in practice
 
-AiVIS.biz produces a 0 to 100 visibility score. That score is not a black box. It is the composite output of three layers of evidence:
+AiVIS Cite Ledger produces a 0 to 100 visibility score. That score is not a black box. It is the composite output of three layers of evidence:
 
 ### 1. Deterministic evidence (SSFR framework)
 
@@ -3535,7 +3535,7 @@ Each stage writes its findings to the <a href="/methodology/cite-ledger">Cite Le
 
 ### 3. Citation verification
 
-For Signal tier and above, AiVIS.biz runs your brand through three independent search engines in parallel — DuckDuckGo HTML, Bing HTML, and DDG Instant Answer API — to verify whether your content actually appears in the search results that AI models use for retrieval-augmented generation.
+For Signal tier and above, AiVIS Cite Ledger runs your brand through three independent search engines in parallel — DuckDuckGo HTML, Bing HTML, and DDG Instant Answer API — to verify whether your content actually appears in the search results that AI models use for retrieval-augmented generation.
 
 This is the difference between "your site is optimized" and "your site actually gets cited." If Perplexity cannot find you on DuckDuckGo, it cannot cite you. Optimization without verification is a theory, not a result.
 
@@ -3550,7 +3550,7 @@ The <a href="/methodology/cite-ledger">Cite Ledger</a> is the infrastructure lay
 
 The first entry in any ledger uses a fixed seed value. Every subsequent entry's fingerprint is derived from the previous entry's content. If any entry is modified, the chain breaks. If any entry is removed, the sequence gap is detectable.
 
-The goal is straightforward: when AiVIS.biz tells you your FAQ section lacks FAQPage schema, you can trace that finding back to the exact crawl observation, the exact SSFR rule that flagged it, and the exact evidence payload that was evaluated.
+The goal is straightforward: when AiVIS Cite Ledger tells you your FAQ section lacks FAQPage schema, you can trace that finding back to the exact crawl observation, the exact SSFR rule that flagged it, and the exact evidence payload that was evaluated.
 
 No other AI visibility tool provides this level of finding traceability. Most cannot even tell you which model produced a given recommendation.
 
@@ -3578,13 +3578,13 @@ For in-house teams, the same logic applies. Your visibility score is not a numbe
 
 The demand for transparent, auditable measurement systems is not unique to AI visibility. It is a broader shift across marketing technology. Organizations are choosing tools that show their work over tools that hide behind proprietary labels.
 
-AiVIS.biz was built for this shift. Not as a replacement for traditional analytics or CRM platforms, but as a complementary layer that answers the questions those tools cannot: Is my content machine-readable? Can AI models extract and attribute my information correctly? Is my entity identity stable across AI systems, or is it being merged with competitors?
+AiVIS Cite Ledger was built for this shift. Not as a replacement for traditional analytics or CRM platforms, but as a complementary layer that answers the questions those tools cannot: Is my content machine-readable? Can AI models extract and attribute my information correctly? Is my entity identity stable across AI systems, or is it being merged with competitors?
 
 These are evidence problems. They deserve evidence-based answers.
 
 **See your evidence at [aivis.ing](https://aivis.ing). Run your first audit free.**`,
     keyPoints: [
-      'AiVIS.biz produces a 0-100 visibility score backed by the Cite Ledger — every finding traces to specific structural evidence, not opaque heuristics.',
+      'AiVIS Cite Ledger produces a 0-100 visibility score backed by the Cite Ledger — every finding traces to specific structural evidence, not opaque heuristics.',
       'The SSFR framework runs 27 deterministic rules across Source, Signal, Fact, and Relationship evidence before any AI model is involved.',
       'Signal tier audits use a triple-check pipeline: three independent AI models that analyze, critique, and validate the result.',
       'The Cite Ledger is a write-once evidence chain where each entry links to the previous through content fingerprints, making the full audit reproducible.',
@@ -3605,7 +3605,7 @@ These are evidence problems. They deserve evidence-based answers.
     path: '/blogs/when-ai-speaks-are-you-inside-the-answer',
     title: 'When AI Speaks, Are You Inside the Answer?',
     description:
-      'You do not lose visibility all at once. You lose it the moment AI stops choosing you as part of the answer. This article explains the break point, the replacement risk, and what AiVIS shows you before traffic loss is obvious.',
+      'You do not lose visibility all at once. You lose it the moment AI stops choosing you as part of the answer. This article explains the break point, the replacement risk, and what AiVIS Cite Ledger shows you before traffic loss is obvious.',
     excerpt:
       'Most brands still watch rankings and clicks. The real loss happens earlier: the moment AI reconstructs the answer without you in it.',
     publishedAt: '2026-04-22',
@@ -3623,9 +3623,9 @@ These are evidence problems. They deserve evidence-based answers.
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['AI Visibility Strategy', 'Entity Optimization', 'Answer Engine Diagnostics'],
-      credentials: ['Founded AiVIS.biz'],
+      credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in search systems, structured content, and AI visibility research',
     },
     content: `You do not lose visibility all at once.
@@ -3724,9 +3724,9 @@ Brands that remain visible in AI systems usually share the same traits.
 
 Everyone else keeps publishing into a system that no longer rewards ambiguity.
 
-## What AiVIS is actually showing you
+## What AiVIS Cite Ledger is actually showing you
 
-AiVIS is not useful because it gives you more data. It is useful when it shows you the exact break point:
+AiVIS Cite Ledger is not useful because it gives you more data. It is useful when it shows you the exact break point:
 
 - how AI systems describe your brand now
 - what is wrong or missing in that description
@@ -3759,7 +3759,7 @@ That is where AI visibility stops being theory and becomes infrastructure.`,
       'AI visibility is an interpretation problem, not only a ranking problem; machines compress entities, claims, and sources into a usable answer.',
       'The highest-risk failure mode is replacement, where a competitor or cleaner source becomes the answer users see instead of you.',
       'The conversion moment for an AI visibility product is the contradiction between what the brand believes and what AI systems actually output.',
-      'AiVIS is most valuable when it isolates the break point, proves it with evidence, and shows the first deterministic fixes.',
+      'AiVIS Cite Ledger is most valuable when it isolates the break point, proves it with evidence, and shows the first deterministic fixes.',
     ],
     relatedPostSlugs: [
       'why-ai-doesnt-cite-websites',
@@ -3796,9 +3796,9 @@ That is where AI visibility stops being theory and becomes infrastructure.`,
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'Entity Authority', 'Citation Architecture'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in search systems, structured content, and AI visibility research',
     },
     content: `Most sites over-invest in content volume and ignore the signals machines actually reuse.
@@ -3869,7 +3869,7 @@ The sites that compound visibility are the ones that measure which pages are cit
 - Citation frequency logs: record which of your pages appear in AI outputs
 - Snapshot history of AI answers: document what models say today so you can measure drift
 
-AiVIS runs this tracking infrastructure for you. The visibility timeline is evidence, not estimation.
+AiVIS Cite Ledger runs this tracking infrastructure for you. The visibility timeline is evidence, not estimation.
 
 ## 5. Technical layer (non-negotiable baseline)
 
@@ -4013,9 +4013,9 @@ If the answer is something cleaner, you know what to fix.`,
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'AI Discoverability', 'Structural SEO'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in SEO, AI ranking strategy',
     },
     content: `## The Problem With Generic Fix Lists
@@ -4025,13 +4025,13 @@ What none of them tell you is: **which of these actually moves the needle for AI
 
 That question matters more than it ever did. When AI systems answer queries directly, they are not ranking pages — they are selecting sources. The criteria are not the same as Google's PageRank. The signals that make an entity citable in an LLM answer are different from the signals that make a page rank on SERP position one.
 
-The AiVIS Fixpack Correlation Model was built to answer this precisely: across thousands of completed fix jobs with verified before-and-after visibility scores, which BRAG rule categories produce the highest average score delta?
+The AiVIS Cite Ledger Fixpack Correlation Model was built to answer this precisely: across thousands of completed fix jobs with verified before-and-after visibility scores, which BRAG rule categories produce the highest average score delta?
 
 ---
 
 ## What the BRAG Framework Measures
 
-The AiVIS BRAG framework groups every structural signal into four evidence families while enforcing one hard rule: if the claim cannot be retrieved or verified, it stays unknown instead of being guessed into the score.
+The AiVIS Cite Ledger BRAG framework groups every structural signal into four evidence families while enforcing one hard rule: if the claim cannot be retrieved or verified, it stays unknown instead of being guessed into the score.
 
 - **Source** — provenance signals: schema, authorship, entity disambiguation
 - **Signal** — semantic signals: entity clarity, topical depth, structured claims
@@ -4109,7 +4109,7 @@ This suggests a staging strategy: if your entity score is below 45, focus entire
 
 ## How to Access the Live Correlation Data
 
-The full BRAG rule correlation matrix — with per-rule average deltas, citation acquisition rates, and family summaries — is available in the AiVIS Dataset Studio under the Fixpack Correlation tab (Alignment tier and above).
+The full BRAG rule correlation matrix — with per-rule average deltas, citation acquisition rates, and family summaries — is available in the AiVIS Cite Ledger Dataset Studio under the Fixpack Correlation tab (Alignment tier and above).
 
 The public summary statistics (platform-wide aggregates, no user data) are available without authentication at \`/api/dataset/fixpack-correlation/stats\`.
 
@@ -4159,9 +4159,9 @@ Generic fix lists tell you what is missing. The Fixpack Correlation Model tells 
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'AI Discoverability', 'Citation Research'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in SEO, AI ranking strategy',
     },
     content: `## Why Citation Velocity Matters More Than Rankings
@@ -4170,13 +4170,13 @@ In traditional search, the metric that matters is position: are you on page one?
 
 Citation velocity — the rate at which an entity is included in LLM answers across a corpus of probes — is the leading indicator of AI visibility. It predicts future citation inclusion better than any on-page signal because it reflects the actual output of language models rather than the assumed inputs.
 
-The AiVIS Sonar Benchmark Library captures citation velocity across 11 industry segments, drawn directly from LLM probe results stored in the visibility event ledger. This is not inferred data. Every data point is a real model output: a specific entity, probed with a specific query, in a specific model — and either present or absent in the answer.
+The AiVIS Cite Ledger Sonar Benchmark Library captures citation velocity across 11 industry segments, drawn directly from LLM probe results stored in the visibility event ledger. This is not inferred data. Every data point is a real model output: a specific entity, probed with a specific query, in a specific model — and either present or absent in the answer.
 
 ---
 
 ## Methodology
 
-The Sonar Benchmark is constructed from the AiVIS visibility event ledger — an append-only record of every LLM probe the platform has executed.
+The Sonar Benchmark is constructed from the AiVIS Cite Ledger visibility event ledger — an append-only record of every LLM probe the platform has executed.
 
 For each entity, we compute:
 - **Total probes**: how many times an entity-relevant query was posed to a model in which the entity could plausibly appear
@@ -4325,9 +4325,9 @@ The data is now public. What you do with it is the competitive advantage.`,
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'AI Discoverability', 'Evidence Systems'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in SEO, AI ranking strategy',
     },
     content: `## The Data Point You Are Not Collecting
@@ -4354,7 +4354,7 @@ The visibility ledger captures what neither of these tracks: **the direct output
 
 ---
 
-## How the AiVIS Visibility Ledger Works
+## How the AiVIS Cite Ledger Visibility Ledger Works
 
 The ledger is an append-only record in Supabase Postgres. Every row represents one probe event:
 
@@ -4440,7 +4440,7 @@ Not all ledger events have equal evidential weight. The quality of a citation ev
 
 **Query intent alignment**: A citation in an informational answer carries different weight than a citation in a recommendation answer. Intent alignment between the probe query and the entity's claimed purpose validates the citation.
 
-The AiVIS platform weights these factors in the visibility score calculation. Raw citation count is a floor, not a ceiling.
+The AiVIS Cite Ledger platform weights these factors in the visibility score calculation. Raw citation count is a floor, not a ceiling.
 
 ---
 
@@ -4470,7 +4470,7 @@ For entities in slower-moving industries (legal, government, academic), monthly 
 
 ## The Public Record
 
-The aggregate data from the AiVIS Visibility Ledger — industry citation rates, top cited domains, query fan-out patterns — is published in the Sonar Benchmark Library. This is deliberately public because citation authority is not zero-sum. Understanding that your industry has a 20% average citation rate does not prevent you from achieving 70%. It motivates the structural work required to get there.
+The aggregate data from the AiVIS Cite Ledger Visibility Ledger — industry citation rates, top cited domains, query fan-out patterns — is published in the Sonar Benchmark Library. This is deliberately public because citation authority is not zero-sum. Understanding that your industry has a 20% average citation rate does not prevent you from achieving 70%. It motivates the structural work required to get there.
 
 The entity-level data — your specific probe events, your citation state per query, your score trajectory — is private. It is your ledger record, not a public benchmark data point.
 
@@ -4478,7 +4478,7 @@ The entity-level data — your specific probe events, your citation state per qu
 
 ## Conclusion
 
-The visibility ledger is not a feature. It is the epistemological foundation of the entire AiVIS system.
+The visibility ledger is not a feature. It is the epistemological foundation of the entire AiVIS Cite Ledger system.
 
 Every claim about citation probability, score lift, structural gaps, and competitive displacement traces back to real probe events. No number is synthetic. No benchmark is modelled from assumptions.
 
@@ -4486,10 +4486,10 @@ In a space where most AI visibility claims are vague ("improve your AI presence"
 
 That is the only kind of evidence that supports a remediation decision worth making.`,
     keyPoints: [
-      'The AiVIS Visibility Ledger is an append-only record of direct LLM probe events — immutable by design.',
+      'The AiVIS Cite Ledger Visibility Ledger is an append-only record of direct LLM probe events — immutable by design.',
       'Every citation absence identifies which competitor was cited instead — making the ledger a competitive intelligence instrument.',
       'Longitudinal citation records detect structural drift before it registers in traffic or ranking signals — a leading indicator, not a lagging one.',
-      'All scores, benchmarks, and fixpack recommendations in the AiVIS system trace back to ledger events with scan_id — no synthetic data.',
+      'All scores, benchmarks, and fixpack recommendations in the AiVIS Cite Ledger system trace back to ledger events with scan_id — no synthetic data.',
     ],
     relatedPostSlugs: [
       'sonar-benchmark-2026-citation-velocity-across-industries',
@@ -4504,7 +4504,7 @@ That is the only kind of evidence that supports a remediation decision worth mak
     path: '/blogs/ai-seo-is-not-ai-transparency-what-buyers-actually-mean-by-visibility',
     title: 'AI SEO Is Not AI Transparency: What Buyers Actually Mean By Visibility',
     description:
-      'A forensic breakdown of the language collision between AI transparency, AI SEO, answer engine optimization, and citation readiness. This piece shows how to capture broader search demand without abandoning AiVIS.biz\'s evidence-led positioning.',
+      'A forensic breakdown of the language collision between AI transparency, AI SEO, answer engine optimization, and citation readiness. This piece shows how to capture broader search demand without abandoning AiVIS Cite Ledger\'s evidence-led positioning.',
     excerpt:
       'Most people searching for AI visibility are not actually looking for compliance dashboards. They are trying to understand why AI systems do not surface, trust, or cite their brand.',
     publishedAt: '2026-05-11',
@@ -4525,9 +4525,9 @@ That is the only kind of evidence that supports a remediation decision worth mak
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'Query Intent Analysis', 'AI Visibility Strategy'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience:
         '8+ years in AI visibility systems, content architecture, annotation, dataset operations, and structural search analysis.',
     },
@@ -4642,7 +4642,7 @@ These phrases are imperfect, but they are high-signal search entry points.
 
 ### Layer 2: Diagnostic reframing language
 
-This is where AiVIS differentiates.
+This is where AiVIS Cite Ledger differentiates.
 
 Examples:
 
@@ -4768,7 +4768,7 @@ That is the difference between demand capture and topic dilution.
 
 ## The Real Keyword Expansion List
 
-If you want the safer expansion terms that still map to AiVIS intent, use these as primary and secondary clusters.
+If you want the safer expansion terms that still map to AiVIS Cite Ledger intent, use these as primary and secondary clusters.
 
 ### Primary acquisition cluster
 
@@ -4822,7 +4822,7 @@ Bad:
 
 Better:
 
-"AI SEO is not enough when answer engines cannot extract, trust, and cite your brand. AiVIS measures citation readiness with forensic evidence trails."
+"AI SEO is not enough when answer engines cannot extract, trust, and cite your brand. AiVIS Cite Ledger measures citation readiness with forensic evidence trails."
 
 The first line is precise but narrow.
 The second line captures the known query and then upgrades the reader's understanding.
@@ -4833,7 +4833,7 @@ That is the balance.
 
 The market is still teaching itself how to describe the problem.
 
-That creates an opening for AiVIS because you do not have to wait for the vocabulary to settle. You can publish across the confused query surface now, then become the source that defines the category correctly.
+That creates an opening for AiVIS Cite Ledger because you do not have to wait for the vocabulary to settle. You can publish across the confused query surface now, then become the source that defines the category correctly.
 
 That is how category language gets won.
 
@@ -4857,7 +4857,7 @@ That distinction is the entire opportunity.`,
       'Broad terms like AI SEO and AI visibility are buyer-language containers for unresolved citation-readiness problems, not precise categories.',
       'AI transparency usually maps to governance and explainability, while most growth teams actually need discoverability, entity resolution, and citation verification.',
       'The right content strategy is demand capture first, diagnostic reframing second, remediation guidance third.',
-      'AiVIS can expand reach safely by pairing broader search-language terms with evidence-led correction toward citation readiness and corrective actions.',
+      'AiVIS Cite Ledger can expand reach safely by pairing broader search-language terms with evidence-led correction toward citation readiness and corrective actions.',
     ],
     relatedPostSlugs: [
       'why-agencies-and-smbs-are-switching-to-aivis-for-real-visibility',
@@ -4871,7 +4871,7 @@ That distinction is the entire opportunity.`,
   {
     slug: 'inbound-marketing-for-ai-citation-readiness-why-automation-still-needs-an-aivis-layer',
     path: '/blogs/inbound-marketing-for-ai-citation-readiness-why-automation-still-needs-an-aivis-layer',
-    title: 'Inbound Marketing For AI Citation Readiness: Why Automation Still Needs An AiVIS Layer',
+    title: 'Inbound Marketing For AI Citation Readiness: Why Automation Still Needs An AiVIS Cite Ledger Layer',
     description:
       'A long-form guide for agencies and operators using HubSpot-style inbound marketing, content marketing, and automation workflows who now need to measure citation readiness, competitor inclusion, and AI answer visibility on top of distribution.',
     excerpt:
@@ -4894,9 +4894,9 @@ That distinction is the entire opportunity.`,
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Agency Systems', 'Inbound Marketing Operations', 'AI Citation Readiness'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience:
         '8+ years in platform engineering, content operations, dataset management, and multi-client visibility workflows.',
     },
@@ -4980,7 +4980,7 @@ HubSpot is a serious competitor for attention because it owns large parts of the
 That makes it dangerous from a reach perspective, but not from a mechanism perspective.
 
 HubSpot helps teams create, distribute, score, and route.
-AiVIS exists to verify whether distributed content is structurally legible and citable inside AI answer systems.
+AiVIS Cite Ledger exists to verify whether distributed content is structurally legible and citable inside AI answer systems.
 
 Those are different jobs.
 
@@ -4997,7 +4997,7 @@ So the right framing is not "replace HubSpot."
 
 The right framing is:
 
-"HubSpot automates demand capture. AiVIS verifies whether your brand survives AI-mediated discovery at all."
+"HubSpot automates demand capture. AiVIS Cite Ledger verifies whether your brand survives AI-mediated discovery at all."
 
 That is a much stronger and more truthful market position.
 
@@ -5017,7 +5017,7 @@ Campaigns, landing pages, forms, nurture logic, editorial workflows, distributio
 
 ### 2. Structural audit
 
-This is where AiVIS enters.
+This is where AiVIS Cite Ledger enters.
 
 Every high-value page needs a citation-readiness audit. Not a generic SEO scan. A real analysis of extractability, entity coherence, schema, answer formatting, trust vectors, and machine-readable evidence.
 
@@ -5033,7 +5033,7 @@ After the fix, the question is simple: did the citation state change?
 
 Most tools never answer this. They stop at recommendation.
 
-AiVIS keeps going through verification. That is the difference between advice and evidence.
+AiVIS Cite Ledger keeps going through verification. That is the difference between advice and evidence.
 
 ### 5. Workspace isolation
 
@@ -5048,9 +5048,9 @@ If you re-audit on cadence and tie changes to verified deltas, you are operating
 
 That is what agencies actually need.
 
-## Where AiVIS Already Fits In That Loop
+## Where AiVIS Cite Ledger Already Fits In That Loop
 
-The current AiVIS platform already has important parts of this loop working.
+The current AiVIS Cite Ledger platform already has important parts of this loop working.
 
 There is real workspace infrastructure.
 There is role-aware multitenant access.
@@ -5062,13 +5062,13 @@ There is a portfolio automation layer on the server.
 
 That matters because the market opportunity is no longer just "audit a page." It is "run a reusable authority and citation workflow across multiple brands."
 
-And that is exactly where inbound automation language starts to overlap with AiVIS.
+And that is exactly where inbound automation language starts to overlap with AiVIS Cite Ledger.
 
 ## The Better Commercial Story
 
 If you want to win searches around inbound marketing, automation, and agency operations without drifting into generic martech territory, the positioning should sound like this:
 
-"Inbound marketing gets the content published and the lead into the funnel. AiVIS measures whether AI systems trust the content enough to cite it before the lead ever clicks."
+"Inbound marketing gets the content published and the lead into the funnel. AiVIS Cite Ledger measures whether AI systems trust the content enough to cite it before the lead ever clicks."
 
 That story works because it preserves the role of the old stack while making the missing layer visible.
 
@@ -5100,7 +5100,7 @@ It means a closed operational loop:
 
 That is much narrower and much more valuable than generic marketing automation.
 
-The AiVIS advantage is that the loop is tied to evidence.
+The AiVIS Cite Ledger advantage is that the loop is tied to evidence.
 If a score changes, you can inspect the reason.
 If a citation appears, you can inspect the probe trail.
 If a fix fails, you do not have to guess whether the problem was content, authority, schema, or entity mismatch.
@@ -5126,7 +5126,7 @@ An agency workflow without clean isolation is not trustworthy. A citation-readin
 
 Put those together and the product requirement becomes obvious: you need both operational structure and evidence structure.
 
-## The Keyword Expansion That Still Fits AiVIS
+## The Keyword Expansion That Still Fits AiVIS Cite Ledger
 
 For the inbound and automation side of the market, the safer content cluster looks like this.
 
@@ -5155,7 +5155,7 @@ For the inbound and automation side of the market, the safer content cluster loo
 - AI answer monitoring for agencies
 - autopilot rescans for AI visibility
 
-This is how you capture the broader intent without pretending AiVIS is a CRM or email platform.
+This is how you capture the broader intent without pretending AiVIS Cite Ledger is a CRM or email platform.
 
 ## The Strategic Conclusion
 
@@ -5170,7 +5170,7 @@ But it does not measure whether AI systems are turning your category into a cite
 
 That is the blind spot.
 
-AiVIS fills that blind spot by treating AI authority, citation readiness, and structural extractability as first-class operating signals.
+AiVIS Cite Ledger fills that blind spot by treating AI authority, citation readiness, and structural extractability as first-class operating signals.
 
 For agencies, that means a new deliverable.
 For marketers, that means a new diagnostic layer.
@@ -5184,7 +5184,7 @@ The second creates inclusion.
 And in AI-mediated discovery, inclusion is the asset that compounds.`,
     keyPoints: [
       'Marketing automation platforms manage distribution and lead flow, but they do not verify whether AI answer engines cite your brand.',
-      'HubSpot is close on reach and workflow language, but AiVIS operates at a different layer: structural legibility, citation verification, and competitor displacement analysis.',
+      'HubSpot is close on reach and workflow language, but AiVIS Cite Ledger operates at a different layer: structural legibility, citation verification, and competitor displacement analysis.',
       'Agencies now need a six-layer workflow: content operations, structural audit, competitor analysis, citation verification, workspace isolation, and autopilot rescans.',
       'The best expansion strategy is to target inbound and automation terms while consistently reframing them toward AI authority, citation readiness, and evidence-backed remediation.',
     ],
@@ -5200,11 +5200,11 @@ And in AI-mediated discovery, inclusion is the asset that compounds.`,
   {
     slug: 'hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era',
     path: '/blogs/hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era',
-    title: 'HubSpot vs AiVIS: CRM Workflow vs Citation Infrastructure',
+    title: 'HubSpot vs AiVIS Cite Ledger: CRM Workflow vs Citation Infrastructure',
     description:
-      'A practical comparison for operators: HubSpot handles campaign and CRM operations, AiVIS handles citation visibility diagnostics, evidence provenance, and remediation loops for AI answer systems.',
+      'A practical comparison for operators: HubSpot handles campaign and CRM operations, AiVIS Cite Ledger handles citation visibility diagnostics, evidence provenance, and remediation loops for AI answer systems.',
     excerpt:
-      'This is not a feature-war. It is architecture fit. HubSpot optimizes lifecycle operations. AiVIS verifies whether your brand is citable inside AI-generated answers.',
+      'This is not a feature-war. It is architecture fit. HubSpot optimizes lifecycle operations. AiVIS Cite Ledger verifies whether your brand is citable inside AI-generated answers.',
     publishedAt: '2026-05-11',
     readMinutes: 9,
     category: 'comparison',
@@ -5218,17 +5218,17 @@ And in AI-mediated discovery, inclusion is the asset that compounds.`,
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['AI Visibility Systems', 'Agency Operations', 'Citation Engineering'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in structured search systems and visibility diagnostics',
     },
-    content: `Teams keep asking the wrong question: "Should we replace HubSpot with AiVIS?"
+    content: `Teams keep asking the wrong question: "Should we replace HubSpot with AiVIS Cite Ledger?"
 
 No. That is a category error.
 
 HubSpot is campaign, CRM, and lifecycle infrastructure.
-AiVIS is citation diagnostics, evidence provenance, and remediation infrastructure for AI answer systems.
+AiVIS Cite Ledger is citation diagnostics, evidence provenance, and remediation infrastructure for AI answer systems.
 
 The right question is: **Where does your current stack fail to prove citation inclusion?**
 
@@ -5261,7 +5261,7 @@ Operationally, this means your stack needs a separate loop for machine-legibilit
 3. evidence-linked remediation
 4. post-fix revalidation
 
-This is exactly where AiVIS sits.
+This is exactly where AiVIS Cite Ledger sits.
 
 ## Fix
 
@@ -5274,7 +5274,7 @@ Use both systems, but separate responsibilities with zero ambiguity.
 - CRM segmentation
 - campaign automation
 
-### AiVIS owns
+### AiVIS Cite Ledger owns
 
 - citation state testing
 - provenance-linked evidence
@@ -5284,16 +5284,16 @@ Use both systems, but separate responsibilities with zero ambiguity.
 ### Shared handoff model
 
 - HubSpot campaign or landing-page change triggers "Initiate Extraction Audit"
-- AiVIS returns evidence gaps and remediation priorities
+- AiVIS Cite Ledger returns evidence gaps and remediation priorities
 - Fixes deploy
-- AiVIS reruns "Start Evidence Pipeline" and confirms inclusion delta
+- AiVIS Cite Ledger reruns "Start Evidence Pipeline" and confirms inclusion delta
 
 If your team needs implementation detail, start with [system status and pipeline](https://aivis.biz/system-status-pipeline), then map execution standards through [methodology](https://aivis.biz/methodology) and [guide](https://aivis.biz/guide).
 
 ## Operator summary
 
 HubSpot answers: "Did this campaign move pipeline?"
-AiVIS answers: "Did AI answer systems include us as a trusted source?"
+AiVIS Cite Ledger answers: "Did AI answer systems include us as a trusted source?"
 
 You need both answers.
 
@@ -5304,9 +5304,9 @@ You need both answers.
 - HubSpot platform overview: https://www.hubspot.com/products
 `,
     keyPoints: [
-      'HubSpot and AiVIS solve different layers: campaign lifecycle versus citation inclusion diagnostics.',
+      'HubSpot and AiVIS Cite Ledger solve different layers: campaign lifecycle versus citation inclusion diagnostics.',
       'Growth teams need a dedicated citation verification loop in addition to CRM and automation reporting.',
-      'AiVIS should be triggered after major campaign and content changes to verify machine extractability and citation outcomes.',
+      'AiVIS Cite Ledger should be triggered after major campaign and content changes to verify machine extractability and citation outcomes.',
       'The practical operating model is not replacement; it is architectural separation with deterministic handoff points.',
     ],
     relatedPostSlugs: [
@@ -5339,9 +5339,9 @@ You need both answers.
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Authority Systems', 'Entity Visibility', 'Evidence Operations'],
-      credentials: ['Founded AiVIS.biz'],
+      credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in content systems and AI visibility strategy',
     },
     content: `Most teams publish social content like a channel checklist.
@@ -5421,7 +5421,7 @@ Body format:
 - Trigger re-audit after each structural update
 - Compare mention/citation deltas monthly
 
-If you need the underlying measurement contract, start with [what is AiVIS](https://aivis.biz/what-is-aivis) and [help center](https://aivis.biz/help).
+If you need the underlying measurement contract, start with [what is AiVIS Cite Ledger](https://aivis.biz/what-is-aivis) and [help center](https://aivis.biz/help).
 
 ### Sources
 
@@ -5447,11 +5447,11 @@ If you need the underlying measurement contract, start with [what is AiVIS](http
   {
     slug: 'hubspot-ops-to-aivis-verification-loop-migration-map',
     path: '/blogs/hubspot-ops-to-aivis-verification-loop-migration-map',
-    title: 'HubSpot Ops -> AiVIS Verification Loop: Migration Map for Teams',
+    title: 'HubSpot Ops -> AiVIS Cite Ledger Verification Loop: Migration Map for Teams',
     description:
-      'A workflow migration map for teams that already run HubSpot operations and now need deterministic citation verification, provenance checks, and score-delta validation in AiVIS.',
+      'A workflow migration map for teams that already run HubSpot operations and now need deterministic citation verification, provenance checks, and score-delta validation in AiVIS Cite Ledger.',
     excerpt:
-      'Keep HubSpot for lifecycle operations. Add AiVIS for machine-legibility verification. This migration map shows exact handoffs by function, owner, and output contract.',
+      'Keep HubSpot for lifecycle operations. Add AiVIS Cite Ledger for machine-legibility verification. This migration map shows exact handoffs by function, owner, and output contract.',
     publishedAt: '2026-05-11',
     readMinutes: 10,
     category: 'comparison',
@@ -5465,9 +5465,9 @@ If you need the underlying measurement contract, start with [what is AiVIS](http
     ],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Visibility Operations', 'Citation Systems', 'Workflow Architecture'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in system design for search and answer-layer visibility',
     },
     content: `Most teams do not need a HubSpot replacement.
@@ -5475,7 +5475,7 @@ If you need the underlying measurement contract, start with [what is AiVIS](http
 They need a missing layer.
 
 HubSpot runs campaign and lifecycle operations.
-AiVIS runs citation verification, provenance tracing, and deterministic remediation loops.
+AiVIS Cite Ledger runs citation verification, provenance tracing, and deterministic remediation loops.
 
 The migration mistake is trying to force one system to behave like the other.
 
@@ -5502,7 +5502,7 @@ That means lifecycle metrics and citation metrics must be connected, but not mer
 - lead workflows
 - nurture sequencing
 
-### Lane 2: Verification operations (run in AiVIS)
+### Lane 2: Verification operations (run in AiVIS Cite Ledger)
 
 - initiate extraction audit after every major content release
 - run citation verification for target query clusters
@@ -5512,17 +5512,17 @@ That means lifecycle metrics and citation metrics must be connected, but not mer
 ### Lane 3: Control handoffs (shared)
 
 Handoff trigger: campaign publish in HubSpot
-AiVIS action: Start Evidence Pipeline
+AiVIS Cite Ledger action: Start Evidence Pipeline
 Output contract: score delta, citation state, provenance metadata, remediation queue
 
 Handoff trigger: PR/content fix completed
-AiVIS action: Run Deterministic Validation
+AiVIS Cite Ledger action: Run Deterministic Validation
 Output contract: before/after inclusion status and confidence notes
 
 ## Team mapping (who owns what)
 
 - Growth/RevOps: HubSpot campaign ops + release trigger discipline
-- SEO/AEO lead: AiVIS audit triage + fix prioritization
+- SEO/AEO lead: AiVIS Cite Ledger audit triage + fix prioritization
 - Engineering/content ops: execute schema/structure fixes
 - Leadership: monitor reproducible score movement and citation stability
 
@@ -5552,7 +5552,7 @@ If your team needs the public operational model, start with [system status and p
 - HubSpot products overview: https://www.hubspot.com/products
 `,
     keyPoints: [
-      'The correct approach is operational layering: HubSpot for lifecycle execution, AiVIS for citation verification and remediation loops.',
+      'The correct approach is operational layering: HubSpot for lifecycle execution, AiVIS Cite Ledger for citation verification and remediation loops.',
       'Migration should be modeled as handoffs with explicit trigger and output contracts, not a platform replacement project.',
       'Teams should adopt a weekly publish -> verify -> remediate -> revalidate rhythm to stabilize citation outcomes.',
       'Leadership reporting should prioritize reproducible score and citation deltas over vanity engagement metrics.',
@@ -5581,9 +5581,9 @@ If your team needs the public operational model, start with [system status and p
     keywords: ['best GEO tools 2026', 'AI visibility tools', 'citation verification tools', 'AEO tools comparison', 'LLM visibility monitoring'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['GEO Strategy', 'Citation Verification', 'Retrieval Systems'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years building extractability and citation systems',
     },
     content: `The GEO market now has three visible layers: tool pages, educational guides, and listicle comparison surfaces. Most teams only build the first layer and wonder why LLMs keep citing someone else.
@@ -5592,7 +5592,7 @@ If you want a realistic "best GEO tools" view, you have to score platforms by re
 
 ## Methodology (What Actually Matters)
 
-We score platforms across six comparison dimensions (separate from AiVIS's canonical platform scoring model across seven weighted dimensions):
+We score platforms across six comparison dimensions (separate from AiVIS Cite Ledger's canonical platform scoring model across seven weighted dimensions):
 
 1. Citation verification depth: can you test and prove inclusion across multiple engines?
 2. Evidence integrity: can findings be traced to reproducible source events?
@@ -5657,9 +5657,9 @@ This is the playbook for 2026: build machine-readable authority surfaces that ca
     keywords: ['how to run a GEO audit', 'AI citation readiness checklist', 'extractability audit', 'AEO workflow', 'citation remediation'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Audit Design', 'Citation Systems', 'Structured Data'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in technical audits and retrieval diagnostics',
     },
     content: `Most GEO audits fail because they are advisory documents, not execution systems.
@@ -5741,9 +5741,9 @@ If your team cannot answer "which exact fix produced which exact inclusion chang
     keywords: ['GEO vs AEO', 'AEO vs SEO', 'AI visibility vs rankings', 'citation control layer', 'retrieval optimization'],
     author: {
       name: 'R. Mason',
-      title: 'Founder, AiVIS.biz',
+      title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Search Strategy', 'AEO/GEO Architecture', 'Citation Analytics'],
-      credentials: ['Founded AiVIS.biz', 'AI Visibility Research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in search and AI discovery systems',
     },
     content: `Teams keep asking whether GEO replaced SEO.
@@ -5805,21 +5805,21 @@ Treat the three layers like a protocol stack. That is how teams become default-c
     slug: 'answer-compression-why-pages-lose-citations-even-when-retrieved',
     path: '/blogs/answer-compression-why-pages-lose-citations-even-when-retrieved',
     title: 'Answer Compression: Why Pages Lose Citations Even When Retrieved',
-    description: 'Answer compression explains why content gets used but not cited. This guide defines measurable signals and how AiVIS tracks extraction yield as evidence.',
+    description: 'Answer compression explains why content gets used but not cited. This guide defines measurable signals and how AiVIS Cite Ledger tracks extraction yield as evidence.',
     excerpt: 'Retrieval is not attribution. Compression is the gap between what your page says and what survives in the final model answer.',
     publishedAt: '2026-05-14',
     readMinutes: 8,
     category: 'methodology',
     tags: ['Answer Compression', 'CITE LEDGER', 'Evidence', 'Signal'],
     keywords: ['answer compression', 'extraction yield', 'semantic fidelity score', 'claim survival rate'],
-    author: { name: 'R. Mason', title: 'Founder, AiVIS.biz', expertise: ['AI Visibility', 'Evidence Systems'], credentials: ['CITE LEDGER Creator'], experience: '8+ years in AI visibility systems and evidence pipelines' },
-    content: `Answer compression is the measurable loss between source meaning and generated answer meaning. AiVIS calls this Invisible Visibility because teams cannot see it in normal ranking reports.
+    author: { name: 'R. Mason', title: 'Founder, AiVIS Cite Ledger', expertise: ['AI Visibility', 'Evidence Systems'], credentials: ['CITE LEDGER Creator'], experience: '8+ years in AI visibility systems and evidence pipelines' },
+    content: `Answer compression is the measurable loss between source meaning and generated answer meaning. AiVIS Cite Ledger calls this Invisible Visibility because teams cannot see it in normal ranking reports.
 
 ## Gap
 A page can be retrieved by an answer engine and still fail to get cited.
 
 ## Evidence
-AiVIS measures five signals: semantic fidelity, claim survival rate, entity preservation, specificity survival, and citation inclusion lag. These signals are linked to ledger-compatible evidence output so the same input can be re-run with consistent scoring behavior.
+AiVIS Cite Ledger measures five signals: semantic fidelity, claim survival rate, entity preservation, specificity survival, and citation inclusion lag. These signals are linked to ledger-compatible evidence output so the same input can be re-run with consistent scoring behavior.
 
 ## Fix
 Use direct-answer-first sections, preserve named entities, keep numerical claims intact, and keep definitions in quotable blocks. Compression drops when content is pre-structured for extraction rather than prose flow alone.`,
@@ -5840,7 +5840,7 @@ Use direct-answer-first sections, preserve named entities, keep numerical claims
     category: 'implementation',
     tags: ['Gap-Evidence-Fix', 'BRAG', 'Answer Fidelity'],
     keywords: ['gap evidence fix', 'answer fidelity', 'citation inclusion lag'],
-    author: { name: 'R. Mason', title: 'Founder, AiVIS.biz', expertise: ['Implementation Systems'], credentials: ['BRAG Protocol'], experience: '8+ years in remediation and visibility operations' },
+    author: { name: 'R. Mason', title: 'Founder, AiVIS Cite Ledger', expertise: ['Implementation Systems'], credentials: ['BRAG Protocol'], experience: '8+ years in remediation and visibility operations' },
     content: `This playbook operationalizes answer compression into a weekly execution loop.
 
 ## Gap
@@ -5860,3 +5860,4 @@ This turns answer compression from an abstract concept into a reproducible remed
   },
 
 ];
+

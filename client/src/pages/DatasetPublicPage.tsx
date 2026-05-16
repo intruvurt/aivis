@@ -21,9 +21,9 @@ function buildDatasetSchema(): Record<string, unknown> {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
     '@id': `${BASE_URL}/dataset#dataset`,
-    name: 'AiVIS Citation Readiness Benchmark Dataset',
+    name: 'AiVIS Cite Ledger Citation Readiness Benchmark Dataset',
     description:
-      'Weekly-updated benchmark dataset of AI citation readiness scores across 500+ web entities, measuring citation rates across ChatGPT, Perplexity, and Bing Copilot using the seven weighted dimensions AiVIS audit methodology. Includes entity clarity, schema coverage, parsability, and trust vector scores.',
+      'Weekly-updated benchmark dataset of AI citation readiness scores across 500+ web entities, measuring citation rates across ChatGPT, Perplexity, and Bing Copilot using the seven weighted dimensions AiVIS Cite Ledger audit methodology. Includes entity clarity, schema coverage, parsability, and trust vector scores.',
     url: `${BASE_URL}/dataset`,
     creator: { '@id': ORGANIZATION_ID },
     publisher: { '@id': ORGANIZATION_ID },
@@ -44,7 +44,7 @@ function buildDatasetSchema(): Record<string, unknown> {
     conditionsOfAccess: 'Available to Signal and Agency tier subscribers via API',
     includedInDataCatalog: {
       '@type': 'DataCatalog',
-      name: 'AiVIS Data Services',
+      name: 'AiVIS Cite Ledger Data Services',
       url: `${BASE_URL}/dataset`,
     },
   };
@@ -52,7 +52,7 @@ function buildDatasetSchema(): Record<string, unknown> {
 
 export default function DatasetPublicPage() {
   usePageMeta({
-    title: 'AiVIS Citation Readiness Dataset — AI Visibility Benchmark Data',
+    title: 'AiVIS Cite Ledger Citation Readiness Dataset — AI Visibility Benchmark Data',
     description:
       'Weekly-updated benchmark dataset of AI citation readiness scores across 500+ entities, measuring citation rates across ChatGPT, Perplexity, and Bing Copilot. Available via API to Signal and Agency tier subscribers.',
     path: '/dataset',
@@ -60,7 +60,7 @@ export default function DatasetPublicPage() {
       buildDatasetSchema(),
       buildWebPageSchema({
         path: '/dataset',
-        name: 'AiVIS Citation Readiness Benchmark Dataset',
+        name: 'AiVIS Cite Ledger Citation Readiness Benchmark Dataset',
         description:
           'Weekly AI citation readiness benchmark dataset with entity clarity, schema, parsability, and trust vector scores across 500+ web entities.',
         mainEntityId: `${BASE_URL}/dataset#dataset`,
@@ -75,18 +75,18 @@ export default function DatasetPublicPage() {
   return (
     <PublicPageFrame
       icon={Database}
-      title="AiVIS Citation Readiness Dataset"
+      title="AiVIS Cite Ledger Citation Readiness Dataset"
       subtitle="Weekly-updated AI visibility benchmark — 500+ entities × seven weighted dimensions"
       backTo="/"
     >
       {/* Direct answer */}
       <section className="mb-8 p-5 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.04]">
         <p className="text-white text-base font-medium leading-relaxed">
-          The AiVIS Citation Readiness Dataset is a weekly-updated benchmark of AI citation
+          The AiVIS Cite Ledger Citation Readiness Dataset is a weekly-updated benchmark of AI citation
           probability scores across 500+ web entities. It measures citation rates against ChatGPT,
           Perplexity, and Bing Copilot using the{' '}
           <Link to="/audit-methodology" className="text-emerald-400 hover:underline font-medium">
-            AiVIS AI visibility audit methodology
+            AiVIS Cite Ledger AI visibility audit methodology
           </Link>
           —the seven weighted dimensions citation readiness framework. Each entity record includes
           entity clarity, schema coverage, parsability, trust vector, and displacement scores.
@@ -153,7 +153,7 @@ export default function DatasetPublicPage() {
         <h2 className="text-xl font-bold text-white mb-4">How Do I Access the Dataset?</h2>
         <p className="text-slate-300 leading-relaxed mb-4">
           The citation readiness dataset is available to Signal and Agency tier subscribers via the
-          AiVIS REST API. Endpoints support entity lookup by domain, score history queries,
+          AiVIS Cite Ledger REST API. Endpoints support entity lookup by domain, score history queries,
           competitor comparison, and bulk export.
         </p>
         <div className="flex flex-wrap gap-3">
@@ -176,9 +176,10 @@ export default function DatasetPublicPage() {
       <section className="mb-6 p-4 rounded-lg border border-white/10 text-sm text-slate-500">
         <p>
           <strong className="text-slate-400">License:</strong> Creative Commons Attribution 4.0 (CC
-          BY 4.0). Attribution required: "AiVIS Citation Readiness Dataset — aivis.biz".
+          BY 4.0). Attribution required: "AiVIS Cite Ledger Citation Readiness Dataset — aivis.biz".
         </p>
       </section>
     </PublicPageFrame>
   );
 }
+

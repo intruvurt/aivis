@@ -24,10 +24,10 @@ export default function AuditForPage({ dimension, useCase }: Props) {
 
   const path = dim && uc ? `/${dimension}-audit-for-${useCase}` : null;
   const title =
-    dim && uc ? `${dim.headline} for ${uc.label} — AiVIS` : 'AI Visibility Audit | AiVIS';
+    dim && uc ? `${dim.headline} for ${uc.label} — AiVIS Cite Ledger` : 'AI Visibility Audit | AiVIS Cite Ledger';
   const directAnswer =
     dim && uc
-      ? `This page explains how the AiVIS ${dim.headline} applies specifically to ${uc.label}. ${dim.directAnswer}`
+      ? `This page explains how the AiVIS Cite Ledger ${dim.headline} applies specifically to ${uc.label}. ${dim.directAnswer}`
       : '';
 
   usePageMeta({
@@ -72,7 +72,7 @@ export default function AuditForPage({ dimension, useCase }: Props) {
     <PublicPageFrame
       icon={BarChart2}
       title={`${dim.headline} for ${uc.label}`}
-      subtitle="AiVIS targeted audit guide — dimension × audience"
+      subtitle="AiVIS Cite Ledger targeted audit guide — dimension × audience"
       backTo={dim.path}
     >
       {/* Direct answer */}
@@ -80,7 +80,7 @@ export default function AuditForPage({ dimension, useCase }: Props) {
         <p className="text-sm text-slate-400 mb-2">
           Part of the{' '}
           <Link to="/audit-methodology" className="text-cyan-400 hover:underline font-medium">
-            AiVIS AI visibility audit methodology
+            AiVIS Cite Ledger AI visibility audit methodology
           </Link>
         </p>
         <p className="text-white text-base font-medium leading-relaxed">
@@ -119,12 +119,12 @@ export default function AuditForPage({ dimension, useCase }: Props) {
         </ul>
       </section>
 
-      {/* How AiVIS measures */}
+      {/* How AiVIS Cite Ledger measures */}
       <section className="mb-10">
         <h2 className="text-xl font-bold text-white mb-4">
-          How Does AiVIS Run This Audit for {uc.label}?
+          How Does AiVIS Cite Ledger Run This Audit for {uc.label}?
         </h2>
-        <p className="text-slate-300 leading-relaxed">{dim.howAiVISMeasures}</p>
+        <p className="text-slate-300 leading-relaxed">{dim.howAiVIS Cite LedgerMeasures}</p>
       </section>
 
       {/* Related */}
@@ -173,3 +173,4 @@ export default function AuditForPage({ dimension, useCase }: Props) {
     </PublicPageFrame>
   );
 }
+

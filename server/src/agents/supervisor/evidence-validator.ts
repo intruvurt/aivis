@@ -1,5 +1,5 @@
 /**
- * AiVIS LAMs Supervisor — Evidence Validator
+ * AiVIS Cite Ledger LAMs Supervisor — Evidence Validator
  *
  * BRAG-aligned evidence validation:
  *   Bold    → claim is specific enough to be falsifiable
@@ -205,3 +205,4 @@ export function validateEvidence(
 export function countEvidenceGaps(results: EvidenceValidationResult[]): number {
   return results.filter((r) => !r.isSupported).length;
 }
+

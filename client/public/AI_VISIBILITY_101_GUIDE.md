@@ -2,11 +2,11 @@
 title: 'AI Visibility 101: The Complete Guide to Citation Readiness and Being Found by ChatGPT, Perplexity, and Claude'
 description: 'Learn why AI models skip or misrepresent your website, how to measure your citation readiness score, and what fixes actually increase visibility across ChatGPT, Perplexity, Google AI Overviews, and Claude.'
 keywords: 'AI visibility, citation readiness, ChatGPT visibility, AI search, semantic SEO, entity disambiguation, AI answer engines, knowledge graph, schema markup'
-author: 'AiVIS Team'
+author: 'AiVIS Cite Ledger Team'
 date: 'May 2026'
 canonical_url: 'https://aivis.biz/guide/ai-visibility-101'
 schema_type: 'Article'
-schema_organization: 'AiVIS'
+schema_organization: 'AiVIS Cite Ledger'
 ---
 
 # AI Visibility 101: Master Your Citation Readiness Score
@@ -35,7 +35,7 @@ Three outcomes emerge from AI audits:
 
 **Misattribution** — Your content is cited but attributed to the wrong entity or company. Your competitor gets the credit for your research. Entity disambiguation failure.
 
-AiVIS detects all three. Scan your site to see which category applies to you.
+AiVIS Cite Ledger detects all three. Scan your site to see which category applies to you.
 
 **Ready to scan?** [Run your free AI visibility audit](https://aivis.biz/analyze)
 
@@ -87,7 +87,7 @@ Add definitions upfront
 Include use case examples  
 Document your founding story or author credentials
 
-**See the full methodology:** [How AiVIS measures content depth](https://aivis.biz/methodology#content-depth)
+**See the full methodology:** [How AiVIS Cite Ledger measures content depth](https://aivis.biz/methodology#content-depth)
 
 ### Dimension 3: Technical Trust (15% Weight)
 
@@ -350,7 +350,7 @@ Before/after examples
 
 Make changes to your site  
 Wait 24-48 hours for Google to re-crawl  
-Run another scan on AiVIS  
+Run another scan on AiVIS Cite Ledger  
 See your new score
 
 Most sites see 10-30 point gains within a week.
@@ -380,7 +380,7 @@ Most sites see 10-30 point gains within a week.
 
 ### Platform & Integrations
 
-[MCP server: Embed AiVIS in Claude or VS Code](https://aivis.biz/guide/mcp-integration)  
+[MCP server: Embed AiVIS Cite Ledger in Claude or VS Code](https://aivis.biz/guide/mcp-integration)  
 [OAuth API for agencies](https://aivis.biz/api-docs)  
 [Webhook and deploy verification](https://aivis.biz/guide/deploy-verification)  
 [Google Search Console integration (Alignment+ only)](https://aivis.biz/guide/gsc-integration)  
@@ -437,7 +437,7 @@ A: Organization schema on the homepage doesn't cascade to subpages. Each page ne
 
 **Q: How long does it take for schema changes to affect my citation score?**
 
-A: 24-48 hours. Google re-crawls and parses your schema within 24-48 hours. AI models pull indexed data, so once Google sees the new schema, the next AiVIS scan will reflect the change. Some very large sites take up to 72 hours.
+A: 24-48 hours. Google re-crawls and parses your schema within 24-48 hours. AI models pull indexed data, so once Google sees the new schema, the next AiVIS Cite Ledger scan will reflect the change. Some very large sites take up to 72 hours.
 
 ---
 
@@ -445,7 +445,7 @@ A: 24-48 hours. Google re-crawls and parses your schema within 24-48 hours. AI m
 
 **Q: Why does ChatGPT cite me but Claude doesn't?**
 
-A: Models have different training data cutoffs, different retrieval systems, and different confidence weighting. ChatGPT may have seen your content during training. Claude may have a different confidence threshold for your domain. AiVIS tests multiple models simultaneously and reports per-model citation rates. If you score high on ChatGPT but low on Claude, the fix often involves entity disambiguation (Claude is stricter about entity clarity).
+A: Models have different training data cutoffs, different retrieval systems, and different confidence weighting. ChatGPT may have seen your content during training. Claude may have a different confidence threshold for your domain. AiVIS Cite Ledger tests multiple models simultaneously and reports per-model citation rates. If you score high on ChatGPT but low on Claude, the fix often involves entity disambiguation (Claude is stricter about entity clarity).
 
 **Q: If I improve my citation readiness score, am I guaranteed to get cited by ChatGPT?**
 
@@ -487,7 +487,7 @@ A: ScoreFix ($299 one-time) is a remediation credit package. Instead of implemen
 
 A: Start with your homepage. Your homepage establishes your entity. Once your homepage is Tier A, move to your top 10 traffic pages. Most sites find that fixing the homepage schema and metadata automatically improves secondary pages because they inherit entity authority. Use [site crawl](https://aivis.biz/guide/site-crawl) (Alignment+) to audit up to 50 pages at once.
 
-**Q: Can I use AiVIS to audit my competitor?**
+**Q: Can I use AiVIS Cite Ledger to audit my competitor?**
 
 A: Yes. Run an audit on your competitor's homepage the same way you'd audit yours. You get their citation readiness score, what AI models see, and where they have gaps. Combined with our [competitive analysis](https://aivis.biz/guide/competitive-analysis) tool (Signal+), you can identify which dimensions are giving them an edge.
 
@@ -520,7 +520,7 @@ A: No. Your Google_KG_Key provides read access to Google's Knowledge Graph API o
 2. Submit corrections to inaccurate facts
 3. Update your official website and social media to match
 
-AiVIS can audit whether your website aligns with your Knowledge Panel, detecting discrepancies that confuse AI models.
+AiVIS Cite Ledger can audit whether your website aligns with your Knowledge Panel, detecting discrepancies that confuse AI models.
 
 **Q: What's the relationship between entity disambiguation and citation?**
 
@@ -536,7 +536,7 @@ A: Use LocalBusiness if you have a physical location and address. Use Organizati
 
 ### Week 1: Diagnosis (Quick Wins Roadmap)
 
-Run your free AiVIS scan: 5 minutes  
+Run your free AiVIS Cite Ledger scan: 5 minutes  
 Identify your lowest dimension: 5 minutes  
 Check if schema is missing: 2 minutes using our validator
 
@@ -606,9 +606,9 @@ Update social media bios to match website entity name
 
 ---
 
-## About AiVIS
+## About AiVIS Cite Ledger
 
-AiVIS is a forensic AI visibility platform that measures whether your content is being extracted, cited, and trusted by ChatGPT, Perplexity, Claude, and Google AI Overviews. We bridge the reconstruction gap with evidence-backed audits and remediation tied to measurable citation improvements.
+AiVIS Cite Ledger is a forensic AI visibility platform that measures whether your content is being extracted, cited, and trusted by ChatGPT, Perplexity, Claude, and Google AI Overviews. We bridge the reconstruction gap with evidence-backed audits and remediation tied to measurable citation improvements.
 
 Founded May 2026 by Ryan Mason. Published by Intruvurt Labs LLC.
 
@@ -618,3 +618,4 @@ Founded May 2026 by Ryan Mason. Published by Intruvurt Labs LLC.
 ---
 
 **Ready to improve your citation readiness?** [Start your free audit.](https://aivis.biz/analyze)
+

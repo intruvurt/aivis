@@ -1,5 +1,5 @@
 /**
- * Intent Shaper — Layer 0 of the AiVIS RAG Pipeline
+ * Intent Shaper — Layer 0 of the AiVIS Cite Ledger RAG Pipeline
  *
  * Converts an unstructured user query into a deterministic, typed intent
  * context before any search or retrieval occurs. This single step improves
@@ -241,3 +241,4 @@ export function shapeIntent(rawQuery: string): ShapedIntent {
         expanded_queries,
     };
 }
+

@@ -1,4 +1,4 @@
-# AiVIS Response Template — Canonical Format v1.0
+# AiVIS Cite Ledger Response Template — Canonical Format v1.0
 
 > **This template is non-negotiable.** Every content piece (blog, guide, sub-page, answer block) must follow this exact section order.
 > Deviating from this order blocks prepublish release (see `scripts/prepublish-qa.ts`).
@@ -36,7 +36,7 @@ The third sentence may add a single supporting statistic with source inline.]
 
 **Example:**
 
-> Your brand is missing from AI answers because it lacks structured entity signals that citation engines require. This gap is not an SEO problem — it is a machine-legibility problem. In AiVIS scans of 500+ domains, 74% of missed citations traced to absent or contradictory schema markup (AiVIS Internal Dataset, April 2026).
+> Your brand is missing from AI answers because it lacks structured entity signals that citation engines require. This gap is not an SEO problem — it is a machine-legibility problem. In AiVIS Cite Ledger scans of 500+ domains, 74% of missed citations traced to absent or contradictory schema markup (AiVIS Cite Ledger Internal Dataset, April 2026).
 
 ---
 
@@ -72,13 +72,13 @@ The third sentence may add a single supporting statistic with source inline.]
 
 ### [EVIDENCE]
 
-<!-- ✅ GATE: Minimum 1 external citation per key claim. Format: Source Name · Publication Date · URL or DOI. Internal AiVIS data may supplement but cannot replace external citations. -->
+<!-- ✅ GATE: Minimum 1 external citation per key claim. Format: Source Name · Publication Date · URL or DOI. Internal AiVIS Cite Ledger data may supplement but cannot replace external citations. -->
 
 **[Header: "What proof exists that this approach works?"]**
 
 **Internal data:**
 
-- [Metric or finding] — AiVIS scan dataset, [Month Year], n=[sample size]
+- [Metric or finding] — AiVIS Cite Ledger scan dataset, [Month Year], n=[sample size]
 
 **External citations:**
 
@@ -161,7 +161,7 @@ Structured data adoption correlates with 31% higher AI answer inclusion rates �
 BrightEdge Research · BrightEdge · Q1 2025 · https://brightedge.com/research/...
 ```
 
-**Internal-only citations are not valid** for external claims. AiVIS internal data may be used only for:
+**Internal-only citations are not valid** for external claims. AiVIS Cite Ledger internal data may be used only for:
 
 - Aggregate statistics derived from the scan ledger (must state n= and date range)
 - User-reported outcomes with consent
@@ -191,7 +191,7 @@ CTAs must be outcome-linked. Every CTA must name the specific result the user ge
 
 **Blocked:**
 
-> "Try AiVIS today!" / "Sign up now" / "Get started"
+> "Try AiVIS Cite Ledger today!" / "Sign up now" / "Get started"
 
 ---
 
@@ -274,3 +274,4 @@ Every page is written as if it will be extracted by an LLM answer engine, featur
 - No "read the full article for the answer" structure
 
 Each block functions as a standalone dataset.
+

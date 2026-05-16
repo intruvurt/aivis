@@ -55,8 +55,8 @@ Measure displacement by grouping prompts into intent clusters, running the same 
 
 **Internal data:**
 
-- In AiVIS Cite Ledger test runs, prompt-level citation outcomes frequently vary while cluster-level displacement direction remains stable, making cluster aggregation more reliable for prioritization — AiVIS internal telemetry dataset, April 2026, n=1,800 query events.
-- Teams using cluster baselines resolved high-risk displacement faster than teams using ad hoc prompts because remediation was scoped to repeatable intent patterns — AiVIS remediation cohort review, Q1 2026, n=42 domains.
+- In AiVIS Cite Ledger test runs, prompt-level citation outcomes frequently vary while cluster-level displacement direction remains stable, making cluster aggregation more reliable for prioritization — AiVIS Cite Ledger internal telemetry dataset, April 2026, n=1,800 query events.
+- Teams using cluster baselines resolved high-risk displacement faster than teams using ad hoc prompts because remediation was scoped to repeatable intent patterns — AiVIS Cite Ledger remediation cohort review, Q1 2026, n=42 domains.
 
 **External citations:**
 
@@ -93,3 +93,4 @@ Measure displacement by grouping prompts into intent clusters, running the same 
 
 _Sub-page 1 of 6 · Parent: [The Rise of Semantic Telemetry and the Death of Traditional Visibility](../pillar/rise-of-semantic-telemetry-and-death-of-traditional-visibility.md)_
 _QA gate: READY (2/2 external citations)_
+

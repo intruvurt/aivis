@@ -30,7 +30,7 @@ Query Fan-out: Your Query Simulation Layer is now an essential AIO tool. Because
 
 Retrieval Surface Area: Your Signal_Density calculation is the direct equivalent of "Retrieval Surface Area." If a page is too "fluffy," the retrieval surface area drops, and AIO bypasses it.
 
-Strategic Implementation for AiVIS:
+Strategic Implementation for AiVIS Cite Ledger:
 To make your "Result Page" actionable for AIO, add a "Fan-Out Simulation" section:
 
 The Fan-Out View: Show the user the top 3-5 "implied sub-queries" that a user might have after asking their main question.

@@ -1,5 +1,5 @@
 /**
- * publish-worker — AiVIS Citation Engine: Stage 5 — Persistence & Brand Protection
+ * publish-worker — AiVIS Cite Ledger Citation Engine: Stage 5 — Persistence & Brand Protection
  *
  * Consumes PAGE_GENERATED from aivis_stream.
  * Persists remediation results to Supabase via server REST API (avoids direct DB access).
@@ -275,4 +275,5 @@ async function run(): Promise<never> {
 }
 
 run().catch(err => { console.error("[publish-worker] fatal:", err); process.exit(1); });
+
 

@@ -13,7 +13,7 @@ export default function FAQSchema({ count = 8, path = '/' }: FAQSchemaProps) {
       name: entry.query,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Run a free CITE LEDGER audit on AiVIS to see exactly why AI engines like ChatGPT, Perplexity, and Claude are (or are not) citing your site, then apply prioritized evidence-linked fixes.',
+        text: 'Run a free CITE LEDGER audit on AiVIS Cite Ledger to see exactly why AI engines like ChatGPT, Perplexity, and Claude are (or are not) citing your site, then apply prioritized evidence-linked fixes.',
       },
     }));
 
@@ -33,3 +33,4 @@ export default function FAQSchema({ count = 8, path = '/' }: FAQSchemaProps) {
     />
   );
 }
+

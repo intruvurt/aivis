@@ -231,3 +231,4 @@ I can feature one of your posts in return.
 - Avoid exact same paragraph across all channels.
 - Prioritize topical relevance over domain authority alone.
 - Keep cadence steady (not a single-day blast across all placements).
+

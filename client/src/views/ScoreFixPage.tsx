@@ -155,7 +155,7 @@ const scoreModel = [
 
 const SITE_URL = 'https://aivis.biz';
 const PAGE_URL = `${SITE_URL}/score-fix`;
-const PAGE_TITLE = 'Score Fix | AiVIS.biz — 24/7 Evidence Repair for Multi-Site AI Visibility';
+const PAGE_TITLE = 'Score Fix | AiVIS Cite Ledger — 24/7 Evidence Repair for Multi-Site AI Visibility';
 const PAGE_DESCRIPTION =
   'Score Fix is the 24/7 evidence repair layer for agencies, multi-site operators, and teams that need continuous Brand Integrity and Protection. It monitors citation decay, entity drift, and schema breaks, then generates evidence-linked GitHub PRs to close the gap.';
 const OG_IMAGE = `${SITE_URL}/og/aivis-score-fix.jpg`;
@@ -1071,11 +1071,11 @@ export const scoreFixSeo = {
     url: PAGE_URL,
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
-    siteName: 'AiVIS.biz',
+    siteName: 'AiVIS Cite Ledger',
     images: [
       {
         url: OG_IMAGE,
-        alt: 'AiVIS.biz AI Visibility Score Fix page preview',
+        alt: 'AiVIS Cite Ledger AI Visibility Score Fix page preview',
       },
     ],
   },
@@ -1088,3 +1088,4 @@ export const scoreFixSeo = {
 };
 
 export { scoreFixJsonLd };
+

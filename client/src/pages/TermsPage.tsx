@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -9,14 +9,14 @@ export default function TermsPage() {
   usePageMeta({
     title: 'Terms of Service',
     description:
-      'AiVIS.biz terms of service governing use of the AI visibility auditing platform, including acceptable use, billing, IP rights, and disclaimers.',
+      'AiVIS Cite Ledger terms of service governing use of the AI visibility auditing platform, including acceptable use, billing, IP rights, and disclaimers.',
     path: '/terms',
     structuredData: [
       buildWebPageSchema({
         path: '/terms',
-        name: 'AiVIS.biz Terms of Service',
+        name: 'AiVIS Cite Ledger Terms of Service',
         description:
-          'Terms and conditions for using the AiVIS.biz AI visibility auditing platform.',
+          'Terms and conditions for using the AiVIS Cite Ledger AI visibility auditing platform.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -32,7 +32,7 @@ export default function TermsPage() {
     <PublicPageFrame
       icon={FileText}
       title="Terms of Service"
-      subtitle="Legal terms governing your use of AiVIS.biz"
+      subtitle="Legal terms governing your use of AiVIS Cite Ledger"
       maxWidthClass="max-w-4xl"
     >
       <main id="terms-main-content" aria-label="Terms of service content">
@@ -90,14 +90,14 @@ export default function TermsPage() {
           <section id="terms-agreement" className="scroll-mt-24">
             <h2 className="text-xl font-semibold text-white mb-3">1. Agreement to Terms</h2>
             <p>
-              By creating an account on or otherwise accessing AiVIS.biz ("the Service"), you agree
+              By creating an account on or otherwise accessing AiVIS Cite Ledger ("the Service"), you agree
               to be bound by these Terms of Service ("Terms"). The Service is operated by{' '}
-              <strong className="text-white">AiVIS.biz</strong> (a product of Intruvurt Labs, LLC),
+              <strong className="text-white">AiVIS Cite Ledger</strong> (a product of Intruvurt Labs, LLC),
               a company incorporated in the State of Georgia, United States.
             </p>
             <p className="mt-2">
               If you do not agree, you must stop using the Service immediately. These Terms form a
-              legally binding contract between you and AiVIS.biz.
+              legally binding contract between you and AiVIS Cite Ledger.
             </p>
             <p className="mt-2">
               These Terms should be read alongside our{' '}
@@ -116,7 +116,7 @@ export default function TermsPage() {
           <section id="terms-service" className="scroll-mt-24">
             <h2 className="text-xl font-semibold text-white mb-3">2. Service Description</h2>
             <p>
-              AiVIS.biz is an evidence-linked AI citation audit platform that analyzes whether AI
+              AiVIS Cite Ledger is an evidence-linked AI citation audit platform that analyzes whether AI
               systems like ChatGPT, Perplexity AI, Google AI Overviews, and Claude can correctly
               read, interpret, and cite your website. The Service crawls a submitted URL using a
               headless browser, extracts structural and content signals, routes the data through one
@@ -161,7 +161,7 @@ export default function TermsPage() {
               advice.
             </p>
             <p className="mt-2">
-              AiVIS.biz applies evidence-based scoring constraints (floor/ceiling bounds) derived
+              AiVIS Cite Ledger applies evidence-based scoring constraints (floor/ceiling bounds) derived
               from deterministic page signals to reduce hallucination risk, but{' '}
               <strong className="text-white">
                 does not guarantee accuracy, completeness, or fitness for any particular purpose
@@ -259,7 +259,7 @@ export default function TermsPage() {
               <li>Scrape or programmatically access the Service outside of the documented API.</li>
             </ul>
             <p className="mt-2">
-              AiVIS.biz performs automated threat scanning (URLhaus, Google Safe Browsing, hostname
+              AiVIS Cite Ledger performs automated threat scanning (URLhaus, Google Safe Browsing, hostname
               heuristics) on submitted URLs and may block or flag requests that trigger risk
               indicators. Repeated submission of flagged URLs may result in account suspension.
             </p>
@@ -305,7 +305,7 @@ export default function TermsPage() {
             </ul>
             <p className="mt-2">
               Subscription payments are processed by{' '}
-              <strong className="text-white">Stripe, Inc.</strong> AiVIS.biz never receives or
+              <strong className="text-white">Stripe, Inc.</strong> AiVIS Cite Ledger never receives or
               stores full payment card numbers. Subscriptions auto-renew at the end of each billing
               period unless canceled before the renewal date.
             </p>
@@ -346,8 +346,8 @@ export default function TermsPage() {
               </li>
             </ul>
             <p className="mt-2">
-              AiVIS.biz blocks private, localhost, and reserved IP ranges via server-side
-              validation. However, AiVIS.biz is not liable for any claim arising from your
+              AiVIS Cite Ledger blocks private, localhost, and reserved IP ranges via server-side
+              validation. However, AiVIS Cite Ledger is not liable for any claim arising from your
               submission of a URL you were not authorized to analyze.
             </p>
           </section>
@@ -365,13 +365,13 @@ export default function TermsPage() {
               <strong className="text-white">Our property:</strong> The Service - including its
               source code, algorithms, scoring rubrics, BRAG evidence framework, user interface
               design, branding, documentation, and all related intellectual property - is and
-              remains the exclusive property of AiVIS.biz. You receive a limited, non-exclusive,
+              remains the exclusive property of AiVIS Cite Ledger. You receive a limited, non-exclusive,
               non-transferable, revocable license to access and use the Service in accordance with
               these Terms.
             </p>
             <p className="mt-2">
               <strong className="text-white">Feedback:</strong> If you submit suggestions,
-              enhancement requests, or other feedback about the Service, you grant AiVIS.biz an
+              enhancement requests, or other feedback about the Service, you grant AiVIS Cite Ledger an
               irrevocable, royalty-free, worldwide license to use that feedback for any purpose.
             </p>
           </section>
@@ -412,7 +412,7 @@ export default function TermsPage() {
               </li>
             </ul>
             <p className="mt-2">
-              AiVIS.biz is not responsible for the availability, accuracy, or practices of these
+              AiVIS Cite Ledger is not responsible for the availability, accuracy, or practices of these
               third-party services. Outages, data processing changes, or policy updates by these
               providers may affect Service functionality without prior notice from us.
             </p>
@@ -427,7 +427,7 @@ export default function TermsPage() {
               creation. You are responsible for securing your API keys.
             </p>
             <p className="mt-2">
-              Webhook deliveries are made on a best-effort basis. AiVIS.biz does not guarantee
+              Webhook deliveries are made on a best-effort basis. AiVIS Cite Ledger does not guarantee
               delivery, order, or idempotency of webhook payloads. Webhook endpoints must respond
               within 10 seconds. Failed deliveries are logged but not automatically retried.
             </p>
@@ -445,7 +445,7 @@ export default function TermsPage() {
               WHETHER EXPRESS, IMPLIED, OR STATUTORY, INCLUDING BUT NOT LIMITED TO IMPLIED
               WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
             </p>
-            <p className="mt-2">Without limiting the foregoing, AiVIS.biz does not warrant that:</p>
+            <p className="mt-2">Without limiting the foregoing, AiVIS Cite Ledger does not warrant that:</p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>The Service will be uninterrupted, error-free, or free of vulnerabilities.</li>
               <li>Analysis results will be accurate, current, or complete.</li>
@@ -465,21 +465,21 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-white mb-3">12. Limitation of Liability</h2>
             <p>
-              TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, AiVIS.biz SHALL NOT BE LIABLE FOR
+              TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, AiVIS Cite Ledger SHALL NOT BE LIABLE FOR
               ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT
               NOT LIMITED TO LOST PROFITS, LOST DATA, BUSINESS INTERRUPTION, REPUTATIONAL HARM, OR
               COST OF SUBSTITUTE SERVICES, ARISING OUT OF OR RELATED TO YOUR USE OF OR INABILITY TO
               USE THE SERVICE.
             </p>
             <p className="mt-2">
-              THE TOTAL AGGREGATE LIABILITY OF AiVIS.biz FOR ALL CLAIMS ARISING UNDER OR RELATED TO
-              THESE TERMS SHALL NOT EXCEED THE GREATER OF (A) THE AMOUNT YOU PAID TO AiVIS.biz IN
+              THE TOTAL AGGREGATE LIABILITY OF AiVIS Cite Ledger FOR ALL CLAIMS ARISING UNDER OR RELATED TO
+              THESE TERMS SHALL NOT EXCEED THE GREATER OF (A) THE AMOUNT YOU PAID TO AiVIS Cite Ledger IN
               THE TWELVE (12) MONTHS PRECEDING THE EVENT GIVING RISE TO THE CLAIM, OR (B) ONE
               HUNDRED US DOLLARS ($100).
             </p>
             <p className="mt-2">
               These limitations apply regardless of the legal theory (contract, tort, strict
-              liability, or otherwise) and even if AiVIS.biz has been advised of the possibility of
+              liability, or otherwise) and even if AiVIS Cite Ledger has been advised of the possibility of
               such damages.
             </p>
           </section>
@@ -488,7 +488,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-white mb-3">13. Indemnification</h2>
             <p>
-              You agree to indemnify, defend, and hold harmless AiVIS.biz and its officers,
+              You agree to indemnify, defend, and hold harmless AiVIS Cite Ledger and its officers,
               directors, employees, and agents from any claims, losses, damages, liabilities, and
               expenses (including reasonable attorneys' fees) arising from:
             </p>
@@ -504,7 +504,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-white mb-3">14. Termination</h2>
             <p>
-              AiVIS.biz may suspend or terminate your account at any time for violation of these
+              AiVIS Cite Ledger may suspend or terminate your account at any time for violation of these
               Terms, suspected abuse, or at its sole discretion. Where feasible, we will provide
               advance notice, but immediate action may be taken without notice in cases involving
               security threats, fraud, or illegal activity.
@@ -554,7 +554,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-white mb-3">17. Modifications to Terms</h2>
             <p>
-              AiVIS.biz may update these Terms as the Service evolves. Material changes will be
+              AiVIS Cite Ledger may update these Terms as the Service evolves. Material changes will be
               communicated via email or in-app notification at least 30 days before taking effect.
               Non-material changes (clarifications, formatting) may be applied without advance
               notice.
@@ -571,7 +571,7 @@ export default function TermsPage() {
             <h2 className="text-xl font-semibold text-white mb-3">18. Severability and Waiver</h2>
             <p>
               If any provision of these Terms is held unenforceable, the remaining provisions remain
-              in full force. The failure of AiVIS.biz to enforce any right or provision shall not
+              in full force. The failure of AiVIS Cite Ledger to enforce any right or provision shall not
               constitute a waiver of that right or provision.
             </p>
           </section>
@@ -588,7 +588,7 @@ export default function TermsPage() {
               <Link to="/disclosures" className={linkCls}>
                 Consumer Disclosures
               </Link>
-              , constitute the entire agreement between you and AiVIS.biz with respect to the
+              , constitute the entire agreement between you and AiVIS Cite Ledger with respect to the
               Service and supersede all prior agreements and understandings.
             </p>
           </section>
@@ -646,10 +646,11 @@ export default function TermsPage() {
                 </a>
               </li>
             </ul>
-            <p className="mt-4 text-white/60 text-sm">AiVIS.biz · Georgia, USA</p>
+            <p className="mt-4 text-white/60 text-sm">AiVIS Cite Ledger · Georgia, USA</p>
           </section>
         </div>
       </main>
     </PublicPageFrame>
   );
 }
+

@@ -768,7 +768,7 @@ router.post('/prompt-intelligence-report', async (req: Request, res: Response) =
     mode: normalizedMode,
   });
 
-  const extractionPrompt = `You are the AiVIS Prompt Intelligence Engine.
+  const extractionPrompt = `You are the AiVIS Cite Ledger Prompt Intelligence Engine.
 
 System constraints (non-negotiable):
 - This is a citation visibility engine, not a dashboard.
@@ -997,3 +997,4 @@ Return strict JSON only with this exact shape:
 });
 
 export default router;
+

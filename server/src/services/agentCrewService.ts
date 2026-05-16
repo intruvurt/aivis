@@ -163,7 +163,7 @@ async function fetchRedditThreads(keywords: string[], minComments: number): Prom
 
   try {
     const resp = await fetch(url, {
-      headers: { 'User-Agent': 'AiVIS-AgentCrew/1.0 (citation-discovery-bot)' },
+      headers: { 'User-Agent': 'AiVIS Cite Ledger-AgentCrew/1.0 (citation-discovery-bot)' },
       signal: AbortSignal.timeout(12_000),
     });
     if (!resp.ok) return results;
@@ -513,7 +513,7 @@ function extractTitle(content: string): string {
   const heading = content.match(/^#{1,3}\s+(.+)/m);
   if (heading?.[1]) return heading[1].trim().slice(0, 300);
   const firstLine = content.split('\n').find((l) => l.trim().length > 0) ?? '';
-  return firstLine.trim().slice(0, 120) || 'AiVIS Evidence Post';
+  return firstLine.trim().slice(0, 120) || 'AiVIS Cite Ledger Evidence Post';
 }
 
 /** Truncate content to a byte limit with a suffix. */
@@ -689,7 +689,7 @@ async function dispatchToPlatform(
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/x-www-form-urlencoded',
-          'User-Agent': 'AiVIS/1.0',
+          'User-Agent': 'AiVIS Cite Ledger/1.0',
         },
         body: params.toString(),
         signal: AbortSignal.timeout(20_000),
@@ -906,3 +906,4 @@ export async function getWorkflowEvents(workflowId: string, userId: string): Pro
   events.sort((a, b) => b.created_at.getTime() - a.created_at.getTime());
   return events.slice(0, 50);
 }
+

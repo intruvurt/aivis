@@ -6,13 +6,13 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
     slug: "the-aivis-workflow",
     cluster: "ai-visibility-engineering",
     pillar: "core",
-    title: "The AiVIS Engineering Workflow: From Audit to Remediation",
-    metaTitle: "AI Visibility Engineering Workflow | AiVIS",
+    title: "The AiVIS Cite Ledger Engineering Workflow: From Audit to Remediation",
+    metaTitle: "AI Visibility Engineering Workflow | AiVIS Cite Ledger",
     metaDescription:
       "AI visibility is engineered through a repeatable pipeline: audit, evidence collection, gap analysis, and structured remediation. This guide covers the full workflow.",
     gapStatement:
       "Most brands treat AI visibility as a content problem. It is an engineering problem — with a diagnostic pipeline, evidence gates, and measurable fix criteria.",
-    hook: "AI visibility cannot be guessed or assumed. It must be measured, gapped, and fixed through a systematic engineering workflow. This guide describes the full AiVIS pipeline — from initial scan to remediation verification — as a repeatable operational process.",
+    hook: "AI visibility cannot be guessed or assumed. It must be measured, gapped, and fixed through a systematic engineering workflow. This guide describes the full AiVIS Cite Ledger pipeline — from initial scan to remediation verification — as a repeatable operational process.",
     evidenceGaps: [
       {
         aiState: "Brand cannot determine why AI engines are not citing them",
@@ -22,7 +22,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       {
         aiState: "Visibility improvements are made ad-hoc with no measurement framework",
         correctState: "Every change is tied to a specific gap and measured by citation re-test",
-        fix: "Implement the AiVIS audit-evidence-fix loop as a quarterly operational process",
+        fix: "Implement the AiVIS Cite Ledger audit-evidence-fix loop as a quarterly operational process",
       },
     ],
     sections: [
@@ -30,7 +30,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
         heading: "Stage 1: Structured Audit",
         content: [
           "The audit stage measures the current state of AI citation across five engines: ChatGPT, Claude, Perplexity, Gemini, and Bing AI. Each engine is queried with a standardised set of brand-specific, category-specific, and comparison queries.",
-          "AiVIS automates this stage. The scan extracts your page content, generates AI-style queries from your entity data, runs those queries across engines, and records citation presence, absence, and content accuracy.",
+          "AiVIS Cite Ledger automates this stage. The scan extracts your page content, generates AI-style queries from your entity data, runs those queries across engines, and records citation presence, absence, and content accuracy.",
           "Manual audit supplement: query AI systems yourself with 10–15 specific questions about your brand. Document every response verbatim. This provides human-readable evidence alongside the automated scan results.",
         ],
       },
@@ -66,9 +66,9 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
           "Quarterly as a minimum. Additionally: immediately after a product launch, rebrand, or major pricing change. These events create entity drift that can be remediated quickly if caught early.",
       },
       {
-        question: "Can I run the AiVIS workflow without the paid tool?",
+        question: "Can I run the AiVIS Cite Ledger workflow without the paid tool?",
         answer:
-          "The manual version is possible but slow. You need to query five AI systems, document responses, compare to ground truth, identify gaps, deploy fixes, and re-test. AiVIS automates the scan, query generation, and gap identification stages.",
+          "The manual version is possible but slow. You need to query five AI systems, document responses, compare to ground truth, identify gaps, deploy fixes, and re-test. AiVIS Cite Ledger automates the scan, query generation, and gap identification stages.",
       },
       {
         question: "What is the single highest-impact first action for a new brand?",
@@ -92,7 +92,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
     cluster: "ai-visibility-engineering",
     pillar: "subtopic",
     title: "Building an Internal AI Visibility Dashboard",
-    metaTitle: "AI Visibility Dashboard Guide | AiVIS",
+    metaTitle: "AI Visibility Dashboard Guide | AiVIS Cite Ledger",
     metaDescription:
       "An internal AI visibility dashboard tracks citation readiness over time. This guide shows what to measure, how to instrument it, and what to report.",
     gapStatement:
@@ -102,7 +102,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       {
         aiState: "Brand has no systematic view of how AI engines currently represent them",
         correctState: "Weekly or monthly snapshot of citation presence across key queries",
-        fix: "Instrument AiVIS scans on a regular cadence; export results to a tracking sheet or BI tool",
+        fix: "Instrument AiVIS Cite Ledger scans on a regular cadence; export results to a tracking sheet or BI tool",
       },
     ],
     sections: [
@@ -126,7 +126,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       {
         heading: "Integrating Scan Data",
         content: [
-          "AiVIS scan results can be exported and tracked over time. Each scan produces a citation readiness score (0–100), a structured data coverage report, and a gap list. These map directly to the four dashboard dimensions.",
+          "AiVIS Cite Ledger scan results can be exported and tracked over time. Each scan produces a citation readiness score (0–100), a structured data coverage report, and a gap list. These map directly to the four dashboard dimensions.",
           "Trend lines are more useful than point-in-time scores. A score that rises from 42 to 58 to 71 across three quarters shows that the remediation pipeline is working. A flat score suggests fixes are being deployed but are not the right fixes.",
           "Share the dashboard with content, engineering, and marketing leads. Citation readiness improvements require cross-functional action — structured data from engineering, content from the editorial team, and external evidence from marketing.",
         ],
@@ -146,11 +146,11 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       {
         question: "Can I track competitors in the same dashboard?",
         answer:
-          "Yes. AiVIS supports competitor tracking. Measuring competitor citation presence for your category queries shows whether you are being displaced — and by whom. This identifies competitive AI visibility threats before they impact pipeline.",
+          "Yes. AiVIS Cite Ledger supports competitor tracking. Measuring competitor citation presence for your category queries shows whether you are being displaced — and by whom. This identifies competitive AI visibility threats before they impact pipeline.",
       },
     ],
     internalLinks: [
-      { label: "The AiVIS workflow", to: "/ai-visibility-engineering/the-aivis-workflow" },
+      { label: "The AiVIS Cite Ledger workflow", to: "/ai-visibility-engineering/the-aivis-workflow" },
       { label: "Crawl-blocked knowledge audit", to: "/ai-visibility-engineering/crawl-blocked-knowledge-audit" },
       { label: "CMS-to-AI automation", to: "/ai-visibility-engineering/cms-to-ai-automation" },
     ],
@@ -164,7 +164,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
     cluster: "ai-visibility-engineering",
     pillar: "subtopic",
     title: "The Crawl-Blocked Knowledge Audit: Why AI Can't Read What It Can't Reach",
-    metaTitle: "Crawl-Blocked AI Knowledge Audit | AiVIS",
+    metaTitle: "Crawl-Blocked AI Knowledge Audit | AiVIS Cite Ledger",
     metaDescription:
       "If AI crawlers cannot access your content, citation is impossible. This audit identifies robots.txt, JavaScript rendering, and auth-gate blocks preventing AI access.",
     gapStatement:
@@ -227,7 +227,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       },
     ],
     internalLinks: [
-      { label: "The AiVIS workflow", to: "/ai-visibility-engineering/the-aivis-workflow" },
+      { label: "The AiVIS Cite Ledger workflow", to: "/ai-visibility-engineering/the-aivis-workflow" },
       { label: "Prompt-pack strategy", to: "/ai-visibility-engineering/prompt-pack-strategy" },
       { label: "CMS-to-AI automation", to: "/ai-visibility-engineering/cms-to-ai-automation" },
     ],
@@ -240,8 +240,8 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
     slug: "prompt-pack-strategy",
     cluster: "ai-visibility-engineering",
     pillar: "subtopic",
-    title: "Prompt Engineering as an AI Visibility Tool: The AiVIS Prompt Pack",
-    metaTitle: "Prompt Engineering for AI Visibility | AiVIS",
+    title: "Prompt Engineering as an AI Visibility Tool: The AiVIS Cite Ledger Prompt Pack",
+    metaTitle: "Prompt Engineering for AI Visibility | AiVIS Cite Ledger",
     metaDescription:
       "Systematically testing your AI citation requires a structured prompt library. This guide builds a reusable prompt pack for diagnosing and tracking visibility gaps.",
     gapStatement:
@@ -296,11 +296,11 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       {
         question: "Can I automate the prompt pack execution?",
         answer:
-          "Partially. AiVIS automates query generation and execution against AI engines for structured scan data. Manual review of AI responses is still required for accuracy grading — automated comparison cannot yet reliably detect subtle misrepresentations.",
+          "Partially. AiVIS Cite Ledger automates query generation and execution against AI engines for structured scan data. Manual review of AI responses is still required for accuracy grading — automated comparison cannot yet reliably detect subtle misrepresentations.",
       },
     ],
     internalLinks: [
-      { label: "The AiVIS workflow", to: "/ai-visibility-engineering/the-aivis-workflow" },
+      { label: "The AiVIS Cite Ledger workflow", to: "/ai-visibility-engineering/the-aivis-workflow" },
       { label: "Internal AI visibility dashboard", to: "/ai-visibility-engineering/internal-dashboard" },
       { label: "CMS-to-AI automation", to: "/ai-visibility-engineering/cms-to-ai-automation" },
     ],
@@ -314,7 +314,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
     cluster: "ai-visibility-engineering",
     pillar: "subtopic",
     title: "CMS-to-AI Automation: Connecting Your Content Pipeline to AI Visibility",
-    metaTitle: "CMS to AI Visibility Automation | AiVIS",
+    metaTitle: "CMS to AI Visibility Automation | AiVIS Cite Ledger",
     metaDescription:
       "Manual structured data deployment is slow and error-prone. This guide shows how to automate AI visibility signals from your CMS content workflow.",
     gapStatement:
@@ -376,7 +376,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       },
     ],
     internalLinks: [
-      { label: "The AiVIS workflow", to: "/ai-visibility-engineering/the-aivis-workflow" },
+      { label: "The AiVIS Cite Ledger workflow", to: "/ai-visibility-engineering/the-aivis-workflow" },
       { label: "Internal AI visibility dashboard", to: "/ai-visibility-engineering/internal-dashboard" },
       { label: "Data structure for AI citation", to: "/citation-readiness/data-structure-for-ai-citation" },
     ],
@@ -384,3 +384,4 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
     ctaLink: "/",
   },
 ];
+

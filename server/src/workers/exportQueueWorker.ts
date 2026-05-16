@@ -155,7 +155,7 @@ function serializeMarkdown(payload: ReturnType<typeof buildExportPayload>): stri
     ? payload.result.recommendations
     : [];
   return [
-    `# AiVIS Audit Export ${payload.id}`,
+    `# AiVIS Cite Ledger Audit Export ${payload.id}`,
     "",
     `- URL: ${payload.url}`,
     `- Visibility score: ${payload.visibility_score}/100`,
@@ -181,7 +181,7 @@ function serializeText(payload: ReturnType<typeof buildExportPayload>): string {
     ? payload.result.recommendations
     : [];
   return [
-    `AiVIS Audit Export ${payload.id}`,
+    `AiVIS Cite Ledger Audit Export ${payload.id}`,
     "",
     `URL: ${payload.url}`,
     `Visibility score: ${payload.visibility_score}/100`,
@@ -255,11 +255,11 @@ async function deliverWebhook(
   const sig = signWebhookPayload(body, deliveryId);
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    "X-AiVIS-Delivery": deliveryId,
-    "X-AiVIS-Job-ID": job.id,
-    "User-Agent": "AiVIS-ExportWorker/1.0",
+    "X-AiVIS Cite Ledger-Delivery": deliveryId,
+    "X-AiVIS Cite Ledger-Job-ID": job.id,
+    "User-Agent": "AiVIS Cite Ledger-ExportWorker/1.0",
   };
-  if (sig) headers["X-AiVIS-Signature-256"] = sig;
+  if (sig) headers["X-AiVIS Cite Ledger-Signature-256"] = sig;
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), WEBHOOK_TIMEOUT_MS);
@@ -533,3 +533,4 @@ export async function requeueDeadLetterJob(
   );
   return (rowCount ?? 0) > 0;
 }
+

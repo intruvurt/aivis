@@ -224,7 +224,7 @@ const faqItems = [
   {
     question: 'What is the AiVIS Cite Ledger Triple-Check Methodology?',
     answer:
-      'The AiVIS.biz Triple-Check Methodology is a three-stage verification protocol that validates every audit finding against crawl-observable evidence. Stage 1 (Extraction) captures signals from the target URL. Stage 2 (Verification) binds those signals to deterministic rules and AI analysis, validating evidence provenance. Stage 3 (Consistency) runs a multi-model consensus pipeline where three independent AI models score, critique, and validate the audit — reducing single-model bias. Each stage maps to specific functions in the AiVIS.biz pipeline and produces independently verifiable outputs.',
+      'The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol that validates every audit finding against crawl-observable evidence. Stage 1 (Extraction) captures signals from the target URL. Stage 2 (Verification) binds those signals to deterministic rules and AI analysis, validating evidence provenance. Stage 3 (Consistency) runs a multi-model consensus pipeline where three independent AI models score, critique, and validate the audit — reducing single-model bias. Each stage maps to specific functions in the AiVIS Cite Ledger pipeline and produces independently verifiable outputs.',
   },
   {
     question: 'How does the Triple-Check pipeline differ from single-model analysis?',
@@ -267,18 +267,18 @@ const faqItems = [
 
 export default function TripleCheckMethodologyPage() {
   usePageMeta({
-    title: 'Triple-Check Methodology | AiVIS.biz Verification Protocol',
+    title: 'Triple-Check Methodology | AiVIS Cite Ledger Verification Protocol',
     description:
-      'The AiVIS.biz Triple-Check Methodology is a three-stage verification protocol — Extraction, Verification, Consistency — that validates every audit finding against crawl-observable evidence using three independent AI models.',
+      'The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol — Extraction, Verification, Consistency — that validates every audit finding against crawl-observable evidence using three independent AI models.',
     path: '/triple-check-methodology',
-    ogTitle: 'Triple-Check Methodology — AiVIS.biz Verification Protocol',
+    ogTitle: 'Triple-Check Methodology — AiVIS Cite Ledger Verification Protocol',
     ogDescription:
-      'Three-stage verification protocol: Extraction (signal capture), Verification (evidence binding), Consistency (multi-model drift validation). Each stage maps to named functions in the AiVIS.biz pipeline.',
+      'Three-stage verification protocol: Extraction (signal capture), Verification (evidence binding), Consistency (multi-model drift validation). Each stage maps to named functions in the AiVIS Cite Ledger pipeline.',
     ogType: 'article',
     structuredData: [
       buildWebPageSchema({
         path: '/triple-check-methodology',
-        name: 'Triple-Check Methodology — AiVIS.biz Verification Protocol',
+        name: 'Triple-Check Methodology — AiVIS Cite Ledger Verification Protocol',
         description:
           'Three-stage verification protocol mapping Extraction, Verification, and Consistency stages to named pipeline functions. Includes enforcement constraints, graceful degradation rules, and structured FAQ.',
         speakableCssSelectors: [
@@ -331,12 +331,12 @@ export default function TripleCheckMethodologyPage() {
             Protocol definition
           </p>
           <p className="text-base leading-7 text-white/88 font-medium">
-            The AiVIS.biz Triple-Check Methodology is a three-stage verification protocol that
+            The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol that
             validates every audit finding against crawl-observable evidence. Stage 1 captures
             signals from the target URL. Stage 2 binds those signals to deterministic rules and AI
             analysis. Stage 3 runs multi-model consensus — three independent AI models score,
             critique, and validate the audit to reduce single-model bias. Each stage maps to named
-            functions in the AiVIS.biz pipeline and produces independently verifiable outputs.
+            functions in the AiVIS Cite Ledger pipeline and produces independently verifiable outputs.
           </p>
         </div>
 
@@ -642,3 +642,4 @@ export default function TripleCheckMethodologyPage() {
     </PublicPageFrame>
   );
 }
+

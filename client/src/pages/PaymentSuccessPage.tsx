@@ -7,7 +7,7 @@ import { emitGrowthBrainEvent } from '../services/growthBrainService';
 export default function PaymentSuccessPage() {
   usePageMeta({
     title: 'Payment Successful',
-    description: 'Your AiVIS.biz plan upgrade was successful. New features are now active.',
+    description: 'Your AiVIS Cite Ledger plan upgrade was successful. New features are now active.',
     path: '/payment-success',
     noIndex: true,
   });
@@ -92,3 +92,4 @@ export default function PaymentSuccessPage() {
     </div>
   );
 }
+

@@ -43,7 +43,7 @@ export default function TierPage({ slug }: Props) {
   const clr = TIER_COLOR[slug] ?? TIER_COLOR['starter'];
 
   usePageMeta({
-    title: tier?.title ?? 'AiVIS Pricing Tier',
+    title: tier?.title ?? 'AiVIS Cite Ledger Pricing Tier',
     description: tier?.directAnswer?.slice(0, 160) ?? '',
     path: tier?.path,
     structuredData: tier
@@ -100,7 +100,7 @@ export default function TierPage({ slug }: Props) {
           <p className="text-sm text-slate-400 mb-2">
             Part of the{' '}
             <Link to="/audit-methodology" className={`${clr.accent} hover:underline font-medium`}>
-              AiVIS AI visibility audit methodology
+              AiVIS Cite Ledger AI visibility audit methodology
             </Link>{' '}
             — see how every tier connects to citation evidence.
           </p>
@@ -162,3 +162,4 @@ export default function TierPage({ slug }: Props) {
     </PublicPageFrame>
   );
 }
+

@@ -104,7 +104,7 @@ export default function ContentExtractabilityPage() {
     structuredData: [
       buildWebPageSchema({
         path: '/tools/content-extractability',
-        name: 'Content Extractability Grader \u2014 AI Answer Block Analysis | AiVIS.biz',
+        name: 'Content Extractability Grader \u2014 AI Answer Block Analysis | AiVIS Cite Ledger',
         description:
           'Grade how well AI models can extract answers from your page. Free analysis of heading hierarchy, FAQ structure, answer-block density, and content extractability for AI citations.',
       }),
@@ -505,3 +505,4 @@ export default function ContentExtractabilityPage() {
     </>
   );
 }
+

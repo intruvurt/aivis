@@ -157,7 +157,7 @@ const platformTools = [
   {
     icon: Bot,
     title: 'MCP Console',
-    desc: 'Connect AI coding agents directly to AiVIS.biz. 10 tools available via Model Context Protocol for automated workflows.',
+    desc: 'Connect AI coding agents directly to AiVIS Cite Ledger. 10 tools available via Model Context Protocol for automated workflows.',
     to: '/mcp',
     tier: 'Alignment+',
   },
@@ -181,7 +181,7 @@ const integrations = [
   {
     icon: Bot,
     title: 'MCP Protocol',
-    desc: 'Connect AI coding agents directly to AiVIS.biz. 10 tools available via Model Context Protocol for automated workflows.',
+    desc: 'Connect AI coding agents directly to AiVIS Cite Ledger. 10 tools available via Model Context Protocol for automated workflows.',
     to: '/mcp',
   },
   {
@@ -302,7 +302,7 @@ const faqs = [
   },
   {
     q: 'How do scheduled rescans work?',
-    a: 'Set a frequency (daily, weekly, biweekly, monthly) for any URL. AiVIS.biz automatically re-audits and notifies you via webhook if the score changes.',
+    a: 'Set a frequency (daily, weekly, biweekly, monthly) for any URL. AiVIS Cite Ledger automatically re-audits and notifies you via webhook if the score changes.',
   },
   {
     q: "What's the difference between competitor tracking and citation testing?",
@@ -314,15 +314,15 @@ const faqs = [
   },
   {
     q: 'How does brand mention tracking work?',
-    a: 'AiVIS.biz scans 19 free sources — Reddit, Hacker News, Mastodon, GitHub, Product Hunt, Quora, Google News, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, GitHub Discussions, and search engine dorks — for live mentions of your brand. No API keys required.',
+    a: 'AiVIS Cite Ledger scans 19 free sources — Reddit, Hacker News, Mastodon, GitHub, Product Hunt, Quora, Google News, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, GitHub Discussions, and search engine dorks — for live mentions of your brand. No API keys required.',
   },
   {
     q: 'What is MCP and how do I use it?',
-    a: 'Model Context Protocol lets AI coding agents (Cursor, Windsurf, etc.) connect directly to AiVIS.biz. Your agent can trigger audits, read results, and fix issues programmatically using 10 available MCP tools.',
+    a: 'Model Context Protocol lets AI coding agents (Cursor, Windsurf, etc.) connect directly to AiVIS Cite Ledger. Your agent can trigger audits, read results, and fix issues programmatically using 10 available MCP tools.',
   },
   {
     q: 'Can other platforms do what AiVIS Cite Ledger does?',
-    a: 'Most AI visibility tools only offer basic auditing or citation tracking. AiVIS.biz uniquely combines multi-model AI pipelines, reverse engineering, brand mention scanning, niche discovery, MCP integration, and automated PR generation in one platform.',
+    a: 'Most AI visibility tools only offer basic auditing or citation tracking. AiVIS Cite Ledger uniquely combines multi-model AI pipelines, reverse engineering, brand mention scanning, niche discovery, MCP integration, and automated PR generation in one platform.',
   },
 ];
 
@@ -349,9 +349,9 @@ export default function PlatformWorkflowPage() {
         '@context': 'https://schema.org',
         '@type': 'HowTo',
         '@id': 'https://aivis.biz/workflow#howto',
-        name: 'AiVIS.biz Platform Workflow: Baseline to Scale',
+        name: 'AiVIS Cite Ledger Platform Workflow: Baseline to Scale',
         description:
-          'Turn AiVIS.biz from a one-off audit tool into a repeatable growth engine for founders, agencies, and growth teams.',
+          'Turn AiVIS Cite Ledger from a one-off audit tool into a repeatable growth engine for founders, agencies, and growth teams.',
         url: 'https://aivis.biz/workflow',
         publisher: buildOrganizationRef(),
         mainEntityOfPage: { '@id': 'https://aivis.biz/workflow#webpage' },
@@ -364,7 +364,7 @@ export default function PlatformWorkflowPage() {
       },
       buildWebPageSchema({
         path: '/workflow',
-        name: 'AiVIS.biz Platform Workflow',
+        name: 'AiVIS Cite Ledger Platform Workflow',
         description:
           'An evidence-first operating loop for AI visibility growth across audits, remediation, validation, and citation workflows.',
         mainEntityId: 'https://aivis.biz/workflow#howto',
@@ -811,7 +811,7 @@ export default function PlatformWorkflowPage() {
                 </span>
               </div>
               <p className="text-xs text-white/50 mb-4">
-                Wire AI coding agents into AiVIS.biz for fully automated audit-and-fix cycles.
+                Wire AI coding agents into AiVIS Cite Ledger for fully automated audit-and-fix cycles.
               </p>
               <div className="space-y-2">
                 {[
@@ -1017,7 +1017,7 @@ export default function PlatformWorkflowPage() {
           <div className="text-center mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold mb-3">Automate everything</h2>
             <p className="text-white/55 max-w-lg mx-auto">
-              Connect AiVIS.biz to your stack. Trigger audits programmatically, pipe results to
+              Connect AiVIS Cite Ledger to your stack. Trigger audits programmatically, pipe results to
               dashboards, and get alerted on regressions.
             </p>
           </div>
@@ -1144,3 +1144,4 @@ export default function PlatformWorkflowPage() {
     </div>
   );
 }
+

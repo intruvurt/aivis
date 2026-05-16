@@ -199,12 +199,12 @@ export default function ALOEGapIntelligencePage() {
     <AppPageFrame
       icon={Brain}
       title="Gap Intelligence"
-      subtitle="AiVIS command-center view of why AI does not cite your entity, with direct remediation paths by gap class"
+      subtitle="AiVIS Cite Ledger command-center view of why AI does not cite your entity, with direct remediation paths by gap class"
       maxWidthClass="max-w-6xl"
     >
       <section className="mb-6 overflow-hidden rounded-[24px] border border-[#f4b860]/20 bg-[linear-gradient(135deg,rgba(244,184,96,0.18),rgba(15,15,15,0.98)_42%,rgba(15,15,15,0.94)_100%)] p-5">
         <p className="text-[10px] uppercase tracking-[0.28em] text-[#ffe5c1]/40">
-          AiVIS gap command layer
+          AiVIS Cite Ledger gap command layer
         </p>
         <h2 className="mt-2 text-2xl font-semibold text-[#fff3df]">
           Find what blocks citations, then trigger fixes
@@ -336,3 +336,4 @@ export default function ALOEGapIntelligencePage() {
     </AppPageFrame>
   );
 }
+

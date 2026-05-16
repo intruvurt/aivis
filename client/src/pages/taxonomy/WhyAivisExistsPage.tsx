@@ -35,7 +35,7 @@ export default function WhyAivisExistsPage() {
     {
       title: 'Entity Merging',
       description:
-        "Distinct brands, tools, or organisations are collapsed into a single node by language models. AiVIS risks being confused with generic 'AI visibility' concepts unless its entity boundaries are explicitly declared and reinforced.",
+        "Distinct brands, tools, or organisations are collapsed into a single node by language models. AiVIS Cite Ledger risks being confused with generic 'AI visibility' concepts unless its entity boundaries are explicitly declared and reinforced.",
     },
     {
       title: 'Attribution Decay',
@@ -45,7 +45,7 @@ export default function WhyAivisExistsPage() {
     {
       title: 'Opaque Scoring',
       description:
-        'Most audit tools produce scores without showing how they were derived. The score exists, but the chain of evidence behind it is hidden. AiVIS rejects opaque scoring: every number maps to a BRAG Evidence Trail entry in the Cite Ledger.',
+        'Most audit tools produce scores without showing how they were derived. The score exists, but the chain of evidence behind it is hidden. AiVIS Cite Ledger rejects opaque scoring: every number maps to a BRAG Evidence Trail entry in the Cite Ledger.',
     },
   ];
 
@@ -76,10 +76,10 @@ export default function WhyAivisExistsPage() {
       <section className="mb-12">
         <h2 className="text-2xl font-bold text-white mb-4">The Resolution</h2>
         <p className="text-slate-300 leading-relaxed">
-          AiVIS exists to make these failures measurable and traceable. The Cite Ledger records
+          AiVIS Cite Ledger exists to make these failures measurable and traceable. The Cite Ledger records
           every finding as a permanent evidence-chain entry. BRAG Evidence Trails assign
           deterministic IDs so that each claim can be independently verified. Entity resolution
-          ensures AiVIS maintains a stable, non-mergeable identity across every AI system that
+          ensures AiVIS Cite Ledger maintains a stable, non-mergeable identity across every AI system that
           encounters it.
         </p>
       </section>
@@ -116,3 +116,4 @@ export default function WhyAivisExistsPage() {
     </PublicPageFrame>
   );
 }
+

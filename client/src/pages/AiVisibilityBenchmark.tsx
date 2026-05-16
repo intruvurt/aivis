@@ -61,7 +61,7 @@ export default function AiVisibilityBenchmark() {
 
   usePageMeta({
     title: `AI Search Visibility Benchmarks 2026 | ${SITE_NAME}`,
-    description: `Evidence-backed benchmark data on AI search visibility, citation extractability, and remediation pathways from the live AiVIS audit corpus.`,
+    description: `Evidence-backed benchmark data on AI search visibility, citation extractability, and remediation pathways from the live AiVIS Cite Ledger audit corpus.`,
     path: '/benchmarks',
     structuredData: [
       {
@@ -329,7 +329,7 @@ export default function AiVisibilityBenchmark() {
                 <div>
                   <h2 className="text-lg font-bold text-white">Live Platform Data</h2>
                   <p className="text-xs text-white/40">
-                    Real-time aggregation from AiVIS.biz audits
+                    Real-time aggregation from AiVIS Cite Ledger audits
                   </p>
                 </div>
                 <span className="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 text-emerald-300 text-xs font-semibold">
@@ -637,3 +637,4 @@ export default function AiVisibilityBenchmark() {
     </div>
   );
 }
+

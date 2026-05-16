@@ -42,16 +42,16 @@
   },
   "hero": {
     "title": "Verbeter hoe AI-systemen de website interpreteren en citeren",
-    "signedOutSubtitle": "De meeste AI-zichtbaarheidstools stoppen bij een dashboard. AiVIS.biz diagnosticeert waarom AI een site overslaat, koppelt dit aan paginaproblemen en stuurt de correctie aan.",
+    "signedOutSubtitle": "De meeste AI-zichtbaarheidstools stoppen bij een dashboard. AiVIS Cite Ledger diagnosticeert waarom AI een site overslaat, koppelt dit aan paginaproblemen en stuurt de correctie aan.",
     "cta": "Audit starten",
     "ctaSecondary": "Methodologie bekijken"
   },
   "landing": {
     "hero": {
-      "directAnswer": "AiVIS is een evidence-backed AI-zichtbaarheidsengine die controleert of answer engines de website kunnen lezen, vertrouwen en citeren, en niet-geciteerde gaten omzet in corrigerende acties.",
+      "directAnswer": "AiVIS Cite Ledger is een evidence-backed AI-zichtbaarheidsengine die controleert of answer engines de website kunnen lezen, vertrouwen en citeren, en niet-geciteerde gaten omzet in corrigerende acties.",
       "support": "CITE LEDGER koppelt elke score aan bewijs op de live pagina, met BRAG-identifiers voor traceerbare en reproduceerbare fixes.",
       "title": "Infrastructuur voor AI-citatie-observability",
-      "subtitle": "Extractie- en remediation-engine voor teams die bewijs nodig hebben, geen vanity analytics. AiVIS.biz detecteert citatiegaten, verifieert deterministische waarheidsgrenzen en stuurt fixes naar een continue remediation-loop.",
+      "subtitle": "Extractie- en remediation-engine voor teams die bewijs nodig hebben, geen vanity analytics. AiVIS Cite Ledger detecteert citatiegaten, verifieert deterministische waarheidsgrenzen en stuurt fixes naar een continue remediation-loop.",
       "uploadLink": "Bestandsupload of OCR-bewijs nodig? Open de volledige extractieconsole ->",
       "liveExecution": "live uitvoering",
       "runningAudit": "Extractie-audit wordt uitgevoerd...",
@@ -61,12 +61,12 @@
     "quickAnswers": {
       "heading": "Snelle antwoorden die answer engines kunnen extraheren",
       "badge": "Direct antwoord",
-      "q1": "Wat meet AiVIS?",
-      "a1": "AiVIS scoort citatiegereedheid van 0-100 met schema, contentdiepte, technische trust, metadata, AI-leesbaarheid, koppenstructuur en beveiligingssignalen.",
+      "q1": "Wat meet AiVIS Cite Ledger?",
+      "a1": "AiVIS Cite Ledger scoort citatiegereedheid van 0-100 met schema, contentdiepte, technische trust, metadata, AI-leesbaarheid, koppenstructuur en beveiligingssignalen.",
       "q2": "Waarom kan een leesbare pagina toch ongeciteerd blijven?",
       "a2": "Answer engines kunnen tekst lezen maar citaties overslaan als de structuur zwak is.",
       "q3": "Hoe is elke score uitlegbaar?",
-      "a3": "AiVIS koppelt bevindingen aan CITE LEDGER-bewijs zodat elke diagnose naar een citatiestatus of actiepad verwijst.",
+      "a3": "AiVIS Cite Ledger koppelt bevindingen aan CITE LEDGER-bewijs zodat elke diagnose naar een citatiestatus of actiepad verwijst.",
       "q4": "Wat is de snelste remediation-loop?",
       "a4": "Houd de URL vast, publiceer één structurele fix, audit dezelfde URL opnieuw en vergelijk scorebeweging."
     },
@@ -76,8 +76,8 @@
       "seeFull": "Bekijk alle prijzen →"
     },
     "purpose": {
-      "heading": "Doel van AiVIS.biz",
-      "body": "AiVIS.biz is een evidence-backed engine voor AI-zichtbaarheid en citaties. Het bepaalt of pagina’s worden geciteerd in AI-antwoorden, verklaart ontbrekende citaties en geeft corrigerende paden met verifieerbaar bewijs.",
+      "heading": "Doel van AiVIS Cite Ledger",
+      "body": "AiVIS Cite Ledger is een evidence-backed engine voor AI-zichtbaarheid en citaties. Het bepaalt of pagina’s worden geciteerd in AI-antwoorden, verklaart ontbrekende citaties en geeft corrigerende paden met verifieerbaar bewijs.",
       "legal": "Juridisch en gegevensverwerking:",
       "privacy": "Privacybeleid"
     }
@@ -92,14 +92,14 @@
     "perMonth": "/maand"
   },
   "pricingPage": {
-    "platformBadge": "AiVIS - AI Visibility Intelligence Platform",
+    "platformBadge": "AiVIS Cite Ledger - AI Visibility Intelligence Platform",
     "heroTitle": "Citatie-lagen voor extraheerbare antwoorden",
     "heroBody": "Elke laag vergroot hoe diep een workspace member citatiegaten kan detecteren, diagnosticeren, verifiëren en remediëren met traceerbaar bewijs.",
     "quickAnswer": "Snel antwoord",
     "designedTitle": "Ontworpen voor citatie-extractie, niet vanity metrics",
     "compareTitle": "Vergelijk plannen in één oogopslag",
     "pricingQuestions": "Vragen over prijzen",
-    "architectureEyebrow": "AiVIS planarchitectuur",
+    "architectureEyebrow": "AiVIS Cite Ledger planarchitectuur",
     "architectureTitle": "Kies de operationele laag, niet alleen een prijs",
     "architectureSubtitle": "Elke laag koppelt aan een concrete fase van de citatieloop: detecteren, verifiëren, remediëren en automatiseren met deterministisch bewijs.",
     "limitChip": "Server-autoritatieve limieten",
@@ -118,6 +118,7 @@
     "resources": "Resources",
     "legal": "Juridisch",
     "contact": "Contact",
-    "copyright": "© {{year}} AiVIS.biz. Alle rechten voorbehouden."
+    "copyright": "© {{year}} AiVIS Cite Ledger. Alle rechten voorbehouden."
   }
 }
+

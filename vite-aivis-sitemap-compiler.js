@@ -4,7 +4,7 @@ import path from "path";
 /**
  * AIVISSitemapCompiler
  *
- * Build-time entity graph compiler for AiVIS.
+ * Build-time entity graph compiler for AiVIS Cite Ledger.
  *
  * Classifies routes by type and injects route-aware schema variants.
  * All pages share a unified retrieval spine to prevent citation drift.
@@ -236,7 +236,7 @@ function loadRoutes(routesPath) {
  *   plugins: [
  *     AIVISSitemapCompiler({
  *       url: "https://aivis.biz",
- *       org: "AiVIS",
+ *       org: "AiVIS Cite Ledger",
  *       routesPath: "./routes.json"
  *     })
  *   ]
@@ -348,3 +348,4 @@ export default function AIVISSitemapCompiler(config) {
     },
   };
 }
+

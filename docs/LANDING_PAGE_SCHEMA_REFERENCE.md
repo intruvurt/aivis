@@ -16,10 +16,10 @@
     {
       "@type": "Organization",
       "@id": "https://aivis.biz/#org",
-      "name": "AiVIS",
+      "name": "AiVIS Cite Ledger",
       "legalName": "Intruvurt Labs",
       "url": "https://aivis.biz/",
-      "description": "AiVIS measures whether AI answer engines can read, trust, cite your website.",
+      "description": "AiVIS Cite Ledger measures whether AI answer engines can read, trust, cite your website.",
       "logo": {
         "@type": "ImageObject",
         "url": "https://aivis.biz/aivis-logo.png"
@@ -51,7 +51,7 @@
     {
       "@type": "WebSite",
       "@id": "https://aivis.biz/#website",
-      "name": "AiVIS - AI Visibility Intelligence Platform",
+      "name": "AiVIS Cite Ledger - AI Visibility Intelligence Platform",
       "url": "https://aivis.biz/",
       "publisher": { "@id": "https://aivis.biz/#org" }
     },
@@ -59,7 +59,7 @@
     {
       "@type": ["SoftwareApplication", "WebApplication"],
       "@id": "https://aivis.biz/#app",
-      "name": "AiVIS",
+      "name": "AiVIS Cite Ledger",
       "url": "https://aivis.biz/",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
@@ -73,7 +73,7 @@
       "@type": "WebPage",
       "@id": "https://aivis.biz/#webpage",
       "url": "https://aivis.biz/",
-      "name": "AiVIS - AI Visibility Intelligence Platform",
+      "name": "AiVIS Cite Ledger - AI Visibility Intelligence Platform",
       "description": "Measure and improve whether AI answer engines can read, trust, cite your site.",
       "isPartOf": { "@id": "https://aivis.biz/#website" },
       "about": { "@id": "https://aivis.biz/#org" }
@@ -125,10 +125,10 @@
 
     {
       "@type": "Product",
-      "name": "AiVIS - AI Visibility Intelligence Platform",
+      "name": "AiVIS Cite Ledger - AI Visibility Intelligence Platform",
       "description": "AI visibility audit platform that scores how ChatGPT, Perplexity, Google AI and Claude read, trust cite your website.",
       "url": "https://aivis.biz/",
-      "brand": { "@type": "Brand", "name": "AiVIS" },
+      "brand": { "@type": "Brand", "name": "AiVIS Cite Ledger" },
       "offers": [
         {
           "@type": "Offer",
@@ -192,10 +192,10 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "What is AiVIS and what does it audit?",
+          "name": "What is AiVIS Cite Ledger and what does it audit?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "AiVIS measures AI visibility — how well AI answer engines like ChatGPT, Perplexity, Google AI and Claude can read, extract, trust and cite your page content. It fetches your live page and scores six evidence-backed categories."
+            "text": "AiVIS Cite Ledger measures AI visibility — how well AI answer engines like ChatGPT, Perplexity, Google AI and Claude can read, extract, trust and cite your page content. It fetches your live page and scores six evidence-backed categories."
           }
         },
         {
@@ -219,8 +219,8 @@
 
 | Item                | Purpose              | LLM Recognizes As      |
 | ------------------- | -------------------- | ---------------------- |
-| Organization        | Who creates AiVIS    | Company/Brand identity |
-| Person (Founder)    | Human behind AiVIS   | Individual/Authority   |
+| Organization        | Who creates AiVIS Cite Ledger    | Company/Brand identity |
+| Person (Founder)    | Human behind AiVIS Cite Ledger   | Individual/Authority   |
 | WebSite             | Primary domain       | Domain/Portal          |
 | SoftwareApplication | The platform itself  | Product/Service        |
 | WebPage             | This page metadata   | Current page URL       |
@@ -238,13 +238,13 @@
 
 ```
 OLD (confusing): "This homepage has:
-  - Organization (Intruvurt Labs)? Or AiVIS?
+  - Organization (Intruvurt Labs)? Or AiVIS Cite Ledger?
   - Website schema, SoftwareApp schema, Product schema...
   - Also BRAG definition? Dataset? Methodology?
   - What is the PRIMARY entity?"
 
 NEW (clear): "Homepage defines:
-  - Organization: AiVIS (Intruvurt Labs brand)
+  - Organization: AiVIS Cite Ledger (Intruvurt Labs brand)
   - Publisher: Same org
   - Creator: Same org
   - PRIMARY: This is a product landing page
@@ -367,3 +367,4 @@ Each page is independent, focused, and owns exactly one semantic layer.
 ---
 
 **Status:** ✅ Landing schema refactored complete. Ready for phase 2.
+

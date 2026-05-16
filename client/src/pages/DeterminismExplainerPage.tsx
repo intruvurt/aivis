@@ -10,7 +10,7 @@ const sections = [
   },
   {
     title: 'Evidence',
-    body: 'AiVIS runs a deterministic validation gate over extraction artifacts, records ledger-linked evidence IDs, and preserves pipeline stage provenance for each result. If evidence is missing, findings are withheld instead of guessed.',
+    body: 'AiVIS Cite Ledger runs a deterministic validation gate over extraction artifacts, records ledger-linked evidence IDs, and preserves pipeline stage provenance for each result. If evidence is missing, findings are withheld instead of guessed.',
     icon: ShieldCheck,
   },
   {
@@ -22,9 +22,9 @@ const sections = [
 
 export default function DeterminismExplainerPage() {
   usePageMeta({
-    title: 'How Determinism Works | AiVIS',
+    title: 'How Determinism Works | AiVIS Cite Ledger',
     description:
-      'Technical explainer for AiVIS determinism gate, evidence provenance, and repeatable citation observability validation.',
+      'Technical explainer for AiVIS Cite Ledger determinism gate, evidence provenance, and repeatable citation observability validation.',
     path: '/determinism',
   });
 
@@ -36,7 +36,7 @@ export default function DeterminismExplainerPage() {
           How The Determinism Gate Works
         </h1>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-white/75">
-          AiVIS is AI Citation Observability Infrastructure. This page explains why deterministic
+          AiVIS Cite Ledger is AI Citation Observability Infrastructure. This page explains why deterministic
           validation exists, what evidence is required for a claim to pass, and how remediation is
           tied to forensic traceability instead of optimistic model output.
         </p>
@@ -94,3 +94,4 @@ export default function DeterminismExplainerPage() {
     </main>
   );
 }
+

@@ -6,17 +6,17 @@ import { buildBreadcrumbSchema, buildSharedProductSchema } from '../lib/seoSchem
 
 export default function CompareAhrefsPage() {
   usePageMeta({
-    title: 'AiVIS.biz vs Ahrefs: AI Visibility Audit vs Backlink Intelligence (2026 Comparison)',
+    title: 'AiVIS Cite Ledger vs Ahrefs: AI Visibility Audit vs Backlink Intelligence (2026 Comparison)',
     description:
-      'Ahrefs maps backlinks and keyword rankings. AiVIS.biz audits whether AI answer engines can extract, trust, and cite your content. Full 2026 feature comparison.',
+      'Ahrefs maps backlinks and keyword rankings. AiVIS Cite Ledger audits whether AI answer engines can extract, trust, and cite your content. Full 2026 feature comparison.',
     path: '/compare/aivis-vs-ahrefs',
     structuredData: [
       {
         '@context': 'https://schema.org',
         '@type': 'Article',
-        headline: 'AiVIS.biz vs Ahrefs: AI Citation Observability Infrastructure vs Backlink Intelligence',
+        headline: 'AiVIS Cite Ledger vs Ahrefs: AI Citation Observability Infrastructure vs Backlink Intelligence',
         description:
-          "Ahrefs tracks backlinks and keyword rankings. AiVIS.biz is AI Citation Observability Infrastructure that detects extraction readiness, verifies with consensus checks, and routes evidence-backed remediation. Different layers entirely.",
+          "Ahrefs tracks backlinks and keyword rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure that detects extraction readiness, verifies with consensus checks, and routes evidence-backed remediation. Different layers entirely.",
         author: { '@id': 'https://aivis.biz/#author' },
         publisher: { '@id': 'https://aivis.biz/#organization' },
         datePublished: '2026-03-24',
@@ -28,10 +28,10 @@ export default function CompareAhrefsPage() {
         mainEntity: [
           {
             '@type': 'Question',
-            name: 'Is AiVIS.biz an Ahrefs alternative?',
+            name: 'Is AiVIS Cite Ledger an Ahrefs alternative?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'No. Ahrefs excels at backlink intelligence and keyword rankings. AiVIS.biz is infrastructure for AI Citation Observability—it detects extraction blockers, verifies citation readiness with consensus checks, and remediates at scale. Complementary, not competitive.',
+              text: 'No. Ahrefs excels at backlink intelligence and keyword rankings. AiVIS Cite Ledger is infrastructure for AI Citation Observability—it detects extraction blockers, verifies citation readiness with consensus checks, and remediates at scale. Complementary, not competitive.',
             },
           },
           {
@@ -39,15 +39,15 @@ export default function CompareAhrefsPage() {
             name: 'Does Ahrefs measure AI citation readiness?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'No. Ahrefs measures backlinks and keywords. AiVIS.biz measures AI extraction readiness: content structure, entity clarity, schema completeness, and citation probability across models. Different signals, different layers.',
+              text: 'No. Ahrefs measures backlinks and keywords. AiVIS Cite Ledger measures AI extraction readiness: content structure, entity clarity, schema completeness, and citation probability across models. Different signals, different layers.',
             },
           },
           {
             '@type': 'Question',
-            name: 'What does AiVIS.biz do that Ahrefs cannot?',
+            name: 'What does AiVIS Cite Ledger do that Ahrefs cannot?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'AiVIS.biz is AI Citation Observability Infrastructure: it detects extraction readiness, verifies with triple-check consensus (GPT-5 Mini → Claude Sonnet → Grok), and remediates evidence-backed fixes. Ahrefs does not operate at the extraction layer.',
+              text: 'AiVIS Cite Ledger is AI Citation Observability Infrastructure: it detects extraction readiness, verifies with triple-check consensus (GPT-5 Mini → Claude Sonnet → Grok), and remediates evidence-backed fixes. Ahrefs does not operate at the extraction layer.',
             },
           },
         ],
@@ -55,7 +55,7 @@ export default function CompareAhrefsPage() {
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Comparison', path: '/compare' },
-        { name: 'AiVIS.biz vs Ahrefs', path: '/compare/aivis-vs-ahrefs' },
+        { name: 'AiVIS Cite Ledger vs Ahrefs', path: '/compare/aivis-vs-ahrefs' },
       ]),
       buildSharedProductSchema(),
     ],
@@ -71,14 +71,14 @@ export default function CompareAhrefsPage() {
           </p>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-violet-400">
-            AiVIS.biz vs Ahrefs
+            AiVIS Cite Ledger vs Ahrefs
           </h1>
 
           <p className="text-lg text-white/75 mb-8 leading-relaxed">
             <strong className="text-white">
-              Ahrefs maps backlinks and keyword rankings. AiVIS.biz is AI Citation Observability Infrastructure.
+              Ahrefs maps backlinks and keyword rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure.
             </strong>{' '}
-            Ahrefs answers: "How does competitor X rank?" AiVIS answers: "Why doesn't AI cite us, and what code fixes that?" Infrastructure-grade Detect-Verify-Remediate, not inspection-only dashboards.\n          </p>
+            Ahrefs answers: "How does competitor X rank?" AiVIS Cite Ledger answers: "Why doesn't AI cite us, and what code fixes that?" Infrastructure-grade Detect-Verify-Remediate, not inspection-only dashboards.\n          </p>
           {/* ── Why Traditional Tools Miss Invisible AI Losses ── */}
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3 text-white">
@@ -94,7 +94,7 @@ export default function CompareAhrefsPage() {
               AI models don't rank documents like Google does. They interpret, rewrite, and choose
               who to cite based on extractability, entity clarity, and trust signals. If you can't
               measure it in that layer, you can't control it. Traditional tools measure downstream
-              signals. AiVIS.biz measures the upstream extraction layer where semantic control
+              signals. AiVIS Cite Ledger measures the upstream extraction layer where semantic control
               begins.
             </p>
             <p className="text-white/70 leading-relaxed">
@@ -120,11 +120,11 @@ export default function CompareAhrefsPage() {
             </p>
           </section>
 
-          {/* ── What AiVIS.biz Measures ── */}
+          {/* ── What AiVIS Cite Ledger Measures ── */}
           <section className="mb-10">
-            <h2 className="text-2xl font-bold mb-3 text-white">What AiVIS.biz Measures</h2>
+            <h2 className="text-2xl font-bold mb-3 text-white">What AiVIS Cite Ledger Measures</h2>
             <p className="text-white/70 mb-4 leading-relaxed">
-              AiVIS.biz is not an SEO tool. It is a purpose-built platform to measure and improve
+              AiVIS Cite Ledger is not an SEO tool. It is a purpose-built platform to measure and improve
               whether AI answer engines can read, trust, and cite your website. It audits content
               extractability (can an AI model parse your page into usable knowledge?), entity
               clarity (does your brand, author, and organization schema form a coherent graph?),
@@ -135,7 +135,7 @@ export default function CompareAhrefsPage() {
             <p className="text-white/70 leading-relaxed">
               The output is a quantified visibility score validated across multiple AI models using
               a Triple-Check pipeline, plus evidence-linked recommendations. On the Score Fix tier,
-              AiVIS.biz generates GitHub pull requests that implement the structural fixes
+              AiVIS Cite Ledger generates GitHub pull requests that implement the structural fixes
               automatically.
             </p>
           </section>
@@ -151,7 +151,7 @@ export default function CompareAhrefsPage() {
                       Capability
                     </th>
                     <th className="p-4 border-b border-white/10 font-semibold text-cyan-300 border-r border-r-white/10">
-                      AiVIS.biz
+                      AiVIS Cite Ledger
                     </th>
                     <th className="p-4 border-b border-white/10 font-semibold text-white/70">
                       Ahrefs
@@ -288,7 +288,7 @@ export default function CompareAhrefsPage() {
 
           {/* ── When to Use Each ── */}
           <section className="mb-10">
-            <h2 className="text-2xl font-bold mb-3 text-white">When to Use Ahrefs vs AiVIS.biz</h2>
+            <h2 className="text-2xl font-bold mb-3 text-white">When to Use Ahrefs vs AiVIS Cite Ledger</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-orange-400/20 bg-orange-500/[0.06] p-5">
                 <h3 className="text-lg font-bold text-orange-300 mb-2">Use Ahrefs When</h3>
@@ -301,7 +301,7 @@ export default function CompareAhrefsPage() {
                 </ul>
               </div>
               <div className="rounded-xl border border-cyan-400/20 bg-cyan-500/[0.06] p-5">
-                <h3 className="text-lg font-bold text-cyan-300 mb-2">Use AiVIS.biz When</h3>
+                <h3 className="text-lg font-bold text-cyan-300 mb-2">Use AiVIS Cite Ledger When</h3>
                 <ul className="space-y-2 text-sm text-white/70">
                   <li>You need to know if AI systems can parse and cite your content</li>
                   <li>You want validated audit findings across multiple AI models</li>
@@ -312,7 +312,7 @@ export default function CompareAhrefsPage() {
               </div>
             </div>
             <p className="text-sm text-white/55 mt-4">
-              Ahrefs sees links. AiVIS.biz sees structure. Both matter. One tells you how Google
+              Ahrefs sees links. AiVIS Cite Ledger sees structure. Both matter. One tells you how Google
               values your pages. The other tells you whether AI answer engines can use them as
               source material.
             </p>
@@ -331,7 +331,7 @@ export default function CompareAhrefsPage() {
               count. They evaluate whether content can be extracted into structured knowledge,
               whether the entity graph is coherent, whether claims are verifiable, and whether the
               content answers the question directly. These are structural signals that most backlink
-              tools do not measure directly. AiVIS.biz was built to measure this layer.
+              tools do not measure directly. AiVIS Cite Ledger was built to measure this layer.
             </p>
           </section>
 
@@ -342,7 +342,7 @@ export default function CompareAhrefsPage() {
               {[
                 {
                   q: 'Is AiVIS Cite Ledger an Ahrefs alternative?',
-                  a: 'No. Ahrefs is a backlink and keyword research platform. AiVIS.biz is a citation-readiness and structural audit platform. They measure different things. Use Ahrefs for link intelligence and AiVIS.biz for AI citation readiness.',
+                  a: 'No. Ahrefs is a backlink and keyword research platform. AiVIS Cite Ledger is a citation-readiness and structural audit platform. They measure different things. Use Ahrefs for link intelligence and AiVIS Cite Ledger for AI citation readiness.',
                 },
                 {
                   q: 'Does Ahrefs measure AI visibility?',
@@ -350,7 +350,7 @@ export default function CompareAhrefsPage() {
                 },
                 {
                   q: 'Can I use both Ahrefs and AiVIS Cite Ledger?',
-                  a: 'Yes. This is the recommended approach. Ahrefs covers the link-based SEO layer. AiVIS.biz covers AI citation readiness. Together they give you visibility into both search engine rankings and AI answer engine citations.',
+                  a: 'Yes. This is the recommended approach. Ahrefs covers the link-based SEO layer. AiVIS Cite Ledger covers AI citation readiness. Together they give you visibility into both search engine rankings and AI answer engine citations.',
                 },
                 {
                   q: 'What is the difference between backlinks and AI citation readiness?',
@@ -382,7 +382,7 @@ export default function CompareAhrefsPage() {
 
           <section className="mt-10">
             <h3 className="text-lg font-semibold text-white/80 mb-4">
-              Compare AiVIS.biz with other tools
+              Compare AiVIS Cite Ledger with other tools
             </h3>
             <div className="flex flex-wrap gap-3">
               <Link
@@ -420,10 +420,11 @@ export default function CompareAhrefsPage() {
 
           <p className="text-xs text-white/40 mt-6">
             Ahrefs is a trademark of Ahrefs Pte. Ltd. This comparison reflects publicly available
-            feature information as of March 2026. AiVIS.biz is not affiliated with Ahrefs.
+            feature information as of March 2026. AiVIS Cite Ledger is not affiliated with Ahrefs.
           </p>
         </div>
       </section>
     </div>
   );
 }
+

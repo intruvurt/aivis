@@ -63,7 +63,7 @@ app.get('/what-is-:term', (req, res) => {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'DefinedTermSet',
-    name: `${term} - AiVIS.biz Glossary`,
+    name: `${term} - AiVIS Cite Ledger Glossary`,
     description: `Definition and explanation of ${term} in the context of AI visibility.`,
     hasDefinedTerm: {
       '@type': 'DefinedTerm',
@@ -80,8 +80,8 @@ app.get('/audit-methodology', (_req, res) => {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
-    headline: 'AiVIS.biz Audit Methodology',
-    description: "How AiVIS's Cite Ledger evaluates AI citation readiness across 9 dimensions.",
+    headline: 'AiVIS Cite Ledger Audit Methodology',
+    description: "How AiVIS Cite Ledger's Cite Ledger evaluates AI citation readiness across 9 dimensions.",
     author: { '@type': 'Organization', name: 'AiVIS Cite Ledger' },
     datePublished: '2026-03-08',
   };
@@ -161,8 +161,8 @@ app.get('/for-:useCase', (req, res) => {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: `AiVIS.biz for ${useCase.replace(/-/g, ' ')}`,
-    description: `How AiVIS.biz helps ${useCase.replace(/-/g, ' ')} improve AI visibility.`,
+    name: `AiVIS Cite Ledger for ${useCase.replace(/-/g, ' ')}`,
+    description: `How AiVIS Cite Ledger helps ${useCase.replace(/-/g, ' ')} improve AI visibility.`,
   };
   renderWithSchema(res, 'static-page', schema, { pageType: 'for', useCase });
 });
@@ -194,7 +194,7 @@ app.get('/dataset', (_req, res) => {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
-    name: 'AiVIS.biz Citation Dataset',
+    name: 'AiVIS Cite Ledger Citation Dataset',
     description: `Weekly updated AI visibility citation data. Ideal for research and analysis. BRAG-Evidence-ready with CITE LEDGER traceability.`,
     url: 'https://aivis.biz/dataset',
     dateModified: new Date().toISOString().split('T')[0],
@@ -208,3 +208,4 @@ app.use((_req, res) => {
 });
 
 export default app;
+

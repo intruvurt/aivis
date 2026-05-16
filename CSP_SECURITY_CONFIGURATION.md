@@ -303,3 +303,4 @@ server {
 - **XSS Prevention**: 🟢 Multi-layer (nonce, strict-dynamic, https fallback)
 
 **Recommendation**: No changes needed. Current configuration exceeds industry standard CSP hardening.
+

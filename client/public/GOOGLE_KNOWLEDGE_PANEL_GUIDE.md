@@ -1,4 +1,4 @@
-# Google Knowledge Panel: Claiming, Editing, and Using Your Google_KG_Key with AiVIS
+# Google Knowledge Panel: Claiming, Editing, and Using Your Google_KG_Key with AiVIS Cite Ledger
 
 **Version:** 2.1  
 **Last Updated:** May 7, 2026  
@@ -31,7 +31,7 @@ Related entities (similar brands, competitors, parent companies)
 Description snippets  
 Notable facts Google associates with your entity
 
-**Use case:** Integrate Google's official entity definition into AiVIS audits to detect mismatches between your website and what Google "knows" about you.
+**Use case:** Integrate Google's official entity definition into AiVIS Cite Ledger audits to detect mismatches between your website and what Google "knows" about you.
 
 ### WRITE Access: NONE
 
@@ -109,16 +109,16 @@ Once you've claimed your panel:
 
 ---
 
-## Using Your Google_KG_Key with AiVIS: The Smart Way
+## Using Your Google_KG_Key with AiVIS Cite Ledger: The Smart Way
 
-Your Google_KG_Key becomes powerful when integrated with AiVIS audits.
+Your Google_KG_Key becomes powerful when integrated with AiVIS Cite Ledger audits.
 
 ### What This Enables
 
-**Run an AiVIS audit on your site**  
+**Run an AiVIS Cite Ledger audit on your site**  
 Authenticate with your Google_KG_Key (Alignment+ tier only)  
-**AiVIS pulls your official Google KG entity data**  
-**AiVIS compares your website data vs. Google's KG**  
+**AiVIS Cite Ledger pulls your official Google KG entity data**  
+**AiVIS Cite Ledger compares your website data vs. Google's KG**  
 **Detect mismatches:** What Google thinks you are vs. what you actually are
 
 ### Example: The Brand Name Mismatch
@@ -128,12 +128,12 @@ Authenticate with your Google_KG_Key (Alignment+ tier only)
 **Google AI Overviews see:** Confusion (are these the same entity?)  
 **Result:** Lower citation confidence. AI models hesitate to cite you.
 
-**AiVIS detects this.** Your audit report flags the mismatch and recommends standardizing your brand name across your site to match Google's KG data.
+**AiVIS Cite Ledger detects this.** Your audit report flags the mismatch and recommends standardizing your brand name across your site to match Google's KG data.
 
 ### The Workflow
 
 1. Generate your Google_KG_Key from Google API Console
-2. Input it into AiVIS (Settings > Integrations > Google KG)
+2. Input it into AiVIS Cite Ledger (Settings > Integrations > Google KG)
 3. Run an Alignment+ audit on your homepage
 4. Your report includes a "Knowledge Graph Alignment" section showing:
    - Google's official entity name and properties
@@ -149,13 +149,13 @@ Authenticate with your Google_KG_Key (Alignment+ tier only)
 
 **Your situation:** Google panel is live, you manage it, but citations still drop  
 **The problem:** Your website data doesn't match your KP data  
-**The fix:** Use AiVIS + Google_KG_Key to audit alignment, then update website to match
+**The fix:** Use AiVIS Cite Ledger + Google_KG_Key to audit alignment, then update website to match
 
 ### Scenario 2: You Don't Have a Knowledge Panel (Yet)
 
 **Your situation:** You search your brand name and see no Google panel  
 **The problem:** Google doesn't have a verified entity record for you  
-**The fix:** Use AiVIS to audit your schema, claim your Google Business Profile, update Wikipedia (if applicable), then create a Knowledge Panel
+**The fix:** Use AiVIS Cite Ledger to audit your schema, claim your Google Business Profile, update Wikipedia (if applicable), then create a Knowledge Panel
 
 **Timeline:** 2-4 weeks for Google to auto-generate a panel after you establish verified sources.
 
@@ -163,7 +163,7 @@ Authenticate with your Google_KG_Key (Alignment+ tier only)
 
 **Your situation:** Your competitor ranks higher for a shared space (e.g., "SaaS accounting software")  
 **The problem:** Google panels show competitors more prominently than you  
-**The fix:** Use AiVIS to detect what makes their KG entity stronger, then enhance your own entity clarity and authority signals (schema, backlinks, citations)
+**The fix:** Use AiVIS Cite Ledger to detect what makes their KG entity stronger, then enhance your own entity clarity and authority signals (schema, backlinks, citations)
 
 **Note:** You can't force Google to change which entity appears first. You can only make your entity clearer and more authoritative.
 
@@ -192,12 +192,12 @@ Authenticate with your Google_KG_Key (Alignment+ tier only)
 
 ### Post-Claim Optimization
 
-- [ ] Run AiVIS audit on your homepage
+- [ ] Run AiVIS Cite Ledger audit on your homepage
 - [ ] Input Google_KG_Key if available
 - [ ] Check "Knowledge Graph Alignment" section
 - [ ] Fix any website/KG data mismatches
 - [ ] Redeploy website changes
-- [ ] Rescan with AiVIS in 48 hours
+- [ ] Rescan with AiVIS Cite Ledger in 48 hours
 - [ ] Monitor Knowledge Panel for corrections
 
 ### Ongoing Maintenance
@@ -243,27 +243,27 @@ A:
 3. Enable "Knowledge Graph API"
 4. Create an API key (Service Account or OAuth, depending on use case)
 5. Copy your key
-6. Input into AiVIS (Alignment+ tier Settings > Integrations)
+6. Input into AiVIS Cite Ledger (Alignment+ tier Settings > Integrations)
 
 **Q: Is my Google_KG_Key the same as my Google API key?**
 
-A: Similar but different. Your "API key" is generic. Your "Knowledge Graph API key" is an API key with Knowledge Graph API permissions enabled. For AiVIS, you need Knowledge Graph read permissions.
+A: Similar but different. Your "API key" is generic. Your "Knowledge Graph API key" is an API key with Knowledge Graph API permissions enabled. For AiVIS Cite Ledger, you need Knowledge Graph read permissions.
 
 **Q: What happens if my Google_KG_Key expires?**
 
-A: API keys don't expire by default, but they can be revoked. If you revoke it, AiVIS loses Google KG integration. To re-enable: generate a new key and update it in AiVIS settings.
+A: API keys don't expire by default, but they can be revoked. If you revoke it, AiVIS Cite Ledger loses Google KG integration. To re-enable: generate a new key and update it in AiVIS Cite Ledger settings.
 
 **Q: Can I share my Google_KG_Key with my marketing agency?**
 
-A: Technically yes, but not recommended. Instead, have AiVIS create a shared team workspace (Alignment+ tier) where each team member has their own login. This is more secure than sharing API keys.
+A: Technically yes, but not recommended. Instead, have AiVIS Cite Ledger create a shared team workspace (Alignment+ tier) where each team member has their own login. This is more secure than sharing API keys.
 
 ---
 
-### Integration with AiVIS
+### Integration with AiVIS Cite Ledger
 
-**Q: What does AiVIS do with my Google_KG_Key?**
+**Q: What does AiVIS Cite Ledger do with my Google_KG_Key?**
 
-A: AiVIS uses it to pull your official Google entity data, then compares it against your website. It detects mismatches in:
+A: AiVIS Cite Ledger uses it to pull your official Google entity data, then compares it against your website. It detects mismatches in:
 
 - Entity name variants
 - Official description
@@ -273,15 +273,15 @@ A: AiVIS uses it to pull your official Google entity data, then compares it agai
 
 It does NOT use your key to edit anything.
 
-**Q: Does providing my Google_KG_Key to AiVIS compromise my account security?**
+**Q: Does providing my Google_KG_Key to AiVIS Cite Ledger compromise my account security?**
 
-A: Only if you use your personal Google Account API key. Best practice: Create a separate Google Cloud project specifically for AiVIS integration. Grant it only "Knowledge Graph Read" permissions. This limits exposure.
+A: Only if you use your personal Google Account API key. Best practice: Create a separate Google Cloud project specifically for AiVIS Cite Ledger integration. Grant it only "Knowledge Graph Read" permissions. This limits exposure.
 
-**Q: If I remove my Google_KG_Key from AiVIS, does that affect my Google Account?**
+**Q: If I remove my Google_KG_Key from AiVIS Cite Ledger, does that affect my Google Account?**
 
-A: No. Removing it just disables the Knowledge Graph integration within AiVIS. Your Google Account and Knowledge Panel remain completely unaffected.
+A: No. Removing it just disables the Knowledge Graph integration within AiVIS Cite Ledger. Your Google Account and Knowledge Panel remain completely unaffected.
 
-**Q: Can AiVIS see my private business information through the KG API?**
+**Q: Can AiVIS Cite Ledger see my private business information through the KG API?**
 
 A: The Knowledge Graph API only returns publicly visible information. It doesn't access private Google Business Profile data, Google Analytics, Search Console data, or anything non-public. You're safe.
 
@@ -293,12 +293,12 @@ A: The Knowledge Graph API only returns publicly visible information. It doesn't
 
 A: Indirectly, yes. A claimed Knowledge Panel signals legitimacy to AI models. It's one authority signal among many. But claiming alone won't improve citations. You also need:
 
-- Strong schema markup (tested by AiVIS)
+- Strong schema markup (tested by AiVIS Cite Ledger)
 - Content depth
 - Entity consistency
 - Clean technical structure
 
-Claiming the panel + optimizing via AiVIS = measurable citation gains.
+Claiming the panel + optimizing via AiVIS Cite Ledger = measurable citation gains.
 
 **Q: Does my Knowledge Panel visibility affect my Google Search ranking?**
 
@@ -314,7 +314,7 @@ A: That's normal and not controllable by you. Google determines related entities
 
 ### If You Don't Have a Knowledge Panel
 
-1. [Run your free AiVIS audit](https://aivis.biz/analyze)
+1. [Run your free AiVIS Cite Ledger audit](https://aivis.biz/analyze)
 2. Check your Organization schema completeness
 3. Claim your brand in Google Search Console
 4. Create/complete your Google Business Profile
@@ -327,14 +327,14 @@ A: That's normal and not controllable by you. Google determines related entities
 2. Review accuracy of information shown
 3. Make edits through Google's official "Suggest edits" tool
 4. [Get your Google_KG_Key](https://console.cloud.google.com/)
-5. [Run an AiVIS audit](https://aivis.biz/pricing) with Google KG integration (Alignment+)
+5. [Run an AiVIS Cite Ledger audit](https://aivis.biz/pricing) with Google KG integration (Alignment+)
 6. Implement recommended alignment fixes
 7. Monitor monthly for changes
 
 ### If You're Seeing Citation Drops
 
 1. Check your Knowledge Panel for accuracy
-2. Run an AiVIS audit with Google_KG_Key
+2. Run an AiVIS Cite Ledger audit with Google_KG_Key
 3. Fix any website/KP mismatches
 4. Review your organization schema
 5. [Get an Alignment tier audit](https://aivis.biz/pricing) for full recommendations
@@ -345,9 +345,10 @@ A: That's normal and not controllable by you. Google determines related entities
 
 [How to claim your Knowledge Panel (Google Support)](https://support.google.com/knowledgepanel/)  
 [Google Knowledge Graph API Documentation](https://developers.google.com/knowledge-graph)  
-[AiVIS Methodology: Schema & Entity Clarity](https://aivis.biz/methodology)  
-[AiVIS Integration Guide: Google Knowledge Graph](https://aivis.biz/guide/google-kg-integration)
+[AiVIS Cite Ledger Methodology: Schema & Entity Clarity](https://aivis.biz/methodology)  
+[AiVIS Cite Ledger Integration Guide: Google Knowledge Graph](https://aivis.biz/guide/google-kg-integration)
 
 ---
 
 **Questions?** Email support@aivis.biz or [schedule a consultation](https://aivis.biz/contact).
+

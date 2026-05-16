@@ -1,7 +1,7 @@
 # AiVIS Cite Ledger — GEO Landing Page: Full Wireframe + Section-by-Section Copy
 
 **Document type:** Landing page wireframe with production copy  
-**Brand rule:** Never "AiVIS" standalone — always "AiVIS Cite Ledger" or "AiVIS Cite Ledger"  
+**Brand rule:** Never "AiVIS Cite Ledger" standalone — always "AiVIS Cite Ledger" or "AiVIS Cite Ledger"  
 **Voice:** Forensic, evidence-led, diagnostic — not generic SEO  
 **Structure:** Gap → Evidence → Fix throughout  
 **Funnel logic:** Awareness → Diagnostic → Remediation  
@@ -120,7 +120,7 @@ AiVIS Cite Ledger exists to show you exactly where that incompleteness lives in 
 
 ---
 
-## SECTION 4 — HOW AiVIS CITE LEDGER WORKS
+## SECTION 4 — HOW AiVIS Cite Ledger WORKS
 
 **Layout:** Vertical 5-step process block. Each step is a brief numbered panel.
 
@@ -441,3 +441,4 @@ Use across ad variants, email subject lines, and hero A/B tests:
 ---
 
 _End of wireframe document. Production implementation should apply FAQPage JSON-LD to Section 12, Organization schema to brand callouts, and SoftwareApplication schema to the product description in Section 8._
+

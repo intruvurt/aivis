@@ -387,3 +387,4 @@ For security questions:
 - [OWASP: Secure Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 - [CWE-532: Incorrect Data Retention](https://cwe.mitre.org/data/definitions/532.html)
 - [GDPR Article 32: Security of Processing](https://gdpr-info.eu/art-32-gdpr/)
+

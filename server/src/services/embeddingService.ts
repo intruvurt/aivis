@@ -80,7 +80,7 @@ async function embedViaOpenRouter(text: string): Promise<EmbeddingResult> {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${OPENROUTER_KEY}`,
             'HTTP-Referer': process.env.FRONTEND_URL || 'https://aivis.biz',
-            'X-Title': 'AiVIS EntityOS',
+            'X-Title': 'AiVIS Cite Ledger EntityOS',
         },
         body: JSON.stringify({
             model: OPENROUTER_EMBEDDING_MODEL,
@@ -151,3 +151,4 @@ export async function embedText(text: string): Promise<EmbeddingResult> {
         fromFallback: true,
     };
 }
+

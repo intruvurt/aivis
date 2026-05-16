@@ -1,10 +1,10 @@
-# AiVIS Update Flow (Evidence-Backed, Robust)
+# AiVIS Cite Ledger Update Flow (Evidence-Backed, Robust)
 
 Last updated: 2026-04-24
 
 ## System Contract
 
-AiVIS is an evidence engine for AI-answer visibility. Output is valid only when tied to:
+AiVIS Cite Ledger is an evidence engine for AI-answer visibility. Output is valid only when tied to:
 
 - citation state (present / absent / uncertain), or
 - corrective action path backed by evidence IDs.
@@ -155,3 +155,4 @@ Both admin endpoints require `x-admin-key`.
 2. Optional subsystem absence must not break response shape.
 3. Summary claims must be traceable to evidence or explicit missing-evidence state.
 4. UI stage transitions must reflect real backend state, never synthetic placeholders.
+

@@ -1,5 +1,5 @@
 /**
- * AiVIS LAMs Supervisor — User Workflow Monitor
+ * AiVIS Cite Ledger LAMs Supervisor — User Workflow Monitor
  *
  * Tracks REAL user workflow events (not synthetic test flows):
  *   - Stage-by-stage timing across the analysis pipeline
@@ -217,3 +217,4 @@ export function startStageTimer(
     });
   };
 }
+

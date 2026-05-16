@@ -72,7 +72,7 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
   const dim = AUDIT_DIMENSIONS.find((d) => d.slug === slug);
 
   usePageMeta({
-    title: dim?.title ?? 'AI Visibility Audit | AiVIS',
+    title: dim?.title ?? 'AI Visibility Audit | AiVIS Cite Ledger',
     description: dim?.directAnswer?.slice(0, 160) ?? '',
     path: dim?.path,
     structuredData: dim
@@ -120,7 +120,7 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
     <PublicPageFrame
       icon={Layers}
       title={dim.headline}
-      subtitle="AiVIS Audit Dimension — Evidence-backed citation readiness measurement"
+      subtitle="AiVIS Cite Ledger Audit Dimension — Evidence-backed citation readiness measurement"
       backTo="/audit-methodology"
     >
       {/* ─── Hub link (pillar → cluster, first paragraph) ─── */}
@@ -133,7 +133,7 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
             to="/audit-methodology"
             className={`${colorClass(color, 'text')} hover:underline font-medium`}
           >
-            AiVIS AI visibility audit methodology
+            AiVIS Cite Ledger AI visibility audit methodology
           </Link>{' '}
           — seven weighted dimensions citation readiness framework.
         </p>
@@ -155,12 +155,12 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
         <p className="text-slate-300 leading-relaxed">{dim.why}</p>
       </section>
 
-      {/* ─── How AiVIS Measures ─── */}
+      {/* ─── How AiVIS Cite Ledger Measures ─── */}
       <section className="mb-10" id="how-aivis-measures">
         <h2 className="text-xl font-bold text-white mb-4">
-          How Does AiVIS Measure {dim.headline}?
+          How Does AiVIS Cite Ledger Measure {dim.headline}?
         </h2>
-        <p className="text-slate-300 leading-relaxed">{dim.howAiVISMeasures}</p>
+        <p className="text-slate-300 leading-relaxed">{dim.howAiVIS Cite LedgerMeasures}</p>
       </section>
 
       {/* ─── Signals ─── */}
@@ -225,7 +225,7 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
         <div className="flex-1">
           <p className="text-white font-medium">Run a {dim.headline} on your site</p>
           <p className="text-slate-400 text-sm mt-1">
-            AiVIS probes real AI systems, records results in the{' '}
+            AiVIS Cite Ledger probes real AI systems, records results in the{' '}
             <Link
               to="/what-is-cite-ledger"
               className={`${colorClass(color, 'text')} hover:underline`}
@@ -245,3 +245,4 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
     </PublicPageFrame>
   );
 }
+

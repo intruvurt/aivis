@@ -1,5 +1,5 @@
 """
-query_builder.py — AiVIS Python Worker: Semantic Query Builder
+query_builder.py — AiVIS Cite Ledger Python Worker: Semantic Query Builder
 
 Standalone utility + stream worker (handles ENTITIES_RESOLVED events).
 Builds semantically rich, citation-optimized query sets for AI model probing.
@@ -360,7 +360,7 @@ async def run_stream() -> None:
 
 def run_cli() -> None:
     """Standalone CLI mode: print query set for a given entity."""
-    parser = argparse.ArgumentParser(description="AiVIS Query Builder CLI")
+    parser = argparse.ArgumentParser(description="AiVIS Cite Ledger Query Builder CLI")
     parser.add_argument("--entity", required=True, help="Entity/brand name")
     parser.add_argument("--kg-types", nargs="*", default=[], help="KG @type values")
     parser.add_argument("--description", default="", help="Entity description")
@@ -383,3 +383,4 @@ if __name__ == "__main__":
             asyncio.run(run_stream())
         except KeyboardInterrupt:
             sys.exit(0)
+

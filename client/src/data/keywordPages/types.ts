@@ -87,7 +87,7 @@ export const CLUSTER_META: Record<KeywordCluster, ClusterMeta> = {
     cluster: "compare",
     label: "Comparisons",
     description:
-      "Should I use AiVIS or another tool for AI answer engine readiness? Honest comparisons vs Moz, Semrush, Ahrefs, and more.",
+      "Should I use AiVIS Cite Ledger or another tool for AI answer engine readiness? Honest comparisons vs Moz, Semrush, Ahrefs, and more.",
     basePath: "/compare",
   },
   "platform-signals": {
@@ -119,3 +119,4 @@ export const CLUSTER_META: Record<KeywordCluster, ClusterMeta> = {
     basePath: "/how-to",
   },
 };
+

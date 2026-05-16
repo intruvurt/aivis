@@ -1,9 +1,9 @@
-# AiVIS System Architecture: End-to-End Evidence-Linked Visibility Engine
+# AiVIS Cite Ledger System Architecture: End-to-End Evidence-Linked Visibility Engine
 
 **Document Version**: 1.0  
 **Last Updated**: May 8, 2026  
-**Scope**: Complete AiVIS system architecture from user input → database → AI outputs → public ledger  
-**Purpose**: Single source of truth for how the platform operates, where evidence flows, and what makes AiVIS unique
+**Scope**: Complete AiVIS Cite Ledger system architecture from user input → database → AI outputs → public ledger  
+**Purpose**: Single source of truth for how the platform operates, where evidence flows, and what makes AiVIS Cite Ledger unique
 
 ---
 
@@ -13,11 +13,11 @@
 
 Most AI visibility tools show **scores without proof**.
 
-AiVIS shows **scores backed by cryptographic evidence**.
+AiVIS Cite Ledger shows **scores backed by cryptographic evidence**.
 
 ### USP Statement
 
-> AiVIS is the only AI visibility engine where every score, every finding, every recommendation is traceable back to immutable citation evidence. The CITE LEDGER makes the algorithm transparent, auditable, and provable—so you know exactly why your entity is or isn't cited.
+> AiVIS Cite Ledger is the only AI visibility engine where every score, every finding, every recommendation is traceable back to immutable citation evidence. The CITE LEDGER makes the algorithm transparent, auditable, and provable—so you know exactly why your entity is or isn't cited.
 
 ### USP Pillars
 
@@ -289,8 +289,8 @@ export function WhatIsEntityResolutionPage() {
 
   // Inject per-route metadata
   usePageMeta({
-    title: "What Is Entity Resolution | AiVIS",
-    description: "How AiVIS identifies and links entities across queries...",
+    title: "What Is Entity Resolution | AiVIS Cite Ledger",
+    description: "How AiVIS Cite Ledger identifies and links entities across queries...",
     path: "/what-is-entity-resolution",
     structuredData: {
       "@type": "WebPage",
@@ -299,7 +299,7 @@ export function WhatIsEntityResolutionPage() {
       // ... more schema
     },
     ogImage: "https://aivis.biz/og-entity-resolution.png",
-    ogTitle: "What Is Entity Resolution | AiVIS",
+    ogTitle: "What Is Entity Resolution | AiVIS Cite Ledger",
   });
 
   // Stream cite ledger for this page
@@ -611,7 +611,7 @@ GET  /api/pricing
    usePageMeta injects Organization schema
    useCiteLedgerStream populates cite store
    UI displays:
-     "AiVIS found 12 citations of example.com"
+     "AiVIS Cite Ledger found 12 citations of example.com"
      "Confidence: 89/100"
      "Evidence:" [expandable ledger entries]
      "Gaps:" [what's missing]
@@ -661,9 +661,9 @@ GET  /api/pricing
 
 ---
 
-## Part 8: How AiVIS Wins
+## Part 8: How AiVIS Cite Ledger Wins
 
-| Competitor      | Their Model                 | AiVIS Model                    | Advantage    |
+| Competitor      | Their Model                 | AiVIS Cite Ledger Model                    | Advantage    |
 | --------------- | --------------------------- | ------------------------------ | ------------ |
 | Semrush         | "Trust our black-box score" | Every cite is provable         | Transparency |
 | Ahrefs          | "Domain rating is..."       | CITE LEDGER shows why          | Auditability |
@@ -675,8 +675,9 @@ GET  /api/pricing
 
 ## Conclusion
 
-AiVIS is not a dashboard. It is a **deterministic evidence engine** that turns AI visibility into something provable, auditable, and actionable.
+AiVIS Cite Ledger is not a dashboard. It is a **deterministic evidence engine** that turns AI visibility into something provable, auditable, and actionable.
 
 Every part of the system flows toward one goal: **Make the invisible visible, and make the visible verifiable.**
 
 The CITE LEDGER is the beating heart. Everything else—schema injection, meta tags, scoring algorithms, API routes—exists to serve the ledger's mission.
+

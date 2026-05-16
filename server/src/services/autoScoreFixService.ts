@@ -334,7 +334,7 @@ export async function fetchRepoTreePaths(
       Authorization: `Bearer ${token}`,
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
-      'User-Agent': 'AiVIS.biz-AutoScoreFix/1.0',
+      'User-Agent': 'AiVIS Cite Ledger-AutoScoreFix/1.0',
     },
   });
   if (!res.ok) return [];
@@ -572,7 +572,7 @@ async function createGitHubPR(
     Accept: 'application/vnd.github+json',
     'Content-Type': 'application/json',
     'X-GitHub-Api-Version': '2022-11-28',
-    'User-Agent': 'AiVIS.biz-AutoScoreFix/1.0',
+    'User-Agent': 'AiVIS Cite Ledger-AutoScoreFix/1.0',
   };
 
   // 1. Get base branch SHA
@@ -664,7 +664,7 @@ async function createGitLabMR(
   const headers = {
     'PRIVATE-TOKEN': token,
     'Content-Type': 'application/json',
-    'User-Agent': 'AiVIS.biz-AutoScoreFix/1.0',
+    'User-Agent': 'AiVIS Cite Ledger-AutoScoreFix/1.0',
   };
 
   const fixBranch = `aivis-scorefix-${new Date().getTime()}`;
@@ -734,7 +734,7 @@ async function createBitbucketPR(
   const baseUrl = `https://api.bitbucket.org/2.0/repositories/${repoOwner}/${repoName}`;
   const headers = {
     Authorization: `Bearer ${token}`,
-    'User-Agent': 'AiVIS.biz-AutoScoreFix/1.0',
+    'User-Agent': 'AiVIS Cite Ledger-AutoScoreFix/1.0',
   };
 
   const fixBranch = `aivis-scorefix-${new Date().getTime()}`;
@@ -918,7 +918,7 @@ async function populateDiffsFromGitHub(
     Authorization: `Bearer ${token}`,
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
-    'User-Agent': 'AiVIS.biz-AutoScoreFix/1.0',
+    'User-Agent': 'AiVIS Cite Ledger-AutoScoreFix/1.0',
   };
   const baseUrl = `https://api.github.com/repos/${repoOwner}/${repoName}`;
 
@@ -2373,3 +2373,4 @@ export function stopAllAutoScoreFixLoops(): void {
   if (_asfExpiryIntervalId) { clearInterval(_asfExpiryIntervalId); _asfExpiryIntervalId = null; }
   console.log('[AutoScoreFix] All loops stopped');
 }
+

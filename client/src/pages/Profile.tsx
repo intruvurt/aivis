@@ -76,7 +76,7 @@ export default function ProfilePage() {
     try {
       await navigator.clipboard.writeText(inviteLink);
       setInviteCopied(true);
-      setInviteCopyMessage('Invite link copied - thanks for sharing AiVIS.biz.');
+      setInviteCopyMessage('Invite link copied - thanks for sharing AiVIS Cite Ledger.');
       window.setTimeout(() => setInviteCopied(false), 2000);
     } catch {
       setInviteCopied(false);
@@ -508,3 +508,4 @@ export default function ProfilePage() {
     </ThemeScope>
   );
 }
+

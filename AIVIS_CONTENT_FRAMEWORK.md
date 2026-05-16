@@ -1,6 +1,6 @@
-# AiVIS Content Framework
+# AiVIS Cite Ledger Content Framework
 
-This framework operationalizes the unified foundation prompt into a page-system that preserves trust, evidence, and actionability across all AiVIS surfaces.
+This framework operationalizes the unified foundation prompt into a page-system that preserves trust, evidence, and actionability across all AiVIS Cite Ledger surfaces.
 
 ## Usage Standard
 
@@ -141,7 +141,7 @@ Canonical tiers:
 Every page or feature must pass this checklist before publish:
 
 - Intent is singular and explicit.
-- AiVIS identity is clear and evidence-led.
+- AiVIS Cite Ledger identity is clear and evidence-led.
 - Gap, Evidence, Fix appears in visible content flow.
 - CTA is outcome-linked and action-specific.
 - Tier language maps to canonical tiers only.
@@ -158,3 +158,4 @@ When drafting or shipping content:
 - Map to the unified foundation prompt.
 - Validate against canonical tier and route behavior.
 - Reject any copy that does not improve trust, verification clarity, or actionable remediation.
+

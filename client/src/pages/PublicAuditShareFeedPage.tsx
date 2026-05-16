@@ -52,7 +52,7 @@ export default function PublicAuditShareFeedPage() {
   usePageMeta({
     title: 'Public Audit Share Feed',
     description:
-      'Public RSS + knowledge/dataset feed of successful non-timeout AiVIS share snapshots with benchmark context.',
+      'Public RSS + knowledge/dataset feed of successful non-timeout AiVIS Cite Ledger share snapshots with benchmark context.',
     path: '/share/audits',
   });
 
@@ -214,3 +214,4 @@ export default function PublicAuditShareFeedPage() {
     </PublicPageFrame>
   );
 }
+

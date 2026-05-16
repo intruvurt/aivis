@@ -62,7 +62,7 @@ export const AutoScoreFixWidget: React.FC<AutoScoreFixWidgetProps> = ({ auditRes
   const score = auditResult?.visibility_score ?? 0;
   const isInstalled = status?.installed;
   const app = status?.app;
-  const appName = app?.name || 'AiVIS.biz Auto Score Fix PR';
+  const appName = app?.name || 'AiVIS Cite Ledger Auto Score Fix PR';
   const permissions = app?.permissions || [];
   const reviewUrl = app?.appUrl || 'https://github.com/apps/aivis-auto-score-fix-pr';
 
@@ -149,3 +149,4 @@ export const AutoScoreFixWidget: React.FC<AutoScoreFixWidgetProps> = ({ auditRes
 };
 
 export default AutoScoreFixWidget;
+

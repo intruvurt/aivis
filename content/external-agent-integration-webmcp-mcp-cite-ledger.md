@@ -1,5 +1,5 @@
 ---
-title: "External Agent Integration Guide: WebMCP + MCP + Cite Ledger On AiVIS"
+title: "External Agent Integration Guide: WebMCP + MCP + Cite Ledger On AiVIS Cite Ledger"
 excerpt: "A full implementation guide for external agents integrating with aivis.biz, including WebMCP tool registration, secure audit endpoints, quota enforcement, agent-first permissions, and human-access controls."
 slug: "external-agent-integration-webmcp-mcp-cite-ledger"
 meta_description: "Implement secure external agent workflows on aivis.biz with WebMCP and MCP fallback, Cite Ledger responses, tiered quotas, and structured audit output for autonomous systems."
@@ -16,15 +16,15 @@ cta_blocks:
     cta_url: "https://aivis.biz/analyze"
 ---
 
-# External Agent Integration Guide: WebMCP + MCP + Cite Ledger On AiVIS
+# External Agent Integration Guide: WebMCP + MCP + Cite Ledger On AiVIS Cite Ledger
 
 ## Overview
 
-WebMCP turns AiVIS into a native AI agent tool that users and assistants can invoke directly from the browser with natural language or structured calls.
+WebMCP turns AiVIS Cite Ledger into a native AI agent tool that users and assistants can invoke directly from the browser with natural language or structured calls.
 
 Instead of copying URLs into a form, agents can execute:
 
-"Run an AiVIS audit on https://example.com and summarize the top 3 issues."
+"Run an AiVIS Cite Ledger audit on https://example.com and summarize the top 3 issues."
 
 This guide defines the full external integration flow:
 
@@ -150,7 +150,7 @@ async function registerAivisMultiToolWorkflow() {
   // Tool 3: Create GitHub Fix PR
   navigator.modelContext.registerTool({
     name: "createGithubFixPR",
-    description: "Create a GitHub PR with AiVIS-recommended fixes",
+    description: "Create a GitHub PR with AiVIS Cite Ledger-recommended fixes",
     inputSchema: {
       type: "object",
       properties: {
@@ -360,7 +360,7 @@ Humans retain full access to the same tool capabilities with explicit consent an
 - keeps pricing and enforcement consistent
 - keeps evidence lineage auditable
 
-## Expanded AiVIS Audit Use Cases With WebMCP
+## Expanded AiVIS Cite Ledger Audit Use Cases With WebMCP
 
 ### 1) Multi-URL Batch Audit
 
@@ -486,3 +486,4 @@ Implement external agent access with policy-safe controls and deterministic outp
 Run a real URL through the full stack and inspect cite-ledger outputs, top findings, and remediation chain.
 
 [Run Audit](https://aivis.biz/analyze)
+

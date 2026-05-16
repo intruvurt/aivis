@@ -2,7 +2,7 @@
 
 Owner: Platform Engineering + Visibility Operations
 
-Applies to: all public, indexable AiVIS pages (citable routes)
+Applies to: all public, indexable AiVIS Cite Ledger pages (citable routes)
 
 Effective date: 2026-05-08
 
@@ -107,3 +107,4 @@ Any change to schema helpers, prerender schema injection, or validation gates re
 1. SOP review in PR description.
 2. explicit note of impacted route classes.
 3. verification output summary.
+

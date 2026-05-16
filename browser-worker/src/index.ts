@@ -636,7 +636,7 @@ async function safeFetch(url: string, timeoutMs: number, maxBytes: number): Prom
     const response = await fetch(url, {
       method: 'GET',
       headers: {
-        'user-agent': 'AiVIS-CITE-LEDGER/1.0 (+https://aivis.biz)',
+        'user-agent': 'AiVIS Cite Ledger-CITE-LEDGER/1.0 (+https://aivis.biz)',
         accept: 'text/html,application/xhtml+xml',
         'accept-encoding': 'br, gzip',
       },
@@ -1157,3 +1157,4 @@ const worker: ExportedHandler<Env> = {
 };
 
 export default worker;
+

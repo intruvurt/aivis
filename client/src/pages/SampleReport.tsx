@@ -120,7 +120,7 @@ const SampleReport = () => {
   usePageMeta({
     title: 'Sample Report',
     description:
-      'See what a real AiVIS.biz AI visibility audit looks like. Score breakdown, evidence-backed findings, and priority fixes.',
+      'See what a real AiVIS Cite Ledger AI visibility audit looks like. Score breakdown, evidence-backed findings, and priority fixes.',
     path: '/sample-report',
   });
 
@@ -131,7 +131,7 @@ const SampleReport = () => {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <Link to="/" className="text-white/60 hover:text-white text-sm transition-colors">
-              ← Back to AiVIS.biz
+              ← Back to AiVIS Cite Ledger
             </Link>
             <span className="px-3 py-1 rounded-full border border-amber-400/30 bg-amber-500/10 text-amber-300 text-xs font-bold uppercase tracking-widest">
               Sample Report
@@ -255,3 +255,4 @@ const SampleReport = () => {
 };
 
 export default SampleReport;
+

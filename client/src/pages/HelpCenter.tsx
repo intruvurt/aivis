@@ -234,17 +234,17 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is the MCP Server Console?',
-        a: 'The MCP (Model Context Protocol) Console lets you connect AI coding agents like Claude, Cursor, or Windsurf directly to your AiVIS.biz account. Agents can run audits, pull reports, query analytics, and access all platform tools through their native tool interface. Requires Alignment or higher.',
+        a: 'The MCP (Model Context Protocol) Console lets you connect AI coding agents like Claude, Cursor, or Windsurf directly to your AiVIS Cite Ledger account. Agents can run audits, pull reports, query analytics, and access all platform tools through their native tool interface. Requires Alignment or higher.',
         tags: ['mcp', 'server', 'console', 'agent', 'cursor', 'claude', 'protocol'],
       },
       {
         q: 'What is GSC Intelligence?',
-        a: 'GSC Intelligence connects your Google Search Console data to AiVIS.biz. It detects declining pages, surfaces low-CTR opportunities, identifies keyword cannibalization, and merges real search performance data with AI visibility audits. Requires Alignment or higher. Connect via Settings → Search Console.',
+        a: 'GSC Intelligence connects your Google Search Console data to AiVIS Cite Ledger. It detects declining pages, surfaces low-CTR opportunities, identifies keyword cannibalization, and merges real search performance data with AI visibility audits. Requires Alignment or higher. Connect via Settings → Search Console.',
         tags: ['gsc', 'google', 'search console', 'intelligence', 'ctr', 'keywords'],
       },
       {
         q: 'How does brand mention tracking work?',
-        a: 'AiVIS.biz scans 19 free sources — Reddit, Hacker News, Mastodon, DuckDuckGo, Bing, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions — to find mentions of your brand. Each mention is timestamped and linked. View mention history and timeline on the Mentions page. Requires Alignment or higher.',
+        a: 'AiVIS Cite Ledger scans 19 free sources — Reddit, Hacker News, Mastodon, DuckDuckGo, Bing, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions — to find mentions of your brand. Each mention is timestamped and linked. View mention history and timeline on the Mentions page. Requires Alignment or higher.',
         tags: ['mentions', 'brand', 'tracking', 'reddit', 'hacker news', 'mastodon'],
       },
       {
@@ -271,7 +271,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is the self-healing pipeline?',
-        a: 'The self-healing pipeline turns AiVIS.biz from a scanner into a scan → diagnose → fix → verify → score-uplift machine. It chains evidence extraction, SSFR rule evaluation, deterministic scoring, fix classification, levelled fixpack generation, and optional rescan verification into a single automated workflow. Requires Alignment or higher.',
+        a: 'The self-healing pipeline turns AiVIS Cite Ledger from a scanner into a scan → diagnose → fix → verify → score-uplift machine. It chains evidence extraction, SSFR rule evaluation, deterministic scoring, fix classification, levelled fixpack generation, and optional rescan verification into a single automated workflow. Requires Alignment or higher.',
         tags: ['pipeline', 'self-healing', 'remediation', 'fixpack', 'rescan', 'scoring'],
       },
       {
@@ -286,7 +286,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is rescan verification?',
-        a: 'After fixes are applied, trigger a rescan from the pipeline run detail page. AiVIS.biz re-scrapes the URL, re-scores it against the same 7 categories, and produces an uplift proof showing score-before, score-after, the delta, and per-category improvements. This lets you measure the real impact of every fix.',
+        a: 'After fixes are applied, trigger a rescan from the pipeline run detail page. AiVIS Cite Ledger re-scrapes the URL, re-scores it against the same 7 categories, and produces an uplift proof showing score-before, score-after, the delta, and per-category improvements. This lets you measure the real impact of every fix.',
         tags: ['rescan', 'verification', 'uplift', 'proof', 'delta', 'score'],
       },
       {
@@ -423,7 +423,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is a findability goal in AiVIS Cite Ledger?',
-        a: 'A natural-language query describing what you want to appear for in AI answers. Example: "best project management tool for remote startups." AiVIS.biz scores how well your content aligns to each goal you enter, showing a coverage percentage and listing which goals have no matching content on your site.',
+        a: 'A natural-language query describing what you want to appear for in AI answers. Example: "best project management tool for remote startups." AiVIS Cite Ledger scores how well your content aligns to each goal you enter, showing a coverage percentage and listing which goals have no matching content on your site.',
         tags: ['findability', 'goal', 'query', 'coverage', 'alignment'],
       },
       {
@@ -438,7 +438,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'How often should I update content to stay citation-ready?',
-        a: 'Every 3-6 months at minimum, or whenever your industry data changes. AiVIS.biz scheduled rescans (Alignment+) automate this by running weekly or monthly audits and alerting you when citation-readiness signals decay before they visibly impact your live mention rate or visibility score.',
+        a: 'Every 3-6 months at minimum, or whenever your industry data changes. AiVIS Cite Ledger scheduled rescans (Alignment+) automate this by running weekly or monthly audits and alerting you when citation-readiness signals decay before they visibly impact your live mention rate or visibility score.',
         tags: ['update', 'freshness', 'scheduled rescan', 'decay', 'maintenance'],
       },
     ],
@@ -456,12 +456,12 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'How do I add FAQ schema to my website?',
-        a: 'Create a JSON-LD script block with @type FAQPage containing a mainEntity array. Each item needs @type Question with a question name and acceptedAnswer text value. Place it in the page head or before the closing body tag. AiVIS.biz Score Fix auto-generates ready-to-paste FAQ schema blocks for your existing page content.',
+        a: 'Create a JSON-LD script block with @type FAQPage containing a mainEntity array. Each item needs @type Question with a question name and acceptedAnswer text value. Place it in the page head or before the closing body tag. AiVIS Cite Ledger Score Fix auto-generates ready-to-paste FAQ schema blocks for your existing page content.',
         tags: ['faqpage', 'json-ld', 'implementation', 'mainEntity', 'how to add'],
       },
       {
         q: 'Does my CMS automatically add the right JSON-LD schema?',
-        a: 'Most CMSes do not add Organization or FAQPage schema by default. WordPress requires Yoast or RankMath plugins configured correctly. Webflow and Framer need manual code embeds. Squarespace and Wix have extremely limited schema support. AiVIS.biz Score Fix generates correct schema blocks tailored to your actual page content for any CMS.',
+        a: 'Most CMSes do not add Organization or FAQPage schema by default. WordPress requires Yoast or RankMath plugins configured correctly. Webflow and Framer need manual code embeds. Squarespace and Wix have extremely limited schema support. AiVIS Cite Ledger Score Fix generates correct schema blocks tailored to your actual page content for any CMS.',
         tags: ['cms', 'wordpress', 'webflow', 'squarespace', 'wix', 'plugin', 'schema'],
       },
       {
@@ -471,7 +471,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'Can I have more than one JSON-LD block on the same page?',
-        a: 'Yes. Multiple separate JSON-LD script blocks and single @graph arrays are both valid. AiVIS.biz reads and validates every JSON-LD block individually during an audit, checking each for completeness, correct property names, and all required fields for that specific @type found on the page.',
+        a: 'Yes. Multiple separate JSON-LD script blocks and single @graph arrays are both valid. AiVIS Cite Ledger reads and validates every JSON-LD block individually during an audit, checking each for completeness, correct property names, and all required fields for that specific @type found on the page.',
         tags: ['multiple', 'json-ld', 'graph', 'blocks', 'validation'],
       },
       {
@@ -481,7 +481,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is Organization schema and why does AiVIS Cite Ledger treat it as mandatory?',
-        a: 'Organization schema declares your business identity to AI engines: name, url, logo, contact point, and sameAs links to verified external profiles. Without it, AI models cannot reliably attribute content to your named brand. AiVIS.biz applies a hard-blocker score cap of 50 when Organization is absent because unattributed content is effectively uncitable.',
+        a: 'Organization schema declares your business identity to AI engines: name, url, logo, contact point, and sameAs links to verified external profiles. Without it, AI models cannot reliably attribute content to your named brand. AiVIS Cite Ledger applies a hard-blocker score cap of 50 when Organization is absent because unattributed content is effectively uncitable.',
         tags: ['organization', 'identity', 'mandatory', 'hard-blocker', 'cap', 'sameAs', 'brand'],
       },
       {
@@ -496,7 +496,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'How do I validate my schema after adding it?',
-        a: "Use Google's Rich Results Test, Schema.org validator, or validator.schema.org for initial checks. AiVIS.biz re-validates all schema blocks on every audit automatically. After applying Score Fix patches, trigger a rescan to get a new evidence-backed validation report showing exactly which schema types are now complete and which properties were corrected.",
+        a: "Use Google's Rich Results Test, Schema.org validator, or validator.schema.org for initial checks. AiVIS Cite Ledger re-validates all schema blocks on every audit automatically. After applying Score Fix patches, trigger a rescan to get a new evidence-backed validation report showing exactly which schema types are now complete and which properties were corrected.",
         tags: ['validate', 'rich results', 'schema.org', 'testing', 'scorefix', 'rescan'],
       },
     ],
@@ -509,17 +509,17 @@ const CATEGORIES: HelpCategory[] = [
     articles: [
       {
         q: 'What is the fastest change I can make to improve my visibility score?',
-        a: 'Fix your meta title (under 60 characters, entity-rich) and meta description (120-160 characters, factual) first — both require no developer work and are re-scraped immediately on your next audit. Adding missing Organization JSON-LD schema is the next highest-impact fix and routinely adds 10-20 points in AiVIS.biz scoring.',
+        a: 'Fix your meta title (under 60 characters, entity-rich) and meta description (120-160 characters, factual) first — both require no developer work and are re-scraped immediately on your next audit. Adding missing Organization JSON-LD schema is the next highest-impact fix and routinely adds 10-20 points in AiVIS Cite Ledger scoring.',
         tags: ['fast fix', 'meta title', 'meta description', 'organization schema', 'quick win'],
       },
       {
         q: 'What visibility score do I need to reliably get cited by AI engines?',
-        a: 'AiVIS.biz research indicates 65+ correlates with consistent Perplexity citation. 80+ produces reliable citation across ChatGPT, Claude, and Google AI Overview simultaneously. Below 40, AI citation is rare and typically coincidental. Improving from 40 to 65 usually requires parallel schema fixes and content restructuring.',
+        a: 'AiVIS Cite Ledger research indicates 65+ correlates with consistent Perplexity citation. 80+ produces reliable citation across ChatGPT, Claude, and Google AI Overview simultaneously. Below 40, AI citation is rare and typically coincidental. Improving from 40 to 65 usually requires parallel schema fixes and content restructuring.',
         tags: ['score target', '65', '80', 'citation threshold', 'perplexity', 'chatgpt'],
       },
       {
         q: 'How do I fix a blocked AI crawler warning in my audit?',
-        a: 'Open your robots.txt file and check for any Disallow rules targeting GPTBot, ClaudeBot, Google-Extended, or PerplexityBot. Remove or whitelist those rules. Also verify your meta robots tag contains no noindex or nosnippet directives. Rerun your AiVIS.biz audit after fixing to confirm the warning clears and your score cap lifts.',
+        a: 'Open your robots.txt file and check for any Disallow rules targeting GPTBot, ClaudeBot, Google-Extended, or PerplexityBot. Remove or whitelist those rules. Also verify your meta robots tag contains no noindex or nosnippet directives. Rerun your AiVIS Cite Ledger audit after fixing to confirm the warning clears and your score cap lifts.',
         tags: ['robots.txt', 'gptbot', 'claudebot', 'perplexitybot', 'blocked', 'noindex'],
       },
       {
@@ -539,7 +539,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'Why did my score drop after I updated my website?',
-        a: 'Common causes: a CMS plugin update overwrote your JSON-LD schema, JavaScript rendering now hides content blocks from the static scraper, robots.txt was reset during a CMS migration, or an H1 tag was accidentally removed. Use AiVIS.biz audit history to diff before-and-after evidence points and identify exactly which signal changed.',
+        a: 'Common causes: a CMS plugin update overwrote your JSON-LD schema, JavaScript rendering now hides content blocks from the static scraper, robots.txt was reset during a CMS migration, or an H1 tag was accidentally removed. Use AiVIS Cite Ledger audit history to diff before-and-after evidence points and identify exactly which signal changed.',
         tags: [
           'score drop',
           'cms update',
@@ -551,12 +551,12 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'Does page load speed directly affect my AiVIS Cite Ledger score?',
-        a: 'Not directly — AiVIS.biz uses scrape-based evidence, not Lighthouse performance metrics. However, if JavaScript renders your critical content dynamically and the scraper cannot access it, your Content Depth, Heading Structure, and AI Readability scores all drop because those signals simply do not appear in the scraped evidence output.',
+        a: 'Not directly — AiVIS Cite Ledger uses scrape-based evidence, not Lighthouse performance metrics. However, if JavaScript renders your critical content dynamically and the scraper cannot access it, your Content Depth, Heading Structure, and AI Readability scores all drop because those signals simply do not appear in the scraped evidence output.',
         tags: ['page speed', 'lighthouse', 'javascript', 'scraper', 'dynamic content'],
       },
       {
         q: 'How do I improve my AI Readability score specifically?',
-        a: 'Write in plain language with sentences under 25 words. Use active voice, provide direct answers at the start of each section, and avoid legal-style hedging or technical jargon without definitions. Pages dense with passive voice, nested conditionals, or qualification-heavy language consistently score below 40 on AI Readability in AiVIS.biz audits.',
+        a: 'Write in plain language with sentences under 25 words. Use active voice, provide direct answers at the start of each section, and avoid legal-style hedging or technical jargon without definitions. Pages dense with passive voice, nested conditionals, or qualification-heavy language consistently score below 40 on AI Readability in AiVIS Cite Ledger audits.',
         tags: ['ai readability', 'plain language', 'active voice', 'jargon', 'sentence length'],
       },
       {
@@ -575,7 +575,7 @@ const CATEGORIES: HelpCategory[] = [
     articles: [
       {
         q: 'How does the AiVIS Cite Ledger citation test actually work under the hood?',
-        a: 'AiVIS.biz generates 3-5 natural-language search queries from your URL and industry, submits each query to ChatGPT, Perplexity, Claude, and Google AI in parallel, parses the AI-generated responses for brand mentions and excerpts, then stores results with mention quality scores and a per-platform breakdown for trend analysis.',
+        a: 'AiVIS Cite Ledger generates 3-5 natural-language search queries from your URL and industry, submits each query to ChatGPT, Perplexity, Claude, and Google AI in parallel, parses the AI-generated responses for brand mentions and excerpts, then stores results with mention quality scores and a per-platform breakdown for trend analysis.',
         tags: ['citation test', 'how it works', 'queries', 'platforms', 'parallel', 'mention'],
       },
       {
@@ -590,12 +590,12 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is a false positive in citation test results?',
-        a: 'A false positive occurs when an AI response includes your brand name in a negative, tangential, or generic context unrelated to a real recommendation. AiVIS.biz detects these through a citation revalidation service that applies contextual gates — negative mention detection, substantive support checks, and quality thresholds — to stored citation excerpts automatically.',
+        a: 'A false positive occurs when an AI response includes your brand name in a negative, tangential, or generic context unrelated to a real recommendation. AiVIS Cite Ledger detects these through a citation revalidation service that applies contextual gates — negative mention detection, substantive support checks, and quality thresholds — to stored citation excerpts automatically.',
         tags: ['false positive', 'negative context', 'revalidation', 'gates', 'quality threshold'],
       },
       {
         q: 'How can I increase my brand mention rate in AI answers?',
-        a: 'Strengthen Organization schema with complete sameAs links to LinkedIn, Crunchbase, and G2. Publish FAQ content that uses your brand name in direct answer positions. Earn mentions from high-authority off-page sources AI models reference. Then rerun AiVIS.biz citation tests to measure the before-and-after delta in your mention rate across each platform.',
+        a: 'Strengthen Organization schema with complete sameAs links to LinkedIn, Crunchbase, and G2. Publish FAQ content that uses your brand name in direct answer positions. Earn mentions from high-authority off-page sources AI models reference. Then rerun AiVIS Cite Ledger citation tests to measure the before-and-after delta in your mention rate across each platform.',
         tags: [
           'increase mentions',
           'organization schema',
@@ -612,7 +612,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What AI platforms does AiVIS Cite Ledger test citations against?',
-        a: 'ChatGPT via the OpenAI API, Perplexity via its live retrieval API, Claude via the Anthropic API, and Google AI Overview via a simulated query path. Each platform produces different citation behavior and mention patterns, which is why AiVIS.biz tests all four separately and reports per-platform rather than averaging results.',
+        a: 'ChatGPT via the OpenAI API, Perplexity via its live retrieval API, Claude via the Anthropic API, and Google AI Overview via a simulated query path. Each platform produces different citation behavior and mention patterns, which is why AiVIS Cite Ledger tests all four separately and reports per-platform rather than averaging results.',
         tags: ['chatgpt', 'perplexity', 'claude', 'google', 'platforms', 'api', 'per-platform'],
       },
       {
@@ -627,7 +627,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is a citation drop alert and what triggers it?',
-        a: 'An automated notification that fires when your mention rate drops significantly between two consecutive citation test cycles. AiVIS.biz compares the most recent test against the previous one and alerts you with the previous rate, current rate, and drop magnitude so you can investigate which queries or platforms drove the decline.',
+        a: 'An automated notification that fires when your mention rate drops significantly between two consecutive citation test cycles. AiVIS Cite Ledger compares the most recent test against the previous one and alerts you with the previous rate, current rate, and drop magnitude so you can investigate which queries or platforms drove the decline.',
         tags: [
           'drop alert',
           'notification',
@@ -728,7 +728,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is a hallucination in AI and can it create false information about my brand?',
-        a: 'A hallucination is when an AI model generates claims not grounded in actual source data. For brands, this can mean the model invents details about your product or confuses you with a similar competitor. AiVIS.biz citation testing detects hallucinated or false-context mentions through its revalidation service and automatically flags them as false positives.',
+        a: 'A hallucination is when an AI model generates claims not grounded in actual source data. For brands, this can mean the model invents details about your product or confuses you with a similar competitor. AiVIS Cite Ledger citation testing detects hallucinated or false-context mentions through its revalidation service and automatically flags them as false positives.',
         tags: [
           'hallucination',
           'false information',
@@ -789,7 +789,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What does the AiVIS Cite Ledger Auto Score Fix PR GitHub App do and what permissions does it request?',
-        a: 'The GitHub App connects a repository directly to AiVIS.biz Auto Score Fix so the platform can turn evidence-backed findings into pull requests without storing broad personal access tokens. It requests Contents: write, Pull requests: write, and Metadata: read so it can create a remediation branch, commit targeted changes, and open a PR against the selected repository or organization installation.',
+        a: 'The GitHub App connects a repository directly to AiVIS Cite Ledger Auto Score Fix so the platform can turn evidence-backed findings into pull requests without storing broad personal access tokens. It requests Contents: write, Pull requests: write, and Metadata: read so it can create a remediation branch, commit targeted changes, and open a PR against the selected repository or organization installation.',
         tags: [
           'github app',
           'auto score fix',
@@ -801,7 +801,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is the MCP Server Console and who should use it?',
-        a: "The MCP Console exposes 15+ AiVIS.biz tools to AI coding agents including Claude Desktop, Cursor, and Windsurf through the Model Context Protocol standard. Use it if you work inside an AI-assisted coding or research environment and want to run audits, pull reports, and query analytics directly inside your agent's tool interface. Requires Alignment+ tier.",
+        a: "The MCP Console exposes 15+ AiVIS Cite Ledger tools to AI coding agents including Claude Desktop, Cursor, and Windsurf through the Model Context Protocol standard. Use it if you work inside an AI-assisted coding or research environment and want to run audits, pull reports, and query analytics directly inside your agent's tool interface. Requires Alignment+ tier.",
         tags: [
           'mcp',
           'model context protocol',
@@ -813,12 +813,12 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'How do I connect Claude Desktop to AiVIS Cite Ledger via MCP?',
-        a: 'Navigate to Help → MCP Console, copy your MCP endpoint URL and authorization token. Add them to your Claude Desktop configuration file under mcpServers with a descriptive name. Save and restart Claude Desktop. All AiVIS.biz tools then appear as native capabilities inside every Claude conversation without switching context.',
+        a: 'Navigate to Help → MCP Console, copy your MCP endpoint URL and authorization token. Add them to your Claude Desktop configuration file under mcpServers with a descriptive name. Save and restart Claude Desktop. All AiVIS Cite Ledger tools then appear as native capabilities inside every Claude conversation without switching context.',
         tags: ['claude desktop', 'mcp config', 'endpoint', 'token', 'mcpServers', 'setup'],
       },
       {
         q: 'How do webhooks work in AiVIS Cite Ledger and how do I set one up?',
-        a: 'Webhooks deliver real-time JSON payloads to your server when platform events occur — audit completed, score dropped, citation alert triggered, rescan finished. Configure them at Settings → Webhooks by providing your target URL. AiVIS.biz sends POST requests with an HMAC-SHA256 signature in the X-Signature header for cryptographic payload verification.',
+        a: 'Webhooks deliver real-time JSON payloads to your server when platform events occur — audit completed, score dropped, citation alert triggered, rescan finished. Configure them at Settings → Webhooks by providing your target URL. AiVIS Cite Ledger sends POST requests with an HMAC-SHA256 signature in the X-Signature header for cryptographic payload verification.',
         tags: ['webhooks', 'events', 'payload', 'hmac', 'x-signature', 'real-time', 'setup'],
       },
       {
@@ -886,7 +886,7 @@ const HELP_UI_COPY: Record<
     clearSearch: 'Clear search',
     ctaTitle: "Can't find what you need?",
     ctaBody:
-      'Submit a support ticket and our team will respond within 24 hours. Or chat with AiVIS.biz Guide for instant help.',
+      'Submit a support ticket and our team will respond within 24 hours. Or chat with AiVIS Cite Ledger Guide for instant help.',
     submitTicket: 'Submit a Ticket',
     signInSubmit: 'Sign in to Submit Tickets',
     emailSupport: 'Email Support',
@@ -902,7 +902,7 @@ const HELP_UI_COPY: Record<
     clearSearch: 'Limpiar busqueda',
     ctaTitle: 'No encuentras lo que necesitas?',
     ctaBody:
-      'Envia un ticket de soporte y nuestro equipo respondera en menos de 24 horas. O conversa con AiVIS.biz Guide para ayuda inmediata.',
+      'Envia un ticket de soporte y nuestro equipo respondera en menos de 24 horas. O conversa con AiVIS Cite Ledger Guide para ayuda inmediata.',
     submitTicket: 'Enviar Ticket',
     signInSubmit: 'Inicia sesion para enviar tickets',
     emailSupport: 'Soporte por email',
@@ -918,7 +918,7 @@ const HELP_UI_COPY: Record<
     clearSearch: 'Suche loeschen',
     ctaTitle: 'Nicht gefunden, was du brauchst?',
     ctaBody:
-      'Sende ein Support-Ticket und unser Team antwortet innerhalb von 24 Stunden. Oder nutze den AiVIS.biz Guide fuer Soforthilfe.',
+      'Sende ein Support-Ticket und unser Team antwortet innerhalb von 24 Stunden. Oder nutze den AiVIS Cite Ledger Guide fuer Soforthilfe.',
     submitTicket: 'Ticket senden',
     signInSubmit: 'Anmelden, um Tickets zu senden',
     emailSupport: 'Support per E-Mail',
@@ -934,7 +934,7 @@ const HELP_UI_COPY: Record<
     clearSearch: 'Effacer la recherche',
     ctaTitle: 'Vous ne trouvez pas ce dont vous avez besoin ?',
     ctaBody:
-      'Envoyez un ticket support et notre equipe repondra sous 24 heures. Ou discutez avec AiVIS.biz Guide pour une aide immediate.',
+      'Envoyez un ticket support et notre equipe repondra sous 24 heures. Ou discutez avec AiVIS Cite Ledger Guide pour une aide immediate.',
     submitTicket: 'Envoyer un ticket',
     signInSubmit: 'Connectez-vous pour envoyer des tickets',
     emailSupport: 'Support par email',
@@ -950,7 +950,7 @@ const HELP_UI_COPY: Record<
     clearSearch: 'Очистити пошук',
     ctaTitle: 'Не знайшли потрібне?',
     ctaBody:
-      'Створіть тікет підтримки, і команда відповість протягом 24 годин. Або скористайтеся AiVIS.biz Guide для швидкої допомоги.',
+      'Створіть тікет підтримки, і команда відповість протягом 24 годин. Або скористайтеся AiVIS Cite Ledger Guide для швидкої допомоги.',
     submitTicket: 'Створити тікет',
     signInSubmit: 'Увійдіть, щоб створювати тікети',
     emailSupport: 'Підтримка email',
@@ -1315,15 +1315,15 @@ export default function HelpCenter() {
   const guideCopy = HELP_GUIDE_COPY[locale];
 
   usePageMeta({
-    title: 'Help Center | AiVIS.biz — AI Answer Audit System',
+    title: 'Help Center | AiVIS Cite Ledger — AI Answer Audit System',
     description:
-      'Answers to common questions about AI citation presence, what AiVIS.biz is, how citation gaps work, AiVIS Cite Ledger action graphs, scoring, Score Fix, pricing, referral terms, and platform workflow.',
+      'Answers to common questions about AI citation presence, what AiVIS Cite Ledger is, how citation gaps work, AiVIS Cite Ledger action graphs, scoring, Score Fix, pricing, referral terms, and platform workflow.',
     path: '/help',
     structuredData: [
       { ...buildFaqSchema(HELP_FAQ_ITEMS), '@id': `${PUBLIC_APP_ORIGIN}/help#faq` },
       buildWebPageSchema({
         path: '/help',
-        name: 'AiVIS.biz Help Center',
+        name: 'AiVIS Cite Ledger Help Center',
         description:
           'Platform documentation and frequently asked questions about AI citation intelligence and extraction auditing.',
       }),
@@ -3941,3 +3941,4 @@ function TabButton({
     </button>
   );
 }
+

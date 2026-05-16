@@ -55,8 +55,8 @@ They are different failure modes. Entity drift means AI systems are changing or 
 
 **Internal data:**
 
-- AiVIS diagnostic logs show cases where citation rate falls without major identity distortion, indicating decay can occur independently of drift — AiVIS telemetry review, Q1 2026, n=370 entity timelines.
-- Separate remediation paths for drift and decay reduced time-to-stabilization compared with blended generic fixes — AiVIS remediation operations dataset, April 2026, n=64 intervention cycles.
+- AiVIS Cite Ledger diagnostic logs show cases where citation rate falls without major identity distortion, indicating decay can occur independently of drift — AiVIS Cite Ledger telemetry review, Q1 2026, n=370 entity timelines.
+- Separate remediation paths for drift and decay reduced time-to-stabilization compared with blended generic fixes — AiVIS Cite Ledger remediation operations dataset, April 2026, n=64 intervention cycles.
 
 **External citations:**
 
@@ -93,3 +93,4 @@ They are different failure modes. Entity drift means AI systems are changing or 
 
 _Sub-page 4 of 6 · Parent: [The Rise of Semantic Telemetry and the Death of Traditional Visibility](../pillar/rise-of-semantic-telemetry-and-death-of-traditional-visibility.md)_
 _QA gate: READY (2/2 external citations)_
+

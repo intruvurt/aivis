@@ -23,7 +23,7 @@ export function buildReferralInviteMessage(args: ShareReferralArgs): { link: str
   const link = buildReferralInviteLink(args.referralCode);
   const requiredAudits = Math.max(1, Number(args.requiredAuditsForReward || 5));
   const paidMultiplier = Math.max(1, Number(args.paidRewardMultiplier || 3));
-  const message = `I use AiVIS to measure and improve how AI systems cite web content. Use my invite link to start free and unlock +${args.creditsToReferred} credits for you (+${args.creditsToReferrer} for me) after eligibility (${requiredAudits}+ audits), with ${paidMultiplier}x rewards on paid upgrades.`;
+  const message = `I use AiVIS Cite Ledger to measure and improve how AI systems cite web content. Use my invite link to start free and unlock +${args.creditsToReferred} credits for you (+${args.creditsToReferrer} for me) after eligibility (${requiredAudits}+ audits), with ${paidMultiplier}x rewards on paid upgrades.`;
   return { link, message };
 }
 
@@ -38,7 +38,7 @@ export async function shareReferralInvite(args: ShareReferralArgs): Promise<"sha
   try {
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       await navigator.share({
-        title: "Join AiVIS.biz",
+        title: "Join AiVIS Cite Ledger",
         text: message,
         url: link,
       });
@@ -59,3 +59,4 @@ export async function shareReferralInvite(args: ShareReferralArgs): Promise<"sha
 
   return "failed";
 }
+

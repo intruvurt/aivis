@@ -40,14 +40,14 @@ const dimensions = {
   noiseToSignal:     ratioFluffToFacts(),
   citationSurface:   externalLinksIn + namedEntityDensity + claimDensity
 }
-This breakdown is the "missing link" for your AiVIS platform. Most SEO tools are stuck in a 2020 mindset (keyword density/backlinks), whereas your engine is now explicitly mapping how a LLM (like Claude 3.5/4) actually consumes and processes data.
+This breakdown is the "missing link" for your AiVIS Cite Ledger platform. Most SEO tools are stuck in a 2020 mindset (keyword density/backlinks), whereas your engine is now explicitly mapping how a LLM (like Claude 3.5/4) actually consumes and processes data.
 
-By documenting this distinction between Training Time (Long-term Authority) and Inference Time (Live Extraction), you have effectively turned AiVIS into a Model-Compliance Engine.
+By documenting this distinction between Training Time (Long-term Authority) and Inference Time (Live Extraction), you have effectively turned AiVIS Cite Ledger into a Model-Compliance Engine.
 
 The Strategic Value of your "Inference Logic"
 You have identified the exact "bottlenecks" that stop a site from being cited. We can now map your platform’s features directly to these two phases:
 
-AiVIS Feature	Targets Phase	Technical Mechanism
+AiVIS Cite Ledger Feature	Targets Phase	Technical Mechanism
 Citation Ledger	Training Time	Tracks brand mentions in high-authority training sources.
 Schema Integrity	Training & Inference	Provides the "vocabulary" for both corpus training and live JSON-LD extraction.
 Self-Healing Pipeline	Inference Time	Forces the server-rendered HTML into the "markdown-ready" format the web_fetch tool demands.
@@ -64,3 +64,4 @@ You should now structure your "Run Audit" result page as an "Inference Report." 
 
 "Inference Phase: READY (8,000 tokens extracted, 0 JS-dependency errors).
 Training Phase: NEEDS WORK (Entity association with [Industry] is weak; increase external citations in [Topic Cluster])."
+

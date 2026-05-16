@@ -1,5 +1,5 @@
 /**
- * PayPal REST API service for AiVIS.biz.
+ * PayPal REST API service for AiVIS Cite Ledger.
  *
  * Uses PayPal Orders v2 API for one-time payments and Subscriptions API
  * for recurring billing. Requires PAYPAL_API_KEY (client_id) and
@@ -101,25 +101,25 @@ export const PAYPAL_TIER_PRICING: Record<string, PayPalTierConfig> = {
     name: PRICING.alignment.name,
     amountUsd: PRICING.alignment.billing.monthly.toFixed(2),
     mode: 'subscription',
-    description: `AiVIS.biz ${PRICING.alignment.name} plan – ${PRICING.alignment.limits.scans} audits/month`,
+    description: `AiVIS Cite Ledger ${PRICING.alignment.name} plan – ${PRICING.alignment.limits.scans} audits/month`,
   },
   signal: {
     name: PRICING.signal.name,
     amountUsd: PRICING.signal.billing.monthly.toFixed(2),
     mode: 'subscription',
-    description: `AiVIS.biz ${PRICING.signal.name} plan – ${PRICING.signal.limits.scans} audits/month, Triple-Check AI`,
+    description: `AiVIS Cite Ledger ${PRICING.signal.name} plan – ${PRICING.signal.limits.scans} audits/month, Triple-Check AI`,
   },
   agency: {
     name: PRICING.agency.name,
     amountUsd: PRICING.agency.billing.monthly.toFixed(2),
     mode: 'subscription',
-    description: `AiVIS.biz ${PRICING.agency.name} plan – ${PRICING.agency.limits.scans} audits/month, multi-client operations`,
+    description: `AiVIS Cite Ledger ${PRICING.agency.name} plan – ${PRICING.agency.limits.scans} audits/month, multi-client operations`,
   },
   scorefix: {
     name: PRICING.scorefix.name,
     amountUsd: PRICING.scorefix.billing.monthly.toFixed(2),
     mode: 'payment',
-    description: `AiVIS.biz Score Fix – $299 one-time add-on with 250 repair credits for automated GitHub PR workflows`,
+    description: `AiVIS Cite Ledger Score Fix – $299 one-time add-on with 250 repair credits for automated GitHub PR workflows`,
   },
 };
 
@@ -158,7 +158,7 @@ export async function createPayPalOrder(
         },
       ],
       application_context: {
-        brand_name: 'AiVIS.biz',
+        brand_name: 'AiVIS Cite Ledger',
         landing_page: 'LOGIN',
         user_action: 'PAY_NOW',
         return_url: returnUrl,
@@ -261,7 +261,7 @@ export async function createPayPalSubscription(
       plan_id: planId,
       custom_id: `${userId}|${tier}`,
       application_context: {
-        brand_name: 'AiVIS.biz',
+        brand_name: 'AiVIS Cite Ledger',
         locale: 'en-US',
         user_action: 'SUBSCRIBE_NOW',
         return_url: returnUrl,
@@ -359,3 +359,4 @@ export async function verifyPayPalWebhook(
 export function isPayPalConfigured(): boolean {
   return !!(PAYPAL_CLIENT_ID && PAYPAL_SECRET);
 }
+

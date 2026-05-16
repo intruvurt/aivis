@@ -97,7 +97,7 @@ const SUGGESTION_POOLS: Record<string, string[]> = {
     'What are the 7 scoring categories?',
     'What is the triple-check pipeline?',
     'Explain the scoring methodology',
-    'What does AiVIS.biz scan exactly?',
+    'What does AiVIS Cite Ledger scan exactly?',
     'How do recommendations work?',
   ],
   '/help': [
@@ -187,7 +187,7 @@ export function getSuggestions(path: string): string[] {
 
 /** Static fallback for when you just need deterministic suggestions */
 export const DEFAULT_SUGGESTIONS = [
-  'What is AiVIS.biz?',
+  'What is AiVIS Cite Ledger?',
   'How does the audit work?',
   'Show me live pricing and tier differences',
   'Read results from this share URL',
@@ -252,7 +252,7 @@ const GREETINGS: Record<string, string> = {
 };
 
 const DEFAULT_GREETING =
-  " Hi! I'm BIX — your AiVIS.biz platform agent. Send me a URL to audit, ask any platform question, open a support ticket, or tell me what to do!";
+  " Hi! I'm BIX — your AiVIS Cite Ledger platform agent. Send me a URL to audit, ask any platform question, open a support ticket, or tell me what to do!";
 
 export function getGreeting(path: string): string {
   return GREETINGS[path] || GREETINGS[path.replace(/^\/app/, '')] || DEFAULT_GREETING;
@@ -328,3 +328,4 @@ export function getProactiveHint(path: string): string | null {
   if (!pool || pool.length === 0) return null;
   return pool[cryptoRandomInt(pool.length)];
 }
+

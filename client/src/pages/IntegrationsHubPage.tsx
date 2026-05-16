@@ -50,12 +50,12 @@ export default function IntegrationsHubPage() {
   usePageMeta({
     title: 'Integrations Hub',
     description:
-      'Explore AiVIS.biz integrations, automation endpoints, and connected workflows for analytics and operations.',
+      'Explore AiVIS Cite Ledger integrations, automation endpoints, and connected workflows for analytics and operations.',
     path: '/integrations',
     structuredData: [
       buildWebPageSchema({
         path: '/integrations',
-        name: 'AiVIS.biz Integrations Hub',
+        name: 'AiVIS Cite Ledger Integrations Hub',
         description:
           'API access, webhook automation, scheduled rescans, OAuth 2.0, and MCP Server for AI visibility and citation readiness workflows.',
       }),
@@ -449,7 +449,7 @@ export default function IntegrationsHubPage() {
               <div>
                 <h2 className="text-lg font-bold text-white">MCP Console</h2>
                 <p className="text-sm text-white/50 max-w-lg">
-                  Connect AI agents like Claude Desktop and Cursor to your AiVIS.biz account. 8
+                  Connect AI agents like Claude Desktop and Cursor to your AiVIS Cite Ledger account. 8
                   tools for auditing, analytics, and competitor tracking - all via Model Context
                   Protocol.
                 </p>
@@ -512,7 +512,7 @@ export default function IntegrationsHubPage() {
                 <PlugZap className="h-4 w-4" /> Auto Score Fix
               </div>
               <p className="mt-2 text-xs leading-6 text-white/60">
-                Convert findings into evidence-linked PR changes with the AiVIS Auto Score Fix PR
+                Convert findings into evidence-linked PR changes with the AiVIS Cite Ledger Auto Score Fix PR
                 GitHub App or token-backed Git provider connections.
               </p>
               <span className="mt-2 inline-block rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-300 uppercase tracking-wide">
@@ -549,7 +549,7 @@ export default function IntegrationsHubPage() {
                 <Bot className="h-4 w-4" /> MCP Server
               </div>
               <p className="mt-2 text-xs leading-6 text-white/60">
-                Expose AiVIS.biz tools to AI agents via Model Context Protocol. 8 tools including
+                Expose AiVIS Cite Ledger tools to AI agents via Model Context Protocol. 8 tools including
                 audit execution, history retrieval, and analytics queries.
               </p>
               <div className="mt-2 flex items-center gap-2">
@@ -580,3 +580,4 @@ export default function IntegrationsHubPage() {
     </div>
   );
 }
+

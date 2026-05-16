@@ -1,5 +1,5 @@
 """
-scrubber_replay.py — AiVIS Python Worker: Historical Scan Replay & Regression Detection
+scrubber_replay.py — AiVIS Cite Ledger Python Worker: Historical Scan Replay & Regression Detection
 
 Offline utility for replaying historical scan sessions and detecting citation regressions.
 
@@ -261,7 +261,7 @@ def compute_regression_report(user_id: str, url_groups: dict[str, list[ScanSumma
 
 def print_report(report: ReplayReport) -> None:
     print(f"\n{'='*60}")
-    print(f"  AiVIS Scrubber Replay Report")
+    print(f"  AiVIS Cite Ledger Scrubber Replay Report")
     print(f"  User: {report.user_id}")
     print(f"  Generated: {report.generatedAt}")
     print(f"{'='*60}\n")
@@ -341,7 +341,7 @@ async def main_async(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="AiVIS Scrubber Replay — citation regression detector")
+    parser = argparse.ArgumentParser(description="AiVIS Cite Ledger Scrubber Replay — citation regression detector")
     parser.add_argument("--user-id", "--userId", dest="user_id", required=True, help="User ID to scope analysis")
     parser.add_argument("--url", help="Specific URL to analyze (omit for all user URLs)")
     parser.add_argument("--days", type=int, default=30, help="Look-back window in days (default: 30)")
@@ -358,3 +358,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

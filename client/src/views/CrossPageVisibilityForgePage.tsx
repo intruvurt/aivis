@@ -104,7 +104,7 @@ export default function CrossPageVisibilityForgePage() {
       id: '1',
       title: 'Cross-page source fragment 1',
       content:
-        'AiVIS computes citation likelihood from machine extractable structure, entity clarity, and deterministic verification logs.',
+        'AiVIS Cite Ledger computes citation likelihood from machine extractable structure, entity clarity, and deterministic verification logs.',
     },
     {
       id: '2',
@@ -503,3 +503,4 @@ export default function CrossPageVisibilityForgePage() {
     </div>
   );
 }
+

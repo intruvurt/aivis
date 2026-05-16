@@ -237,13 +237,13 @@ export default function GuidePage() {
   };
 
   usePageMeta({
-    title: 'Guide • AiVIS.biz Execution Playbook',
+    title: 'Guide • AiVIS Cite Ledger Execution Playbook',
     description:
       'Step-by-step AI visibility execution playbook: baseline audit → evidence-linked fixes → retest and prove citation improvement.',
     path: '/guide',
     structuredData: [
       buildHowToSchema({
-        name: 'AiVIS.biz AI Visibility Execution Guide',
+        name: 'AiVIS Cite Ledger AI Visibility Execution Guide',
         description:
           'Practical playbook to audit, fix, and prove measurable AI citation improvement.',
         totalTime: 'PT30M',
@@ -260,7 +260,7 @@ export default function GuidePage() {
       ]),
       buildFaqSchema([
         {
-          question: 'What is the first step in the AiVIS guide?',
+          question: 'What is the first step in the AiVIS Cite Ledger guide?',
           answer:
             'Select one high-value URL and run a stable baseline audit before making any changes.',
         },
@@ -313,7 +313,7 @@ export default function GuidePage() {
             <figure className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-[#060b18] p-2">
               <img
                 src="/mermaid-diagram.svg"
-                alt="AiVIS execution flowchart from baseline scan through evidence-backed remediation and retest"
+                alt="AiVIS Cite Ledger execution flowchart from baseline scan through evidence-backed remediation and retest"
                 className="h-auto w-full object-contain"
                 loading="lazy"
                 decoding="async"
@@ -330,7 +330,7 @@ export default function GuidePage() {
           <h2 className="text-3xl font-semibold tracking-tight">What this system actually is</h2>
           <div className="prose prose-invert mt-6 max-w-none text-white/80">
             <p>
-              AiVIS is a <strong>citation intelligence engine</strong>. It measures whether AI
+              AiVIS Cite Ledger is a <strong>citation intelligence engine</strong>. It measures whether AI
               answer engines (ChatGPT, Perplexity, Google AI Overviews, Claude) can currently find,
               extract, trust, and cite your content.
             </p>
@@ -411,3 +411,4 @@ export default function GuidePage() {
     </div>
   );
 }
+

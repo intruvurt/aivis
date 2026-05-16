@@ -211,7 +211,7 @@ function buildKgCorrectionPlan(params: {
 
   const offsiteActions: string[] = [
     'Update owned profiles that feed entity resolution first: LinkedIn, GitHub, Crunchbase, Wikidata, publisher bios, and directory entries.',
-    'After the on-site and owned-profile facts agree, submit feedback through the Google knowledge panel or Search feedback path manually. AiVIS does not edit Google records directly.',
+    'After the on-site and owned-profile facts agree, submit feedback through the Google knowledge panel or Search feedback path manually. AiVIS Cite Ledger does not edit Google records directly.',
   ];
 
   if (!entity) {
@@ -1606,3 +1606,4 @@ export async function reinforceEntityHandler(req: Request, res: Response) {
     return res.status(500).json({ error: 'Failed to generate reinforcement loop actions' });
   }
 }
+

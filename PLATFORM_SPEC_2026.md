@@ -1,4 +1,4 @@
-# AiVIS Platform Specification 2026
+# AiVIS Cite Ledger Platform Specification 2026
 
 **Version:** 2.1.0  
 **Date:** May 2026  
@@ -9,9 +9,9 @@
 
 ## SECTION 1: EXECUTIVE OVERVIEW
 
-### What is AiVIS?
+### What is AiVIS Cite Ledger?
 
-AiVIS is a forensic audit engine that measures whether your content is being extracted, cited, and trusted by AI systems. We detect the reconstruction gap—the distance between what you actually are and what ChatGPT, Perplexity, Claude, and Google AI Overviews think you are.
+AiVIS Cite Ledger is a forensic audit engine that measures whether your content is being extracted, cited, and trusted by AI systems. We detect the reconstruction gap—the distance between what you actually are and what ChatGPT, Perplexity, Claude, and Google AI Overviews think you are.
 
 We are not an SEO rank tracker. We are not a backlink tool. We are a citation readiness verification platform that produces immutable evidence of why you're visible or invisible to AI models, and what specific actions increase citation probability.
 
@@ -387,8 +387,8 @@ Answer text + embedded schema
 CTA links to relevant audits
 
 **Organization**
-Name: AiVIS  
-AlternateName: [AiVIS Cite Ledger, AiVIS Verification, AiVIS Cite Ledger]  
+Name: AiVIS Cite Ledger  
+AlternateName: [AiVIS Cite Ledger, AiVIS Cite Ledger Verification, AiVIS Cite Ledger]  
 DisambiguatingDescription  
 URL, logo, sameAs, address, contact
 
@@ -411,7 +411,7 @@ FAQ (links to: platform components, integrations, pricing)
 Methodology (links to: NIST AI RMF, CITE LEDGER, white-paper, dimensions)
 
 **Content distribution:**
-Taxonomy pages (What is Cite Ledger, What is AiVIS, etc.)  
+Taxonomy pages (What is Cite Ledger, What is AiVIS Cite Ledger, etc.)  
 Blog posts (2-3 internal links each)  
 Comparison pages (vs. competitors)  
 Tool pages (schema validator, robots checker)
@@ -458,7 +458,7 @@ Add your website as a verified property
 
 **Step 2: Optimize Your Website Structure**
 Implement comprehensive JSON-LD schema (Organization, Person, LocalBusiness)  
-AiVIS helps you audit this: run "audit your schema" scan
+AiVIS Cite Ledger helps you audit this: run "audit your schema" scan
 
 **Step 3: Update Official Sources**
 Update your Wikipedia entry (if applicable)  
@@ -473,7 +473,7 @@ Google reviews and approves edits (24-72 hours)
 
 **Step 5: Use Google_KG_Key for Data Integration**
 Your key DOES unlock the Knowledge Graph API for reading data, NOT editing  
-Use it to pull entity data INTO AiVIS audits  
+Use it to pull entity data INTO AiVIS Cite Ledger audits  
 Enrich your audits with Google's KG entity information
 
 ### 7.2 What Your Google_KG_Key Actually Does
@@ -483,8 +483,8 @@ Retrieve structured entity data from Google's KG
 Pull entity aliases, descriptions, images, related entities  
 Verify which properties Google associates with your brand
 
-**Integration with AiVIS:**
-Enhance citation context (see what Google knows vs what AiVIS audits)  
+**Integration with AiVIS Cite Ledger:**
+Enhance citation context (see what Google knows vs what AiVIS Cite Ledger audits)  
 Detect mismatches between your site and Google's KG  
 Identify disambiguation opportunities
 
@@ -493,12 +493,12 @@ Cannot directly edit Knowledge Panel display
 Cannot submit properties directly  
 Cannot delete or hide panel information
 
-### 7.3 AiVIS + Google KG Integration (Alignment+ only)
+### 7.3 AiVIS Cite Ledger + Google KG Integration (Alignment+ only)
 
 **New in v2.1.0:** Audit your Knowledge Panel alignment
 
 ```
-Run AiVIS audit
+Run AiVIS Cite Ledger audit
 → Compare extracted entity vs. Google's KG entity
 → Detect gaps and contradictions
 → Generate fixes to improve KG alignment
@@ -593,7 +593,7 @@ Audit data: encrypted, user-owned
 No data sharing with third parties (optional Stripe integration only)
 
 **AI Training**
-AiVIS disallows training on user content  
+AiVIS Cite Ledger disallows training on user content  
 Model inference only: no weights updated from your audits  
 Logs retention: 90 days for debugging, then purged
 
@@ -676,3 +676,4 @@ Categorized remediation action: SCHEMA_INSERT, CONTENT_REWRITE, META_REWRITE, et
 **End of Platform Specification**  
 **Last Updated:** May 7, 2026  
 **Next Review:** August 2026
+

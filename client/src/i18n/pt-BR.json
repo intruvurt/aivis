@@ -42,16 +42,16 @@
   },
   "hero": {
     "title": "Corrija como sistemas de IA interpretam e citam seu site",
-    "signedOutSubtitle": "A maioria das ferramentas de visibilidade IA para em um dashboard. AiVIS.biz diagnostica por que a IA ignora seu site, rastreia falhas específicas da página e encaminha a correção.",
+    "signedOutSubtitle": "A maioria das ferramentas de visibilidade IA para em um dashboard. AiVIS Cite Ledger diagnostica por que a IA ignora seu site, rastreia falhas específicas da página e encaminha a correção.",
     "cta": "Iniciar auditoria",
     "ctaSecondary": "Ver metodologia"
   },
   "landing": {
     "hero": {
-      "directAnswer": "AiVIS é um mecanismo de visibilidade IA baseado em evidências que audita se mecanismos de resposta conseguem ler, confiar e citar seu site, e mapeia lacunas sem citação para ações corretivas.",
+      "directAnswer": "AiVIS Cite Ledger é um mecanismo de visibilidade IA baseado em evidências que audita se mecanismos de resposta conseguem ler, confiar e citar seu site, e mapeia lacunas sem citação para ações corretivas.",
       "support": "O CITE LEDGER conecta cada pontuação a evidências da página ativa, com identificadores BRAG para correções rastreáveis e reproduzíveis.",
       "title": "Infraestrutura de observabilidade de citações IA",
-      "subtitle": "Motor de extração e remediação para equipes que precisam de evidência, não de analytics de vaidade. AiVIS.biz detecta lacunas de citação, verifica limites determinísticos de verdade e roteia correções para um ciclo contínuo.",
+      "subtitle": "Motor de extração e remediação para equipes que precisam de evidência, não de analytics de vaidade. AiVIS Cite Ledger detecta lacunas de citação, verifica limites determinísticos de verdade e roteia correções para um ciclo contínuo.",
       "uploadLink": "Precisa de upload de arquivo ou ingestão OCR? Abra o console completo de extração ->",
       "liveExecution": "execução ao vivo",
       "runningAudit": "Executando auditoria de extração...",
@@ -61,12 +61,12 @@
     "quickAnswers": {
       "heading": "Respostas rápidas que mecanismos de resposta podem extrair",
       "badge": "Resposta direta",
-      "q1": "O que o AiVIS mede?",
-      "a1": "AiVIS pontua prontidão de citação de 0 a 100 usando schema, profundidade de conteúdo, confiança técnica, metadados, legibilidade IA, estrutura de títulos e sinais de segurança.",
+      "q1": "O que o AiVIS Cite Ledger mede?",
+      "a1": "AiVIS Cite Ledger pontua prontidão de citação de 0 a 100 usando schema, profundidade de conteúdo, confiança técnica, metadados, legibilidade IA, estrutura de títulos e sinais de segurança.",
       "q2": "Por que uma página legível ainda pode não ser citada?",
       "a2": "Mecanismos de resposta podem ler prosa, mas pular citações quando a estrutura é fraca.",
       "q3": "Como cada pontuação é explicável?",
-      "a3": "AiVIS liga achados a evidências do CITE LEDGER para que cada diagnóstico mapeie um estado de citação ou ação corretiva.",
+      "a3": "AiVIS Cite Ledger liga achados a evidências do CITE LEDGER para que cada diagnóstico mapeie um estado de citação ou ação corretiva.",
       "q4": "Qual é o ciclo de remediação mais rápido?",
       "a4": "Mantenha a URL fixa, envie uma correção estrutural, reaudite a mesma URL e compare o movimento da pontuação."
     },
@@ -76,14 +76,14 @@
       "seeFull": "Ver todos os preços →"
     },
     "editorial": {
-      "byline": "Equipe de Pesquisa AiVIS.biz · Última atualização: {{date}}",
+      "byline": "Equipe de Pesquisa AiVIS Cite Ledger · Última atualização: {{date}}",
       "heading": "O que visibilidade IA significa na prática",
       "p1": "Visibilidade IA é o quanto um site é detectável, interpretável e digno de citação para mecanismos de resposta. Não é o mesmo que SEO clássico.",
       "p2": "Mecanismos de busca ranqueiam links. Mecanismos de resposta extraem afirmações, avaliam confiança e decidem citar uma fonte ao gerar texto."
     },
     "purpose": {
-      "heading": "Propósito do AiVIS.biz",
-      "body": "AiVIS.biz é um mecanismo de visibilidade e citação IA baseado em evidências. Ele determina se páginas são citadas em respostas geradas por IA, explica citações ausentes e retorna caminhos corretivos ligados a evidências verificáveis.",
+      "heading": "Propósito do AiVIS Cite Ledger",
+      "body": "AiVIS Cite Ledger é um mecanismo de visibilidade e citação IA baseado em evidências. Ele determina se páginas são citadas em respostas geradas por IA, explica citações ausentes e retorna caminhos corretivos ligados a evidências verificáveis.",
       "legal": "Legal e tratamento de dados:",
       "privacy": "Política de Privacidade"
     }
@@ -98,14 +98,14 @@
     "perMonth": "/mês"
   },
   "pricingPage": {
-    "platformBadge": "AiVIS - Plataforma de inteligência de visibilidade IA",
+    "platformBadge": "AiVIS Cite Ledger - Plataforma de inteligência de visibilidade IA",
     "heroTitle": "Camadas de citação para respostas extraíveis",
     "heroBody": "Cada camada aumenta a profundidade com que um membro do workspace pode detectar, diagnosticar, verificar e remediar lacunas de citação com evidência rastreável.",
     "quickAnswer": "Resposta rápida",
     "designedTitle": "Criado para extração de citações, não métricas de vaidade",
     "compareTitle": "Compare planos rapidamente",
     "pricingQuestions": "Perguntas sobre preços",
-    "architectureEyebrow": "Arquitetura de planos AiVIS",
+    "architectureEyebrow": "Arquitetura de planos AiVIS Cite Ledger",
     "architectureTitle": "Escolha a camada operacional, não apenas um preço",
     "architectureSubtitle": "Cada camada corresponde a uma etapa concreta do ciclo de citação: detectar, verificar, remediar e automatizar com evidência determinística.",
     "limitChip": "Limites autoritativos do servidor",
@@ -124,6 +124,7 @@
     "resources": "Recursos",
     "legal": "Legal",
     "contact": "Contato",
-    "copyright": "© {{year}} AiVIS.biz. Todos os direitos reservados."
+    "copyright": "© {{year}} AiVIS Cite Ledger. Todos os direitos reservados."
   }
 }
+

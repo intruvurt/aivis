@@ -75,7 +75,7 @@ export async function callAIProvider({
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
         'HTTP-Referer': 'https://aivis.biz',
-        'X-Title': 'AiVIS',
+        'X-Title': 'AiVIS Cite Ledger',
       },
       body: JSON.stringify({
         model,
@@ -108,3 +108,4 @@ export async function callAIProvider({
   // Add Ollama or other provider logic here
   throw new Error(`Provider not implemented: ${provider}`);
 }
+

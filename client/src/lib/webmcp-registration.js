@@ -49,7 +49,7 @@ export async function registerAivisWebMCPTools() {
 
   modelContext.registerTool({
     name: 'createGithubFixPR',
-    description: 'Queue an AiVIS Auto Score Fix job and create a GitHub PR from audit evidence.',
+    description: 'Queue an AiVIS Cite Ledger Auto Score Fix job and create a GitHub PR from audit evidence.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -125,3 +125,4 @@ if (document.readyState === 'loading') {
     console.warn('[webmcp-registration] registration failed:', err?.message || err);
   });
 }
+

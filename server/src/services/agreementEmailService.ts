@@ -8,7 +8,7 @@ import { EMAIL_BRAND, renderBrandedEmailFrame } from './emailBranding.js';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const RESEND_KEY_VALID = RESEND_API_KEY.length > 0 && !RESEND_API_KEY.includes('replace_with') && RESEND_API_KEY.startsWith('re_');
-const FROM_EMAIL = process.env.FROM_EMAIL || 'AiVIS.biz <noreply@mailer.aivis.biz>';
+const FROM_EMAIL = process.env.FROM_EMAIL || 'AiVIS Cite Ledger <noreply@mailer.aivis.biz>';
 
 async function resendSend(payload: {
   to: string;
@@ -77,7 +77,7 @@ export async function sendAgreementSignedEmail(slug: string): Promise<void> {
     '',
     'A signed HTML copy is attached to this email.',
     '',
-    '- AiVIS.biz / Intruvurt Labs',
+    '- AiVIS Cite Ledger / Intruvurt Labs',
   ].join('\n');
 
   const emailBodyRows = `
@@ -134,17 +134,17 @@ function escapeHtml(str: string): string {
  */
 export async function sendAgreementOtpEmail(email: string, code: string, slug: string, party: string): Promise<void> {
   const partyLabel = party === 'a' ? 'Party A' : 'Party B';
-  const subject = `Your signing verification code - AiVIS.biz Partnership`;
+  const subject = `Your signing verification code - AiVIS Cite Ledger Partnership`;
 
   const textBody = [
-    `Your verification code for signing the AiVIS.biz partnership agreement is: ${code}`,
+    `Your verification code for signing the AiVIS Cite Ledger partnership agreement is: ${code}`,
     '',
     `You are signing as ${partyLabel}.`,
     'This code expires in 10 minutes.',
     '',
     'If you did not request this, you can safely ignore this email.',
     '',
-    '- AiVIS.biz / Intruvurt Labs',
+    '- AiVIS Cite Ledger / Intruvurt Labs',
   ].join('\n');
 
   const emailHtml = renderBrandedEmailFrame({
@@ -179,7 +179,7 @@ export async function sendAgreementExpiryReminder(slug: string, daysRemaining: n
   if (!agreement || !agreement.valid_until) return;
 
   const expiryDate = new Date(agreement.valid_until).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  const subject = `Partnership agreement expires in ${daysRemaining} days - AiVIS.biz × ${escapeHtml(agreement.party_b_org ?? 'Partner')}`;
+  const subject = `Partnership agreement expires in ${daysRemaining} days - AiVIS Cite Ledger × ${escapeHtml(agreement.party_b_org ?? 'Partner')}`;
   const urgency = daysRemaining <= 7 ? 'urgent' : daysRemaining <= 14 ? 'important' : 'notice';
   const urgencyColor = urgency === 'urgent' ? '#dc2626' : urgency === 'important' ? '#d97706' : '#2563eb';
 
@@ -193,7 +193,7 @@ export async function sendAgreementExpiryReminder(slug: string, daysRemaining: n
       ? 'ACTION REQUIRED: Please discuss renewal immediately.'
       : 'Please plan for renewal or discuss next steps with your partner.',
     '',
-    '- AiVIS.biz / Intruvurt Labs',
+    '- AiVIS Cite Ledger / Intruvurt Labs',
   ].join('\n');
 
   const emailBodyRows = `
@@ -234,3 +234,4 @@ export async function sendAgreementExpiryReminder(slug: string, daysRemaining: n
     }
   }
 }
+

@@ -26,7 +26,7 @@ The answer depends on where your buyers actually ask questions, not on which AI 
 ## [STEPS] How do I identify which AI systems are most relevant for my audience?
 
 1. **Survey your existing customers** — ask directly: "When you research [your category], which AI tools do you use?" Three questions in a post-onboarding email produces reliable signal within 30–60 responses
-2. **Audit your current citation state per engine** — run an AiVIS multi-engine scan to see where you appear and where you are absent; start with the systems where you are absent but your audience is present
+2. **Audit your current citation state per engine** — run an AiVIS Cite Ledger multi-engine scan to see where you appear and where you are absent; start with the systems where you are absent but your audience is present
 3. **Identify engine-specific extraction patterns** — Perplexity cites URLs explicitly; ChatGPT synthesizes without always surfacing sources; Gemini integrates Google Knowledge Graph; each requires slightly different optimization emphasis
 4. **Focus remediation on the engine where your audience concentrates** — do not spread effort equally across all engines until your core engine is resolved
 5. **Add the other engines to your monitoring queue** — as AI adoption evolves, audience distribution will shift; weekly scans ensure you catch migration before it costs you
@@ -57,15 +57,15 @@ The answer depends on where your buyers actually ask questions, not on which AI 
 
 **Internal data:**
 
-- In AiVIS multi-engine scans, citation state differed between Perplexity and ChatGPT for the same entity in 58% of test cases — AiVIS citation ledger, Q1 2026, n=310 citation tests
-- B2B-categorized domains (SaaS, developer tools, professional services) showed higher citation rates in Perplexity than in ChatGPT for identical queries in 63% of cases — AiVIS industry segmentation analysis, Q1 2026, n=140 B2B domains
+- In AiVIS Cite Ledger multi-engine scans, citation state differed between Perplexity and ChatGPT for the same entity in 58% of test cases — AiVIS Cite Ledger citation ledger, Q1 2026, n=310 citation tests
+- B2B-categorized domains (SaaS, developer tools, professional services) showed higher citation rates in Perplexity than in ChatGPT for identical queries in 63% of cases — AiVIS Cite Ledger industry segmentation analysis, Q1 2026, n=140 B2B domains
 
 **External citations:**
 
 1. Stanford HAI AI Index · AI Index Steering Committee · 2026 · https://hai.stanford.edu/ai-index/2026-ai-index-report
 2. OpenAI · OpenAI · October 31, 2024 · https://openai.com/index/introducing-chatgpt-search/
 
-**Methodology note:** Engine prioritization recommendations are based on AiVIS citation test data combined with public user behavior surveys; industry segmentation is based on AiVIS user-reported vertical classification, not automated inference.
+**Methodology note:** Engine prioritization recommendations are based on AiVIS Cite Ledger citation test data combined with public user behavior surveys; industry segmentation is based on AiVIS Cite Ledger user-reported vertical classification, not automated inference.
 
 ---
 
@@ -97,3 +97,4 @@ The answer depends on where your buyers actually ask questions, not on which AI 
 
 _Sub-page 6 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_
+

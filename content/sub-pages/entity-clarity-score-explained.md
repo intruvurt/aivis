@@ -26,7 +26,7 @@ Entity clarity score measures how confidently an AI citation system can resolve 
 ## [STEPS] How do I improve my entity clarity score?
 
 1. **Resolve all schema contradictions first** — entity clarity is degraded most by inconsistency: the same entity described differently in different places; audit `Organization.name`, `Organization.url`, and `Organization.logo` across every page
-2. **Establish a single canonical brand name form** — pick one variant ("AiVIS", not "aivis" or "AI VIS" or "AiVis") and enforce it consistently in schema, About page copy, press mentions, and all knowledge-anchor profiles
+2. **Establish a single canonical brand name form** — pick one variant ("AiVIS Cite Ledger", not "aivis" or "AI VIS" or "AiVis") and enforce it consistently in schema, About page copy, press mentions, and all knowledge-anchor profiles
 3. **Create or claim your Wikidata entity** — Wikidata is the most machine-readable knowledge anchor; a Wikidata entry with correct `instance of`, `official website`, and `industry` properties directly feeds entity resolution in multiple AI systems
 4. **Ensure your `SameAs` array is populated and accurate** — link to every active knowledge-anchor profile; broken or outdated `SameAs` links are scored as contradictions
 5. **Verify Google Knowledge Panel accuracy** — the Knowledge Panel is a direct signal source for Gemini and indirectly for other systems; claim and correct any inaccuracies
@@ -56,15 +56,15 @@ Entity clarity score measures how confidently an AI citation system can resolve 
 
 **Internal data:**
 
-- Brands with entity clarity scores below 35 showed near-zero citation presence rates (< 8%) across all tested AI engines — AiVIS citation ledger, Q1 2026, n=310 citation tests
-- Brands that improved entity clarity score from below 35 to above 50 showed an average citation presence improvement of +31 percentage points in subsequent scans — AiVIS longitudinal cohort, Jan–Apr 2026, n=41 brands
+- Brands with entity clarity scores below 35 showed near-zero citation presence rates (< 8%) across all tested AI engines — AiVIS Cite Ledger citation ledger, Q1 2026, n=310 citation tests
+- Brands that improved entity clarity score from below 35 to above 50 showed an average citation presence improvement of +31 percentage points in subsequent scans — AiVIS Cite Ledger longitudinal cohort, Jan–Apr 2026, n=41 brands
 
 **External citations:**
 
 1. Communications of the ACM · Vrandecic, Denny; Krotzsch, Markus · September 23, 2014 · https://dl.acm.org/doi/10.1145/2629489
 2. ACM Queue · Guha, R.V.; Brickley, Dan; Macbeth, Steve · December 15, 2015 · https://queue.acm.org/detail.cfm?id=2857276
 
-**Methodology note:** Entity clarity score is computed from the AiVIS entity resolution test pipeline: structured queries are issued to resolve the entity from brand name alone, domain alone, and combined signals; confidence scores from each resolution path are weighted and combined.
+**Methodology note:** Entity clarity score is computed from the AiVIS Cite Ledger entity resolution test pipeline: structured queries are issued to resolve the entity from brand name alone, domain alone, and combined signals; confidence scores from each resolution path are weighted and combined.
 
 ---
 
@@ -96,3 +96,4 @@ Entity clarity score measures how confidently an AI citation system can resolve 
 
 _Sub-page 7 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_
+

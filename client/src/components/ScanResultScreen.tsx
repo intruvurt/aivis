@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ScanResultScreen — Full-page post-scan audit result view.
  *
  * Sections (top → bottom):
@@ -3454,3 +3454,4 @@ export default function ScanResultScreen({
     </div>
   );
 }
+

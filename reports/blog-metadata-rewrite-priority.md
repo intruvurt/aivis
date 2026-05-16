@@ -1,5 +1,5 @@
-# Blog Metadata Rewrites — AiVIS.biz
-Rewritten: 2026-05-07 | Context: AI citation readiness, semantic visibility, AiVIS brand
+# Blog Metadata Rewrites — AiVIS Cite Ledger
+Rewritten: 2026-05-07 | Context: AI citation readiness, semantic visibility, AiVIS Cite Ledger brand
 
 ---
 
@@ -19,13 +19,13 @@ The SaaS playbook assumed search would send you buyers. AI answer engines have c
 ## CRITICAL · mcp-query-validation-evidence-id-extraction-ai-rank-2026
 
 **Title:**
-AI Citation Rank Is Real and Measurable. Here Is How AiVIS Verifies It.
+AI Citation Rank Is Real and Measurable. Here Is How AiVIS Cite Ledger Verifies It.
 
 **Description:**
-Stop guessing where your brand appears in ChatGPT, Claude, and Gemini. AiVIS runs real queries, returns real positions, and generates a signed evidence trail for every result. Citation rank: not estimated, verified.
+Stop guessing where your brand appears in ChatGPT, Claude, and Gemini. AiVIS Cite Ledger runs real queries, returns real positions, and generates a signed evidence trail for every result. Citation rank: not estimated, verified.
 
 **Excerpt:**
-Most brands assume they appear in AI answers. AiVIS runs the query, captures the response, and returns a verified citation position with a signed evidence ID so you know exactly where you stand and can prove it changed.
+Most brands assume they appear in AI answers. AiVIS Cite Ledger runs the query, captures the response, and returns a verified citation position with a signed evidence ID so you know exactly where you stand and can prove it changed.
 
 ---
 
@@ -35,10 +35,10 @@ Most brands assume they appear in AI answers. AiVIS runs the query, captures the
 Mention Juice Score: Why One Wikipedia Reference Beats 500 Directory Listings in AI Search
 
 **Description:**
-Mention volume is a vanity metric. AI models weight sources by credibility. One authoritative reference outweighs hundreds of low-signal listings. AiVIS Mention Juice Score measures what actually drives AI citation strength so you can stop counting mentions and start improving the ones that matter.
+Mention volume is a vanity metric. AI models weight sources by credibility. One authoritative reference outweighs hundreds of low-signal listings. AiVIS Cite Ledger Mention Juice Score measures what actually drives AI citation strength so you can stop counting mentions and start improving the ones that matter.
 
 **Excerpt:**
-AI systems do not count your brand mentions, they weight them. AiVIS Mention Juice Score surfaces which sources are driving citation authority and which are noise, so you can prioritise the references that move your position in AI-generated answers.
+AI systems do not count your brand mentions, they weight them. AiVIS Cite Ledger Mention Juice Score surfaces which sources are driving citation authority and which are noise, so you can prioritise the references that move your position in AI-generated answers.
 
 ---
 
@@ -61,10 +61,10 @@ Production builds fail silently in ways dev mode never catches. This post walks 
 How to Track AI Citations When Analytics Sees Nothing. A Probabilistic Approach That Actually Works.
 
 **Description:**
-There is no click event when ChatGPT cites your brand. Traditional analytics is blind to AI citation entirely. This post covers the probabilistic tracking method AiVIS uses to measure brand position across ChatGPT, Claude, and Gemini with a repeatable, evidence-backed workflow.
+There is no click event when ChatGPT cites your brand. Traditional analytics is blind to AI citation entirely. This post covers the probabilistic tracking method AiVIS Cite Ledger uses to measure brand position across ChatGPT, Claude, and Gemini with a repeatable, evidence-backed workflow.
 
 **Excerpt:**
-AI citations leave no UTM trail, no session data, no referral source. AiVIS tracks brand position across AI answer engines using structured query sampling and evidence capture so you can see where you stand even when your analytics dashboard shows nothing.
+AI citations leave no UTM trail, no session data, no referral source. AiVIS Cite Ledger tracks brand position across AI answer engines using structured query sampling and evidence capture so you can see where you stand even when your analytics dashboard shows nothing.
 
 ---
 
@@ -87,7 +87,7 @@ AI systems are trained to prioritise authoritative voices. Author authority now 
 Stop Optimising for Keywords. Start Engineering for Entities. The Signal AI Actually Uses.
 
 **Description:**
-Keyword density is a weak signal in AI answer systems. Entity coherence is durable. AiVIS Forensic Remediation identifies the contradictions, naming inconsistencies, and positioning drift that cause citation-ready pages to get skipped anyway.
+Keyword density is a weak signal in AI answer systems. Entity coherence is durable. AiVIS Cite Ledger Forensic Remediation identifies the contradictions, naming inconsistencies, and positioning drift that cause citation-ready pages to get skipped anyway.
 
 **Excerpt:**
 A single contradiction in how your brand is described across pages can exclude you from AI citation entirely. Entity engineering, not keyword targeting, is what determines whether AI systems trust and extract your content.
@@ -103,7 +103,7 @@ Your Real Competitors in AI Search Are Not Who You Track in Google Analytics
 The brand taking your AI citation share may not rank near you on Google, may have less traffic, and may have launched last year. AI answer engines cite on different criteria. Here is how to find who is actually displacing you in the answer layer and what to do about it.
 
 **Excerpt:**
-Citation competitors are not ranking competitors. AiVIS surfaces the brands appearing in AI answers for your most valuable queries so you stop optimising against the wrong threat and start closing the gap that actually costs you buyers.
+Citation competitors are not ranking competitors. AiVIS Cite Ledger surfaces the brands appearing in AI answers for your most valuable queries so you stop optimising against the wrong threat and start closing the gap that actually costs you buyers.
 
 ---
 
@@ -126,7 +126,7 @@ Why most SaaS teams ignore the discoverability risk that kills more products tha
 Answer Engine Optimisation in 2026: Why Citation Readiness Beats Ranking Position
 
 **Description:**
-Ranking position is irrelevant if your content cannot be extracted, attributed, or cited. AiVIS measures citation readiness across content depth, schema coverage, metadata quality, and AI readability and tells you exactly what to fix and in what order.
+Ranking position is irrelevant if your content cannot be extracted, attributed, or cited. AiVIS Cite Ledger measures citation readiness across content depth, schema coverage, metadata quality, and AI readability and tells you exactly what to fix and in what order.
 
 **Excerpt:**
 ChatGPT, Claude, Perplexity, and Google AI Overviews do not rank your page. They decide whether to cite it. Citation readiness is the metric that determines that decision, and most brands have never measured it.
@@ -243,7 +243,7 @@ AEO is not a replacement for SEO. It is the layer above it. Where SEO gets you f
 How to Check If AI Is Citing Your Competitors Instead of You
 
 **Description:**
-If a buyer asks an AI system which tool, agency, or service to use in your category, someone is getting cited. If it is not you, it is someone else. This post walks through the exact query framework AiVIS uses to surface competitive citation gaps and what to do when you find them.
+If a buyer asks an AI system which tool, agency, or service to use in your category, someone is getting cited. If it is not you, it is someone else. This post walks through the exact query framework AiVIS Cite Ledger uses to surface competitive citation gaps and what to do when you find them.
 
 **Excerpt:**
 Running your competitor's brand through ChatGPT, Perplexity, and Gemini takes ten minutes. What you find is usually more useful than a month of rank tracking. Here is the structured way to do it and how to turn the results into a remediation plan.

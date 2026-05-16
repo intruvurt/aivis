@@ -38,7 +38,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "How do I check if AI can read my website?",
         answer:
-          "Run a free AiVIS.biz audit on your URL. It crawls your site like an AI model and reports exactly which signals are present, missing, or broken.",
+          "Run a free AiVIS Cite Ledger audit on your URL. It crawls your site like an AI model and reports exactly which signals are present, missing, or broken.",
       },
       {
         question: "Can I fix AI visibility without redesigning my site?",
@@ -90,7 +90,7 @@ export const problemPages: KeywordPage[] = [
         heading: "Adding Structured Data to Your Site",
         content: [
           "Add JSON-LD in a <script type='application/ld+json'> tag in your page's <head>. Don't use Microdata or RDFa — JSON-LD is the format AI models prefer.",
-          "Test your schema output with Google's Rich Results Test and validate with an AiVIS.biz audit to ensure AI crawlers receive the markup correctly.",
+          "Test your schema output with Google's Rich Results Test and validate with an AiVIS Cite Ledger audit to ensure AI crawlers receive the markup correctly.",
         ],
       },
     ],
@@ -165,7 +165,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Can I check if my JavaScript content is visible to AI?",
         answer:
-          "Yes — run an AiVIS.biz audit. It crawls your page without JavaScript execution and shows exactly what AI models see.",
+          "Yes — run an AiVIS Cite Ledger audit. It crawls your page without JavaScript execution and shows exactly what AI models see.",
       },
       {
         question: "Is server-side rendering required for AI visibility?",
@@ -191,7 +191,7 @@ export const problemPages: KeywordPage[] = [
       "Your site has zero schema markup. AI models can parse your text but can't verify, attribute, or cite it reliably without structured data.",
     primaryKeyword: "no schema markup",
     secondaryKeyword: "add schema markup for ai",
-    hook: "An AiVIS.biz audit found no schema markup on your site. This means AI models can read your text but have no structured way to verify authorship, classify content, or generate reliable citations.",
+    hook: "An AiVIS Cite Ledger audit found no schema markup on your site. This means AI models can read your text but have no structured way to verify authorship, classify content, or generate reliable citations.",
     sections: [
       {
         heading: "What Zero Schema Means for AI",
@@ -231,7 +231,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Will adding schema immediately improve AI visibility?",
         answer:
-          "Improvement depends on crawl timing, but schema gives AI models immediate verifiable structure. Run a follow-up AiVIS.biz audit to confirm deployment.",
+          "Improvement depends on crawl timing, but schema gives AI models immediate verifiable structure. Run a follow-up AiVIS Cite Ledger audit to confirm deployment.",
       },
     ],
     internalLinks: [
@@ -274,7 +274,7 @@ export const problemPages: KeywordPage[] = [
         content: [
           "Audit your HTML source (not DOM) for duplicate OG meta tags. Remove competing plugins or disable OG output from all but your primary SEO tool.",
           "Set og:type to 'article' for blog posts and content pages. Use 'website' only for your homepage and app pages.",
-          "Validate OG tags with an AiVIS.biz audit — it checks for duplicates, empties, and missing required fields.",
+          "Validate OG tags with an AiVIS Cite Ledger audit — it checks for duplicates, empties, and missing required fields.",
         ],
       },
     ],
@@ -333,7 +333,7 @@ export const problemPages: KeywordPage[] = [
         heading: "Fixing Missing Descriptions",
         content: [
           "Write unique, accurate descriptions for every important page. Target 150-160 characters. Include your primary keyword and a clear value statement.",
-          "Prioritize pages that rank in AI citations or receive organic traffic. Use AiVIS.biz audit data to identify high-impact gaps.",
+          "Prioritize pages that rank in AI citations or receive organic traffic. Use AiVIS Cite Ledger audit data to identify high-impact gaps.",
           "For large sites, use your CMS's bulk editing tools to systematically fill in descriptions across content types.",
         ],
       },
@@ -392,7 +392,7 @@ export const problemPages: KeywordPage[] = [
       {
         heading: "Fixing Thin Content",
         content: [
-          "Identify thin pages with an AiVIS.biz audit — it flags pages that fall below AI visibility thresholds for content depth.",
+          "Identify thin pages with an AiVIS Cite Ledger audit — it flags pages that fall below AI visibility thresholds for content depth.",
           "Expand pages to 800+ words with structured headings, specific details, and FAQ sections. Quality matters more than word count.",
           "Consolidate thin pages that cover similar topics into comprehensive resources, then redirect the old URLs.",
         ],
@@ -468,7 +468,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "How do I find duplicate content?",
         answer:
-          "Run an AiVIS.biz audit which checks for canonical tags and duplicate signals. Also check Google Search Console for duplicate page issues.",
+          "Run an AiVIS Cite Ledger audit which checks for canonical tags and duplicate signals. Also check Google Search Console for duplicate page issues.",
       },
       {
         question: "Do canonical tags affect AI citations?",
@@ -516,7 +516,7 @@ export const problemPages: KeywordPage[] = [
         content: [
           "Optimize your server response to deliver the initial HTML in under 2 seconds. Use caching, CDNs, and efficient database queries.",
           "Defer all non-critical JavaScript and CSS. AI crawlers only need the HTML — ensure it arrives first and contains all essential content.",
-          "Run an AiVIS.biz audit to test load time from the perspective of an AI crawler, not a browser with caching and JavaScript execution.",
+          "Run an AiVIS Cite Ledger audit to test load time from the perspective of an AI crawler, not a browser with caching and JavaScript execution.",
         ],
       },
     ],
@@ -576,7 +576,7 @@ export const problemPages: KeywordPage[] = [
         content: [
           "If you want AI visibility, explicitly allow AI crawlers. Add specific Allow rules for GPTBot, ClaudeBot, and PerplexityBot.",
           "Keep blocking admin paths, login pages, and private content. AI visibility doesn't mean opening everything.",
-          "After updating robots.txt, run an AiVIS.biz audit to confirm AI crawlers can now reach your key content pages.",
+          "After updating robots.txt, run an AiVIS Cite Ledger audit to confirm AI crawlers can now reach your key content pages.",
         ],
       },
     ],
@@ -654,7 +654,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "How do I check my canonical tags?",
         answer:
-          "View your page source and search for rel=canonical. Or run an AiVIS.biz audit which checks canonical implementation across your site.",
+          "View your page source and search for rel=canonical. Or run an AiVIS Cite Ledger audit which checks canonical implementation across your site.",
       },
     ],
     internalLinks: [
@@ -816,7 +816,7 @@ export const problemPages: KeywordPage[] = [
         content: [
           "One H1 per page, clearly stating the primary topic. H2s for major sections, H3s for subsections. Never skip levels.",
           "Ensure headings match their content — an H2 that says 'Our Services' should be followed by sections about your services.",
-          "Run an AiVIS.biz audit to see how AI models interpret your heading hierarchy and identify structural issues.",
+          "Run an AiVIS Cite Ledger audit to see how AI models interpret your heading hierarchy and identify structural issues.",
         ],
       },
     ],
@@ -1046,7 +1046,7 @@ export const problemPages: KeywordPage[] = [
       {
         heading: "Finding Broken Links",
         content: [
-          "Run an AiVIS.biz audit to identify pages that return errors when AI crawlers follow internal links.",
+          "Run an AiVIS Cite Ledger audit to identify pages that return errors when AI crawlers follow internal links.",
           "Check for links to deleted pages, renamed URLs without redirects, and hardcoded URLs that changed during site updates.",
         ],
       },
@@ -1068,7 +1068,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "How do I find all broken links on my site?",
         answer:
-          "Run an AiVIS.biz audit which checks link health, or use a dedicated crawler tool to scan your entire site for 404 and 500 response codes.",
+          "Run an AiVIS Cite Ledger audit which checks link health, or use a dedicated crawler tool to scan your entire site for 404 and 500 response codes.",
       },
       {
         question: "Should I use 301 or 302 redirects?",
@@ -1115,7 +1115,7 @@ export const problemPages: KeywordPage[] = [
         content: [
           "Add hreflang link tags in the <head> of every page that has language alternatives. Each page must reference all other versions, including itself.",
           "Include an x-default hreflang for your primary/default language version.",
-          "Validate with an AiVIS.biz audit to ensure all hreflang relationships are reciprocal and correctly formatted.",
+          "Validate with an AiVIS Cite Ledger audit to ensure all hreflang relationships are reciprocal and correctly formatted.",
         ],
       },
     ],
@@ -1177,7 +1177,7 @@ export const problemPages: KeywordPage[] = [
           "Add comprehensive Organization and Brand schema to your homepage with every verifiable fact about your company.",
           "Create a detailed llms.txt file that provides curated, accurate context about your brand for AI models.",
           "Publish authoritative content on your own site answering the questions AI models commonly get wrong about your brand.",
-          "Monitor AI responses about your brand with AiVIS.biz citation testing to catch hallucinations early.",
+          "Monitor AI responses about your brand with AiVIS Cite Ledger citation testing to catch hallucinations early.",
         ],
       },
     ],
@@ -1190,7 +1190,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "How do I find AI hallucinations about my brand?",
         answer:
-          "Use AiVIS.biz's citation testing feature to ask AI models about your brand and compare their responses to your actual information.",
+          "Use AiVIS Cite Ledger's citation testing feature to ask AI models about your brand and compare their responses to your actual information.",
       },
       {
         question: "Should I contact AI providers about wrong information?",
@@ -1208,3 +1208,4 @@ export const problemPages: KeywordPage[] = [
     ctaLink: "/app/citations",
   },
 ];
+

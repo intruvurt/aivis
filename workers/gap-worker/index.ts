@@ -1,5 +1,5 @@
 /**
- * gap-worker — AiVIS Citation Engine: Stage 3 — Citation Gap Analysis
+ * gap-worker — AiVIS Cite Ledger Citation Engine: Stage 3 — Citation Gap Analysis
  *
  * Consumes ENTITIES_RESOLVED from aivis_stream.
  * For each entity, fires multi-model AI citation probes via OpenRouter.
@@ -28,7 +28,7 @@ const redis = new Redis(REDIS_URL, { maxRetriesPerRequest: 3 });
 const rlRedis = new Redis(REDIS_URL, { maxRetriesPerRequest: 2 });
 
 // ── Probe models ──────────────────────────────────────────────────────────────
-// These are the citation engines AiVIS tests against — maps to HeatmapSurface engines
+// These are the citation engines AiVIS Cite Ledger tests against — maps to HeatmapSurface engines
 const PROBE_MODELS: { engine: string; modelId: string }[] = [
   { engine: "chatgpt",   modelId: "openai/gpt-4o-mini" },
   { engine: "perplexity", modelId: "perplexity/sonar" },
@@ -148,7 +148,7 @@ async function probeModel(
         "Content-Type": "application/json",
         Authorization: `Bearer ${OPEN_ROUTER_API_KEY}`,
         "HTTP-Referer": "https://aivis.biz",
-        "X-Title": "AiVIS.biz Citation Probe",
+        "X-Title": "AiVIS Cite Ledger Citation Probe",
       },
       body: JSON.stringify({
         model: modelId,
@@ -288,7 +288,7 @@ async function simulateVisibilityQuery(
         "Content-Type": "application/json",
         Authorization: `Bearer ${OPEN_ROUTER_API_KEY}`,
         "HTTP-Referer": "https://aivis.biz",
-        "X-Title": "AiVIS Visibility Simulator",
+        "X-Title": "AiVIS Cite Ledger Visibility Simulator",
       },
       body: JSON.stringify({
         model: "openai/gpt-4o-mini",
@@ -573,3 +573,4 @@ async function run(): Promise<never> {
 }
 
 run().catch(err => { console.error("[gap-worker] fatal:", err); process.exit(1); });
+

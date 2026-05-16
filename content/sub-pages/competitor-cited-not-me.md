@@ -25,7 +25,7 @@ AI citation systems favor entities with a stronger combination of knowledge-anch
 
 ## [STEPS] How do I run a competitor comparison and close the citation gap?
 
-1. **Run a competitor diff scan** — use AiVIS Alignment tier to test your URL and your competitor's URL against the same query set and produce a side-by-side citation state comparison
+1. **Run a competitor diff scan** — use AiVIS Cite Ledger Alignment tier to test your URL and your competitor's URL against the same query set and produce a side-by-side citation state comparison
 2. **Identify their schema signals you lack** — compare `Organization`, `SameAs`, `knowsAbout`, and FAQPage schema coverage between both sites
 3. **Audit their knowledge-anchor footprint** — check whether they have a Wikipedia entry, Wikidata record, Crunchbase profile, or LinkedIn Company page that you lack
 4. **Trace their co-citation sources** — find 3–5 publications that mention them alongside your shared primary topic; these are your co-citation targets
@@ -55,14 +55,14 @@ AI citation systems favor entities with a stronger combination of knowledge-anch
 
 **Internal data:**
 
-- In AiVIS competitor diff scans, the #1 differentiating signal between a cited competitor and an uncited brand was knowledge-anchor presence (Wikipedia or Wikidata), appearing in 68% of cases — AiVIS citation ledger, Q1 2026, n=210 diff pairs
+- In AiVIS Cite Ledger competitor diff scans, the #1 differentiating signal between a cited competitor and an uncited brand was knowledge-anchor presence (Wikipedia or Wikidata), appearing in 68% of cases — AiVIS Cite Ledger citation ledger, Q1 2026, n=210 diff pairs
 
 **External citations:**
 
 1. Communications of the ACM · Vrandecic, Denny; Krotzsch, Markus · September 23, 2014 · https://dl.acm.org/doi/10.1145/2629489
 2. ACM Queue · Guha, R.V.; Brickley, Dan; Macbeth, Steve · December 15, 2015 · https://queue.acm.org/detail.cfm?id=2857276
 
-**Methodology note:** AiVIS competitor diff scans issue identical query sets against both entities, record citation outcomes per engine, and diff the structured entity signals between each domain.
+**Methodology note:** AiVIS Cite Ledger competitor diff scans issue identical query sets against both entities, record citation outcomes per engine, and diff the structured entity signals between each domain.
 
 ---
 
@@ -94,3 +94,4 @@ AI citation systems favor entities with a stronger combination of knowledge-anch
 
 _Sub-page 1 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_
+

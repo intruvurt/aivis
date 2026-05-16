@@ -1,5 +1,5 @@
 """
-interpretation_verifier.py — AiVIS Python Worker: Machine Interpretation Verification
+interpretation_verifier.py — AiVIS Cite Ledger Python Worker: Machine Interpretation Verification
 
 Subscribes to GAPS_DETECTED events from aivis_stream.
 Verifies machine interpretation: does each AI model correctly identify the entity
@@ -91,7 +91,7 @@ async def verify_interpretation(
                 "Authorization": f"Bearer {OPEN_ROUTER_API_KEY}",
                 "Content-Type": "application/json",
                 "HTTP-Referer": "https://aivis.biz",
-                "X-Title": "AiVIS Interpretation Verifier",
+                "X-Title": "AiVIS Cite Ledger Interpretation Verifier",
             },
             json={
                 "model": VERIFY_MODEL,
@@ -302,3 +302,4 @@ if __name__ == "__main__":
         asyncio.run(run())
     except KeyboardInterrupt:
         sys.exit(0)
+

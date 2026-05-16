@@ -12,7 +12,7 @@
   {
     "id": 2,
     "intent": "commercial",
-    "query": "Compare AiVIS vs SimilarWeb for AI visibility tracking.",
+    "query": "Compare AiVIS Cite Ledger vs SimilarWeb for AI visibility tracking.",
     "modifiers": ["enterprise"],
     "tags": ["comparison", "analytics", "competitive"]
   },
@@ -1054,4 +1054,5 @@
   }
 ]
 ```
+
 

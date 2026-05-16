@@ -21,7 +21,7 @@ export default function ForUseCasePage({ slug }: Props) {
   const uc = USE_CASES.find((u) => u.slug === slug);
 
   usePageMeta({
-    title: uc?.title ?? 'AiVIS Use Case',
+    title: uc?.title ?? 'AiVIS Cite Ledger Use Case',
     description: uc?.directAnswer?.slice(0, 160) ?? '',
     path: uc?.path,
     structuredData: uc
@@ -52,7 +52,7 @@ export default function ForUseCasePage({ slug }: Props) {
   return (
     <PublicPageFrame
       icon={Target}
-      title={`AiVIS for ${uc.audience}`}
+      title={`AiVIS Cite Ledger for ${uc.audience}`}
       subtitle="AI citation readiness — built for your workflow"
       backTo="/pricing"
     >
@@ -61,7 +61,7 @@ export default function ForUseCasePage({ slug }: Props) {
         <p className="text-sm text-slate-400 mb-2">
           Powered by the{' '}
           <Link to="/audit-methodology" className="text-cyan-400 hover:underline font-medium">
-            AiVIS AI visibility audit methodology
+            AiVIS Cite Ledger AI visibility audit methodology
           </Link>
         </p>
         <p className="text-white text-base font-medium leading-relaxed">{uc.directAnswer}</p>
@@ -75,7 +75,7 @@ export default function ForUseCasePage({ slug }: Props) {
         </div>
         <div className="p-5 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.03]">
           <p className="text-xs text-emerald-400/70 uppercase tracking-wider mb-2">
-            The AiVIS Solution
+            The AiVIS Cite Ledger Solution
           </p>
           <p className="text-slate-300 text-sm leading-relaxed">{uc.solution}</p>
         </div>
@@ -83,7 +83,7 @@ export default function ForUseCasePage({ slug }: Props) {
 
       {/* Key features */}
       <section className="mb-10">
-        <h2 className="text-xl font-bold text-white mb-5">What Does AiVIS Give {uc.audience}?</h2>
+        <h2 className="text-xl font-bold text-white mb-5">What Does AiVIS Cite Ledger Give {uc.audience}?</h2>
         <dl className="grid gap-4 sm:grid-cols-2">
           {uc.keyFeatures.map((feat) => (
             <div key={feat.label} className="p-4 rounded-lg border border-white/10 bg-white/[0.02]">
@@ -133,3 +133,4 @@ export default function ForUseCasePage({ slug }: Props) {
     </PublicPageFrame>
   );
 }
+

@@ -204,7 +204,7 @@ async function validateUrl(rawUrl: string): Promise<{ valid: boolean; httpStatus
       method: 'HEAD',
       signal: controller.signal,
       redirect: 'follow',
-      headers: { 'User-Agent': 'AiVIS.biz-NicheDiscovery/1.0' },
+      headers: { 'User-Agent': 'AiVIS Cite Ledger-NicheDiscovery/1.0' },
     });
 
     clearTimeout(timer);
@@ -219,7 +219,7 @@ async function validateUrl(rawUrl: string): Promise<{ valid: boolean; httpStatus
         method: 'GET',
         signal: controller.signal,
         redirect: 'follow',
-        headers: { 'User-Agent': 'AiVIS.biz-NicheDiscovery/1.0', 'Range': 'bytes=0-0' },
+        headers: { 'User-Agent': 'AiVIS Cite Ledger-NicheDiscovery/1.0', 'Range': 'bytes=0-0' },
       });
 
       clearTimeout(timer);
@@ -436,3 +436,4 @@ export async function addDiscoveredToSchedule(
 
   return { added, skipped, errors };
 }
+

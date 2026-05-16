@@ -1,4 +1,4 @@
-# AiVIS GDPR Data Map and Retention Matrix
+# AiVIS Cite Ledger GDPR Data Map and Retention Matrix
 
 Last updated: 2026-05-10
 
@@ -35,3 +35,4 @@ Primary control surface:
 2. Confirm account deletion flow requires explicit confirmation string and clears session.
 3. Validate compliance policy endpoint returns current policy version and deletion path.
 4. Validate logs do not leak secret keys or plaintext API credentials.
+

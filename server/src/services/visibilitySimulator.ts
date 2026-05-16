@@ -60,7 +60,7 @@ function safeJsonArray(raw: string): unknown[] {
 async function generateSyntheticQueries(entry: DatasetEntry, graphSummary: string): Promise<string[]> {
     const provider = firstProvider();
     const prompt = [
-        'You are AiVIS Query Generator v2.',
+        'You are AiVIS Cite Ledger Query Generator v2.',
         `Given entity: ${entry.title} | URL: ${entry.source_url} | Graph: ${graphSummary}`,
         'Generate 30 realistic user queries across 6 categories:',
         '1) Direct entity discovery',
@@ -258,3 +258,4 @@ export async function runPrePublicationVisibilitySimulation(
 
     return aggregateVisibilityScore(entry.id, entry.source_url, simulations, cpernCoherenceScore);
 }
+

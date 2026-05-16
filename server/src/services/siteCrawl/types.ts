@@ -44,7 +44,7 @@ export const DISCOVERY_CONFIG = {
   maxPagesPerDomain: 2000,
   requestTimeoutMs: 10_000,
   discoveryTimeoutMs: 120_000,
-  userAgent: "AiVIS-SiteCrawler/1.0 (+https://aivis.biz/bot)",
+  userAgent: "AiVIS Cite Ledger-SiteCrawler/1.0 (+https://aivis.biz/bot)",
   respectRobotsTxt: true,
   sitemapPaths: ["/sitemap.xml", "/sitemap_index.xml", "/sitemap-index.xml", "/sitemaps/sitemap.xml"],
 } as const;
@@ -127,3 +127,4 @@ export interface DiscoveredUrl {
   source: "sitemap" | "link" | "input";
   discovered_from: string | null;
 }
+

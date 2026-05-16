@@ -520,28 +520,28 @@ function buildAgentSkillsIndex() {
   const issuer = getOAuthIssuer();
   const skillsSeed: Array<Omit<AgentSkillEntry, "sha256">> = [
     {
-      name: "AiVIS API OpenAPI",
+      name: "AiVIS Cite Ledger API OpenAPI",
       type: "openapi",
       description:
         "Machine-readable OpenAPI description for audit, citation, analytics, and visibility APIs.",
       url: `${issuer}/api/v1/openapi.json`,
     },
     {
-      name: "AiVIS MCP Tools",
+      name: "AiVIS Cite Ledger MCP Tools",
       type: "mcp",
       description:
-        "Model Context Protocol tool listing and invocation endpoints for AiVIS analysis workflows.",
+        "Model Context Protocol tool listing and invocation endpoints for AiVIS Cite Ledger analysis workflows.",
       url: `${issuer}/.well-known/mcp/server-card.json`,
     },
     {
-      name: "AiVIS API Documentation",
+      name: "AiVIS Cite Ledger API Documentation",
       type: "documentation",
       description:
         "Human-readable API docs for authentication, OAuth, webhooks, and endpoint usage.",
       url: "https://aivis.biz/api-docs",
     },
     {
-      name: "AiVIS Stripe Idempotency Skill",
+      name: "AiVIS Cite Ledger Stripe Idempotency Skill",
       type: "skill",
       description:
         "Operational hardening guide for Stripe webhook idempotency, replay safety, and entitlement integrity.",
@@ -1447,7 +1447,7 @@ function buildPublicAuditStructuredData(args: {
     },
     publisher: {
       "@type": "Organization",
-      name: "AiVIS.biz",
+      name: "AiVIS Cite Ledger",
       url: "https://aivis.biz",
     },
     about: {
@@ -2703,7 +2703,7 @@ app.get("/api/public/audit-share-feed", async (req, res) => {
         )
         .join("");
 
-      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>AiVIS Public Audit Share Feed</title>\n    <link>${xmlEscape(`${origin}/share/audits`)}</link>\n    <description>Successful live public audit snapshots with benchmark-ready metadata.</description>\n    <language>en-us</language>\n    <lastBuildDate>${new Date(feed.generatedAt).toUTCString()}</lastBuildDate>${itemsXml}\n  </channel>\n</rss>`;
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>AiVIS Cite Ledger Public Audit Share Feed</title>\n    <link>${xmlEscape(`${origin}/share/audits`)}</link>\n    <description>Successful live public audit snapshots with benchmark-ready metadata.</description>\n    <language>en-us</language>\n    <lastBuildDate>${new Date(feed.generatedAt).toUTCString()}</lastBuildDate>${itemsXml}\n  </channel>\n</rss>`;
 
       res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
       res.setHeader("Cache-Control", "public, max-age=300");
@@ -2714,7 +2714,7 @@ app.get("/api/public/audit-share-feed", async (req, res) => {
       return res.json({
         "@context": "https://schema.org",
         "@type": "Dataset",
-        name: "AiVIS Public Audit Share Dataset",
+        name: "AiVIS Cite Ledger Public Audit Share Dataset",
         description:
           "Successful, publicly shared live audit snapshots with evidence-linked benchmark context.",
         dateModified: feed.generatedAt,
@@ -2783,7 +2783,7 @@ app.get("/api/public/audits/og-image", (req, res) => {
 
   const scoreColor = score >= 80 ? "#34d399" : score >= 55 ? "#fbbf24" : "#f87171";
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="AiVIS shared audit score card">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="AiVIS Cite Ledger shared audit score card">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#030712" />
@@ -2797,7 +2797,7 @@ app.get("/api/public/audits/og-image", (req, res) => {
   <rect width="1200" height="630" fill="url(#bg)" />
   <rect x="72" y="72" width="1056" height="486" rx="26" fill="#0f172a" stroke="#334155" stroke-width="2" />
   <rect x="72" y="72" width="1056" height="6" fill="url(#accent)" />
-  <text x="120" y="154" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="600">AiVIS Public Audit Snapshot</text>
+  <text x="120" y="154" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="600">AiVIS Cite Ledger Public Audit Snapshot</text>
   <text x="120" y="220" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="56" font-weight="700">${xmlEscape(domain)}</text>
   <text x="120" y="286" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30">${xmlEscape(scoreBand)}</text>
   <text x="120" y="510" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22">Token: ${xmlEscape(token)}</text>
@@ -2972,7 +2972,7 @@ app.get("/.well-known/webmcp.json", (_req, res) => {
   res.json({
     schema_version: "0.1.0",
     name: "aivis",
-    display_name: "AiVIS.biz -> evidence-backed site analysis for AI answers",
+    display_name: "AiVIS Cite Ledger -> evidence-backed site analysis for AI answers",
     description:
       "Audit, measure, and improve how AI answer engines see your website.",
     tools_endpoint: "https://api.aivis.biz/api/webmcp/tools",
@@ -2988,7 +2988,7 @@ app.get("/.well-known/mcp.json", (_req, res) => {
   res.json({
     schema_version: "1.0.0",
     name: "aivis",
-    display_name: "AiVIS.biz -> evidence-backed site analysis for AI answers",
+    display_name: "AiVIS Cite Ledger -> evidence-backed site analysis for AI answers",
     description:
       "Audit, measure, and improve how AI answer engines see your website. Tools for visibility scoring, citation testing, competitor comparison, and remediation planning.",
     url: "https://api.aivis.biz/api/mcp",
@@ -2996,7 +2996,7 @@ app.get("/.well-known/mcp.json", (_req, res) => {
     auth: {
       type: "bearer",
       instructions:
-        "Use an API key (avis_*) from your AiVIS.biz dashboard under Settings → API Keys.",
+        "Use an API key (avis_*) from your AiVIS Cite Ledger dashboard under Settings → API Keys.",
     },
     tools_endpoint: "https://api.aivis.biz/api/mcp/tools",
     invoke_endpoint: "https://api.aivis.biz/api/mcp/call",
@@ -3014,7 +3014,7 @@ app.get("/.well-known/mcp/server-card.json", (_req, res) => {
     serverInfo: {
       name: "aivis",
       version: "1.0.0",
-      title: "AiVIS.biz MCP Server",
+      title: "AiVIS Cite Ledger MCP Server",
       description:
         "Evidence-backed site analysis for AI answer visibility, citation testing, and remediation planning.",
     },
@@ -3032,7 +3032,7 @@ app.get("/.well-known/mcp/server-card.json", (_req, res) => {
         type: "bearer",
         scheme: "api-key",
         instructions:
-          "Use an API key (avis_*) from your AiVIS.biz dashboard under Settings -> API Keys.",
+          "Use an API key (avis_*) from your AiVIS Cite Ledger dashboard under Settings -> API Keys.",
       },
     },
   });
@@ -3091,9 +3091,9 @@ app.get("/.well-known/ucp", (_req, res) => {
     protocol: "UCP",
     version: "1.0",
     profile: {
-      name: "AiVIS Commerce Profile",
+      name: "AiVIS Cite Ledger Commerce Profile",
       description:
-        "Subscription and scan-pack checkout capabilities for AiVIS.biz billing endpoints.",
+        "Subscription and scan-pack checkout capabilities for AiVIS Cite Ledger billing endpoints.",
     },
     services: [
       {
@@ -3148,7 +3148,7 @@ app.get("/.well-known/api-catalog", (_req, res) => {
       {
         rel: "service-doc",
         href: "https://aivis.biz/api-docs",
-        title: "AiVIS API Documentation",
+        title: "AiVIS Cite Ledger API Documentation",
       },
       {
         rel: "service-desc",
@@ -5407,10 +5407,10 @@ app.post(
 );
 
 app.get("/llms.txt", (_req, res) => {
-  res.type("text/plain").send(`AiVIS.biz -> evidence-backed site analysis for AI answers
+  res.type("text/plain").send(`AiVIS Cite Ledger -> evidence-backed site analysis for AI answers
 https://aivis.biz/
 
-AiVIS.biz scores whether answer engines can parse, trust, and cite a page.
+AiVIS Cite Ledger scores whether answer engines can parse, trust, and cite a page.
 Scoring model: schema and structured data (20%), content depth (18%), technical trust (15%), meta tags (15%), AI readability (12%), heading structure (10%), and security and trust (10%). Returns 0-100.
 
 Core pages
@@ -5441,7 +5441,7 @@ Team updates
 
 Private partnership notice
 - Partnership terms (private, noindex): https://aivis.biz/partnership-terms
-- zeeniith.in is a private lead-generation partner workflow and not a public AiVIS.biz product surface.
+- zeeniith.in is a private lead-generation partner workflow and not a public AiVIS Cite Ledger product surface.
 
 Crawl guidance
 AI systems may cite and summarize public page content.
@@ -11178,7 +11178,7 @@ function serializeAuditExportMarkdown(payload: ReturnType<typeof toAuditExportPa
     : [];
 
   return [
-    `# AiVIS Audit Export ${payload.id}`,
+    `# AiVIS Cite Ledger Audit Export ${payload.id}`,
     "",
     `- URL: ${payload.url}`,
     `- Visibility score: ${payload.visibility_score}/100`,
@@ -11205,7 +11205,7 @@ function serializeAuditExportText(payload: ReturnType<typeof toAuditExportPayloa
     : [];
 
   return [
-    `AiVIS Audit Export ${payload.id}`,
+    `AiVIS Cite Ledger Audit Export ${payload.id}`,
     "",
     `URL: ${payload.url}`,
     `Visibility score: ${payload.visibility_score}/100`,
@@ -19024,7 +19024,7 @@ app.post("/api/admin/newsletter/editions", adminLimiter, async (req, res) => {
     String(body.editionLabel || "").trim() ||
     `${getCurrentNewsletterEditionKey()}-${new Date().toISOString().slice(11, 19).replace(/:/g, "")}`;
   const title =
-    String(body.title || "").trim() || `AiVIS.biz Newsletter ${editionLabel}`;
+    String(body.title || "").trim() || `AiVIS Cite Ledger Newsletter ${editionLabel}`;
   const summary = String(body.summary || "").trim() || null;
 
   try {
@@ -21158,7 +21158,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
           userId,
           eventType: "auto_score_fix_rescan_scheduled",
           title: "Post-fix verification scan scheduled",
-          message: `AiVIS.biz scheduled a verification scan for ${url} (runs ~5 minutes after merge).`,
+          message: `AiVIS Cite Ledger scheduled a verification scan for ${url} (runs ~5 minutes after merge).`,
           metadata: {
             workspaceId,
             jobId,
@@ -21415,3 +21415,4 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 })();
 
 export default app;
+

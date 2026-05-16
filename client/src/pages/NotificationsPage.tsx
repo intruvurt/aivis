@@ -112,7 +112,7 @@ export default function NotificationsPage() {
     description:
       'Track account and platform notifications, scheduled events, and credit activity in one place.',
     path: '/notifications',
-    ogTitle: 'AiVIS.biz Notifications',
+    ogTitle: 'AiVIS Cite Ledger Notifications',
   });
 
   const fetchNotifications = useCallback(async () => {
@@ -331,7 +331,7 @@ export default function NotificationsPage() {
   }, [notifications, scopeFilter, creditOnly]);
 
   useEffect(() => {
-    const titleBase = 'Notifications - AiVIS.biz';
+    const titleBase = 'Notifications - AiVIS Cite Ledger';
     document.title = unreadCount > 0 ? `(${unreadCount}) ${titleBase}` : titleBase;
     return () => {
       document.title = titleBase;
@@ -690,3 +690,4 @@ export default function NotificationsPage() {
     </AppPageFrame>
   );
 }
+

@@ -1,5 +1,5 @@
 """
-citation_readiness_worker.py — AiVIS Python Worker: Citation Readiness Analysis
+citation_readiness_worker.py — AiVIS Cite Ledger Python Worker: Citation Readiness Analysis
 
 Subscribes to Redis Stream SCAN_DONE events.
 Performs deep citation readiness analysis on page HTML:
@@ -489,3 +489,4 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         logger.info("shutting down")
         sys.exit(0)
+

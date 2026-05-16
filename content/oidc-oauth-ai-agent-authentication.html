@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>
-      How AiVIS Implements OIDC Discovery So AI Agents Can Authenticate Without
+      How AiVIS Cite Ledger Implements OIDC Discovery So AI Agents Can Authenticate Without
       Human Setup
     </title>
     <meta
       name="description"
-      content="AiVIS publishes full OpenID Connect discovery metadata so AI agents that support OAuth 2.0 can authenticate, obtain scoped tokens, and call the platform API without any manual credential provisioning."
+      content="AiVIS Cite Ledger publishes full OpenID Connect discovery metadata so AI agents that support OAuth 2.0 can authenticate, obtain scoped tokens, and call the platform API without any manual credential provisioning."
     />
-    <meta name="author" content="AiVIS" />
+    <meta name="author" content="AiVIS Cite Ledger" />
     <meta name="robots" content="index, follow" />
     <link
       rel="canonical"
@@ -19,25 +19,25 @@
     />
     <meta
       property="og:title"
-      content="How AiVIS Implements OIDC Discovery So AI Agents Can Authenticate Without Human Setup"
+      content="How AiVIS Cite Ledger Implements OIDC Discovery So AI Agents Can Authenticate Without Human Setup"
     />
     <meta
       property="og:description"
-      content="Full OIDC discovery at /.well-known/openid-configuration means AI agents can authenticate to AiVIS programmatically without manual credential provisioning."
+      content="Full OIDC discovery at /.well-known/openid-configuration means AI agents can authenticate to AiVIS Cite Ledger programmatically without manual credential provisioning."
     />
     <meta property="og:type" content="article" />
     <meta
       property="og:url"
       content="https://aivis.biz/blog/oidc-oauth-ai-agent-authentication"
     />
-    <meta property="og:site_name" content="AiVIS" />
+    <meta property="og:site_name" content="AiVIS Cite Ledger" />
     <meta property="article:published_time" content="2026-04-29T00:00:00Z" />
     <meta property="article:modified_time" content="2026-04-29T00:00:00Z" />
-    <meta property="article:author" content="AiVIS" />
+    <meta property="article:author" content="AiVIS Cite Ledger" />
     <meta property="article:section" content="AI Agent Infrastructure" />
     <meta
       property="article:tag"
-      content="OIDC, OAuth 2.0, AI agent authentication, OpenID Connect discovery, AiVIS API, agent infrastructure"
+      content="OIDC, OAuth 2.0, AI agent authentication, OpenID Connect discovery, AiVIS Cite Ledger API, agent infrastructure"
     />
 
     <script type="application/ld+json">
@@ -45,18 +45,18 @@
         "@context": "https://schema.org",
         "@type": "TechArticle",
         "@id": "https://aivis.biz/blog/oidc-oauth-ai-agent-authentication",
-        "headline": "How AiVIS Implements OIDC Discovery So AI Agents Can Authenticate Without Human Setup",
-        "description": "AiVIS publishes full OpenID Connect discovery metadata so AI agents that support OAuth 2.0 can authenticate, obtain scoped tokens, and call the platform API without any manual credential provisioning.",
+        "headline": "How AiVIS Cite Ledger Implements OIDC Discovery So AI Agents Can Authenticate Without Human Setup",
+        "description": "AiVIS Cite Ledger publishes full OpenID Connect discovery metadata so AI agents that support OAuth 2.0 can authenticate, obtain scoped tokens, and call the platform API without any manual credential provisioning.",
         "datePublished": "2026-04-29T00:00:00Z",
         "dateModified": "2026-04-29T00:00:00Z",
         "author": {
           "@type": "Organization",
-          "name": "AiVIS",
+          "name": "AiVIS Cite Ledger",
           "url": "https://aivis.biz"
         },
         "publisher": {
           "@type": "Organization",
-          "name": "AiVIS",
+          "name": "AiVIS Cite Ledger",
           "url": "https://aivis.biz",
           "logo": {
             "@type": "ImageObject",
@@ -73,7 +73,7 @@
           "OAuth 2.0",
           "AI agent authentication",
           "well-known openid-configuration",
-          "AiVIS API auth"
+          "AiVIS Cite Ledger API auth"
         ],
         "articleSection": "AI Agent Infrastructure",
         "wordCount": "1200"
@@ -95,10 +95,10 @@
           },
           {
             "@type": "Question",
-            "name": "What scopes does AiVIS support for agent authentication?",
+            "name": "What scopes does AiVIS Cite Ledger support for agent authentication?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "AiVIS supports three OAuth scopes: read:audits for retrieving audit history and results, read:analytics for accessing visibility trend data, and write:audits for triggering new audit scans. Scopes are listed in the OAuth protected resource metadata document at /.well-known/oauth-protected-resource."
+              "text": "AiVIS Cite Ledger supports three OAuth scopes: read:audits for retrieving audit history and results, read:analytics for accessing visibility trend data, and write:audits for triggering new audit scans. Scopes are listed in the OAuth protected resource metadata document at /.well-known/oauth-protected-resource."
             }
           }
         ]
@@ -109,17 +109,17 @@
     <article>
       <header>
         <h1>
-          How AiVIS Implements OIDC Discovery So AI Agents Can Authenticate
+          How AiVIS Cite Ledger Implements OIDC Discovery So AI Agents Can Authenticate
           Without Human Setup
         </h1>
-        <p>Published April 29, 2026 · AiVIS Engineering</p>
+        <p>Published April 29, 2026 · AiVIS Cite Ledger Engineering</p>
       </header>
 
       <section>
         <p>
           Getting an AI agent to authenticate to an API usually requires a human
           to create an account, generate a key, and paste it somewhere the agent
-          can read it. That process breaks autonomous workflows. AiVIS now
+          can read it. That process breaks autonomous workflows. AiVIS Cite Ledger now
           publishes a complete OpenID Connect discovery document so any agent
           that speaks OAuth 2.0 can find the authorization endpoints, obtain a
           scoped token, and start making authenticated requests without a human
@@ -133,7 +133,7 @@
           authorization endpoint, the token endpoint, the JWKS URI, the
           supported grant types, and the supported scopes. An agent fetches this
           document once and then knows everything it needs to complete an OAuth
-          2.0 flow against AiVIS.
+          2.0 flow against AiVIS Cite Ledger.
         </p>
 
         <p>
@@ -149,7 +149,7 @@
         <p>
           The document at
           <code>/.well-known/oauth-protected-resource</code> describes what the
-          AiVIS API accepts. It lists the resource server URL, the bearer token
+          AiVIS Cite Ledger API accepts. It lists the resource server URL, the bearer token
           type, and the three available scopes with human-readable descriptions
           of what each one permits.
         </p>
@@ -167,16 +167,16 @@
         <h2>JWKS for Token Verification</h2>
         <p>
           The JSON Web Key Set at <code>/.well-known/jwks.json</code> publishes
-          the public keys AiVIS uses to sign issued tokens. Any resource server
+          the public keys AiVIS Cite Ledger uses to sign issued tokens. Any resource server
           or relay that needs to verify a token independently without making a
-          network request back to AiVIS can use these keys. This is the standard
+          network request back to AiVIS Cite Ledger can use these keys. This is the standard
           trust anchor for distributed OAuth architectures where the resource
           server and authorization server are decoupled.
         </p>
 
         <h2>How an Agent Bootstraps Authentication</h2>
         <p>
-          The full bootstrap sequence for an agent integrating with AiVIS is:
+          The full bootstrap sequence for an agent integrating with AiVIS Cite Ledger is:
         </p>
         <ol>
           <li>
@@ -204,7 +204,7 @@
         <p>
           No hardcoded URLs are needed anywhere in that sequence. Every URL
           comes from the discovery document. An agent built against the OIDC
-          standard will work against AiVIS the same way it works against any
+          standard will work against AiVIS Cite Ledger the same way it works against any
           other compliant provider.
         </p>
 
@@ -221,7 +221,7 @@
 
         <h2>Tier Access and Token-Level Enforcement</h2>
         <p>
-          Tokens issued by AiVIS carry the user's canonical tier as a claim.
+          Tokens issued by AiVIS Cite Ledger carry the user's canonical tier as a claim.
           Middleware on each protected route checks the tier claim against the
           access requirements for that route. An agent operating with an
           Alignment-tier token can invoke competitor analysis and mention
@@ -235,3 +235,4 @@
     </article>
   </body>
 </html>
+

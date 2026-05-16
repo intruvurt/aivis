@@ -54,7 +54,7 @@ export default function HowToAiPage({ slug }: Props) {
   const guide = HOW_TO_GUIDES.find((g) => g.slug === slug);
 
   usePageMeta({
-    title: guide?.title ?? 'AI Visibility Guide | AiVIS',
+    title: guide?.title ?? 'AI Visibility Guide | AiVIS Cite Ledger',
     description: guide?.directAnswer?.slice(0, 160) ?? '',
     path: guide?.path,
     structuredData: guide
@@ -92,7 +92,7 @@ export default function HowToAiPage({ slug }: Props) {
     <PublicPageFrame
       icon={ListOrdered}
       title={guide.topic}
-      subtitle="Step-by-step AiVIS guide — evidence-backed"
+      subtitle="Step-by-step AiVIS Cite Ledger guide — evidence-backed"
       backTo="/audit-methodology"
     >
       {/* Direct answer */}
@@ -104,7 +104,7 @@ export default function HowToAiPage({ slug }: Props) {
       <p className="text-slate-400 text-sm mb-8">
         This guide is part of the{' '}
         <Link to="/audit-methodology" className="text-orange-400 hover:underline font-medium">
-          AiVIS AI visibility audit methodology
+          AiVIS Cite Ledger AI visibility audit methodology
         </Link>{' '}
         — the citation readiness framework behind every recommendation.
       </p>
@@ -184,3 +184,4 @@ export default function HowToAiPage({ slug }: Props) {
     </PublicPageFrame>
   );
 }
+

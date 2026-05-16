@@ -42,10 +42,10 @@ The lag between a structural change on your site and a citation state change in 
 
 | Change Type                         | Earliest Reliable Signal | Conclusion Window | What to Check at Week 8                                 |
 | ----------------------------------- | ------------------------ | ----------------- | ------------------------------------------------------- |
-| Schema markup added or corrected    | 2–3 weeks                | 6 weeks           | Search Console rich results + AiVIS score delta         |
-| FAQPage or HowTo schema added       | 2–4 weeks                | 6 weeks           | AI answer block inclusion rate in AiVIS scan            |
-| Wikipedia or Wikidata entry created | 4–8 weeks                | 12 weeks          | Knowledge panel appearance + AiVIS entity clarity score |
-| Co-citation placement published     | 4–6 weeks                | 10 weeks          | Cross-source mention count in AiVIS mention tracker     |
+| Schema markup added or corrected    | 2–3 weeks                | 6 weeks           | Search Console rich results + AiVIS Cite Ledger score delta         |
+| FAQPage or HowTo schema added       | 2–4 weeks                | 6 weeks           | AI answer block inclusion rate in AiVIS Cite Ledger scan            |
+| Wikipedia or Wikidata entry created | 4–8 weeks                | 12 weeks          | Knowledge panel appearance + AiVIS Cite Ledger entity clarity score |
+| Co-citation placement published     | 4–6 weeks                | 10 weeks          | Cross-source mention count in AiVIS Cite Ledger mention tracker     |
 | Brand name / domain change          | 8–16 weeks               | 20 weeks          | Full entity re-resolution — see rebrand sub-page        |
 | New domain with no history          | 12–24 weeks              | 6 months          | Entity establishment from zero — exceptional case       |
 
@@ -57,7 +57,7 @@ The lag between a structural change on your site and a citation state change in 
 
 **Internal data:**
 
-- Median time from schema fix deployment to first measurable AiVIS score improvement: 24 days — AiVIS longitudinal cohort, Jan–Apr 2026, n=87 brands
+- Median time from schema fix deployment to first measurable AiVIS Cite Ledger score improvement: 24 days — AiVIS Cite Ledger longitudinal cohort, Jan–Apr 2026, n=87 brands
 - 94% of brands that showed schema-driven score improvements showed them within 42 days of the fix deployment date — same cohort
 
 **External citations:**
@@ -65,7 +65,7 @@ The lag between a structural change on your site and a citation state change in 
 1. Google Search Central · Google Search Central Team · December 18, 2025 · https://developers.google.com/search/docs/fundamentals/how-search-works
 2. OpenAI · OpenAI · October 31, 2024 · https://openai.com/index/introducing-chatgpt-search/
 
-**Methodology note:** Lag measurements are based on the delta between AiVIS scan date of first documented score improvement and the user-reported schema fix deployment date, cross-referenced with Google Search Console rich result validation timestamps where available.
+**Methodology note:** Lag measurements are based on the delta between AiVIS Cite Ledger scan date of first documented score improvement and the user-reported schema fix deployment date, cross-referenced with Google Search Console rich result validation timestamps where available.
 
 ---
 
@@ -97,3 +97,4 @@ The lag between a structural change on your site and a citation state change in 
 
 _Sub-page 3 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_
+

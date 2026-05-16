@@ -96,7 +96,7 @@ async function fetchStaticHtml(url: string): Promise<FetchedPage> {
     redirect: 'follow',
     signal: AbortSignal.timeout(20000),
     headers: {
-      'User-Agent': 'AiVIS-VisibilityCompiler/1.0 (+https://aivis.biz)',
+      'User-Agent': 'AiVIS Cite Ledger-VisibilityCompiler/1.0 (+https://aivis.biz)',
       Accept: 'text/html,application/xhtml+xml',
     },
   });
@@ -437,7 +437,7 @@ export async function trackCitationVelocity(input: {
         const response = await fetch(`https://duckduckgo.com/html/?q=${encodeURIComponent(query)}`, {
           signal: AbortSignal.timeout(12000),
           headers: {
-            'User-Agent': 'AiVIS-VisibilityCompiler/1.0 (+https://aivis.biz)',
+            'User-Agent': 'AiVIS Cite Ledger-VisibilityCompiler/1.0 (+https://aivis.biz)',
             Accept: 'text/html',
           },
         });
@@ -479,3 +479,4 @@ export async function trackCitationVelocity(input: {
     trend_points: trendPoints,
   };
 }
+

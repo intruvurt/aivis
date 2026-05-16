@@ -1,4 +1,4 @@
-# AiVIS Platform Forensic Audit — May 2026
+# AiVIS Cite Ledger Cite Ledger Platform Forensic Audit — May 2026
 
 **Evidence-Backed Teardown: What's Real, What's Partial, What Needs Production Hardening**
 
@@ -8,7 +8,7 @@
 
 **Reality Check:**
 
-AiVIS is a **functional but deliberately incomplete** platform. It is:
+AiVIS Cite Ledger Cite Ledger is a **functional but deliberately incomplete** platform. It is:
 
 - ✅ **Core citation detection engine**: REAL, operational, deterministic
 - ✅ **Tier enforcement**: REAL, coded, database-backed
@@ -186,7 +186,7 @@ scorefix: 250 scans/mo, 220 pages, 10 competitors
 1. **Checkout creation** (real):
    - Stripe Session ID generated
    - Links to `PRICING` contract in shared/types.ts
-   - Prices: observer ($0), starter ($15/mo), alignment ($49/mo), signal ($149/mo), agency ($499/mo), scorefix ($299/mo)
+   - Prices: observer ($0), starter ($15/mo), alignment ($49/mo), signal ($149/mo), agency ($599/mo), scorefix ($299/add-on)
 
 2. **Webhook handling** (FRAGILE):
    - Listens for `customer.subscription.updated`, `charge.succeeded`
@@ -651,7 +651,7 @@ Users won't know their scans didn't run.
 
 ---
 
-### Agency ($499/mo)
+### Agency ($599/mo)
 
 **Promise**: Multi-tenant benchmarking + infrastructure layer
 **Reality**:
@@ -671,7 +671,7 @@ Users won't know their scans didn't run.
 
 ---
 
-### ScoreFix ($299/mo)
+### ScoreFix ($299/add-on)
 
 **Promise**: Continuous citation repair with automated PR fixes
 **Reality**:
@@ -685,7 +685,7 @@ Users won't know their scans didn't run.
 - ❌ Automated fix generation (NOT IMPLEMENTED)
 - ❌ Automatic PR submission (NOT IMPLEMENTED)
 
-**User experience**: Pays $299/mo, gets nothing different from Signal.
+**User experience**: Pays $299/add-on, gets nothing different from Signal.
 
 **⚠️ CRITICAL ISSUE**: ScoreFix tier is completely non-functional. It's selling a feature that doesn't exist.
 
@@ -1177,7 +1177,7 @@ Triple-model verification with consensus scoring.
 - 10 competitors
 - **Good for**: agencies, consultancies, serious SaaS
 
-#### Agency ($499/mo) — **Multi-Client Operations**
+#### Agency ($599/mo) — **Multi-Client Operations**
 
 Manage multiple clients, aggregated benchmarking.
 
@@ -1187,7 +1187,7 @@ Manage multiple clients, aggregated benchmarking.
 - 50 competitor comparisons
 - **Good for**: digital agencies, VaaS platforms
 
-#### ScoreFix ($299/mo) — **Automatic Citation Repair** ⚠️ **[IN DEVELOPMENT]**
+#### ScoreFix ($299/add-on) — **Automatic Citation Repair** ⚠️ **[IN DEVELOPMENT]**
 
 Continuous background monitoring + auto-fix PR submissions.
 
@@ -1286,7 +1286,7 @@ Continuous background monitoring + auto-fix PR submissions.
 
 ### ❌ Do NOT build SEO dashboard
 
-- AiVIS is citation detection, not ranking
+- AiVIS Cite Ledger Cite Ledger is citation detection, not ranking
 - Dashboard features are distraction from core value
 
 ### ❌ Do NOT build competitor matrix
@@ -1355,7 +1355,7 @@ Continuous background monitoring + auto-fix PR submissions.
 
 ## Final Verdict
 
-**AiVIS is not broken. It is unfinished.**
+**AiVIS Cite Ledger Cite Ledger is not broken. It is unfinished.**
 
 The core engine works. The moat exists (immutable evidence ledger). The pricing is sound (can sustain high margins). The differentiation is real (deterministic execution vs LLM dashboards).
 

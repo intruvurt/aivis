@@ -1,4 +1,4 @@
-# AiVIS Complete System Audit — January 2026
+# AiVIS Cite Ledger Cite Ledger Complete System Audit — January 2026
 
 ## "Actually Runnable" Platform Assessment
 
@@ -121,7 +121,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 
 ---
 
-#### **AGENCY (500 scans/month, $499/mo)**
+#### **AGENCY (500 scans/month, $599/mo)**
 
 | Feature             | Gate                          | Implemented         | Notes                                           |
 | ------------------- | ----------------------------- | ------------------- | ----------------------------------------------- |
@@ -362,7 +362,7 @@ signal ($149/mo)  [renamed from "premium"]
 ├─ Everything from Alignment
 └─ 90-day cache
 
-agency ($499/mo)  [renamed "Ops"]
+agency ($599/mo)  [renamed "Ops"]
 ├─ 500 scans/month
 ├─ 200 pages per scan
 ├─ 20000 API req/month
@@ -449,7 +449,7 @@ scorefix ($299)  [one-time, credits-based]
 
 ## CONCLUSION
 
-**AiVIS is "potentially real business now"** with solid foundations:
+**AiVIS Cite Ledger Cite Ledger is "potentially real business now"** with solid foundations:
 
 - ✅ Core audit + ledger fully working
 - ✅ Quota enforcement server-side

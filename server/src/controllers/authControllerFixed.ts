@@ -787,10 +787,17 @@ export const updateProfile = async (req: Request, res: Response) => {
       return trimmed.slice(0, maxLen);
     };
 
+    const hasCompanyInput = Object.prototype.hasOwnProperty.call(req.body || {}, 'company');
+    const hasWebsiteInput = Object.prototype.hasOwnProperty.call(req.body || {}, 'website');
+    const hasBioInput = Object.prototype.hasOwnProperty.call(req.body || {}, 'bio');
+    const hasTimezoneInput = Object.prototype.hasOwnProperty.call(req.body || {}, 'timezone');
+    const hasLanguageInput = Object.prototype.hasOwnProperty.call(req.body || {}, 'language');
+
     const requestedCompany = textOrNull(req.body?.company, 255);
     const requestedWebsite = textOrNull(req.body?.website, 2048);
     const rawBio = textOrNull(req.body?.bio, 5000);
-    const requestedBio = rawBio ? sanitizeHtmlServer(rawBio) : null;
+    const sanitizedBio = rawBio ? sanitizeHtmlServer(rawBio).trim() : null;
+    const requestedBio = sanitizedBio || null;
     const clearAvatar = req.body?.clear_avatar === true;
     const clearOrgLogo = req.body?.clear_org_logo === true;
     const rawAvatar = textOrNull(req.body?.avatar_url, 2048) || textOrNull(req.body?.avatarUrl, 2048);
@@ -828,9 +835,15 @@ export const updateProfile = async (req: Request, res: Response) => {
 
     const existingUser = req.user as User;
 
-    const resolvedCompany = requestedCompany || existingUser.company || null;
-    const resolvedWebsite = (enrichment?.website || requestedWebsite || existingUser.website || null);
-    const resolvedBio = requestedBio || existingUser.bio || enrichment?.org_description || null;
+    const resolvedCompany = hasCompanyInput
+      ? requestedCompany
+      : (existingUser.company || null);
+    const resolvedWebsite = hasWebsiteInput
+      ? (requestedWebsite || enrichment?.website || null)
+      : (existingUser.website || enrichment?.website || null);
+    const resolvedBio = hasBioInput
+      ? requestedBio
+      : (existingUser.bio || enrichment?.org_description || null);
     const resolvedAvatar = clearAvatar
       ? null
       : (requestedAvatar || existingUser.avatar_url || null);
@@ -844,8 +857,8 @@ export const updateProfile = async (req: Request, res: Response) => {
       website: resolvedWebsite,
       bio: resolvedBio,
       avatar_url: resolvedAvatar,
-      timezone: requestedTimezone || existingUser.timezone || null,
-      language: requestedLanguage || existingUser.language || null,
+      timezone: hasTimezoneInput ? requestedTimezone : (existingUser.timezone || null),
+      language: hasLanguageInput ? requestedLanguage : (existingUser.language || null),
       org_description: enrichment?.org_description || existingUser.org_description || null,
       org_logo_url: resolvedOrgLogo,
       org_favicon_url: enrichment?.org_favicon_url || existingUser.org_favicon_url || null,

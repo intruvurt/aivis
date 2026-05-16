@@ -147,8 +147,10 @@ function isTruthy(value: string): boolean {
 
 function isBrowserWorkerScrapeEnabled(): boolean {
   const enabledRaw = String(process.env.ENABLE_BROWSER_WORKER_SCRAPE || '').trim();
-  if (!isTruthy(enabledRaw)) return false;
-  return Boolean(String(process.env.CF_BIX_WORKER_URL || process.env.BROWSER_WORKER_URL || '').trim());
+  const workerUrl = String(process.env.CF_BIX_WORKER_URL || process.env.BROWSER_WORKER_URL || '').trim();
+  if (!workerUrl) return false;
+  if (!enabledRaw) return true;
+  return isTruthy(enabledRaw);
 }
 
 function deriveBrandFromUrl(inputUrl: string): string {
@@ -164,6 +166,37 @@ function deriveBrandFromUrl(inputUrl: string): string {
   } catch {
     return 'Brand';
   }
+}
+
+function escapeHtmlText(value: string): string {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function synthesizeHtmlFromCitableContent(title: string, description: string, body: string): string {
+  const paragraphs = String(body || '')
+    .split(/\n{2,}/g)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .slice(0, 24)
+    .map((part) => `<p>${escapeHtmlText(part)}</p>`)
+    .join('');
+
+  const safeTitle = escapeHtmlText(title || 'Extracted Content');
+  const safeDescription = escapeHtmlText(description || '');
+
+  return [
+    '<!doctype html><html><head>',
+    `<title>${safeTitle}</title>`,
+    safeDescription ? `<meta name="description" content="${safeDescription}" />` : '',
+    '</head><body>',
+    paragraphs || '<p></p>',
+    '</body></html>',
+  ].join('');
 }
 
 /**
@@ -1973,7 +2006,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         data: {
           title,
           body: body.substring(0, MAX_BODY_CAPTURE_CHARS),
-          html: '',
+          html: synthesizeHtmlFromCitableContent(title, description, body).substring(0, MAX_HTML_CAPTURE_CHARS),
           wordCount,
           ...(description ? { meta: { description } } : {}),
         } as ScrapeResult['data'],
@@ -2026,9 +2059,9 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     }
   };
 
-  for (const method of profile.primaryMethods) {
-    await attemptMethod(method, 'primary');
-  }
+  // Run primary methods in parallel so we can cross-reference multiple independent
+  // extractions from the same audit window.
+  await Promise.allSettled(profile.primaryMethods.map((method) => attemptMethod(method, 'primary')));
 
   if (candidates.length > 0 && profile.confirmMethods.length > 0) {
     for (const method of profile.confirmMethods) {

@@ -26,6 +26,32 @@ function getWorkerBaseUrl(): string {
   return raw.replace(/\/+$/, '');
 }
 
+function buildCitableExtractEndpoint(baseUrl: string): string {
+  try {
+    const parsed = new URL(baseUrl);
+    const path = parsed.pathname.replace(/\/+$/, '');
+
+    // Already fully qualified to endpoint.
+    if (/\/api\/citable-extract$/i.test(path) || /\/citable-extract$/i.test(path)) {
+      parsed.pathname = path;
+      return parsed.toString();
+    }
+
+    // Reverse-proxy forms like https://api.aivis.biz/api/browser-worker
+    if (/\/api\/browser-worker$/i.test(path) || /\/browser-worker$/i.test(path)) {
+      parsed.pathname = `${path}/citable-extract`;
+      return parsed.toString();
+    }
+
+    // Native worker route form.
+    parsed.pathname = `${path}/api/citable-extract`;
+    return parsed.toString();
+  } catch {
+    // Fallback to legacy behavior if the configured base URL is malformed.
+    return `${baseUrl.replace(/\/+$/, '')}/api/citable-extract`;
+  }
+}
+
 function getWorkerSecret(): string {
   return String(process.env.CF_BIX_WORKER_SECRET || process.env.BROWSER_WORKER_SECRET || '').trim();
 }
@@ -39,7 +65,7 @@ export async function fetchBrowserWorkerCitableSignals(params: {
   const baseUrl = getWorkerBaseUrl();
   if (!baseUrl) return null;
 
-  const endpoint = `${baseUrl}/api/citable-extract`;
+  const endpoint = buildCitableExtractEndpoint(baseUrl);
   const workerSecret = getWorkerSecret();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12_000);

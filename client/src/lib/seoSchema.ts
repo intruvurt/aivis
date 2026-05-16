@@ -15,7 +15,7 @@ export const FOUNDER_SAME_AS = [
   'https://www.youtube.com/@mediatechmele',
   'https://www.reddit.com/user/renomase',
   'https://intruvurt.blogspot.com',
-  'https://www.reddit.com/r/AiVIS Cite Ledger',
+  'https://www.reddit.com/r/AiVISCiteLedger/',
   'https://stackoverflow.com/users/29677022/intruvurt',
   'https://intruvurt.medium.com',
   'https://dobleduche.substack.com',
@@ -31,7 +31,7 @@ export const ORGANIZATION_SAME_AS = [
   'https://linkedin.com/company/aivis-cite-ledger',
   'https://github.com/intruvurt',
   'https://www.tiktok.com/@aivis_citeledger',
-  'https://www.reddit.com/r/AiVIS Cite Ledger/',
+  'https://www.reddit.com/r/AiVISCiteLedger/',
   'https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit',
   'https://dev.to/aivisbiz',
 ] as const;

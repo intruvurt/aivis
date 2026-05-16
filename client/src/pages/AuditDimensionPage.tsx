@@ -160,7 +160,7 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
         <h2 className="text-xl font-bold text-white mb-4">
           How Does AiVIS Cite Ledger Measure {dim.headline}?
         </h2>
-        <p className="text-slate-300 leading-relaxed">{dim.howAiVIS Cite LedgerMeasures}</p>
+        <p className="text-slate-300 leading-relaxed">{dim.howAiVISCiteLedgerMeasures}</p>
       </section>
 
       {/* ─── Signals ─── */}

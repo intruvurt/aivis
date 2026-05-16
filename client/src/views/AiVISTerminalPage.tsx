@@ -99,7 +99,7 @@ const pipelineStages: StageItem[] = [
 
 const pulseBars = [40, 72, 66, 90, 52, 84, 97, 74, 88];
 
-export default function AiVIS Cite LedgerTerminalPage() {
+export default function AiVISTerminalPage() {
   const [ticks, setTicks] = useState<Tick[]>(initialTicks);
   const [pulse, setPulse] = useState(0);
 
@@ -297,19 +297,14 @@ export default function AiVIS Cite LedgerTerminalPage() {
 
             <div className="space-y-3">
               {agents.map((agent) => (
-                <div
-                  key={agent.id}
-                  className="rounded-2xl border border-white/5 bg-black/30 p-3"
-                >
+                <div key={agent.id} className="rounded-2xl border border-white/5 bg-black/30 p-3">
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="text-sm">{agent.name}</div>
                       <div className="text-xs text-white/40">{agent.group}</div>
                     </div>
 
-                    <div className="text-sm font-semibold text-cyan-300">
-                      {agent.health}%
-                    </div>
+                    <div className="text-sm font-semibold text-cyan-300">{agent.health}%</div>
                   </div>
 
                   <div className="mt-3 h-2 rounded-full bg-white/5 overflow-hidden">
@@ -370,4 +365,3 @@ export default function AiVIS Cite LedgerTerminalPage() {
     </div>
   );
 }
-

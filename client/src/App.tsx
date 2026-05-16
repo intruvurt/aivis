@@ -107,7 +107,7 @@ const TeamPage = React.lazy(() => import('./pages/TeamPage'));
 const ResetPassword = React.lazy(() => import('./pages/ResetPassword'));
 const HelpCenter = React.lazy(() => import('./pages/HelpCenter'));
 const AgentCrewPage = React.lazy(() => import('./pages/AgentCrewPage'));
-const AiVIS Cite LedgerTerminalPage = React.lazy(() => import('./views/AiVIS Cite LedgerTerminalPage'));
+const AiVISTerminalPage = React.lazy(() => import('./views/AiVISTerminalPage'));
 const SampleReport = React.lazy(() => import('./pages/SampleReport'));
 const WhyAIVisibility = React.lazy(() => import('./pages/WhyAIVisibility'));
 const AISearchVisibility2026 = React.lazy(() => import('./pages/AISearchVisibility2026'));
@@ -762,7 +762,7 @@ export default function App() {
             <Route path="integrations" element={<IntegrationsHubPage />} />
             <Route path="help" element={<HelpCenter />} />
             <Route path="agent-crew" element={<AgentCrewPage />} />
-            <Route path="ai-terminal" element={<AiVIS Cite LedgerTerminalPage />} />
+            <Route path="ai-terminal" element={<AiVISTerminalPage />} />
             <Route path="debugger" element={<DebuggerPage />} />{' '}
           </Route>
 
@@ -850,4 +850,3 @@ export default function App() {
     </div>
   );
 }
-

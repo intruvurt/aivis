@@ -26,7 +26,7 @@ export interface AuditDimensionConfig {
   summary: string;
   what: string;
   why: string;
-  howAiVIS Cite LedgerMeasures: string;
+  howAiVISCiteLedgerMeasures: string;
   signals: { label: string; detail: string }[];
   faq: { q: string; a: string }[];
   relatedDimensions: string[];  // paths
@@ -48,7 +48,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
       'Entity resolution determines whether "AiVIS Cite Ledger", "aivis.biz", and "AI Visibility Auditing System" resolve to the same node in an AI knowledge graph. When resolution fails, the same brand produces different embeddings across queries—reducing citation probability to near zero.',
     why:
       'AI answer engines build compressed semantic representations of content before generating responses. If your entity boundary is unclear, the model treats multiple near-identical signals as noise rather than as a single authoritative source. Clear entity resolution is the prerequisite for all other citation improvements.',
-    howAiVIS Cite LedgerMeasures:
+    howAiVISCiteLedgerMeasures:
       'AiVIS Cite Ledger runs entity probes against ChatGPT, Perplexity, and Bing Copilot using 12 intent-matched queries. Each response is parsed for exact entity name match, partial match, and displacement. Results are stored in the CITE LEDGER with SHA-256 content fingerprints for reproducibility.',
     signals: [
       { label: 'Name disambiguation', detail: 'Does the page establish a single, unambiguous brand name and prevent conflation with competitors?' },
@@ -82,7 +82,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
       'AI indexation is the structural prerequisite for citation. A page that blocks GPTBot in robots.txt, serves no sitemap, or renders entirely via JavaScript is invisible to AI answer engines at the crawl layer—before any content evaluation takes place.',
     why:
       'Traditional SEO indexation tools check for Googlebot access. AI citation audits require checking the specific user-agent strings used by ChatGPT (GPTBot), Perplexity (PerplexityBot), Claude (ClaudeBot), Gemini (Google-Extended), and Apple Intelligence (Applebot-Extended). Missing any one blocks that model from citing you.',
-    howAiVIS Cite LedgerMeasures:
+    howAiVISCiteLedgerMeasures:
       'AiVIS Cite Ledger fetches robots.txt and parses rules for 9 AI crawler user-agents. It checks for an llms.txt file, validates sitemap URL reachability, tests HTTPS enforcement, and identifies JavaScript-gated content that requires browser rendering. All findings are stored in the CITE LEDGER.',
     signals: [
       { label: 'GPTBot directive', detail: 'Is GPTBot explicitly allowed or blocked in robots.txt?' },
@@ -116,7 +116,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
       'Semantic consistency means that every mention of a concept on your page, and across your site, uses the same vocabulary, framing, and contextual anchors. AI systems that parse your content should produce the same meaning regardless of which passage they sample.',
     why:
       'Embedding-based retrieval is sensitive to lexical variation. A page that calls its core feature "AI visibility" in one section, "AI citation tracking" in another, and "answer engine monitoring" in a third produces a fragmented embedding that matches no query intent cleanly.',
-    howAiVIS Cite LedgerMeasures:
+    howAiVISCiteLedgerMeasures:
       'AiVIS Cite Ledger extracts named concepts, checks terminology variance across sections, measures claim-to-evidence ratio, and tests whether the AI-generated summary of the page matches the stated purpose. Divergence above threshold is flagged as a semantic gap.',
     signals: [
       { label: 'Terminology consistency', detail: 'Is the same concept referred to with consistent language across all page sections?' },
@@ -148,7 +148,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
       'Citation likelihood measures the probability that a specific AI answer engine will reference your brand, URL, or content as a source when generating a response to an intent-matched query. It is not the same as web search ranking—it requires direct AI model probing.',
     why:
       'Traditional SEO tools cannot measure AI citation likelihood because they track search engine positions, not AI answer inclusion. Citation likelihood requires submitting natural language queries to the actual AI systems and evaluating whether your entity appears in the response.',
-    howAiVIS Cite LedgerMeasures:
+    howAiVISCiteLedgerMeasures:
       'AiVIS Cite Ledger generates 12 intent-matched queries per entity across 4 intent categories: definition, how-to, comparison, and recommendation. Each query is submitted to 3+ AI engines. Responses are parsed for exact entity match, partial match, and displacement. Citation rate is stored per query, per engine, in the CITE LEDGER.',
     signals: [
       { label: 'Direct citation rate', detail: 'What percentage of probe queries result in your entity being named in the AI response?' },
@@ -179,7 +179,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
       'Structured data is JSON-LD markup embedded in page HTML that declares the entity type, attributes, and relationships of page content in a format AI systems can parse without natural language inference. It is the most direct signal available for entity disambiguation.',
     why:
       'AI answer engines use schema markup as a high-confidence shortcut for entity identification. A page with a complete Organization schema reduces ambiguity risk. A FAQPage schema makes specific questions directly extractable without semantic inference. Missing or invalid schema forces models to rely on probabilistic content parsing.',
-    howAiVIS Cite LedgerMeasures:
+    howAiVISCiteLedgerMeasures:
       'AiVIS Cite Ledger extracts all JSON-LD from the page, validates against schema.org specs, checks for required and recommended properties, detects type mismatches, and measures schema coverage against the page content type. It also checks for BreadcrumbList, Article datePublished, and canonical @id alignment.',
     signals: [
       { label: 'Organization schema', detail: 'Is an Organization node present with name, url, logo, contactPoint, sameAs, and founder?' },
@@ -212,7 +212,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
       'Distributed signals are external references to your entity that reinforce its identity, claims, and authority. When AI systems encounter your brand name, they cross-reference their training data from external sources—Wikipedia, news coverage, social profiles, developer communities—to validate or challenge your on-site claims.',
     why:
       'An entity that only asserts itself on its own website is treated with less confidence than one that appears consistently across independent authoritative sources. Distributed signal density is a trust multiplier—it increases the probability that AI models will treat your self-assertions as credible.',
-    howAiVIS Cite LedgerMeasures:
+    howAiVISCiteLedgerMeasures:
       'AiVIS Cite Ledger queries 19 external platforms including Reddit, Hacker News, Wikipedia, LinkedIn, GitHub, Product Hunt, and Google News for entity mentions. It checks description consistency, tracks co-occurrence with authority sources, and measures mention velocity to detect coverage gaps.',
     signals: [
       { label: 'Wikipedia presence', detail: 'Does the entity have a Wikipedia article or mention in a relevant article?' },
@@ -244,7 +244,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
       'AI parsability is the structural property that determines how accurately an LLM can extract a specific claim from your page without contextual error. A parsable page leads every section with a direct answer, uses question-style headings, keeps paragraphs to 3–4 sentences, and avoids prose that embeds claims inside narrative.',
     why:
       'LLMs tokenize and compress page content before generating responses. If the content structure buries claims inside long paragraphs, mixes unrelated concepts in single sections, or requires multi-sentence inference to extract a fact, the model either skips that content or extracts it with distortion.',
-    howAiVIS Cite LedgerMeasures:
+    howAiVISCiteLedgerMeasures:
       'AiVIS Cite Ledger calculates direct answer density (ratio of assertion sentences to total sentences), heading-body coherence, paragraph length distribution, Q&A pattern presence, reading level (Flesch-Kincaid), and JavaScript render requirement. It also checks for article semantic markup (<article>, <section>) and heading hierarchy compliance.',
     signals: [
       { label: 'Direct answer density', detail: 'What percentage of sections begin with a direct, extractable answer sentence?' },
@@ -277,7 +277,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
       'Trust vectors are structural and content signals that give AI systems confidence in the reliability, recency, and authoritativeness of your content. They include author byline with credentials, clear publication and update dates, citations to primary sources, organization identity signals, and legal pages that establish accountability.',
     why:
       'AI answer engines are increasingly reluctant to cite sources they cannot verify as authoritative. Content without an identified author, without source citations, without clear publication dates, or from organizations with no verifiable identity is treated as low-confidence—reducing citation probability even when the content is accurate.',
-    howAiVIS Cite LedgerMeasures:
+    howAiVISCiteLedgerMeasures:
       'AiVIS Cite Ledger checks for author byline with credential markers, publication and lastModified dates in schema and HTML, presence of citations to .gov, .edu, or major industry sources, Organization schema completeness, privacy policy and terms pages, contact information, HTTPS, and corroborating external mentions.',
     signals: [
       { label: 'Author identity', detail: 'Is the content attributed to a named author with credentials or professional context?' },

@@ -328,6 +328,19 @@ export function ScanProvider({ children }: { children: ReactNode }) {
               };
               const acc = accumulatedRef.current;
 
+              // If score events arrived without refs, recover lineage from streamed cites.
+              const fallbackRefs = acc.cites
+                .map((cite) => cite.id)
+                .filter((id): id is string => typeof id === 'string' && id.trim().length > 0);
+              if (fallbackRefs.length > 0) {
+                (['crawl', 'semantic', 'authority'] as const).forEach((layer) => {
+                  const refs = acc.scoreRefs[layer];
+                  if (!Array.isArray(refs) || refs.length === 0) {
+                    acc.scoreRefs[layer] = fallbackRefs;
+                  }
+                });
+              }
+
               const unresolvedLayers = (['crawl', 'semantic', 'authority'] as const).filter(
                 (layer) =>
                   typeof acc.scores[layer] !== 'number' ||

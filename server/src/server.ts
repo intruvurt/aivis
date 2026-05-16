@@ -404,6 +404,7 @@ import {
 } from "./services/ocrService.js";
 import type { OcrPageResult } from "./services/ocrService.js";
 import { computeNistRmfProfile } from "./utils/nistRmfComputation.js";
+import { computeGoogleAiOptimizationChecklist } from "./services/googleAiOptimizationChecklist.js";
 
 installConsoleRedaction();
 
@@ -1796,12 +1797,36 @@ function applyTierResultStripping(result: any, tier: string): any {
     analysis_tier: canonicalTier,
     analysis_tier_display: tierLabel,
   };
-  if (tier === "observer")
-    return { ...stripObserverResult(result), ...tierMeta };
-  if (tier === "starter") return { ...stripStarterResult(result), ...tierMeta };
-  if (tier === "alignment")
-    return { ...stripAlignmentResult(result), ...tierMeta };
-  return { ...result, ...tierMeta }; // signal + scorefix get everything
+  let baseResult: any;
+  if (tier === "observer") {
+    baseResult = { ...stripObserverResult(result), ...tierMeta };
+  } else if (tier === "starter") {
+    baseResult = { ...stripStarterResult(result), ...tierMeta };
+  } else if (tier === "alignment") {
+    baseResult = { ...stripAlignmentResult(result), ...tierMeta };
+  } else {
+    baseResult = { ...result, ...tierMeta }; // signal + scorefix get everything
+  }
+
+  return {
+    ...baseResult,
+    google_ai_optimization_checklist:
+      baseResult.google_ai_optimization_checklist ||
+      computeGoogleAiOptimizationChecklist({
+        url: baseResult.url,
+        data: {
+          html: baseResult.html,
+          body: baseResult.body,
+          title: baseResult.page_title,
+          canonical: baseResult.canonical,
+          wordCount: baseResult.content_analysis?.word_count,
+        },
+        technical_signals: baseResult.technical_signals,
+        schema_markup: baseResult.schema_markup,
+        content_analysis: baseResult.content_analysis,
+        javascript_detection: baseResult.javascript_detection,
+      }),
+  };
 }
 
 const FRONTEND_URL =
@@ -10905,6 +10930,9 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
 
     const limit = Math.min(Number(req.query.limit) || 50, 100);
     const offset = Math.max(Number(req.query.offset) || 0, 0);
+    const checklistStatus = String(req.query.checklistStatus || "").trim().toLowerCase();
+    const minChecklistScore = Number(req.query.minChecklistScore);
+    const maxChecklistScore = Number(req.query.maxChecklistScore);
 
     // Inline workspace resolution for team view - workspaceRequired is not on this route
     const rawWsHeader =
@@ -10921,6 +10949,38 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
     let rows: any[];
     let total: number;
 
+    const checklistConditions: string[] = [];
+    const checklistParams: unknown[] = [];
+
+    if (
+      checklistStatus === "pass" ||
+      checklistStatus === "conditional_pass" ||
+      checklistStatus === "fail"
+    ) {
+      checklistParams.push(checklistStatus);
+      checklistConditions.push(
+        `a.google_ai_optimization_checklist->>'checklist_status' = $${checklistParams.length}`,
+      );
+    }
+
+    if (Number.isFinite(minChecklistScore)) {
+      checklistParams.push(minChecklistScore);
+      checklistConditions.push(
+        `(a.google_ai_optimization_checklist->>'checklist_score')::numeric >= $${checklistParams.length}`,
+      );
+    }
+
+    if (Number.isFinite(maxChecklistScore)) {
+      checklistParams.push(maxChecklistScore);
+      checklistConditions.push(
+        `(a.google_ai_optimization_checklist->>'checklist_score')::numeric <= $${checklistParams.length}`,
+      );
+    }
+
+    const checklistWhereSql = checklistConditions.length
+      ? ` AND ${checklistConditions.join(" AND ")}`
+      : "";
+
     if (teamView) {
       // Team view: show all audits from workspace members
       const result = await pool.query(
@@ -10929,21 +10989,24 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
                 a.result->'ai_platform_scores' AS ai_platform_scores,
                 a.result->'seo_diagnostics' AS seo_diagnostics,
                 a.result->'recommendations' AS recommendations,
+                a.google_ai_optimization_checklist,
                 a.created_at,
                 u.email AS author_email,
                 u.name AS author_name
          FROM audits a
          JOIN users u ON u.id = a.user_id
-         WHERE a.workspace_id = $1
+         WHERE a.workspace_id = $1${checklistWhereSql}
          ORDER BY a.created_at DESC
-         LIMIT $2 OFFSET $3`,
-        [workspaceId, limit, offset],
+         LIMIT $${2 + checklistParams.length} OFFSET $${3 + checklistParams.length}`,
+        [workspaceId, ...checklistParams, limit, offset],
       );
       rows = result.rows;
 
       const countResult = await pool.query(
-        "SELECT COUNT(*) AS total FROM audits WHERE workspace_id = $1",
-        [workspaceId],
+        `SELECT COUNT(*) AS total
+         FROM audits a
+         WHERE a.workspace_id = $1${checklistWhereSql}`,
+        [workspaceId, ...checklistParams],
       );
       total = Number(countResult.rows[0]?.total || 0);
     } else {
@@ -10953,18 +11016,21 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
                 result->'ai_platform_scores' AS ai_platform_scores,
                 result->'seo_diagnostics' AS seo_diagnostics,
                 result->'recommendations' AS recommendations,
+                google_ai_optimization_checklist,
                 created_at
-         FROM audits
-         WHERE user_id = $1
+         FROM audits a
+         WHERE a.user_id = $1${checklistWhereSql}
          ORDER BY created_at DESC
-         LIMIT $2 OFFSET $3`,
-        [userId, limit, offset],
+         LIMIT $${2 + checklistParams.length} OFFSET $${3 + checklistParams.length}`,
+        [userId, ...checklistParams, limit, offset],
       );
       rows = result.rows;
 
       const countResult = await pool.query(
-        "SELECT COUNT(*) AS total FROM audits WHERE user_id = $1",
-        [userId],
+        `SELECT COUNT(*) AS total
+         FROM audits a
+         WHERE a.user_id = $1${checklistWhereSql}`,
+        [userId, ...checklistParams],
       );
       total = Number(countResult.rows[0]?.total || 0);
     }

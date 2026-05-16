@@ -25,6 +25,11 @@ function extractContradictionReport(result: Record<string, unknown>): Contradict
   return contradictions && typeof contradictions === 'object' ? contradictions as ContradictionReport : null;
 }
 
+function extractGoogleAiOptimizationChecklist(result: Record<string, unknown>): Record<string, unknown> | null {
+  const checklist = result.google_ai_optimization_checklist;
+  return checklist && typeof checklist === 'object' ? checklist as Record<string, unknown> : null;
+}
+
 export async function persistAuditRecord(args: {
   userId: string;
   workspaceId?: string | null;
@@ -53,6 +58,7 @@ export async function persistAuditRecord(args: {
   const executionClass = extractExecutionClass(args.result);
   const geoSignalProfile = extractGeoSignalProfile(args.result);
   const contradictionReport = extractContradictionReport(args.result);
+  const googleAiOptimizationChecklist = extractGoogleAiOptimizationChecklist(args.result);
   const projectId = args.workspaceId ? await ensureWorkspaceProjectForUrl(args.workspaceId, args.url) : null;
 
   // --- Step 1: Insert the audit row with content hash (CRITICAL - must not be blocked by snapshot logic) ---
@@ -62,9 +68,9 @@ export async function persistAuditRecord(args: {
     const auditInsert = await pool.query(
       `INSERT INTO audits (
          user_id, workspace_id, url, normalized_url, run_group_id, prior_run_id,
-         snapshot_kind, tier_at_analysis, visibility_score, result, content_hash, created_at
+         snapshot_kind, tier_at_analysis, visibility_score, google_ai_optimization_checklist, result, content_hash, created_at
        )
-       VALUES ($1, $2, $3, $4, COALESCE($5, gen_random_uuid()), $6, $7, $8, $9, $10, $11, $12)
+       VALUES ($1, $2, $3, $4, COALESCE($5, gen_random_uuid()), $6, $7, $8, $9, $10, $11, $12, $13)
        RETURNING id`,
       [
         args.userId,
@@ -76,6 +82,7 @@ export async function persistAuditRecord(args: {
         snapshotKind,
         args.tierAtAnalysis || null,
         args.visibilityScore,
+        googleAiOptimizationChecklist ? JSON.stringify(googleAiOptimizationChecklist) : null,
         JSON.stringify(args.result),
         contentHash,
         createdAt.toISOString(),

@@ -23,6 +23,7 @@ import { uiTierFromCanonical, getTierLimits, meetsMinimumTier } from "../../../s
 import { lookupDomainAgeYears } from "../lib/utils/domainAge.js";
 import { arbitrate, type SignalLayer } from "../services/truthArbiterService.js";
 import { runCitationEvolutionEngine, enforceCitationIntegrity, type CitationEvolutionResult } from "../services/citationEvolutionEngine.js";
+import { computeGoogleAiOptimizationChecklist } from "../services/googleAiOptimizationChecklist.js";
 
 export async function intelligenceAnalyzeHandler(
   req: Request,
@@ -361,12 +362,47 @@ export async function intelligenceAnalyzeHandler(
     // ====================================================================
 
     const responseTime = new Date().getTime() - startTime;
+    const googleAiOptimizationChecklist = computeGoogleAiOptimizationChecklist({
+      url: targetUrl,
+      data: {
+        html: scraped.data.html,
+        body: scraped.data.body,
+        title: scraped.data.title,
+        canonical: scraped.data.canonical,
+        wordCount: scraped.data.wordCount,
+        images: scraped.data.images,
+        headings: scraped.data.headings,
+      },
+      technical_signals: {
+        status_code: 200,
+        response_time_ms: responseTime,
+        https_enabled: targetUrl.startsWith("https://"),
+        has_canonical: Boolean(scraped.data.canonical),
+        image_count: scraped.data.images,
+      },
+      schema_markup: {
+        json_ld_count: scraped.data.structuredData?.jsonLdCount || 0,
+      },
+      content_analysis: {
+        word_count: scraped.data.wordCount || 0,
+        has_meta_description: Boolean(scraped.data.meta?.description),
+        has_proper_h1: (scraped.data.headings?.h1?.length || 0) > 0,
+        headings: {
+          h2: scraped.data.headings?.h2?.length || 0,
+        },
+      },
+      javascript_detection: {
+        classification: scraped.data.javascriptDetection?.classification,
+        has_primary_content_in_html: scraped.data.javascriptDetection?.html_presence_scan?.has_primary_content_in_html,
+      },
+    });
 
     res.json({
       ...analysis,
       request_id: requestId,
       timeline_scan_id: requestId,
       processing_time_ms: responseTime,
+      google_ai_optimization_checklist: googleAiOptimizationChecklist,
       ...(savedAuditId ? { audit_id: savedAuditId } : {}),
       // TruthArbiter signal validation result
       truth_arbiter: {

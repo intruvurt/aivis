@@ -24,7 +24,9 @@ export default function AuditForPage({ dimension, useCase }: Props) {
 
   const path = dim && uc ? `/${dimension}-audit-for-${useCase}` : null;
   const title =
-    dim && uc ? `${dim.headline} for ${uc.label} — AiVIS Cite Ledger` : 'AI Visibility Audit | AiVIS Cite Ledger';
+    dim && uc
+      ? `${dim.headline} for ${uc.label} — AiVIS Cite Ledger`
+      : 'AI Visibility Audit | AiVIS Cite Ledger';
   const directAnswer =
     dim && uc
       ? `This page explains how the AiVIS Cite Ledger ${dim.headline} applies specifically to ${uc.label}. ${dim.directAnswer}`
@@ -173,4 +175,3 @@ export default function AuditForPage({ dimension, useCase }: Props) {
     </PublicPageFrame>
   );
 }
-

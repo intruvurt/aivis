@@ -245,4 +245,3 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
     </PublicPageFrame>
   );
 }
-

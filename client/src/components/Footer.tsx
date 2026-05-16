@@ -39,7 +39,7 @@ export default function Footer() {
                 className="h-8 w-8 rounded-lg object-contain"
               />
               <span className="text-lg font-bold tracking-tight text-[color:var(--text)]">
-                AI<span className="text-[#22ff6e]">VIS</span>
+                AiVIS <span className="text-[#22ff6e]">Cite Ledger</span>
               </span>
             </div>
             <p className="text-[13px] leading-relaxed text-[color:var(--text-dim)] max-w-xs mb-5">

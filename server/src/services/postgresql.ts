@@ -2908,6 +2908,7 @@ export async function runMigrations(): Promise<void> {
         prior_run_id UUID REFERENCES audits(id) ON DELETE SET NULL,
         snapshot_kind VARCHAR(20) NOT NULL DEFAULT 'snapshot',
         visibility_score INTEGER,
+        google_ai_optimization_checklist JSONB,
         result JSONB,
         status VARCHAR(20) DEFAULT 'completed',
         created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -3219,6 +3220,7 @@ export async function runMigrations(): Promise<void> {
         ["run_group_id", "UUID DEFAULT gen_random_uuid()"],
         ["prior_run_id", "UUID REFERENCES audits(id) ON DELETE SET NULL"],
         ["snapshot_kind", "VARCHAR(20) DEFAULT 'snapshot'"],
+        ["google_ai_optimization_checklist", "JSONB"],
       ];
       for (const [col, def] of auditCols) {
         _q(`ALTER TABLE audits ADD COLUMN IF NOT EXISTS ${col} ${def}`);
@@ -3226,8 +3228,15 @@ export async function runMigrations(): Promise<void> {
       _q(`UPDATE audits SET normalized_url = COALESCE(normalized_url, url) WHERE normalized_url IS NULL`);
       _q(`UPDATE audits SET run_group_id = COALESCE(run_group_id, gen_random_uuid()) WHERE run_group_id IS NULL`);
       _q(`UPDATE audits SET snapshot_kind = COALESCE(snapshot_kind, CASE WHEN prior_run_id IS NULL THEN 'snapshot' ELSE 'delta' END) WHERE snapshot_kind IS NULL`);
+      _q(`UPDATE audits
+          SET google_ai_optimization_checklist = result->'google_ai_optimization_checklist'
+          WHERE google_ai_optimization_checklist IS NULL
+        AND result ? 'google_ai_optimization_checklist'`);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_normalized_url_created ON audits(normalized_url, created_at DESC)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_run_group_created ON audits(run_group_id, created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_gin ON audits USING GIN (google_ai_optimization_checklist)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_status ON audits ((google_ai_optimization_checklist->>'checklist_status'))`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_score ON audits (((google_ai_optimization_checklist->>'checklist_score')::numeric))`);
 
       // ─── License tables ───────────────────────────────────────────────────────
       _q(`
@@ -5106,9 +5115,13 @@ export async function runMigrations(): Promise<void> {
       );
       _q(`ALTER TABLE audits ADD COLUMN IF NOT EXISTS goal TEXT`);
       _q(`ALTER TABLE audits ADD COLUMN IF NOT EXISTS platform_focus JSONB`);
+      _q(`ALTER TABLE audits ADD COLUMN IF NOT EXISTS google_ai_optimization_checklist JSONB`);
       _q(
         `ALTER TABLE audits ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW()`,
       );
+      _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_gin ON audits USING GIN (google_ai_optimization_checklist)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_status ON audits ((google_ai_optimization_checklist->>'checklist_status'))`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_score ON audits (((google_ai_optimization_checklist->>'checklist_score')::numeric))`);
       _q(
         `CREATE INDEX IF NOT EXISTS idx_audits_status ON audits(status) WHERE status IN ('queued', 'scanning', 'analyzing')`,
       );

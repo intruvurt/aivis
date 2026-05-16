@@ -1,6 +1,6 @@
-# AiVIS.biz Public Showcase (Minimal)
+# AiVIS Cite Ledger Public Showcase (Minimal)
 
-This is a curated public-facing showcase copy of AiVIS.biz.
+This is a curated public-facing showcase copy of AiVIS Cite Ledger.
 
 ## Purpose
 

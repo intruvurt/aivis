@@ -7,7 +7,7 @@ description: Evidence-triggered, tenant-aware orchestration for ScoreFix automat
 
 ## Overview
 
-Convert audit findings into deterministic, executable remediation plans with minimal iteration. This skill maps evidence to action using the AiVIS model:
+Convert audit findings into deterministic, executable remediation plans with minimal iteration. This skill maps evidence to action using the AiVIS Cite Ledger model:
 
 Gap -> Evidence -> Fix
 

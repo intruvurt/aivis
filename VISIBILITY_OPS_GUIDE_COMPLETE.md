@@ -117,7 +117,7 @@ Six supporting blog articles with internal linking:
 
 - **Title**: Independent Research and Systems Analysis
 - **Expertise**: Search infrastructure, AI answer system behavior, distribution mechanisms, market structural shifts
-- **Credentials**: Observed during production deployment of AiVIS.biz
+- **Credentials**: Observed during production deployment of AiVIS Cite Ledger
 - **Experience**: Full founder journey embedded (Windows 95 → remodeling → mechanic shop observation → AiVIS)
 
 ### Source References (Credible)

@@ -15,7 +15,7 @@ prepublish_qa: APPROVED
 
 ## [DIRECT_ANSWER] Why can a page pass schema validation and still not get cited by AI systems?
 
-Schema correctness is necessary but not sufficient because citation systems evaluate interpretation confidence, not markup validity alone. A page can have valid JSON-LD and still fail on entity ambiguity, weak authority corroboration, low extractability, or prompt-to-page mismatch. In AiVIS.biz diagnostics, uncited schema-correct pages usually fail in one of these non-markup layers.
+Schema correctness is necessary but not sufficient because citation systems evaluate interpretation confidence, not markup validity alone. A page can have valid JSON-LD and still fail on entity ambiguity, weak authority corroboration, low extractability, or prompt-to-page mismatch. In AiVIS Cite Ledger diagnostics, uncited schema-correct pages usually fail in one of these non-markup layers.
 
 ---
 

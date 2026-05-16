@@ -1,8 +1,8 @@
 ---
-name: "Generate AiVIS JSON-LD"
+name: "Generate AiVIS Cite Ledger JSON-LD"
 description: "Generate production-ready homepage JSON-LD schema blocks (SoftwareApplication, Organization, FAQPage, WebSite SearchAction) from a URL, optimized for AI citation readiness."
 argument-hint: "Provide homepage URL. Optionally include: legal name, support URL, logo URL, social profiles, founding date, publish/modified dates."
-agent: "AiVIS Visibility Auditor"
+agent: "AiVIS Cite Ledger Visibility Auditor"
 tools: [web, read, search]
 ---
 
@@ -49,7 +49,7 @@ Emit four production-ready JSON-LD schema blocks that improve AI visibility and 
 
 - Return each block in its own `<script type="application/ld+json">` tag.
 - Ensure each block is valid JSON and passes schema.org validation.
-- Use AiVIS terminology (citation readiness, visibility score, CITE LEDGER) only if the homepage itself uses that language; otherwise use standard schema.org terms.
+- Use AiVIS Cite Ledger terminology (citation readiness, visibility score, CITE LEDGER) only if the homepage itself uses that language; otherwise use standard schema.org terms.
 - End with a short **Validation Checklist** listing:
   - ✓ All four blocks present
   - ✓ No syntax errors (valid JSON)

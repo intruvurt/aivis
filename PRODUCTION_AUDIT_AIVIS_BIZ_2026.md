@@ -1,4 +1,4 @@
-# AiVIS.biz Production Readiness Audit (2026)
+# AiVIS Cite Ledger Production Readiness Audit (2026)
 
 Date: 2026-05-15
 
@@ -26,17 +26,17 @@ Date: 2026-05-15
 
 ```html
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "AiVIS Cite Ledger",
-  "url": "https://aivis.biz",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://aivis.biz/search?q={query}",
-    "query-input": "required name=query"
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "AiVIS Cite Ledger",
+    "url": "https://aivis.biz",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://aivis.biz/search?q={query}",
+      "query-input": "required name=query"
+    }
   }
-}
 </script>
 ```
 

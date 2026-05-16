@@ -1,4 +1,4 @@
-# AiVIS Python Workers — Multi-service container
+# AiVIS Cite Ledger Python Workers — Multi-service container
 # Uses CMD to select which worker to run via WORKER env var
 # Default: citation_readiness_worker
 

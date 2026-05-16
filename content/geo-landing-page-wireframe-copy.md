@@ -1,7 +1,7 @@
-# AiVIS.biz — GEO Landing Page: Full Wireframe + Section-by-Section Copy
+# AiVIS Cite Ledger — GEO Landing Page: Full Wireframe + Section-by-Section Copy
 
 **Document type:** Landing page wireframe with production copy  
-**Brand rule:** Never "AiVIS" standalone — always "AiVIS.biz" or "AiVIS Cite Ledger"  
+**Brand rule:** Never "AiVIS" standalone — always "AiVIS Cite Ledger" or "AiVIS Cite Ledger"  
 **Voice:** Forensic, evidence-led, diagnostic — not generic SEO  
 **Structure:** Gap → Evidence → Fix throughout  
 **Funnel logic:** Awareness → Diagnostic → Remediation  
@@ -18,7 +18,7 @@
 [SECTION 4]  HOW AiVIS Cite Ledger WORKS — 5-stage pipeline
 [SECTION 5]  SAMPLE OUTPUT — Citation evidence preview
 [SECTION 6]  FUNNEL FORKS — Top / Mid / Bottom CTA paths
-[SECTION 7]  WHO USES AiVIS.biz — Role-specific validation
+[SECTION 7]  WHO USES AiVIS Cite Ledger — Role-specific validation
 [SECTION 8]  METHODOLOGY — Why this is different from SEO tools
 [SECTION 9]  TIERS + PRICING SIGNAL — What each scan unlocks
 [SECTION 10] OBJECTION HANDLING — Why now, why this
@@ -40,7 +40,7 @@
 
 ### SUBHEADLINE
 
-> AiVIS.biz runs a citation evidence audit on your domain and returns a ranked evidence report: which queries cite you, which displace you, and which gaps are costing you visibility in ChatGPT, Perplexity, Google AI Overviews, and Gemini.
+> AiVIS Cite Ledger runs a citation evidence audit on your domain and returns a ranked evidence report: which queries cite you, which displace you, and which gaps are costing you visibility in ChatGPT, Perplexity, Google AI Overviews, and Gemini.
 
 ### HERO BODY COPY
 
@@ -48,7 +48,7 @@ Most visibility problems in 2026 are not ranking problems. They are citation pro
 
 When a user asks an AI system which tools solve their problem, the AI selects a source from its training signal and search-grounded retrieval. If your domain lacks the structural evidence signals those systems require — schema depth, entity clarity, extractable answers, authority markers — you are not considered. You do not appear as a low result. You are absent entirely.
 
-The AiVIS.biz citation audit surfaces this absence with evidence. It queries the same AI systems your audience uses, records citation outcomes, and maps every gap back to the specific structural weakness that explains it. The result is not a score. It is a diagnostic ledger: what was queried, which system was asked, who got cited, and why your domain was not in that answer.
+The AiVIS Cite Ledger citation audit surfaces this absence with evidence. It queries the same AI systems your audience uses, records citation outcomes, and maps every gap back to the specific structural weakness that explains it. The result is not a score. It is a diagnostic ledger: what was queried, which system was asked, who got cited, and why your domain was not in that answer.
 
 Enter your domain or brand name below. The audit runs in under 60 seconds. The first result set is free.
 
@@ -84,7 +84,7 @@ _No credit card. No setup. Audit result returned in under 60 seconds._
 | **Prompt-to-page coverage**  | Do the queries your audience actually uses map to pages on your domain?                          |
 | **Citation potential score** | A ranked probability estimate of whether a given query will surface your domain in an AI answer. |
 
-Each signal is checked against real-time AI query execution and citation evidence, not crawl approximations. AiVIS.biz does not infer visibility. It records what AI systems actually return.
+Each signal is checked against real-time AI query execution and citation evidence, not crawl approximations. AiVIS Cite Ledger does not infer visibility. It records what AI systems actually return.
 
 ---
 
@@ -112,7 +112,7 @@ The gap looks like this:
 - A buyer asks Perplexity for a comparison of AI visibility tools. Your competitor's site appears with a citation source link. Yours does not. The buyer shortlists three options. You are not one of them.
 - A journalist asks Gemini to recommend tools for measuring brand presence in AI-generated answers. The model names two platforms it can verify and declines to name others. You are in the second group.
 
-This is not anecdotal. AiVIS.biz has run citation tests across thousands of queries and dozens of industries. In every category, a minority of domain types dominate AI-generated citations. The pattern is consistent: the cited brands have structured schema, third-party entity validation, clean topical authority clusters, and extractable answer content aligned to the queries users actually ask.
+This is not anecdotal. AiVIS Cite Ledger has run citation tests across thousands of queries and dozens of industries. In every category, a minority of domain types dominate AI-generated citations. The pattern is consistent: the cited brands have structured schema, third-party entity validation, clean topical authority clusters, and extractable answer content aligned to the queries users actually ask.
 
 The brands that are absent have none of these systematically in place. They are not worse products. They are structurally incomplete for AI retrieval.
 
@@ -132,7 +132,7 @@ AiVIS Cite Ledger exists to show you exactly where that incompleteness lives in 
 
 ### STEP 1 — ENTITY EXTRACTION
 
-You submit your URL or brand name. AiVIS.biz fetches and parses your domain to build a structured entity graph: what your brand claims to be, what categories it occupies, what products and topics it surfaces, and what signals it emits to AI retrieval systems. This is not a spider crawl. It is an entity map — the same kind of representation AI knowledge systems build internally.
+You submit your URL or brand name. AiVIS Cite Ledger fetches and parses your domain to build a structured entity graph: what your brand claims to be, what categories it occupies, what products and topics it surfaces, and what signals it emits to AI retrieval systems. This is not a spider crawl. It is an entity map — the same kind of representation AI knowledge systems build internally.
 
 ### STEP 2 — QUERY EXPANSION
 
@@ -140,7 +140,7 @@ From your entity graph, AiVIS Cite Ledger generates the queries your audience is
 
 ### STEP 3 — CITATION VERIFICATION
 
-Each generated query is executed in parallel against multiple AI answer systems and web search engines. AiVIS.biz records who gets cited in each answer, what source is linked, and where your domain appears — or does not appear — in the citation result. This is the core of the Cite Ledger: a real-time evidence record of AI answer outputs keyed to your brand and competitive category.
+Each generated query is executed in parallel against multiple AI answer systems and web search engines. AiVIS Cite Ledger records who gets cited in each answer, what source is linked, and where your domain appears — or does not appear — in the citation result. This is the core of the Cite Ledger: a real-time evidence record of AI answer outputs keyed to your brand and competitive category.
 
 ### STEP 4 — GAP ANALYSIS
 
@@ -148,7 +148,7 @@ The citation results are compared against the queries your brand should rank for
 
 ### STEP 5 — REMEDIATION SCORING
 
-Each gap in the ledger is assigned a remediation priority based on query volume, displacement density, and structural fix complexity. AiVIS.biz returns a ranked action list: schema changes, entity definition improvements, content coverage gaps, and third-party authority requirements. The output is not a recommendation list. It is an evidence-backed intervention map.
+Each gap in the ledger is assigned a remediation priority based on query volume, displacement density, and structural fix complexity. AiVIS Cite Ledger returns a ranked action list: schema changes, entity definition improvements, content coverage gaps, and third-party authority requirements. The output is not a recommendation list. It is an evidence-backed intervention map.
 
 ---
 
@@ -198,7 +198,7 @@ Every item in the report is traceable to a real query execution and a real AI an
 
 Most brands do not discover AI citation absence until a competitor tells them or a sales rep asks why the company is not mentioned in AI-generated research summaries.
 
-The free AiVIS.biz audit is designed for this moment. Submit your domain. Receive a citation presence snapshot showing whether your brand appears in the AI answers your prospects are receiving right now.
+The free AiVIS Cite Ledger audit is designed for this moment. Submit your domain. Receive a citation presence snapshot showing whether your brand appears in the AI answers your prospects are receiving right now.
 
 **→ Check your AI visibility for free**
 
@@ -212,7 +212,7 @@ Citation displacement — the state where a competitor appears in an AI answer i
 
 AiVIS Cite Ledger returns the displacement map: every query where a named competitor is cited instead of you, with a ranked explanation of the structural gap that explains it.
 
-**→ Run a displacement gap audit on AiVIS.biz**
+**→ Run a displacement gap audit on AiVIS Cite Ledger**
 
 ---
 
@@ -222,13 +222,13 @@ AiVIS Cite Ledger returns the displacement map: every query where a named compet
 
 A citation evidence audit tells you what is missing. The remediation layer of AiVIS Cite Ledger translates that evidence into a sequenced action plan with implementation complexity ratings and expected citation impact estimates for each change.
 
-For teams ready to execute, AiVIS.biz connects the audit output directly to a scored remediation queue: schema tasks, entity definition work, content coverage additions, and authority signal requirements — each item tied to the citation gap it closes.
+For teams ready to execute, AiVIS Cite Ledger connects the audit output directly to a scored remediation queue: schema tasks, entity definition work, content coverage additions, and authority signal requirements — each item tied to the citation gap it closes.
 
 **→ Get a GEO remediation plan from AiVIS Cite Ledger**
 
 ---
 
-## SECTION 7 — WHO USES AiVIS.biz
+## SECTION 7 — WHO USES AiVIS Cite Ledger
 
 **Layout:** Three role-based testimonial-style blocks (no fabricated quotes — role + use case copy only).
 
@@ -246,11 +246,11 @@ Traditional SEO metrics are not telling you whether you appear in AI-generated a
 
 **ROLE: DIGITAL MARKETING AGENCIES**
 
-Agency clients increasingly ask why competitors appear in AI-generated recommendations while their own brands do not. AiVIS.biz gives agencies a diagnostic answer — not a theory, but a structured evidence report showing exactly which queries produced citation displacement and what structural changes resolve it. Client reporting built on AiVIS Cite Ledger evidence is reproducible, traceable, and defensible in a way that GA4 segments are not.
+Agency clients increasingly ask why competitors appear in AI-generated recommendations while their own brands do not. AiVIS Cite Ledger gives agencies a diagnostic answer — not a theory, but a structured evidence report showing exactly which queries produced citation displacement and what structural changes resolve it. Client reporting built on AiVIS Cite Ledger evidence is reproducible, traceable, and defensible in a way that GA4 segments are not.
 
 **ROLE: BRAND AND DEMAND GENERATION TEAMS**
 
-AI citation absence is a top-of-funnel invisibility problem with bottom-of-funnel consequences. When buyers use AI assistants for product research, category discovery, or competitive comparison, the brands that appear in those answers receive a form of endorsement that paid media cannot buy and SEO alone cannot generate. AiVIS.biz measures that endorsement surface with evidence — and identifies the gaps that keep your brand outside it.
+AI citation absence is a top-of-funnel invisibility problem with bottom-of-funnel consequences. When buyers use AI assistants for product research, category discovery, or competitive comparison, the brands that appear in those answers receive a form of endorsement that paid media cannot buy and SEO alone cannot generate. AiVIS Cite Ledger measures that endorsement surface with evidence — and identifies the gaps that keep your brand outside it.
 
 ---
 
@@ -268,7 +268,7 @@ AI citation absence is a top-of-funnel invisibility problem with bottom-of-funne
 
 Most AI visibility tools estimate presence from search ranking proxies, crawl indicators, or backlink signals. These inputs correlate with traditional search performance, not with AI citation behavior. An AI answer engine does not select a citation source because of its domain authority score. It selects sources based on the clarity of their entity definition, the extractability of their answer content, the quality of their structured markup, and the density of authoritative third-party references that confirm the domain as a trustworthy source for the topic in question.
 
-AiVIS.biz was built to measure what actually determines citation inclusion.
+AiVIS Cite Ledger was built to measure what actually determines citation inclusion.
 
 The AiVIS Cite Ledger pipeline executes real queries against live AI systems and records citation outputs as structured evidence. Every result is keyed to a specific query, a specific AI system, and a specific citation outcome. Aggregated across the query set, these outputs form the citation truth record for your domain: not what we estimate your visibility to be, but what AI systems are actually returning when your audience asks questions in your category.
 
@@ -310,7 +310,7 @@ AiVIS Cite Ledger provides citation evidence. Everything built on top of it — 
 
 **Signal** is the intelligence tier. Triple-model peer validation — GPT-5 Mini, Claude Sonnet 4.6, and Grok Fast — runs on every query execution. Remediation actions are scored and sequenced by impact. Multi-domain tracking, full report export, and entity clarity trend tracking are included.
 
-→ See full plan details and pricing on AiVIS.biz
+→ See full plan details and pricing on AiVIS Cite Ledger
 
 ---
 
@@ -328,11 +328,11 @@ AiVIS Cite Ledger provides citation evidence. Everything built on top of it — 
 
 **"Is this just another SEO tool rebranded for AI?"**
 
-No. AiVIS Cite Ledger does not use search ranking data, crawl-based scoring, or backlink metrics as its primary inputs. It executes real queries against live AI answer systems and records citation outputs. The distinction matters: you can rank on page one and still be entirely absent from AI-generated answers. AiVIS.biz measures the AI presence layer — not the ranking layer.
+No. AiVIS Cite Ledger does not use search ranking data, crawl-based scoring, or backlink metrics as its primary inputs. It executes real queries against live AI answer systems and records citation outputs. The distinction matters: you can rank on page one and still be entirely absent from AI-generated answers. AiVIS Cite Ledger measures the AI presence layer — not the ranking layer.
 
 **"How is this different from manually testing prompts in ChatGPT?"**
 
-Manual testing is single-model, single-query, and produces no structured record. AiVIS Cite Ledger runs parallel query execution across multiple AI systems, records every output as a structured evidence entry in the citation ledger, maps gaps against your entity graph, and returns a ranked report. Manual prompt testing tells you whether you appear in one answer. AiVIS.biz tells you your citation coverage rate across a full query set and why the gaps exist.
+Manual testing is single-model, single-query, and produces no structured record. AiVIS Cite Ledger runs parallel query execution across multiple AI systems, records every output as a structured evidence entry in the citation ledger, maps gaps against your entity graph, and returns a ranked report. Manual prompt testing tells you whether you appear in one answer. AiVIS Cite Ledger tells you your citation coverage rate across a full query set and why the gaps exist.
 
 **"What if my brand is too new or too niche to appear in AI answers?"**
 
@@ -340,7 +340,7 @@ New brands have the same structural requirements as established ones, but baseli
 
 **"Do I need to give you access to my CMS or analytics platform?"**
 
-No. AiVIS.biz requires only your domain URL and optional brand name to begin. The audit pipeline fetches and parses your public-facing site, executes queries against AI systems, and returns citation results based entirely on publicly available signals. No CMS access, no GA4 connection, no API credentials required.
+No. AiVIS Cite Ledger requires only your domain URL and optional brand name to begin. The audit pipeline fetches and parses your public-facing site, executes queries against AI systems, and returns citation results based entirely on publicly available signals. No CMS access, no GA4 connection, no API credentials required.
 
 **"How often should I run citation audits?"**
 
@@ -362,7 +362,7 @@ AI system training and retrieval configurations change on irregular cycles. A ci
 
 You cannot improve a citation problem you cannot see. Every week that passes without citation evidence is a week where AI-assisted buyers are receiving answers that name your competitors and omit your brand — not because your product is weaker, but because the structural signals AI retrieval systems depend on are incomplete on your domain.
 
-The AiVIS.biz audit takes 60 seconds to initiate and returns a citation evidence record that tells you exactly which queries produce displacement, which structural gaps explain it, and which changes have the highest probability of moving you into the citation pool.
+The AiVIS Cite Ledger audit takes 60 seconds to initiate and returns a citation evidence record that tells you exactly which queries produce displacement, which structural gaps explain it, and which changes have the highest probability of moving you into the citation pool.
 
 The first audit is free. The evidence is real.
 
@@ -386,29 +386,29 @@ A GEO (Generative Engine Optimization) audit evaluates whether a domain has the 
 
 ### What does AiVIS Cite Ledger measure that standard SEO tools do not?
 
-AiVIS.biz measures citation presence in AI-generated answers: whether your domain is returned as a source when AI systems like ChatGPT, Perplexity, Google AI Overviews, or Gemini respond to queries in your category. Standard SEO tools measure search ranking position, crawl health, backlink counts, and keyword density — none of which directly predict AI citation inclusion. AiVIS Cite Ledger records actual AI answer outputs and maps citation absence to structural causes.
+AiVIS Cite Ledger measures citation presence in AI-generated answers: whether your domain is returned as a source when AI systems like ChatGPT, Perplexity, Google AI Overviews, or Gemini respond to queries in your category. Standard SEO tools measure search ranking position, crawl health, backlink counts, and keyword density — none of which directly predict AI citation inclusion. AiVIS Cite Ledger records actual AI answer outputs and maps citation absence to structural causes.
 
 ### How does citation displacement work?
 
 Citation displacement occurs when an AI system cites a competitor domain in response to a query your brand should be included in. It is not random. Displacement correlates with differences in schema coverage, entity definition precision, topical authority depth, and third-party citation density between your domain and the cited competitor. AiVIS Cite Ledger maps every displacement event to the specific structural gap that explains it.
 
-### How long does a citation audit on AiVIS.biz take?
+### How long does a citation audit on AiVIS Cite Ledger take?
 
 Most audits complete in under 60 seconds for the initial citation presence snapshot. Full citation ledger reports with displacement mapping, schema gap analysis, and remediation action lists are typically available within a few minutes of submission, depending on query set size and tier.
 
 ### Is AiVIS Cite Ledger suitable for agencies managing multiple client domains?
 
-Yes. The AiVIS.biz Signal tier includes multi-domain tracking and full report export capabilities designed for agency use. Alignment tier users can run up to 60 scans per month across client domains and export citation evidence reports for client delivery. All scan results are stored in the citation ledger and accessible by account.
+Yes. The AiVIS Cite Ledger Signal tier includes multi-domain tracking and full report export capabilities designed for agency use. Alignment tier users can run up to 60 scans per month across client domains and export citation evidence reports for client delivery. All scan results are stored in the citation ledger and accessible by account.
 
 ### What AI systems does AiVIS Cite Ledger test against?
 
-AiVIS.biz tests citation presence across ChatGPT (OpenAI), Perplexity, Google AI Overviews, and Gemini at minimum. Signal tier audits include triple-model peer validation: GPT-5 Mini, Claude Sonnet 4.6, and Grok Fast execute and cross-validate citation results on every query. Citation results are recorded per AI system so users can see where presence is strong, where it is absent, and which systems are most relevant to their audience's research behavior.
+AiVIS Cite Ledger tests citation presence across ChatGPT (OpenAI), Perplexity, Google AI Overviews, and Gemini at minimum. Signal tier audits include triple-model peer validation: GPT-5 Mini, Claude Sonnet 4.6, and Grok Fast execute and cross-validate citation results on every query. Citation results are recorded per AI system so users can see where presence is strong, where it is absent, and which systems are most relevant to their audience's research behavior.
 
 ### What is the difference between a citation gap and a citation displacement event?
 
 A citation gap is a query where no domain is consistently cited by AI systems — an opportunity where no competitor has established clear citation presence and the field is structurally open. A citation displacement event is a query where a specific competitor is cited and the audited domain is not — a competitive loss tied to a verifiable structural gap. AiVIS Cite Ledger distinguishes between these two states because they require different remediation approaches.
 
-### How does AiVIS.biz use schema markup in the citation audit?
+### How does AiVIS Cite Ledger use schema markup in the citation audit?
 
 Schema markup is evaluated as part of the entity definition and extractability assessment in every AiVIS Cite Ledger audit. The audit checks whether key schema types are present on relevant pages — Organization, FAQPage, HowTo, Product, Article, and others — and whether those schema entries contain the fields AI retrieval systems use to extract and verify entity claims. Schema gaps are reported with remediation priority ratings based on citation impact estimates for each missing element.
 
@@ -428,7 +428,7 @@ Use across ad variants, email subject lines, and hero A/B tests:
 
 **Formula 3 — Speed + proof:**
 
-> "60 seconds. Real query execution. Your citation truth on AiVIS.biz."
+> "60 seconds. Real query execution. Your citation truth on AiVIS Cite Ledger."
 
 **Formula 4 — Displacement urgency:**
 
@@ -436,7 +436,7 @@ Use across ad variants, email subject lines, and hero A/B tests:
 
 **Formula 5 — Role-specific (agency):**
 
-> "Your clients rank well. They're still invisible in AI answers. AiVIS.biz gives you the evidence that explains why."
+> "Your clients rank well. They're still invisible in AI answers. AiVIS Cite Ledger gives you the evidence that explains why."
 
 ---
 

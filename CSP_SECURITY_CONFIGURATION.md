@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-AiVIS.biz **Express server** implements a **nonce-based, strict-dynamic CSP** that is more secure than static policies and complies with OWASP and Chrome Lighthouse recommendations. This document outlines current configuration, security posture, and validation procedures.
+AiVIS Cite Ledger **Express server** implements a **nonce-based, strict-dynamic CSP** that is more secure than static policies and complies with OWASP and Chrome Lighthouse recommendations. This document outlines current configuration, security posture, and validation procedures.
 
 ---
 

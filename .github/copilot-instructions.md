@@ -1,4 +1,4 @@
-AiVIS — Evidence-backed AI Visibility & Citation Engine
+AiVIS Cite Ledger — Evidence-backed AI Visibility & Citation Engine
 
 UNIFIED FOUNDATION PROMPT (MANDATORY)
 

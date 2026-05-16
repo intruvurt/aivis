@@ -34,7 +34,7 @@ Prove and enforce idempotent webhook handling under real Stripe retry and replay
 
 ## Core Pattern — Webhook Handler
 
-This is the only acceptable handler shape for AiVIS webhook processing.
+This is the only acceptable handler shape for AiVIS Cite Ledger webhook processing.
 
 ```typescript
 import { db } from "@/lib/db";
@@ -167,9 +167,9 @@ The `UNIQUE(user_id, billing_cycle_id, entitlement_type)` constraint stops repla
 
 ---
 
-## AiVIS-Specific Idempotency Surface
+## AiVIS Cite Ledger-Specific Idempotency Surface
 
-AiVIS is not a simple subscription product. Every one of these must be idempotent individually:
+AiVIS Cite Ledger is not a simple subscription product. Every one of these must be idempotent individually:
 
 | Entitlement              | Risk if not idempotent                                    |
 | ------------------------ | --------------------------------------------------------- |
@@ -245,7 +245,7 @@ Run this exact sequence before every production deploy that touches billing.
 
 ## Entitlement Drift — The Critical Risk
 
-Entitlement drift means the customer's quota in Stripe does not match the actual quota enforced by AiVIS systems.
+Entitlement drift means the customer's quota in Stripe does not match the actual quota enforced by AiVIS Cite Ledger systems.
 
 This is the highest-trust-destruction failure mode available to a SaaS platform. It is silent until a customer hits a limit they should not have hit, or exceeds a limit they should not be able to exceed.
 
@@ -342,7 +342,7 @@ Never let the calling agent assume the receiving agent will enforce limits. Ever
 
 ## Final Verdict Criteria
 
-AiVIS monetization layer is production-grade when all of the following are true:
+AiVIS Cite Ledger monetization layer is production-grade when all of the following are true:
 
 ```
 ✓ Signed Stripe events verified on every delivery
@@ -357,7 +357,7 @@ AiVIS monetization layer is production-grade when all of the following are true:
 ✓ Failed fulfillment retryable without side effects
 ```
 
-When all ten are true — AiVIS stops being AI tooling.
+When all ten are true — AiVIS Cite Ledger stops being AI tooling.
 It becomes infrastructure.
 
 ---

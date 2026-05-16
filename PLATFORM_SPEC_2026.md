@@ -388,7 +388,7 @@ CTA links to relevant audits
 
 **Organization**
 Name: AiVIS  
-AlternateName: [AiVIS Cite Ledger, AiVIS Verification, AiVIS.biz]  
+AlternateName: [AiVIS Cite Ledger, AiVIS Verification, AiVIS Cite Ledger]  
 DisambiguatingDescription  
 URL, logo, sameAs, address, contact
 

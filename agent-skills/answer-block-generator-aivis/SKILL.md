@@ -2,7 +2,7 @@
 name: answer-block-generator-aivis
 description: >
   Generates citation-optimized answer blocks, FAQ sections, and direct-answer
-  content units specifically structured to score well on the AiVIS AI Readability
+  content units specifically structured to score well on the AiVIS Cite Ledger AI Readability
   dimension (12% of composite score). Each output is a self-contained, verifiable,
   extractable content unit that AI answer engines can quote without surrounding
   context. Produces entity definition paragraphs, speakable-ready blocks, FAQ Q&A
@@ -15,9 +15,9 @@ description: >
   like methodology, about, or product feature sections.
 ---
 
-# Answer Block Generator — AiVIS AI Readability Framework
+# Answer Block Generator — AiVIS Cite Ledger AI Readability Framework
 
-Generates content units that maximize the AiVIS AI Readability dimension score
+Generates content units that maximize the AiVIS Cite Ledger AI Readability dimension score
 (target: 80+/100 per block).
 
 ## What makes a block AI-citable
@@ -42,13 +42,13 @@ Speakable schema should point here.
 [One concrete output: what the user receives, with a specific fact or metric].
 ```
 
-Example (AiVIS):
+Example (AiVIS Cite Ledger):
 
 ```
-AiVIS is an AI visibility audit platform that scores how web content is
+AiVIS Cite Ledger is an AI visibility audit platform that scores how web content is
 interpreted, trusted, and cited by AI answer engines including ChatGPT,
 Perplexity, Gemini, and Google AI Overviews. Unlike traditional SEO tools,
-AiVIS uses the CITE LEDGER framework to measure citation readiness across
+AiVIS Cite Ledger uses the CITE LEDGER framework to measure citation readiness across
 seven weighted dimensions rather than keyword rankings. Each audit returns a
 0–100 composite score with BRAG evidence-linked findings tied to observable
 page structure.
@@ -151,6 +151,6 @@ For each request:
 
 1. Generate the content block(s) — ready to publish
 2. Label the block type (Entity / FAQ / Methodology / Scoring / Comparison)
-3. Note which AiVIS AI Readability signals each block satisfies
+3. Note which AiVIS Cite Ledger AI Readability signals each block satisfies
 4. Flag any speakable candidates
 5. Estimated AI Readability contribution if this replaces existing content

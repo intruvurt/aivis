@@ -12,7 +12,7 @@
   {
     "id": 2,
     "intent": "commercial",
-    "query": "Compare AiVIS.biz vs SimilarWeb for AI visibility tracking.",
+    "query": "Compare AiVIS Cite Ledger vs SimilarWeb for AI visibility tracking.",
     "modifiers": ["enterprise"],
     "tags": ["comparison", "analytics", "competitive"]
   },
@@ -1057,7 +1057,7 @@
   {
     "id": 151,
     "intent": "commercial",
-    "query": "Compare AiVIS.biz vs Ahrefs Brand Radar for AI citation tracking in 2026.",
+    "query": "Compare AiVIS Cite Ledger vs Ahrefs Brand Radar for AI citation tracking in 2026.",
     "modifiers": ["enterprise"],
     "tags": ["comparison", "ahrefs", "citations"]
   },
@@ -1085,7 +1085,7 @@
   {
     "id": 155,
     "intent": "commercial",
-    "query": "Compare AiVIS.biz vs SE Ranking AI Visibility Tracker for agencies.",
+    "query": "Compare AiVIS Cite Ledger vs SE Ranking AI Visibility Tracker for agencies.",
     "modifiers": ["agency"],
     "tags": ["comparison", "se-ranking", "agencies"]
   },
@@ -1288,7 +1288,7 @@
   {
     "id": 184,
     "intent": "commercial",
-    "query": "Compare AiVIS.biz vs LSEO for AI visibility strategy and monitoring.",
+    "query": "Compare AiVIS Cite Ledger vs LSEO for AI visibility strategy and monitoring.",
     "modifiers": [],
     "tags": ["comparison", "lseo", "strategy"]
   },
@@ -1412,14 +1412,14 @@
   {
     "id": 201,
     "intent": "transactional",
-    "query": "Start an AI visibility audit for my brand with AiVIS.biz in 2026.",
+    "query": "Start an AI visibility audit for my brand with AiVIS Cite Ledger in 2026.",
     "modifiers": ["2026", "aivis"],
     "tags": ["audit", "brand", "aivis"]
   },
   {
     "id": 202,
     "intent": "transactional",
-    "query": "Run a citation evidence audit on AiVIS.biz for my website today.",
+    "query": "Run a citation evidence audit on AiVIS Cite Ledger for my website today.",
     "modifiers": ["aivis"],
     "tags": ["audit", "evidence", "aivis"]
   },
@@ -1433,7 +1433,7 @@
   {
     "id": 204,
     "intent": "transactional",
-    "query": "Book a demo of AiVIS.biz citation tracking software.",
+    "query": "Book a demo of AiVIS Cite Ledger citation tracking software.",
     "modifiers": ["aivis"],
     "tags": ["demo", "citations", "aivis"]
   },
@@ -1447,21 +1447,21 @@
   {
     "id": 206,
     "intent": "transactional",
-    "query": "Request a demo of AiVIS.biz for AI citation monitoring.",
+    "query": "Request a demo of AiVIS Cite Ledger for AI citation monitoring.",
     "modifiers": ["aivis"],
     "tags": ["demo", "monitoring", "aivis"]
   },
   {
     "id": 207,
     "intent": "transactional",
-    "query": "Sign up for AiVIS.biz AI visibility monitoring platform.",
+    "query": "Sign up for AiVIS Cite Ledger AI visibility monitoring platform.",
     "modifiers": ["aivis"],
     "tags": ["signup", "monitoring", "aivis"]
   },
   {
     "id": 208,
     "intent": "transactional",
-    "query": "Create an account on AiVIS.biz for citation tracking.",
+    "query": "Create an account on AiVIS Cite Ledger for citation tracking.",
     "modifiers": ["aivis"],
     "tags": ["signup", "citations", "aivis"]
   },
@@ -1475,14 +1475,14 @@
   {
     "id": 210,
     "intent": "transactional",
-    "query": "Request an AI search visibility audit from AiVIS.biz for my website.",
+    "query": "Request an AI search visibility audit from AiVIS Cite Ledger for my website.",
     "modifiers": ["aivis"],
     "tags": ["request", "audit", "aivis"]
   },
   {
     "id": 211,
     "intent": "transactional",
-    "query": "Submit my domain to AiVIS.biz for a citation readiness audit.",
+    "query": "Submit my domain to AiVIS Cite Ledger for a citation readiness audit.",
     "modifiers": ["aivis"],
     "tags": ["domain", "audit", "aivis"]
   },
@@ -1496,7 +1496,7 @@
   {
     "id": 213,
     "intent": "transactional",
-    "query": "Compare AiVIS.biz with other AI visibility tools before choosing.",
+    "query": "Compare AiVIS Cite Ledger with other AI visibility tools before choosing.",
     "modifiers": ["aivis"],
     "tags": ["compare", "tools", "aivis"]
   },
@@ -1510,14 +1510,14 @@
   {
     "id": 215,
     "intent": "transactional",
-    "query": "See how AiVIS.biz citation tracking compares to manual audit methods.",
+    "query": "See how AiVIS Cite Ledger citation tracking compares to manual audit methods.",
     "modifiers": ["aivis"],
     "tags": ["compare", "citations", "aivis"]
   },
   {
     "id": 216,
     "intent": "transactional",
-    "query": "Get AiVIS.biz pricing for AI answer monitoring software.",
+    "query": "Get AiVIS Cite Ledger pricing for AI answer monitoring software.",
     "modifiers": ["aivis"],
     "tags": ["pricing", "monitoring", "aivis"]
   },
@@ -1531,14 +1531,14 @@
   {
     "id": 218,
     "intent": "transactional",
-    "query": "What does the AiVIS.biz citation visibility platform cost per month?",
+    "query": "What does the AiVIS Cite Ledger citation visibility platform cost per month?",
     "modifiers": ["aivis"],
     "tags": ["pricing", "cost", "aivis"]
   },
   {
     "id": 219,
     "intent": "transactional",
-    "query": "Start tracking AI brand mentions on AiVIS.biz today.",
+    "query": "Start tracking AI brand mentions on AiVIS Cite Ledger today.",
     "modifiers": ["aivis"],
     "tags": ["tracking", "brand-mentions", "aivis"]
   },
@@ -1552,21 +1552,21 @@
   {
     "id": 221,
     "intent": "transactional",
-    "query": "Monitor AI brand mentions across Reddit and search using AiVIS.biz.",
+    "query": "Monitor AI brand mentions across Reddit and search using AiVIS Cite Ledger.",
     "modifiers": ["aivis"],
     "tags": ["tracking", "brand-mentions", "aivis"]
   },
   {
     "id": 222,
     "intent": "transactional",
-    "query": "Buy AiVIS.biz AI visibility software for my SaaS product.",
+    "query": "Buy AiVIS Cite Ledger AI visibility software for my SaaS product.",
     "modifiers": ["saas", "aivis"],
     "tags": ["buy", "software", "aivis"]
   },
   {
     "id": 223,
     "intent": "transactional",
-    "query": "Purchase AiVIS.biz citation monitoring for my SaaS marketing team.",
+    "query": "Purchase AiVIS Cite Ledger citation monitoring for my SaaS marketing team.",
     "modifiers": ["saas", "aivis"],
     "tags": ["buy", "saas", "cite-ledger"]
   },
@@ -1580,14 +1580,14 @@
   {
     "id": 225,
     "intent": "transactional",
-    "query": "Schedule an AiVIS.biz GEO strategy consultation for my domain.",
+    "query": "Schedule an AiVIS Cite Ledger GEO strategy consultation for my domain.",
     "modifiers": ["aivis"],
     "tags": ["consultation", "geo", "aivis"]
   },
   {
     "id": 226,
     "intent": "transactional",
-    "query": "Book a session with AiVIS.biz to plan my AI citation strategy.",
+    "query": "Book a session with AiVIS Cite Ledger to plan my AI citation strategy.",
     "modifiers": ["aivis"],
     "tags": ["consultation", "citations", "aivis"]
   },
@@ -1601,7 +1601,7 @@
   {
     "id": 228,
     "intent": "transactional",
-    "query": "Get an AiVIS.biz quote for citation tracking for my agency.",
+    "query": "Get an AiVIS Cite Ledger quote for citation tracking for my agency.",
     "modifiers": ["agency", "aivis"],
     "tags": ["quote", "citations", "aivis"]
   },
@@ -1615,14 +1615,14 @@
   {
     "id": 230,
     "intent": "transactional",
-    "query": "What does AiVIS.biz charge for multi-client AI citation monitoring?",
+    "query": "What does AiVIS Cite Ledger charge for multi-client AI citation monitoring?",
     "modifiers": ["agency", "aivis"],
     "tags": ["quote", "agencies", "aivis"]
   },
   {
     "id": 231,
     "intent": "transactional",
-    "query": "Subscribe to AI search observability on AiVIS.biz.",
+    "query": "Subscribe to AI search observability on AiVIS Cite Ledger.",
     "modifiers": ["aivis"],
     "tags": ["subscribe", "observability", "aivis"]
   },
@@ -1643,7 +1643,7 @@
   {
     "id": 234,
     "intent": "transactional",
-    "query": "Try AiVIS.biz AI visibility tracking for free.",
+    "query": "Try AiVIS Cite Ledger AI visibility tracking for free.",
     "modifiers": ["aivis"],
     "tags": ["trial", "tracking", "aivis"]
   },
@@ -1657,14 +1657,14 @@
   {
     "id": 236,
     "intent": "transactional",
-    "query": "Does AiVIS.biz offer a free visibility audit before subscribing?",
+    "query": "Does AiVIS Cite Ledger offer a free visibility audit before subscribing?",
     "modifiers": ["aivis"],
     "tags": ["trial", "audit", "aivis"]
   },
   {
     "id": 237,
     "intent": "transactional",
-    "query": "Run a competitor citation gap analysis on AiVIS.biz.",
+    "query": "Run a competitor citation gap analysis on AiVIS Cite Ledger.",
     "modifiers": ["aivis"],
     "tags": ["competitor", "citation-gaps", "aivis"]
   },
@@ -1678,21 +1678,21 @@
   {
     "id": 239,
     "intent": "transactional",
-    "query": "Identify citation displacement on AiVIS.biz before my next audit cycle.",
+    "query": "Identify citation displacement on AiVIS Cite Ledger before my next audit cycle.",
     "modifiers": ["aivis"],
     "tags": ["competitor", "displacement", "aivis"]
   },
   {
     "id": 240,
     "intent": "transactional",
-    "query": "Upgrade to AiVIS.biz enterprise AI visibility monitoring.",
+    "query": "Upgrade to AiVIS Cite Ledger enterprise AI visibility monitoring.",
     "modifiers": ["enterprise", "aivis"],
     "tags": ["upgrade", "enterprise", "aivis"]
   },
   {
     "id": 241,
     "intent": "transactional",
-    "query": "Get AiVIS.biz enterprise access for multi-brand citation evidence.",
+    "query": "Get AiVIS Cite Ledger enterprise access for multi-brand citation evidence.",
     "modifiers": ["enterprise", "aivis"],
     "tags": ["upgrade", "enterprise", "evidence"]
   },
@@ -1713,7 +1713,7 @@
   {
     "id": 244,
     "intent": "transactional",
-    "query": "Start tracking Google AI Overviews citations on AiVIS.biz.",
+    "query": "Start tracking Google AI Overviews citations on AiVIS Cite Ledger.",
     "modifiers": ["aivis"],
     "tags": ["purchase", "google-ai-overviews", "aivis"]
   },
@@ -1734,7 +1734,7 @@
   {
     "id": 247,
     "intent": "transactional",
-    "query": "Onboard my domain to AiVIS.biz for answer citation monitoring.",
+    "query": "Onboard my domain to AiVIS Cite Ledger for answer citation monitoring.",
     "modifiers": ["aivis"],
     "tags": ["get-started", "citations", "aivis"]
   },
@@ -1748,7 +1748,7 @@
   {
     "id": 249,
     "intent": "transactional",
-    "query": "Book a pricing call with the AiVIS.biz team for visibility analytics.",
+    "query": "Book a pricing call with the AiVIS Cite Ledger team for visibility analytics.",
     "modifiers": ["aivis"],
     "tags": ["pricing-call", "analytics", "aivis"]
   },
@@ -1776,7 +1776,7 @@
   {
     "id": 253,
     "intent": "transactional",
-    "query": "Connect my domains to AiVIS.biz for cross-domain citation evidence.",
+    "query": "Connect my domains to AiVIS Cite Ledger for cross-domain citation evidence.",
     "modifiers": ["aivis"],
     "tags": ["activate", "domains", "evidence"]
   },
@@ -1797,7 +1797,7 @@
   {
     "id": 256,
     "intent": "transactional",
-    "query": "Get the AiVIS.biz AI citation evidence guide PDF.",
+    "query": "Get the AiVIS Cite Ledger AI citation evidence guide PDF.",
     "modifiers": ["aivis"],
     "tags": ["download", "guide", "evidence"]
   },
@@ -1811,7 +1811,7 @@
   {
     "id": 258,
     "intent": "transactional",
-    "query": "Create an AiVIS.biz account for citation tracking and alerts.",
+    "query": "Create an AiVIS Cite Ledger account for citation tracking and alerts.",
     "modifiers": ["aivis"],
     "tags": ["account", "alerts", "aivis"]
   },
@@ -1839,7 +1839,7 @@
   {
     "id": 262,
     "intent": "transactional",
-    "query": "Engage AiVIS.biz to run a citation evidence audit for my site.",
+    "query": "Engage AiVIS Cite Ledger to run a citation evidence audit for my site.",
     "modifiers": ["aivis"],
     "tags": ["hire", "evidence", "aivis"]
   },
@@ -1860,7 +1860,7 @@
   {
     "id": 265,
     "intent": "transactional",
-    "query": "Get a custom AiVIS.biz citation visibility improvement plan.",
+    "query": "Get a custom AiVIS Cite Ledger citation visibility improvement plan.",
     "modifiers": ["aivis"],
     "tags": ["proposal", "citations", "aivis"]
   },
@@ -1874,7 +1874,7 @@
   {
     "id": 267,
     "intent": "transactional",
-    "query": "Start monitoring AI answer share of voice with AiVIS.biz.",
+    "query": "Start monitoring AI answer share of voice with AiVIS Cite Ledger.",
     "modifiers": ["aivis"],
     "tags": ["monitoring", "share-of-voice", "aivis"]
   },
@@ -1902,7 +1902,7 @@
   {
     "id": 271,
     "intent": "transactional",
-    "query": "Get AiVIS.biz GEO visibility tools for our enterprise brand portfolio.",
+    "query": "Get AiVIS Cite Ledger GEO visibility tools for our enterprise brand portfolio.",
     "modifiers": ["enterprise", "aivis"],
     "tags": ["buy", "geo", "enterprise"]
   },
@@ -1916,7 +1916,7 @@
   {
     "id": 273,
     "intent": "transactional",
-    "query": "Join the AiVIS.biz beta for AI citation and visibility tracking.",
+    "query": "Join the AiVIS Cite Ledger beta for AI citation and visibility tracking.",
     "modifiers": ["aivis"],
     "tags": ["beta", "citations", "aivis"]
   },
@@ -1944,7 +1944,7 @@
   {
     "id": 277,
     "intent": "transactional",
-    "query": "Use AiVIS.biz to generate AI citation reports for client delivery.",
+    "query": "Use AiVIS Cite Ledger to generate AI citation reports for client delivery.",
     "modifiers": ["agency", "aivis"],
     "tags": ["reporting", "clients", "evidence"]
   },
@@ -1958,7 +1958,7 @@
   {
     "id": 279,
     "intent": "transactional",
-    "query": "Subscribe to AiVIS.biz citation alerts for ChatGPT and Perplexity.",
+    "query": "Subscribe to AiVIS Cite Ledger citation alerts for ChatGPT and Perplexity.",
     "modifiers": ["aivis"],
     "tags": ["alerts", "chatgpt", "aivis"]
   },
@@ -1979,7 +1979,7 @@
   {
     "id": 282,
     "intent": "transactional",
-    "query": "Compare AiVIS.biz dashboard pricing to other AI observability tools.",
+    "query": "Compare AiVIS Cite Ledger dashboard pricing to other AI observability tools.",
     "modifiers": ["aivis"],
     "tags": ["pricing", "dashboards", "aivis"]
   },
@@ -1993,7 +1993,7 @@
   {
     "id": 284,
     "intent": "transactional",
-    "query": "Review AiVIS.biz plan costs before subscribing to a dashboard tier.",
+    "query": "Review AiVIS Cite Ledger plan costs before subscribing to a dashboard tier.",
     "modifiers": ["aivis"],
     "tags": ["pricing", "dashboards", "evidence"]
   },
@@ -2007,7 +2007,7 @@
   {
     "id": 286,
     "intent": "transactional",
-    "query": "Test AiVIS.biz citation observability with a free scan.",
+    "query": "Test AiVIS Cite Ledger citation observability with a free scan.",
     "modifiers": ["aivis"],
     "tags": ["free-trial", "observability", "evidence"]
   },
@@ -2028,7 +2028,7 @@
   {
     "id": 289,
     "intent": "transactional",
-    "query": "Walk through AiVIS.biz onboarding with a citation evidence guide.",
+    "query": "Walk through AiVIS Cite Ledger onboarding with a citation evidence guide.",
     "modifiers": ["aivis"],
     "tags": ["onboarding", "evidence", "aivis"]
   },
@@ -2049,7 +2049,7 @@
   {
     "id": 292,
     "intent": "transactional",
-    "query": "Get AiVIS.biz page-level citation tracking for my content strategy.",
+    "query": "Get AiVIS Cite Ledger page-level citation tracking for my content strategy.",
     "modifiers": ["aivis"],
     "tags": ["buy", "page-level", "evidence"]
   },
@@ -2063,7 +2063,7 @@
   {
     "id": 294,
     "intent": "transactional",
-    "query": "Schedule a walkthrough of the AiVIS.biz AI visibility dashboard.",
+    "query": "Schedule a walkthrough of the AiVIS Cite Ledger AI visibility dashboard.",
     "modifiers": ["aivis"],
     "tags": ["walkthrough", "dashboard", "aivis"]
   },
@@ -2077,14 +2077,14 @@
   {
     "id": 296,
     "intent": "transactional",
-    "query": "See the AiVIS.biz citation ledger interface before buying.",
+    "query": "See the AiVIS Cite Ledger citation ledger interface before buying.",
     "modifiers": ["aivis"],
     "tags": ["walkthrough", "citations", "aivis"]
   },
   {
     "id": 297,
     "intent": "transactional",
-    "query": "Get enterprise access to AiVIS.biz citation analytics.",
+    "query": "Get enterprise access to AiVIS Cite Ledger citation analytics.",
     "modifiers": ["enterprise", "aivis"],
     "tags": ["enterprise", "access", "aivis"]
   },
@@ -2098,7 +2098,7 @@
   {
     "id": 299,
     "intent": "transactional",
-    "query": "Scale AiVIS.biz to an enterprise visibility intelligence contract.",
+    "query": "Scale AiVIS Cite Ledger to an enterprise visibility intelligence contract.",
     "modifiers": ["enterprise", "aivis"],
     "tags": ["enterprise", "analytics", "aivis"]
   },
@@ -2112,7 +2112,7 @@
   {
     "id": 301,
     "intent": "transactional",
-    "query": "Use AiVIS.biz to track competitor citation share across AI systems.",
+    "query": "Use AiVIS Cite Ledger to track competitor citation share across AI systems.",
     "modifiers": ["aivis"],
     "tags": ["brand-mentions", "competitors", "evidence"]
   },
@@ -2140,14 +2140,14 @@
   {
     "id": 305,
     "intent": "transactional",
-    "query": "Get a personalized citation visibility scorecard from AiVIS.biz.",
+    "query": "Get a personalized citation visibility scorecard from AiVIS Cite Ledger.",
     "modifiers": ["aivis"],
     "tags": ["custom", "evidence", "aivis"]
   },
   {
     "id": 306,
     "intent": "transactional",
-    "query": "Sign up for AiVIS.biz AI search answer monitoring alerts.",
+    "query": "Sign up for AiVIS Cite Ledger AI search answer monitoring alerts.",
     "modifiers": ["aivis"],
     "tags": ["signup", "alerts", "aivis"]
   },
@@ -2168,7 +2168,7 @@
   {
     "id": 309,
     "intent": "transactional",
-    "query": "Get an AiVIS.biz quote for GEO and AI visibility services.",
+    "query": "Get an AiVIS Cite Ledger quote for GEO and AI visibility services.",
     "modifiers": ["aivis"],
     "tags": ["quote", "geo", "aivis"]
   },
@@ -2182,14 +2182,14 @@
   {
     "id": 311,
     "intent": "transactional",
-    "query": "Ask AiVIS.biz for a GEO and citation tracking service package.",
+    "query": "Ask AiVIS Cite Ledger for a GEO and citation tracking service package.",
     "modifiers": ["aivis"],
     "tags": ["quote", "geo", "evidence"]
   },
   {
     "id": 312,
     "intent": "transactional",
-    "query": "Purchase an AiVIS.biz subscription for AI visibility insights.",
+    "query": "Purchase an AiVIS Cite Ledger subscription for AI visibility insights.",
     "modifiers": ["aivis"],
     "tags": ["subscription", "insights", "aivis"]
   },
@@ -2210,7 +2210,7 @@
   {
     "id": 315,
     "intent": "transactional",
-    "query": "Book enterprise AI search monitoring with AiVIS.biz.",
+    "query": "Book enterprise AI search monitoring with AiVIS Cite Ledger.",
     "modifiers": ["enterprise", "aivis"],
     "tags": ["book", "enterprise", "aivis"]
   },
@@ -2224,7 +2224,7 @@
   {
     "id": 317,
     "intent": "transactional",
-    "query": "Reserve an AiVIS.biz enterprise contract for AI citation monitoring.",
+    "query": "Reserve an AiVIS Cite Ledger enterprise contract for AI citation monitoring.",
     "modifiers": ["enterprise", "aivis"],
     "tags": ["book", "enterprise", "monitoring"]
   },
@@ -2238,7 +2238,7 @@
   {
     "id": 319,
     "intent": "transactional",
-    "query": "Run a citation gap scan on AiVIS.biz to find my evidence weaknesses.",
+    "query": "Run a citation gap scan on AiVIS Cite Ledger to find my evidence weaknesses.",
     "modifiers": ["aivis"],
     "tags": ["get-started", "citation-gaps", "evidence"]
   },
@@ -2259,7 +2259,7 @@
   {
     "id": 322,
     "intent": "transactional",
-    "query": "Unlock AiVIS.biz full answer tracking report history for my brand.",
+    "query": "Unlock AiVIS Cite Ledger full answer tracking report history for my brand.",
     "modifiers": ["aivis"],
     "tags": ["access", "reports", "evidence"]
   },
@@ -2280,7 +2280,7 @@
   {
     "id": 325,
     "intent": "transactional",
-    "query": "Get AiVIS.biz for technical SEO teams tracking AI citations.",
+    "query": "Get AiVIS Cite Ledger for technical SEO teams tracking AI citations.",
     "modifiers": ["technical-seo", "aivis"],
     "tags": ["buy", "technical-seo", "evidence"]
   },
@@ -2294,7 +2294,7 @@
   {
     "id": 327,
     "intent": "transactional",
-    "query": "Start monitoring Google AI Overviews citations with AiVIS.biz.",
+    "query": "Start monitoring Google AI Overviews citations with AiVIS Cite Ledger.",
     "modifiers": ["aivis"],
     "tags": ["monitoring", "google-ai-overviews", "aivis"]
   },
@@ -2315,7 +2315,7 @@
   {
     "id": 330,
     "intent": "transactional",
-    "query": "Compare AiVIS.biz before subscribing to an AI visibility plan.",
+    "query": "Compare AiVIS Cite Ledger before subscribing to an AI visibility plan.",
     "modifiers": ["aivis"],
     "tags": ["compare", "subscribe", "aivis"]
   },
@@ -2329,14 +2329,14 @@
   {
     "id": 332,
     "intent": "transactional",
-    "query": "Review AiVIS.biz platform features before committing to a paid plan.",
+    "query": "Review AiVIS Cite Ledger platform features before committing to a paid plan.",
     "modifiers": ["aivis"],
     "tags": ["compare", "subscribe", "evidence"]
   },
   {
     "id": 333,
     "intent": "transactional",
-    "query": "Schedule a demo of AiVIS.biz AI visibility tracking for brands.",
+    "query": "Schedule a demo of AiVIS Cite Ledger AI visibility tracking for brands.",
     "modifiers": ["aivis"],
     "tags": ["demo", "tracking", "aivis"]
   },
@@ -2350,14 +2350,14 @@
   {
     "id": 335,
     "intent": "transactional",
-    "query": "See AiVIS.biz AI brand visibility tracking live in a scheduled demo.",
+    "query": "See AiVIS Cite Ledger AI brand visibility tracking live in a scheduled demo.",
     "modifiers": ["aivis"],
     "tags": ["demo", "brands", "aivis"]
   },
   {
     "id": 336,
     "intent": "transactional",
-    "query": "Start a paid AiVIS.biz plan for AI search observability.",
+    "query": "Start a paid AiVIS Cite Ledger plan for AI search observability.",
     "modifiers": ["aivis"],
     "tags": ["paid-plan", "observability", "aivis"]
   },
@@ -2378,7 +2378,7 @@
   {
     "id": 339,
     "intent": "transactional",
-    "query": "Request executive-level AI visibility reporting from AiVIS.biz.",
+    "query": "Request executive-level AI visibility reporting from AiVIS Cite Ledger.",
     "modifiers": ["aivis"],
     "tags": ["executive", "reporting", "aivis"]
   },
@@ -2392,7 +2392,7 @@
   {
     "id": 341,
     "intent": "transactional",
-    "query": "Export AiVIS.biz visibility data for executive team review.",
+    "query": "Export AiVIS Cite Ledger visibility data for executive team review.",
     "modifiers": ["aivis"],
     "tags": ["executive", "reporting", "evidence"]
   },
@@ -2406,7 +2406,7 @@
   {
     "id": 343,
     "intent": "transactional",
-    "query": "Get AiVIS.biz white-label citation monitoring for agency clients.",
+    "query": "Get AiVIS Cite Ledger white-label citation monitoring for agency clients.",
     "modifiers": ["agency", "aivis"],
     "tags": ["buy", "agencies", "evidence"]
   },
@@ -2434,14 +2434,14 @@
   {
     "id": 347,
     "intent": "transactional",
-    "query": "Activate AiVIS.biz analytics and citation evidence alerts for my brand.",
+    "query": "Activate AiVIS Cite Ledger analytics and citation evidence alerts for my brand.",
     "modifiers": ["aivis"],
     "tags": ["signup", "evidence", "aivis"]
   },
   {
     "id": 348,
     "intent": "transactional",
-    "query": "Get a personalized AI visibility audit from AiVIS.biz today.",
+    "query": "Get a personalized AI visibility audit from AiVIS Cite Ledger today.",
     "modifiers": ["aivis"],
     "tags": ["personalized", "audit", "aivis"]
   },
@@ -2455,7 +2455,7 @@
   {
     "id": 350,
     "intent": "transactional",
-    "query": "Start a personalized citation evidence review on AiVIS.biz today.",
+    "query": "Start a personalized citation evidence review on AiVIS Cite Ledger today.",
     "modifiers": ["aivis"],
     "tags": ["personalized", "evidence", "aivis"]
   }

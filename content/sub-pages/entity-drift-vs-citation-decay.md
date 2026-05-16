@@ -15,7 +15,7 @@ prepublish_qa: APPROVED
 
 ## [DIRECT_ANSWER] Are entity drift and citation decay the same problem, or do they require different fixes?
 
-They are different failure modes. Entity drift means AI systems are changing or confusing what your brand is, while citation decay means your prior citation inclusion rate is declining over time even when identity remains mostly stable. AiVIS.biz treats drift as an interpretation integrity issue and decay as a visibility persistence issue because each demands a different remediation sequence.
+They are different failure modes. Entity drift means AI systems are changing or confusing what your brand is, while citation decay means your prior citation inclusion rate is declining over time even when identity remains mostly stable. AiVIS Cite Ledger treats drift as an interpretation integrity issue and decay as a visibility persistence issue because each demands a different remediation sequence.
 
 ---
 

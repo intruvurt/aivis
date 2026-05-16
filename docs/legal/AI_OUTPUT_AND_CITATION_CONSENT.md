@@ -1,14 +1,14 @@
-# AiVIS.biz AI Output and Citation Consent Notice
+# AiVIS Cite Ledger AI Output and Citation Consent Notice
 
 Last updated: 2026-05-07
 
-This notice documents how users consent to AI-assisted analysis behavior in AiVIS.biz and how citation outcomes should be interpreted.
+This notice documents how users consent to AI-assisted analysis behavior in AiVIS Cite Ledger and how citation outcomes should be interpreted.
 
 ## 1. Scope
 
 This notice applies to:
 
-- Web app analysis requests submitted through AiVIS.biz.
+- Web app analysis requests submitted through AiVIS Cite Ledger.
 - API and automation requests that invoke analysis behavior.
 - Citation testing and related evidence-linked reporting outputs.
 
@@ -23,7 +23,7 @@ This notice should be read together with:
 
 ## 2. User Consent on Analysis Submission
 
-By submitting a URL for analysis, the user authorizes AiVIS.biz to:
+By submitting a URL for analysis, the user authorizes AiVIS Cite Ledger to:
 
 - Crawl and process publicly available page content needed for extraction and citation diagnostics.
 - Route extracted analysis context through configured AI providers for scoring and recommendation generation.
@@ -33,7 +33,7 @@ Consent is specific to diagnostic processing and does not grant rights to resell
 
 ## 3. AI Output Boundaries
 
-AiVIS.biz output is diagnostic and evidence-linked. It is not:
+AiVIS Cite Ledger output is diagnostic and evidence-linked. It is not:
 
 - Legal advice.
 - Financial advice.
@@ -53,7 +53,7 @@ A recommendation indicates expected uplift potential, not guaranteed inclusion. 
 
 ## 5. Data Handling Commitments
 
-AiVIS.biz commits to:
+AiVIS Cite Ledger commits to:
 
 - Keeping payment card data out of application storage (processor-managed).
 - Restricting processing to what is required for service operation and traceability.

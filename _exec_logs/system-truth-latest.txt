@@ -2,7 +2,7 @@
 > audit:system-truth
 > node ./tools/system-truth-validator.mjs
 
-[AiVIS system truth validator] base=http://localhost:3001 testUrl=https://example.com
+[AiVIS Cite Ledger system truth validator] base=http://localhost:3001 testUrl=https://example.com
 STATUS: PASS
 
 PASS / FAIL SUMMARY

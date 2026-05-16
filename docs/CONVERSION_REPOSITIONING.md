@@ -4,7 +4,7 @@ This document is the source of truth for the current conversion-first messaging 
 
 ## 1) Positioning
 
-AiVIS.biz is positioned as:
+AiVIS Cite Ledger is positioned as:
 
 **Evidence-backed AI citation diagnosis + fix execution**
 

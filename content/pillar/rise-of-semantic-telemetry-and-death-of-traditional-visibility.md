@@ -17,7 +17,7 @@ sub_pages_queued: 6
 
 Traditional visibility systems were built to measure clicks after discovery. AI-mediated discovery now happens before the click, inside generated answers. That shift creates a new operational requirement: measure not only whether users visit your site, but whether machines reconstruct your brand correctly when users ask for recommendations, comparisons, and trust decisions.
 
-AiVIS.biz and AiVIS Cite Ledger exist for this machine-facing layer. The core job is simple: detect citation state, map interpretation gaps, and route verified fixes.
+AiVIS Cite Ledger and AiVIS Cite Ledger exist for this machine-facing layer. The core job is simple: detect citation state, map interpretation gaps, and route verified fixes.
 
 ---
 
@@ -306,7 +306,7 @@ A mature architecture includes:
 
 This converts visibility from campaign work into infrastructure operations.
 
-AiVIS.biz is positioned around that loop: Gap -> Evidence -> Fix, with each recommendation tied to traceable citation behavior in AiVIS Cite Ledger.
+AiVIS Cite Ledger is positioned around that loop: Gap -> Evidence -> Fix, with each recommendation tied to traceable citation behavior in AiVIS Cite Ledger.
 
 ---
 
@@ -414,9 +414,9 @@ AiVIS Cite Ledger maps directly to this pattern: observe state, validate evidenc
 
 ---
 
-## [FIX] How AiVIS.biz and AiVIS Cite Ledger fit the operating model
+## [FIX] How AiVIS Cite Ledger and AiVIS Cite Ledger fit the operating model
 
-AiVIS.biz is designed as an evidence-backed visibility engine for machine-mediated environments.
+AiVIS Cite Ledger is designed as an evidence-backed visibility engine for machine-mediated environments.
 
 AiVIS Cite Ledger provides the forensic trace layer that most teams are missing:
 
@@ -474,7 +474,7 @@ they can disappear from machine-generated reality before they disappear from sea
 
 ## [CTA] Next action
 
-If you want a machine-facing baseline now, run a citation state scan on AiVIS.biz and review the first evidence snapshot in AiVIS Cite Ledger.
+If you want a machine-facing baseline now, run a citation state scan on AiVIS Cite Ledger and review the first evidence snapshot in AiVIS Cite Ledger.
 
 - Run your citation scan.
 - Verify your citation ledger.

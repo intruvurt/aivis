@@ -15,7 +15,7 @@ prepublish_qa: APPROVED
 
 ## [DIRECT_ANSWER] Which fixes produce the most reliable gains in AI citation inclusion?
 
-The most reliable gains usually come from a combined sequence: entity consistency hardening, answer extractability improvements, and authority reinforcement tied to displaced prompt clusters. Single-action fixes can help, but sustained inclusion improvement is typically produced by coordinated structural and evidence-layer changes. AiVIS.biz prioritizes this sequence because it aligns with how retrieval systems evaluate trust and relevance.
+The most reliable gains usually come from a combined sequence: entity consistency hardening, answer extractability improvements, and authority reinforcement tied to displaced prompt clusters. Single-action fixes can help, but sustained inclusion improvement is typically produced by coordinated structural and evidence-layer changes. AiVIS Cite Ledger prioritizes this sequence because it aligns with how retrieval systems evaluate trust and relevance.
 
 ---
 

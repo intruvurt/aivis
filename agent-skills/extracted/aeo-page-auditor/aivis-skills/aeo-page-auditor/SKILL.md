@@ -1,7 +1,7 @@
 ---
 name: aeo-page-auditor
 description: >
-  Audits any webpage or content against the AiVIS seven-dimension AI visibility
+  Audits any webpage or content against the AiVIS Cite Ledger seven-dimension AI visibility
   scoring framework — Schema & Structured Data (20%), Content Depth (18%),
   Technical Trust (15%), Meta Tags & Open Graph (15%), AI Readability (12%),
   Heading Structure (10%), Security & Trust (10%).
@@ -10,12 +10,12 @@ description: >
   the user pastes a URL, HTML, or page content and asks about AI visibility,
   citation readiness, AEO scoring, how AI engines see their page, why their
   content isn't being cited, or wants an audit. Also trigger when users ask
-  "will ChatGPT cite this", "is my page AI-readable", or "what's my AiVIS score".
+  "will ChatGPT cite this", "is my page AI-readable", or "what's my AiVIS Cite Ledger score".
 ---
 
 # AEO Page Auditor
 
-Scores content against the AiVIS CITE LEDGER seven-dimension framework and returns
+Scores content against the AiVIS Cite Ledger CITE LEDGER seven-dimension framework and returns
 evidence-linked findings with prioritized fixes.
 
 ## Scoring formula
@@ -110,7 +110,7 @@ of other dimension scores.
 Always output in this exact structure:
 
 ```
-## AiVIS Audit — [Page title or URL]
+## AiVIS Cite Ledger Audit — [Page title or URL]
 
 **Composite score: [X]/100 — [Grade] ([Tier name])**
 

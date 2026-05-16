@@ -1,14 +1,16 @@
-# AiVIS.biz analysis spectrum located
+# AiVIS Cite Ledger analysis spectrum located
 
 Core audit orchestration
+
 - `src/services/audit/auditOrchestrator.ts`
 - `src/services/audit/contentAnalysis.ts`
 - `src/services/audit/entityClarity.ts`
-- `src/services/audit/technicalAnalysis.ts` *(added)*
-- `src/services/audit/privateExposureLite.ts` *(added)*
+- `src/services/audit/technicalAnalysis.ts` _(added)_
+- `src/services/audit/privateExposureLite.ts` _(added)_
 - `shared/types/audit.ts`
 
 Existing adjacent analysis engines already present in repo
+
 - `src/services/engines/engineComposer.ts`
 - `src/services/engines/citationEngine.ts`
 - `src/services/engines/trustEngine.ts`
@@ -28,6 +30,7 @@ Existing adjacent analysis engines already present in repo
 - `src/controllers/intelligenceAnalyzeController.ts`
 
 What was enhanced
+
 - Replaced thin `contentAnalysis` pass with a real static-content audit module that emits:
   - findings
   - evidence
@@ -44,6 +47,7 @@ What was enhanced
 
 Important honesty note
 These changes make the static audit layer more real and evidence-backed, but they still do **not** replace:
+
 - live rendered DOM crawling
 - header-level fetch analysis
 - robots/sitemap retrieval

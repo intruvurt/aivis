@@ -25,7 +25,7 @@ Follow these rules when creating or modifying homepage/content schema or schema-
 Use separate `<script type="application/ld+json">` blocks unless explicitly asked to merge.
 
 ## Consistency Rules
-- Keep product/entity naming consistent: `AiVIS` and `AiVIS Cite Ledger` where context-appropriate.
+- Keep product/entity naming consistent: `AiVIS Cite Ledger` and `AiVIS Cite Ledger` where context-appropriate.
 - Keep methodology terms consistent when used: `CITE LEDGER`, `BRAG`.
 - Ensure FAQ answers are self-contained and citation-friendly (can stand alone if extracted).
 - Do not publish placeholder values in production output; clearly mark placeholders during drafting.

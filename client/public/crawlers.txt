@@ -1,7 +1,7 @@
 # AiVIS Cite Ledger — Crawler Access Declaration
 # Canonical: https://aivis.biz/crawlers.txt
 # Updated: 2026-05-11
-# Publisher: AiVIS (Intruvurt Labs LLC)
+# Publisher: AiVIS Cite Ledger (Intruvurt Labs LLC)
 # Contact: support@aivis.biz
 #
 # This file declares per-agent crawler access policy for AiVIS Cite Ledger.

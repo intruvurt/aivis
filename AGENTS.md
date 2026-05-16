@@ -128,7 +128,7 @@ All design, docs, prompts, and APIs must preserve explicit actor boundaries:
 
 1. **PLATFORM OWNER**
 
-- Internal AiVIS operator managing infrastructure, policy, and orchestration.
+- Internal AiVIS Cite Ledger operator managing infrastructure, policy, and orchestration.
 
 2. **WORKSPACE MEMBER**
 

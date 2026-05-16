@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This document defines the production UI architecture for AiVIS.biz so navigation, page purpose, and execution flow remain consistent across all user-facing surfaces.
+This document defines the production UI architecture for AiVIS Cite Ledger so navigation, page purpose, and execution flow remain consistent across all user-facing surfaces.
 
 The architecture is implemented in code through:
 

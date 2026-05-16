@@ -125,7 +125,7 @@ computing gzip size...
 [2mdist/[22m[36massets/TierWelcomePage-C-iyBE7o.js                           [39m[1m[2m  8.81 kB[22m[1m[22m[2m Γöé gzip:   2.97 kB[22m
 [2mdist/[22m[36massets/KeywordsPage-DJ5prozd.js                              [39m[1m[2m  8.88 kB[22m[1m[22m[2m Γöé gzip:   3.26 kB[22m
 [2mdist/[22m[36massets/InsightsPage-By4JDP0o.js                              [39m[1m[2m  9.02 kB[22m[1m[22m[2m Γöé gzip:   2.84 kB[22m
-[2mdist/[22m[36massets/AiVISTerminalPage-C_9oJQM_.js                         [39m[1m[2m  9.14 kB[22m[1m[22m[2m Γöé gzip:   2.70 kB[22m
+[2mdist/[22m[36massets/AiVIS Cite LedgerTerminalPage-C_9oJQM_.js                         [39m[1m[2m  9.14 kB[22m[1m[22m[2m Γöé gzip:   2.70 kB[22m
 [2mdist/[22m[36massets/ALOEGapIntelligencePage-CmU3fOab.js                   [39m[1m[2m  9.19 kB[22m[1m[22m[2m Γöé gzip:   3.02 kB[22m
 [2mdist/[22m[36massets/EvidencePageTemplate-yoVj_SPs.js                      [39m[1m[2m  9.20 kB[22m[1m[22m[2m Γöé gzip:   2.50 kB[22m
 [2mdist/[22m[36massets/BragEvidenceTrailsPage-P-WMChIx.js                    [39m[1m[2m  9.62 kB[22m[1m[22m[2m Γöé gzip:   2.74 kB[22m
@@ -243,7 +243,7 @@ dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AdvancedFeaturesPanel-xFxpU
 dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AISearchVisibility2026-I2UeU4X_.js.gz                     7.74kb / gzip: 2.61kb
 dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AgentCrewPage-xSxMrl_X.js.gz                              14.75kb / gzip: 4.97kb
 dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AiVisibilityBenchmark-DmUgG0UL.js.gz                      19.84kb / gzip: 5.32kb
-dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AiVISTerminalPage-C_9oJQM_.js.gz                          8.92kb / gzip: 2.62kb
+dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AiVIS Cite LedgerTerminalPage-C_9oJQM_.js.gz                          8.92kb / gzip: 2.62kb
 dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AiSiteCrawlPage-DMcA4ClY.js.gz                            16.57kb / gzip: 4.42kb
 dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AiVisibilityPlatformBenchmark2026Page-CfSo7A1f.js.gz      4.45kb / gzip: 1.66kb
 dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/ALOEAutoOptimizationPage-BwcBoTJ-.js.gz                   6.70kb / gzip: 2.43kb
@@ -435,7 +435,7 @@ dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AiVisibilityPlatformBenchma
 dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AdvancedFeaturesPanel-xFxpUbaE.js.br                      44.71kb / brotliCompress: 10.62kb
 dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AiSiteCrawlPage-DMcA4ClY.js.br                            16.57kb / brotliCompress: 3.85kb
 dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/ALOEAutoOptimizationPage-BwcBoTJ-.js.br                   6.70kb / brotliCompress: 2.10kb
-dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AiVISTerminalPage-C_9oJQM_.js.br                          8.92kb / brotliCompress: 2.27kb
+dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AiVIS Cite LedgerTerminalPage-C_9oJQM_.js.br                          8.92kb / brotliCompress: 2.27kb
 dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/AiVisibilityBenchmark-DmUgG0UL.js.br                      19.84kb / brotliCompress: 4.53kb
 dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/ALOEEdgeInjectionPage-3lODa-5g.js.br                      7.19kb / brotliCompress: 2.20kb
 dist/C:/Users/Ma$e/Desktop/aivis/aivis/client/assets/aloeSeedPrompts-V6spzKKH.js.br                            3.17kb / brotliCompress: 1.10kb

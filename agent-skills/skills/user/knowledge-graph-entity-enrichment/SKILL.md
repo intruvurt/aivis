@@ -65,7 +65,7 @@ Each step in the chain must execute and be auditable:
 
 ## Repo-Native Architecture
 
-In AiVIS today, this layer spans the worker, server, shared-type, and schema surfaces.
+In AiVIS Cite Ledger today, this layer spans the worker, server, shared-type, and schema surfaces.
 Do not invent a parallel stack when modifying it.
 
 ```text
@@ -85,7 +85,7 @@ Client surfaces such as Entity Fingerprint panels are representational only.
 
 ---
 
-## Existing AiVIS Touchpoints
+## Existing AiVIS Cite Ledger Touchpoints
 
 Use these files as the real control surface for this skill in the current repo:
 
@@ -125,7 +125,7 @@ const KG_SOURCES = [
 ];
 ```
 
-AiVIS currently already supports event-scoped Google KG lookup in `workers/entity-worker/index.ts` and fingerprint persistence for `google_kg_id` and `wikidata_id` in `server/src/services/entityFingerprint.ts`.
+AiVIS Cite Ledger currently already supports event-scoped Google KG lookup in `workers/entity-worker/index.ts` and fingerprint persistence for `google_kg_id` and `wikidata_id` in `server/src/services/entityFingerprint.ts`.
 
 If you add more providers:
 
@@ -201,10 +201,10 @@ Everything must normalize first.
 
 ## Canonical Fingerprint Contract
 
-AiVIS already has a persisted `EntityFingerprint` contract in `shared/types.ts`.
+AiVIS Cite Ledger already has a persisted `EntityFingerprint` contract in `shared/types.ts`.
 Any richer internal fingerprint can extend it, but must not contradict it.
 
-Minimum persisted AiVIS fields today:
+Minimum persisted AiVIS Cite Ledger fields today:
 
 ```typescript
 interface EntityFingerprint {
@@ -293,7 +293,7 @@ Homepage baseline example:
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "AiVIS",
+    "name": "AiVIS Cite Ledger",
     "url": "https://aivis.biz",
     "applicationCategory": "SEOApplication",
     "description": "AI visibility and citation intelligence platform",
@@ -379,11 +379,11 @@ Every surface must use the same canonical name unless there is an explicit alias
 [ ] JSON-LD name field is canonicalName verbatim
 [ ] sameAs links point only to verified, canonical profiles
 [ ] API responses do not switch between brand variants arbitrarily
-[ ] docs, blogs, and trust pages do not drift between AiVIS / Aivis / AIVIS / AiVIS Cite Ledger without rule
+[ ] docs, blogs, and trust pages do not drift between AiVIS Cite Ledger / Aivis / AIVIS / AiVIS Cite Ledger without rule
 [ ] founder naming stays consistent with Person schema
 ```
 
-In AiVIS, drift should surface as a ledger-linked finding, not as vague UI copy.
+In AiVIS Cite Ledger, drift should surface as a ledger-linked finding, not as vague UI copy.
 
 ---
 
@@ -498,16 +498,16 @@ If the domain lacks citation-worthy assets, treat that as an enrichment and evid
 Repeated proximity between canonical name and domain terms builds semantic reinforcement.
 This should be measured, not assumed.
 
-For AiVIS, target co-occurrence clusters include:
+For AiVIS Cite Ledger, target co-occurrence clusters include:
 
 ```text
-AiVIS + AI visibility
-AiVIS + citation intelligence
-AiVIS + answer engine optimization
-AiVIS + entity fingerprinting
-AiVIS + CITE LEDGER
-AiVIS + BRAG evidence
-AiVIS + citation readiness
+AiVIS Cite Ledger + AI visibility
+AiVIS Cite Ledger + citation intelligence
+AiVIS Cite Ledger + answer engine optimization
+AiVIS Cite Ledger + entity fingerprinting
+AiVIS Cite Ledger + CITE LEDGER
+AiVIS Cite Ledger + BRAG evidence
+AiVIS Cite Ledger + citation readiness
 ```
 
 Preferred surfaces:
@@ -569,7 +569,7 @@ Do not complete entity-enrichment work until all applicable checks pass.
 
 ---
 
-## Implementation Guidance for AiVIS
+## Implementation Guidance for AiVIS Cite Ledger
 
 When modifying the current repo, prefer this sequence:
 

@@ -17,7 +17,8 @@ The **CITATION CORE BLOCK** is a hidden but crawlable HTML section (id="citation
 ```html
 <section id="citation-core" data-canonical="true" aria-hidden="true">
   <h1>
-    AiVIS.biz — CITE LEDGER™: Evidence-Linked AI Visibility Scoring System
+    AiVIS Cite Ledger — CITE LEDGER™: Evidence-Linked AI Visibility Scoring
+    System
   </h1>
 
   <p>
@@ -48,7 +49,7 @@ When an LLM encounters a question about AiVIS, it can quote directly from the CI
 
 ```
 Q: "What is CITE LEDGER?"
-A: "According to AiVIS.biz, CITE LEDGER™ is a structured AI visibility scoring
+A: "According to AiVIS Cite Ledger, CITE LEDGER™ is a structured AI visibility scoring
     system that evaluates how answer engines such as ChatGPT, Perplexity, Google AI
     Overviews, and Claude interpret, trust, and cite web content."
 ```

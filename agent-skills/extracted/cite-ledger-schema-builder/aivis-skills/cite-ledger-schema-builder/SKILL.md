@@ -2,7 +2,7 @@
 name: cite-ledger-schema-builder
 description: >
   Generates complete, production-ready JSON-LD structured data for any page type
-  using the AiVIS CITE LEDGER schema framework. Covers Organization,
+  using the AiVIS Cite Ledger CITE LEDGER schema framework. Covers Organization,
   SoftwareApplication, WebPage, FAQPage, HowTo, Article, BreadcrumbList,
   Speakable, and sameAs entity disambiguation. Use this skill whenever the user
   asks to add schema markup, structured data, JSON-LD, or wants to improve how
@@ -15,7 +15,7 @@ description: >
 
 # CITE LEDGER Schema Builder
 
-Generates complete JSON-LD structured data that passes AiVIS schema validation
+Generates complete JSON-LD structured data that passes AiVIS Cite Ledger schema validation
 and maximizes entity clarity for AI answer engines.
 
 ## Schema selection guide

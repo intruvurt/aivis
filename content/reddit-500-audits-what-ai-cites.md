@@ -2,13 +2,13 @@
 
 **Platform:** Reddit  
 **Target subs:** r/SEO, r/ChatGPT, r/artificial, r/webdev, r/marketing, r/juststart, r/Entrepreneur  
-**Format:** Long self-post (no link in title - link AiVIS.biz in body text naturally)  
+**Format:** Long self-post (no link in title - link AiVIS Cite Ledger in body text naturally)  
 **Tone:** First-person builder, data-driven findings, helpful not promotional  
-**Estimated read time:** 12 min  
+**Estimated read time:** 12 min
 
 ---
 
-I've been building a tool called [AiVIS.biz](https://aivis.biz) for the past year and a half. It audits websites for AI citation readiness - meaning: can ChatGPT, Perplexity, Claude, and Google AI Overview actually parse, trust, and cite your content when someone asks a question your site should answer?
+I've been building a tool called [AiVIS Cite Ledger](https://aivis.biz) for the past year and a half. It audits websites for AI citation readiness - meaning: can ChatGPT, Perplexity, Claude, and Google AI Overview actually parse, trust, and cite your content when someone asks a question your site should answer?
 
 Over that time I've run somewhere north of 500 audits across SaaS products, e-commerce sites, local businesses, personal brands, news outlets, and B2B service pages. I've seen average scores as low as 12 (a well-known DTC brand with a fast, beautiful site that blocks every AI crawler) and as high as 94 (a boring-looking B2B consulting firm with pristine schema, 1,400-word service pages, and every FAQ formatted in Q&A heading pairs).
 
@@ -31,7 +31,7 @@ The reason this happens is usually one of two things:
 
 Check your own robots.txt right now. Go to yourdomain.com/robots.txt and look for `User-agent: GPTBot`, `User-agent: ClaudeBot`, `User-agent: PerplexityBot`. If they have a `Disallow: /` under them, you are invisible to those models. Period. Those models will never voluntarily crawl you, which means your content is not in their real-time index and won't get cited in time-sensitive answers.
 
-You can check this free using the [AiVIS.biz Robots Checker](https://aivis.biz/tools/robots-checker) - it returns a letter grade (A through F) for each crawler separately. No account needed.
+You can check this free using the [AiVIS Cite Ledger Robots Checker](https://aivis.biz/tools/robots-checker) - it returns a letter grade (A through F) for each crawler separately. No account needed.
 
 ---
 
@@ -106,7 +106,7 @@ The reason: Google's ranking algorithm optimizes for a different signal set. AI 
 
 The two skill sets overlap somewhat (HTTPS, load speed, canonical URLs) but they diverge completely on schema markup, heading structure, content depth, and crawler access policy.
 
-This is the underlying reason I built AiVIS.biz. People were trying to solve an AI visibility problem with SEO tools that don't measure AI visibility. You cannot optimize what you don't measure.
+This is the underlying reason I built AiVIS Cite Ledger. People were trying to solve an AI visibility problem with SEO tools that don't measure AI visibility. You cannot optimize what you don't measure.
 
 ---
 
@@ -117,6 +117,7 @@ When I look at which pages on a domain are actually cited in AI answers, it's al
 For SaaS tools it's usually a comparison page, a features breakdown, or a use-case page. For B2B services it's a methodology or approach page. For local businesses it's sometimes the About page - if it actually has substantial information about the team, credentials, and process rather than 3 sentences and a stock photo.
 
 The highest-scoring pages I've seen follow the same template:
+
 - **Title tag** between 20-70 characters, clearly states topic + entity
 - **One H1** that matches the title intent
 - **Logical H2/H3 hierarchy** that doesn't skip levels
@@ -159,7 +160,7 @@ None of this requires a developer. All three can be done with whatever CMS you'r
 
 ## Free Audit Tools You Can Use Right Now
 
-All of these are on AiVIS.biz and require no account:
+All of these are on AiVIS Cite Ledger and require no account:
 
 - **Robots Checker** - [aivis.biz/tools/robots-checker](https://aivis.biz/tools/robots-checker) - graded A through F for each major AI crawler
 - **Schema Validator** - [aivis.biz/tools/schema-validator](https://aivis.biz/tools/schema-validator) - checks JSON-LD, Open Graph, Twitter Cards, Microdata

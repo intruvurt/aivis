@@ -4,7 +4,7 @@
 **Author:** intruvurt  
 **Tags:** JavaScript, JSON, SEO, AI, Web Development, Structured Data, Schema, LLM, Machine Learning  
 **Subtitle/Hook:** The single most impactful technical change you can make to your website's citation readiness takes 45 minutes and requires zero framework changes. Here's the exact code.  
-**Estimated read time:** 13 min  
+**Estimated read time:** 13 min
 
 ---
 
@@ -14,9 +14,9 @@ They're the ones with the clearest machine-readable identity declarations.
 
 Specifically: well-formed JSON-LD schema markup.
 
-After running AI visibility audits on hundreds of websites through [AiVIS.biz](https://aivis.biz), I've found that JSON-LD quality is the single highest-leverage technical signal that determines citation eligibility. A site with mediocre content but excellent schema will consistently outperform a site with excellent content and mediocre or missing schema.
+After running AI visibility audits on hundreds of websites through [AiVIS Cite Ledger](https://aivis.biz), I've found that JSON-LD quality is the single highest-leverage technical signal that determines citation eligibility. A site with mediocre content but excellent schema will consistently outperform a site with excellent content and mediocre or missing schema.
 
-This post is going to give you the exact JSON-LD templates I've seen perform best, explain *why* each property matters to AI inference pipelines, and walk you through how to validate what you've built.
+This post is going to give you the exact JSON-LD templates I've seen perform best, explain _why_ each property matters to AI inference pipelines, and walk you through how to validate what you've built.
 
 Let me be direct: this is not about SEO. This is about making your website legible to machines that are not Googlebot.
 
@@ -26,7 +26,7 @@ Let me be direct: this is not about SEO. This is about making your website legib
 
 To understand why this matters, you need to understand how AI models retrieve and evaluate sources.
 
-**Claude** processes HTML documents. It converts them to a markdown-like internal representation. It cannot execute JavaScript and it cannot see content that's loaded dynamically. What it *can* parse - reliably, consistently - is the raw content of `<script type="application/ld+json">` tags, because these are static strings embedded directly in the HTML source.
+**Claude** processes HTML documents. It converts them to a markdown-like internal representation. It cannot execute JavaScript and it cannot see content that's loaded dynamically. What it _can_ parse - reliably, consistently - is the raw content of `<script type="application/ld+json">` tags, because these are static strings embedded directly in the HTML source.
 
 **ChatGPT** relies heavily on Bing's index for real-time web content. Bing's structured data parser extracts JSON-LD from pages and stores it in knowledge graph entries alongside the page content. When an entity or page is queried, Bing returns both the prose content and the structured data. ChatGPT has access to both. The schema data helps resolve entity ambiguity - meaning it helps the model confirm that "Acme Corp the accounting firm" and "Acme Corp" in a Reddit thread are the same entity.
 
@@ -133,7 +133,12 @@ Every blog post, guide, or editorial piece you want cited needs Article or BlogP
     "@id": "https://yourdomain.com/blog/your-article-slug"
   },
   "articleSection": "AI Visibility",
-  "keywords": ["AI citation", "structured data", "LLM optimization", "schema markup"],
+  "keywords": [
+    "AI citation",
+    "structured data",
+    "LLM optimization",
+    "schema markup"
+  ],
   "wordCount": 1850
 }
 ```
@@ -154,7 +159,7 @@ Every blog post, guide, or editorial piece you want cited needs Article or BlogP
 
 I've saved this one for its own section because FAQPage schema is the highest citation-density markup type available.
 
-When Perplexity processes a query, its answer synthesis pipeline specifically looks for structured Q&A pairs. FAQPage schema is a declaration that says: *this page contains a collection of question-answer pairs on a defined topic*. This is structurally identical to how AI models process queries. A user asks a question. The model synthesizes an answer. If your FAQ has the question the user asked, your page is a near-exact match for citation.
+When Perplexity processes a query, its answer synthesis pipeline specifically looks for structured Q&A pairs. FAQPage schema is a declaration that says: _this page contains a collection of question-answer pairs on a defined topic_. This is structurally identical to how AI models process queries. A user asks a question. The model synthesizes an answer. If your FAQ has the question the user asked, your page is a near-exact match for citation.
 
 ```json
 {
@@ -174,7 +179,7 @@ When Perplexity processes a query, its answer synthesis pipeline specifically lo
       "name": "How do I check if my website is blocking AI crawlers?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Check your robots.txt file at yourdomain.com/robots.txt and look for User-agent entries for GPTBot, ClaudeBot, PerplexityBot, and CCBot. If any of these have a Disallow: / rule, that crawler cannot access your content. Use the AiVIS.biz Robots Checker at aivis.biz/tools/robots-checker for a graded assessment."
+        "text": "Check your robots.txt file at yourdomain.com/robots.txt and look for User-agent entries for GPTBot, ClaudeBot, PerplexityBot, and CCBot. If any of these have a Disallow: / rule, that crawler cannot access your content. Use the AiVIS Cite Ledger Robots Checker at aivis.biz/tools/robots-checker for a graded assessment."
       }
     },
     {
@@ -286,7 +291,7 @@ Never assume your schema is working correctly after implementation. Schema bugs 
 
 **Schema.org Validator** - schema.org/validator - validates against the full Schema.org vocabulary, which is broader than what Google enforces. Catches issues that Google's tool misses.
 
-**AiVIS.biz Schema Validator** - [aivis.biz/tools/schema-validator](https://aivis.biz/tools/schema-validator) - validates JSON-LD but also checks Open Graph, Twitter Card, and Microdata simultaneously in one pass. Specifically tests for the properties AI citation pipelines care about, not just what Google surfaces. Free, no account.
+**AiVIS Cite Ledger Schema Validator** - [aivis.biz/tools/schema-validator](https://aivis.biz/tools/schema-validator) - validates JSON-LD but also checks Open Graph, Twitter Card, and Microdata simultaneously in one pass. Specifically tests for the properties AI citation pipelines care about, not just what Google surfaces. Free, no account.
 
 **Browser DevTools quick check** - In Chrome, go to your page, open DevTools, go to Elements, and search for `application/ld+json`. You should see your JSON-LD blocks as static script tags. If you don't see them - if your schema is being injected by JavaScript after page load - Claude and other non-JS-executing scrapers cannot see it. Inline it in your server-rendered HTML.
 

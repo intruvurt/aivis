@@ -1,7 +1,7 @@
 ---
 name: audit-response-validator
 description: >
-  Validates AiVIS audit response payloads against the canonical server-side
+  Validates AiVIS Cite Ledger audit response payloads against the canonical server-side
   CITE LEDGER contract. Use this skill when reviewing, generating, or repairing
   AI audit JSON that must pass deterministic validation in
   server/validators/validateAuditResponse.ts. It enforces the exact seven-
@@ -12,7 +12,7 @@ description: >
 # Audit Response Validator
 
 Use this skill to verify that an AI-generated audit payload is structurally
-valid, deterministic, and traceable to the AiVIS seven-dimension CITE LEDGER
+valid, deterministic, and traceable to the AiVIS Cite Ledger seven-dimension CITE LEDGER
 model.
 
 ## Validation order

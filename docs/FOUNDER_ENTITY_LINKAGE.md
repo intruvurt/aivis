@@ -2,7 +2,7 @@
 
 ## Problem
 
-When AI systems parse AiVIS.biz, they extract the Organization schema but have no discoverable pathway to verify the human founder's identity or find validated social proof.
+When AI systems parse AiVIS Cite Ledger, they extract the Organization schema but have no discoverable pathway to verify the human founder's identity or find validated social proof.
 
 The Blogger profile (https://www.blogger.com/profile/08826677236640256910) and Indie Hackers profile (https://www.indiehackers.com/AiVIS_biz) are canonical brand authority signals — they directly link back to AiVIS, provide context on the founder's mission, and carry platform-native trust.
 

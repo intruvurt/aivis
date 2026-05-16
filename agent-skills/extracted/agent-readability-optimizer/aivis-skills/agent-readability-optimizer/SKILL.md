@@ -27,7 +27,7 @@ Layer 2: Negotiation    — Accept: text/markdown content negotiation
 Layer 3: Governance     — x-robots-tag, rate limits, attribution
 ```
 
-All three layers are needed for a complete AiVIS Technical Trust score.
+All three layers are needed for a complete AiVIS Cite Ledger Technical Trust score.
 
 ## Layer 1: llms.txt
 
@@ -55,15 +55,15 @@ how to navigate it.
 - [Trust pages]: https://yourdomain.com/privacy, /terms, /methodology
 ```
 
-### For AiVIS specifically
+### For AiVIS Cite Ledger specifically
 
 ```
-# AiVIS — CITE LEDGER AI Visibility System
+# AiVIS Cite Ledger — CITE LEDGER AI Visibility System
 
-> AiVIS is a CITE LEDGER-based AI visibility platform that scores how web
+> AiVIS Cite Ledger is a CITE LEDGER-based AI visibility platform that scores how web
 > content is interpreted, trusted, and cited by AI answer engines.
 
-AiVIS audits pages across seven weighted dimensions and returns a 0–100 composite
+AiVIS Cite Ledger audits pages across seven weighted dimensions and returns a 0–100 composite
 score with BRAG evidence-linked findings. Used by founders, marketers, and
 agencies to improve citation readiness across ChatGPT, Perplexity, Gemini,
 and Google AI Overviews.

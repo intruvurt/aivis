@@ -1,4 +1,4 @@
-# AiVIS.biz WebMCP Agent Access and Fair Use Policy
+# AiVIS Cite Ledger WebMCP Agent Access and Fair Use Policy
 
 Effective date: May 8, 2026
 

@@ -1,4 +1,4 @@
-# AiVIS.biz Referral Program Consent and Terms (Operational)
+# AiVIS Cite Ledger Referral Program Consent and Terms (Operational)
 
 Last updated: 2026-05-07
 
@@ -35,7 +35,7 @@ All such values are dynamic and may change over time. The values displayed in th
 
 ## 4. Anti-Abuse and Integrity Controls
 
-AiVIS.biz may delay, deny, or reverse rewards when abuse indicators are present, including:
+AiVIS Cite Ledger may delay, deny, or reverse rewards when abuse indicators are present, including:
 
 - Self-referrals.
 - Coordinated fake-account behavior.
@@ -55,7 +55,7 @@ Before large-scale referral campaigns, users should review:
 
 ## 6. Program Changes
 
-AiVIS.biz may update:
+AiVIS Cite Ledger may update:
 
 - Reward values
 - Thresholds

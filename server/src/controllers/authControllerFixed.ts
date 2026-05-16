@@ -813,12 +813,18 @@ export const updateProfile = async (req: Request, res: Response) => {
       : null;
 
     const shouldAutoEnrich = req.body?.auto_enrich !== false;
-    const enrichment = shouldAutoEnrich && requestedWebsite
-      ? await enrichOrgProfileFromWebsite({
-        website: requestedWebsite,
-        claimedEntityName: requestedCompany || requestedName || null,
-      })
-      : null;
+    let enrichment: Awaited<ReturnType<typeof enrichOrgProfileFromWebsite>> | null = null;
+    if (shouldAutoEnrich && requestedWebsite) {
+      try {
+        enrichment = await enrichOrgProfileFromWebsite({
+          website: requestedWebsite,
+          claimedEntityName: requestedCompany || requestedName || null,
+        });
+      } catch (enrichErr: any) {
+        console.warn('[Profile] Website enrichment failed (non-fatal):', enrichErr?.message);
+        enrichment = null;
+      }
+    }
 
     const existingUser = req.user as User;
 

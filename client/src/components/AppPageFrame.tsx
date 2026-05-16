@@ -3,7 +3,7 @@ import { useEffectiveTheme } from '../stores/settingsStore';
 import DocsPolicyTooltipRail from './DocsPolicyTooltipRail';
 
 interface AppPageFrameProps {
-  icon?: React.ReactNode;
+  icon?: React.ReactNode | React.ElementType;
   title: string;
   subtitle?: string;
   actions?: React.ReactNode;
@@ -21,6 +21,11 @@ export default function AppPageFrame({
 }: AppPageFrameProps) {
   const effectiveTheme = useEffectiveTheme();
   const isLightTheme = effectiveTheme === 'light';
+  const renderedIcon = React.isValidElement(icon)
+    ? icon
+    : typeof icon === 'function' || typeof icon === 'object'
+      ? React.createElement(icon as React.ElementType)
+      : null;
 
   return (
     <div
@@ -31,9 +36,9 @@ export default function AppPageFrame({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex items-center gap-3">
-              {icon ? (
+              {renderedIcon ? (
                 <div className="flex h-12 w-12 items-center justify-center rounded-[18px] border border-[#f4b860]/20 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))] text-[#ffe5c1] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-                  {icon}
+                  {renderedIcon}
                 </div>
               ) : null}
               <div className="min-w-0">
@@ -73,13 +78,22 @@ export default function AppPageFrame({
           page, confirm evidence references, and then execute corrective actions.
         </p>
         <div className="mt-3 flex flex-wrap gap-2 text-xs text-white/65">
-          <span title="Primary route purpose" className="rounded-full border border-white/15 px-2.5 py-1">
+          <span
+            title="Primary route purpose"
+            className="rounded-full border border-white/15 px-2.5 py-1"
+          >
             Understand the signal
           </span>
-          <span title="Source-backed details and explainers" className="rounded-full border border-white/15 px-2.5 py-1">
+          <span
+            title="Source-backed details and explainers"
+            className="rounded-full border border-white/15 px-2.5 py-1"
+          >
             Verify evidence
           </span>
-          <span title="Run non-mock, live workflow actions" className="rounded-full border border-white/15 px-2.5 py-1">
+          <span
+            title="Run non-mock, live workflow actions"
+            className="rounded-full border border-white/15 px-2.5 py-1"
+          >
             Act on live data
           </span>
         </div>

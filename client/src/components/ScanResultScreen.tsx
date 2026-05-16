@@ -894,8 +894,8 @@ function ScoreRing({ score }: { score: number }) {
   const offset = circ * (1 - score / 100);
 
   return (
-    <div className="relative inline-flex items-center justify-center w-32 h-32 shrink-0">
-      <svg viewBox="0 0 108 108" className="w-32 h-32 -rotate-90">
+    <div className="relative inline-flex items-center justify-center w-36 h-36 shrink-0">
+      <svg viewBox="0 0 108 108" className="w-32 h-32 -rotate-90 overflow-visible">
         {/* track */}
         <circle cx="54" cy="54" r={r} strokeWidth="9" fill="none" className="stroke-white/8" />
         {/* fill */}
@@ -914,10 +914,13 @@ function ScoreRing({ score }: { score: number }) {
           }}
         />
       </svg>
-      <div className="absolute flex flex-col items-center leading-none">
+      <div className="absolute flex w-[8.75rem] flex-col items-center leading-none text-center">
         <span className="text-3xl font-extrabold text-white">{score}</span>
-        <span className="text-[11px] font-bold mt-1 tracking-wide" style={{ color: band.hex }}>
-          {band.grade} — {band.label}
+        <span
+          className="mt-1 whitespace-nowrap px-1 text-[10px] font-bold tracking-[0.08em]"
+          style={{ color: band.hex }}
+        >
+          {band.grade} - {band.label}
         </span>
       </div>
     </div>

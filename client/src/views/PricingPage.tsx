@@ -962,7 +962,10 @@ export default function PricingPage() {
   const [avgScore, setAvgScore] = useState<number | null>(null);
 
   const copy = {
-    platformBadge: t('pricingPage.platformBadge', 'AiVIS Cite Ledger - AI Visibility Intelligence Platform'),
+    platformBadge: t(
+      'pricingPage.platformBadge',
+      'AiVIS Cite Ledger - AI Visibility Intelligence Platform'
+    ),
     heroTitle: t('pricingPage.heroTitle', 'Citation tiers built for extractable answers'),
     heroBody: t(
       'pricingPage.heroBody',
@@ -975,7 +978,10 @@ export default function PricingPage() {
     ),
     compareTitle: t('pricingPage.compareTitle', 'Compare plans at a glance'),
     pricingQuestions: t('pricingPage.pricingQuestions', 'Pricing questions'),
-    architectureEyebrow: t('pricingPage.architectureEyebrow', 'AiVIS Cite Ledger plan architecture'),
+    architectureEyebrow: t(
+      'pricingPage.architectureEyebrow',
+      'AiVIS Cite Ledger plan architecture'
+    ),
     architectureTitle: t(
       'pricingPage.architectureTitle',
       'Choose the operating layer, not just a price'
@@ -1554,8 +1560,8 @@ export default function PricingPage() {
             {copy.designedTitle}
           </h2>
           <p className="text-white/60 max-w-3xl mx-auto text-[15px] leading-relaxed">
-            AiVIS Cite Ledger measures whether AI systems can pull a usable answer from your content, attribute
-            it correctly, and keep citing you as competition evolves.
+            AiVIS Cite Ledger measures whether AI systems can pull a usable answer from your
+            content, attribute it correctly, and keep citing you as competition evolves.
           </p>
         </div>
 
@@ -1934,8 +1940,8 @@ export default function PricingPage() {
         >
           <h2 className="text-lg brand-title mb-2">How the tiers progress</h2>
           <p className="text-sm text-white/60 mb-5 leading-relaxed">
-            AiVIS Cite Ledger measures whether AI systems can extract, validate, and cite your site. Each tier
-            expands operational depth while keeping the same evidence model.
+            AiVIS Cite Ledger measures whether AI systems can extract, validate, and cite your site.
+            Each tier expands operational depth while keeping the same evidence model.
           </p>
           <ul className="space-y-2.5 text-sm text-white/75">
             <li>
@@ -2094,4 +2100,3 @@ export default function PricingPage() {
     </div>
   );
 }
-

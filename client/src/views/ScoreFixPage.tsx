@@ -155,7 +155,8 @@ const scoreModel = [
 
 const SITE_URL = 'https://aivis.biz';
 const PAGE_URL = `${SITE_URL}/score-fix`;
-const PAGE_TITLE = 'Score Fix | AiVIS Cite Ledger — 24/7 Evidence Repair for Multi-Site AI Visibility';
+const PAGE_TITLE =
+  'Score Fix | AiVIS Cite Ledger — 24/7 Evidence Repair for Multi-Site AI Visibility';
 const PAGE_DESCRIPTION =
   'Score Fix is the 24/7 evidence repair layer for agencies, multi-site operators, and teams that need continuous Brand Integrity and Protection. It monitors citation decay, entity drift, and schema breaks, then generates evidence-linked GitHub PRs to close the gap.';
 const OG_IMAGE = `${SITE_URL}/og/aivis-score-fix.jpg`;
@@ -500,8 +501,8 @@ export default function ScoreFixPage() {
                   Public product view · execution locked
                 </p>
                 <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">
-                  View the fix system now. Unlock automated fixes only when the Score Fix
-                  tier is active.
+                  View the fix system now. Unlock automated fixes only when the Score Fix tier is
+                  active.
                 </h2>
                 <p className="mt-3 max-w-4xl text-sm leading-7 ui-accent-text-faint sm:text-base">
                   Score Fix is intentionally overbuilt for a single site. It is recommended when you
@@ -542,8 +543,8 @@ export default function ScoreFixPage() {
                 Score Fix turns audit findings into evidence-linked fixes for teams that need
                 continuous coverage, not occasional cleanup. When the automation pipeline is
                 configured, it can open GitHub pull requests with schema patches, H1 rewrites, FAQ
-                blocks, and structural improvements across active properties. Each fix job
-                costs 10-25 credits depending on complexity.
+                blocks, and structural improvements across active properties. Each fix job costs
+                10-25 credits depending on complexity.
               </p>
 
               <div
@@ -688,12 +689,11 @@ export default function ScoreFixPage() {
                 <h2 className="text-2xl brand-title">What Score Fix AutoFix PR does</h2>
               </div>
               <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
-                Score Fix AutoFix PR translates audit findings into fix packages containing
-                schema patches, content rewrites, and structural fixes. When the automation pipeline
-                is ready, those packages can be opened as GitHub pull requests. Every change
-                references evidence IDs so you can verify exactly which audit signal drove it. It is
-                designed for operators who need an always-on repair loop, not a one-off cleanup
-                page.
+                Score Fix AutoFix PR translates audit findings into fix packages containing schema
+                patches, content rewrites, and structural fixes. When the automation pipeline is
+                ready, those packages can be opened as GitHub pull requests. Every change references
+                evidence IDs so you can verify exactly which audit signal drove it. It is designed
+                for operators who need an always-on repair loop, not a one-off cleanup page.
               </p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -1053,8 +1053,7 @@ export default function ScoreFixPage() {
         </motion.section>
 
         <footer className="px-1 pb-6 pt-8 text-sm text-slate-500">
-          Last updated: March 2026 · Evidence-validated fixes for enterprise white-label
-          delivery.
+          Last updated: March 2026 · Evidence-validated fixes for enterprise white-label delivery.
         </footer>
       </div>
     </>
@@ -1088,4 +1087,3 @@ export const scoreFixSeo = {
 };
 
 export { scoreFixJsonLd };
-

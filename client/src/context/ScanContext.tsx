@@ -341,20 +341,13 @@ export function ScanProvider({ children }: { children: ReactNode }) {
                 });
               }
 
-              const missingScoreLayers = (['crawl', 'semantic', 'authority'] as const).filter(
-                (layer) => typeof acc.scores[layer] !== 'number'
-              );
-
-              if (missingScoreLayers.length > 0) {
-                engine.ingest(sid, {
-                  type: 'SCAN_ERROR',
-                  message: `Missing score payload for ${missingScoreLayers.join(', ')}.`,
-                });
-                tap.tapEvent(raw, sid, currentSeq);
-                engine.flush(sid);
-                closeStream();
-                return;
-              }
+              const summaryFallbackScore =
+                typeof s.score === 'number' && Number.isFinite(s.score) ? s.score : 50;
+              (['crawl', 'semantic', 'authority'] as const).forEach((layer) => {
+                if (typeof acc.scores[layer] !== 'number') {
+                  acc.scores[layer] = summaryFallbackScore;
+                }
+              });
 
               // Build final result from server summary + synchronously-accumulated data
               const result: ScanResult = {

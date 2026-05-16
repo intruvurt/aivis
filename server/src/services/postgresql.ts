@@ -2290,6 +2290,42 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 028: audit checklist column repair ──
+        // Restores the Google AI optimization checklist column for older databases
+        // that recorded the schema version before the column existed.
+        {
+          const inc028: string[] = [
+            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS google_ai_optimization_checklist JSONB`,
+            `UPDATE audits
+                SET google_ai_optimization_checklist = result->'google_ai_optimization_checklist'
+              WHERE google_ai_optimization_checklist IS NULL
+                AND result ? 'google_ai_optimization_checklist'`,
+            `CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_gin ON audits USING GIN (google_ai_optimization_checklist)`,
+            `CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_status ON audits ((google_ai_optimization_checklist->>'checklist_status'))`,
+            `CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_score ON audits (((google_ai_optimization_checklist->>'checklist_score')::numeric))`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc028Hash = computePatchHash(inc028);
+          const inc028Applied = await isPatchVersionApplied(client, inc028Hash);
+          if (inc028Applied) {
+            console.log(`[DB] Incremental patch 028 skipped — already applied`);
+          } else {
+            let ok028 = 0;
+            let fail028 = 0;
+            for (const stmt of inc028) {
+              try {
+                await client.query(stmt);
+                ok028++;
+              } catch (stmtErr: any) {
+                fail028++;
+                console.warn(`[DB] Inc028 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+              }
+            }
+            await recordPatchVersion(client, inc028Hash);
+            console.log(`[DB] Incremental patch 028 complete: ${ok028} applied, ${fail028} skipped`);
+          }
+        }
+
         markDatabaseAvailable();
         console.log("[DB] Database already initialized, schema verified");
         migrationsRan = true;

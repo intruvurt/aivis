@@ -10951,26 +10951,40 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
 
     const checklistConditions: string[] = [];
     const checklistParams: unknown[] = [];
+    const checklistColumnResult = await pool.query<{ exists: boolean }>(
+      `SELECT EXISTS (
+         SELECT 1
+           FROM information_schema.columns
+          WHERE table_schema = 'public'
+            AND table_name = 'audits'
+            AND column_name = 'google_ai_optimization_checklist'
+       ) AS exists`,
+    );
+    const hasChecklistColumn = Boolean(checklistColumnResult.rows[0]?.exists);
 
     if (
       checklistStatus === "pass" ||
       checklistStatus === "conditional_pass" ||
       checklistStatus === "fail"
     ) {
+      if (!hasChecklistColumn) {
+        console.warn("[Audits] google_ai_optimization_checklist column missing; skipping checklist filters");
+      } else {
       checklistParams.push(checklistStatus);
       checklistConditions.push(
         `a.google_ai_optimization_checklist->>'checklist_status' = $${checklistParams.length}`,
-      );
+        );
+      }
     }
 
-    if (Number.isFinite(minChecklistScore)) {
+    if (hasChecklistColumn && Number.isFinite(minChecklistScore)) {
       checklistParams.push(minChecklistScore);
       checklistConditions.push(
         `(a.google_ai_optimization_checklist->>'checklist_score')::numeric >= $${checklistParams.length}`,
       );
     }
 
-    if (Number.isFinite(maxChecklistScore)) {
+    if (hasChecklistColumn && Number.isFinite(maxChecklistScore)) {
       checklistParams.push(maxChecklistScore);
       checklistConditions.push(
         `(a.google_ai_optimization_checklist->>'checklist_score')::numeric <= $${checklistParams.length}`,
@@ -10984,12 +10998,12 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
     if (teamView) {
       // Team view: show all audits from workspace members
       const result = await pool.query(
-        `SELECT a.id, a.url, a.visibility_score, a.user_id,
+      `SELECT a.id, a.url, a.visibility_score, a.user_id,
                 a.result->>'summary' AS summary,
                 a.result->'ai_platform_scores' AS ai_platform_scores,
                 a.result->'seo_diagnostics' AS seo_diagnostics,
                 a.result->'recommendations' AS recommendations,
-                a.google_ai_optimization_checklist,
+        ${hasChecklistColumn ? 'a.google_ai_optimization_checklist' : 'NULL::jsonb AS google_ai_optimization_checklist'},
                 a.created_at,
                 u.email AS author_email,
                 u.name AS author_name
@@ -11011,12 +11025,12 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
       total = Number(countResult.rows[0]?.total || 0);
     } else {
       const result = await pool.query(
-        `SELECT id, url, visibility_score,
+      `SELECT id, url, visibility_score,
                 result->>'summary' AS summary,
                 result->'ai_platform_scores' AS ai_platform_scores,
                 result->'seo_diagnostics' AS seo_diagnostics,
                 result->'recommendations' AS recommendations,
-                google_ai_optimization_checklist,
+        ${hasChecklistColumn ? 'google_ai_optimization_checklist' : 'NULL::jsonb AS google_ai_optimization_checklist'},
                 created_at
          FROM audits a
          WHERE a.user_id = $1${checklistWhereSql}

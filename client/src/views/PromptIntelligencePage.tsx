@@ -499,8 +499,8 @@ export default function PromptIntelligencePage() {
             </span>
           </div>
           <p className="text-white/70 text-sm max-w-3xl">
-            See what people ask AI and why you do not show up. This view highlights coverage
-            gaps, links findings to evidence, and points to clear fixes.
+            See what people ask AI and why you do not show up. This view highlights coverage gaps,
+            links findings to evidence, and points to clear fixes.
           </p>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-xl border border-white/10 bg-white/5 p-3">

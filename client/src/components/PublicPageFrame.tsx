@@ -64,13 +64,22 @@ export default function PublicPageFrame({
             definitions, and only then move into deeper operator tools.
           </p>
           <div className="mt-3 flex flex-wrap gap-2 text-xs text-white/70">
-            <span title="High-level plain-language route intent" className="rounded-full border border-white/15 px-2.5 py-1">
+            <span
+              title="High-level plain-language route intent"
+              className="rounded-full border border-white/15 px-2.5 py-1"
+            >
               Step 1: Understand this page
             </span>
-            <span title="Definitions and scoring logic" className="rounded-full border border-white/15 px-2.5 py-1">
+            <span
+              title="Definitions and scoring logic"
+              className="rounded-full border border-white/15 px-2.5 py-1"
+            >
               Step 2: Review methodology
             </span>
-            <span title="Run the workflow with your own data" className="rounded-full border border-white/15 px-2.5 py-1">
+            <span
+              title="Run the workflow with your own data"
+              className="rounded-full border border-white/15 px-2.5 py-1"
+            >
               Step 3: Execute with real inputs
             </span>
           </div>

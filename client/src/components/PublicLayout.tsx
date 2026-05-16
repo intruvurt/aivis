@@ -69,7 +69,7 @@ export default function PublicLayout() {
       main.prepend(h1);
     }
 
-    // CITE LEDGER fallback: ensure script exists for route-level traceability.
+    // CITE LEDGER fallback: ensure script exists for page traceability.
     const existingLedger = document.getElementById('cite-ledger') as HTMLScriptElement | null;
     const fallbackPayload = {
       page: location.pathname,

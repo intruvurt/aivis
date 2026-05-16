@@ -6,7 +6,7 @@ type UseAuthSessionRestoreOptions = {
   autoRun?: boolean;
 };
 
-// React StrictMode and route-level hook usage can mount this hook many times.
+// React StrictMode and repeated hook usage can mount this hook many times.
 // Keep auto-restore to a single probe per tab to avoid refresh request storms.
 let hasTabAutoRestoreAttempted = false;
 

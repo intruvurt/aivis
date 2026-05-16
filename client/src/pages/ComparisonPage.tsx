@@ -185,8 +185,8 @@ export default function ComparisonPage() {
           <div className="mb-5">
             <h1 className="text-2xl font-semibold text-white">AiVIS.biz vs Top Alternatives</h1>
             <p className="text-white/60 text-sm mt-1">
-              See the exact boundary: what AiVIS.biz audits that traditional SEO suites and
-              lighter AI tools usually miss.
+              See the exact boundary: what AiVIS.biz audits that traditional SEO suites and lighter
+              AI tools usually miss.
             </p>
           </div>
 

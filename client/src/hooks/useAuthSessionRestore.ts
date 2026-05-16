@@ -6,6 +6,10 @@ type UseAuthSessionRestoreOptions = {
   autoRun?: boolean;
 };
 
+// React StrictMode and route-level hook usage can mount this hook many times.
+// Keep auto-restore to a single probe per tab to avoid refresh request storms.
+let hasTabAutoRestoreAttempted = false;
+
 export function useAuthSessionRestore(options: UseAuthSessionRestoreOptions = {}) {
   const { enabled = true, autoRun = true } = options;
   const isHydrated = useAuthStore((s) => s.isHydrated);
@@ -25,11 +29,19 @@ export function useAuthSessionRestore(options: UseAuthSessionRestoreOptions = {}
   }, [refreshUser]);
 
   useEffect(() => {
-    if (!enabled || !autoRun || !isHydrated || isAuthenticated || hasAutoAttemptedRef.current) {
+    if (
+      !enabled ||
+      !autoRun ||
+      !isHydrated ||
+      isAuthenticated ||
+      hasAutoAttemptedRef.current ||
+      hasTabAutoRestoreAttempted
+    ) {
       return;
     }
 
     hasAutoAttemptedRef.current = true;
+    hasTabAutoRestoreAttempted = true;
     void restoreSession();
   }, [enabled, autoRun, isHydrated, isAuthenticated, restoreSession]);
 

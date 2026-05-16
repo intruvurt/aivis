@@ -255,6 +255,7 @@ const SettingsPage: React.FC = () => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
+  const [profileDirty, setProfileDirty] = useState(false);
   const [analyticsConsent, setAnalyticsConsent] = useState<boolean>(hasConsent());
   const themePickerLabelId = useId();
   const [clearAvatar, setClearAvatar] = useState(false);
@@ -262,8 +263,10 @@ const SettingsPage: React.FC = () => {
 
   // Local draft for profile fields - only committed on explicit Save
   const [profileDraft, setProfileDraft] = useState(() => ({ ...s.profile }));
-  const updateDraft = (patch: Partial<typeof s.profile>) =>
+  const updateDraft = (patch: Partial<typeof s.profile>) => {
+    setProfileDirty(true);
     setProfileDraft((prev) => ({ ...prev, ...patch }));
+  };
 
   const profileIdentity = {
     display_name: profileDraft.displayName,
@@ -384,20 +387,20 @@ const SettingsPage: React.FC = () => {
         if (typeof profile.name === 'string' && profile.name.trim()) {
           nextProfile.displayName = profile.name.trim();
         }
-        if (typeof profile.company === 'string') {
-          nextProfile.company = profile.company;
+        if (Object.prototype.hasOwnProperty.call(profile, 'company')) {
+          nextProfile.company = typeof profile.company === 'string' ? profile.company : '';
         }
-        if (typeof profile.website === 'string') {
-          nextProfile.website = profile.website;
+        if (Object.prototype.hasOwnProperty.call(profile, 'website')) {
+          nextProfile.website = typeof profile.website === 'string' ? profile.website : '';
         }
-        if (typeof profile.bio === 'string') {
-          nextProfile.bio = profile.bio;
+        if (Object.prototype.hasOwnProperty.call(profile, 'bio')) {
+          nextProfile.bio = typeof profile.bio === 'string' ? profile.bio : '';
         }
-        if (typeof profile.timezone === 'string') {
-          nextProfile.timezone = profile.timezone;
+        if (Object.prototype.hasOwnProperty.call(profile, 'timezone')) {
+          nextProfile.timezone = typeof profile.timezone === 'string' ? profile.timezone : 'UTC';
         }
-        if (typeof profile.language === 'string') {
-          nextProfile.language = profile.language;
+        if (Object.prototype.hasOwnProperty.call(profile, 'language')) {
+          nextProfile.language = typeof profile.language === 'string' ? profile.language : 'en-US';
         }
 
         nextProfile.avatarUrl =
@@ -414,17 +417,21 @@ const SettingsPage: React.FC = () => {
             : null;
 
         if (Object.keys(nextProfile).length > 0) {
-          s.updateProfile(nextProfile);
-          setProfileDraft((prev) => ({ ...prev, ...nextProfile }));
+          const state = useSettingsStore.getState();
+          state.updateProfile(nextProfile);
+          // Never clobber in-progress edits with background profile hydration.
+          if (!profileDirty && !savingProfile) {
+            setProfileDraft((prev) => ({ ...prev, ...nextProfile }));
+          }
           setClearAvatar(false);
           setClearOrgLogo(false);
         }
 
         if (typeof profile.email_notifications === 'boolean') {
-          s.setEmailNotifications(profile.email_notifications);
+          useSettingsStore.getState().setEmailNotifications(profile.email_notifications);
         }
         if (typeof profile.share_link_expiration_days === 'number') {
-          s.setShareLinkExpirationDays(profile.share_link_expiration_days);
+          useSettingsStore.getState().setShareLinkExpirationDays(profile.share_link_expiration_days);
         }
       } catch {
         // Non-blocking: keep local preferences if profile fetch fails.
@@ -432,7 +439,7 @@ const SettingsPage: React.FC = () => {
     };
 
     void loadServerProfile();
-  }, [token, s]);
+  }, [token, profileDirty, savingProfile]);
 
   /* Debounced "saved" toast */
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -612,19 +619,17 @@ const SettingsPage: React.FC = () => {
       const updatedName = typeof updatedProfile?.name === 'string' ? updatedProfile.name : name;
       const mergedProfile: Partial<typeof s.profile> = {
         displayName: updatedName,
-        company:
-          typeof updatedProfile?.company === 'string' ? updatedProfile.company : s.profile.company,
-        website:
-          typeof updatedProfile?.website === 'string' ? updatedProfile.website : s.profile.website,
-        bio: typeof updatedProfile?.bio === 'string' ? updatedProfile.bio : s.profile.bio,
+        company: typeof updatedProfile?.company === 'string' ? updatedProfile.company : '',
+        website: typeof updatedProfile?.website === 'string' ? updatedProfile.website : '',
+        bio: typeof updatedProfile?.bio === 'string' ? updatedProfile.bio : '',
         timezone:
           typeof updatedProfile?.timezone === 'string'
             ? updatedProfile.timezone
-            : s.profile.timezone,
+            : (profileDraft.timezone || 'UTC'),
         language:
           typeof updatedProfile?.language === 'string'
             ? updatedProfile.language
-            : s.profile.language,
+            : (profileDraft.language || 'en-US'),
         avatarUrl:
           typeof updatedProfile?.avatar_url === 'string' && updatedProfile.avatar_url.trim()
             ? updatedProfile.avatar_url
@@ -641,6 +646,7 @@ const SettingsPage: React.FC = () => {
       };
       s.updateProfile(mergedProfile);
       setProfileDraft((prev) => ({ ...prev, ...mergedProfile }));
+      setProfileDirty(false);
       setClearAvatar(false);
       setClearOrgLogo(false);
 
@@ -653,10 +659,8 @@ const SettingsPage: React.FC = () => {
           avatar_url: mergedProfile.avatarUrl || undefined,
           org_logo_url: mergedProfile.orgLogoUrl || undefined,
           org_favicon_url: mergedProfile.orgFaviconUrl || undefined,
-          company:
-            typeof updatedProfile?.company === 'string' ? updatedProfile.company : user.company,
-          website:
-            typeof updatedProfile?.website === 'string' ? updatedProfile.website : user.website,
+          company: typeof updatedProfile?.company === 'string' ? updatedProfile.company : undefined,
+          website: typeof updatedProfile?.website === 'string' ? updatedProfile.website : undefined,
         });
       }
 

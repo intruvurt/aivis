@@ -6,7 +6,7 @@
     <title>AiVIS.biz Methodology | CITE LEDGER &amp; BRAG Evidence Protocol</title>
     <meta
       name="description"
-      content="How AiVIS.biz audits AI answer readiness: six weighted dimensions, the CITE LEDGER evidence pipeline, and the BRAG Trail protocol that ground every finding in crawl-observable data."
+      content="How AiVIS.biz audits AI answer readiness: seven weighted dimensions, the CITE LEDGER evidence pipeline, and the BRAG Trail protocol that ground every finding in crawl-observable data."
     />
     <meta
       property="og:title"
@@ -630,7 +630,7 @@
       <h2>The scoring formula</h2>
       <p>
         The AiVIS.biz composite score is a
-        <strong>weighted average of six independent dimensions</strong>, each scored on a 0–100
+        <strong>weighted average of seven independent dimensions</strong>, each scored on a 0–100
         scale. Weights were derived from observed citation patterns across major answer engines and
         reflect how heavily each signal influences whether a page gets extracted and quoted in a
         generated response.
@@ -668,17 +668,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td>Content depth</td>
-            <td>
-              <span class="weight-pill">25%</span>
-              <div class="bar-mini"><div class="bar-mini-fill" style="width: 100%"></div></div>
-            </td>
-            <td>
-              Word count, topical coverage breadth, factual claim density, example and evidence
-              presence, section-level explanatory depth, absence of thin filler content
-            </td>
-          </tr>
+          
           <tr>
             <td>Schema &amp; structured data</td>
             <td>
@@ -716,8 +706,8 @@
           <tr>
             <td>Meta tags &amp; Open Graph</td>
             <td>
-              <span class="weight-pill">10%</span>
-              <div class="bar-mini"><div class="bar-mini-fill" style="width: 40%"></div></div>
+              <span class="weight-pill">15%</span>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width: 60%"></div></div>
             </td>
             <td>
               Title tag specificity, meta description length and content match (120–155 chars), Open
@@ -1041,6 +1031,41 @@
         reliable path to consistent citation across answer engines.
       </p>
 
+      
+      <h2>Deterministic output contract</h2>
+      <p>
+        The methodology enforces a deterministic query-layer contract: same input URL + same
+        entity seed + same configuration produces the same query set and scoring rules. Model
+        variance is isolated to model output generation, not to query construction or weighting.
+      </p>
+      <p>
+        Formal clause: <strong>All evaluations are deterministic at the query layer. Variance is
+        isolated to model output, not system design.</strong>
+      </p>
+
+      <h2>Verification loop definition</h2>
+      <ul>
+        <li><strong>Single pass</strong>: observation only.</li>
+        <li><strong>Double pass</strong>: same result repeated under identical query conditions = soft confirmation.</li>
+        <li><strong>Cross-query confirmation</strong>: agreement across independent query intents = verified signal.</li>
+      </ul>
+
+      <h2>Confidence scoring logic</h2>
+      <p>
+        Confidence combines four numeric inputs: frequency across queries, position stability,
+        source authority weighting, and cross-query agreement. Output is normalized to High
+        (>=0.80), Medium (0.55-0.79), and Low (<0.55).
+      </p>
+
+      <h2>Failure modes and limits</h2>
+      <ul>
+        <li>Entity ambiguity (brand token collides with common-language usage).</li>
+        <li>SERP personalization variance across location/session state.</li>
+        <li>Temporal volatility during news spikes and event windows.</li>
+        <li>Model hallucination vs retrieval mismatch.</li>
+        <li>Thin-source environments with low-quality or sparse source coverage.</li>
+      </ul>
+
       <h2 id="cite-ledger">CITE LEDGER — from BRAG evidence to citable data</h2>
       <p>
         BRAG (Based-Retrieval-Auditable-Grading) is the evidence protocol.
@@ -1050,6 +1075,16 @@
         to reject any scraped evidence that does not meet the structural requirements for a valid
         citation.
       </p>
+      <pre class="formula-block"><code>ledger_entry {
+  query
+  timestamp
+  result_snapshot
+  entity_detected
+  position
+  source_url
+  serp_feature
+  confidence_score
+}</code></pre>
 
       <h3>The audit-fix ML feedback loop</h3>
       <p>

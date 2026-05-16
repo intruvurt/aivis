@@ -793,5 +793,27 @@
         Each answer citable by ID
       </div>
     </div>
-  </body>
+  <section id="drift-trigger-contract">
+  <h2>Trigger conditions and drift prioritization</h2>
+  <p>Monitoring alerts are emitted only when deterministic trigger thresholds are met:</p>
+  <ul>
+    <li>Label change repeated across 2 or more independent queries.</li>
+    <li>Competitor overtakes brand position in a tracked key query.</li>
+    <li>Brand disappears from a previously stable query cluster.</li>
+    <li>New unexpected entity association appears in monitored categories.</li>
+  </ul>
+  <h3>Drift classification</h3>
+  <ul>
+    <li><strong>Benign drift</strong>: low-impact ranking noise.</li>
+    <li><strong>Competitive displacement</strong>: competitor gains sustained position advantage.</li>
+    <li><strong>Semantic drift</strong>: category/intent alignment changes.</li>
+    <li><strong>Hallucinated association</strong>: unsupported or high-risk false linkages.</li>
+  </ul>
+  <h3>Fix priority scoring</h3>
+  <p>Fixes are ordered by composite priority = impact × severity × confidence, where impact maps to query importance, severity maps to loss magnitude or mislabel risk, and confidence maps to signal agreement strength.</p>
+</section>
+
+</body>
 </html>
+
+

@@ -2510,6 +2510,37 @@ export async function runMigrations(): Promise<void> {
       )
     `);
       _q(`
+      CREATE TABLE IF NOT EXISTS agent_api_keys (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
+        key_hash VARCHAR(128) NOT NULL,
+        key_prefix VARCHAR(24),
+        name VARCHAR(120) NOT NULL DEFAULT 'Agent key',
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        expires_at TIMESTAMPTZ,
+        last_used_at TIMESTAMPTZ,
+        metadata JSONB,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
+      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_agent_api_keys_key_hash ON agent_api_keys(key_hash)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_api_keys_user_active ON agent_api_keys(user_id, is_active)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_api_keys_workspace ON agent_api_keys(workspace_id)`);
+      _q(`
+      CREATE TABLE IF NOT EXISTS agent_usage (
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        date DATE NOT NULL,
+        credits_remaining INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW(),
+        PRIMARY KEY (user_id, date),
+        CONSTRAINT chk_agent_usage_credits_non_negative CHECK (credits_remaining >= 0)
+      )
+    `);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_usage_date ON agent_usage(date)`);
+      _q(`
       CREATE TABLE IF NOT EXISTS stripe_events (
         id TEXT PRIMARY KEY,
         type TEXT NOT NULL,
@@ -2586,6 +2617,30 @@ export async function runMigrations(): Promise<void> {
       _q(
         `CREATE UNIQUE INDEX IF NOT EXISTS idx_credit_reservations_user_request_id ON credit_reservations(user_id, request_id) WHERE request_id IS NOT NULL`,
       );
+      _q(`
+      CREATE TABLE IF NOT EXISTS mcp_credit_deduction_failures (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        tool_name VARCHAR(120) NOT NULL,
+        credit_cost NUMERIC(12,2) NOT NULL,
+        trace_id VARCHAR(120) NOT NULL,
+        request_id VARCHAR(255) NOT NULL,
+        dedupe_key CHAR(64) NOT NULL,
+        status VARCHAR(20) NOT NULL DEFAULT 'pending',
+        attempts INTEGER NOT NULL DEFAULT 0,
+        next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        processed_at TIMESTAMPTZ,
+        last_error TEXT,
+        metadata JSONB,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW(),
+        CONSTRAINT chk_mcp_credit_deduction_status CHECK (status IN ('pending', 'completed', 'failed')),
+        CONSTRAINT chk_mcp_credit_deduction_attempts_non_negative CHECK (attempts >= 0)
+      )
+    `);
+      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_mcp_credit_deduction_dedupe ON mcp_credit_deduction_failures(dedupe_key)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_status_next ON mcp_credit_deduction_failures(status, next_attempt_at)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_user_created ON mcp_credit_deduction_failures(user_id, created_at DESC)`);
       _q(`
       CREATE TABLE IF NOT EXISTS scan_pack_transactions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

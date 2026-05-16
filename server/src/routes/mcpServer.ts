@@ -61,6 +61,46 @@ interface FailedAuthAttempt {
 
 const failedAuthAttempts = new Map<string, FailedAuthAttempt>();
 
+async function hasActiveAgentSuiteEntitlement(userId: string): Promise<boolean> {
+  const pool = getPool();
+  try {
+    const { rows } = await pool.query(
+      `SELECT 1
+       FROM payments
+       WHERE user_id = $1
+         AND tier LIKE 'agent_suite_%'
+         AND (
+           status = 'completed'
+           OR (
+             subscription_status IN ('active', 'trialing')
+             AND (current_period_end IS NULL OR current_period_end >= NOW())
+           )
+         )
+       ORDER BY updated_at DESC
+       LIMIT 1`,
+      [userId],
+    );
+    return rows.length > 0;
+  } catch (err) {
+    console.warn('[mcp/auth] agent-suite entitlement lookup failed:', (err as Error).message);
+    return false;
+  }
+}
+
+async function resolveMcpEffectiveTier(userId: string, rawTier: string): Promise<{ tier: CanonicalTier; agentSuiteEntitled: boolean }> {
+  const resolvedTier = uiTierFromCanonical((rawTier || 'observer') as CanonicalTier | LegacyTier);
+  if (meetsMinimumTier(resolvedTier, MCP_BASE_TIER)) {
+    return { tier: resolvedTier as CanonicalTier, agentSuiteEntitled: false };
+  }
+
+  const hasAgentSuite = await hasActiveAgentSuiteEntitlement(userId);
+  if (hasAgentSuite) {
+    return { tier: MCP_BASE_TIER, agentSuiteEntitled: true };
+  }
+
+  return { tier: resolvedTier as CanonicalTier, agentSuiteEntitled: false };
+}
+
 function recordAuthFailure(clientIp: string): void {
   const key = `failed_${clientIp}`;
   const now = new Date().getTime();
@@ -113,22 +153,22 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
 
   // API key path
   if (token.startsWith('avis_')) {
-    const result = await validateApiKey(token);
+    const result = await validateApiKey(token, { skipTierGate: true });
     if (!result.ok) {
       recordAuthFailure(clientIp);
-      const isTierBlocked = result.reason === 'tier_blocked';
-      return res.status(isTierBlocked ? 403 : 401).json({ error: isTierBlocked ? 'MCP Server requires Starter or higher plan.' : 'Invalid API key', code: result.reason });
+      return res.status(401).json({ error: 'Invalid API key', code: result.reason });
     }
     // Starter+ gate for baseline MCP access. Per-tool tier gates are enforced per call.
     const { rows: tierRows } = await pool.query(`SELECT tier FROM users WHERE id = $1`, [result.userId]);
-    const resolvedTier = uiTierFromCanonical((tierRows[0]?.tier || 'observer') as CanonicalTier | LegacyTier);
-    if (!meetsMinimumTier(resolvedTier, MCP_BASE_TIER)) {
-      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan.' });
+    const resolved = await resolveMcpEffectiveTier(String(result.userId), String(tierRows[0]?.tier || 'observer'));
+    if (!meetsMinimumTier(resolved.tier, MCP_BASE_TIER)) {
+      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan, or an active external agent suite.' });
     }
     (req as any).mcpUserId = result.userId;
     (req as any).mcpWorkspaceId = result.workspaceId;
     (req as any).mcpScopes = result.scopes;
-    (req as any).mcpTier = resolvedTier;
+    (req as any).mcpTier = resolved.tier;
+    (req as any).mcpAgentSuiteEntitled = resolved.agentSuiteEntitled;
     (req as any).mcpAuthType = 'api_key';
     (req as any).mcpApiKeyId = result.keyId || null;
     return next();
@@ -149,15 +189,16 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
     const { rows: userRows } = await pool.query(
       `SELECT tier FROM users WHERE id = $1`, [rows[0].user_id]
     );
-    const resolvedTier = uiTierFromCanonical((userRows[0]?.tier || 'observer') as CanonicalTier | LegacyTier);
-    if (!meetsMinimumTier(resolvedTier, MCP_BASE_TIER)) {
-      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan.' });
+    const resolved = await resolveMcpEffectiveTier(String(rows[0].user_id), String(userRows[0]?.tier || 'observer'));
+    if (!meetsMinimumTier(resolved.tier, MCP_BASE_TIER)) {
+      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan, or an active external agent suite.' });
     }
 
     const scopes: string[] = typeof rows[0].scopes === 'string' ? JSON.parse(rows[0].scopes) : rows[0].scopes;
     (req as any).mcpUserId = rows[0].user_id;
     (req as any).mcpScopes = scopes;
-    (req as any).mcpTier = resolvedTier;
+    (req as any).mcpTier = resolved.tier;
+    (req as any).mcpAgentSuiteEntitled = resolved.agentSuiteEntitled;
     (req as any).mcpAuthType = 'oauth';
     (req as any).mcpApiKeyId = null;
 
@@ -186,13 +227,14 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
       return res.status(401).json({ error: 'User not found for JWT' });
     }
     const effectiveTier = await enforceEffectiveTier(user);
-    const resolvedTier = uiTierFromCanonical((effectiveTier || 'observer') as CanonicalTier | LegacyTier);
-    if (!meetsMinimumTier(resolvedTier, MCP_BASE_TIER)) {
-      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan.' });
+    const resolved = await resolveMcpEffectiveTier(String(user.id), String(effectiveTier || 'observer'));
+    if (!meetsMinimumTier(resolved.tier, MCP_BASE_TIER)) {
+      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan, or an active external agent suite.' });
     }
     (req as any).mcpUserId = user.id;
     (req as any).mcpScopes = ['read:audits', 'write:audits', 'read:analytics', 'read:competitors'];
-    (req as any).mcpTier = resolvedTier;
+    (req as any).mcpTier = resolved.tier;
+    (req as any).mcpAgentSuiteEntitled = resolved.agentSuiteEntitled;
     (req as any).mcpAuthType = 'jwt';
     (req as any).mcpApiKeyId = null;
     const { rows: wsRows } = await pool.query(

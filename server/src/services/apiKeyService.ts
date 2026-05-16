@@ -159,7 +159,8 @@ export async function toggleApiKey(id: string, userId: string, workspaceId: stri
 
 /** Validate an API key and return the user_id + scopes, or null. */
 export async function validateApiKey(
-  key: string
+  key: string,
+  options?: { skipTierGate?: boolean }
 ): Promise<ApiKeyValidationResult> {
   if (!key || !key.startsWith('avis_')) return { ok: false, reason: 'invalid' };
 
@@ -181,7 +182,9 @@ export async function validateApiKey(
   const normalizedTier = uiTierFromCanonical(
     (String(row.tier || 'observer').toLowerCase() as CanonicalTier | LegacyTier)
   );
-  if (!TIER_LIMITS[normalizedTier].hasApiAccess) return { ok: false, reason: 'tier_blocked' };
+  if (!options?.skipTierGate && !TIER_LIMITS[normalizedTier].hasApiAccess) {
+    return { ok: false, reason: 'tier_blocked' };
+  }
 
   // Check expiry
   if (row.expires_at && new Date(row.expires_at) < new Date()) return { ok: false, reason: 'expired' };

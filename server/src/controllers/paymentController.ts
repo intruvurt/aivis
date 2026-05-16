@@ -96,6 +96,13 @@ function getAgentSuitePlan(planKeyInput: string) {
   return { key, ...AGENT_SUITE_PLANS[key] };
 }
 
+function getAgentSuitePlanFromPaymentTier(tierValue: string) {
+  const tier = String(tierValue || '').trim().toLowerCase();
+  if (!tier.startsWith('agent_suite_')) return null;
+  const key = tier.replace('agent_suite_', '');
+  return getAgentSuitePlan(key);
+}
+
 const TIER_INITIAL_BONUS_PERCENT: Record<string, { monthly: number; yearly: number }> = {
   signal: { monthly: 14, yearly: 30 },
   scorefix: { monthly: 30, yearly: 59 },
@@ -1457,6 +1464,49 @@ async function handleInvoicePaid(invoice: any, _client?: StripeWebhookLedgerClie
 
   // Record the successful payment
   await markInvoicePaidTransactional(_client, String(invoice.subscription), invoice.id);
+
+  // Recurring external-agent plan renewals should mint monthly credits on each cycle.
+  // Idempotency is guaranteed by request_id keyed to invoice.id.
+  const billingReason = String(invoice?.billing_reason || '').toLowerCase();
+  if (billingReason !== 'subscription_cycle') return;
+
+  const db = _client ?? getPool();
+  const paymentRowResult = await db.query(
+    `SELECT user_id, tier
+     FROM payments
+     WHERE stripe_subscription_id = $1
+     ORDER BY updated_at DESC
+     LIMIT 1`,
+    [String(invoice.subscription)],
+  );
+  const paymentRow = paymentRowResult.rows?.[0];
+  if (!paymentRow?.user_id) return;
+
+  const plan = getAgentSuitePlanFromPaymentTier(String(paymentRow.tier || ''));
+  if (!plan) return;
+
+  const grant = await appendCreditLedgerEvent({
+    userId: String(paymentRow.user_id),
+    type: 'subscription_grant',
+    delta: Number(plan.monthlyCredits || 0),
+    source: 'stripe',
+    requestId: `agent-suite-renewal:${String(invoice.id || '')}`,
+    stripeEventId: String(invoice.id || ''),
+    metadata: {
+      purchase_type: 'agent_suite_credits',
+      grant_reason: 'invoice.paid.subscription_cycle',
+      invoice_id: String(invoice.id || ''),
+      subscription_id: String(invoice.subscription || ''),
+      agent_suite_plan: plan.key,
+      monthly_credits: plan.monthlyCredits,
+    },
+  });
+
+  if (grant.inserted) {
+    console.log(
+      `[Invoice Paid] Agent suite renewal credits granted for user ${paymentRow.user_id}: +${plan.monthlyCredits} (${plan.key}) invoice=${invoice.id}`,
+    );
+  }
 }
 
 /**

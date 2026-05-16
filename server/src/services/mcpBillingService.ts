@@ -18,6 +18,7 @@
  *   - Once exhausted, charged as credits. If balance is also zero → 402.
  */
 
+import crypto from 'node:crypto';
 import { getCreditLedgerBalance, appendCreditLedgerEvent } from './creditLedger.js';
 import { getPool } from './postgresql.js';
 
@@ -163,6 +164,191 @@ export async function checkMcpCredits(args: {
   };
 }
 
+// ── Deduction recovery queue ──────────────────────────────────────────────────
+
+const MCP_DEDUCTION_RECOVERY_INTERVAL_MS = Math.max(
+  10_000,
+  Number(process.env.MCP_DEDUCTION_RECOVERY_INTERVAL_MS || 30_000),
+);
+const MCP_DEDUCTION_RETRY_BATCH_SIZE = Math.max(
+  1,
+  Number(process.env.MCP_DEDUCTION_RETRY_BATCH_SIZE || 25),
+);
+const MCP_DEDUCTION_MAX_ATTEMPTS = Math.max(
+  3,
+  Number(process.env.MCP_DEDUCTION_MAX_ATTEMPTS || 12),
+);
+
+let recoveryLoop: NodeJS.Timeout | null = null;
+let recoveryLoopRunning = false;
+
+function buildDeductionDedupeKey(args: {
+  userId: string;
+  toolName: string;
+  creditCost: number;
+  requestId: string;
+}): string {
+  return crypto
+    .createHash('sha256')
+    .update(`${args.userId}|${args.toolName}|${args.creditCost}|${args.requestId}`)
+    .digest('hex');
+}
+
+async function queueMcpCreditDeductionFailure(args: {
+  userId: string;
+  toolName: string;
+  creditCost: number;
+  traceId: string;
+  requestId: string;
+  lastError: string;
+}): Promise<void> {
+  const pool = getPool();
+  const dedupeKey = buildDeductionDedupeKey({
+    userId: args.userId,
+    toolName: args.toolName,
+    creditCost: args.creditCost,
+    requestId: args.requestId,
+  });
+
+  await pool.query(
+    `INSERT INTO mcp_credit_deduction_failures (
+       user_id,
+       tool_name,
+       credit_cost,
+       trace_id,
+       request_id,
+       dedupe_key,
+       status,
+       attempts,
+       next_attempt_at,
+       last_error,
+       metadata
+     )
+     VALUES ($1, $2, $3, $4, $5, $6, 'pending', 0, NOW(), $7, $8)
+     ON CONFLICT (dedupe_key)
+     DO UPDATE SET
+       status = 'pending',
+       next_attempt_at = NOW(),
+       last_error = EXCLUDED.last_error,
+       updated_at = NOW()`,
+    [
+      args.userId,
+      args.toolName,
+      args.creditCost,
+      args.traceId,
+      args.requestId,
+      dedupeKey,
+      args.lastError.slice(0, 800),
+      JSON.stringify({ queued_at: new Date().toISOString() }),
+    ],
+  );
+}
+
+async function processMcpCreditDeductionFailures(): Promise<void> {
+  if (recoveryLoopRunning) return;
+  recoveryLoopRunning = true;
+  const pool = getPool();
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const pending = await client.query<{
+      id: string;
+      user_id: string;
+      tool_name: string;
+      credit_cost: string;
+      trace_id: string;
+      request_id: string;
+      attempts: number;
+    }>(
+      `SELECT id, user_id, tool_name, credit_cost, trace_id, request_id, attempts
+       FROM mcp_credit_deduction_failures
+       WHERE status = 'pending'
+         AND next_attempt_at <= NOW()
+       ORDER BY created_at ASC
+       LIMIT $1
+       FOR UPDATE SKIP LOCKED`,
+      [MCP_DEDUCTION_RETRY_BATCH_SIZE],
+    );
+
+    if (!pending.rows.length) {
+      await client.query('COMMIT');
+      return;
+    }
+
+    for (const row of pending.rows) {
+      try {
+        const inserted = await appendCreditLedgerEvent({
+          userId: row.user_id,
+          type: 'usage',
+          delta: -Number(row.credit_cost || 0),
+          source: 'mcp',
+          requestId: row.request_id,
+          metadata: {
+            tool: row.tool_name,
+            trace_id: row.trace_id,
+            recovered_from_queue: true,
+          },
+          client,
+        });
+
+        // inserted=false means request_id already charged; treat as success.
+        if (inserted.inserted || !inserted.inserted) {
+          await client.query(
+            `UPDATE mcp_credit_deduction_failures
+             SET status = 'completed',
+                 processed_at = NOW(),
+                 updated_at = NOW()
+             WHERE id = $1`,
+            [row.id],
+          );
+        }
+      } catch (err) {
+        const nextAttempts = Number(row.attempts || 0) + 1;
+        const terminal = nextAttempts >= MCP_DEDUCTION_MAX_ATTEMPTS;
+        const backoffMinutes = Math.min(60, Math.pow(2, Math.min(nextAttempts, 6)));
+        await client.query(
+          `UPDATE mcp_credit_deduction_failures
+           SET attempts = $2,
+               status = $3,
+               next_attempt_at = NOW() + ($4::text || ' minutes')::interval,
+               last_error = $5,
+               updated_at = NOW()
+           WHERE id = $1`,
+          [
+            row.id,
+            nextAttempts,
+            terminal ? 'failed' : 'pending',
+            backoffMinutes,
+            String((err as Error)?.message || err || 'unknown').slice(0, 800),
+          ],
+        );
+      }
+    }
+
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    console.warn('[mcpBilling] recovery processing failed:', (err as Error).message);
+  } finally {
+    client.release();
+    recoveryLoopRunning = false;
+  }
+}
+
+export function startMcpCreditDeductionRecoveryLoop(): void {
+  if (recoveryLoop) return;
+  recoveryLoop = setInterval(() => {
+    processMcpCreditDeductionFailures().catch(() => undefined);
+  }, MCP_DEDUCTION_RECOVERY_INTERVAL_MS);
+  processMcpCreditDeductionFailures().catch(() => undefined);
+}
+
+export function stopMcpCreditDeductionRecoveryLoop(): void {
+  if (!recoveryLoop) return;
+  clearInterval(recoveryLoop);
+  recoveryLoop = null;
+}
+
 // ── Deduction ─────────────────────────────────────────────────────────────────
 
 /**
@@ -180,23 +366,43 @@ export async function deductToolCredits(args: {
 }): Promise<number | null> {
   if (args.creditCost <= 0) return null;
 
+  const requestId = args.requestId || args.traceId;
+
   try {
-    await appendCreditLedgerEvent({
+    const inserted = await appendCreditLedgerEvent({
       userId: args.userId,
       type: 'usage',
       delta: -args.creditCost,
       source: 'mcp',
-      requestId: args.requestId || args.traceId,
+      requestId,
       metadata: {
         tool: args.toolName,
         trace_id: args.traceId,
       },
     });
 
+    // request_id uniqueness guarantees idempotency. If already charged, this is still success.
+    if (!inserted.inserted) {
+      return await getCreditLedgerBalance(args.userId);
+    }
+
     const remaining = await getCreditLedgerBalance(args.userId);
     return remaining;
   } catch (err) {
-    console.error('[mcpBilling] deductToolCredits failed (non-fatal):', (err as Error).message);
+    const message = String((err as Error)?.message || err || 'unknown');
+    console.error('[mcpBilling] deductToolCredits failed, queuing recovery:', message);
+    try {
+      await queueMcpCreditDeductionFailure({
+        userId: args.userId,
+        toolName: args.toolName,
+        creditCost: args.creditCost,
+        traceId: args.traceId,
+        requestId,
+        lastError: message,
+      });
+    } catch (queueErr) {
+      console.error('[mcpBilling] queueMcpCreditDeductionFailure failed:', (queueErr as Error).message);
+    }
     return null;
   }
 }

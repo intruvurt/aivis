@@ -203,6 +203,10 @@ import {
   stopMcpAuditLoop,
 } from "./services/mcpAuditProcessor.js";
 import {
+  startMcpCreditDeductionRecoveryLoop,
+  stopMcpCreditDeductionRecoveryLoop,
+} from "./services/mcpBillingService.js";
+import {
   extractDeployHookPayload,
   resolveDeployHookBySecret,
 } from "./services/deployHookService.js";
@@ -20481,6 +20485,7 @@ async function shutdown(signal: string) {
   stopAllAutoScoreFixLoops();
   stopCCPRLoop();
   stopMcpAuditLoop();
+  stopMcpCreditDeductionRecoveryLoop();
   stopNewsletterLoop();
   stopExportQueueWorker();
   void stopCiteLedgerWorker();
@@ -21439,6 +21444,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     startScheduledPlatformNotificationLoop();
     startDbCleanupLoop();
     startMcpAuditLoop();
+    startMcpCreditDeductionRecoveryLoop();
     startTaskWorker();
     initAnalytics();
 

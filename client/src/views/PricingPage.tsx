@@ -982,7 +982,9 @@ export default function PricingPage() {
   const [error, setError] = useState<string | null>(null);
   const [canStartTrial, setCanStartTrial] = useState(false);
   const [isStartingTrial, setIsStartingTrial] = useState(false);
-  const [isCheckingOutAgentPlan, setIsCheckingOutAgentPlan] = useState<ExternalAgentPlanKey | null>(null);
+  const [isCheckingOutAgentPlan, setIsCheckingOutAgentPlan] = useState<ExternalAgentPlanKey | null>(
+    null
+  );
   const [pendingTierKey, setPendingTierKey] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
   const [totalAudits, setTotalAudits] = useState<number | null>(null);
@@ -1472,7 +1474,9 @@ export default function PricingPage() {
       const data = (await response.json()) as CheckoutResponse;
       const checkoutUrl = data.url || data.data;
       if (!response.ok || !checkoutUrl) {
-        setError(data.error || `Failed to create external agent plan checkout (${response.status})`);
+        setError(
+          data.error || `Failed to create external agent plan checkout (${response.status})`
+        );
         return;
       }
 
@@ -1922,7 +1926,10 @@ export default function PricingPage() {
           </div>
         </div>
 
-        <section id="external-agent-pricing" className="section-anchor mb-12 rounded-2xl border border-white/10 bg-charcoal-light/60 overflow-hidden">
+        <section
+          id="external-agent-pricing"
+          className="section-anchor mb-12 rounded-2xl border border-white/10 bg-charcoal-light/60 overflow-hidden"
+        >
           <div className="p-6 border-b border-white/8">
             <h2 className="text-lg font-semibold text-white">External Agent Pricing</h2>
             <p className="text-xs text-white/55 mt-1">
@@ -1943,7 +1950,9 @@ export default function PricingPage() {
               </p>
             </div>
             <div className="rounded-xl border border-white/10 bg-charcoal/50 p-4">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-white/55">Commercial frame</p>
+              <p className="text-[11px] uppercase tracking-[0.12em] text-white/55">
+                Commercial frame
+              </p>
               <p className="mt-2 text-sm text-white/80 leading-relaxed">
                 Structured like SaaS with usage ceilings, not pure commodity API billing.
               </p>
@@ -1971,7 +1980,11 @@ export default function PricingPage() {
                     <td className="px-5 py-3">{row.bestFor}</td>
                     <td className="px-5 py-3 text-right">
                       <button
-                        onClick={() => handleExternalAgentCheckout(row.plan.toLowerCase() as ExternalAgentPlanKey)}
+                        onClick={() =>
+                          handleExternalAgentCheckout(
+                            row.plan.toLowerCase() as ExternalAgentPlanKey
+                          )
+                        }
                         disabled={isCheckingOutAgentPlan !== null}
                         className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-charcoal px-3.5 py-1.5 text-[11px] font-semibold text-white/85 transition-colors hover:bg-charcoal-light hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                         type="button"

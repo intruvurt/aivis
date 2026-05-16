@@ -3,7 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>The Agent Economy Monetization Playbook: MCP, Credits, And Control Layers | AiVIS Cite Ledger</title>
+    <title>
+      The Agent Economy Monetization Playbook: MCP, Credits, And Control Layers
+      | AiVIS Cite Ledger
+    </title>
     <meta
       name="description"
       content="A long-form operator guide to monetizing MCP and WebMCP tools with utility pricing, suite pricing, deterministic metering, and evidence-linked execution controls."
@@ -423,26 +426,39 @@
   <body>
     <header>
       <a class="logo" href="https://aivis.biz">AiVIS Cite Ledger</a>
-      <a class="cta" href="https://aivis.biz/pricing">Verify your citation ledger</a>
+      <a class="cta" href="https://aivis.biz/pricing"
+        >Verify your citation ledger</a
+      >
     </header>
 
     <article>
       <p class="kicker">Agent runtime commerce · MCP/WebMCP</p>
-      <h1>The Agent Economy Monetization Playbook: MCP, Credits, And Control Layers</h1>
+      <h1>
+        The Agent Economy Monetization Playbook: MCP, Credits, And Control
+        Layers
+      </h1>
       <p class="deck">
-        Most teams ship tools before they ship control planes. That creates revenue leaks,
-        abuse windows, and trust regressions. The fix is a deterministic monetization stack.
+        Most teams ship tools before they ship control planes. That creates
+        revenue leaks, abuse windows, and trust regressions. The fix is a
+        deterministic monetization stack.
       </p>
       <p class="meta">
-        By AiVIS Cite Ledger · Published 2026-05-16 · Designed for platform owners, workspace
-        members, and agent-runtime implementers.
+        By AiVIS Cite Ledger · Published 2026-05-16 · Designed for platform
+        owners, workspace members, and agent-runtime implementers.
       </p>
 
       <nav aria-label="Table of contents">
         <h2>In this playbook</h2>
         <ul>
-          <li><a href="#gap">The gap: utility endpoints without governance</a></li>
-          <li><a href="#evidence">The evidence: why traffic shifts force tool monetization discipline</a></li>
+          <li>
+            <a href="#gap">The gap: utility endpoints without governance</a>
+          </li>
+          <li>
+            <a href="#evidence"
+              >The evidence: why traffic shifts force tool monetization
+              discipline</a
+            >
+          </li>
           <li><a href="#fix">The fix: six-layer control plane</a></li>
           <li><a href="#pricing">Utility pricing + suite pricing model</a></li>
           <li><a href="#faq">FAQ</a></li>
@@ -451,20 +467,24 @@
       </nav>
 
       <section id="gap">
-        <h2><span class="marker">Gap</span>Utility endpoints without governance</h2>
+        <h2>
+          <span class="marker">Gap</span>Utility endpoints without governance
+        </h2>
         <p>
-          The common launch pattern is upside down: publish MCP tools first, then add billing and
-          controls later. In production, that sequence fails quickly.
+          The common launch pattern is upside down: publish MCP tools first,
+          then add billing and controls later. In production, that sequence
+          fails quickly.
         </p>
         <p>
-          Agents do not behave like human sessions. An agent runtime can call a tool repeatedly,
-          retry aggressively, and fan out workflows in parallel. Without deterministic gates,
-          compute spend scales faster than recognized revenue.
+          Agents do not behave like human sessions. An agent runtime can call a
+          tool repeatedly, retry aggressively, and fan out workflows in
+          parallel. Without deterministic gates, compute spend scales faster
+          than recognized revenue.
         </p>
         <blockquote>
           <p>
-            If a tool can execute before entitlement and balance checks, the platform owner has
-            already lost control of gross margin.
+            If a tool can execute before entitlement and balance checks, the
+            platform owner has already lost control of gross margin.
           </p>
         </blockquote>
       </section>
@@ -472,14 +492,15 @@
       <section id="evidence">
         <h2><span class="marker">Evidence</span>Why this matters now</h2>
         <p>
-          Zero-click behavior is not just a content problem. It is a distribution and interface
-          shift. As answer surfaces absorb more decision flow, businesses increasingly need
-          programmable agent paths for retrieval, validation, and remediation.
+          Zero-click behavior is not just a content problem. It is a
+          distribution and interface shift. As answer surfaces absorb more
+          decision flow, businesses increasingly need programmable agent paths
+          for retrieval, validation, and remediation.
         </p>
         <p>
-          That shift increases demand for external tool execution rails. The moment external agents
-          become real traffic, monetization and abuse controls become core infrastructure, not
-          billing add-ons.
+          That shift increases demand for external tool execution rails. The
+          moment external agents become real traffic, monetization and abuse
+          controls become core infrastructure, not billing add-ons.
         </p>
 
         <table>
@@ -493,17 +514,27 @@
           <tbody>
             <tr>
               <td>~58.5%-59.7% zero-click baseline in US/EU (2024)</td>
-              <td>Visibility control moves upstream to answer and agent interfaces</td>
+              <td>
+                Visibility control moves upstream to answer and agent interfaces
+              </td>
               <td>SparkToro/Datos [S1], SEL summary [S2]</td>
             </tr>
             <tr>
               <td>Open-web clicks per 1,000 queries compressed</td>
-              <td>Teams need alternative execution channels with measurable economics</td>
+              <td>
+                Teams need alternative execution channels with measurable
+                economics
+              </td>
               <td>[S1], [S2]</td>
             </tr>
             <tr>
-              <td>Directional rise of AI-first answer behavior in 2025-2026 compilations</td>
-              <td>Tool-layer monetization must be explicit and machine-readable</td>
+              <td>
+                Directional rise of AI-first answer behavior in 2025-2026
+                compilations
+              </td>
+              <td>
+                Tool-layer monetization must be explicit and machine-readable
+              </td>
               <td>Digital Applied [S3], Digital Bloom [S4]</td>
             </tr>
           </tbody>
@@ -513,10 +544,15 @@
       <section id="fix">
         <h2><span class="marker">Fix</span>Six-layer control plane</h2>
         <p>
-          A monetizable MCP/WebMCP platform is a control stack, not just a tool catalog.
+          A monetizable MCP/WebMCP platform is a control stack, not just a tool
+          catalog.
         </p>
 
-        <div class="stack" role="table" aria-label="Agent monetization control stack">
+        <div
+          class="stack"
+          role="table"
+          aria-label="Agent monetization control stack"
+        >
           <div class="stack-row" role="row">
             <div class="layer" role="cell">L1</div>
             <div class="layer-body" role="cell">
@@ -528,53 +564,60 @@
             <div class="layer" role="cell">L2</div>
             <div class="layer-body" role="cell">
               <strong>Entitlement and tier gates</strong>
-              Check whether the actor can call that specific tool and action class.
+              Check whether the actor can call that specific tool and action
+              class.
             </div>
           </div>
           <div class="stack-row" role="row">
             <div class="layer" role="cell">L3</div>
             <div class="layer-body" role="cell">
               <strong>Deterministic credit gate</strong>
-              Validate available balance before execution. Return machine-readable HTTP 402 when insufficient.
+              Validate available balance before execution. Return
+              machine-readable HTTP 402 when insufficient.
             </div>
           </div>
           <div class="stack-row" role="row">
             <div class="layer" role="cell">L4</div>
             <div class="layer-body" role="cell">
               <strong>Execution sandbox</strong>
-              Run tool logic with scoped inputs, timeouts, and audit-safe outputs.
+              Run tool logic with scoped inputs, timeouts, and audit-safe
+              outputs.
             </div>
           </div>
           <div class="stack-row" role="row">
             <div class="layer" role="cell">L5</div>
             <div class="layer-body" role="cell">
               <strong>Metering and immutable logs</strong>
-              Persist per-invocation records for reconciliation, dispute handling, and anomaly detection.
+              Persist per-invocation records for reconciliation, dispute
+              handling, and anomaly detection.
             </div>
           </div>
           <div class="stack-row" role="row">
             <div class="layer" role="cell">L6</div>
             <div class="layer-body" role="cell">
               <strong>Billing and recharge flows</strong>
-              Connect Stripe checkout, ledger topups, monthly grants, and recovery links in 402 payloads.
+              Connect Stripe checkout, ledger topups, monthly grants, and
+              recovery links in 402 payloads.
             </div>
           </div>
         </div>
       </section>
 
       <section id="pricing">
-        <h2><span class="marker">Pricing</span>Utility model plus suite model</h2>
+        <h2>
+          <span class="marker">Pricing</span>Utility model plus suite model
+        </h2>
+        <p>The strongest commercial pattern is dual-mode pricing:</p>
         <p>
-          The strongest commercial pattern is dual-mode pricing:
-        </p>
-        <p>
-          <strong>Utility pricing:</strong> pay per high-cost action where value is event-scoped.
+          <strong>Utility pricing:</strong> pay per high-cost action where value
+          is event-scoped.
           <br />
-          <strong>Suite pricing:</strong> pay for tool-surface access + monthly credit ceilings.
+          <strong>Suite pricing:</strong> pay for tool-surface access + monthly
+          credit ceilings.
         </p>
         <p>
-          This gives workspace members predictable budget envelopes and gives platform owners
-          better revenue stability than pure usage billing.
+          This gives workspace members predictable budget envelopes and gives
+          platform owners better revenue stability than pure usage billing.
         </p>
 
         <table>
@@ -609,15 +652,17 @@
         </table>
 
         <p>
-          If this table is visible in UI but not enforced server-side, it is marketing copy, not
-          contract logic. The control plane must enforce the same limits at runtime.
+          If this table is visible in UI but not enforced server-side, it is
+          marketing copy, not contract logic. The control plane must enforce the
+          same limits at runtime.
         </p>
 
         <div class="cta-box">
           <h3>Execution step</h3>
           <p>
-            Publish machine-readable pricing, enforce deterministic 402 flows, and verify that
-            every successful call maps to ledger-consistent revenue.
+            Publish machine-readable pricing, enforce deterministic 402 flows,
+            and verify that every successful call maps to ledger-consistent
+            revenue.
           </p>
           <a href="https://aivis.biz/pricing">Fix your visibility gaps</a>
         </div>
@@ -627,20 +672,23 @@
         <h2>FAQ</h2>
         <h3>Should platform owners meter before or after tool execution?</h3>
         <p>
-          Before execution for authorization, after execution for final accounting signals. The
-          preflight gate protects cost exposure; postflight records close reconciliation.
+          Before execution for authorization, after execution for final
+          accounting signals. The preflight gate protects cost exposure;
+          postflight records close reconciliation.
         </p>
 
         <h3>Why return HTTP 402 for agents?</h3>
         <p>
-          Autonomous callers need structured recovery semantics. A machine-readable 402 payload
-          allows agent runtimes to branch into recharge or downgrade logic.
+          Autonomous callers need structured recovery semantics. A
+          machine-readable 402 payload allows agent runtimes to branch into
+          recharge or downgrade logic.
         </p>
 
         <h3>Can suite pricing replace utility pricing completely?</h3>
         <p>
-          Usually no. Utility events and suite envelopes solve different purchasing behaviors.
-          Together they reduce churn and improve revenue predictability.
+          Usually no. Utility events and suite envelopes solve different
+          purchasing behaviors. Together they reduce churn and improve revenue
+          predictability.
         </p>
       </section>
 
@@ -649,19 +697,31 @@
         <ol>
           <li>
             [S1] SparkToro / Datos zero-click study:
-            <a href="https://sparktoro.com/blog/2024-zero-click-search-study-for-every-1000-us-google-searches-only-374-clicks-go-to-the-open-web-in-the-eu-its-360/">https://sparktoro.com/blog/2024-zero-click-search-study-for-every-1000-us-google-searches-only-374-clicks-go-to-the-open-web-in-the-eu-its-360/</a>
+            <a
+              href="https://sparktoro.com/blog/2024-zero-click-search-study-for-every-1000-us-google-searches-only-374-clicks-go-to-the-open-web-in-the-eu-its-360/"
+              >https://sparktoro.com/blog/2024-zero-click-search-study-for-every-1000-us-google-searches-only-374-clicks-go-to-the-open-web-in-the-eu-its-360/</a
+            >
           </li>
           <li>
             [S2] Search Engine Land coverage:
-            <a href="https://searchengineland.com/google-search-zero-click-study-2024-443869">https://searchengineland.com/google-search-zero-click-study-2024-443869</a>
+            <a
+              href="https://searchengineland.com/google-search-zero-click-study-2024-443869"
+              >https://searchengineland.com/google-search-zero-click-study-2024-443869</a
+            >
           </li>
           <li>
             [S3] Digital Applied 2026 zero-click compilation:
-            <a href="https://www.digitalapplied.com/blog/zero-click-search-statistics-2026-complete-data">https://www.digitalapplied.com/blog/zero-click-search-statistics-2026-complete-data</a>
+            <a
+              href="https://www.digitalapplied.com/blog/zero-click-search-statistics-2026-complete-data"
+              >https://www.digitalapplied.com/blog/zero-click-search-statistics-2026-complete-data</a
+            >
           </li>
           <li>
             [S4] The Digital Bloom 2025 organic traffic crisis report:
-            <a href="https://thedigitalbloom.com/learn/2025-organic-traffic-crisis-analysis-report/">https://thedigitalbloom.com/learn/2025-organic-traffic-crisis-analysis-report/</a>
+            <a
+              href="https://thedigitalbloom.com/learn/2025-organic-traffic-crisis-analysis-report/"
+              >https://thedigitalbloom.com/learn/2025-organic-traffic-crisis-analysis-report/</a
+            >
           </li>
         </ol>
       </section>
@@ -669,7 +729,8 @@
 
     <footer>
       <p>
-        AiVIS Cite Ledger · deterministic visibility engineering for the agentic web.
+        AiVIS Cite Ledger · deterministic visibility engineering for the agentic
+        web.
       </p>
     </footer>
   </body>

@@ -621,7 +621,7 @@ export default function TeamPage() {
             <p className="text-[11px] text-white/35 uppercase tracking-wider mb-3">Quick Actions</p>
             <div className="flex flex-wrap gap-2">
               <a
-                href="/analyze"
+                href="/app/scan"
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-cyan-500/12 border border-cyan-500/20 text-cyan-300 hover:bg-cyan-500/20 transition-all"
               >
                 <Target className="w-3.5 h-3.5" /> Run Audit

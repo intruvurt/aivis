@@ -2126,7 +2126,7 @@ AiVIS.biz uses a 5-tier model designed around usage patterns, not artificial fea
 
 **$0/month, 3 scans**
 
-Observer is for evaluation. Run your homepage through an <a href="/analyze">AI visibility audit</a>, see the score, read the recommendations, and decide whether the structural issues AiVIS.biz identifies are real. The audit uses free AI models (Gemma 4 via OpenRouter) so there is no cost to AiVIS.biz per scan.
+Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI visibility audit</a>, see the score, read the recommendations, and decide whether the structural issues AiVIS.biz identifies are real. The audit uses free AI models (Gemma 4 via OpenRouter) so there is no cost to AiVIS.biz per scan.
 
 **What you get:**
 - AI visibility score (0–100) across 7 dimensions

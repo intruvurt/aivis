@@ -18,7 +18,13 @@ const BASE_COMMANDS: PaletteCommand[] = [
     description: 'Overview and latest visibility status',
     to: '/',
   },
-  { id: 'analyze', label: 'Analyze', description: 'Run a new AI visibility audit', to: '/analyze' },
+  {
+    id: 'analyze',
+    label: 'Analyze',
+    description: 'Run a new AI visibility audit',
+    to: '/app/scan',
+    authRequired: true,
+  },
   {
     id: 'analytics',
     label: 'Analytics',

@@ -13629,13 +13629,13 @@ app.get(
 app.post(
   "/api/analyze",
   authRequired,
+  usageGate,
+  incrementUsage,
   workspaceRequired,
   requireWorkspacePermission("audit:run"),
   tieredRateLimit("analyze"),
   heavyActionLimiter,
   enforceDeterminismGate,
-  usageGate,
-  incrementUsage,
   async (req: Request, res: Response) => {
     const startTime = new Date().getTime();
     let analyzeLockKey = "";

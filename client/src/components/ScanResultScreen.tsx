@@ -566,8 +566,13 @@ function buildRecognitionLine(result: AnalysisResponse): string {
   return 'general web visibility with limited category specificity';
 }
 
-function buildProofQuery(result: AnalysisResponse, domain: string): { query: string; label: string } | null {
-  const firstMissing = (result.answer_presence?.evidence || []).find((entry) => !entry.mentioned && entry.query);
+function buildProofQuery(
+  result: AnalysisResponse,
+  domain: string
+): { query: string; label: string } | null {
+  const firstMissing = (result.answer_presence?.evidence || []).find(
+    (entry) => !entry.mentioned && entry.query
+  );
   if (firstMissing?.query) {
     return {
       query: String(firstMissing.query),
@@ -609,12 +614,20 @@ function buildAhaTriggerCards(result: AnalysisResponse, domain: string): AhaTrig
     new Set(
       (result.answer_presence?.evidence || [])
         .flatMap((entry) => entry.competitor_sources || [])
-        .map((item) => String(item || '').replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0])
+        .map(
+          (item) =>
+            String(item || '')
+              .replace(/^https?:\/\//, '')
+              .replace(/^www\./, '')
+              .split('/')[0]
+        )
         .filter(Boolean)
     )
   ).slice(0, 3);
 
-  const visibilityScore = Number(result.answer_presence?.synthesis_inclusion?.ai_visibility_score || 0);
+  const visibilityScore = Number(
+    result.answer_presence?.synthesis_inclusion?.ai_visibility_score || 0
+  );
   const mentionRate = Number(result.answer_presence?.synthesis_inclusion?.brand_mention_rate || 0);
 
   const cards: AhaTriggerCard[] = [
@@ -623,7 +636,8 @@ function buildAhaTriggerCards(result: AnalysisResponse, domain: string): AhaTrig
       atSecond: '3-8s',
       title: 'AI currently understands your brand as',
       value: recognition,
-      helper: 'This is the exact positioning signal AI can currently extract from your public footprint.',
+      helper:
+        'This is the exact positioning signal AI can currently extract from your public footprint.',
       tone: 'neutral',
     },
     {
@@ -650,7 +664,8 @@ function buildAhaTriggerCards(result: AnalysisResponse, domain: string): AhaTrig
         mentionRate < 35
           ? 'Your brand has low external repetition, so AI has fewer confidence anchors when selecting citations.'
           : 'Your mention profile is active, but AI still favors stronger category-framing competitors in some prompts.',
-      helper: 'Run the proof query below. You should not see your brand in the top citation patterns yet.',
+      helper:
+        'Run the proof query below. You should not see your brand in the top citation patterns yet.',
       tone: 'warning',
       proofQuery: proof?.query,
       proofLabel: proof?.label || 'Search this',
@@ -660,7 +675,8 @@ function buildAhaTriggerCards(result: AnalysisResponse, domain: string): AhaTrig
       atSecond: '22-30s',
       title: 'Fix this in minutes. Start with this',
       value: buildFixSnippet(result, brand),
-      helper: 'Add this to your homepage, docs, or blog intro. Then rerun the audit to measure movement.',
+      helper:
+        'Add this to your homepage, docs, or blog intro. Then rerun the audit to measure movement.',
       tone: 'success',
     },
     {
@@ -2397,12 +2413,16 @@ export default function ScanResultScreen({
                 className={`rounded-lg border px-3 py-3 ${toneClass}`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] uppercase tracking-widest text-white/45">{card.title}</p>
+                  <p className="text-[10px] uppercase tracking-widest text-white/45">
+                    {card.title}
+                  </p>
                   <span className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-white/55">
                     {card.atSecond}
                   </span>
                 </div>
-                <p className="mt-1.5 text-sm font-semibold text-white/85 leading-relaxed">{card.value}</p>
+                <p className="mt-1.5 text-sm font-semibold text-white/85 leading-relaxed">
+                  {card.value}
+                </p>
                 {card.helper && (
                   <p className="mt-1.5 text-xs leading-relaxed text-white/58">{card.helper}</p>
                 )}
@@ -2412,13 +2432,19 @@ export default function ScanResultScreen({
                     <p className="text-[10px] uppercase tracking-widest text-white/35">
                       {card.proofLabel || 'Verify this now'}
                     </p>
-                    <p className="mt-1 font-mono text-xs text-[#ffe9c9] break-all">{card.proofQuery}</p>
+                    <p className="mt-1 font-mono text-xs text-[#ffe9c9] break-all">
+                      {card.proofQuery}
+                    </p>
                     <button
                       type="button"
                       onClick={() => handleCopyProofQuery(card.key, card.proofQuery || '')}
                       className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-[#f4b860]/30 bg-[#f4b860]/12 px-2.5 py-1 text-[11px] font-semibold text-[#ffe7c2] hover:bg-[#f4b860]/20"
                     >
-                      {proofCopiedKey === card.key ? <Check className="h-3 w-3" /> : <ClipboardPaste className="h-3 w-3" />}
+                      {proofCopiedKey === card.key ? (
+                        <Check className="h-3 w-3" />
+                      ) : (
+                        <ClipboardPaste className="h-3 w-3" />
+                      )}
                       {proofCopiedKey === card.key ? 'Proof query copied' : 'Copy proof query'}
                     </button>
                   </div>
@@ -3457,4 +3483,3 @@ export default function ScanResultScreen({
     </div>
   );
 }
-

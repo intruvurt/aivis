@@ -1,10 +1,10 @@
-# AiVIS.biz — Crawler Access Declaration
+# AiVIS Cite Ledger — Crawler Access Declaration
 # Canonical: https://aivis.biz/crawlers.txt
 # Updated: 2026-05-11
 # Publisher: AiVIS (Intruvurt Labs LLC)
 # Contact: support@aivis.biz
 #
-# This file declares per-agent crawler access policy for AiVIS.biz.
+# This file declares per-agent crawler access policy for AiVIS Cite Ledger.
 # It is a machine-readable supplement to robots.txt and content-signals.txt.
 #
 # Content signal summary (full declaration at /content-signals.txt):

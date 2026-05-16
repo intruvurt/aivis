@@ -1,4 +1,4 @@
-# AiVIS.biz content signals
+# AiVIS Cite Ledger content signals
 # Canonical location: https://aivis.biz/content-signals.txt
 # lastUpdated: 2026-04-28
 

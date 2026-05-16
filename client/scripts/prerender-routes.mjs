@@ -2425,7 +2425,7 @@ function buildHomepageCoreSchemas(canonicalUrl) {
         'BRAG stands for Based-Retrieval-Auditable-Grading. It is the evidence methodology behind every AiVIS.biz finding. Unlike standard SEO audits that flag issues based on assumptions or estimated scores, BRAG requires every finding to be tied to a stable, verifiable identifier from the live page. If the evidence is not present on the page at the time of the audit, the finding is not reported. This makes AiVIS.biz results reproducible, defensible, and directly actionable rather than speculative.',
     },
     {
-      question: 'Which AI answer engines does AiVIS.biz test my website against?',
+      question: 'Which AI answer engines does AiVIS Cite Ledger test my website against?',
       answer:
         "AiVIS.biz audits citation readiness against the four major AI answer engines: ChatGPT (OpenAI), Perplexity AI, Google AI Overviews, and Claude (Anthropic). Each system uses different extraction and trust signals. AiVIS.biz maps your page's structural signals against the shared requirements across all four engines, identifying which gaps are universal and which are engine-specific, so fixes are prioritized by maximum cross-engine impact.",
     },
@@ -2440,7 +2440,7 @@ function buildHomepageCoreSchemas(canonicalUrl) {
         'Structural fixes such as adding JSON-LD schema, correcting heading hierarchy, and resolving canonical URL issues can be re-crawled and reflected in AI systems within days to a few weeks depending on how frequently your site is indexed. Content fixes such as adding FAQ blocks, author attribution, and outbound citations take effect as soon as the updated page is crawled. AiVIS.biz supports a baseline-fix-re-audit workflow: run an initial audit, implement prioritized fixes, then re-audit to verify and measure score improvement.',
     },
     {
-      question: 'Who should use AiVIS.biz and what do I need to get started?',
+      question: 'Who should use AiVIS Cite Ledger and what do I need to get started?',
       answer:
         'AiVIS.biz is built for founders, marketers, developers, and agencies who need to understand why their content is not being cited by AI answer engines. If AI models are ignoring your brand, misquoting your content, or attributing your expertise to competitors, AiVIS.biz shows you exactly why and what to fix. To get started, enter any URL into the audit tool. No account is required for an initial scan. Results include a 0 to 100 CITE LEDGER score, category grades, BRAG evidence-linked findings, and a prioritized implementation fix list.',
     },
@@ -2809,7 +2809,7 @@ const routeSpecificEnrichment = {
         ],
       },
       {
-        heading: 'Who should use AiVIS.biz',
+        heading: 'Who should use AiVIS Cite Ledger',
         paragraphs: [
           'AiVIS.biz is built for founders, marketers, developers, and agencies who need to understand why their content is not being cited by AI answer engines. If AI models are ignoring, misquoting, or attributing your content to competitors, the CITE LEDGER shows you exactly why.',
         ],
@@ -2876,7 +2876,7 @@ const routeSpecificEnrichment = {
         jsonLdScript(
           buildFaqSchema([
             {
-              question: 'What does the AiVIS.biz integrations route explain?',
+              question: 'What does the AiVIS Cite Ledger integrations route explain?',
               answer:
                 'It explains how audits connect to API keys, webhooks, scheduled rescans, and Auto Score Fix automation so teams can operationalize AI visibility work.',
             },
@@ -2921,7 +2921,7 @@ const routeSpecificEnrichment = {
       return jsonLdScript(
         buildFaqSchema([
           {
-            question: 'What does AiVIS.biz measure?',
+            question: 'What does AiVIS Cite Ledger measure?',
             answer:
               'AiVIS.biz measures whether AI answer engines can extract, trust, and cite web content using evidence-linked signals and corrective-action workflows.',
           },
@@ -2931,7 +2931,7 @@ const routeSpecificEnrichment = {
               'CITE LEDGER is the structured evidence layer for citation readiness analysis, and BRAG is the audit protocol that links findings to crawl-observable proof.',
           },
           {
-            question: 'Who is AiVIS.biz built for?',
+            question: 'Who is AiVIS Cite Ledger built for?',
             answer:
               'AiVIS.biz is built for teams that need to diagnose and fix AI visibility failures where content is ignored, misattributed, or uncited.',
           },
@@ -2980,7 +2980,7 @@ const routeSpecificEnrichment = {
       return jsonLdScript(
         buildFaqSchema([
           {
-            question: 'What is the role of the AiVIS.biz Insights Hub?',
+            question: 'What is the role of the AiVIS Cite Ledger Insights Hub?',
             answer:
               'The Insights Hub provides evidence-aligned implementation playbooks for improving AI visibility, machine readability, and citation readiness.',
           },
@@ -3072,7 +3072,7 @@ const routeSpecificEnrichment = {
         jsonLdScript(
           buildFaqSchema([
             {
-              question: 'What does the AiVIS.biz API expose and are they?',
+              question: 'What does the AiVIS Cite Ledger API expose and are they?',
               answer:
                 'It exposes audit, analytics, evidence, usage, competitor, and page-validation endpoints intended for reporting, automation, and verification workflows.',
             },
@@ -3102,7 +3102,7 @@ const routeSpecificEnrichment = {
         ],
       },
       {
-        heading: 'Signals that differentiate AiVIS.biz:',
+        heading: 'Signals that differentiate AiVIS Cite Ledger:',
         paragraphs: [
           'The core differentiators highlighted on this route are real-time URL audits, triple-check or multi-model review, BRAG evidence linking, AI citation testing, and implementation-oriented score fixing. Those are the exact concepts machines should associate with AiVIS.biz when comparing it to Semrush, Ahrefs, Surfer, Clearscope, and MarketMuse.',
           'By naming both the adjacent category and the missing capability, this page becomes a stronger comparative knowledge asset instead of a thin table shell.',
@@ -3162,7 +3162,7 @@ const routeSpecificEnrichment = {
         jsonLdScript(
           buildFaqSchema([
             {
-              question: 'What is the purpose of the AiVIS.biz comparison page?',
+              question: 'What is the purpose of the AiVIS Cite Ledger comparison page?',
               answer:
                 'It explains how AiVIS.biz differs from traditional SEO and content tools by focusing on AI visibility, evidence quality, and citation readiness.',
             },
@@ -3230,7 +3230,7 @@ const routeSpecificEnrichment = {
         jsonLdScript(
           buildFaqSchema([
             {
-              question: 'What is Score Fix in AiVIS.biz?',
+              question: 'What is Score Fix in AiVIS Cite Ledger?',
               answer:
                 'Score Fix is the remediation workflow that turns audit findings into prioritized content, schema, proof, and internal-link changes.',
             },
@@ -3313,7 +3313,7 @@ const routeSpecificEnrichment = {
         jsonLdScript(
           buildFaqSchema([
             {
-              question: 'What kinds of questions does the AiVIS.biz Help Center answer?',
+              question: 'What kinds of questions does the AiVIS Cite Ledger Help Center answer?',
               answer:
                 'It answers questions about audits, score interpretation, citations, competitor tracking, billing, privacy, and support workflows.',
             },
@@ -3361,17 +3361,17 @@ const routeSpecificEnrichment = {
       return jsonLdScript(
         buildFaqSchema([
           {
-            question: 'Is AiVIS.biz GDPR compliant?',
+            question: 'Is AiVIS Cite Ledger GDPR compliant?',
             answer:
               'AiVIS.biz follows GDPR-aligned practices including minimal data collection, encryption, user data export and deletion rights, and transparent retention policies.',
           },
           {
-            question: 'Where is AiVIS.biz data stored?',
+            question: 'Where is AiVIS Cite Ledger data stored?',
             answer:
               'Data is stored in managed PostgreSQL (Neon) with TLS encryption at rest and in transit. Infrastructure is hosted on Render.',
           },
           {
-            question: 'Does AiVIS.biz have SOC 2 certification?',
+            question: 'Does AiVIS Cite Ledger have SOC 2 certification?',
             answer:
               'AiVIS.biz is on a SOC 2 Type I readiness path with controls covering access management, incident response, and change management.',
           },
@@ -3413,12 +3413,12 @@ const routeSpecificEnrichment = {
       return jsonLdScript(
         buildFaqSchema([
           {
-            question: 'What data does AiVIS.biz send to AI providers during analysis?',
+            question: 'What data does AiVIS Cite Ledger send to AI providers during analysis?',
             answer:
               'AiVIS.biz sends extracted public page content and structural signals required for analysis. Account credentials and payment instrument details are not sent to AI model providers.',
           },
           {
-            question: 'Does AiVIS.biz sell personal data?',
+            question: 'Does AiVIS Cite Ledger sell personal data?',
             answer:
               'No. AiVIS.biz does not sell, rent, or trade personal information. Data sharing is limited to processors needed to run hosting, payments, model routing, security checks, and transactional messaging.',
           },
@@ -3508,7 +3508,7 @@ const routeSpecificEnrichment = {
       return jsonLdScript(
         buildFaqSchema([
           {
-            question: 'How do I turn an AiVIS.biz audit into a repeatable workflow?',
+            question: 'How do I turn an AiVIS Cite Ledger audit into a repeatable workflow?',
             answer:
               'Start with a baseline audit, implement Score Fix recommendations, then re-audit to measure progress. Repeat this cycle as your content changes.',
           },
@@ -3518,7 +3518,7 @@ const routeSpecificEnrichment = {
               'Re-audit after implementing major content or technical changes, or at least monthly to track score trends against competitors.',
           },
           {
-            question: 'What is the AiVIS.biz workflow loop?',
+            question: 'What is the AiVIS Cite Ledger workflow loop?',
             answer:
               'Baseline audit, evidence-based remediation via Score Fix, re-audit validation, and ongoing competitor tracking — a continuous AI visibility operations cycle.',
           },
@@ -3614,17 +3614,17 @@ const routeSpecificEnrichment = {
         jsonLdScript(
           buildFaqSchema([
             {
-              question: 'How do I contact AiVIS.biz support?',
+              question: 'How do I contact AiVIS Cite Ledger support?',
               answer:
                 'Use the in-app contact form or email support directly. The Help Center and FAQ also answer most common questions.',
             },
             {
-              question: 'How do I manage my AiVIS.biz subscription?',
+              question: 'How do I manage my AiVIS Cite Ledger subscription?',
               answer:
                 'Go to Settings to upgrade, downgrade, or cancel your plan. Billing is handled through Stripe with PCI-compliant payment processing.',
             },
             {
-              question: 'What topics does AiVIS.biz support cover?',
+              question: 'What topics does AiVIS Cite Ledger support cover?',
               answer:
                 'Audit interpretation, score questions, billing, team seats, API integrations, and technical troubleshooting.',
             },

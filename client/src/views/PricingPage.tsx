@@ -413,7 +413,7 @@ const VALUE_RAIL = [
 
 const PRICING_FAQ_ITEMS = [
   {
-    question: 'Is AiVIS.biz free to use?',
+    question: 'Is AiVIS Cite Ledger free to use?',
     answer: `Yes. Observer is permanently free and includes 3 audits per month, 0-100 visibility scoring, analysis across seven weighted dimensions (${CITE_LEDGER_WEIGHT_SUMMARY}), and prioritized findings. No card is required.`,
   },
   {

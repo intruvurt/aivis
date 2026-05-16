@@ -379,7 +379,7 @@ Every surface must use the same canonical name unless there is an explicit alias
 [ ] JSON-LD name field is canonicalName verbatim
 [ ] sameAs links point only to verified, canonical profiles
 [ ] API responses do not switch between brand variants arbitrarily
-[ ] docs, blogs, and trust pages do not drift between AiVIS / Aivis / AIVIS / AiVIS.biz without rule
+[ ] docs, blogs, and trust pages do not drift between AiVIS / Aivis / AIVIS / AiVIS Cite Ledger without rule
 [ ] founder naming stays consistent with Person schema
 ```
 

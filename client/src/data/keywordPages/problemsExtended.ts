@@ -639,7 +639,7 @@ export const problemExtendedPages: KeywordPage[] = [
         ],
         faqs: [
             {
-                question: "Can AiVIS.biz compare my extraction readiness against competitors?",
+                question: "Can AiVIS Cite Ledger compare my extraction readiness against competitors?",
                 answer:
                     "Yes. Alignment tier and above includes competitor tracking, which compares your audit score and extraction signals against competitor domains on shared topics.",
             },
@@ -749,7 +749,7 @@ export const problemExtendedPages: KeywordPage[] = [
                     "JSON-LD is the preferred format. Microdata and RDFa are technically parseable but less reliably processed by AI extraction pipelines. Use JSON-LD for maximum compatibility.",
             },
             {
-                question: "Can structured data alone improve my AiVIS.biz score?",
+                question: "Can structured data alone improve my AiVIS Cite Ledger score?",
                 answer:
                     "Schema & structured data is 20% of the composite score. Adding comprehensive JSON-LD can improve your score significantly, especially if you are starting from zero structured data.",
             },

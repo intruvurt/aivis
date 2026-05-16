@@ -137,7 +137,7 @@ import PlatformShiftBanner from '../components/PlatformShiftBanner';
 
 const ABOUT_FAQ_ITEMS = [
   {
-    question: 'What does AiVIS.biz actually measure?',
+    question: 'What does AiVIS Cite Ledger actually measure?',
     answer:
       'It measures whether answer engines can extract, trust, and cite your content. Citation readiness is scored from observable signals such as schema markup, heading hierarchy, meta tags & Open Graph, word count, content depth, and machine extractability. The output is a numeric score from 0 to 100 backed by verifiable crawl evidence.',
   },
@@ -1231,8 +1231,9 @@ export default function AboutPage() {
                 The output is a structured JSON report containing the overall visibility score, a
                 per-platform citation readiness score for each AI engine, category grades across
                 seven weighted dimensions (content depth, heading structure, schema completeness,
-                technical trust, AI readability, security signals, and meta tags), a prioritized list of BRAG
-                deductions with specific remediation steps, and the full CITE LEDGER evidence trail.
+                technical trust, AI readability, security signals, and meta tags), a prioritized
+                list of BRAG deductions with specific remediation steps, and the full CITE LEDGER
+                evidence trail.
               </p>
               <p>
                 Remediation paths are tier-gated. Observer and Starter users receive finding

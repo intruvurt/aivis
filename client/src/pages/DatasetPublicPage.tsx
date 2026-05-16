@@ -88,8 +88,8 @@ export default function DatasetPublicPage() {
           <Link to="/audit-methodology" className="text-emerald-400 hover:underline font-medium">
             AiVIS AI visibility audit methodology
           </Link>
-          —the seven weighted dimensions citation readiness framework. Each entity record includes entity clarity,
-          schema coverage, parsability, trust vector, and displacement scores.
+          —the seven weighted dimensions citation readiness framework. Each entity record includes
+          entity clarity, schema coverage, parsability, trust vector, and displacement scores.
         </p>
       </section>
 

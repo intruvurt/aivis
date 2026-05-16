@@ -341,7 +341,7 @@ export default function CompareAhrefsPage() {
             <div className="space-y-4">
               {[
                 {
-                  q: 'Is AiVIS.biz an Ahrefs alternative?',
+                  q: 'Is AiVIS Cite Ledger an Ahrefs alternative?',
                   a: 'No. Ahrefs is a backlink and keyword research platform. AiVIS.biz is a citation-readiness and structural audit platform. They measure different things. Use Ahrefs for link intelligence and AiVIS.biz for AI citation readiness.',
                 },
                 {
@@ -349,7 +349,7 @@ export default function CompareAhrefsPage() {
                   a: 'Ahrefs tracks traditional search metrics - backlinks, referring domains, keyword rankings, and SERP features. It does not audit content extractability for AI answer engines, verify citations across ChatGPT or Perplexity, or measure entity clarity for machine consumption.',
                 },
                 {
-                  q: 'Can I use both Ahrefs and AiVIS.biz?',
+                  q: 'Can I use both Ahrefs and AiVIS Cite Ledger?',
                   a: 'Yes. This is the recommended approach. Ahrefs covers the link-based SEO layer. AiVIS.biz covers AI citation readiness. Together they give you visibility into both search engine rankings and AI answer engine citations.',
                 },
                 {

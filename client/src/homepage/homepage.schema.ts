@@ -27,11 +27,11 @@ import { HOMEPAGE_FAQ_QUERY_SEEDS } from '../lib/longTailQueries';
 
 export const HOMEPAGE_FAQ_ITEMS = [
     {
-        q: 'What is AiVIS?',
-        a: 'AiVIS is an evidence-backed AI answer audit and remediation system that measures whether answer engines can extract, trust, and cite your content. It is built for citation readiness, not rank tracking. Each result maps to either a citation state or a corrective action path.',
+        q: 'What is AiVIS Cite Ledger?',
+        a: 'AiVIS Cite Ledger is an evidence-backed AI answer audit and remediation system that measures whether answer engines can extract, trust, and cite your content. It is built for citation readiness, not rank tracking. Each result maps to either a citation state or a corrective action path.',
     },
     {
-        q: 'How does AiVIS differ from traditional SEO tools?',
+        q: 'How does AiVIS Cite Ledger differ from traditional SEO tools?',
         a: 'Traditional SEO tools measure rankings, backlinks, and traffic. AiVIS measures whether AI systems can structurally extract and cite your entity in generated answers. The system reports evidence-linked blockers and deterministic fixes instead of generic optimization checklists.',
     },
     {
@@ -39,11 +39,11 @@ export const HOMEPAGE_FAQ_ITEMS = [
         a: 'CITE LEDGER is the structured attribution layer that records how AI systems cite, paraphrase, or ignore your content. It matters because every score movement and recommendation must trace to verifiable on-page evidence. If a claim cannot be verified, BRAG marks it unknown instead of forcing certainty.',
     },
     {
-        q: 'What is the BRAG gate in AiVIS?',
+        q: 'What is the BRAG gate in AiVIS Cite Ledger?',
         a: 'BRAG is the AiVIS zero-hallucination gate for evidence entry. It began as a belligerent anti-guessing rule in early eval-consistency work and still enforces the same standard: if a claim cannot be retrieved from the live page or verified through the citation path, aivis.biz marks it unknown and keeps it out of scoring, recommendations, and remediation output. That makes the audit more reproducible, more defensible, and less dependent on a model pretending certainty where none exists.',
     },
     {
-        q: 'Which AI platforms does AiVIS audit?',
+        q: 'Which AI platforms does AiVIS Cite Ledger audit?',
         a: 'AiVIS audits citation readiness for ChatGPT, Perplexity, Google AI Overviews, and Claude so teams can compare platform-level inclusion risk. aivis.biz reports where your page is extractable, where trust is weak, and which blockers reduce citation probability by engine. This helps prioritize fixes for the systems that drive your highest discovery and revenue impact.',
     },
     {
@@ -51,11 +51,11 @@ export const HOMEPAGE_FAQ_ITEMS = [
         a: 'A visibility score of 50 in AiVIS indicates partial readiness with material citation risk. In practice, aivis.biz interprets this as relevant content that still lacks enough structural trust, extraction clarity, or evidence continuity for reliable attribution in AI answers. Teams should treat 50 as a remediation threshold, not a stable performance baseline.',
     },
     {
-        q: 'Who should use AiVIS and when?',
+        q: 'Who should use AiVIS Cite Ledger and when?',
         a: 'AiVIS is built for founders, marketers, and agencies navigating the shift from ranking pages to becoming cited sources in AI answers. aivis.biz is most useful before launches, after major content or schema changes, and when competitors appear in AI answers more often than your brand. It is also valuable when attribution is unclear but answer-engine visibility is already affecting demand.',
     },
     {
-        q: 'What is the most common citation blocker AiVIS finds?',
+        q: 'What is the most common citation blocker AiVIS Cite Ledger finds?',
         a: 'The most common blocker AiVIS identifies is weak entity clarity combined with non-extractable answer structure. aivis.biz often finds pages that describe offerings broadly but fail to present concise, attributable statements supported by aligned headings and schema. When models cannot confidently resolve who the entity is and what claim is authoritative, citation likelihood drops quickly.',
     },
     {

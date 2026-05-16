@@ -30,10 +30,10 @@ const categories: FAQCategory[] = [
   // ── 0. Citation Intelligence Fundamentals ─────────────────────────────
   {
     id: 'citation-fundamentals',
-    label: 'What AiVIS.biz Is — Citation Intelligence Fundamentals',
+    label: 'What AiVIS Cite Ledger Is — Citation Intelligence Fundamentals',
     items: [
       {
-        question: 'Is AiVIS.biz an SEO tool?',
+        question: 'Is AiVIS Cite Ledger an SEO tool?',
         answer: [
           'No. AiVIS.biz is a citation intelligence system. It measures whether AI systems — ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews — actually cite your content when generating answers.',
           'SEO tools measure search engine rankings, keyword positions, backlinks, and click traffic. AiVIS.biz measures citation presence: whether your entity appears in AI-generated answers, which AI systems cite you, which queries trigger your citation, and which competitors displace you.',
@@ -73,7 +73,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'Does AiVIS.biz guarantee that I will be cited by AI systems?',
+        question: 'Does AiVIS Cite Ledger guarantee that I will be cited by AI systems?',
         answer: [
           'No. AiVIS.biz increases citation probability — it does not guarantee citation outcomes.',
           'AI systems make independent retrieval decisions based on query context, competing content quality, model version, and factors that cannot be fully predetermined. What AiVIS.biz does is identify and resolve the specific obstacles that currently prevent citation: access blocks, entity disambiguation failures, schema gaps, content extractability failures, and authority signal deficits.',
@@ -81,7 +81,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: "What makes AiVIS.biz different from SEO tools that claim to cover 'AI search'?",
+        question: "What makes AiVIS Cite Ledger different from SEO tools that claim to cover 'AI search'?",
         answer: [
           "The fundamental difference is what the system actually tests. Most tools that mention 'AI search' still measure traditional signals: keyword rankings, backlink counts, Core Web Vitals. They infer AI visibility from SEO proxy metrics.",
           'AiVIS.biz tests AI answer systems directly. It submits queries to actual AI systems and records what they cite. It checks whether AI crawlers can access your content. It verifies whether your entity signals are sufficient for attribution. It builds an action graph from diagnosed absence — not from inferred SEO weakness.',
@@ -122,7 +122,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: "Can I use AiVIS to analyze competitors' citation presence?",
+        question: "Can I use AiVIS Cite Ledger to analyze competitors' citation presence?",
         answer: [
           'Yes. The competitor analysis feature (Alignment+ tiers) lets you submit competitor URLs and compare their citation presence, entity strength, and schema coverage against yours.',
           'The comparison shows where competitors appear in AI answers that you do not, what entity signals give them citation advantage, and which specific structural differences — schema types, content extractability, entity disambiguation — explain the gap. This is not a keyword ranking comparison; it is a head-to-head analysis of who AI systems trust more and why.',
@@ -130,7 +130,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'What is the most important metric to track in AiVIS?',
+        question: 'What is the most important metric to track in AiVIS Cite Ledger?',
         answer: [
           'Citation presence across AI systems. Not your overall score, not traffic, not keyword rankings — the binary fact of whether AI systems cite you when answering questions in your domain.',
           'Score is directional — it tells you whether you are improving or declining. Traffic is a downstream effect — it may or may not move in proportion to citation improvement depending on query type and AI system behavior. Citation presence is the ground-truth signal: are you in the answer or not?',
@@ -346,7 +346,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'How does AiVIS.biz protect against XSS when rendering audit results?',
+        question: 'How does AiVIS Cite Ledger protect against XSS when rendering audit results?',
         answer: [
           'Audit results contain extracted content from third-party websites — AI-analyzed summaries, recommendation text, page titles, descriptions, and metadata values. Every string that originated from an external source is treated as untrusted input regardless of how it arrived.',
           'AiVIS.biz uses DOMPurify on the client side — specifically through the SafeHtml component and sanitizeInput() function — to sanitize all externally sourced strings before they are placed in the DOM. Configuration disables ALLOW_UNKNOWN_PROTOCOLS to prevent javascript: URI injection, and FORBID_ATTR includes event handlers.',
@@ -372,7 +372,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'How does AiVIS.biz prevent AiVIS.biz itself from being scraped or abused?',
+        question: 'How does AiVIS Cite Ledger prevent AiVIS Cite Ledger itself from being scraped or abused?',
         answer: [
           'The /api/analyze endpoint requires JWT authentication, a valid account, a usage allowance check, and Zod schema validation of all parameters. There is no client-controlled API key path — the OpenRouter key and any other AI provider credentials exist only in server-side environment variables and are never transmitted to the client.',
           'Rate limiting, usage gating, and the incrementUsage middleware chain enforce that no authenticated user can make unlimited audit requests — even if they compromise their own account token. Audit requests are logged in the audits table with user ID, IP address, target URL, and response timestamp for monitoring.',
@@ -380,7 +380,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'What security headers does AiVIS.biz enforce?',
+        question: 'What security headers does AiVIS Cite Ledger enforce?',
         answer: [
           'AiVIS.biz enforces a strict security header set on all responses. Strict-Transport-Security: max-age=31536000; includeSubDomains; preload forces HTTPS for all connections including future first-load requests. X-Frame-Options: DENY prevents clickjacking via iframe.',
           'Content-Security-Policy is applied with per-request nonces generated by the CSP middleware. Inline scripts require the nonce, and all external script sources are explicitly whitelisted. This prevents XSS payloads from executing even if they are somehow injected into the DOM.',
@@ -396,7 +396,7 @@ const categories: FAQCategory[] = [
     label: 'Getting Started',
     items: [
       {
-        question: 'What is AiVIS.biz?',
+        question: 'What is AiVIS Cite Ledger?',
         answer: [
           'AiVIS.biz is an evidence-backed AI extraction audit platform. It answers one question: can ChatGPT, Perplexity, Claude, Gemini, and Google AI Overviews actually access, extract, and cite your website — and if not, exactly what is blocking them?',
           "The word 'evidence-backed' is load-bearing. Every finding AiVIS.biz produces is traced to a specific crawl observation via a BRAG evidence ID. You are not told 'add schema' — you are told what schema type is missing, what property is absent, and what it costs you in extraction probability. The Python validation layer ensures these findings are deterministic and reproducible, not AI-inferred.",
@@ -404,7 +404,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'Who specifically is AiVIS.biz built for?',
+        question: 'Who specifically is AiVIS Cite Ledger built for?',
         answer: [
           'In-house marketing and technical SEO teams who have realized that their Google rankings are strong but their AI answer engine presence is absent or inaccurate. They need evidence to justify remediation investment to stakeholders.',
           'Development and DevOps teams who need to know whether a deployment changed their AI extraction readiness — and specifically which change caused a regression. The BRAG evidence trail and historical audit comparison tools answer this directly.',
@@ -534,7 +534,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'Can I use AiVIS.biz for client reporting in an agency context?',
+        question: 'Can I use AiVIS Cite Ledger for client reporting in an agency context?',
         answer: [
           'Yes. Alignment and Signal tiers are both designed for agency workflows. Shareable report links can be sent to clients without requiring them to create an AiVIS.biz account. PDF exports are formatted for client presentation with the BRAG evidence findings summarized in non-technical language.',
           "The evidence trail architecture is specifically valuable for agencies: when a client asks 'what changed since last month?' or 'why did our AI visibility score drop after the site redesign?', the historical audit comparison shows exactly which evidence IDs appeared or resolved between two audit timestamps.",
@@ -550,7 +550,7 @@ const categories: FAQCategory[] = [
     label: 'Privacy & Security',
     items: [
       {
-        question: 'What data does AiVIS.biz store from my audits?',
+        question: 'What data does AiVIS Cite Ledger store from my audits?',
         answer: [
           'AiVIS.biz stores the audit output — the score, dimension scores, BRAG findings, and recommendations — associated with your user ID, the target URL, and a timestamp. This is stored in the analysis_cache and audits tables in our PostgreSQL database.',
           'The raw HTML crawl response is used during the audit pipeline and is not persisted after analysis completes. We do not store the full page content of audited URLs — only the derived findings.',
@@ -558,7 +558,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'Is payment information stored by AiVIS.biz?',
+        question: 'Is payment information stored by AiVIS Cite Ledger?',
         answer: [
           'No raw payment card data is stored or processed by AiVIS.biz servers. All payment processing is handled entirely by Stripe, a PCI DSS Level 1 certified payment processor. AiVIS.biz receives and stores only the Stripe customer ID and subscription status — no card numbers, CVV codes, or billing addresses.',
           'Subscription state changes (upgrades, downgrades, cancellations) are processed via Stripe webhooks — cryptographically signed requests that AiVIS.biz validates with the Stripe webhook secret before acting on. This prevents payment state manipulation by unauthorized parties.',
@@ -573,7 +573,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'Does AiVIS.biz use my site data to train AI models?',
+        question: 'Does AiVIS Cite Ledger use my site data to train AI models?',
         answer: [
           'No. Crawled content from your site is used only to generate your specific audit findings and is not persisted after audit completion. AiVIS.biz does not use audit content, user-submitted URLs, or finding data to train any AI model.',
           'The AI analysis layer uses third-party models (OpenAI, Anthropic) via the OpenRouter API. The requests to these models include the extracted page signals but not raw page content or any personally identifiable information. Model providers have their own data usage policies — review their respective privacy policies for training data opt-out options.',
@@ -604,7 +604,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'Does AiVIS.biz test whether my site is actually being cited in live AI answers?',
+        question: 'Does AiVIS Cite Ledger test whether my site is actually being cited in live AI answers?',
         answer: [
           'Yes. Citation testing (Signal tier) sends real queries to AI systems for your primary use cases and records which domains appear in responses, in what position, and with what context. This is a live test of AI answer engine output — not an inference about what should appear.',
           "A citation test might query 'best tools for auditing AI extraction readiness' and record every domain that appears in ChatGPT, Perplexity, and Google AI Overview responses. You can see whether your domain appears, where competitors appear, and how the results change after you implement fixes.",
@@ -612,7 +612,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'Does AiVIS.biz monitor brand mentions across the web?',
+        question: 'Does AiVIS Cite Ledger monitor brand mentions across the web?',
         answer: [
           'Yes. Brand mention monitoring (Alignment and above) scans 19 free web sources for brand name appearances: Reddit, Hacker News, Mastodon, DuckDuckGo/Bing web dorks, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions.',
           'This monitoring requires no API keys for any of the 19 sources — it uses publicly accessible scraping methods with appropriate rate limiting and politeness headers. Mentions are stored in the brand_mentions table with source, URL, context, and timestamp.',
@@ -643,7 +643,7 @@ const categories: FAQCategory[] = [
     label: 'Interpreting Your Results',
     items: [
       {
-        question: 'My site ranked #1 on Google last month — why is my AiVIS.biz score low?',
+        question: 'My site ranked #1 on Google last month — why is my AiVIS Cite Ledger score low?',
         answer: [
           "Google rankings and AI extraction readiness are independent properties of a web page. You can hold position #1 for a competitive keyword and simultaneously be completely inaccessible to AI crawlers. This is not a contradiction — it reflects that Google's ranking algorithm and AI extraction pipelines evaluate completely different signals.",
           'A common example: many high-ranking pages are JavaScript SPAs that Google has rendered and indexed through its deferred rendering pipeline. GPTBot does not use deferred rendering. That same page is invisible to GPTBot — empty HTML at the raw server response layer.',
@@ -832,16 +832,16 @@ export default function FAQ() {
   const allItems = categories.flatMap((category) => category.items);
 
   usePageMeta({
-    title: 'AiVIS.biz FAQ | Citation intelligence, plans, scoring, and platform answers',
+    title: 'AiVIS Cite Ledger FAQ | Citation intelligence, plans, scoring, and platform answers',
     description:
-      'What AiVIS.biz is, how citation gaps work, the AiVIS Cite Ledger, action graphs, pricing, methodology, privacy, and scoring.',
+      'What AiVIS Cite Ledger is, how citation gaps work, the AiVIS Cite Ledger, action graphs, pricing, methodology, privacy, and scoring.',
     path: '/faq',
     structuredData: [
       buildWebPageSchema({
         path: '/faq',
-        name: 'AiVIS.biz FAQ',
+        name: 'AiVIS Cite Ledger FAQ',
         description:
-          'What AiVIS.biz is, how citation gaps work, the AiVIS Cite Ledger, action graphs, pricing, methodology, privacy, and scoring.',
+          'What AiVIS Cite Ledger is, how citation gaps work, the AiVIS Cite Ledger, action graphs, pricing, methodology, privacy, and scoring.',
       }),
       buildFaqSchema(
         allItems.map((item) => ({ question: item.question, answer: item.answer.join(' ') }))

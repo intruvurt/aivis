@@ -189,7 +189,7 @@ const citeLedgerPrinciples = [
 
 const methodologyFaq = [
   {
-    question: 'What does the AiVIS.biz score actually measure?',
+    question: 'What does the AiVIS Cite Ledger score actually measure?',
     answer: `The AiVIS.biz score measures how confidently AI answer engines can parse, trust, extract from, and cite a page. It is a weighted composite across seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. The score is not a generic SEO grade — it is specific to AI extraction fidelity.`,
   },
   {
@@ -207,7 +207,7 @@ const methodologyFaq = [
       'Deterministic findings are crawl-verifiable — the evidence exists directly in page source. Advisory findings are surfaced by AI model analysis and represent likely issues that cannot be confirmed from the crawl alone. Both are useful, but advisory findings carry lower confidence and should be evaluated case by case.',
   },
   {
-    question: 'How does AiVIS.biz differ from traditional SEO audit tools?',
+    question: 'How does AiVIS Cite Ledger differ from traditional SEO audit tools?',
     answer:
       'Traditional SEO tools measure rank position, backlink profiles, and keyword density. AiVIS.biz measures whether AI answer engines can structurally extract, trust, and accurately cite a page. The audit surfaces extraction failures — missing schema, blocked crawlers, entity ambiguity, shallow content — not ranking signals.',
   },
@@ -222,7 +222,7 @@ const methodologyFaq = [
       'AI model behavior and extraction patterns evolve. A page that was once well-extracted may score differently as model architecture changes. AiVIS.biz stores baseline snapshots to track this drift — if a score changes without page modifications, the delta report shows which model-side factors shifted.',
   },
   {
-    question: 'Does AiVIS.biz guarantee citation by ChatGPT, Perplexity, or other models?',
+    question: 'Does AiVIS Cite Ledger guarantee citation by ChatGPT, Perplexity, or other models?',
     answer:
       'No. AiVIS.biz measures structural readiness for citation — whether a page provides the signals AI models need to extract and cite content accurately. Actual citation depends on query relevance, competitive content, and model-specific behavior. AiVIS.biz improves the probability of accurate citation, not the certainty of it.',
   },

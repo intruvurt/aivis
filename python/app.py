@@ -1,4 +1,4 @@
-"""AiVIS.biz Deep Analysis Engine - FastAPI microservice.
+"""AiVIS Cite Ledger Deep Analysis Engine - FastAPI microservice.
 
 Provides NLP-powered content analysis, cryptographic evidence ledger,
 enhanced document parsing, and content fingerprinting.
@@ -34,7 +34,7 @@ from .graph_ingest import IngestRequest, IngestResponse, handle_ingest
 # ---------------------------------------------------------------------------
 
 app = FastAPI(
-    title="AiVIS.biz Deep Analysis Engine",
+    title="AiVIS Cite Ledger Deep Analysis Engine",
     version="1.0.0",
     docs_url="/docs" if os.getenv("PYTHON_ENV") != "production" else None,
     redoc_url=None,

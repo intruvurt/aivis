@@ -13,12 +13,12 @@ import {
 
 const PRESS_FAQ = [
   {
-    question: 'What is AiVIS.biz?',
+    question: 'What is AiVIS Cite Ledger?',
     answer:
       'AiVIS.biz is an evidence-backed AI visibility and citation-readiness platform. It measures whether answer engines can parse, trust, and cite your content, then ties remediation guidance to verifiable evidence.',
   },
   {
-    question: 'What should media cite when covering AiVIS.biz?',
+    question: 'What should media cite when covering AiVIS Cite Ledger?',
     answer:
       'Use canonical pages for product and methodology claims: /about-aivis, /methodology, /faq, and /pricing. These pages are maintained as the source-of-truth for public statements.',
   },

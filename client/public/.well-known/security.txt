@@ -8,7 +8,7 @@ Acknowledgments: https://aivis.biz/help
 Preferred-Languages: en
 
 # Scope
-# Applies to https://aivis.biz and related AiVIS.biz-managed subdomains.
+# Applies to https://aivis.biz and related AiVIS Cite Ledger-managed subdomains.
 
 # Responsible Disclosure
 # Please include:

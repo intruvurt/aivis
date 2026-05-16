@@ -37,7 +37,7 @@ export default function InsightsPage() {
       buildFaqSchema(
         [
           {
-            question: 'What is the purpose of the AiVIS.biz Insights Hub?',
+            question: 'What is the purpose of the AiVIS Cite Ledger Insights Hub?',
             answer:
               'The Insights Hub organizes strategic playbooks for improving AI visibility, extractability, and citation readiness using evidence-backed implementation guidance.',
           },

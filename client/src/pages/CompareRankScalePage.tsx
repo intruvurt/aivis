@@ -336,7 +336,7 @@ export default function CompareRankScalePage() {
             <div className="space-y-4">
               {[
                 {
-                  q: 'Is AiVIS.biz a RankScale alternative?',
+                  q: 'Is AiVIS Cite Ledger a RankScale alternative?',
                   a: 'They overlap in using AI for optimization but serve different channels. RankScale optimizes content for search engine rankings. AiVIS.biz audits content for AI answer engine citation readiness. You may benefit from both depending on your traffic sources.',
                 },
                 {
@@ -344,7 +344,7 @@ export default function CompareRankScalePage() {
                   a: 'AI-enhanced SEO uses AI models to write or optimize content that ranks better in search engines. AI visibility is whether your content is structurally extractable, entity-coherent, and verifiable enough for AI answer engines to cite as source material. One uses AI as a tool. The other measures whether AI systems can use your content.',
                 },
                 {
-                  q: 'Can I use RankScale content and then audit it with AiVIS.biz?',
+                  q: 'Can I use RankScale content and then audit it with AiVIS Cite Ledger?',
                   a: 'Yes. You can use any content creation tool (RankScale, Clearscope, Surfer) to write optimized content, then use AiVIS.biz to audit whether that content is structurally ready for AI answer engine citation. The creation and audit steps are complementary.',
                 },
               ].map((faq, i) => (

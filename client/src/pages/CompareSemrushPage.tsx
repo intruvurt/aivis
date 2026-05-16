@@ -352,11 +352,11 @@ export default function CompareSemrushPage() {
             <div className="space-y-4">
               {[
                 {
-                  q: 'Is AiVIS.biz a Semrush alternative?',
+                  q: 'Is AiVIS Cite Ledger a Semrush alternative?',
                   a: 'AiVIS.biz is not a direct Semrush replacement. Semrush measures search engine rankings, backlinks, and keyword positions. AiVIS.biz measures AI citation readiness - whether ChatGPT, Perplexity, Claude, and Gemini can extract, trust, and cite your content. They solve different problems for the same audience.',
                 },
                 {
-                  q: 'Can AiVIS.biz replace Semrush for SEO?',
+                  q: 'Can AiVIS Cite Ledger replace Semrush for SEO?',
                   a: 'No. Semrush excels at traditional SEO - keyword research, rank tracking, backlink analysis, and SERP feature monitoring. AiVIS.biz is not an SEO tool. It audits AI visibility: content extractability, entity clarity, schema completeness, and citation verification. Use both for complete coverage.',
                 },
                 {
@@ -364,7 +364,7 @@ export default function CompareSemrushPage() {
                   a: 'Semrush tracks AI Overviews in Google search results and provides AI content suggestions. It does not audit content extractability for AI answer engines, verify citations across ChatGPT or Perplexity, run multi-model validation, or generate automated code fixes for structural gaps.',
                 },
                 {
-                  q: 'Do I need both Semrush and AiVIS.biz?',
+                  q: 'Do I need both Semrush and AiVIS Cite Ledger?',
                   a: 'If you care about both search engine rankings and AI answer engine citations, yes. Semrush tells you how Google sees you. AiVIS.biz tells you how ChatGPT, Perplexity, Claude, and Gemini see you. The signals are different. The measurement layers are complementary.',
                 },
               ].map((faq, i) => (

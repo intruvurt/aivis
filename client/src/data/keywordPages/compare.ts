@@ -41,12 +41,12 @@ export const comparePages: KeywordPage[] = [
           "No. Moz is focused on traditional SEO metrics like domain authority, keyword rankings, and backlink profiles. It does not audit AI-specific signals like JSON-LD schema coverage, llms.txt, or AI crawler access.",
       },
       {
-        question: "Is AiVIS.biz an SEO tool?",
+        question: "Is AiVIS Cite Ledger an SEO tool?",
         answer:
           "AiVIS.biz is an AI visibility tool, not a traditional SEO tool. It audits whether AI models can parse and cite your content, which is a different problem from ranking in Google search results.",
       },
       {
-        question: "Can I replace Moz with AiVIS.biz?",
+        question: "Can I replace Moz with AiVIS Cite Ledger?",
         answer:
           "They solve different problems. If you need domain authority and backlink data, keep Moz. If you need to know why AI models skip your site, use AiVIS.biz.",
       },
@@ -100,12 +100,12 @@ export const comparePages: KeywordPage[] = [
           "No. Surfer SEO focuses on content optimization for Google rankings — word count, NLP terms, keyword density. It does not check schema markup, AI crawler access, or structured data.",
       },
       {
-        question: "Should I use Surfer or AiVIS.biz?",
+        question: "Should I use Surfer or AiVIS Cite Ledger?",
         answer:
           "Use both. Surfer optimizes what you write; AiVIS.biz verifies that AI models can read what you publish. They operate at different layers.",
       },
       {
-        question: "Can AiVIS.biz improve my Surfer score?",
+        question: "Can AiVIS Cite Ledger improve my Surfer score?",
         answer:
           "No — AiVIS.biz does not optimize content for Google rankings. It audits machine-readability for AI answer engines, which is a separate concern from Surfer's content scoring.",
       },
@@ -159,7 +159,7 @@ export const comparePages: KeywordPage[] = [
           "No. Clearscope grades content based on topical coverage and keyword relevance for traditional search. It does not audit schema, crawler access, or AI-specific machine readability.",
       },
       {
-        question: "Which should I use first — Clearscope or AiVIS.biz?",
+        question: "Which should I use first — Clearscope or AiVIS Cite Ledger?",
         answer:
           "Use Clearscope while writing to optimize content. Use AiVIS.biz after publishing to verify the technical delivery is AI-ready.",
       },
@@ -218,7 +218,7 @@ export const comparePages: KeywordPage[] = [
           "No. MarketMuse focuses on content strategy, topic authority, and content gap analysis. It does not audit schema markup, AI crawler access, or machine-readability signals.",
       },
       {
-        question: "Can AiVIS.biz help with content strategy?",
+        question: "Can AiVIS Cite Ledger help with content strategy?",
         answer:
           "AiVIS.biz is not a content strategy tool. It audits structural readiness for AI engines. Use it alongside a strategy tool like MarketMuse for full-stack visibility.",
       },
@@ -277,12 +277,12 @@ export const comparePages: KeywordPage[] = [
           "No. Frase is a content brief and writing assistant. It focuses on creating answer-focused content, not auditing whether AI models can structurally access and cite published pages.",
       },
       {
-        question: "Do Frase and AiVIS.biz overlap?",
+        question: "Do Frase and AiVIS Cite Ledger overlap?",
         answer:
           "Minimal overlap. Frase helps you write; AiVIS.biz audits what you've published. They operate at different stages of the content pipeline.",
       },
       {
-        question: "Can AiVIS.biz generate content briefs?",
+        question: "Can AiVIS Cite Ledger generate content briefs?",
         answer:
           "No. AiVIS.biz is a structural audit tool, not a content creation tool. Use Frase for briefs, then AiVIS.biz to verify AI readiness after publication.",
       },
@@ -336,12 +336,12 @@ export const comparePages: KeywordPage[] = [
           "BrightEdge focuses on traditional SEO at enterprise scale. It does not audit AI-specific signals like JSON-LD schema coverage, llms.txt, or AI crawler access rules.",
       },
       {
-        question: "Is AiVIS.biz enterprise-ready?",
+        question: "Is AiVIS Cite Ledger enterprise-ready?",
         answer:
           "AiVIS.biz supports individual and bulk audits. For enterprise teams, it fills the AI visibility gap that traditional SEO platforms like BrightEdge leave unaddressed.",
       },
       {
-        question: "Can BrightEdge data inform AiVIS.biz audits?",
+        question: "Can BrightEdge data inform AiVIS Cite Ledger audits?",
         answer:
           "Yes. Use BrightEdge to identify your highest-value pages, then audit those pages with AiVIS.biz to ensure they're citation-ready for AI answer engines.",
       },
@@ -395,12 +395,12 @@ export const comparePages: KeywordPage[] = [
           "No. Conductor focuses on organic marketing intelligence for traditional search engines. It does not audit AI-specific signals like JSON-LD, llms.txt, or AI crawler permissions.",
       },
       {
-        question: "Can I use Conductor and AiVIS.biz together?",
+        question: "Can I use Conductor and AiVIS Cite Ledger together?",
         answer:
           "Yes. Use Conductor for keyword intelligence and organic optimization. Use AiVIS.biz to verify your pages are structurally accessible to AI answer engines.",
       },
       {
-        question: "What does AiVIS.biz check that Conductor doesn't?",
+        question: "What does AiVIS Cite Ledger check that Conductor doesn't?",
         answer:
           "AiVIS.biz checks 30+ machine-readability signals: JSON-LD schema, Open Graph, meta descriptions, heading hierarchy, AI crawler access, content extractability, llms.txt, and more.",
       },
@@ -454,7 +454,7 @@ export const comparePages: KeywordPage[] = [
           "No. Searchmetrics focuses on traditional search experience optimization. It does not check JSON-LD schema, AI crawler access, llms.txt, or other AI-specific signals.",
       },
       {
-        question: "Is AiVIS.biz a search experience tool?",
+        question: "Is AiVIS Cite Ledger a search experience tool?",
         answer:
           "No. AiVIS.biz is an AI visibility audit tool. It checks whether AI answer engines can parse and cite your content — a different problem from search experience optimization.",
       },
@@ -513,7 +513,7 @@ export const comparePages: KeywordPage[] = [
           "Botify focuses on Googlebot crawling. It does not specifically audit access for AI crawlers like GPTBot, ClaudeBot, or PerplexityBot.",
       },
       {
-        question: "Can AiVIS.biz crawl my entire site?",
+        question: "Can AiVIS Cite Ledger crawl my entire site?",
         answer:
           "AiVIS.biz audits individual pages for AI visibility. For large-scale crawling and site architecture analysis, tools like Botify are more appropriate. Use both for full coverage.",
       },
@@ -572,12 +572,12 @@ export const comparePages: KeywordPage[] = [
           "Lumar provides comprehensive website intelligence but does not specifically audit AI answer engine readiness — it doesn't check llms.txt, AI crawler access, or JSON-LD coverage for AI citation.",
       },
       {
-        question: "Is Lumar or AiVIS.biz better for technical SEO?",
+        question: "Is Lumar or AiVIS Cite Ledger better for technical SEO?",
         answer:
           "Lumar is better for broad technical SEO intelligence at scale. AiVIS.biz is better for AI-specific visibility auditing. They serve different purposes.",
       },
       {
-        question: "Can I use Lumar data with AiVIS.biz?",
+        question: "Can I use Lumar data with AiVIS Cite Ledger?",
         answer:
           "Yes. Use Lumar to identify crawlability issues and high-value pages, then audit those pages with AiVIS.biz for AI visibility specifically.",
       },
@@ -631,12 +631,12 @@ export const comparePages: KeywordPage[] = [
           "No. Sitebulb is a desktop SEO crawler focused on traditional technical SEO issues. It does not audit AI-specific signals like JSON-LD coverage, AI crawler access, or llms.txt.",
       },
       {
-        question: "Is AiVIS.biz a site crawler?",
+        question: "Is AiVIS Cite Ledger a site crawler?",
         answer:
           "AiVIS.biz audits individual pages for AI visibility, not full-site crawls. For comprehensive crawling, use a tool like Sitebulb alongside AiVIS.biz.",
       },
       {
-        question: "Can Sitebulb replace AiVIS.biz?",
+        question: "Can Sitebulb replace AiVIS Cite Ledger?",
         answer:
           "No. They check different things. Sitebulb audits for traditional SEO; AiVIS.biz audits for AI answer engine readiness. You need both for full visibility coverage.",
       },
@@ -690,7 +690,7 @@ export const comparePages: KeywordPage[] = [
           "Screaming Frog can extract structured data from pages, but it doesn't evaluate AI visibility. It doesn't check AI crawler access, llms.txt, or score overall AI citation readiness.",
       },
       {
-        question: "Is AiVIS.biz a replacement for Screaming Frog?",
+        question: "Is AiVIS Cite Ledger a replacement for Screaming Frog?",
         answer:
           "No. Screaming Frog and AiVIS.biz solve different problems. Screaming Frog is a technical SEO crawler; AiVIS.biz is an AI visibility auditor. Use both.",
       },
@@ -749,12 +749,12 @@ export const comparePages: KeywordPage[] = [
           "No. Serpstat's site audit focuses on traditional SEO issues. It does not audit AI-specific signals like JSON-LD schema coverage, llms.txt, or AI crawler access rules.",
       },
       {
-        question: "Is AiVIS.biz a keyword research tool?",
+        question: "Is AiVIS Cite Ledger a keyword research tool?",
         answer:
           "No. AiVIS.biz audits AI visibility only. For keyword research, use Serpstat or another dedicated keyword tool alongside AiVIS.biz.",
       },
       {
-        question: "Can I use Serpstat data to prioritize AiVIS.biz audits?",
+        question: "Can I use Serpstat data to prioritize AiVIS Cite Ledger audits?",
         answer:
           "Yes. Use Serpstat to identify high-traffic pages and valuable keywords, then audit those pages with AiVIS.biz to ensure they're citation-ready for AI engines.",
       },
@@ -808,7 +808,7 @@ export const comparePages: KeywordPage[] = [
           "No. SE Ranking's audit focuses on traditional SEO issues. It does not check AI-specific signals like JSON-LD coverage, AI crawler rules, llms.txt, or content extractability for AI models.",
       },
       {
-        question: "Is SE Ranking or AiVIS.biz better for me?",
+        question: "Is SE Ranking or AiVIS Cite Ledger better for me?",
         answer:
           "They solve different problems. SE Ranking manages traditional SEO; AiVIS.biz audits AI visibility. If you want AI answer engine citations, you need AiVIS.biz.",
       },
@@ -867,7 +867,7 @@ export const comparePages: KeywordPage[] = [
           "No. Mangools focuses on keyword research, rank tracking, and backlink analysis for traditional search. It does not audit AI-specific signals.",
       },
       {
-        question: "Is AiVIS.biz easy to use like Mangools?",
+        question: "Is AiVIS Cite Ledger easy to use like Mangools?",
         answer:
           "Yes. AiVIS.biz is designed to be accessible — enter a URL and get a clear AI visibility report with specific recommendations. No technical expertise required.",
       },
@@ -926,7 +926,7 @@ export const comparePages: KeywordPage[] = [
           "No. Ubersuggest focuses on keyword research, content ideas, and basic site auditing for traditional search. It does not audit AI-specific machine-readability signals.",
       },
       {
-        question: "Can AiVIS.biz suggest keywords?",
+        question: "Can AiVIS Cite Ledger suggest keywords?",
         answer:
           "AiVIS.biz does not provide keyword suggestions. It audits whether your published pages are technically accessible to AI answer engines. Use Ubersuggest for keyword discovery.",
       },
@@ -980,7 +980,7 @@ export const comparePages: KeywordPage[] = [
     ],
     faqs: [
       {
-        question: "Is AiVIS.biz part of ChatGPT?",
+        question: "Is AiVIS Cite Ledger part of ChatGPT?",
         answer:
           "No. AiVIS.biz is an independent AI visibility auditing tool. It checks whether your site meets the technical requirements for citation by AI search engines like ChatGPT Search.",
       },
@@ -990,7 +990,7 @@ export const comparePages: KeywordPage[] = [
           "ChatGPT Search uses its crawler (GPTBot) to access and index content. It prioritizes pages with clear structure, authoritative schema, and accessible content. AiVIS.biz audits these exact signals.",
       },
       {
-        question: "Will fixing AiVIS.biz issues guarantee ChatGPT citations?",
+        question: "Will fixing AiVIS Cite Ledger issues guarantee ChatGPT citations?",
         answer:
           "No tool can guarantee citations. AiVIS.biz removes the technical barriers that prevent citation. Content quality and authority also matter — but without technical readiness, even great content gets skipped.",
       },
@@ -1039,7 +1039,7 @@ export const comparePages: KeywordPage[] = [
     ],
     faqs: [
       {
-        question: "Is AiVIS.biz a content publishing tool?",
+        question: "Is AiVIS Cite Ledger a content publishing tool?",
         answer:
           "No. AiVIS.biz is an AI visibility auditor. It checks whether AI search engines like Perplexity can parse and cite your existing website content.",
       },
@@ -1103,7 +1103,7 @@ export const comparePages: KeywordPage[] = [
           "Alli AI focuses on automating traditional SEO changes. It does not audit AI-specific signals like llms.txt, AI crawler access rules, or content extractability for AI models.",
       },
       {
-        question: "Can AiVIS.biz make changes to my site?",
+        question: "Can AiVIS Cite Ledger make changes to my site?",
         answer:
           "No. AiVIS.biz is a diagnostic tool — it audits and reports. It tells you what to fix. You implement the changes through your CMS, a tool like Alli AI, or directly.",
       },
@@ -1162,7 +1162,7 @@ export const comparePages: KeywordPage[] = [
           "No. SEO PowerSuite focuses on traditional SEO — rank tracking, site auditing, backlink analysis. It does not audit AI-specific signals like JSON-LD coverage, AI crawler access, or llms.txt.",
       },
       {
-        question: "Is AiVIS.biz a desktop or cloud tool?",
+        question: "Is AiVIS Cite Ledger a desktop or cloud tool?",
         answer:
           "AiVIS.biz is cloud-based. You access it through a web browser. This means no installation required and no impact on your local machine resources.",
       },
@@ -1221,7 +1221,7 @@ export const comparePages: KeywordPage[] = [
           "No. Semrush focuses on Google Search rankings, keyword positions, and backlink profiles. It does not audit AI-specific signals like JSON-LD schema, llms.txt, or whether AI crawlers like GPTBot can access your pages.",
       },
       {
-        question: "Is AiVIS.biz a Semrush replacement?",
+        question: "Is AiVIS Cite Ledger a Semrush replacement?",
         answer:
           "No. AiVIS.biz is not a keyword tracker or backlink tool. It audits AI citation readiness — a different visibility layer. Use Semrush for SEO intelligence and AiVIS.biz for AI answer engine visibility.",
       },
@@ -1285,7 +1285,7 @@ export const comparePages: KeywordPage[] = [
           "Ahrefs site audit checks basic technical SEO issues but does not validate JSON-LD schema depth, llms.txt presence, or AI-specific structured data requirements.",
       },
       {
-        question: "Should I cancel Ahrefs for AiVIS.biz?",
+        question: "Should I cancel Ahrefs for AiVIS Cite Ledger?",
         answer:
           "No. They solve different problems. Ahrefs is for backlink intelligence and keyword research. AiVIS.biz is for AI citation readiness. Most sites need both.",
       },
@@ -1339,7 +1339,7 @@ export const comparePages: KeywordPage[] = [
           "Otterly focuses on monitoring and tracking AI mentions. AiVIS.biz provides specific, evidence-linked fix recommendations with code examples and structural remediation steps.",
       },
       {
-        question: "Does AiVIS.biz monitor AI mentions?",
+        question: "Does AiVIS Cite Ledger monitor AI mentions?",
         answer:
           "AiVIS.biz includes brand mention tracking across 19 free sources, but its core function is structural auditing and citation readiness — not ongoing mention monitoring.",
       },
@@ -1398,7 +1398,7 @@ export const comparePages: KeywordPage[] = [
           "No. ReAudit focuses on traditional SEO signals. It does not check JSON-LD schema depth, AI crawler access, llms.txt, or any of the structural factors AI models use to decide citation eligibility.",
       },
       {
-        question: "Is AiVIS.biz an SEO audit tool?",
+        question: "Is AiVIS Cite Ledger an SEO audit tool?",
         answer:
           "AiVIS.biz is an AI visibility audit tool. It checks signals specific to AI answer engines, not traditional Google ranking factors. The overlap with SEO tools is minimal because the signal sets are different.",
       },
@@ -1457,7 +1457,7 @@ export const comparePages: KeywordPage[] = [
           "Profound focuses on AI search analytics and visibility tracking. It does not audit page-level structural signals or provide evidence-linked fix recommendations like AiVIS.biz does.",
       },
       {
-        question: "Does AiVIS.biz track AI search performance?",
+        question: "Does AiVIS Cite Ledger track AI search performance?",
         answer:
           "AiVIS.biz focuses on page-level auditing and citation readiness. It includes citation testing and mention tracking, but its core function is structural diagnosis, not ongoing search analytics.",
       },
@@ -1516,7 +1516,7 @@ export const comparePages: KeywordPage[] = [
           "No. RankScale focuses on tracking AI search ranking positions. It does not audit JSON-LD schema, AI crawler access, llms.txt, or other structural signals that determine citation eligibility.",
       },
       {
-        question: "Does AiVIS.biz track rankings?",
+        question: "Does AiVIS Cite Ledger track rankings?",
         answer:
           "AiVIS.biz includes citation testing that checks whether AI models cite your content, but it is not a position-tracking tool. Its focus is structural auditing and evidence-linked diagnostics.",
       },

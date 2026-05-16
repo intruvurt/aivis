@@ -297,7 +297,7 @@ const faqs = [
     a: 'Depends on your tier: Observer gets 2 pages/scan, Starter gets 8, Alignment up to 35, Signal up to 100, and Score Fix up to 220 pages per scan via Site Crawl.',
   },
   {
-    q: 'Can I connect AiVIS.biz to my existing tools?',
+    q: 'Can I connect AiVIS Cite Ledger to my existing tools?',
     a: 'Yes. Use the REST API with scoped API keys, wire webhooks to Slack/Discord/Zapier/Teams/Notion, or connect AI agents via MCP.',
   },
   {
@@ -321,7 +321,7 @@ const faqs = [
     a: 'Model Context Protocol lets AI coding agents (Cursor, Windsurf, etc.) connect directly to AiVIS.biz. Your agent can trigger audits, read results, and fix issues programmatically using 10 available MCP tools.',
   },
   {
-    q: 'Can other platforms do what AiVIS.biz does?',
+    q: 'Can other platforms do what AiVIS Cite Ledger does?',
     a: 'Most AI visibility tools only offer basic auditing or citation tracking. AiVIS.biz uniquely combines multi-model AI pipelines, reverse engineering, brand mention scanning, niche discovery, MCP integration, and automated PR generation in one platform.',
   },
 ];

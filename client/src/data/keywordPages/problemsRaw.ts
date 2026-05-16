@@ -933,7 +933,7 @@ export const problemRawPages: KeywordPage[] = [
                     "No. They complement each other. A well-structured site optimized for both captures traditional search clicks and AI answer engine citations. The overlap is large enough that most AI optimizations also improve SEO.",
             },
             {
-                question: "Is AiVIS.biz an SEO tool?",
+                question: "Is AiVIS Cite Ledger an SEO tool?",
                 answer:
                     "AiVIS.biz is an AI extraction readiness audit tool. It overlaps with SEO on technical signals but focuses specifically on whether AI models can access, extract, and attribute your content — not on Google rankings.",
             },
@@ -1137,7 +1137,7 @@ export const problemRawPages: KeywordPage[] = [
                     "Not always. In AiVIS.biz's audit data, structurally strong sites with moderate content often outrank structurally weak sites with brilliant content. Extraction readiness is more deterministic than content quality in the AI pipeline.",
             },
             {
-                question: "Can I use AiVIS.biz to audit the competitor who is being cited instead of me?",
+                question: "Can I use AiVIS Cite Ledger to audit the competitor who is being cited instead of me?",
                 answer:
                     "Yes. Alignment tier includes competitor tracking and side-by-side extraction readiness comparison across shared topic pages.",
             },

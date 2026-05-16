@@ -126,7 +126,7 @@ const CATEGORIES: HelpCategory[] = [
     linkTo: '/guide',
     articles: [
       {
-        q: 'What does AiVIS.biz actually audit?',
+        q: 'What does AiVIS Cite Ledger actually audit?',
         a: 'The scraper extracts 14 evidence signals: title tag, meta description, canonical URL, Open Graph tags, JSON-LD schema blocks, H1-H6 headings, internal/external links, word count, robots meta, image alt text, content body, and HTTPS status.',
         tags: ['audit', 'scrape', 'evidence', 'signals'],
       },
@@ -203,7 +203,7 @@ const CATEGORIES: HelpCategory[] = [
         tags: ['review queue', 'approve', 'edit', 'reject', 'audit log'],
       },
       {
-        q: 'How does AiVIS.biz prevent agent drift and hallucinated claims?',
+        q: 'How does AiVIS Cite Ledger prevent agent drift and hallucinated claims?',
         a: 'The orchestrator requires evidence-backed inputs from ledger/registry data. Drafts are constrained to forensic prompt policies, and the auditor layer records cited vs uncited outcomes with deterministic evidence hashes.',
         tags: ['drift', 'hallucination', 'evidence', 'ledger', 'auditor'],
       },
@@ -253,7 +253,7 @@ const CATEGORIES: HelpCategory[] = [
         tags: ['course', 'learning', 'seo', 'aeo', 'prompt intelligence', 'rankings', '2026'],
       },
       {
-        q: 'Can AiVIS.biz act as a full SEO/AEO training system for teams?',
+        q: 'Can AiVIS Cite Ledger act as a full SEO/AEO training system for teams?',
         a: 'Yes. Teams can treat the Help Center + Guides + Prompt Intelligence as a practical curriculum: week 1 baseline audit, week 2 schema and entity fixes, week 3 prompt-coverage expansion, week 4 citation stability verification. Repeat monthly. This keeps training tied to traceable scan evidence instead of generic theory and helps teams prioritize changes that improve AI citation inclusion.',
         tags: [
           'training',
@@ -353,7 +353,7 @@ const CATEGORIES: HelpCategory[] = [
         tags: ['delete', 'account', 'gdpr', 'data'],
       },
       {
-        q: 'Does AiVIS.biz detect malicious websites?',
+        q: 'Does AiVIS Cite Ledger detect malicious websites?',
         a: 'Yes. Every audit includes a real-time threat intelligence audit that runs in parallel with the analysis. We check your URL against URLhaus (known malicious URLs from abuse.ch), Google Safe Browsing API v4 (social engineering, malware, unwanted software), and hostname heuristics (punycode/IDN attacks, risky TLDs like .tk/.ml/.cf, raw IP hosting). Results appear in a Threat Intel banner with risk levels from Low to Critical.',
         tags: ['threat', 'malicious', 'security', 'urlhaus', 'safe browsing', 'audit'],
       },
@@ -422,7 +422,7 @@ const CATEGORIES: HelpCategory[] = [
         tags: ['freshness', 'date', 'schema', 'perplexity', 'recency', 'dateModified'],
       },
       {
-        q: 'What is a findability goal in AiVIS.biz?',
+        q: 'What is a findability goal in AiVIS Cite Ledger?',
         a: 'A natural-language query describing what you want to appear for in AI answers. Example: "best project management tool for remote startups." AiVIS.biz scores how well your content aligns to each goal you enter, showing a coverage percentage and listing which goals have no matching content on your site.',
         tags: ['findability', 'goal', 'query', 'coverage', 'alignment'],
       },
@@ -475,12 +475,12 @@ const CATEGORIES: HelpCategory[] = [
         tags: ['multiple', 'json-ld', 'graph', 'blocks', 'validation'],
       },
       {
-        q: 'Why does AiVIS.biz flag my schema as invalid or incomplete?',
+        q: 'Why does AiVIS Cite Ledger flag my schema as invalid or incomplete?',
         a: 'Common schema errors include: missing @context declaration, wrong @type casing, incorrect property names (sameAs vs SameAs), missing required fields like name or url on Organization, and structural nesting errors. Score Fix generates corrected schema with all required properties resolved, ready to directly replace your broken implementation.',
         tags: ['invalid', 'schema error', 'context', 'type', 'property', 'scorefix'],
       },
       {
-        q: 'What is Organization schema and why does AiVIS.biz treat it as mandatory?',
+        q: 'What is Organization schema and why does AiVIS Cite Ledger treat it as mandatory?',
         a: 'Organization schema declares your business identity to AI engines: name, url, logo, contact point, and sameAs links to verified external profiles. Without it, AI models cannot reliably attribute content to your named brand. AiVIS.biz applies a hard-blocker score cap of 50 when Organization is absent because unattributed content is effectively uncitable.',
         tags: ['organization', 'identity', 'mandatory', 'hard-blocker', 'cap', 'sameAs', 'brand'],
       },
@@ -550,7 +550,7 @@ const CATEGORIES: HelpCategory[] = [
         ],
       },
       {
-        q: 'Does page load speed directly affect my AiVIS.biz score?',
+        q: 'Does page load speed directly affect my AiVIS Cite Ledger score?',
         a: 'Not directly — AiVIS.biz uses scrape-based evidence, not Lighthouse performance metrics. However, if JavaScript renders your critical content dynamically and the scraper cannot access it, your Content Depth, Heading Structure, and AI Readability scores all drop because those signals simply do not appear in the scraped evidence output.',
         tags: ['page speed', 'lighthouse', 'javascript', 'scraper', 'dynamic content'],
       },
@@ -574,7 +574,7 @@ const CATEGORIES: HelpCategory[] = [
       'How citation tests work, mention rates, false positives, and brand citation strategy.',
     articles: [
       {
-        q: 'How does the AiVIS.biz citation test actually work under the hood?',
+        q: 'How does the AiVIS Cite Ledger citation test actually work under the hood?',
         a: 'AiVIS.biz generates 3-5 natural-language search queries from your URL and industry, submits each query to ChatGPT, Perplexity, Claude, and Google AI in parallel, parses the AI-generated responses for brand mentions and excerpts, then stores results with mention quality scores and a per-platform breakdown for trend analysis.',
         tags: ['citation test', 'how it works', 'queries', 'platforms', 'parallel', 'mention'],
       },
@@ -611,7 +611,7 @@ const CATEGORIES: HelpCategory[] = [
         tags: ['custom queries', 'manual', 'competitor', 'citation gap', 'specific queries'],
       },
       {
-        q: 'What AI platforms does AiVIS.biz test citations against?',
+        q: 'What AI platforms does AiVIS Cite Ledger test citations against?',
         a: 'ChatGPT via the OpenAI API, Perplexity via its live retrieval API, Claude via the Anthropic API, and Google AI Overview via a simulated query path. Each platform produces different citation behavior and mention patterns, which is why AiVIS.biz tests all four separately and reports per-platform rather than averaging results.',
         tags: ['chatgpt', 'perplexity', 'claude', 'google', 'platforms', 'api', 'per-platform'],
       },
@@ -621,7 +621,7 @@ const CATEGORIES: HelpCategory[] = [
         tags: ['mention quality', 'score', 'calculation', '0-100', 'revalidation', 'excerpt'],
       },
       {
-        q: 'How does AiVIS.biz track citation trends over time?',
+        q: 'How does AiVIS Cite Ledger track citation trends over time?',
         a: 'Every citation test result is stored with a timestamp. The Citations page charts mention rate, average quality score, and platform breakdown across all test runs chronologically. You can compare tests run weeks or months apart to detect gradual citation decay. Drop alerts trigger automatically when rate falls more than 15% between consecutive runs.',
         tags: ['trends', 'timeline', 'chronological', 'citation decay', 'drop alert', '15%'],
       },
@@ -768,27 +768,27 @@ const CATEGORIES: HelpCategory[] = [
     description: 'API keys, OAuth, webhooks, MCP Console, CI/CD integration, and rate limits.',
     articles: [
       {
-        q: 'How do I generate an AiVIS.biz API key?',
+        q: 'How do I generate an AiVIS Cite Ledger API key?',
         a: 'Go to Settings → API and Integrations → Generate API Key. Keys are prefixed with avis_ and tied to your account tier. Signal+ tiers have API access enabled. API keys are shown only once at generation — store them immediately in a secrets manager or environment variable because they cannot be retrieved again after leaving the page.',
         tags: ['api key', 'generate', 'avis_', 'settings', 'secrets manager', 'alignment'],
       },
       {
-        q: 'What can I do with the AiVIS.biz REST API?',
+        q: 'What can I do with the AiVIS Cite Ledger REST API?',
         a: 'Run audits programmatically, retrieve full audit history, pull analytics data, access reverse-engineer tool outputs, query competitor tracking records, and manage scheduled rescans — all via standard HTTP requests. The complete OpenAPI 3.0.3 specification is available at /api/v1/openapi.json for importing into Postman, Insomnia, or any API client.',
         tags: ['rest api', 'audit', 'analytics', 'openapi', 'postman', 'programmatic'],
       },
       {
-        q: 'Does AiVIS.biz support OAuth 2.0 for third-party integrations?',
+        q: 'Does AiVIS Cite Ledger support OAuth 2.0 for third-party integrations?',
         a: 'Yes, OAuth 2.0 per RFC 6749 is supported. Available scopes are read:audits, read:analytics, and write:audits. Register your OAuth client through the API to receive a client_id and secret, then use the standard authorize and token exchange flow to obtain short-lived avist_ access tokens for third-party integrations.',
         tags: ['oauth', 'oauth 2.0', 'rfc 6749', 'scopes', 'avist_', 'third-party'],
       },
       {
-        q: 'How do I integrate AiVIS.biz into my CI/CD deploy pipeline?',
+        q: 'How do I integrate AiVIS Cite Ledger into my CI/CD deploy pipeline?',
         a: 'Use your avis_ API key to POST to /api/v1/audits after each deployment completes. Configure a webhook at Settings → Webhooks to receive a score-change notification when the post-deploy audit finishes. This creates a continuous visibility verification loop where every code deploy automatically triggers an audit and flags score regressions before they compound.',
         tags: ['ci/cd', 'deploy', 'pipeline', 'webhook', 'regression', 'automation'],
       },
       {
-        q: 'What does the AiVIS.biz Auto Score Fix PR GitHub App do and what permissions does it request?',
+        q: 'What does the AiVIS Cite Ledger Auto Score Fix PR GitHub App do and what permissions does it request?',
         a: 'The GitHub App connects a repository directly to AiVIS.biz Auto Score Fix so the platform can turn evidence-backed findings into pull requests without storing broad personal access tokens. It requests Contents: write, Pull requests: write, and Metadata: read so it can create a remediation branch, commit targeted changes, and open a PR against the selected repository or organization installation.',
         tags: [
           'github app',
@@ -812,17 +812,17 @@ const CATEGORIES: HelpCategory[] = [
         ],
       },
       {
-        q: 'How do I connect Claude Desktop to AiVIS.biz via MCP?',
+        q: 'How do I connect Claude Desktop to AiVIS Cite Ledger via MCP?',
         a: 'Navigate to Help → MCP Console, copy your MCP endpoint URL and authorization token. Add them to your Claude Desktop configuration file under mcpServers with a descriptive name. Save and restart Claude Desktop. All AiVIS.biz tools then appear as native capabilities inside every Claude conversation without switching context.',
         tags: ['claude desktop', 'mcp config', 'endpoint', 'token', 'mcpServers', 'setup'],
       },
       {
-        q: 'How do webhooks work in AiVIS.biz and how do I set one up?',
+        q: 'How do webhooks work in AiVIS Cite Ledger and how do I set one up?',
         a: 'Webhooks deliver real-time JSON payloads to your server when platform events occur — audit completed, score dropped, citation alert triggered, rescan finished. Configure them at Settings → Webhooks by providing your target URL. AiVIS.biz sends POST requests with an HMAC-SHA256 signature in the X-Signature header for cryptographic payload verification.',
         tags: ['webhooks', 'events', 'payload', 'hmac', 'x-signature', 'real-time', 'setup'],
       },
       {
-        q: 'How do I verify that an AiVIS.biz webhook payload has not been tampered with?',
+        q: 'How do I verify that an AiVIS Cite Ledger webhook payload has not been tampered with?',
         a: 'Every webhook request includes an X-Signature header containing an HMAC-SHA256 hash of the raw request body signed with your webhook secret. Compute the same hash server-side using your stored secret and compare byte-by-byte. Reject any payload where signatures do not match to prevent replay attacks and request forgery from untrusted sources.',
         tags: [
           'webhook verification',
@@ -834,12 +834,12 @@ const CATEGORIES: HelpCategory[] = [
         ],
       },
       {
-        q: 'Can I schedule automated audits via the AiVIS.biz API?',
+        q: 'Can I schedule automated audits via the AiVIS Cite Ledger API?',
         a: 'Yes. Scheduled rescans (Alignment+ tiers) support daily, weekly, and monthly intervals configurable from the dashboard or via the API. POST to /api/v1/audits with a schedule parameter to set up recurring runs. Results are delivered via webhook or retrievable at GET /api/v1/audits with status and date-range filtering available.',
         tags: ['scheduled', 'automated audits', 'daily', 'weekly', 'monthly', 'api scheduling'],
       },
       {
-        q: 'What rate limits apply to the AiVIS.biz external API?',
+        q: 'What rate limits apply to the AiVIS Cite Ledger external API?',
         a: 'Tier-based limits apply. Signal: 5,000 API requests per month. Score Fix: 5,000 API requests per month. Agency: 20,000 API requests per month. Requests exceeding the limit receive a 429 Too Many Requests response with a Retry-After header showing the next reset time. Scan quotas are tracked separately and displayed in Settings alongside API usage.',
         tags: [
           'rate limits',

@@ -22,7 +22,7 @@ import PublicPageFrame from '../components/PublicPageFrame';
 
 const BLOG_FAQ: Array<{ question: string; answer: string }> = [
   {
-    question: 'What is AiVIS.biz and what does this blog cover?',
+    question: 'What is AiVIS Cite Ledger and what does this blog cover?',
     answer:
       'AiVIS.biz is an AI visibility and citation-readiness platform. This blog covers answer-engine optimization, entity clarity, evidence design, and implementation patterns that improve whether AI systems cite your site.',
   },

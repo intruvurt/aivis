@@ -124,7 +124,7 @@ const crawlPolicy = [
 
 const faqItems = [
   {
-    question: 'Does AiVIS.biz have a bug bounty programme?',
+    question: 'Does AiVIS Cite Ledger have a bug bounty programme?',
     answer:
       'AiVIS.biz does not currently operate a paid bug bounty programme. We do recognise responsible researchers publicly in our Acknowledgements page when a valid submission leads to a confirmed fix and the researcher consents to attribution.',
   },
@@ -144,7 +144,7 @@ const faqItems = [
       'All connections between browsers, the AiVIS API, and the Supabase database are TLS 1.2 minimum, enforced by Cloudflare and Railway. Connections to the database use sslmode=require. Internal service-to-service calls on the same platform use the platform-managed TLS layer.',
   },
   {
-    question: 'Can I test AiVIS.biz security controls on my own account?',
+    question: 'Can I test AiVIS Cite Ledger security controls on my own account?',
     answer:
       "You may test controls that apply only to your own authenticated session and data. Accessing, enumerating, or modifying other users' accounts, scans, or evidence records — even for testing — is not permitted and will be treated as a violation of these terms.",
   },

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Shield } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -25,12 +25,12 @@ export default function PrivacyPage() {
       buildFaqSchema(
         [
           {
-            question: 'What data does AiVIS.biz send to AI providers during analysis?',
+            question: 'What data does AiVIS Cite Ledger send to AI providers during analysis?',
             answer:
               'AiVIS.biz sends extracted public page content and structural signals required to run visibility analysis. Account credentials, payment details, and private billing data are not sent to AI model providers.',
           },
           {
-            question: 'Does AiVIS.biz sell personal data?',
+            question: 'Does AiVIS Cite Ledger sell personal data?',
             answer:
               'No. AiVIS.biz does not sell, rent, or trade personal information. Data sharing is limited to processors required to operate hosting, payments, email, security checks, and model routing.',
           },

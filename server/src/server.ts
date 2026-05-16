@@ -3349,17 +3349,27 @@ app.post("/api/user/refresh", async (req: Request, res: Response) => {
     const accessToken = getRequestAuthToken(req);
     const refreshToken = getRefreshCookieToken(req);
 
-    if (!accessToken || !refreshToken) {
+    // Refresh must be driven by the refresh cookie. Access tokens are short-lived
+    // and can be expired/missing during normal session restoration.
+    if (!refreshToken) {
       clearSessionCookie(res);
       return res.status(401).json({ success: false, authenticated: false, token: null, user: null });
     }
 
-    const decodedAccess = verifyUserToken(accessToken);
     const decodedRefresh = verifyRefreshToken(refreshToken);
 
-    if (decodedAccess.userId !== decodedRefresh.userId) {
-      clearSessionCookie(res);
-      return res.status(401).json({ success: false, authenticated: false, token: null, user: null });
+    // If we do have a valid access token, require identity parity with refresh token.
+    // Expired/invalid access tokens should not block refresh rotation.
+    if (accessToken) {
+      try {
+        const decodedAccess = verifyUserToken(accessToken);
+        if (decodedAccess.userId !== decodedRefresh.userId) {
+          clearSessionCookie(res);
+          return res.status(401).json({ success: false, authenticated: false, token: null, user: null });
+        }
+      } catch {
+        // Ignore access-token validation errors here; refresh token remains authoritative.
+      }
     }
 
     const sessionFingerprint = createHash("sha256")

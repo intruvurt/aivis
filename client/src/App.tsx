@@ -769,7 +769,16 @@ export default function App() {
           <Route path="/audit/:id" element={<LegacyAuditRedirect />} />
 
           {/* ═══ Legacy redirects: old paths → /app/* ═══ */}
-          <Route path="/analyze" element={<Navigate to="/" replace />} />
+          <Route
+            path="/analyze"
+            element={
+              isAuthenticated ? (
+                <Navigate to="/app/scan" replace />
+              ) : (
+                <Navigate to="/auth?mode=signin" replace />
+              )
+            }
+          />
           <Route
             path="/dashboard"
             element={

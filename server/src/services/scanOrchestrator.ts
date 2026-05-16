@@ -19,7 +19,14 @@ import { buildPreviewResult } from './previewScanner.js';
 import { filterCitations, hashHtmlSnapshot } from './citationFilter.js';
 import { runGraphIngestion } from './graphIngestionService.js';
 import { runResolution } from './graphResolutionService.js';
-import { deepWebAuditWithExa, isExaConfigured } from './exaService.js';
+import {
+    buildExaFindSimilarQueries,
+    buildExaRoundupQueries,
+    deepWebAuditWithExa,
+    findSimilarWithExa,
+    isExaConfigured,
+    searchExaRaw,
+} from './exaService.js';
 import { writeVisibilityEvent } from './visibilityEventLedger.js';
 import { persistCiteLedger } from './bragGate.js';
 import { getPool } from './postgresql.js';
@@ -77,6 +84,34 @@ const FAMILY_MESSAGES: Record<string, string> = {
     signal: 'Extracting semantic signal density and keyword coverage',
     fact: 'Mapping factual claims against verifiable evidence',
     relationship: 'Resolving entity relationships and citation graph edges',
+};
+
+type StrictSynthesisEnvelope = {
+    schema: 'aivis.strict-evidence-envelope.v1';
+    sourcePolicy: 'firecrawl+exa_only';
+    firecrawl: {
+        methodUsed: boolean;
+        url: string;
+        title: string;
+        canonical: string;
+        metaDescription: string;
+        h1: string[];
+        h2: string[];
+        jsonLdCount: number;
+        robotsFetched: boolean;
+        llmsTxtPresent: boolean;
+        sitemapPresent: boolean;
+        wordCount: number;
+        citeIds: string[];
+    };
+    exa: {
+        configured: boolean;
+        findSimilarQueries: string[];
+        roundupQueries: string[];
+        findSimilarSourceUrls: string[];
+        roundupSourceUrls: string[];
+        citeIds: string[];
+    };
 };
 
 export async function runScan(
@@ -236,16 +271,82 @@ export async function runScan(
         emit({ type: 'cite:add', cite });
     }
 
+    const firecrawlCiteIds = scrapeResult.scrapeMethod === 'firecrawl'
+        ? cappedCites.map(({ cite }) => cite.id).filter(Boolean)
+        : [];
+    const exaCiteIds: string[] = [];
+    let exaFindSimilarQueries: string[] = [];
+    let exaRoundupQueries: string[] = [];
+    let exaFindSimilarSourceUrls: string[] = [];
+    let exaRoundupSourceUrls: string[] = [];
+
+    // ── Stage 2c: Deterministic external evidence discovery (Exa) ───────────
+    // This stage is deterministic by construction: query plans are generated via
+    // helper templates, then executed as-is without model-authored query drift.
+    if (isExaConfigured()) {
+        try {
+            const headingHints = [
+                ...(scrapeResult.data.headings?.h1 || []).slice(0, 1),
+                ...(scrapeResult.data.headings?.h2 || []).slice(0, 3),
+            ];
+
+            const findSimilarPlan = buildExaFindSimilarQueries({
+                targetUrl: url,
+                brandName: scrapeResult.data.title,
+                topicHints: headingHints,
+                maxQueries: 4,
+            });
+            const roundupPlan = buildExaRoundupQueries({
+                targetUrl: url,
+                brandName: scrapeResult.data.title,
+                topicHints: headingHints,
+                maxQueries: 5,
+            });
+
+            exaFindSimilarQueries = findSimilarPlan.queries;
+            exaRoundupQueries = roundupPlan.queries;
+
+            const fallbackQuery = exaFindSimilarQueries[0] || `sites similar to ${new URL(url).hostname.replace(/^www\./i, '')}`;
+
+            const [similarRows, roundupRows] = await Promise.all([
+                findSimilarWithExa({
+                    targetUrl: url,
+                    numResults: 8,
+                    type: 'deep',
+                    includeText: true,
+                    fallbackQuery,
+                }),
+                Promise.all(
+                    exaRoundupQueries.slice(0, 3).map((query) =>
+                        searchExaRaw(query, {
+                            numResults: 6,
+                            type: 'deep',
+                            includeText: false,
+                        }),
+                    ),
+                ),
+            ]);
+
+            exaFindSimilarSourceUrls = Array.from(
+                new Set(similarRows.map((row) => String(row.href || '').trim()).filter(Boolean)),
+            ).slice(0, 12);
+            exaRoundupSourceUrls = Array.from(
+                new Set(roundupRows.flat().map((row) => String(row.href || '').trim()).filter(Boolean)),
+            ).slice(0, 20);
+        } catch (err: unknown) {
+            const msg = err instanceof Error ? err.message : String(err);
+            console.warn('[scanOrchestrator] Exa deterministic query stage failed (non-fatal):', msg);
+        }
+    }
+
     // ── Stage 2c: Exa deep-web citation enrichment ──────────────────────────
     // Emits additional cite:add entries sourced from Exa and persists the same
     // evidence lineage in visibility_events for replay/audit use.
     if (isExaConfigured() && runtimeScanId) {
         const queryContext = [
             `site:${url}`,
-            ...evidence
-                .map((item) => String(item.evidence_key || '').trim())
-                .filter(Boolean)
-                .slice(0, 6),
+            ...exaFindSimilarQueries.slice(0, 2),
+            ...exaRoundupQueries.slice(0, 2),
         ]
             .join(' ')
             .trim();
@@ -318,6 +419,7 @@ export async function runScan(
                     };
 
                     emit({ type: 'cite:add', cite: exaCite });
+                    exaCiteIds.push(evt.payload.citeId);
 
                     void writeVisibilityEvent({
                         scan_id: runtimeScanId,
@@ -349,6 +451,49 @@ export async function runScan(
             }
         }
     }
+
+    const strictEvidenceEnvelope: StrictSynthesisEnvelope = {
+        schema: 'aivis.strict-evidence-envelope.v1',
+        sourcePolicy: 'firecrawl+exa_only',
+        firecrawl: {
+            methodUsed: scrapeResult.scrapeMethod === 'firecrawl',
+            url,
+            title: String(scrapeResult.data.title || ''),
+            canonical: String(scrapeResult.data.canonical || ''),
+            metaDescription: String(scrapeResult.data.meta?.description || ''),
+            h1: (scrapeResult.data.headings?.h1 || []).slice(0, 8),
+            h2: (scrapeResult.data.headings?.h2 || []).slice(0, 12),
+            jsonLdCount: Number(scrapeResult.data.structuredData?.jsonLdCount || 0),
+            robotsFetched: Boolean(scrapeResult.data.robots?.fetched),
+            llmsTxtPresent: Boolean(scrapeResult.data.llmsTxt?.present),
+            sitemapPresent: Boolean(scrapeResult.data.sitemap?.present),
+            wordCount: Number(scrapeResult.data.wordCount || 0),
+            citeIds: firecrawlCiteIds,
+        },
+        exa: {
+            configured: isExaConfigured(),
+            findSimilarQueries: exaFindSimilarQueries,
+            roundupQueries: exaRoundupQueries,
+            findSimilarSourceUrls: exaFindSimilarSourceUrls,
+            roundupSourceUrls: exaRoundupSourceUrls,
+            citeIds: exaCiteIds,
+        },
+    };
+
+    emit({
+        type: 'PIPELINE_STAGE',
+        stage: 'claim_writing',
+        progress: 1,
+        payload: {
+            strict_evidence_envelope: strictEvidenceEnvelope,
+            source_policy: strictEvidenceEnvelope.sourcePolicy,
+            firecrawl_cite_count: strictEvidenceEnvelope.firecrawl.citeIds.length,
+            exa_cite_count: strictEvidenceEnvelope.exa.citeIds.length,
+            exa_find_similar_sources: strictEvidenceEnvelope.exa.findSimilarSourceUrls.length,
+            exa_roundup_sources: strictEvidenceEnvelope.exa.roundupSourceUrls.length,
+        },
+        timestamp: new Date().getTime(),
+    });
 
     if (rejectedCount > 0 && cappedCites.length > 0) {
         const citeRefs = cappedCites.map(({ cite }) => cite.id).slice(0, 3);

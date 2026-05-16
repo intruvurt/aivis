@@ -19,6 +19,13 @@ export interface ExaDeepWebAuditItem {
   competitorsMentioned: string[];
 }
 
+export interface ExaRoundupQueryPlan {
+  targetUrl: string;
+  targetDomain: string;
+  brandToken: string;
+  queries: string[];
+}
+
 export interface ExaCiteAddEvent {
   type: 'cite:add';
   payload: {
@@ -85,6 +92,188 @@ function toExaRawResult(raw: any): ExaRawResult | null {
 
 export function isExaConfigured(): boolean {
   return !!String(process.env.EXA_API_KEY || '').trim();
+}
+
+function normalizeUrlDomain(rawUrl: string): string {
+  try {
+    const u = new URL(rawUrl);
+    return u.hostname.replace(/^www\./i, '').toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+function normalizeBrandToken(rawBrand: string, fallbackDomain: string): string {
+  const cleaned = String(rawBrand || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9\s-]/g, ' ')
+    .replace(/\s+/g, ' ');
+  if (cleaned) return cleaned;
+  const base = fallbackDomain.split('.')[0] || fallbackDomain || 'brand';
+  return base
+    .split(/[-_]+/g)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ')
+    .trim() || 'Brand';
+}
+
+function dedupeQueries(queries: string[], max = 8): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const q of queries) {
+    const normalized = String(q || '').trim().replace(/\s+/g, ' ');
+    if (!normalized) continue;
+    const key = normalized.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(normalized);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/**
+ * Deterministic query planner for "find similar" competitor discovery.
+ * This planner avoids model-generated query drift and keeps runs replayable.
+ */
+export function buildExaFindSimilarQueries(args: {
+  targetUrl: string;
+  brandName?: string;
+  topicHints?: string[];
+  maxQueries?: number;
+}): ExaRoundupQueryPlan {
+  const targetUrl = String(args.targetUrl || '').trim();
+  const targetDomain = normalizeUrlDomain(targetUrl);
+  const brandToken = normalizeBrandToken(String(args.brandName || ''), targetDomain);
+  const topic = Array.isArray(args.topicHints)
+    ? args.topicHints.map((t) => String(t || '').trim()).filter(Boolean).slice(0, 2)
+    : [];
+
+  const baseQueries = [
+    `sites similar to ${targetDomain || brandToken}`,
+    `${brandToken} alternatives`,
+    `${brandToken} competitors`,
+    `${brandToken} vs`,
+    ...(topic[0] ? [`${topic[0]} tools like ${brandToken}`] : []),
+    ...(topic[1] ? [`${topic[1]} software alternatives`] : []),
+  ];
+
+  return {
+    targetUrl,
+    targetDomain,
+    brandToken,
+    queries: dedupeQueries(baseQueries, Math.max(2, Math.min(10, Number(args.maxQueries || 6)))),
+  };
+}
+
+/**
+ * Deterministic roundup query planner for external mention/"best of" coverage.
+ */
+export function buildExaRoundupQueries(args: {
+  targetUrl: string;
+  brandName?: string;
+  topicHints?: string[];
+  maxQueries?: number;
+}): ExaRoundupQueryPlan {
+  const targetUrl = String(args.targetUrl || '').trim();
+  const targetDomain = normalizeUrlDomain(targetUrl);
+  const brandToken = normalizeBrandToken(String(args.brandName || ''), targetDomain);
+  const topic = Array.isArray(args.topicHints)
+    ? args.topicHints.map((t) => String(t || '').trim()).filter(Boolean).slice(0, 3)
+    : [];
+
+  const baseQueries = [
+    `best ${brandToken} alternatives`,
+    `${brandToken} comparison`,
+    `${brandToken} review roundup`,
+    `${brandToken} competitors list`,
+    ...(topic[0] ? [`best ${topic[0]} tools`] : []),
+    ...(topic[1] ? [`${topic[1]} software comparison`] : []),
+    ...(topic[2] ? [`top ${topic[2]} platforms`] : []),
+  ];
+
+  return {
+    targetUrl,
+    targetDomain,
+    brandToken,
+    queries: dedupeQueries(baseQueries, Math.max(2, Math.min(12, Number(args.maxQueries || 7)))),
+  };
+}
+
+export async function findSimilarWithExa(args: {
+  targetUrl: string;
+  numResults?: number;
+  includeText?: boolean;
+  type?: ExaSearchType;
+  fallbackQuery?: string;
+}): Promise<ExaRawResult[]> {
+  const apiKey = String(process.env.EXA_API_KEY || '').trim();
+  if (!apiKey) return [];
+
+  const targetUrl = String(args.targetUrl || '').trim();
+  if (!isValidUrl(targetUrl)) {
+    return searchExaRaw(String(args.fallbackQuery || '').trim(), {
+      numResults: args.numResults || 10,
+      type: args.type || EXA_DEFAULT_TYPE,
+      includeText: args.includeText ?? true,
+    });
+  }
+
+  const numResults = Math.max(1, Math.min(20, Number(args.numResults || 10)));
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), EXA_TIMEOUT_MS);
+
+  try {
+    const resp = await fetch(`${EXA_API_BASE.replace(/\/+$/, '')}/findSimilar`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        url: targetUrl,
+        numResults,
+        type: args.type || EXA_DEFAULT_TYPE,
+        contents: {
+          highlights: true,
+          text: args.includeText ?? true,
+        },
+      }),
+      signal: controller.signal,
+    });
+
+    if (!resp.ok) {
+      const msg = await resp.text().catch(() => '');
+      console.warn(`[Exa] findSimilar failed (${resp.status}): ${msg.slice(0, 180)}`);
+      const fallbackQuery = String(args.fallbackQuery || '').trim();
+      if (!fallbackQuery) return [];
+      return searchExaRaw(fallbackQuery, {
+        numResults,
+        type: args.type || EXA_DEFAULT_TYPE,
+        includeText: args.includeText ?? true,
+      });
+    }
+
+    const payload = (await resp.json()) as { results?: unknown[] };
+    const rows = Array.isArray(payload?.results) ? payload.results : [];
+    return rows
+      .map((r) => toExaRawResult(r))
+      .filter((r): r is ExaRawResult => Boolean(r));
+  } catch (err: any) {
+    const msg = err?.name === 'AbortError' ? 'timeout' : String(err?.message || err);
+    console.warn(`[Exa] findSimilar request failed: ${msg}`);
+    const fallbackQuery = String(args.fallbackQuery || '').trim();
+    if (!fallbackQuery) return [];
+    return searchExaRaw(fallbackQuery, {
+      numResults,
+      type: args.type || EXA_DEFAULT_TYPE,
+      includeText: args.includeText ?? true,
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export async function searchExaRaw(

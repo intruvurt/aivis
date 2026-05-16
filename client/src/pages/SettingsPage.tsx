@@ -431,7 +431,9 @@ const SettingsPage: React.FC = () => {
           useSettingsStore.getState().setEmailNotifications(profile.email_notifications);
         }
         if (typeof profile.share_link_expiration_days === 'number') {
-          useSettingsStore.getState().setShareLinkExpirationDays(profile.share_link_expiration_days);
+          useSettingsStore
+            .getState()
+            .setShareLinkExpirationDays(profile.share_link_expiration_days);
         }
       } catch {
         // Non-blocking: keep local preferences if profile fetch fails.
@@ -625,11 +627,11 @@ const SettingsPage: React.FC = () => {
         timezone:
           typeof updatedProfile?.timezone === 'string'
             ? updatedProfile.timezone
-            : (profileDraft.timezone || 'UTC'),
+            : profileDraft.timezone || 'UTC',
         language:
           typeof updatedProfile?.language === 'string'
             ? updatedProfile.language
-            : (profileDraft.language || 'en-US'),
+            : profileDraft.language || 'en-US',
         avatarUrl:
           typeof updatedProfile?.avatar_url === 'string' && updatedProfile.avatar_url.trim()
             ? updatedProfile.avatar_url

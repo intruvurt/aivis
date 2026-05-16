@@ -181,6 +181,43 @@ const MCP_DEDUCTION_MAX_ATTEMPTS = Math.max(
 
 let recoveryLoop: NodeJS.Timeout | null = null;
 let recoveryLoopRunning = false;
+let recoveryTableEnsured = false;
+
+function isMissingRelationError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { code?: string; message?: string };
+  return e.code === '42P01' || /relation .* does not exist/i.test(String(e.message || ''));
+}
+
+async function ensureMcpDeductionRecoveryTable(): Promise<void> {
+  if (recoveryTableEnsured) return;
+  const pool = getPool();
+  await pool.query(
+    `CREATE TABLE IF NOT EXISTS mcp_credit_deduction_failures (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      tool_name VARCHAR(120) NOT NULL,
+      credit_cost NUMERIC(12,2) NOT NULL,
+      trace_id VARCHAR(120) NOT NULL,
+      request_id VARCHAR(255) NOT NULL,
+      dedupe_key CHAR(64) NOT NULL,
+      status VARCHAR(20) NOT NULL DEFAULT 'pending',
+      attempts INTEGER NOT NULL DEFAULT 0,
+      next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      processed_at TIMESTAMPTZ,
+      last_error TEXT,
+      metadata JSONB,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW(),
+      CONSTRAINT chk_mcp_credit_deduction_status CHECK (status IN ('pending', 'completed', 'failed')),
+      CONSTRAINT chk_mcp_credit_deduction_attempts_non_negative CHECK (attempts >= 0)
+    )`,
+  );
+  await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS idx_mcp_credit_deduction_dedupe ON mcp_credit_deduction_failures(dedupe_key)`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_status_next ON mcp_credit_deduction_failures(status, next_attempt_at)`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_user_created ON mcp_credit_deduction_failures(user_id, created_at DESC)`);
+  recoveryTableEnsured = true;
+}
 
 function buildDeductionDedupeKey(args: {
   userId: string;
@@ -202,6 +239,7 @@ async function queueMcpCreditDeductionFailure(args: {
   requestId: string;
   lastError: string;
 }): Promise<void> {
+  await ensureMcpDeductionRecoveryTable();
   const pool = getPool();
   const dedupeKey = buildDeductionDedupeKey({
     userId: args.userId,
@@ -247,6 +285,14 @@ async function queueMcpCreditDeductionFailure(args: {
 async function processMcpCreditDeductionFailures(): Promise<void> {
   if (recoveryLoopRunning) return;
   recoveryLoopRunning = true;
+  try {
+    await ensureMcpDeductionRecoveryTable();
+  } catch (ensureErr) {
+    console.warn('[mcpBilling] recovery table ensure failed:', (ensureErr as Error).message);
+    recoveryLoopRunning = false;
+    return;
+  }
+
   const pool = getPool();
   const client = await pool.connect();
   try {
@@ -327,6 +373,10 @@ async function processMcpCreditDeductionFailures(): Promise<void> {
 
     await client.query('COMMIT');
   } catch (err) {
+    if (isMissingRelationError(err)) {
+      recoveryTableEnsured = false;
+      console.warn('[mcpBilling] recovery table missing; will self-heal on next loop');
+    }
     await client.query('ROLLBACK').catch(() => undefined);
     console.warn('[mcpBilling] recovery processing failed:', (err as Error).message);
   } finally {
@@ -426,6 +476,7 @@ export interface McpDeductionRecoverySnapshot {
 }
 
 export async function getMcpDeductionRecoverySnapshot(): Promise<McpDeductionRecoverySnapshot> {
+  await ensureMcpDeductionRecoveryTable();
   const pool = getPool();
   const { rows } = await pool.query<{
     pending: string;

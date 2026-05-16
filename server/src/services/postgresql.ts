@@ -2326,6 +2326,83 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 029: MCP deduction recovery + agent metering tables ──
+        // Required for deployments that already recorded prior schema hashes before
+        // these tables existed.
+        {
+          const inc029: string[] = [
+            `CREATE TABLE IF NOT EXISTS agent_api_keys (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+              workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
+              key_hash VARCHAR(128) NOT NULL,
+              key_prefix VARCHAR(24),
+              name VARCHAR(120) NOT NULL DEFAULT 'Agent key',
+              is_active BOOLEAN NOT NULL DEFAULT TRUE,
+              expires_at TIMESTAMPTZ,
+              last_used_at TIMESTAMPTZ,
+              metadata JSONB,
+              created_at TIMESTAMPTZ DEFAULT NOW(),
+              updated_at TIMESTAMPTZ DEFAULT NOW()
+            )`,
+            `CREATE UNIQUE INDEX IF NOT EXISTS idx_agent_api_keys_key_hash ON agent_api_keys(key_hash)`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_api_keys_user_active ON agent_api_keys(user_id, is_active)`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_api_keys_workspace ON agent_api_keys(workspace_id)`,
+            `CREATE TABLE IF NOT EXISTS agent_usage (
+              user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+              date DATE NOT NULL,
+              credits_remaining INTEGER NOT NULL DEFAULT 0,
+              created_at TIMESTAMPTZ DEFAULT NOW(),
+              updated_at TIMESTAMPTZ DEFAULT NOW(),
+              PRIMARY KEY (user_id, date),
+              CONSTRAINT chk_agent_usage_credits_non_negative CHECK (credits_remaining >= 0)
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_usage_date ON agent_usage(date)`,
+            `CREATE TABLE IF NOT EXISTS mcp_credit_deduction_failures (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+              tool_name VARCHAR(120) NOT NULL,
+              credit_cost NUMERIC(12,2) NOT NULL,
+              trace_id VARCHAR(120) NOT NULL,
+              request_id VARCHAR(255) NOT NULL,
+              dedupe_key CHAR(64) NOT NULL,
+              status VARCHAR(20) NOT NULL DEFAULT 'pending',
+              attempts INTEGER NOT NULL DEFAULT 0,
+              next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              processed_at TIMESTAMPTZ,
+              last_error TEXT,
+              metadata JSONB,
+              created_at TIMESTAMPTZ DEFAULT NOW(),
+              updated_at TIMESTAMPTZ DEFAULT NOW(),
+              CONSTRAINT chk_mcp_credit_deduction_status CHECK (status IN ('pending', 'completed', 'failed')),
+              CONSTRAINT chk_mcp_credit_deduction_attempts_non_negative CHECK (attempts >= 0)
+            )`,
+            `CREATE UNIQUE INDEX IF NOT EXISTS idx_mcp_credit_deduction_dedupe ON mcp_credit_deduction_failures(dedupe_key)`,
+            `CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_status_next ON mcp_credit_deduction_failures(status, next_attempt_at)`,
+            `CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_user_created ON mcp_credit_deduction_failures(user_id, created_at DESC)`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc029Hash = computePatchHash(inc029);
+          const inc029Applied = await isPatchVersionApplied(client, inc029Hash);
+          if (inc029Applied) {
+            console.log(`[DB] Incremental patch 029 skipped — already applied`);
+          } else {
+            let ok029 = 0;
+            let fail029 = 0;
+            for (const stmt of inc029) {
+              try {
+                await client.query(stmt);
+                ok029++;
+              } catch (stmtErr: any) {
+                fail029++;
+                console.warn(`[DB] Inc029 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+              }
+            }
+            await recordPatchVersion(client, inc029Hash);
+            console.log(`[DB] Incremental patch 029 complete: ${ok029} applied, ${fail029} skipped`);
+          }
+        }
+
         markDatabaseAvailable();
         console.log("[DB] Database already initialized, schema verified");
         migrationsRan = true;

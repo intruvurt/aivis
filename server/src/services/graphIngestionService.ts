@@ -21,6 +21,7 @@ import { getPool } from './postgresql.js';
 import { appendScanEvent } from './scanEventStream.js';
 import type { ScanEvent, PipelineScanStage } from '../../../shared/types.js';
 import { buildPythonEndpoint, getPythonEngineConfig } from '../config/pythonEngine.js';
+import { isPythonServiceAvailable } from './deepAnalysisClient.js';
 
 const PYTHON_CONFIG = getPythonEngineConfig({ requestTimeoutMs: 60_000 });
 const ENTITY_SIMILARITY_THRESHOLD = 0.88; // cosine similarity cutoff for entity merge
@@ -246,6 +247,19 @@ export async function runGraphIngestion(
     // -------------------------------------------------------------------------
     // 2. Call Python compute layer
     // -------------------------------------------------------------------------
+    const pythonAvailable = await isPythonServiceAvailable();
+    if (!pythonAvailable) {
+      console.warn('[graphIngest] Python service unavailable; skipping graph ingestion');
+      await client.query(`UPDATE scans SET status='complete' WHERE id=$1`, [scanId]);
+      return {
+        scanId,
+        entityCount: 0,
+        claimCount: 0,
+        edgesGenerated: 0,
+        durationMs: new Date().getTime() - startMs,
+      };
+    }
+
     const pyResult = await callPythonIngest(
       scanId,
       input.url,

@@ -597,7 +597,7 @@ export const problemRawPages: KeywordPage[] = [
                     "1. Schema & Structured Data (20%): Is JSON-LD present to declare entity identity and content type?",
                     "2. Content Depth & Quality (18%): Does your page provide enough specific, verifiable claims for AI to extract something useful?",
                     "3. Meta Tags & Open Graph (15%): Meta title, meta description, Open Graph tags — complete and consistent.",
-                    "4. Technical SEO (15%): HTTPS, canonical URLs, proper rendering, page speed.",
+                    "4. Technical Trust (15%): crawler accessibility, canonical reliability, stable rendering, and machine-readable delivery paths.",
                     "5. AI Readability & Citability (12%): Can the content be parsed structurally — headings, semantic HTML, atomic claims?",
                     "6. Heading Structure (10%): Clear H1→H2→H3 hierarchy that segments content for extraction.",
                     "7. Security & Trust (10%): Robots.txt accessibility, AI crawler allowances, author entity verification, and link diversity.",

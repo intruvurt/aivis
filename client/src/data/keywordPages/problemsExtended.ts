@@ -342,7 +342,7 @@ export const problemExtendedPages: KeywordPage[] = [
         title: "How to Audit AI Answer Readiness",
         metaTitle: "How to Audit AI Answer Readiness — Complete Guide | AiVIS.biz",
         metaDescription:
-            "Audit whether AI models can extract and cite your content. Six evidence-backed dimensions, BRAG protocol, and actionable fix recommendations.",
+            "Audit whether AI models can extract and cite your content. Seven evidence-backed dimensions, BRAG protocol, and actionable fix recommendations.",
         primaryKeyword: "audit ai answer readiness",
         secondaryKeyword: "ai readiness audit",
         hook: "An AI answer readiness audit measures whether your content is structurally prepared for extraction by ChatGPT, Perplexity, Gemini, Claude, and other answer engines. Here is what the audit evaluates and why.",

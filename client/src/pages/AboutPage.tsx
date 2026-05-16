@@ -338,6 +338,7 @@ export default function AboutPage() {
     description:
       'AiVIS is an evidence-backed visibility engine that detects citation presence, explains absence, and maps corrective actions to traceable crawl evidence across answer engines.',
     path: '/about',
+    ogType: 'website',
     ogTitle: 'About AiVIS Cite Ledger - AI Visibility Audit & Fix Platform',
     ogDescription:
       'AiVIS measures citation readiness with evidence-linked diagnostics and remediation paths so teams can improve citation probability with traceable fixes.',

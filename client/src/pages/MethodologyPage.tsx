@@ -602,7 +602,7 @@ export default function MethodologyPage() {
           'Technical breakdown of AiVIS.biz scoring dimensions, BRAG evidence protocol, and deterministic citation-readiness evaluation.',
         path: '/methodology',
         datePublished: '2026-03-15',
-        dateModified: '2026-04-23',
+        dateModified: CITE_LEDGER_SCORING_MANIFEST.lastUpdated,
         proficiencyLevel: 'Intermediate',
       }),
       buildBreadcrumbSchema([
@@ -820,6 +820,10 @@ export default function MethodologyPage() {
               carry the highest influence, with technical trust and metadata reinforcing machine
               trust, and readability, headings, and security controlling extraction stability at
               answer time.
+            </p>
+            <p className="mt-3 text-xs leading-6 text-cyan-200/75">
+              Methodology is the definitive public scoring contract. If any older page copy differs,
+              this manifest version is authoritative.
             </p>
             <div className="mt-5 grid gap-2 text-xs text-white/50 sm:grid-cols-2">
               <p>

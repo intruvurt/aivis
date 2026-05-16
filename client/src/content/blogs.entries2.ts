@@ -5592,7 +5592,7 @@ If you want a realistic "best GEO tools" view, you have to score platforms by re
 
 ## Methodology (What Actually Matters)
 
-We score platforms across six dimensions:
+We score platforms across six comparison dimensions (separate from AiVIS's canonical 7-dimension platform scoring model):
 
 1. Citation verification depth: can you test and prove inclusion across multiple engines?
 2. Evidence integrity: can findings be traced to reproducible source events?

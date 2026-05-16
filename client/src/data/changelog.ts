@@ -33,7 +33,7 @@ const changelog: ChangelogEntry[] = [
     date: "2025-07-18",
     title: "7-Dimension Scoring Engine + Hard-Blocker Caps",
     description:
-      "The scoring engine now evaluates seven evidence-backed dimensions: Schema & Structured Data (20%), Content Depth (18%), Technical SEO (15%), Meta Tags & Open Graph (15%), AI Readability (12%), Heading Structure (10%), and Security & Trust (10%). Hard-blocker caps flag critical gaps — missing robots.txt caps your score at 30, blocked AI crawlers at 35.",
+      "The scoring engine now evaluates seven evidence-backed dimensions: Schema & Structured Data (20%), Content Depth (18%), Technical Trust (15%), Meta Tags & Open Graph (15%), AI Readability (12%), Heading Structure (10%), and Security & Trust (10%). Hard-blocker caps flag critical gaps — missing robots.txt caps your score at 30, blocked AI crawlers at 35.",
     why: "The previous six-category system missed security and trust signals that directly affect whether AI answer engines cite your content. The new seventh dimension and hard-blocker cap system produces scores that match real-world citation outcomes.",
     audience: "all",
     action: "Re-run your latest audit to see your updated 7-dimension score breakdown and any hard-blocker caps.",

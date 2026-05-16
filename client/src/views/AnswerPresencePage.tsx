@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { useEffectiveTheme } from '../stores/settingsStore';
 import { useAnalysisStore } from '../stores/analysisStore';
-import CitationTracker from '../components/CitationTracker';
+import apiFetch from '../utils/api';
 import {
   Globe,
   Eye,
@@ -167,9 +167,364 @@ const ANSWER_PRESENCE_FAQ = [
   },
 ];
 
+type CitationState = 'CITED' | 'PARTIAL' | 'UNCITED' | 'BLOCKED' | 'MISATTRIBUTED';
+type SeverityLevel = 'critical' | 'warning' | 'info';
+type EffortLevel = 'low' | 'medium' | 'high';
+
+type EngineReport = {
+  url: string;
+  domain: string;
+  brandName: string;
+  citationState: CitationState;
+  citationStateReason: string;
+  compositeScore: number;
+  dimensions: Array<{
+    name: string;
+    weight: number;
+    score: number;
+    evidence: string;
+    gap: string;
+  }>;
+  findings: Array<{
+    id: string;
+    severity: SeverityLevel;
+    dimension: string;
+    observation: string;
+    evidence: string;
+    impact: string;
+    fix: string;
+  }>;
+  externalFootprint: {
+    level: 'none' | 'minimal' | 'moderate' | 'strong';
+    estimatedMentions: number;
+    confirmedSources: string[];
+    gaps: string[];
+    unlinkedCitations: string[];
+  };
+  disambiguationRisk: {
+    risk: 'none' | 'low' | 'medium' | 'high';
+    competingEntities: string[];
+    mitigation: string;
+  };
+  prioritizedFixes: Array<{
+    rank: number;
+    action: string;
+    dimension: string;
+    estimatedScoreLift: number;
+    effort: EffortLevel;
+  }>;
+};
+
+const STATE_CONFIG: Record<CitationState, { label: string; color: string; bg: string }> = {
+  CITED: {
+    label: 'CITED',
+    color: 'text-emerald-300',
+    bg: 'bg-emerald-500/15 border border-emerald-400/25',
+  },
+  PARTIAL: {
+    label: 'PARTIAL',
+    color: 'text-amber-300',
+    bg: 'bg-amber-500/15 border border-amber-400/25',
+  },
+  UNCITED: {
+    label: 'UNCITED',
+    color: 'text-rose-300',
+    bg: 'bg-rose-500/15 border border-rose-400/25',
+  },
+  BLOCKED: {
+    label: 'BLOCKED',
+    color: 'text-slate-300',
+    bg: 'bg-slate-500/15 border border-slate-400/25',
+  },
+  MISATTRIBUTED: {
+    label: 'MISATTRIBUTED',
+    color: 'text-sky-300',
+    bg: 'bg-sky-500/15 border border-sky-400/25',
+  },
+};
+
+const PHASES = [
+  { icon: Globe, label: 'Fetching page signals' },
+  { icon: Search, label: 'Scanning external footprint' },
+  { icon: CheckCircle2, label: 'Classifying citation state' },
+  { icon: BarChart3, label: 'Building evidence report' },
+] as const;
+
+function clampScore(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function scoreColor(score: number): string {
+  if (score >= 75) return 'text-emerald-300';
+  if (score >= 50) return 'text-amber-300';
+  return 'text-rose-300';
+}
+
+function hostFromUrl(raw: string): string {
+  try {
+    return new URL(raw).hostname.replace(/^www\./i, '').toLowerCase();
+  } catch {
+    return raw
+      .replace(/^https?:\/\//i, '')
+      .split('/')[0]
+      .replace(/^www\./i, '')
+      .toLowerCase();
+  }
+}
+
+function mapExistenceToEngineReport(existence: any): EngineReport {
+  const url = String(existence?.url || '');
+  const domain = hostFromUrl(url);
+  const brandName = String(
+    existence?.brandName || existence?.primaryEntity?.name || domain || 'Unknown'
+  );
+
+  const primaryEntity = existence?.primaryEntity || {};
+  const authoritySignals = primaryEntity?.authoritySignals || {};
+  const probeResults: any[] = Array.isArray(existence?.probeResults) ? existence.probeResults : [];
+  const gaps: any[] = Array.isArray(existence?.gaps) ? existence.gaps : [];
+  const actions: any[] = Array.isArray(existence?.actions) ? existence.actions : [];
+
+  const queriesTested = Math.max(1, Number(existence?.queriesTested || probeResults.length || 1));
+  const totalMentions = Number(existence?.totalMentions || 0);
+  const totalCitations = Number(existence?.totalCitations || 0);
+
+  const contentDepthScore = clampScore(Math.round((totalMentions / queriesTested) * 100));
+  const schemaCoverageScore = clampScore(
+    (authoritySignals.hasOrgSchema ? 45 : 0) +
+      (authoritySignals.hasSameAs ? 25 : 0) +
+      (authoritySignals.hasAuthor ? 10 : 0) +
+      (Array.isArray(primaryEntity?.schemaTypes)
+        ? Math.min(20, primaryEntity.schemaTypes.length * 4)
+        : 0)
+  );
+  const aiReadabilityScore = clampScore(Math.round((totalCitations / queriesTested) * 100));
+  const metadataQualityScore = clampScore(
+    (authoritySignals.hasOrgSchema ? 40 : 20) +
+      (authoritySignals.hasLLMsTxt ? 30 : 0) +
+      (authoritySignals.robotsAllowsAICrawlers ? 30 : 0)
+  );
+  const headingStructureScore = clampScore(
+    Array.isArray(primaryEntity?.headings) ? Math.min(100, primaryEntity.headings.length * 20) : 0
+  );
+  const technicalTrustScore = clampScore(
+    (authoritySignals.robotsAllowsAICrawlers ? 55 : 15) +
+      (authoritySignals.hasLLMsTxt ? 25 : 0) +
+      (authoritySignals.hasOrgSchema ? 20 : 0)
+  );
+
+  const dimensions = [
+    {
+      name: 'Content Depth',
+      weight: 25,
+      score: contentDepthScore,
+      evidence: `${totalMentions}/${queriesTested} tested prompts returned a brand mention.`,
+      gap:
+        contentDepthScore >= 70
+          ? 'Coverage is broad across prompt classes.'
+          : 'Brand remains absent in too many intent-bearing prompts.',
+    },
+    {
+      name: 'Schema Coverage',
+      weight: 22,
+      score: schemaCoverageScore,
+      evidence: `${Array.isArray(primaryEntity?.schemaTypes) ? primaryEntity.schemaTypes.length : 0} schema types and ${Array.isArray(primaryEntity?.sameAsLinks) ? primaryEntity.sameAsLinks.length : 0} sameAs links were detected.`,
+      gap:
+        schemaCoverageScore >= 70
+          ? 'Entity schema is broadly present.'
+          : 'Entity and relationship schema coverage is incomplete for disambiguation.',
+    },
+    {
+      name: 'AI Readability',
+      weight: 20,
+      score: aiReadabilityScore,
+      evidence: `${totalCitations}/${queriesTested} probes produced direct citation outcomes.`,
+      gap:
+        aiReadabilityScore >= 70
+          ? 'Prompt-to-answer extraction is consistent.'
+          : 'Content is still under-cited in generated answers.',
+    },
+    {
+      name: 'Metadata Quality',
+      weight: 15,
+      score: metadataQualityScore,
+      evidence: `Signals observed: org schema=${Boolean(authoritySignals.hasOrgSchema)}, llms.txt=${Boolean(authoritySignals.hasLLMsTxt)}, crawler access=${Boolean(authoritySignals.robotsAllowsAICrawlers)}.`,
+      gap:
+        metadataQualityScore >= 70
+          ? 'Metadata stack appears coherent.'
+          : 'Metadata and machine-context signals are not complete or consistent.',
+    },
+    {
+      name: 'Heading Structure',
+      weight: 10,
+      score: headingStructureScore,
+      evidence: `${Array.isArray(primaryEntity?.headings) ? primaryEntity.headings.length : 0} heading signals were extracted from the audited page.`,
+      gap:
+        headingStructureScore >= 70
+          ? 'Heading hierarchy offers sufficient extraction anchors.'
+          : 'Heading hierarchy is too thin for reliable extraction blocks.',
+    },
+    {
+      name: 'Technical Trust',
+      weight: 8,
+      score: technicalTrustScore,
+      evidence: `Crawler access and machine trust signals were ${technicalTrustScore >= 70 ? 'detected' : 'partially missing'}.`,
+      gap:
+        technicalTrustScore >= 70
+          ? 'Technical trust baseline is healthy.'
+          : 'Technical trust posture blocks or weakens AI retrieval confidence.',
+    },
+  ];
+
+  const weightedComposite = clampScore(
+    dimensions.reduce((sum, d) => sum + d.score * (d.weight / 100), 0)
+  );
+
+  const hasDisambiguationGap = gaps.some((gap) =>
+    String(gap?.type || '').includes('disambiguation')
+  );
+  const hasEntityGap = gaps.some((gap) => String(gap?.type || '').includes('entity'));
+  const blockedByCrawl = !authoritySignals.robotsAllowsAICrawlers;
+
+  let citationState: CitationState = 'UNCITED';
+  if (blockedByCrawl) citationState = 'BLOCKED';
+  else if ((hasDisambiguationGap || hasEntityGap) && totalCitations <= 1)
+    citationState = 'MISATTRIBUTED';
+  else if (
+    weightedComposite >= 75 &&
+    totalCitations >= Math.max(2, Math.round(queriesTested * 0.25))
+  )
+    citationState = 'CITED';
+  else if (weightedComposite >= 50 && totalMentions > 0) citationState = 'PARTIAL';
+
+  const citationStateReason =
+    citationState === 'CITED'
+      ? 'Signals and external corroboration are strong enough for reliable answer-engine citation.'
+      : citationState === 'PARTIAL'
+        ? 'Some prompts return mentions, but citation reliability remains inconsistent across the tested query set.'
+        : citationState === 'BLOCKED'
+          ? 'Crawler and trust barriers limit or prevent answer-engine extraction for this entity.'
+          : citationState === 'MISATTRIBUTED'
+            ? 'Entity ambiguity and competing identity signals are causing answer systems to misattribute this brand.'
+            : 'Current structure and footprint are insufficient for consistent answer-engine citation.';
+
+  const foundExternalHosts = new Set<string>();
+  const unlinkedCitations = new Set<string>();
+  for (const probe of probeResults) {
+    const webResults = Array.isArray(probe?.webResults) ? probe.webResults : [];
+    for (const web of webResults) {
+      if (!web?.url) continue;
+      const host = hostFromUrl(String(web.url));
+      if (!host || host === domain) continue;
+      if (web?.mentioned) foundExternalHosts.add(host);
+      if (web?.mentioned && !probe?.cited) unlinkedCitations.add(host);
+    }
+  }
+
+  const estimatedMentions = totalMentions;
+  const externalLevel: 'none' | 'minimal' | 'moderate' | 'strong' =
+    estimatedMentions === 0
+      ? 'none'
+      : estimatedMentions < 4
+        ? 'minimal'
+        : estimatedMentions < 10
+          ? 'moderate'
+          : 'strong';
+
+  const normalizedGap = (gap: any): string => String(gap?.description || '').trim();
+  const externalFootprint = {
+    level: externalLevel,
+    estimatedMentions,
+    confirmedSources: Array.from(foundExternalHosts).slice(0, 10),
+    gaps: gaps.map(normalizedGap).filter(Boolean).slice(0, 8),
+    unlinkedCitations: Array.from(unlinkedCitations).slice(0, 8),
+  };
+
+  const competingEntities = Array.isArray(existence?.topCompetitorDomains)
+    ? existence.topCompetitorDomains.slice(0, 10)
+    : [];
+
+  const disambiguationRisk: EngineReport['disambiguationRisk'] = {
+    risk: hasDisambiguationGap
+      ? 'high'
+      : hasEntityGap
+        ? 'medium'
+        : competingEntities.length > 0
+          ? 'low'
+          : 'none',
+    competingEntities,
+    mitigation:
+      'Normalize Organization schema, add sameAs links, and repeat brand+category co-occurrence across high-intent pages and third-party citations.',
+  };
+
+  const findings = gaps.slice(0, 12).map((gap, index) => {
+    const severityScore = Number(gap?.severity || 0);
+    const severity: SeverityLevel =
+      severityScore >= 0.75 ? 'critical' : severityScore >= 0.45 ? 'warning' : 'info';
+    const dimension =
+      String(gap?.type || '').includes('entity') ||
+      String(gap?.type || '').includes('disambiguation')
+        ? 'Schema Coverage'
+        : String(gap?.type || '').includes('competition')
+          ? 'Content Depth'
+          : String(gap?.type || '').includes('trust')
+            ? 'Technical Trust'
+            : 'AI Readability';
+
+    return {
+      id: `BRAG-${String(index + 1).padStart(3, '0')}`,
+      severity,
+      dimension,
+      observation: normalizedGap(gap) || 'Gap detected in answer presence coverage.',
+      evidence: gap?.relatedQuery
+        ? `Triggered by query: "${String(gap.relatedQuery)}".`
+        : 'Observed in the existence mapping probe and evidence ledger.',
+      impact:
+        severity === 'critical'
+          ? 'Directly suppresses citation probability on high-value prompts.'
+          : severity === 'warning'
+            ? 'Reduces consistency and trust in answer-engine retrieval.'
+            : 'Creates minor friction in extractability and attribution confidence.',
+      fix: String(
+        gap?.actionSuggestion ||
+          'Apply schema, content, and trust remediation, then re-test the same prompt cluster.'
+      ),
+    };
+  });
+
+  const prioritizedFixes = actions.slice(0, 8).map((action, index) => {
+    const priority = String(action?.priority || '').toLowerCase();
+    const effort: EffortLevel =
+      priority === 'critical' ? 'high' : priority === 'high' ? 'medium' : 'low';
+    const estimatedScoreLift = priority === 'critical' ? 14 : priority === 'high' ? 9 : 5;
+    return {
+      rank: index + 1,
+      action: String(action?.instruction || 'Implement evidence-linked remediation.'),
+      dimension: String(action?.category || 'Technical Trust'),
+      estimatedScoreLift,
+      effort,
+    };
+  });
+
+  return {
+    url,
+    domain,
+    brandName,
+    citationState,
+    citationStateReason,
+    compositeScore: weightedComposite,
+    dimensions,
+    findings,
+    externalFootprint,
+    disambiguationRisk,
+    prioritizedFixes,
+  };
+}
+
 export default function AnswerPresencePage() {
   const navigate = useNavigate();
-  const { token, isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
   const effectiveTheme = useEffectiveTheme();
   const isLightTheme = effectiveTheme === 'light';
   const latestResult = useAnalysisStore((s) => s.result);
@@ -209,18 +564,80 @@ export default function AnswerPresencePage() {
 
   const defaultUrl = latestResult?.url || '';
   const [urlInput, setUrlInput] = useState(defaultUrl);
-  const [activeUrl, setActiveUrl] = useState(defaultUrl);
-  const trackerRef = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<'idle' | 'running' | 'done' | 'error'>('idle');
+  const [phase, setPhase] = useState(0);
+  const [report, setReport] = useState<EngineReport | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<'overview' | 'findings' | 'fixes'>('overview');
+  const [expandedFinding, setExpandedFinding] = useState<number | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearInterval(timerRef.current);
+      }
+    };
+  }, []);
 
   const handleUrlSubmit = useCallback(
-    (e?: React.FormEvent) => {
+    async (e?: React.FormEvent) => {
       e?.preventDefault();
       const normalized = normalizePublicUrlInput(urlInput.trim());
       if (!normalized) return;
-      setActiveUrl(normalized);
-      setTimeout(() => trackerRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
+
+      setStatus('running');
+      setPhase(0);
+      setReport(null);
+      setError(null);
+      setTab('overview');
+      setExpandedFinding(null);
+
+      let localPhase = 0;
+      if (timerRef.current !== null) {
+        window.clearInterval(timerRef.current);
+      }
+      timerRef.current = window.setInterval(() => {
+        localPhase = Math.min(localPhase + 1, PHASES.length - 1);
+        setPhase(localPhase);
+      }, 1400);
+
+      try {
+        const response = await apiFetch('/api/citations/existence', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: normalized,
+            queryCount: meetsMinimumTier(userTier, 'signal') ? 25 : 15,
+          }),
+          timeoutMs: 180000,
+        });
+
+        if (timerRef.current !== null) {
+          window.clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+
+        if (!response.ok) {
+          const payload = await response.json().catch(() => ({}));
+          throw new Error(payload?.error || payload?.detail || `Audit failed (${response.status})`);
+        }
+
+        const payload = await response.json();
+        const mapped = mapExistenceToEngineReport(payload?.report || {});
+        setPhase(PHASES.length - 1);
+        setReport(mapped);
+        setStatus('done');
+      } catch (err: any) {
+        if (timerRef.current !== null) {
+          window.clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+        setError(String(err?.message || 'Answer presence audit failed'));
+        setStatus('error');
+      }
     },
-    [urlInput]
+    [urlInput, userTier]
   );
 
   /* ── Upgrade wall for observer tier ── */
@@ -241,7 +658,7 @@ export default function AnswerPresencePage() {
           <UpgradeWall
             feature="Answer Presence Engine"
             description="Unlock evidence-linked citation diagnostics and remediation pathways."
-            requiredTier="alignment"
+            requiredTier="starter"
           />
 
           {/* AI Platforms */}
@@ -314,7 +731,6 @@ export default function AnswerPresencePage() {
     );
   }
 
-  /* ── Main page for Alignment+ ── */
   /* ── Main page for Starter+ ── */
   return (
     <div
@@ -364,24 +780,265 @@ export default function AnswerPresencePage() {
             </div>
             <button
               type="submit"
-              disabled={!urlInput.trim()}
+              disabled={!urlInput.trim() || status === 'running'}
               className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-[color:var(--accent-primary)] text-white font-semibold hover:from-cyan-500 hover:to-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
             >
-              <Eye className="w-4 h-4" />
-              Scan Presence
+              {status === 'running' ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Eye className="w-4 h-4" />
+              )}
+              {status === 'running' ? 'Running audit...' : 'Run audit'}
             </button>
           </div>
         </form>
 
-        {/* Citation tracker (reuses existing component) */}
-        {activeUrl && (
-          <div ref={trackerRef} className="mb-10">
-            <CitationTracker url={activeUrl} token={token ?? undefined} userTier={userTier} />
+        {status === 'running' && (
+          <div className={`${sectionCardClass} p-5 mb-10`}>
+            <div className="space-y-2">
+              {PHASES.map((phaseItem, index) => {
+                const done = index < phase;
+                const active = index === phase;
+                return (
+                  <div
+                    key={phaseItem.label}
+                    className={`flex items-center gap-3 py-1 ${index > phase ? 'opacity-45' : 'opacity-100'}`}
+                  >
+                    {active ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-cyan-300" />
+                    ) : done ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+                    ) : (
+                      <phaseItem.icon className="w-4 h-4 text-white/35" />
+                    )}
+                    <span
+                      className={`text-sm ${done ? 'text-white/75' : active ? 'text-white' : 'text-white/45'}`}
+                    >
+                      {phaseItem.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
-        {/* Empty state */}
-        {!activeUrl && (
+        {status === 'error' && error && (
+          <div className="mb-10 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+            <AlertTriangle className="w-4 h-4 inline mr-2" />
+            {error}
+          </div>
+        )}
+
+        {status === 'done' && report && (
+          <div className="mb-10 space-y-4">
+            <div className="grid gap-4 md:grid-cols-[1fr,120px]">
+              <div className={`${sectionCardClass} p-4`}>
+                <p className="text-[11px] uppercase tracking-[0.1em] text-white/40 mb-2">
+                  Citation state
+                </p>
+                <div className="flex items-center gap-2 mb-2">
+                  <span
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold ${STATE_CONFIG[report.citationState].bg} ${STATE_CONFIG[report.citationState].color}`}
+                  >
+                    {STATE_CONFIG[report.citationState].label}
+                  </span>
+                  <span className="text-xs text-white/45">{report.domain}</span>
+                </div>
+                <p className={`text-sm leading-relaxed ${bodyTextClass}`}>
+                  {report.citationStateReason}
+                </p>
+              </div>
+
+              <div className={`${sectionCardClass} p-4 text-center`}>
+                <p className="text-[11px] uppercase tracking-[0.1em] text-white/40">Score</p>
+                <p
+                  className={`text-4xl font-mono font-semibold ${scoreColor(report.compositeScore)}`}
+                >
+                  {report.compositeScore}
+                </p>
+                <p className="text-xs text-white/45">/100</p>
+              </div>
+            </div>
+
+            <div className={`${sectionCardClass} p-4`}>
+              <p className="text-[11px] uppercase tracking-[0.1em] text-white/40 mb-3">
+                Dimensions
+              </p>
+              <p className="text-xs text-white/50 mb-3">
+                This is the Answer Presence subscore (6 citation-state dimensions). The canonical
+                platform readiness score remains the CITE LEDGER 7-dimension model on Methodology.
+              </p>
+              <div className="space-y-3">
+                {report.dimensions.map((dimension) => (
+                  <div key={dimension.name}>
+                    <div className="flex items-center justify-between text-sm mb-1">
+                      <span className={pageTitleClass}>{dimension.name}</span>
+                      <span className={`font-mono ${scoreColor(dimension.score)}`}>
+                        {dimension.score}
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded bg-white/10 overflow-hidden">
+                      <div
+                        className={`h-full ${dimension.score >= 75 ? 'bg-emerald-400' : dimension.score >= 50 ? 'bg-amber-400' : 'bg-rose-400'}`}
+                        style={{ width: `${dimension.score}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-white/45 mt-1">{dimension.gap}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 border-b border-white/10">
+              {[
+                { id: 'overview' as const, label: 'External footprint' },
+                { id: 'findings' as const, label: `Findings (${report.findings.length})` },
+                {
+                  id: 'fixes' as const,
+                  label: `Prioritized fixes (${report.prioritizedFixes.length})`,
+                },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTab(item.id)}
+                  className={`px-3 py-2 text-sm border-b-2 ${tab === item.id ? 'border-cyan-300 text-cyan-200' : 'border-transparent text-white/55'}`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            {tab === 'overview' && (
+              <div className={`${sectionCardClass} p-4 space-y-3`}>
+                <div className="grid sm:grid-cols-3 gap-3">
+                  <div className="rounded-lg border border-white/10 bg-charcoal p-3">
+                    <p className="text-[10px] uppercase tracking-[0.1em] text-white/45">
+                      Estimated mentions
+                    </p>
+                    <p className="text-2xl font-mono text-white">
+                      {report.externalFootprint.estimatedMentions}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-white/10 bg-charcoal p-3">
+                    <p className="text-[10px] uppercase tracking-[0.1em] text-white/45">
+                      Footprint level
+                    </p>
+                    <p className="text-sm font-mono uppercase text-white/80">
+                      {report.externalFootprint.level}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-white/10 bg-charcoal p-3">
+                    <p className="text-[10px] uppercase tracking-[0.1em] text-white/45">
+                      Disambiguation risk
+                    </p>
+                    <p className="text-sm font-mono uppercase text-white/80">
+                      {report.disambiguationRisk.risk}
+                    </p>
+                  </div>
+                </div>
+                {report.externalFootprint.confirmedSources.length > 0 && (
+                  <div>
+                    <p className="text-[11px] uppercase tracking-[0.1em] text-white/40 mb-1">
+                      Confirmed sources
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {report.externalFootprint.confirmedSources.map((source) => (
+                        <span
+                          key={source}
+                          className="px-2 py-1 rounded bg-charcoal text-xs text-white/75 border border-white/10"
+                        >
+                          {source}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {report.externalFootprint.gaps.length > 0 && (
+                  <div>
+                    <p className="text-[11px] uppercase tracking-[0.1em] text-white/40 mb-1">
+                      Gaps
+                    </p>
+                    <ul className="space-y-1">
+                      {report.externalFootprint.gaps.slice(0, 6).map((gap) => (
+                        <li key={gap} className="text-sm text-white/70">
+                          {gap}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {tab === 'findings' && (
+              <div className="space-y-2">
+                {report.findings.map((finding, index) => {
+                  const open = expandedFinding === index;
+                  return (
+                    <div key={finding.id} className={`${sectionCardClass} overflow-hidden`}>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedFinding(open ? null : index)}
+                        className="w-full px-4 py-3 flex items-center gap-3 text-left"
+                      >
+                        <span
+                          className={`text-[10px] uppercase px-2 py-0.5 rounded ${finding.severity === 'critical' ? 'bg-rose-500/20 text-rose-300' : finding.severity === 'warning' ? 'bg-amber-500/20 text-amber-300' : 'bg-sky-500/20 text-sky-300'}`}
+                        >
+                          {finding.severity}
+                        </span>
+                        <span className="text-xs font-mono text-white/40">{finding.id}</span>
+                        <span className="text-sm text-white/80 flex-1">{finding.observation}</span>
+                        {open ? (
+                          <ChevronUp className="w-4 h-4 text-white/50" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-white/50" />
+                        )}
+                      </button>
+                      {open && (
+                        <div className="border-t border-white/10 px-4 py-3 space-y-2">
+                          <p className="text-xs text-white/50">
+                            <strong>Evidence:</strong> {finding.evidence}
+                          </p>
+                          <p className="text-xs text-white/50">
+                            <strong>Impact:</strong> {finding.impact}
+                          </p>
+                          <p className="text-xs text-white/50">
+                            <strong>Fix:</strong> {finding.fix}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {tab === 'fixes' && (
+              <div className="space-y-2">
+                {report.prioritizedFixes.map((fix) => (
+                  <div
+                    key={`${fix.rank}-${fix.action}`}
+                    className={`${sectionCardClass} p-4 flex gap-3`}
+                  >
+                    <div className="w-7 h-7 rounded-full bg-charcoal border border-white/10 text-xs font-mono text-white/70 flex items-center justify-center">
+                      {fix.rank}
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm text-white/85 mb-1">{fix.action}</p>
+                      <p className="text-xs text-white/45">
+                        {fix.dimension} · +{fix.estimatedScoreLift} pts · effort {fix.effort}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {status === 'idle' && (
           <div className="text-center py-16">
             <Globe className="w-12 h-12 text-cyan-400/40 mx-auto mb-4" />
             <h3

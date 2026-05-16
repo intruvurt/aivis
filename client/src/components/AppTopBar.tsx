@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../stores/authStore';
+import { useWorkspaceStore } from '../stores/workspaceStore';
+import { useAnalysisStore } from '../stores/analysisStore';
 import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types';
 import useNotifications from '../hooks/useNotifications';
 import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity';
@@ -44,6 +46,8 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
   const avatarUrl = getDisplayAvatarUrl(user);
   const displayName = getDisplayName(user);
   const initials = getIdentityInitials(user);
+  const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace());
+  const latestResult = useAnalysisStore((s) => s.result);
   const resolvedTheme = useResolvedTheme();
   const [themeAnnouncement, setThemeAnnouncement] = useState('');
   const [showOnboardingHint, setShowOnboardingHint] = useState(false);
@@ -177,6 +181,12 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
     setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
   };
 
+  const workspaceName = activeWorkspace?.workspaceName || user?.company || 'Workspace';
+  const workspaceOrg = activeWorkspace?.organizationName || 'Personal';
+  const targetHint = latestResult?.url
+    ? latestResult.url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+    : null;
+
   return (
     <header
       className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 bg-[linear-gradient(180deg,rgba(13,18,16,0.94),rgba(8,12,10,0.88))] backdrop-blur-xl border-b border-[color:var(--border)] shadow-[0_1px_0_0_rgba(34,255,110,0.08),0_16px_36px_rgba(0,0,0,0.24)]"
@@ -269,6 +279,20 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
 
       {/* Right - actions */}
       <div className="relative ml-auto flex items-center gap-1.5 max-[390px]:gap-1">
+        <button
+          type="button"
+          onClick={() => navigate('/app/team')}
+          className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[color:var(--border)] bg-[rgba(17,24,20,0.78)] text-[11px] text-[color:var(--text-dim)] hover:text-[color:var(--text)] hover:bg-[rgba(21,29,24,0.96)] transition-colors"
+          title="Active tenant workspace"
+          aria-label="Open team workspace settings"
+        >
+          <span className="font-semibold text-[color:var(--text)] truncate max-w-[10rem]">
+            {workspaceName}
+          </span>
+          <span className="text-[color:var(--text-muted)]">·</span>
+          <span className="truncate max-w-[8rem]">{targetHint || workspaceOrg}</span>
+        </button>
+
         {/* Quick audit */}
         <div className="relative hidden sm:block">
           <button

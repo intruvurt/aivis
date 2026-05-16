@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronDown } from 'lucide-react';
+import { useWorkspaceStore } from '../stores/workspaceStore';
 
 /* ── Nav structure ── */
 const NAV_GROUPS = [
@@ -94,6 +95,10 @@ function NavGroup({
 }
 
 function Sidebar({ currentPath, onClose }: { currentPath: string; onClose?: () => void }) {
+  const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace());
+  const workspaceTitle = activeWorkspace?.workspaceName || 'Workspace';
+  const workspaceSubtitle = activeWorkspace?.organizationName || 'Multitenant evidence ops';
+
   return (
     <aside
       className="flex flex-col w-[220px] min-w-[220px] h-full border-r border-white/10 bg-[#141417]"
@@ -107,10 +112,10 @@ function Sidebar({ currentPath, onClose }: { currentPath: string; onClose?: () =
             className="text-sm font-semibold tracking-wide text-[#f0ede8] hover:text-white transition-colors"
             onClick={onClose}
           >
-            AiVIS<span className="text-[#c8a96e]">.biz</span>
+            {workspaceTitle}
           </Link>
           <p className="text-[10px] uppercase tracking-[0.16em] text-white/35 mt-0.5">
-            Cite Ledger
+            {workspaceSubtitle}
           </p>
         </div>
         {onClose && (

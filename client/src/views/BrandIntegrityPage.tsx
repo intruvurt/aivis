@@ -50,7 +50,7 @@ const BRAND_INTEGRITY_FAQ = [
   {
     question: 'How does brand mention scanning work?',
     answer:
-      'AiVIS scans 19 free public sources for mentions of your brand name and URL. Each mention is categorised by sentiment, source, and accuracy so you can detect and respond to misrepresentations before they spread.',
+      'The monitor scans 19 free public sources for mentions of your brand name and URL. Each mention is categorised by sentiment, source, and accuracy so you can detect and respond to misrepresentations before they spread.',
   },
   {
     question: 'Why does brand consistency matter for AI visibility?',
@@ -58,9 +58,9 @@ const BRAND_INTEGRITY_FAQ = [
       'AI language models learn from public text. If your brand is cited inconsistently — with variant names, wrong descriptions, or conflicting facts — models build a fragmented or inaccurate entity profile. Consistent, accurate public mentions are prerequisite for reliable AI citations.',
   },
   {
-    question: 'Which sources does AiVIS scan for brand mentions?',
+    question: 'Which sources are scanned for brand mentions?',
     answer:
-      'AiVIS monitors Reddit, Hacker News, Mastodon, DuckDuckGo/Bing dorks, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, GitHub Discussions, and more — all without requiring API keys.',
+      'The monitor checks Reddit, Hacker News, Mastodon, DuckDuckGo/Bing dorks, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, GitHub Discussions, and more — all without requiring API keys.',
   },
   {
     question: 'Who needs this feature?',
@@ -294,6 +294,73 @@ export default function BrandIntegrityPage() {
     makeEditableFact(),
   ]);
   const resultsRef = useRef<HTMLDivElement>(null);
+
+  const profileTargetUrl = React.useMemo(() => {
+    const normalized = normalizePublicUrlInput(urlInput.trim());
+    if (normalized) return normalized;
+    return normalizePublicUrlInput(defaultUrl) || '';
+  }, [defaultUrl, urlInput]);
+
+  const profileHost = React.useMemo(() => {
+    if (!profileTargetUrl) return '';
+    try {
+      return new URL(profileTargetUrl).hostname.replace(/^www\./i, '');
+    } catch {
+      return profileTargetUrl.replace(/^https?:\/\//i, '').replace(/\/.*/, '');
+    }
+  }, [profileTargetUrl]);
+
+  const canonicalFactsSnapshot = React.useMemo(() => serializeFacts(canonicalFacts), [canonicalFacts]);
+
+  const profileDescription = React.useMemo(() => {
+    const factDescription = canonicalFactsSnapshot.find((fact) => fact.category === 'product_description')?.claim;
+    return (
+      factDescription ||
+      latestResult?.domain_intelligence?.page_description ||
+      'No description detected yet. Add a product_description canonical fact or run a scan.'
+    );
+  }, [canonicalFactsSnapshot, latestResult?.domain_intelligence?.page_description]);
+
+  const detectedBrandLabel = React.useMemo(() => {
+    return (
+      brandInput.trim() ||
+      scanResult?.brand ||
+      latestResult?.brand_entities?.[0] ||
+      profileHost ||
+      'Unresolved brand'
+    );
+  }, [brandInput, scanResult?.brand, latestResult?.brand_entities, profileHost]);
+
+  const codeLevelSignals = React.useMemo(
+    () => [
+      {
+        label: 'Page title',
+        value: latestResult?.domain_intelligence?.page_title || 'Unavailable',
+      },
+      {
+        label: 'Canonical URL',
+        value:
+          latestResult?.domain_intelligence?.canonical_url ||
+          profileTargetUrl ||
+          'Unavailable',
+      },
+      {
+        label: 'Schema types',
+        value: latestResult?.schema_markup?.schema_types?.slice(0, 4).join(', ') || 'None detected',
+      },
+      {
+        label: 'Entity signals',
+        value: latestResult?.brand_entities?.slice(0, 4).join(', ') || 'None detected',
+      },
+    ],
+    [
+      latestResult?.brand_entities,
+      latestResult?.domain_intelligence?.canonical_url,
+      latestResult?.domain_intelligence?.page_title,
+      latestResult?.schema_markup?.schema_types,
+      profileTargetUrl,
+    ]
+  );
 
   const loadConfig = useCallback(async () => {
     if (!token || !hasAccess) return;
@@ -586,6 +653,55 @@ export default function BrandIntegrityPage() {
           mention history, and protect your brand narrative.
         </p>
 
+        <section className="rounded-2xl border border-slate-700 bg-slate-900/90 p-5 mb-8 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] uppercase tracking-wider text-emerald-300">
+              Brand monitoring profile
+            </span>
+            {scanResult ? (
+              <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-[10px] uppercase tracking-wider text-cyan-200">
+                Latest scan result available
+              </span>
+            ) : (
+              <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[10px] uppercase tracking-wider text-amber-200">
+                Monitoring config only
+              </span>
+            )}
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="rounded-xl border border-slate-700 bg-slate-950 p-4">
+              <p className="text-[10px] uppercase tracking-wider text-white/45 mb-2">
+                Tenant identity (real name + description)
+              </p>
+              <p className="text-white text-base font-semibold">{detectedBrandLabel}</p>
+              <p className="text-xs text-white/55 mt-2 leading-relaxed">{profileDescription}</p>
+              <p className="text-[11px] text-white/45 mt-3">
+                Target URL: <span className="text-white/75">{profileTargetUrl || 'Not set'}</span>
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-700 bg-slate-950 p-4">
+              <p className="text-[10px] uppercase tracking-wider text-white/45 mb-2">
+                Code-level signals currently detected
+              </p>
+              <div className="space-y-2">
+                {codeLevelSignals.map((signal) => (
+                  <div key={signal.label} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2">
+                    <p className="text-[10px] uppercase tracking-wider text-white/40">{signal.label}</p>
+                    <p className="text-xs text-white/75 mt-1 break-words">{signal.value}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <p className="text-xs text-white/45">
+            This panel is tenant-scoped. It blends persisted monitoring facts with latest analysis
+            evidence so each workspace sees its own brand profile, not platform defaults.
+          </p>
+        </section>
+
         <div className="rounded-2xl border border-slate-700 bg-slate-900/90 p-5 mb-8 space-y-5">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -597,6 +713,9 @@ export default function BrandIntegrityPage() {
                 Persist the monitoring schedule and the canonical facts the runtime should defend.
                 These facts seed hallucination checks and give the loop a real brand source of
                 truth.
+              </p>
+              <p className="text-[11px] text-white/45 mt-2">
+                Scope: <span className="text-white/75">Continuous monitoring configuration</span>
               </p>
             </div>
             <button
@@ -833,6 +952,10 @@ export default function BrandIntegrityPage() {
 
         {/* Scan form */}
         <form onSubmit={handleScan} className="mb-10 space-y-3">
+          <div className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-[11px] text-white/55">
+            Scope: <span className="text-white/75">On-demand scan result</span> for this brand.
+            This does not overwrite monitoring config unless you save changes above.
+          </div>
           <div className="flex gap-3">
             <div className="flex-1 relative">
               <Brain className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
@@ -841,7 +964,7 @@ export default function BrandIntegrityPage() {
                 value={brandInput}
                 onChange={(e) => setBrandInput(e.target.value)}
                 enterKeyHint="go"
-                placeholder="Brand name (e.g. AiVIS.biz, Stripe, Notion)..."
+                placeholder="Brand name (e.g. Stripe, Notion, HubSpot)..."
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder-white/30 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400/25 transition"
               />
             </div>
@@ -854,7 +977,7 @@ export default function BrandIntegrityPage() {
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 enterKeyHint="go"
-                placeholder="Domain (optional, e.g. aivis.biz)..."
+                placeholder="Domain (optional, e.g. stripe.com)..."
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder-white/30 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400/25 transition"
               />
             </div>

@@ -640,6 +640,22 @@ export default function CitationTracker({
     'Executive, buyer, and shortlist query packs for revenue teams and agencies',
     'Competitive mention tracking across simulated answer-engine outputs',
   ];
+  const resolvedWorkspaceBrand =
+    businessName.trim() ||
+    citationIdentity?.business_name ||
+    normalizedAuthorityTarget ||
+    'this client';
+  const identitySourceLabel = citationIdentity?.business_name_source
+    ? citationIdentity.business_name_source === 'audit_evidence'
+      ? 'Latest audit evidence'
+      : citationIdentity.business_name_source === 'schema_org'
+        ? 'Schema.org structured data'
+        : citationIdentity.business_name_source === 'og_site_name'
+          ? 'Open Graph site name'
+          : citationIdentity.business_name_source === 'page_title'
+            ? 'Page title extraction'
+            : 'Domain fallback'
+    : 'Manual input / domain fallback';
 
   useEffect(() => {
     setAuthorityTarget(normalizePublicUrlInput(url || ''));
@@ -1227,14 +1243,32 @@ export default function CitationTracker({
             <BarChart3 className="w-5 h-5 text-white/85" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-white">
-              Authority / Citation Granular Check
-            </h3>
+            <h3 className="text-lg font-semibold text-white">Tenant Authority / Citation Check</h3>
             <p className="text-xs text-white/55">
-              Enterprise live-search engine for product, service, and quoteable-content discovery
-              across public authority surfaces.
+              Run authority and citation checks for the selected client brand, using tenant-specific
+              identity signals.
             </p>
           </div>
+        </div>
+
+        <div className="mb-4 rounded-2xl border border-white/10 bg-charcoal p-4">
+          <p className="text-[10px] uppercase tracking-wide text-white/45 brand-dot-cyan">
+            Workspace identity profile
+          </p>
+          <div className="mt-2 grid gap-2 md:grid-cols-2">
+            <div className="rounded-xl border border-white/10 bg-charcoal-deep px-3 py-2">
+              <p className="text-[10px] uppercase tracking-wide text-white/40">Display brand</p>
+              <p className="mt-1 text-xs text-white/80 break-words">{resolvedWorkspaceBrand}</p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-charcoal-deep px-3 py-2">
+              <p className="text-[10px] uppercase tracking-wide text-white/40">Identity source</p>
+              <p className="mt-1 text-xs text-white/80 break-words">{identitySourceLabel}</p>
+            </div>
+          </div>
+          <p className="mt-2 text-[11px] text-white/50">
+            This block is tenant-scoped per target URL. Change values below to personalize this
+            workspace for each client.
+          </p>
         </div>
 
         {!canRunAuthorityCheck ? (
@@ -1260,7 +1294,7 @@ export default function CitationTracker({
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div>
                 <label className="mb-1 block text-[11px] uppercase tracking-wide text-white/45">
-                  Official URL
+                  Tenant target URL
                 </label>
                 <input
                   value={authorityTarget}
@@ -1275,7 +1309,7 @@ export default function CitationTracker({
               </div>
               <div>
                 <label className="mb-1 block text-[11px] uppercase tracking-wide text-white/45">
-                  Business / brand name
+                  Display brand name
                 </label>
                 <input
                   value={businessName}
@@ -1295,6 +1329,10 @@ export default function CitationTracker({
                 : citationIdentity?.business_name
                   ? `Using ${citationIdentity.business_name_source === 'audit_evidence' ? 'recent audit evidence' : citationIdentity.business_name_source === 'schema_org' ? 'schema.org structured data' : citationIdentity.business_name_source === 'og_site_name' ? 'Open Graph site name' : citationIdentity.business_name_source === 'page_title' ? 'live page title' : 'domain fallback'} for repeatable citation identity.`
                   : 'Business name falls back to the latest audited evidence first, then live page title, then domain label.'}
+            </p>
+            <p className="mt-1 text-[11px] text-white/45">
+              Scope: Monitoring identity context for this tenant target. Separate from individual
+              test run results.
             </p>
             <div className="mt-3">
               <button
@@ -2263,10 +2301,10 @@ export default function CitationTracker({
             <Eye className="w-5 h-5 text-white/85" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-white">AI Citation Tracker</h3>
+            <h3 className="text-lg font-semibold text-white">Client Citation Tracker</h3>
             <p className="text-xs text-white/55">
-              Generate enterprise query packs from audited entities, then test where your product,
-              service, and quoteable proof appear in live AI answer simulations.
+              Generate tenant-specific query packs and test where this client is cited in AI answer
+              outputs.
             </p>
           </div>
         </div>

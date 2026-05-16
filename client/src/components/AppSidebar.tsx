@@ -34,6 +34,7 @@ import {
   Activity,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
+import { useWorkspaceStore } from '../stores/workspaceStore';
 import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity';
 import { meetsMinimumTier, type CanonicalTier, uiTierFromCanonical } from '@shared/types';
 import { APP_NAV_GROUPS, formatTierGateLabel, type NavItem } from '../config/routeIntelligence';
@@ -145,10 +146,16 @@ function NavSection({
 
 export default function AppSidebar({ isOpen = false, onClose }: AppSidebarProps) {
   const user = useAuthStore((s) => s.user);
+  const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace());
   const { t } = useTranslation();
   const avatarUrl = getDisplayAvatarUrl(user);
   const displayName = getDisplayName(user);
   const initials = getIdentityInitials(user);
+  const workspaceTitle = activeWorkspace?.workspaceName || user?.company || 'Workspace';
+  const workspaceSubtitle =
+    activeWorkspace?.organizationName ||
+    user?.website?.replace(/^https?:\/\//, '').replace(/\/$/, '') ||
+    'Multitenant Evidence Ops';
 
   return (
     <aside
@@ -163,14 +170,14 @@ export default function AppSidebar({ isOpen = false, onClose }: AppSidebarProps)
         <NavLink to="/landing" className="flex items-center gap-2 min-w-0 flex-1" onClick={onClose}>
           <img
             src={LOGO_URL}
-            alt="AiVIS.biz"
+            alt="Workspace"
             width={28}
             height={28}
             className="h-7 w-7 shrink-0 rounded-lg object-contain"
           />
           <div className="min-w-0">
-            <p className="aurora-sidebar-title">AiVIS.biz</p>
-            <span className="aurora-sidebar-subtitle">CITE LEDGER</span>
+            <p className="aurora-sidebar-title truncate">{workspaceTitle}</p>
+            <span className="aurora-sidebar-subtitle truncate">{workspaceSubtitle}</span>
           </div>
         </NavLink>
         {/* Mobile close button */}
@@ -186,7 +193,7 @@ export default function AppSidebar({ isOpen = false, onClose }: AppSidebarProps)
       {/* Navigation */}
       <nav className="aurora-sidebar-nav">
         <div className="px-4 pb-2">
-          <p className="aurora-sidebar-heading !px-0 !pt-1 !pb-2">Quick Actions</p>
+          <p className="aurora-sidebar-heading !px-0 !pt-1 !pb-2">Workspace Quick Actions</p>
           <div className="flex flex-wrap gap-2">
             <NavLink
               to="/app/scan"

@@ -127,29 +127,29 @@ const TIER_POSITIONING: Record<string, string> = {
   starter:
     'Detect & Verify: Identify extraction failures, get evidence, and validate with consensus checks.',
   alignment:
-    'Verify & Remediate: Monitor citation drift over time and route verified fixes into implementation.',
+    'Verify & Fix: Monitor citation drift over time and route verified fixes into implementation.',
   signal: 'Infrastructure: Automate the entire Detect-Verify-Remediate stack via API and webhooks.',
   agency:
     'Multi-Client Infrastructure: Run Detect-Verify-Remediate across unlimited projects at scale.',
-  scorefix: 'Continuous Remediation: Evidence-triggered repairs with automated verification loops.',
+  scorefix: 'Continuous Fixes: Evidence-triggered repairs with automated verification loops.',
 };
 
 const TIER_AUDIENCE: Record<string, string> = {
   observer: 'For teams detecting whether AI can cite you at all.',
   starter: 'For teams detecting failures and verifying extraction readiness.',
-  alignment: 'For teams verifying citation stability and remediating at scale.',
+  alignment: 'For teams verifying citation stability and fixing issues at scale.',
   signal: 'For teams operating AI Citation Observability Infrastructure.',
   agency: 'For agencies and VaaS operators running branded multi-client infrastructure.',
-  scorefix: 'For teams automating evidence-backed remediation and verification loops.',
+  scorefix: 'For teams automating evidence-backed fixes and verification loops.',
 };
 
 const TIER_LAYER_LABELS: Record<string, string> = {
   observer: 'Detection Layer',
   starter: 'Detect + Verify',
-  alignment: 'Verify + Remediate',
+  alignment: 'Verify + Fix',
   signal: 'Infrastructure Layer',
   agency: 'Multi-Client Layer',
-  scorefix: 'Continuous Remediation',
+  scorefix: 'Continuous Fixes',
 };
 
 const TIER_CORE_QUESTION: Record<string, string> = {
@@ -219,8 +219,8 @@ const TIER_COPY: Record<
     cta: 'Get Starter',
   },
   alignment: {
-    headline: 'Verify + Remediate: Fix and measure.',
-    body: 'Verify citation stability over time, then route remediation into implementation. Alignment tracks whether citation likelihood is improving, connects each change to its evidence impact, and surfaces drift.',
+    headline: 'Verify + Fix: Improve and measure.',
+    body: 'Verify citation stability over time, then route fixes into implementation. Alignment tracks whether citation likelihood is improving, connects each change to its evidence impact, and surfaces drift.',
     includes: [
       'interpretation drift over time',
       'cross-scan entity graph context',
@@ -232,7 +232,7 @@ const TIER_COPY: Record<
   },
   signal: {
     headline: 'Infrastructure: Automate the stack.',
-    body: 'Signal turns the Detect-Verify-Remediate stack into an operating system: API access, automations, webhooks, and continuous alerting for citation decay and remediation loops.',
+    body: 'Signal turns the Detect-Verify-Fix stack into an operating system: API access, automations, webhooks, and continuous alerting for citation decay and fix loops.',
     includes: [
       'real-time scan stream observability',
       'API access to ledger and query engine',
@@ -244,13 +244,13 @@ const TIER_COPY: Record<
   },
   agency: {
     headline: 'Multi-Client VaaS: Built for agencies.',
-    body: 'Agency is built for agencies and VaaS operators. Run the full Detect-Verify-Remediate stack across large client portfolios with team seats, custom domain support, and org-level automation controls.',
+    body: 'Agency is built for agencies and VaaS operators. Run the full Detect-Verify-Fix stack across large client portfolios with team seats, custom domain support, and org-level automation controls.',
     includes: [
       '1,000 scans/month with multi-client orchestration',
       '30 team seats for collaboration',
       'Custom domain and org branding',
       'Agency dashboard with multi-client registry',
-      'Bulk remediation workflows and automation',
+      'Bulk fix workflows and automation',
       'Unlimited projects under agency policy',
     ],
     cta: 'Get Agency',
@@ -295,7 +295,7 @@ const TIER_SUMMARY: Record<
   starter: {
     label: 'Stage 2: Diagnosis',
     outcome:
-      'Maps exactly why AI systems skip or weaken your mentions, with issue-level remediation guidance.',
+      'Maps exactly why AI systems skip or weaken your mentions, with issue-level fix guidance.',
     extractability:
       'Each weakness is tied to a specific structure, entity cue, or formatting gap impacting citations.',
     evidence: [

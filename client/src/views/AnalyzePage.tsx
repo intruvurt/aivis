@@ -317,7 +317,7 @@ const TOOL_LAUNCHERS: ToolLauncher[] = [
   },
   {
     title: 'Score Fix',
-    description: 'Route blockers into remediation paths and implementation actions.',
+    description: 'Turn blockers into clear fix steps your team can implement.',
     to: '/app/score-fix',
     icon: Wand2,
   },
@@ -388,7 +388,7 @@ function getProgressTone(percent: number): 'neutral' | 'good' {
 function getProgressNarrative(percent: number): string {
   if (percent >= 75) return 'Finishing your exact gap and first fix.';
   if (percent >= 40) return 'Showing where your brand is missing in AI answers.';
-  if (percent > 0) return 'Building your AI description and proof checks.';
+  if (percent > 0) return 'Building your AI description and verification checks.';
   return 'Ready to run';
 }
 

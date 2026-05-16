@@ -276,7 +276,7 @@ const PAGE_USE_CASES = [
     icon: Building2,
     title: 'Track performance',
     detail:
-      'Use report history to show leadership score movement, operational proof, and where remediation is still required.',
+      'Use report history to show leadership score movement, operational proof, and where fixes are still required.',
   },
   {
     icon: TrendingUp,
@@ -426,7 +426,7 @@ function getReportEntityContext(report: Pick<Report, 'name' | 'url' | 'score' | 
       ? 'maintain current structure and monitor drift weekly'
       : score >= 50
         ? 'prioritize citation blockers and tighten entity/schema consistency'
-        : 'run remediation first before distribution';
+        : 'run fixes first before distribution';
 
   return {
     entity,
@@ -669,7 +669,7 @@ function getReauditNarrative(step: string, url: string): ReauditNarrative {
     return {
       eyebrow: 'Report assembly',
       detail: [
-        'Compiling category scores, evidence-backed blockers, and remediation order.',
+        'Compiling category scores, evidence-backed blockers, and fix order.',
         'Preparing the live report view with citation and extractability context.',
         'Packaging the delta-ready result so you can verify whether fixes moved the needle.',
       ],
@@ -2507,12 +2507,12 @@ export default function ReportsPage() {
       <ForensicHero
         eyebrow="Audit command center"
         title="Operational reporting for citation state"
-        subtitle="Track scan history, isolate drift, export evidence packets, and route corrective actions without leaving the remediation loop."
+        subtitle="Track scan history, isolate drift, export evidence packets, and route corrective actions without leaving the fix loop."
         className="mb-2"
         actions={
           <>
             <span className="forensic-chip">Immutable share snapshots</span>
-            <span className="forensic-chip">Capability-gated actions</span>
+            <span className="forensic-chip">Plan-based actions</span>
             <span className="forensic-chip">Evidence-backed exports</span>
           </>
         }
@@ -3044,7 +3044,7 @@ export default function ReportsPage() {
                     Agency + Executive delivery hub
                   </div>
                   <h2 className="mt-3 text-2xl sm:text-3xl brand-title">
-                    Your audit archive, remediation queue, and proof-of-work layer - in one place.
+                    Your audit archive, fix queue, and proof layer - in one place.
                   </h2>
                   <p className="mt-3 text-sm leading-7 text-white/60">
                     Manage active client audits, build review-ready snapshots, track score movement
@@ -3174,11 +3174,11 @@ export default function ReportsPage() {
                       Fixpack Ops Queue
                     </div>
                     <h3 className="mt-3 text-xl font-semibold text-white">
-                      Run the highest-lift remediation packs first
+                      Run the highest-lift fix packs first
                     </h3>
                     <p className="mt-2 text-sm leading-7 text-white/60">
                       Queue is ranked by expected lift, low reliability, and low score so weak
-                      audits become a deterministic weekly operating list.
+                      audits become a clear weekly operating list.
                     </p>
                   </div>
 
@@ -3212,7 +3212,7 @@ export default function ReportsPage() {
                   {!canRunFixpack && (
                     <div className="lg:col-span-2 rounded-xl border border-amber-500/25 bg-amber-500/10 p-4">
                       <p className="text-xs uppercase tracking-wide text-amber-300">
-                        Remediation context locked
+                        Fix context locked
                       </p>
                       <p className="mt-1 text-sm text-white/70">
                         Evidence is visible and ranked for free diagnosis. Upgrade to Alignment to
@@ -3222,7 +3222,7 @@ export default function ReportsPage() {
                         href="/guide#manual-fixpack-steps"
                         className="mt-2 inline-flex text-xs ui-accent-text hover:text-[color:var(--accent-text-soft)]"
                       >
-                        Upgrade for instant fixes, or follow the 5-step manual remediation playbook
+                        Upgrade for instant fixes, or follow the 5-step manual fix playbook
                         →
                       </a>
                     </div>
@@ -3312,7 +3312,7 @@ export default function ReportsPage() {
                               className="inline-flex items-center gap-1.5 rounded-lg btn-cta-primary px-3 py-2 text-xs font-bold disabled:opacity-45 disabled:cursor-not-allowed"
                               title={
                                 canRunFixpack
-                                  ? 'Run remediation fixpack'
+                                  ? 'Run fix pack'
                                   : 'Upgrade to Alignment to run this fixpack instantly, or use /guide#manual-fixpack-steps for the manual path.'
                               }
                               type="button"
@@ -3618,7 +3618,7 @@ export default function ReportsPage() {
                       Timeline scrubber
                     </div>
                     <h3 className="mt-3 text-lg font-semibold text-white">
-                      Replay report events deterministically by cursor
+                      Replay report events by timeline cursor
                     </h3>
                     <p className="mt-1 text-sm text-white/60">
                       The report list is rendered from an immutable event stream and clipped at the
@@ -3838,7 +3838,7 @@ export default function ReportsPage() {
                               className="inline-flex items-center gap-1.5 rounded-lg btn-cta-secondary px-3 py-1.5 text-xs font-semibold disabled:opacity-45 disabled:cursor-not-allowed"
                               title={
                                 canRunFixpack
-                                  ? 'Open Score Fix remediation'
+                                  ? 'Open Score Fix fixes'
                                   : 'This evidence is parsed. Upgrade to Alignment to generate this fixpack instantly, or use /guide#manual-fixpack-steps.'
                               }
                               type="button"

@@ -122,7 +122,7 @@ function EvidenceOriginBadge({ origin, detail }: { origin: EvidenceOrigin; detai
     origin === 'deterministic'
       ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
       : 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text';
-  const label = origin === 'deterministic' ? 'Deterministic fallback template' : 'AI model output';
+  const label = origin === 'deterministic' ? 'Template fallback' : 'AI model output';
 
   return (
     <span
@@ -248,7 +248,7 @@ export default function PromptIntelligencePage() {
 
       if (!activePrompt) {
         if (!options?.silent) {
-          setError('Run prompt analysis first so the extraction engine has a prompt target.');
+          setError('Run prompt analysis first so we have a prompt to evaluate.');
         }
         return false;
       }
@@ -278,7 +278,7 @@ export default function PromptIntelligencePage() {
         });
 
         if (!response.ok) {
-          throw new Error(`Failed to run ${mode} pass extraction`);
+          throw new Error(`Failed to run ${mode} pass analysis`);
         }
 
         const payload = (await response.json()) as PromptIntelligenceReportResponse;
@@ -289,7 +289,7 @@ export default function PromptIntelligencePage() {
         return true;
       } catch (err: any) {
         if (!options?.silent) {
-          setError(err?.message || `Failed to run ${mode} pass extraction`);
+          setError(err?.message || `Failed to run ${mode} pass analysis`);
         }
         return false;
       } finally {
@@ -493,14 +493,14 @@ export default function PromptIntelligencePage() {
       <div>
         <section className="mb-8 overflow-hidden rounded-[24px] border border-white/10 bg-[linear-gradient(135deg,rgba(244,184,96,0.18),rgba(15,15,15,0.98)_42%,rgba(15,15,15,0.94)_100%)] p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-3 mb-2">
-            <h1 className="text-xl font-semibold text-white">Prompt Intelligence Command Layer</h1>
+            <h1 className="text-xl font-semibold text-white">Prompt Intelligence Coverage</h1>
             <span className="ml-auto px-2 py-0.5 rounded-full ui-accent-bg-strong border ui-accent-border-soft ui-accent-text text-[10px] font-bold uppercase tracking-widest">
               Alignment+
             </span>
           </div>
           <p className="text-white/70 text-sm max-w-3xl">
-            What people ask AI and why you do not show up. This deterministic prompt operations
-            surface exposes blind spots, maps cause to evidence, and launches remediation.
+            See what people ask AI and why you do not show up. This view highlights coverage
+            gaps, links findings to evidence, and points to clear fixes.
           </p>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-xl border border-white/10 bg-white/5 p-3">
@@ -702,11 +702,10 @@ export default function PromptIntelligencePage() {
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                 <FileSearch className="w-5 h-5 ui-accent-text-strong" />
-                4. Prompt Intelligence Extraction Engine (Fast + Deep)
+                4. Prompt Analysis (Fast + Deep)
               </h2>
               <p className="text-sm text-white/60 mb-4">
-                Fast pass auto-runs after analysis for immediate diagnosis. Deep optimization
-                unlocks only after a completed fast pass report.
+                Fast pass runs first for a quick read. Deep pass unlocks after fast pass completes.
               </p>
 
               <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3 mb-4">
@@ -717,7 +716,7 @@ export default function PromptIntelligencePage() {
                   value={answerSample}
                   onChange={(e) => setAnswerSample(e.target.value)}
                   rows={4}
-                  placeholder="Paste an AI-generated answer sample to improve causality analysis..."
+                  placeholder="Paste an AI-generated answer sample to improve analysis accuracy..."
                   className="w-full rounded-lg border border-slate-700 bg-slate-950 text-white text-sm px-3 py-2.5 focus:outline-none focus:border-[color:var(--accent-border-strong)]"
                 />
               </div>
@@ -775,7 +774,7 @@ export default function PromptIntelligencePage() {
                     <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
                       <div className="mb-2 flex items-center justify-between gap-2">
                         <p className="text-xs uppercase tracking-wider text-white/60">
-                          1. Intent decomposition
+                          1. Intent breakdown
                         </p>
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
@@ -831,7 +830,7 @@ export default function PromptIntelligencePage() {
                     <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
                       <div className="mb-2 flex items-center justify-between gap-2">
                         <p className="text-xs uppercase tracking-wider text-white/60">
-                          4. Pattern signature extraction
+                          4. Pattern highlights
                         </p>
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
@@ -847,7 +846,7 @@ export default function PromptIntelligencePage() {
                     <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3 md:col-span-2">
                       <div className="mb-2 flex items-center justify-between gap-2">
                         <p className="text-xs uppercase tracking-wider text-white/60">
-                          5. Prompt to output causality
+                          5. Prompt-to-answer links
                         </p>
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
@@ -877,7 +876,7 @@ export default function PromptIntelligencePage() {
                     <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3 md:col-span-2">
                       <div className="mb-2 flex items-center justify-between gap-2">
                         <p className="text-xs uppercase tracking-wider text-white/60">
-                          7. Content blueprint generation
+                          7. Content plan
                         </p>
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
@@ -908,7 +907,7 @@ export default function PromptIntelligencePage() {
                     <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3 md:col-span-2">
                       <div className="mb-2 flex items-center justify-between gap-2">
                         <p className="text-xs uppercase tracking-wider text-white/60">
-                          Corrective action graph
+                          Priority action list
                         </p>
                         <EvidenceOriginBadge
                           origin={reportEvidenceOrigin}
@@ -1147,11 +1146,11 @@ export default function PromptIntelligencePage() {
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                 <Link2 className="w-5 h-5 ui-accent-text-strong" />
-                7. Execution Wiring: Reverse Engineer + CITE LEDGER
+                7. Next Steps: Reverse Engineer + CITE LEDGER
               </h2>
               <p className="text-sm text-white/60 mb-4">
-                Use the extraction outputs as deterministic next actions. Move optimized prompts
-                into Reverse Engineer and validate outcomes in citation ledger traces.
+                Use these results as clear next steps. Move optimized prompts into Reverse Engineer
+                and verify outcomes in citation ledger traces.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link

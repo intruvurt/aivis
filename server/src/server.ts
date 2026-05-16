@@ -2118,6 +2118,8 @@ const apiLimiter = rateLimit({
   skip: (req) => {
     // Owner allowlist exemption
     if (isRateLimitExempt(req)) return true;
+    // Refresh uses dedicated anti-abuse controls and should not consume the global API budget.
+    if (matchesRateLimitPath(req, "/api/user/refresh")) return true;
     // Exempt lightweight polling and health checks from the global budget
     if (
       matchesRateLimitPath(req, "/api/health") ||

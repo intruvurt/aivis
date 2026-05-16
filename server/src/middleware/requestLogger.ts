@@ -32,11 +32,34 @@ interface RequestLog {
   method: string;
   path: string;
   ip: string;
+  cfConnectingIp?: string;
+  forwardedFor?: string;
+  syntheticProbe?: boolean;
   userId?: string;
   statusCode: number;
   responseTimeMs: number;
   bytesSent: number;
   bodySize: number;
+}
+
+function readFirstHeaderValue(value: string | string[] | undefined): string {
+  if (Array.isArray(value)) return String(value[0] || '').trim();
+  return String(value || '').trim();
+}
+
+function detectSyntheticProbe(req: Request): boolean {
+  const ua = String(req.headers['user-agent'] || '').toLowerCase();
+  const clientSource = String(req.headers['x-client-source'] || '').toLowerCase();
+
+  if (ua.includes('curl/') || ua.includes('powershell/') || ua.includes('postmanruntime') || ua.includes('insomnia')) {
+    return true;
+  }
+
+  if (clientSource.includes('probe') || clientSource.includes('health') || clientSource.includes('synthetic') || clientSource.includes('monitor')) {
+    return true;
+  }
+
+  return false;
 }
 
 // Store recent logs in memory (last 1000 requests)
@@ -174,6 +197,9 @@ export function createRequestLogger() {
     const bodySize = JSON.stringify(req.body || {}).length;
     const userId = (req as any).user?.id;
     const ip = req.ip || req.socket.remoteAddress || "unknown";
+    const cfConnectingIp = readFirstHeaderValue(req.headers['cf-connecting-ip'] as string | string[] | undefined) || undefined;
+    const forwardedFor = readFirstHeaderValue(req.headers['x-forwarded-for'] as string | string[] | undefined) || undefined;
+    const syntheticProbe = detectSyntheticProbe(req);
 
     // Capture the original res.end() to log when response is finished
     const originalEnd = res.end.bind(res);
@@ -195,6 +221,9 @@ export function createRequestLogger() {
         method: req.method,
         path: requestPath,
         ip,
+        cfConnectingIp,
+        forwardedFor,
+        syntheticProbe,
         userId,
         statusCode: res.statusCode,
         responseTimeMs,
@@ -221,8 +250,17 @@ export function createRequestLogger() {
             : res.statusCode >= 400
               ? "[WARN]"
               : "[SLOW]";
+        const ipContext = [
+          `IP: ${ip}`,
+          cfConnectingIp ? `CF-IP: ${cfConnectingIp}` : null,
+          forwardedFor ? `XFF: ${forwardedFor}` : null,
+          syntheticProbe ? 'Synthetic: yes' : null,
+        ]
+          .filter(Boolean)
+          .join(' | ');
+
         console.log(
-          `${level} trace=${traceId} span=${spanId} ${req.method} ${requestPath} - ${res.statusCode} (${responseTimeMs}ms) - IP: ${ip}${userId ? ` - User: ${userId}` : ""}`,
+          `${level} trace=${traceId} span=${spanId} ${req.method} ${requestPath} - ${res.statusCode} (${responseTimeMs}ms) - ${ipContext}${userId ? ` - User: ${userId}` : ""}`,
         );
       }
 

@@ -58,12 +58,41 @@ export interface SecurityEvent {
   userId?: string;
   email?: string; // Masked
   ip?: string;
+  cfConnectingIp?: string;
+  forwardedFor?: string;
+  syntheticProbe?: boolean;
   path?: string;
   method?: string;
   statusCode?: number;
   message: string;
   details?: Record<string, any>;
   userAgent?: string;
+}
+
+function readFirstHeaderValue(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) {
+    const first = String(value[0] || '').trim();
+    return first || undefined;
+  }
+  const normalized = String(value || '').trim();
+  return normalized || undefined;
+}
+
+function detectSyntheticProbe(req?: Request | null): boolean {
+  if (!req) return false;
+
+  const ua = String(req.headers['user-agent'] || '').toLowerCase();
+  const clientSource = String(req.headers['x-client-source'] || '').toLowerCase();
+
+  if (ua.includes('curl/') || ua.includes('powershell/') || ua.includes('postmanruntime') || ua.includes('insomnia')) {
+    return true;
+  }
+
+  if (clientSource.includes('probe') || clientSource.includes('health') || clientSource.includes('synthetic') || clientSource.includes('monitor')) {
+    return true;
+  }
+
+  return false;
 }
 
 function getRequestPathForLog(req?: Request | null): string | undefined {
@@ -92,6 +121,9 @@ export function logSecurityEvent(
     userId,
     email, // Will be masked if present
     ip: req?.ip || req?.socket?.remoteAddress, // May be redacted if contains secrets
+    cfConnectingIp: readFirstHeaderValue(req?.headers['cf-connecting-ip'] as string | string[] | undefined),
+    forwardedFor: readFirstHeaderValue(req?.headers['x-forwarded-for'] as string | string[] | undefined),
+    syntheticProbe: detectSyntheticProbe(req),
     path: getRequestPathForLog(req),
     method: req?.method,
     message,

@@ -474,7 +474,7 @@ const routes = [
     path: '/methodology',
     title: 'AiVIS.biz Methodology | CITE LEDGER & BRAG Evidence Protocol',
     description:
-      'How AiVIS.biz audits AI answer readiness: six weighted dimensions, the CITE LEDGER evidence pipeline, and the BRAG Trail protocol that ground every finding in crawl-observable data.',
+      'How AiVIS.biz audits AI answer readiness: seven weighted dimensions, the CITE LEDGER evidence pipeline, and the BRAG Trail protocol that ground every finding in crawl-observable data.',
     ogTitle: 'AiVIS.biz Methodology — CITE LEDGER & BRAG Evidence Protocol',
     ogDescription:
       'CITE LEDGER evidence pipeline, BRAG protocol, seven dimension weights, triple-check consensus, score bands, and methodology FAQ.',

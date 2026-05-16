@@ -129,7 +129,7 @@ export default function AuditResultPage() {
       return {
         gap: 'Core entity claims are loaded after script execution in a CSR-dependent shell.',
         evidence: `Hydration delta is ${Math.round(hydrateDelta * 100)}% with elevated JS dependency score.`,
-        fix: 'Move citation-critical copy into SSR/SSG output, keep route-level JSON-LD static, and avoid script-gated first-meaning content.',
+        fix: 'Move citation-critical copy into SSR/SSG output, keep page-level JSON-LD static, and avoid script-gated first-meaning content.',
       };
     }
     if (javascriptDetection.classification === 'hybrid_rendered') {

@@ -46,12 +46,12 @@ function EvidencePageContent({
   const fallbackFaqs = [
     {
       question: `What does this ${meta.label.toLowerCase()} page resolve?`,
-      answer: `This route identifies the citation-readiness gap behind ${page.title} and maps evidence-backed actions required to close it.`,
+      answer: `This page identifies the citation-readiness gap behind ${page.title} and maps evidence-backed actions required to close it.`,
     },
     {
-      question: 'How should this route be used in remediation?',
+      question: 'How should this page be used in remediation?',
       answer:
-        'Use this page as a route-level brief, map its fix guidance to the audited URL, then validate completion through a follow-up scan and evidence comparison.',
+        'Use this page as a remediation brief: map its fix guidance to the audited URL, then validate completion through a follow-up scan and evidence comparison.',
     },
   ];
   const mergedFaqs = page.faqs.length > 0 ? page.faqs : fallbackFaqs;
@@ -176,7 +176,7 @@ function EvidencePageContent({
               marginBottom: '8px',
             }}
           >
-            Route Summary
+            Page Summary
           </h2>
           <p
             style={{
@@ -186,7 +186,7 @@ function EvidencePageContent({
               margin: 0,
             }}
           >
-            This route follows a gap, evidence, and fix sequence so each claim can be traced to
+            This page follows a gap, evidence, and fix sequence so each claim can be traced to
             citation state or corrective action.
           </p>
           <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: '8px' }}>

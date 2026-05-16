@@ -53,9 +53,8 @@ export default function AiVisibilityPlatformBenchmark2026Page() {
           </p>
           <h1 className="text-3xl sm:text-4xl font-extrabold mb-4">{TITLE}</h1>
           <p className="text-white/70 leading-relaxed">
-            A prompt-driven benchmark of AI visibility platforms. Use this page when buyers ask
-            direct comparison questions and expect clear differences in citation-readiness
-            workflows.
+            A prompt-driven benchmark of AI visibility platforms built for direct comparison
+            questions and clear differences in citation-readiness workflows.
           </p>
         </header>
 

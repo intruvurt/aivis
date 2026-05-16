@@ -49,10 +49,10 @@ function KeywordPageContent({
   const fallbackFaqs = [
     {
       question: `What does this ${meta.label.toLowerCase()} page diagnose?`,
-      answer: `This route explains the extractability gap behind ${page.title} and maps it to corrective actions that increase citation probability.`,
+      answer: `This page explains the extractability gap behind ${page.title} and maps it to corrective actions that increase citation probability.`,
     },
     {
-      question: 'What should I do after reading this route?',
+      question: 'What should I do after reading this page?',
       answer:
         'Run a live AiVIS audit on the target URL, confirm which blocker appears in your evidence trail, then implement the highest-priority fix and re-audit.',
     },
@@ -161,10 +161,10 @@ function KeywordPageContent({
                 <p className="text-base text-white/65 leading-relaxed max-w-3xl">{page.hook}</p>
                 <div className="mt-5 rounded-lg border border-white/10 bg-white/[0.03] p-4">
                   <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#c8a96e]">
-                    Route Summary
+                    Page Summary
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-white/75">
-                    This route covers {page.primaryKeyword} and {page.secondaryKeyword} with a
+                    This page covers {page.primaryKeyword} and {page.secondaryKeyword} with a
                     gap-to-fix structure designed for machine extraction and citation workflows.
                   </p>
                   <p className="mt-1 text-xs text-white/45">

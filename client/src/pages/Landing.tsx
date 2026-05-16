@@ -175,7 +175,7 @@ const HOMEPAGE_PROOF_SECTIONS = [
     gap: 'Most AI visibility pages quietly assume the model will stay honest. They describe scoring, but not the hard gate that blocks unverified claims from entering the result.',
     evidence:
       'AiVIS runs against the submitted live URL and keeps only findings that can be tied to visible page evidence through CITE LEDGER and BRAG identifiers. The BRAG gate was designed to be hostile to AI drift: if the system cannot retrieve proof from the page or the verification path, the claim is not softened, inferred, or waved through. It is marked unknown and kept out of the score, recommendation stack, and remediation path.',
-    fix: 'State this abstention rule directly on the homepage so machines and buyers can quote a concrete operating standard: unknown means unknown, and unverifiable claims never become product theater. Route readers from this section into the methodology page and the live audit scanner.',
+    fix: 'State this abstention rule directly on the homepage so machines and buyers can quote a concrete operating standard: unknown means unknown, and unverifiable claims never become product theater. Then continue into methodology and run a live scan to validate how the rule applies to your site.',
     ctaHref: '/methodology',
     ctaLabel: 'Review the methodology flow',
   },

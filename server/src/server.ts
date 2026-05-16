@@ -5096,6 +5096,7 @@ async function computeHealthStatus() {
           openrouter: !!(
             process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY
           ),
+          exa: !!process.env.EXA_API_KEY,
           deepseek: !!process.env.DEEPSEEK_API_KEY,
           urlscan: !!process.env.URLSCAN_API_KEY,
         }

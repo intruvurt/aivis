@@ -1,0 +1,70 @@
+# Railway multi-service config for AiVIS Cite Ledger.
+#
+# Three services are defined — each shares the same Dockerfile and build
+# but starts with a different WORKER_ROLE so the web container only handles
+# HTTP while background work runs in dedicated, horizontally-scalable services.
+#
+# Web service (existing): already configured in railway.json — no change needed.
+# To activate background services, duplicate this project in Railway and deploy
+# with the service-specific overrides below, OR add them as separate services
+# within the same Railway project via the dashboard with the env vars listed.
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# REQUIRED ENV VARS per service (add in Railway dashboard → service → Variables):
+#
+#  web (existing service)
+#    WORKER_ROLE=api          ← already defaults to "api"; set explicitly
+#
+#  queue-worker (new service)
+#    WORKER_ROLE=queue
+#    PORT=<any free port>     ← server still binds but receives no public traffic
+#    (inherit all other vars from shared Railway project variables)
+#
+#  automation-worker (new service)
+#    WORKER_ROLE=automation
+#    PORT=<any free port>
+#    (inherit all other vars from shared Railway project variables)
+#
+# ─────────────────────────────────────────────────────────────────────────────
+
+[build]
+builder          = "DOCKERFILE"
+dockerfilePath   = "/Dockerfile"
+buildCommand     = "npm run build:client && npm run build:server"
+
+# ── Web / HTTP service ────────────────────────────────────────────────────────
+[services.web]
+startCommand     = "npm --prefix server run start:prod"
+healthcheckPath  = "/api/health"
+numReplicas      = 1
+sleepApplication = false
+
+[services.web.variables]
+WORKER_ROLE = "api"
+
+# ── Queue-worker service ──────────────────────────────────────────────────────
+# Runs: audit, tracking, raw-document, analyze-compiler, dataset-visibility,
+#       cite-ledger, citation, export-queue workers.
+# No public domain needed — set internalNetworkingOnly or leave PORT unrouted.
+[services.queue-worker]
+startCommand     = "npm --prefix server run start:prod"
+numReplicas      = 1
+sleepApplication = false
+
+[services.queue-worker.variables]
+WORKER_ROLE              = "queue"
+RUN_BACKGROUND_LOOPS     = "true"
+# Disable healthcheck domain exposure for worker-only containers:
+# RAILWAY_PUBLIC_DOMAIN is not set, so no public routing is assigned.
+
+# ── Automation-worker service ─────────────────────────────────────────────────
+# Runs: rescan loop, competitor autopilot, auto-score-fix, deploy-verification,
+#       self-healing, citation-revalidation, scheduler, agency automation.
+[services.automation-worker]
+startCommand     = "npm --prefix server run start:prod"
+numReplicas      = 1
+sleepApplication = false
+
+[services.automation-worker.variables]
+WORKER_ROLE              = "automation"
+RUN_BACKGROUND_LOOPS     = "true"

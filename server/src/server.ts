@@ -5254,13 +5254,13 @@ app.get(
       redisState = "unavailable";
     }
 
-    const workerRole = String(process.env.WORKER_ROLE || "api").trim().toLowerCase();
-    const runBackgroundLoops =
+    const healthWorkerRole = String(process.env.WORKER_ROLE || "api").trim().toLowerCase();
+    const healthRunBg =
       ["1", "true", "yes", "on"].includes(String(process.env.RUN_BACKGROUND_LOOPS || "").trim().toLowerCase()) ||
       ["1", "true", "yes", "on"].includes(String(process.env.RUN_WORKERS || "").trim().toLowerCase());
-    const runAuditWorker = runBackgroundLoops;
-    const runFixWorker = runBackgroundLoops && workerRole === "fix";
-    const runPrWorker = runBackgroundLoops && workerRole === "fix";
+    const healthRunQueue      = healthRunBg && (healthWorkerRole === "queue" || healthWorkerRole === "fix");
+    const healthRunAutomation = healthRunBg && healthWorkerRole === "automation";
+    const healthRunFix        = healthRunBg && healthWorkerRole === "fix";
 
     return res.status(200).json({
       ok: dbState === "connected",
@@ -5268,10 +5268,11 @@ app.get(
       redis: redisState,
       db: dbState,
       workers: {
-        role: workerRole,
-        audit_worker: runAuditWorker ? "active" : "disabled",
-        fix_worker: runFixWorker ? "active" : "disabled",
-        pr_worker: runPrWorker ? "active" : "disabled",
+        role: healthWorkerRole,
+        queue_workers:    healthRunQueue      ? "active" : "disabled",
+        automation_loops: healthRunAutomation ? "active" : "disabled",
+        fix_worker:       healthRunFix        ? "active" : "disabled",
+        pr_worker:        healthRunFix        ? "active" : "disabled",
       },
     });
   },
@@ -20851,6 +20852,23 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     runBackgroundLoopsRaw,
   );
 
+  // ── Worker role gating ──────────────────────────────────────────────────
+  // WORKER_ROLE controls which background processes this container starts.
+  //   api        (default) — HTTP server + lightweight maintenance loops only
+  //   queue                — all Redis queue consumers + shared loops
+  //   automation           — AI-driven background loops + shared loops
+  //   fix                  — fix/PR queue workers + shared loops
+  // Enables clean role-splitting on Railway without multiple Dockerfiles.
+  const workerRole = String(process.env.WORKER_ROLE || "api").trim().toLowerCase();
+  const VALID_WORKER_ROLES = new Set(["api", "queue", "automation", "fix"]);
+  if (!VALID_WORKER_ROLES.has(workerRole)) {
+    console.warn(`[Startup] Unknown WORKER_ROLE="${workerRole}"; treating as "api" (valid: api | queue | automation | fix)`);
+  }
+  const runQueueWorkers    = workerRole === "queue" || workerRole === "fix";
+  const runAutomationLoops = workerRole === "automation";
+  const runFixPrWorkers    = workerRole === "fix";
+  console.log(`[Startup] Worker role: ${workerRole} (queue=${runQueueWorkers} automation=${runAutomationLoops} fix=${runFixPrWorkers})`);
+
   if (NODE_ENV === "production") {
     const mockModeEnabled = [
       "ENABLE_MOCK_SCAN_MODE",
@@ -21066,8 +21084,8 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       });
   }
 
-  // Bootstrap scheduled citation ranking jobs from DB (non-blocking)
-  if (databaseReady && runBackgroundLoops) {
+  // Bootstrap scheduled citation ranking jobs from DB [automation role]
+  if (databaseReady && runBackgroundLoops && runAutomationLoops) {
     bootstrapScheduler().catch((err: Error) => {
       console.warn(
         "[Startup] Citation scheduler bootstrap error (non-fatal):",
@@ -21078,15 +21096,19 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     console.warn(
       "[Startup] Citation scheduler bootstrap skipped because database is unavailable",
     );
+  } else if (!runAutomationLoops) {
+    console.log(`[Startup] Citation scheduler bootstrap skipped (role=${workerRole})`);
   } else {
     console.warn(
       "[Startup] Citation scheduler bootstrap skipped because RUN_BACKGROUND_LOOPS=false",
     );
   }
 
-  // ── Export queue worker ───────────────────────────────────────────────────
-  if (databaseReady && runBackgroundLoops) {
+  // ── Export queue worker ─────────────────────────────────────────── [queue role]
+  if (databaseReady && runBackgroundLoops && runQueueWorkers) {
     startExportQueueWorker();
+  } else if (databaseReady && runBackgroundLoops && !runQueueWorkers) {
+    console.log(`[Startup] Export queue worker skipped (role=${workerRole})`);
   } else {
     console.warn(
       "[Startup] Export queue worker skipped" +
@@ -21094,9 +21116,11 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     );
   }
 
-  // ── Extraction cache cleanup loop ────────────────────────────────────────
-  if (databaseReady && runBackgroundLoops) {
+  // ── Extraction cache cleanup loop ────────────────────────────── [automation role]
+  if (databaseReady && runBackgroundLoops && runAutomationLoops) {
     startExtractionCacheCleanupLoop();
+  } else if (databaseReady && runBackgroundLoops && !runAutomationLoops) {
+    console.log(`[Startup] Extraction cache cleanup skipped (role=${workerRole})`);
   } else {
     console.warn(
       "[Startup] Extraction cache cleanup skipped" +
@@ -21313,6 +21337,16 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   setMcpAnalyzer(analyzeInternally);
 
   if (databaseReady && runBackgroundLoops) {
+    // Hoist Redis availability so all role-gated sections can reference it.
+    const redisAvailable = Boolean(getRedis());
+    if (!redisAvailable) {
+      console.warn(
+        "[Startup] Redis unavailable - skipping Redis-backed queue workers to preserve API health",
+      );
+    }
+
+    // ── automation role: AI-driven background loops ─────────────────────────
+    if (runAutomationLoops) {
     startRescanLoop(analyzeInternally, {
       onCompleted: async ({
         userId,
@@ -21483,14 +21517,9 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       },
     });
     await bootstrapInfrastructureOrchestrator({ streamGroups: [] });
+    } // end if (runAutomationLoops): rescan + orchestrator
 
-    const redisAvailable = Boolean(getRedis());
-    if (!redisAvailable) {
-      console.warn(
-        "[Startup] Redis unavailable - skipping Redis-backed queue workers to preserve API health",
-      );
-    }
-
+    if (runAutomationLoops) {
     startCompetitorAutopilotLoop(analyzeInternally);
     startFrontierRecoveryLoop();
     if (redisAvailable) {
@@ -21500,7 +21529,11 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         "[Startup] Frontier consumer worker skipped (Redis unavailable)",
       );
     }
+    } // end if (runAutomationLoops): competitor/frontier
+
     startNewsletterLoop();
+
+    if (runAutomationLoops) {
     startAutoScoreFixWorkerLoop();
     startAutoScoreFixExpiryLoop();
     startCCPRLoop();
@@ -21696,6 +21729,8 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         }).catch(() => { });
       },
     });
+    } // end if (runAutomationLoops): autoScoreFix/brand/postMerge/deployVerification
+
     startTrialExpiryLoop();
     startScheduledPlatformNotificationLoop();
     startDbCleanupLoop();
@@ -21704,12 +21739,12 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     startTaskWorker();
     initAnalytics();
 
-    const workerRole = String(process.env.WORKER_ROLE || "api").trim().toLowerCase();
-    const runFixPrWorkers = workerRole === "fix";
+
+    // workerRole, runQueueWorkers, runAutomationLoops, runFixPrWorkers resolved at startup.
 
     // Initialize worker progress tracking
     const progressTracker = getProgressTracker();
-    if (redisAvailable) {
+    if (redisAvailable && runQueueWorkers) {
       progressTracker.registerWorker('audit_worker', { transport: 'queue' });
       progressTracker.registerWorker('tracking_worker', { transport: 'queue' });
       progressTracker.registerWorker('citation_worker', { transport: 'queue' });
@@ -21717,19 +21752,23 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       progressTracker.registerWorker('analyze_compiler_worker', { transport: 'queue' });
       progressTracker.registerWorker('dataset_visibility_worker', { transport: 'queue' });
       progressTracker.registerWorker('cite_ledger_worker', { transport: 'queue' });
+    }
+    if (redisAvailable && runAutomationLoops) {
       progressTracker.registerWorker('frontier_consumer_worker', { transport: 'queue' });
     }
     progressTracker.registerWorker('mcp_audit_loop', { transport: 'loop' });
-    progressTracker.registerWorker('rescan_loop', { transport: 'loop' });
-    progressTracker.registerWorker('competitor_autopilot_loop', { transport: 'loop' });
-    progressTracker.registerWorker('citation_revalidation_loop', { transport: 'loop' });
+    if (runAutomationLoops) {
+      progressTracker.registerWorker('rescan_loop', { transport: 'loop' });
+      progressTracker.registerWorker('competitor_autopilot_loop', { transport: 'loop' });
+      progressTracker.registerWorker('citation_revalidation_loop', { transport: 'loop' });
+    }
     if (runFixPrWorkers && redisAvailable) {
       progressTracker.registerWorker('fix_worker', { transport: 'queue' });
       progressTracker.registerWorker('pr_worker', { transport: 'queue' });
     }
 
-    // Worker registration complete; start workers next.
-    if (redisAvailable) {
+    // ── queue role: Redis queue consumers ────────────────────────────────────
+    if (redisAvailable && runQueueWorkers) {
       startAuditWorkerLoop();
       startTrackingWorker();
       startRawDocumentWorker();
@@ -21742,19 +21781,23 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         startPRWorker();
         console.log('[Workers] Dedicated fix/pr worker role enabled');
       } else {
-        console.log('[Workers] Fix/PR workers disabled in API process (set WORKER_ROLE=fix to enable)');
+        console.log('[Workers] Queue workers started (audit/tracking/raw/compiler/dataset/citation/cite-ledger)');
       }
       console.log("[AuditQueue] Redis queue worker loop started");
+    } else if (redisAvailable && !runQueueWorkers) {
+      console.log(`[Workers] Queue workers skipped (role=${workerRole})`);
     } else {
       console.warn('[Workers] Redis queue workers disabled (Redis unavailable)');
     }
 
     progressTracker.startSync(5000); // Sync metrics every 5 seconds
     console.log('[WorkerProgress] Tracker initialized and syncing');
-    startScheduler();
-    startSelfHealingLoop();
-    bootstrapAgencyAutomation();
-    startCitationRevalidationLoop();
+    if (runAutomationLoops) {
+      startScheduler();
+      startSelfHealingLoop();
+      bootstrapAgencyAutomation();
+      startCitationRevalidationLoop();
+    }
   } else if (!databaseReady) {
     console.warn(
       "[Startup] Skipping DB-backed worker loops because database is unavailable",

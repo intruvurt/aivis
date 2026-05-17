@@ -153,7 +153,7 @@ export async function recordDriftScore(
 export async function getDriftHistory(entityId: string, limit = 50) {
     const pool = getPool();
     const { rows } = await pool.query(
-        `SELECT id, score, evidence_count, score_source, computed_at
+        `SELECT id, score, evidence_count, score_source, drift_delta, computed_at
          FROM drift_scores
          WHERE entity_id = $1
          ORDER BY computed_at DESC
@@ -169,7 +169,7 @@ export async function getDriftHistory(entityId: string, limit = 50) {
 export async function getLatestDriftScore(entityId: string) {
     const pool = getPool();
     const { rows } = await pool.query(
-        `SELECT score, evidence_count, score_source, computed_at
+        `SELECT score, evidence_count, score_source, drift_delta, computed_at
          FROM drift_scores
          WHERE entity_id = $1
          ORDER BY computed_at DESC

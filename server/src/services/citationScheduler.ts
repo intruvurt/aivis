@@ -30,6 +30,8 @@ interface ActiveJob {
 
 const activeTimers = new Map<string, ActiveJob>();
 
+const SCHEDULED_JOB_COLUMNS = `id, user_id, target_url, niche, niche_keywords, interval_hours, preset, is_active, last_run_at, next_run_at, last_ranking_id, run_count, created_at, updated_at`;
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function hoursToMs(hours: number): number {
@@ -234,7 +236,10 @@ export async function bootstrapScheduler(): Promise<void> {
   const pool = getPool();
   try {
     const { rows } = await pool.query<ScheduledCitationJob>(
-      `SELECT * FROM citation_scheduled_jobs WHERE is_active = TRUE ORDER BY created_at ASC`
+      `SELECT ${SCHEDULED_JOB_COLUMNS}
+         FROM citation_scheduled_jobs
+        WHERE is_active = TRUE
+        ORDER BY created_at ASC`
     );
     console.log(`[CitationScheduler] Bootstrapping ${rows.length} active scheduled jobs`);
     for (const job of rows) {
@@ -306,7 +311,11 @@ export async function createScheduledJob(input: {
 export async function listScheduledJobs(userId: string): Promise<ScheduledCitationJob[]> {
   const pool = getPool();
   const { rows } = await pool.query<Record<string, any>>(
-    `SELECT * FROM citation_scheduled_jobs WHERE user_id = $1 ORDER BY created_at DESC`,
+    `SELECT ${SCHEDULED_JOB_COLUMNS}
+       FROM citation_scheduled_jobs
+      WHERE user_id = $1
+      ORDER BY created_at DESC
+      LIMIT 200`,
     [userId]
   );
   return rows.map(r => rowToJob(r));
@@ -315,7 +324,10 @@ export async function listScheduledJobs(userId: string): Promise<ScheduledCitati
 export async function getScheduledJob(id: string, userId: string): Promise<ScheduledCitationJob | null> {
   const pool = getPool();
   const { rows } = await pool.query<Record<string, any>>(
-    `SELECT * FROM citation_scheduled_jobs WHERE id = $1 AND user_id = $2`,
+    `SELECT ${SCHEDULED_JOB_COLUMNS}
+       FROM citation_scheduled_jobs
+      WHERE id = $1 AND user_id = $2
+      LIMIT 1`,
     [id, userId]
   );
   return rows.length ? rowToJob(rows[0]) : null;

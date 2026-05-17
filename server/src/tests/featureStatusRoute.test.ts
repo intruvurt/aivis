@@ -3,6 +3,8 @@ import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockGetScheduledRescans = vi.fn();
+const mockListScheduledRescanSummaries = vi.fn();
+const mockCountScheduledRescans = vi.fn();
 const mockListDeployVerificationJobs = vi.fn();
 const mockListApiKeys = vi.fn();
 const mockListWebhooks = vi.fn();
@@ -33,6 +35,8 @@ vi.mock('../middleware/workspaceRequired.js', () => ({
 vi.mock('../services/scheduledRescanService.js', () => ({
   createScheduledRescan: vi.fn(),
   getScheduledRescans: (...args: unknown[]) => mockGetScheduledRescans(...args),
+  listScheduledRescanSummaries: (...args: unknown[]) => mockListScheduledRescanSummaries(...args),
+  countScheduledRescans: (...args: unknown[]) => mockCountScheduledRescans(...args),
   updateScheduledRescan: vi.fn(),
   deleteScheduledRescan: vi.fn(),
 }));

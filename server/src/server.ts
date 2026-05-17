@@ -12369,7 +12369,12 @@ app.get(
 
       const [ruleResults, scoreSnap, fixpacks, brag] = await Promise.all([
         pool.query(
-          "SELECT * FROM audit_rule_results WHERE audit_id = $1 ORDER BY rule_id",
+          `SELECT id, audit_id, family, rule_id, title, passed, severity,
+                  is_hard_blocker, score_cap, evidence_ids, details, created_at
+           FROM audit_rule_results
+           WHERE audit_id = $1
+           ORDER BY rule_id
+           LIMIT 100`,
           [auditId],
         ),
         pool.query(
@@ -12377,11 +12382,22 @@ app.get(
           [auditId],
         ),
         pool.query(
-          "SELECT * FROM fixpacks WHERE audit_run_id = $1 ORDER BY fixpack_type",
+          `SELECT id, audit_run_id, user_id, title, summary, priority, type,
+                  framework_targets, auto_generatable, estimated_lift_min, estimated_lift_max,
+                  evidence_ids_json, rule_ids_json, verification_checks, status, created_at, updated_at
+           FROM fixpacks
+           WHERE audit_run_id = $1
+           ORDER BY fixpack_type
+           LIMIT 50`,
           [auditId],
         ),
         pool.query(
-          "SELECT * FROM brag_trail WHERE audit_run_id = $1 ORDER BY created_at",
+          `SELECT id, audit_run_id, recommendation_id, build_source, reference_ids,
+                  audit_linkage, ground_output, confidence, advisory_only, created_at
+           FROM brag_trail
+           WHERE audit_run_id = $1
+           ORDER BY created_at
+           LIMIT 50`,
           [auditId],
         ),
       ]);

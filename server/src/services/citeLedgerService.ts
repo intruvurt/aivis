@@ -440,7 +440,13 @@ export async function createAuditEvidenceEntry(
 export async function getAuditEvidenceEntries(auditId: string): Promise<AuditEvidenceEntry[]> {
   const pool = getPool();
   const { rows } = await pool.query(
-    `SELECT * FROM audit_evidence_entries WHERE audit_id = $1 ORDER BY created_at ASC`,
+    `SELECT id, url, audit_id, source_type, source_metadata, raw_evidence, raw_evidence_hash,
+            extracted_signal, confidence_score, confidence_basis, interpretation,
+            entity_refs, related_findings, tags, ledger_hash, created_at, updated_at
+     FROM audit_evidence_entries
+     WHERE audit_id = $1
+     ORDER BY created_at ASC
+     LIMIT 200`,
     [auditId],
   );
   return rows.map((row: Record<string, unknown>) => ({
@@ -599,7 +605,8 @@ export async function getEvidenceLedgerProjectionForAudit(
            FROM claims c
            LEFT JOIN entities e ON e.id = c.subject_id
            WHERE c.scan_id = $1
-           ORDER BY c.created_at ASC`,
+           ORDER BY c.created_at ASC
+           LIMIT 200`,
           [audit.scan_id],
         )
       ).rows

@@ -682,14 +682,14 @@ router.get('/data-export', authRequired, async (req: any, res) => {
     const [userRow, audits, competitors, citations, usage, sessions, apiKeys, webhooks, rescans, branding] = await Promise.all([
       pool.query('SELECT id, email, name, tier, created_at, email_verified FROM users WHERE id = $1', [userId]),
       pool.query('SELECT id, url, visibility_score, created_at FROM audits WHERE user_id = $1 ORDER BY created_at DESC LIMIT 500', [userId]),
-      pool.query('SELECT id, competitor_url, latest_score, created_at FROM competitor_tracking WHERE user_id = $1', [userId]),
-      pool.query('SELECT id, url, created_at FROM citation_tests WHERE user_id = $1', [userId]),
+      pool.query('SELECT id, competitor_url, latest_score, created_at FROM competitor_tracking WHERE user_id = $1 ORDER BY created_at DESC LIMIT 500', [userId]),
+      pool.query('SELECT id, url, created_at FROM citation_tests WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1000', [userId]),
       pool.query('SELECT * FROM usage_daily WHERE user_id = $1 ORDER BY date DESC LIMIT 365', [userId]),
-      pool.query('SELECT id, created_at, last_active_at FROM user_sessions WHERE user_id = $1', [userId]),
+      pool.query('SELECT id, created_at, last_active_at FROM user_sessions WHERE user_id = $1 ORDER BY created_at DESC LIMIT 500', [userId]),
       pool.query('SELECT id, key_prefix, name, scopes, created_at, last_used_at, enabled FROM api_keys WHERE user_id = $1', [userId]),
-      pool.query('SELECT id, url, events, enabled, created_at FROM webhooks WHERE user_id = $1', [userId]),
-      pool.query('SELECT id, url, frequency, enabled, created_at FROM scheduled_rescans WHERE user_id = $1', [userId]),
-      pool.query('SELECT * FROM user_branding WHERE user_id = $1', [userId]),
+      pool.query('SELECT id, url, events, enabled, created_at FROM webhooks WHERE user_id = $1 ORDER BY created_at DESC LIMIT 200', [userId]),
+      pool.query('SELECT id, url, frequency, enabled, created_at FROM scheduled_rescans WHERE user_id = $1 ORDER BY created_at DESC LIMIT 200', [userId]),
+      pool.query('SELECT user_id, company_name, logo_url, primary_color, accent_color, footer_text, created_at, updated_at FROM user_branding WHERE user_id = $1 LIMIT 1', [userId]),
     ]);
 
     const exportData = {

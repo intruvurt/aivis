@@ -375,12 +375,14 @@ export async function getStoredCoOccurrences(
   limit = 50
 ): Promise<CitationCoOccurrence[]> {
   const pool = getPool();
+  const safeLimit = Math.max(1, Math.min(200, Number(limit) || 50));
   const { rows } = await pool.query<CitationCoOccurrence>(
-    `SELECT * FROM citation_cooccurrences
-     WHERE user_id = $1 AND url = $2
-     ORDER BY found_at DESC
-     LIMIT $3`,
-    [userId, url, limit]
+    `SELECT id, user_id, url, brand_name, query_used, source_url, source_title, mention_context, has_link, found_at
+       FROM citation_cooccurrences
+      WHERE user_id = $1 AND url = $2
+      ORDER BY found_at DESC
+      LIMIT $3`,
+    [userId, url, safeLimit]
   );
   return rows;
 }

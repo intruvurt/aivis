@@ -10,6 +10,8 @@ const authState = vi.hoisted(() => ({
 
 const mockCreateScheduledRescan = vi.fn();
 const mockGetScheduledRescans = vi.fn();
+const mockListScheduledRescanSummaries = vi.fn();
+const mockCountScheduledRescans = vi.fn();
 const mockUpdateScheduledRescan = vi.fn();
 const mockDeleteScheduledRescan = vi.fn();
 
@@ -53,6 +55,8 @@ vi.mock('../middleware/workspaceRequired.js', () => ({
 vi.mock('../services/scheduledRescanService.js', () => ({
   createScheduledRescan: (...args: unknown[]) => mockCreateScheduledRescan(...args),
   getScheduledRescans: (...args: unknown[]) => mockGetScheduledRescans(...args),
+  listScheduledRescanSummaries: (...args: unknown[]) => mockListScheduledRescanSummaries(...args),
+  countScheduledRescans: (...args: unknown[]) => mockCountScheduledRescans(...args),
   updateScheduledRescan: (...args: unknown[]) => mockUpdateScheduledRescan(...args),
   deleteScheduledRescan: (...args: unknown[]) => mockDeleteScheduledRescan(...args),
 }));

@@ -20,6 +20,8 @@ const MAX_LIST_ENTRIES = 200;
 const MAX_BRAND_LENGTH = 120;
 const TOP_LIST_LIMIT = 50;
 
+const NICHE_RANKING_SELECT_COLUMNS = `id, target_url, brand_name, niche, niche_keywords, target_rank, in_top_50, in_top_100, top_50, top_100, ranking_model_id, ranking_model_short, ranking_model_role, citation_models_used, ran_at, scheduled_job_id`;
+
 // ─── Model short-name registry ──────────────────────────────────────────────
 
 const MODEL_SHORT_NAME_MAP: Record<string, ModelShortName> = {
@@ -641,10 +643,11 @@ export async function getLatestNicheRanking(
 ): Promise<NicheRankingResult | null> {
   const pool = getPool();
   const { rows } = await pool.query(
-    `SELECT * FROM citation_niche_rankings
-     WHERE user_id = $1 AND target_url = $2
-     ORDER BY ran_at DESC
-     LIMIT 1`,
+    `SELECT ${NICHE_RANKING_SELECT_COLUMNS}
+       FROM citation_niche_rankings
+      WHERE user_id = $1 AND target_url = $2
+      ORDER BY ran_at DESC
+      LIMIT 1`,
     [userId, targetUrl]
   );
   if (!rows.length) return null;
@@ -660,7 +663,10 @@ export async function getNicheRankingById(
 ): Promise<NicheRankingResult | null> {
   const pool = getPool();
   const { rows } = await pool.query(
-    `SELECT * FROM citation_niche_rankings WHERE id = $1 AND user_id = $2`,
+    `SELECT ${NICHE_RANKING_SELECT_COLUMNS}
+       FROM citation_niche_rankings
+      WHERE id = $1 AND user_id = $2
+      LIMIT 1`,
     [id, userId]
   );
   if (!rows.length) return null;
@@ -675,12 +681,14 @@ export async function listNicheRankings(
   limit = 20
 ): Promise<NicheRankingResult[]> {
   const pool = getPool();
+  const safeLimit = Math.max(1, Math.min(100, Number(limit) || 20));
   const { rows } = await pool.query(
-    `SELECT * FROM citation_niche_rankings
-     WHERE user_id = $1
-     ORDER BY ran_at DESC
-     LIMIT $2`,
-    [userId, limit]
+    `SELECT ${NICHE_RANKING_SELECT_COLUMNS}
+       FROM citation_niche_rankings
+      WHERE user_id = $1
+      ORDER BY ran_at DESC
+      LIMIT $2`,
+    [userId, safeLimit]
   );
   return rows.map(dbRowToResult);
 }

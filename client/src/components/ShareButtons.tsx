@@ -107,8 +107,8 @@ export default function AuditShareButtons({
   }
 
   const canRequestPublicShare = useMemo(
-    () => Boolean(analyzedAt && url && !url.startsWith('upload://')),
-    [analyzedAt, url]
+    () => Boolean(analyzedAt && url && !url.startsWith('upload://') && auditId && String(auditId).trim()),
+    [analyzedAt, url, auditId]
   );
 
   async function resolveShareUrl(): Promise<{ url: string; expiresAt?: string }> {
@@ -268,10 +268,9 @@ export default function AuditShareButtons({
       const resolved = await resolveShareUrl();
       shareUrl = resolved.url;
       expiresAt = resolved.expiresAt;
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Could not create share link';
-      toast.error(message);
-      return;
+    } catch {
+      // No auditId available (e.g. anonymous landing scan) — fall back to current page URL
+      shareUrl = typeof window !== 'undefined' ? window.location.href : url;
     }
 
     const copyPayload = `${shareLabel}: ${scoreMessage}\n${shareUrl}`;
@@ -306,9 +305,9 @@ export default function AuditShareButtons({
     try {
       const resolved = await resolveShareUrl();
       shareUrl = resolved.url;
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not create public share link');
-      return;
+    } catch {
+      // No auditId available — fall back to current page URL
+      shareUrl = typeof window !== 'undefined' ? window.location.href : url;
     }
 
     if (navigator.share) {

@@ -54,6 +54,9 @@ export interface AuditReplayArtifact {
 
 export const HOMEPAGE_TARGET_URL = 'https://aivis.biz/';
 
+const AUDIT_SESSION_COLUMNS = `id, target_url, status, session_type, source, execution_class, event_schema_version, created_at, completed_at, final_score, final_score_vector, execution_time_ms`;
+const AUDIT_EVENT_COLUMNS = `id, session_id, event_type, event_payload, sequence_index, created_at`;
+
 function stableUrl(input: string): string {
     const trimmed = String(input || '').trim();
     if (!trimmed) return HOMEPAGE_TARGET_URL;
@@ -151,17 +154,20 @@ export async function finalizeAuditSession(input: {
 export async function getAuditSessionById(sessionId: string): Promise<AuditTraceSessionArtifact | null> {
     const pool = getPool();
     const sessionRes = await pool.query(
-        `SELECT * FROM audit_sessions WHERE id = $1 LIMIT 1`,
+        `SELECT ${AUDIT_SESSION_COLUMNS}
+           FROM audit_sessions
+          WHERE id = $1
+          LIMIT 1`,
         [sessionId],
     );
     const session = sessionRes.rows[0] as AuditTraceSessionRow | undefined;
     if (!session) return null;
 
     const eventsRes = await pool.query(
-        `SELECT *
-     FROM audit_events
-     WHERE session_id = $1
-     ORDER BY sequence_index ASC, created_at ASC`,
+        `SELECT ${AUDIT_EVENT_COLUMNS}
+           FROM audit_events
+          WHERE session_id = $1
+          ORDER BY sequence_index ASC, created_at ASC`,
         [sessionId],
     );
 
@@ -175,14 +181,14 @@ export async function getLatestCompletedHomepageSession(): Promise<AuditTraceSes
     const pool = getPool();
     const targetUrl = stableUrl(HOMEPAGE_TARGET_URL);
     const { rows } = await pool.query(
-        `SELECT *
-     FROM audit_sessions
-     WHERE target_url = $1
-       AND session_type = 'homepage'
-       AND source = 'homepage_autorun'
-       AND status = 'completed'
-     ORDER BY completed_at DESC NULLS LAST, created_at DESC
-     LIMIT 1`,
+        `SELECT ${AUDIT_SESSION_COLUMNS}
+           FROM audit_sessions
+          WHERE target_url = $1
+            AND session_type = 'homepage'
+            AND source = 'homepage_autorun'
+            AND status = 'completed'
+          ORDER BY completed_at DESC NULLS LAST, created_at DESC
+          LIMIT 1`,
         [targetUrl],
     );
 
@@ -190,10 +196,10 @@ export async function getLatestCompletedHomepageSession(): Promise<AuditTraceSes
     if (!session) return null;
 
     const eventsRes = await pool.query(
-        `SELECT *
-     FROM audit_events
-     WHERE session_id = $1
-     ORDER BY sequence_index ASC, created_at ASC`,
+        `SELECT ${AUDIT_EVENT_COLUMNS}
+           FROM audit_events
+          WHERE session_id = $1
+          ORDER BY sequence_index ASC, created_at ASC`,
         [session.id],
     );
 

@@ -18,6 +18,8 @@ import { runDiscovery, addDiscoveredToSchedule, getJob, listJobs } from '../serv
 import {
   createScheduledRescan,
   getScheduledRescans,
+  listScheduledRescanSummaries,
+  countScheduledRescans,
   updateScheduledRescan,
   deleteScheduledRescan,
 } from '../services/scheduledRescanService.js';
@@ -285,8 +287,8 @@ router.get('/status', async (req: Request, res: Response) => {
       )
       : Promise.resolve({ rows: [{ trial_ends_at: null, trial_used: false }] } as { rows: Array<{ trial_ends_at: string | null; trial_used: boolean }> });
 
-    const [scheduledRescans, deployVerifications, apiKeys, webhooks, reportDeliveries, usageResult, packCreditsResult, referralEarnedResult, trialResult, unlockedMilestones, nextMilestones, toolUsage] = await Promise.all([
-      hasScheduledRescans ? getScheduledRescans(req.user!.id, req.workspace!.id) : Promise.resolve([]),
+    const [scheduledRescanCount, deployVerifications, apiKeys, webhooks, reportDeliveries, usageResult, packCreditsResult, referralEarnedResult, trialResult, unlockedMilestones, nextMilestones, toolUsage] = await Promise.all([
+      hasScheduledRescans ? countScheduledRescans(req.user!.id, req.workspace!.id) : Promise.resolve(0),
       hasScheduledRescans ? listDeployVerificationJobs(req.user!.id, req.workspace!.id, 20) : Promise.resolve([]),
       hasApiAccess ? listApiKeys(req.user!.id, req.workspace!.id) : Promise.resolve([]),
       hasWebhookAccess ? listWebhooks(req.user!.id, req.workspace!.id) : Promise.resolve([]),
@@ -350,7 +352,7 @@ router.get('/status', async (req: Request, res: Response) => {
           },
           scheduledRescans: {
             available: hasScheduledRescans,
-            count: scheduledRescans.length,
+            count: scheduledRescanCount,
             max: limits.maxScheduledRescans,
             allowedFrequencies: limits.allowedRescanFrequencies,
           },
@@ -896,7 +898,7 @@ router.get('/credits/ledger', async (req: Request, res: Response) => {
 
 router.get('/scheduled-rescans', enforceFeature('rescan'), async (req: Request, res: Response) => {
   try {
-    const rescans = await getScheduledRescans(req.user!.id, req.workspace!.id);
+    const rescans = await listScheduledRescanSummaries(req.user!.id, req.workspace!.id);
     res.json({ success: true, data: rescans });
   } catch (err: any) {
     internalServerError(res, 'Failed to list scheduled rescans');
@@ -922,8 +924,8 @@ router.post('/scheduled-rescans', enforceFeature('rescan'), async (req: Request,
     }
 
     // Enforce per-tier schedule cap
-    const existing = await getScheduledRescans(req.user!.id, req.workspace!.id);
-    if (existing.length >= limits.maxScheduledRescans) {
+    const existingCount = await countScheduledRescans(req.user!.id, req.workspace!.id);
+    if (existingCount >= limits.maxScheduledRescans) {
       return res.status(400).json({ success: false, error: `Maximum ${limits.maxScheduledRescans} scheduled rescans on your plan` });
     }
 

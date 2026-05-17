@@ -33,6 +33,18 @@ export interface ScheduledRescan {
   updated_at: string;
 }
 
+export interface ScheduledRescanSummary {
+  id: string;
+  user_id: string;
+  url: string;
+  frequency: 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'once';
+  next_run_at: string;
+  last_run_at: string | null;
+  enabled: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export type RescanLifecycleHooks = {
   onCompleted?: (payload: {
     userId: string;
@@ -258,6 +270,29 @@ export async function getScheduledRescans(userId: string, workspaceId: string): 
     [userId, workspaceId]
   );
   return rows;
+}
+
+export async function listScheduledRescanSummaries(userId: string, workspaceId: string): Promise<ScheduledRescanSummary[]> {
+  const pool = getPool();
+  const { rows } = await pool.query(
+    `SELECT id, user_id, url, frequency, next_run_at, last_run_at, enabled, created_at, updated_at
+       FROM scheduled_rescans
+      WHERE user_id = $1 AND workspace_id = $2
+      ORDER BY created_at DESC`,
+    [userId, workspaceId]
+  );
+  return rows;
+}
+
+export async function countScheduledRescans(userId: string, workspaceId: string): Promise<number> {
+  const pool = getPool();
+  const { rows } = await pool.query<{ count: string }>(
+    `SELECT COUNT(*)::text AS count
+       FROM scheduled_rescans
+      WHERE user_id = $1 AND workspace_id = $2`,
+    [userId, workspaceId]
+  );
+  return Math.max(0, Number(rows[0]?.count || 0));
 }
 
 export async function getScheduledRescanById(id: string, userId: string, workspaceId: string): Promise<ScheduledRescan | null> {

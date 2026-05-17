@@ -73,6 +73,9 @@ export interface ForensicAlertsRealtimeReadiness {
 
 let ensureTablesPromise: Promise<void> | null = null;
 
+const FORENSIC_ALERT_COLUMNS = `alert_id, scan_id, user_id, workspace_id, url, severity, trigger_type, payload, status, acknowledged_at, resolved_at, created_at, updated_at`;
+const FORENSIC_ALERT_DELIVERY_COLUMNS = `user_id, workspace_id, slack_webhook_url, slack_critical_enabled, slack_warning_enabled, webhook_url, webhook_critical_enabled, webhook_warning_enabled, email_recipient, email_critical_enabled, email_warning_enabled, updated_at`;
+
 function clamp(num: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, num));
 }
@@ -751,11 +754,11 @@ export async function listForensicAlerts(args: {
   }
 
   const { rows } = await pool.query(
-    `SELECT *
-     FROM forensic_alerts
-     WHERE ${where.join(' AND ')}
-     ORDER BY created_at DESC
-     LIMIT $3`,
+    `SELECT ${FORENSIC_ALERT_COLUMNS}
+       FROM forensic_alerts
+      WHERE ${where.join(' AND ')}
+      ORDER BY created_at DESC
+      LIMIT $3`,
     values,
   );
 
@@ -860,11 +863,11 @@ export async function getAlertDeliverySettings(
 
   const pool = getPool();
   const { rows } = await pool.query(
-    `SELECT *
-     FROM forensic_alert_delivery_settings
-     WHERE user_id = $1
-       AND (($2::uuid IS NULL AND workspace_id IS NULL) OR workspace_id = $2::uuid)
-     LIMIT 1`,
+    `SELECT ${FORENSIC_ALERT_DELIVERY_COLUMNS}
+       FROM forensic_alert_delivery_settings
+      WHERE user_id = $1
+        AND (($2::uuid IS NULL AND workspace_id IS NULL) OR workspace_id = $2::uuid)
+      LIMIT 1`,
     [userId, workspaceId],
   );
 

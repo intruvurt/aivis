@@ -26,6 +26,8 @@ import crypto from 'crypto';
 import { callAIProvider } from './aiProviders.js';
 import { getPool } from './postgresql.js';
 
+const CITATION_RANK_SNAPSHOT_COLUMNS = `brand, url, citation_rank_score, model_coverage, evidence_results, queries_tested, models_tested, found_count, computed_at`;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────────────────────────────────────
@@ -319,10 +321,11 @@ export async function getLatestCitationRankSnapshot(
 ): Promise<CitationRankScoreResult | null> {
     const pool = getPool();
     const { rows } = await pool.query(
-        `SELECT * FROM citation_rank_snapshots
-     WHERE user_id = $1 AND url = $2
-     ORDER BY computed_at DESC
-     LIMIT 1`,
+        `SELECT ${CITATION_RANK_SNAPSHOT_COLUMNS}
+           FROM citation_rank_snapshots
+          WHERE user_id = $1 AND url = $2
+          ORDER BY computed_at DESC
+          LIMIT 1`,
         [userId, url],
     );
     if (!rows[0]) return null;
@@ -346,13 +349,14 @@ export async function getCitationRankHistory(
     limit = 20,
 ): Promise<Array<{ citation_rank_score: number; found_count: number; computed_at: string }>> {
     const pool = getPool();
+    const safeLimit = Math.max(1, Math.min(120, Number(limit) || 20));
     const { rows } = await pool.query(
         `SELECT citation_rank_score, found_count, computed_at
-     FROM citation_rank_snapshots
-     WHERE user_id = $1 AND url = $2
-     ORDER BY computed_at DESC
-     LIMIT $3`,
-        [userId, url, limit],
+           FROM citation_rank_snapshots
+          WHERE user_id = $1 AND url = $2
+          ORDER BY computed_at DESC
+          LIMIT $3`,
+        [userId, url, safeLimit],
     );
     return rows.map((r) => ({
         citation_rank_score: parseFloat(r.citation_rank_score),

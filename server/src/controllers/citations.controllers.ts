@@ -2397,7 +2397,10 @@ export async function getCitationTest(req: Request, res: Response) {
 
     const pool = getPool();
     const { rows } = await pool.query(
-      'SELECT * FROM citation_tests WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3',
+      `SELECT id, url, status, summary, results, queries, query_source, query_generation_meta,
+              created_at, completed_at
+       FROM citation_tests
+       WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3`,
       [testId, userId, workspaceId]
     );
 

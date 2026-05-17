@@ -1,3 +1,4 @@
+import { computeGoogleSchemaComplianceFromResult } from '../services/schemaComplianceService.js';
 import { createHash } from 'crypto';
 import { scrapeWebsite } from '../services/scraper.js';
 import { getPool } from '../services/postgresql.js';
@@ -1263,6 +1264,8 @@ async function runSingleJob() {
     }
 
     if (ingestionJobId && ingestionUrlHash) {
+      (finalResult as Record<string, unknown>).google_schema_compliance =
+        computeGoogleSchemaComplianceFromResult(finalResult as Record<string, unknown>);
       await markIngestionAnalyzed(ingestionJobId, ingestionUrlHash, finalResult, finalScore);
       await markIngestionCompleted(ingestionJobId, ingestionUrlHash, finalResult, finalScore);
     }

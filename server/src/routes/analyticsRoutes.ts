@@ -7,8 +7,336 @@
 
 import { Router, Request, Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
+import { getPool } from '../services/postgresql.js';
+import {
+    computeGoogleSchemaComplianceFromResult,
+    extractCorrelationSignals,
+} from '../services/schemaComplianceService.js';
 
 const router = Router();
+
+type CorrelationPoint = {
+    pageKey: string;
+    url: string;
+    host: string;
+    visibilityScore: number;
+    complianceScore: number;
+    createdAt: Date;
+    controls: {
+        contentLength: number;
+        authority: number;
+        crawlability: number;
+    };
+};
+
+function toFiniteNumber(value: unknown, fallback = 0): number {
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) return fallback;
+    return parsed;
+}
+
+function normalizeHost(url: string): string {
+    try {
+        return new URL(url).hostname.replace(/^www\./i, '').toLowerCase();
+    } catch {
+        return '';
+    }
+}
+
+function isAivisDomain(host: string): boolean {
+    if (!host) return false;
+    return host === 'aivis.biz' || host.endsWith('.aivis.biz');
+}
+
+function normalizePageKey(value: string): string {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    try {
+        const parsed = new URL(raw);
+        return `${parsed.hostname.toLowerCase()}${parsed.pathname || '/'}`.replace(/\/+$/, '') || '/';
+    } catch {
+        return raw.toLowerCase();
+    }
+}
+
+function rank(values: number[]): number[] {
+    const pairs = values.map((value, index) => ({ value, index }));
+    pairs.sort((a, b) => a.value - b.value);
+    const ranks = Array.from({ length: values.length }, () => 0);
+    let i = 0;
+    while (i < pairs.length) {
+        let j = i;
+        while (j + 1 < pairs.length && pairs[j + 1].value === pairs[i].value) j += 1;
+        const avgRank = (i + j + 2) / 2;
+        for (let k = i; k <= j; k += 1) ranks[pairs[k].index] = avgRank;
+        i = j + 1;
+    }
+    return ranks;
+}
+
+function pearson(x: number[], y: number[]): number | null {
+    if (x.length !== y.length || x.length < 3) return null;
+    const n = x.length;
+    const meanX = x.reduce((s, v) => s + v, 0) / n;
+    const meanY = y.reduce((s, v) => s + v, 0) / n;
+    let num = 0;
+    let denX = 0;
+    let denY = 0;
+    for (let i = 0; i < n; i += 1) {
+        const dx = x[i] - meanX;
+        const dy = y[i] - meanY;
+        num += dx * dy;
+        denX += dx * dx;
+        denY += dy * dy;
+    }
+    const den = Math.sqrt(denX * denY);
+    if (!Number.isFinite(den) || den === 0) return null;
+    const value = num / den;
+    if (!Number.isFinite(value)) return null;
+    return Number(value.toFixed(4));
+}
+
+function spearman(x: number[], y: number[]): number | null {
+    if (x.length !== y.length || x.length < 3) return null;
+    return pearson(rank(x), rank(y));
+}
+
+function transpose(matrix: number[][]): number[][] {
+    if (!matrix.length) return [];
+    return matrix[0].map((_, col) => matrix.map((row) => row[col]));
+}
+
+function multiply(a: number[][], b: number[][]): number[][] {
+    const rows = a.length;
+    const cols = b[0]?.length || 0;
+    const inner = b.length;
+    const out: number[][] = Array.from({ length: rows }, () => Array.from({ length: cols }, () => 0));
+    for (let i = 0; i < rows; i += 1) {
+        for (let j = 0; j < cols; j += 1) {
+            let sum = 0;
+            for (let k = 0; k < inner; k += 1) {
+                sum += (a[i][k] || 0) * (b[k][j] || 0);
+            }
+            out[i][j] = sum;
+        }
+    }
+    return out;
+}
+
+function invert(matrix: number[][]): number[][] | null {
+    const n = matrix.length;
+    if (!n || matrix.some((row) => row.length !== n)) return null;
+    const aug = matrix.map((row, i) => [
+        ...row.map((v) => Number(v)),
+        ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)),
+    ]);
+
+    for (let col = 0; col < n; col += 1) {
+        let pivot = col;
+        for (let row = col + 1; row < n; row += 1) {
+            if (Math.abs(aug[row][col]) > Math.abs(aug[pivot][col])) pivot = row;
+        }
+        if (Math.abs(aug[pivot][col]) < 1e-10) return null;
+        if (pivot !== col) {
+            const tmp = aug[col];
+            aug[col] = aug[pivot];
+            aug[pivot] = tmp;
+        }
+        const divisor = aug[col][col];
+        for (let j = 0; j < 2 * n; j += 1) aug[col][j] /= divisor;
+        for (let row = 0; row < n; row += 1) {
+            if (row === col) continue;
+            const factor = aug[row][col];
+            for (let j = 0; j < 2 * n; j += 1) {
+                aug[row][j] -= factor * aug[col][j];
+            }
+        }
+    }
+    return aug.map((row) => row.slice(n));
+}
+
+function demean(values: number[]): number[] {
+    if (!values.length) return [];
+    const mean = values.reduce((s, v) => s + v, 0) / values.length;
+    return values.map((v) => v - mean);
+}
+
+function residualize(target: number[], controls: number[][]): number[] {
+    if (target.length < 4 || controls.length !== target.length || !controls.length) {
+        return demean(target);
+    }
+
+    const cols = controls[0]?.length || 0;
+    if (!cols) return demean(target);
+
+    const means = Array.from({ length: cols }, (_, col) =>
+        controls.reduce((sum, row) => sum + (row[col] || 0), 0) / controls.length,
+    );
+    const stds = Array.from({ length: cols }, (_, col) => {
+        const variance = controls.reduce((sum, row) => {
+            const diff = (row[col] || 0) - means[col];
+            return sum + diff * diff;
+        }, 0) / controls.length;
+        const std = Math.sqrt(variance);
+        return std > 1e-6 ? std : 1;
+    });
+
+    const x = controls.map((row) => [
+        1,
+        ...row.map((value, idx) => ((value || 0) - means[idx]) / stds[idx]),
+    ]);
+    const y = target.map((value) => [value]);
+
+    const xt = transpose(x);
+    const xtx = multiply(xt, x);
+    const xtxInv = invert(xtx);
+    if (!xtxInv) return demean(target);
+
+    const beta = multiply(multiply(xtxInv, xt), y);
+    const predicted = multiply(x, beta).map((row) => row[0] || 0);
+    return target.map((value, idx) => value - predicted[idx]);
+}
+
+function median(values: number[]): number {
+    if (!values.length) return 0;
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    if (sorted.length % 2 === 0) return (sorted[mid - 1] + sorted[mid]) / 2;
+    return sorted[mid];
+}
+
+function buildDeltaAnalysis(points: CorrelationPoint[], fixThreshold: number) {
+    const byPage = new Map<string, CorrelationPoint[]>();
+    for (const point of points) {
+        const key = point.pageKey || normalizePageKey(point.url);
+        if (!key) continue;
+        const arr = byPage.get(key) || [];
+        arr.push(point);
+        byPage.set(key, arr);
+    }
+
+    const deltas: number[] = [];
+    let fixEvents = 0;
+
+    for (const runs of byPage.values()) {
+        runs.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+        for (let i = 1; i < runs.length; i += 1) {
+            const complianceLift = runs[i].complianceScore - runs[i - 1].complianceScore;
+            if (complianceLift >= fixThreshold) {
+                fixEvents += 1;
+                deltas.push(runs[i].visibilityScore - runs[i - 1].visibilityScore);
+            }
+        }
+    }
+
+    return {
+        fix_events: fixEvents,
+        paired_runs: deltas.length,
+        avg_visibility_delta_after_fix: deltas.length
+            ? Number((deltas.reduce((s, v) => s + v, 0) / deltas.length).toFixed(3))
+            : 0,
+        median_visibility_delta_after_fix: deltas.length
+            ? Number(median(deltas).toFixed(3))
+            : 0,
+        positive_delta_rate: deltas.length
+            ? Number((deltas.filter((d) => d > 0).length / deltas.length).toFixed(4))
+            : 0,
+    };
+}
+
+function buildRollingCorrelation(points: CorrelationPoint[], rollingWindowDays: number) {
+    if (!points.length) return [] as Array<Record<string, unknown>>;
+    const sorted = [...points].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    const uniqueDays = Array.from(
+        new Set(sorted.map((point) => point.createdAt.toISOString().slice(0, 10))),
+    );
+
+    return uniqueDays.map((day) => {
+        const dayEnd = new Date(`${day}T23:59:59.999Z`).getTime();
+        const dayStart = dayEnd - (rollingWindowDays - 1) * 24 * 60 * 60 * 1000;
+        const windowPoints = sorted.filter((point) => {
+            const ts = point.createdAt.getTime();
+            return ts >= dayStart && ts <= dayEnd;
+        });
+
+        const x = windowPoints.map((point) => point.complianceScore);
+        const y = windowPoints.map((point) => point.visibilityScore);
+        const controls = windowPoints.map((point) => [
+            point.controls.contentLength,
+            point.controls.authority,
+            point.controls.crawlability,
+        ]);
+
+        const xResidual = residualize(x, controls);
+        const yResidual = residualize(y, controls);
+
+        return {
+            date: day,
+            sample_size: windowPoints.length,
+            pearson: pearson(x, y),
+            spearman: spearman(x, y),
+            controlled_pearson: pearson(xResidual, yResidual),
+            controlled_spearman: spearman(xResidual, yResidual),
+        };
+    });
+}
+
+function summarizeCorrelation(points: CorrelationPoint[]) {
+    const x = points.map((point) => point.complianceScore);
+    const y = points.map((point) => point.visibilityScore);
+    const controls = points.map((point) => [
+        point.controls.contentLength,
+        point.controls.authority,
+        point.controls.crawlability,
+    ]);
+    const xResidual = residualize(x, controls);
+    const yResidual = residualize(y, controls);
+
+    return {
+        pearson: pearson(x, y),
+        spearman: spearman(x, y),
+        controlled_pearson: pearson(xResidual, yResidual),
+        controlled_spearman: spearman(xResidual, yResidual),
+    };
+}
+
+function mapAuditRowToPoint(row: Record<string, unknown>): CorrelationPoint | null {
+    const url = String(row.url || '');
+    const visibilityScore = toFiniteNumber(row.visibility_score, NaN);
+    const createdRaw = String(row.created_at || '');
+    const createdAt = new Date(createdRaw);
+    if (!url || !Number.isFinite(visibilityScore) || Number.isNaN(createdAt.getTime())) return null;
+
+    let result: Record<string, unknown> = {};
+    if (row.result && typeof row.result === 'object') {
+        result = row.result as Record<string, unknown>;
+    } else if (typeof row.result === 'string') {
+        try {
+            const parsed = JSON.parse(row.result);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                result = parsed as Record<string, unknown>;
+            }
+        } catch {
+            result = {};
+        }
+    }
+    const compliance = computeGoogleSchemaComplianceFromResult(result);
+    const signals = extractCorrelationSignals(result);
+
+    return {
+        pageKey: normalizePageKey(String(row.page_key || url)),
+        url,
+        host: normalizeHost(url),
+        visibilityScore,
+        complianceScore: compliance.score,
+        createdAt,
+        controls: {
+            contentLength: signals.contentLength,
+            authority: signals.authority,
+            crawlability: signals.crawlability,
+        },
+    };
+}
 
 function getPostHogApiKey(): string {
     return process.env.POSTHOG_API_KEY || process.env.POSTHOG_KEY || '';
@@ -451,6 +779,80 @@ router.post('/query', authRequired, async (req: Request, res: Response) => {
         return res.status(500).json({
             success: false,
             error: err?.message || 'Query execution failed',
+        });
+    }
+});
+
+/**
+ * GET /api/analytics/schema-correlation
+ * Rolling cohort correlations for schema compliance vs visibility score.
+ */
+router.get('/schema-correlation', authRequired, async (req: Request, res: Response) => {
+    try {
+        const userId = String((req as any)?.user?.id || '').trim();
+        if (!userId) {
+            return res.status(401).json({ success: false, error: 'Unauthorized' });
+        }
+
+        const days = parseDays(req.query.days, 180);
+        const rollingWindowDays = Math.min(90, Math.max(7, Number.parseInt(String(req.query.rollingWindowDays || 28), 10) || 28));
+        const fixThreshold = Math.min(30, Math.max(1, Number.parseInt(String(req.query.fixThreshold || 6), 10) || 6));
+
+        const pool = getPool();
+        const queryResult = await pool.query(
+            `SELECT id,
+                    url,
+                    COALESCE(normalized_url, url) AS page_key,
+                    visibility_score,
+                    result,
+                    created_at
+               FROM audits
+              WHERE user_id = $1
+                AND status = 'completed'
+                AND created_at >= NOW() - ($2::int * INTERVAL '1 day')
+                AND visibility_score IS NOT NULL
+              ORDER BY created_at ASC`,
+            [userId, days],
+        );
+
+        const allPoints = queryResult.rows
+            .map((row: Record<string, unknown>) => mapAuditRowToPoint(row))
+            .filter((row): row is CorrelationPoint => Boolean(row));
+
+        const aivisCohort = allPoints.filter((point) => isAivisDomain(point.host));
+        const externalCohort = allPoints.filter((point) => point.host && !isAivisDomain(point.host));
+
+        const toSummary = (points: CorrelationPoint[]) => ({
+            sample_size: points.length,
+            page_count: new Set(points.map((point) => point.pageKey)).size,
+            correlations: summarizeCorrelation(points),
+            delta_analysis: buildDeltaAnalysis(points, fixThreshold),
+            rolling: buildRollingCorrelation(points, rollingWindowDays),
+        });
+
+        return res.status(200).json({
+            success: true,
+            cohort_order: ['aivis.biz', 'external_baseline'],
+            methodology: {
+                correlations: ['pearson', 'spearman'],
+                controlled_correlations: ['content_length', 'authority', 'crawlability'],
+                delta_definition: `Schema fix event = compliance increase >= ${fixThreshold} points between consecutive runs for the same page`,
+            },
+            window: {
+                days,
+                rolling_window_days: rollingWindowDays,
+                fix_threshold: fixThreshold,
+            },
+            cohorts: {
+                aivis_biz: toSummary(aivisCohort),
+                external_baseline: toSummary(externalCohort),
+            },
+        });
+    } catch (err: any) {
+        console.error('[Analytics] schema-correlation error:', err);
+        return res.status(500).json({
+            success: false,
+            error: err?.message || 'Failed to compute schema correlation analytics',
         });
     }
 });

@@ -139,6 +139,7 @@ import { runCryptoScan } from "./services/cryptoScanner.js";
 import { runPrivateExposureScan } from "./services/privateExposureScanService.js";
 import { assessUrlRisk } from "./services/threatIntel.js";
 import { buildCitationParityAudit } from "./services/citationParityAudit.js";
+import { computeGoogleSchemaComplianceFromResult } from "./services/schemaComplianceService.js";
 import { authRequired } from "./middleware/authRequired.js";
 import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
@@ -17130,6 +17131,9 @@ For each recommendation:
           }
           : {}),
       });
+
+      (result as Record<string, unknown>).google_schema_compliance =
+        computeGoogleSchemaComplianceFromResult(result as Record<string, unknown>);
 
       const liveCreditCharge = await consumeAuditCreditsOrThrow();
       if (liveCreditCharge) {

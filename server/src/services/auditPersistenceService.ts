@@ -7,6 +7,7 @@ import { logWorkspaceActivity } from './workspaceActivityService.js';
 import type { ContradictionReport, GeoSignalProfile } from '../../../shared/types.js';
 import { trackScoreImprovement } from './benchmarkService.js';
 import { generateDatasetEntriesFromAudit } from './datasetPipeline.js';
+import { computeGoogleSchemaComplianceFromResult } from './schemaComplianceService.js';
 
 function extractExecutionClass(result: Record<string, unknown>): string | null {
   const integrity = result.analysis_integrity;
@@ -40,6 +41,10 @@ export async function persistAuditRecord(args: {
   createdAt?: Date;
 }): Promise<string> {
   const pool = getPool();
+  const enrichedResult: Record<string, unknown> = {
+    ...args.result,
+    google_schema_compliance: computeGoogleSchemaComplianceFromResult(args.result),
+  };
   const normalizedUrl = normalizeTrackedUrl(args.url);
   const createdAt = args.createdAt || new Date();
   const lineageResult = await pool.query(
@@ -55,14 +60,14 @@ export async function persistAuditRecord(args: {
   const priorRunId = lineageResult.rows[0]?.id ? String(lineageResult.rows[0].id) : null;
   const runGroupId = lineageResult.rows[0]?.run_group_id ? String(lineageResult.rows[0].run_group_id) : null;
   const snapshotKind = priorRunId ? 'delta' : 'snapshot';
-  const executionClass = extractExecutionClass(args.result);
-  const geoSignalProfile = extractGeoSignalProfile(args.result);
-  const contradictionReport = extractContradictionReport(args.result);
-  const googleAiOptimizationChecklist = extractGoogleAiOptimizationChecklist(args.result);
+  const executionClass = extractExecutionClass(enrichedResult);
+  const geoSignalProfile = extractGeoSignalProfile(enrichedResult);
+  const contradictionReport = extractContradictionReport(enrichedResult);
+  const googleAiOptimizationChecklist = extractGoogleAiOptimizationChecklist(enrichedResult);
   const projectId = args.workspaceId ? await ensureWorkspaceProjectForUrl(args.workspaceId, args.url) : null;
 
   // --- Step 1: Insert the audit row with content hash (CRITICAL - must not be blocked by snapshot logic) ---
-  const contentHash = computeContentHash(args.result);
+  const contentHash = computeContentHash(enrichedResult);
   let auditInsertRows: Array<{ id: string }>;
   try {
     const auditInsert = await pool.query(
@@ -83,7 +88,7 @@ export async function persistAuditRecord(args: {
         args.tierAtAnalysis || null,
         args.visibilityScore,
         googleAiOptimizationChecklist ? JSON.stringify(googleAiOptimizationChecklist) : null,
-        JSON.stringify(args.result),
+        JSON.stringify(enrichedResult),
         contentHash,
         createdAt.toISOString(),
       ]
@@ -106,7 +111,7 @@ export async function persistAuditRecord(args: {
           priorRunId,
           snapshotKind,
           args.visibilityScore,
-          JSON.stringify(args.result),
+          JSON.stringify(enrichedResult),
           createdAt.toISOString(),
         ]
       );
@@ -231,7 +236,7 @@ export async function persistAuditRecord(args: {
       userId: args.userId,
       auditId,
       url: args.url,
-      result: args.result,
+      result: enrichedResult,
     });
   } catch (datasetErr: any) {
     if (datasetErr?.code === '42P01') {

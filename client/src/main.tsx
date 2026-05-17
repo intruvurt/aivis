@@ -22,6 +22,7 @@ import { applySettingsEagerly } from './hooks/useInitializeSettings';
 import { initSentryIfConsented } from './lib/sentry';
 import { useAuthStore } from './stores/authStore';
 import { initPostHog, syncPostHogConsent } from './lib/posthog';
+import { flushQueuedConsentWrites } from './lib/consentRetryQueue';
 import { initClusterLinkTelemetryListener } from './lib/clusterLinkTelemetryListener';
 import { registerServiceWorkerSafe } from './lib/pwa/registerServiceWorker';
 import './lib/webmcp-registration.js';
@@ -45,6 +46,16 @@ window.addEventListener('storage', (event) => {
     syncConsentAwareTelemetry();
   }
 });
+
+let previousAuthState = useAuthStore.getState().isAuthenticated;
+useAuthStore.subscribe((state) => {
+  if (!previousAuthState && state.isAuthenticated) {
+    void flushQueuedConsentWrites('auth-transition');
+  }
+  previousAuthState = state.isAuthenticated;
+});
+
+void flushQueuedConsentWrites('boot');
 
 // ── NEW WIRING ADDED (Safe) ──
 // Original boot sequence untouched; production-only SW registration.

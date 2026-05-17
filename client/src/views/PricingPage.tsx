@@ -995,10 +995,10 @@ export default function PricingPage() {
       'pricingPage.platformBadge',
       'AiVIS Cite Ledger - AI Visibility Intelligence Platform'
     ),
-    heroTitle: t('pricingPage.heroTitle', 'Citation tiers built for extractable answers'),
+    heroTitle: t('pricingPage.heroTitle', 'Choose the plan that fixes your citation gap fastest'),
     heroBody: t(
       'pricingPage.heroBody',
-      'Each tier increases how deeply a workspace member can detect, diagnose, verify, and remediate citation gaps with evidence that can be traced.'
+      'If AI answers are sending prospects to competitors, start with the plan that matches your bottleneck: detect the blocker, verify root cause, then ship fixes with measurable lift.'
     ),
     quickAnswer: t('pricingPage.quickAnswer', 'Quick answer'),
     designedTitle: t(
@@ -1033,7 +1033,7 @@ export default function PricingPage() {
     ),
     quickAnswerBody: t(
       'pricingPage.quickAnswerBody',
-      'If proof is needed that AI can cite a page, start with Observer. If structured fixes and repeatable improvement loops are needed, use Starter or Alignment. If multi-model validation, automation, and continuous repair operations are needed, use Signal or Score Fix.'
+      'Observer answers: can AI cite us at all? Starter and Alignment answer: what is broken and how do we fix it this sprint? Signal, Agency, and Score Fix answer: how do we keep citation coverage stable as we scale?'
     ),
   };
 
@@ -1169,7 +1169,7 @@ export default function PricingPage() {
   usePageMeta({
     title: 'Pricing',
     description:
-      'Five tiers from free to automated remediation. Compare Observer, Starter, Alignment, Signal, and Score Fix for AI visibility audits and CITE LEDGER evidence-backed scoring.',
+      'Six plans from free detection to portfolio-scale remediation. Pick the fastest path to fix AI citation blockers with evidence-backed audits, verification, and automation.',
     path: '/pricing',
     ogTitle: 'AI Visibility Audit Pricing Plans',
     structuredData: [

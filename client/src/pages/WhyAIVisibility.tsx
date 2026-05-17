@@ -171,7 +171,7 @@ const WhyAIVisibility = () => {
             <div className="text-center">
               <div className="lonely-text mb-6">
                 <h1 className="text-4xl md:text-6xl font-black mb-6 bg-gradient-to-r from-white/22 via-white/14 to-white/12 bg-clip-text text-transparent">
-                  The Search Revolution Is Here
+                  You can rank in Google and still be invisible in AI answers
                 </h1>
                 <p className="text-xl md:text-2xl text-white/75 max-w-3xl mx-auto">
                   {PLATFORM_NARRATIVE.oneLiner}
@@ -465,11 +465,11 @@ const WhyAIVisibility = () => {
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="lonely-text mb-8">
               <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                Ready to See How AI Views Your Site?
+                Ready to see exactly why AI does or does not cite your site?
               </h2>
               <p className="text-white/55 max-w-xl mx-auto">
-                Run a free audit and get evidence-backed insights into how AI systems interpret and
-                cite your website. No fluff, no invented scores, just facts.
+                Run one audit and get the pain points buyers feel first: what AI cannot extract,
+                what it cannot trust, and what to fix next to improve citation probability.
               </p>
             </div>
             <Link

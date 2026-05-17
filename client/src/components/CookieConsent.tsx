@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from './ui/Button';
+import { persistAnalyticsConsentWithRetry } from '../lib/consentRetryQueue';
 
 const KEY = 'cookie-consent';
 const COOKIE_NAME = 'aivis_cookie_consent';
@@ -114,11 +115,13 @@ export function CookieConsent() {
 
   const accept = () => {
     setConsentValue('accepted');
+    void persistAnalyticsConsentWithRetry({ status: 'accepted', surface: 'cookie_banner' });
     setShow(false);
   };
 
   const dismiss = () => {
     setConsentValue('dismissed');
+    void persistAnalyticsConsentWithRetry({ status: 'declined', surface: 'cookie_banner' });
     setShow(false);
   };
 

@@ -1342,7 +1342,7 @@ const Landing = () => {
                   >
                     {t(
                       'landing.hero.subtitle',
-                      'AiVIS Cite Ledger turns citation absence into a verified remediation path: detect the exact gap, attach evidence to each claim, and ship fixes that increase citation probability on the next scan.'
+                      'For founders, marketers, developers, and agencies losing high-intent AI mentions, AiVIS Cite Ledger runs a fast audit, isolates the exact blocker, and returns an evidence-backed fix plan you can execute immediately.'
                     )}
                   </p>
                   <div
@@ -3079,7 +3079,7 @@ const Landing = () => {
                   }}
                   data-speakable
                 >
-                  Initiate Extraction Audit
+                  Find why AI is skipping you before the next buyer query
                 </h2>
                 <p
                   style={{
@@ -3106,7 +3106,7 @@ const Landing = () => {
                     padding: '0 var(--space-6)',
                   }}
                 >
-                  Launch Citation Analysis
+                  Run Free Audit (about 3 minutes)
                 </a>
                 <p style={{ marginTop: 'var(--space-4)' }}>
                   <Link to="/pricing" className="dt-link">

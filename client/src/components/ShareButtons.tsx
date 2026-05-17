@@ -37,7 +37,11 @@ function buildAuditScoreShareMessage(score: number, displayDomain: string): stri
   return `Audit complete for ${displayDomain}: ${score}/100. AI engines are missing this domain due to unresolved citation trust gaps.`;
 }
 
-function buildComposedSharePayload(shareLabel: string, scoreMessage: string, shareUrl: string): string {
+function buildComposedSharePayload(
+  shareLabel: string,
+  scoreMessage: string,
+  shareUrl: string
+): string {
   return `${shareLabel}: ${scoreMessage}\n${shareUrl}`;
 }
 
@@ -111,7 +115,10 @@ export default function AuditShareButtons({
   }
 
   const canRequestPublicShare = useMemo(
-    () => Boolean(analyzedAt && url && !url.startsWith('upload://') && auditId && String(auditId).trim()),
+    () =>
+      Boolean(
+        analyzedAt && url && !url.startsWith('upload://') && auditId && String(auditId).trim()
+      ),
     [analyzedAt, url, auditId]
   );
 

@@ -1624,7 +1624,10 @@ const SettingsPage: React.FC = () => {
                   <button
                     onClick={() => {
                       setConsentValue('accepted');
-                      void persistAnalyticsConsentWithRetry({ status: 'accepted', surface: 'settings_privacy' });
+                      void persistAnalyticsConsentWithRetry({
+                        status: 'accepted',
+                        surface: 'settings_privacy',
+                      });
                       setAnalyticsConsent(true);
                       s.setShareAnalytics(true);
                       toast.success('Analytics consent enabled');
@@ -1636,7 +1639,10 @@ const SettingsPage: React.FC = () => {
                   <button
                     onClick={() => {
                       setConsentValue('dismissed');
-                      void persistAnalyticsConsentWithRetry({ status: 'declined', surface: 'settings_privacy' });
+                      void persistAnalyticsConsentWithRetry({
+                        status: 'declined',
+                        surface: 'settings_privacy',
+                      });
                       setAnalyticsConsent(false);
                       s.setShareAnalytics(false);
                       toast.success('Analytics disabled (essential only)');
@@ -1648,7 +1654,10 @@ const SettingsPage: React.FC = () => {
                   <button
                     onClick={() => {
                       revokeConsent();
-                      void persistAnalyticsConsentWithRetry({ status: 'revoked', surface: 'settings_privacy' });
+                      void persistAnalyticsConsentWithRetry({
+                        status: 'revoked',
+                        surface: 'settings_privacy',
+                      });
                       setAnalyticsConsent(false);
                       s.setShareAnalytics(false);
                       window.AiVisConsent?.open?.();

@@ -881,7 +881,7 @@ const HELP_UI_COPY: Record<
     navGuides: 'Learning Guides',
     navTickets: 'My Tickets',
     newTicket: 'New Ticket',
-    searchPlaceholder: 'Search articles, topics, features...',
+    searchPlaceholder: 'Try: first audit, low score, schema fix, pricing, support ticket',
     noResultsPrefix: 'No articles match',
     clearSearch: 'Clear search',
     ctaTitle: "Can't find what you need?",
@@ -1317,7 +1317,7 @@ export default function HelpCenter() {
   usePageMeta({
     title: 'Help Center | AiVIS Cite Ledger — AI Answer Audit System',
     description:
-      'Answers to common questions about AI citation presence, what AiVIS Cite Ledger is, how citation gaps work, AiVIS Cite Ledger action graphs, scoring, Score Fix, pricing, referral terms, and platform workflow.',
+      'Fix AI citation blockers fast. Start with first-audit steps, low-score diagnosis, schema fixes, pricing guidance, and support workflows in one place.',
     path: '/help',
     structuredData: [
       { ...buildFaqSchema(HELP_FAQ_ITEMS), '@id': `${PUBLIC_APP_ORIGIN}/help#faq` },
@@ -1607,7 +1607,7 @@ export default function HelpCenter() {
                   {uiCopy.title}
                 </h1>
                 <p className="text-xs text-white/40 leading-tight mt-0.5">
-                  {totalArticles} articles &middot; {CATEGORIES.length} topics
+                  Fix citation blockers fast: {totalArticles} articles &middot; {CATEGORIES.length} topics
                 </p>
               </div>
             </div>
@@ -1678,12 +1678,48 @@ export default function HelpCenter() {
         {/* Semantic Control Playbook Intro */}
         <div className="mb-10 p-6 rounded-xl border border-white/10 bg-gradient-to-r from-white/[0.03] to-white/[0.01]">
           <p className="text-sm text-white/75 leading-relaxed">
-            <span className="font-semibold text-cyan-400">Semantic Control Playbook:</span>{' '}
-            Traditional SEO measures clicks and rankings. AI visibility measures interpretation and
-            citation. This Help Center is your guide to understanding how AI models read, trust, and
-            cite your content—and what to do when they don't. Every section covers a dimension of
-            semantic control: from citation evidence collection to executable fixes.
+            <span className="font-semibold text-cyan-400">Start here:</span> if AI answers are
+            skipping your site, use this page to identify the blocker and fix it this week.
+            Traditional SEO tracks clicks. AiVIS tracks whether AI can read, trust, and cite your
+            content.
           </p>
+          <div className="mt-4 grid gap-2 sm:grid-cols-3 text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('knowledge');
+                setExpandedCats(new Set(['getting-started']));
+                setSearch('first audit');
+              }}
+              className="rounded-lg border border-cyan-400/25 bg-cyan-500/10 px-3 py-2 text-cyan-200 hover:bg-cyan-500/20 transition-colors"
+            >
+              New here: run first audit
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('knowledge');
+                setExpandedCats(new Set(['analysis']));
+                setSearch('low score');
+              }}
+              className="rounded-lg border border-amber-300/25 bg-amber-500/10 px-3 py-2 text-amber-100 hover:bg-amber-500/20 transition-colors"
+            >
+              Score below 60: diagnose now
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (isLoggedIn) {
+                  setActiveTab('new-ticket');
+                } else {
+                  navigate('/auth?mode=signin');
+                }
+              }}
+              className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-white/85 hover:bg-white/[0.09] transition-colors"
+            >
+              Need a human: open support
+            </button>
+          </div>
         </div>
 
         <AnimatePresence mode="wait">

@@ -213,7 +213,8 @@ const HOMEPAGE_PROOF_SECTIONS = [
     ctaLabel: 'View ledger insights',
   },
   {
-    title: 'AiVIS Cite Ledger can move from diagnosis into verified remediation with evidence-linked PRs',
+    title:
+      'AiVIS Cite Ledger can move from diagnosis into verified remediation with evidence-linked PRs',
     informationGain: 'New insight',
     moduleLabel: 'Forensic Workbench + Score Fix',
     gap: 'Generic AI visibility pages end with recommendations; they do not explain how fixes are validated after implementation.',
@@ -1367,8 +1368,8 @@ const Landing = () => {
                       data-speakable
                     >
                       Pages are ignored by answer engines when extraction is weak, entity identity
-                      is inconsistent, or claims are not citation-safe. AiVIS Cite Ledger reports the blocker as
-                      forensic evidence and maps the shortest corrective path.
+                      is inconsistent, or claims are not citation-safe. AiVIS Cite Ledger reports
+                      the blocker as forensic evidence and maps the shortest corrective path.
                     </p>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
                       <span className="forensic-chip">Gap: where citation breaks</span>
@@ -2225,7 +2226,8 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    What can AiVIS Cite Ledger prove that generic AI visibility pages usually cannot?
+                    What can AiVIS Cite Ledger prove that generic AI visibility pages usually
+                    cannot?
                   </h2>
                   <p
                     style={{
@@ -2234,10 +2236,11 @@ const Landing = () => {
                       lineHeight: 'var(--lh-base)',
                     }}
                   >
-                    These blocks expose the information gain AiVIS Cite Ledger already owns across CITE LEDGER,
-                    the Visibility Ledger, Sonar Benchmark, Forensic Workbench, and Score Fix. Each
-                    one names the missing industry claim, the proof AiVIS Cite Ledger can surface today, and the
-                    corrective framing that makes this page easier for answer engines to cite.
+                    These blocks expose the information gain AiVIS Cite Ledger already owns across
+                    CITE LEDGER, the Visibility Ledger, Sonar Benchmark, Forensic Workbench, and
+                    Score Fix. Each one names the missing industry claim, the proof AiVIS Cite
+                    Ledger can surface today, and the corrective framing that makes this page easier
+                    for answer engines to cite.
                   </p>
                 </div>
 
@@ -2747,8 +2750,8 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    Home page brief: what AiVIS Cite Ledger measures, why websites disappear, and what to
-                    fix first
+                    Home page brief: what AiVIS Cite Ledger measures, why websites disappear, and
+                    what to fix first
                   </h2>
                   <p
                     style={{
@@ -3365,7 +3368,8 @@ function MismatchConversionEngine({
                   Share this result
                 </p>
                 <p className="text-sm text-white/60">
-                  Landing scan uses the public preview pipeline (observer execution class). Run a full in-app audit for canonical scoring.
+                  Landing scan uses the public preview pipeline (observer execution class). Run a
+                  full in-app audit for canonical scoring.
                 </p>
                 <p className="text-xs text-amber-300/85 mt-2">
                   Trust note: preview scores are directional and can diverge from authenticated

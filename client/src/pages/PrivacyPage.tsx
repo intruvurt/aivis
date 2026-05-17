@@ -123,9 +123,10 @@ export default function PrivacyPage() {
           <section id="privacy-summary" className="scroll-mt-24">
             <h2 className="text-xl font-semibold text-white mb-3">Summary</h2>
             <p>
-              AiVIS Cite Ledger is operated by <strong className="text-white">AiVIS Cite Ledger</strong> (a product
-              of Intruvurt Labs, LLC), a company based in Georgia, USA. We are the data controller
-              for personal information collected through this Service.
+              AiVIS Cite Ledger is operated by{' '}
+              <strong className="text-white">AiVIS Cite Ledger</strong> (a product of Intruvurt
+              Labs, LLC), a company based in Georgia, USA. We are the data controller for personal
+              information collected through this Service.
             </p>
             <p className="mt-2">
               We collect data required to operate a deterministic visibility pipeline: audit
@@ -215,9 +216,9 @@ export default function PrivacyPage() {
               Payments are processed by <strong className="text-white">Stripe, Inc.</strong> (PCI
               DSS Level 1 compliant) and/or <strong className="text-white">PayPal, Inc.</strong>{' '}
               (PCI DSS Level 1 compliant), depending on the payment method you select at checkout.
-              AiVIS Cite Ledger never receives, processes, or stores full payment card numbers or bank
-              account details. We retain only: payment processor customer ID, subscription status,
-              plan tier, billing period, and invoice history.
+              AiVIS Cite Ledger never receives, processes, or stores full payment card numbers or
+              bank account details. We retain only: payment processor customer ID, subscription
+              status, plan tier, billing period, and invoice history.
             </p>
 
             <h3 className="text-lg font-medium text-white/90 mt-4 mb-2">
@@ -396,7 +397,9 @@ export default function PrivacyPage() {
                 <tr>
                   <td className="py-2">Ollama</td>
                   <td className="py-2">Self-hosted model runtime when enabled</td>
-                  <td className="py-2">Page content, structural signals processed on AiVIS-managed infrastructure</td>
+                  <td className="py-2">
+                    Page content, structural signals processed on AiVIS-managed infrastructure
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-2">Stripe</td>
@@ -420,13 +423,20 @@ export default function PrivacyPage() {
                 </tr>
                 <tr>
                   <td className="py-2">Sentry</td>
-                  <td className="py-2">Server error telemetry; browser replay and performance when consented</td>
-                  <td className="py-2">Server request/error metadata; masked browser replay and error context after analytics consent</td>
+                  <td className="py-2">
+                    Server error telemetry; browser replay and performance when consented
+                  </td>
+                  <td className="py-2">
+                    Server request/error metadata; masked browser replay and error context after
+                    analytics consent
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-2">PostHog</td>
                   <td className="py-2">Browser product analytics when consented</td>
-                  <td className="py-2">Pageview and interaction analytics after analytics consent</td>
+                  <td className="py-2">
+                    Pageview and interaction analytics after analytics consent
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-2">Resend</td>
@@ -481,24 +491,36 @@ export default function PrivacyPage() {
               <tbody className="divide-y divide-white/5">
                 <tr>
                   <td className="py-2">Analysis cache</td>
-                  <td className="py-2">Live cache entries expire after 7 days; expired or invalidated cache rows can persist up to the current cleanup window (up to 90 days)</td>
+                  <td className="py-2">
+                    Live cache entries expire after 7 days; expired or invalidated cache rows can
+                    persist up to the current cleanup window (up to 90 days)
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-2">Audit history</td>
-                  <td className="py-2">Retained subject to tier history caps and account deletion workflow</td>
+                  <td className="py-2">
+                    Retained subject to tier history caps and account deletion workflow
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-2">scan_events (forensic event log)</td>
-                  <td className="py-2">Append-only while the account remains active, unless removed through deletion workflows or required legal/security controls</td>
+                  <td className="py-2">
+                    Append-only while the account remains active, unless removed through deletion
+                    workflows or required legal/security controls
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-2">citation_ledger (probe results)</td>
-                  <td className="py-2">Append-only while the account remains active, unless removed through deletion workflows or required legal/security controls</td>
+                  <td className="py-2">
+                    Append-only while the account remains active, unless removed through deletion
+                    workflows or required legal/security controls
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-2">visibility_registry / scan_gaps</td>
                   <td className="py-2">
-                    Derived from ledger data; retained subject to account lifecycle and deletion workflow
+                    Derived from ledger data; retained subject to account lifecycle and deletion
+                    workflow
                   </td>
                 </tr>
                 <tr>
@@ -521,7 +543,9 @@ export default function PrivacyPage() {
                 </tr>
                 <tr>
                   <td className="py-2">Brand mention results</td>
-                  <td className="py-2">Retained while account is active unless removed through deletion workflow</td>
+                  <td className="py-2">
+                    Retained while account is active unless removed through deletion workflow
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-2">API key hashes</td>
@@ -574,8 +598,8 @@ export default function PrivacyPage() {
                 monitoring, and masked session replay. Replays mask text and block media.
               </li>
               <li>
-                <strong className="text-white">PostHog:</strong> When a workspace member accepts
-                the consent banner, we enable browser-side product analytics for pageviews and
+                <strong className="text-white">PostHog:</strong> When a workspace member accepts the
+                consent banner, we enable browser-side product analytics for pageviews and
                 interaction measurement.
               </li>
             </ul>
@@ -689,9 +713,9 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-xl font-semibold text-white mb-3">10. Children's Privacy</h2>
             <p>
-              AiVIS Cite Ledger is not intended for users under 16 years of age. We do not knowingly collect
-              personal information from children. If you believe a child has created an account,
-              contact us at{' '}
+              AiVIS Cite Ledger is not intended for users under 16 years of age. We do not knowingly
+              collect personal information from children. If you believe a child has created an
+              account, contact us at{' '}
               <a href="mailto:privacy@aivis.biz" className={emailCls}>
                 privacy@aivis.biz
               </a>{' '}
@@ -705,8 +729,9 @@ export default function PrivacyPage() {
               11. International Data Transfers
             </h2>
             <p>
-              AiVIS Cite Ledger is operated from the United States. If you access the Service from outside
-              the US, your personal data will be transferred to and processed in the United States.
+              AiVIS Cite Ledger is operated from the United States. If you access the Service from
+              outside the US, your personal data will be transferred to and processed in the United
+              States.
             </p>
             <p className="mt-2">
               For transfers from the European Economic Area, we rely on Standard Contractual Clauses
@@ -790,4 +815,3 @@ export default function PrivacyPage() {
     </PublicPageFrame>
   );
 }
-

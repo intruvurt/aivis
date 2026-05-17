@@ -546,7 +546,12 @@ const interfaces: InterfaceSpec[] = [
         body: [
           { name: 'consentType', type: 'string', description: 'The consent category to update.' },
           { name: 'status', type: 'string', description: 'One of accepted, declined, or revoked.' },
-          { name: 'policyVersion', type: 'string', description: 'Optional policy version override; defaults to the current policy version.' },
+          {
+            name: 'policyVersion',
+            type: 'string',
+            description:
+              'Optional policy version override; defaults to the current policy version.',
+          },
           { name: 'source', type: 'string', description: 'Optional source label such as web.' },
         ],
         returns: 'The updated consent status.',
@@ -1026,7 +1031,9 @@ export default function ApiDocsPage() {
               </Badge>
             </div>
 
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{copy.h1}</h1>
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+              {copy.h1}
+            </h1>
             <p className="mt-3 max-w-3xl break-words text-white/78 leading-relaxed">{copy.intro}</p>
           </div>
 
@@ -1267,4 +1274,3 @@ export default function ApiDocsPage() {
     </PublicPageFrame>
   );
 }
-

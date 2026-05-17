@@ -1083,6 +1083,12 @@ export interface AnalysisResponse {
   };
   /** Geo-adaptive signal profile */
   geo_signal_profile?: GeoSignalProfile;
+  /** 0-100: saturation of entity presence across content density + mention coverage */
+  entity_saturation_score?: number;
+  /** 0-100: repetition risk where higher means more repetitive narrative patterns */
+  narrative_repetition_score?: number;
+  /** 0-100: how often entity identity survives summarization across answer engines */
+  citation_elasticity_score?: number;
   /** Contradiction report from multi-model analysis */
   contradiction_report?: ContradictionReport;
   /** Threat intelligence from security scan */

@@ -8317,6 +8317,103 @@ function buildGeoSignalProfile(result: any) {
   };
 }
 
+function clampSignalScore(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function computeEntitySaturationScore(result: any): number {
+  const brandEntityCount = Array.isArray(result?.brand_entities)
+    ? result.brand_entities.length
+    : 0;
+  const wordCount = Number(result?.content_analysis?.word_count || 0);
+  const entityClarity = clampSignalScore(
+    Number(result?.domain_intelligence?.entity_clarity_score || 0),
+  );
+
+  const answerPresence = result?.answer_presence;
+  const mentionCoverageRatio =
+    answerPresence && Number(answerPresence?.queries_tested || 0) > 0
+      ? Number(answerPresence.mentions_found || 0) /
+        Number(answerPresence.queries_tested || 1)
+      : Number.isFinite(Number(answerPresence?.citation_coverage_score))
+        ? Number(answerPresence?.citation_coverage_score || 0) / 100
+        : Number(result?.visibility_score || 0) / 100;
+
+  const wordsPerThousand = Math.max(1, wordCount / 1000);
+  const entityDensity = brandEntityCount / wordsPerThousand;
+  // 6+ meaningful entities per 1k words is treated as fully saturated.
+  const densityScore = clampSignalScore((entityDensity / 6) * 100);
+
+  return clampSignalScore(
+    entityClarity * 0.4 +
+      clampSignalScore(mentionCoverageRatio * 100) * 0.35 +
+      densityScore * 0.25,
+  );
+}
+
+function computeNarrativeRepetitionScore(result: any): number {
+  const infoGain = String(result?.geo_signal_profile?.information_gain || "")
+    .trim()
+    .toLowerCase();
+  const uniquenessStatus = String(
+    result?.seo_diagnostics?.content_uniqueness?.status || "",
+  )
+    .trim()
+    .toLowerCase();
+  const wordCount = Number(result?.content_analysis?.word_count || 0);
+
+  const baseFromInfoGain =
+    infoGain === "unique" ? 15 : infoGain === "standard" ? 45 : 80;
+  const uniquenessAdjustment =
+    uniquenessStatus === "pass" ? -10 : uniquenessStatus === "fail" ? 15 : 0;
+  const thinContentAdjustment = wordCount > 0 && wordCount < 300 ? 10 : 0;
+
+  return clampSignalScore(
+    baseFromInfoGain + uniquenessAdjustment + thinContentAdjustment,
+  );
+}
+
+function computeCitationElasticityScore(result: any): number {
+  const answerPresence = result?.answer_presence;
+
+  let baseScore: number;
+  if (answerPresence && Number(answerPresence?.queries_tested || 0) > 0) {
+    const survivalRate =
+      Number(answerPresence.mentions_found || 0) /
+      Number(answerPresence.queries_tested || 1);
+    const coverage = Number(answerPresence?.citation_coverage_score || 0) / 100;
+    const authority =
+      Number(answerPresence?.authority_alignment_score || 0) / 100;
+    const presence = Number(answerPresence?.answer_presence_score || 0) / 100;
+
+    baseScore =
+      survivalRate * 0.4 + coverage * 0.25 + authority * 0.2 + presence * 0.15;
+  } else {
+    const platformScores = result?.ai_platform_scores || {};
+    const platformValues = [
+      Number(platformScores.chatgpt || 0),
+      Number(platformScores.perplexity || 0),
+      Number(platformScores.google_ai || 0),
+      Number(platformScores.claude || 0),
+    ].filter((v) => Number.isFinite(v));
+    const platformAvg =
+      platformValues.length > 0
+        ? platformValues.reduce((sum, v) => sum + v, 0) / platformValues.length
+        : 0;
+    const visibility = clampSignalScore(Number(result?.visibility_score || 0));
+    baseScore = platformAvg / 100 * 0.7 + visibility / 100 * 0.3;
+  }
+
+  const infoGain = String(result?.geo_signal_profile?.information_gain || "")
+    .trim()
+    .toLowerCase();
+  const resilienceModifier =
+    infoGain === "unique" ? 0.05 : infoGain === "redundant" ? -0.08 : 0;
+
+  return clampSignalScore((baseScore + resilienceModifier) * 100);
+}
+
 function buildContradictionReport(
   result: any,
   geo: ReturnType<typeof buildGeoSignalProfile>,
@@ -8427,9 +8524,19 @@ function buildContradictionReport(
 
 function attachTruthSignals<T extends Record<string, any>>(result: T): T {
   const geo = buildGeoSignalProfile(result);
-  const contradictions = buildContradictionReport(result, geo);
-  return {
+  const resultWithGeo = {
     ...result,
+    geo_signal_profile: geo,
+  };
+  const contradictions = buildContradictionReport(resultWithGeo, geo);
+  const entitySaturationScore = computeEntitySaturationScore(resultWithGeo);
+  const narrativeRepetitionScore = computeNarrativeRepetitionScore(resultWithGeo);
+  const citationElasticityScore = computeCitationElasticityScore(resultWithGeo);
+  return {
+    ...resultWithGeo,
+    entity_saturation_score: entitySaturationScore,
+    narrative_repetition_score: narrativeRepetitionScore,
+    citation_elasticity_score: citationElasticityScore,
     geo_signal_profile: geo,
     contradiction_report: contradictions,
   };

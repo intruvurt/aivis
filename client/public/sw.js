@@ -10,12 +10,25 @@ const PRECACHE_URLS = ['/', '/manifest.webmanifest', '/offline.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
-      .catch(() => undefined)
+    caches.open(STATIC_CACHE).then(async (cache) => {
+      // ── SAFE HARDENING ──
+      // Precache each URL independently so one miss does not fail the entire install.
+      await Promise.all(
+        PRECACHE_URLS.map((url) =>
+          cache.add(url).catch(() => undefined),
+        ),
+      );
+    })
   );
   self.skipWaiting();
+});
+
+self.addEventListener('message', (event) => {
+  // ── SAFE HARDENING ──
+  // Supports explicit skipWaiting trigger from update prompt wiring.
+  if (event?.data?.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -48,12 +61,11 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   if (isApiRequest(request.url)) return;
 
-  const requestUrl = new URL(request.url);
-
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
+          if (!response || response.status >= 400) return response;
           const clone = response.clone();
           caches
             .open(RUNTIME_CACHE)
@@ -64,6 +76,11 @@ self.addEventListener('fetch', (event) => {
         .catch(async () => {
           const cachedPage = await caches.match(request);
           if (cachedPage) return cachedPage;
+
+          // ── SAFE HARDENING ──
+          // Public report links often include query parameters; ignoreSearch improves offline hit rate.
+          const cachedIgnoringSearch = await caches.match(request, { ignoreSearch: true });
+          if (cachedIgnoringSearch) return cachedIgnoringSearch;
 
           const cachedHome = await caches.match('/');
           if (cachedHome) return cachedHome;
@@ -86,6 +103,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(request).then((cached) => {
       const fetchPromise = fetch(request)
         .then((response) => {
+          if (!response || response.status >= 400) return response;
           const clone = response.clone();
           caches
             .open(RUNTIME_CACHE)

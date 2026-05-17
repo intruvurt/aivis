@@ -2,6 +2,8 @@
   "id": "/",
   "name": "AiVIS Cite Ledger",
   "short_name": "AiVIS Cite Ledger",
+  "lang": "en-US",
+  "dir": "ltr",
   "description": "Evidence-backed AI citation visibility audits. Detect citation gaps, verify attribution evidence, and ship corrective fixes.",
   "start_url": "/",
   "scope": "/",
@@ -11,6 +13,8 @@
   "background_color": "#000000",
   "theme_color": "#0891b2",
   "categories": ["business", "productivity", "developer"],
+  "prefer_related_applications": false,
+  "related_applications": [],
   "icons": [
     {
       "src": "/pwa-icons/icon-48.png",
@@ -80,6 +84,13 @@
       "sizes": "512x512",
       "form_factor": "wide",
       "label": "AiVIS Cite Ledger AI Visibility Audit - Desktop"
+    },
+    {
+      "src": "/app-install-icon.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "form_factor": "narrow",
+      "label": "AiVIS Cite Ledger AI Visibility Audit - Mobile"
     }
   ]
 }

@@ -24,12 +24,20 @@ export default function PwaInstallPrompt() {
         <Button
           className="h-8 px-3 text-xs"
           onClick={() => {
-            void promptInstall();
+            // ── SAFE HARDENING ──
+            // Guard against prompt promise rejection without affecting app UI.
+            void promptInstall().catch(() => undefined);
           }}
+          aria-label="Install AiVIS application"
         >
           Install
         </Button>
-        <Button variant="ghost" className="h-8 px-3 text-xs" onClick={dismiss}>
+        <Button
+          variant="ghost"
+          className="h-8 px-3 text-xs"
+          onClick={dismiss}
+          aria-label="Dismiss install prompt"
+        >
           Not now
         </Button>
       </div>

@@ -63,6 +63,10 @@ function shouldIncludeCredentials(path: string, opts?: { includeCredentials?: bo
   // Preserve explicit opt-in/out behavior, but default cookie-first for auth/session-aware calls.
   if (typeof opts?.includeCredentials === 'boolean') return opts.includeCredentials;
   if (isAuthPath(path)) return true;
+  // ── SAFE HARDENING ──
+  // Include credentials for active authenticated sessions even if refresh hint is stale/missing.
+  const auth = useAuthStore.getState();
+  if (auth.isAuthenticated || !!auth.token) return true;
   return hasRefreshHint();
 }
 

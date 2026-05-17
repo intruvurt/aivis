@@ -6,10 +6,36 @@ type BeforeInstallPromptEvent = Event & {
 };
 
 const DISMISS_KEY = "aivis_pwa_install_dismissed";
+const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const VARIANT_KEY = "aivis_pwa_install_variant";
+const READY_DELAY_MS_A = 3_500;
+const READY_DELAY_MS_B = 8_500;
+
+function getVariant(): "a" | "b" {
+  try {
+    if (typeof window === "undefined") return "a";
+    const existing = window.localStorage.getItem(VARIANT_KEY);
+    if (existing === "a" || existing === "b") return existing;
+    const assigned: "a" | "b" = Math.random() < 0.5 ? "a" : "b";
+    window.localStorage.setItem(VARIANT_KEY, assigned);
+    return assigned;
+  } catch {
+    return "a";
+  }
+}
 
 function wasDismissed(): boolean {
   try {
-    return typeof window !== "undefined" && window.localStorage.getItem(DISMISS_KEY) === "1";
+    if (typeof window === "undefined") return false;
+    const raw = window.localStorage.getItem(DISMISS_KEY);
+    if (!raw) return false;
+
+    // ── SAFE HARDENING ──
+    // Backward compatible: support old boolean flag and new timestamp payload.
+    if (raw === "1") return true;
+    const ts = Number(raw);
+    if (!Number.isFinite(ts)) return false;
+    return Date.now() - ts < DISMISS_TTL_MS;
   } catch {
     return false;
   }
@@ -17,7 +43,7 @@ function wasDismissed(): boolean {
 
 function markDismissed(): void {
   try {
-    if (typeof window !== "undefined") window.localStorage.setItem(DISMISS_KEY, "1");
+    if (typeof window !== "undefined") window.localStorage.setItem(DISMISS_KEY, String(Date.now()));
   } catch {
     // ignore
   }
@@ -27,6 +53,7 @@ export function usePwaInstallPrompt() {
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isDismissed, setIsDismissed] = useState(wasDismissed());
+  const [isDelayElapsed, setIsDelayElapsed] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -53,7 +80,16 @@ export function usePwaInstallPrompt() {
     };
   }, []);
 
-  const canPrompt = !!promptEvent && !isInstalled && !isDismissed;
+  useEffect(() => {
+    // ── SAFE HARDENING ──
+    // Delay prompt visibility slightly to reduce immediate post-boot interruption.
+    const variant = getVariant();
+    const delay = variant === "b" ? READY_DELAY_MS_B : READY_DELAY_MS_A;
+    const timer = window.setTimeout(() => setIsDelayElapsed(true), delay);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const canPrompt = !!promptEvent && !isInstalled && !isDismissed && isDelayElapsed;
 
   const promptInstall = async (): Promise<"accepted" | "dismissed" | "unavailable"> => {
     if (!promptEvent) return "unavailable";
@@ -64,6 +100,8 @@ export function usePwaInstallPrompt() {
       setPromptEvent(null);
       return "accepted";
     }
+    markDismissed();
+    setIsDismissed(true);
     return "dismissed";
   };
 

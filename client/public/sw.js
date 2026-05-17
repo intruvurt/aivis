@@ -13,11 +13,7 @@ self.addEventListener('install', (event) => {
     caches.open(STATIC_CACHE).then(async (cache) => {
       // ── SAFE HARDENING ──
       // Precache each URL independently so one miss does not fail the entire install.
-      await Promise.all(
-        PRECACHE_URLS.map((url) =>
-          cache.add(url).catch(() => undefined),
-        ),
-      );
+      await Promise.all(PRECACHE_URLS.map((url) => cache.add(url).catch(() => undefined)));
     })
   );
   self.skipWaiting();

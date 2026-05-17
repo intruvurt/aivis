@@ -2015,6 +2015,16 @@ const NORMALIZED_ORIGINS_WITH_TRAILING_SLASH = NORMALIZED_ALLOWED_ORIGINS.filter
   /\/$/.test(origin),
 );
 
+console.log(
+  "[CORS] Startup snapshot:",
+  JSON.stringify({
+    raw_env_origins: RAW_ENV_CORS_ORIGINS,
+    normalized_origins: NORMALIZED_ALLOWED_ORIGINS,
+    raw_has_trailing_slash: RAW_ENV_ORIGINS_WITH_TRAILING_SLASH.length > 0,
+    normalized_has_trailing_slash:
+      NORMALIZED_ORIGINS_WITH_TRAILING_SLASH.length > 0,
+  }),
+);
 console.log("[CORS] Startup assertion (raw env origins):", RAW_ENV_CORS_ORIGINS);
 console.log("[CORS] Allowed origins (normalized):", NORMALIZED_ALLOWED_ORIGINS);
 if (RAW_ENV_ORIGINS_WITH_TRAILING_SLASH.length > 0) {

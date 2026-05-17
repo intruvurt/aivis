@@ -1607,7 +1607,8 @@ export default function HelpCenter() {
                   {uiCopy.title}
                 </h1>
                 <p className="text-xs text-white/40 leading-tight mt-0.5">
-                  Fix citation blockers fast: {totalArticles} articles &middot; {CATEGORIES.length} topics
+                  Fix citation blockers fast: {totalArticles} articles &middot; {CATEGORIES.length}{' '}
+                  topics
                 </p>
               </div>
             </div>
@@ -3977,4 +3978,3 @@ function TabButton({
     </button>
   );
 }
-

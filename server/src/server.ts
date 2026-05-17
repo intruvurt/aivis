@@ -2018,27 +2018,31 @@ const NORMALIZED_ORIGINS_WITH_TRAILING_SLASH = NORMALIZED_ALLOWED_ORIGINS.filter
   /\/$/.test(origin),
 );
 
+const CORS_STARTUP_DIAGNOSTICS = {
+  frontend_url_env_raw: String(process.env.FRONTEND_URL || ""),
+  extra_cors_origins_env_raw: String(process.env.EXTRA_CORS_ORIGINS || ""),
+  env_origins_sanitized: RAW_ENV_CORS_ORIGINS,
+  env_origins_normalized: [...new Set(RAW_ENV_CORS_ORIGINS.map(normalizeOrigin).filter(Boolean))],
+  allowed_origins_normalized: NORMALIZED_ALLOWED_ORIGINS,
+  raw_has_trailing_slash: RAW_ENV_ORIGINS_WITH_TRAILING_SLASH.length > 0,
+  raw_trailing_slash_entries: RAW_ENV_ORIGINS_WITH_TRAILING_SLASH,
+  normalized_has_trailing_slash: NORMALIZED_ORIGINS_WITH_TRAILING_SLASH.length > 0,
+  normalized_trailing_slash_entries: NORMALIZED_ORIGINS_WITH_TRAILING_SLASH,
+};
+
 console.log(
-  "[CORS] Startup snapshot:",
-  JSON.stringify({
-    raw_env_origins: RAW_ENV_CORS_ORIGINS,
-    normalized_origins: NORMALIZED_ALLOWED_ORIGINS,
-    raw_has_trailing_slash: RAW_ENV_ORIGINS_WITH_TRAILING_SLASH.length > 0,
-    normalized_has_trailing_slash:
-      NORMALIZED_ORIGINS_WITH_TRAILING_SLASH.length > 0,
-  }),
+  "[CORS] Startup diagnostics:",
+  JSON.stringify(CORS_STARTUP_DIAGNOSTICS),
 );
-console.log("[CORS] Startup assertion (raw env origins):", RAW_ENV_CORS_ORIGINS);
-console.log("[CORS] Allowed origins (normalized):", NORMALIZED_ALLOWED_ORIGINS);
 if (RAW_ENV_ORIGINS_WITH_TRAILING_SLASH.length > 0) {
   console.warn(
-    "[CORS] Startup assertion warning: raw env origins contain trailing slash entries:",
+    "[CORS] Startup warning: env origin inputs contain trailing slash entries; normalization will trim them at runtime:",
     RAW_ENV_ORIGINS_WITH_TRAILING_SLASH,
   );
 }
 if (NORMALIZED_ORIGINS_WITH_TRAILING_SLASH.length > 0) {
   console.warn(
-    "[CORS] Startup assertion warning: normalized origins still contain trailing slash entries (deploy/runtime drift suspected):",
+    "[CORS] Startup warning: normalized allowlist still contains trailing slash entries after normalization; inspect origin builder for runtime drift:",
     NORMALIZED_ORIGINS_WITH_TRAILING_SLASH,
   );
 }

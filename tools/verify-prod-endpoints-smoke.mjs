@@ -1,5 +1,5 @@
-const base = process.env.AIVIS_BASE_URL || 'http://localhost:3001';
-const endpoints = ['/api/health', '/openapi.json'];
+const base = process.env.AIVIS_BASE_URL || "http://localhost:3001";
+const endpoints = ["/api/health", "/openapi.json"];
 
 console.log(`[prod-endpoints-smoke] base=${base}`);
 

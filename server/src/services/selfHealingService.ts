@@ -193,11 +193,12 @@ export async function runSelfHealingCycle(): Promise<{ processed: number }> {
     `WITH ranked AS (
        SELECT
          user_id,
+           workspace_id,
          url,
          visibility_score,
          result,
          created_at,
-         ROW_NUMBER() OVER (PARTITION BY user_id, url ORDER BY created_at DESC) AS rn
+           ROW_NUMBER() OVER (PARTITION BY user_id, workspace_id, url ORDER BY created_at DESC) AS rn
        FROM audits
        WHERE status = 'completed'
          AND created_at >= NOW() - INTERVAL '14 days'

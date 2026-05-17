@@ -1,0 +1,101 @@
+/* eslint-disable no-restricted-globals */
+// AiVIS PWA service worker (safe, non-invasive)
+// Keeps online-first behavior intact while enabling offline shell fallback.
+
+const SW_VERSION = 'aivis-sw-v1';
+const STATIC_CACHE = `${SW_VERSION}-static`;
+const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
+
+const PRECACHE_URLS = ['/', '/manifest.webmanifest', '/offline.html'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(STATIC_CACHE)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .catch(() => undefined)
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== STATIC_CACHE && key !== RUNTIME_CACHE)
+            .map((key) => caches.delete(key))
+        )
+      )
+  );
+  self.clients.claim();
+});
+
+function isApiRequest(requestUrl) {
+  try {
+    const url = new URL(requestUrl);
+    return url.pathname.startsWith('/api/') || url.hostname === 'api.aivis.biz';
+  } catch {
+    return false;
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+
+  if (request.method !== 'GET') return;
+  if (isApiRequest(request.url)) return;
+
+  const requestUrl = new URL(request.url);
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const clone = response.clone();
+          caches
+            .open(RUNTIME_CACHE)
+            .then((cache) => cache.put(request, clone))
+            .catch(() => undefined);
+          return response;
+        })
+        .catch(async () => {
+          const cachedPage = await caches.match(request);
+          if (cachedPage) return cachedPage;
+
+          const cachedHome = await caches.match('/');
+          if (cachedHome) return cachedHome;
+
+          const offline = await caches.match('/offline.html');
+          if (offline) return offline;
+
+          return new Response('Offline', {
+            status: 503,
+            statusText: 'Offline',
+            headers: { 'Content-Type': 'text/plain' },
+          });
+        })
+    );
+    return;
+  }
+
+  // Static/runtime assets: stale-while-revalidate for speed.
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      const fetchPromise = fetch(request)
+        .then((response) => {
+          const clone = response.clone();
+          caches
+            .open(RUNTIME_CACHE)
+            .then((cache) => cache.put(request, clone))
+            .catch(() => undefined);
+          return response;
+        })
+        .catch(() => cached);
+
+      return cached || fetchPromise;
+    })
+  );
+});

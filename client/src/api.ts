@@ -53,6 +53,19 @@ function buildAnonInFlightGetKey(path: string): string {
   }
 }
 
+function isAuthPath(path: string): boolean {
+  const normalized = String(path || '').toLowerCase();
+  return normalized.startsWith('/api/auth');
+}
+
+function shouldIncludeCredentials(path: string, opts?: { includeCredentials?: boolean }): boolean {
+  // ── NEW WIRING ADDED (Safe) ──
+  // Preserve explicit opt-in/out behavior, but default cookie-first for auth/session-aware calls.
+  if (typeof opts?.includeCredentials === 'boolean') return opts.includeCredentials;
+  if (isAuthPath(path)) return true;
+  return hasRefreshHint();
+}
+
 function shouldShortCircuitAnon(key: string): boolean {
   const state = anonBackoffByKey.get(key);
   if (!state) return false;
@@ -113,6 +126,9 @@ async function apiFetch<T>(path: string, init: RequestInit = {}, opts?: { includ
     }
   }
 
+  const includeCredentials = shouldIncludeCredentials(path, opts);
+  const credentialsMode: RequestCredentials = includeCredentials ? 'include' : 'omit';
+
   const run = (async (): Promise<T> => {
     if (isAnon && shouldShortCircuitAnon(anonBackoffKey)) {
       const err: ApiError = new Error('401_UNAUTHORIZED');
@@ -131,7 +147,7 @@ async function apiFetch<T>(path: string, init: RequestInit = {}, opts?: { includ
     let res = await fetch(`${API_URL}${path}`, {
       ...init,
       headers,
-      credentials: opts?.includeCredentials ? "include" : "omit",
+      credentials: credentialsMode,
     });
 
     const text = await res.text();
@@ -156,7 +172,7 @@ async function apiFetch<T>(path: string, init: RequestInit = {}, opts?: { includ
         const res2 = await fetch(`${API_URL}${path}`, {
           ...init,
           headers: headers2,
-          credentials: opts?.includeCredentials ? "include" : "omit",
+          credentials: credentialsMode,
         });
 
         const text2 = await res2.text();
@@ -209,7 +225,7 @@ async function apiFetch<T>(path: string, init: RequestInit = {}, opts?: { includ
           res = await fetch(`${API_URL}${path}`, {
             ...init,
             headers: retryHeaders,
-            credentials: opts?.includeCredentials ? "include" : "omit",
+            credentials: credentialsMode,
           });
 
           if (res.ok) {

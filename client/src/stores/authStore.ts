@@ -44,6 +44,10 @@ const LEGACY_KEYS = ["aivis_auth_v2", "auth-storage", "aivis_auth_v1"];
 const AUTH_TOKEN_STORAGE_KEY = "aivis_auth_session_token";
 const AUTH_REFRESH_HINT_KEY = "aivis_auth_refresh_hint";
 
+// ── NEW WIRING ADDED (Safe) ──
+// Original auth flow untouched. Exported for client modules that need session-signal checks.
+export const AUTH_REFRESH_HINT_STORAGE_KEY = AUTH_REFRESH_HINT_KEY;
+
 function canUseStorage() {
     return typeof window !== "undefined" && !!window.sessionStorage;
 }
@@ -92,6 +96,10 @@ function readRefreshHint() {
     } catch {
         return false;
     }
+}
+
+export function readAuthRefreshHintSafe(): boolean {
+    return readRefreshHint();
 }
 
 function writeRefreshHint(enabled: boolean) {

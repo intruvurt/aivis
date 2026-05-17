@@ -23,12 +23,17 @@ import { initSentryIfConsented } from './lib/sentry';
 import { useAuthStore } from './stores/authStore';
 import { initPostHog } from './lib/posthog';
 import { initClusterLinkTelemetryListener } from './lib/clusterLinkTelemetryListener';
+import { registerServiceWorkerSafe } from './lib/pwa/registerServiceWorker';
 import './lib/webmcp-registration.js';
 
 initSentryIfConsented();
 initPostHog();
 initClusterLinkTelemetryListener();
 applySettingsEagerly();
+
+// ── NEW WIRING ADDED (Safe) ──
+// Original boot sequence untouched; production-only SW registration.
+registerServiceWorkerSafe();
 
 // Handle stale chunk errors after deployments - auto-reload once.
 window.addEventListener('vite:preloadError', () => {

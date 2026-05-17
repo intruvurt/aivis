@@ -13,6 +13,7 @@ import PublicLayout from './components/PublicLayout';
 import AppLayout from './components/AppLayout';
 import GoldPageShell from './components/GoldPageShell';
 import { CookieConsent } from './components/CookieConsent';
+import PwaInstallPrompt from './components/PwaInstallPrompt';
 import EvidenceWidgetsHub from './components/EvidenceWidgetsHub';
 import PageLoadingSpinner from './components/PageLoadingSpinner';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -300,6 +301,9 @@ export default function App() {
         }}
       />
       <CookieConsent />
+      {/* ── NEW WIRING ADDED (Safe) ──
+          Original route/auth flow untouched. Install prompt only shows when browser emits install event. */}
+      <PwaInstallPrompt />
       <ScrollToTop />
       <TrailingSlashRedirect />
 

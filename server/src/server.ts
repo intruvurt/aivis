@@ -1994,7 +1994,41 @@ const isTrustedAivisOrigin = (origin: string): boolean => {
     return false;
   }
 };
+
+const RAW_ENV_CORS_ORIGINS = [
+  ...(FRONTEND_URL
+    ? FRONTEND_URL.split(",")
+      .map((o: string) => String(o || "").trim().replace(/^['"]+|['"]+$/g, ""))
+      .filter(Boolean)
+    : []),
+  ...(EXTRA_CORS_ORIGINS
+    ? EXTRA_CORS_ORIGINS.split(",")
+      .map((o: string) => String(o || "").trim().replace(/^['"]+|['"]+$/g, ""))
+      .filter(Boolean)
+    : []),
+];
+
+const RAW_ENV_ORIGINS_WITH_TRAILING_SLASH = RAW_ENV_CORS_ORIGINS.filter((origin) =>
+  /\/$/.test(origin),
+);
+const NORMALIZED_ORIGINS_WITH_TRAILING_SLASH = NORMALIZED_ALLOWED_ORIGINS.filter((origin) =>
+  /\/$/.test(origin),
+);
+
+console.log("[CORS] Startup assertion (raw env origins):", RAW_ENV_CORS_ORIGINS);
 console.log("[CORS] Allowed origins (normalized):", NORMALIZED_ALLOWED_ORIGINS);
+if (RAW_ENV_ORIGINS_WITH_TRAILING_SLASH.length > 0) {
+  console.warn(
+    "[CORS] Startup assertion warning: raw env origins contain trailing slash entries:",
+    RAW_ENV_ORIGINS_WITH_TRAILING_SLASH,
+  );
+}
+if (NORMALIZED_ORIGINS_WITH_TRAILING_SLASH.length > 0) {
+  console.warn(
+    "[CORS] Startup assertion warning: normalized origins still contain trailing slash entries (deploy/runtime drift suspected):",
+    NORMALIZED_ORIGINS_WITH_TRAILING_SLASH,
+  );
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Sentry - init is handled by instrument.ts via --import flag.

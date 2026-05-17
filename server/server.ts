@@ -44,7 +44,7 @@ const FRONTEND_URL =
 
 const ALLOWED_ORIGINS = String(FRONTEND_URL)
   .split(",")
-  .map((o) => o.trim().replace(/\/$/, "")) // 🔥 FIX trailing slash
+  .map((o) => o.trim().replace(/\/$/, "")) // ✅ Remove trailing slashes (prevents CORS mismatch)
   .filter(Boolean);
 
 /* -------------------- SENTRY -------------------- */

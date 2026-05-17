@@ -40,8 +40,12 @@ const HARDCODED_TRUSTED = new Set([
   'http://localhost:3000',
 ]);
 
+function sanitizeOriginInput(raw: string): string {
+  return String(raw || '').trim().replace(/^['"]+|['"]+$/g, '');
+}
+
 function normalizeOrigin(raw: string): string {
-  const s = raw.trim().replace(/\/+$/, '');
+  const s = sanitizeOriginInput(raw).replace(/\/+$/, '');
   try {
     return new URL(s).origin.toLowerCase();
   } catch {
@@ -49,9 +53,49 @@ function normalizeOrigin(raw: string): string {
   }
 }
 
+function readEnvOrigins(rawEnvValue: string | undefined): string[] {
+  return String(rawEnvValue || '')
+    .split(',')
+    .map((value) => sanitizeOriginInput(value))
+    .filter(Boolean);
+}
+
+function getAllowedOriginsNormalized(env: Env): string[] {
+  return [
+    ...new Set([
+      ...Array.from(HARDCODED_TRUSTED),
+      ...readEnvOrigins(env.EXTRA_CORS_ORIGINS).map((value) => normalizeOrigin(value)).filter(Boolean),
+    ]),
+  ];
+}
+
+function buildCorsStartupDiagnostics(env: Env) {
+  const envOriginsSanitized = readEnvOrigins(env.EXTRA_CORS_ORIGINS);
+  const envOriginsNormalized = [...new Set(envOriginsSanitized.map((value) => normalizeOrigin(value)).filter(Boolean))];
+  const allowedOriginsNormalized = getAllowedOriginsNormalized(env);
+  const rawTrailingSlashEntries = envOriginsSanitized.filter((origin) => /\/$/.test(origin));
+  const normalizedTrailingSlashEntries = allowedOriginsNormalized.filter((origin) => /\/$/.test(origin));
+
+  return {
+    frontend_url_env_raw: null,
+    extra_cors_origins_env_raw: String(env.EXTRA_CORS_ORIGINS || ''),
+    env_origins_sanitized: envOriginsSanitized,
+    env_origins_normalized: envOriginsNormalized,
+    allowed_origins_normalized: allowedOriginsNormalized,
+    raw_has_trailing_slash: rawTrailingSlashEntries.length > 0,
+    raw_trailing_slash_entries: rawTrailingSlashEntries,
+    normalized_has_trailing_slash: normalizedTrailingSlashEntries.length > 0,
+    normalized_trailing_slash_entries: normalizedTrailingSlashEntries,
+  };
+}
+
+let corsStartupDiagnosticsLogged = false;
+
 function isTrustedOrigin(origin: string, env: Env): boolean {
   const normalized = normalizeOrigin(origin);
   if (!normalized) return false;
+
+  const allowedOriginsNormalized = getAllowedOriginsNormalized(env);
 
   // Hardcoded set
   if (HARDCODED_TRUSTED.has(normalized)) return true;
@@ -81,10 +125,7 @@ function isTrustedOrigin(origin: string, env: Env): boolean {
   }
 
   // Extra origins from env
-  if (env.EXTRA_CORS_ORIGINS) {
-    const extras = env.EXTRA_CORS_ORIGINS.split(',').map((o) => normalizeOrigin(o.trim())).filter(Boolean);
-    if (extras.includes(normalized)) return true;
-  }
+  if (allowedOriginsNormalized.includes(normalized)) return true;
 
   return false;
 }
@@ -141,8 +182,33 @@ function injectCors(response: Response, corsHeaders: Headers | null): Response {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    if (!corsStartupDiagnosticsLogged) {
+      const diagnostics = buildCorsStartupDiagnostics(env);
+      console.log('[CORS] Startup diagnostics:', JSON.stringify(diagnostics));
+      if (diagnostics.raw_has_trailing_slash) {
+        console.warn(
+          '[CORS] Startup warning: env origin inputs contain trailing slash entries; normalization will trim them at runtime:',
+          diagnostics.raw_trailing_slash_entries,
+        );
+      }
+      if (diagnostics.normalized_has_trailing_slash) {
+        console.warn(
+          '[CORS] Startup warning: normalized allowlist still contains trailing slash entries after normalization; inspect origin builder for runtime drift:',
+          diagnostics.normalized_trailing_slash_entries,
+        );
+      }
+      corsStartupDiagnosticsLogged = true;
+    }
+
     const origin = request.headers.get('Origin');
     const corsHeaders = buildCorsHeaders(origin, env);
+
+    if (origin && !corsHeaders) {
+      const normalizedOrigin = normalizeOrigin(origin);
+      console.warn(
+        `[CORS] ✗ Rejected origin: ${origin} (normalized: ${normalizedOrigin}). Allowed: ${getAllowedOriginsNormalized(env).join(', ')}`,
+      );
+    }
 
     // Handle OPTIONS preflight immediately — no need to hit Railway
     if (request.method === 'OPTIONS') {

@@ -10,7 +10,7 @@ import { ScanningView } from './ScanningView';
 import { ResultView } from './ResultView';
 
 export function ExecutionViewport() {
-  const { state } = useScan();
+  const { state, reset } = useScan();
 
   switch (state.phase) {
     case 'IDLE':
@@ -27,7 +27,14 @@ export function ExecutionViewport() {
     case 'ERROR':
       return (
         <div className="mt-4 p-4 rounded-xl border border-red-400/25 bg-red-500/10 text-red-300 text-sm max-w-md mx-auto text-center">
-          {state.error}
+          <p>{state.error}</p>
+          <button
+            type="button"
+            onClick={reset}
+            className="mt-3 inline-flex items-center justify-center rounded-lg border border-red-300/40 px-3 py-1.5 text-xs font-medium text-red-100 hover:bg-red-400/10"
+          >
+            Try another URL
+          </button>
         </div>
       );
   }

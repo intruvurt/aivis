@@ -20,7 +20,7 @@ import { scanReducer } from '../machines/scanMachine';
 import type { AppState, Action, ScanResult, LayerScores, ScanStage } from '../machines/scanMachine';
 import { ScanEngine } from '../services/scanEngine';
 import { API_URL } from '../config';
-import { normalizePublicUrlInput } from '../utils/targetKey';
+import { isLikelyPublicUrl, normalizePublicUrlInput } from '../utils/targetKey';
 import type {
   CiteEntry,
   EntityRef,
@@ -134,7 +134,13 @@ export function ScanProvider({ children }: { children: ReactNode }) {
   const startScan = useCallback(
     (rawUrl: string) => {
       const url = normalizePublicUrlInput(rawUrl.trim());
-      if (!url) return;
+      if (!url || !isLikelyPublicUrl(url)) {
+        dispatch({
+          type: 'SET_ERROR',
+          message: 'Enter a valid public website URL (for example: https://example.com).',
+        });
+        return;
+      }
 
       // Tear down any in-flight stream
       if (esRef.current) {
@@ -162,6 +168,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
       );
       esRef.current = source;
       let terminalEventReceived = false;
+      let receivedServerEvent = false;
 
       const closeStream = () => {
         source.close();
@@ -434,6 +441,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
 
       source.onmessage = (evt) => {
         if (esRef.current !== source) return;
+        receivedServerEvent = true;
 
         // Peek synchronously for terminal events BEFORE queuing for async drain.
         // Without this, onerror (which fires synchronously when the server closes
@@ -464,9 +472,13 @@ export function ScanProvider({ children }: { children: ReactNode }) {
 
         if (esRef.current === source) {
           const engine = getEngine();
+          const startupFailureMessage =
+            'Scan could not start. Verify a public URL (for example: https://example.com) and try again.';
           engine.ingest(sid, {
             type: 'SCAN_ERROR',
-            message: 'Connection lost. Check your network and try again.',
+            message: receivedServerEvent
+              ? 'Connection lost. Check your network and try again.'
+              : startupFailureMessage,
           });
           engine.flush(sid);
           closeStream();

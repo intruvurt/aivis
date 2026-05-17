@@ -1,4 +1,5 @@
 import posthog from 'posthog-js';
+import { hasConsent } from '../components/CookieConsent';
 
 const POSTHOG_KEY =
     (import.meta.env.VITE_POSTHOG_PUBLIC_KEY as string | undefined) || '';
@@ -40,7 +41,7 @@ function shouldDisablePostHog(): boolean {
 }
 
 export function initPostHog(): void {
-    if (initialized || !POSTHOG_KEY || typeof window === 'undefined' || shouldDisablePostHog()) return;
+    if (initialized || !POSTHOG_KEY || typeof window === 'undefined' || shouldDisablePostHog() || !hasConsent()) return;
 
     posthog.init(POSTHOG_KEY, {
         api_host: POSTHOG_HOST,
@@ -53,6 +54,32 @@ export function initPostHog(): void {
     // Keep compatibility with existing analytics helpers that read window.posthog.
     (window as any).posthog = posthog;
     initialized = true;
+}
+
+export function syncPostHogConsent(): void {
+    if (typeof window === 'undefined' || !POSTHOG_KEY || shouldDisablePostHog()) return;
+
+    if (!hasConsent()) {
+        if (!initialized) return;
+        try {
+            posthog.opt_out_capturing();
+            posthog.reset();
+        } catch {
+            // Ignore PostHog shutdown failures.
+        }
+        return;
+    }
+
+    if (!initialized) {
+        initPostHog();
+        return;
+    }
+
+    try {
+        posthog.opt_in_capturing();
+    } catch {
+        // Ignore PostHog resume failures.
+    }
 }
 
 export { posthog };

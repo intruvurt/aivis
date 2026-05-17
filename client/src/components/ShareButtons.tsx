@@ -37,6 +37,10 @@ function buildAuditScoreShareMessage(score: number, displayDomain: string): stri
   return `Audit complete for ${displayDomain}: ${score}/100. AI engines are missing this domain due to unresolved citation trust gaps.`;
 }
 
+function buildComposedSharePayload(shareLabel: string, scoreMessage: string, shareUrl: string): string {
+  return `${shareLabel}: ${scoreMessage}\n${shareUrl}`;
+}
+
 /**
  * Branded social share strip - Twitter / LinkedIn / Facebook / Copy Link.
  * Generates a share URL that opens the app with the audited URL pre-filled.
@@ -273,7 +277,7 @@ export default function AuditShareButtons({
       shareUrl = typeof window !== 'undefined' ? window.location.href : url;
     }
 
-    const copyPayload = `${shareLabel}: ${scoreMessage}\n${shareUrl}`;
+    const copyPayload = buildComposedSharePayload(shareLabel, scoreMessage, shareUrl);
     const copied = await writeToClipboard(copyPayload);
     if (copied) {
       setCopied(true);
@@ -293,7 +297,7 @@ export default function AuditShareButtons({
     } else {
       // Last-resort: prompt so user can copy manually
       try {
-        window.prompt('Copy this link (Ctrl+C / Cmd+C):', shareUrl);
+        window.prompt('Copy this message and link (Ctrl+C / Cmd+C):', copyPayload);
       } catch {
         // Ignore prompt failures in restricted environments.
       }
@@ -302,6 +306,7 @@ export default function AuditShareButtons({
 
   async function handleNativeShare() {
     let shareUrl = '';
+    let sharePayload = '';
     try {
       const resolved = await resolveShareUrl();
       shareUrl = resolved.url;
@@ -310,12 +315,13 @@ export default function AuditShareButtons({
       shareUrl = typeof window !== 'undefined' ? window.location.href : url;
     }
 
+    sharePayload = buildComposedSharePayload(shareLabel, scoreMessage, shareUrl);
+
     if (navigator.share) {
       navigator
         .share({
           title: title || `Citation Probability: ${score}/100`,
-          text: scoreMessage,
-          url: shareUrl,
+          text: sharePayload,
         })
         .then(() => {
           void trackShareEvent({
@@ -391,14 +397,14 @@ export default function AuditShareButtons({
         title="Copy share link"
       >
         {copied ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
-        {copied ? 'Copied!' : 'Copy Audit URL'}
+        {copied ? 'Copied!' : 'Copy Message + Link'}
       </button>
 
       {/* Share action (mobile native share, desktop copy fallback) */}
       <button
         onClick={() => void handleNativeShare()}
         className={`${shareBtnBase} brand-border-amber`}
-        title="Share Link"
+        title="Share message and link"
       >
         <Share2 className="w-3.5 h-3.5 text-amber-300" /> Share Public Audit
       </button>

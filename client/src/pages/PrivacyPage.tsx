@@ -304,9 +304,11 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong className="text-white">AI analysis:</strong> Extracted page data (not your
-                personal information) is sent to large language models via{' '}
-                <strong className="text-white">OpenRouter</strong>. The specific models used depend
-                on your tier.
+                personal information) is sent to large language models through{' '}
+                <strong className="text-white">OpenRouter</strong> and, when enabled by runtime
+                configuration, directly to <strong className="text-white">DeepSeek</strong> or a
+                self-hosted <strong className="text-white">Ollama</strong> endpoint. The provider
+                path depends on your tier, model availability, and server configuration.
               </li>
               <li>
                 <strong className="text-white">Triple-check (Signal tier):</strong> Three sequential
@@ -358,9 +360,11 @@ export default function PrivacyPage() {
               providers.
             </p>
             <p className="mt-2">
-              <strong className="text-white">OpenRouter's role:</strong> OpenRouter routes requests
-              to the appropriate AI model. The API key is held server-side and is never exposed to
-              the client browser. See OpenRouter's privacy policy for their data handling practices.
+              <strong className="text-white">Provider routing note:</strong> OpenRouter is the
+              default model router, but AiVIS Cite Ledger can also send the same structured page
+              signals to direct-provider or self-hosted model runtimes when the platform owner
+              enables those paths. Provider credentials remain server-side and are never exposed to
+              the client browser.
             </p>
           </section>
 
@@ -385,6 +389,16 @@ export default function PrivacyPage() {
                   <td className="py-2">Page content, structural signals</td>
                 </tr>
                 <tr>
+                  <td className="py-2">DeepSeek</td>
+                  <td className="py-2">Direct AI model processing when enabled</td>
+                  <td className="py-2">Page content, structural signals</td>
+                </tr>
+                <tr>
+                  <td className="py-2">Ollama</td>
+                  <td className="py-2">Self-hosted model runtime when enabled</td>
+                  <td className="py-2">Page content, structural signals processed on AiVIS-managed infrastructure</td>
+                </tr>
+                <tr>
                   <td className="py-2">Stripe</td>
                   <td className="py-2">Payment processing</td>
                   <td className="py-2">Email, subscription tier</td>
@@ -406,8 +420,13 @@ export default function PrivacyPage() {
                 </tr>
                 <tr>
                   <td className="py-2">Sentry</td>
-                  <td className="py-2">Error tracking, performance</td>
-                  <td className="py-2">Error context, anonymized replays (consent-based)</td>
+                  <td className="py-2">Server error telemetry; browser replay and performance when consented</td>
+                  <td className="py-2">Server request/error metadata; masked browser replay and error context after analytics consent</td>
+                </tr>
+                <tr>
+                  <td className="py-2">PostHog</td>
+                  <td className="py-2">Browser product analytics when consented</td>
+                  <td className="py-2">Pageview and interaction analytics after analytics consent</td>
                 </tr>
                 <tr>
                   <td className="py-2">Resend</td>
@@ -462,24 +481,24 @@ export default function PrivacyPage() {
               <tbody className="divide-y divide-white/5">
                 <tr>
                   <td className="py-2">Analysis cache</td>
-                  <td className="py-2">7 days (Observer) / up to 30 days (paid tiers)</td>
+                  <td className="py-2">Live cache entries expire after 7 days; expired or invalidated cache rows can persist up to the current cleanup window (up to 90 days)</td>
                 </tr>
                 <tr>
                   <td className="py-2">Audit history</td>
-                  <td className="py-2">Retained while account is active</td>
+                  <td className="py-2">Retained subject to tier history caps and account deletion workflow</td>
                 </tr>
                 <tr>
                   <td className="py-2">scan_events (forensic event log)</td>
-                  <td className="py-2">Append-only; retained while account is active</td>
+                  <td className="py-2">Append-only while the account remains active, unless removed through deletion workflows or required legal/security controls</td>
                 </tr>
                 <tr>
                   <td className="py-2">citation_ledger (probe results)</td>
-                  <td className="py-2">Append-only; retained while account is active</td>
+                  <td className="py-2">Append-only while the account remains active, unless removed through deletion workflows or required legal/security controls</td>
                 </tr>
                 <tr>
                   <td className="py-2">visibility_registry / scan_gaps</td>
                   <td className="py-2">
-                    Derived from citation_ledger; retained while account is active
+                    Derived from ledger data; retained subject to account lifecycle and deletion workflow
                   </td>
                 </tr>
                 <tr>
@@ -502,7 +521,7 @@ export default function PrivacyPage() {
                 </tr>
                 <tr>
                   <td className="py-2">Brand mention results</td>
-                  <td className="py-2">Retained while account is active</td>
+                  <td className="py-2">Retained while account is active unless removed through deletion workflow</td>
                 </tr>
                 <tr>
                   <td className="py-2">API key hashes</td>
@@ -550,12 +569,22 @@ export default function PrivacyPage() {
             </h3>
             <ul className="list-disc list-inside space-y-1 ml-2">
               <li>
-                <strong className="text-white">Sentry:</strong> When you accept the consent banner,
-                we enable Sentry error tracking, performance monitoring, and anonymized session
-                replays. Replays mask all text and block media. Sentry sets its own cookies for
-                replay session correlation. None of this is activated without your consent.
+                <strong className="text-white">Sentry (browser):</strong> When a workspace member
+                accepts the consent banner, we enable browser error tracking, performance
+                monitoring, and masked session replay. Replays mask text and block media.
+              </li>
+              <li>
+                <strong className="text-white">PostHog:</strong> When a workspace member accepts
+                the consent banner, we enable browser-side product analytics for pageviews and
+                interaction measurement.
               </li>
             </ul>
+
+            <p className="mt-3 text-sm text-white/65">
+              Separate from browser analytics, the platform owner may run server-side error and
+              security telemetry to operate the service, investigate failures, and enforce abuse
+              controls. That server observability does not rely on browser analytics consent.
+            </p>
 
             <p className="mt-3">
               We do <strong className="text-white">not</strong> use tracking cookies, advertising

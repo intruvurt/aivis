@@ -172,13 +172,13 @@ const interfaces: InterfaceSpec[] = [
     description:
       'The OAuth interface implements the Authorization Code grant so third-party applications can obtain scoped access tokens without sharing API keys.',
     usage:
-      'Use this surface when a third-party application needs delegated access on behalf of a Signal-or-higher user or workspace.',
+      'Use this surface when a third-party application needs delegated access on behalf of an Alignment-or-higher user or workspace.',
     methods: [
       {
         method: 'POST',
         path: '/api/oauth/clients',
         summary: 'Registers a new OAuth client application.',
-        auth: 'Authenticated session, Signal or higher',
+        auth: 'Authenticated session, Alignment or higher',
         body: [
           {
             name: 'name',
@@ -199,7 +199,7 @@ const interfaces: InterfaceSpec[] = [
           },
         ],
         returns: 'The newly created client plus a one-time client_secret value.',
-        errors: ['400 Invalid client metadata', '403 Signal tier required'],
+        errors: ['400 Invalid client metadata', '403 Alignment tier required'],
       },
       {
         method: 'GET',
@@ -252,7 +252,7 @@ const interfaces: InterfaceSpec[] = [
         method: 'POST',
         path: '/api/oauth/authorize',
         summary: 'Approves or denies the authorization request.',
-        auth: 'Authenticated session, Signal or higher',
+        auth: 'Authenticated session, Alignment or higher',
         body: [
           {
             name: 'client_id',
@@ -276,7 +276,7 @@ const interfaces: InterfaceSpec[] = [
           },
         ],
         returns: 'A redirect URL containing either code + state or an access_denied error.',
-        errors: ['400 redirect_uri mismatch', '403 Signal tier required'],
+        errors: ['400 redirect_uri mismatch', '403 Alignment tier required'],
       },
       {
         method: 'POST',
@@ -544,8 +544,10 @@ const interfaces: InterfaceSpec[] = [
         summary: 'Creates or updates one consent status record.',
         auth: 'Authenticated session',
         body: [
-          { name: 'consent_type', type: 'string', description: 'The consent category to update.' },
-          { name: 'granted', type: 'boolean', description: 'Whether consent is granted.' },
+          { name: 'consentType', type: 'string', description: 'The consent category to update.' },
+          { name: 'status', type: 'string', description: 'One of accepted, declined, or revoked.' },
+          { name: 'policyVersion', type: 'string', description: 'Optional policy version override; defaults to the current policy version.' },
+          { name: 'source', type: 'string', description: 'Optional source label such as web.' },
         ],
         returns: 'The updated consent status.',
         errors: ['401 Session authentication required'],

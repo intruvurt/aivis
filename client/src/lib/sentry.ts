@@ -1,18 +1,8 @@
 // client/src/lib/sentry.ts
 import * as Sentry from "@sentry/react";
-
-const KEY = "cookie-consent" as const;
+import { hasConsent } from '../components/CookieConsent';
 
 let sentryInitialized = false;
-
-export function hasConsent(): boolean {
-  try {
-    if (typeof window === "undefined") return false;
-    return window.localStorage.getItem(KEY) === "accepted";
-  } catch {
-    return false;
-  }
-}
 
 export function initSentryIfConsented(): void {
   if (sentryInitialized) return;

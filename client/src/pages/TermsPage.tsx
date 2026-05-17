@@ -156,9 +156,10 @@ export default function TermsPage() {
             </h2>
             <p>
               Analysis results are produced in part by third-party large language models accessed
-              through OpenRouter. AI outputs may be inaccurate, incomplete, or contextually
-              misleading. Results do not constitute professional SEO, legal, marketing, or business
-              advice.
+              through OpenRouter and, when enabled by runtime configuration, direct-provider
+              endpoints such as DeepSeek or self-hosted Ollama. AI outputs may be inaccurate,
+              incomplete, or contextually misleading. Results do not constitute professional SEO,
+              legal, marketing, or business advice.
             </p>
             <p className="mt-2">
               AiVIS Cite Ledger applies evidence-based scoring constraints (floor/ceiling bounds) derived
@@ -277,7 +278,7 @@ export default function TermsPage() {
             <h2 className="text-xl font-semibold text-white mb-3">
               6. Pricing, Billing, and Refunds
             </h2>
-            <p>The Service offers five tiers:</p>
+            <p>The Service offers six canonical tiers and purchase modes:</p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>
                 <strong className="text-white">Observer (Free):</strong> Limited monthly scans with
@@ -296,6 +297,11 @@ export default function TermsPage() {
                 <strong className="text-white">Signal ($149/mo or $1,348/yr):</strong> Full platform
                 access including triple-check workflows, citation testing, team workspaces, API,
                 webhooks, and scheduled rescans.
+              </li>
+              <li>
+                <strong className="text-white">Agency ($599/mo or $6,469/yr):</strong> Multi-client
+                orchestration, higher API and webhook limits, white-label-capable reporting
+                surfaces, and portfolio-scale evidence operations.
               </li>
               <li>
                 <strong className="text-white">Score Fix ($299 one-time per pack):</strong> 250
@@ -385,8 +391,9 @@ export default function TermsPage() {
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>
-                <strong className="text-white">OpenRouter</strong> - routes analysis requests to AI
-                language models.
+                <strong className="text-white">OpenRouter / DeepSeek / Ollama</strong> - route or
+                execute analysis requests against third-party or self-hosted language models,
+                depending on runtime configuration.
               </li>
               <li>
                 <strong className="text-white">Stripe</strong> - processes payments and manages
@@ -399,8 +406,12 @@ export default function TermsPage() {
                 <strong className="text-white">Neon</strong> - managed PostgreSQL database.
               </li>
               <li>
-                <strong className="text-white">Sentry</strong> - error tracking and performance
-                monitoring (consent-based).
+                <strong className="text-white">Sentry</strong> - server-side error telemetry, plus
+                browser replay and performance monitoring after analytics consent.
+              </li>
+              <li>
+                <strong className="text-white">PostHog</strong> - browser product analytics after
+                analytics consent.
               </li>
               <li>
                 <strong className="text-white">Resend</strong> - transactional and notification

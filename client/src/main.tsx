@@ -21,7 +21,7 @@ import {
 import { applySettingsEagerly } from './hooks/useInitializeSettings';
 import { initSentryIfConsented } from './lib/sentry';
 import { useAuthStore } from './stores/authStore';
-import { initPostHog } from './lib/posthog';
+import { initPostHog, syncPostHogConsent } from './lib/posthog';
 import { initClusterLinkTelemetryListener } from './lib/clusterLinkTelemetryListener';
 import { registerServiceWorkerSafe } from './lib/pwa/registerServiceWorker';
 import './lib/webmcp-registration.js';
@@ -30,6 +30,21 @@ initSentryIfConsented();
 initPostHog();
 initClusterLinkTelemetryListener();
 applySettingsEagerly();
+
+function syncConsentAwareTelemetry() {
+  initSentryIfConsented();
+  syncPostHogConsent();
+}
+
+window.addEventListener('aivis-consent-change', () => {
+  syncConsentAwareTelemetry();
+});
+
+window.addEventListener('storage', (event) => {
+  if (event.key === 'cookie-consent') {
+    syncConsentAwareTelemetry();
+  }
+});
 
 // ── NEW WIRING ADDED (Safe) ──
 // Original boot sequence untouched; production-only SW registration.

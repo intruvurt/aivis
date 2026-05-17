@@ -5,6 +5,15 @@ const KEY = 'cookie-consent';
 const COOKIE_NAME = 'aivis_cookie_consent';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
+function notifyConsentChange(value: string | null) {
+  try {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new CustomEvent('aivis-consent-change', { detail: { value } }));
+  } catch {
+    // Ignore event dispatch failures
+  }
+}
+
 function readConsentCookie(): string | null {
   try {
     if (typeof document === 'undefined') return null;
@@ -73,12 +82,14 @@ export function revokeConsent(): void {
     /* noop */
   }
   clearConsentCookie();
+  notifyConsentChange(null);
 }
 
 /** Set cookie consent to a specific value */
 export function setConsentValue(value: string): void {
   safeSet(KEY, value);
   writeConsentCookie(value);
+  notifyConsentChange(value);
 }
 
 export function CookieConsent() {

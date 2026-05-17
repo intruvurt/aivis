@@ -21175,29 +21175,73 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         return null;
       }
 
-      // Minimal single-model analysis for scheduled rescans
-      const provider = providers[0];
       const prompt = `Analyze this website for AI visibility. URL: ${targetUrl}\nScraped data: ${JSON.stringify(sd).slice(0, 4000)}\nReturn JSON with visibility_score (0-100), recommendations array, and summary string.`;
-      const aiResult = await callAIProvider({
-        provider: provider.provider,
-        model: provider.model,
-        prompt,
-        apiKey,
-        endpoint: provider.endpoint,
-        opts: { max_tokens: 5000, timeoutMs: 30_000 },
-      });
+      let aiResult: string | null = null;
+      let parsedPayload: Record<string, unknown> | null = null;
+      let openRouterFreeRouteBlocked = false;
+      let lastProviderError: string | null = null;
 
-      if (!aiResult) {
-        console.error(`[rescan-internal] AI provider returned null provider=${provider.provider} model=${provider.model} url=${targetUrl}`);
+      for (let i = 0; i < providers.length; i += 1) {
+        const provider = providers[i];
+
+        if (
+          openRouterFreeRouteBlocked &&
+          provider.provider === "openrouter" &&
+          provider.model.includes(":free")
+        ) {
+          continue;
+        }
+
+        try {
+          const currentResult = await callAIProvider({
+            provider: provider.provider,
+            model: provider.model,
+            prompt,
+            apiKey,
+            endpoint: provider.endpoint,
+            opts: { max_tokens: 5000, timeoutMs: 30_000 },
+          });
+
+          if (!currentResult) {
+            throw new Error(`AI provider returned null provider=${provider.provider} model=${provider.model}`);
+          }
+
+          const parsed = safeJsonParse<any>(currentResult);
+          if (!parsed.ok) {
+            throw new Error(`AI response JSON parse failed provider=${provider.provider} model=${provider.model} raw=${String(currentResult).slice(0, 200)}`);
+          }
+
+          aiResult = currentResult;
+          parsedPayload = parsed.value as Record<string, unknown>;
+          break;
+        } catch (provErr: any) {
+          lastProviderError = String(provErr?.message || provErr);
+
+          if (
+            tier === "observer" &&
+            provider.provider === "openrouter" &&
+            provider.model.includes(":free") &&
+            isOpenRouterPolicyBlockedError(lastProviderError)
+          ) {
+            openRouterFreeRouteBlocked = true;
+            console.warn(
+              `[rescan-internal] OpenRouter free route policy/empty-content blocked for observer tier; skipping remaining :free OpenRouter models url=${targetUrl}`,
+            );
+          }
+
+          console.error(
+            `[rescan-internal] Provider failed provider=${provider.provider} model=${provider.model} url=${targetUrl} err=${lastProviderError}`,
+          );
+        }
+      }
+
+      if (!parsedPayload) {
+        if (lastProviderError) {
+          console.error(`[rescan-internal] Failed for ${targetUrl}: ${lastProviderError}`);
+        }
         return null;
       }
-      const parsed = safeJsonParse<any>(aiResult);
-      if (!parsed.ok) {
-        console.error(`[rescan-internal] AI response JSON parse failed url=${targetUrl} raw=${String(aiResult).slice(0, 200)}`);
-        return null;
-      }
 
-      const parsedPayload = parsed.value;
       const data = validateAuditResponseStrict(parsedPayload);
       const score =
         typeof data.visibility_score === "number"

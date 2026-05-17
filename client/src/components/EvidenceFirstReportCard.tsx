@@ -27,6 +27,7 @@ import {
   ChevronUp,
   Shield,
   Zap,
+  Info,
 } from 'lucide-react';
 import type { AnalysisResponse, AuditEvidenceRecord, AuditResult } from '@shared/types';
 
@@ -470,6 +471,7 @@ function EvidenceSummaryRow({ result }: { result: AnalysisResponse | AuditResult
   const gaps = identifyAttributionGaps(evidence);
   const drift = detectDriftSignals(result);
   const schemaCompliance = getSchemaCompliance(result);
+  const [schemaNotesOpen, setSchemaNotesOpen] = useState(false);
 
   const totalVerified = evidence.length;
   const schemaCardTone =
@@ -546,9 +548,43 @@ function EvidenceSummaryRow({ result }: { result: AnalysisResponse | AuditResult
         className={`bg-gradient-to-br ${schemaCardTone.panel} border rounded-lg p-4`}
         title="Google schema compliance quality extracted from JSON-LD and structured data"
       >
-        <div className="flex items-center gap-2 mb-2">
-          <Shield className={`w-4 h-4 ${schemaCardTone.icon}`} />
-          <p className="text-xs text-slate-400 uppercase tracking-wide">Schema Compliance</p>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Shield className={`w-4 h-4 ${schemaCardTone.icon}`} />
+            <p className="text-xs text-slate-400 uppercase tracking-wide">Schema Compliance</p>
+          </div>
+          {schemaCompliance && schemaCompliance.notes.length > 0 && (
+            <div
+              className="relative"
+              onMouseEnter={() => setSchemaNotesOpen(true)}
+              onMouseLeave={() => setSchemaNotesOpen(false)}
+            >
+              <button
+                type="button"
+                aria-label="Show schema note preview"
+                onClick={() => setSchemaNotesOpen((open) => !open)}
+                onFocus={() => setSchemaNotesOpen(true)}
+                onBlur={() => setSchemaNotesOpen(false)}
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-slate-900/40 text-slate-300 transition-colors hover:border-white/30 hover:text-white"
+              >
+                <Info className="h-3.5 w-3.5" />
+              </button>
+              {schemaNotesOpen && (
+                <div className="absolute right-0 top-8 z-20 w-64 rounded-md border border-slate-700 bg-slate-950/95 p-3 shadow-xl">
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                    Schema Notes
+                  </p>
+                  <ul className="space-y-1.5 text-xs text-slate-200">
+                    {schemaCompliance.notes.slice(0, 2).map((note, idx) => (
+                      <li key={`schema-note-${idx}`} className="leading-relaxed">
+                        {note}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
         </div>
         <p className={`text-3xl font-black ${schemaCardTone.value}`}>
           {schemaCompliance ? schemaCompliance.score : '--'}

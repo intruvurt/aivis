@@ -176,6 +176,37 @@ function getAVS(result: AnalysisResponse | AuditResult) {
   return 'avs' in result ? result.avs : undefined;
 }
 
+type SchemaComplianceView = {
+  score: number;
+  grade: string;
+  notes: string[];
+};
+
+function getSchemaCompliance(result: AnalysisResponse | AuditResult): SchemaComplianceView | null {
+  const record = result as Record<string, unknown>;
+  const candidate =
+    record.google_schema_compliance && typeof record.google_schema_compliance === 'object'
+      ? (record.google_schema_compliance as Record<string, unknown>)
+      : null;
+
+  if (!candidate) return null;
+
+  const parsedScore = Number(candidate.score);
+  if (!Number.isFinite(parsedScore)) return null;
+
+  const score = Math.max(0, Math.min(100, Math.round(parsedScore)));
+  const gradeRaw = typeof candidate.grade === 'string' ? candidate.grade : 'unknown';
+  const grade = gradeRaw.toUpperCase();
+  const notes = Array.isArray(candidate.notes)
+    ? candidate.notes
+        .map((note) => String(note))
+        .filter((note) => note.trim().length > 0)
+        .slice(0, 2)
+    : [];
+
+  return { score, grade, notes };
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // SUB-COMPONENTS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -438,11 +469,33 @@ function EvidenceSummaryRow({ result }: { result: AnalysisResponse | AuditResult
   const confidenceCounts = countEvidenceByConfidence(evidence);
   const gaps = identifyAttributionGaps(evidence);
   const drift = detectDriftSignals(result);
+  const schemaCompliance = getSchemaCompliance(result);
 
   const totalVerified = evidence.length;
+  const schemaCardTone =
+    !schemaCompliance || schemaCompliance.score < 45
+      ? {
+          panel: 'from-rose-500/10 to-rose-600/5 border-rose-500/20',
+          icon: 'text-rose-400',
+          value: 'text-rose-300',
+          badge: 'bg-rose-500/20 text-rose-300',
+        }
+      : schemaCompliance.score < 70
+        ? {
+            panel: 'from-amber-500/10 to-amber-600/5 border-amber-500/20',
+            icon: 'text-amber-400',
+            value: 'text-amber-300',
+            badge: 'bg-amber-500/20 text-amber-300',
+          }
+        : {
+            panel: 'from-emerald-500/10 to-emerald-600/5 border-emerald-500/20',
+            icon: 'text-emerald-400',
+            value: 'text-emerald-300',
+            badge: 'bg-emerald-500/20 text-emerald-300',
+          };
 
   return (
-    <div className="px-6 py-6 grid grid-cols-3 gap-4 border-b border-slate-700/30">
+    <div className="px-6 py-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-b border-slate-700/30">
       {/* Verified Evidence */}
       <div className="bg-gradient-to-br from-emerald-500/10 to-emerald-600/5 border border-emerald-500/20 rounded-lg p-4">
         <div className="flex items-center gap-2 mb-2">
@@ -485,6 +538,34 @@ function EvidenceSummaryRow({ result }: { result: AnalysisResponse | AuditResult
           <p className="mt-2 text-xs text-slate-400">
             {drift.count === 1 ? '1 issue' : `${drift.count} issues`}
           </p>
+        )}
+      </div>
+
+      {/* Google Schema Compliance */}
+      <div
+        className={`bg-gradient-to-br ${schemaCardTone.panel} border rounded-lg p-4`}
+        title="Google schema compliance quality extracted from JSON-LD and structured data"
+      >
+        <div className="flex items-center gap-2 mb-2">
+          <Shield className={`w-4 h-4 ${schemaCardTone.icon}`} />
+          <p className="text-xs text-slate-400 uppercase tracking-wide">Schema Compliance</p>
+        </div>
+        <p className={`text-3xl font-black ${schemaCardTone.value}`}>
+          {schemaCompliance ? schemaCompliance.score : '--'}
+        </p>
+        {schemaCompliance ? (
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+            <span className={`px-2 py-1 rounded ${schemaCardTone.badge}`}>
+              {schemaCompliance.grade}
+            </span>
+            <span className="text-slate-400">
+              {schemaCompliance.notes.length > 0
+                ? `${schemaCompliance.notes.length} fix cue${schemaCompliance.notes.length > 1 ? 's' : ''}`
+                : 'No major gaps'}
+            </span>
+          </div>
+        ) : (
+          <p className="mt-2 text-xs text-slate-400">Unavailable for this audit run</p>
         )}
       </div>
     </div>

@@ -1250,6 +1250,7 @@ export async function persistScoreSnapshot(
   lineage?: ScoreCitationLineage,
 ): Promise<void> {
   const pool = getPool();
+  const client = await pool.connect();
   const fs = snapshot.familyScores;
   const normalizedUrl = normalizeTrackedUrl(url);
 
@@ -1273,9 +1274,10 @@ export async function persistScoreSnapshot(
     }
   }
 
-  await pool.query('BEGIN');
   try {
-    await pool.query(
+    await client.query('BEGIN');
+
+    await client.query(
       `INSERT INTO audit_score_snapshots
          (audit_id, user_id, url, normalized_url,
           visibility_score,
@@ -1314,12 +1316,12 @@ export async function persistScoreSnapshot(
       ],
     );
 
-    await pool.query(`DELETE FROM audit_score_citation_refs WHERE audit_id = $1`, [auditRunId]);
+    await client.query(`DELETE FROM audit_score_citation_refs WHERE audit_id = $1`, [auditRunId]);
 
     for (const layer of requiredLayers) {
       const deduped = Array.from(new Set(lineage[layer].map((ref) => ref.trim()).filter(Boolean)));
       for (const citeHash of deduped) {
-        await pool.query(
+        await client.query(
           `INSERT INTO audit_score_citation_refs (audit_id, layer, cite_hash)
            VALUES ($1, $2, $3)
            ON CONFLICT (audit_id, layer, cite_hash) DO NOTHING`,
@@ -1328,10 +1330,16 @@ export async function persistScoreSnapshot(
       }
     }
 
-    await pool.query('COMMIT');
+    await client.query('COMMIT');
   } catch (err) {
-    await pool.query('ROLLBACK');
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      // Preserve the original snapshot error if rollback also fails.
+    }
     throw err;
+  } finally {
+    client.release();
   }
 
   // Observer hook: score commit -> deterministic forensic alert event evaluation.

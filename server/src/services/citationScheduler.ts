@@ -30,7 +30,34 @@ interface ActiveJob {
 
 const activeTimers = new Map<string, ActiveJob>();
 
-const SCHEDULED_JOB_COLUMNS = `id, user_id, target_url, niche, niche_keywords, interval_hours, preset, is_active, last_run_at, next_run_at, last_ranking_id, run_count, created_at, updated_at`;
+const SCHEDULED_JOB_BASE_COLUMNS = `id, user_id, target_url, niche, niche_keywords, interval_hours, is_active, last_run_at, next_run_at, last_ranking_id, run_count, created_at, updated_at`;
+
+let scheduledJobColumnsPromise: Promise<string> | null = null;
+
+async function getScheduledJobColumns(): Promise<string> {
+  if (!scheduledJobColumnsPromise) {
+    scheduledJobColumnsPromise = (async () => {
+      const pool = getPool();
+      try {
+        const { rows } = await pool.query<{ has_preset: boolean }>(
+          `SELECT EXISTS (
+             SELECT 1
+               FROM information_schema.columns
+              WHERE table_schema = 'public'
+                AND table_name = 'citation_scheduled_jobs'
+                AND column_name = 'preset'
+           ) AS has_preset`
+        );
+        return rows[0]?.has_preset
+          ? `${SCHEDULED_JOB_BASE_COLUMNS}, preset`
+          : SCHEDULED_JOB_BASE_COLUMNS;
+      } catch {
+        return `${SCHEDULED_JOB_BASE_COLUMNS}, preset`;
+      }
+    })();
+  }
+  return scheduledJobColumnsPromise;
+}
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -235,8 +262,9 @@ export function stopJobTimer(jobId: string): void {
 export async function bootstrapScheduler(): Promise<void> {
   const pool = getPool();
   try {
+    const scheduledJobColumns = await getScheduledJobColumns();
     const { rows } = await pool.query<ScheduledCitationJob>(
-      `SELECT ${SCHEDULED_JOB_COLUMNS}
+      `SELECT ${scheduledJobColumns}
          FROM citation_scheduled_jobs
         WHERE is_active = TRUE
         ORDER BY created_at ASC`
@@ -310,8 +338,9 @@ export async function createScheduledJob(input: {
 
 export async function listScheduledJobs(userId: string): Promise<ScheduledCitationJob[]> {
   const pool = getPool();
+  const scheduledJobColumns = await getScheduledJobColumns();
   const { rows } = await pool.query<Record<string, any>>(
-    `SELECT ${SCHEDULED_JOB_COLUMNS}
+    `SELECT ${scheduledJobColumns}
        FROM citation_scheduled_jobs
       WHERE user_id = $1
       ORDER BY created_at DESC
@@ -323,8 +352,9 @@ export async function listScheduledJobs(userId: string): Promise<ScheduledCitati
 
 export async function getScheduledJob(id: string, userId: string): Promise<ScheduledCitationJob | null> {
   const pool = getPool();
+  const scheduledJobColumns = await getScheduledJobColumns();
   const { rows } = await pool.query<Record<string, any>>(
-    `SELECT ${SCHEDULED_JOB_COLUMNS}
+    `SELECT ${scheduledJobColumns}
        FROM citation_scheduled_jobs
       WHERE id = $1 AND user_id = $2
       LIMIT 1`,

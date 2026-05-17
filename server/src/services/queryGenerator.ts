@@ -1,4 +1,9 @@
-import { callAIProvider, ALIGNMENT_PRIMARY, FREE_PROVIDERS } from './aiProviders.js';
+import {
+  callAIProvider,
+  ALIGNMENT_PRIMARY,
+  FREE_PROVIDERS,
+  getObserverNonOpenRouterFallbacks,
+} from './aiProviders.js';
 import { renderPrompt } from './promptRegistry.js';
 import { enrichPromptIntelligenceWithWebSearch } from './webSearchEnrichment.js';
 import { enrichWithGscQueries, type GscQueryEnrichment } from './gscQueryEnrichment.js';
@@ -109,14 +114,15 @@ export async function generateQueries(
   // Secondary: iterate FREE_PROVIDERS chain before falling back to templates.
   // FREE_PROVIDERS is ordered: non-Google models first (guardrail-safe), Google last.
   const modelsToTry = [
-    { model: ALIGNMENT_PRIMARY.model, endpoint: ALIGNMENT_PRIMARY.endpoint },
-    ...FREE_PROVIDERS.slice(0, 4).map((p) => ({ model: p.model, endpoint: p.endpoint })),
+    { provider: ALIGNMENT_PRIMARY.provider, model: ALIGNMENT_PRIMARY.model, endpoint: ALIGNMENT_PRIMARY.endpoint },
+    ...FREE_PROVIDERS.slice(0, 4).map((p) => ({ provider: p.provider, model: p.model, endpoint: p.endpoint })),
+    ...getObserverNonOpenRouterFallbacks().map((p) => ({ provider: p.provider, model: p.model, endpoint: p.endpoint })),
   ];
 
-  for (const { model, endpoint } of modelsToTry) {
+  for (const { provider, model, endpoint } of modelsToTry) {
     try {
       const response = await callAIProvider({
-        provider: 'openrouter',
+        provider,
         model,
         prompt: promptConfig.prompt,
         apiKey,

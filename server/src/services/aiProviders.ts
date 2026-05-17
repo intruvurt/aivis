@@ -211,6 +211,46 @@ export const FREE_PROVIDERS: AiProvider[] = [
   },
 ];
 
+/**
+ * Observer-tier non-OpenRouter fallback models.
+ * These are only used when OpenRouter free routing is unavailable/policy-blocked.
+ */
+export function getObserverNonOpenRouterFallbacks(): AiProvider[] {
+  const fallbacks: AiProvider[] = [];
+
+  if (process.env.DEEPSEEK_API_KEY) {
+    // Prefer native DeepSeek when available to avoid OpenRouter policy routing limits.
+    fallbacks.push({
+      provider: 'deepseek',
+      model: 'deepseek-chat',
+      endpoint: 'https://api.deepseek.com/chat/completions',
+      displayName: 'DeepSeek V3 (Native Fallback)',
+      label: 'DeepSeek V3 Native',
+    });
+  }
+
+  if (process.env.OLLAMA_BASE_URL) {
+    fallbacks.push({
+      provider: 'ollama',
+      model: 'llama2',
+      endpoint: process.env.OLLAMA_BASE_URL,
+      displayName: 'Ollama (Local Fallback)',
+      label: 'Ollama Local',
+    });
+  }
+
+  return fallbacks;
+}
+
+export function isOpenRouterPolicyBlockedError(errorMsg: string): boolean {
+  const lc = String(errorMsg || '').toLowerCase();
+  return (
+    lc.includes('no allowed providers are available for the selected model') ||
+    lc.includes('no endpoints available matching your guardrail restrictions and data policy') ||
+    lc.includes('openrouter.ai/settings/privacy')
+  );
+}
+
 interface CallAIProviderArgs {
   provider: string;
   model: string;
@@ -265,6 +305,7 @@ function withTimeout<T>(p: Promise<T>, timeoutMs: number, label: string, ac?: Ab
 
 function computeBackoffTtlMs(errorMsg: string): number {
   const lc = (errorMsg || '').toLowerCase();
+  if (isOpenRouterPolicyBlockedError(lc)) return 10 * 60 * 1000; // 10 min policy/routing block
   if (lc.includes('no allowed providers are available')) return 45 * 1000; // temporary OpenRouter routing state
   if (lc.includes('429') || lc.includes('rate limit')) return 2 * 60 * 1000; // 2 min
   if (lc.includes('401') || lc.includes('authentication')) return 24 * 60 * 60 * 1000; // 24h

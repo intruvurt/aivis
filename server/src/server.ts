@@ -122,6 +122,8 @@ import { isFirecrawlAvailable, getQueueStatus as getFirecrawlQueueStatus, health
 import {
   PROVIDERS,
   FREE_PROVIDERS,
+  getObserverNonOpenRouterFallbacks,
+  isOpenRouterPolicyBlockedError,
   SIGNAL_AI1,
   SIGNAL_AI2,
   SIGNAL_AI3,
@@ -14483,7 +14485,7 @@ app.post(
         const ai1Fallbacks = PROVIDERS.filter((p) => p.model !== ai1.model);
         providers = [ai1, ...ai1Fallbacks];
       } else if (isFree) {
-        providers = [...FREE_PROVIDERS];
+        providers = [...FREE_PROVIDERS, ...getObserverNonOpenRouterFallbacks()];
       } else {
         // Deduplicate: ALIGNMENT_PRIMARY may be the same model as PROVIDERS[0].
         // Filter PROVIDERS to skip any model that matches the primary.
@@ -15585,10 +15587,18 @@ For each recommendation:
           | null = null;
         let usedModel = providers[0].model;
         let lastErr: Error = new Error("AI1 not started");
+        let openRouterFreeRouteBlocked = false;
 
         // ── AI1 fallback loop: try each provider in order until one yields valid JSON ──
         for (let pi = 0; pi < providers.length; pi++) {
           const prov = providers[pi];
+          if (
+            openRouterFreeRouteBlocked &&
+            prov.provider === "openrouter" &&
+            prov.model.includes(":free")
+          ) {
+            continue;
+          }
           usedModel = prov.model;
           ai1Raw = null;
           ai1ParseResult = null;
@@ -15723,6 +15733,18 @@ For each recommendation:
               prov.model,
               provErr?.message || provErr,
             );
+
+            if (
+              isFree &&
+              prov.provider === "openrouter" &&
+              prov.model.includes(":free") &&
+              isOpenRouterPolicyBlockedError(String(provErr?.message || provErr))
+            ) {
+              openRouterFreeRouteBlocked = true;
+              console.warn(
+                `[${requestId}] OpenRouter free route policy-blocked for observer tier, short-circuiting remaining :free OpenRouter models`,
+              );
+            }
             // If pipeline deadline exhausted, no point trying more providers
             const errMsg = String(provErr?.message || "").toLowerCase();
             if (

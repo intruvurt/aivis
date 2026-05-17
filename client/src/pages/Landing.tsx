@@ -3327,6 +3327,7 @@ function MismatchConversionEngine({
   onSignInToUnlock,
   onRescan,
 }: MismatchConversionEngineProps) {
+  const navigate = useNavigate();
   const [lockedDepthVisible, setLockedDepthVisible] = useState(false);
   const [activeCompilerTab, setActiveCompilerTab] = useState<'inference' | 'training'>('inference');
   const trainingData = useMemo(() => toTrainingMismatchData(mismatchData), [mismatchData]);
@@ -3364,16 +3365,29 @@ function MismatchConversionEngine({
                   Share this result
                 </p>
                 <p className="text-sm text-white/60">
-                  Observer links stay redacted. Paid tiers keep the full public audit view.
+                  Landing scan uses the public preview pipeline (observer execution class). Run a full in-app audit for canonical scoring.
+                </p>
+                <p className="text-xs text-amber-300/85 mt-2">
+                  Trust note: preview scores are directional and can diverge from authenticated
+                  full-audit results for the same URL.
                 </p>
               </div>
-              <ShareButtons
-                url={scanResult.url}
-                score={scanResult.score}
-                analyzedAt={scanResult.analyzed_at || scanResult.scanned_at}
-                auditId={scanResult.audit_id}
-                title="AiVIS Cite Ledger landing audit"
-              />
+              <div className="flex flex-col sm:items-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/app/analyze?url=${encodeURIComponent(scanResult.url)}`)}
+                  className="inline-flex items-center justify-center rounded-lg border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-xs font-bold text-amber-100 hover:bg-amber-300/15 transition"
+                >
+                  Verify canonical score
+                </button>
+                <ShareButtons
+                  url={scanResult.url}
+                  score={scanResult.score}
+                  analyzedAt={scanResult.analyzed_at || scanResult.scanned_at}
+                  auditId={scanResult.audit_id}
+                  title="AiVIS Cite Ledger preview scan"
+                />
+              </div>
             </div>
           </div>
         </section>
@@ -3385,7 +3399,7 @@ function MismatchConversionEngine({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div>
                 <p className="text-[10px] uppercase tracking-widest text-white/30 mb-1">
-                  Mismatch score
+                  Preview mismatch score
                 </p>
                 <p className="text-2xl font-black text-red-300 tabular-nums">
                   {mismatchData.mismatchScore}/100
@@ -3859,4 +3873,3 @@ function PostResultMethodology() {
 }
 
 export default Landing;
-

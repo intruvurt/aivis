@@ -149,12 +149,12 @@ const ABOUT_FAQ_ITEMS = [
   {
     question: 'What is BRAG and why is it used?',
     answer:
-      'BRAG is our fact-checker. It only reports what we can actually verify on your page—no guessing. If we cannot confirm something is there or working correctly, we mark it as missing and don\'t include it in the score or fix recommendations. This keeps our results reproducible and honest instead of speculative.',
+      "BRAG is our fact-checker. It only reports what we can actually verify on your page—no guessing. If we cannot confirm something is there or working correctly, we mark it as missing and don't include it in the score or fix recommendations. This keeps our results reproducible and honest instead of speculative.",
   },
   {
     question: 'Who is this platform built for?',
     answer:
-      'Anyone who wants to be found and quoted by AI systems. That includes founders, marketing teams, developers, and agencies. If you create content and want ChatGPT, Perplexity, or Google AI to cite you, this platform helps you measure citation readiness and fix whatever\'s blocking it.',
+      "Anyone who wants to be found and quoted by AI systems. That includes founders, marketing teams, developers, and agencies. If you create content and want ChatGPT, Perplexity, or Google AI to cite you, this platform helps you measure citation readiness and fix whatever's blocking it.",
   },
   {
     question: 'How does AiVIS Cite Ledger differ from traditional SEO tools?',

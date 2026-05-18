@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, HelpCircle, Search } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PublicPageFrame from '../components/PublicPageFrame';
@@ -48,9 +48,9 @@ const categories: FAQCategory[] = [
       {
         question: 'Is AiVIS Cite Ledger an SEO tool?',
         answer: [
-          'No. AiVIS Cite Ledger is a citation intelligence system. It measures whether AI systems — ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews — actually cite your content when generating answers.',
+          'Not exactly. It is built for AI citation visibility, not traditional SEO rankings.',
           'SEO tools measure search engine rankings, keyword positions, backlinks, and click traffic. AiVIS Cite Ledger measures citation presence: whether your entity appears in AI-generated answers, which AI systems cite you, which queries trigger your citation, and which competitors displace you.',
-          'These are fundamentally different engineering problems. A site can rank #1 in Google and be completely absent from AI answers. AiVIS Cite Ledger measures the second problem — the one SEO tools cannot see.',
+          'A site can rank #1 in Google and still be absent from AI answers. AiVIS Cite Ledger is built to diagnose that gap and show what to fix.',
         ],
       },
       {
@@ -105,7 +105,7 @@ const categories: FAQCategory[] = [
       {
         question: 'What is the citation ledger?',
         answer: [
-          'The citation ledger is the core truth store of the AiVIS Cite Ledger system. It is an append-only record of citation events: when an AI system cited your content, which system cited it, which query triggered the citation, what position your content held in the answer, and what competing entities were cited alongside yours.',
+          'The citation ledger is your evidence log. It shows when AI systems cited you, where they did not, and for which queries.',
           'The ledger exists because citation presence is not a moment-in-time metric — it is a pattern that evolves. A citation that appeared in Perplexity for a query last month may not appear today if a competitor improved their entity signals. The ledger captures this pattern and makes it auditable.',
           'Every insight and score in AiVIS Cite Ledger traces back to ledger entries. If a finding cannot be traced to a ledger record, it does not exist in system logic. This is what makes outputs evidence-backed rather than inferred.',
         ],
@@ -120,7 +120,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'What is an action graph?',
+            'Most teams see early movement in 2–4 weeks after structural fixes go live, with stronger gains over 1–3 months.',
         answer: [
           'An action graph is the structured output of the gap analysis stage. It is a plan: what is missing from your citation profile, why it is missing (the causal chain), what specific actions would address the cause, and what citation improvement is expected from each action.',
           'Unlike a recommendation list, an action graph is tied to evidence. Each node in the graph traces back to a specific citation absence in the ledger, a diagnosed cause (schema gap, access block, entity disambiguation failure, content extractability failure), a concrete action (add Organization JSON-LD, allow GPTBot in robots.txt, restructure FAQ content), and an expected outcome (citation probability increase for specific query types).',
@@ -814,6 +814,15 @@ function AccordionItem({
   onToggle: () => void;
   panelId: string;
 }) {
+  const [showFullAnswer, setShowFullAnswer] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) setShowFullAnswer(false);
+  }, [isOpen]);
+
+  const quickAnswer = item.answer[0] ?? '';
+  const detailedAnswer = item.answer.slice(1);
+
   return (
     <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
       <button
@@ -830,11 +839,27 @@ function AccordionItem({
       </button>
       {isOpen ? (
         <div id={panelId} className="mt-4 space-y-3">
-          {item.answer.map((para, i) => (
-            <p key={i} className="text-sm leading-7 text-white/64">
-              {para}
-            </p>
-          ))}
+          <p className="text-sm leading-7 text-white/82">{quickAnswer}</p>
+
+          {detailedAnswer.length > 0 ? (
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => setShowFullAnswer((prev) => !prev)}
+                className="text-xs font-semibold uppercase tracking-[0.12em] text-orange-300/80 hover:text-orange-200"
+              >
+                {showFullAnswer ? 'Show shorter answer' : 'Show full explanation'}
+              </button>
+
+              {showFullAnswer
+                ? detailedAnswer.map((para, i) => (
+                    <p key={i} className="text-sm leading-7 text-white/64">
+                      {para}
+                    </p>
+                  ))
+                : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

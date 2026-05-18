@@ -480,7 +480,14 @@ export default function BrandIntegrityPage() {
     } finally {
       setConfigSaving(false);
     }
-  }, [isAuthenticated, token, monitoringEnabled, checkIntervalMinutes, alertChannels, canonicalFacts]);
+  }, [
+    isAuthenticated,
+    token,
+    monitoringEnabled,
+    checkIntervalMinutes,
+    alertChannels,
+    canonicalFacts,
+  ]);
 
   const updateFact = useCallback(
     (id: string, field: keyof EditableCanonicalFact, value: string) => {
@@ -571,7 +578,9 @@ export default function BrandIntegrityPage() {
 
   if (!isHydrated) {
     return (
-      <div className={`brand-integrity-page space-y-4 ${isLightTheme ? 'brand-integrity-page--light' : ''}`}>
+      <div
+        className={`brand-integrity-page space-y-4 ${isLightTheme ? 'brand-integrity-page--light' : ''}`}
+      >
         <div className="rounded-2xl border border-slate-700 bg-slate-900/70 p-6">
           <p className="text-sm text-white/70">Loading Brand Integrity workspace…</p>
         </div>

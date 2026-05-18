@@ -163,6 +163,32 @@ const AGENCY_FEATURES = [
   },
 ];
 
+const DEMO_DIMENSIONS = [
+  { name: 'Schema & Structured Data', score: 92, icon: '📊', tone: 'text-teal-400' },
+  { name: 'AI Readability', score: 95, icon: '📝', tone: 'text-teal-400' },
+  { name: 'Technical Trust', score: 88, icon: '🔒', tone: 'text-teal-400' },
+  { name: 'Content Depth', score: 71, icon: '📏', tone: 'text-amber-400' },
+  { name: 'Meta & Open Graph', score: 81, icon: '🏷️', tone: 'text-teal-400' },
+];
+
+const DEMO_EVIDENCE = [
+  {
+    id: 'EVID-001',
+    title: 'Schema detected',
+    desc: 'Article + Author + DatePublished + Speakable markup found.',
+  },
+  {
+    id: 'EVID-003',
+    title: 'Direct answer blocks',
+    desc: 'Clear H2/H3 structure with concise, extractable claims.',
+  },
+  {
+    id: 'EVID-007',
+    title: 'llms.txt present',
+    desc: 'Crawler instructions optimized for AI agents.',
+  },
+];
+
 const QUERY_STOP_WORDS = new Set([
   'a',
   'an',
@@ -217,7 +243,7 @@ function toTitlePhrase(value: string): string {
 
 export default function CitationsPage() {
   const navigate = useNavigate();
-  const { token, isAuthenticated, user } = useAuthStore();
+  const { token, isAuthenticated, isHydrated, user } = useAuthStore();
   const effectiveTheme = useEffectiveTheme();
   const isLightTheme = effectiveTheme === 'light';
   const latestResult = useAnalysisStore((s) => s.result);
@@ -239,12 +265,23 @@ export default function CitationsPage() {
   });
 
   React.useEffect(() => {
+    if (!isHydrated) return;
     if (!isAuthenticated) navigate('/auth?mode=signin');
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, isHydrated, navigate]);
 
   const userTier = (user?.tier as any) || 'observer';
   const hasAccess = meetsMinimumTier(userTier, 'starter');
   const hasSignal = meetsMinimumTier(userTier, 'signal');
+
+  if (!isHydrated) {
+    return (
+      <div className="space-y-4">
+        <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-6">
+          <p className="text-sm text-white/70">Loading citation workspace…</p>
+        </div>
+      </div>
+    );
+  }
 
   /* URL input state - defaults to latest audited URL if available */
   const defaultUrl = latestResult?.url || '';
@@ -252,6 +289,8 @@ export default function CitationsPage() {
   const [activeUrl, setActiveUrl] = useState(defaultUrl);
   const [brandSeed, setBrandSeed] = useState('');
   const [activeTab, setActiveTab] = useState<CitationTab>('engine');
+  const [demoAuditRunning, setDemoAuditRunning] = useState(false);
+  const [demoMessage, setDemoMessage] = useState<string | null>(null);
   const engineRef = useRef<HTMLDivElement>(null);
 
   const activeHost = React.useMemo(() => {
@@ -371,6 +410,22 @@ export default function CitationsPage() {
     [urlInput]
   );
 
+  const runDemoAudit = useCallback(() => {
+    const fallback = 'https://aivis.biz/citation-tracker';
+    const normalized = normalizePublicUrlInput(urlInput.trim()) || fallback;
+    setUrlInput(normalized);
+    setActiveUrl(normalized);
+    setDemoAuditRunning(true);
+    setDemoMessage(null);
+
+    window.setTimeout(() => {
+      setDemoAuditRunning(false);
+      setDemoMessage(
+        'Audit complete: this preview mirrors the BRAG summary layer. Open Citation Engine below for live platform tests.'
+      );
+    }, 900);
+  }, [urlInput]);
+
   React.useEffect(() => {
     if (defaultUrl && !activeUrl) {
       setUrlInput(defaultUrl);
@@ -406,87 +461,173 @@ export default function CitationsPage() {
 
       <div className="space-y-6">
         {/* ── Hero: URL input ────────────────────────────────────────────── */}
-        <section className="brand-bar-top rounded-2xl border border-white/10 bg-gradient-to-br from-white/8 via-charcoal to-charcoal-deep p-5 shadow-2xl sm:p-7">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-8">
-            <div className="flex-1 min-w-0">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-charcoal-deep px-3 py-1 text-[10px] uppercase tracking-wide text-white/60">
-                <Sparkles className="h-3 w-3" />
-                Content-aware citation engine
-              </div>
-              <h2 className="mt-3 text-2xl font-bold leading-tight sm:text-3xl brand-title">
-                Enter any URL to generate citation queries
-              </h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/55">
-                Queries are generated from the page's actual content, entities, keywords, and
-                structure - not generic templates. Each URL produces a unique set of realistic
-                AI-answer prompts.
-              </p>
+        <section className="brand-bar-top rounded-3xl border border-white/10 bg-gradient-to-b from-[#13223F] to-charcoal-deep p-6 shadow-2xl sm:p-9">
+          <div className="text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/25 bg-teal-500/10 px-4 py-1.5 text-[10px] uppercase tracking-[0.18em] text-teal-300">
+              <Sparkles className="h-3.5 w-3.5" />
+              Live citation readiness demo
+            </div>
+            <h2 className="mt-5 text-4xl font-bold leading-tight text-white sm:text-6xl">
+              See Exactly Why AI Isn't Citing You
+            </h2>
+            <p className="mx-auto mt-4 max-w-3xl text-base text-slate-300 sm:text-xl">
+              Real-time AI visibility audits with{' '}
+              <span className="font-semibold text-teal-300">BRAG evidence-linked scores</span>
+            </p>
 
-              <form onSubmit={handleUrlSubmit} className="mt-5">
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <div className="relative flex-1">
-                    <Globe className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
-                    <input
-                      type="text"
-                      value={urlInput}
-                      onChange={(e) => setUrlInput(e.target.value)}
-                      placeholder="example.com/your-page"
-                      enterKeyHint="go"
-                      className="field-vivid w-full pl-10 pr-4 py-3 rounded-xl border border-white/12 text-white text-sm placeholder-white/40"
-                      autoComplete="url"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={!urlInput.trim() || !hasAccess}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-white/25 to-white/12 px-5 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-40 shrink-0"
-                  >
+            <div className="mx-auto mt-8 max-w-3xl rounded-3xl border border-white/12 bg-charcoal-deep/80 p-2">
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <input
+                  id="citation-demo-url"
+                  type="text"
+                  value={urlInput}
+                  onChange={(e) => setUrlInput(e.target.value)}
+                  placeholder="https://yoursite.com/blog/ai-seo-guide"
+                  className="w-full flex-1 rounded-2xl border border-transparent bg-transparent px-6 py-4 text-base text-white placeholder:text-white/40 focus:border-white/15 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={runDemoAudit}
+                  disabled={demoAuditRunning}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-teal-500 px-8 py-4 font-semibold text-black transition hover:bg-teal-400 disabled:opacity-50"
+                >
+                  {demoAuditRunning ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
                     <Search className="h-4 w-4" />
-                    <span className="hidden sm:inline">Generate Queries</span>
-                    <span className="sm:hidden">Go</span>
-                  </button>
+                  )}
+                  Analyze
+                </button>
+              </div>
+            </div>
+            {demoMessage && <p className="mt-3 text-sm text-teal-200/85">{demoMessage}</p>}
+          </div>
+
+          <div className="mt-10 rounded-3xl border border-white/10 bg-charcoal p-6 lg:p-10">
+            <div className="flex flex-col gap-10 lg:flex-row">
+              <div className="flex w-full flex-col items-center lg:w-80">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDemoMessage(
+                      'Overall citation readiness 87/100 (B+): strong structure and readability, with content-depth headroom.'
+                    )
+                  }
+                  className="relative inline-flex items-center justify-center"
+                >
+                  <svg className="h-48 w-48" viewBox="0 0 120 120" aria-hidden>
+                    <circle cx="60" cy="60" r="52" fill="none" stroke="#1F2E4A" strokeWidth="16" />
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="52"
+                      fill="none"
+                      stroke="#00E6C3"
+                      strokeWidth="16"
+                      strokeDasharray="327"
+                      strokeDashoffset="43"
+                      strokeLinecap="round"
+                      transform="rotate(-90 60 60)"
+                    />
+                  </svg>
+                  <div className="absolute text-center">
+                    <div className="text-5xl font-bold text-teal-300">87</div>
+                    <div className="text-xs text-slate-400">/100</div>
+                    <div className="mt-2 rounded-2xl bg-emerald-500/20 px-4 py-1 text-[11px] font-medium text-emerald-300">
+                      B+ • Citation Ready
+                    </div>
+                  </div>
+                </button>
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <h3 className="mb-5 text-lg font-semibold text-white">Dimension Breakdown</h3>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {DEMO_DIMENSIONS.map((item) => (
+                    <button
+                      key={item.name}
+                      type="button"
+                      onClick={() =>
+                        setDemoMessage(
+                          `${item.name}: ${item.score}% - open Citation Engine below for full evidence and fix path.`
+                        )
+                      }
+                      className="rounded-2xl border border-white/10 bg-charcoal-deep p-4 text-left transition hover:-translate-y-0.5"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2 text-sm text-white/85">
+                          <span className="text-xl" aria-hidden>
+                            {item.icon}
+                          </span>
+                          <span>{item.name}</span>
+                        </div>
+                        <span className={`font-mono text-sm font-bold ${item.tone}`}>
+                          {item.score}%
+                        </span>
+                      </div>
+                    </button>
+                  ))}
                 </div>
-                {defaultUrl && urlInput !== defaultUrl && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setUrlInput(defaultUrl);
-                      setActiveUrl(defaultUrl);
-                    }}
-                    className="mt-2 text-xs text-cyan-400/70 hover:text-cyan-300 transition-colors"
-                  >
-                    ← Use latest audited URL: {defaultUrl}
-                  </button>
-                )}
-              </form>
+
+                <div className="mt-9">
+                  <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold text-white">
+                    <BarChart3 className="h-4 w-4" /> Competitor Comparison
+                  </h3>
+                  <div className="overflow-x-auto rounded-2xl border border-white/10">
+                    <table className="min-w-full text-left text-sm text-slate-300">
+                      <thead>
+                        <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-slate-400">
+                          <th className="px-4 py-3">Site</th>
+                          <th className="px-4 py-3 text-center">Score</th>
+                          <th className="px-4 py-3 text-center">Delta</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr className="border-b border-white/10">
+                          <td className="px-4 py-3 font-medium text-white/90">your-site.com</td>
+                          <td className="px-4 py-3 text-center font-mono font-bold text-teal-300">
+                            87
+                          </td>
+                          <td className="px-4 py-3 text-center text-emerald-300">+18</td>
+                        </tr>
+                        <tr className="border-b border-white/10">
+                          <td className="px-4 py-3 font-medium">competitor-a.com</td>
+                          <td className="px-4 py-3 text-center font-mono">64</td>
+                          <td className="px-4 py-3 text-center text-rose-300">-9</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-3 font-medium">competitor-b.com</td>
+                          <td className="px-4 py-3 text-center font-mono">71</td>
+                          <td className="px-4 py-3 text-center text-amber-300">+3</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Quick stats sidebar */}
-            <div className="grid grid-cols-2 gap-2 lg:w-72 lg:shrink-0">
-              {QUICK_STATS.map((stat) => {
-                const Icon = stat.icon;
-                return (
-                  <div
-                    key={stat.label}
-                    className="rounded-xl border border-white/8 bg-charcoal-deep/60 p-3"
+            <div className="mt-9 border-t border-white/10 pt-7">
+              <h3 className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-teal-300">
+                <Fingerprint className="h-3.5 w-3.5" /> BRAG evidence linked
+              </h3>
+              <div className="grid gap-3 md:grid-cols-2">
+                {DEMO_EVIDENCE.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setDemoMessage(`${item.id}: ${item.desc}`)}
+                    className="rounded-2xl border border-teal-500/30 bg-charcoal-deep p-4 text-left transition hover:-translate-y-0.5"
                   >
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <Icon className="h-3 w-3 text-white/50" />
-                      <span className="text-[10px] uppercase tracking-wide text-white/45">
-                        {stat.label}
-                      </span>
-                    </div>
-                    <div className="text-lg font-bold text-white/90 leading-none">{stat.value}</div>
-                    <div className="text-[10px] text-white/40 mt-0.5 leading-tight">
-                      {stat.sublabel}
-                    </div>
-                  </div>
-                );
-              })}
+                    <div className="text-[11px] font-mono text-teal-300/90">{item.id}</div>
+                    <div className="mt-1 text-sm font-semibold text-white/90">{item.title}</div>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-400">{item.desc}</p>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Workflow steps - collapsed on mobile */}
           <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {WORKFLOW_STEPS.map((item) => (
               <div
@@ -498,7 +639,7 @@ export default function CitationsPage() {
                 </span>
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-white/80">{item.label}</div>
-                  <div className="text-[10px] leading-relaxed text-white/45 hidden sm:block">
+                  <div className="hidden text-[10px] leading-relaxed text-white/45 sm:block">
                     {item.detail}
                   </div>
                 </div>

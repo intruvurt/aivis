@@ -969,7 +969,18 @@ export default function CitationTracker({
   }
 
   async function handleDiscoverCompetitors() {
-    if (!token || !url || !canRunAuthorityCheck) return;
+    if (!canRunAuthorityCheck) {
+      toast.error('Upgrade to Alignment or higher to run competitor discovery.');
+      return;
+    }
+    if (!token) {
+      toast.error('Sign in again to run competitor discovery.');
+      return;
+    }
+    if (!url) {
+      toast.error('Set a brand target URL before discovering competitors.');
+      return;
+    }
     const lines = competitorQueries
       .split('\n')
       .map((s) => s.trim())
@@ -1243,9 +1254,9 @@ export default function CitationTracker({
             <BarChart3 className="w-5 h-5 text-white/85" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-white">Tenant Authority / Citation Check</h3>
+            <h3 className="text-lg font-semibold text-white">Brand Citation Authority Check</h3>
             <p className="text-xs text-white/55">
-              Run authority and citation checks for the selected client brand, using tenant-specific
+              Run authority and citation checks for the selected brand, using workspace-scoped
               identity signals.
             </p>
           </div>
@@ -1266,8 +1277,8 @@ export default function CitationTracker({
             </div>
           </div>
           <p className="mt-2 text-[11px] text-white/50">
-            This block is tenant-scoped per target URL. Change values below to personalize this
-            workspace for each client.
+            This context is scoped to the active workspace and target URL. Update values below when
+            switching brands so results stay tied to the correct business identity.
           </p>
         </div>
 
@@ -1294,7 +1305,7 @@ export default function CitationTracker({
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div>
                 <label className="mb-1 block text-[11px] uppercase tracking-wide text-white/45">
-                  Tenant target URL
+                  Brand target URL
                 </label>
                 <input
                   value={authorityTarget}
@@ -1331,8 +1342,8 @@ export default function CitationTracker({
                   : 'Business name falls back to the latest audited evidence first, then live page title, then domain label.'}
             </p>
             <p className="mt-1 text-[11px] text-white/45">
-              Scope: Monitoring identity context for this tenant target. Separate from individual
-              test run results.
+              Scope: Monitoring identity context for this brand target. Separate from individual
+              query run results.
             </p>
             <div className="mt-3">
               <button
@@ -2301,10 +2312,10 @@ export default function CitationTracker({
             <Eye className="w-5 h-5 text-white/85" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-white">Client Citation Tracker</h3>
+            <h3 className="text-lg font-semibold text-white">Brand Citation Tracker</h3>
             <p className="text-xs text-white/55">
-              Generate tenant-specific query packs and test where this client is cited in AI answer
-              outputs.
+              Generate brand-specific query packs and test where this workspace brand is cited in AI
+              answer outputs.
             </p>
           </div>
         </div>

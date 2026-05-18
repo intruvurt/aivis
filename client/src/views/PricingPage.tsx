@@ -232,10 +232,10 @@ const TIER_COPY: Record<
   },
   signal: {
     headline: 'Infrastructure: Automate the stack.',
-    body: 'Signal turns the Detect-Verify-Fix stack into an operating system: API access, automations, webhooks, and continuous alerting for citation decay and fix loops.',
+    body: 'Signal turns the Detect-Verify-Fix stack into an operating system with higher API quotas, advanced automations, webhooks, and continuous alerting for citation decay and fix loops.',
     includes: [
       'real-time scan stream observability',
-      'API access to ledger and query engine',
+      'higher API throughput for ledger and query workloads',
       'workspace-level intelligence workflows',
       'automation and webhook operations',
       'time-travel replay of visibility states',

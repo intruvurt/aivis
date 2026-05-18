@@ -769,7 +769,7 @@ const CATEGORIES: HelpCategory[] = [
     articles: [
       {
         q: 'How do I generate an AiVIS Cite Ledger API key?',
-        a: 'Go to Settings → API and Integrations → Generate API Key. Keys are prefixed with avis_ and tied to your account tier. Signal+ tiers have API access enabled. API keys are shown only once at generation — store them immediately in a secrets manager or environment variable because they cannot be retrieved again after leaving the page.',
+        a: 'Go to Settings → API and Integrations → Generate API Key. Keys are prefixed with avis_ and tied to your account tier. API access is available on Alignment+ plans. API keys are shown only once at generation — store them immediately in a secrets manager or environment variable because they cannot be retrieved again after leaving the page.',
         tags: ['api key', 'generate', 'avis_', 'settings', 'secrets manager', 'alignment'],
       },
       {

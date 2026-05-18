@@ -656,8 +656,8 @@ export default function BrandIntegrityPage() {
           </span>
         </div>
         <p className="text-white/50 text-sm mb-8 max-w-2xl">
-          Workspace members use this page to verify brand claims, detect misrepresentation risk,
-          and run corrective actions tied to citation evidence.
+          Workspace members use this page to verify brand claims, detect misrepresentation risk, and
+          run corrective actions tied to citation evidence.
         </p>
 
         <section className="rounded-2xl border border-slate-700 bg-slate-900/90 p-5 mb-8">
@@ -665,7 +665,8 @@ export default function BrandIntegrityPage() {
           <div className="mt-2 space-y-1.5 text-xs text-white/75">
             <p>1. Define the canonical brand identity and source URLs for this workspace.</p>
             <p>
-              2. Save monitoring settings so every scheduled check validates against that source of truth.
+              2. Save monitoring settings so every scheduled check validates against that source of
+              truth.
             </p>
             <p>3. Review evidence and execute corrections for inaccurate or risky mentions.</p>
           </div>
@@ -723,8 +724,8 @@ export default function BrandIntegrityPage() {
           </div>
 
           <p className="text-xs text-white/45">
-            This panel blends saved facts with latest analysis evidence so each workspace member
-            can validate their own brand profile against real source traces.
+            This panel blends saved facts with latest analysis evidence so each workspace member can
+            validate their own brand profile against real source traces.
           </p>
         </section>
 
@@ -959,7 +960,8 @@ export default function BrandIntegrityPage() {
               Save monitoring config
             </button>
             <p className="text-white/45 text-xs">
-              Saving here updates the persisted monitoring profile used for future checks and alerts.
+              Saving here updates the persisted monitoring profile used for future checks and
+              alerts.
             </p>
           </div>
         </div>

@@ -332,6 +332,7 @@ import badgeRoutes from "./routes/badgeRoutes.js";
 import trackingRoutes from "./routes/trackingRoutes.js";
 import visibilityIntelligenceRoutes from "./routes/visibilityIntelligenceRoutes.js";
 import datasetRoutes from "./routes/datasetRoutes.js";
+import ecommerceRoutes from "./routes/ecommerceRoutes.js";
 import fixpackCorrelationRoutes from "./routes/fixpackCorrelationRoutes.js";
 import sonarBenchmarkRoutes from "./routes/sonarBenchmarkRoutes.js";
 import forensicWorkbenchRoutes from "./routes/forensicWorkbenchRoutes.js";
@@ -3045,6 +3046,7 @@ app.use("/api/tracking", trackingRoutes);
 app.use("/api/visibility-intelligence", visibilityIntelligenceRoutes);
 app.use("/api/dataset", datasetRoutes);
 app.use("/api/dataset", fixpackCorrelationRoutes);
+app.use("/api/ecommerce", ecommerceRoutes);
 app.use("/api/sonar", publicToolLimiter, sonarBenchmarkRoutes);
 app.use("/api/workbench", forensicWorkbenchRoutes);
 app.use("/api/portfolio", portfolioRoutes);
@@ -21830,4 +21832,3 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 })();
 
 export default app;
-

@@ -904,7 +904,7 @@ export async function getVerticalSummary(
 export async function getAllVerticalSummaries(
     userId: string,
 ): Promise<DatasetVerticalSummary[]> {
-    const verticals: DatasetVertical[] = ['ai_governance', 'incident_response', 'agentic_interaction'];
+    const verticals: DatasetVertical[] = ['ai_governance', 'incident_response', 'agentic_interaction', 'citation_remediation', 'ecommerce_visibility'];
     return Promise.all(verticals.map((v) => getVerticalSummary(userId, v)));
 }
 

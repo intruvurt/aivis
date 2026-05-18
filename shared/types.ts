@@ -3681,6 +3681,25 @@ export interface ScanSummary {
     js_dependency_score: number;
     hydration_delta: number;
   };
+  /** Crawl-discovered navigation endpoints for deeper multi-page audits */
+  navigation_urls?: {
+    about: string | null;
+    pricing: string | null;
+    docs: string | null;
+    api: string | null;
+    blog: string | null;
+    contact: string | null;
+    features: string | null;
+    login: string | null;
+    signup: string | null;
+    legal: string | null;
+    all_discovered: string[];
+    missing_priority_paths: string[];
+    discovery_source: {
+      internal_anchor_count: number;
+      sitemap_url_count: number;
+    };
+  };
   /** Inline visibility gaps derived from scrape + scoring (no deep pipeline required) */
   gaps?: Array<{
     gap_type: string;

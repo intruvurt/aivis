@@ -180,10 +180,12 @@ import workspaceRoutes from "./routes/workspaceRoutes.js";
 import externalApiV1, { widgetPublicRouter } from "./routes/externalApiV1.js";
 import complianceRoutes from "./routes/complianceRoutes.js";
 import {
+  autoSeedScheduledRescans,
   startCompetitorAutopilotLoop,
   startRescanLoop,
   stopRescanLoop,
 } from "./services/scheduledRescanService.js";
+import { discoverHighIntentMonitoringUrlsFromScrape } from "./services/monitoringUrlDiscoveryService.js";
 import {
   startFrontierRecoveryLoop,
   stopFrontierRecoveryLoop,
@@ -17215,6 +17217,25 @@ For each recommendation:
             result: result as Record<string, unknown>,
             tierAtAnalysis: normalizedRequestTier,
           });
+
+          const autoSeedCandidates = discoverHighIntentMonitoringUrlsFromScrape(sd, targetUrl);
+          if (autoSeedCandidates.length > 0 && workspaceId) {
+            const autoSeedOutcome = await autoSeedScheduledRescans({
+              userId: String(userId),
+              workspaceId: String(workspaceId),
+              tier: normalizedRequestTier,
+              urls: autoSeedCandidates,
+              preferredFrequency: 'weekly',
+            });
+
+            (result as any).monitoring_automation = {
+              auto_seed_attempted: autoSeedOutcome.attempted,
+              auto_seed_inserted: autoSeedOutcome.inserted,
+              auto_seed_skipped: autoSeedOutcome.skipped,
+              scheduled_urls: autoSeedOutcome.scheduledUrls,
+              reason: autoSeedOutcome.reason,
+            };
+          }
         }
       } catch (preInsertErr: any) {
         console.error(

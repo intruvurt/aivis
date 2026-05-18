@@ -295,6 +295,122 @@ export async function countScheduledRescans(userId: string, workspaceId: string)
   return Math.max(0, Number(rows[0]?.count || 0));
 }
 
+export async function autoSeedScheduledRescans(params: {
+  userId: string;
+  workspaceId: string;
+  tier: CanonicalTier | LegacyTier | string;
+  urls: string[];
+  preferredFrequency?: string;
+}): Promise<{
+  attempted: number;
+  inserted: number;
+  skipped: number;
+  reason?: string;
+  scheduledUrls: string[];
+}> {
+  const userId = String(params.userId || '').trim();
+  const workspaceId = String(params.workspaceId || '').trim();
+  const uiTier = uiTierFromCanonical((params.tier || 'observer') as CanonicalTier | LegacyTier);
+  const limits = TIER_LIMITS[uiTier];
+
+  if (!userId || !workspaceId) {
+    return {
+      attempted: 0,
+      inserted: 0,
+      skipped: 0,
+      reason: 'missing_user_or_workspace',
+      scheduledUrls: [],
+    };
+  }
+
+  if (!limits.hasScheduledRescans) {
+    return {
+      attempted: 0,
+      inserted: 0,
+      skipped: 0,
+      reason: 'feature_not_available_for_tier',
+      scheduledUrls: [],
+    };
+  }
+
+  const allowedFreqs = limits.allowedRescanFrequencies || ['weekly'];
+  const effectiveFrequency = allowedFreqs.includes(String(params.preferredFrequency || '').toLowerCase())
+    ? String(params.preferredFrequency || '').toLowerCase()
+    : (allowedFreqs[0] || 'weekly');
+
+  const maxAllowed = Math.max(0, Number(limits.maxScheduledRescans || 0));
+  if (maxAllowed <= 0) {
+    return {
+      attempted: 0,
+      inserted: 0,
+      skipped: 0,
+      reason: 'tier_max_schedules_is_zero',
+      scheduledUrls: [],
+    };
+  }
+
+  const dedupedCandidates = Array.from(
+    new Set(
+      (Array.isArray(params.urls) ? params.urls : [])
+        .map((u) => String(u || '').trim())
+        .filter(Boolean)
+        .slice(0, 100),
+    ),
+  );
+
+  const validCandidates: string[] = [];
+  for (const raw of dedupedCandidates) {
+    const normalized = normalizePublicHttpUrl(raw);
+    if (normalized.ok && normalized.url) {
+      validCandidates.push(normalized.url);
+    }
+  }
+
+  if (validCandidates.length === 0) {
+    return {
+      attempted: dedupedCandidates.length,
+      inserted: 0,
+      skipped: dedupedCandidates.length,
+      reason: 'no_valid_urls',
+      scheduledUrls: [],
+    };
+  }
+
+  let currentCount = await countScheduledRescans(userId, workspaceId);
+  let inserted = 0;
+  let skipped = 0;
+  const scheduledUrls: string[] = [];
+
+  for (const candidate of validCandidates) {
+    if (currentCount >= maxAllowed) {
+      skipped += 1;
+      continue;
+    }
+
+    try {
+      const beforeCount = currentCount;
+      await createScheduledRescan(userId, workspaceId, candidate, effectiveFrequency);
+      currentCount = await countScheduledRescans(userId, workspaceId);
+      // Only count as inserted if tenant schedule count actually increased.
+      if (currentCount > beforeCount) {
+        inserted += 1;
+      } else {
+        skipped += 1;
+      }
+      scheduledUrls.push(candidate);
+    } catch {
+      skipped += 1;
+    }
+  }
+
+  return {
+    attempted: validCandidates.length,
+    inserted,
+    skipped,
+    scheduledUrls,
+  };
+}
+
 export async function getScheduledRescanById(id: string, userId: string, workspaceId: string): Promise<ScheduledRescan | null> {
   const pool = getPool();
   const { rows } = await pool.query(

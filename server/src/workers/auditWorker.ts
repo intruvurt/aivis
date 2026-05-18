@@ -3,6 +3,11 @@ import { createHash } from 'crypto';
 import { scrapeWebsite } from '../services/scraper.js';
 import { getPool } from '../services/postgresql.js';
 import { publishAuditCompleted } from '../services/agencyAutomationService.js';
+import { autoSeedScheduledRescans } from '../services/scheduledRescanService.js';
+import {
+  discoverHighIntentMonitoringUrlsFromCandidates,
+  discoverHighIntentMonitoringUrlsFromScrape,
+} from '../services/monitoringUrlDiscoveryService.js';
 import { trackEvent } from '../lib/analytics.js';
 import {
   claimNextAuditJob,
@@ -894,6 +899,26 @@ async function runSingleJob() {
           await markIngestionAnalyzed(ingestionJobId, ingestionUrlHash, cached.result, Number(cached.visibility_score || 0));
           await markIngestionCompleted(ingestionJobId, ingestionUrlHash, cached.result, Number(cached.visibility_score || 0));
         }
+        try {
+          if (job.payload.workspaceId) {
+            const reuseCandidates = discoverHighIntentMonitoringUrlsFromCandidates(
+              discoverySelection.selectedTargets.map((target) => target.url),
+              job.payload.url,
+            );
+            if (reuseCandidates.length > 0) {
+              await autoSeedScheduledRescans({
+                userId: String(job.payload.userId),
+                workspaceId: String(job.payload.workspaceId),
+                tier: auditTier,
+                urls: reuseCandidates,
+                preferredFrequency: 'weekly',
+              });
+            }
+          }
+        } catch (autoSeedErr: any) {
+          console.warn(`[audit-worker] async auto-seed skipped (reused result, non-fatal): ${autoSeedErr?.message || autoSeedErr}`);
+        }
+
         await completeAuditJob(job.id, {
           success: true,
           reused: true,
@@ -901,6 +926,7 @@ async function runSingleJob() {
           checkedPages: diff.checked,
           runtimeMs: new Date().getTime() - startedAt,
         });
+
         await publishAuditCompleted({
           userId: job.payload.userId,
           workspaceId: job.payload.workspaceId,
@@ -1295,6 +1321,34 @@ async function runSingleJob() {
       } catch (err: any) {
         console.warn(`[audit-worker] Broadcast completion error (non-fatal): ${err?.message || err}`);
       }
+    }
+
+    try {
+      if (job.payload.workspaceId) {
+        const autoSeedCandidates = discoverHighIntentMonitoringUrlsFromScrape(scraped.data as any, scraped.url);
+        if (autoSeedCandidates.length > 0) {
+          const autoSeedOutcome = await autoSeedScheduledRescans({
+            userId: String(job.payload.userId),
+            workspaceId: String(job.payload.workspaceId),
+            tier: auditTier,
+            urls: autoSeedCandidates,
+            preferredFrequency: 'weekly',
+          });
+
+          finalResult = {
+            ...finalResult,
+            monitoring_automation: {
+              auto_seed_attempted: autoSeedOutcome.attempted,
+              auto_seed_inserted: autoSeedOutcome.inserted,
+              auto_seed_skipped: autoSeedOutcome.skipped,
+              scheduled_urls: autoSeedOutcome.scheduledUrls,
+              reason: autoSeedOutcome.reason,
+            },
+          };
+        }
+      }
+    } catch (autoSeedErr: any) {
+      console.warn(`[audit-worker] async auto-seed skipped (non-fatal): ${autoSeedErr?.message || autoSeedErr}`);
     }
 
     // Update audit record with real score and result

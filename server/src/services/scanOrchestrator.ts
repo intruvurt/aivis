@@ -282,11 +282,17 @@ function extractBusinessIdentity(scrapeData: import('./scraper.js').ScrapeResult
     }
 
     const jsDet = scrapeData.javascriptDetection;
-    const spa_framework = Array.isArray(jsDet?.frameworkSignatures)
-        ? (jsDet!.frameworkSignatures as string[])
+    const spa_framework = Array.isArray(jsDet?.js_dependency_detection?.framework_signatures)
+        ? jsDet.js_dependency_detection.framework_signatures
         : [];
-    const js_dependency_score = typeof jsDet?.jsDependencyScore === 'number' ? jsDet.jsDependencyScore : 0;
-    const hydration_delta = typeof jsDet?.hydrationDelta === 'number' ? jsDet.hydrationDelta : 0;
+    const js_dependency_score =
+        typeof jsDet?.js_dependency_detection?.js_dependency_score === 'number'
+            ? jsDet.js_dependency_detection.js_dependency_score
+            : 0;
+    const hydration_delta =
+        typeof jsDet?.hydration_completion_detection?.hydration_delta === 'number'
+            ? jsDet.hydration_completion_detection.hydration_delta
+            : 0;
     const is_spa = js_dependency_score > 0.55 || spa_framework.length > 0;
 
     const schema_types = scrapeData.structuredData?.uniqueTypes || [];
@@ -312,6 +318,98 @@ function extractBusinessIdentity(scrapeData: import('./scraper.js').ScrapeResult
 }
 
 /**
+ * Discover audit-worthy navigation endpoints from internal anchors + sitemap.
+ * This enables deeper multi-page monitoring and automation scheduling.
+ */
+function discoverNavigationUrls(scrapeData: import('./scraper.js').ScrapeResult['data'], baseUrl: string): {
+    about: string | null;
+    pricing: string | null;
+    docs: string | null;
+    api: string | null;
+    blog: string | null;
+    contact: string | null;
+    features: string | null;
+    login: string | null;
+    signup: string | null;
+    legal: string | null;
+    all_discovered: string[];
+    missing_priority_paths: string[];
+    discovery_source: {
+        internal_anchor_count: number;
+        sitemap_url_count: number;
+    };
+} {
+    const toAbsolute = (href: string): string | null => {
+        const v = String(href || '').trim();
+        if (!v) return null;
+        try {
+            return new URL(v, baseUrl).toString();
+        } catch {
+            return null;
+        }
+    };
+
+    const anchors = scrapeData.links?.internalAnchors || [];
+    const sitemapUrls = Array.isArray(scrapeData.sitemap?.sitemapUrls) ? scrapeData.sitemap!.sitemapUrls! : [];
+
+    const candidates = new Set<string>();
+    for (const a of anchors) {
+        const abs = toAbsolute(a.href || '');
+        if (abs) candidates.add(abs);
+    }
+    for (const sm of sitemapUrls) {
+        const abs = toAbsolute(sm || '');
+        if (abs) candidates.add(abs);
+    }
+
+    const all_discovered = Array.from(candidates);
+
+    const pick = (patterns: RegExp[]): string | null => {
+        for (const u of all_discovered) {
+            const lower = u.toLowerCase();
+            if (patterns.some((re) => re.test(lower))) return u;
+        }
+        return null;
+    };
+
+    const about = pick([/\/about(\/|$)/, /\/company(\/|$)/, /\/team(\/|$)/]);
+    const pricing = pick([/\/pricing(\/|$)/, /\/plans(\/|$)/, /\/plan(\/|$)/]);
+    const docs = pick([/\/docs(\/|$)/, /\/documentation(\/|$)/, /\/help(\/|$)/, /\/guides?(\/|$)/]);
+    const api = pick([/\/api(\/|$)/, /\/developers?(\/|$)/, /\/reference(\/|$)/]);
+    const blog = pick([/\/blog(\/|$)/, /\/news(\/|$)/, /\/insights?(\/|$)/]);
+    const contact = pick([/\/contact(\/|$)/, /\/support(\/|$)/]);
+    const features = pick([/\/features?(\/|$)/, /\/product(\/|$)/, /\/solutions?(\/|$)/]);
+    const login = pick([/\/login(\/|$)/, /\/signin(\/|$)/, /\/sign-in(\/|$)/]);
+    const signup = pick([/\/signup(\/|$)/, /\/register(\/|$)/, /\/start(\/|$)/, /\/trial(\/|$)/]);
+    const legal = pick([/\/privacy(\/|$)/, /\/terms(\/|$)/, /\/legal(\/|$)/, /\/gdpr(\/|$)/]);
+
+    const missing_priority_paths: string[] = [];
+    if (!about) missing_priority_paths.push('about');
+    if (!pricing) missing_priority_paths.push('pricing');
+    if (!docs && !api) missing_priority_paths.push('docs_or_api');
+    if (!contact) missing_priority_paths.push('contact');
+
+    return {
+        about,
+        pricing,
+        docs,
+        api,
+        blog,
+        contact,
+        features,
+        login,
+        signup,
+        legal,
+        all_discovered: all_discovered.slice(0, 200),
+        missing_priority_paths,
+        discovery_source: {
+            internal_anchor_count: anchors.length,
+            sitemap_url_count: sitemapUrls.length,
+        },
+    };
+}
+
+/**
  * Derives citation and visibility gaps inline from evidence + scraper data,
  * without requiring the full IntelligenceAnalysisResponse from the deep pipeline.
  * Returns a minimal gap list for the scan stream.
@@ -320,6 +418,7 @@ function deriveInlineGaps(
     scrapeData: import('./scraper.js').ScrapeResult['data'],
     scoring: ReturnType<typeof import('./scoringEngine.js').scoreEvidence>,
     identity: ReturnType<typeof extractBusinessIdentity>,
+    navigationUrls: ReturnType<typeof discoverNavigationUrls>,
     url: string,
 ): Array<{
     gap_type: string;
@@ -377,14 +476,14 @@ function deriveInlineGaps(
         });
     }
 
-    // ── No llms.txt ───────────────────────────────────────────────────────────
+    // ── No llms.txt (non-Google ecosystem optimization only) ────────────────
     if (!(scrapeData.llmsTxt?.present)) {
         gaps.push({
             gap_type: 'citation_absence',
-            severity: 'medium',
-            description: 'No /llms.txt file found. This is the emerging standard for signalling to AI crawlers how to represent your entity.',
-            estimated_uplift: 8,
-            fix_hint: 'Create /llms.txt with a structured description of your product, canonical page links, and Q&A blocks. See llmstxt.org for the specification.',
+            severity: 'low',
+            description: 'No /llms.txt file found. This has no special ranking impact in Google Search generative features, but can still help some non-Google agentic/RAG ingestion workflows.',
+            estimated_uplift: 3,
+            fix_hint: 'Treat /llms.txt as optional. Prioritize crawlability, entity clarity, and high-value structured content first; add llms.txt only if you target tool-driven agent ingestion.',
         });
     }
 
@@ -434,6 +533,17 @@ function deriveInlineGaps(
             description: `Semantic layer score is ${semanticScore}/100. Content lacks the structural depth (clear headings, defined sections, question-format blocks) that AI models use to extract and verify facts.`,
             estimated_uplift: Math.round((60 - semanticScore) * 0.4),
             fix_hint: 'Add question-format H2/H3 headings, explicit feature comparisons, numbered process steps, and a definitions block for key terms your audience uses.',
+        });
+    }
+
+    // ── Site architecture discoverability gap ─────────────────────────────────
+    if (navigationUrls.missing_priority_paths.length >= 2) {
+        gaps.push({
+            gap_type: 'query_coverage_gap',
+            severity: 'medium',
+            description: `Navigation discovery is incomplete for high-intent pages: ${navigationUrls.missing_priority_paths.join(', ')}. Without clearly crawlable about/pricing/docs/contact endpoints, answer engines have less evidence to resolve entity, offering, and trust signals.`,
+            estimated_uplift: 12,
+            fix_hint: 'Expose dedicated crawlable URLs for about, pricing, docs/api, and contact pages via primary navigation and include them in sitemap.xml.',
         });
     }
 
@@ -931,6 +1041,7 @@ export async function runScan(
 
     // ── Stage 4: Interpretation pass ─────────────────────────────────────────
     const interpretedFamilies = new Set<string>();
+    const totalFamilies = new Set(evidence.map((item) => item.family)).size;
     emit({
         type: 'PIPELINE_STAGE',
         stage: 'edge_building',
@@ -952,7 +1063,7 @@ export async function runScan(
         emit({
             type: 'PIPELINE_STAGE',
             stage: 'edge_building',
-            progress: interpretedFamilies.size / Math.max(1, interpretedFamilies.size),
+            progress: interpretedFamilies.size / Math.max(1, totalFamilies),
             payload: {
                 interpreted_families: interpretedFamilies.size,
                 cite_ids: cite_ids.length,
@@ -1028,8 +1139,11 @@ export async function runScan(
     // ── Business identity extraction ─────────────────────────────────────────
     const businessIdentity = extractBusinessIdentity(scrapeResult.data, url);
 
+    // ── Navigation URL discovery ──────────────────────────────────────────────
+    const navigationUrls = discoverNavigationUrls(scrapeResult.data, url);
+
     // ── Inline gap derivation ─────────────────────────────────────────────────
-    const inlineGaps = deriveInlineGaps(scrapeResult.data, scoring, businessIdentity, url);
+    const inlineGaps = deriveInlineGaps(scrapeResult.data, scoring, businessIdentity, navigationUrls, url);
 
     // ── Stage 6b: Graph ingestion + resolution (fire-and-forget) ─────────────
     // Runs in background — does not block SCAN_COMPLETED emission.
@@ -1078,6 +1192,7 @@ export async function runScan(
             citation_model_rank: citationModel,
             causality_graph: causalityGraph,
             business_identity: businessIdentity,
+            navigation_urls: navigationUrls,
             gaps: inlineGaps,
             gap_count: inlineGaps.length,
             critical_gap_count: criticalGapCount,

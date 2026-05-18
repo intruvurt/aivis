@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger — AI Visibility Audit | Evidence-Backed by CITE LEDGER
 # https://aivis.biz
-# Auto-generated 2026-05-18 — 428 public routes
+# Auto-generated 2026-05-18 — 429 public routes
 
 User-agent: *
 Allow: /
@@ -32,6 +32,7 @@ Allow: /blogs
 Allow: /brag-methodology
 Allow: /brand-integrity
 Allow: /branding/linked-data
+Allow: /case-studies/m3-mobile-mechanic-gainesville
 Allow: /changelog
 Allow: /citation-likelihood-audit
 Allow: /citation-readiness

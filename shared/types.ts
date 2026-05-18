@@ -3662,6 +3662,39 @@ export interface ScanSummary {
   };
   /** Citation causality graph: CAUSE → RETRIEVAL → TRUST → OUTCOME */
   causality_graph?: CausalityGraph;
+  /** Structured business identity card derived from JSON-LD, OG tags, and headings */
+  business_identity?: {
+    name: string;
+    description: string;
+    category: string;
+    logo: string | null;
+    url: string;
+    social_profiles: string[];
+    tagline: string | null;
+    founded_year: number | null;
+    pricing_page: string | null;
+    about_page: string | null;
+    features: string[];
+    schema_types: string[];
+    is_spa: boolean;
+    spa_framework: string[];
+    js_dependency_score: number;
+    hydration_delta: number;
+  };
+  /** Inline visibility gaps derived from scrape + scoring (no deep pipeline required) */
+  gaps?: Array<{
+    gap_type: string;
+    severity: 'critical' | 'high' | 'medium' | 'low';
+    description: string;
+    estimated_uplift: number;
+    fix_hint: string;
+  }>;
+  /** Total number of detected visibility gaps */
+  gap_count?: number;
+  /** Number of gaps with severity = critical */
+  critical_gap_count?: number;
+  /** Actual entity names extracted from structured data (vs generic family labels) */
+  entity_names?: string[];
 }
 
 /** Deterministic stage machine for live scan replay */

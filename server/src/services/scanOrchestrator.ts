@@ -78,6 +78,371 @@ const FAMILY_ENTITY_MAP: Record<string, string> = {
     relationship: 'Relationship',
 };
 
+// ── Schema type → business category mapping ──────────────────────────────────
+const SCHEMA_TYPE_CATEGORY: Record<string, string> = {
+    SoftwareApplication: 'SaaS / Software',
+    WebApplication: 'SaaS / Software',
+    MobileApplication: 'Mobile App',
+    Organization: 'Organization',
+    Corporation: 'Corporation',
+    LocalBusiness: 'Local Business',
+    Store: 'Retail / E-commerce',
+    Product: 'Product',
+    Service: 'Service Provider',
+    ProfessionalService: 'Professional Service',
+    FinancialService: 'Financial Service',
+    EducationalOrganization: 'Education',
+    NewsMediaOrganization: 'Media / News',
+    Person: 'Personal Brand',
+};
+
+/**
+ * Extracts real named business entities from scraper JSON-LD, OG tags, and
+ * headings.  Returns a deduplicated list of EntityRef with actual names — not
+ * SSFF family labels.
+ */
+function extractNamedEntities(scrapeData: import('./scraper.js').ScrapeResult['data']): EntityRef[] {
+    const seen = new Set<string>();
+    const results: EntityRef[] = [];
+
+    const push = (name: string, type: string, confidence: number) => {
+        const key = name.trim().toLowerCase();
+        if (key.length < 2 || seen.has(key)) return;
+        seen.add(key);
+        results.push({ name: name.trim(), type, confidence });
+    };
+
+    // 1. JSON-LD structured entities — highest confidence
+    const ldItems: unknown[] = Array.isArray(scrapeData.structuredData?.raw)
+        ? scrapeData.structuredData!.raw
+        : [];
+
+    const flattenLd = (node: unknown): void => {
+        if (!node || typeof node !== 'object') return;
+        const rec = node as Record<string, unknown>;
+        const rawType = rec['@type'];
+        const types: string[] = Array.isArray(rawType)
+            ? (rawType as string[])
+            : typeof rawType === 'string'
+                ? [rawType]
+                : [];
+        const nameStr = typeof rec.name === 'string' ? rec.name.trim() : '';
+
+        for (const t of types) {
+            const category = SCHEMA_TYPE_CATEGORY[t];
+            if (category && nameStr) {
+                push(nameStr, category, 0.97);
+            }
+        }
+
+        // Flatten @graph arrays
+        if (Array.isArray(rec['@graph'])) {
+            (rec['@graph'] as unknown[]).forEach(flattenLd);
+        }
+    };
+
+    ldItems.forEach(flattenLd);
+
+    // 2. OG site name — high confidence when set explicitly
+    const ogSite = scrapeData.meta?.ogTitle || '';
+    // ogTitle is usually page-level; prefer JSON-LD for site name
+
+    // 3. Page title brand name — split off suffix separators (| · — -)
+    const titleRaw = (scrapeData.title || '').trim();
+    if (titleRaw) {
+        const parts = titleRaw.split(/[|·\-–—]/).map((p) => p.trim()).filter((p) => p.length > 1);
+        const brandPart = parts[parts.length - 1] || parts[0] || titleRaw;
+        if (brandPart && brandPart.length > 1 && brandPart.length < 80) {
+            push(brandPart, 'Brand / Product', 0.75);
+        }
+    }
+
+    // 4. H1 headings as entity anchors — medium confidence
+    const h1s = scrapeData.headings?.h1 || [];
+    for (const h of h1s.slice(0, 3)) {
+        const clean = h.trim();
+        if (clean.length > 3 && clean.length < 120) {
+            push(clean, 'Content Entity', 0.6);
+        }
+    }
+
+    return results;
+}
+
+/**
+ * Extracts a structured business identity card from available scraper data.
+ * Never invents or infers — only surfaces what is explicitly present.
+ */
+function extractBusinessIdentity(scrapeData: import('./scraper.js').ScrapeResult['data'], url: string): {
+    name: string;
+    description: string;
+    category: string;
+    logo: string | null;
+    url: string;
+    social_profiles: string[];
+    tagline: string | null;
+    founded_year: number | null;
+    pricing_page: string | null;
+    about_page: string | null;
+    features: string[];
+    schema_types: string[];
+    is_spa: boolean;
+    spa_framework: string[];
+    js_dependency_score: number;
+    hydration_delta: number;
+} {
+    const ldItems: unknown[] = Array.isArray(scrapeData.structuredData?.raw)
+        ? scrapeData.structuredData!.raw
+        : [];
+
+    let name = '';
+    let description = '';
+    let category = '';
+    let logo: string | null = null;
+    let tagline: string | null = null;
+    let founded_year: number | null = null;
+    const social_profiles: string[] = [];
+    const features: string[] = [];
+
+    const flattenLd = (node: unknown): void => {
+        if (!node || typeof node !== 'object') return;
+        const rec = node as Record<string, unknown>;
+        const rawType = rec['@type'];
+        const types: string[] = Array.isArray(rawType)
+            ? (rawType as string[])
+            : typeof rawType === 'string'
+                ? [rawType]
+                : [];
+
+        for (const t of types) {
+            if (SCHEMA_TYPE_CATEGORY[t] && !category) {
+                category = SCHEMA_TYPE_CATEGORY[t];
+            }
+        }
+
+        if (!name && typeof rec.name === 'string') name = rec.name.trim();
+        if (!description && typeof rec.description === 'string') description = rec.description.trim();
+        if (!tagline && typeof rec.slogan === 'string') tagline = rec.slogan.trim();
+
+        if (!logo) {
+            if (typeof rec.logo === 'string') logo = rec.logo;
+            else if (rec.logo && typeof rec.logo === 'object') {
+                const logoObj = rec.logo as Record<string, unknown>;
+                if (typeof logoObj.url === 'string') logo = logoObj.url;
+                else if (typeof logoObj.contentUrl === 'string') logo = logoObj.contentUrl;
+            }
+        }
+
+        if (Array.isArray(rec.sameAs)) {
+            for (const s of rec.sameAs) {
+                if (typeof s === 'string' && !social_profiles.includes(s)) {
+                    social_profiles.push(s);
+                }
+            }
+        } else if (typeof rec.sameAs === 'string' && !social_profiles.includes(rec.sameAs)) {
+            social_profiles.push(rec.sameAs);
+        }
+
+        if (typeof rec.foundingDate === 'string') {
+            const yr = parseInt(rec.foundingDate, 10);
+            if (yr > 1800 && yr <= new Date().getFullYear()) founded_year = yr;
+        }
+
+        if (Array.isArray(rec.featureList)) {
+            for (const f of rec.featureList) {
+                if (typeof f === 'string' && !features.includes(f)) features.push(f);
+            }
+        }
+
+        if (Array.isArray(rec['@graph'])) {
+            (rec['@graph'] as unknown[]).forEach(flattenLd);
+        }
+    };
+
+    ldItems.forEach(flattenLd);
+
+    // Fallbacks from meta/OG
+    if (!name) name = scrapeData.meta?.ogTitle || scrapeData.title || '';
+    if (!description) description = scrapeData.meta?.ogDescription || scrapeData.meta?.description || '';
+
+    // Detect pricing and about pages from internal links
+    const internalLinks = scrapeData.links?.internalAnchors || [];
+    let pricing_page: string | null = null;
+    let about_page: string | null = null;
+
+    for (const link of internalLinks) {
+        const href = (link.href || '').toLowerCase();
+        const text = (link.text || '').toLowerCase();
+        if (!pricing_page && (href.includes('/pricing') || href.includes('/plans') || text.includes('pricing') || text.includes('plans'))) {
+            pricing_page = link.href;
+        }
+        if (!about_page && (href.includes('/about') || href.includes('/company') || text.includes('about us') || text.includes('about'))) {
+            about_page = link.href;
+        }
+    }
+
+    const jsDet = scrapeData.javascriptDetection;
+    const spa_framework = Array.isArray(jsDet?.frameworkSignatures)
+        ? (jsDet!.frameworkSignatures as string[])
+        : [];
+    const js_dependency_score = typeof jsDet?.jsDependencyScore === 'number' ? jsDet.jsDependencyScore : 0;
+    const hydration_delta = typeof jsDet?.hydrationDelta === 'number' ? jsDet.hydrationDelta : 0;
+    const is_spa = js_dependency_score > 0.55 || spa_framework.length > 0;
+
+    const schema_types = scrapeData.structuredData?.uniqueTypes || [];
+
+    return {
+        name: name.slice(0, 200),
+        description: description.slice(0, 600),
+        category: category || 'Website',
+        logo,
+        url,
+        social_profiles: social_profiles.slice(0, 10),
+        tagline,
+        founded_year,
+        pricing_page,
+        about_page,
+        features: features.slice(0, 10),
+        schema_types,
+        is_spa,
+        spa_framework,
+        js_dependency_score: Math.round(js_dependency_score * 100) / 100,
+        hydration_delta: Math.round(hydration_delta * 100) / 100,
+    };
+}
+
+/**
+ * Derives citation and visibility gaps inline from evidence + scraper data,
+ * without requiring the full IntelligenceAnalysisResponse from the deep pipeline.
+ * Returns a minimal gap list for the scan stream.
+ */
+function deriveInlineGaps(
+    scrapeData: import('./scraper.js').ScrapeResult['data'],
+    scoring: ReturnType<typeof import('./scoringEngine.js').scoreEvidence>,
+    identity: ReturnType<typeof extractBusinessIdentity>,
+    url: string,
+): Array<{
+    gap_type: string;
+    severity: 'critical' | 'high' | 'medium' | 'low';
+    description: string;
+    estimated_uplift: number;
+    fix_hint: string;
+}> {
+    const gaps: Array<{
+        gap_type: string;
+        severity: 'critical' | 'high' | 'medium' | 'low';
+        description: string;
+        estimated_uplift: number;
+        fix_hint: string;
+    }> = [];
+
+    const catMap = new Map<string, number>();
+    for (const cat of scoring.categories) catMap.set(cat.category, cat.score_0_100);
+
+    // ── Schema / entity definition gaps ──────────────────────────────────────
+    const hasOrgSchema = identity.schema_types.some((t) =>
+        /Organization|LocalBusiness|Corporation|SoftwareApplication|WebApplication/i.test(t)
+    );
+    if (!hasOrgSchema) {
+        gaps.push({
+            gap_type: 'schema_gap',
+            severity: 'critical',
+            description: `No Organization or SoftwareApplication schema detected. AI answer engines cannot attribute "${identity.name || url}" to a verified entity without machine-readable identity markup.`,
+            estimated_uplift: 22,
+            fix_hint: 'Add JSON-LD @type:Organization (or SoftwareApplication) with name, description, url, logo, and sameAs social profiles.',
+        });
+    }
+
+    // ── FAQ schema gap ────────────────────────────────────────────────────────
+    if (!(scrapeData.structuredData?.hasFAQ)) {
+        gaps.push({
+            gap_type: 'schema_gap',
+            severity: 'high',
+            description: 'No FAQPage schema detected. FAQ structured data is the primary vector through which AI engines extract answer-format content from pages.',
+            estimated_uplift: 14,
+            fix_hint: 'Add a FAQPage JSON-LD block with 5-8 question/answer pairs covering what your product does, who it is for, and how it differs from alternatives.',
+        });
+    }
+
+    // ── Content density gap ───────────────────────────────────────────────────
+    const wordCount = scrapeData.wordCount ?? 0;
+    if (wordCount < 500) {
+        const sev: 'critical' | 'high' | 'medium' | 'low' = wordCount < 150 ? 'critical' : wordCount < 300 ? 'high' : 'medium';
+        gaps.push({
+            gap_type: 'content_density_gap',
+            severity: sev,
+            description: `Page contains only ${wordCount} words. AI engines require a minimum of ~500 substantive words to extract quotable blocks. Content this sparse is typically skipped.`,
+            estimated_uplift: Math.round((500 - wordCount) / 12),
+            fix_hint: 'Expand the page with a clear product description, feature breakdown, use-case sections, and an FAQ. Every section should directly answer a question a user might type into an AI.',
+        });
+    }
+
+    // ── No llms.txt ───────────────────────────────────────────────────────────
+    if (!(scrapeData.llmsTxt?.present)) {
+        gaps.push({
+            gap_type: 'citation_absence',
+            severity: 'medium',
+            description: 'No /llms.txt file found. This is the emerging standard for signalling to AI crawlers how to represent your entity.',
+            estimated_uplift: 8,
+            fix_hint: 'Create /llms.txt with a structured description of your product, canonical page links, and Q&A blocks. See llmstxt.org for the specification.',
+        });
+    }
+
+    // ── SPA / JS-rendered content gap ─────────────────────────────────────────
+    if (identity.is_spa && identity.hydration_delta > 0.4) {
+        gaps.push({
+            gap_type: 'citation_absence',
+            severity: 'high',
+            description: `Page appears to be a JavaScript-rendered SPA (framework: ${identity.spa_framework.join(', ') || 'unknown'}, hydration delta: ${(identity.hydration_delta * 100).toFixed(0)}%). AI crawlers that do not execute JavaScript will see an empty shell and cannot extract content.`,
+            estimated_uplift: 18,
+            fix_hint: 'Enable server-side rendering (SSR) or static site generation (SSG). Ensure critical entity content (name, description, FAQ) is present in the initial HTML response before JavaScript executes.',
+        });
+    }
+
+    // ── Missing sameAs / social profiles ──────────────────────────────────────
+    if (identity.social_profiles.length === 0) {
+        gaps.push({
+            gap_type: 'authority_gap',
+            severity: 'medium',
+            description: 'No sameAs links found in structured data. AI engines use sameAs to cross-reference your entity across platforms (LinkedIn, Crunchbase, Wikipedia, GitHub, etc.) — without them your entity cannot be grounded.',
+            estimated_uplift: 10,
+            fix_hint: 'Add sameAs to your Organization JSON-LD pointing to your LinkedIn company page, Crunchbase profile, Twitter/X page, GitHub org, and any Wikipedia or Wikidata entry.',
+        });
+    }
+
+    // ── AI crawler blocked ────────────────────────────────────────────────────
+    const crawlerAccess = scrapeData.aiCrawlerAccess || {};
+    const blockedCrawlers = Object.entries(crawlerAccess)
+        .filter(([, allowed]) => allowed === false)
+        .map(([agent]) => agent);
+    if (blockedCrawlers.length > 0) {
+        gaps.push({
+            gap_type: 'citation_absence',
+            severity: 'critical',
+            description: `${blockedCrawlers.length} AI crawlers are blocked by robots.txt: ${blockedCrawlers.slice(0, 4).join(', ')}. These crawlers cannot index the page, making citation impossible.`,
+            estimated_uplift: 25,
+            fix_hint: `Remove the Disallow: / rules for ${blockedCrawlers.slice(0, 4).join(', ')} from robots.txt. If content protection is needed, gate by API key or login, not by crawler block.`,
+        });
+    }
+
+    // ── Low semantic score gap ─────────────────────────────────────────────────
+    const semanticScore = avgScore(SEMANTIC_CATEGORIES, catMap as Map<ScoringCategory, number>);
+    if (semanticScore < 45) {
+        gaps.push({
+            gap_type: 'content_density_gap',
+            severity: semanticScore < 30 ? 'critical' : 'high',
+            description: `Semantic layer score is ${semanticScore}/100. Content lacks the structural depth (clear headings, defined sections, question-format blocks) that AI models use to extract and verify facts.`,
+            estimated_uplift: Math.round((60 - semanticScore) * 0.4),
+            fix_hint: 'Add question-format H2/H3 headings, explicit feature comparisons, numbered process steps, and a definitions block for key terms your audience uses.',
+        });
+    }
+
+    return gaps.sort((a, b) => {
+        const o = { critical: 0, high: 1, medium: 2, low: 3 };
+        return o[a.severity] - o[b.severity];
+    });
+}
+
 /** Friendly interpretation messages keyed by SSFF family */
 const FAMILY_MESSAGES: Record<string, string> = {
     source: 'Verifying source authority and provenance anchors',
@@ -514,8 +879,8 @@ export async function runScan(
     }
 
     // ── Stage 3: Entity extraction ────────────────────────────────────────────
-    // Derive entity refs from the unique SSFF families present in evidence
-    const seenFamilies = new Set<string>();
+    // Extract real named entities from JSON-LD, OG tags, and headings first.
+    // Fall back to SSFF family labels for any families not represented above.
     const entities: EntityRef[] = [];
 
     emit({
@@ -526,24 +891,34 @@ export async function runScan(
         timestamp: new Date().getTime(),
     });
 
-    for (const item of evidence) {
-        if (seenFamilies.has(item.family)) continue;
-        seenFamilies.add(item.family);
-
-        const entity: EntityRef = {
-            name: item.source || url,
-            type: FAMILY_ENTITY_MAP[item.family] ?? item.family,
-            confidence: item.confidence,
-        };
+    // Named entity extraction from structured data
+    const namedEntities = extractNamedEntities(scrapeResult.data);
+    for (const entity of namedEntities) {
         entities.push(entity);
         emit({ type: 'ENTITY_EXTRACTED', entity });
         emit({
             type: 'PIPELINE_STAGE',
             stage: 'entity_resolving',
-            progress: entities.length / Math.max(1, seenFamilies.size),
+            progress: entities.length / Math.max(namedEntities.length, 1),
             payload: { resolved_entities: entities.length },
             timestamp: new Date().getTime(),
         });
+    }
+
+    // If no named entities were found, emit SSFF family-based entities as fallback
+    if (entities.length === 0) {
+        const seenFamilies = new Set<string>();
+        for (const item of evidence) {
+            if (seenFamilies.has(item.family)) continue;
+            seenFamilies.add(item.family);
+            const entity: EntityRef = {
+                name: item.source || url,
+                type: FAMILY_ENTITY_MAP[item.family] ?? item.family,
+                confidence: item.confidence,
+            };
+            entities.push(entity);
+            emit({ type: 'ENTITY_EXTRACTED', entity });
+        }
     }
 
     emit({
@@ -577,7 +952,7 @@ export async function runScan(
         emit({
             type: 'PIPELINE_STAGE',
             stage: 'edge_building',
-            progress: interpretedFamilies.size / Math.max(1, seenFamilies.size),
+            progress: interpretedFamilies.size / Math.max(1, interpretedFamilies.size),
             payload: {
                 interpreted_families: interpretedFamilies.size,
                 cite_ids: cite_ids.length,
@@ -650,6 +1025,12 @@ export async function runScan(
     // ── Stage 6: Finalise ─────────────────────────────────────────────────────
     const preview = buildPreviewResult(url, evidence, scoring);
 
+    // ── Business identity extraction ─────────────────────────────────────────
+    const businessIdentity = extractBusinessIdentity(scrapeResult.data, url);
+
+    // ── Inline gap derivation ─────────────────────────────────────────────────
+    const inlineGaps = deriveInlineGaps(scrapeResult.data, scoring, businessIdentity, url);
+
     // ── Stage 6b: Graph ingestion + resolution (fire-and-forget) ─────────────
     // Runs in background — does not block SCAN_COMPLETED emission.
     // Failures are logged but do not degrade the scan response.
@@ -679,6 +1060,8 @@ export async function runScan(
         timestamp: new Date().getTime(),
     });
 
+    const criticalGapCount = inlineGaps.filter((g) => g.severity === 'critical').length;
+
     emit({
         type: 'SCAN_COMPLETED',
         summary: {
@@ -694,6 +1077,11 @@ export async function runScan(
             scanned_at: preview.scanned_at,
             citation_model_rank: citationModel,
             causality_graph: causalityGraph,
+            business_identity: businessIdentity,
+            gaps: inlineGaps,
+            gap_count: inlineGaps.length,
+            critical_gap_count: criticalGapCount,
+            entity_names: entities.map((e) => e.name),
         },
     });
 }

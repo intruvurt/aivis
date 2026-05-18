@@ -20864,9 +20864,23 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   if (!VALID_WORKER_ROLES.has(workerRole)) {
     console.warn(`[Startup] Unknown WORKER_ROLE="${workerRole}"; treating as "api" (valid: api | queue | automation | fix)`);
   }
-  const runQueueWorkers    = workerRole === "queue";
+  const workerComponentsRaw = String(process.env.WORKER_COMPONENTS || "").trim().toLowerCase();
+  const workerComponents = new Set(
+    workerComponentsRaw
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean),
+  );
+
+  // WORKER_COMPONENTS can override role defaults for safer dynamic orchestration:
+  // queue-core, fix-pr, automation
+  const runQueueWorkers = workerRole === "queue" || workerComponents.has("queue-core") || workerComponents.has("queue");
   const runAutomationLoops = workerRole === "automation";
-  const runFixPrWorkers    = workerRole === "fix";
+  const runFixPrWorkers =
+    workerRole === "fix" ||
+    workerComponents.has("fix-pr") ||
+    workerComponents.has("fix") ||
+    workerComponents.has("pr");
   console.log(`[Startup] Worker role: ${workerRole} (queue=${runQueueWorkers} automation=${runAutomationLoops} fix=${runFixPrWorkers})`);
 
   if (NODE_ENV === "production") {
@@ -21776,18 +21790,22 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       startDatasetVisibilityWorker();
       startCiteLedgerWorker();
       startCitationWorker();
-      if (runFixPrWorkers) {
-        startFixWorker();
-        startPRWorker();
-        console.log('[Workers] Dedicated fix/pr worker role enabled');
-      } else {
-        console.log('[Workers] Queue workers started (audit/tracking/raw/compiler/dataset/citation/cite-ledger)');
-      }
+      console.log('[Workers] Queue workers started (audit/tracking/raw/compiler/dataset/citation/cite-ledger)');
       console.log("[AuditQueue] Redis queue worker loop started");
-    } else if (redisAvailable && !runQueueWorkers) {
-      console.log(`[Workers] Queue workers skipped (role=${workerRole})`);
-    } else {
+    } else if (!redisAvailable) {
       console.warn('[Workers] Redis queue workers disabled (Redis unavailable)');
+    } else {
+      console.log(`[Workers] Queue-core workers skipped (role=${workerRole}, components=${workerComponentsRaw || 'default'})`);
+    }
+
+    if (redisAvailable && runFixPrWorkers) {
+      startFixWorker();
+      startPRWorker();
+      console.log('[Workers] Fix/PR workers started');
+    } else if (!redisAvailable && runFixPrWorkers) {
+      console.warn('[Workers] Fix/PR workers requested but Redis unavailable');
+    } else if (redisAvailable) {
+      console.log(`[Workers] Fix/PR workers skipped (role=${workerRole}, components=${workerComponentsRaw || 'default'})`);
     }
 
     progressTracker.startSync(5000); // Sync metrics every 5 seconds

@@ -333,7 +333,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             return false;
         }
 
-        if (!forceRefresh && lastRefreshFailureAt > 0 && nowMs() - lastRefreshFailureAt < REFRESH_MIN_FAILURE_COOLDOWN_MS) {
+        if (lastRefreshFailureAt > 0 && nowMs() - lastRefreshFailureAt < REFRESH_MIN_FAILURE_COOLDOWN_MS) {
             set({
                 isHydrated: true,
                 isAuthenticated: !!snapshot.user || !!snapshot.token,

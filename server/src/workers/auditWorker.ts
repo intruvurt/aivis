@@ -10,6 +10,7 @@ import {
   failAuditJob,
   requeueAuditJob,
   updateAuditJobProgress,
+  recoverStuckAuditJobs,
 } from '../infra/queues/auditQueue.js';
 import { extractEvidenceFromScrapedData } from '../services/audit/evidenceLedger.js';
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
@@ -69,6 +70,7 @@ const SOCIAL_PATHS = [
   '/facebook',
 ];
 let workerInterval: ReturnType<typeof setInterval> | null = null;
+let recoveryInterval: ReturnType<typeof setInterval> | null = null;
 let active = 0;
 
 function normalizeAuditTier(tierRaw?: string): CanonicalTier {
@@ -770,7 +772,7 @@ async function runSingleJob() {
   const dedupeKey = String(job.payload.idempotencyKey || `${job.payload.userId}:${job.payload.url}`);
 
   if (!job.payload.quotaVerifiedAt || !job.payload.quotaSource) {
-    await failAuditJob(job.id, 'Missing quota verification metadata in queued job');
+    await failAuditJob(job.id, 'Missing quota verification metadata in queued job', { retriable: false });
     console.error(`[audit-worker] trace=${traceId} rejected job ${job.id}: missing quota metadata`);
     return;
   }
@@ -797,7 +799,7 @@ async function runSingleJob() {
     }
     workerClaimed = true;
   } catch (claimErr: any) {
-    await failAuditJob(job.id, claimErr?.message || 'Worker claim failed');
+    await failAuditJob(job.id, claimErr?.message || 'Worker claim failed', { retriable: true });
     console.error(`[audit-worker] trace=${traceId} failed to claim job ${job.id}: ${claimErr?.message || claimErr}`);
     return;
   }
@@ -837,7 +839,7 @@ async function runSingleJob() {
 
     const gateReport = await runProductionHardChecks();
     if (!gateReport.ok) {
-      await failAuditJob(job.id, 'Determinism gate failed before job execution');
+      await failAuditJob(job.id, 'Determinism gate failed before job execution', { retriable: true });
       if (workerClaimed) {
         await failWorkerExecution({ jobType: 'audit', jobId: String(job.id), dedupeKey });
       }
@@ -1088,7 +1090,7 @@ async function runSingleJob() {
       });
 
       if (!decision.approved) {
-        await failAuditJob(job.id, `Audit persistence rejected by supervisor: policy/quota violation (traceId: ${decision.traceId})`);
+        await failAuditJob(job.id, `Audit persistence rejected by supervisor: policy/quota violation (traceId: ${decision.traceId})`, { retriable: false });
         if (workerClaimed) {
           await failWorkerExecution({ jobType: 'audit', jobId: String(job.id), dedupeKey });
         }
@@ -1418,7 +1420,19 @@ async function runSingleJob() {
     if (ingestionJobId && ingestionUrlHash) {
       await markIngestionFailed(ingestionJobId, ingestionUrlHash, err?.message || 'Audit failed');
     }
-    await failAuditJob(job.id, err?.message || 'Audit failed');
+    const msg = String(err?.message || err || 'Audit failed').toLowerCase();
+    const retriable =
+      msg.includes('timeout') ||
+      msg.includes('deadline') ||
+      msg.includes('econnreset') ||
+      msg.includes('socket') ||
+      msg.includes('temporarily unavailable') ||
+      msg.includes('503') ||
+      msg.includes('502') ||
+      msg.includes('429') ||
+      msg.includes('fetch failed') ||
+      msg.includes('network');
+    await failAuditJob(job.id, err?.message || 'Audit failed', { retriable });
     if (workerClaimed) {
       await failWorkerExecution({ jobType: 'audit', jobId: String(job.id), dedupeKey });
     }
@@ -1442,5 +1456,14 @@ export function startAuditWorkerLoop() {
         });
     }
   }, 800);
+
+  if (!recoveryInterval) {
+    const recoveryEveryMs = Math.max(15_000, Number(process.env.AUDIT_QUEUE_RECOVERY_INTERVAL_MS || 60_000));
+    recoveryInterval = setInterval(() => {
+      recoverStuckAuditJobs().catch((err: any) => {
+        console.error('[AuditWorker] Stuck-job recovery failed:', err?.message || err);
+      });
+    }, recoveryEveryMs);
+  }
 }
 

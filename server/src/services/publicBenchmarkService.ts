@@ -1,4 +1,5 @@
 import { getPool } from './postgresql.js';
+import { normalizeAuditResult } from './auditResultNormalization.js';
 
 export interface PublicBenchmarkPayload {
   success: true;
@@ -18,6 +19,11 @@ export interface PublicBenchmarkPayload {
     };
     latest_audit_at: string | null;
     methodology: string;
+    reliability: {
+      avg_drift: number;
+      high_drift_rows: number;
+      legacy_normalized_rows: number;
+    };
   };
 }
 
@@ -90,7 +96,7 @@ export async function getPublicBenchmarkPayload(
         FROM benchmark_corpus_imports
       )`;
 
-    const [scoreResult, categoryResult, sourceResult] = await Promise.all([
+    const [scoreResult, categoryRowsResult, sourceResult] = await Promise.all([
       pool.query(`
         ${allScoresCte}
         SELECT
@@ -107,17 +113,9 @@ export async function getPublicBenchmarkPayload(
       `),
       pool.query(`
         ${allScoresCte}
-        SELECT
-          g->>'label' AS label,
-          ROUND(AVG((g->>'score')::numeric))::int AS avg_score,
-          COUNT(*)::int AS sample_count
-        FROM all_audits,
-             jsonb_array_elements(result->'category_grades') AS g
-        WHERE jsonb_typeof(result->'category_grades') = 'array'
-          AND g->>'label' IS NOT NULL
-          AND g->>'score' IS NOT NULL
-        GROUP BY g->>'label'
-        ORDER BY avg_score ASC
+        SELECT result
+        FROM all_audits
+        WHERE result IS NOT NULL
       `),
       pool.query(`
         SELECT
@@ -140,6 +138,35 @@ export async function getPublicBenchmarkPayload(
     const row = scoreResult.rows[0] || {};
     const source = sourceResult.rows[0] || {};
 
+    const categoryAggregate = new Map<string, { sum: number; count: number }>();
+    let reliabilityDriftSum = 0;
+    let reliabilityRows = 0;
+    let highDriftRows = 0;
+    let legacyNormalizedRows = 0;
+
+    for (const record of categoryRowsResult.rows || []) {
+      const normalized = normalizeAuditResult(record?.result);
+      reliabilityDriftSum += normalized.reliabilityDrift;
+      reliabilityRows += 1;
+      if (normalized.reliabilityDrift >= 0.35) highDriftRows += 1;
+      if (normalized.normalizedFromLegacy) legacyNormalizedRows += 1;
+
+      for (const grade of normalized.categoryGrades) {
+        const current = categoryAggregate.get(grade.label) || { sum: 0, count: 0 };
+        current.sum += grade.score;
+        current.count += 1;
+        categoryAggregate.set(grade.label, current);
+      }
+    }
+
+    const categoryAverages = [...categoryAggregate.entries()]
+      .map(([label, values]) => ({
+        label,
+        avg_score: Math.round(values.sum / Math.max(1, values.count)),
+        sample_count: values.count,
+      }))
+      .sort((a, b) => a.avg_score - b.avg_score);
+
     return {
       success: true,
       benchmarks: {
@@ -154,11 +181,7 @@ export async function getPublicBenchmarkPayload(
           '50-69': Number(row.bucket_50_69 || 0),
           '70+': Number(row.bucket_70_plus || 0),
         },
-        category_averages: (categoryResult.rows || []).map((category: Record<string, unknown>) => ({
-          label: String(category.label || ''),
-          avg_score: Number(category.avg_score || 0),
-          sample_count: Number(category.sample_count || 0),
-        })),
+        category_averages: categoryAverages,
         generated_at: generatedAt,
         source_breakdown: {
           audits_rows: Number(source.audits_rows || 0),
@@ -167,7 +190,12 @@ export async function getPublicBenchmarkPayload(
         },
         latest_audit_at: source.latest_audit_at ? new Date(source.latest_audit_at).toISOString() : null,
         methodology:
-          'Scores are aggregated from completed audits, cache-only snapshots for URLs not yet persisted as audits, and explicitly imported legacy benchmark corpus rows stored in benchmark_corpus_imports. Imported legacy rows are backfilled once and kept outside live audit tables so historical evidence can be counted without overwriting current production records.',
+          'Scores are aggregated from completed audits, cache-only snapshots for URLs not yet persisted as audits, and explicitly imported legacy benchmark corpus rows stored in benchmark_corpus_imports. Imported legacy rows are normalized through the same evidence reliability contract so historical payload drift does not skew upgraded benchmark calculations.',
+        reliability: {
+          avg_drift: Number((reliabilityDriftSum / Math.max(1, reliabilityRows)).toFixed(4)),
+          high_drift_rows: highDriftRows,
+          legacy_normalized_rows: legacyNormalizedRows,
+        },
       },
     };
   });

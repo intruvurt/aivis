@@ -7,6 +7,7 @@ import { Worker } from 'bullmq';
 import crypto from 'node:crypto';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import { getPool } from '../services/postgresql.js';
+import { normalizeAuditResult } from '../services/auditResultNormalization.js';
 import { enqueuePRJob } from '../infra/queues/prQueue.js';
 import { getTemplateByRuleId, matchRuleIdFromTitle } from '../services/fixpackGenerator.js';
 import {
@@ -245,6 +246,7 @@ async function buildEvidenceContext(
     auditRow?.result && typeof auditRow.result === 'object'
       ? (auditRow.result as Record<string, any>)
       : {};
+  const normalized = normalizeAuditResult(result);
   const bragValidation =
     result?.brag_validation && typeof result.brag_validation === 'object'
       ? (result.brag_validation as Record<string, any>)
@@ -278,11 +280,19 @@ async function buildEvidenceContext(
     visibilityScore:
       typeof auditRow?.visibility_score === 'number'
         ? auditRow.visibility_score
-        : typeof result?.visibility_score === 'number'
-          ? result.visibility_score
-          : null,
+        : normalized.visibilityScore,
     evidenceCount:
-      typeof result?.evidence_count === 'number' ? result.evidence_count : undefined,
+      normalized.evidenceCount > 0
+        ? normalized.evidenceCount
+        : typeof result?.evidence_count === 'number'
+          ? result.evidence_count
+          : undefined,
+    evidencePresentCount:
+      normalized.evidencePresentCount > 0 ? normalized.evidencePresentCount : undefined,
+    contradictionCount:
+      normalized.contradictionCount > 0 ? normalized.contradictionCount : undefined,
+    reliabilityDrift: normalized.reliabilityDrift,
+    normalizedFromLegacy: normalized.normalizedFromLegacy,
     bragFindingsCount: typeof bragFindingsCount === 'number' ? bragFindingsCount : undefined,
     bragRejectedCount,
     bragCoverageRatio,
@@ -320,7 +330,7 @@ function buildPRBody(
   evidenceContext?: PRJobData['evidenceContext'],
 ): string {
   const evidenceBlock = evidenceContext
-    ? `\n### Evidence Truth Snapshot\n- audit_id: ${evidenceContext.auditId || 'unknown'}\n- source_url: ${evidenceContext.sourceUrl || 'unknown'}\n- visibility_score: ${evidenceContext.visibilityScore ?? 'unknown'}\n- evidence_count: ${evidenceContext.evidenceCount ?? 'unknown'}\n- BRAG findings/rejected: ${evidenceContext.bragFindingsCount ?? 'unknown'} / ${evidenceContext.bragRejectedCount ?? 'unknown'}\n- BRAG coverage_ratio: ${evidenceContext.bragCoverageRatio ?? 'unknown'}\n- cite_ledger_entries: ${evidenceContext.citeLedgerCount ?? 'unknown'}\n- root_hash: ${evidenceContext.rootHash || 'unknown'}\n- gate_version: ${evidenceContext.gateVersion || 'unknown'}\n- recommendation_count: ${evidenceContext.recommendationCount ?? 'unknown'}\n${evidenceContext.topFindingIds?.length ? `- top_finding_ids: ${evidenceContext.topFindingIds.slice(0, 5).join(', ')}\n` : ''}${evidenceContext.topRecommendationTitles?.length ? `- top_recommendations: ${evidenceContext.topRecommendationTitles.slice(0, 3).join(' | ')}\n` : ''}- handoff_trace: ${evidenceContext.handoffTraceId || 'unknown'}\n`
+    ? `\n### Evidence Truth Snapshot\n- audit_id: ${evidenceContext.auditId || 'unknown'}\n- source_url: ${evidenceContext.sourceUrl || 'unknown'}\n- visibility_score: ${evidenceContext.visibilityScore ?? 'unknown'}\n- evidence_count: ${evidenceContext.evidenceCount ?? 'unknown'}\n- evidence_present_count: ${evidenceContext.evidencePresentCount ?? 'unknown'}\n- contradiction_count: ${evidenceContext.contradictionCount ?? 'unknown'}\n- reliability_drift: ${evidenceContext.reliabilityDrift ?? 'unknown'}\n- normalized_from_legacy: ${evidenceContext.normalizedFromLegacy ?? false}\n- BRAG findings/rejected: ${evidenceContext.bragFindingsCount ?? 'unknown'} / ${evidenceContext.bragRejectedCount ?? 'unknown'}\n- BRAG coverage_ratio: ${evidenceContext.bragCoverageRatio ?? 'unknown'}\n- cite_ledger_entries: ${evidenceContext.citeLedgerCount ?? 'unknown'}\n- root_hash: ${evidenceContext.rootHash || 'unknown'}\n- gate_version: ${evidenceContext.gateVersion || 'unknown'}\n- recommendation_count: ${evidenceContext.recommendationCount ?? 'unknown'}\n${evidenceContext.topFindingIds?.length ? `- top_finding_ids: ${evidenceContext.topFindingIds.slice(0, 5).join(', ')}\n` : ''}${evidenceContext.topRecommendationTitles?.length ? `- top_recommendations: ${evidenceContext.topRecommendationTitles.slice(0, 3).join(' | ')}\n` : ''}- handoff_trace: ${evidenceContext.handoffTraceId || 'unknown'}\n`
     : '';
 
   return `## AiVIS Cite Ledger AutoFix

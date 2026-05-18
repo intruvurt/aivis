@@ -12,6 +12,7 @@ import {
     computeGoogleSchemaComplianceFromResult,
     extractCorrelationSignals,
 } from '../services/schemaComplianceService.js';
+import { normalizeAuditResult } from '../services/auditResultNormalization.js';
 
 const router = Router();
 
@@ -22,6 +23,8 @@ type CorrelationPoint = {
     visibilityScore: number;
     complianceScore: number;
     createdAt: Date;
+    reliabilityDrift: number;
+    normalizedFromLegacy: boolean;
     controls: {
         contentLength: number;
         authority: number;
@@ -273,6 +276,9 @@ function buildRollingCorrelation(points: CorrelationPoint[], rollingWindowDays: 
         return {
             date: day,
             sample_size: windowPoints.length,
+            avg_reliability_drift: windowPoints.length
+                ? Number((windowPoints.reduce((sum, point) => sum + point.reliabilityDrift, 0) / windowPoints.length).toFixed(4))
+                : 0,
             pearson: pearson(x, y),
             spearman: spearman(x, y),
             controlled_pearson: pearson(xResidual, yResidual),
@@ -297,15 +303,23 @@ function summarizeCorrelation(points: CorrelationPoint[]) {
         spearman: spearman(x, y),
         controlled_pearson: pearson(xResidual, yResidual),
         controlled_spearman: spearman(xResidual, yResidual),
+        avg_reliability_drift: points.length
+            ? Number((points.reduce((sum, point) => sum + point.reliabilityDrift, 0) / points.length).toFixed(4))
+            : 0,
+        high_drift_rate: points.length
+            ? Number((points.filter((point) => point.reliabilityDrift >= 0.35).length / points.length).toFixed(4))
+            : 0,
+        legacy_normalized_rate: points.length
+            ? Number((points.filter((point) => point.normalizedFromLegacy).length / points.length).toFixed(4))
+            : 0,
     };
 }
 
 function mapAuditRowToPoint(row: Record<string, unknown>): CorrelationPoint | null {
     const url = String(row.url || '');
-    const visibilityScore = toFiniteNumber(row.visibility_score, NaN);
     const createdRaw = String(row.created_at || '');
     const createdAt = new Date(createdRaw);
-    if (!url || !Number.isFinite(visibilityScore) || Number.isNaN(createdAt.getTime())) return null;
+    if (!url || Number.isNaN(createdAt.getTime())) return null;
 
     let result: Record<string, unknown> = {};
     if (row.result && typeof row.result === 'object') {
@@ -320,6 +334,12 @@ function mapAuditRowToPoint(row: Record<string, unknown>): CorrelationPoint | nu
             result = {};
         }
     }
+    const normalized = normalizeAuditResult(result);
+    const visibilityScore = Number.isFinite(toFiniteNumber(row.visibility_score, NaN))
+        ? toFiniteNumber(row.visibility_score, NaN)
+        : normalized.visibilityScore ?? NaN;
+    if (!Number.isFinite(visibilityScore)) return null;
+
     const compliance = computeGoogleSchemaComplianceFromResult(result);
     const signals = extractCorrelationSignals(result);
 
@@ -330,6 +350,8 @@ function mapAuditRowToPoint(row: Record<string, unknown>): CorrelationPoint | nu
         visibilityScore,
         complianceScore: compliance.score,
         createdAt,
+        reliabilityDrift: normalized.reliabilityDrift,
+        normalizedFromLegacy: normalized.normalizedFromLegacy,
         controls: {
             contentLength: signals.contentLength,
             authority: signals.authority,

@@ -32,6 +32,10 @@ export interface PRJobData {
     topFindingTitles?: string[];
     recommendationCount?: number;
     topRecommendationTitles?: string[];
+    reliabilityDrift?: number;
+    normalizedFromLegacy?: boolean;
+    evidencePresentCount?: number;
+    contradictionCount?: number;
     handoffTraceId?: string;
     createdAt?: string;
   };

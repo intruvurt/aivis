@@ -111,10 +111,15 @@ export type AuditArtifactSnapshot = {
 
 type StoredJob = {
   id: string;
-  state: 'queued' | 'running' | 'completed' | 'failed';
+  state: 'queued' | 'running' | 'retrying' | 'completed' | 'failed' | 'dead';
   progress: number;
   stage: string;
   payload: AuditQueueJobData;
+  attempts: number;
+  maxAttempts: number;
+  runAt: string;
+  lockedAt?: string;
+  workerId?: string;
   artifacts?: AuditArtifactSnapshot;
   result?: unknown;
   error?: string;
@@ -126,6 +131,25 @@ type StoredJob = {
 const HIGH_PRIORITY_QUEUE_KEY = 'queue:audit:pending:high';
 const NORMAL_PRIORITY_QUEUE_KEY = 'queue:audit:pending:normal';
 const JOB_KEY = (id: string) => `queue:audit:job:${id}`;
+const JOB_KEY_SCAN_PATTERN = 'queue:audit:job:*';
+const JOB_TTL_SECONDS = Math.max(60 * 30, Number(process.env.AUDIT_QUEUE_JOB_TTL_SECONDS || 60 * 60 * 24));
+const AUDIT_MAX_ATTEMPTS = Math.max(1, Number(process.env.AUDIT_QUEUE_MAX_ATTEMPTS || 5));
+const AUDIT_RETRY_BASE_MS = Math.max(250, Number(process.env.AUDIT_QUEUE_RETRY_BASE_MS || 1000));
+const AUDIT_RETRY_MAX_MS = Math.max(5000, Number(process.env.AUDIT_QUEUE_RETRY_MAX_MS || 5 * 60 * 1000));
+
+function exponentialBackoffMs(attempt: number): number {
+  const boundedAttempt = Math.max(1, attempt);
+  return Math.min(AUDIT_RETRY_MAX_MS, AUDIT_RETRY_BASE_MS * Math.pow(2, boundedAttempt - 1));
+}
+
+async function persistJob(job: StoredJob): Promise<void> {
+  await redis().set(JOB_KEY(job.id), JSON.stringify(job), 'EX', JOB_TTL_SECONDS);
+}
+
+async function scheduleJob(job: StoredJob): Promise<void> {
+  const queueKey = job.payload.priority === 'normal' ? NORMAL_PRIORITY_QUEUE_KEY : HIGH_PRIORITY_QUEUE_KEY;
+  await redis().rpush(queueKey, job.id);
+}
 
 export async function enqueueAuditJob(data: AuditQueueJobData): Promise<string> {
   const id = randomUUID();
@@ -143,12 +167,14 @@ export async function enqueueAuditJob(data: AuditQueueJobData): Promise<string> 
     progress: 0,
     stage: 'queued',
     payload,
+    attempts: 0,
+    maxAttempts: AUDIT_MAX_ATTEMPTS,
+    runAt: now,
     createdAt: now,
     updatedAt: now,
   };
-  await redis().set(JOB_KEY(id), JSON.stringify(job), 'EX', 60 * 60 * 24);
-  const queueKey = data.priority === 'normal' ? NORMAL_PRIORITY_QUEUE_KEY : HIGH_PRIORITY_QUEUE_KEY;
-  await redis().rpush(queueKey, id);
+  await persistJob(job);
+  await scheduleJob(job);
   return id;
 }
 
@@ -158,10 +184,24 @@ export async function claimNextAuditJob(): Promise<StoredJob | null> {
   const raw = await redis().get(JOB_KEY(id));
   if (!raw) return null;
   const job = JSON.parse(raw) as StoredJob;
+
+  const nowMs = Date.now();
+  const runAtMs = Date.parse(String(job.runAt || ''));
+  if (Number.isFinite(runAtMs) && runAtMs > nowMs) {
+    await scheduleJob(job);
+    return null;
+  }
+
+  if (job.state !== 'queued' && job.state !== 'retrying') {
+    return null;
+  }
+
   job.state = 'running';
   job.stage = 'starting';
+  job.lockedAt = new Date().toISOString();
+  job.workerId = process.env.WORKER_ID || `pid:${process.pid}`;
   job.updatedAt = new Date().toISOString();
-  await redis().set(JOB_KEY(id), JSON.stringify(job), 'EX', 60 * 60 * 24);
+  await persistJob(job);
   return job;
 }
 
@@ -171,10 +211,12 @@ export async function requeueAuditJob(id: string): Promise<void> {
   const job = JSON.parse(raw) as StoredJob;
   job.state = 'queued';
   job.stage = 'queued';
+  job.runAt = new Date().toISOString();
+  job.lockedAt = undefined;
+  job.workerId = undefined;
   job.updatedAt = new Date().toISOString();
-  await redis().set(JOB_KEY(id), JSON.stringify(job), 'EX', 60 * 60 * 24);
-  const queueKey = job.payload.priority === 'normal' ? NORMAL_PRIORITY_QUEUE_KEY : HIGH_PRIORITY_QUEUE_KEY;
-  await redis().rpush(queueKey, id);
+  await persistJob(job);
+  await scheduleJob(job);
 }
 
 export async function updateAuditJobProgress(
@@ -199,7 +241,7 @@ export async function updateAuditJobProgress(
     };
   }
   job.updatedAt = new Date().toISOString();
-  await redis().set(JOB_KEY(id), JSON.stringify(job), 'EX', 60 * 60 * 24);
+  await persistJob(job);
 }
 
 export async function completeAuditJob(id: string, result: unknown) {
@@ -210,19 +252,114 @@ export async function completeAuditJob(id: string, result: unknown) {
   job.stage = 'completed';
   job.progress = 100;
   job.result = result;
+  job.lockedAt = undefined;
+  job.workerId = undefined;
   job.updatedAt = new Date().toISOString();
-  await redis().set(JOB_KEY(id), JSON.stringify(job), 'EX', 60 * 60 * 24);
+  await persistJob(job);
 }
 
-export async function failAuditJob(id: string, error: string) {
+export async function failAuditJob(
+  id: string,
+  error: string,
+  options?: { retriable?: boolean }
+) {
   const raw = await redis().get(JOB_KEY(id));
   if (!raw) return;
   const job = JSON.parse(raw) as StoredJob;
-  job.state = 'failed';
-  job.stage = 'failed';
+
+  const retriable = options?.retriable !== false;
+  const nextAttempt = Number(job.attempts || 0) + 1;
+  const maxAttempts = Math.max(1, Number(job.maxAttempts || AUDIT_MAX_ATTEMPTS));
   job.error = error;
+  job.attempts = nextAttempt;
+  job.lockedAt = undefined;
+  job.workerId = undefined;
+
+  if (retriable && nextAttempt < maxAttempts) {
+    const delayMs = exponentialBackoffMs(nextAttempt);
+    const nextRunAt = new Date(Date.now() + delayMs).toISOString();
+    job.state = 'retrying';
+    job.stage = 'retrying';
+    job.runAt = nextRunAt;
+    job.updatedAt = new Date().toISOString();
+    await persistJob(job);
+    await scheduleJob(job);
+    console.warn(
+      `[JobRetry] queue=audit job=${job.id} attempt=${nextAttempt}/${maxAttempts} delay=${delayMs}ms reason=${String(error || 'unknown').slice(0, 220)}`,
+    );
+    return;
+  }
+
+  if (retriable && nextAttempt >= maxAttempts) {
+    job.state = 'dead';
+    job.stage = 'dead';
+  } else {
+    job.state = 'failed';
+    job.stage = 'failed';
+  }
   job.updatedAt = new Date().toISOString();
-  await redis().set(JOB_KEY(id), JSON.stringify(job), 'EX', 60 * 60 * 24);
+  await persistJob(job);
+
+  if (job.state === 'dead') {
+    console.error(
+      `[JobDead] queue=audit job=${job.id} attempts=${nextAttempt}/${maxAttempts} reason=${String(error || 'unknown').slice(0, 220)}`,
+    );
+  }
+}
+
+export async function recoverStuckAuditJobs(maxLockAgeMs = Math.max(30_000, Number(process.env.AUDIT_QUEUE_STUCK_LOCK_MS || 5 * 60 * 1000))): Promise<number> {
+  let cursor = '0';
+  let recovered = 0;
+  const nowMs = Date.now();
+
+  do {
+    const scanResult = await redis().scan(cursor, 'MATCH', JOB_KEY_SCAN_PATTERN, 'COUNT', 200);
+    cursor = scanResult[0];
+    const keys = scanResult[1] || [];
+    if (keys.length === 0) continue;
+
+    const values = await redis().mget(...keys);
+    for (const raw of values) {
+      if (!raw) continue;
+      let job: StoredJob;
+      try {
+        job = JSON.parse(raw) as StoredJob;
+      } catch {
+        continue;
+      }
+
+      if (job.state !== 'running' || !job.lockedAt) continue;
+      const lockedAtMs = Date.parse(job.lockedAt);
+      if (!Number.isFinite(lockedAtMs) || nowMs - lockedAtMs < maxLockAgeMs) continue;
+
+      const nextAttempt = Number(job.attempts || 0) + 1;
+      const maxAttempts = Math.max(1, Number(job.maxAttempts || AUDIT_MAX_ATTEMPTS));
+      job.attempts = nextAttempt;
+      job.lockedAt = undefined;
+      job.workerId = undefined;
+      job.updatedAt = new Date().toISOString();
+      job.error = 'Recovered stale running job lock';
+
+      if (nextAttempt >= maxAttempts) {
+        job.state = 'dead';
+        job.stage = 'dead';
+        await persistJob(job);
+        console.error(`[JobDead] queue=audit job=${job.id} recovered-stale exhausted attempts=${nextAttempt}/${maxAttempts}`);
+        recovered += 1;
+        continue;
+      }
+
+      job.state = 'retrying';
+      job.stage = 'retrying';
+      job.runAt = new Date(nowMs + exponentialBackoffMs(nextAttempt)).toISOString();
+      await persistJob(job);
+      await scheduleJob(job);
+      console.warn(`[JobRecovery] queue=audit job=${job.id} recovered stale lock; requeued attempt=${nextAttempt}/${maxAttempts}`);
+      recovered += 1;
+    }
+  } while (cursor !== '0');
+
+  return recovered;
 }
 
 export async function getAuditJob(id: string): Promise<StoredJob | null> {

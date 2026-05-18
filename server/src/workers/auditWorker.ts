@@ -8,6 +8,7 @@ import {
   discoverHighIntentMonitoringUrlsFromCandidates,
   discoverHighIntentMonitoringUrlsFromScrape,
 } from '../services/monitoringUrlDiscoveryService.js';
+import { captureInterpretationDriftSnapshot } from '../services/interpretationDriftService.js';
 import { trackEvent } from '../lib/analytics.js';
 import {
   claimNextAuditJob,
@@ -919,12 +920,43 @@ async function runSingleJob() {
           console.warn(`[audit-worker] async auto-seed skipped (reused result, non-fatal): ${autoSeedErr?.message || autoSeedErr}`);
         }
 
+        let interpretationSnapshot: Awaited<ReturnType<typeof captureInterpretationDriftSnapshot>> | null = null;
+        try {
+          interpretationSnapshot = await captureInterpretationDriftSnapshot({
+            userId: String(job.payload.userId),
+            workspaceId: job.payload.workspaceId ? String(job.payload.workspaceId) : null,
+            auditId: String(job.id),
+            url: String(job.payload.url || ''),
+            tier: auditTier,
+            currentScore: Number(cached.visibility_score || 0),
+            currentResult:
+              cached.result && typeof cached.result === 'object'
+                ? (cached.result as Record<string, unknown>)
+                : {},
+            trigger: 'audit_complete',
+          });
+        } catch (interpretErr: any) {
+          console.warn(
+            `[audit-worker] interpretation drift snapshot skipped (reused result, non-fatal): ${interpretErr?.message || interpretErr}`,
+          );
+        }
+
         await completeAuditJob(job.id, {
           success: true,
           reused: true,
           changedPages: [],
           checkedPages: diff.checked,
           runtimeMs: new Date().getTime() - startedAt,
+          interpretation_drift: interpretationSnapshot
+            ? {
+                inserted: interpretationSnapshot.inserted,
+                skipped_reason: interpretationSnapshot.skippedReason,
+                level: interpretationSnapshot.driftLevel,
+                metrics: interpretationSnapshot.metrics,
+                remediation_verify: interpretationSnapshot.verify,
+                policy: interpretationSnapshot.policy,
+              }
+            : undefined,
         });
 
         await publishAuditCompleted({
@@ -1349,6 +1381,33 @@ async function runSingleJob() {
       }
     } catch (autoSeedErr: any) {
       console.warn(`[audit-worker] async auto-seed skipped (non-fatal): ${autoSeedErr?.message || autoSeedErr}`);
+    }
+
+    try {
+      const interpretationSnapshot = await captureInterpretationDriftSnapshot({
+        userId: String(job.payload.userId),
+        workspaceId: job.payload.workspaceId ? String(job.payload.workspaceId) : null,
+        auditId: String(job.id),
+        url: String(scraped.url || job.payload.url || ''),
+        tier: auditTier,
+        currentScore: Number(finalScore || 0),
+        currentResult: finalResult,
+        trigger: 'audit_complete',
+      });
+
+      finalResult = {
+        ...finalResult,
+        interpretation_drift: {
+          inserted: interpretationSnapshot.inserted,
+          skipped_reason: interpretationSnapshot.skippedReason,
+          level: interpretationSnapshot.driftLevel,
+          metrics: interpretationSnapshot.metrics,
+          remediation_verify: interpretationSnapshot.verify,
+          policy: interpretationSnapshot.policy,
+        },
+      };
+    } catch (interpretErr: any) {
+      console.warn(`[audit-worker] interpretation drift snapshot skipped (non-fatal): ${interpretErr?.message || interpretErr}`);
     }
 
     // Update audit record with real score and result

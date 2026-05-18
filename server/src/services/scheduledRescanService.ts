@@ -12,6 +12,7 @@ import { createUserNotification } from './notificationService.js';
 import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
 import { computeFrontierPriority, getFrontierQueue } from '../infra/queues/frontierQueue.js';
 import { runWithDistributedLock } from './distributedLock.js';
+import { processDueInterpretationDriftSnapshots } from './interpretationDriftService.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -834,6 +835,7 @@ export async function processDueCompetitorAutopilot(
 
 let competitorIntervalId: ReturnType<typeof setInterval> | null = null;
 let discoveryIntervalId: ReturnType<typeof setInterval> | null = null;
+let interpretationDriftIntervalId: ReturnType<typeof setInterval> | null = null;
 const LOOP_JITTER_MS = 5_000;
 
 function withLoopJitter(baseMs: number): number {
@@ -1094,6 +1096,36 @@ export function startRescanLoop(
     runWithDistributedLock('locks:scheduled:rescans', () => processDueRescans(analyzeInternally, hooks), { ttlMs: 4 * 60 * 1000 })
       .catch(() => undefined);
   }, 30_000);
+
+  // Weekly interpretation drift snapshots: evaluate latest completed audits and
+  // persist one snapshot per URL when due, respecting per-tier weekly caps.
+  interpretationDriftIntervalId = setInterval(async () => {
+    try {
+      await runWithDistributedLock(
+        'locks:scheduled:interpretation-drift',
+        async () => {
+          const res = await processDueInterpretationDriftSnapshots();
+          if (res.inserted > 0) {
+            console.log(
+              `[interpretation-drift] Cycle evaluated=${res.evaluated} inserted=${res.inserted} skipped=${res.skipped}`,
+            );
+          }
+          return res.inserted;
+        },
+        { ttlMs: 4 * 60 * 1000 },
+      );
+    } catch (err: any) {
+      console.error(`[interpretation-drift] Loop iteration failed: ${err?.message || err}`);
+    }
+  }, withLoopJitter(6 * 60 * 60 * 1000));
+
+  setTimeout(() => {
+    runWithDistributedLock(
+      'locks:scheduled:interpretation-drift',
+      () => processDueInterpretationDriftSnapshots().then((res) => res.inserted),
+      { ttlMs: 4 * 60 * 1000 },
+    ).catch(() => undefined);
+  }, 90_000);
 }
 
 export function stopRescanLoop(): void {
@@ -1110,6 +1142,11 @@ export function stopRescanLoop(): void {
   if (discoveryIntervalId) {
     clearInterval(discoveryIntervalId);
     discoveryIntervalId = null;
+  }
+
+  if (interpretationDriftIntervalId) {
+    clearInterval(interpretationDriftIntervalId);
+    interpretationDriftIntervalId = null;
   }
 }
 

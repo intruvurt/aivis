@@ -2679,7 +2679,28 @@ type PublicShareFeedItem = {
   benchmarkDelta: number;
   benchmarkBand: "leader" | "above_average" | "baseline" | "at_risk";
   caseStudyTag: "benchmark_win" | "improving_signal" | "needs_remediation";
+  reliabilityDrift: {
+    score: number;
+    normalizedFromLegacy: boolean;
+    legacyClaimRisk: "low" | "high";
+  };
 };
+
+function parseReliabilityDriftFromAudit(rawResult: unknown): PublicShareFeedItem["reliabilityDrift"] {
+  const result = rawResult && typeof rawResult === "object"
+    ? (rawResult as Record<string, unknown>)
+    : {};
+  const reliabilityDriftRaw = Number(result.reliability_drift ?? result.reliabilityDrift ?? 0);
+  const reliabilityDrift = Number.isFinite(reliabilityDriftRaw)
+    ? Math.max(0, Math.min(1, reliabilityDriftRaw))
+    : 0;
+  const normalizedFromLegacy = Boolean(result.normalized_from_legacy ?? result.normalizedFromLegacy ?? false);
+  return {
+    score: Number(reliabilityDrift.toFixed(4)),
+    normalizedFromLegacy,
+    legacyClaimRisk: normalizedFromLegacy && reliabilityDrift >= 0.35 ? "high" : "low",
+  };
+}
 
 async function buildPublicAuditShareFeed(limit: number): Promise<{
   generatedAt: string;
@@ -2740,6 +2761,7 @@ async function buildPublicAuditShareFeed(limit: number): Promise<{
       benchmarkDelta,
       benchmarkBand,
       caseStudyTag,
+      reliabilityDrift: parseReliabilityDriftFromAudit(row.result),
     };
   });
 
@@ -2833,6 +2855,18 @@ app.get("/api/public/audit-share-feed", async (req, res) => {
           dateCreated: item.createdAt,
           about: item.url,
           keywords: [item.benchmarkBand, item.caseStudyTag, "ai-visibility"],
+          variableMeasured: [
+            {
+              "@type": "PropertyValue",
+              name: "reliability_drift",
+              value: item.reliabilityDrift.score,
+            },
+            {
+              "@type": "PropertyValue",
+              name: "normalized_from_legacy",
+              value: item.reliabilityDrift.normalizedFromLegacy,
+            },
+          ],
         })),
       });
     }
@@ -2858,6 +2892,7 @@ app.get("/api/public/audit-share-feed", async (req, res) => {
         benchmark_delta: item.benchmarkDelta,
         benchmark_band: item.benchmarkBand,
         case_study_tag: item.caseStudyTag,
+        reliability_drift: item.reliabilityDrift,
         created_at: item.createdAt,
       })),
     });
@@ -21830,4 +21865,3 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 })();
 
 export default app;
-

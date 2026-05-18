@@ -55,7 +55,13 @@ function assertSafeTenantId(id: string): string {
  * the parameterised set_config() function — fully injection-safe.
  */
 async function injectTenantContext(req: Request, res: Response, next: NextFunction) {
-    const tenantId = (req as any).user?.tenantId;
+    const tenantId =
+        (req as any).tenantId ||
+        (req as any).workspace?.id ||
+        (req as any).user?.tenantId ||
+        (req as any).user?.tenant_id ||
+        String(req.headers['x-workspace-id'] || '').trim() ||
+        (req as any).user?.id;
     if (!tenantId) return res.status(401).json({ error: 'Tenant context missing' });
     try {
         const safeTenantId = assertSafeTenantId(tenantId);

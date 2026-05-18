@@ -49,12 +49,12 @@ export default function CiteLedgerPage() {
         <p className="text-xs uppercase tracking-[0.18em] text-cyan-200/80 mb-3">
           Clear definition
         </p>
-        <p className="text-slate-100 leading-relaxed text-lg">
+        <p className="text-slate-100 leading-relaxed text-base sm:text-lg break-words">
           AiVIS Cite Ledger is a proprietary AI visibility scoring and citation verification system
-          developed by AiVIS Cite Ledger. It evaluates whether a page can be extracted and cited by systems
-          such as ChatGPT, Perplexity, Google AI Overviews, and Claude.
+          developed by AiVIS Cite Ledger. It evaluates whether a page can be extracted and cited by
+          systems such as ChatGPT, Perplexity, Google AI Overviews, and Claude.
         </p>
-        <p className="text-slate-300 leading-relaxed mt-3">
+        <p className="text-slate-300 leading-relaxed mt-3 break-words">
           This is not the same as traditional SEO. Search engines rank relevance; AI systems extract
           and cite. A site can rank well in search and still be invisible in AI answers.
         </p>
@@ -86,7 +86,7 @@ export default function CiteLedgerPage() {
       </section>
 
       <section className="mb-10">
-        <h2 className="text-2xl font-bold text-white mb-6">
+        <h2 className="text-2xl font-bold text-white mb-6 leading-tight break-words">
           How the framework evaluates citation readiness
         </h2>
         <ol className="space-y-5">
@@ -128,7 +128,7 @@ export default function CiteLedgerPage() {
       <section className="mb-10">
         <h2 className="text-2xl font-bold text-white mb-4">Weighted signal model</h2>
         <div className="overflow-x-auto rounded-xl border border-white/10">
-          <table className="w-full text-sm text-left text-slate-300">
+          <table className="w-full min-w-[680px] table-fixed text-sm text-left text-slate-300">
             <thead className="text-xs uppercase text-slate-500 border-b border-white/10 bg-black/20">
               <tr>
                 <th className="py-3 px-4">Signal Family</th>
@@ -138,49 +138,55 @@ export default function CiteLedgerPage() {
             </thead>
             <tbody className="divide-y divide-white/5">
               <tr>
-                <td className="py-2 px-4 text-cyan-300">Schema and structured data</td>
+                <td className="py-2 px-4 text-cyan-300 align-top break-words">
+                  Schema and structured data
+                </td>
                 <td className="py-2 px-4">20%</td>
-                <td className="py-2 px-4">
+                <td className="py-2 px-4 align-top break-words leading-relaxed">
                   Entity typing, Organization/WebSite/FAQ alignment, schema completeness.
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-4 text-cyan-300">Content depth</td>
+                <td className="py-2 px-4 text-cyan-300 align-top break-words">Content depth</td>
                 <td className="py-2 px-4">18%</td>
-                <td className="py-2 px-4">
+                <td className="py-2 px-4 align-top break-words leading-relaxed">
                   Coverage density, self-contained explanations, and answerability.
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-4 text-cyan-300">Technical trust</td>
+                <td className="py-2 px-4 text-cyan-300 align-top break-words">Technical trust</td>
                 <td className="py-2 px-4">15%</td>
-                <td className="py-2 px-4">
+                <td className="py-2 px-4 align-top break-words leading-relaxed">
                   Crawlability, canonical integrity, and machine accessibility signals.
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-4 text-cyan-300">Meta tags</td>
+                <td className="py-2 px-4 text-cyan-300 align-top break-words">Meta tags</td>
                 <td className="py-2 px-4">15%</td>
-                <td className="py-2 px-4">
+                <td className="py-2 px-4 align-top break-words leading-relaxed">
                   Title/description quality, consistency, and identity precision.
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-4 text-cyan-300">AI readability</td>
+                <td className="py-2 px-4 text-cyan-300 align-top break-words">AI readability</td>
                 <td className="py-2 px-4">12%</td>
-                <td className="py-2 px-4">
+                <td className="py-2 px-4 align-top break-words leading-relaxed">
                   Sentence clarity, extraction friendliness, and ambiguity reduction.
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-4 text-cyan-300">Heading structure</td>
+                <td className="py-2 px-4 text-cyan-300 align-top break-words">Heading structure</td>
                 <td className="py-2 px-4">10%</td>
-                <td className="py-2 px-4">Logical heading hierarchy and topic segmentation.</td>
+                <td className="py-2 px-4 align-top break-words leading-relaxed">
+                  Logical heading hierarchy and topic segmentation.
+                </td>
               </tr>
               <tr>
-                <td className="py-2 px-4 text-cyan-300">Security and trust</td>
+                <td className="py-2 px-4 text-cyan-300 align-top break-words">
+                  Security and trust
+                </td>
                 <td className="py-2 px-4">10%</td>
-                <td className="py-2 px-4">
+                <td className="py-2 px-4 align-top break-words leading-relaxed">
                   Transport/security confidence and trust-bearing on-page cues.
                 </td>
               </tr>
@@ -274,4 +280,3 @@ export default function CiteLedgerPage() {
     </PublicPageFrame>
   );
 }
-

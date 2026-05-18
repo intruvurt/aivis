@@ -246,7 +246,7 @@ function serializeFacts(facts: EditableCanonicalFact[]): CanonicalFact[] {
 
 export default function BrandIntegrityPage() {
   const navigate = useNavigate();
-  const { token, isAuthenticated, user } = useAuthStore();
+  const { token, isAuthenticated, isHydrated, user } = useAuthStore();
   const effectiveTheme = useEffectiveTheme();
   const isLightTheme = effectiveTheme === 'light';
   const latestResult = useAnalysisStore((s) => s.result);
@@ -268,8 +268,9 @@ export default function BrandIntegrityPage() {
   });
 
   React.useEffect(() => {
+    if (!isHydrated) return;
     if (!isAuthenticated) navigate('/auth?mode=signin');
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, isHydrated, navigate]);
 
   const userTier = (user?.tier as any) || 'observer';
   const hasAccess = meetsMinimumTier(userTier, 'alignment');
@@ -366,7 +367,7 @@ export default function BrandIntegrityPage() {
   );
 
   const loadConfig = useCallback(async () => {
-    if (!isAuthenticated || !token || !hasAccess) return;
+    if (!isHydrated || !isAuthenticated || !token || !hasAccess) return;
 
     setConfigLoading(true);
     setConfigError(null);
@@ -413,14 +414,17 @@ export default function BrandIntegrityPage() {
     } finally {
       setConfigLoading(false);
     }
-  }, [isAuthenticated, token, hasAccess]);
+  }, [isHydrated, isAuthenticated, token, hasAccess]);
 
   React.useEffect(() => {
     void loadConfig();
   }, [loadConfig]);
 
   const handleSaveConfig = useCallback(async () => {
-    if (!token) return;
+    if (!isAuthenticated || !token) {
+      setConfigError('Sign in again to save Brand Integrity settings.');
+      return;
+    }
 
     const factsPayload = serializeFacts(canonicalFacts);
     if (factsPayload.length === 0) {
@@ -447,6 +451,10 @@ export default function BrandIntegrityPage() {
       });
 
       if (!res.ok) {
+        if (res.status === 401) {
+          setConfigError('Session expired. Sign in again to save settings.');
+          return;
+        }
         const errData = await res.json().catch(() => null);
         throw new Error(errData?.error || 'Failed to save Brand Integrity config');
       }
@@ -472,7 +480,7 @@ export default function BrandIntegrityPage() {
     } finally {
       setConfigSaving(false);
     }
-  }, [token, monitoringEnabled, checkIntervalMinutes, alertChannels, canonicalFacts]);
+  }, [isAuthenticated, token, monitoringEnabled, checkIntervalMinutes, alertChannels, canonicalFacts]);
 
   const updateFact = useCallback(
     (id: string, field: keyof EditableCanonicalFact, value: string) => {
@@ -503,7 +511,10 @@ export default function BrandIntegrityPage() {
         return;
       }
       const normalized = normalizePublicUrlInput(urlInput.trim());
-      if (!token) return;
+      if (!isAuthenticated || !token) {
+        setError('Sign in again to run a brand integrity scan.');
+        return;
+      }
       // Extract domain from URL input (optional but helpful)
       let domain = '';
       if (normalized) {
@@ -525,6 +536,9 @@ export default function BrandIntegrityPage() {
           body: JSON.stringify({ brand, domain }),
         });
         if (!res.ok) {
+          if (res.status === 401) {
+            throw new Error('Session expired. Sign in again to run scans.');
+          }
           const errData = await res.json().catch(() => null);
           throw new Error(errData?.error || 'Brand mention scan failed');
         }
@@ -552,8 +566,18 @@ export default function BrandIntegrityPage() {
         setLoading(false);
       }
     },
-    [brandInput, urlInput, token]
+    [brandInput, urlInput, isAuthenticated, token]
   );
+
+  if (!isHydrated) {
+    return (
+      <div className={`brand-integrity-page space-y-4 ${isLightTheme ? 'brand-integrity-page--light' : ''}`}>
+        <div className="rounded-2xl border border-slate-700 bg-slate-900/70 p-6">
+          <p className="text-sm text-white/70">Loading Brand Integrity workspace…</p>
+        </div>
+      </div>
+    );
+  }
 
   /* ── Upgrade wall for observer tier ── */
   if (!hasAccess) {

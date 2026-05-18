@@ -1957,12 +1957,14 @@ router.post('/remediation-plan', async (req: Request, res: Response) => {
 router.get('/methodology', async (_req: Request, res: Response) => {
   return res.json(envOk({
     name: 'AiVIS Cite Ledger Visibility Score',
-    version: '2.0',
-    description: 'Measures how well a webpage is structured for AI answer engine extraction, citation, and recommendation.',
+    version: '2.1',
+    description:
+      'Measures evidence-backed AI citation readiness without collapsing every signal into a generic visibility claim. The score distinguishes retrieval authority, entity confidence, citation behavior, answer precision, query consistency, knowledge compression, semantic clarity, and replacement risk.',
     categories: {
       content: {
         weight: 0.30,
-        description: 'Word count, readability, topical depth, heading structure, FAQ presence, TL;DR blocks',
+        description:
+          'Answer precision, knowledge compression, topical depth, heading structure, FAQ presence, TL;DR blocks, and direct-answer formatting.',
       },
       technical: {
         weight: 0.25,
@@ -1970,24 +1972,38 @@ router.get('/methodology', async (_req: Request, res: Response) => {
       },
       schema: {
         weight: 0.25,
-        description: 'JSON-LD structured data, Open Graph tags, meta descriptions, completeness of schema markup',
+        description:
+          'JSON-LD structured data, Open Graph tags, meta descriptions, completeness of schema markup, product taxonomy, and entity disambiguation anchors.',
       },
       trust: {
         weight: 0.15,
-        description: 'Domain authority signals, author attribution, citation readiness, entity clarity',
+        description:
+          'Retrieval authority, citation frequency, third-party footprint, author attribution, citation readiness, and entity confidence.',
       },
       performance: {
         weight: 0.05,
         description: 'Page load speed, core web vitals proxies, asset optimization',
       },
     },
+    diagnostic_dimensions: [
+      { key: 'retrieval_authority', description: 'How often authoritative web or SERP evidence supports the entity.' },
+      { key: 'entity_confidence', description: 'How consistently the system resolves the canonical entity and its aliases.' },
+      { key: 'citation_frequency', description: 'How often the entity is cited or matched to ledger-backed evidence across tested prompts.' },
+      { key: 'answer_precision', description: 'How cleanly the page supports concise answers to intent-specific prompts.' },
+      { key: 'query_consistency', description: 'How stable the entity remains across intent, comparative, and AI-style query families.' },
+      { key: 'knowledge_compression', description: 'How well the product, category, and differentiators compress into model-readable summaries.' },
+      { key: 'semantic_clarity', description: 'How little structural noise, duplicate intent, or taxonomy conflict appears in extraction.' },
+      { key: 'competitive_replacement_risk', description: 'How often competitors or third-party explainers displace the entity in answer contexts.' },
+    ],
+    enterprise_scale_note:
+      'High-authority enterprise domains may show strong retrieval authority and entity confidence while still exposing extraction noise, taxonomy fragmentation, or abstraction loss. Those findings indicate structural dilution, not a blanket claim that the brand is invisible.',
     score_range: { min: 0, max: 100 },
     interpretation: {
-      '0-30': 'Poor - unlikely to be extracted or cited by AI engines',
-      '31-55': 'Below average - missing key structural elements',
-      '56-75': 'Average - meets basic requirements but has optimization opportunities',
-      '76-90': 'Good - well-structured for AI extraction',
-      '91-100': 'Excellent - fully optimized for AI visibility and citation',
+      '0-30': 'Critical citation-readiness gap - ledger evidence indicates weak extraction, citation, or entity resolution for the tested query set.',
+      '31-55': 'Below average - material structural or citation gaps reduce answer precision for the tested query set.',
+      '56-75': 'Mixed - baseline visibility exists, but semantic clarity, query consistency, or citation preference can improve.',
+      '76-90': 'Strong - well-structured for AI extraction with targeted optimization opportunities.',
+      '91-100': 'Excellent - strong evidence-backed citation readiness across tested dimensions.',
     },
   }));
 });

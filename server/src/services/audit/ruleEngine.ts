@@ -396,7 +396,8 @@ function buildAVSSummary(
 
   return {
     name: 'AI Visibility Score',
-    methodology: 'AVS combines evidence-backed crawlability, comprehension, authority, and freshness pillars. Each pillar is derived from deterministic rule results or direct recency evidence rather than opaque averages.',
+    methodology:
+      'AVS combines evidence-backed crawlability, comprehension, authority, and freshness pillars while separating authority from extractability, answerability, and citation behavior. Each pillar is derived from deterministic rule results or direct recency evidence rather than opaque averages, so a high-authority entity can still surface structural noise without being labeled globally invisible.',
     pillars,
     reasons: buildAVSReasons(ruleResults, evidenceById, evidenceMap),
     confidence: buildAVSConfidence(evidence, contradictionCount),

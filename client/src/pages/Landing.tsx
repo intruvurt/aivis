@@ -267,6 +267,13 @@ const HOMEPAGE_EDITORIAL_SECTIONS = [
 
 const HOMEPAGE_CONTENT_CLUSTER = [
   {
+    title: 'M3 Mason Mobile Mechanic: Local AI Visibility Case File',
+    excerpt:
+      'Baseline 60/100 audit translated into a public evidence file showing how a real local service business becomes a live AiVIS proof surface.',
+    to: '/case-studies/m3-mobile-mechanic-gainesville',
+    tag: 'Case file',
+  },
+  {
     title: 'Visibility And Beyond: The Engine Changed',
     excerpt:
       'Why retrieval behavior replaced crawler-era assumptions, and why extractability now defines answer visibility.',

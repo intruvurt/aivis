@@ -165,6 +165,9 @@ const ExtractableAnswerUnitsPage = React.lazy(() => import('./pages/ExtractableA
 const SystemStatusPipelinePage = React.lazy(() => import('./pages/SystemStatusPipelinePage'));
 const QueryHub = React.lazy(() => import('./pages/QueryHub'));
 const QueryPage = React.lazy(() => import('./pages/QueryPage'));
+const M3MobileMechanicCaseStudyPage = React.lazy(
+  () => import('./pages/M3MobileMechanicCaseStudyPage')
+);
 
 /* ── Taxonomy pages (About → Methodology → Evidence) ── */
 const AboutAivisPage = React.lazy(() => import('./pages/taxonomy/AboutAivisPage'));
@@ -389,6 +392,10 @@ export default function App() {
             <Route path="/press" element={<PressPage />} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/guide" element={<GuidePage />} />
+            <Route
+              path="/case-studies/m3-mobile-mechanic-gainesville"
+              element={<M3MobileMechanicCaseStudyPage />}
+            />
             <Route path="/score-fix" element={<ScoreFixPage />} />
             <Route path="/api-docs" element={<ApiDocsPage />} />
             <Route path="/docs" element={<Navigate to="/api-docs" replace />} />

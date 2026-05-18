@@ -825,7 +825,7 @@ function AccordionItem({
   const detailedAnswer = item.answer.slice(1);
 
   return (
-    <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+    <div className="rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-white/10 dark:bg-white/[0.03]">
       <button
         onClick={onToggle}
         className="flex w-full items-center justify-between gap-4 text-left"
@@ -833,28 +833,28 @@ function AccordionItem({
         aria-expanded={isOpen}
         aria-controls={panelId}
       >
-        <span className="text-base font-semibold text-white">{item.question}</span>
+        <span className="text-base font-semibold text-slate-900 dark:text-white">{item.question}</span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-white/45 transition ${isOpen ? 'rotate-180' : ''}`}
+          className={`h-4 w-4 shrink-0 text-slate-500 transition dark:text-white/45 ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
       {isOpen ? (
         <div id={panelId} className="mt-4 space-y-3">
-          <p className="text-sm leading-7 text-white/82">{quickAnswer}</p>
+          <p className="text-sm leading-7 text-slate-700 dark:text-white/82">{quickAnswer}</p>
 
           {detailedAnswer.length > 0 ? (
             <div className="space-y-3">
               <button
                 type="button"
                 onClick={() => setShowFullAnswer((prev) => !prev)}
-                className="text-xs font-semibold uppercase tracking-[0.12em] text-orange-300/80 hover:text-orange-200"
+                className="text-xs font-semibold uppercase tracking-[0.12em] text-orange-600 hover:text-orange-500 dark:text-orange-300/80 dark:hover:text-orange-200"
               >
                 {showFullAnswer ? 'Show shorter answer' : 'Show full explanation'}
               </button>
 
               {showFullAnswer
                 ? detailedAnswer.map((para, i) => (
-                    <p key={i} className="text-sm leading-7 text-white/64">
+                    <p key={i} className="text-sm leading-7 text-slate-600 dark:text-white/64">
                       {para}
                     </p>
                   ))
@@ -918,17 +918,17 @@ export default function FAQ() {
       maxWidthClass="max-w-5xl"
     >
       <main id="faq-main-content" aria-label="FAQ content">
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-          <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-white/48">
+        <section className="rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-white/10 dark:bg-white/[0.03]">
+          <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-white/48">
             Search the FAQ
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/34" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-white/34" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Try: Why ChatGPT ignores my site, pricing, scoring, API access..."
-              className="w-full rounded-2xl border border-white/10 bg-white/[0.04] py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/32 focus:outline-none focus:ring-2 focus:ring-orange-400/70"
+              className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-400/70 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-white/32"
             />
           </div>
         </section>
@@ -945,7 +945,7 @@ export default function FAQ() {
         <div className="mt-8 space-y-10">
           {filteredCategories.map((category) => (
             <section key={category.id}>
-              <h2 className="text-xl font-semibold tracking-tight text-white">{category.label}</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">{category.label}</h2>
               <div className="mt-4 space-y-3">
                 {category.items.map((item) => {
                   const key = `${category.id}:${item.question}`;

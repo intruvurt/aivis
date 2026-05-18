@@ -113,6 +113,30 @@ describe('mcpServer tool access', () => {
 
     expect(res.status).toBe(403);
     expect(String(res.body.error || '')).toMatch(/starter or higher/i);
+    expect(res.body.execution_context).toBeTruthy();
+    expect(res.body.execution_context.toolCallId).toBe('test-observer-1');
+    expect(res.body.execution_context.metadata.source).toBe('aivis-cite-ledger');
+    expect(res.body.execution_context.metadata.status).toBe('failed');
+  });
+
+  it('returns execution_context for unauthenticated MCP tool calls', async () => {
+    const app = makeApp();
+    const res = await request(app)
+      .post('/api/mcp/call')
+      .send({
+        name: 'run_audit',
+        arguments: { url: 'https://example.com' },
+        toolCallId: 'tc_missing_auth',
+        sessionId: 'sess_missing_auth',
+      });
+
+    expect(res.status).toBe(401);
+    expect(res.body.execution_context).toMatchObject({
+      toolCallId: 'tc_missing_auth',
+      sessionId: 'sess_missing_auth',
+    });
+    expect(res.body.execution_context.metadata.status).toBe('failed');
+    expect(res.body.execution_context.metadata.errorCode).toBe('MCP_AUTH_MISSING');
   });
 
   it('allows scorefix-only tools to appear in discovery and remain executable only with scorefix tier', async () => {

@@ -18900,6 +18900,85 @@ function requireAdminKey(req: Request, res: Response): boolean {
   return true;
 }
 
+
+type StartupPhaseStatus = "completed" | "failed";
+
+type StartupPhaseTiming = {
+  phase: string;
+  started_at: string;
+  duration_ms: number;
+  status: StartupPhaseStatus;
+  detail?: string;
+};
+
+type WorkerCapabilitySnapshot = {
+  worker: string;
+  role: string;
+  enabled: boolean;
+  capabilities: Record<string, boolean>;
+  metadata?: Record<string, string | number | boolean | null>;
+  captured_at: string;
+};
+
+const startupPhaseTimings: StartupPhaseTiming[] = [];
+const workerCapabilitySnapshots = new Map<string, WorkerCapabilitySnapshot>();
+let startupObservedAt: string | null = null;
+let startupCompletedAt: string | null = null;
+let startupTotalDurationMs: number | null = null;
+let startupRoleSnapshot: Record<string, string | boolean | number | null> = {};
+
+async function measureStartupPhase<T>(
+  phase: string,
+  fn: () => Promise<T> | T,
+  detail?: (result: T) => string | undefined,
+): Promise<T> {
+  const startedAt = new Date();
+  const startedMs = Date.now();
+  try {
+    const result = await fn();
+    startupPhaseTimings.push({
+      phase,
+      started_at: startedAt.toISOString(),
+      duration_ms: Date.now() - startedMs,
+      status: "completed",
+      ...(detail ? { detail: detail(result) } : {}),
+    });
+    return result;
+  } catch (error: any) {
+    startupPhaseTimings.push({
+      phase,
+      started_at: startedAt.toISOString(),
+      duration_ms: Date.now() - startedMs,
+      status: "failed",
+      detail: error?.message || String(error),
+    });
+    throw error;
+  }
+}
+
+function recordWorkerCapabilitySnapshot(snapshot: Omit<WorkerCapabilitySnapshot, "captured_at">) {
+  workerCapabilitySnapshots.set(snapshot.worker, {
+    ...snapshot,
+    captured_at: new Date().toISOString(),
+  });
+}
+
+function getOperationalStartupSnapshot() {
+  return {
+    generated_at: new Date().toISOString(),
+    startup: {
+      observed_at: startupObservedAt,
+      completed_at: startupCompletedAt,
+      total_duration_ms: startupTotalDurationMs,
+      role: startupRoleSnapshot,
+      phases: startupPhaseTimings,
+    },
+    workers: Array.from(workerCapabilitySnapshots.values()).sort((a, b) =>
+      a.worker.localeCompare(b.worker),
+    ),
+  };
+}
+
 async function getSchemaReadiness() {
   const pool = getPool();
   const requiredTables = [
@@ -18970,6 +19049,14 @@ app.get("/api/admin/provider-failures", adminLimiter, async (req, res) => {
   return res.json({
     success: true,
     snapshot: getProviderFailureSnapshot(limit),
+  });
+});
+
+app.get("/api/admin/ops/startup", adminLimiter, async (req, res) => {
+  if (!requireAdminKey(req, res)) return;
+  return res.json({
+    success: true,
+    snapshot: getOperationalStartupSnapshot(),
   });
 });
 
@@ -20936,6 +21023,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 // Start server
 (async function start() {
   const startupBeginMs = new Date().getTime();
+  startupObservedAt = new Date(startupBeginMs).toISOString();
   const runBackgroundLoopsRaw = String(
     process.env.RUN_BACKGROUND_LOOPS ?? process.env.RUN_WORKERS ?? "true",
   )
@@ -20975,6 +21063,14 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     workerComponents.has("fix") ||
     workerComponents.has("pr");
   console.log(`[Startup] Worker role: ${workerRole} (queue=${runQueueWorkers} automation=${runAutomationLoops} fix=${runFixPrWorkers})`);
+  startupRoleSnapshot = {
+    worker_role: workerRole,
+    worker_components: workerComponentsRaw || "default",
+    queue_workers_enabled: runQueueWorkers,
+    automation_loops_enabled: runAutomationLoops,
+    fix_pr_workers_enabled: runFixPrWorkers,
+    background_loops_enabled: runBackgroundLoops,
+  };
 
   if (NODE_ENV === "production") {
     const mockModeEnabled = [
@@ -21027,135 +21123,158 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   // This ensures the pool is ready for authRequired and other DB-dependent 
   // middleware before early health checks arrive.
   let databaseReady = false;
-  try {
-    await runMigrations();
-    databaseReady = await healthCheck();
-    if (databaseReady) {
-      console.log("[Startup] Database ready");
-    } else {
-      const dbStatus = getDatabaseStatus();
-      console.warn(
-        "[Startup] Database unavailable; continuing in degraded mode:",
-        dbStatus.lastError || "health check failed",
-      );
-    }
-  } catch (err: any) {
-    console.error("[Startup] Migration error (non-fatal):", err.message);
-    // Don't exit - server will start in degraded mode
-  }
-
-  const startupGateRaw = String(process.env.DETERMINISM_STARTUP_GATE || "").trim();
-  const startupGateEnabled = startupGateRaw
-    ? envFlagEnabled(startupGateRaw)
-    : NODE_ENV === "production";
-  const startupGateHardFail = ["1", "true", "yes", "on"].includes(
-    String(process.env.DETERMINISM_STARTUP_GATE_HARD_FAIL || "").trim().toLowerCase(),
+  databaseReady = await measureStartupPhase(
+    "database_init",
+    async () => {
+      let ready = false;
+      try {
+        await runMigrations();
+        ready = await healthCheck();
+        if (ready) {
+          console.log("[Startup] Database ready");
+        } else {
+          const dbStatus = getDatabaseStatus();
+          console.warn(
+            "[Startup] Database unavailable; continuing in degraded mode:",
+            dbStatus.lastError || "health check failed",
+          );
+        }
+      } catch (err: any) {
+        console.error("[Startup] Migration error (non-fatal):", err.message);
+        // Don't exit - server will start in degraded mode
+      }
+      return ready;
+    },
+    (ready) => `database_ready=${ready}`,
   );
 
-  if (startupGateEnabled) {
-    const strictDeterminismRaw = String(
-      process.env.DETERMINISM_STARTUP_GATE_STRICT || "",
-    ).trim().toLowerCase();
-    const strictDeterminismEnabled = ["1", "true", "yes", "on"].includes(
-      strictDeterminismRaw,
+  await measureStartupPhase("determinism_gate", async () => {
+    const startupGateRaw = String(process.env.DETERMINISM_STARTUP_GATE || "").trim();
+    const startupGateEnabled = startupGateRaw
+      ? envFlagEnabled(startupGateRaw)
+      : NODE_ENV === "production";
+    const startupGateHardFail = ["1", "true", "yes", "on"].includes(
+      String(process.env.DETERMINISM_STARTUP_GATE_HARD_FAIL || "").trim().toLowerCase(),
     );
-    const determinismHardFailEnabled = strictDeterminismEnabled || startupGateHardFail;
-    try {
-      const startupDeterminism = await runProductionHardChecks();
-      if (!startupDeterminism.ok) {
-        if (determinismHardFailEnabled) {
+
+    if (startupGateEnabled) {
+      const strictDeterminismRaw = String(
+        process.env.DETERMINISM_STARTUP_GATE_STRICT || "",
+      ).trim().toLowerCase();
+      const strictDeterminismEnabled = ["1", "true", "yes", "on"].includes(
+        strictDeterminismRaw,
+      );
+      const determinismHardFailEnabled = strictDeterminismEnabled || startupGateHardFail;
+      try {
+        const startupDeterminism = await runProductionHardChecks();
+        if (!startupDeterminism.ok) {
+          if (determinismHardFailEnabled) {
+            console.error(
+              "[Startup] FATAL: Determinism gate failed. Refusing to start server.",
+            );
+            console.error(
+              "[Startup] Determinism report:",
+              JSON.stringify(startupDeterminism.checks, null, 2),
+            );
+            process.exit(1);
+          }
           console.error(
-            "[Startup] FATAL: Determinism gate failed. Refusing to start server.",
+            "[Startup] Determinism gate failed; continuing in degraded mode (set DETERMINISM_STARTUP_GATE_STRICT=true to fail fast)",
           );
           console.error(
             "[Startup] Determinism report:",
             JSON.stringify(startupDeterminism.checks, null, 2),
           );
+          return "degraded";
+        }
+        console.log("[Startup] Determinism gate passed");
+        return "passed";
+      } catch (err: any) {
+        if (determinismHardFailEnabled) {
+          console.error(
+            "[Startup] FATAL: Determinism gate unavailable. Refusing to start server.",
+            err?.message || err,
+          );
           process.exit(1);
         }
         console.error(
-          "[Startup] Determinism gate failed; continuing in degraded mode (set DETERMINISM_STARTUP_GATE_STRICT=true to fail fast)",
-        );
-        console.error(
-          "[Startup] Determinism report:",
-          JSON.stringify(startupDeterminism.checks, null, 2),
-        );
-      } else {
-        console.log("[Startup] Determinism gate passed");
-      }
-    } catch (err: any) {
-      if (determinismHardFailEnabled) {
-        console.error(
-          "[Startup] FATAL: Determinism gate unavailable. Refusing to start server.",
+          "[Startup] Determinism gate unavailable; continuing in degraded mode:",
           err?.message || err,
         );
-        process.exit(1);
+        return "unavailable";
       }
-      console.error(
-        "[Startup] Determinism gate unavailable; continuing in degraded mode:",
-        err?.message || err,
-      );
     }
-  } else {
+
     console.log(
       "[Startup] Determinism startup gate disabled",
     );
-  }
+    return "disabled";
+  }, (status) => `status=${status}`);
 
   // Optional schema readiness gate
-  const schemaGateRaw = String(process.env.SCHEMA_READINESS_GATE || "").trim();
-  const schemaGateEnabled = schemaGateRaw
-    ? envFlagEnabled(schemaGateRaw)
-    : NODE_ENV === "production";
-  const schemaGateHardFail = ["1", "true", "yes", "on"].includes(
-    String(process.env.SCHEMA_READINESS_GATE_HARD_FAIL || "").trim().toLowerCase(),
-  );
+  let schemaReady = false;
+  schemaReady = await measureStartupPhase(
+    "schema_readiness_gate",
+    async () => {
+      const schemaGateRaw = String(process.env.SCHEMA_READINESS_GATE || "").trim();
+      const schemaGateEnabled = schemaGateRaw
+        ? envFlagEnabled(schemaGateRaw)
+        : NODE_ENV === "production";
+      const schemaGateHardFail = ["1", "true", "yes", "on"].includes(
+        String(process.env.SCHEMA_READINESS_GATE_HARD_FAIL || "").trim().toLowerCase(),
+      );
 
-  if (schemaGateEnabled) {
-    if (!databaseReady) {
-      const msg =
-        "[Startup] Schema readiness gate skipped because database is unavailable";
-      if (schemaGateHardFail) {
-        console.error(`${msg}; failing startup due to SCHEMA_READINESS_GATE_HARD_FAIL=true`);
-        process.exit(1);
-      }
-      console.warn(msg);
-    } else {
-      try {
-        const schemaReadiness = await getSchemaReadiness();
-        if (!schemaReadiness.ok) {
-          const missing = schemaReadiness.missing.join(", ") || "unknown";
-          const msg = `[Startup] Schema readiness failed; missing tables: ${missing}`;
+      if (schemaGateEnabled) {
+        if (!databaseReady) {
+          const msg =
+            "[Startup] Schema readiness gate skipped because database is unavailable";
           if (schemaGateHardFail) {
-            console.error(`${msg}. Refusing to start server.`);
+            console.error(`${msg}; failing startup due to SCHEMA_READINESS_GATE_HARD_FAIL=true`);
             process.exit(1);
           }
-          console.error(`${msg}. Continuing in degraded mode.`);
-        } else {
+          console.warn(msg);
+          return false;
+        }
+        try {
+          const schemaReadiness = await getSchemaReadiness();
+          if (!schemaReadiness.ok) {
+            const missing = schemaReadiness.missing.join(", ") || "unknown";
+            const msg = `[Startup] Schema readiness failed; missing tables: ${missing}`;
+            if (schemaGateHardFail) {
+              console.error(`${msg}. Refusing to start server.`);
+              process.exit(1);
+            }
+            console.error(`${msg}. Continuing in degraded mode.`);
+            return false;
+          }
           console.log(
             `[Startup] Schema readiness passed (${schemaReadiness.present}/${schemaReadiness.required})`,
           );
-        }
-      } catch (err: any) {
-        const msg = err?.message || String(err);
-        if (schemaGateHardFail) {
+          return true;
+        } catch (err: any) {
+          const msg = err?.message || String(err);
+          if (schemaGateHardFail) {
+            console.error(
+              "[Startup] Schema readiness gate errored; refusing to start server:",
+              msg,
+            );
+            process.exit(1);
+          }
           console.error(
-            "[Startup] Schema readiness gate errored; refusing to start server:",
+            "[Startup] Schema readiness gate errored; continuing in degraded mode:",
             msg,
           );
-          process.exit(1);
+          return false;
         }
-        console.error(
-          "[Startup] Schema readiness gate errored; continuing in degraded mode:",
-          msg,
-        );
       }
-    }
-  } else {
-    console.log(
-      "[Startup] Schema readiness gate disabled",
-    );
-  }
+
+      console.log(
+        "[Startup] Schema readiness gate disabled",
+      );
+      return databaseReady;
+    },
+    (ready) => `schema_ready=${ready}`,
+  );
 
   if (!databaseReady) {
     console.warn("[Startup] SonarBenchmark source table: none (database unavailable)");
@@ -21176,12 +21295,18 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   }
 
   // Bind HTTP server only after startup gates have had a chance to hard-fail.
-  startHttpServer();
+  await measureStartupPhase("http_bind", async () => {
+    startHttpServer();
+  });
 
   // Seed validated citation-remediation fix patterns into the dataset evidence
   // registry. Idempotent — uses ON CONFLICT DO NOTHING so safe on every deploy.
   if (databaseReady) {
-    seedValidatedFixes()
+    void measureStartupPhase(
+      "validated_fix_catalog_seed",
+      async () => seedValidatedFixes(),
+      (n) => `seeded=${n}`,
+    )
       .then((n) => {
         if (n > 0) console.log(`[Startup] Seeded ${n} validated fix patterns into dataset registry`);
         else console.log('[Startup] Validated fix catalog already current — no new entries');
@@ -21444,6 +21569,8 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   setMcpAnalyzer(analyzeInternally);
 
   if (databaseReady && runBackgroundLoops) {
+    const backgroundRegistrationStartedAt = new Date();
+    const backgroundRegistrationStartedMs = Date.now();
     // Hoist Redis availability so all role-gated sections can reference it.
     const redisAvailable = Boolean(getRedis());
     if (!redisAvailable) {
@@ -21451,6 +21578,63 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         "[Startup] Redis unavailable - skipping Redis-backed queue workers to preserve API health",
       );
     }
+    recordWorkerCapabilitySnapshot({
+      worker: "queue_core_workers",
+      role: workerRole,
+      enabled: Boolean(redisAvailable && runQueueWorkers),
+      capabilities: {
+        db: databaseReady,
+        redis: redisAvailable,
+        schemaReady,
+        queueAccess: Boolean(redisAvailable && runQueueWorkers),
+      },
+      metadata: {
+        components: workerComponentsRaw || "default",
+      },
+    });
+    recordWorkerCapabilitySnapshot({
+      worker: "automation_loops",
+      role: workerRole,
+      enabled: runAutomationLoops,
+      capabilities: {
+        db: databaseReady,
+        redis: redisAvailable,
+        schemaReady,
+        loopScheduling: runAutomationLoops,
+      },
+      metadata: {
+        components: workerComponentsRaw || "default",
+      },
+    });
+    recordWorkerCapabilitySnapshot({
+      worker: "fix_pr_workers",
+      role: workerRole,
+      enabled: Boolean(redisAvailable && runFixPrWorkers),
+      capabilities: {
+        db: databaseReady,
+        redis: redisAvailable,
+        schemaReady,
+        queueAccess: Boolean(redisAvailable && runFixPrWorkers),
+        fixCatalogLoaded: databaseReady,
+      },
+      metadata: {
+        components: workerComponentsRaw || "default",
+      },
+    });
+    recordWorkerCapabilitySnapshot({
+      worker: "shared_maintenance_loops",
+      role: workerRole,
+      enabled: true,
+      capabilities: {
+        db: databaseReady,
+        redis: redisAvailable,
+        schemaReady,
+        loopScheduling: true,
+      },
+      metadata: {
+        components: workerComponentsRaw || "default",
+      },
+    });
 
     // ── automation role: AI-driven background loops ─────────────────────────
     if (runAutomationLoops) {
@@ -21911,6 +22095,13 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       bootstrapAgencyAutomation();
       startCitationRevalidationLoop();
     }
+    startupPhaseTimings.push({
+      phase: "background_registration",
+      started_at: backgroundRegistrationStartedAt.toISOString(),
+      duration_ms: Date.now() - backgroundRegistrationStartedMs,
+      status: "completed",
+      detail: `redis=${redisAvailable}; queue=${runQueueWorkers}; automation=${runAutomationLoops}; fix=${runFixPrWorkers}`,
+    });
   } else if (!databaseReady) {
     console.warn(
       "[Startup] Skipping DB-backed worker loops because database is unavailable",
@@ -21921,7 +22112,33 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     );
   }
 
-  console.log(`[Startup] Bootstrap complete in ${new Date().getTime() - startupBeginMs}ms — background initialization complete`);
+  if (!databaseReady || !runBackgroundLoops) {
+    recordWorkerCapabilitySnapshot({
+      worker: "background_runtime",
+      role: workerRole,
+      enabled: false,
+      capabilities: {
+        db: databaseReady,
+        redis: Boolean(getRedis()),
+        schemaReady,
+        loopScheduling: false,
+      },
+      metadata: {
+        reason: !databaseReady ? "database_unavailable" : "background_loops_disabled",
+        components: workerComponentsRaw || "default",
+      },
+    });
+  }
+
+  startupCompletedAt = new Date().toISOString();
+  startupTotalDurationMs = new Date().getTime() - startupBeginMs;
+  console.log(
+    `[StartupObservability] Phase timings: ${JSON.stringify(startupPhaseTimings)}`,
+  );
+  console.log(
+    `[WorkerCapabilities] Snapshot: ${JSON.stringify(Array.from(workerCapabilitySnapshots.values()))}`,
+  );
+  console.log(`[Startup] Bootstrap complete in ${startupTotalDurationMs}ms — background initialization complete`);
 })();
 
 export default app;

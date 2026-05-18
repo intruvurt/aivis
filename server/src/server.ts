@@ -40,7 +40,7 @@ import citationRoutes from "./routes/citations.js";
 import heatmapRoutes from "./routes/heatmapRoutes.js";
 import mentionRoutes from "./routes/mentions.js";
 import entityRoutes from "./routes/entity.js";
-import citeLedgerRoutes from "./routes/citeLedger.js";
+import citeLedgerRoutes from "./routes/citeLedgerRoutes.js";
 import brandIntegrityRoutes from "./routes/brandIntegrityRoutes.js";
 import graphRoutes from "./routes/graphRoutes.js";
 import { getRssFeedXml } from "./services/rssFeedService.js";

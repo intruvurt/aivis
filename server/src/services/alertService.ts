@@ -20,7 +20,10 @@ export type AlertType =
   | 'competitor_gap'
   | 'fix_applied'
   | 'fix_merged'
-  | 'deploy_regression';
+  | 'deploy_regression'
+  | 'interpretation_drift_warning'
+  | 'interpretation_drift_critical'
+  | 'ai_misunderstanding';
 
 export type AlertChannel = 'email' | 'slack' | 'discord' | 'webhook' | 'in_app';
 
@@ -197,6 +200,9 @@ async function dispatchSlack(webhookUrl: string, payload: AlertPayload): Promise
     fix_applied: '🔧',
     fix_merged: '✅',
     deploy_regression: '🚨',
+    interpretation_drift_warning: '🟠',
+    interpretation_drift_critical: '🚨',
+    ai_misunderstanding: '🧠',
   };
   const emoji = emojiMap[payload.type] ?? '📊';
 
@@ -228,6 +234,9 @@ async function dispatchDiscord(webhookUrl: string, payload: AlertPayload): Promi
     fix_applied: 0xa855f7,        // purple
     fix_merged: 0x22c55e,         // green
     deploy_regression: 0xef4444,  // red
+    interpretation_drift_warning: 0xf97316, // orange
+    interpretation_drift_critical: 0xdc2626, // red
+    ai_misunderstanding: 0x7c3aed, // violet
   };
 
   const res = await fetch(webhookUrl, {

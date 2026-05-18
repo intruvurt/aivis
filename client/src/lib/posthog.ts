@@ -12,6 +12,7 @@ let initialized = false;
 
 function shouldDisablePostHog(): boolean {
     if (typeof window === 'undefined') return true;
+    if (window.navigator?.onLine === false) return true;
 
     const explicitlyDisabled =
         (import.meta.env.VITE_POSTHOG_ENABLED as string | undefined) === 'false'

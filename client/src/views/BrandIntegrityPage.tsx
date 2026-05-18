@@ -366,7 +366,7 @@ export default function BrandIntegrityPage() {
   );
 
   const loadConfig = useCallback(async () => {
-    if (!token || !hasAccess) return;
+    if (!isAuthenticated || !token || !hasAccess) return;
 
     setConfigLoading(true);
     setConfigError(null);
@@ -375,6 +375,10 @@ export default function BrandIntegrityPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
+        if (res.status === 401) {
+          setConfigError('Sign in again to load Brand Integrity monitoring settings.');
+          return;
+        }
         const errData = await res.json().catch(() => null);
         throw new Error(errData?.error || 'Failed to load Brand Integrity config');
       }
@@ -409,7 +413,7 @@ export default function BrandIntegrityPage() {
     } finally {
       setConfigLoading(false);
     }
-  }, [token, hasAccess]);
+  }, [isAuthenticated, token, hasAccess]);
 
   React.useEffect(() => {
     void loadConfig();

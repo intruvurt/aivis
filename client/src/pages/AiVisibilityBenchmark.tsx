@@ -4,6 +4,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import usePageVisible from '../hooks/usePageVisible';
 import { SITE_NAME } from '../config/constants';
 import { API_URL } from '../config';
+import { apiFetch } from '../utils/api';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
@@ -47,7 +48,7 @@ export default function AiVisibilityBenchmark() {
 
   const loadBenchmarks = useCallback(async () => {
     try {
-      const r = await fetch(`${API_URL}/api/public/benchmarks`, {
+      const r = await apiFetch(`${API_URL}/api/public/benchmarks`, {
         credentials: 'omit',
       });
       const d = await r.json();

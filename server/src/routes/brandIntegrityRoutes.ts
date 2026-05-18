@@ -10,6 +10,7 @@
 
 import express, { Router } from 'express';
 import { getPool } from '../services/postgresql.js';
+import { authRequired } from '../middleware/authRequired.js';
 import {
   computeBrandIntegrityScore,
   getUnresolvedThreats,
@@ -85,6 +86,8 @@ async function readBrandIntegrityConfig(userId: string): Promise<BrandIntegrityC
 }
 
 export const brandIntegrityRoutes = Router();
+
+brandIntegrityRoutes.use(authRequired);
 
 brandIntegrityRoutes.get('/config', async (req, res) => {
   const userId = req.user?.id;

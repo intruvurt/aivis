@@ -3701,6 +3701,11 @@ export interface CausalityGraph {
 export interface ScanSummary {
   url: string;
   score: number;
+  layer_scores?: {
+    crawl: number;
+    semantic: number;
+    authority: number;
+  };
   cite_count: number;
   entity_count: number;
   processing_ms: number;

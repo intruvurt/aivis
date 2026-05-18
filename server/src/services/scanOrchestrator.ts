@@ -1107,6 +1107,11 @@ export async function runScan(
     }
 
     const scoreRefs = cappedCites.map(({ cite }) => cite.id);
+    const layerScores = {
+        crawl: avgScore(CRAWL_CATEGORIES, catMap),
+        semantic: avgScore(SEMANTIC_CATEGORIES, catMap),
+        authority: avgScore(AUTHORITY_CATEGORIES, catMap),
+    };
     // Always emit the three layer scores so the client never falls back to the
     // overall-score-for-all-layers path.  When the citation filter rejects every
     // chunk (reliability < 0.98) cappedCites is empty and scoreRefs would be [],
@@ -1114,9 +1119,9 @@ export async function runScan(
     // scan-anchor derived from the HTML hash so requireCiteRefsOrThrow is
     // satisfied and each layer gets its own correctly-computed value.
     const effectiveScoreRefs = scoreRefs.length > 0 ? scoreRefs : [`scan:${htmlHash.slice(0, 12)}`];
-    emitScoreUpdate('crawl', avgScore(CRAWL_CATEGORIES, catMap), effectiveScoreRefs);
-    emitScoreUpdate('semantic', avgScore(SEMANTIC_CATEGORIES, catMap), effectiveScoreRefs);
-    emitScoreUpdate('authority', avgScore(AUTHORITY_CATEGORIES, catMap), effectiveScoreRefs);
+    emitScoreUpdate('crawl', layerScores.crawl, effectiveScoreRefs);
+    emitScoreUpdate('semantic', layerScores.semantic, effectiveScoreRefs);
+    emitScoreUpdate('authority', layerScores.authority, effectiveScoreRefs);
     emit({
         type: 'PIPELINE_STAGE',
         stage: 'scoring',
@@ -1181,6 +1186,7 @@ export async function runScan(
         summary: {
             url,
             score: scoring.overall_score,
+            layer_scores: layerScores,
             cite_count: evidence.length,
             entity_count: entities.length,
             processing_ms: new Date().getTime() - startMs,

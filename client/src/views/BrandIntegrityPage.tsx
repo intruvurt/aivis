@@ -252,16 +252,16 @@ export default function BrandIntegrityPage() {
   const latestResult = useAnalysisStore((s) => s.result);
 
   usePageMeta({
-    title: 'Brand Integrity Monitor - AI Accuracy Tracking',
+    title: 'Brand Integrity Monitor - User Evidence Workspace',
     description:
-      'Monitor what AI platforms and public sources say about your brand. Detect misrepresentations, track accuracy over time, and protect brand integrity.',
+      'Monitor what AI platforms and public sources say about your brand, verify citation-critical facts, and run corrective actions from one workspace.',
     path: '/brand-integrity',
     structuredData: [
       buildWebPageSchema({
         path: '/brand-integrity',
         name: 'Brand Integrity Monitor | Workspace',
         description:
-          'Monitor what AI platforms and public sources say about your brand. Detect misrepresentations, track accuracy over time across 19 sources including Reddit, Hacker News, Google News, and GitHub.',
+          'Brand integrity workspace for monitoring mention accuracy across 19 public sources, verifying canonical facts, and executing corrective actions.',
       }),
       buildFaqSchema(BRAND_INTEGRITY_FAQ, { path: '/brand-integrity' }),
     ],
@@ -652,21 +652,21 @@ export default function BrandIntegrityPage() {
           </span>
         </div>
         <p className="text-white/50 text-sm mb-8 max-w-2xl">
-          Monitor what AI and public sources say about your brand, catch inaccuracies early, and
-          keep a defensible brand record over time.
+          Workspace members use this page to verify brand claims, detect misrepresentation risk,
+          and run corrective actions tied to citation evidence.
         </p>
 
         <section className="rounded-2xl border border-slate-700 bg-slate-900/90 p-5 mb-8">
           <p className="text-[10px] uppercase tracking-[0.22em] text-white/45">Start here</p>
           <div className="mt-2 space-y-1.5 text-xs text-white/75">
-            <p>1. Confirm your canonical brand identity and target URL below.</p>
+            <p>1. Define the canonical brand identity and source URLs for this workspace.</p>
             <p>
-              2. Save monitoring configuration so scheduled checks use the right source of truth.
+              2. Save monitoring settings so every scheduled check validates against that source of truth.
             </p>
-            <p>3. Review scan evidence and remediate inaccurate or risky mentions.</p>
+            <p>3. Review evidence and execute corrections for inaccurate or risky mentions.</p>
           </div>
           <p className="mt-3 text-[11px] text-white/50">
-            Data shown here is workspace-scoped, so each tenant only sees its own monitoring facts.
+            Data shown here is workspace-scoped, so each account only sees its own monitored facts.
           </p>
         </section>
 
@@ -689,7 +689,7 @@ export default function BrandIntegrityPage() {
           <div className="grid gap-4 lg:grid-cols-2">
             <div className="rounded-xl border border-slate-700 bg-slate-950 p-4">
               <p className="text-[10px] uppercase tracking-wider text-white/45 mb-2">
-                Tenant identity (real name + description)
+                Workspace brand profile
               </p>
               <p className="text-white text-base font-semibold">{detectedBrandLabel}</p>
               <p className="text-xs text-white/55 mt-2 leading-relaxed">{profileDescription}</p>
@@ -719,8 +719,8 @@ export default function BrandIntegrityPage() {
           </div>
 
           <p className="text-xs text-white/45">
-            This panel is tenant-scoped. It blends persisted monitoring facts with latest analysis
-            evidence so each workspace sees its own brand profile, not platform defaults.
+            This panel blends saved facts with latest analysis evidence so each workspace member
+            can validate their own brand profile against real source traces.
           </p>
         </section>
 
@@ -732,9 +732,8 @@ export default function BrandIntegrityPage() {
               </p>
               <h2 className="text-white font-semibold">Configure Brand Integrity monitoring</h2>
               <p className="text-white/45 text-sm mt-1 max-w-2xl">
-                Persist the monitoring schedule and the canonical facts the runtime should defend.
-                These facts seed hallucination checks and give the loop a real brand source of
-                truth.
+                Save monitoring cadence and canonical facts to define what accuracy means for this
+                brand. These facts power misrepresentation detection and corrective evidence checks.
               </p>
               <p className="text-[11px] text-white/45 mt-2">
                 Scope: <span className="text-white/75">Continuous monitoring configuration</span>
@@ -769,7 +768,8 @@ export default function BrandIntegrityPage() {
                   <div>
                     <p className="text-white text-sm font-medium">Enable continuous monitoring</p>
                     <p className="text-white/45 text-xs mt-1">
-                      When enabled, the Brand Integrity loop schedules active protection checks.
+                      When enabled, scheduled checks continuously validate mention accuracy for this
+                      workspace profile.
                     </p>
                   </div>
                   <button
@@ -846,7 +846,7 @@ export default function BrandIntegrityPage() {
             </div>
 
             <div className="rounded-xl border border-slate-700 bg-slate-950 p-4 space-y-3">
-              <p className="text-sm font-medium text-white">Runtime status</p>
+              <p className="text-sm font-medium text-white">Monitoring status</p>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="rounded-xl border border-slate-700 bg-slate-900 p-3">
                   <p className="text-white/40 text-[10px] uppercase tracking-wider mb-1">Mode</p>
@@ -866,8 +866,8 @@ export default function BrandIntegrityPage() {
                 </div>
               </div>
               <p className="text-white/45 text-xs leading-relaxed">
-                The monitoring worker only has enough context to defend your brand when these facts
-                are explicit, current, and tied to a real canonical source URL.
+                Monitoring quality depends on explicit, current facts tied to canonical source URLs.
+                Keep these updated so alerts and remediation stay evidence-backed.
               </p>
             </div>
           </div>
@@ -955,7 +955,7 @@ export default function BrandIntegrityPage() {
               Save monitoring config
             </button>
             <p className="text-white/45 text-xs">
-              Saving here updates the same persisted configuration the Brand Integrity worker reads.
+              Saving here updates the persisted monitoring profile used for future checks and alerts.
             </p>
           </div>
         </div>

@@ -348,11 +348,34 @@ export function ScanProvider({ children }: { children: ReactNode }) {
                 });
               }
 
+              const summaryLayerScores =
+                s.layer_scores && typeof s.layer_scores === 'object'
+                  ? {
+                      crawl:
+                        typeof s.layer_scores.crawl === 'number' &&
+                        Number.isFinite(s.layer_scores.crawl)
+                          ? s.layer_scores.crawl
+                          : undefined,
+                      semantic:
+                        typeof s.layer_scores.semantic === 'number' &&
+                        Number.isFinite(s.layer_scores.semantic)
+                          ? s.layer_scores.semantic
+                          : undefined,
+                      authority:
+                        typeof s.layer_scores.authority === 'number' &&
+                        Number.isFinite(s.layer_scores.authority)
+                          ? s.layer_scores.authority
+                          : undefined,
+                    }
+                  : undefined;
+
               const summaryFallbackScore =
                 typeof s.score === 'number' && Number.isFinite(s.score) ? s.score : 50;
               (['crawl', 'semantic', 'authority'] as const).forEach((layer) => {
                 if (typeof acc.scores[layer] !== 'number') {
-                  acc.scores[layer] = summaryFallbackScore;
+                  const layerScore = summaryLayerScores?.[layer];
+                  acc.scores[layer] =
+                    typeof layerScore === 'number' ? layerScore : summaryFallbackScore;
                 }
               });
 

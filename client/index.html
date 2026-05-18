@@ -88,7 +88,21 @@
             !!(window.navigator && window.navigator.webdriver) ||
             /HeadlessChrome|Lighthouse|GTmetrix|Pingdom|UptimeRobot|crawler|spider|bot/i.test(ua);
 
-          if (isAppRoute || isPublicShareRoute || isSyntheticRun) return;
+          var consent = null;
+          try {
+            consent = window.localStorage && window.localStorage.getItem('cookie-consent');
+          } catch (e) {
+            consent = null;
+          }
+          if (!consent && document.cookie) {
+            var match = document.cookie
+              .split(';')
+              .map(function (part) { return part.trim(); })
+              .filter(function (part) { return part.indexOf('aivis_cookie_consent=') === 0; })[0];
+            if (match) consent = decodeURIComponent(match.slice('aivis_cookie_consent='.length));
+          }
+
+          if (isAppRoute || isPublicShareRoute || isSyntheticRun || consent !== 'accepted' || window.navigator.onLine === false) return;
 
           (function (c, l, a, r, i, t, y) {
             c[a] =

@@ -79,6 +79,7 @@ const formatUpdatedTime = (input: string | undefined): string | null => {
 
 export default function useFeatureStatus() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const token = useAuthStore((s) => s.token);
   const logout = useAuthStore((s) => s.logout);
 
   const [status, setStatus] = useState<FeatureStatusData | null>(null);
@@ -86,9 +87,10 @@ export default function useFeatureStatus() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchStatus = useCallback(async (forceRefresh = false): Promise<boolean> => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !token) {
       setStatus(null);
       setError(null);
+      setLoading(false);
       return true;
     }
 
@@ -148,7 +150,7 @@ export default function useFeatureStatus() {
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, logout]);
+  }, [isAuthenticated, token, logout]);
 
   useEffect(() => {
     void fetchStatus();

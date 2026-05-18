@@ -127,6 +127,16 @@ function clearAnonDenied(key: string): void {
   anonBackoffByKey.delete(key);
 }
 
+function clearAuthStateAfterDenied(): void {
+  try {
+    const state = useAuthStore.getState();
+    state.setToken(null);
+    state.setUser(null);
+  } catch {
+    // Keep response handling deterministic if the auth store is unavailable.
+  }
+}
+
 function buildAnonBackoffResponse(key: string): Response {
   const state = anonBackoffByKey.get(key);
   const retryAfterMs = Math.max(0, (state?.blockedUntilMs || 0) - Date.now());
@@ -259,7 +269,12 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
         }
         console.warn('[apiFetch] Primary API host unreachable, retrying same-origin', { from: String(input), to: fallback });
         requestInput = fallback;
-        response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
+        try {
+          response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
+        } catch (fallbackError) {
+          if (targetOrigin) recordTransientFailure(targetOrigin);
+          throw fallbackError;
+        }
         // If the fallback returns HTML (e.g. the React SPA index.html) or a 405/404
         // (static host can't route the request), the API is unreachable.
         // Throw immediately so callers get a clear network error instead of a JSON parse failure.
@@ -289,11 +304,14 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
         }
       }
 
-      // If the token expired, try refreshing once and retry
+      // If the token expired, try refreshing once and retry. When refresh fails,
+      // clear the local auth state so background feature pollers stop producing repeated
+      // protected-endpoint 401s with stale credentials.
       if (response.status === 401 && hasLocalRefreshSignal(token)) {
+        let refreshed = false;
         if (typeof refreshUser === 'function') {
-          const ok = await refreshUser({ force: true });
-          if (ok) {
+          refreshed = await refreshUser({ force: true });
+          if (refreshed) {
             const newToken = useAuthStore.getState().token;
             const nextAuthHeader = buildBearerHeader(newToken);
             if (nextAuthHeader) {
@@ -301,6 +319,10 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
             }
             response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
           }
+        }
+
+        if (!refreshed && response.status === 401) {
+          clearAuthStateAfterDenied();
         }
       }
 

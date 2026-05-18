@@ -3189,7 +3189,7 @@ export interface NERRunSummary {
 /* ========================= Dataset Pipeline (Audit-Verified) ========================= */
 
 /** Vertical domain focus for high-value datasets */
-export type DatasetVertical = 'ai_governance' | 'incident_response' | 'agentic_interaction' | 'citation_remediation';
+export type DatasetVertical = 'ai_governance' | 'incident_response' | 'agentic_interaction' | 'citation_remediation' | 'ecommerce_visibility';
 
 /** Pipeline stage an entry has reached */
 export type DatasetEntryStage = 'ingested' | 'annotated' | 'synthesized' | 'audited';
@@ -3226,6 +3226,12 @@ export const DATASET_VERTICALS: Readonly<Record<DatasetVertical, {
     description: 'Validated fixes for structured data, JSON-LD schema, entity clarity, and AI citation probability — seeded from production audit evidence',
     primarySources: ['schema.org', 'google.com/search/docs', 'aivis.biz'],
     schemaType: 'HowTo',
+  },
+  ecommerce_visibility: {
+    name: 'E-commerce Visibility',
+    description: 'Product-level AI visibility evidence, catalog quality, and citation-backed remediation outputs',
+    primarySources: ['schema.org', 'shopify.dev', 'woocommerce.github.io', 'developers.etsy.com'],
+    schemaType: 'Product',
   },
 };
 
@@ -4388,4 +4394,3 @@ export interface CiteLedgerAggregate {
   /** ISO 8601 timestamp of most recent outcome probe */
   last_probed_at: string | null;
 }
-

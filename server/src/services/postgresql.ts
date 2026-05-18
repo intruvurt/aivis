@@ -6330,6 +6330,62 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_dataset_visibility_adwin_drift ON dataset_visibility(user_id, last_adwin_drift_at DESC) WHERE last_adwin_drift_at IS NOT NULL`);
       _q(`CREATE INDEX IF NOT EXISTS idx_dataset_visibility_semantic_drift ON dataset_visibility(user_id, semantic_drift_index DESC) WHERE semantic_drift_index IS NOT NULL`);
 
+      // ── Migration 028: E-commerce integration persistence layer ──
+      _q(`
+      CREATE TABLE IF NOT EXISTS ecommerce_connections (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        platform VARCHAR(40) NOT NULL,
+        store_url TEXT NOT NULL,
+        auth_payload JSONB NOT NULL DEFAULT '{}',
+        status VARCHAR(20) NOT NULL DEFAULT 'connected',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+      `);
+      _q(`CREATE INDEX IF NOT EXISTS idx_ecom_connections_user ON ecommerce_connections(user_id, created_at DESC)`);
+      _q(`
+      CREATE TABLE IF NOT EXISTS ecommerce_products (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        connection_id UUID NOT NULL REFERENCES ecommerce_connections(id) ON DELETE CASCADE,
+        source_product_id TEXT NOT NULL,
+        title TEXT NOT NULL DEFAULT '',
+        description TEXT NOT NULL DEFAULT '',
+        product_url TEXT NOT NULL DEFAULT '',
+        metadata JSONB NOT NULL DEFAULT '{}',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (user_id, connection_id, source_product_id)
+      )
+      `);
+      _q(`CREATE INDEX IF NOT EXISTS idx_ecom_products_user ON ecommerce_products(user_id, updated_at DESC)`);
+      _q(`
+      CREATE TABLE IF NOT EXISTS ecommerce_product_optimizations (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        product_id UUID NOT NULL REFERENCES ecommerce_products(id) ON DELETE CASCADE,
+        scan_id UUID NOT NULL,
+        prompt_version TEXT NOT NULL,
+        before_payload JSONB NOT NULL,
+        after_payload JSONB NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+      `);
+      _q(`CREATE INDEX IF NOT EXISTS idx_ecom_opts_user_scan ON ecommerce_product_optimizations(user_id, scan_id, created_at DESC)`);
+      _q(`
+      CREATE TABLE IF NOT EXISTS ecommerce_publish_events (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        product_id UUID NOT NULL REFERENCES ecommerce_products(id) ON DELETE CASCADE,
+        optimization_id UUID NOT NULL REFERENCES ecommerce_product_optimizations(id) ON DELETE CASCADE,
+        publish_target TEXT NOT NULL DEFAULT 'platform_api',
+        status TEXT NOT NULL DEFAULT 'queued',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+      `);
+      _q(`CREATE INDEX IF NOT EXISTS idx_ecom_publish_user ON ecommerce_publish_events(user_id, created_at DESC)`);
+
       // ── Evidence-first architecture: entities, drift_scores, job_queue_log ──
       _q(`
       CREATE TABLE IF NOT EXISTS entities (

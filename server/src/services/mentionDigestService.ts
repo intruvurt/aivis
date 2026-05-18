@@ -18,9 +18,34 @@ const MENTION_DIGEST_WINDOW_DAYS = Math.max(
 );
 
 let _mentionDigestIntervalId: ReturnType<typeof setInterval> | null = null;
+let _mentionDigestSchemaReady = false;
 
 function isMentionDigestAutomationEnabled(): boolean {
   return MENTION_DIGEST_AUTOMATION_ENABLED === 'true' || MENTION_DIGEST_AUTOMATION_ENABLED === '1';
+}
+
+async function ensureMentionDigestSchema(): Promise<void> {
+  if (_mentionDigestSchemaReady) return;
+  const pool = getPool();
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS mention_digest_dispatches (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      digest_week_key VARCHAR(16) NOT NULL,
+      mention_volume INTEGER NOT NULL DEFAULT 0,
+      source_count INTEGER NOT NULL DEFAULT 0,
+      metadata JSONB,
+      sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(user_id, digest_week_key)
+    )
+  `);
+  await pool.query(
+    `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_user_sent ON mention_digest_dispatches(user_id, sent_at DESC)`,
+  );
+  await pool.query(
+    `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_week ON mention_digest_dispatches(digest_week_key)`,
+  );
+  _mentionDigestSchemaReady = true;
 }
 
 function weekKeyFromDate(date = new Date()): string {
@@ -73,6 +98,8 @@ export interface MentionDigestCycleResult {
 export async function runMentionDigestCycle(
   options: { dryRun?: boolean; limit?: number } = {},
 ): Promise<MentionDigestCycleResult> {
+  await ensureMentionDigestSchema();
+
   const dryRun = options.dryRun === true;
   const limit = Math.max(1, Number(options.limit || MENTION_DIGEST_BATCH_SIZE));
   const pool = getPool();

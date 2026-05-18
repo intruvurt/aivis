@@ -2403,6 +2403,74 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 030: mention digest dispatch ledger backfill ──
+        // Some initialized environments can miss this table when base DDL evolved
+        // after their initial schema bootstrap.
+        {
+          const inc030: string[] = [
+            `CREATE TABLE IF NOT EXISTS mention_digest_dispatches (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+              digest_week_key VARCHAR(16) NOT NULL,
+              mention_volume INTEGER NOT NULL DEFAULT 0,
+              source_count INTEGER NOT NULL DEFAULT 0,
+              metadata JSONB,
+              sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              UNIQUE(user_id, digest_week_key)
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_user_sent ON mention_digest_dispatches(user_id, sent_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_week ON mention_digest_dispatches(digest_week_key)`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc030Hash = computePatchHash(inc030);
+          const inc030Applied = await isPatchVersionApplied(client, inc030Hash);
+          if (inc030Applied) {
+            console.log(`[DB] Incremental patch 030 skipped — already applied`);
+          } else {
+            let ok030 = 0;
+            let fail030 = 0;
+            for (const stmt of inc030) {
+              try {
+                await client.query(stmt);
+                ok030++;
+              } catch (stmtErr: any) {
+                fail030++;
+                console.warn(`[DB] Inc030 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+              }
+            }
+            await recordPatchVersion(client, inc030Hash);
+            console.log(`[DB] Incremental patch 030 complete: ${ok030} applied, ${fail030} skipped`);
+          }
+        }
+
+        // ── Incremental patch 031: benchmark anti-join index coverage ──
+        {
+          const inc031: string[] = [
+            `CREATE INDEX IF NOT EXISTS idx_audits_url ON audits(url) WHERE url IS NOT NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_analysis_cache_url_visibility ON analysis_cache(url) WHERE result->>'visibility_score' IS NOT NULL`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc031Hash = computePatchHash(inc031);
+          const inc031Applied = await isPatchVersionApplied(client, inc031Hash);
+          if (inc031Applied) {
+            console.log(`[DB] Incremental patch 031 skipped — already applied`);
+          } else {
+            let ok031 = 0;
+            let fail031 = 0;
+            for (const stmt of inc031) {
+              try {
+                await client.query(stmt);
+                ok031++;
+              } catch (stmtErr: any) {
+                fail031++;
+                console.warn(`[DB] Inc031 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+              }
+            }
+            await recordPatchVersion(client, inc031Hash);
+            console.log(`[DB] Incremental patch 031 complete: ${ok031} applied, ${fail031} skipped`);
+          }
+        }
+
         markDatabaseAvailable();
         console.log("[DB] Database already initialized, schema verified");
         migrationsRan = true;
@@ -2450,6 +2518,9 @@ export async function runMigrations(): Promise<void> {
     `);
       _q(
         `CREATE INDEX IF NOT EXISTS idx_analysis_cache_url ON analysis_cache(url)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_analysis_cache_url_visibility ON analysis_cache(url) WHERE result->>'visibility_score' IS NOT NULL`,
       );
       _q(`CREATE INDEX IF NOT EXISTS idx_analysis_cache_url_hash ON analysis_cache(url_hash)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_analysis_cache_status_expires ON analysis_cache(status, expires_at)`);
@@ -3103,6 +3174,7 @@ export async function runMigrations(): Promise<void> {
       )
     `);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_id ON audits(user_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_audits_url ON audits(url) WHERE url IS NOT NULL`);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_normalized_url_created ON audits(normalized_url, created_at DESC)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_run_group_created ON audits(run_group_id, created_at DESC)`);
       _q(

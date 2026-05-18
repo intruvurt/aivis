@@ -28,6 +28,15 @@ export interface PublicBenchmarkPayload {
 }
 
 let benchmarkCorpusInitPromise: Promise<void> | null = null;
+let publicBenchmarkMemo:
+  | { expiresAt: number; payload: PublicBenchmarkPayload }
+  | null = null;
+let publicBenchmarkInFlight: Promise<PublicBenchmarkPayload> | null = null;
+
+const PUBLIC_BENCHMARK_MEMO_TTL_MS = Math.max(
+  30_000,
+  Number(process.env.PUBLIC_BENCHMARK_MEMO_TTL_MS || 120_000),
+);
 
 async function ensureBenchmarkCorpusSchema(): Promise<void> {
   const pool = getPool();
@@ -80,7 +89,16 @@ async function withBenchmarkCorpusSchema<T>(fn: () => Promise<T>): Promise<T> {
 export async function getPublicBenchmarkPayload(
   generatedAt = new Date().toISOString(),
 ): Promise<PublicBenchmarkPayload> {
-  return withBenchmarkCorpusSchema(async () => {
+  const now = Date.now();
+  if (publicBenchmarkMemo && publicBenchmarkMemo.expiresAt > now) {
+    return publicBenchmarkMemo.payload;
+  }
+
+  if (publicBenchmarkInFlight) {
+    return publicBenchmarkInFlight;
+  }
+
+  const requestPromise: Promise<PublicBenchmarkPayload> = withBenchmarkCorpusSchema(async () => {
     const pool = getPool();
     const allScoresCte = `
       WITH all_audits AS (
@@ -88,9 +106,12 @@ export async function getPublicBenchmarkPayload(
         FROM audits
         UNION ALL
         SELECT (result->>'visibility_score')::int AS visibility_score, result, created_at, 'analysis_cache'::text AS source_bucket
-        FROM analysis_cache
+        FROM analysis_cache ac
         WHERE result->>'visibility_score' IS NOT NULL
-          AND url NOT IN (SELECT url FROM audits)
+          AND ac.url IS NOT NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM audits a WHERE a.url = ac.url
+          )
         UNION ALL
         SELECT visibility_score, result, source_created_at AS created_at, 'legacy_import'::text AS source_bucket
         FROM benchmark_corpus_imports
@@ -124,7 +145,10 @@ export async function getPublicBenchmarkPayload(
             SELECT COUNT(*)::int
             FROM analysis_cache ac
             WHERE ac.result->>'visibility_score' IS NOT NULL
-              AND ac.url NOT IN (SELECT DISTINCT a.url FROM audits a WHERE a.url IS NOT NULL)
+              AND ac.url IS NOT NULL
+              AND NOT EXISTS (
+                SELECT 1 FROM audits a WHERE a.url = ac.url
+              )
           ) AS cache_only_rows,
           (SELECT COUNT(*)::int FROM benchmark_corpus_imports) AS imported_rows,
           GREATEST(
@@ -168,7 +192,7 @@ export async function getPublicBenchmarkPayload(
       .sort((a, b) => a.avg_score - b.avg_score);
 
     return {
-      success: true,
+      success: true as const,
       benchmarks: {
         total_audits: Number(row.total_audits || 0),
         avg_score: Number(row.avg_score || 0),
@@ -198,5 +222,19 @@ export async function getPublicBenchmarkPayload(
         },
       },
     };
-  });
+  })
+    .then((payload) => {
+      publicBenchmarkMemo = {
+        expiresAt: Date.now() + PUBLIC_BENCHMARK_MEMO_TTL_MS,
+        payload,
+      };
+      return payload;
+    })
+    .finally(() => {
+      publicBenchmarkInFlight = null;
+    });
+
+  publicBenchmarkInFlight = requestPromise;
+
+  return requestPromise;
 }

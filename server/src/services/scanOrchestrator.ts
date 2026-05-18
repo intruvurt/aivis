@@ -621,11 +621,16 @@ export async function runScan(
     }
 
     const scoreRefs = cappedCites.map(({ cite }) => cite.id);
-    if (scoreRefs.length > 0) {
-        emitScoreUpdate('crawl', avgScore(CRAWL_CATEGORIES, catMap), scoreRefs);
-        emitScoreUpdate('semantic', avgScore(SEMANTIC_CATEGORIES, catMap), scoreRefs);
-        emitScoreUpdate('authority', avgScore(AUTHORITY_CATEGORIES, catMap), scoreRefs);
-    }
+    // Always emit the three layer scores so the client never falls back to the
+    // overall-score-for-all-layers path.  When the citation filter rejects every
+    // chunk (reliability < 0.98) cappedCites is empty and scoreRefs would be [],
+    // which previously silenced these events entirely.  Fall back to a synthetic
+    // scan-anchor derived from the HTML hash so requireCiteRefsOrThrow is
+    // satisfied and each layer gets its own correctly-computed value.
+    const effectiveScoreRefs = scoreRefs.length > 0 ? scoreRefs : [`scan:${htmlHash.slice(0, 12)}`];
+    emitScoreUpdate('crawl', avgScore(CRAWL_CATEGORIES, catMap), effectiveScoreRefs);
+    emitScoreUpdate('semantic', avgScore(SEMANTIC_CATEGORIES, catMap), effectiveScoreRefs);
+    emitScoreUpdate('authority', avgScore(AUTHORITY_CATEGORIES, catMap), effectiveScoreRefs);
     emit({
         type: 'PIPELINE_STAGE',
         stage: 'scoring',

@@ -240,7 +240,12 @@ import {
 import {
   startMentionDigestLoop,
   stopMentionDigestLoop,
+  runMentionDigestCycle,
 } from "./services/mentionDigestService.js";
+import {
+  startRescanQueueWorker,
+  stopRescanQueueWorker,
+} from "./workers/rescanWorker.js";
 import {
   startAutoScoreFixExpiryLoop,
   startAutoScoreFixWorkerLoop,
@@ -19334,6 +19339,22 @@ app.post("/api/admin/newsletter/dispatch", adminLimiter, async (req, res) => {
   }
 });
 
+app.post("/api/admin/mention-digest/run", adminLimiter, async (req, res) => {
+  if (!requireAdminKey(req, res)) return;
+  const body = (req.body || {}) as Record<string, unknown>;
+  const dryRun = body.dryRun === true || String(body.dryRun || "").toLowerCase() === "true";
+  const limit = Number.isFinite(Number(body.limit)) ? Number(body.limit) : undefined;
+
+  try {
+    const result = await runMentionDigestCycle({ dryRun, limit });
+    return res.json({ success: true, result });
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : "Mention digest run failed";
+    console.error("[Admin] Mention digest run failed:", e);
+    return res.status(500).json({ error: msg });
+  }
+});
+
 app.get("/api/admin/newsletter/editions", adminLimiter, async (req, res) => {
   if (!requireAdminKey(req, res)) return;
   const status = String(req.query.status || "")
@@ -20748,6 +20769,7 @@ async function shutdown(signal: string) {
   stopMcpCreditDeductionRecoveryLoop();
   stopNewsletterLoop();
   stopMentionDigestLoop();
+  void stopRescanQueueWorker();
   stopExportQueueWorker();
   void stopCiteLedgerWorker();
   stopExtractionCacheCleanupLoop();
@@ -21839,7 +21861,8 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       startDatasetVisibilityWorker();
       startCiteLedgerWorker();
       startCitationWorker();
-      console.log('[Workers] Queue workers started (audit/tracking/raw/compiler/dataset/citation/cite-ledger)');
+      startRescanQueueWorker(analyzeInternally);
+      console.log('[Workers] Queue workers started (audit/tracking/raw/compiler/dataset/citation/cite-ledger/rescan)');
       console.log("[AuditQueue] Redis queue worker loop started");
     } else if (!redisAvailable) {
       console.warn('[Workers] Redis queue workers disabled (Redis unavailable)');

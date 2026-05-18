@@ -464,7 +464,7 @@ const METHODOLOGY_LONGFORM_SECTIONS = [
     title: 'Why the methodology measures extractability instead of generic website quality',
     paragraphs: [
       'AiVIS Cite Ledger does not try to be a universal website grader. The methodology is intentionally narrow: it measures whether an answer engine can reach a page, identify the publishing entity, segment the content into extractable sections, and trust the result enough to cite it. That focus matters because a page can be beautiful, fast, and commercially persuasive while still failing the machine path that governs answer inclusion. The scoring system is designed to surface those hidden failure points rather than reward general polish.',
-      'That is why the weighted dimensions are evidence-backed and operationally distinct. Structured data measures whether the page exposes a machine-readable identity. Content depth measures whether the topic is developed enough to become a strong source representation. AI readability measures whether the claims are surfaced in bounded, quotable sections. Technical trust measures whether access and governance are in place. Meta tags and heading structure complete the picture by checking whether the page states what it is about in a consistent way. Each dimension exists because it corresponds to a different place where citation probability can break.',
+      'That is why the weighted dimensions are evidence-backed and operationally distinct. Schema & Structured Data measures whether the page exposes a machine-readable identity. Content Depth measures whether the topic is developed enough to become a strong source representation. Technical Trust measures whether access and governance are in place. Meta Tags & Open Graph checks whether page identity and intent are declared consistently. AI Readability measures whether claims are surfaced in bounded, quotable sections. Heading Structure validates extraction-safe section hierarchy. Security & Trust confirms baseline safety and legitimacy signals. Each dimension exists because it corresponds to a different place where citation probability can break.',
       'A methodology page should state that plainly. The score is not a moral judgment about content and it is not a promise of future ranking. It is a structural estimate of answer-era readiness based on observable evidence. The more clearly this page explains that contract, the easier it is for users to interpret the number correctly and the less likely they are to confuse an extractability score with a full-funnel performance metric.',
     ],
   },
@@ -759,8 +759,8 @@ export default function MethodologyPage() {
                 <ShieldCheck className="h-4 w-4 text-emerald-300" /> Evidence-grounded
               </div>
               <p className="mt-3 text-sm leading-6 text-white/64">
-                Every recommendation is tied back to crawl evidence. If AiVIS Cite Ledger cannot observe it
-                on the page, it does not claim it as a finding.
+                Every recommendation is tied back to crawl evidence. If AiVIS Cite Ledger cannot
+                observe it on the page, it does not claim it as a finding.
               </p>
             </article>
             <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
@@ -768,8 +768,9 @@ export default function MethodologyPage() {
                 <Sparkles className="h-4 w-4 text-orange-300" /> Extraction-first
               </div>
               <p className="mt-3 text-sm leading-6 text-white/64">
-                A page can rank #1 in Google and score below 40 in AiVIS Cite Ledger. Traditional search
-                ranking and AI extraction fidelity are independent problems with independent fixes.
+                A page can rank #1 in Google and score below 40 in AiVIS Cite Ledger. Traditional
+                search ranking and AI extraction fidelity are independent problems with independent
+                fixes.
               </p>
             </article>
           </div>
@@ -786,9 +787,9 @@ export default function MethodologyPage() {
             </span>
           </div>
           <p className="mb-5 text-sm leading-6 text-white/56">
-            These figures are computed from audits run through AiVIS Cite Ledger. They reflect structural
-            patterns across the full audited page set and are used to calibrate score band
-            thresholds and dimension weightings. Individual results vary significantly.
+            These figures are computed from audits run through AiVIS Cite Ledger. They reflect
+            structural patterns across the full audited page set and are used to calibrate score
+            band thresholds and dimension weightings. Individual results vary significantly.
           </p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {platformStats.map((stat) => (
@@ -818,9 +819,9 @@ export default function MethodologyPage() {
               Each dimension is scored independently from 0 to 100 before weighting is applied.
               Weights are calibrated from aggregate patterns across {calibrationAuditCountText} and
               reflect each dimension's measured impact on AI extraction fidelity. Schema and content
-              carry the highest influence, with technical trust and metadata reinforcing machine
-              trust, and readability, headings, and security controlling extraction stability at
-              answer time.
+              carry the highest influence, with Technical Trust and Meta Tags &amp; Open Graph
+              reinforcing machine trust, and AI Readability, Heading Structure, and Security &amp;
+              Trust controlling extraction stability at answer time.
             </p>
             <p className="mt-3 text-xs leading-6 text-cyan-200/75">
               Methodology is the definitive public scoring contract. If any older page copy differs,
@@ -923,8 +924,8 @@ export default function MethodologyPage() {
               {BRAG_TRAIL_LABEL} protocol
             </h2>
             <p className="mt-3 text-sm leading-7 text-white/56">
-              {BRAG_ACRONYM} ({BRAG_EXPANSION}) is the evidence framework that governs every
-              AiVIS Cite Ledger audit. It enforces a chain of traceability from raw page observation to
+              {BRAG_ACRONYM} ({BRAG_EXPANSION}) is the evidence framework that governs every AiVIS
+              Cite Ledger audit. It enforces a chain of traceability from raw page observation to
               final recommendation — eliminating the gap between "best practice advice" and
               "evidence-backed diagnosis."
             </p>
@@ -976,13 +977,13 @@ export default function MethodologyPage() {
           </h2>
           <p className="mt-3 text-base leading-7 text-white/64">
             <strong className="text-white/88">CITE LEDGER</strong> is a structured attribution
-            system developed by AiVIS Cite Ledger that tracks how AI models interpret, reference, and cite web
-            content across answer engines like ChatGPT, Perplexity, Google AI Overviews, and Claude.
-            BRAG ({BRAG_EXPANSION}) is the evidence protocol. CITE LEDGER is the structured record
-            each audit produces — the transformation layer that converts messy scraped content into
-            deterministic, citable ground truth. ML is not used as a generator. It operates as a{' '}
-            <em>deterministic filter</em>: its job is to reject any scraped evidence that does not
-            meet the structural requirements for a valid citation.
+            system developed by AiVIS Cite Ledger that tracks how AI models interpret, reference,
+            and cite web content across answer engines like ChatGPT, Perplexity, Google AI
+            Overviews, and Claude. BRAG ({BRAG_EXPANSION}) is the evidence protocol. CITE LEDGER is
+            the structured record each audit produces — the transformation layer that converts messy
+            scraped content into deterministic, citable ground truth. ML is not used as a generator.
+            It operates as a <em>deterministic filter</em>: its job is to reject any scraped
+            evidence that does not meet the structural requirements for a valid citation.
           </p>
 
           {/* Audit-Fix ML Feedback Loop */}
@@ -1180,11 +1181,13 @@ export default function MethodologyPage() {
               </article>
             </div>
             <p className="text-sm leading-7 text-white/50">
-              Every AiVIS Cite Ledger scoring dimension maps to a specific failure point in this extraction
-              chain. Content depth affects compression quality (step 4). Structured data affects
-              entity disambiguation (step 3). AI readability affects reconstruction fidelity (step
-              5). Technical trust affects access (step 1). Metadata affects classification (step 2).
-              Heading structure affects extraction segmentation (step 4).
+              Every AiVIS Cite Ledger scoring dimension maps to a specific failure point in this
+              extraction chain. Content Depth affects compression quality (step 4). Schema &amp;
+              Structured Data affects entity disambiguation (step 3). AI Readability affects
+              reconstruction fidelity (step 5). Technical Trust affects access (step 1). Meta Tags
+              &amp; Open Graph affects classification (step 2). Heading Structure affects extraction
+              segmentation (step 4). Security &amp; Trust supports source legitimacy checks during
+              retrieval.
             </p>
           </div>
         </section>
@@ -1220,37 +1223,39 @@ export default function MethodologyPage() {
             What AiVIS Cite Ledger does not measure
           </h2>
           <p className="mt-3 text-base leading-7 text-white/60">
-            AiVIS Cite Ledger does one thing: measure AI extraction readiness. It does not do the following.
+            AiVIS Cite Ledger does one thing: measure AI extraction readiness. It does not do the
+            following.
           </p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
               <h3 className="text-base font-semibold text-white/80">Not a rank tracker</h3>
               <p className="mt-2 text-sm leading-6 text-white/56">
-                AiVIS Cite Ledger does not measure or predict position in traditional search engine result
-                pages. The score reflects AI extraction readiness, not Google ranking performance.
+                AiVIS Cite Ledger does not measure or predict position in traditional search engine
+                result pages. The score reflects AI extraction readiness, not Google ranking
+                performance.
               </p>
             </article>
             <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
               <h3 className="text-base font-semibold text-white/80">Not a backlink tool</h3>
               <p className="mt-2 text-sm leading-6 text-white/56">
-                Backlink volume and domain authority are not inputs to the AiVIS Cite Ledger score. A page
-                with zero backlinks but excellent structured data and clear claims will outscore a
-                page with strong backlinks but invisible content.
+                Backlink volume and domain authority are not inputs to the AiVIS Cite Ledger score.
+                A page with zero backlinks but excellent structured data and clear claims will
+                outscore a page with strong backlinks but invisible content.
               </p>
             </article>
             <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
               <h3 className="text-base font-semibold text-white/80">Not a citation guarantee</h3>
               <p className="mt-2 text-sm leading-6 text-white/56">
-                AiVIS Cite Ledger measures structural readiness for citation. Whether a specific AI model
-                cites a specific page depends on query relevance, competitive content, and
+                AiVIS Cite Ledger measures structural readiness for citation. Whether a specific AI
+                model cites a specific page depends on query relevance, competitive content, and
                 model-specific retrieval behavior — factors outside any audit tool's control.
               </p>
             </article>
             <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
               <h3 className="text-base font-semibold text-white/80">Not a compliance audit</h3>
               <p className="mt-2 text-sm leading-6 text-white/56">
-                AiVIS Cite Ledger does not provide legal, regulatory, or compliance advice. Schema validity
-                checking is a structural assessment, not a legal review.
+                AiVIS Cite Ledger does not provide legal, regulatory, or compliance advice. Schema
+                validity checking is a structural assessment, not a legal review.
               </p>
             </article>
           </div>
@@ -1358,4 +1363,3 @@ export default function MethodologyPage() {
     </PublicPageFrame>
   );
 }
-

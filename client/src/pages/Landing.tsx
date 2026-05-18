@@ -1783,85 +1783,63 @@ const Landing = () => {
                     gap: 'var(--space-4)',
                   }}
                 >
-                  {[
-                    {
-                      name: 'Schema & Structured Data',
-                      weight: 20,
-                      desc: 'JSON-LD presence, type appropriateness, entity references, and schema validity.',
-                    },
-                    {
-                      name: 'Content Depth',
-                      weight: 18,
-                      desc: 'Word count, topical coverage breadth, factual claim density, and explanatory depth.',
-                    },
-                    {
-                      name: 'Technical Trust',
-                      weight: 15,
-                      desc: 'Robots.txt access, llms.txt governance, sitemap consistency, and reliable delivery paths.',
-                    },
-                    {
-                      name: 'AI Readability',
-                      weight: 12,
-                      desc: 'Direct answer density, Q&A structure, extractable factual claims, and concise phrasing.',
-                    },
-                    {
-                      name: 'Meta Tags & Open Graph',
-                      weight: 15,
-                      desc: 'Title, description, Open Graph, and canonical signals that declare page identity.',
-                    },
-                    {
-                      name: 'Heading Structure',
-                      weight: 10,
-                      desc: 'Topic hierarchy clarity, ordered sections, and consistent H-tag usage.',
-                    },
-                    {
-                      name: 'Security & Trust',
-                      weight: 10,
-                      desc: 'HTTPS integrity, trust-page coverage, attribution clarity, and site reliability signals.',
-                    },
-                  ].map((dim) => (
-                    <div key={dim.name} className="dt-card" style={{ padding: 'var(--space-5)' }}>
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'baseline',
-                          marginBottom: 'var(--space-2)',
-                        }}
-                      >
-                        <span
+                  {CITE_LEDGER_DIMENSIONS.map((dimension) => {
+                    const dim = {
+                      name: dimension.methodologyName,
+                      weight: dimension.weight,
+                      desc: dimension.detail,
+                    };
+
+                    return (
+                      <div key={dim.name} className="dt-card" style={{ padding: 'var(--space-5)' }}>
+                        <div
                           style={{
-                            fontSize: 'var(--text-sm)',
-                            fontWeight: 'var(--fw-medium)',
-                            color: 'var(--text-primary)',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'baseline',
+                            marginBottom: 'var(--space-2)',
                           }}
                         >
-                          {dim.name}
-                        </span>
-                        <span
+                          <span
+                            style={{
+                              fontSize: 'var(--text-sm)',
+                              fontWeight: 'var(--fw-medium)',
+                              color: 'var(--text-primary)',
+                            }}
+                          >
+                            {dim.name}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: 'var(--text-xs)',
+                              color: 'var(--accent-primary)',
+                              fontWeight: 'var(--fw-medium)',
+                            }}
+                          >
+                            {dim.weight}%
+                          </span>
+                        </div>
+                        <div
+                          className="dt-dim-bar-track"
+                          style={{ marginBottom: 'var(--space-3)' }}
+                        >
+                          <div
+                            className="dt-dim-bar-fill"
+                            style={{ width: `${dim.weight * 3}%` }}
+                          />
+                        </div>
+                        <p
                           style={{
                             fontSize: 'var(--text-xs)',
-                            color: 'var(--accent-primary)',
-                            fontWeight: 'var(--fw-medium)',
+                            color: 'var(--text-secondary)',
+                            lineHeight: 'var(--lh-sm)',
                           }}
                         >
-                          {dim.weight}%
-                        </span>
+                          {dim.desc}
+                        </p>
                       </div>
-                      <div className="dt-dim-bar-track" style={{ marginBottom: 'var(--space-3)' }}>
-                        <div className="dt-dim-bar-fill" style={{ width: `${dim.weight * 3}%` }} />
-                      </div>
-                      <p
-                        style={{
-                          fontSize: 'var(--text-xs)',
-                          color: 'var(--text-secondary)',
-                          lineHeight: 'var(--lh-sm)',
-                        }}
-                      >
-                        {dim.desc}
-                      </p>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </section>

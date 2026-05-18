@@ -143,7 +143,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
       "schema markup"
     ],
     "author": {
-      "name": "R. Mason / Intruvurt Labs",
+      "name": "R. Mason / AiVIS Cite Ledger",
       "title": "AI Visibility Research",
       "expertise": [
         "AI Search Strategy",
@@ -192,7 +192,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
       "schema markup"
     ],
     "author": {
-      "name": "R. Mason / Intruvurt Labs",
+      "name": "R. Mason / AiVIS Cite Ledger",
       "title": "AI Visibility Research",
       "expertise": [
         "AI Search Strategy",
@@ -243,7 +243,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
       "seo"
     ],
     "author": {
-      "name": "R. Mason / Intruvurt Labs",
+      "name": "R. Mason / AiVIS Cite Ledger",
       "title": "AI Visibility Research",
       "expertise": [
         "AI Search Strategy",
@@ -294,7 +294,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
       "schema markup"
     ],
     "author": {
-      "name": "R. Mason / Intruvurt Labs",
+      "name": "R. Mason / AiVIS Cite Ledger",
       "title": "AI Visibility Research",
       "expertise": [
         "AI Search Strategy",

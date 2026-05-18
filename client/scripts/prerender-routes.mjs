@@ -826,15 +826,15 @@ const routes = [
   },
   {
     path: '/about',
-    title: 'About AiVIS Cite Ledger | Intruvurt Labs',
+    title: 'About AiVIS Cite Ledger',
     description:
-      'About AiVIS Cite Ledger and Intruvurt Labs: the AiVIS Cite Ledger | CITE LEDGER  focused on answer-engine readiness and evidence-backed fixes.',
+      'About AiVIS Cite Ledger ocused on answer-engine readiness and evidence-backed fixes.',
   },
   {
     path: '/press',
     title: 'Press & Media | AiVIS Cite Ledger',
     description:
-      'Press resources, media coverage, and public milestones for AiVIS Cite Ledger by Intruvurt Labs. TechCrunch Startup Battlefield Top 200 nominee.',
+      'Press resources, media coverage, and public milestones for AiVIS Cite Ledger. TechCrunch Startup Battlefield Top 200 nominee.',
   },
   {
     path: '/compliance',
@@ -852,7 +852,7 @@ const routes = [
     path: '/privacy',
     title: 'Privacy Policy | AI Visibility Platform',
     description:
-      'How AI Visibility and Intruvurt Labs collect, use, and protect your data across AI analysis, competitor tracking, citation testing, and brand mention scanning.',
+      'How AiVIS Cite Ledger collects, uses, and protects your data across AI analysis, competitor tracking, citation testing, and brand mention scanning.',
   },
   {
     path: '/disclosures',
@@ -2451,7 +2451,7 @@ function buildHomepageCoreSchemas(canonicalUrl) {
     '@type': 'Organization',
     '@id': 'https://aivis.biz/#organization',
     name: 'AiVIS Cite Ledger',
-    legalName: 'Intruvurt Labs, LLC',
+    legalName: 'AiVIS Cite Ledger',
     url: 'https://aivis.biz',
     logo: {
       '@type': 'ImageObject',
@@ -2560,7 +2560,7 @@ function buildRouteIdentitySchemas() {
     '@type': 'Organization',
     '@id': 'https://aivis.biz/#organization',
     name: 'AiVIS Cite Ledger',
-    legalName: 'Intruvurt Labs, LLC',
+    legalName: 'AiVIS Cite Ledger',
     url: 'https://aivis.biz',
     logo: {
       '@type': 'ImageObject',
@@ -3433,13 +3433,13 @@ const routeSpecificEnrichment = {
   },
 
   '/terms': {
-    tldr: 'The Terms of Service govern the contractual relationship between users and Intruvurt Labs, LLC — the company that operates AiVIS Cite Ledger — covering acceptable use, subscription billing, AI output disclaimers, intellectual property, and account termination conditions.',
+    tldr: 'The Terms of Service govern the contractual relationship between users and AiVIS Cite Ledger, covering acceptable use, subscription billing, AI output disclaimers, intellectual property, and account termination conditions.',
     sections: [
       {
         heading: 'What these terms govern',
         paragraphs: [
           'These terms establish the legal basis for using the AiVIS Cite Ledger evidence pipeline. They define permitted uses of the audit system, what data users submit versus what the platform generates, how subscription tiers and billing operate, and the conditions under which accounts may be suspended or terminated.',
-          'The Service is operated by Intruvurt Labs, LLC, incorporated in the State of Georgia, United States. AiVIS Cite Ledger is a product of Intruvurt Labs, LLC.',
+          'The Service is operated by AiVIS Cite Ledger, incorporated in the State of Georgia, United States.',
         ],
       },
       {
@@ -3469,7 +3469,7 @@ const routeSpecificEnrichment = {
       {
         heading: 'Intellectual property',
         paragraphs: [
-          'Intruvurt Labs, LLC retains intellectual property over the AiVIS Cite Ledger methodology, scoring formulas, BRAG evidence protocol, and CITE LEDGER infrastructure. Users retain ownership of their submitted URLs and extracted findings from their own domains.',
+          'AiVIS Cite Ledger retains intellectual property over the AiVIS Cite Ledger methodology, scoring formulas, BRAG evidence protocol, and CITE LEDGER infrastructure. Users retain ownership of their submitted URLs and extracted findings from their own domains.',
         ],
       },
     ],

@@ -17,7 +17,7 @@
       "@type": "Organization",
       "@id": "https://aivis.biz/#org",
       "name": "AiVIS Cite Ledger",
-      "legalName": "Intruvurt Labs",
+      "legalName": "AiVIS Cite Ledger",
       "url": "https://aivis.biz/",
       "description": "AiVIS Cite Ledger measures whether AI answer engines can read, trust, cite your website.",
       "logo": {
@@ -217,18 +217,18 @@
 
 ## What Each @graph Item Does
 
-| Item                | Purpose              | LLM Recognizes As      |
-| ------------------- | -------------------- | ---------------------- |
-| Organization        | Who creates AiVIS Cite Ledger    | Company/Brand identity |
-| Person (Founder)    | Human behind AiVIS Cite Ledger   | Individual/Authority   |
-| WebSite             | Primary domain       | Domain/Portal          |
-| SoftwareApplication | The platform itself  | Product/Service        |
-| WebPage             | This page metadata   | Current page URL       |
-| BreadcrumbList      | Navigation hierarchy | Site structure         |
-| ItemList (pricing)  | Tier options         | Product catalog        |
-| Product             | Pricing schema       | E-commerce offering    |
-| AggregateRating     | Social proof         | Credibility score      |
-| FAQPage             | Common questions     | FAQ content            |
+| Item                | Purpose                        | LLM Recognizes As      |
+| ------------------- | ------------------------------ | ---------------------- |
+| Organization        | Who creates AiVIS Cite Ledger  | Company/Brand identity |
+| Person (Founder)    | Human behind AiVIS Cite Ledger | Individual/Authority   |
+| WebSite             | Primary domain                 | Domain/Portal          |
+| SoftwareApplication | The platform itself            | Product/Service        |
+| WebPage             | This page metadata             | Current page URL       |
+| BreadcrumbList      | Navigation hierarchy           | Site structure         |
+| ItemList (pricing)  | Tier options                   | Product catalog        |
+| Product             | Pricing schema                 | E-commerce offering    |
+| AggregateRating     | Social proof                   | Credibility score      |
+| FAQPage             | Common questions               | FAQ content            |
 
 ---
 
@@ -238,13 +238,13 @@
 
 ```
 OLD (confusing): "This homepage has:
-  - Organization (Intruvurt Labs)? Or AiVIS Cite Ledger?
+  - Organization (AiVIS Cite Ledger)?
   - Website schema, SoftwareApp schema, Product schema...
   - Also BRAG definition? Dataset? Methodology?
   - What is the PRIMARY entity?"
 
 NEW (clear): "Homepage defines:
-  - Organization: AiVIS Cite Ledger (Intruvurt Labs brand)
+  - Organization: AiVIS Cite Ledger
   - Publisher: Same org
   - Creator: Same org
   - PRIMARY: This is a product landing page
@@ -367,4 +367,3 @@ Each page is independent, focused, and owns exactly one semantic layer.
 ---
 
 **Status:** ✅ Landing schema refactored complete. Ready for phase 2.
-

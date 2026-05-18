@@ -5564,7 +5564,7 @@ app.get("/api/compliance/status", (_req, res) => {
     disclaimer:
       "This endpoint returns self-reported platform metadata. It does not prove active attestations, live control monitoring, or independent audit completion.",
     organization: {
-      name: "Intruvurt Labs",
+      name: "AiVIS Cite Ledger",
       founded: "2025-12",
       headquarters: "United States",
       registration_status: "US Federal Pending (GOV SOS)",

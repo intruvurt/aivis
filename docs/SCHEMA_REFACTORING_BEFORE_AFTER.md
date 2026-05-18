@@ -120,7 +120,7 @@ Properly uses `buildPricingPageSchema()` which focuses on product offerings with
 ### Canonical Entity Anchors (Unchanged, Now Lean)
 
 ```
-https://aivis.biz/#org          → Organization (Intruvurt Labs) [Landing]
+https://aivis.biz/#org          → Organization (AiVIS Cite Ledger) [Landing]
 https://aivis.biz/#founder      → Person (Mase Bly) [Landing]
 https://aivis.biz/#website      → WebSite (aivis.biz) [Landing]
 https://aivis.biz/#app          → SoftwareApplication (AiVIS Cite Ledger) [Landing]
@@ -271,4 +271,3 @@ curl https://aivis.biz/ | grep -A 200 'application/ld+json'
 ---
 
 **Status:** ✅ Ready for phase 2 implementation
-

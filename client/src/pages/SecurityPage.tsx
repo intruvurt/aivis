@@ -189,11 +189,12 @@ export default function SecurityPage() {
             <Shield className="w-5 h-5 text-cyan-400" /> Overview
           </h2>
           <p>
-            AiVIS Cite Ledger is operated by <strong className="text-white">Intruvurt Labs, LLC</strong>, a
-            US company based in Georgia. The platform runs a deterministic AI citation verification
-            pipeline — CITE LEDGER — backed by an evidence-linked evidence-chain framework (BRAG).
-            Security of that pipeline, its ledger records, and the users who operate it is treated
-            as a non-negotiable platform invariant, not an optional feature layer.
+            AiVIS Cite Ledger is operated by{' '}
+            <strong className="text-white">AiVIS Cite Ledger</strong>, a US-based platform operated
+            from Georgia. The platform runs a deterministic AI citation verification pipeline — CITE
+            LEDGER — backed by an evidence-linked evidence-chain framework (BRAG). Security of that
+            pipeline, its ledger records, and the users who operate it is treated as a
+            non-negotiable platform invariant, not an optional feature layer.
           </p>
           <p className="mt-3">
             This page describes our responsible disclosure process, the technical safeguards we have
@@ -220,9 +221,9 @@ export default function SecurityPage() {
             <FileText className="w-5 h-5 text-violet-400" /> Scope
           </h2>
           <p className="mb-4">
-            This policy covers vulnerabilities in systems directly operated and maintained by
-            AiVIS Cite Ledger. Third-party processors (Stripe, Cloudflare, Supabase, Resend) have their own
-            disclosure programmes and should be reported directly to them.
+            This policy covers vulnerabilities in systems directly operated and maintained by AiVIS
+            Cite Ledger. Third-party processors (Stripe, Cloudflare, Supabase, Resend) have their
+            own disclosure programmes and should be reported directly to them.
           </p>
           <div className="rounded-xl border border-white/10 overflow-hidden">
             {scopeItems.map((item) => (
@@ -314,8 +315,8 @@ export default function SecurityPage() {
             <ShieldCheck className="w-5 h-5 text-emerald-400" /> Technical Safeguards
           </h2>
           <p className="mb-6">
-            The following controls are implemented in the current production build of the AiVIS Cite Ledger
-            pipeline. They reflect real code paths — not aspirational policies.
+            The following controls are implemented in the current production build of the AiVIS Cite
+            Ledger pipeline. They reflect real code paths — not aspirational policies.
           </p>
           <div className="grid sm:grid-cols-2 gap-5">
             {techMeasures.map(({ icon: Icon, title, items }) => (
@@ -346,10 +347,10 @@ export default function SecurityPage() {
             <Eye className="w-5 h-5 text-violet-400" /> AI Crawler Access Policy
           </h2>
           <p className="mb-4">
-            AiVIS Cite Ledger actively measures how AI systems access and process web content. Our own crawler
-            policy reflects that operational knowledge: we welcome AI crawlers on public educational
-            content and restrict them from proprietary implementation paths, user data, and
-            authenticated routes.
+            AiVIS Cite Ledger actively measures how AI systems access and process web content. Our
+            own crawler policy reflects that operational knowledge: we welcome AI crawlers on public
+            educational content and restrict them from proprietary implementation paths, user data,
+            and authenticated routes.
           </p>
           <div className="rounded-xl border border-white/10 overflow-hidden mb-4">
             <div className="grid grid-cols-2 bg-white/5 px-5 py-2 text-xs font-medium text-white/40 uppercase tracking-wide">
@@ -469,4 +470,3 @@ export default function SecurityPage() {
     </PublicPageFrame>
   );
 }
-

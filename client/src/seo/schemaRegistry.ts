@@ -56,7 +56,7 @@ export const landingSchema = {
       '@type': 'Organization',
       '@id': SHARED_IDS.org,
       name: 'AiVIS Cite Ledger',
-      legalName: 'Intruvurt Labs, LLC',
+      legalName: 'AiVIS Cite Ledger',
       alternateName: 'AiVIS Cite Ledger',
       url: BASE_URL,
       description:

@@ -114,8 +114,8 @@ export default function DisclosuresPage() {
               1. AI Analysis Accuracy and Limitations
             </h2>
             <p>
-              AiVIS Cite Ledger uses large language models (LLMs) to evaluate web page structure, content
-              and machine-readability signals. These models are provided by third-party
+              AiVIS Cite Ledger uses large language models (LLMs) to evaluate web page structure,
+              content and machine-readability signals. These models are provided by third-party
               organizations through an intermediary routing service (OpenRouter).
             </p>
 
@@ -151,10 +151,10 @@ export default function DisclosuresPage() {
               </li>
             </ul>
             <p className="mt-2">
-              AiVIS Cite Ledger applies deterministic floor and ceiling bounds to constrain AI-generated
-              scores within evidence-supported ranges. However, the final score should be treated as
-              a <strong className="text-white">diagnostic indicator</strong>, not an absolute
-              measurement.
+              AiVIS Cite Ledger applies deterministic floor and ceiling bounds to constrain
+              AI-generated scores within evidence-supported ranges. However, the final score should
+              be treated as a <strong className="text-white">diagnostic indicator</strong>, not an
+              absolute measurement.
             </p>
 
             <h3 className="text-lg font-medium text-white/90 mt-4 mb-2">
@@ -230,8 +230,8 @@ export default function DisclosuresPage() {
               3. Competitive Intelligence Boundaries
             </h2>
             <p>
-              AiVIS Cite Ledger competitor tracking analyzes the publicly accessible version of competitor
-              web pages. It does not:
+              AiVIS Cite Ledger competitor tracking analyzes the publicly accessible version of
+              competitor web pages. It does not:
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>Access password-protected, login gated, or otherwise private content.</li>
@@ -316,7 +316,9 @@ export default function DisclosuresPage() {
               <li>
                 False positives may occur when common words or phrases overlap with your brand name.
               </li>
-              <li>AiVIS Cite Ledger does not guarantee comprehensive coverage of all online mentions.</li>
+              <li>
+                AiVIS Cite Ledger does not guarantee comprehensive coverage of all online mentions.
+              </li>
             </ul>
           </section>
 
@@ -356,8 +358,8 @@ export default function DisclosuresPage() {
               7. Web Scraping and Page Analysis
             </h2>
             <p>
-              AiVIS Cite Ledger uses a headless browser (Puppeteer) to load and extract content from the URL
-              you submit. This process:
+              AiVIS Cite Ledger uses a headless browser (Puppeteer) to load and extract content from
+              the URL you submit. This process:
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>
@@ -374,9 +376,9 @@ export default function DisclosuresPage() {
               </li>
             </ul>
             <p className="mt-2">
-              AiVIS Cite Ledger blocks analysis of private IP ranges, localhost, and reserved addresses in
-              production. However, users bear responsibility for ensuring they have authorization to
-              analyze the submitted URL.
+              AiVIS Cite Ledger blocks analysis of private IP ranges, localhost, and reserved
+              addresses in production. However, users bear responsibility for ensuring they have
+              authorization to analyze the submitted URL.
             </p>
           </section>
 
@@ -418,9 +420,9 @@ export default function DisclosuresPage() {
               </li>
             </ul>
             <p className="mt-2">
-              AiVIS Cite Ledger does not guarantee the uptime or performance of third-party providers. We
-              monitor these dependencies and implement fallback chains where feasible (e.g., the AI
-              provider fallback chain includes up to 6 models for free-tier analyses).
+              AiVIS Cite Ledger does not guarantee the uptime or performance of third-party
+              providers. We monitor these dependencies and implement fallback chains where feasible
+              (e.g., the AI provider fallback chain includes up to 6 models for free-tier analyses).
             </p>
           </section>
 
@@ -430,9 +432,9 @@ export default function DisclosuresPage() {
               9. Webhook and Integration Reliability
             </h2>
             <p>
-              AiVIS Cite Ledger supports webhook delivery to external endpoints (Slack, Discord, Zapier,
-              Notion, Microsoft Teams, Google Chat, and generic HTTPS endpoints). Webhooks are
-              delivered on a <strong className="text-white">best-effort basis</strong>.
+              AiVIS Cite Ledger supports webhook delivery to external endpoints (Slack, Discord,
+              Zapier, Notion, Microsoft Teams, Google Chat, and generic HTTPS endpoints). Webhooks
+              are delivered on a <strong className="text-white">best-effort basis</strong>.
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>There is no guaranteed delivery SLA for webhook payloads.</li>
@@ -499,12 +501,17 @@ export default function DisclosuresPage() {
                 up to 6 models. $0.00 cost per scan to AiVIS Cite Ledger.
               </li>
               <li>
-                <strong className="text-white">Alignment ($49/mo):</strong> Higher-capability
-                models. Approximately $0.002 cost per scan to AiVIS Cite Ledger.
+                <strong className="text-white">
+                  Alignment (${PRICING.alignment.billing.monthly}/mo):
+                </strong>{' '}
+                Higher-capability models. Approximately $0.002 cost per scan to AiVIS Cite Ledger.
               </li>
               <li>
-                <strong className="text-white">Signal ($149/mo):</strong> Triple-check pipeline (3
-                sequential models). Approximately $0.004 cost per scan to AiVIS Cite Ledger.
+                <strong className="text-white">
+                  Signal (${PRICING.signal.billing.monthly}/mo):
+                </strong>{' '}
+                Triple-check pipeline (3 sequential models). Approximately $0.004 cost per scan to
+                AiVIS Cite Ledger.
               </li>
             </ul>
             <p className="mt-2">
@@ -623,8 +630,8 @@ export default function DisclosuresPage() {
             <h2 className="text-xl font-semibold text-white mb-3">16. Email Delivery</h2>
             <p>
               Transactional emails (verification, password reset, analysis reports, billing
-              receipts) and optional marketing emails are delivered through Resend. AiVIS Cite Ledger does
-              not guarantee email delivery. Factors outside our control include:
+              receipts) and optional marketing emails are delivered through Resend. AiVIS Cite
+              Ledger does not guarantee email delivery. Factors outside our control include:
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>Recipient spam filters, quarantine rules, or mailbox full conditions.</li>
@@ -647,10 +654,10 @@ export default function DisclosuresPage() {
           <section>
             <h2 className="text-xl font-semibold text-white mb-3">17. Service Availability</h2>
             <p>
-              AiVIS Cite Ledger does not offer a formal Service Level Agreement (SLA). We target high
-              availability but the Service may experience downtime for maintenance, infrastructure
-              updates, or provider outages. We will communicate planned maintenance in advance when
-              possible.
+              AiVIS Cite Ledger does not offer a formal Service Level Agreement (SLA). We target
+              high availability but the Service may experience downtime for maintenance,
+              infrastructure updates, or provider outages. We will communicate planned maintenance
+              in advance when possible.
             </p>
             <p className="mt-2">
               The platform includes graceful degradation: if the AI pipeline partially fails,
@@ -666,8 +673,9 @@ export default function DisclosuresPage() {
               18. Reverse Engineering and Prompt Intelligence
             </h2>
             <p>
-              AiVIS Cite Ledger includes tools that analyze how AI models perceive and process web content
-              (prompt decompilation, ghost queries, model-diff, answer simulation). These tools:
+              AiVIS Cite Ledger includes tools that analyze how AI models perceive and process web
+              content (prompt decompilation, ghost queries, model-diff, answer simulation). These
+              tools:
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>
@@ -687,10 +695,10 @@ export default function DisclosuresPage() {
           <section>
             <h2 className="text-xl font-semibold text-white mb-3">19. Referral Program</h2>
             <p>
-              AiVIS Cite Ledger may offer referral credits for inviting new users. Referral credits are
-              promotional and may be modified or discontinued at any time without notice. Credits
-              cannot be exchanged for cash, transferred between accounts, or combined with other
-              promotions unless explicitly stated.
+              AiVIS Cite Ledger may offer referral credits for inviting new users. Referral credits
+              are promotional and may be modified or discontinued at any time without notice.
+              Credits cannot be exchanged for cash, transferred between accounts, or combined with
+              other promotions unless explicitly stated.
             </p>
           </section>
 
@@ -749,4 +757,3 @@ export default function DisclosuresPage() {
     </PublicPageFrame>
   );
 }
-

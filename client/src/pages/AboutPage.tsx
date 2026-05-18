@@ -173,8 +173,7 @@ const ABOUT_FAQ_ITEMS = [
   },
   {
     question: 'What pricing tiers are available?',
-    answer:
-      'AiVIS Cite Ledger offers five tiers: Observer (free, 3 scans/month for baseline detection), Starter (15 scans/month for growth optimization), Alignment (60 scans/month for structured visibility engineering), Signal (200 scans/month with triple-model reasoning and SERP enrichment), and ScoreFix (250 one-time remediation credits for automated fix generation). All tiers include the CITE LEDGER evidence trail.',
+    answer: `AiVIS Cite Ledger offers five tiers: Observer (free, ${TIER_LIMITS.observer.scansPerMonth} scans/month for baseline detection), Starter ($${PRICING.starter.billing.monthly}/mo, ${TIER_LIMITS.starter.scansPerMonth} scans/month for growth optimization), Alignment ($${PRICING.alignment.billing.monthly}/mo, ${TIER_LIMITS.alignment.scansPerMonth} scans/month for structured visibility engineering), Signal ($${PRICING.signal.billing.monthly}/mo, ${TIER_LIMITS.signal.scansPerMonth} scans/month with triple-model reasoning and SERP enrichment), and ScoreFix ($${PRICING.scorefix.billing.monthly} one-time, ${PRICING.scorefix.credits} remediation credits for automated fix generation). All tiers include the CITE LEDGER evidence trail.`,
   },
 ];
 
@@ -228,9 +227,9 @@ const ABOUT_STRUCTURED_DATA = [
     ],
     offers: [
       { name: 'Observer', price: '0', availability: 'https://schema.org/InStock' },
-      { name: 'Starter', price: '29' },
-      { name: 'Alignment', price: '79' },
-      { name: 'Signal', price: '149' },
+      { name: 'Starter', price: String(PRICING.starter.billing.monthly) },
+      { name: 'Alignment', price: String(PRICING.alignment.billing.monthly) },
+      { name: 'Signal', price: String(PRICING.signal.billing.monthly) },
     ],
   }),
   buildProductSchema({
@@ -245,23 +244,22 @@ const ABOUT_STRUCTURED_DATA = [
         name: 'Observer — Free AI Visibility Probe',
         price: '0',
         availability: 'https://schema.org/InStock',
-        description: '3 scans per month. Baseline citation detection and BRAG score.',
+        description: `${TIER_LIMITS.observer.scansPerMonth} scans per month. Baseline citation detection and BRAG score.`,
       },
       {
         name: 'Starter — Growth Layer',
-        price: '29',
-        description: '15 scans per month. Structured visibility optimization and evidence reports.',
+        price: String(PRICING.starter.billing.monthly),
+        description: `${TIER_LIMITS.starter.scansPerMonth} scans per month. Structured visibility optimization and evidence reports.`,
       },
       {
         name: 'Alignment — Core System',
-        price: '79',
-        description: '60 scans per month. Full citation engineering with SERP enrichment.',
+        price: String(PRICING.alignment.billing.monthly),
+        description: `${TIER_LIMITS.alignment.scansPerMonth} scans per month. Full citation engineering with SERP enrichment.`,
       },
       {
         name: 'Signal — Advanced Inference',
-        price: '149',
-        description:
-          '200 scans per month. Triple-model reasoning chain and competitive intelligence.',
+        price: String(PRICING.signal.billing.monthly),
+        description: `${TIER_LIMITS.signal.scansPerMonth} scans per month. Triple-model reasoning chain and competitive intelligence.`,
       },
     ],
     aggregateRating: buildAggregateRatingSchema({
@@ -399,10 +397,10 @@ export default function AboutPage() {
             </FadeUp>
             <FadeUp delay={0.15}>
               <p className="text-base md:text-lg text-white/65 max-w-2xl mx-auto leading-relaxed">
-                AiVIS Cite Ledger is <strong>AI Citation Observability Infrastructure</strong>. The platform
-                runs a deterministic three-stage workflow: <strong>Detect</strong> whether answer
-                engines can extract and cite your page, <strong>Verify</strong> extraction readiness
-                with consensus checks across models, and <strong>Remediate</strong> with
+                AiVIS Cite Ledger is <strong>AI Citation Observability Infrastructure</strong>. The
+                platform runs a deterministic three-stage workflow: <strong>Detect</strong> whether
+                answer engines can extract and cite your page, <strong>Verify</strong> extraction
+                readiness with consensus checks across models, and <strong>Remediate</strong> with
                 evidence-backed fix paths tied to verifiable on-page evidence. CITE LEDGER records
                 the proof trail. BRAG enforces reproducible grading.
               </p>
@@ -510,9 +508,7 @@ export default function AboutPage() {
               Not because they were bad. Because they were unclear to machines.
             </p>
             <p className="text-xs text-white/30 mt-3">
-              AiVIS Cite Ledger is a product of{' '}
-              <span className="text-white/45 font-medium">Intruvurt Labs, LLC</span> — incorporated
-              in the State of Georgia, United States.
+              AiVIS Cite Ledger is incorporated in the State of Georgia, United States.
             </p>
           </section>
         </FadeUp>
@@ -595,10 +591,10 @@ export default function AboutPage() {
                     distorted, or forgotten.
                   </p>
                   <p className="text-sm text-white/55 leading-relaxed mb-4">
-                    AiVIS Cite Ledger is not optimization. It is instrumentation: a semantic telemetry engine
-                    that measures presence inside LLM responses, tracks persistence and decay, maps
-                    citation pathways and authority formation, detects competitor displacement and
-                    identity drift, and closes the loop with automated correction.
+                    AiVIS Cite Ledger is not optimization. It is instrumentation: a semantic
+                    telemetry engine that measures presence inside LLM responses, tracks persistence
+                    and decay, maps citation pathways and authority formation, detects competitor
+                    displacement and identity drift, and closes the loop with automated correction.
                   </p>
 
                   <div className="flex flex-wrap gap-2 text-xs mb-3">
@@ -706,8 +702,8 @@ export default function AboutPage() {
                   </div>
 
                   <p className="text-sm text-white/60 leading-relaxed mb-3">
-                    Leads AiVIS Cite Ledger marketing strategy with a focus on how brands are discovered,
-                    interpreted, and surfaced across AI-driven search environments.
+                    Leads AiVIS Cite Ledger marketing strategy with a focus on how brands are
+                    discovered, interpreted, and surfaced across AI-driven search environments.
                   </p>
                   <p className="text-sm text-white/55 leading-relaxed mb-4">
                     Owns positioning, campaign planning, and evidence-backed growth programs that
@@ -1003,8 +999,8 @@ export default function AboutPage() {
                   What this company page needs to prove in the answer-engine era
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-white/58">
-                  These sections explain why AiVIS Cite Ledger exists, how the product team keeps claims tied to
-                  evidence, and what trust signals matter on a public entity page.
+                  These sections explain why AiVIS Cite Ledger exists, how the product team keeps
+                  claims tied to evidence, and what trust signals matter on a public entity page.
                 </p>
               </div>
 
@@ -1199,10 +1195,10 @@ export default function AboutPage() {
             </h2>
             <div className="max-w-4xl mx-auto space-y-6 text-sm text-white/65 leading-relaxed">
               <p>
-                AiVIS Cite Ledger is a closed-loop AI visibility engine built to answer a single question for
-                any URL: can answer engines extract, trust, and cite this content? The system does
-                not speculate. Every finding maps back to a crawl-observable signal. Every score is
-                reproducible from the same inputs.
+                AiVIS Cite Ledger is a closed-loop AI visibility engine built to answer a single
+                question for any URL: can answer engines extract, trust, and cite this content? The
+                system does not speculate. Every finding maps back to a crawl-observable signal.
+                Every score is reproducible from the same inputs.
               </p>
               <p>
                 The audit pipeline begins with a Puppeteer crawl of the submitted URL. The crawler
@@ -1220,12 +1216,12 @@ export default function AboutPage() {
                 back to the original crawl evidence.
               </p>
               <p>
-                The BRAG gate — AiVIS Cite Ledger's zero-hallucination evidence gate — then evaluates the crawl
-                findings against a fixed rubric. The score starts at 100 and decrements for each
-                confirmed gap. Critical findings (missing product schema, absent canonical URL,
-                response time above three seconds) each cost 15 points. High-priority gaps like thin
-                content below 300 words or missing FAQ structure cost 8 points each. Medium findings
-                cost 4 points. The math is transparent and fully reproducible.
+                The BRAG gate — AiVIS Cite Ledger's zero-hallucination evidence gate — then
+                evaluates the crawl findings against a fixed rubric. The score starts at 100 and
+                decrements for each confirmed gap. Critical findings (missing product schema, absent
+                canonical URL, response time above three seconds) each cost 15 points. High-priority
+                gaps like thin content below 300 words or missing FAQ structure cost 8 points each.
+                Medium findings cost 4 points. The math is transparent and fully reproducible.
               </p>
               <p>
                 The output is a structured JSON report containing the overall visibility score, a
@@ -1254,9 +1250,9 @@ export default function AboutPage() {
               </p>
               <p>
                 The gap between traditional SEO performance and AI citation readiness is the problem
-                AiVIS Cite Ledger was built to quantify and close. Structured data tells AI systems what a page
-                is about. Content depth gives them enough signal to trust and extract specific
-                claims. Entity clarity (clear organization name, product names, service
+                AiVIS Cite Ledger was built to quantify and close. Structured data tells AI systems
+                what a page is about. Content depth gives them enough signal to trust and extract
+                specific claims. Entity clarity (clear organization name, product names, service
                 descriptions, authorship) reduces attribution ambiguity. Each of these signals is
                 measurable, fixable, and verifiable — which is exactly what the BRAG protocol
                 enforces.
@@ -1265,15 +1261,18 @@ export default function AboutPage() {
                 Pricing and access tiers
               </h3>
               <p>
-                The Observer tier is permanently free and provides three AI visibility scans per
-                month. It is designed for baseline detection: run a scan, see the score, identify
-                the top deductions. The Starter tier increases scan capacity to fifteen per month
-                and unlocks evidence-linked finding details. The Alignment tier at sixty scans per
-                month adds SERP enrichment through the SerpAPI integration, which increases entity
-                clarity and authority score accuracy. The Signal tier provides two hundred scans per
+                The Observer tier is permanently free and provides $
+                {TIER_LIMITS.observer.scansPerMonth} AI visibility scans per month. It is designed
+                for baseline detection: run a scan, see the score, identify the top deductions. The
+                Starter tier increases scan capacity to ${TIER_LIMITS.starter.scansPerMonth} per
+                month and unlocks evidence-linked finding details. The Alignment tier at $
+                {TIER_LIMITS.alignment.scansPerMonth} scans per month adds SERP enrichment through
+                the SerpAPI integration, which increases entity clarity and authority score
+                accuracy. The Signal tier provides ${TIER_LIMITS.signal.scansPerMonth} scans per
                 month with a triple-model reasoning pipeline that cross-validates findings using
-                GPT-5 Mini, Claude Sonnet 4.6, and Grok. The ScoreFix add-on provides two hundred
-                fifty remediation credits redeemable against any URL for automated fix generation.
+                GPT-5 Mini, Claude Sonnet 4.6, and Grok. The ScoreFix add-on provides $
+                {PRICING.scorefix.credits}
+                remediation credits redeemable against any URL for automated fix generation.
               </p>
             </div>
           </section>
@@ -1339,4 +1338,3 @@ export default function AboutPage() {
     </PublicPageFrame>
   );
 }
-

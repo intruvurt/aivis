@@ -13,6 +13,7 @@ import {
   CITE_LEDGER_WEIGHT_SUMMARY,
   CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY,
 } from '../config/citeLedgerDimensions';
+import { PRICING, TIER_LIMITS } from '../../../shared/types';
 
 interface FAQItem {
   question: string;
@@ -25,6 +26,18 @@ interface FAQCategory {
   label: string;
   items: FAQItem[];
 }
+
+const FAQ_PRICING = {
+  observerScans: TIER_LIMITS.observer.scansPerMonth,
+  starterScans: TIER_LIMITS.starter.scansPerMonth,
+  alignmentScans: TIER_LIMITS.alignment.scansPerMonth,
+  signalScans: TIER_LIMITS.signal.scansPerMonth,
+  starterMonthly: PRICING.starter.billing.monthly,
+  alignmentMonthly: PRICING.alignment.billing.monthly,
+  signalMonthly: PRICING.signal.billing.monthly,
+  scoreFixOneTime: PRICING.scorefix.billing.monthly,
+  scoreFixCredits: PRICING.scorefix.credits,
+} as const;
 
 const categories: FAQCategory[] = [
   // ── 0. Citation Intelligence Fundamentals ─────────────────────────────
@@ -81,7 +94,8 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: "What makes AiVIS Cite Ledger different from SEO tools that claim to cover 'AI search'?",
+        question:
+          "What makes AiVIS Cite Ledger different from SEO tools that claim to cover 'AI search'?",
         answer: [
           "The fundamental difference is what the system actually tests. Most tools that mention 'AI search' still measure traditional signals: keyword rankings, backlink counts, Core Web Vitals. They infer AI visibility from SEO proxy metrics.",
           'AiVIS Cite Ledger tests AI answer systems directly. It submits queries to actual AI systems and records what they cite. It checks whether AI crawlers can access your content. It verifies whether your entity signals are sufficient for attribution. It builds an action graph from diagnosed absence — not from inferred SEO weakness.',
@@ -372,7 +386,8 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'How does AiVIS Cite Ledger prevent AiVIS Cite Ledger itself from being scraped or abused?',
+        question:
+          'How does AiVIS Cite Ledger prevent AiVIS Cite Ledger itself from being scraped or abused?',
         answer: [
           'The /api/analyze endpoint requires JWT authentication, a valid account, a usage allowance check, and Zod schema validation of all parameters. There is no client-controlled API key path — the OpenRouter key and any other AI provider credentials exist only in server-side environment variables and are never transmitted to the client.',
           'Rate limiting, usage gating, and the incrementUsage middleware chain enforce that no authenticated user can make unlimited audit requests — even if they compromise their own account token. Audit requests are logged in the audits table with user ID, IP address, target URL, and response timestamp for monitoring.',
@@ -504,31 +519,31 @@ const categories: FAQCategory[] = [
       {
         question: 'What does Observer (free) include?',
         answer: [
-          'Observer tier includes 3 audits per month at no cost. Each audit produces a full extraction readiness score, identification of your top 3 critical blockers with BRAG evidence IDs, and a verdict-first summary that prioritizes the highest-impact issue on your page.',
+          `Observer tier includes ${FAQ_PRICING.observerScans} audits per month at no cost. Each audit produces a full extraction readiness score, identification of your top 3 critical blockers with BRAG evidence IDs, and a verdict-first summary that prioritizes the highest-impact issue on your page.`,
           'Observer is intentionally scoped to let you verify value before committing. You get enough to understand whether a gating issue exists and whether fixing it is worth investigating on a deeper tier. What Observer does not include: full recommendation lists, implementation code, competitor tracking, or PDF/shareable report exports.',
           'For individual developers, founders, or anyone who wants to run monthly health checks on a single key page, Observer is a permanent free tool — not a trial.',
         ],
       },
       {
-        question: 'What does Starter unlock at $15/month?',
+        question: 'What does Starter unlock?',
         answer: [
-          'Starter gives you 15 audits per month and the full recommendation suite. Every finding includes implementation code tailored to your specific page context — not generic examples but JSON-LD blocks, heading rewrites, and meta tag code generated for your actual domain and content.',
+          `Starter ($${FAQ_PRICING.starterMonthly}/month) gives you ${FAQ_PRICING.starterScans} audits per month and the full recommendation suite. Every finding includes implementation code tailored to your specific page context — not generic examples but JSON-LD blocks, heading rewrites, and meta tag code generated for your actual domain and content.`,
           'Starter audits use the same two-model pipeline as Alignment (GPT-5 Nano primary, Claude Haiku 4.5 fallback) at approximately $0.002 per audit — a cost structure that allows comprehensive analysis at consumer pricing.',
           'Shareable public report links and PDF exports are included on Starter. This makes it the practical tier for solo operators reporting to a client or a manager: you can generate an evidence-backed report that looks credible and links directly to the findings.',
         ],
       },
       {
-        question: 'What is the difference between Alignment ($49/mo) and Signal ($149/mo)?',
+        question: 'What is the difference between Alignment and Signal?',
         answer: [
-          'Alignment gives you 60 audits per month, competitor tracking, mention monitoring across 19 free social and web sources (Reddit, HN, Mastodon, Google News, GitHub, Dev.to, YouTube, Bluesky, and more), and SerpAPI-enhanced entity clarity scoring.',
-          'Signal gives you 200 audits per month and activates the triple-check pipeline: three AI models (GPT-5 Mini → Claude Sonnet 4.6 → Grok 4.1 Fast) run in sequence on every audit. This multi-model agreement mechanism significantly reduces false positives and produces higher-confidence findings. Signal also includes citation testing — you can query AI systems for your primary use cases and see whether your brand appears, in what position, and against which competitors.',
+          `Alignment ($${FAQ_PRICING.alignmentMonthly}/month) gives you ${FAQ_PRICING.alignmentScans} audits per month, competitor tracking, mention monitoring across 19 free social and web sources (Reddit, HN, Mastodon, Google News, GitHub, Dev.to, YouTube, Bluesky, and more), and SerpAPI-enhanced entity clarity scoring.`,
+          `Signal ($${FAQ_PRICING.signalMonthly}/month) gives you ${FAQ_PRICING.signalScans} audits per month and activates the triple-check pipeline: three AI models (GPT-5 Mini → Claude Sonnet 4.6 → Grok 4.1 Fast) run in sequence on every audit. This multi-model agreement mechanism significantly reduces false positives and produces higher-confidence findings. Signal also includes citation testing — you can query AI systems for your primary use cases and see whether your brand appears, in what position, and against which competitors.`,
           'The practical difference: Alignment is the right tier if you are managing extraction readiness across a site and tracking competitive gaps. Signal is the right tier if you need to prove that findings are reliable enough to justify engineering investment, or if you are actively testing whether fixes translate into citation improvements.',
         ],
       },
       {
         question: 'What is Score Fix and how does the credit model work?',
         answer: [
-          'Score Fix (AutoFix PR) is a $299 one-time add-on that includes 250 repair credits. Each automated GitHub PR costs 10–25 credits depending on fix complexity — simple schema patches use fewer credits while multi-file content rewrites with FAQ blocks use more. 250 credits typically cover 10–25 full remediation PRs.',
+          `Score Fix (AutoFix PR) is a $${FAQ_PRICING.scoreFixOneTime} one-time add-on that includes ${FAQ_PRICING.scoreFixCredits} repair credits. Each automated GitHub PR costs 10–25 credits depending on fix complexity — simple schema patches use fewer credits while multi-file content rewrites with FAQ blocks use more. ${FAQ_PRICING.scoreFixCredits} credits typically cover 10–25 full remediation PRs.`,
           'Score Fix includes everything in Signal plus automated GitHub PR generation via MCP, batch remediation across multiple URLs, and evidence-linked PR commits. AiVIS Cite Ledger generates a pull request (or equivalent deployment-ready code) for critical and high-priority findings across your site.',
           'Credits do not expire on a monthly cycle. A typical allocation for a 20-page site might use 5–15 credits per critical page. The generated implementations are reviewed before deployment and include verification audit runs.',
         ],
@@ -604,7 +619,8 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'Does AiVIS Cite Ledger test whether my site is actually being cited in live AI answers?',
+        question:
+          'Does AiVIS Cite Ledger test whether my site is actually being cited in live AI answers?',
         answer: [
           'Yes. Citation testing (Signal tier) sends real queries to AI systems for your primary use cases and records which domains appear in responses, in what position, and with what context. This is a live test of AI answer engine output — not an inference about what should appear.',
           "A citation test might query 'best tools for auditing AI extraction readiness' and record every domain that appears in ChatGPT, Perplexity, and Google AI Overview responses. You can see whether your domain appears, where competitors appear, and how the results change after you implement fixes.",
@@ -925,4 +941,3 @@ export default function FAQ() {
     </PublicPageFrame>
   );
 }
-

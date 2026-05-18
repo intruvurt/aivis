@@ -283,7 +283,7 @@ const SECTIONS = [
     id: 'citation',
     label: 'How to Cite',
     content: [
-      'Mason, R. (2026). AI Citation Readiness and Evidence-Linked Audit Systems: The CITE LEDGER Framework (Version 1.0). AiVIS Cite Ledger / Intruvurt Labs. https://aivis.biz/white-paper',
+      'Mason, R. (2026). AI Citation Readiness and Evidence-Linked Audit Systems: The CITE LEDGER Framework (Version 1.0). AiVIS Cite Ledger. https://aivis.biz/white-paper',
     ],
   },
 ];
@@ -397,4 +397,3 @@ export default function WhitePaperPage() {
     </PublicPageFrame>
   );
 }
-

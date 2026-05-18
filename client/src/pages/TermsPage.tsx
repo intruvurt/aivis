@@ -281,30 +281,44 @@ export default function TermsPage() {
             <p>The Service offers six canonical tiers and purchase modes:</p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>
-                <strong className="text-white">Observer (Free):</strong> Limited monthly scans with
-                core audit capabilities.
+                <strong className="text-white">Observer (Free):</strong>{' '}
+                {TIER_LIMITS.observer.scansPerMonth} monthly scans with core audit capabilities.
               </li>
               <li>
-                <strong className="text-white">Starter ($15/mo or $140/yr):</strong> Full
-                recommendations with implementation code, PDF exports, shareable links, and content
-                highlights.
+                <strong className="text-white">
+                  Starter (${PRICING.starter.billing.monthly}/mo):
+                </strong>{' '}
+                {TIER_LIMITS.starter.scansPerMonth} scans per month. Full recommendations with
+                implementation code, PDF exports, shareable links, and content highlights.
               </li>
               <li>
-                <strong className="text-white">Alignment ($49/mo or $348/yr):</strong> Expanded scan
-                allowance, exports, force refresh, competitor tracking, mention digests.
+                <strong className="text-white">
+                  Alignment (${PRICING.alignment.billing.monthly}/mo):
+                </strong>{' '}
+                {TIER_LIMITS.alignment.scansPerMonth} scans per month. Expanded allowance, exports,
+                force refresh, competitor tracking, mention digests.
               </li>
               <li>
-                <strong className="text-white">Signal ($149/mo or $1,348/yr):</strong> Full platform
-                access including triple-check workflows, citation testing, team workspaces, API,
-                webhooks, and scheduled rescans.
+                <strong className="text-white">
+                  Signal (${PRICING.signal.billing.monthly}/mo):
+                </strong>{' '}
+                {TIER_LIMITS.signal.scansPerMonth} scans per month. Full platform access including
+                triple-check workflows, citation testing, team workspaces, API, webhooks, and
+                scheduled rescans.
               </li>
               <li>
-                <strong className="text-white">Agency ($599/mo or $6,469/yr):</strong> Multi-client
-                orchestration, higher API and webhook limits, white-label-capable reporting
-                surfaces, and portfolio-scale evidence operations.
+                <strong className="text-white">
+                  Agency (${PRICING.agency.billing.monthly}/mo):
+                </strong>{' '}
+                {TIER_LIMITS.agency.scansPerMonth} scans per month. Multi-client orchestration,
+                higher API and webhook limits, white-label-capable reporting surfaces, and
+                portfolio-scale evidence operations.
               </li>
               <li>
-                <strong className="text-white">Score Fix ($299 one-time per pack):</strong> 250
+                <strong className="text-white">
+                  Score Fix (${PRICING.scorefix.billing.monthly} one-time per pack):
+                </strong>{' '}
+                {PRICING.scorefix.credits}
                 remediation credits with automated GitHub PR generation, evidence-linked pull
                 request generation, and batch operations. Credits do not expire monthly.
               </li>

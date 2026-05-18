@@ -504,7 +504,7 @@ function licenseEmailHtml(license: License, verifyUrl: string, purchaseDateStr: 
           <!-- Header -->
           <tr>
             <td style="background:linear-gradient(135deg,#7c3aed,#db2777);padding:32px 40px;text-align:center;">
-              <p style="margin:0;font-size:13px;color:#e9d5ff;letter-spacing:2px;text-transform:uppercase;font-weight:600;">Intruvurt Labs</p>
+              <p style="margin:0;font-size:13px;color:#e9d5ff;letter-spacing:2px;text-transform:uppercase;font-weight:600;">AiVIS Cite Ledger</p>
               <h1 style="margin:8px 0 0;font-size:24px;color:#fff;font-weight:700;">Your License Key</h1>
             </td>
           </tr>
@@ -567,7 +567,7 @@ function licenseEmailHtml(license: License, verifyUrl: string, purchaseDateStr: 
           <!-- Footer -->
           <tr>
             <td style="padding:20px 40px;border-top:1px solid #334155;text-align:center;">
-              <p style="margin:0;color:#475569;font-size:12px;">Intruvurt Labs &mdash; sent to ${license.email}</p>
+              <p style="margin:0;color:#475569;font-size:12px;">AiVIS Cite Ledger &mdash; sent to ${license.email}</p>
             </td>
           </tr>
         </table>
@@ -594,7 +594,7 @@ Verify your license at: ${verifyUrl}
 Keep this email - it is the only record of your license key.
 
 Questions? Contact support@intruurt.space
-Intruvurt Labs`;
+AiVIS Cite Ledger`;
 }
 
 // Express API endpoints

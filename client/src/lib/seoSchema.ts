@@ -56,11 +56,11 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     '@type': 'Organization',
     '@id': ORGANIZATION_ID,
     name: 'AiVIS Cite Ledger',
-    legalName: 'Intruvurt Labs, LLC',
+    legalName: 'AiVIS Cite Ledger',
     alternateName: 'AiVIS Cite Ledger',
     url: BASE_URL,
     disambiguatingDescription:
-      'AiVIS Cite Ledger (Intruvurt Labs, LLC) is a US-based citation-readiness and verification platform focused on CITE LEDGER and BRAG evidence trails. It is a distinct entity from similarly named organizations on aivis.kr and aivis.ai.',
+      'AiVIS Cite Ledger is a US-based citation-readiness and verification platform focused on CITE LEDGER and BRAG evidence trails. It is a distinct entity from similarly named organizations on aivis.kr and aivis.ai.',
     description:
       'AiVIS Cite Ledger is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG, the zero-hallucination evidence gate that marks unverified claims unknown and ties each audit finding to verifiable on-page signals. Together, these systems define citation readiness by quantifying extractability, entity clarity, and trust alignment, producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers, based on traceable evidence from source content.',
     founder: {

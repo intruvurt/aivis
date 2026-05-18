@@ -113,25 +113,25 @@ const coreDeps = [
   },
   {
     name: 'Helmet',
-    role: 'Express middleware that applies security headers (CSP, HSTS, X-Frame-Options, etc.) automatically',
+    role: 'Protects the API with security headers to prevent common attacks',
     url: 'https://helmetjs.github.io',
     license: 'MIT',
   },
   {
     name: 'DOMPurify',
-    role: 'Server-side and client-side HTML sanitisation used to strip dangerous markup from user-supplied content',
+    role: 'Removes unsafe code and harmful content from user inputs',
     url: 'https://github.com/cure53/DOMPurify',
     license: 'Apache-2.0 / MPL-2.0',
   },
   {
     name: 'Turbo (Turborepo)',
-    role: 'Monorepo build orchestration and caching layer for the client/server/shared workspace',
+    role: 'Speeds up the build process by caching previous builds',
     url: 'https://turbo.build',
     license: 'MIT',
   },
   {
     name: 'Zustand',
-    role: 'Minimal state management for auth, workspace, and settings stores in the client',
+    role: 'Manages user login state, workspace settings, and app preferences',
     url: 'https://github.com/pmndrs/zustand',
     license: 'MIT',
   },
@@ -141,92 +141,96 @@ const coreDeps = [
 const providers = [
   {
     name: 'OpenAI',
-    role: 'GPT-5 Nano and GPT-5 Mini used for visibility analysis on Starter, Alignment, and Signal tiers',
+    role: 'Powers AI model analysis for paid plans',
     url: 'https://openai.com',
   },
   {
     name: 'Anthropic',
-    role: 'Claude Sonnet 4.6 used as peer validation model in the Triple-Check pipeline (Signal tier)',
+    role: 'Provides Claude AI for double-checking results (Signal tier)',
     url: 'https://anthropic.com',
   },
   {
     name: 'xAI',
-    role: 'Grok 4.1 Fast used as the final validation gate in Triple-Check consensus (Signal tier)',
+    role: 'Provides Grok AI for final verification (Signal tier)',
     url: 'https://x.ai',
   },
   {
     name: 'OpenRouter',
-    role: 'Multi-model routing hub used for free-tier Observer scans across open-weight fallback models',
+    role: 'Provides free AI models for the free Observer tier',
     url: 'https://openrouter.ai',
   },
   {
     name: 'Cloudflare',
-    role: 'Edge network, WAF, bot protection, DNS, SSL/TLS termination, and security.txt hosting',
+    role: 'Protects the website, manages traffic, and prevents attacks',
     url: 'https://cloudflare.com',
   },
   {
     name: 'Railway',
-    role: 'Primary production hosting for the Node.js API server, background workers, and Docker builds',
+    role: 'Hosts the API server and runs background jobs',
     url: 'https://railway.app',
   },
   {
     name: 'Supabase',
-    role: 'Managed Postgres database with PgBouncer connection pooling, row-level security, and auth session storage',
+    role: 'Stores user data in a secure database',
     url: 'https://supabase.com',
   },
   {
     name: 'Stripe',
-    role: 'Subscription billing, one-time payment collection, webhook event handling for tier entitlements',
+    role: 'Processes subscription payments and manages billing',
     url: 'https://stripe.com',
   },
   {
     name: 'Resend',
-    role: 'Transactional email infrastructure for account verification, password reset, and onboarding',
+    role: 'Sends verification and password reset emails',
     url: 'https://resend.com',
   },
   {
     name: 'SerpAPI',
-    role: 'SERP signal enrichment for Alignment-tier and above scans — improves entity clarity and authority scoring',
+    role: 'Provides search engine data for better analysis (paid plans)',
     url: 'https://serpapi.com',
   },
 ];
 
 /* ── Standards referenced ── */
 const standards = [
-  { name: 'RFC 9116', note: 'security.txt format', url: 'https://www.rfc-editor.org/rfc/rfc9116' },
+  {
+    name: 'RFC 9116',
+    note: 'Standard format for security contact information',
+    url: 'https://www.rfc-editor.org/rfc/rfc9116',
+  },
   {
     name: 'schema.org',
-    note: 'Structured data vocabulary (Organization, FAQPage, SoftwareApplication, HowTo, ItemList)',
+    note: 'Helps search engines and AI understand what content is about',
     url: 'https://schema.org',
   },
   {
     name: 'OWASP Top 10',
-    note: 'Web application security standard used as baseline for code review',
+    note: 'Security best practices we follow to keep the platform safe',
     url: 'https://owasp.org/www-project-top-ten/',
   },
   {
     name: 'JSON-LD 1.1',
-    note: 'Linked data serialisation format for structured metadata',
+    note: 'Format for adding structured data to web pages',
     url: 'https://www.w3.org/TR/json-ld11/',
   },
   {
     name: 'JSON-RPC 2.0',
-    note: 'Protocol used by the AiVIS Cite Ledger MCP and WebMCP server interfaces',
+    note: 'Protocol for AI tools to communicate with AiVIS',
     url: 'https://www.jsonrpc.org/specification',
   },
   {
     name: 'WCAG 2.2 AA',
-    note: 'Accessibility baseline targeted in UI component development',
+    note: 'Standards we follow to make the site usable for everyone',
     url: 'https://www.w3.org/TR/WCAG22/',
   },
   {
     name: 'GDPR',
-    note: 'EU data protection regulation — informs data handling, retention, and deletion policies',
+    note: 'EU privacy law we follow for data protection',
     url: 'https://gdpr.eu',
   },
   {
     name: 'MCP (Anthropic)',
-    note: 'Model Context Protocol — used for the AiVIS Cite Ledger tool-calling integration surface',
+    note: 'Protocol that lets AI tools use AiVIS as a resource',
     url: 'https://modelcontextprotocol.io',
   },
 ];
@@ -277,8 +281,8 @@ export default function AcknowledgementsPage() {
           {/* ── Intro ── */}
           <section>
             <p>
-              AiVIS Cite Ledger is built on a foundation of open-source software, public standards, and
-              hosted infrastructure services. This page documents all significant dependencies,
+              AiVIS Cite Ledger is built on a foundation of open-source software, public standards,
+              and hosted infrastructure services. This page documents all significant dependencies,
               providers, and referenced specifications to maintain full transparency about what
               powers the platform. It also credits security researchers who responsibly disclose
               vulnerabilities that result in verified fixes.
@@ -340,7 +344,8 @@ export default function AcknowledgementsPage() {
             </h2>
             <p className="text-sm text-white/45 mb-5">
               These services are integrated via API and are subject to their own terms of service
-              and privacy policies. AiVIS Cite Ledger holds data processor agreements where required.
+              and privacy policies. AiVIS Cite Ledger holds data processor agreements where
+              required.
             </p>
             <div className="rounded-xl border border-white/10 overflow-hidden">
               {providers.map((p) => (
@@ -432,17 +437,15 @@ export default function AcknowledgementsPage() {
               <Heart className="w-5 h-5 text-red-400/70" /> Built on BRAG
             </h2>
             <p>
-              The evidence framework that powers every AiVIS Cite Ledger audit — BRAG
-              — originally developed as a belligerent anti-guessing RAG gate — is open source and available for adaptation.{' '}
-              {extLink('https://github.com/dobleduche/brag', 'Explore BRAG on GitHub')} to
-              understand the evidence-trailing methodology or customise it for your own audit use
+              The evidence framework that powers every AiVIS Cite Ledger audit — BRAG — originally
+              developed as a belligerent anti-guessing RAG gate — is open source and available for
+              adaptation. {extLink('https://github.com/dobleduche/brag', 'Explore BRAG on GitHub')}{' '}
+              to understand the evidence-trailing methodology or customise it for your own audit use
               case.
             </p>
             <p className="mt-3">
-              AiVIS Cite Ledger is designed, built, and maintained by Ryan Mason / Intruvurt Labs, LLC. The
-              platform would not be possible without the collective work of the open-source
-              community, the researchers and engineers at the provider organisations listed above,
-              and the early users whose feedback shaped the core pipeline.
+              AiVIS Cite Ledger is designed and built by Ryan Mason. The platform is powered by the
+              community and open-source projects that make modern web technology possible.
             </p>
           </section>
 
@@ -473,4 +476,3 @@ export default function AcknowledgementsPage() {
     </PublicPageFrame>
   );
 }
-

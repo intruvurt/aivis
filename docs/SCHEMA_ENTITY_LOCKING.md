@@ -76,15 +76,15 @@ export const SCHEMA_ENTITIES = {
 
 ### Entity Anchors (Canonical @ids)
 
-| Entity               | @id                          | Scope                                      |
-| -------------------- | ---------------------------- | ------------------------------------------ |
-| Organization         | `https://aivis.biz/#org`     | Legal entity: Intruvurt Labs → AiVIS Cite Ledger brand |
-| Founder              | `https://aivis.biz/#founder` | Person: Mase Bly                           |
-| Website              | `https://aivis.biz/#website` | WebSite: aivis.biz primary domain          |
-| Software Application | `https://aivis.biz/#app`     | SoftwareApplication: AiVIS Cite Ledger platform        |
-| Terminology          | `https://aivis.biz/#terms`   | DefinedTermSet: AI visibility glossary     |
-| Dataset              | `https://aivis.biz/#dataset` | Dataset: Public audit reports              |
-| Methodology          | `https://aivis.biz/#method`  | CreativeWork: Audit methodology            |
+| Entity               | @id                          | Scope                                           |
+| -------------------- | ---------------------------- | ----------------------------------------------- |
+| Organization         | `https://aivis.biz/#org`     | Legal entity: AiVIS Cite Ledger                 |
+| Founder              | `https://aivis.biz/#founder` | Person: Mase Bly                                |
+| Website              | `https://aivis.biz/#website` | WebSite: aivis.biz primary domain               |
+| Software Application | `https://aivis.biz/#app`     | SoftwareApplication: AiVIS Cite Ledger platform |
+| Terminology          | `https://aivis.biz/#terms`   | DefinedTermSet: AI visibility glossary          |
+| Dataset              | `https://aivis.biz/#dataset` | Dataset: Public audit reports                   |
+| Methodology          | `https://aivis.biz/#method`  | CreativeWork: Audit methodology                 |
 
 ### Reference Functions
 
@@ -399,4 +399,3 @@ If adding a new page, follow this pattern:
 - **Phase 3 (Complete)**: Updated PricingPage.tsx to use buildPricingPageSchema()
 - **Phase 4 (Remaining)**: Update MethodologyPage.tsx, GuidePage.tsx, and other pages
 - **Phase 5 (Optional)**: Full schema validation across all routes
-

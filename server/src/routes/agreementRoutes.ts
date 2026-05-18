@@ -494,7 +494,7 @@ router.post('/seed', async (req: Request, res: Response) => {
         name: 'Ryan Mason',
         email: process.env.PARTY_A_EMAIL || 'partners@aivis.biz',
         phone: '706-907-5299',
-        org: 'AiVIS Cite Ledger.biz / Intruvurt Labs',
+        org: 'AiVIS Cite Ledger',
       },
       partyB: {
         name: 'Dharmik Suthar',
@@ -517,7 +517,7 @@ const AIVIS_ZEENIITH_TERMS_HTML = `
 <p>Party A introduces clients and commercial opportunities. Party B provides the development, implementation, technical execution, testing, and delivery for accepted projects. These terms define ownership of leads, how compensation is earned, how payments are handled, and how both parties are protected.</p>
 
 <h2>2. Roles</h2>
-<p><strong>Party A (AiVIS Cite Ledger.biz / Intruvurt Labs):</strong></p>
+<p><strong>Party A (AiVIS Cite Ledger):</strong></p>
 <ul>
   <li>Sources and introduces leads and clients</li>
   <li>May support positioning, discovery, and sales conversations</li>

@@ -610,7 +610,7 @@ Update social media bios to match website entity name
 
 AiVIS Cite Ledger is a forensic AI visibility platform that measures whether your content is being extracted, cited, and trusted by ChatGPT, Perplexity, Claude, and Google AI Overviews. We bridge the reconstruction gap with evidence-backed audits and remediation tied to measurable citation improvements.
 
-Founded May 2026 by Ryan Mason. Published by Intruvurt Labs LLC.
+Founded May 2026 by Ryan Mason. Published by AiVIS Cite Ledger.
 
 **Latest update:** May 7, 2026  
 **Feedback:** [Email us at support@aivis.biz](mailto:support@aivis.biz)
@@ -618,4 +618,3 @@ Founded May 2026 by Ryan Mason. Published by Intruvurt Labs LLC.
 ---
 
 **Ready to improve your citation readiness?** [Start your free audit.](https://aivis.biz/analyze)
-

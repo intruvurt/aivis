@@ -7,11 +7,11 @@ export const SCHEMA_ENTITIES = {
     '@type': 'Organization',
     '@id': 'https://aivis.biz/#org',
     name: 'AiVIS Cite Ledger',
-    legalName: 'Intruvurt Labs',
+    legalName: 'AiVIS Cite Ledger',
     alternateName: 'AI Visibility Intelligence Platform',
     url: 'https://aivis.biz/',
     description:
-      'AiVIS Cite Ledger is the first platform built specifically to measure and improve whether AI answer engines can read, trust, and cite your website. Built by Intruvurt Labs for AI visibility audits, answer-engine readiness, and evidence-backed optimization workflows.',
+      'AiVIS Cite Ledger is the first platform built specifically to measure and improve whether AI answer engines can read, trust, and cite your website. Built for AI visibility audits, answer-engine readiness, and evidence-backed optimization workflows.',
     logo: {
       '@type': 'ImageObject',
       url: `${BASE_URL}/aivis-logo.png`,

@@ -19,7 +19,8 @@ export default function CompliancePage() {
       buildWebPageSchema({
         path: '/compliance',
         name: 'AiVIS Cite Ledger Compliance & Security',
-        description: 'Compliance and security operating posture for AiVIS Cite Ledger by AiVIS Cite Ledger.',
+        description:
+          'Compliance and security operating posture for AiVIS Cite Ledger by AiVIS Cite Ledger.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -43,22 +44,22 @@ export default function CompliancePage() {
               About This Compliance &amp; Security Page
             </h2>
             <p className="text-sm text-white/75 leading-relaxed">
-              This page is the authoritative, machine-readable record of AiVIS Cite Ledger's security
-              posture, data-handling controls, jurisdictional operating terms, and current
-              certification status. AiVIS Cite Ledger is an AI Visibility Intelligence System built and
-              operated by AiVIS Cite Ledger, a company incorporated under the laws of the State of Georgia,
-              United States (postal code 30501). Every statement on this page is evidence-backed and
-              deliberately scoped to what can be independently verified. We do not publish
-              forward-looking compliance claims that lack a corresponding attestation.
+              This page is the authoritative, machine-readable record of AiVIS Cite Ledger's
+              security posture, data-handling controls, jurisdictional operating terms, and current
+              certification status. AiVIS Cite Ledger is an AI Visibility Intelligence System built
+              and operated by AiVIS Cite Ledger, a company incorporated under the laws of the State
+              of Georgia, United States (postal code 30501). Every statement on this page is
+              evidence-backed and deliberately scoped to what can be independently verified. We do
+              not publish forward-looking compliance claims that lack a corresponding attestation.
             </p>
             <p className="text-sm text-white/75 leading-relaxed">
               AiVIS Cite Ledger applies layered security controls across all platform surfaces. Data
               transmitted between users and the platform is encrypted in transit using TLS.
               Authenticated access controls govern all internal data access paths. Application logs
               and security events are retained under defined operational access limits. Payment data
-              is handled exclusively by Stripe; AiVIS Cite Ledger never stores, transmits, or processes raw
-              card details. Data handling timelines and retention schedules are governed by the
-              Privacy Policy, which is accessible from the footer of every page.
+              is handled exclusively by Stripe; AiVIS Cite Ledger never stores, transmits, or
+              processes raw card details. Data handling timelines and retention schedules are
+              governed by the Privacy Policy, which is accessible from the footer of every page.
             </p>
             <p className="text-sm text-white/75 leading-relaxed">
               Every audit that runs on AiVIS Cite Ledger executes a real-time, three-layer threat
@@ -74,8 +75,8 @@ export default function CompliancePage() {
             <p className="text-sm text-white/75 leading-relaxed">
               For data-subject rights, AiVIS Cite Ledger supports GDPR-style operational controls —
               including data access, correction, deletion, and export requests — processed through
-              privacy@aivis.biz under documented response timelines. Regarding certification:
-              AiVIS Cite Ledger does not currently claim SOC 1 Type I or SOC 2 Type II certification. This
+              privacy@aivis.biz under documented response timelines. Regarding certification: AiVIS
+              Cite Ledger does not currently claim SOC 1 Type I or SOC 2 Type II certification. This
               page will be updated when a certification or third-party attestation can be evidenced.
               Platform disputes are subject to the exclusive jurisdiction of courts in Georgia, USA,
               as documented in the Terms of Service. Security concerns can be reported to
@@ -93,7 +94,9 @@ export default function CompliancePage() {
               <li>
                 Application logs and security events are retained with operational access limits.
               </li>
-              <li>Payment data is processed by Stripe; card data is not stored by AiVIS Cite Ledger.</li>
+              <li>
+                Payment data is processed by Stripe; card data is not stored by AiVIS Cite Ledger.
+              </li>
               <li>Data handling and retention terms are documented in the Privacy Policy.</li>
             </ul>
           </section>
@@ -101,7 +104,7 @@ export default function CompliancePage() {
           <section className="rounded-2xl border border-white/10 bg-charcoal-deep p-6">
             <h2 className="text-lg font-semibold text-white mb-3">Jurisdiction</h2>
             <ul className="space-y-2 text-sm text-white/75 list-disc pl-5">
-              <li>AiVIS Cite Ledger is operated by Intruvurt Labs, LLC, a Georgia (USA) based company.</li>
+              <li>AiVIS Cite Ledger is operated as a Georgia (USA) based company.</li>
               <li>Governing law: State of Georgia, United States (postal code 30501).</li>
               <li>
                 Disputes are subject to the exclusive jurisdiction of courts located in Georgia,
@@ -153,8 +156,8 @@ export default function CompliancePage() {
           <section className="rounded-2xl border border-white/10 bg-charcoal-deep p-6">
             <h2 className="text-lg font-semibold text-white mb-3">GDPR operations</h2>
             <p className="text-sm text-white/75 leading-relaxed mb-3">
-              AiVIS Cite Ledger supports GDPR-style operational controls including access, correction,
-              deletion, and export requests. Requests can be sent to{' '}
+              AiVIS Cite Ledger supports GDPR-style operational controls including access,
+              correction, deletion, and export requests. Requests can be sent to{' '}
               <a
                 href="mailto:privacy@aivis.biz"
                 className="text-white/85 hover:text-white underline"
@@ -243,4 +246,3 @@ export default function CompliancePage() {
     </PublicPageFrame>
   );
 }
-

@@ -12,7 +12,7 @@ Search engines index documents. AI systems reconstruct meaning from fragmented e
 
 - Canonical site: https://aivis.biz/
 - Support: support@aivis.biz
-- Publisher: Ryan Mason (Intruvurt Labs LLC -coming soon)
+- Publisher: AiVIS Cite Ledger (Operator: Ryan Mason)
 - Founder LinkedIn: https://linkedin.com/in/web4aidev
 - Founder ORCID: https://orcid.org/0009-0008-3844-4738
 - Founder GitHub: https://github.com/intruvurt
@@ -146,7 +146,7 @@ Search engines index documents. AI systems reconstruct meaning from fragmented e
   - Based Retrieval and Auditable Grading
   - evidence protocol behind findings, score derivation, and remediation logic
   - evidence-first constraint: every finding must map to live evidence observable from rendered output, network responses, crawl state, or page-level extraction; findings that cannot be proven from observable signals do not enter the scoring system
-  - measures retrieval state across nine dimensions: schema integrity, content depth, metadata coherence, entity clarity, technical trust, heading architecture, crawl accessibility, security signals, AI ingestibility
+  - measures extraction readiness across the seven canonical dimensions: Schema & Structured Data, Content Depth, Technical Trust, Meta Tags & Open Graph, AI Readability, Heading Structure, Security & Trust
   - hard-blocker suppression model: discoverability failures, crawl denial, entity ambiguity, hydration invisibility, and canonical conflict apply nonlinear scoring suppression — blockers do not merely reduce score, they reshape scoring topology because answer engines cannot cite what they cannot reliably reconstruct
 - Answer presence:
   - measures whether an entity appears in tested AI and search answer surfaces
@@ -518,7 +518,7 @@ Signal tier includes a training data pipeline for ingesting, annotating, synthes
 
 ---
 
-## Pricing (as of 2026-04)
+## Pricing (as of 2026-05)
 
 **Observer — Detection Audit**  
 $0 per month  
@@ -570,7 +570,7 @@ Autonomous self-healing mode
 Includes all Alignment features
 
 **Score Fix — Evidence-Based Fix Pack**  
-$299 per month 
+$299 one-time add-on  
 250 credits  
 Automated GitHub pull requests with code patches  
 Self-healing fix pipeline  

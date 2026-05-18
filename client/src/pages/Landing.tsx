@@ -1160,19 +1160,29 @@ const Landing = () => {
   const translatedPricingTiers = t('landing.pricingTeaser.tiers', {
     returnObjects: true,
     defaultValue: [
-      { name: 'Observer', price: 'Free', scans: '3 scans / mo', note: 'No account required' },
-      { name: 'Starter', price: '$15 / mo', scans: '15 scans / mo', note: 'Baseline optimization' },
+      {
+        name: 'Observer',
+        price: 'Free',
+        scans: `${PRICING.observer.limits.scans} scans / mo`,
+        note: 'No account required',
+      },
+      {
+        name: 'Starter',
+        price: `$${PRICING.starter.billing.monthly} / mo`,
+        scans: `${PRICING.starter.limits.scans} scans / mo`,
+        note: 'Baseline optimization',
+      },
       {
         name: 'Alignment',
-        price: '$49 / mo',
-        scans: '60 scans / mo',
+        price: `$${PRICING.alignment.billing.monthly} / mo`,
+        scans: `${PRICING.alignment.limits.scans} scans / mo`,
         note: 'Full evidence layer',
         highlight: true,
       },
       {
         name: 'Signal',
-        price: '$149 / mo',
-        scans: '200 scans / mo',
+        price: `$${PRICING.signal.billing.monthly} / mo`,
+        scans: `${PRICING.signal.limits.scans} scans / mo`,
         note: 'Triple-model reasoning',
       },
     ],

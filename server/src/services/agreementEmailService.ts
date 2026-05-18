@@ -77,7 +77,7 @@ export async function sendAgreementSignedEmail(slug: string): Promise<void> {
     '',
     'A signed HTML copy is attached to this email.',
     '',
-    '- AiVIS Cite Ledger / Intruvurt Labs',
+    '- AiVIS Cite Ledger',
   ].join('\n');
 
   const emailBodyRows = `
@@ -144,7 +144,7 @@ export async function sendAgreementOtpEmail(email: string, code: string, slug: s
     '',
     'If you did not request this, you can safely ignore this email.',
     '',
-    '- AiVIS Cite Ledger / Intruvurt Labs',
+    '- AiVIS Cite Ledger',
   ].join('\n');
 
   const emailHtml = renderBrandedEmailFrame({
@@ -193,7 +193,7 @@ export async function sendAgreementExpiryReminder(slug: string, daysRemaining: n
       ? 'ACTION REQUIRED: Please discuss renewal immediately.'
       : 'Please plan for renewal or discuss next steps with your partner.',
     '',
-    '- AiVIS Cite Ledger / Intruvurt Labs',
+    '- AiVIS Cite Ledger',
   ].join('\n');
 
   const emailBodyRows = `

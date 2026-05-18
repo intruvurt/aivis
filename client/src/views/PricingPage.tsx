@@ -437,15 +437,28 @@ const EXTERNAL_AGENT_PRICING = [
 
 type ExternalAgentPlanKey = 'starter' | 'builder' | 'pro';
 
+const PRICING_FIGURES = {
+  observerScans: TIER_LIMITS.observer.scansPerMonth,
+  starterScans: TIER_LIMITS.starter.scansPerMonth,
+  alignmentScans: TIER_LIMITS.alignment.scansPerMonth,
+  signalScans: TIER_LIMITS.signal.scansPerMonth,
+  agencyScans: TIER_LIMITS.agency.scansPerMonth,
+  starterMonthly: PRICING.starter.billing.monthly,
+  alignmentMonthly: PRICING.alignment.billing.monthly,
+  signalMonthly: PRICING.signal.billing.monthly,
+  agencyMonthly: PRICING.agency.billing.monthly,
+  scoreFixOneTime: PRICING.scorefix.billing.monthly,
+  scoreFixCredits: PRICING.scorefix.credits,
+} as const;
+
 const PRICING_FAQ_ITEMS = [
   {
     question: 'Is AiVIS Cite Ledger free to use?',
-    answer: `Yes. Observer is permanently free and includes 3 audits per month, 0-100 visibility scoring, analysis across seven weighted dimensions (${CITE_LEDGER_WEIGHT_SUMMARY}), and prioritized findings. No card is required.`,
+    answer: `Yes. Observer is permanently free and includes ${PRICING_FIGURES.observerScans} audits per month, 0-100 visibility scoring, analysis across seven weighted dimensions (${CITE_LEDGER_WEIGHT_SUMMARY}), and prioritized findings. No card is required.`,
   },
   {
     question: 'What is the difference between Observer, Starter, Alignment, and Signal?',
-    answer:
-      'Observer provides baseline scoring, analytics at observer depth, and a 3-scan/month probe. Starter ($15/mo) adds full evidence traces, exports, shareable reports, and manual remediation playbooks. Alignment ($49/mo) adds competitor tracking, mention digests, and multi-model verification. Signal ($149/mo) adds triple-model verification (3-AI consensus), alert integrations, automation webhooks, API access, and batch remediation. Agency ($599/mo) adds 1,000 scans, 30 team seats, and enterprise orchestration controls. Score Fix ($299 one-time) is a purchase add-on with 250 repair credits, continuous ledger monitoring, and automated GitHub PRs.',
+    answer: `Observer provides baseline scoring and a ${PRICING_FIGURES.observerScans}-scan/month probe. Starter ($${PRICING_FIGURES.starterMonthly}/mo, ${PRICING_FIGURES.starterScans} scans) adds full evidence traces, exports, and shareable reports. Alignment ($${PRICING_FIGURES.alignmentMonthly}/mo, ${PRICING_FIGURES.alignmentScans} scans) adds competitor tracking, mention digests, and deeper verification. Signal ($${PRICING_FIGURES.signalMonthly}/mo, ${PRICING_FIGURES.signalScans} scans) adds triple-model verification, alert integrations, automation webhooks, API access, and batch remediation. Agency ($${PRICING_FIGURES.agencyMonthly}/mo, ${PRICING_FIGURES.agencyScans} scans) adds multi-client orchestration controls. Score Fix is a $${PRICING_FIGURES.scoreFixOneTime} one-time add-on with ${PRICING_FIGURES.scoreFixCredits} repair credits, continuous ledger monitoring, and automated GitHub PRs.`,
   },
   {
     question: 'How are pricing and limits enforced?',
@@ -459,8 +472,7 @@ const PRICING_FAQ_ITEMS = [
   },
   {
     question: 'How does Score Fix billing work?',
-    answer:
-      'Score Fix is a $299 one-time add-on that includes 250 repair credits, automated GitHub PR remediation, continuous ledger monitoring, and citation decay detection. Purchase Score Fix on top of any plan to unlock automated repairs. Credits do not expire on a monthly cycle.',
+    answer: `Score Fix is a $${PRICING_FIGURES.scoreFixOneTime} one-time add-on that includes ${PRICING_FIGURES.scoreFixCredits} repair credits, automated GitHub PR remediation, continuous ledger monitoring, and citation decay detection. Purchase Score Fix on top of any plan to unlock automated repairs. Credits do not expire on a monthly cycle.`,
   },
   {
     question: 'How does annual billing work?',

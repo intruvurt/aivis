@@ -23,6 +23,7 @@ import {
   buildSharedProductSchema,
 } from '../lib/seoSchema';
 import { API_URL } from '../config';
+import { apiFetch } from '../utils/api';
 import { useTranslation } from 'react-i18next';
 import TopicClusterRail from '../components/TopicClusterRail';
 import {
@@ -363,7 +364,7 @@ interface PublicEnvelope<T> {
 
 async function getPublicBenchmarks(): Promise<PublicBenchmarksPayload | null> {
   try {
-    const response = await fetch(`${API_URL}/api/public/benchmarks`);
+    const response = await apiFetch(`${API_URL}/api/public/benchmarks`);
     if (!response.ok) return null;
     const data = (await response.json()) as PublicEnvelope<PublicBenchmarksPayload>;
     if (!data?.success || !data.benchmarks) return null;
@@ -375,7 +376,7 @@ async function getPublicBenchmarks(): Promise<PublicBenchmarksPayload | null> {
 
 async function getPublicInsights(): Promise<PublicInsightsPayload | null> {
   try {
-    const response = await fetch(`${API_URL}/api/public/insights`);
+    const response = await apiFetch(`${API_URL}/api/public/insights`);
     if (!response.ok) return null;
     const data = (await response.json()) as PublicEnvelope<PublicInsightsPayload>;
     if (!data?.success || !data.insights) return null;
@@ -387,7 +388,7 @@ async function getPublicInsights(): Promise<PublicInsightsPayload | null> {
 
 async function getPublicProof(): Promise<PublicProofPayload | null> {
   try {
-    const response = await fetch(`${API_URL}/api/public/proof`);
+    const response = await apiFetch(`${API_URL}/api/public/proof`);
     if (!response.ok) return null;
     const data = (await response.json()) as PublicEnvelope<PublicProofPayload>;
     if (!data?.success || !data.proof) return null;

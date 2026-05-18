@@ -144,6 +144,23 @@ export default function M3MobileMechanicCaseStudyPage() {
           </ul>
         </div>
       </section>
+      <section className="mb-10 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-5">
+        <p className="mb-2 text-xs uppercase tracking-[0.16em] text-emerald-300/80">Proof visual</p>
+        <h2 className="mb-4 text-xl font-semibold text-white">
+          Baseline vs post-remediation score movement belongs in the case file
+        </h2>
+        <img
+          src="/images/case-study-score-lift.png"
+          alt="Case study score lift chart showing measurable retrieval improvement after remediation"
+          className="w-full rounded-lg border border-emerald-300/20 bg-black/20"
+          loading="lazy"
+          decoding="async"
+        />
+        <p className="mt-3 text-sm leading-relaxed text-slate-200">
+          This chart is the canonical outcome surface for this page: it should be updated only after
+          each re-audit so every movement can be traced to a published remediation release.
+        </p>
+      </section>
 
       <section className="mb-10">
         <h2 className="mb-5 text-xl font-semibold text-white">Gap -&gt; Evidence -&gt; Fix</h2>

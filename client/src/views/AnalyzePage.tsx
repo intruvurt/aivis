@@ -251,6 +251,8 @@ type TimelineResponse = {
   events: TimelineEvent[];
 };
 
+const TRANSIENT_ANALYZE_STATUSES = new Set([408, 429, 502, 503, 504, 522, 524]);
+
 function findLatestTimelineStage(events: TimelineEvent[]): PipelineScanStage | null {
   for (let index = events.length - 1; index >= 0; index -= 1) {
     const entry = events[index];
@@ -1082,40 +1084,43 @@ const AnalyzePage: React.FC = () => {
     options: ApiFetchOptions,
     retries = 2
   ): Promise<Response> {
+    const computeDelayMs = (attempt: number, retryAfterSeconds?: number): number => {
+      if (Number.isFinite(retryAfterSeconds) && (retryAfterSeconds || 0) > 0) {
+        return Math.min(15_000, Math.max(500, Math.round((retryAfterSeconds as number) * 1000)));
+      }
+      return Math.min(15_000, 800 * Math.pow(2, attempt));
+    };
+
+    const waitForDelay = async (delayMs: number) => {
+      await new Promise<void>((resolve, reject) => {
+        const timer = window.setTimeout(resolve, delayMs);
+        const signal = (options as any)?.signal as AbortSignal | undefined;
+        if (signal) {
+          const onAbort = () => {
+            window.clearTimeout(timer);
+            reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+          };
+          if (signal.aborted) return onAbort();
+          signal.addEventListener('abort', onAbort, { once: true });
+        }
+      });
+    };
+
     for (let i = 0; i <= retries; i += 1) {
       try {
         const response = await apiFetch(requestUrl, options);
-        if (response.status === 429 && i < retries) {
-          await new Promise<void>((resolve, reject) => {
-            const timer = window.setTimeout(resolve, 1500 * (i + 1));
-            const signal = (options as any)?.signal as AbortSignal | undefined;
-            if (signal) {
-              const onAbort = () => {
-                window.clearTimeout(timer);
-                reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
-              };
-              if (signal.aborted) return onAbort();
-              signal.addEventListener('abort', onAbort, { once: true });
-            }
-          });
+        if (TRANSIENT_ANALYZE_STATUSES.has(response.status) && i < retries) {
+          const retryAfterHeader = Number(response.headers.get('Retry-After') || '0');
+          await waitForDelay(computeDelayMs(i, retryAfterHeader));
           continue;
         }
         return response;
       } catch (err: any) {
         if (err?.name === 'AbortError') throw err;
+        const retriableNetworkError = err?.code === 'API_UNREACHABLE';
+        if (!retriableNetworkError && i === retries) throw err;
         if (i === retries) throw err;
-        await new Promise<void>((resolve, reject) => {
-          const timer = window.setTimeout(resolve, 1500 * (i + 1));
-          const signal = (options as any)?.signal as AbortSignal | undefined;
-          if (signal) {
-            const onAbort = () => {
-              window.clearTimeout(timer);
-              reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
-            };
-            if (signal.aborted) return onAbort();
-            signal.addEventListener('abort', onAbort, { once: true });
-          }
-        });
+        await waitForDelay(computeDelayMs(i));
       }
     }
     throw new Error('Max retries exceeded');
@@ -1289,7 +1294,7 @@ const AnalyzePage: React.FC = () => {
           timeoutMs: HARD_TIMEOUT_MS,
           signal: abortSignal,
         },
-        0
+        3
       );
       if (response.status === 401) {
         closeProgressStream();
@@ -1437,7 +1442,13 @@ const AnalyzePage: React.FC = () => {
         err?.message?.toLowerCase().includes('networkerror')
       ) {
         setError(
-          'Could not reach the analysis server. If the first pass completed server-side, the second pass is often faster due to caching.'
+          'Could not reach the analysis service. The request was retried automatically, but the API stayed unreachable. Please try again shortly.'
+        );
+        return;
+      }
+      if (err?.message?.toLowerCase().includes('upstream unreachable')) {
+        setError(
+          'Analysis service is temporarily unavailable (upstream unreachable). Please retry in a minute while we restore backend availability.'
         );
         return;
       }

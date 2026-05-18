@@ -1,0 +1,136 @@
+name: "[A11Y] WCAG 2.2 AA Implementation"
+description: "Standardized accessibility implementation ticket for AiVIS surfaces"
+title: "[A11Y][Surface] Implement WCAG 2.2 AA for <feature>"
+labels:
+  - accessibility
+  - wcag-2.2
+  - frontend
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for all accessibility implementation work.
+
+        Reference:
+        - docs/WCAG_2.2_AA_IMPLEMENTATION_CHECKLIST.md
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      description: Select the primary surface this issue covers.
+      options:
+        - auth
+        - scan flow
+        - table/chart
+        - report/pdf
+        - billing
+    validations:
+      required: true
+
+  - type: input
+    id: feature
+    attributes:
+      label: Feature Name
+      description: Name of flow, page, or component.
+      placeholder: "Auth form errors and focus handling"
+    validations:
+      required: true
+
+  - type: textarea
+    id: routes
+    attributes:
+      label: Routes / Entry Points
+      description: List route paths covered by this ticket.
+      placeholder: |
+        /auth
+        /verify-email
+        /reset-password
+    validations:
+      required: true
+
+  - type: textarea
+    id: files
+    attributes:
+      label: Target Files
+      description: List primary files expected to change.
+      placeholder: |
+        client/src/views/AuthPage.tsx
+        client/src/pages/VerifyEmailPage.tsx
+        client/src/pages/ResetPassword.tsx
+    validations:
+      required: true
+
+  - type: textarea
+    id: build_requirements
+    attributes:
+      label: Build Requirements
+      description: Check all items that must be implemented.
+      value: |
+        - [ ] Semantic structure
+        - [ ] Keyboard complete flow
+        - [ ] Visible focus + non-obscured focus
+        - [ ] Form labels/errors + screen reader announcements
+        - [ ] Contrast/token compliance
+        - [ ] Mobile/touch target size compliance (where applicable)
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: wcag_sc
+    attributes:
+      label: WCAG Success Criteria Mapping
+      description: Select all applicable criteria.
+      options:
+        - label: 1.3.1 Info and Relationships
+        - label: 1.4.3 Contrast (Minimum)
+        - label: 1.4.11 Non-text Contrast
+        - label: 2.1.1 Keyboard
+        - label: 2.4.3 Focus Order
+        - label: 2.4.7 Focus Visible
+        - label: 2.4.11 Focus Not Obscured (Minimum)
+        - label: 2.4.13 Focus Appearance
+        - label: 2.5.7 Dragging Movements
+        - label: 2.5.8 Target Size (Minimum)
+        - label: 3.3.1 Error Identification
+        - label: 3.3.3 Error Suggestion
+        - label: 3.3.7 Redundant Entry
+        - label: 3.3.8 Accessible Authentication (Minimum)
+        - label: 4.1.2 Name, Role, Value
+        - label: 4.1.3 Status Messages
+    validations:
+      required: true
+
+  - type: textarea
+    id: test_requirements
+    attributes:
+      label: Test Requirements
+      value: |
+        - [ ] Keyboard script passed
+        - [ ] NVDA script passed (Windows + Chrome/Firefox)
+        - [ ] VoiceOver script passed (macOS + Safari)
+        - [ ] axe/Lighthouse checks passed (no serious/critical)
+        - [ ] Zoom/reflow at 200% passed
+        - [ ] Evidence attached (video/screenshots + checklist)
+    validations:
+      required: true
+
+  - type: textarea
+    id: dod
+    attributes:
+      label: Definition of Done
+      value: |
+        - [ ] Meets mapped WCAG SC IDs
+        - [ ] QA sign-off from accessibility checklist
+        - [ ] No regression in CI accessibility tests
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies / Risks
+      description: Include blockers, dependencies, rollout risks, or unknowns.
+      placeholder: "Requires design token update for focus ring color and shared form field component migration."
+    validations:
+      required: false

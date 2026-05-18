@@ -15,6 +15,13 @@ This index is the central navigation map for operational, architecture, and reme
 - [UI_INFORMATION_ARCHITECTURE_MAP.md](./UI_INFORMATION_ARCHITECTURE_MAP.md)
 - [UI_ROUTE_INTELLIGENCE_MAP.md](./UI_ROUTE_INTELLIGENCE_MAP.md)
 
+## Accessibility
+
+- [WCAG_2.2_AA_IMPLEMENTATION_CHECKLIST.md](./WCAG_2.2_AA_IMPLEMENTATION_CHECKLIST.md)
+  - Surface-by-surface build, test, and DoD criteria for WCAG 2.2 Level AA execution.
+- [WCAG_2.2_AA_BACKLOG_BATCH_1.md](./WCAG_2.2_AA_BACKLOG_BATCH_1.md)
+  - First concrete backlog batch mapped to current routes/components and ready for issue creation.
+
 ## Content Governance Contracts
 
 - [CONTENT_EXTERNAL_SOURCE_LIBRARY_BY_CLUSTER.md](./CONTENT_EXTERNAL_SOURCE_LIBRARY_BY_CLUSTER.md)

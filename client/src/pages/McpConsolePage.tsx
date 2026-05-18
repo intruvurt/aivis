@@ -55,6 +55,24 @@ interface MCPServerInfo {
   auth_methods: string[];
 }
 
+interface ToolDetail {
+  label: string;
+  summary: string;
+  bestFor: string;
+  evidenceReturned: string;
+  nextStep: string;
+  inputHelp?: Record<string, string>;
+  examplePrompt?: string;
+  callout?: string;
+}
+
+interface ToolCategory {
+  label: string;
+  summary: string;
+  icon: React.ReactNode;
+  tools: string[];
+}
+
 type ConnectionStatus = 'idle' | 'testing' | 'connected' | 'failed';
 
 /* ── Tool icon map ─────────────────────────────────────────────── */
@@ -83,6 +101,149 @@ const TOOL_TIERS: Record<string, string> = {
   run_citation_test: 'Signal+',
   validate_queries_evidence: 'Signal+',
 };
+
+const TOOL_DETAILS: Record<string, ToolDetail> = {
+  run_audit: {
+    label: 'Run a citation scan',
+    summary: 'Checks one page and records whether AI answers can cite it with evidence.',
+    bestFor: 'Starting a new visibility check from an agent or workflow.',
+    evidenceReturned:
+      'Scan status, scan ID, cited or uncited findings, and follow-up links when available.',
+    nextStep:
+      'Use the scan ID with “Open a completed scan” to review the evidence after processing finishes.',
+    inputHelp: {
+      url: 'The public page to scan. Use the full website address, such as https://example.com.',
+      entity: 'Optional brand, product, or topic name that should be checked in the answers.',
+    },
+    examplePrompt: 'Run an AiVIS citation scan for https://example.com and show the evidence gaps.',
+    callout: 'Writes a new scan record.',
+  },
+  get_audit: {
+    label: 'Open a completed scan',
+    summary: 'Retrieves the stored result for one scan so the agent can read the evidence.',
+    bestFor: 'Reviewing a scan that has already finished.',
+    evidenceReturned:
+      'Visibility score, cited sources, missing citation gaps, and trace details tied to the scan.',
+    nextStep: 'Use the findings to prepare a fix plan or export the evidence for review.',
+    inputHelp: {
+      audit_id: 'The scan ID returned by a previous scan.',
+      scan_id: 'The scan ID returned by a previous scan.',
+    },
+    examplePrompt: 'Open scan 123 and summarize only the citation gaps.',
+    callout: 'Read only.',
+  },
+  list_audits: {
+    label: 'Review recent scans',
+    summary:
+      'Lists recent scans for the workspace so the agent can find the right evidence record.',
+    bestFor: 'Finding the latest scan before opening the full result.',
+    evidenceReturned: 'Scan IDs, target pages, dates, status, and summary scores when available.',
+    nextStep: 'Choose a scan ID, then open the completed scan for full evidence.',
+    inputHelp: {
+      limit: 'How many recent scans to return.',
+      url: 'Optional page address to narrow the list.',
+    },
+    examplePrompt: 'List the five most recent scans and identify which one needs review.',
+    callout: 'Read only.',
+  },
+  get_analytics: {
+    label: 'Review score movement',
+    summary: 'Shows how visibility evidence has changed across recent scans.',
+    bestFor: 'Checking whether fixes are improving citation readiness over time.',
+    evidenceReturned: 'Score history, trend direction, and recent evidence movement.',
+    nextStep: 'Investigate any drop by opening the scans behind the trend.',
+    inputHelp: {
+      days: 'Number of days to review.',
+    },
+    examplePrompt: 'Show the last 30 days of score movement and flag any decline.',
+    callout: 'Read only.',
+  },
+  get_evidence: {
+    label: 'Read citation evidence',
+    summary: 'Returns the proof behind a scan finding instead of only a summary score.',
+    bestFor: 'Checking why a page was cited, missed, or marked as uncited.',
+    evidenceReturned: 'Queries tested, source matches, citation state, and trace metadata.',
+    nextStep: 'Use the evidence to decide what page structure or entity language needs correction.',
+    inputHelp: {
+      audit_id: 'The scan ID to inspect.',
+      scan_id: 'The scan ID to inspect.',
+      query: 'Optional question or topic to filter the evidence.',
+    },
+    examplePrompt: 'Pull the citation evidence for scan 123 and group the uncited answers.',
+    callout: 'Read only.',
+  },
+  run_page_validation: {
+    label: 'Check page readiness',
+    summary: 'Tests whether a page has the technical signals needed for reliable AI reading.',
+    bestFor: 'Checking a page before or after remediation work.',
+    evidenceReturned: 'Readability, structured data, crawler access, and page response checks.',
+    nextStep: 'Fix blockers, then run a new citation scan to verify the result.',
+    inputHelp: {
+      url: 'The public page to validate.',
+    },
+    examplePrompt: 'Check whether https://example.com is ready for AI citation and list fixes.',
+    callout: 'Writes a validation record when available.',
+  },
+  list_competitors: {
+    label: 'Review compared entities',
+    summary: 'Lists competitor entities already tracked for the workspace.',
+    bestFor: 'Understanding which alternatives are included in comparison scans.',
+    evidenceReturned: 'Tracked names, domains, and comparison context when available.',
+    nextStep: 'Use competitor context when reviewing displacement or missed citation findings.',
+    examplePrompt:
+      'List tracked competitors and show which ones appear in recent citation evidence.',
+    callout: 'Read only.',
+  },
+  get_usage: {
+    label: 'Check monthly scan use',
+    summary: 'Shows current scan usage against the workspace tier limit.',
+    bestFor: 'Knowing how many scans remain before scheduling more work.',
+    evidenceReturned: 'Current tier, scans used, and remaining monthly allowance when available.',
+    nextStep: 'Plan scan volume or adjust the tier before a larger review.',
+    examplePrompt: 'Check scan usage before running more audits.',
+    callout: 'Read only.',
+  },
+  run_citation_test: {
+    label: 'Test one citation question',
+    summary: 'Checks whether a specific question leads AI answers to mention and cite the entity.',
+    bestFor: 'Testing a focused buyer question or comparison question.',
+    evidenceReturned: 'Answer presence, citation state, source matches, and uncited gaps.',
+    nextStep: 'Use failed questions to improve page copy, schema, and source authority.',
+    inputHelp: {
+      query: 'The exact question to test.',
+      url: 'The page that should be cited.',
+      entity: 'The brand, product, or topic that should appear in the answer.',
+    },
+    examplePrompt: 'Test whether “best tools for AI citation tracking” cites our page.',
+    callout: 'Runs a live evidence check.',
+  },
+  validate_queries_evidence: {
+    label: 'Check query evidence quality',
+    summary: 'Reviews whether tested questions have enough supporting source evidence.',
+    bestFor: 'Finding weak questions before relying on them in a scan report.',
+    evidenceReturned: 'Evidence coverage by question and gaps that need stronger source support.',
+    nextStep: 'Rewrite weak questions or add stronger source material before rescanning.',
+    inputHelp: {
+      queries: 'The questions to review.',
+      url: 'Optional page address used as the evidence target.',
+    },
+    examplePrompt: 'Check these questions for evidence quality before the next scan.',
+    callout: 'Runs a live evidence review.',
+  },
+};
+
+function getToolDetail(tool: MCPTool): ToolDetail {
+  return (
+    TOOL_DETAILS[tool.name] || {
+      label: tool.name.replace(/_/g, ' '),
+      summary: tool.description || 'Runs an AiVIS Cite Ledger action through the connected agent.',
+      bestFor: 'Use when this action matches the evidence task being performed.',
+      evidenceReturned: 'Returns the result supplied by the AiVIS Cite Ledger server.',
+      nextStep: 'Review the returned evidence before taking action.',
+      callout: 'Workspace tool.',
+    }
+  );
+}
 
 /* ── Setup configs ─────────────────────────────────────────────── */
 
@@ -139,9 +300,9 @@ curl -X POST \\
 
 export default function McpConsolePage() {
   usePageMeta({
-    title: 'MCP Server Console | AiVIS Cite Ledger',
+    title: 'Assistant Connection Console | AiVIS Cite Ledger',
     description:
-      'Connect AI agents to AiVIS Cite Ledger via Model Context Protocol. Browse tools, test connections, and configure Claude, Cursor, and other MCP clients.',
+      'Connect an AI work assistant to AiVIS Cite Ledger. Browse actions, test the connection, and set up Claude, Cursor, or another approved client.',
     path: '/mcp',
   });
 
@@ -189,14 +350,14 @@ export default function McpConsolePage() {
         );
       } else if (toolsRes.status === 401 || toolsRes.status === 403) {
         setConnectionStatus('failed');
-        setConnectionNote('Authentication required - add your API key to connect');
+        setConnectionNote('Authentication required. Add an API key to connect.');
       } else {
         setConnectionStatus('failed');
         setConnectionNote(`Server returned ${toolsRes.status}`);
       }
     } catch {
       setConnectionStatus('failed');
-      setConnectionNote('Cannot reach MCP server - check network or API URL');
+      setConnectionNote('Cannot reach the connection server. Check the network or API URL.');
     }
   }, [hasAccess]);
 
@@ -301,7 +462,7 @@ export default function McpConsolePage() {
         }
       }
     } catch {
-      setToolCallResult({ error: 'Network error - could not reach MCP server' });
+      setToolCallResult({ error: 'Network error. The connection server could not be reached.' });
     } finally {
       setToolCallLoading(false);
     }
@@ -314,31 +475,43 @@ export default function McpConsolePage() {
   }, []);
 
   /* ── Group tools by category ────────────────────── */
-  const TOOL_CATEGORIES: Record<string, { label: string; icon: React.ReactNode; tools: string[] }> =
-    useMemo(
-      () => ({
-        audits: {
-          label: 'Audit Tools',
-          icon: <Zap className="h-4 w-4 text-cyan-400" />,
-          tools: ['run_audit', 'get_audit', 'list_audits', 'run_page_validation'],
-        },
-        analytics: {
-          label: 'Analytics & Evidence',
-          icon: <Activity className="h-4 w-4 text-emerald-400" />,
-          tools: ['get_analytics', 'get_evidence', 'get_usage'],
-        },
-        advanced: {
-          label: 'Advanced Tools',
-          icon: <Users className="h-4 w-4 text-pink-400" />,
-          tools: ['list_competitors', 'run_citation_test'],
-        },
-      }),
-      []
-    );
+  const TOOL_CATEGORIES: Record<string, ToolCategory> = useMemo(
+    () => ({
+      scan: {
+        label: '1. Start and review scans',
+        summary: 'Create a scan, find recent scans, and open the stored evidence.',
+        icon: <Zap className="h-4 w-4 text-cyan-400" />,
+        tools: ['run_audit', 'list_audits', 'get_audit'],
+      },
+      evidence: {
+        label: '2. Understand the proof',
+        summary: 'Read citation evidence, score movement, and monthly scan use.',
+        icon: <BookOpen className="h-4 w-4 text-emerald-400" />,
+        tools: ['get_evidence', 'get_analytics', 'get_usage'],
+      },
+      fixes: {
+        label: '3. Check fixes and comparisons',
+        summary: 'Validate page readiness and compare the entity against tracked alternatives.',
+        icon: <Shield className="h-4 w-4 text-amber-400" />,
+        tools: [
+          'run_page_validation',
+          'run_citation_test',
+          'validate_queries_evidence',
+          'list_competitors',
+        ],
+      },
+    }),
+    []
+  );
 
   const groupedTools = useMemo(() => {
-    const groups: Array<{ key: string; label: string; icon: React.ReactNode; items: MCPTool[] }> =
-      [];
+    const groups: Array<{
+      key: string;
+      label: string;
+      summary: string;
+      icon: React.ReactNode;
+      items: MCPTool[];
+    }> = [];
     const toolsByName = Object.fromEntries(tools.map((t) => [t.name, t]));
     for (const [key, cat] of Object.entries(TOOL_CATEGORIES)) {
       const items = cat.tools.map((n) => toolsByName[n]).filter(Boolean);
@@ -350,7 +523,8 @@ export default function McpConsolePage() {
     if (uncategorized.length > 0)
       groups.push({
         key: 'other',
-        label: 'Other Tools',
+        label: 'Additional workspace actions',
+        summary: 'Other actions returned by the connected AiVIS Cite Ledger server.',
         icon: <Wrench className="h-4 w-4 text-white/40" />,
         items: uncategorized,
       });
@@ -363,8 +537,8 @@ export default function McpConsolePage() {
       <div className="text-white">
         <div className="px-4 py-16">
           <UpgradeWall
-            feature="MCP Server Console"
-            description="Connect AI agents like Claude and Cursor to AiVIS Cite Ledger via Model Context Protocol. Run audits, query analytics, and pull reports - all from your agent's toolbox."
+            feature="Assistant Connection Console"
+            description="Connect Claude, Cursor, or another AI work assistant to AiVIS Cite Ledger. Start scans, read evidence, and review score movement from the assistant workspace."
             requiredTier="alignment"
             icon={<Bot className="h-6 w-6" />}
           />
@@ -396,11 +570,11 @@ export default function McpConsolePage() {
             </Link>
             <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl flex items-center gap-3">
               <Bot className="h-7 w-7 text-violet-400" />
-              MCP Server Console
+              Assistant Connection Console
             </h1>
             <p className="mt-1.5 text-sm text-white/50 max-w-2xl">
-              Connect AI agents to AiVIS Cite Ledger via Model Context Protocol. Run audits, query
-              analytics, access evidence - all through your agent's native tool interface.
+              Connect an AI work assistant to AiVIS Cite Ledger. The assistant can start scans, read
+              stored evidence, and check usage from the same work area.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -416,58 +590,57 @@ export default function McpConsolePage() {
           </div>
         </div>
         <FeatureInstruction
-          headline="How to use MCP Server Console"
+          headline="How to use the assistant connection"
           steps={[
-            'Copy the MCP config snippet and add it to your AI coding agent',
-            'Enter your API key to authenticate requests',
-            'Test tools directly from this console to verify your setup',
-            'Use your agent to run audits, pull scores, and query analytics hands-free',
+            'Copy the connection settings and add them to the AI work assistant',
+            'Enter an API key so the assistant can only use approved AiVIS actions',
+            'Test a safe read-only action from this page before running scans',
+            'Ask the assistant to start scans, open evidence, or check score movement',
           ]}
-          benefit="MCP lets your AI coding assistant call AiVIS Cite Ledger tools directly — run audits and check scores without leaving your IDE."
+          benefit="This connection lets an AI work assistant use approved AiVIS actions without leaving the workspace where remediation work happens."
           accentClass="text-violet-400 border-violet-500/30 bg-violet-500/[0.06]"
           defaultCollapsed
         />
-        {/* ── What is MCP? explainer ─────────────────────────────────── */}
+        {/* ── What this connection does explainer ─────────────────────────────────── */}
         <div className="mb-6 rounded-2xl border border-violet-500/15 bg-gradient-to-br from-violet-500/8 to-cyan-500/5 p-5 sm:p-6">
           <h2 className="text-base font-semibold text-white mb-2 flex items-center gap-2">
-            <Bot className="h-5 w-5 text-violet-400" /> What is MCP?
+            <Bot className="h-5 w-5 text-violet-400" /> What this connection does
           </h2>
           <p className="text-sm text-white/55 mb-4 max-w-3xl leading-relaxed">
-            <strong className="text-white/80">Model Context Protocol (MCP)</strong> lets AI coding
-            agents - like Claude Desktop, Cursor, and Windsurf - call AiVIS Cite Ledger tools directly.
-            Instead of switching between your IDE and the AiVIS Cite Ledger dashboard, your agent can run
-            audits, pull scores, and query analytics on your behalf.
+            An assistant connection lets approved tools like Claude Desktop, Cursor, and Windsurf
+            use AiVIS Cite Ledger actions. Workspace members can ask the assistant to start a scan,
+            open stored evidence, or review score movement without switching screens.
           </p>
           <div className="grid sm:grid-cols-3 gap-3">
             <div className="rounded-xl border border-white/8 bg-charcoal-light/30 p-3.5">
               <div className="flex items-center gap-2 mb-1.5">
                 <Terminal className="h-4 w-4 text-cyan-400" />
-                <span className="text-xs font-semibold text-white/90">In your IDE</span>
+                <span className="text-xs font-semibold text-white/90">In the work editor</span>
               </div>
               <p className="text-[11px] text-white/45 leading-relaxed">
-                Ask your agent:{' '}
-                <em className="text-cyan-300/80">"Run an AiVIS Cite Ledger audit on example.com"</em> - it
-                handles the rest.
+                Example request:{' '}
+                <em className="text-cyan-300/80">"Run an AiVIS Cite Ledger scan on example.com"</em>{' '}
+                - it handles the rest.
               </p>
             </div>
             <div className="rounded-xl border border-white/8 bg-charcoal-light/30 p-3.5">
               <div className="flex items-center gap-2 mb-1.5">
                 <Activity className="h-4 w-4 text-emerald-400" />
-                <span className="text-xs font-semibold text-white/90">Automated workflows</span>
+                <span className="text-xs font-semibold text-white/90">Scheduled checks</span>
               </div>
               <p className="text-[11px] text-white/45 leading-relaxed">
-                Build scripts that monitor scores, compare competitors, and track citation presence
-                over time.
+                Schedule checks that watch score movement, compare tracked entities, and record
+                citation presence over time.
               </p>
             </div>
             <div className="rounded-xl border border-white/8 bg-charcoal-light/30 p-3.5">
               <div className="flex items-center gap-2 mb-1.5">
                 <Shield className="h-4 w-4 text-amber-400" />
-                <span className="text-xs font-semibold text-white/90">Secure & scoped</span>
+                <span className="text-xs font-semibold text-white/90">Permission controlled</span>
               </div>
               <p className="text-[11px] text-white/45 leading-relaxed">
-                All calls use your API key with configurable scopes - your agent only sees what you
-                allow.
+                Each call uses an API key. The key determines which AiVIS actions the assistant can
+                use.
               </p>
             </div>
           </div>
@@ -545,11 +718,11 @@ export default function McpConsolePage() {
             <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3 text-center">
                 <div className="text-lg font-bold text-white tabular-nums">{tools.length}</div>
-                <div className="text-[11px] text-white/40">Tools Available</div>
+                <div className="text-[11px] text-white/40">Actions Ready</div>
               </div>
               <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3 text-center">
-                <div className="text-lg font-bold text-violet-300">MCP 1.0</div>
-                <div className="text-[11px] text-white/40">Protocol</div>
+                <div className="text-lg font-bold text-violet-300">Connected</div>
+                <div className="text-[11px] text-white/40">Status</div>
               </div>
               <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3 text-center">
                 <div className="text-lg font-bold text-emerald-300">HTTP</div>
@@ -576,7 +749,8 @@ export default function McpConsolePage() {
               <div className="text-left">
                 <h2 className="text-base font-semibold text-white">Quick Setup</h2>
                 <p className="text-xs text-white/40">
-                  Add AiVIS Cite Ledger tools to Claude Desktop, Cursor, or any MCP-compatible client
+                  Add AiVIS Cite Ledger actions to Claude Desktop, Cursor, or another supported
+                  assistant
                 </p>
               </div>
             </div>
@@ -592,8 +766,7 @@ export default function McpConsolePage() {
               {/* API key input */}
               <div className="mb-5">
                 <label className="block text-xs font-medium text-white/60 mb-1.5">
-                  Your API Key{' '}
-                  <span className="text-white/30">(paste to auto-fill configs below)</span>
+                  API key <span className="text-white/30">(paste to fill the settings below)</span>
                 </label>
                 <div className="relative max-w-lg">
                   <Key className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
@@ -674,10 +847,10 @@ export default function McpConsolePage() {
                     <span className="h-5 w-5 rounded-full bg-violet-500/15 text-violet-300 flex items-center justify-center text-[10px] font-bold">
                       1
                     </span>
-                    <span className="text-xs font-semibold text-white">Generate API Key</span>
+                    <span className="text-xs font-semibold text-white">Create API key</span>
                   </div>
                   <p className="text-[11px] text-white/40 leading-relaxed">
-                    Go to Settings → API Keys and create a key with{' '}
+                    Go to Settings → API Keys and create a key that allows{' '}
                     <code className="text-violet-300 bg-violet-500/10 px-1 rounded">
                       read:audits
                     </code>{' '}
@@ -685,7 +858,7 @@ export default function McpConsolePage() {
                     <code className="text-violet-300 bg-violet-500/10 px-1 rounded">
                       write:audits
                     </code>{' '}
-                    scopes.
+                    permissions.
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
@@ -693,11 +866,11 @@ export default function McpConsolePage() {
                     <span className="h-5 w-5 rounded-full bg-violet-500/15 text-violet-300 flex items-center justify-center text-[10px] font-bold">
                       2
                     </span>
-                    <span className="text-xs font-semibold text-white">Add to Config</span>
+                    <span className="text-xs font-semibold text-white">Add settings</span>
                   </div>
                   <p className="text-[11px] text-white/40 leading-relaxed">
-                    Copy the config above and paste it into your MCP client's configuration file.
-                    Restart the client.
+                    Copy the settings above, paste them into the assistant settings file, then
+                    restart the assistant.
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
@@ -705,11 +878,11 @@ export default function McpConsolePage() {
                     <span className="h-5 w-5 rounded-full bg-violet-500/15 text-violet-300 flex items-center justify-center text-[10px] font-bold">
                       3
                     </span>
-                    <span className="text-xs font-semibold text-white">Start Using Tools</span>
+                    <span className="text-xs font-semibold text-white">Start using actions</span>
                   </div>
                   <p className="text-[11px] text-white/40 leading-relaxed">
-                    Ask your agent to "run an AiVIS Cite Ledger audit on example.com" - it will
-                    auto-discover and invoke the right tool.
+                    Ask the assistant to “run an AiVIS Cite Ledger scan on example.com” and it will
+                    choose the matching action.
                   </p>
                 </div>
               </div>
@@ -717,12 +890,12 @@ export default function McpConsolePage() {
           )}
         </div>
 
-        {/* ── Quick Run Audit ─────────────────────────────────────── */}
+        {/* ── Quick Run scan ─────────────────────────────────────── */}
         {connectionStatus === 'connected' && (
           <div className="mb-6 rounded-2xl border border-cyan-500/15 bg-gradient-to-r from-cyan-500/5 to-transparent p-5 sm:p-6">
             <div className="flex items-center gap-2 mb-3">
               <Zap className="h-4 w-4 text-cyan-400" />
-              <h2 className="text-sm font-semibold text-white">Quick: Run Audit via MCP</h2>
+              <h2 className="text-sm font-semibold text-white">Quick scan from this connection</h2>
             </div>
             <form
               onSubmit={(e) => {
@@ -753,7 +926,7 @@ export default function McpConsolePage() {
                 ) : (
                   <Play className="h-3.5 w-3.5" />
                 )}
-                Run Audit
+                Run scan
               </button>
             </form>
             {toolCallResult && activeToolCall === 'run_audit' && (
@@ -782,25 +955,75 @@ export default function McpConsolePage() {
 
         {/* ── Tools Browser ─────────────────────────────────────────── */}
         <div className="mb-6 rounded-2xl border border-white/10 bg-[#111827]/90 p-5 sm:p-6">
-          <div className="flex items-center justify-between mb-5">
-            <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
-                <Cpu className="h-4.5 w-4.5 text-cyan-400" />
+          <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex items-start gap-3">
+              <div className="h-10 w-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
+                <Cpu className="h-5 w-5 text-cyan-400" />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-white">Available Tools</h2>
-                <p className="text-xs text-white/40">
-                  {tools.length} tools · tier-gated by capability
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300/70">
+                  Tool library
+                </p>
+                <h2 className="mt-1 text-lg font-semibold text-white">
+                  Choose an action by outcome
+                </h2>
+                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-white/50">
+                  Each action below explains what it does, when to use it, what evidence it returns,
+                  and the next step after the result appears.
                 </p>
               </div>
             </div>
+            <div className="grid grid-cols-3 gap-2 rounded-2xl border border-white/8 bg-white/[0.02] p-2 text-center lg:min-w-80">
+              <div className="rounded-xl bg-white/[0.03] px-3 py-2">
+                <div className="text-base font-bold text-white tabular-nums">{tools.length}</div>
+                <div className="text-[10px] uppercase tracking-wide text-white/35">Actions</div>
+              </div>
+              <div className="rounded-xl bg-white/[0.03] px-3 py-2">
+                <div className="text-base font-bold text-emerald-300 tabular-nums">
+                  {tools.filter((tool) => getToolDetail(tool).callout === 'Read only.').length}
+                </div>
+                <div className="text-[10px] uppercase tracking-wide text-white/35">Read only</div>
+              </div>
+              <div className="rounded-xl bg-white/[0.03] px-3 py-2">
+                <div className="text-base font-bold text-cyan-300 capitalize">{tier}</div>
+                <div className="text-[10px] uppercase tracking-wide text-white/35">Tier</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-5 grid gap-3 md:grid-cols-3">
+            {groupedTools.map((group) => (
+              <div
+                key={group.key}
+                className="rounded-2xl border border-white/8 bg-white/[0.025] p-4"
+              >
+                <div className="mb-2 flex items-center gap-2">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/8 bg-white/5">
+                    {group.icon}
+                  </span>
+                  <h3 className="text-sm font-semibold text-white">{group.label}</h3>
+                </div>
+                <p className="text-xs leading-relaxed text-white/45">{group.summary}</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {group.items.map((tool) => (
+                    <button
+                      key={tool.name}
+                      onClick={() => setExpandedTool(tool.name)}
+                      className="rounded-full border border-white/8 bg-white/[0.03] px-2.5 py-1 text-[10px] text-white/55 transition hover:border-cyan-500/30 hover:text-cyan-200"
+                    >
+                      {getToolDetail(tool).label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
 
           {tools.length === 0 && connectionStatus !== 'testing' && (
             <div className="rounded-xl border border-white/5 bg-white/[0.02] p-8 text-center">
               <Bot className="h-8 w-8 text-white/20 mx-auto mb-3" />
               <p className="text-sm text-white/40">
-                No tools loaded yet. Test the connection above to discover available tools.
+                No actions loaded yet. Test the connection above to discover available actions.
               </p>
             </div>
           )}
@@ -808,22 +1031,29 @@ export default function McpConsolePage() {
           {tools.length === 0 && connectionStatus === 'testing' && (
             <div className="flex items-center justify-center gap-2 py-8 text-sm text-white/40">
               <Spinner className="h-4 w-4" />
-              Loading tools…
+              Loading actions…
             </div>
           )}
 
           {groupedTools.map((group) => (
-            <div key={group.key} className="mb-4 last:mb-0">
-              <div className="flex items-center gap-2 mb-2 px-1">
-                {group.icon}
-                <span className="text-xs font-semibold text-white/60 uppercase tracking-wider">
-                  {group.label}
+            <div key={group.key} className="mb-6 last:mb-0">
+              <div className="mb-3 flex items-center justify-between gap-3 border-b border-white/5 pb-3">
+                <div className="flex items-center gap-2">
+                  {group.icon}
+                  <div>
+                    <span className="text-sm font-semibold text-white">{group.label}</span>
+                    <p className="text-xs text-white/40">{group.summary}</p>
+                  </div>
+                </div>
+                <span className="rounded-full border border-white/8 bg-white/5 px-2.5 py-1 text-[10px] text-white/35">
+                  {group.items.length} actions
                 </span>
               </div>
-              <div className="space-y-2">
+              <div className="grid gap-3 lg:grid-cols-2">
                 {group.items.map((tool) => {
                   const isExpanded = expandedTool === tool.name;
                   const tierLabel = TOOL_TIERS[tool.name] || 'Signal+';
+                  const detail = getToolDetail(tool);
                   const icon = TOOL_ICONS[tool.name] || (
                     <Wrench className="h-4 w-4 text-white/40" />
                   );
@@ -831,74 +1061,132 @@ export default function McpConsolePage() {
                     properties?: Record<string, { type?: string; description?: string }>;
                     required?: string[];
                   };
+                  const inputEntries = Object.entries(schema?.properties || {});
 
                   return (
                     <div
                       key={tool.name}
-                      className="rounded-xl border border-white/8 bg-white/[0.02] overflow-hidden"
+                      className={`rounded-2xl border bg-white/[0.025] transition ${
+                        isExpanded
+                          ? 'border-cyan-500/25 shadow-[0_0_0_1px_rgba(34,211,238,0.06)]'
+                          : 'border-white/8'
+                      }`}
                     >
                       <button
                         onClick={() => setExpandedTool(isExpanded ? null : tool.name)}
-                        className="w-full flex items-center gap-3 p-4 text-left hover:bg-white/[0.02] transition"
+                        className="w-full p-4 text-left transition hover:bg-white/[0.02]"
                       >
-                        <div className="h-8 w-8 rounded-lg bg-white/5 border border-white/8 flex items-center justify-center shrink-0">
-                          {icon}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-white font-mono">
-                              {tool.name}
-                            </span>
-                            <span className="rounded-full border border-white/8 bg-white/5 px-2 py-0.5 text-[10px] text-white/40">
-                              {tierLabel}
-                            </span>
-                            {tool.requiredScope && (
-                              <span className="text-[10px] text-white/25 hidden sm:inline">
-                                {tool.requiredScope}
-                              </span>
-                            )}
+                        <div className="flex items-start gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/8 bg-white/5">
+                            {icon}
                           </div>
-                          <p className="text-xs text-white/40 mt-0.5 truncate">
-                            {tool.description}
-                          </p>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="text-sm font-semibold text-white">{detail.label}</h3>
+                              <span className="rounded-full border border-white/8 bg-white/5 px-2 py-0.5 text-[10px] text-white/45">
+                                {tierLabel}
+                              </span>
+                              {detail.callout && (
+                                <span className="rounded-full border border-cyan-500/15 bg-cyan-500/10 px-2 py-0.5 text-[10px] text-cyan-200/80">
+                                  {detail.callout}
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-1 text-xs leading-relaxed text-white/50">
+                              {detail.summary}
+                            </p>
+                            <p className="mt-2 text-[10px] text-white/25">
+                              Server action: {tool.name}
+                            </p>
+                          </div>
+                          {isExpanded ? (
+                            <ChevronUp className="mt-1 h-4 w-4 shrink-0 text-white/30" />
+                          ) : (
+                            <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-white/30" />
+                          )}
                         </div>
-                        {isExpanded ? (
-                          <ChevronUp className="h-4 w-4 text-white/30 shrink-0" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4 text-white/30 shrink-0" />
-                        )}
                       </button>
 
                       {isExpanded && (
-                        <div className="border-t border-white/5 p-4 space-y-4">
-                          {/* Input schema */}
-                          {schema?.properties && (
-                            <div>
-                              <div className="text-[11px] font-semibold text-white/50 uppercase tracking-wider mb-2">
-                                Parameters
+                        <div className="space-y-4 border-t border-white/5 p-4">
+                          <div className="grid gap-3 md:grid-cols-3">
+                            <div className="rounded-xl border border-white/6 bg-white/[0.02] p-3">
+                              <div className="text-[10px] font-semibold uppercase tracking-wide text-white/35">
+                                Best used for
                               </div>
-                              <div className="space-y-1.5">
-                                {Object.entries(schema.properties).map(([key, val]) => (
-                                  <div key={key} className="flex items-start gap-2 text-xs">
-                                    <code className="text-cyan-300 bg-cyan-500/10 px-1.5 py-0.5 rounded font-mono shrink-0">
-                                      {key}
-                                    </code>
-                                    <span className="text-white/25">{val.type || 'string'}</span>
-                                    {schema.required?.includes(key) && (
-                                      <span className="text-amber-400 text-[10px]">required</span>
-                                    )}
-                                    {val.description && (
-                                      <span className="text-white/40">{val.description}</span>
-                                    )}
+                              <p className="mt-1.5 text-xs leading-relaxed text-white/60">
+                                {detail.bestFor}
+                              </p>
+                            </div>
+                            <div className="rounded-xl border border-white/6 bg-white/[0.02] p-3">
+                              <div className="text-[10px] font-semibold uppercase tracking-wide text-white/35">
+                                Evidence returned
+                              </div>
+                              <p className="mt-1.5 text-xs leading-relaxed text-white/60">
+                                {detail.evidenceReturned}
+                              </p>
+                            </div>
+                            <div className="rounded-xl border border-white/6 bg-white/[0.02] p-3">
+                              <div className="text-[10px] font-semibold uppercase tracking-wide text-white/35">
+                                Next step
+                              </div>
+                              <p className="mt-1.5 text-xs leading-relaxed text-white/60">
+                                {detail.nextStep}
+                              </p>
+                            </div>
+                          </div>
+
+                          {detail.examplePrompt && (
+                            <div className="rounded-xl border border-violet-500/15 bg-violet-500/[0.05] p-3">
+                              <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-violet-200/60">
+                                Plain request to give the assistant
+                              </div>
+                              <p className="text-xs italic leading-relaxed text-violet-100/80">
+                                “{detail.examplePrompt}”
+                              </p>
+                            </div>
+                          )}
+
+                          {inputEntries.length > 0 && (
+                            <div className="rounded-xl border border-white/8 bg-white/[0.02] p-3">
+                              <h4 className="mb-2 text-xs font-semibold text-white/70">
+                                Information needed
+                              </h4>
+                              <div className="grid gap-2 sm:grid-cols-2">
+                                {inputEntries.map(([key, val]) => (
+                                  <div
+                                    key={key}
+                                    className="rounded-lg border border-white/6 bg-[#0a0e1a]/70 p-2.5"
+                                  >
+                                    <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                                      <code className="rounded bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[11px] text-cyan-300">
+                                        {key}
+                                      </code>
+                                      {schema.required?.includes(key) && (
+                                        <span className="text-[10px] text-amber-300">Required</span>
+                                      )}
+                                    </div>
+                                    <p className="text-[11px] leading-relaxed text-white/45">
+                                      {detail.inputHelp?.[key] ||
+                                        val.description ||
+                                        'Value for this action.'}
+                                    </p>
                                   </div>
                                 ))}
                               </div>
                             </div>
                           )}
 
+                          {tool.requiredScope && (
+                            <p className="text-[11px] text-white/30">
+                              API key permission needed:{' '}
+                              <span className="font-mono text-white/45">{tool.requiredScope}</span>
+                            </p>
+                          )}
+
                           {/* Quick invoke for get_usage (safe read-only tool) */}
                           {tool.name === 'get_usage' && (
-                            <div className="flex items-center gap-3">
+                            <div className="flex flex-wrap items-center gap-3">
                               <button
                                 onClick={() => handleToolCall('get_usage', {})}
                                 disabled={toolCallLoading}
@@ -909,16 +1197,16 @@ export default function McpConsolePage() {
                                 ) : (
                                   <Play className="h-3 w-3" />
                                 )}
-                                Try it now
+                                Try read-only action
                               </button>
-                              <span className="text-[11px] text-white/25">
-                                Read-only - shows your current usage
+                              <span className="text-[11px] text-white/30">
+                                Shows current scan usage.
                               </span>
                             </div>
                           )}
 
                           {tool.name === 'list_audits' && (
-                            <div className="flex items-center gap-3">
+                            <div className="flex flex-wrap items-center gap-3">
                               <button
                                 onClick={() => handleToolCall('list_audits', { limit: 5 })}
                                 disabled={toolCallLoading}
@@ -929,13 +1217,13 @@ export default function McpConsolePage() {
                                 ) : (
                                   <Play className="h-3 w-3" />
                                 )}
-                                List recent audits (5)
+                                List five recent scans
                               </button>
                             </div>
                           )}
 
                           {tool.name === 'get_analytics' && (
-                            <div className="flex items-center gap-3">
+                            <div className="flex flex-wrap items-center gap-3">
                               <button
                                 onClick={() => handleToolCall('get_analytics', { days: 30 })}
                                 disabled={toolCallLoading}
@@ -946,16 +1234,16 @@ export default function McpConsolePage() {
                                 ) : (
                                   <Play className="h-3 w-3" />
                                 )}
-                                Last 30 days analytics
+                                Show last 30 days
                               </button>
-                              <span className="text-[11px] text-white/25">
-                                Read-only - score trends over time
+                              <span className="text-[11px] text-white/30">
+                                Read-only score movement.
                               </span>
                             </div>
                           )}
 
                           {tool.name === 'list_competitors' && (
-                            <div className="flex items-center gap-3">
+                            <div className="flex flex-wrap items-center gap-3">
                               <button
                                 onClick={() => handleToolCall('list_competitors', {})}
                                 disabled={toolCallLoading}
@@ -966,7 +1254,7 @@ export default function McpConsolePage() {
                                 ) : (
                                   <Play className="h-3 w-3" />
                                 )}
-                                List tracked competitors
+                                List compared entities
                               </button>
                             </div>
                           )}
@@ -1039,8 +1327,10 @@ export default function McpConsolePage() {
               <Lock className="h-4.5 w-4.5 text-amber-400" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-white">Access by Plan</h2>
-              <p className="text-xs text-white/40">Tool availability depends on your active tier</p>
+              <h2 className="text-base font-semibold text-white">Action access by plan</h2>
+              <p className="text-xs text-white/40">
+                Action availability depends on the workspace tier
+              </p>
             </div>
           </div>
 
@@ -1058,7 +1348,7 @@ export default function McpConsolePage() {
               </thead>
               <tbody className="text-white/60">
                 <tr className="border-b border-white/5">
-                  <td className="py-3 pr-4">MCP Server Access</td>
+                  <td className="py-3 pr-4">Assistant connection access</td>
                   <td className="py-3 text-center">
                     <XCircle className="h-3.5 w-3.5 text-red-400/50 mx-auto" />
                   </td>
@@ -1162,10 +1452,11 @@ export default function McpConsolePage() {
           >
             <BarChart3 className="h-5 w-5 text-emerald-400 mb-3" />
             <h3 className="text-sm font-semibold text-white group-hover:text-emerald-300 transition">
-              Search Console
+              Google Search Console
             </h3>
             <p className="mt-1 text-xs text-white/40">
-              Connect GSC for performance intelligence, decline detection, and evidence-backed recs.
+              Connect Google Search Console for performance signals and evidence-backed
+              recommendations.
             </p>
           </Link>
 
@@ -1175,10 +1466,10 @@ export default function McpConsolePage() {
           >
             <BookOpen className="h-5 w-5 text-cyan-400 mb-3" />
             <h3 className="text-sm font-semibold text-white group-hover:text-cyan-300 transition">
-              API Documentation
+              API docs
             </h3>
             <p className="mt-1 text-xs text-white/40">
-              Full REST API reference with authentication, endpoints, and response schemas.
+              Full API reference with sign-in rules, available routes, and response examples.
             </p>
           </Link>
 
@@ -1188,10 +1479,10 @@ export default function McpConsolePage() {
           >
             <Key className="h-5 w-5 text-amber-400 mb-3" />
             <h3 className="text-sm font-semibold text-white group-hover:text-amber-300 transition">
-              Manage API Keys
+              Manage API keys
             </h3>
             <p className="mt-1 text-xs text-white/40">
-              Create, rotate, and revoke API keys with custom scopes for MCP access.
+              Create, rotate, and revoke API keys with clear action permissions.
             </p>
           </Link>
 
@@ -1201,10 +1492,11 @@ export default function McpConsolePage() {
           >
             <Zap className="h-5 w-5 text-violet-400 mb-3" />
             <h3 className="text-sm font-semibold text-white group-hover:text-violet-300 transition">
-              Integrations Hub
+              Connections hub
             </h3>
             <p className="mt-1 text-xs text-white/40">
-              Webhooks, OAuth, scheduled rescans, and all automation endpoints in one place.
+              Webhook alerts, sign-in connections, scheduled rescans, and automation routes in one
+              place.
             </p>
           </Link>
         </div>
@@ -1212,4 +1504,3 @@ export default function McpConsolePage() {
     </div>
   );
 }
-

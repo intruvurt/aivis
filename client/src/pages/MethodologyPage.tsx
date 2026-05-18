@@ -737,6 +737,34 @@ export default function MethodologyPage() {
           description="Use these cluster paths to connect scoring logic to implementation and verification surfaces."
           clusters={METHODOLOGY_TOPIC_CLUSTERS}
         />
+        <section className="mb-10 grid gap-4 md:grid-cols-2">
+          <figure className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <img
+              src="/images/upload-analysis-pipeline.svg"
+              alt="Upload analysis pipeline showing deterministic ingestion and evidence derivation"
+              className="w-full rounded-lg"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption className="mt-3 text-xs leading-relaxed text-white/60">
+              Deterministic pipeline reference: input normalization, extraction, validation, and
+              evidence commit sequence.
+            </figcaption>
+          </figure>
+          <figure className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <img
+              src="/images/code-scan-signal-map.svg"
+              alt="Code and signal scan map showing machine-readable extraction layers"
+              className="w-full rounded-lg"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption className="mt-3 text-xs leading-relaxed text-white/60">
+              Signal-layer map: machine-readable structures AiVIS audits before any score is
+              produced.
+            </figcaption>
+          </figure>
+        </section>
 
         {/* ── Introduction ──────────────────────────────────────────────── */}
         <section className="space-y-6">

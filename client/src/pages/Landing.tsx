@@ -1397,6 +1397,42 @@ const Landing = () => {
                   </div>
                   <div
                     style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+                      gap: 'var(--space-4)',
+                      maxWidth: 980,
+                      margin: '0 auto var(--space-6)',
+                    }}
+                  >
+                    <figure className="dt-card" style={{ padding: 'var(--space-3)' }}>
+                      <img
+                        src="/images/audit-intelligence-dashboard.svg"
+                        alt="AiVIS audit intelligence dashboard with live evidence telemetry"
+                        loading="lazy"
+                        decoding="async"
+                        style={{ width: '100%', borderRadius: 12 }}
+                      />
+                      <figcaption className="dt-caption" style={{ marginTop: 'var(--space-2)' }}>
+                        Live monitoring surface: visibility score, drift, and citation status in one
+                        operational view.
+                      </figcaption>
+                    </figure>
+                    <figure className="dt-card" style={{ padding: 'var(--space-3)' }}>
+                      <img
+                        src="/images/platform-workflow-flowchart.svg"
+                        alt="AiVIS workflow from interpretation through remediation and verification"
+                        loading="lazy"
+                        decoding="async"
+                        style={{ width: '100%', borderRadius: 12 }}
+                      />
+                      <figcaption className="dt-caption" style={{ marginTop: 'var(--space-2)' }}>
+                        Deterministic workflow: interpret, detect, remediate, and verify against
+                        evidence.
+                      </figcaption>
+                    </figure>
+                  </div>
+                  <div
+                    style={{
                       display: 'flex',
                       flexWrap: 'wrap',
                       justifyContent: 'center',

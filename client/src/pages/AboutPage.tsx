@@ -139,22 +139,22 @@ const ABOUT_FAQ_ITEMS = [
   {
     question: 'What does AiVIS Cite Ledger actually measure?',
     answer:
-      'It measures whether answer engines can extract, trust, and cite your content. Citation readiness is scored from observable signals such as schema markup, heading hierarchy, meta tags & Open Graph, word count, content depth, and machine extractability. The output is a numeric score from 0 to 100 backed by verifiable crawl evidence.',
+      'It measures whether AI systems like ChatGPT, Perplexity, and Google AI can find, trust, and quote your content. We check your page structure, content clarity, schema markup, and depth to calculate a 0–100 citation readiness score. Every score is backed by specific evidence we can show you.',
   },
   {
     question: 'What is CITE LEDGER in this system?',
     answer:
-      'CITE LEDGER is the attribution layer that records how content signals are parsed and validated across the audit workflow. It anchors visibility claims to verifiable evidence instead of unverifiable summaries. Every audit generates an immutable ledger entry with a scan ID that can be traced back to specific crawl findings.',
+      'CITE LEDGER is our record of everything we found when we scanned your website and why. Instead of giving you a number and saying "trust us," we show you the actual evidence: what structure we saw, what we could extract, and what blocked AI systems from citing you. Every result is tied to a scan ID you can review.',
   },
   {
     question: 'What is BRAG and why is it used?',
     answer:
-      'BRAG is the zero-hallucination evidence gate inside AiVIS Cite Ledger. It was designed to be hostile to guessing: if a claim cannot be retrieved from the live page or verified through the citation path, it is marked unknown and kept out of scoring and remediation output. The gate then applies deterministic deductions for confirmed gaps only, which keeps the result reproducible instead of speculative.',
+      'BRAG is our fact-checker. It only reports what we can actually verify on your page—no guessing. If we cannot confirm something is there or working correctly, we mark it as missing and don\'t include it in the score or fix recommendations. This keeps our results reproducible and honest instead of speculative.',
   },
   {
     question: 'Who is this platform built for?',
     answer:
-      'It is built for founders, marketers, developers, and agencies that need to diagnose why AI systems ignore or misattribute content, then execute evidence-backed corrective actions. Any organization that depends on being found or cited by AI-generated answers can use AiVIS Cite Ledger to measure and improve their citation readiness.',
+      'Anyone who wants to be found and quoted by AI systems. That includes founders, marketing teams, developers, and agencies. If you create content and want ChatGPT, Perplexity, or Google AI to cite you, this platform helps you measure citation readiness and fix whatever\'s blocking it.',
   },
   {
     question: 'How does AiVIS Cite Ledger differ from traditional SEO tools?',
@@ -164,12 +164,12 @@ const ABOUT_FAQ_ITEMS = [
   {
     question: 'What AI platforms does AiVIS Cite Ledger test against?',
     answer:
-      'AiVIS Cite Ledger tests citation readiness against ChatGPT, Perplexity, Google AI, and Claude as the primary platforms, producing a per-platform score and an aggregate platform average. Advanced tiers include a triple-check pipeline using GPT-5 Mini, Claude Sonnet 4.6, and Grok for peer-validated citation verification.',
+      'We test against ChatGPT, Perplexity, Google AI Overviews, and Claude—the most common AI systems people use for answers. You get a separate score for each platform plus an overall citation readiness score. Our most advanced tier includes triple-checking across different AI models to eliminate guessing.',
   },
   {
     question: 'How long does an audit take?',
     answer:
-      'Most audits complete in under 60 seconds. The system crawls the submitted URL, expands it into AI-style queries, runs parallel citation verification across multiple engines, and assembles a scored report with evidence-linked findings and prioritized remediation steps.',
+      'Most scans finish in under 60 seconds. We visit your page, expand your content into AI-style questions, test whether AI systems would cite you for those questions, and generate a report showing what to fix and why.',
   },
   {
     question: 'What pricing tiers are available?',

@@ -1104,28 +1104,28 @@ const Landing = () => {
         q: t('landing.quickAnswers.q1', 'What does AiVIS Cite Ledger measure?'),
         a: t(
           'landing.quickAnswers.a1',
-          `AiVIS Cite Ledger scores citation readiness on a 0-100 scale using seven weighted categories: ${CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY}. Full weighting model: ${CITE_LEDGER_WEIGHT_SUMMARY}.`
+          'Why AI answer systems like ChatGPT, Perplexity, and Gemini are or are not citing your content when answering questions in your industry.'
         ),
       },
       {
         q: t('landing.quickAnswers.q2', 'Why can a readable page still be uncited?'),
         a: t(
           'landing.quickAnswers.a2',
-          'Answer engines can parse prose but still skip citations when structure is weak. Multiple top headings, weak answer blocks, or inconsistent entity framing reduce citation confidence.'
+          'Because AI systems need more than readable content. They need clear authorship, structured data, well-organized sections, and explicit claims that are safe to quote word-for-word.'
         ),
       },
       {
         q: t('landing.quickAnswers.q3', 'How is each score explainable?'),
         a: t(
           'landing.quickAnswers.a3',
-          'AiVIS Cite Ledger ties findings to evidence so each diagnosis maps to a traceable citation state or a corrective action path.'
+          'We show you the specific factors driving your score (authorship clarity, heading structure, FAQ blocks, entity mentions), so you know exactly what to fix.'
         ),
       },
       {
         q: t('landing.quickAnswers.q4', 'What is the fastest remediation loop?'),
         a: t(
           'landing.quickAnswers.a4',
-          'Keep the target URL fixed, ship one structural fix, re-audit the same URL, then compare score movement to confirm attributable lift.'
+          'Make one fix, re-run the audit on the same URL, and see the score move. We show you before and after so you know the fix worked.'
         ),
       },
     ],
@@ -1353,7 +1353,7 @@ const Landing = () => {
                   >
                     {t(
                       'landing.hero.subtitle',
-                      'For founders, marketers, developers, and agencies losing high-intent AI mentions, AiVIS Cite Ledger runs a fast audit, isolates the exact blocker, and returns an evidence-backed fix plan you can execute immediately.'
+                      'Scan your website to find exactly why AI systems like ChatGPT and Perplexity are not citing you — then get specific, code-ready fixes to deploy immediately.'
                     )}
                   </p>
                   <div
@@ -1366,7 +1366,7 @@ const Landing = () => {
                     }}
                   >
                     <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
-                      Above-the-fold answer
+                      How it works
                     </p>
                     <p
                       style={{
@@ -1377,14 +1377,15 @@ const Landing = () => {
                       }}
                       data-speakable
                     >
-                      Pages are ignored by answer engines when extraction is weak, entity identity
-                      is inconsistent, or claims are not citation-safe. AiVIS Cite Ledger reports
-                      the blocker as forensic evidence and maps the shortest corrective path.
+                      Your website might look great in search results but remain invisible in
+                      AI-generated answers. We identify the exact reason — missing structure,
+                      unclear authorship, weak answer blocks, or inconsistent entity identity — and
+                      show you exactly what to fix.
                     </p>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-                      <span className="forensic-chip">Gap: where citation breaks</span>
-                      <span className="forensic-chip">Evidence: traceable ledger state</span>
-                      <span className="forensic-chip">Fix: scoped remediation sequence</span>
+                      <span className="forensic-chip">Diagnose: Why AI skips your content</span>
+                      <span className="forensic-chip">Evidence: What we found</span>
+                      <span className="forensic-chip">Fix: Exactly what to change</span>
                     </div>
                   </div>
                   <div
@@ -1534,9 +1535,9 @@ const Landing = () => {
                     }}
                   >
                     {[
-                      'No account required',
-                      'First evidence packet in ~8 seconds',
-                      'CITE LEDGER + BRAG-linked diagnostics',
+                      'No account required — scan instantly',
+                      'Full results in ~8 seconds',
+                      'Evidence-backed findings, not guesses',
                     ].map((item) => (
                       <span key={item} className="dt-trust-pill">
                         {item}
@@ -1553,7 +1554,7 @@ const Landing = () => {
                     }}
                   >
                     <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
-                      Sample evidence packet (first scan)
+                      You'll get a report showing
                     </p>
                     <ul
                       style={{
@@ -1565,17 +1566,13 @@ const Landing = () => {
                         fontSize: 'var(--text-sm)',
                       }}
                     >
-                      <li>Trace root: scan ID + timestamp + model path</li>
-                      <li>
-                        Scoring proof: seven weighted dimensions with explicit movement drivers
-                      </li>
-                      <li>
-                        Remediation chain: blocker, evidence excerpt, and next corrective action
-                      </li>
+                      <li>Your AI citation readiness score (0-100)</li>
+                      <li>Specific factors driving the score (what's working, what's not)</li>
+                      <li>Exact steps to improve it (no guesswork, just actionable changes)</li>
                     </ul>
                     <div style={{ marginTop: 'var(--space-3)' }}>
                       <Link to="/sample-report" className="dt-link">
-                        Open full sample report &rarr;
+                        See a full sample report →
                       </Link>
                     </div>
                   </div>

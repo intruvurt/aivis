@@ -24,35 +24,39 @@ type ToolCard = {
 const PUBLIC_TOOLS: ToolCard[] = [
   {
     title: 'Schema Validator',
-    description: 'Validate JSON-LD, entity schema, and extraction structure before audits.',
+    description:
+      'Check if your website data is structured correctly so AI systems can identify who you are and what you do.',
     to: '/tools/schema-validator',
     icon: Binary,
     access: 'Public',
   },
   {
     title: 'Robots Checker',
-    description: 'Verify crawler permissions and prevent accidental answer-engine blocking.',
+    description:
+      'Make sure you are not accidentally blocking AI systems from reading your content.',
     to: '/tools/robots-checker',
     icon: Shield,
     access: 'Public',
   },
   {
     title: 'Content Extractability',
-    description: 'Check if your page can be parsed into citation-eligible answer blocks.',
+    description:
+      'Verify that your pages can be read and quoted by AI answer systems like ChatGPT and Perplexity.',
     to: '/tools/content-extractability',
     icon: FileSearch,
     access: 'Public',
   },
   {
     title: 'Server Headers',
-    description: 'Inspect caching, security headers, and protocol signals used by crawlers.',
+    description: 'Review signals that affect how AI systems crawl and understand your website.',
     to: '/tools/server-headers',
     icon: Network,
     access: 'Public',
   },
   {
     title: 'Language Checker',
-    description: 'Detect language and content clarity issues that reduce model confidence.',
+    description:
+      'Find clarity and language issues that might make AI systems less confident citing you.',
     to: '/tools/language-checker',
     icon: Languages,
     access: 'Public',
@@ -62,21 +66,24 @@ const PUBLIC_TOOLS: ToolCard[] = [
 const WORKSPACE_FEATURES: ToolCard[] = [
   {
     title: 'Visibility Audit',
-    description: 'Run evidence-backed scans and generate tenant-specific remediation pathways.',
+    description:
+      'Scan your website to find exactly why AI systems are or are not citing you — then get specific steps to fix it.',
     to: '/app/scan',
     icon: Globe,
     access: 'Workspace',
   },
   {
     title: 'Citation Tracker',
-    description: 'Measure query-level AI citations and identify displacement by competitors.',
+    description:
+      'Monitor which AI systems cite you for different questions, and see what competitors are winning instead.',
     to: '/app/citations',
     icon: Sparkles,
     access: 'Workspace',
   },
   {
     title: 'Score Fix',
-    description: 'Convert blockers into fixpacks and validate impact across audit cycles.',
+    description:
+      'Turn identified problems into concrete code changes, deploy them, and verify they actually improve AI citations.',
     to: '/app/score-fix',
     icon: Wrench,
     access: 'Workspace',
@@ -91,13 +98,13 @@ export default function ToolsHubPage() {
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <header className="rounded-3xl border border-white/12 bg-[linear-gradient(135deg,rgba(34,255,110,0.12),rgba(255,184,48,0.08))] p-6 sm:p-8">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-white/55">Tool Access Layer</p>
+        <p className="text-[11px] uppercase tracking-[0.18em] text-white/55">Your Toolkit</p>
         <h1 className="mt-2 text-2xl font-black text-white sm:text-3xl">
-          Public Diagnostics + Workspace Features
+          Diagnose AI Visibility + Improve Your Citations
         </h1>
         <p className="mt-3 max-w-3xl text-sm text-white/75">
-          Use public diagnostics to validate structure fast, then move into workspace workflows for
-          multi-tenant execution, tracking, and remediation.
+          Use free diagnostics to spot problems right now. Then use workspace features to track
+          citations, fix issues, and measure improvement.
         </p>
       </header>
 

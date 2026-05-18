@@ -238,6 +238,10 @@ import {
   upsertNewsletterDispatchSettings,
 } from "./services/newsletterService.js";
 import {
+  startMentionDigestLoop,
+  stopMentionDigestLoop,
+} from "./services/mentionDigestService.js";
+import {
   startAutoScoreFixExpiryLoop,
   startAutoScoreFixWorkerLoop,
   startAutoScoreFixPostMergeLoop,
@@ -15964,7 +15968,9 @@ For each recommendation:
       };
 
       if (isTripleCheck && !aiFallbackWarning) {
-        const strictTripleCheck = false;
+        const strictTripleCheck = /^(1|true)$/i.test(
+          String(process.env.TRIPLE_CHECK_STRICT_ENABLED || ""),
+        );
         let ai2StageCompleted = false;
         let ai3StageCompleted = false;
         const tcStartMs = new Date().getTime();
@@ -20741,6 +20747,7 @@ async function shutdown(signal: string) {
   stopMcpAuditLoop();
   stopMcpCreditDeductionRecoveryLoop();
   stopNewsletterLoop();
+  stopMentionDigestLoop();
   stopExportQueueWorker();
   void stopCiteLedgerWorker();
   stopExtractionCacheCleanupLoop();
@@ -21587,6 +21594,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     } // end if (runAutomationLoops): competitor/frontier
 
     startNewsletterLoop();
+    startMentionDigestLoop();
 
     if (runAutomationLoops) {
     startAutoScoreFixWorkerLoop();

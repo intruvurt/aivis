@@ -2888,6 +2888,24 @@ export async function runMigrations(): Promise<void> {
         `CREATE INDEX IF NOT EXISTS idx_newsletter_dispatches_user ON newsletter_dispatches(user_id)`,
       );
       _q(`
+      CREATE TABLE IF NOT EXISTS mention_digest_dispatches (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        digest_week_key VARCHAR(16) NOT NULL,
+        mention_volume INTEGER NOT NULL DEFAULT 0,
+        source_count INTEGER NOT NULL DEFAULT 0,
+        metadata JSONB,
+        sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE(user_id, digest_week_key)
+      )
+    `);
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_user_sent ON mention_digest_dispatches(user_id, sent_at DESC)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_week ON mention_digest_dispatches(digest_week_key)`,
+      );
+      _q(`
       CREATE TABLE IF NOT EXISTS admin_runtime_settings (
         key VARCHAR(100) PRIMARY KEY,
         value JSONB NOT NULL,

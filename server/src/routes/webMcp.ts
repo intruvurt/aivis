@@ -1340,58 +1340,70 @@ const executors: Record<string, ToolExecutor> = {
 
   async get_methodology(params) {
     const METHODOLOGY = {
-      version: '2.0',
+      version: '2.1',
       description:
-        'AiVIS Cite Ledger scores websites on AI visibility - how readable, extractable, and citation-ready they are for AI answer engines.',
+        'AiVIS Cite Ledger scores evidence-backed AI citation readiness. The model separates retrieval authority and entity confidence from extraction quality, answer precision, citation behavior, query consistency, knowledge compression, semantic clarity, and replacement risk.',
       scoring_range: { min: 0, max: 100 },
       categories: [
         {
           key: 'content_quality',
-          label: 'Content Quality & Depth',
+          label: 'Content Quality & Answer Precision',
           weight: 0.25,
           description:
-            'Evaluates topical authority, semantic richness, word count, heading structure, and answer-ready formatting.',
+            'Evaluates topical authority, semantic richness, heading structure, direct-answer formatting, answer precision, and knowledge compression.',
           grades: { A: '90-100', B: '75-89', C: '60-74', D: '40-59', F: '0-39' },
         },
         {
           key: 'technical_signals',
-          label: 'Technical SEO & Signals',
+          label: 'Technical Retrieval Signals',
           weight: 0.2,
           description:
-            'HTTPS, response time, canonical tags, meta descriptions, open graph, mobile readiness, crawlability signals.',
+            'HTTPS, response time, canonical tags, meta descriptions, open graph, mobile readiness, crawlability, and retrievability signals.',
           grades: { A: '90-100', B: '75-89', C: '60-74', D: '40-59', F: '0-39' },
         },
         {
           key: 'schema_markup',
-          label: 'Schema & Structured Data',
+          label: 'Schema, Taxonomy & Structured Data',
           weight: 0.2,
           description:
-            'JSON-LD presence, schema type coverage, FAQ/HowTo/Article markup, breadcrumbs, entity annotation.',
+            'JSON-LD presence, schema type coverage, FAQ/HowTo/Article markup, breadcrumbs, entity annotation, product taxonomy, and disambiguation anchors.',
           grades: { A: '90-100', B: '75-89', C: '60-74', D: '40-59', F: '0-39' },
         },
         {
           key: 'authority_trust',
-          label: 'Authority & Trust',
+          label: 'Authority, Trust & Citation Footprint',
           weight: 0.2,
           description:
-            'E-E-A-T signals, author attribution, citation footprint, brand entity recognition, backlink authority indicators.',
+            'E-E-A-T signals, author attribution, retrieval authority, citation footprint, third-party evidence, brand entity recognition, and backlink authority indicators.',
           grades: { A: '90-100', B: '75-89', C: '60-74', D: '40-59', F: '0-39' },
         },
         {
           key: 'ai_readability',
-          label: 'AI Readability & Extractability',
+          label: 'AI Readability, Extractability & Clarity',
           weight: 0.15,
           description:
-            'How cleanly AI models can parse the page: heading hierarchy, list usage, direct answers, noise ratio, machine-parseable formatting.',
+            'How cleanly AI models can parse the page: heading hierarchy, list usage, direct answers, noise ratio, machine-parseable formatting, semantic clarity, and query consistency.',
           grades: { A: '90-100', B: '75-89', C: '60-74', D: '40-59', F: '0-39' },
         },
       ],
+      diagnostic_dimensions: [
+        { key: 'retrieval_authority', label: 'Retrieval Authority' },
+        { key: 'entity_confidence', label: 'Entity Confidence' },
+        { key: 'citation_frequency', label: 'Citation Frequency' },
+        { key: 'answer_precision', label: 'Answer Precision' },
+        { key: 'query_consistency', label: 'Query Consistency' },
+        { key: 'knowledge_compression', label: 'Knowledge Compression' },
+        { key: 'semantic_clarity', label: 'Semantic Clarity' },
+        { key: 'competitive_replacement_risk', label: 'Competitive Replacement Risk' },
+      ],
+      enterprise_scale_note:
+        'For large domains, a lower composite score can mean structural dilution or answer abstraction loss inside the tested query set, not low brand awareness. Authority and extractability should be interpreted as separate evidence dimensions.',
       interpretation: {
-        '90-100': 'Excellent - highly visible and citation-ready across AI platforms.',
-        '75-89': 'Good - solid foundation with specific improvement opportunities.',
-        '60-74': 'Fair - visible but missing key structured data or authority signals.',
-        '40-59': 'Poor - significant gaps in AI readability and extractability.',
-        '0-39': 'Critical - largely invisible to AI answer engines.',
+        '90-100': 'Excellent - strong evidence-backed citation readiness across tested dimensions.',
+        '75-89': 'Strong - solid citation-readiness foundation with specific structural improvement opportunities.',
+        '60-74': 'Mixed - baseline visibility exists, but semantic clarity, query consistency, or citation preference can improve.',
+        '40-59': 'Below average - significant gaps in AI readability, extractability, answer precision, or citation matching.',
+        '0-39': 'Critical citation-readiness gap - ledger evidence indicates weak extraction, citation, or entity resolution for the tested query set.',
       },
     };
 

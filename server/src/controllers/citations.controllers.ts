@@ -2803,7 +2803,17 @@ export async function executeQueryPack(req: Request, res: Response) {
       `INSERT INTO citation_tests (user_id, workspace_id, url, queries, status, query_source, query_generation_meta)
        VALUES ($1, $2, $3, $4, 'pending', 'user_authored', $5)
        RETURNING id`,
-      [userId, workspaceId, normalizedUrl.url, JSON.stringify(normalizedQueries), JSON.stringify({ query_pack_id: packId })]
+      [
+        userId,
+        workspaceId,
+        normalizedUrl.url,
+        JSON.stringify(normalizedQueries),
+        JSON.stringify({
+          query_pack_id: packId,
+          data_scope: 'workspace_private',
+          tenant_boundary: 'workspace_id',
+        }),
+      ]
     );
 
     const testId = created[0].id;

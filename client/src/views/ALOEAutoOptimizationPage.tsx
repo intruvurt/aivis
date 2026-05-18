@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Zap, Bell, RefreshCw, Shield, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import AppPageFrame from '../components/AppPageFrame';
 import { apiFetch } from '../utils/api';
 
@@ -176,7 +177,7 @@ export default function ALOEAutoOptimizationPage() {
     <AppPageFrame
       icon={Zap}
       title="Auto-Optimize"
-      subtitle="Configure the AiVIS Cite Ledger closed-loop engine, from safe recommendations to fully autonomous remediation"
+      subtitle="Choose how automatic you want fixes to be, from manual approval to full autonomous remediation."
       maxWidthClass="max-w-3xl"
     >
       {loading ? (
@@ -185,6 +186,24 @@ export default function ALOEAutoOptimizationPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-6">
+          <section className="bg-[#0f0f0f] border border-[#f4b860]/15 rounded-[20px] p-5">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[#ffe5c1]/45">
+              How to use this page
+            </p>
+            <div className="mt-2 space-y-1.5 text-xs text-[#ffe5c1]/72">
+              <p>1. Pick a deployment mode that matches your risk tolerance.</p>
+              <p>2. Turn on only the automations you want this week.</p>
+              <p>3. Keep Weekly Re-Test enabled so gains do not silently regress.</p>
+            </div>
+            <p className="mt-3 text-[11px] text-[#ffe5c1]/55">
+              Write and autonomous ALOE operations require Alignment+ access.{' '}
+              <Link to="/pricing#alignment" className="text-[#f4b860] hover:text-[#ffe5c1]">
+                View plans
+              </Link>
+              .
+            </p>
+          </section>
+
           {/* Save feedback */}
           {saved && (
             <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl px-4 py-2.5">
@@ -300,4 +319,3 @@ export default function ALOEAutoOptimizationPage() {
     </AppPageFrame>
   );
 }
-

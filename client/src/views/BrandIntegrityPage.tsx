@@ -310,10 +310,15 @@ export default function BrandIntegrityPage() {
     }
   }, [profileTargetUrl]);
 
-  const canonicalFactsSnapshot = React.useMemo(() => serializeFacts(canonicalFacts), [canonicalFacts]);
+  const canonicalFactsSnapshot = React.useMemo(
+    () => serializeFacts(canonicalFacts),
+    [canonicalFacts]
+  );
 
   const profileDescription = React.useMemo(() => {
-    const factDescription = canonicalFactsSnapshot.find((fact) => fact.category === 'product_description')?.claim;
+    const factDescription = canonicalFactsSnapshot.find(
+      (fact) => fact.category === 'product_description'
+    )?.claim;
     return (
       factDescription ||
       latestResult?.domain_intelligence?.page_description ||
@@ -340,9 +345,7 @@ export default function BrandIntegrityPage() {
       {
         label: 'Canonical URL',
         value:
-          latestResult?.domain_intelligence?.canonical_url ||
-          profileTargetUrl ||
-          'Unavailable',
+          latestResult?.domain_intelligence?.canonical_url || profileTargetUrl || 'Unavailable',
       },
       {
         label: 'Schema types',
@@ -649,9 +652,23 @@ export default function BrandIntegrityPage() {
           </span>
         </div>
         <p className="text-white/50 text-sm mb-8 max-w-2xl">
-          Monitor what AI and public sources say about your brand. Detect inaccuracies, track
-          mention history, and protect your brand narrative.
+          Monitor what AI and public sources say about your brand, catch inaccuracies early, and
+          keep a defensible brand record over time.
         </p>
+
+        <section className="rounded-2xl border border-slate-700 bg-slate-900/90 p-5 mb-8">
+          <p className="text-[10px] uppercase tracking-[0.22em] text-white/45">Start here</p>
+          <div className="mt-2 space-y-1.5 text-xs text-white/75">
+            <p>1. Confirm your canonical brand identity and target URL below.</p>
+            <p>
+              2. Save monitoring configuration so scheduled checks use the right source of truth.
+            </p>
+            <p>3. Review scan evidence and remediate inaccurate or risky mentions.</p>
+          </div>
+          <p className="mt-3 text-[11px] text-white/50">
+            Data shown here is workspace-scoped, so each tenant only sees its own monitoring facts.
+          </p>
+        </section>
 
         <section className="rounded-2xl border border-slate-700 bg-slate-900/90 p-5 mb-8 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -687,8 +704,13 @@ export default function BrandIntegrityPage() {
               </p>
               <div className="space-y-2">
                 {codeLevelSignals.map((signal) => (
-                  <div key={signal.label} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2">
-                    <p className="text-[10px] uppercase tracking-wider text-white/40">{signal.label}</p>
+                  <div
+                    key={signal.label}
+                    className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2"
+                  >
+                    <p className="text-[10px] uppercase tracking-wider text-white/40">
+                      {signal.label}
+                    </p>
                     <p className="text-xs text-white/75 mt-1 break-words">{signal.value}</p>
                   </div>
                 ))}
@@ -953,8 +975,8 @@ export default function BrandIntegrityPage() {
         {/* Scan form */}
         <form onSubmit={handleScan} className="mb-10 space-y-3">
           <div className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-[11px] text-white/55">
-            Scope: <span className="text-white/75">On-demand scan result</span> for this brand.
-            This does not overwrite monitoring config unless you save changes above.
+            Scope: <span className="text-white/75">On-demand scan result</span> for this brand. This
+            does not overwrite monitoring config unless you save changes above.
           </div>
           <div className="flex gap-3">
             <div className="flex-1 relative">

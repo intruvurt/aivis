@@ -163,6 +163,8 @@ const VisibilityLedgerInsightsPage = React.lazy(
 );
 const ExtractableAnswerUnitsPage = React.lazy(() => import('./pages/ExtractableAnswerUnitsPage'));
 const SystemStatusPipelinePage = React.lazy(() => import('./pages/SystemStatusPipelinePage'));
+const QueryHub = React.lazy(() => import('./pages/QueryHub'));
+const QueryPage = React.lazy(() => import('./pages/QueryPage'));
 
 /* ── Taxonomy pages (About → Methodology → Evidence) ── */
 const AboutAivisPage = React.lazy(() => import('./pages/taxonomy/AboutAivisPage'));
@@ -664,6 +666,8 @@ export default function App() {
             {/* ── Keyword pages (100-page SEO system) ── */}
             <Route path="/platforms" element={<KeywordClusterIndex />} />
             <Route path="/platforms/:slug" element={<KeywordPageTemplate />} />
+            <Route path="/query" element={<QueryHub />} />
+            <Route path="/query/:slug" element={<QueryPage />} />
             <Route path="/problems" element={<KeywordClusterIndex />} />
             <Route path="/problems/:slug" element={<KeywordPageTemplate />} />
             <Route path="/signals" element={<KeywordClusterIndex />} />

@@ -203,6 +203,19 @@ export default function CompetitorsPage() {
         <p className="mt-2 text-sm text-white/70">
           These pages are being cited by AI. Here is why they win and exactly what to fix.
         </p>
+        <div className="mt-4 rounded-xl border border-white/10 bg-charcoal-deep/70 p-4">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-white/50">
+            How to use this page
+          </p>
+          <div className="mt-2 space-y-1.5 text-xs text-white/75">
+            <p>1. Set your own URL as the baseline page.</p>
+            <p>2. Add direct competitors you want to benchmark against.</p>
+            <p>3. Run comparison and apply the missing structure/content fixes.</p>
+          </div>
+          <p className="mt-3 text-[11px] text-white/55">
+            Competitor intelligence is available on Alignment+ plans.
+          </p>
+        </div>
       </section>
 
       <div className="space-y-6">

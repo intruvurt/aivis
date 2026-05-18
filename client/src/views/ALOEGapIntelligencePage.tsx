@@ -199,7 +199,7 @@ export default function ALOEGapIntelligencePage() {
     <AppPageFrame
       icon={Brain}
       title="Gap Intelligence"
-      subtitle="AiVIS Cite Ledger command-center view of why AI does not cite your entity, with direct remediation paths by gap class"
+      subtitle="See why AI is not citing you, then run the exact fix path for each gap type."
       maxWidthClass="max-w-6xl"
     >
       <section className="mb-6 overflow-hidden rounded-[24px] border border-[#f4b860]/20 bg-[linear-gradient(135deg,rgba(244,184,96,0.18),rgba(15,15,15,0.98)_42%,rgba(15,15,15,0.94)_100%)] p-5">
@@ -210,8 +210,8 @@ export default function ALOEGapIntelligencePage() {
           Find what blocks citations, then trigger fixes
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-[#ffe5c1]/62">
-          Every gap below maps to a reason your entity is excluded from answer systems. Use this
-          page to prioritize by severity and execute correction steps without leaving the workflow.
+          Each gap below maps to a specific citation loss reason. Prioritize by severity, apply the
+          recommended fix, then re-test to verify recovery.
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="rounded-xl border border-white/10 bg-white/5 p-3">
@@ -231,6 +231,22 @@ export default function ALOEGapIntelligencePage() {
             <p className="mt-1 text-sm font-semibold text-[#ffe5c1]/80">/api/aloe/gaps</p>
           </div>
         </div>
+      </section>
+
+      <section className="mb-6 rounded-2xl border border-white/10 bg-[#0f0f0f]/55 p-4">
+        <p className="text-[10px] uppercase tracking-[0.22em] text-[#ffe5c1]/45">Start here</p>
+        <div className="mt-2 space-y-1.5 text-xs text-[#ffe5c1]/72">
+          <p>1. Open critical gaps first to fix the highest citation blockers.</p>
+          <p>2. Use Run Fix to push remediation for the selected gap class.</p>
+          <p>3. Move to Auto-Optimize if you want fixes and re-tests to run continuously.</p>
+        </div>
+        <p className="mt-3 text-[11px] text-[#ffe5c1]/55">
+          Continuous automation is an Alignment+ workflow.{' '}
+          <Link to="/pricing#alignment" className="text-[#f4b860] hover:text-[#ffe5c1]">
+            View plans
+          </Link>
+          .
+        </p>
       </section>
 
       {/* Summary bar */}
@@ -336,4 +352,3 @@ export default function ALOEGapIntelligencePage() {
     </AppPageFrame>
   );
 }
-

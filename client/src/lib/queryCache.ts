@@ -6,6 +6,7 @@
  */
 
 import type { Query } from './queries.js';
+import queriesData from '../generated/queries.json';
 
 export interface PrecomputedCache {
   slug: string;
@@ -200,15 +201,44 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
   },
 };
 
-export function getPrecomputedCache(slug: string): PrecomputedCache | null {
-  if (import.meta.env.PROD) return null;
+const GENERATED_QUERIES = queriesData as Array<{
+  slug: string;
+  intent: string;
+  type: 'audit' | 'checker' | 'report' | 'analysis' | 'tool';
+  seed: string;
+}>;
 
+export function getPrecomputedCache(slug: string): PrecomputedCache | null {
   const base = CACHE[slug];
-  if (!base) return null;
+  if (base) {
+    return {
+      slug,
+      ...base,
+    };
+  }
+
+  const generated = GENERATED_QUERIES.find((q) => q.slug === slug);
+  if (!generated) return null;
 
   return {
     slug,
-    ...base,
+    title: `${generated.intent.replace(/\b\w/g, (m) => m.toUpperCase())} | AIVIS`,
+    description: `Focused AI visibility diagnostics for: ${generated.intent}.`,
+    summary: `This query page is tuned to the intent "${generated.intent}" and helps diagnose citation blockers for that scenario.`,
+    citeRefs: [],
+    insights: [
+      'Entity clarity and structured data usually determine citation eligibility first.',
+      'Crawl and rendering barriers can block citation even when content quality is high.',
+      'Direct-answer structure improves extraction confidence in AI systems.',
+      'Re-testing after each fix verifies whether citation probability actually improves.',
+    ],
+    recommendedChecks: [
+      'Crawler access and rendering audit',
+      'Entity and schema coverage validation',
+      'Answer-unit extractability check',
+      'Citation readiness and trust signal review',
+    ],
+    expectedScore: { min: 25, max: 95, typical: 64 },
   };
 }
 
@@ -226,9 +256,16 @@ export function getRelatedQueries(slug: string): string[] {
   ];
 
   const cluster = clusters.find((c) => c.includes(slug));
-  if (!cluster) return [];
+  if (cluster) {
+    return cluster.filter((q) => q !== slug).slice(0, 3);
+  }
 
-  return cluster.filter((q) => q !== slug).slice(0, 3);
+  const current = GENERATED_QUERIES.find((q) => q.slug === slug);
+  if (!current) return [];
+
+  return GENERATED_QUERIES.filter((q) => q.seed === current.seed && q.slug !== slug)
+    .map((q) => q.slug)
+    .slice(0, 3);
 }
 
 export function mapQueryToScanIntent(

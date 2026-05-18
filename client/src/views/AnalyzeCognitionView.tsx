@@ -193,6 +193,8 @@ type LiveTelemetry = {
   htmlBytes: number | null;
   domNodes: number | null;
   chunkCount: number;
+  candidateChunks: number;
+  acceptedChunks: number;
   cites: number;
   entities: number;
   stages: number;
@@ -212,6 +214,8 @@ function buildLiveTimelineGraph(
     htmlBytes: null,
     domNodes: null,
     chunkCount: 0,
+    candidateChunks: 0,
+    acceptedChunks: 0,
     cites: 0,
     entities: 0,
     stages: 0,
@@ -262,8 +266,29 @@ function buildLiveTimelineGraph(
       telemetry.lastStage = event.stage;
       const stageId = ensureStageNode(step);
       const payload = (event.payload ?? {}) as Record<string, unknown>;
-      const chunks = Number(payload.chunks ?? payload.accepted_chunks ?? 0);
+      const chunks = Number(
+        payload.chunks ??
+          payload.accepted_chunks ??
+          payload.candidate_chunks ??
+          payload.total_chunks ??
+          payload.chunk_count ??
+          payload.segments ??
+          0
+      );
       if (Number.isFinite(chunks) && chunks > telemetry.chunkCount) telemetry.chunkCount = chunks;
+
+      const candidateChunks = Number(
+        payload.candidate_chunks ?? payload.total_chunks ?? payload.chunks ?? 0
+      );
+      if (Number.isFinite(candidateChunks) && candidateChunks > telemetry.candidateChunks) {
+        telemetry.candidateChunks = candidateChunks;
+      }
+
+      const acceptedChunks = Number(payload.accepted_chunks ?? payload.chunks ?? 0);
+      if (Number.isFinite(acceptedChunks) && acceptedChunks > telemetry.acceptedChunks) {
+        telemetry.acceptedChunks = acceptedChunks;
+      }
+
       if (Number.isFinite(Number(payload.bytes))) telemetry.htmlBytes = Number(payload.bytes);
       if (Number.isFinite(Number(payload.estimated_nodes))) {
         telemetry.domNodes = Number(payload.estimated_nodes);
@@ -1410,12 +1435,18 @@ function CognitionOverlay({
               : '…'}
             {' · '}dom{' '}
             {liveTimeline.telemetry.domNodes != null ? liveTimeline.telemetry.domNodes : '…'}
-            {' · '}chunks {liveTimeline.telemetry.chunkCount || 0}
+            {' · '}chunks {liveTimeline.telemetry.acceptedChunks || 0}/
+            {liveTimeline.telemetry.candidateChunks || liveTimeline.telemetry.chunkCount || 0}
           </div>
           <div className="mt-0.5 text-[11px] text-cyan-100/80">
             cites {liveTimeline.telemetry.cites}
             {' · '}entities {liveTimeline.telemetry.entities}
             {' · '}events {timelineEvents.length}
+          </div>
+          <div className="mt-0.5 text-[9px] leading-relaxed text-cyan-100/55">
+            accepted = passed reliability gate
+            <br />
+            candidate = extracted before filtering
           </div>
           <div className="mt-0.5 text-[10px] text-cyan-100/60">
             stage {liveTimeline.telemetry.lastStage?.replace(/_/g, ' ') || normalizedScanStep}

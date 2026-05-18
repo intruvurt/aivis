@@ -17,57 +17,53 @@ interface Query {
   type: 'audit' | 'checker' | 'report' | 'analysis' | 'tool';
   seed: string;
   canonical: string;
+  source: 'core_product_seed' | 'public_gsc_seed';
+  dataset: 'public_marketing';
 }
 
-// Core seed queries (must reflect your product capabilities)
-const SEEDS = [
-  'ai visibility audit',
-  'why is my site not indexed by ai',
-  'entity seo checker',
-  'schema validation ai',
+const CORE_QUERY_INTENTS = [
+  'ai visibility audit tool',
   'citation readiness test',
   'machine readability score',
-  'ai answer extraction',
-  'visibility in claude ai',
-  'visibility in chatgpt',
-  'visibility in google ai search',
-  'content structuring audit',
-  'entity clarity analysis',
-  'entity seo competitor comparison',
-  'extractability framework',
+  'entity seo checker',
+  'schema validation for ai',
   'ai crawl audit',
-  'semantic html5 validation',
-  'structured data audit',
-  'json-ld schema audit',
-  'open graph metadata audit',
-  'microdata validation',
+  'content structuring audit',
+  'extractability framework check',
+  'visibility in chatgpt',
+  'visibility in perplexity',
+  'visibility in claude ai',
+  'visibility in google ai overviews',
 ];
 
-// Modifiers (query pattern types)
-const MODIFIERS = [
-  'tool',
-  'checker',
-  'report',
-  'analysis',
-  'audit',
-  'guide',
-  'framework',
-  'best practices',
-  'metrics',
+// Public market-query dataset from Search Console. This list is intentionally
+// static and public-facing, and must remain separate from tenant/workspace data.
+const GSC_QUERY_INTENTS = [
+  'why might ai systems skip citing a website',
+  'how do llms choose sources for answers',
+  'how llms read content',
+  'how to audit content for answer engine readiness',
+  'how does heading structure impact ai extractability',
+  'what role does structured data play in improving ai citations',
+  'how can i measure extractability of a blog post',
+  'how long should content be to get cited by ai',
+  'optimal content length for ai citations',
+  'why chatgpt ignores your site',
+  'how do i get my saas mentioned in chatgpt responses',
+  'tool to track citation sources in ai answers',
+  'ai citation tracking definition',
+  'ai citation audit service',
+  'ai search visibility monitoring tools comparison',
+  'ai visibility platform api documentation',
+  'indexing consistency audit',
+  'entity resolution ai',
+  'semantic consistency meaning',
+  'platform with ai readiness audit and ai citation tracking',
+  'ai visibility auto repair',
+  'scorefix',
+  'evidence ledger',
+  'aivis api',
 ];
-
-// Query intent classifications
-const INTENT_MAP: Record<string, 'audit' | 'checker' | 'report' | 'analysis' | 'tool'> = {
-  tool: 'tool',
-  checker: 'checker',
-  report: 'report',
-  analysis: 'analysis',
-  audit: 'audit',
-  guide: 'analysis',
-  framework: 'audit',
-  'best practices': 'audit',
-  metrics: 'report',
-};
 
 function normalize(s: string): string {
   return s
@@ -82,57 +78,57 @@ function generateCanonical(seed: string, modifier: string): string {
   return `https://aivis.biz/query/${slug}`;
 }
 
+function inferType(intent: string): 'audit' | 'checker' | 'report' | 'analysis' | 'tool' {
+  const i = intent.toLowerCase();
+  if (i.includes('audit')) return 'audit';
+  if (i.includes('checker') || i.includes('check')) return 'checker';
+  if (i.includes('report') || i.includes('score')) return 'report';
+  if (
+    i.includes('how ') ||
+    i.includes('why ') ||
+    i.includes('meaning') ||
+    i.includes('definition') ||
+    i.includes('comparison')
+  ) {
+    return 'analysis';
+  }
+  return 'tool';
+}
+
 function generateQueries(): Query[] {
   const queries: Query[] = [];
   const seen = new Set<string>();
 
-  for (const seed of SEEDS) {
-    for (const modifier of MODIFIERS) {
-      const slug = normalize(`${seed} ${modifier}`);
+  const allIntents = [
+    ...CORE_QUERY_INTENTS.map((intent) => ({
+      intent,
+      source: 'core_product_seed' as const,
+      dataset: 'public_marketing' as const,
+    })),
+    ...GSC_QUERY_INTENTS.map((intent) => ({
+      intent,
+      source: 'public_gsc_seed' as const,
+      dataset: 'public_marketing' as const,
+    })),
+  ];
 
-      // Avoid duplicates
-      if (seen.has(slug)) continue;
-      seen.add(slug);
+  for (const row of allIntents) {
+    const slug = normalize(row.intent);
+    if (!slug || seen.has(slug)) continue;
+    seen.add(slug);
 
-      const query: Query = {
-        slug,
-        seed,
-        intent: `${seed} ${modifier}`,
-        type: (INTENT_MAP[modifier] || 'tool') as any,
-        canonical: generateCanonical(seed, modifier),
-      };
-
-      queries.push(query);
-    }
+    queries.push({
+      slug,
+      seed: row.intent,
+      intent: row.intent,
+      type: inferType(row.intent),
+      canonical: `https://aivis.biz/query/${slug}`,
+      source: row.source,
+      dataset: row.dataset,
+    });
   }
 
-  // De-duplicate by semantic similarity (remove near-duplicates)
-  const deduplicated = deduplicateBySemantic(queries);
-
-  return deduplicated;
-}
-
-function deduplicateBySemantic(queries: Query[]): Query[] {
-  const grouped: Record<string, Query[]> = {};
-
-  for (const q of queries) {
-    const key = q.intent
-      .replace(/\s+(audit|report|tool|analysis|checker|guide|framework)/i, '')
-      .trim();
-    if (!grouped[key]) grouped[key] = [];
-    grouped[key].push(q);
-  }
-
-  // Keep one variant per semantic group, prefer audit > tool > report > checker
-  const priority = { audit: 0, tool: 1, report: 2, analysis: 3, checker: 4 };
-  const result: Query[] = [];
-
-  for (const group of Object.values(grouped)) {
-    group.sort((a, b) => priority[a.type] - priority[b.type]);
-    result.push(group[0]);
-  }
-
-  return result;
+  return queries;
 }
 
 function main() {
@@ -163,6 +159,8 @@ function main() {
   type: 'audit' | 'checker' | 'report' | 'analysis' | 'tool';
   seed: string;
   canonical: string;
+      source: 'core_product_seed' | 'public_gsc_seed';
+      dataset: 'public_marketing';
 }
 
 export declare const queries: Query[];

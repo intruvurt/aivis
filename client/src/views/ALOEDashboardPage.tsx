@@ -537,7 +537,7 @@ export default function ALOEDashboardPage() {
     <AppPageFrame
       icon={Zap}
       title="AiVIS Cite Ledger Command Center"
-      subtitle="See what is broken, why it is happening, and whether you want AiVIS Cite Ledger to fix it for you."
+      subtitle="Start here to find citation blockers, apply fixes, and verify improvement in one workflow."
       maxWidthClass="max-w-7xl"
       actions={
         <div className="flex flex-wrap items-center gap-2">
@@ -565,12 +565,30 @@ export default function ALOEDashboardPage() {
               AI visibility operations
             </p>
             <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-[#fff6ea] sm:text-4xl">
-              Dead simple on the surface. Insanely powerful underneath.
+              Start here: find blockers, fix them, and confirm lift
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-[#ffe5c1]/62">
-              Your homepage command center for prompt coverage, extraction gaps, automated fixes,
-              and edge deployment. No dashboard clutter. No vanity charts.
+              This page shows the next best action right now. Review the top opportunity, apply a
+              fix, then re-test to confirm whether your citation coverage improved.
             </p>
+
+            <div className="mt-4 rounded-2xl border border-white/10 bg-[#0f0f0f]/50 p-4">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-[#ffe5c1]/45">
+                How to use this page
+              </p>
+              <div className="mt-2 space-y-1.5 text-xs text-[#ffe5c1]/72">
+                <p>1. Check Most important opportunity to see what is costing citations now.</p>
+                <p>2. Click Apply Fix to trigger remediation for that prompt.</p>
+                <p>3. Re-test and confirm the score + citation rate moved up.</p>
+              </div>
+              <p className="mt-3 text-[11px] text-[#ffe5c1]/55">
+                Full ALOE automation is an Alignment+ workflow.{' '}
+                <Link to="/pricing#alignment" className="text-[#f4b860] hover:text-[#ffe5c1]">
+                  View plans
+                </Link>
+                .
+              </p>
+            </div>
 
             {topOpportunity && (
               <div className="mt-5 rounded-[22px] border border-rose-400/18 bg-[#0f0f0f]/60 p-4 backdrop-blur">
@@ -1031,4 +1049,3 @@ export default function ALOEDashboardPage() {
     </AppPageFrame>
   );
 }
-

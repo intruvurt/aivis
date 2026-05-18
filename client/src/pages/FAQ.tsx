@@ -120,8 +120,9 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-            'Most teams see early movement in 2–4 weeks after structural fixes go live, with stronger gains over 1–3 months.',
+        question: 'What is an action graph, and when should I expect results?',
         answer: [
+          'Most teams see early movement in 2-4 weeks after structural fixes go live, with stronger gains over 1-3 months.',
           'An action graph is the structured output of the gap analysis stage. It is a plan: what is missing from your citation profile, why it is missing (the causal chain), what specific actions would address the cause, and what citation improvement is expected from each action.',
           'Unlike a recommendation list, an action graph is tied to evidence. Each node in the graph traces back to a specific citation absence in the ledger, a diagnosed cause (schema gap, access block, entity disambiguation failure, content extractability failure), a concrete action (add Organization JSON-LD, allow GPTBot in robots.txt, restructure FAQ content), and an expected outcome (citation probability increase for specific query types).',
           'Action graphs are produced after every scan and can be re-evaluated after fixes are applied. When fixes are verified, the corresponding absences resolve in the ledger and the action graph updates accordingly.',
@@ -912,7 +913,7 @@ export default function FAQ() {
     <PublicPageFrame
       icon={HelpCircle}
       title="Frequently asked questions"
-      subtitle="Citation intelligence answers across Scan, Observe, Diagnose, Fix, and simulation."
+      subtitle="Straight answers to why AI systems are or are not citing your site, and what to do next."
       backTo="/"
       maxWidthClass="max-w-5xl"
     >
@@ -926,7 +927,7 @@ export default function FAQ() {
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Pricing, data retention, scoring, API access..."
+              placeholder="Try: Why ChatGPT ignores my site, pricing, scoring, API access..."
               className="w-full rounded-2xl border border-white/10 bg-white/[0.04] py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/32 focus:outline-none focus:ring-2 focus:ring-orange-400/70"
             />
           </div>

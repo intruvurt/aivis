@@ -8,8 +8,9 @@
  * - Dynamic expansion
  */
 
-import { useEffect, useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import queriesData from '../generated/queries.json';
 
 interface QueryNode {
   slug: string;
@@ -17,31 +18,14 @@ interface QueryNode {
   type: 'audit' | 'checker' | 'report' | 'analysis' | 'tool';
   seed: string;
   canonical: string;
+  source: 'core_product_seed' | 'public_gsc_seed';
+  dataset: 'public_marketing';
 }
 
 export default function QueryHub() {
-  const [queries, setQueries] = useState<QueryNode[]>([]);
+  const [queries] = useState<QueryNode[]>(queriesData as QueryNode[]);
   const [search, setSearch] = useState('');
   const [selectedType, setSelectedType] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    // Load generated queries at build time
-    const loadQueries = async () => {
-      try {
-        const response = await fetch('/src/generated/queries.json');
-        const data = await response.json();
-        setQueries(data);
-      } catch (err) {
-        console.error('Failed to load queries:', err);
-        setQueries([]);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadQueries();
-  }, []);
 
   const filtered = useMemo(() => {
     let result = queries;
@@ -71,17 +55,6 @@ export default function QueryHub() {
     return dist;
   }, [queries]);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500"></div>
-          <p className="text-slate-300 mt-4">Loading query matrix...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
       {/* Hero */}
@@ -89,8 +62,12 @@ export default function QueryHub() {
         <div className="max-w-6xl mx-auto">
           <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">Query Matrix Hub</h1>
           <p className="text-lg text-slate-300 mb-8">
-            Explore {queries.length} deterministic visibility audit nodes. Each query triggers your
-            scan pipeline and feeds your entity graph.
+            Explore {queries.length} real-world AI visibility questions and run a focused scan for
+            each one.
+          </p>
+          <p className="text-sm text-cyan-200/80 mb-8">
+            Public query pages use the public marketing dataset and are separated from private
+            workspace query-pack data.
           </p>
 
           {/* Search */}
@@ -153,11 +130,16 @@ export default function QueryHub() {
                     {query.type}
                   </span>
                 </div>
+                {query.source === 'public_gsc_seed' ? (
+                  <span className="inline-flex mb-2 text-[10px] px-2 py-1 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">
+                    real user search query
+                  </span>
+                ) : null}
                 <p className="text-xs text-slate-400 mb-3">
                   <code className="text-purple-400">{query.canonical}</code>
                 </p>
                 <p className="text-sm text-slate-300 flex-grow">
-                  Audit your site's {query.seed.toLowerCase()}
+                  Get a page-specific audit path for: {query.intent}
                 </p>
               </Link>
             ))}

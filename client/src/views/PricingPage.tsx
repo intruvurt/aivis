@@ -1605,6 +1605,15 @@ export default function PricingPage() {
             <p className="text-sm text-white/75 leading-relaxed">{copy.quickAnswerBody}</p>
           </div>
 
+          <div className="mt-4 max-w-3xl mx-auto rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.08] p-5 text-left">
+            <h2 className="text-lg font-semibold text-white mb-2">How purchase actually works</h2>
+            <div className="space-y-1.5 text-sm text-white/75 leading-relaxed">
+              <p>1. Select your tier and confirm your choice in-app.</p>
+              <p>2. You are redirected to Stripe Checkout for secure payment.</p>
+              <p>3. After payment, you return to AiVIS with your new tier entitlements active.</p>
+            </div>
+          </div>
+
           <TopicClusterRail
             className="mt-8 text-left"
             eyebrow="Pricing navigation clusters"

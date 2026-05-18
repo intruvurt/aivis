@@ -7,10 +7,26 @@ export type PythonEngineConfig = {
 
 const DEFAULT_BASE_URL = 'http://127.0.0.1:3002';
 
+function normalizeUrl(url: string): string {
+  return String(url || '').trim().replace(/\/+$/, '');
+}
+
+function pushCandidate(target: string[], candidate: string): void {
+  const normalized = normalizeUrl(candidate);
+  if (!normalized) return;
+  if (!target.includes(normalized)) target.push(normalized);
+}
+
+function tryParseUrl(value: string): URL | null {
+  try {
+    return new URL(value);
+  } catch {
+    return null;
+  }
+}
+
 export function getPythonEngineConfig(overrides?: Partial<PythonEngineConfig>): PythonEngineConfig {
-  const baseUrl = String(overrides?.baseUrl || process.env.PYTHON_SERVICE_URL || DEFAULT_BASE_URL)
-    .trim()
-    .replace(/\/+$/, '');
+  const baseUrl = normalizeUrl(String(overrides?.baseUrl || process.env.PYTHON_SERVICE_URL || DEFAULT_BASE_URL));
 
   return {
     baseUrl,
@@ -24,4 +40,36 @@ export function buildPythonEndpoint(pathname: string, config?: PythonEngineConfi
   const cfg = config || getPythonEngineConfig();
   const path = pathname.startsWith('/') ? pathname : `/${pathname}`;
   return `${cfg.baseUrl}${path}`;
+}
+
+/**
+ * Build fallback candidates for Python service URL resolution.
+ * This helps recover from mispointed values such as /api/python on the Node API host.
+ */
+export function getPythonBaseUrlCandidates(overrides?: Partial<PythonEngineConfig>): string[] {
+  const cfg = getPythonEngineConfig(overrides);
+  const candidates: string[] = [];
+
+  pushCandidate(candidates, cfg.baseUrl);
+
+  const parsedBase = tryParseUrl(cfg.baseUrl);
+  if (parsedBase) {
+    const origin = parsedBase.origin;
+    const path = parsedBase.pathname.replace(/\/+$/, '');
+
+    // If configured as .../api/python, also try same host root and /python.
+    if (path.endsWith('/api/python')) {
+      pushCandidate(candidates, origin);
+      pushCandidate(candidates, `${origin}/python`);
+    }
+  }
+
+  // Optional explicit fallback URL (e.g., internal service hostname).
+  pushCandidate(candidates, String(process.env.PYTHON_SERVICE_FALLBACK_URL || ''));
+
+  // Local sidecar/service fallbacks.
+  pushCandidate(candidates, 'http://127.0.0.1:3002');
+  pushCandidate(candidates, 'http://localhost:3002');
+
+  return candidates;
 }

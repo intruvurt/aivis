@@ -405,6 +405,7 @@ import { persistSSFRResults } from "./services/ssfrVerificationService.js";
 import {
   isPythonServiceAvailable,
   getCachedPythonAvailability,
+  getPythonServiceResolutionStatus,
   analyzeContentDeep,
   recordEvidenceLedger,
   generateFingerprint,
@@ -3304,9 +3305,14 @@ app.use("/licenses", licenseLimiter, createLicenseAPI());
 // ── Deep Analysis (Python NLP microservice proxy) ────────────────────────
 app.get("/api/deep-analysis/status", async (_req: Request, res: Response) => {
   const available = await isPythonServiceAvailable();
+  const resolution = getPythonServiceResolutionStatus();
   res.json({
     available,
     service: "aivis-deep-analysis",
+    configured_base_url: resolution.configuredBaseUrl,
+    active_base_url: resolution.activeBaseUrl,
+    candidate_count: resolution.candidateCount,
+    resolved_candidate: resolution.lastResolvedCandidate,
     timestamp: new Date().toISOString(),
   });
 });

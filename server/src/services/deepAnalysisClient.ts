@@ -10,14 +10,55 @@
  * response under `deep_analysis`.
  */
 
-import { buildPythonEndpoint, getPythonEngineConfig } from '../config/pythonEngine.js';
+import { buildPythonEndpoint, getPythonBaseUrlCandidates, getPythonEngineConfig } from '../config/pythonEngine.js';
 
 const PYTHON_CONFIG = getPythonEngineConfig({ requestTimeoutMs: 15_000 });
 const PYTHON_TIMEOUT_MS = PYTHON_CONFIG.requestTimeoutMs;
+const PYTHON_BASE_CANDIDATES = getPythonBaseUrlCandidates({ requestTimeoutMs: 15_000 });
 
 let _serviceAvailable: boolean | null = null;
 let _lastHealthCheck = 0;
 const HEALTH_CHECK_INTERVAL_MS = PYTHON_CONFIG.healthCheckIntervalMs;
+let _activeBaseUrl = PYTHON_CONFIG.baseUrl;
+let _lastResolvedCandidate: string | null = null;
+
+function endpoint(pathname: string, baseUrl: string = _activeBaseUrl): string {
+  return buildPythonEndpoint(pathname, { ...PYTHON_CONFIG, baseUrl });
+}
+
+function withTimeout(ms: number): { controller: AbortController; clear: () => void } {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return {
+    controller,
+    clear: () => clearTimeout(timer),
+  };
+}
+
+async function resolvePythonBaseUrl(): Promise<string | null> {
+  for (const candidate of PYTHON_BASE_CANDIDATES) {
+    let probe: { controller: AbortController; clear: () => void } | null = null;
+    try {
+      probe = withTimeout(2_500);
+      const res = await fetch(endpoint('/health', candidate), {
+        signal: probe.controller.signal,
+      });
+
+      if (res.ok) {
+        _activeBaseUrl = candidate;
+        _lastResolvedCandidate = candidate;
+        return candidate;
+      }
+    } catch {
+      // Try next candidate.
+    } finally {
+      probe?.clear();
+    }
+  }
+
+  _lastResolvedCandidate = null;
+  return null;
+}
 
 // ---------------------------------------------------------------------------
 // Health check
@@ -28,29 +69,30 @@ export function getCachedPythonAvailability(): boolean {
   return _serviceAvailable === true;
 }
 
+export function getPythonServiceResolutionStatus(): {
+  configuredBaseUrl: string;
+  activeBaseUrl: string;
+  lastResolvedCandidate: string | null;
+  candidateCount: number;
+} {
+  return {
+    configuredBaseUrl: PYTHON_CONFIG.baseUrl,
+    activeBaseUrl: _activeBaseUrl,
+    lastResolvedCandidate: _lastResolvedCandidate,
+    candidateCount: PYTHON_BASE_CANDIDATES.length,
+  };
+}
+
 export async function isPythonServiceAvailable(): Promise<boolean> {
   const now = new Date().getTime();
   if (_serviceAvailable !== null && now - _lastHealthCheck < HEALTH_CHECK_INTERVAL_MS) {
     return _serviceAvailable;
   }
 
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3_000);
-
-    const res = await fetch(buildPythonEndpoint('/health', PYTHON_CONFIG), {
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
-
-    _serviceAvailable = res.ok;
-    _lastHealthCheck = now;
-    return _serviceAvailable;
-  } catch {
-    _serviceAvailable = false;
-    _lastHealthCheck = now;
-    return false;
-  }
+  const resolved = await resolvePythonBaseUrl();
+  _serviceAvailable = !!resolved;
+  _lastHealthCheck = now;
+  return _serviceAvailable;
 }
 
 // ---------------------------------------------------------------------------
@@ -67,7 +109,7 @@ async function pyPost<T = unknown>(path: string, body: Record<string, unknown>):
 
     const payload = { ...body, internal_key: PYTHON_CONFIG.internalKey };
 
-    const res = await fetch(buildPythonEndpoint(path, PYTHON_CONFIG), {
+    const res = await fetch(endpoint(path), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -76,7 +118,7 @@ async function pyPost<T = unknown>(path: string, body: Record<string, unknown>):
     clearTimeout(timeout);
 
     if (!res.ok) {
-      console.warn(`[deep-analysis] Python ${path} returned ${res.status}`);
+      console.warn(`[deep-analysis] Python ${path} returned ${res.status} (base=${_activeBaseUrl})`);
       return null;
     }
 

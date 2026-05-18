@@ -61,6 +61,116 @@ interface FailedAuthAttempt {
 
 const failedAuthAttempts = new Map<string, FailedAuthAttempt>();
 
+type McpResponseStatus = 'success' | 'failed';
+
+type McpResponseContextOptions = {
+  status: McpResponseStatus;
+  toolName?: string;
+  canonicalToolName?: string;
+  idempotencyKey?: string;
+  errorCode?: string;
+};
+
+function firstString(...values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value === 'string' && value.trim()) {
+      return value.trim();
+    }
+  }
+  return '';
+}
+
+function getRequestExecutionContext(req: Request): Record<string, any> {
+  const context = (req.body || {}).execution_context || (req.body || {}).executionContext || {};
+  return context && typeof context === 'object' && !Array.isArray(context) ? context : {};
+}
+
+function buildMcpResponseExecutionContext(req: Request, opts: McpResponseContextOptions) {
+  const incomingContext = getRequestExecutionContext(req);
+  const traceId = String((req as any).traceId || getOrCreateTraceId(req)).trim();
+  const userId = (req as any).mcpUserId ? String((req as any).mcpUserId) : '';
+  const workspaceId = (req as any).mcpWorkspaceId ? String((req as any).mcpWorkspaceId) : '';
+  const idempotencyKey = firstString(
+    opts.idempotencyKey,
+    incomingContext.idempotency_key,
+    incomingContext.idempotencyKey,
+    req.headers['x-idempotency-key'],
+  );
+  const toolCallId = firstString(
+    (req.body || {}).toolCallId,
+    (req.body || {}).tool_call_id,
+    incomingContext.toolCallId,
+    incomingContext.tool_call_id,
+    idempotencyKey,
+    traceId,
+  );
+  const sessionId = firstString(
+    (req.body || {}).sessionId,
+    (req.body || {}).session_id,
+    incomingContext.sessionId,
+    incomingContext.session_id,
+    workspaceId ? `workspace:${workspaceId}` : '',
+    userId ? `user:${userId}` : '',
+    `trace:${traceId}`,
+  );
+  const messages = Array.isArray((req.body || {}).messages)
+    ? (req.body || {}).messages
+    : Array.isArray(incomingContext.messages)
+      ? incomingContext.messages
+      : [];
+
+  return {
+    toolCallId,
+    sessionId,
+    messages,
+    metadata: {
+      source: 'aivis-cite-ledger',
+      version: '1.0.0',
+      timestamp: new Date().toISOString(),
+      traceId,
+      status: opts.status,
+      tool: opts.toolName || firstString((req.body || {}).name, (req.body || {}).tool) || undefined,
+      canonicalTool: opts.canonicalToolName,
+      idempotencyKey: idempotencyKey || undefined,
+      errorCode: opts.errorCode,
+    },
+  };
+}
+
+function withMcpExecutionContext<T extends Record<string, any>>(
+  req: Request,
+  payload: T,
+  opts: McpResponseContextOptions,
+): T & { execution_context: ReturnType<typeof buildMcpResponseExecutionContext> } {
+  return {
+    ...payload,
+    execution_context: buildMcpResponseExecutionContext(req, opts),
+  };
+}
+
+function mcpErrorPayload(
+  req: Request,
+  error: string,
+  opts: Omit<McpResponseContextOptions, 'status'> & { code?: string; extra?: Record<string, unknown> } = {},
+) {
+  return withMcpExecutionContext(
+    req,
+    {
+      error,
+      ...(opts.code ? { code: opts.code } : {}),
+      ...(opts.extra || {}),
+      isError: true,
+    },
+    {
+      status: 'failed',
+      toolName: opts.toolName,
+      canonicalToolName: opts.canonicalToolName,
+      idempotencyKey: opts.idempotencyKey,
+      errorCode: opts.code,
+    },
+  );
+}
+
 async function hasActiveAgentSuiteEntitlement(userId: string): Promise<boolean> {
   const pool = getPool();
   try {
@@ -138,16 +248,16 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
 
   if (!rateLimitCheck.allowed) {
     res.set('Retry-After', String(Math.ceil(rateLimitCheck.retryAfterMs / 1000)));
-    return res.status(429).json({
-      error: 'Too many failed authentication attempts',
-      retryAfterMs: rateLimitCheck.retryAfterMs,
-    });
+    return res.status(429).json(mcpErrorPayload(req, 'Too many failed authentication attempts', {
+      code: 'MCP_AUTH_RATE_LIMITED',
+      extra: { retryAfterMs: rateLimitCheck.retryAfterMs },
+    }));
   }
 
   const token = getRequestAuthToken(req);
   if (!token) {
     recordAuthFailure(clientIp);
-    return res.status(401).json({ error: 'Missing Authorization header. Use Bearer avis_* or avist_*' });
+    return res.status(401).json(mcpErrorPayload(req, 'Missing Authorization header. Use Bearer avis_* or avist_*', { code: 'MCP_AUTH_MISSING' }));
   }
   const pool = getPool();
 
@@ -156,13 +266,13 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
     const result = await validateApiKey(token, { skipTierGate: true });
     if (!result.ok) {
       recordAuthFailure(clientIp);
-      return res.status(401).json({ error: 'Invalid API key', code: result.reason });
+      return res.status(401).json(mcpErrorPayload(req, 'Invalid API key', { code: String(result.reason || 'MCP_AUTH_INVALID_API_KEY') }));
     }
     // Starter+ gate for baseline MCP access. Per-tool tier gates are enforced per call.
     const { rows: tierRows } = await pool.query(`SELECT tier FROM users WHERE id = $1`, [result.userId]);
     const resolved = await resolveMcpEffectiveTier(String(result.userId), String(tierRows[0]?.tier || 'observer'));
     if (!meetsMinimumTier(resolved.tier, MCP_BASE_TIER)) {
-      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan, or an active external agent suite.' });
+      return res.status(403).json(mcpErrorPayload(req, 'MCP Server requires Starter or higher plan, or an active external agent suite.', { code: 'FEATURE_LOCKED' }));
     }
     (req as any).mcpUserId = result.userId;
     (req as any).mcpWorkspaceId = result.workspaceId;
@@ -183,7 +293,7 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
     );
     if (!rows.length || rows[0].revoked || new Date(rows[0].expires_at) < new Date()) {
       recordAuthFailure(clientIp);
-      return res.status(401).json({ error: 'Invalid or expired OAuth token' });
+      return res.status(401).json(mcpErrorPayload(req, 'Invalid or expired OAuth token', { code: 'MCP_AUTH_INVALID_OAUTH' }));
     }
     // Enforce tier gate on OAuth token path - same check as API key validation
     const { rows: userRows } = await pool.query(
@@ -191,7 +301,7 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
     );
     const resolved = await resolveMcpEffectiveTier(String(rows[0].user_id), String(userRows[0]?.tier || 'observer'));
     if (!meetsMinimumTier(resolved.tier, MCP_BASE_TIER)) {
-      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan, or an active external agent suite.' });
+      return res.status(403).json(mcpErrorPayload(req, 'MCP Server requires Starter or higher plan, or an active external agent suite.', { code: 'FEATURE_LOCKED' }));
     }
 
     const scopes: string[] = typeof rows[0].scopes === 'string' ? JSON.parse(rows[0].scopes) : rows[0].scopes;
@@ -224,12 +334,12 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
     const decoded = verifyUserToken(token);
     const user = await getUserById(decoded.userId);
     if (!user) {
-      return res.status(401).json({ error: 'User not found for JWT' });
+      return res.status(401).json(mcpErrorPayload(req, 'User not found for JWT', { code: 'MCP_AUTH_USER_NOT_FOUND' }));
     }
     const effectiveTier = await enforceEffectiveTier(user);
     const resolved = await resolveMcpEffectiveTier(String(user.id), String(effectiveTier || 'observer'));
     if (!meetsMinimumTier(resolved.tier, MCP_BASE_TIER)) {
-      return res.status(403).json({ error: 'MCP Server requires Starter or higher plan, or an active external agent suite.' });
+      return res.status(403).json(mcpErrorPayload(req, 'MCP Server requires Starter or higher plan, or an active external agent suite.', { code: 'FEATURE_LOCKED' }));
     }
     (req as any).mcpUserId = user.id;
     (req as any).mcpScopes = ['read:audits', 'write:audits', 'read:analytics', 'read:competitors'];
@@ -252,7 +362,7 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
     }
     return next();
   } catch {
-    return res.status(401).json({ error: 'Invalid token. Use avis_* API key, avist_* OAuth token, or a valid session JWT.' });
+    return res.status(401).json(mcpErrorPayload(req, 'Invalid token. Use avis_* API key, avist_* OAuth token, or a valid session JWT.', { code: 'MCP_AUTH_INVALID_TOKEN' }));
   }
 }
 
@@ -996,32 +1106,42 @@ async function handleMcpCall(req: Request, res: Response) {
     const requestedName = String(req.body?.name || req.body?.tool || '').trim();
     const args = req.body?.arguments ?? req.body?.input ?? {};
     if (!requestedName) {
-      return res.status(400).json({ error: 'Tool name is required in body.name' });
+      return res.status(400).json(mcpErrorPayload(req, 'Tool name is required in body.name', { code: 'MCP_TOOL_NAME_REQUIRED' }));
     }
 
     const canonicalName = resolveToolName(requestedName);
     const tool = TOOLS.find((t) => t.name === canonicalName);
     if (!tool) {
-      return res.status(404).json({ error: `Unknown tool: ${requestedName}` });
+      return res.status(404).json(mcpErrorPayload(req, `Unknown tool: ${requestedName}`, { code: 'MCP_TOOL_UNKNOWN', toolName: requestedName }));
     }
 
     const scopes: string[] = ((req as any).mcpScopes) || [];
     if (!scopes.includes(tool.requiredScope)) {
-      return res.status(403).json({ error: `Missing scope: ${tool.requiredScope}` });
+      return res.status(403).json(mcpErrorPayload(req, `Missing scope: ${tool.requiredScope}`, {
+        code: 'MCP_SCOPE_MISSING',
+        toolName: requestedName,
+        canonicalToolName: tool.name,
+      }));
     }
 
     const tier: CanonicalTier = ((req as any).mcpTier || 'observer') as CanonicalTier;
     const requiredTier = getToolMinTier(tool.name);
     if (!canAccessTool(tool.name, tier)) {
-      return res.status(403).json({
-        error: `This tool requires ${requiredTier} tier or higher.`,
-        requiredTier,
-      });
+      return res.status(403).json(mcpErrorPayload(req, `This tool requires ${requiredTier} tier or higher.`, {
+        code: 'MCP_TOOL_TIER_LOCKED',
+        toolName: requestedName,
+        canonicalToolName: tool.name,
+        extra: { requiredTier },
+      }));
     }
 
     const executor = executors[tool.name];
     if (!executor) {
-      return res.status(501).json({ error: `Tool ${requestedName} has no executor` });
+      return res.status(501).json(mcpErrorPayload(req, `Tool ${requestedName} has no executor`, {
+        code: 'MCP_TOOL_EXECUTOR_MISSING',
+        toolName: requestedName,
+        canonicalToolName: tool.name,
+      }));
     }
 
     const userId = (req as any).mcpUserId;
@@ -1054,17 +1174,18 @@ async function handleMcpCall(req: Request, res: Response) {
     // tier is already declared above (used for canAccessTool gate)
     const quota = TIER_LIMITS[tier]?.maxApiRequestsPerMonth ?? 0;
     if (quota <= 0) {
-      return res.status(403).json({
-        error: 'MCP tool access is not available for the current plan tier',
+      return res.status(403).json(mcpErrorPayload(req, 'MCP tool access is not available for the current plan tier', {
         code: 'FEATURE_LOCKED',
-      });
+        toolName: requestedName,
+        canonicalToolName: tool.name,
+      }));
     }
 
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
     const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
 
-    const executionContext = ((req.body || {}).execution_context || {}) as Partial<McpExecutionEnvelope>;
+    const executionContext = getRequestExecutionContext(req) as Partial<McpExecutionEnvelope>;
     if (STRICT_MCP_EXECUTION_CONTEXT) {
       const verified = verifyMcpExecutionEnvelope({
         envelope: executionContext as McpExecutionEnvelope,
@@ -1075,16 +1196,25 @@ async function handleMcpCall(req: Request, res: Response) {
         monthEnd,
       });
       if (!verified.ok) {
-        return res.status(403).json({ error: verified.error, code: verified.code });
+        return res.status(403).json(mcpErrorPayload(req, verified.error, {
+          code: verified.code,
+          toolName: requestedName,
+          canonicalToolName: tool.name,
+          idempotencyKey: executionContext.idempotency_key,
+        }));
       }
     }
 
-    idempotencyKey = String(executionContext.idempotency_key || req.headers['x-idempotency-key'] || '').trim();
+    idempotencyKey = String(executionContext.idempotency_key || (executionContext as any).idempotencyKey || req.headers['x-idempotency-key'] || '').trim();
     if (!idempotencyKey && req.path.endsWith('/tools/call')) {
       idempotencyKey = `compat-${crypto.randomUUID()}`;
     }
     if (!idempotencyKey) {
-      return res.status(400).json({ error: 'idempotency_key is required', code: 'MCP_IDEMPOTENCY_REQUIRED' });
+      return res.status(400).json(mcpErrorPayload(req, 'idempotency_key is required', {
+        code: 'MCP_IDEMPOTENCY_REQUIRED',
+        toolName: requestedName,
+        canonicalToolName: tool.name,
+      }));
     }
 
     const payloadHash = computeDeterministicHash({
@@ -1111,26 +1241,47 @@ async function handleMcpCall(req: Request, res: Response) {
       payloadHash,
     });
     if (claim.status === 'completed') {
-      return res.json(claim.responseJson);
+      const completedPayload = claim.responseJson && typeof claim.responseJson === 'object' && !Array.isArray(claim.responseJson)
+        ? claim.responseJson
+        : { content: [{ type: 'text', text: JSON.stringify(claim.responseJson, null, 2) }] };
+      return res.json(
+        completedPayload.execution_context
+          ? completedPayload
+          : withMcpExecutionContext(req, completedPayload, {
+              status: 'success',
+              toolName: requestedName,
+              canonicalToolName: tool.name,
+              idempotencyKey,
+            }),
+      );
     }
     if (claim.status === 'in_progress') {
-      return res.status(409).json({
-        error: 'Duplicate idempotency key is still in progress',
+      return res.status(409).json(mcpErrorPayload(req, 'Duplicate idempotency key is still in progress', {
         code: 'MCP_DUPLICATE_IN_PROGRESS',
-      });
+        toolName: requestedName,
+        canonicalToolName: tool.name,
+        idempotencyKey,
+      }));
     }
     try {
       const used = await getMonthlyMcpUsage(userId, workspaceId, monthStart, monthEnd);
       if (used >= quota) {
-        return res.status(429).json({
-          error: `Monthly MCP quota exceeded (${used}/${quota}). Upgrade your plan for increased limits.`,
+        return res.status(429).json(mcpErrorPayload(req, `Monthly MCP quota exceeded (${used}/${quota}). Upgrade your plan for increased limits.`, {
           code: 'QUOTA_EXCEEDED',
-          usage: { used, limit: quota, resets: new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString() },
-        });
+          toolName: requestedName,
+          canonicalToolName: tool.name,
+          idempotencyKey,
+          extra: { usage: { used, limit: quota, resets: new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString() } },
+        }));
       }
     } catch (quotaErr) {
       console.error('[mcp/quota] quota check failed — failing closed:', quotaErr);
-      return res.status(503).json({ error: 'Service temporarily unavailable', code: 'QUOTA_CHECK_FAILED' });
+      return res.status(503).json(mcpErrorPayload(req, 'Service temporarily unavailable', {
+        code: 'QUOTA_CHECK_FAILED',
+        toolName: requestedName,
+        canonicalToolName: tool.name,
+        idempotencyKey,
+      }));
     }
 
     reservationId = await reserveMcpQuotaSlot({
@@ -1150,7 +1301,16 @@ async function handleMcpCall(req: Request, res: Response) {
     if (!creditGate.allowed) {
       await cancelMcpQuotaSlot(reservationId);
       reservationId = '';
-      return res.status(402).json(creditGate.payload);
+      return res.status(402).json(withMcpExecutionContext(req, {
+        ...creditGate.payload,
+        isError: true,
+      }, {
+        status: 'failed',
+        toolName: requestedName,
+        canonicalToolName: tool.name,
+        idempotencyKey,
+        errorCode: String((creditGate.payload as any)?.code || 'MCP_CREDITS_REQUIRED'),
+      }));
     }
 
     const supervisorDecision = await supervisorIntercept({
@@ -1172,14 +1332,16 @@ async function handleMcpCall(req: Request, res: Response) {
     });
 
     if (!supervisorDecision.approved) {
-      return res.status(403).json({
-        error: 'MCP execution rejected by supervisor policy',
+      return res.status(403).json(mcpErrorPayload(req, 'MCP execution rejected by supervisor policy', {
         code: 'SUPERVISOR_REJECTED',
-        traceId,
-        trustScore: supervisorDecision.trustScore,
-      });
+        toolName: requestedName,
+        canonicalToolName: tool.name,
+        idempotencyKey,
+        extra: { traceId, trustScore: supervisorDecision.trustScore },
+      }));
     }
 
+    execStartMs = Date.now();
     const result = await executor(args || {}, userId, workspaceId);
 
     await commitMcpQuotaSlot(reservationId);
@@ -1196,9 +1358,19 @@ async function handleMcpCall(req: Request, res: Response) {
       }).catch(() => undefined);
     }
 
-    const responsePayload = {
+    const responsePayload = withMcpExecutionContext(req, {
+      result,
       content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
-    };
+      quotaConsumed: TOOL_QUOTA_COST[tool.name] || 0,
+      traceId,
+      elapsedMs: Date.now() - execStartMs,
+      ...((req.body || {}).agentId ? { agentId: (req.body || {}).agentId } : {}),
+    }, {
+      status: 'success',
+      toolName: requestedName,
+      canonicalToolName: tool.name,
+      idempotencyKey,
+    });
 
     await completeMcpIdempotency({
       userId: String(userId),
@@ -1220,10 +1392,10 @@ async function handleMcpCall(req: Request, res: Response) {
     console.error('[mcp] /call error:', err?.message, err?.stack);
     const status =
       String(err?.message || '').toLowerCase().includes('not found') ? 404 : 500;
-    return res.status(status).json({
-      error: 'Request failed. Please try again.',
-      isError: true,
-    });
+    return res.status(status).json(mcpErrorPayload(req, 'Request failed. Please try again.', {
+      code: status === 404 ? 'MCP_NOT_FOUND' : 'MCP_EXECUTION_FAILED',
+      idempotencyKey,
+    }));
   }
 }
 

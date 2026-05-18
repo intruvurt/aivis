@@ -5258,7 +5258,7 @@ app.get(
     const healthRunBg =
       ["1", "true", "yes", "on"].includes(String(process.env.RUN_BACKGROUND_LOOPS || "").trim().toLowerCase()) ||
       ["1", "true", "yes", "on"].includes(String(process.env.RUN_WORKERS || "").trim().toLowerCase());
-    const healthRunQueue      = healthRunBg && (healthWorkerRole === "queue" || healthWorkerRole === "fix");
+    const healthRunQueue      = healthRunBg && healthWorkerRole === "queue";
     const healthRunAutomation = healthRunBg && healthWorkerRole === "automation";
     const healthRunFix        = healthRunBg && healthWorkerRole === "fix";
 
@@ -20857,14 +20857,14 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   //   api        (default) — HTTP server + lightweight maintenance loops only
   //   queue                — all Redis queue consumers + shared loops
   //   automation           — AI-driven background loops + shared loops
-  //   fix                  — fix/PR queue workers + shared loops
+  //   fix                  — fix/PR queue workers only + shared loops
   // Enables clean role-splitting on Railway without multiple Dockerfiles.
   const workerRole = String(process.env.WORKER_ROLE || "api").trim().toLowerCase();
   const VALID_WORKER_ROLES = new Set(["api", "queue", "automation", "fix"]);
   if (!VALID_WORKER_ROLES.has(workerRole)) {
     console.warn(`[Startup] Unknown WORKER_ROLE="${workerRole}"; treating as "api" (valid: api | queue | automation | fix)`);
   }
-  const runQueueWorkers    = workerRole === "queue" || workerRole === "fix";
+  const runQueueWorkers    = workerRole === "queue";
   const runAutomationLoops = workerRole === "automation";
   const runFixPrWorkers    = workerRole === "fix";
   console.log(`[Startup] Worker role: ${workerRole} (queue=${runQueueWorkers} automation=${runAutomationLoops} fix=${runFixPrWorkers})`);

@@ -70,6 +70,10 @@ interface FeatureStatusResponse {
   data?: FeatureStatusData;
 }
 
+interface UseFeatureStatusOptions {
+  enabled?: boolean;
+}
+
 const formatUpdatedTime = (input: string | undefined): string | null => {
   if (!input) return null;
   const parsed = new Date(input);
@@ -77,7 +81,8 @@ const formatUpdatedTime = (input: string | undefined): string | null => {
   return parsed.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 };
 
-export default function useFeatureStatus() {
+export default function useFeatureStatus(options: UseFeatureStatusOptions = {}) {
+  const { enabled = true } = options;
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const token = useAuthStore((s) => s.token);
   const logout = useAuthStore((s) => s.logout);
@@ -87,6 +92,13 @@ export default function useFeatureStatus() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchStatus = useCallback(async (forceRefresh = false): Promise<boolean> => {
+    if (!enabled) {
+      setStatus(null);
+      setError(null);
+      setLoading(false);
+      return true;
+    }
+
     if (!isAuthenticated || !token) {
       setStatus(null);
       setError(null);
@@ -150,15 +162,22 @@ export default function useFeatureStatus() {
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, token, logout]);
+  }, [enabled, isAuthenticated, token, logout]);
 
   useEffect(() => {
+    if (!enabled) {
+      setStatus(null);
+      setError(null);
+      setLoading(false);
+      return;
+    }
     void fetchStatus();
-  }, [fetchStatus]);
+  }, [enabled, fetchStatus]);
 
   const pageVisible = usePageVisible();
 
   useEffect(() => {
+    if (!enabled) return;
     if (!isAuthenticated) return;
     // Pause timer-based polling when the tab is hidden.
     if (!pageVisible) return;
@@ -196,7 +215,7 @@ export default function useFeatureStatus() {
       if (timerId) clearTimeout(timerId);
       window.removeEventListener("aivis-usage-updated", onUsageUpdated as EventListener);
     };
-  }, [fetchStatus, isAuthenticated, pageVisible]);
+  }, [enabled, fetchStatus, isAuthenticated, pageVisible]);
 
   const updatedAtLabel = useMemo(() => {
     return formatUpdatedTime(status?.generatedAt);

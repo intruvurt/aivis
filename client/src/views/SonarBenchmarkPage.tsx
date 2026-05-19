@@ -74,6 +74,41 @@ const INDUSTRY_ICONS: Record<string, string> = {
   other: '🌐',
 };
 
+const WILSON_Z_95 = 1.96;
+
+function getConfidenceWeightedRate(rate: number, totalProbes: number) {
+  if (!Number.isFinite(rate) || !Number.isFinite(totalProbes) || totalProbes <= 0) return 0;
+
+  const p = Math.max(0, Math.min(1, rate / 100));
+  const n = totalProbes;
+  const z2 = WILSON_Z_95 ** 2;
+  const denominator = 1 + z2 / n;
+  const center = p + z2 / (2 * n);
+  const margin = WILSON_Z_95 * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n));
+  const lowerBound = (center - margin) / denominator;
+
+  return Math.round(Math.max(0, lowerBound) * 10000) / 100;
+}
+
+function getProbeConfidence(totalProbes: number) {
+  if (totalProbes >= 25) {
+    return {
+      label: 'High confidence',
+      tone: 'text-emerald-400',
+    };
+  }
+  if (totalProbes >= 10) {
+    return {
+      label: 'Building confidence',
+      tone: 'text-blue-300',
+    };
+  }
+  return {
+    label: 'Low confidence',
+    tone: 'text-amber-300',
+  };
+}
+
 function CitationRateBar({ rate }: { rate: number }) {
   const color =
     rate >= 70
@@ -96,32 +131,26 @@ function CitationRateBar({ rate }: { rate: number }) {
   );
 }
 
-function TrendBadge({ rate, totalProbes }: { rate: number; totalProbes: number }) {
+function TrendBadge({ weightedRate, totalProbes }: { weightedRate: number; totalProbes: number }) {
   if (totalProbes < 10)
     return (
       <span className="text-xs text-amber-300 bg-amber-400/10 px-2 py-0.5 rounded-full">
         Early Signal
       </span>
     );
-  if (rate >= 70 && totalProbes >= 25)
+  if (weightedRate >= 70)
     return (
       <span className="text-xs text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full">
         High Authority
       </span>
     );
-  if (rate >= 70)
-    return (
-      <span className="text-xs text-blue-300 bg-blue-400/10 px-2 py-0.5 rounded-full">
-        Strong Signal
-      </span>
-    );
-  if (rate >= 40)
+  if (weightedRate >= 40)
     return (
       <span className="text-xs text-blue-400 bg-blue-400/10 px-2 py-0.5 rounded-full">
         Established
       </span>
     );
-  if (rate >= 20)
+  if (weightedRate >= 20)
     return (
       <span className="text-xs text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full">
         Emerging
@@ -258,41 +287,56 @@ export default function SonarBenchmarkPage() {
             {/* ── Industries view ── */}
             {view === 'industries' && report && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {report.industry_summaries.map((ind, idx) => (
-                  <motion.button
-                    key={ind.segment}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.04 }}
-                    onClick={() => {
-                      setSelectedIndustry(ind.segment);
-                      setView('domains');
-                    }}
-                    className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 text-left hover:border-slate-700 hover:bg-slate-900 transition-all group"
-                  >
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl">{INDUSTRY_ICONS[ind.segment] ?? '🌐'}</span>
-                        <div>
-                          <div className="text-sm font-medium text-white">{ind.label}</div>
-                          <div className="text-xs text-slate-500">
-                            {ind.domain_count} domains · {ind.total_probes.toLocaleString()} probes
+                {report.industry_summaries.map((ind, idx) => {
+                  const weightedRate = getConfidenceWeightedRate(
+                    ind.avg_citation_rate,
+                    ind.total_probes
+                  );
+                  const probeConfidence = getProbeConfidence(ind.total_probes);
+
+                  return (
+                    <motion.button
+                      key={ind.segment}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.04 }}
+                      onClick={() => {
+                        setSelectedIndustry(ind.segment);
+                        setView('domains');
+                      }}
+                      className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 text-left hover:border-slate-700 hover:bg-slate-900 transition-all group"
+                    >
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-2xl">{INDUSTRY_ICONS[ind.segment] ?? '🌐'}</span>
+                          <div>
+                            <div className="text-sm font-medium text-white">{ind.label}</div>
+                            <div className="text-xs text-slate-500">
+                              {ind.domain_count} domains · {ind.total_probes.toLocaleString()}{' '}
+                              probes
+                            </div>
                           </div>
                         </div>
+                        <TrendBadge weightedRate={weightedRate} totalProbes={ind.total_probes} />
                       </div>
-                      <TrendBadge rate={ind.avg_citation_rate} totalProbes={ind.total_probes} />
-                    </div>
-                    <CitationRateBar rate={ind.avg_citation_rate} />
-                    {ind.top_domain && (
-                      <div className="mt-3 text-xs text-slate-500">
-                        Top: <span className="text-slate-300 font-mono">{ind.top_domain}</span>
-                        <span className="ml-1 text-emerald-400">
-                          ({ind.top_domain_citation_rate}%)
+                      <CitationRateBar rate={ind.avg_citation_rate} />
+                      <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+                        <span>
+                          Weighted authority <span className="text-slate-300">{weightedRate}%</span>
                         </span>
+                        <span className={probeConfidence.tone}>{probeConfidence.label}</span>
                       </div>
-                    )}
-                  </motion.button>
-                ))}
+                      {ind.top_domain && (
+                        <div className="mt-3 text-xs text-slate-500">
+                          Top: <span className="text-slate-300 font-mono">{ind.top_domain}</span>
+                          <span className="ml-1 text-emerald-400">
+                            ({ind.top_domain_citation_rate}%)
+                          </span>
+                        </div>
+                      )}
+                    </motion.button>
+                  );
+                })}
               </div>
             )}
 

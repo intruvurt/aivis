@@ -483,7 +483,8 @@ export default function TopNav() {
   const setTheme = useSettingsStore((s) => s.setTheme);
   const resolvedTheme = useResolvedTheme();
   const { user, token, isAuthenticated, logout } = useAuthStore();
-  const { status: featureStatus } = useFeatureStatus();
+  const featureStatusEnabled = location.pathname.startsWith('/app');
+  const { status: featureStatus } = useFeatureStatus({ enabled: featureStatusEnabled });
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [researchOpen, setResearchOpen] = useState(false);

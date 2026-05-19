@@ -215,13 +215,13 @@ FIX: Add an explicit definition sentence as the first full sentence below the H1
   },
   {
     id: 'aeo-llmstxt-missing',
-    title: 'No llms.txt file — AI crawlers lack structured entry point',
-    content: `GAP: No /llms.txt file found at the domain root. This file is the emerging standard for providing AI crawlers with a structured, curated view of site content — analogous to robots.txt but for LLM training pipelines.
+    title: 'No llms.txt file — optional advisory context file absent',
+    content: `GAP: No /llms.txt file found at the domain root. llms.txt is a community-proposed advisory file (not an IETF/W3C standard) that provides structured context hints to AI crawlers that support it.
 
-EVIDENCE: llms.txt is recognised by Anthropic's Claude training pipeline, Perplexity, and others. Sites with a well-formed llms.txt have their canonical pages prioritised in AI training data over pages discovered only through standard crawl. AiVIS Cite Ledger audits show llms.txt presence correlates with a 0.18 point boost in average citation_probability.
+EVIDENCE: llms.txt is NOT used by Google AI Overviews — Google relies on standard indexing signals for its AI answer systems. Partial adoption exists from Perplexity and some Anthropic crawlers. The spec is defined at https://llmstxt.org (proposed by Jeremy Howard, answer.ai, 2024). Absence of llms.txt is a low-severity finding and does not block AI citations on Google, ChatGPT, or Claude.
 
-FIX: Create /llms.txt with these sections: # [Site Name] (H1), brief description paragraph, ## Docs (links to documentation), ## About (link to /about), ## Product (link to main product page). Each link line: - [Page Title]: https://example.com/page. Keep it under 500 lines. Reference: https://llmstxt.org`,
-    labels: { fix_type: 'crawl_access', severity: 'high', category: 'ai_crawler_access', ai_visibility_impact: 'high' },
+FIX: If targeting non-Google AI crawlers: create /llms.txt with these sections: # [Site Name] (H1), brief description paragraph, ## Docs (links to documentation), ## About (link to /about), ## Product (link to main product page). Each link line: - [Page Title]: https://example.com/page. Keep it under 500 lines. Reference: https://llmstxt.org`,
+    labels: { fix_type: 'crawl_access', severity: 'low', category: 'ai_crawler_access', ai_visibility_impact: 'low' },
   },
   {
     id: 'aeo-robots-gptbot-blocked',

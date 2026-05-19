@@ -381,7 +381,7 @@ function llmsTxtEvidence(llms?: { fetched: boolean; present: boolean; raw?: stri
   const notes: string[] = [];
   const present = llms?.present ?? false;
 
-  if (!present) notes.push('No llms.txt file found - AI-specific instructions file is missing.');
+  if (!present) notes.push('No llms.txt file found. llms.txt is an optional advisory file (not an official standard). Google AI Overviews does not use it. Adding one is low-cost and may marginally improve context for OpenAI, Anthropic, and Perplexity crawlers.');
   if (present && llms?.raw && llms.raw.length < 50) notes.push('llms.txt exists but is very short.');
 
   return {

@@ -137,7 +137,7 @@ const RULES: SSFRRule[] = [
   {
     id: 'source_llms_txt',
     family: 'source',
-    title: 'llms.txt file present',
+    title: 'llms.txt file present (optional advisory)',
     severity: 'low',
     is_hard_blocker: false,
     evaluate(evidence) {

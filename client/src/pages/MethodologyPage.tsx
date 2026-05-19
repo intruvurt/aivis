@@ -225,7 +225,7 @@ const methodologyFaq = [
   {
     question: 'Does AiVIS Cite Ledger guarantee citation by ChatGPT, Perplexity, or other models?',
     answer:
-      'No. AiVIS Cite Ledger measures structural readiness for citation — whether a page provides the signals AI models need to extract and cite content accurately. Actual citation depends on query relevance, competitive content, and model-specific behavior. AiVIS Cite Ledger improves the probability of accurate citation, not the certainty of it.',
+      "No. AiVIS Cite Ledger measures structural readiness for citation — whether a page provides the signals AI models need to extract and cite content accurately. Actual citation depends on query relevance, competitive content, and model-specific retrieval behavior outside any audit tool's control. AiVIS Cite Ledger improves the probability of accurate citation, not the certainty of it. Separately: no public citation APIs exist for ChatGPT, Perplexity, or Google AI Overviews. Results are evidence-backed probabilistic diagnostics derived from retrieval simulations, structured data analysis, and answer-engine prompt modeling — not direct telemetry from platform internals. This is the current constraint across all AI visibility tooling, and AiVIS states it explicitly.",
   },
   {
     question: 'What is the CITE LEDGER?',
@@ -495,6 +495,15 @@ const METHODOLOGY_LONGFORM_SECTIONS = [
       'AiVIS Cite Ledger can prove whether a page exposes the structural conditions that make citation more likely. It can prove whether known crawlers are blocked, whether schema is absent or malformed, whether headings are fragmented, whether content is too shallow, and whether the answer surface is missing. It can also show whether a scan produced citation presence or absence under a defined query family. Those are meaningful claims because they map to evidence and because they can be repeated under similar conditions.',
       'AiVIS Cite Ledger cannot prove that any one model will always cite a page on every future query. Citation remains conditional on user intent, competing sources, model updates, and retrieval behavior outside the page itself. The methodology page needs to say that clearly because overclaiming would undermine the evidence standard that makes the rest of the framework credible. A rigorous system describes its boundary conditions as precisely as it describes its strengths.',
       'Those limits do not weaken the methodology. They make it more useful. When users understand exactly what the score covers, they can pair it with the right surrounding workflow: fixed query packs, controlled rescans, evidence-linked releases, and periodic comparison against competitor sets. The methodology then becomes what it should be: a disciplined measurement framework for increasing citation probability, not a magical prediction engine.',
+    ],
+  },
+  {
+    eyebrow: 'Platform constraints',
+    title: 'What AI visibility tools can and cannot know about citation systems',
+    paragraphs: [
+      'No public citation API exists for ChatGPT, Perplexity, Google AI Overviews, or Claude. No vendor in this category has direct access to internal retrieval rankings, attention weights, or citation selection logic from those systems. This is an industry-wide constraint. AiVIS does not work around it by pretending otherwise.',
+      'What AiVIS measures instead is more defensible and more actionable: citation probability modeled from multi-source evidence. The system runs retrieval simulations, structured data validation, entity extraction, semantic comparison tests, and answer-engine prompt modeling against your content. It combines those signals into an evidence-backed diagnosis of extraction readiness. Results should be interpreted as probabilistic indicators — not as direct telemetry from model internals.',
+      'This distinction makes the output more credible, not less. A tool claiming to measure real-time ChatGPT rankings would be making an unfalsifiable claim. AiVIS makes falsifiable ones: the page has no FAQ schema (checkable), the entity is ambiguous in JSON-LD (verifiable), robots.txt blocks GPTBot (auditable). Those findings are grounded in observable page state and remain valid regardless of which AI model happens to be running queries that week.',
     ],
   },
 ] as const;
@@ -1285,6 +1294,18 @@ export default function MethodologyPage() {
               <p className="mt-2 text-sm leading-6 text-white/56">
                 AiVIS Cite Ledger does not provide legal, regulatory, or compliance advice. Schema
                 validity checking is a structural assessment, not a legal review.
+              </p>
+            </article>
+            <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+              <h3 className="text-base font-semibold text-white/80">
+                Not direct platform telemetry
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-white/56">
+                AiVIS does not access internal retrieval systems from ChatGPT, Perplexity, or Google
+                AI. No public citation APIs exist for those platforms. Results are evidence-backed
+                probabilistic diagnostics derived from retrieval simulations, structured data
+                analysis, and answer-engine prompt modeling — not live telemetry from model
+                internals.
               </p>
             </article>
           </div>

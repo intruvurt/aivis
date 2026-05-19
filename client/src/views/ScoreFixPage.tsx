@@ -80,6 +80,7 @@ const deliverables = [
   'Evidence delta tracking: compares repair cycle outcomes over time',
   'Automated GitHub PR with entity rewrites tied to ledger evidence IDs',
   'Automated GitHub PR with schema patches, FAQ blocks, and answer-section additions',
+  'Structured implementation exports for non-GitHub stacks (WordPress, headless CMS, page builders)',
   'PR regression rollback: auto-flags PRs that lowered your visibility score',
   'Weekly Visibility Repair Cycle summary — up to 5 auto-PRs/week',
   '250 one-time repair credits per purchase',
@@ -139,6 +140,10 @@ const faq = [
   {
     q: 'Can Score Fix guarantee citations?',
     a: 'No legitimate service can guarantee citations. What Score Fix does is maintain the underlying clarity, evidence structure, and machine-readable integrity that make a page citation-eligible — and continuously repair drift before it becomes disappearance.',
+  },
+  {
+    q: 'Do I need a GitHub repository to use Score Fix?',
+    a: 'GitHub integration powers the automated PR workflow — the system opens evidence-linked pull requests directly against your codebase. This is the intended path for technical teams, agencies, and developer-managed sites. If your stack is not GitHub-connected (WordPress, page builders, CMS-managed sites), Score Fix still runs the full ledger monitoring and drift detection loop and exports structured implementation guides instead of PRs. The monitoring value is the same; the delivery format adapts to your workflow.',
   },
 ];
 

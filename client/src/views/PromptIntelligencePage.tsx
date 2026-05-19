@@ -143,7 +143,7 @@ const PROMPT_INTELLIGENCE_FAQ = [
   {
     question: 'Which AI platforms are analyzed?',
     answer:
-      'Prompt Intelligence runs query variants across ChatGPT, Perplexity, Claude, and Google AI to map cross-platform prompt patterns and brand mention rates.',
+      'Prompt Intelligence models citation behavior across ChatGPT, Perplexity, Claude, and Google AI response patterns by running query variants through multi-source retrieval simulations and answer-engine prompt modeling. No public citation APIs exist for these platforms — results represent evidence-backed citation probability estimates, not direct platform telemetry.',
   },
   {
     question: 'What tier do I need to access Prompt Intelligence?',

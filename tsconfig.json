@@ -1,8 +1,7 @@
 {
   "compilerOptions": {
-    "ignoreDeprecations": "6.0",
     "forceConsistentCasingInFileNames": true,
     "strict": true
   },
-  "files": []
+  "include": ["src/**/*.ts"]
 }

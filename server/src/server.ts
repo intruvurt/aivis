@@ -35,6 +35,7 @@ import auditQueueRoutes from "./routes/auditQueueRoutes.js";
 import analyzeCompilerRoutes from "./routes/analyzeCompilerRoutes.js";
 import internalCompilerRoutes from "./routes/internalCompilerRoutes.js";
 import instantAuditRoutes from "./routes/instantAuditRoutes.js";
+import benchmarkRoutes from "./routes/benchmarkRoutes.js";
 import { createLicenseAPI } from "./licensing/verification-api.js";
 import competitorRoutes from "./routes/competitors.js";
 import citationRoutes from "./routes/citations.js";
@@ -3050,6 +3051,7 @@ if (actionableCanonicalV1Collisions.length > 0) {
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/payments", paymentRoutes);
 app.use("/api/v1/cite-ledger", citeLedgerRoutes);
+app.use("/api/v1/benchmark", benchmarkRoutes);
 
 // Preserve external API /api/v1/audit routes and expose internal audit queue via /api/v1/audit/queue + /api/v1/audit/progress/:jobId.
 const v1AuditAliasRouter = express.Router();

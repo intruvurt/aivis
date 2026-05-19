@@ -14,7 +14,44 @@ import { randomUUID } from 'crypto';
 import { authRequired } from '../middleware/authRequired.js';
 import { usageGate } from '../middleware/usageGate.js';
 import { incrementUsage } from '../middleware/incrementUsage.js';
-import type { Finding, HardeningAction, BRAGDimension } from '../../shared/types.js';
+
+type BRAGDimension =
+    | 'discoverability'
+    | 'comprehension'
+    | 'authority'
+    | 'answerability'
+    | 'entity'
+    | 'freshness'
+    | 'defensibility'
+    | 'schema';
+
+interface EvidenceSnippet {
+    source: string;
+    excerpt: string;
+    confidence: number;
+    modelFamily?: string;
+}
+
+interface Finding {
+    id: string;
+    title: string;
+    severity: 'critical' | 'high' | 'medium' | 'low';
+    dimension: BRAGDimension;
+    evidence: EvidenceSnippet[];
+    explanation: string;
+}
+
+interface HardeningAction {
+    id: string;
+    title: string;
+    category: 'schema' | 'content' | 'structure' | 'entity' | 'citation' | 'answerability' | 'comprehension';
+    effort: 'quick' | 'medium' | 'complex';
+    projectedImpact: number;
+    confidence: number;
+    description: string;
+    autoFixAvailable: boolean;
+    dependsOn?: string[];
+}
 
 const router = Router();
 
@@ -105,7 +142,7 @@ router.post('/audit/instant', authRequired, usageGate, incrementUsage, async (re
  */
 router.get('/audit/:scanId/progress', authRequired, async (req: Request, res: Response) => {
     try {
-        const { scanId } = req.params;
+        const scanId = String(req.params.scanId || '').trim();
         const state = scanProgress.get(scanId);
 
         if (!state) {

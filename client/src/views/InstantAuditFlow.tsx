@@ -17,6 +17,11 @@ import InstantAuditInput from '../components/audit/InstantAuditInput';
 import LiveAuditTheater from '../components/audit/LiveAuditTheater';
 import EvidenceDashboard from '../components/audit/EvidenceDashboard';
 import HardeningPlanner from '../components/audit/HardeningPlanner';
+import CompetitorBenchmarkPanel, {
+  type BenchmarkAttributionInsights,
+  type BenchmarkHeatmapCell,
+  type BenchmarkSummaryRow,
+} from '../components/audit/CompetitorBenchmarkPanel';
 
 export interface AuditState {
   stage: 'input' | 'executing' | 'complete' | 'error';
@@ -27,6 +32,10 @@ export interface AuditState {
   braScore?: number;
   findings: Finding[];
   hardeningActions: HardeningAction[];
+  benchmarkScanId?: string;
+  benchmarkSummaryRows: BenchmarkSummaryRow[];
+  benchmarkHeatmapCells: BenchmarkHeatmapCell[];
+  benchmarkAttributionInsights?: BenchmarkAttributionInsights | null;
   error?: string;
 }
 
@@ -74,6 +83,9 @@ const InstantAuditFlow: React.FC = () => {
     executionProgress: 0,
     findings: [],
     hardeningActions: [],
+    benchmarkSummaryRows: [],
+    benchmarkHeatmapCells: [],
+    benchmarkAttributionInsights: null,
   });
 
   const handleAuditStart = useCallback(async (url: string) => {
@@ -99,15 +111,21 @@ const InstantAuditFlow: React.FC = () => {
       const data = await response.json();
 
       // Stream progress via SSE or poll for results
-      await pollAuditProgress(data.scanId);
+      const progressResult = await pollAuditProgress(data.scanId);
+
+      const benchmarkResult = await loadBenchmark(url);
 
       setAuditState((prev) => ({
         ...prev,
         stage: 'complete',
         scanId: data.scanId,
-        braScore: data.braScore,
-        findings: data.findings || [],
-        hardeningActions: data.hardeningActions || [],
+        braScore: progressResult.braScore,
+        findings: progressResult.findings,
+        hardeningActions: progressResult.hardeningActions,
+        benchmarkScanId: benchmarkResult.scanId,
+        benchmarkSummaryRows: benchmarkResult.summaryRows,
+        benchmarkHeatmapCells: benchmarkResult.heatmapCells,
+        benchmarkAttributionInsights: benchmarkResult.attributionInsights,
         executionProgress: 100,
       }));
 
@@ -123,11 +141,15 @@ const InstantAuditFlow: React.FC = () => {
     }
   }, []);
 
-  const pollAuditProgress = async (scanId: string) => {
+  const pollAuditProgress = async (
+    scanId: string
+  ): Promise<{ braScore: number; findings: Finding[]; hardeningActions: HardeningAction[] }> => {
     let complete = false;
+    let lastData: any = null;
     while (!complete) {
       const res = await fetch(`/api/v1/audit/${scanId}/progress`);
       const data = await res.json();
+      lastData = data;
       setAuditState((prev) => ({
         ...prev,
         executionProgress: data.progress || 0,
@@ -137,6 +159,68 @@ const InstantAuditFlow: React.FC = () => {
       if (!complete) {
         await new Promise((r) => setTimeout(r, 1000));
       }
+    }
+
+    return {
+      braScore: Number(lastData?.braScore || 0),
+      findings: Array.isArray(lastData?.findings) ? lastData.findings : [],
+      hardeningActions: Array.isArray(lastData?.hardeningActions) ? lastData.hardeningActions : [],
+    };
+  };
+
+  const loadBenchmark = async (
+    targetUrl: string
+  ): Promise<{
+    scanId: string;
+    summaryRows: BenchmarkSummaryRow[];
+    heatmapCells: BenchmarkHeatmapCell[];
+    attributionInsights: BenchmarkAttributionInsights | null;
+  }> => {
+    try {
+      const initRes = await fetch('/api/v1/benchmark/init', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetUrl, includeAutoDiscovery: true }),
+      });
+      if (!initRes.ok) {
+        throw new Error('Benchmark init failed');
+      }
+
+      const initData = await initRes.json();
+      const scanId = String(initData?.scanId || '');
+      if (!scanId) {
+        throw new Error('Benchmark scan id missing');
+      }
+
+      const [summaryRes, heatmapRes, attributionRes] = await Promise.all([
+        fetch(`/api/v1/benchmark/${scanId}/summary`),
+        fetch(`/api/v1/benchmark/${scanId}/platform-heatmap`),
+        fetch(`/api/v1/benchmark/${scanId}/attribution-insights`),
+      ]);
+
+      if (!summaryRes.ok || !heatmapRes.ok || !attributionRes.ok) {
+        throw new Error('Benchmark fetch failed');
+      }
+
+      const summaryData = await summaryRes.json();
+      const heatmapData = await heatmapRes.json();
+      const attributionData = await attributionRes.json();
+
+      return {
+        scanId,
+        summaryRows: Array.isArray(summaryData?.rows) ? summaryData.rows : [],
+        heatmapCells: Array.isArray(heatmapData?.cells) ? heatmapData.cells : [],
+        attributionInsights: attributionData || null,
+      };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Benchmark loading failed';
+      toast.error(message);
+      return {
+        scanId: '',
+        summaryRows: [],
+        heatmapCells: [],
+        attributionInsights: null,
+      };
     }
   };
 
@@ -187,6 +271,16 @@ const InstantAuditFlow: React.FC = () => {
               url={auditState.url!}
             />
 
+            {auditState.benchmarkSummaryRows.length > 0 && (
+              <div className="mt-12">
+                <CompetitorBenchmarkPanel
+                  summaryRows={auditState.benchmarkSummaryRows}
+                  heatmapCells={auditState.benchmarkHeatmapCells}
+                  attributionInsights={auditState.benchmarkAttributionInsights}
+                />
+              </div>
+            )}
+
             {/* Hardening Action Planner */}
             <div className="mt-12">
               <div className="flex items-center gap-2 mb-6">
@@ -205,6 +299,9 @@ const InstantAuditFlow: React.FC = () => {
                     executionProgress: 0,
                     findings: [],
                     hardeningActions: [],
+                    benchmarkSummaryRows: [],
+                    benchmarkHeatmapCells: [],
+                    benchmarkAttributionInsights: null,
                   })
                 }
                 className="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition"
@@ -228,6 +325,9 @@ const InstantAuditFlow: React.FC = () => {
                     executionProgress: 0,
                     findings: [],
                     hardeningActions: [],
+                    benchmarkSummaryRows: [],
+                    benchmarkHeatmapCells: [],
+                    benchmarkAttributionInsights: null,
                   })
                 }
                 className="mt-4 px-4 py-2 bg-red-600 hover:bg-red-700 rounded font-medium transition"

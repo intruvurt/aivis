@@ -261,13 +261,10 @@ export async function processNextTask(): Promise<boolean> {
     const pool = getPool();
 
     // Claim the oldest pending task atomically.
-    // Wrap in its own try/catch so a PgBouncer idle-connection drop doesn't
-    // propagate out and get logged as a worker error — the pool will establish
-    // a fresh connection on the next poll tick automatically.
-    let res: Awaited<ReturnType<typeof pool.query>>;
-    try {
-      res = await pool.query(
-        `UPDATE agent_tasks
+    // Use .catch() so a PgBouncer idle-connection drop returns null instead of
+    // propagating — the pool creates a fresh connection on the next poll tick.
+    const res = await pool.query(
+      `UPDATE agent_tasks
        SET status = 'running', started_at = NOW()
        WHERE id = (
          SELECT id FROM agent_tasks
@@ -277,13 +274,12 @@ export async function processNextTask(): Promise<boolean> {
          FOR UPDATE SKIP LOCKED
        )
        RETURNING *`,
-      );
-    } catch (connErr: any) {
-      if (isConnectionError(connErr?.message || '')) return false; // pool will reconnect
+    ).catch((connErr: Error) => {
+      if (isConnectionError(connErr?.message || '')) return null;
       throw connErr;
-    }
+    });
 
-    if (!res.rows.length) return false;
+    if (!res || !res.rows.length) return false;
 
     const task = res.rows[0] as AgentTask;
 

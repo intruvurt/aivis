@@ -236,7 +236,7 @@ export default function CompareSemrushPage() {
                     ],
                     [
                       'Brand mention tracking',
-                      '19 free sources: Reddit, HN, Mastodon, GitHub, etc.',
+                      'supported public source categories',
                       'Brand Monitoring add-on (paid)',
                       true,
                       true,

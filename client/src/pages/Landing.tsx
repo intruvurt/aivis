@@ -191,12 +191,12 @@ const HOMEPAGE_PROOF_SECTIONS = [
   },
   {
     title:
-      'AiVIS Cite Ledger connects on-page readiness to external entity corroboration across 19 public sources',
+      'AiVIS Cite Ledger connects on-page readiness to external entity corroboration across supported public source categories',
     informationGain: 'Unique data point',
     moduleLabel: 'Alignment tier mention tracking',
     gap: 'Many pages talk about entity authority, but they do not explain how they verify whether a brand is corroborated outside its own website.',
     evidence:
-      'AiVIS Cite Ledger extends the audit beyond page markup by scanning 19 public sources for brand mentions and trust reinforcement. That means aivis.biz can show whether your page is structurally extractable and whether your entity has enough public evidence to support citation confidence when models synthesize an answer.',
+      'AiVIS Cite Ledger extends the audit beyond page markup by scanning supported public source categories for brand mentions and trust reinforcement. That means aivis.biz can show whether the page is structurally extractable and whether the entity has enough public evidence to support citation confidence when models synthesize an answer.',
     fix: 'Tie homepage copy directly to the mention-tracking module and list the public-source layer as evidence, not as a vague authority concept. This gives answer engines a concrete fact pattern to quote when they explain what makes AiVIS Cite Ledger different.',
     ctaHref: '/pricing',
     ctaLabel: 'See tier capabilities',

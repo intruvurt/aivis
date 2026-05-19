@@ -291,12 +291,7 @@ export default function DisclosuresPage() {
               5. Brand Mention Scanning Disclosures
             </h2>
             <p>
-              The brand mention feature searches 17 public sources for references to your brand,
-              domain, or configured keywords. These sources include community forums (Reddit, Hacker
-              News, Lobsters), developer platforms (GitHub, Stack Overflow, Dev.to), social media
-              (Mastodon, YouTube, Bluesky, Twitter/X), knowledge bases (Wikipedia, Medium), Q&A
-              sites (Quora), product directories (Product Hunt), and web search engines (DuckDuckGo,
-              Bing, Google News).
+              The brand mention feature searches supported public source categories for references to a brand, domain, or configured keywords. These categories include community forums, developer platforms, social channels, knowledge bases, Q&A sites, product directories, and web search engines.
             </p>
             <p className="mt-2">
               <strong className="text-white">Limitations:</strong>

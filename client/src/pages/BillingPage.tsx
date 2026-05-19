@@ -1329,7 +1329,7 @@ export default function BillingPage() {
                     reauditCost: '-',
                   },
                   {
-                    cap: 'Brand mention tracking (17 sources)',
+                    cap: 'Brand mention tracking',
                     aivis: true,
                     aivisCost: 'Alignment+',
                     otterly: false,

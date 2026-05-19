@@ -47,7 +47,7 @@ Most SEO tools give you a score based on crawl data and link metrics. AiVIS Cite
 
 **Citation Testing.** This is the feature that changed the game. After running an audit and implementing recommendations, you can verify whether those changes actually resulted in citations. AiVIS Cite Ledger tests brand presence across DuckDuckGo, Bing, and DDG Instant Answer in parallel. Three independent search engines. No paid APIs. Real verification.
 
-**Brand Mention Tracking.** AiVIS Cite Ledger scans nineteen free sources where AI models discover new content: Reddit, Hacker News, Mastodon, DuckDuckGo dork results, Bing dork results, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions. These platforms feed the training and retrieval pipelines that models use for source selection. If your client is getting mentioned on Reddit but not credited in AI answers, the mention tracker tells you where the signal exists and where the citation gap is.
+**Brand Mention Tracking.** AiVIS Cite Ledger scans supported public source categories where AI models discover new content. These public surfaces feed the training and retrieval pipelines that models use for source selection. If a client has public mention evidence but no AI-answer credit, the mention tracker shows where the signal exists and where the citation gap remains.
 
 **SSFR Evidence Framework.** Every audit breaks down into Source, Signal, Fact, and Relationship evidence. This gives agencies a granular view of exactly which structural elements are strong and which are holding the client back. No ambiguous "your SEO is 73% good" numbers. Specific evidence categories with specific pass and fail results.
 
@@ -458,14 +458,14 @@ Add your first competitor at [aivis.ing/competitors](https://aivis.ing/competito
     path: '/blogs/brand-mention-tracking-where-ai-discovers-new-sources',
     title: 'Brand Mention Tracking: Where AI Models Discover New Sources',
     description:
-      'AI models learn about new brands from community platforms. AiVIS Cite Ledger scans 19 free sources to show you where your brand signal lives and where it is missing.',
+      'AI models learn about new brands from public source categories. AiVIS Cite Ledger scans supported public surfaces to show where brand signal exists and where it is missing.',
     excerpt:
-      'Reddit, Hacker News, Product Hunt. These are not just community platforms. They are the discovery layer that feeds AI answer engines.',
+      'Public community, developer, search, and knowledge surfaces are the discovery layer that feeds AI answer engines.',
     publishedAt: '2026-03-24',
     readMinutes: 6,
     category: 'strategy',
     tags: ['Strategy', 'Visibility', 'Citations', 'AEO', 'Advanced'],
-    keywords: ['brand mention tracking', 'ai source discovery', 'reddit mentions', 'hacker news', 'product hunt', 'community signals'],
+    keywords: ['brand mention tracking', 'ai source discovery', 'public mention monitoring', 'community signals'],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -475,67 +475,27 @@ Add your first competitor at [aivis.ing/competitors](https://aivis.ing/competito
     },
     content: `There is a step in the AI citation pipeline that most people skip because they do not know it exists. Before an AI answer engine can cite your brand, it has to know your brand exists. And the way most AI models discover new sources is not through your website. It is through the platforms where real people talk about real tools and real solutions.
 
-Reddit threads. Hacker News discussions. Product Hunt launches. GitHub repositories. Quora answers. These are not just community channels for engagement. They are the training data and retrieval sources that AI models use to learn about new brands, products, and authorities.
+Public community discussions, developer references, product listings, Q&A answers, knowledge-base records, news coverage, social posts, and search-visible pages are not just engagement channels. They are training-data and retrieval surfaces that AI models use to learn about new brands, products, and authorities.
 
-AiVIS Cite Ledger brand mention tracking monitors 19 of these platforms to show you where your brand signal exists and where it does not.
+AiVIS Cite Ledger brand mention tracking monitors supported public source categories to show where brand signal exists and where it does not.
 
-## The 19 Sources
+## Public Source Categories
 
-The mention tracker scans across:
+The mention tracker scans across categories rather than exposing a platform checklist in the web interface. These categories include community forums, developer surfaces, search surfaces, news surfaces, knowledge bases, public social channels, product directories, and Q&A surfaces.
 
-**Reddit.** The largest community discussion platform on the internet. When someone recommends your product in a subreddit discussion, that mention enters the training and retrieval pipeline for multiple AI models.
-
-**Hacker News.** The technology community's discussion board. Highly weighted by AI models for technology, SaaS, and software recommendations. A single well-received HN post can produce AI citations for months.
-
-**Mastodon.** The decentralized social network. Increasingly indexed by AI retrieval systems as source diversity matters more for answer quality.
-
-**DuckDuckGo dork results.** Site-specific search results that show where your brand appears across the web in DuckDuckGo's index.
-
-**Bing dork results.** Same concept using Bing's index. Since Bing powers significant AI retrieval infrastructure, appearing in Bing's dork results confirms discoverability.
-
-**Google News.** News articles and press mentions. AI models give extra weight to news sources for brand authority signals.
-
-**GitHub.** Repository mentions, README citations, and issue discussions. For SaaS and developer tools, GitHub presence directly feeds AI source evaluation.
-
-**Quora.** Question-and-answer platform. When your brand appears in Quora answers, AI models with retrieval access to Quora can surface you for similar questions.
-
-**Product Hunt.** Product launches and discussions. A strong Product Hunt presence signals that real users have evaluated and discussed your product.
-
-All nineteen sources are free. No API keys required. No third-party subscriptions. AiVIS Cite Ledger scrapes them directly.
-
-**Stack Overflow.** Developer Q&A platform. When your product is referenced in accepted answers, AI models with Stack Overflow in their retrieval index surface you for technical queries.
-
-**Wikipedia.** The knowledge graph backbone. AI models heavily weight Wikipedia references for entity resolution and authority verification.
-
-**Dev.to.** Developer blogging platform. Technical content here feeds coding assistant models and developer-focused AI answers.
-
-**Medium.** The largest general-purpose publishing platform. Articles mentioning your brand contribute to the broader retrieval corpus that AI models index.
-
-**YouTube.** Video descriptions, transcripts, and titles. AI models with multimodal retrieval index YouTube metadata for product and tutorial queries.
-
-**Lobsters.** Curated technology discussion board. Smaller but high-signal - mentions here carry weight similar to Hacker News for technical products.
-
-**Bluesky.** Decentralized social network (AT Protocol). Growing source for real-time discourse that AI retrieval systems increasingly index.
-
-**Twitter/X.** Despite API changes, public posts remain indexed by AI retrieval pipelines. Brand mentions in high-engagement threads contribute to source confidence.
-
-**Lemmy.** Federated Reddit alternative. As decentralized platforms grow, AI models diversify their source base to include Lemmy communities.
-
-**GitHub Discussions.** Beyond code repositories - GitHub Discussions host product feedback, feature requests, and community support threads that AI models index for software-related queries.
-
-All 19 sources are free. No API keys required. No third-party subscriptions. AiVIS Cite Ledger scrapes them directly.
+Each category provides independent corroboration for entity claims. No customer-supplied API keys are required, and mention results remain evidence entries that can be compared against citation test outcomes.
 
 ## Why Mentions Matter for AI Visibility
 
-AI answer engines evaluate source credibility partly through corroboration. A brand that only exists on its own website has one source of evidence for its claims. A brand that is discussed on Reddit, mentioned in GitHub READMEs, launched on Product Hunt, and cited in Hacker News discussions has multiple independent sources confirming its existence and relevance.
+AI answer engines evaluate source credibility partly through corroboration. A brand that only exists on its own website has one source of evidence for its claims. A brand that appears across independent public source categories has multiple external sources confirming its existence and relevance.
 
 This corroboration signal affects how confidently an AI model cites a source. If the model's retrieval system finds your brand across multiple platforms with positive discussion context, it is more likely to include you in a generated answer.
 
-Mention tracking gives you visibility into this corroboration layer. You can see exactly which platforms talk about you and which do not. If you have strong Reddit presence but zero GitHub mentions, and your competitors have both, that tells you where to focus your community building effort.
+Mention tracking gives you visibility into this corroboration layer. You can see exactly which platforms talk about you and which do not. If one category has strong evidence while another category is empty, and competitors have coverage in both, that tells a workspace member where to focus community-building effort.
 
 ## Timeline and History
 
-Every mention scan is persisted with timestamps. The timeline view shows mention discovery over days and weeks. You can correlate mention spikes with specific activities like a Product Hunt launch, a conference talk, or a blog post that got shared.
+Every mention scan is persisted with timestamps. The timeline view shows mention discovery over days and weeks. Workspace members can correlate mention spikes with specific activities like a launch, conference talk, or shared article.
 
 The history view shows all discovered mentions with source, date, context snippet, and sentiment. You can track whether mentions are growing, where they come from, and whether they are positive or neutral.
 
@@ -545,15 +505,15 @@ The action framework is straightforward.
 
 First, run a mention scan for your brand. See where you exist and where you do not.
 
-Second, compare against competitors. If they are getting mentioned on Hacker News and you are not, that is a specific gap you can address by contributing to relevant discussions, launching projects, or publishing content that the HN community values.
+Second, compare against competitors. If competitors are getting mentioned in a source category where the audited brand is absent, that is a specific gap that can be addressed by contributing to relevant discussions, launching projects, or publishing useful content.
 
-Third, correlate mentions with citation test results. If your brand appears on Reddit and DuckDuckGo dork results but not in citation tests for relevant queries, the gap might be structural rather than discovery-based. Your brand is known but your content is not extractable.
+Third, correlate mentions with citation test results. If a brand appears in public mention results but not in citation tests for relevant queries, the gap might be structural rather than discovery-based. Your brand is known but your content is not extractable.
 
 Fourth, monitor over time. Set up regular scans. When new mentions appear, check whether they correlate with citation improvements. This closes the loop between community presence and AI visibility.
 
 Brand mention tracking is available for Alignment tier and above. Start scanning at [aivis.ing](https://aivis.ing).`,
     keyPoints: [
-      'AiVIS Cite Ledger scans 19 free platforms (Reddit, HN, Mastodon, DDG/Bing dorks, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, GitHub Discussions) for brand mentions.',
+      'AiVIS Cite Ledger scans supported public source categories and search operators for brand mentions.',
       'AI models discover new sources through community platforms and use corroboration across multiple sources to evaluate citation confidence.',
       'Timeline and history views show mention discovery patterns with timestamps, sources, and sentiment.',
       'Correlating mention presence with citation test results reveals whether the gap is discovery or structural extractability.',
@@ -2635,9 +2595,9 @@ Authority Verification Beyond Your Domain
 
 Zero Trust extends the authentication perimeter beyond your internal network. AI citation readiness extends the evidence requirement beyond your own domain.
 
-AI models weight off-page authority signals heavily in citation decisions. A brand discussed in Reddit threads, mentioned in Hacker News comments, listed on Stack Overflow, and published on LinkedIn carries implicit verification weight that a brand mentioned only on its own site does not. These co-occurrence signals confirm to AI models that the entity is real, contextually relevant, and worth citing in answers about the topic — not a self-promotional source inflating its own importance.
+AI models weight off-page authority signals heavily in citation decisions. A brand discussed across independent public source categories carries implicit verification weight that a brand mentioned only on its own site does not. These co-occurrence signals confirm to AI models that the entity is real, contextually relevant, and worth citing in answers about the topic — not a self-promotional source inflating its own importance.
 
-AiVIS Cite Ledger Brand Mention Tracking scans 19 free sources including Reddit, Hacker News, Mastodon, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions for mentions of your brand. The Citation Testing feature verifies whether your brand actually appears when AI models answer relevant queries. Together they close the loop between off-page authority building and in-answer citation performance — the same way Zero Trust logs and verifies every access event, not just successful logins.
+AiVIS Cite Ledger Brand Mention Tracking scans supported public source categories for brand mentions. The Citation Testing feature verifies whether your brand actually appears when AI models answer relevant queries. Together they close the loop between off-page authority building and in-answer citation performance — the same way Zero Trust logs and verifies every access event, not just successful logins.
 
 Continuous Verification: The Scheduled Rescan Loop
 
@@ -3034,7 +2994,7 @@ The 19 sources tracked are grouped into credibility tiers based on their histori
 - Mastodon (0.25) — decentralised signal with smaller but engaged technical communities.
 
 **Tier 4 — Low credibility / filtered (weight < 0.25)**
-- Lemmy (0.20), GitHub Discussions (0.20) — considered but weighted low.
+- Low-weight public discussion sources (0.20) — considered but weighted low.
 - DDG/Bing dork aggregations (0.12) — bulk directory content, subject to spam filtering.
 
 Sources with weight below 0.15 are automatically excluded from score calculation as spam risk.

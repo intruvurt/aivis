@@ -174,7 +174,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Brand Mention Tracking',
     definition:
-      'Monitoring where a brand appears across web platforms including Reddit, Hacker News, Mastodon, GitHub, Quora, Product Hunt, and news sources. Brand mentions in community discussions, forums, and knowledge bases contribute to the entity presence that AI answer engines evaluate when selecting citation sources. AiVIS Cite Ledger tracks mentions across 19 free sources without requiring API keys.',
+      'Monitoring where a brand appears across supported public source categories. Brand mentions in community discussions, forums, and knowledge bases contribute to the entity presence that AI answer engines evaluate when selecting citation sources. AiVIS Cite Ledger tracks public mentions without requiring customer-supplied API keys.',
     related: ['Citation Surface', 'Entity Clarity', 'Mention Velocity'],
   },
   {

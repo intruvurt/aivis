@@ -238,7 +238,7 @@ export default function CompareRankScalePage() {
                     ],
                     [
                       'Brand mention tracking',
-                      '19 free sources: Reddit, HN, Mastodon, GitHub, etc.',
+                      'supported public source categories',
                       'Not available',
                       true,
                       false,

@@ -13,7 +13,7 @@ const SIGNAL_FEATURES = [
   'Existence mapping: typed query generation + parallel AI and web probe execution',
   'Citation ledger: every probe result stored as an immutable evidence record',
   'Competitor tracking: query-level competitive displacement detection',
-  'Brand mention scanning across 19 public sources',
+  'Brand mention scanning across supported public source categories',
   '200 AI visibility scans per month',
   '10 competitors tracked · 100 pages/scan',
   'API access, webhooks, team workspaces (up to 10 seats)',

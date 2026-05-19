@@ -80,6 +80,26 @@ type NotificationResponse = {
   };
 };
 
+function isLikelyNetworkFailure(error: unknown): boolean {
+  const message =
+    typeof error === "string"
+      ? error
+      : error instanceof Error
+        ? error.message
+        : String(error || "");
+  const value = message.toLowerCase();
+  return (
+    value.includes("failed to fetch") ||
+    value.includes("network") ||
+    value.includes("internet") ||
+    value.includes("name_not_resolved") ||
+    value.includes("unreachable") ||
+    value.includes("timeout") ||
+    value.includes("api_transient_outage") ||
+    value.includes("api_unreachable")
+  );
+}
+
 function parseTimestamp(input: string | undefined): number {
   if (!input) return 0;
   const value = new Date(input).getTime();
@@ -88,7 +108,6 @@ function parseTimestamp(input: string | undefined): number {
 
 export default function useNotifications() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const logout = useAuthStore((s) => s.logout);
   const browserNotificationsEnabled = useSettingsStore((s) => s.browserNotifications);
   const soundEnabled = useSettingsStore((s) => s.soundEnabled);
 
@@ -103,6 +122,10 @@ export default function useNotifications() {
   const sseSuppressedRef = useRef(false);
   const eventSourceRef = useRef<EventSource | null>(null);
   const [streamConnected, setStreamConnected] = useState(false);
+  const networkFailureCountRef = useRef(0);
+  const blockedUntilMsRef = useRef(0);
+  const authBlockedUntilMsRef = useRef(0);
+  const lastBlockedTokenRef = useRef<string | null>(null);
 
   const playNotificationDing = useCallback(() => {
     try {
@@ -138,8 +161,29 @@ export default function useNotifications() {
   const lastFetchAtRef = useRef(0);
 
   const fetchNotifications = useCallback(async (): Promise<boolean> => {
+    const nowMs = Date.now();
+
+    if (blockedUntilMsRef.current > nowMs) {
+      return false;
+    }
+
+    const activeToken = useAuthStore.getState().token ?? null;
+    if (lastBlockedTokenRef.current && lastBlockedTokenRef.current !== activeToken) {
+      authBlockedUntilMsRef.current = 0;
+      lastBlockedTokenRef.current = null;
+    }
+
+    if (authBlockedUntilMsRef.current > nowMs) {
+      return false;
+    }
+
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      blockedUntilMsRef.current = nowMs + 30_000;
+      return false;
+    }
+
     // Minimum 8s gap between fetches to avoid spamming the server
-    const now = new Date().getTime();
+    const now = nowMs;
     if (now - lastFetchAtRef.current < 8_000) return true;
     lastFetchAtRef.current = now;
 
@@ -175,8 +219,15 @@ export default function useNotifications() {
           const code = String(payload?.code || "").toUpperCase();
           if (code === "TOKEN_EXPIRED" || code === "INVALID_TOKEN" || code === "NO_TOKEN") {
             // Notification polling is non-critical. Do not force a global logout from this path.
+            authBlockedUntilMsRef.current = Date.now() + 5 * 60_000;
+            lastBlockedTokenRef.current = useAuthStore.getState().token ?? null;
             return false;
           }
+        }
+        if (res.status >= 500 || res.status === 429 || res.status === 408) {
+          const failures = Math.min(networkFailureCountRef.current + 1, 5);
+          networkFailureCountRef.current = failures;
+          blockedUntilMsRef.current = Date.now() + Math.min(10_000 * Math.pow(2, failures - 1), 120_000);
         }
         throw new Error(`Notification fetch failed (${res.status})`);
       }
@@ -224,17 +275,26 @@ export default function useNotifications() {
       const latestMs = nextItems.reduce((max, item) => Math.max(max, parseTimestamp(item.created_at)), latestSeenMsRef.current);
       latestSeenMsRef.current = latestMs;
       initializedRef.current = true;
+      networkFailureCountRef.current = 0;
+      blockedUntilMsRef.current = 0;
+      authBlockedUntilMsRef.current = 0;
+      lastBlockedTokenRef.current = null;
 
       setNotifications(nextItems);
       setUnreadCount(nextUnread);
       return true;
-    } catch {
+    } catch (error) {
+      if (isLikelyNetworkFailure(error)) {
+        const failures = Math.min(networkFailureCountRef.current + 1, 5);
+        networkFailureCountRef.current = failures;
+        blockedUntilMsRef.current = Date.now() + Math.min(10_000 * Math.pow(2, failures - 1), 120_000);
+      }
       // Silent fail for background polling.
       return false;
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, logout, browserNotificationsEnabled, soundEnabled, playNotificationDing]);
+  }, [isAuthenticated, browserNotificationsEnabled, soundEnabled, playNotificationDing]);
 
   const markRead = useCallback(
     async (id: string) => {

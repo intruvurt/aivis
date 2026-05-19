@@ -65,6 +65,21 @@ function toFriendlyCompetitorError(message: string): string {
   return message;
 }
 
+function isTransientCompetitorFailure(message: string): boolean {
+  const msg = (message || '').toLowerCase();
+  return (
+    msg.includes('timeout') ||
+    msg.includes('timed out') ||
+    msg.includes('network') ||
+    msg.includes('failed to fetch') ||
+    msg.includes('internet') ||
+    msg.includes('name_not_resolved') ||
+    msg.includes('api temporarily unavailable') ||
+    msg.includes('api_unreachable') ||
+    msg.includes('api_transient_outage')
+  );
+}
+
 export default function CompetitorManager({
   token,
   comparisonUrl,
@@ -316,8 +331,11 @@ export default function CompetitorManager({
         onCompetitorsChange?.();
       }
     } catch (err: any) {
-      console.error('Audit competitor error:', err);
-      setError(toFriendlyCompetitorError(err?.message || 'Audit failed. Please try again.'));
+      const message = String(err?.message || 'Audit failed. Please try again.');
+      if (!isTransientCompetitorFailure(message)) {
+        console.error('Audit competitor error:', err);
+      }
+      setError(toFriendlyCompetitorError(message));
     } finally {
       setScanningIds((prev) => {
         const next = new Set(prev);

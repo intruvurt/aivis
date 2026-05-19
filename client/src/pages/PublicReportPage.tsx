@@ -89,6 +89,7 @@ function buildPublicReportOgImageUrl(domain: string, score: number, shareId: str
 export default function PublicReportPage() {
   const { shareId, entitySlug } = useParams<{ shareId: string; entitySlug?: string }>();
   const location = useLocation();
+  const isAuditRoute = location.pathname.startsWith('/audits/');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [audit, setAudit] = useState<PublicAuditResponse | null>(null);
@@ -105,7 +106,9 @@ export default function PublicReportPage() {
 
   const pageMeta = useMemo(() => {
     const basePath = shareId
-      ? entitySlug
+      ? isAuditRoute
+        ? location.pathname
+        : entitySlug
         ? `/entity/${entitySlug}/audit/${shareId}`
         : `/reports/public/${shareId}`
       : '/reports/public';
@@ -232,7 +235,7 @@ export default function PublicReportPage() {
       path: basePath,
       ogTitle: 'Shared AI Visibility Report',
     };
-  }, [audit, entitySlug, shareId]);
+  }, [audit, entitySlug, shareId, isAuditRoute, location.pathname]);
 
   usePageMeta(pageMeta);
 
@@ -301,7 +304,6 @@ export default function PublicReportPage() {
   }, [shareId]);
 
   const reportResult = useMemo(() => audit?.result ?? null, [audit]);
-  const isAuditRoute = location.pathname.startsWith('/audits/');
   const evidenceTeaser = useMemo<EvidenceTeaserItem[]>(() => {
     const raw = (reportResult as any)?.evidence_teaser;
     return Array.isArray(raw) ? raw : [];
@@ -853,6 +855,27 @@ export default function PublicReportPage() {
               <p className="mt-3 text-sm text-white/75">
                 You can share this report - or fix it and publish the score lift.
               </p>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5 space-y-3">
+              <h2 className="text-lg font-semibold text-white">Direct next steps</h2>
+              <p className="text-sm text-white/65">
+                Keep this simple: measure, fix, re-check, then publish the improved audit.
+              </p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Link to="/methodology" className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10">
+                  Methodology and scoring model
+                </Link>
+                <Link to="/guides" className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10">
+                  Practical implementation guides
+                </Link>
+                <Link to="/app/scan" className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10">
+                  Run a fresh audit now
+                </Link>
+                <Link to="/pricing" className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10">
+                  Unlock full remediation workflow
+                </Link>
+              </div>
             </div>
 
             <PlatformProofLoopCard

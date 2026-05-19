@@ -498,6 +498,29 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+# Common Crawl — primary training corpus for most LLMs (GPT, Llama, Mistral, etc.)
+# Allowing CCBot means AiVIS entity knowledge enters pre-training weights of future models.
+# Consistent with llms.txt AI training: allow policy.
+User-agent: CCBot
+Allow: /
+
+# ByteSpider — ByteDance/TikTok model training
+User-agent: Bytespider
+Allow: /
+
+# Diffbot — structured knowledge graph for AI training
+User-agent: Diffbot
+Allow: /
+
 # Crawl-delay only for bots that respect it (Googlebot ignores this directive)
 User-agent: Yandex
 Crawl-delay: 2

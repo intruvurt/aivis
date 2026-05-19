@@ -209,7 +209,7 @@ router.get('/notifications/stream', async (req: Request, res: Response) => {
       'Access-Control-Allow-Origin': String(req.headers.origin || '*'),
       'Vary': 'Origin',
     });
-    
+
     // Configure socket for streaming
     req.socket.setTimeout(0);
     req.socket.setNoDelay(true);

@@ -142,7 +142,7 @@
     <title>AI Visibility Audit — See Why AI Ignores Your Site | AiVIS Cite Ledger</title>
     <meta
       name="description"
-      content="AiVIS Cite Ledger audits whether ChatGPT, Perplexity, Google AI Overviews, and Claude can extract, trust, and cite your website. CITE LEDGER ties every score and finding to real, stable on-page evidence. Measures content depth, schema, metadata, and AI readability, then prioritizes evidence-linked fixes with BRAG."
+      content="AiVIS Cite Ledger ties every score to stable on-page evidence so you can answer real queries: why is my site not cited in ChatGPT, Perplexity, Google AI Overviews, or Claude, and which fix has the highest citation impact."
     />
     <meta
       name="keywords"
@@ -171,7 +171,7 @@
     />
     <meta
       property="og:description"
-      content="Find out why AI systems ignore your website. AiVIS Cite Ledger produces a Citation Ledger grading from 0-100 with evidence-backed fixes for your sites including saas and ecommerce."
+      content="Answer real user-query outcomes: why your site is cited or ignored by ChatGPT, Perplexity, Google AI Overviews, and Claude, with evidence-linked fixes ranked by citation impact."
     />
     <meta property="og:url" content="https://aivis.biz/" />
     <meta property="og:locale" content="en_US" />
@@ -195,10 +195,13 @@
     />
     <meta
       name="twitter:description"
-      content="Find out why AI systems ignore your website. AiVIS Cite Ledger produces a CITE LEDGER score from 0–100 with evidence-linked fixes for ChatGPT, Perplexity AI, Google AI Overviews, and Claude."
+      content="Answer real user-query outcomes: why your site is cited or ignored by ChatGPT, Perplexity, Google AI Overviews, and Claude, with evidence-linked fixes ranked by citation impact."
     />
     <meta name="twitter:image" content="https://aivis.biz/og-image2.png" />
-    <meta name="twitter:image:alt" content="AiVIS Cite Ledger | Deterministic AI Citation Analysis" />
+    <meta
+      name="twitter:image:alt"
+      content="AiVIS Cite Ledger | Deterministic AI Citation Analysis"
+    />
 
     <!-- Icons -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -495,7 +498,7 @@
             "urlTemplate": "https://aivis.biz/analyze?url={target_url}"
           },
           "query-input": "required name=target_url",
-          "description": "Run an AI visibility diagnostic on any URL"
+          "description": "Run a URL audit for real queries like AiVIS Cite Ledger vs Semrush for AI citations and why this site is not cited in ChatGPT"
         }
       }
     </script>
@@ -514,7 +517,8 @@
             "@type": "EntryPoint",
             "urlTemplate": "https://aivis.biz/analyze?url={search_term_string}"
           },
-          "query-input": "required name=search_term_string"
+          "query-input": "required name=search_term_string",
+          "description": "Search by URL or query phrase, including AiVIS Cite Ledger vs Semrush for AI citations, to diagnose citation gaps and ranked fixes"
         }
       }
     </script>
@@ -963,15 +967,6 @@
         </main>
       </div>
     </div>
-
-    <footer aria-label="Homepage legal links" class="seo-footer">
-      <span
-        >AiVIS Cite Ledger purpose: determine citation state, explain missing citations, and return
-        corrective action paths.</span
-      >
-      <span class="sc-sep">|</span>
-      <a href="/privacy" class="sc-footer-a">Privacy Policy</a>
-    </footer>
 
     <script>
       if (window.gtag && !window.__AIVIS_GA_DISABLED) {

@@ -211,7 +211,9 @@ export default function AppShell() {
   // -------------------------------------------------------------------------
 
   if (isImmersiveScanSurface) {
-    const surfaceLabel = isAuditDetailRoute ? 'AiVIS Cite Ledger Audit Review' : 'AiVIS Cite Ledger Scan Workspace';
+    const surfaceLabel = isAuditDetailRoute
+      ? 'AiVIS Cite Ledger Audit Review'
+      : 'AiVIS Cite Ledger Scan Workspace';
     const surfaceHint = isAuditDetailRoute ? 'Evidence review surface' : 'Live audit surface';
 
     return (
@@ -409,4 +411,3 @@ export default function AppShell() {
     </div>
   );
 }
-

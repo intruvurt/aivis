@@ -1,8 +1,9 @@
 /**
- * HEATMAP COMPONENT - Score visualization via cite resolution
+ * SEMANTIC OBSERVABILITY PANEL
  *
- * The score is not a number anymore. It's a compressed cite graph.
- * Click each layer to expand and see backing evidence.
+ * AiVIS models machine interpretation behavior.
+ * Scores represent evidence-backed diagnostic indicators,
+ * not direct answer-engine telemetry.
  */
 
 import React, { useState } from 'react';
@@ -10,158 +11,144 @@ import { useCiteLedgerStore } from '../store/citeLedgerStore';
 import { CiteChain } from './CiteChain';
 import '../styles/Heatmap.css';
 
-/**
- * Individual layer component
- */
-const Layer: React.FC<{
-  label: string;
-  score: number;
-  refs: string[];
-  icon?: string;
-}> = ({ label, score, refs, icon = '•' }) => {
+const Layer = ({ label, score, refs, explanation, icon = '•' }) => {
   const [expanded, setExpanded] = useState(false);
-  const scorePercent = Math.round(score * 100) / 100;
 
-  // Hard constraint: no refs → no evidence for this layer
-  const hasEvidence = refs && refs.length > 0;
+  const scoreRounded = Math.round(score);
+
+  const evidenceCount = refs?.length || 0;
 
   return (
-    <div className="heatmap-layer">
+    <div className="semantic-layer">
       <div
-        className={`heatmap-layer__header ${!hasEvidence ? 'heatmap-layer__header--no-evidence' : ''}`}
+        className={`semantic-layer__header ${
+          !evidenceCount ? 'semantic-layer__header--empty' : ''
+        }`}
         onClick={() => setExpanded(!expanded)}
       >
-        <div className="heatmap-layer__toggle">{hasEvidence ? (expanded ? '▼' : '▶') : '—'}</div>
+        <div className="semantic-layer__toggle">{evidenceCount ? (expanded ? '▼' : '▶') : '—'}</div>
 
-        <div className="heatmap-layer__label" title={label}>
-          {icon} {label}
+        <div>
+          <div className="semantic-layer__label">
+            {icon} {label}
+          </div>
+
+          <div className="semantic-layer__explanation">{explanation}</div>
         </div>
 
-        <div className="heatmap-layer__score">
-          <span className={`heatmap-layer__number ${getScoreClass(scorePercent)}`}>
-            {scorePercent}
-          </span>
-          <span className="heatmap-layer__percent">%</span>
-        </div>
+        <div className={`semantic-layer__score ${scoreBand(scoreRounded)}`}>{scoreRounded}</div>
 
-        {hasEvidence && (
-          <div className="heatmap-layer__cite-count">
-            {refs.length} cite{refs.length !== 1 ? 's' : ''}
+        {evidenceCount > 0 && (
+          <div className="semantic-layer__evidence">
+            {evidenceCount}
+            evidence
+            {evidenceCount !== 1 ? ' items' : ''}
           </div>
         )}
-
-        {!hasEvidence && <div className="heatmap-layer__no-evidence">No evidence</div>}
       </div>
 
-      {expanded && hasEvidence && (
-        <div className="heatmap-layer__expanded">
-          <CiteChain refs={refs} compact={true} label={`${label} Evidence Chain`} />
-        </div>
+      {expanded && evidenceCount > 0 && (
+        <CiteChain refs={refs} compact label={`${label} Evidence`} />
       )}
 
-      {expanded && !hasEvidence && (
-        <div className="heatmap-layer__empty">No cite references for this layer</div>
+      {expanded && !evidenceCount && (
+        <div className="semantic-layer__missing">
+          No evidence collected. Run diagnostic analysis.
+        </div>
       )}
     </div>
   );
 };
 
-/**
- * HEATMAP - Three-layer score visualization
- *
- * Each layer is collapsible to show underlying cite evidence.
- * Principle: Every visible score has backing evidence beneath it.
- */
-export const Heatmap: React.FC = () => {
-  const scoreRefs = useCiteLedgerStore((s) => s.scoreRefs);
+export const SemanticObservabilityPanel = () => {
   const scores = useCiteLedgerStore((s) => s.scoresComputed);
-  const allCites = useCiteLedgerStore((s) => Object.values(s.cites));
-  const [expandAll, setExpandAll] = useState(false);
 
-  const hasAnyCites = allCites.length > 0;
+  const refs = useCiteLedgerStore((s) => s.scoreRefs);
 
-  const heatmapPercentage = Math.round((scores.visibility || 0) * 100) / 100;
+  const cites = useCiteLedgerStore((s) => Object.values(s.cites));
+
+  const hasEvidence = cites.length > 0;
 
   return (
-    <div className="heatmap">
-      <div className="heatmap__header">
-        <div className="heatmap__title">
-          <h2>Visibility Score</h2>
-          <div className={`heatmap__main-score ${getScoreClass(heatmapPercentage)}`}>
-            {heatmapPercentage}%
-          </div>
-        </div>
+    <div className="semantic-panel">
+      <div className="semantic-panel__hero">
+        <h2>Semantic Diagnostic Layers</h2>
 
-        <div className="heatmap__actions">
-          <button
-            className=" heatmap__btn heatmap__btn--expand"
-            onClick={() => setExpandAll(!expandAll)}
-            disabled={!hasAnyCites}
-          >
-            {expandAll ? 'Collapse' : 'Expand'} All Evidence
-          </button>
-        </div>
+        <p>Evidence-backed interpretation diagnostics. Not direct platform telemetry.</p>
       </div>
 
-      {!hasAnyCites && (
-        <div className="heatmap__empty">
-          No cite data yet. Run an audit to populate evidence layers.
-        </div>
+      {!hasEvidence && (
+        <div className="semantic-empty">Run an audit to generate evidence-backed diagnostics.</div>
       )}
 
-      {hasAnyCites && (
-        <div className="heatmap__layers">
+      {hasEvidence && (
+        <>
           <Layer
-            label="Crawl Analysis"
-            score={scores.crawl || 0}
-            refs={scoreRefs.crawl}
-            icon="🕷️"
+            label="Retrieval Authority"
+            score={scores.retrieval || 0}
+            refs={refs.retrieval || []}
+            icon="📡"
+            explanation="Likelihood of retrieval across modeled answer-engine workflows."
           />
+
           <Layer
-            label="Semantic Extraction"
+            label="Entity Integrity"
+            score={scores.entity || 0}
+            refs={refs.entity || []}
+            icon="🧩"
+            explanation="Entity clarity and disambiguation consistency."
+          />
+
+          <Layer
+            label="Semantic Compression"
             score={scores.semantic || 0}
-            refs={scoreRefs.semantic}
+            refs={refs.semantic || []}
             icon="📚"
+            explanation="How effectively systems summarize and reuse content."
           />
+
           <Layer
-            label="Authority & Trust"
-            score={scores.authority || 0}
-            refs={scoreRefs.authority}
-            icon="🏆"
+            label="Citation Reliability"
+            score={scores.citation || 0}
+            refs={refs.citation || []}
+            icon="🔗"
+            explanation="Evidence-backed attribution likelihood."
           />
-        </div>
+
+          <Layer
+            label="Interpretation Stability"
+            score={scores.interpretation || 0}
+            refs={refs.interpretation || []}
+            icon="🧠"
+            explanation="Consistency across retrieval contexts."
+          />
+
+          <Layer
+            label="Competitive Substitution Risk"
+            score={scores.competitor || 0}
+            refs={refs.competitor || []}
+            icon="⚠️"
+            explanation="Likelihood competitor entities replace yours."
+          />
+        </>
       )}
 
-      <div className="heatmap__footer">
-        <div className="heatmap__stats">
-          <span>{allCites.length} total cites</span>
-          <span>
-            {scoreRefs.crawl.length + scoreRefs.semantic.length + scoreRefs.authority.length} cite
-            references
-          </span>
-          {allCites.length > 0 && (
-            <span>
-              {Math.round(
-                (allCites.reduce((s, c) => s + c.confidence_score, 0) / allCites.length) * 100
-              )}
-              % avg confidence
-            </span>
-          )}
-        </div>
+      <div className="semantic-footer">
+        {cites.length}
+        evidence artifacts analyzed
       </div>
     </div>
   );
 };
 
-/**
- * Helper to get CSS class for score color
- */
-function getScoreClass(score: number): string {
-  if (score >= 80) return 'score--excellent';
-  if (score >= 60) return 'score--good';
-  if (score >= 40) return 'score--fair';
-  if (score >= 20) return 'score--poor';
-  return 'score--critical';
-}
+function scoreBand(score) {
+  if (score >= 85) return 'excellent';
 
-export default Heatmap;
+  if (score >= 70) return 'strong';
+
+  if (score >= 50) return 'moderate';
+
+  if (score >= 30) return 'weak';
+
+  return 'critical';
+}

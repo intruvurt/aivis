@@ -323,6 +323,11 @@ export interface GeekflareScrapePayload {
   description?: string;
 }
 
+export interface GeekflareScreenshotPayload {
+  url: string;
+  screenshot_url: string;
+}
+
 export interface LighthouseQualityGate {
   source_quality_score: number;  // 0-1
   structure_stability: number;   // 0-1
@@ -437,6 +442,38 @@ export async function scrapeGeekflare(
     };
     await cacheSet('scrape', ck, value, SCRAPE_CACHE_TTL);
     return value;
+  } catch {
+    return null;
+  }
+}
+
+function parseScreenshotUrl(raw: any): string {
+  return (
+    firstString(raw?.data?.screenshot_url) ||
+    firstString(raw?.data?.screenshotUrl) ||
+    firstString(raw?.data?.image) ||
+    firstString(raw?.screenshot_url) ||
+    firstString(raw?.screenshotUrl) ||
+    firstString(raw?.image) ||
+    ''
+  );
+}
+
+export async function fetchScreenshot(url: string): Promise<GeekflareScreenshotPayload | null> {
+  try {
+    const raw = await gfPostFirst<any>(
+      ['/screenshot', '/screenshots', '/v1/screenshot', '/web-screenshot'],
+      {
+        url,
+        full_page: true,
+      },
+    );
+    const screenshotUrl = parseScreenshotUrl(raw);
+    if (!screenshotUrl) return null;
+    return {
+      url,
+      screenshot_url: screenshotUrl,
+    };
   } catch {
     return null;
   }

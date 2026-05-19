@@ -247,6 +247,8 @@ type ScoreFixStatus = {
   required_credits?: number;
   locked?: boolean;
   execution_mode?: string;
+  screenshot_capture_eligible?: boolean;
+  screenshot_mode_default?: 'off' | 'on' | 'auto';
   pipeline?: {
     redis_configured?: boolean;
     github_app_configured?: boolean;
@@ -483,6 +485,8 @@ export default function ScoreFixPage() {
                 }}
                 packCreditsBalance={packCreditsBalance}
                 creditCost={10}
+                screenshotCaptureEligible={scoreFixStatus?.screenshot_capture_eligible !== false}
+                defaultScreenshotMode={scoreFixStatus?.screenshot_mode_default || 'auto'}
               />
             ) : liveEvidenceState === 'loading' ? (
               <div className="flex items-center justify-center gap-2 py-20 text-white/40">

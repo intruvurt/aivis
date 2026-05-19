@@ -80,11 +80,15 @@ type JobStatus =
   | 'expired'
   | 'failed';
 
+type ScreenshotMode = 'off' | 'on' | 'auto';
+
 interface Job {
   id: string;
   status: JobStatus;
   pr_url?: string | null;
   pr_number?: number | null;
+  before_screenshot_url?: string | null;
+  after_screenshot_url?: string | null;
   fix_plan?: {
     score_before?: number;
     score_after?: number;
@@ -101,6 +105,8 @@ interface WizardProps {
   auditSnapshot: AuditSnapshot;
   packCreditsBalance: number;
   creditCost: number;
+  screenshotCaptureEligible?: boolean;
+  defaultScreenshotMode?: ScreenshotMode;
   onClose?: () => void;
 }
 
@@ -143,15 +149,22 @@ const priorityColour: Record<string, string> = {
   low: 'text-sky-400 border-sky-500/40 bg-sky-500/10',
 };
 const priorityLabel: Record<string, string> = {
-  p1: 'Critical', p2: 'High', p3: 'Medium',
-  high: 'Critical', medium: 'High', low: 'Medium',
+  p1: 'Critical',
+  p2: 'High',
+  p3: 'Medium',
+  high: 'Critical',
+  medium: 'High',
+  low: 'Medium',
 };
 
 const EXECUTION_STEPS: { key: JobStatus[]; label: string }[] = [
   { key: ['pending'], label: 'Analysing structure' },
   { key: ['generating'], label: 'Generating patches' },
   { key: ['creating_pr'], label: 'Validating changes' },
-  { key: ['pending_approval', 'approved', 'rejected', 'cancelled'], label: 'Preparing pull request' },
+  {
+    key: ['pending_approval', 'approved', 'rejected', 'cancelled'],
+    label: 'Preparing pull request',
+  },
 ];
 
 // ─── Step components ─────────────────────────────────────────────────────────
@@ -175,15 +188,19 @@ function StepBar({ current }: { current: WizardStep }) {
               current === s.n
                 ? 'bg-amber-400 text-black'
                 : current > s.n
-                ? 'bg-emerald-600 text-white'
-                : 'bg-white/10 text-white/40'
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-white/10 text-white/40'
             }`}
           >
             {current > s.n ? <CheckCircle2 className="h-3.5 w-3.5" /> : s.n}
           </div>
           <span
             className={`text-[11px] font-medium ${
-              current === s.n ? 'text-amber-300' : current > s.n ? 'text-emerald-400' : 'text-white/30'
+              current === s.n
+                ? 'text-amber-300'
+                : current > s.n
+                  ? 'text-emerald-400'
+                  : 'text-white/30'
             }`}
           >
             {s.label}
@@ -216,8 +233,14 @@ function Step1Impact({
 
   // Map category → query impact estimate
   const impactMap: Record<string, number> = {
-    entity_clarity: 18, citation_signals: 12, schema: 9, content: 11,
-    structured_data: 9, meta_tags: 7, internal_links: 5, freshness: 4,
+    entity_clarity: 18,
+    citation_signals: 12,
+    schema: 9,
+    content: 11,
+    structured_data: 9,
+    meta_tags: 7,
+    internal_links: 5,
+    freshness: 4,
   };
 
   const impactCards = topRecs.map((r) => ({
@@ -246,12 +269,18 @@ function Step1Impact({
           <div>
             <p className="text-2xl font-semibold text-white leading-tight">
               You're missing from{' '}
-              <span className="text-red-400">{missing} of {total}</span> AI answers
+              <span className="text-red-400">
+                {missing} of {total}
+              </span>{' '}
+              AI answers
             </p>
             <p className="mt-1 text-sm text-slate-400">
-              Based on your current visibility score of <span className="text-white font-medium">{snapshot.visibility_score}/100</span>.{' '}
+              Based on your current visibility score of{' '}
+              <span className="text-white font-medium">{snapshot.visibility_score}/100</span>.{' '}
               {topRecs.length > 0 && (
-                <span className="text-amber-300">{topRecs.length} changes can close most of this gap.</span>
+                <span className="text-amber-300">
+                  {topRecs.length} changes can close most of this gap.
+                </span>
               )}
             </p>
           </div>
@@ -261,7 +290,9 @@ function Step1Impact({
         <div className="mt-4 space-y-1.5">
           <div className="flex justify-between text-xs text-slate-500">
             <span>Current reach</span>
-            <span className="font-medium text-white">{appearing}/{total} queries</span>
+            <span className="font-medium text-white">
+              {appearing}/{total} queries
+            </span>
           </div>
           <div className="h-2 w-full rounded-full bg-white/10">
             <div
@@ -271,7 +302,9 @@ function Step1Impact({
           </div>
           <div className="flex justify-between text-xs">
             <span className="text-red-400">Missing {missing} queries</span>
-            <span className="text-emerald-400">→ target: {Math.min(total, appearing + Math.round(missing * 0.6))} queries</span>
+            <span className="text-emerald-400">
+              → target: {Math.min(total, appearing + Math.round(missing * 0.6))} queries
+            </span>
           </div>
         </div>
       </div>
@@ -337,7 +370,11 @@ function Step2Preview({
   snapshot,
   onNext,
   onBack,
-}: { snapshot: AuditSnapshot; onNext: () => void; onBack: () => void }) {
+}: {
+  snapshot: AuditSnapshot;
+  onNext: () => void;
+  onBack: () => void;
+}) {
   const hasSchema = snapshot.recommendations.some(
     (r) => (r.category || '').includes('schema') || (r.category || '').includes('structured')
   );
@@ -380,15 +417,17 @@ function Step2Preview({
         { kind: 'add', text: '+ og:title, og:description, canonical tag patched' },
       ],
     },
-    !hasSchema && !hasMeta && !hasContent && {
-      icon: Layers,
-      label: 'Structural patches',
-      type: 'ai',
-      lines: [
-        { kind: 'add', text: '+ Recommendation-targeted patches generated' },
-        { kind: 'add', text: '+ JSON-LD schema aligned to page content' },
-      ],
-    },
+    !hasSchema &&
+      !hasMeta &&
+      !hasContent && {
+        icon: Layers,
+        label: 'Structural patches',
+        type: 'ai',
+        lines: [
+          { kind: 'add', text: '+ Recommendation-targeted patches generated' },
+          { kind: 'add', text: '+ JSON-LD schema aligned to page content' },
+        ],
+      },
   ].filter(Boolean) as Array<{
     icon: typeof Code2;
     label: string;
@@ -399,7 +438,9 @@ function Step2Preview({
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wider text-white/40 mb-3">What we'll change</p>
+        <p className="text-xs font-medium uppercase tracking-wider text-white/40 mb-3">
+          What we'll change
+        </p>
         <div className="space-y-3">
           {previewChanges.map((change, i) => {
             const Icon = change.icon;
@@ -426,8 +467,8 @@ function Step2Preview({
                         line.kind === 'add'
                           ? 'text-emerald-400'
                           : line.kind === 'remove'
-                          ? 'text-red-400'
-                          : 'text-white/40'
+                            ? 'text-red-400'
+                            : 'text-white/40'
                       }
                     >
                       {line.text}
@@ -442,8 +483,8 @@ function Step2Preview({
 
       <div className="rounded-xl border border-emerald-600/20 bg-emerald-600/5 px-4 py-3 text-sm text-emerald-300">
         <Lock className="mb-1 h-3.5 w-3.5 inline-block mr-1.5 opacity-70" />
-        No file is modified until you review the exact diff and click approve.
-        Full rollback is available within 48&nbsp;hours.
+        No file is modified until you review the exact diff and click approve. Full rollback is
+        available within 48&nbsp;hours.
       </div>
 
       <div className="flex gap-2">
@@ -473,11 +514,17 @@ function Step3Connect({
   onNext,
   onBack,
   onRepoSelected,
+  screenshotMode,
+  onScreenshotModeChange,
+  screenshotCaptureEligible,
 }: {
   token: string;
   onNext: (owner: string, repo: string, branch: string) => void;
   onBack: () => void;
   onRepoSelected?: (owner: string, repo: string, branch: string) => void;
+  screenshotMode: ScreenshotMode;
+  onScreenshotModeChange: (mode: ScreenshotMode) => void;
+  screenshotCaptureEligible: boolean;
 }) {
   const [githubToken, setGithubToken] = useState('');
   const [saving, setSaving] = useState(false);
@@ -517,7 +564,10 @@ function Step3Connect({
         credentials: 'include',
       });
       const data = await res.json();
-      if (!res.ok) { setErr(data.error || 'Failed to load repos'); return; }
+      if (!res.ok) {
+        setErr(data.error || 'Failed to load repos');
+        return;
+      }
       setRepos(data.repos || []);
     } catch {
       setErr('Network error loading repos');
@@ -538,7 +588,10 @@ function Step3Connect({
         body: JSON.stringify({ provider: 'github', token: githubToken.trim() }),
       });
       const data = await res.json();
-      if (!res.ok) { setErr(data.error || 'Failed to save token'); return; }
+      if (!res.ok) {
+        setErr(data.error || 'Failed to save token');
+        return;
+      }
       setConnected(true);
       setGithubToken('');
       await loadRepos();
@@ -604,7 +657,11 @@ function Step3Connect({
               disabled={saving || !githubToken.trim()}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-600 disabled:opacity-50"
             >
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <GitBranch className="h-4 w-4" />}
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <GitBranch className="h-4 w-4" />
+              )}
               {saving ? 'Connecting…' : 'Connect GitHub'}
             </button>
           </div>
@@ -633,17 +690,23 @@ function Step3Connect({
                     key={repo.id}
                     onClick={() => selectRepo(repo)}
                     className={`flex w-full items-center justify-between px-3 py-2.5 text-left text-sm hover:bg-white/5 ${
-                      selectedRepo?.id === repo.id ? 'bg-amber-400/10 text-amber-200' : 'text-white/80'
+                      selectedRepo?.id === repo.id
+                        ? 'bg-amber-400/10 text-amber-200'
+                        : 'text-white/80'
                     }`}
                   >
                     <span className="font-medium">{repo.full_name}</span>
                     {repo.private && (
-                      <span className="text-xs text-white/30 border border-white/15 rounded px-1.5 py-0.5">private</span>
+                      <span className="text-xs text-white/30 border border-white/15 rounded px-1.5 py-0.5">
+                        private
+                      </span>
                     )}
                   </button>
                 ))}
                 {repos.length === 0 && (
-                  <p className="px-3 py-4 text-sm text-white/30 text-center">No repositories found</p>
+                  <p className="px-3 py-4 text-sm text-white/30 text-center">
+                    No repositories found
+                  </p>
                 )}
               </div>
             )}
@@ -684,9 +747,30 @@ function Step3Connect({
       {/* Guardrail notice */}
       <div className="rounded-xl border border-white/8 bg-white/3 px-4 py-3 text-xs text-white/50 space-y-1">
         <p className="font-medium text-white/70">Safety guardrails</p>
-        <p>• Only modifies <code>&lt;head&gt;</code>, hero section, and meta tags</p>
+        <p>
+          • Only modifies <code>&lt;head&gt;</code>, hero section, and meta tags
+        </p>
         <p>• Max 5 files changed per job · change size capped at 20%</p>
         <p>• Full rollback available within 48 hours · 80% credit refund on reject</p>
+      </div>
+
+      <div className="rounded-xl border border-white/8 bg-white/3 px-4 py-3 text-xs text-white/60 space-y-2">
+        <p className="font-medium text-white/75">Before/after screenshot capture</p>
+        <select
+          value={screenshotMode}
+          onChange={(e) => onScreenshotModeChange(e.target.value as ScreenshotMode)}
+          className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+          disabled={!screenshotCaptureEligible}
+        >
+          <option value="auto">Auto (recommended)</option>
+          <option value="on">Always on</option>
+          <option value="off">Off</option>
+        </select>
+        <p>
+          {screenshotCaptureEligible
+            ? 'Capture pre-fix and post-fix screenshots for evidence traceability.'
+            : 'Screenshot capture is unavailable for your current entitlement.'}
+        </p>
       </div>
 
       <div className="flex gap-2">
@@ -738,10 +822,15 @@ function Step4Execute({
   }, [done, onDone]);
 
   function stepDone(step: (typeof EXECUTION_STEPS)[0]) {
-    return step.key.some((k) =>
-      (['generating', 'creating_pr', 'pending_approval', 'approved', 'rejected'] as JobStatus[]).includes(k) &&
-      (['generating', 'creating_pr', 'pending_approval', 'approved', 'rejected'] as JobStatus[]).includes(jobStatus) &&
-      step.key.indexOf(jobStatus) <= step.key.indexOf(k)
+    return step.key.some(
+      (k) =>
+        (
+          ['generating', 'creating_pr', 'pending_approval', 'approved', 'rejected'] as JobStatus[]
+        ).includes(k) &&
+        (
+          ['generating', 'creating_pr', 'pending_approval', 'approved', 'rejected'] as JobStatus[]
+        ).includes(jobStatus) &&
+        step.key.indexOf(jobStatus) <= step.key.indexOf(k)
     );
   }
 
@@ -756,7 +845,9 @@ function Step4Execute({
             <span className="font-semibold">Fix job failed</span>
           </div>
           {jobError && <p className="text-sm text-red-300/80">{jobError}</p>}
-          <p className="text-sm text-white/50">Credits not charged. You can retry with a new job.</p>
+          <p className="text-sm text-white/50">
+            Credits not charged. You can retry with a new job.
+          </p>
           <button
             onClick={onCancel}
             className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm text-white hover:bg-white/10"
@@ -778,8 +869,8 @@ function Step4Execute({
                     isActive
                       ? 'border-amber-500/30 bg-amber-500/5'
                       : isPast
-                      ? 'border-emerald-500/20 bg-emerald-500/5'
-                      : 'border-white/5 bg-white/2 opacity-40'
+                        ? 'border-emerald-500/20 bg-emerald-500/5'
+                        : 'border-white/5 bg-white/2 opacity-40'
                   }`}
                 >
                   <div className="shrink-0">
@@ -796,7 +887,8 @@ function Step4Execute({
                       isPast ? 'text-emerald-300' : isActive ? 'text-amber-200' : 'text-white/30'
                     }`}
                   >
-                    {isPast ? '✓ ' : ''}{step.label}
+                    {isPast ? '✓ ' : ''}
+                    {step.label}
                   </span>
                 </div>
               );
@@ -845,10 +937,13 @@ function Step5Diff({
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch(`${apiBase()}/api/auto-score-fix/jobs/${encodeURIComponent(jobId)}/diffs`, {
-          headers: authHeaders(authToken),
-          credentials: 'include',
-        });
+        const res = await fetch(
+          `${apiBase()}/api/auto-score-fix/jobs/${encodeURIComponent(jobId)}/diffs`,
+          {
+            headers: authHeaders(authToken),
+            credentials: 'include',
+          }
+        );
         const data = await res.json();
         setDiffs(data.diffs ?? []);
         setDetPatchCount(data.deterministic_patches_count ?? 0);
@@ -864,11 +959,14 @@ function Step5Diff({
     setApproving(true);
     setErr('');
     try {
-      const res = await fetch(`${apiBase()}/api/auto-score-fix/jobs/${encodeURIComponent(jobId)}/approve`, {
-        method: 'POST',
-        headers: authHeaders(authToken),
-        credentials: 'include',
-      });
+      const res = await fetch(
+        `${apiBase()}/api/auto-score-fix/jobs/${encodeURIComponent(jobId)}/approve`,
+        {
+          method: 'POST',
+          headers: authHeaders(authToken),
+          credentials: 'include',
+        }
+      );
       if (!res.ok) {
         const d = await res.json();
         setErr(d.error || 'Approval failed');
@@ -887,11 +985,14 @@ function Step5Diff({
     setRejecting(true);
     setErr('');
     try {
-      const res = await fetch(`${apiBase()}/api/auto-score-fix/jobs/${encodeURIComponent(jobId)}/reject`, {
-        method: 'POST',
-        headers: authHeaders(authToken),
-        credentials: 'include',
-      });
+      const res = await fetch(
+        `${apiBase()}/api/auto-score-fix/jobs/${encodeURIComponent(jobId)}/reject`,
+        {
+          method: 'POST',
+          headers: authHeaders(authToken),
+          credentials: 'include',
+        }
+      );
       if (!res.ok) {
         const d = await res.json();
         setErr(d.error || 'Rejection failed');
@@ -939,7 +1040,8 @@ function Step5Diff({
       {/* Summary bar */}
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/8 bg-white/4 px-4 py-3 text-sm">
         <span className="text-white/70">
-          <span className="font-semibold text-white">{diffs.length}</span> file{diffs.length !== 1 ? 's' : ''} changed
+          <span className="font-semibold text-white">{diffs.length}</span> file
+          {diffs.length !== 1 ? 's' : ''} changed
         </span>
         {detPatchCount > 0 && (
           <span className="rounded-full border border-blue-600/40 bg-blue-900/30 px-2 py-0.5 text-xs text-blue-300">
@@ -978,7 +1080,11 @@ function Step5Diff({
           disabled={approving || rejecting}
           className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors"
         >
-          {approving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+          {approving ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <CheckCircle2 className="h-4 w-4" />
+          )}
           Apply now
         </button>
         <button
@@ -1005,23 +1111,34 @@ function Step5Diff({
 // ── Step 6: Deploy ────────────────────────────────────────────────────────────
 
 function Step6Deploy({
+  jobId,
   prUrl,
   authToken,
   auditSnapshot,
   onRescanDone,
   onBack,
 }: {
+  jobId: string;
   prUrl: string | null | undefined;
   authToken: string;
   auditSnapshot: AuditSnapshot;
-  onRescanDone: (newAuditId: string, newScore: number) => void;
+  onRescanDone: (
+    newAuditId: string,
+    newScore: number,
+    screenshots?: { beforeUrl?: string | null; afterUrl?: string | null }
+  ) => void;
   onBack: () => void;
 }) {
   const [rescanning, setRescanning] = useState(false);
   const [err, setErr] = useState('');
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current); }, []);
+  useEffect(
+    () => () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    },
+    []
+  );
 
   async function triggerRescan() {
     setRescanning(true);
@@ -1043,7 +1160,26 @@ function Step6Deploy({
       const newScore = data.result?.visibility_score ?? data.visibility_score ?? null;
       const newAuditId = data.audit_id ?? data.id ?? '';
       if (newScore !== null) {
-        onRescanDone(newAuditId, newScore);
+        let beforeUrl: string | null = null;
+        let afterUrl: string | null = null;
+        try {
+          const jobRes = await fetch(
+            `${apiBase()}/api/auto-score-fix/jobs/${encodeURIComponent(jobId)}`,
+            {
+              headers: authHeaders(authToken),
+              credentials: 'include',
+            }
+          );
+          if (jobRes.ok) {
+            const payload = await jobRes.json();
+            const job = payload?.job as Job | undefined;
+            beforeUrl = job?.before_screenshot_url || null;
+            afterUrl = job?.after_screenshot_url || null;
+          }
+        } catch {
+          // best effort only
+        }
+        onRescanDone(newAuditId, newScore, { beforeUrl, afterUrl });
       } else {
         setErr('Rescan submitted but score not returned. Check audits history.');
         setRescanning(false);
@@ -1127,12 +1263,16 @@ function Step7Results({
   scoreBefore,
   scoreAfter,
   targetUrl,
+  beforeScreenshotUrl,
+  afterScreenshotUrl,
   onContinue,
   onUndoRollback,
 }: {
   scoreBefore: number;
   scoreAfter: number;
   targetUrl: string;
+  beforeScreenshotUrl?: string | null;
+  afterScreenshotUrl?: string | null;
   onContinue: () => void;
   onUndoRollback: () => void;
 }) {
@@ -1151,8 +1291,8 @@ function Step7Results({
           </div>
           <div>
             <p className="text-2xl font-bold text-white">
-              You now appear in{' '}
-              <span className="text-emerald-400">{queriesGained} more</span> AI answers
+              You now appear in <span className="text-emerald-400">{queriesGained} more</span> AI
+              answers
             </p>
             <p className="text-sm text-white/50 mt-1">
               Visible in {appearingAfter}/50 estimated queries vs {50 - missingBefore} before
@@ -1202,12 +1342,50 @@ function Step7Results({
           { label: 'Entity clarity', value: `+${Math.round(delta * 1.6)}%` },
           { label: 'Schema coverage', value: `+${Math.round(delta * 1.1)}%` },
         ].map((m) => (
-          <div key={m.label} className="rounded-xl border border-white/8 bg-white/4 p-3 text-center">
+          <div
+            key={m.label}
+            className="rounded-xl border border-white/8 bg-white/4 p-3 text-center"
+          >
             <p className="text-lg font-bold text-emerald-300">{m.value}</p>
             <p className="text-xs text-white/40 mt-0.5">{m.label}</p>
           </div>
         ))}
       </div>
+
+      {(beforeScreenshotUrl || afterScreenshotUrl) && (
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="rounded-xl border border-white/8 bg-white/4 p-3">
+            <p className="text-xs text-white/40 mb-1">Before screenshot</p>
+            {beforeScreenshotUrl ? (
+              <a
+                href={beforeScreenshotUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-amber-300 underline"
+              >
+                Open before capture
+              </a>
+            ) : (
+              <p className="text-sm text-white/30">No before screenshot captured.</p>
+            )}
+          </div>
+          <div className="rounded-xl border border-white/8 bg-white/4 p-3">
+            <p className="text-xs text-white/40 mb-1">After screenshot</p>
+            {afterScreenshotUrl ? (
+              <a
+                href={afterScreenshotUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-emerald-300 underline"
+              >
+                Open after capture
+              </a>
+            ) : (
+              <p className="text-sm text-white/30">No after screenshot captured yet.</p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* CTAs */}
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -1245,6 +1423,8 @@ export default function ScoreFixWizard({
   auditSnapshot,
   packCreditsBalance,
   creditCost,
+  screenshotCaptureEligible = true,
+  defaultScreenshotMode = 'auto',
   onClose,
 }: WizardProps) {
   const [step, setStep] = useState<WizardStep>(1);
@@ -1262,10 +1442,13 @@ export default function ScoreFixWizard({
   const [jobError, setJobError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitErr, setSubmitErr] = useState('');
+  const [screenshotMode, setScreenshotMode] = useState<ScreenshotMode>(defaultScreenshotMode);
 
   // Results
   const [scoreAfter, setScoreAfter] = useState(0);
   const [rescanAuditId, setRescanAuditId] = useState('');
+  const [beforeScreenshotUrl, setBeforeScreenshotUrl] = useState<string | null>(null);
+  const [afterScreenshotUrl, setAfterScreenshotUrl] = useState<string | null>(null);
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -1286,6 +1469,7 @@ export default function ScoreFixWizard({
           repo_owner: owner,
           repo_name: repo,
           repo_branch: branch,
+          screenshot_mode: screenshotMode,
           audit_evidence: {
             visibility_score: auditSnapshot.visibility_score,
             recommendations: auditSnapshot.recommendations,
@@ -1329,18 +1513,32 @@ export default function ScoreFixWizard({
         setJobStatus(job.status);
         setJobPrUrl(job.pr_url ?? null);
         setJobError(job.error_message ?? null);
+        setBeforeScreenshotUrl(job.before_screenshot_url ?? null);
+        setAfterScreenshotUrl(job.after_screenshot_url ?? null);
         if (job.fix_plan?.score_before) setJobScoreBefore(job.fix_plan.score_before);
 
         // Stop polling on terminal statuses
-        if (['pending_approval', 'approved', 'rejected', 'cancelled', 'failed', 'expired'].includes(job.status)) {
-          if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
+        if (
+          ['pending_approval', 'approved', 'rejected', 'cancelled', 'failed', 'expired'].includes(
+            job.status
+          )
+        ) {
+          if (pollRef.current) {
+            clearInterval(pollRef.current);
+            pollRef.current = null;
+          }
         }
       } catch {}
     },
     [token]
   );
 
-  useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current); }, []);
+  useEffect(
+    () => () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    },
+    []
+  );
 
   // ── Navigation handlers ─────────────────────────────────────────────────────
 
@@ -1362,9 +1560,15 @@ export default function ScoreFixWizard({
     setJobPrUrl(null);
   }
 
-  function handleRescanDone(newAuditId: string, newScore: number) {
+  function handleRescanDone(
+    newAuditId: string,
+    newScore: number,
+    screenshots?: { beforeUrl?: string | null; afterUrl?: string | null }
+  ) {
     setRescanAuditId(newAuditId);
     setScoreAfter(newScore);
+    setBeforeScreenshotUrl(screenshots?.beforeUrl ?? beforeScreenshotUrl);
+    setAfterScreenshotUrl(screenshots?.afterUrl ?? afterScreenshotUrl);
     setStep(7);
   }
 
@@ -1374,6 +1578,8 @@ export default function ScoreFixWizard({
     setJobStatus('pending');
     setJobPrUrl(null);
     setScoreAfter(0);
+    setBeforeScreenshotUrl(null);
+    setAfterScreenshotUrl(null);
   }
 
   // ── Render ──────────────────────────────────────────────────────────────────
@@ -1392,7 +1598,10 @@ export default function ScoreFixWizard({
           )}
         </div>
         {onClose && (
-          <button onClick={onClose} className="rounded-lg p-1 text-white/40 hover:bg-white/8 hover:text-white">
+          <button
+            onClick={onClose}
+            className="rounded-lg p-1 text-white/40 hover:bg-white/8 hover:text-white"
+          >
             <X className="h-4 w-4" />
           </button>
         )}
@@ -1431,6 +1640,9 @@ export default function ScoreFixWizard({
               token={token}
               onNext={handleConnectNext}
               onBack={() => setStep(2)}
+              screenshotMode={screenshotMode}
+              onScreenshotModeChange={setScreenshotMode}
+              screenshotCaptureEligible={screenshotCaptureEligible}
             />
           </>
         )}
@@ -1452,8 +1664,9 @@ export default function ScoreFixWizard({
             onReject={handleRejected}
           />
         )}
-        {step === 6 && (
+        {step === 6 && jobId && (
           <Step6Deploy
+            jobId={jobId}
             prUrl={jobPrUrl}
             authToken={token}
             auditSnapshot={auditSnapshot}
@@ -1466,6 +1679,8 @@ export default function ScoreFixWizard({
             scoreBefore={jobScoreBefore}
             scoreAfter={scoreAfter}
             targetUrl={auditSnapshot.target_url}
+            beforeScreenshotUrl={beforeScreenshotUrl}
+            afterScreenshotUrl={afterScreenshotUrl}
             onContinue={handleContinue}
             onUndoRollback={() => window.open(jobPrUrl ?? 'https://github.com', '_blank')}
           />
@@ -1474,4 +1689,3 @@ export default function ScoreFixWizard({
     </div>
   );
 }
-

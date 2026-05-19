@@ -744,6 +744,13 @@ export async function runMigrations(): Promise<void> {
               score_before NUMERIC(6,2),
               score_after NUMERIC(6,2),
               score_delta NUMERIC(6,2),
+              screenshot_mode VARCHAR(8) NOT NULL DEFAULT 'auto',
+              screenshot_capture_status VARCHAR(24) NOT NULL DEFAULT 'not_requested',
+              screenshot_capture_error TEXT,
+              before_screenshot_url TEXT,
+              before_screenshot_captured_at TIMESTAMPTZ,
+              after_screenshot_url TEXT,
+              after_screenshot_captured_at TIMESTAMPTZ,
               expires_at TIMESTAMPTZ NOT NULL,
               approved_at TIMESTAMPTZ,
               rejected_at TIMESTAMPTZ,
@@ -2164,7 +2171,7 @@ export async function runMigrations(): Promise<void> {
             )`,
             `CREATE INDEX IF NOT EXISTS idx_crew_citations_workflow ON crew_citation_checks(workflow_id, checked_at DESC)`,
             `CREATE INDEX IF NOT EXISTS idx_crew_citations_post ON crew_citation_checks(post_id)`,
-            ];
+          ];
           // ── Patch version gate: skip 400+ serial round-trips if hash matches ──
           await ensurePatchVersionTable(client);
           const patchHash = computePatchHash(patchStatements);
@@ -4701,6 +4708,13 @@ export async function runMigrations(): Promise<void> {
         score_before NUMERIC(6,2),
         score_after NUMERIC(6,2),
         score_delta NUMERIC(6,2),
+        screenshot_mode VARCHAR(8) NOT NULL DEFAULT 'auto',
+        screenshot_capture_status VARCHAR(24) NOT NULL DEFAULT 'not_requested',
+        screenshot_capture_error TEXT,
+        before_screenshot_url TEXT,
+        before_screenshot_captured_at TIMESTAMPTZ,
+        after_screenshot_url TEXT,
+        after_screenshot_captured_at TIMESTAMPTZ,
         expires_at TIMESTAMPTZ NOT NULL,
         approved_at TIMESTAMPTZ,
         rejected_at TIMESTAMPTZ,
@@ -4767,6 +4781,27 @@ export async function runMigrations(): Promise<void> {
       );
       _q(
         `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS auto_rolled_back BOOLEAN DEFAULT FALSE`,
+      );
+      _q(
+        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_mode VARCHAR(8) NOT NULL DEFAULT 'auto'`,
+      );
+      _q(
+        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_capture_status VARCHAR(24) NOT NULL DEFAULT 'not_requested'`,
+      );
+      _q(
+        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_capture_error TEXT`,
+      );
+      _q(
+        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS before_screenshot_url TEXT`,
+      );
+      _q(
+        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS before_screenshot_captured_at TIMESTAMPTZ`,
+      );
+      _q(
+        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS after_screenshot_url TEXT`,
+      );
+      _q(
+        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS after_screenshot_captured_at TIMESTAMPTZ`,
       );
 
       // ─── VCS Tokens (encrypted at rest) ──────────────────────────────────────

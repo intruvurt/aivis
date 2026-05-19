@@ -33,6 +33,8 @@ import { generateLineDiff, type FileDiff } from './fixDiffService.js';
 import { uiTierFromCanonical } from '../../../shared/types.js';
 import type { SSFRRuleResult, SSFREvidenceItem } from '../../../shared/types.js';
 import { publishCCPREvent } from './citationControlPlane.js';
+import { fetchScreenshot } from './geekflareService.js';
+import { persistRemoteScreenshot } from './screenshotArtifactStore.js';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -78,6 +80,7 @@ export type AutoFixMode = 'dry_run' | 'staging_pr' | 'production_pr';
 export const PRODUCTION_PR_MIN_TIER = 'alignment' as const;
 
 export type VcsProvider = 'github' | 'gitlab' | 'bitbucket';
+export type ScreenshotMode = 'off' | 'on' | 'auto';
 export type JobStatus =
   | 'pending'
   | 'generating'
@@ -111,6 +114,7 @@ export interface AutoScoreFixJobInput {
    * Prevents accidental production PR creation from the UI default path.
    */
   productionOverrideToken?: string;
+  screenshotMode?: ScreenshotMode;
   auditEvidence: {
     visibility_score: number;
     recommendations: Array<{
@@ -182,6 +186,10 @@ type JobExecutionRow = {
   fix_plan: AutoScoreFixPlan | null;
   evidence_snapshot: AutoScoreFixJobInput['auditEvidence'];
   encrypted_token: string | null;
+  user_tier: string;
+  screenshot_mode: ScreenshotMode;
+  before_screenshot_url: string | null;
+  after_screenshot_url: string | null;
   created_at: string;
 };
 
@@ -783,6 +791,7 @@ async function createBitbucketPR(
 
 export async function submitAutoScoreFixJob(input: AutoScoreFixJobInput): Promise<string> {
   const pool = getPool();
+  const screenshotMode: ScreenshotMode = input.screenshotMode ?? 'auto';
 
   // ── Mode enforcement ─────────────────────────────────────────────────────
   // Default to dry_run when mode is omitted.
@@ -842,8 +851,8 @@ export async function submitAutoScoreFixJob(input: AutoScoreFixJobInput): Promis
   const { rows } = await pool.query(
     `INSERT INTO auto_score_fix_jobs
        (user_id, workspace_id, audit_id, target_url, vcs_provider, repo_owner, repo_name, repo_branch,
-        status, credits_spent, expires_at, evidence_snapshot)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'generating',$9,$10,$11)
+        status, credits_spent, expires_at, evidence_snapshot, screenshot_mode)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'generating',$9,$10,$11,$12)
      RETURNING id`,
     [
       adjustedInput.userId,
@@ -857,6 +866,7 @@ export async function submitAutoScoreFixJob(input: AutoScoreFixJobInput): Promis
       AUTO_SCORE_FIX_CREDIT_COST,
       expiresAt.toISOString(),
       JSON.stringify(adjustedInput.auditEvidence),
+      screenshotMode,
     ]
   );
   const jobId: string = rows[0].id;
@@ -873,9 +883,14 @@ async function loadJobExecutionRow(jobId: string): Promise<JobExecutionRow | nul
   const pool = getPool();
   const { rows } = await pool.query(
     `SELECT j.id, j.user_id, j.workspace_id, j.audit_id, j.target_url, j.vcs_provider, j.repo_owner, j.repo_name, j.repo_branch,
-            j.pr_number, j.status, j.fix_plan, j.evidence_snapshot, j.created_at, t.encrypted_token
+            j.pr_number, j.status, j.fix_plan, j.evidence_snapshot, j.created_at, t.encrypted_token,
+            COALESCE(u.tier, 'observer') AS user_tier,
+            COALESCE(j.screenshot_mode, 'auto') AS screenshot_mode,
+            j.before_screenshot_url,
+            j.after_screenshot_url
      FROM auto_score_fix_jobs j
      LEFT JOIN vcs_tokens t ON t.user_id = j.user_id AND t.provider = j.vcs_provider
+     LEFT JOIN users u ON u.id = j.user_id
      WHERE j.id = $1
      LIMIT 1`,
     [jobId]
@@ -898,6 +913,10 @@ async function loadJobExecutionRow(jobId: string): Promise<JobExecutionRow | nul
     fix_plan: raw.fix_plan || null,
     evidence_snapshot: raw.evidence_snapshot || { visibility_score: 0, recommendations: [] },
     encrypted_token: raw.encrypted_token || null,
+    user_tier: String(raw.user_tier || 'observer'),
+    screenshot_mode: (raw.screenshot_mode || 'auto') as ScreenshotMode,
+    before_screenshot_url: raw.before_screenshot_url || null,
+    after_screenshot_url: raw.after_screenshot_url || null,
     created_at: raw.created_at,
   };
 }
@@ -995,13 +1014,48 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
     workspaceId: '',
     instanceId: process.env.HOSTNAME || process.env.COMPUTERNAME || 'unknown',
   });
-  
+
   if (!lockToken) {
     console.log(`[AutoScoreFix] Job ${jobId} is already being processed elsewhere; skipping`);
     return;
   }
 
   try {
+    const screenshotEnabled = shouldCaptureScoreFixScreenshots(row.screenshot_mode, row.user_tier);
+    if (screenshotEnabled && !row.before_screenshot_url) {
+      try {
+        const beforeScreenshotUrl = await captureScoreFixScreenshotArtifact({
+          jobId,
+          targetUrl: row.target_url,
+          stage: 'before',
+        });
+        if (beforeScreenshotUrl) {
+          await pool.query(
+            `UPDATE auto_score_fix_jobs
+             SET before_screenshot_url = $2,
+                 before_screenshot_captured_at = NOW(),
+                 screenshot_capture_status = 'before_captured',
+                 screenshot_capture_error = NULL,
+                 updated_at = NOW()
+             WHERE id = $1`,
+            [jobId, beforeScreenshotUrl],
+          );
+        }
+      } catch (err: any) {
+        await pool.query(
+          `UPDATE auto_score_fix_jobs
+           SET screenshot_capture_status = CASE
+                 WHEN screenshot_capture_status = 'after_captured' THEN screenshot_capture_status
+                 ELSE 'failed'
+               END,
+               screenshot_capture_error = COALESCE($2, screenshot_capture_error),
+               updated_at = NOW()
+           WHERE id = $1`,
+          [jobId, String(err?.message || 'before screenshot capture failed').slice(0, 300)],
+        );
+      }
+    }
+
     let plan = row.fix_plan;
 
     if (!plan || row.status === 'pending' || row.status === 'generating') {
@@ -1050,7 +1104,7 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
           framework: planInput.auditEvidence.schema_markup ? 'has_schema' : 'no_schema',
         }))
         .digest('hex');
-      
+
       const knownPattern = await lookupFixPattern({
         issueSignature,
         routeKey: new URL(planInput.targetUrl).pathname,
@@ -1060,7 +1114,7 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
       });
 
       let generatedPlan: AutoScoreFixPlan;
-      
+
       if (knownPattern && knownPattern.confidence >= FIX_LEARNING_PATTERN_THRESHOLD_SUCCESS_RATE) {
         console.log(`[FixLearning] Reusing known pattern for ${issueSignature} (confidence: ${knownPattern.confidence})`);
         // Reuse the known patch hash instead of regenerating
@@ -1475,6 +1529,9 @@ export async function getJobsForUser(
             implementation_duration_minutes, checks_status, github_pr_merged_at,
             rescan_status, rescan_scheduled_for, rescan_started_at, rescan_completed_at,
             rescan_audit_id, score_before, score_after, score_delta,
+                 screenshot_mode, screenshot_capture_status, screenshot_capture_error,
+                 before_screenshot_url, before_screenshot_captured_at,
+                 after_screenshot_url, after_screenshot_captured_at,
             created_at, updated_at
      FROM auto_score_fix_jobs
      WHERE user_id = $1 AND workspace_id = $2
@@ -1547,6 +1604,34 @@ function inferScoreBefore(row: any): number {
   return 0;
 }
 
+function shouldCaptureScoreFixScreenshots(mode: ScreenshotMode, userTier: string): boolean {
+  if (mode === 'off') return false;
+  if (mode === 'on') return true;
+  const normalizedTier = uiTierFromCanonical(userTier as any);
+  return normalizedTier === 'signal' || normalizedTier === 'agency' || normalizedTier === 'scorefix';
+}
+
+async function captureScoreFixScreenshotArtifact(params: {
+  jobId: string;
+  targetUrl: string;
+  stage: 'before' | 'after';
+}): Promise<string | null> {
+  const screenshot = await fetchScreenshot(params.targetUrl);
+  if (!screenshot?.screenshot_url) return null;
+
+  try {
+    const persisted = await persistRemoteScreenshot({
+      remoteUrl: screenshot.screenshot_url,
+      jobId: params.jobId,
+      stage: params.stage,
+      targetUrl: params.targetUrl,
+    });
+    return persisted?.url || screenshot.screenshot_url;
+  } catch {
+    return screenshot.screenshot_url;
+  }
+}
+
 let postMergeLoopRunning = false;
 
 export function startAutoScoreFixPostMergeLoop(
@@ -1568,11 +1653,14 @@ export function startAutoScoreFixPostMergeLoop(
     const pool = getPool();
 
     try {
-            const { rows } = await pool.query(
+      const { rows } = await pool.query(
         `SELECT j.id, j.user_id, j.workspace_id, j.target_url, j.repo_owner, j.repo_name,
                 j.pr_number, j.status, j.checks_status, j.github_pr_merged_at,
             j.rescan_status, j.rescan_scheduled_for, j.rescan_started_at,
-            j.score_before, j.evidence_snapshot, t.encrypted_token,
+          j.score_before, j.evidence_snapshot, t.encrypted_token,
+          COALESCE(j.screenshot_mode, 'auto') AS screenshot_mode,
+          j.before_screenshot_url,
+          j.after_screenshot_url,
             COALESCE(u.tier, 'observer') AS user_tier
          FROM auto_score_fix_jobs j
          LEFT JOIN vcs_tokens t ON t.user_id = j.user_id AND t.provider = j.vcs_provider
@@ -1682,6 +1770,24 @@ export function startAutoScoreFixPostMergeLoop(
         const scoreAfter = Number(scoreRow.rows[0]?.visibility_score || 0);
         const scoreBefore = inferScoreBefore(row);
         const scoreDelta = Math.round((scoreAfter - scoreBefore) * 100) / 100;
+        const screenshotEnabled = shouldCaptureScoreFixScreenshots(
+          (row.screenshot_mode || 'auto') as ScreenshotMode,
+          String(row.user_tier || 'observer'),
+        );
+
+        let afterScreenshotUrl: string | null = null;
+        let screenshotCaptureError: string | null = null;
+        if (screenshotEnabled && !row.after_screenshot_url) {
+          try {
+            afterScreenshotUrl = await captureScoreFixScreenshotArtifact({
+              jobId,
+              targetUrl,
+              stage: 'after',
+            });
+          } catch (err: any) {
+            screenshotCaptureError = String(err?.message || 'after screenshot capture failed').slice(0, 300);
+          }
+        }
 
         // ── Trust moat: rollback PRs that caused a score regression ──────────
         // If the post-merge rescan shows the visibility score is worse than
@@ -1705,9 +1811,22 @@ export function startAutoScoreFixPostMergeLoop(
                score_after = $4,
                score_delta = $5,
                auto_rolled_back = $6,
+               after_screenshot_url = COALESCE($7, after_screenshot_url),
+               after_screenshot_captured_at = CASE
+                 WHEN $7 IS NOT NULL THEN NOW()
+                 ELSE after_screenshot_captured_at
+               END,
+               screenshot_capture_status = CASE
+                 WHEN $7 IS NOT NULL THEN 'after_captured'
+                 WHEN screenshot_capture_status = 'before_captured' THEN 'before_captured'
+                 WHEN screenshot_capture_status = 'after_captured' THEN 'after_captured'
+                 WHEN $8 IS NOT NULL THEN 'failed'
+                 ELSE screenshot_capture_status
+               END,
+               screenshot_capture_error = COALESCE($8, screenshot_capture_error),
                updated_at = NOW()
            WHERE id = $1`,
-          [jobId, auditId, scoreBefore, scoreAfter, scoreDelta, didRegress]
+          [jobId, auditId, scoreBefore, scoreAfter, scoreDelta, didRegress, afterScreenshotUrl, screenshotCaptureError]
         );
 
         // ─── Record rescan completion to learning ledger ────────────────────────
@@ -1792,14 +1911,14 @@ export async function getJobById(jobId: string, userId: string, workspaceId?: st
 export async function approveJob(jobId: string, userId: string, workspaceId?: string): Promise<{ ok: boolean }> {
   const pool = getPool();
   const useWorkspaceScope = typeof workspaceId === 'string' && workspaceId.trim().length > 0;
-  
+
   // Fetch job details before approval for ledger recording
   const selectQuery = useWorkspaceScope
     ? `SELECT target_url, workspace_id FROM auto_score_fix_jobs WHERE id=$1 AND user_id=$2 AND workspace_id=$3`
     : `SELECT target_url, workspace_id FROM auto_score_fix_jobs WHERE id=$1 AND user_id=$2`;
   const selectParams = useWorkspaceScope ? [jobId, userId, workspaceId] : [jobId, userId];
   const { rows: jobRows } = await pool.query(selectQuery, selectParams);
-  
+
   const query = useWorkspaceScope
     ? `UPDATE auto_score_fix_jobs
        SET status='approved', approved_at=NOW(), updated_at=NOW()
@@ -1809,7 +1928,7 @@ export async function approveJob(jobId: string, userId: string, workspaceId?: st
        WHERE id=$1 AND user_id=$2 AND status='pending_approval'`;
   const params = useWorkspaceScope ? [jobId, userId, workspaceId] : [jobId, userId];
   const { rowCount } = await pool.query(query, params);
-  
+
   // Record approval event to learning ledger
   if ((rowCount ?? 0) > 0 && jobRows.length) {
     const targetUrl = String(jobRows[0].target_url || '');
@@ -2102,7 +2221,7 @@ export async function recordFixLearningEvent(params: {
     const scoreDelta = scoreAfter !== undefined && params.scoreBefore !== undefined
       ? scoreAfter - params.scoreBefore
       : undefined;
-    
+
     await pool.query(
       `INSERT INTO fix_learning_ledger
        (tenant_id, user_id, workspace_id, job_id, audit_id_before, audit_id_after,
@@ -2173,9 +2292,9 @@ export async function lookupFixPattern(params: {
         FIX_LEARNING_PATTERN_THRESHOLD_ATTEMPTS,
       ]
     );
-    
+
     if (!rows.length) return null;
-    
+
     const row = rows[0] as any;
     return {
       patchHash: row.best_patch_hash,
@@ -2294,7 +2413,7 @@ export async function acquireJobLock(params: {
   const pool = getPool();
   const lockToken = crypto.randomBytes(64).toString('hex');
   const expiresAt = new Date(Date.now() + FIX_JOB_LOCK_TTL_SECONDS * 1000);
-  
+
   try {
     const { rows } = await pool.query(
       `INSERT INTO fix_job_locks (job_id, user_id, workspace_id, lock_token, lock_expires_at, execution_instance)

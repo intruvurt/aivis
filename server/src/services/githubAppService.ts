@@ -371,6 +371,41 @@ export async function listInstallationBranches(
   return (data || []).map((b: any) => ({ name: b.name, protected: !!b.protected }));
 }
 
+export async function listInstallationTree(
+  installationId: number,
+  owner: string,
+  repo: string,
+  branch: string,
+): Promise<{ tree: string[]; truncated: boolean }> {
+  const token = await getInstallationToken(installationId);
+  const res = await fetch(
+    `https://api.github.com/repos/${owner}/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'AiVIS Cite Ledger-AutoFix-Engine/1.0',
+      },
+    }
+  );
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(`[GitHubApp] Failed to fetch tree (${res.status}): ${body.slice(0, 200)}`);
+  }
+
+  const data = await res.json() as any;
+  const files = Array.isArray(data?.tree)
+    ? data.tree.filter((item: any) => item?.type === 'blob').slice(0, 500).map((item: any) => String(item.path || ''))
+    : [];
+
+  return {
+    tree: files.filter(Boolean),
+    truncated: Boolean(data?.truncated),
+  };
+}
+
 // ─── Webhook Signature Verification ──────────────────────────────────────────
 
 /**

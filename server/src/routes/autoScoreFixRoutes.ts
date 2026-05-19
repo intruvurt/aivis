@@ -14,13 +14,21 @@ import { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
-import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
+import { uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import { getPool } from '../services/postgresql.js';
 import { getAvailablePackCredits } from '../services/scanPackCredits.js';
-import { isGitHubAppConfigured } from '../services/githubAppService.js';
+import {
+  isGitHubAppConfigured,
+  getInstallationForWorkspace,
+  getInstallationForUser,
+  listInstallationRepos,
+  listInstallationBranches,
+  listInstallationTree,
+} from '../services/githubAppService.js';
 import {
   AUTO_SCORE_FIX_CREDIT_COST,
+  ScreenshotMode,
   VcsProvider,
   saveVcsToken,
   getVcsToken,
@@ -37,10 +45,22 @@ import {
 
 const router = Router();
 const VALID_PROVIDERS: VcsProvider[] = ['github', 'gitlab', 'bitbucket'];
+const VALID_SCREENSHOT_MODES: ScreenshotMode[] = ['off', 'on', 'auto'];
 
 // ── Feature lock ─────────────────────────────────────────────────────────────
 // Set to true to disable Auto Score Fix if the remediation pipeline needs maintenance.
 const AUTO_SCORE_FIX_LOCKED = false;
+
+function isScreenshotCaptureEligible(
+  tier: CanonicalTier | LegacyTier,
+  availableCredits: number,
+): boolean {
+  const normalized = uiTierFromCanonical(tier);
+  if (normalized === 'signal' || normalized === 'agency' || normalized === 'scorefix') {
+    return true;
+  }
+  return Number(availableCredits || 0) >= AUTO_SCORE_FIX_CREDIT_COST;
+}
 
 router.use(authRequired);
 
@@ -128,14 +148,34 @@ router.delete('/tokens/:provider', async (req: Request, res: Response) => {
 /** GET /api/auto-score-fix/github/repos - list GitHub repos for connected token */
 router.get('/github/repos', async (req: Request, res: Response) => {
   const userId = String((req as any).user?.id || '');
+  const workspaceId = String((req as any).workspace?.id || '');
   const perPage = Math.min(100, Math.max(10, Number(req.query.per_page || 50)));
 
   try {
     const storedToken = await getVcsToken(userId, 'github');
+    if (!storedToken && isGitHubAppConfigured()) {
+      const installation = await getInstallationForWorkspace(workspaceId) || await getInstallationForUser(userId);
+      if (installation) {
+        const result = await listInstallationRepos(installation.installation_id, 1);
+        const repos = (result.repos || []).slice(0, perPage).map((repo: any) => ({
+          id: `${repo.owner}/${repo.name}`,
+          full_name: repo.full_name,
+          owner: repo.owner,
+          name: repo.name,
+          default_branch: repo.default_branch || 'main',
+          private: Boolean(repo.private),
+          permissions: { app_installation: true },
+          pushed_at: null,
+          html_url: `https://github.com/${repo.full_name}`,
+        }));
+        return res.json({ repos, count: repos.length, auth_mode: 'github_app' });
+      }
+    }
+
     if (!storedToken) {
       return res.status(400).json({
-        error: 'No GitHub token found. Connect GitHub first.',
-        code: 'NO_GITHUB_TOKEN',
+        error: 'No GitHub token or GitHub App installation found. Connect GitHub first.',
+        code: 'NO_GITHUB_AUTH',
       });
     }
 
@@ -165,6 +205,7 @@ router.get('/github/repos', async (req: Request, res: Response) => {
 /** GET /api/auto-score-fix/github/branches?owner=:owner&repo=:repo */
 router.get('/github/branches', async (req: Request, res: Response) => {
   const userId = String((req as any).user?.id || '');
+  const workspaceId = String((req as any).workspace?.id || '');
   const owner = String(req.query.owner || '').trim();
   const repo = String(req.query.repo || '').trim();
 
@@ -174,10 +215,26 @@ router.get('/github/branches', async (req: Request, res: Response) => {
 
   try {
     const storedToken = await getVcsToken(userId, 'github');
+    if (!storedToken && isGitHubAppConfigured()) {
+      const installation = await getInstallationForWorkspace(workspaceId) || await getInstallationForUser(userId);
+      if (installation) {
+        const branches = await listInstallationBranches(installation.installation_id, owner, repo);
+        return res.json({
+          branches: branches.map((branch) => ({
+            name: String(branch.name || ''),
+            sha: '',
+            protected: Boolean(branch.protected),
+          })),
+          count: branches.length,
+          auth_mode: 'github_app',
+        });
+      }
+    }
+
     if (!storedToken) {
       return res.status(400).json({
-        error: 'No GitHub token found. Connect GitHub first.',
-        code: 'NO_GITHUB_TOKEN',
+        error: 'No GitHub token or GitHub App installation found. Connect GitHub first.',
+        code: 'NO_GITHUB_AUTH',
       });
     }
 
@@ -201,6 +258,7 @@ router.get('/github/branches', async (req: Request, res: Response) => {
 /** GET /api/auto-score-fix/github/tree?owner=:owner&repo=:repo&branch=:branch - repo file tree */
 router.get('/github/tree', async (req: Request, res: Response) => {
   const userId = String((req as any).user?.id || '');
+  const workspaceId = String((req as any).workspace?.id || '');
   const owner = String(req.query.owner || '').trim();
   const repo = String(req.query.repo || '').trim();
   const branch = String(req.query.branch || 'main').trim();
@@ -211,8 +269,21 @@ router.get('/github/tree', async (req: Request, res: Response) => {
 
   try {
     const storedToken = await getVcsToken(userId, 'github');
+    if (!storedToken && isGitHubAppConfigured()) {
+      const installation = await getInstallationForWorkspace(workspaceId) || await getInstallationForUser(userId);
+      if (installation) {
+        const appTree = await listInstallationTree(installation.installation_id, owner, repo, branch);
+        return res.json({
+          tree: appTree.tree,
+          count: appTree.tree.length,
+          truncated: appTree.truncated,
+          auth_mode: 'github_app',
+        });
+      }
+    }
+
     if (!storedToken) {
-      return res.status(400).json({ error: 'No GitHub token found. Connect GitHub first.', code: 'NO_GITHUB_TOKEN' });
+      return res.status(400).json({ error: 'No GitHub token or GitHub App installation found. Connect GitHub first.', code: 'NO_GITHUB_AUTH' });
     }
 
     const plainToken = decryptVcsToken(storedToken.encrypted);
@@ -262,6 +333,7 @@ router.post('/jobs', workspaceRequired, async (req: Request, res: Response) => {
     repo_owner?: string;
     repo_name?: string;
     repo_branch?: string;
+    screenshot_mode?: ScreenshotMode;
   };
 
   const auditId = String(body.audit_id || '').trim();
@@ -270,6 +342,7 @@ router.post('/jobs', workspaceRequired, async (req: Request, res: Response) => {
   const repoOwner = String(body.repo_owner || '').trim();
   const repoName = String(body.repo_name || '').trim();
   const repoBranch = String(body.repo_branch || 'main').trim();
+  const screenshotMode = String(body.screenshot_mode || 'auto').toLowerCase() as ScreenshotMode;
 
   if (!auditId) return res.status(400).json({ error: 'audit_id is required' });
   if (!targetUrl) return res.status(400).json({ error: 'target_url is required' });
@@ -278,6 +351,17 @@ router.post('/jobs', workspaceRequired, async (req: Request, res: Response) => {
   }
   if (!repoOwner || !repoName) {
     return res.status(400).json({ error: 'repo_owner and repo_name are required' });
+  }
+  if (!VALID_SCREENSHOT_MODES.includes(screenshotMode)) {
+    return res.status(400).json({ error: `screenshot_mode must be one of: ${VALID_SCREENSHOT_MODES.join(', ')}` });
+  }
+
+  const screenshotCaptureEligible = isScreenshotCaptureEligible(userTier, availableCredits);
+  if (screenshotMode === 'on' && !screenshotCaptureEligible) {
+    return res.status(403).json({
+      error: 'Screenshot capture is only available on signal/agency tiers or with active ScoreFix add-on credits.',
+      code: 'SCREENSHOT_CAPTURE_NOT_ELIGIBLE',
+    });
   }
 
   const auditSnapshot = await getPool().query<{
@@ -345,11 +429,15 @@ router.post('/jobs', workspaceRequired, async (req: Request, res: Response) => {
         : undefined,
   };
 
-  // Retrieve encrypted token
+  // Retrieve encrypted token (optional when GitHub App installation exists)
   const storedToken = await getVcsToken(userId, vcsProvider);
-  if (!storedToken) {
+  const githubAppInstallation = vcsProvider === 'github' && isGitHubAppConfigured()
+    ? await getInstallationForWorkspace(workspaceId) || await getInstallationForUser(userId)
+    : null;
+
+  if (!storedToken && !(vcsProvider === 'github' && githubAppInstallation)) {
     return res.status(400).json({
-      error: `No ${vcsProvider} token found. Connect your token first via POST /api/auto-score-fix/tokens.`,
+      error: `No ${vcsProvider} token found. Connect a token or install the GitHub App first.`,
       code: 'NO_VCS_TOKEN',
     });
   }
@@ -364,7 +452,8 @@ router.post('/jobs', workspaceRequired, async (req: Request, res: Response) => {
       repoOwner,
       repoName,
       repoBranch,
-      encryptedToken: storedToken.encrypted,
+      encryptedToken: storedToken?.encrypted || '',
+      screenshotMode,
       auditEvidence: serverAuditEvidence as any,
     });
 
@@ -526,6 +615,7 @@ router.get('/status', async (req: Request, res: Response) => {
   const redisConfigured = Boolean(getBullMQConnection());
   const githubAppConfigured = isGitHubAppConfigured();
   const pipelineReady = !AUTO_SCORE_FIX_LOCKED && redisConfigured && githubAppConfigured;
+  const screenshotCaptureEligible = isScreenshotCaptureEligible(userTier, availableCredits);
 
   return res.json({
     tier: userTier,
@@ -539,6 +629,9 @@ router.get('/status', async (req: Request, res: Response) => {
       github_app_configured: githubAppConfigured,
       pr_worker_ready: pipelineReady,
     },
+    screenshot_capture_eligible: screenshotCaptureEligible,
+    screenshot_mode_default: 'auto',
+    screenshot_mode_options: VALID_SCREENSHOT_MODES,
     execution_mode: pipelineReady ? 'automated_pr' : 'plan_only_until_pipeline_ready',
   });
 });

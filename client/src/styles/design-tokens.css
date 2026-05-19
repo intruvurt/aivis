@@ -48,7 +48,7 @@
 
 /* ── Score-tier colors (theme-independent base) ───────────────────────────── */
 :root {
-  --color-score-a: #c8a96e;
+  --color-score-a: #00d4b4;
   --color-score-b: #378add;
   --color-score-c: #ba7517;
   --color-score-d: #d85a30;
@@ -70,8 +70,8 @@
   --text-tertiary: #9a9a94;
   --text-link: #185fa5;
 
-  --accent-primary: #c8a96e;
-  --accent-primary-hover: #9f7f47;
+  --accent-primary: #00d4b4;
+  --accent-primary-hover: #00b09a;
 
   /* Score tier text colors for light surfaces */
   --score-a-text: #085041;
@@ -97,8 +97,8 @@
     --text-tertiary: #6a6a64;
     --text-link: #85b7eb;
 
-    --accent-primary: #c8a96e;
-    --accent-primary-hover: #e8c58a;
+    --accent-primary: #00d4b4;
+    --accent-primary-hover: #33dcc0;
 
     /* Score tier text colors for dark surfaces */
     --score-a-text: #9fe1cb;

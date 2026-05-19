@@ -96,11 +96,23 @@ function CitationRateBar({ rate }: { rate: number }) {
   );
 }
 
-function TrendBadge({ rate }: { rate: number }) {
-  if (rate >= 70)
+function TrendBadge({ rate, totalProbes }: { rate: number; totalProbes: number }) {
+  if (totalProbes < 10)
+    return (
+      <span className="text-xs text-amber-300 bg-amber-400/10 px-2 py-0.5 rounded-full">
+        Early Signal
+      </span>
+    );
+  if (rate >= 70 && totalProbes >= 25)
     return (
       <span className="text-xs text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full">
         High Authority
+      </span>
+    );
+  if (rate >= 70)
+    return (
+      <span className="text-xs text-blue-300 bg-blue-400/10 px-2 py-0.5 rounded-full">
+        Strong Signal
       </span>
     );
   if (rate >= 40)
@@ -268,7 +280,7 @@ export default function SonarBenchmarkPage() {
                           </div>
                         </div>
                       </div>
-                      <TrendBadge rate={ind.avg_citation_rate} />
+                      <TrendBadge rate={ind.avg_citation_rate} totalProbes={ind.total_probes} />
                     </div>
                     <CitationRateBar rate={ind.avg_citation_rate} />
                     {ind.top_domain && (

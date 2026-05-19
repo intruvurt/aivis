@@ -11004,6 +11004,29 @@ const auditProgress = new Map<
   }
 >();
 
+// Remote progress listeners for cross-instance SSE forwarding via Redis pub/sub
+const remoteProgressListeners = new Map<string, Set<Response>>();
+let _auditProgressSub: import('ioredis').Redis | null = null;
+
+function getOrCreateAuditProgressSub(): import('ioredis').Redis | null {
+  if (_auditProgressSub) return _auditProgressSub;
+  const redis = getRedis();
+  if (!redis) return null;
+  _auditProgressSub = redis.duplicate();
+  _auditProgressSub.on('pmessage', (_pattern: string, channel: string, message: string) => {
+    const reqId = channel.replace('audit:progress:channel:', '');
+    const listeners = remoteProgressListeners.get(reqId);
+    if (!listeners?.size) return;
+    for (const res of listeners) {
+      try { res.write(`data: ${message}\n\n`); } catch { /* disconnected */ }
+    }
+  });
+  _auditProgressSub.psubscribe('audit:progress:channel:*').catch((err: unknown) => {
+    console.warn('[audit:progress] psubscribe error', err);
+  });
+  return _auditProgressSub;
+}
+
 function mapProgressStepToTimelineStage(step: string): PipelineScanStage {
   const normalized = String(step || "").toLowerCase();
   if (normalized === "timeout") return "error";
@@ -11041,6 +11064,12 @@ function emitProgress(requestId: string, step: string, percent: number) {
     } catch {
       /* client disconnected */
     }
+  }
+
+  // Publish to Redis so cross-instance SSE subscribers receive the update
+  const redisForPub = getRedis();
+  if (redisForPub) {
+    redisForPub.publish(`audit:progress:channel:${requestId}`, data).catch(() => {});
   }
 
   appendTimelineEvent(requestId, {
@@ -11094,6 +11123,50 @@ app.get(
       }
     }
     if (!entry) {
+      // Cross-instance fallback: the POST may have been handled by a different
+      // Railway replica. Check Redis for ownership metadata and, if found,
+      // subscribe to the pub/sub channel so this SSE connection still receives
+      // progress events published by the other instance.
+      const redisForLookup = getRedis();
+      if (redisForLookup) {
+        try {
+          const meta = await redisForLookup.hgetall(`audit:progress:meta:${requestId}`);
+          if (meta?.owner_user_id) {
+            const remoteOwnerId = String(meta.owner_user_id);
+            if (remoteOwnerId !== viewerUserId) {
+              return res.status(403).json({ error: "Forbidden", code: "PROGRESS_FORBIDDEN" });
+            }
+            const sub = getOrCreateAuditProgressSub();
+            if (sub) {
+              res.setHeader("Content-Type", "text/event-stream");
+              res.setHeader("Cache-Control", "no-cache");
+              res.setHeader("Connection", "keep-alive");
+              res.setHeader("X-Accel-Buffering", "no");
+              res.flushHeaders?.();
+              res.write(`data: ${JSON.stringify({ step: "processing", percent: 0 })}\n\n`);
+
+              if (!remoteProgressListeners.has(requestId)) {
+                remoteProgressListeners.set(requestId, new Set());
+              }
+              remoteProgressListeners.get(requestId)!.add(res);
+
+              const heartbeatRemote = setInterval(() => {
+                try { res.write(": ping\n\n"); } catch { /* disconnected */ }
+              }, 10_000);
+
+              req.on("close", () => {
+                clearInterval(heartbeatRemote);
+                const set = remoteProgressListeners.get(requestId);
+                if (set) {
+                  set.delete(res);
+                  if (set.size === 0) remoteProgressListeners.delete(requestId);
+                }
+              });
+              return;
+            }
+          }
+        } catch { /* Redis unavailable — fall through to 404 */ }
+      }
       return res.status(404).json({
         error: "Audit progress stream not found",
         code: "PROGRESS_NOT_FOUND",
@@ -14000,6 +14073,13 @@ app.post(
         listeners: new Set(),
         owner_user_id: ownerUserId,
       });
+      // Persist ownership metadata in Redis for cross-instance SSE lookups
+      const _analyzeMetaRedis = getRedis();
+      if (_analyzeMetaRedis) {
+        const _analyzeMetaKey = `audit:progress:meta:${requestId}`;
+        _analyzeMetaRedis.hset(_analyzeMetaKey, 'owner_user_id', ownerUserId).catch(() => {});
+        _analyzeMetaRedis.expire(_analyzeMetaKey, 1800).catch(() => {});
+      }
       res.setHeader("X-Audit-Request-Id", requestId);
 
       // Deterministic ledger context — serialises all writes for this trace.
@@ -18055,6 +18135,13 @@ app.post(
         listeners: new Set(),
         owner_user_id: ownerUserId,
       });
+      // Persist ownership metadata in Redis for cross-instance SSE lookups
+      const _uploadMetaRedis = getRedis();
+      if (_uploadMetaRedis) {
+        const _uploadMetaKey = `audit:progress:meta:${requestId}`;
+        _uploadMetaRedis.hset(_uploadMetaKey, 'owner_user_id', ownerUserId).catch(() => {});
+        _uploadMetaRedis.expire(_uploadMetaKey, 1800).catch(() => {});
+      }
       res.setHeader("X-Audit-Request-Id", requestId);
 
       const userTier = ((req as any).user?.tier || "observer") as

@@ -679,6 +679,56 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
   }
 }
 
+// ── CANONICAL REDIRECT ───────────────────────────────────────────────────────
+// Enforces canonical URLs across all frontend paths:
+//   1. https:// (http → https in production)
+//   2. Non-www (www.aivis.biz → aivis.biz)
+//   3. No trailing slash (except root "/")
+//   4. Strips unfilled SearchAction template variable (?url={target_url})
+// Runs BEFORE CORS so redirect responses still carry correct CORS headers.
+// Skips /api/*, /.well-known/*, /assets/* — no canonicalization for those.
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const p = req.path;
+  // Skip API, internal, and static asset paths
+  if (
+    p === "/api" ||
+    p.startsWith("/api/") ||
+    p.startsWith("/.well-known/") ||
+    p.startsWith("/assets/")
+  ) {
+    return next();
+  }
+
+  const host = req.hostname;
+  const proto = req.protocol; // populated via X-Forwarded-Proto when trust proxy is set
+
+  // 1. http → https (only enforce in production; dev runs on http)
+  if (proto === "http" && process.env.NODE_ENV === "production") {
+    return res.redirect(301, `https://${host}${req.originalUrl}`);
+  }
+
+  // 2. www → non-www
+  if (host.startsWith("www.")) {
+    const bare = host.slice(4);
+    return res.redirect(301, `${proto}://${bare}${req.originalUrl}`);
+  }
+
+  // 3. Trailing slash → no trailing slash (skip root "/")
+  if (p.length > 1 && p.endsWith("/")) {
+    const qs = req.originalUrl.includes("?")
+      ? req.originalUrl.slice(req.originalUrl.indexOf("?"))
+      : "";
+    return res.redirect(301, p.slice(0, -1) + qs);
+  }
+
+  // 4. Strip literal SearchAction template variable leak (/analyze?url={target_url})
+  if (p === "/analyze" && (req.query as Record<string, string>)["url"] === "{target_url}") {
+    return res.redirect(301, "/analyze");
+  }
+
+  next();
+});
+
 // ── UNIVERSAL CORS HANDLER ────────────────────────────────────────────────────
 // Runs BEFORE all other middleware to ensure CORS headers are set on every response,
 // including errors, OPTIONS preflight, and redirects.

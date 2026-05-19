@@ -354,7 +354,7 @@ const CompetitorBenchmarkPanel: React.FC<CompetitorBenchmarkPanelProps> = ({
             <div className="rounded border border-slate-700 p-3">
               <p className="text-xs text-slate-500 mb-2">Projected impact</p>
               <p className="text-sm text-slate-200">
-                BRAG {Math.round(attributionInsights.projectedImpact.currentBrag)} ->{' '}
+                BRAG {Math.round(attributionInsights.projectedImpact.currentBrag)} {'->'}{' '}
                 {Math.round(attributionInsights.projectedImpact.projectedBrag)}
               </p>
               <p className="text-xs text-emerald-300 mt-1">

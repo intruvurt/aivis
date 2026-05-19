@@ -54,6 +54,23 @@ function avgScore(cats: ScoringCategory[], categoryMap: Map<ScoringCategory, num
     return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
 }
 
+function countSemanticChunks(body: string | null | undefined): number {
+    const text = String(body || '').trim();
+    if (!text) return 0;
+
+    const paragraphChunks = text
+        .split(/\n\s*\n+/)
+        .map((chunk) => chunk.trim())
+        .filter((chunk) => chunk.split(/\s+/).filter(Boolean).length >= 20);
+
+    if (paragraphChunks.length > 0) {
+        return paragraphChunks.length;
+    }
+
+    const words = text.split(/\s+/).filter(Boolean);
+    return Math.max(1, Math.ceil(words.length / 120));
+}
+
 function requireCiteRefsOrThrow(citeRefs: string[], eventType: 'score:update' | 'issue:add' | 'fix:add'): string[] {
     if (!Array.isArray(citeRefs) || citeRefs.length === 0) {
         throw new Error(`Contract violation: ${eventType} requires non-empty citeRefs`);
@@ -698,11 +715,16 @@ export async function runScan(
         return;
     }
 
+    const semanticChunkCount = countSemanticChunks(scrapeResult.data.body);
     emit({
         type: 'PIPELINE_STAGE',
         stage: 'chunking',
         progress: 1,
-        payload: { chunks: evidence.length },
+        payload: {
+            chunks: semanticChunkCount,
+            evidence_items: evidence.length,
+            rendered_word_count: scrapeResult.data.wordCount ?? 0,
+        },
         timestamp: new Date().getTime(),
     });
 

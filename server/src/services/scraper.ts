@@ -1602,15 +1602,41 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       const MAX_EXTRA_WAIT_MS = Math.min(4000, playwrightBudgetMs - 1500);
       if (MAX_EXTRA_WAIT_MS > 0) {
         let waited = 0;
+        let stablePasses = 0;
+        let lastSnapshot = '';
+
         while (waited < MAX_EXTRA_WAIT_MS) {
-          const wc = await page.evaluate(() => {
+          const snapshot = await page.evaluate(() => {
             const clone = document.body?.cloneNode(true) as HTMLElement;
-            if (!clone) return 0;
+            if (!clone) {
+              return { wordCount: 0, signature: '' };
+            }
+
             clone.querySelectorAll('script, style, noscript').forEach((el) => el.remove());
             const text = ((clone as any).innerText || clone.textContent || '').trim();
-            return text.split(/\s+/).filter((w: string) => w.length > 0).length;
-          }).catch(() => 0);
-          if (wc >= THIN_WORD_THRESHOLD) break;
+            const normalized = text.replace(/\s+/g, ' ').trim();
+            const words = normalized.length > 0 ? normalized.split(' ').filter(Boolean) : [];
+            const signature = normalized.slice(0, 2000);
+
+            return {
+              wordCount: words.length,
+              signature,
+            };
+          }).catch(() => ({ wordCount: 0, signature: '' }));
+
+          const enoughContent = snapshot.wordCount >= THIN_WORD_THRESHOLD;
+          if (enoughContent && snapshot.signature === lastSnapshot) {
+            stablePasses += 1;
+          } else {
+            stablePasses = enoughContent ? 1 : 0;
+          }
+
+          lastSnapshot = snapshot.signature;
+
+          if (enoughContent && stablePasses >= 2) {
+            break;
+          }
+
           await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
           waited += POLL_INTERVAL_MS;
         }

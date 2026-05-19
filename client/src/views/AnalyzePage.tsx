@@ -61,6 +61,9 @@ import { CITE_LEDGER_WEIGHT_SUMMARY } from '../config/citeLedgerDimensions';
 
 const normalizeUrl = normalizePublicUrlInput;
 
+const PROGRESS_SSE_RETRY_LIMIT = 6;
+const PROGRESS_SSE_RETRY_BASE_MS = 400;
+
 function createRequestId(): string {
   return `req_${new Date().getTime()}_${globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`;
 }
@@ -78,8 +81,7 @@ const ANALYZE_FAQ = [
   },
   {
     question: 'What do the audit scores mean?',
-    answer:
-      `The overall visibility score is a composite out of 100 that combines seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. Scores below 20 indicate critical extractability blockers (grade F). Scores 20-39 are Poor (grade D) - significant structural barriers. Scores 40-59 are Fair (grade C) - parseable but deprioritized. Scores 60-79 are Good (grade B) - citation-ready with minor gaps. Scores 80 and above are Excellent (grade A) - consistently citable across major AI engines.`,
+    answer: `The overall visibility score is a composite out of 100 that combines seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. Scores below 20 indicate critical extractability blockers (grade F). Scores 20-39 are Poor (grade D) - significant structural barriers. Scores 40-59 are Fair (grade C) - parseable but deprioritized. Scores 60-79 are Good (grade B) - citation-ready with minor gaps. Scores 80 and above are Excellent (grade A) - consistently citable across major AI engines.`,
   },
   {
     question: 'Which AI platforms does this audit check against?',
@@ -394,7 +396,10 @@ function getProgressNarrative(percent: number): string {
   return 'Ready to run';
 }
 
-function getAhaPreviewSequence(percent: number, domainHint: string): Array<{ key: string; text: string }> {
+function getAhaPreviewSequence(
+  percent: number,
+  domainHint: string
+): Array<{ key: string; text: string }> {
   const target = domainHint || 'your brand';
   const sequence = [
     { key: 'recognition', text: `AI currently understands ${target} as...` },
@@ -546,6 +551,8 @@ const AnalyzePage: React.FC = () => {
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const progressSourceRef = useRef<EventSource | null>(null);
+  const progressRetryTimeoutRef = useRef<number | null>(null);
+  const progressRetryCountRef = useRef(0);
   const timelineSourceRef = useRef<EventSource | null>(null);
   const timelineStreamAliveRef = useRef(false);
   const timelinePollInFlightRef = useRef(false);
@@ -792,12 +799,37 @@ const AnalyzePage: React.FC = () => {
   }, [browsingPromptVisible]);
 
   function closeProgressStream() {
+    if (progressRetryTimeoutRef.current !== null) {
+      window.clearTimeout(progressRetryTimeoutRef.current);
+      progressRetryTimeoutRef.current = null;
+    }
+    progressRetryCountRef.current = 0;
+    sseAliveRef.current = false;
     try {
       progressSourceRef.current?.close();
     } catch {
       /* no-op */
     }
     progressSourceRef.current = null;
+  }
+
+  function scheduleProgressStreamRetry(requestId: string) {
+    if (progressRetryCountRef.current >= PROGRESS_SSE_RETRY_LIMIT) {
+      setProgress((prev) => (prev.step === 'complete' ? prev : { ...prev, step: 'processing' }));
+      return;
+    }
+
+    if (progressRetryTimeoutRef.current !== null) {
+      window.clearTimeout(progressRetryTimeoutRef.current);
+    }
+
+    progressRetryCountRef.current += 1;
+    const retryDelayMs = Math.min(2400, PROGRESS_SSE_RETRY_BASE_MS * progressRetryCountRef.current);
+
+    progressRetryTimeoutRef.current = window.setTimeout(() => {
+      progressRetryTimeoutRef.current = null;
+      openProgressStream(requestId, true);
+    }, retryDelayMs);
   }
 
   function closeTimelineStream() {
@@ -923,8 +955,20 @@ const AnalyzePage: React.FC = () => {
     };
   }
 
-  function openProgressStream(requestId: string) {
-    closeProgressStream();
+  function openProgressStream(requestId: string, isRetry = false) {
+    if (progressRetryTimeoutRef.current !== null) {
+      window.clearTimeout(progressRetryTimeoutRef.current);
+      progressRetryTimeoutRef.current = null;
+    }
+    if (!isRetry) {
+      progressRetryCountRef.current = 0;
+      sseAliveRef.current = false;
+    }
+    try {
+      progressSourceRef.current?.close();
+    } catch {
+      /* no-op */
+    }
     const sseUrl = new URL(
       `${API_URL}/api/audit/progress/${encodeURIComponent(requestId)}`,
       window.location.origin
@@ -932,6 +976,9 @@ const AnalyzePage: React.FC = () => {
     if (token) sseUrl.searchParams.set('authToken', token);
     const es = new EventSource(sseUrl.toString(), { withCredentials: true });
     progressSourceRef.current = es;
+    es.onopen = () => {
+      progressRetryCountRef.current = 0;
+    };
     es.onmessage = (evt) => {
       try {
         const data = JSON.parse(evt.data) as ProgressEventPayload;
@@ -939,6 +986,7 @@ const AnalyzePage: React.FC = () => {
         const nextPercent = typeof data.percent === 'number' ? data.percent : data.progress;
         if (typeof nextPercent === 'number' && typeof nextStep === 'string') {
           sseAliveRef.current = true;
+          progressRetryCountRef.current = 0;
           setProgress({
             requestId,
             step: nextStep,
@@ -951,8 +999,15 @@ const AnalyzePage: React.FC = () => {
       }
     };
     es.onerror = () => {
-      closeProgressStream();
-      setProgress((prev) => (prev.step === 'complete' ? prev : { ...prev, step: 'processing' }));
+      try {
+        es.close();
+      } catch {
+        /* no-op */
+      }
+      if (progressSourceRef.current === es) {
+        progressSourceRef.current = null;
+      }
+      scheduleProgressStreamRetry(requestId);
     };
   }
 
@@ -2100,7 +2155,9 @@ function _LegacyRender_UNUSED(props: {
           <div>
             <div className="flex items-center gap-2">
               <Globe className="h-4 w-4 text-[color:var(--text-muted)]" />
-              <h2 className="text-lg font-semibold text-[color:var(--text)]">See how AI describes you</h2>
+              <h2 className="text-lg font-semibold text-[color:var(--text)]">
+                See how AI describes you
+              </h2>
             </div>
             <p className="mt-2 text-sm leading-7 text-[color:var(--text-muted)]">
               Enter your brand or website. You will see what AI thinks, where you are missing, and

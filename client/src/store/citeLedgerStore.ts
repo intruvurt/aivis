@@ -19,11 +19,22 @@ export interface UIState {
 
   // Score layer - references to cite entries
   scoreRefs: {
+    [x: string]: any[];
+    retrieval: any[];
+    entity: any[];
+    citation: any[];
+    interpretation: any[];
+    competitor: any[];
     crawl: string[]; // cite hashes
     semantic: string[];
     authority: string[];
   };
   scoresComputed: {
+    retrieval: number;
+    entity: number;
+    citation: number;
+    interpretation: number;
+    competitor: number;
     crawl: number;
     semantic: number;
     authority: number;

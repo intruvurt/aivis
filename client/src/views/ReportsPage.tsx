@@ -55,6 +55,9 @@ import { normalizePublicUrlInput } from '../utils/targetKey';
 import useFeatureStatus from '../hooks/useFeatureStatus';
 import { ForensicHero, ForensicStatStrip } from '../components/design/ForensicPrimitives';
 
+const PROGRESS_SSE_RETRY_LIMIT = 6;
+const PROGRESS_SSE_RETRY_BASE_MS = 400;
+
 function createRequestId(): string {
   return `req_${new Date().getTime()}_${globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`;
 }
@@ -780,6 +783,8 @@ export default function ReportsPage() {
   const [reauditTimelineEvents, setReauditTimelineEvents] = useState<TimelineEvent[]>([]);
   const reauditAbortControllerRef = useRef<AbortController | null>(null);
   const reauditProgressSourceRef = useRef<EventSource | null>(null);
+  const reauditProgressRetryTimeoutRef = useRef<number | null>(null);
+  const reauditProgressRetryCountRef = useRef(0);
   const reauditLatestTimelineSeqRef = useRef<number>(-1);
   const reauditSseAliveRef = useRef(false);
 
@@ -1175,6 +1180,12 @@ export default function ReportsPage() {
   }, []);
 
   function closeReauditProgressStream() {
+    if (reauditProgressRetryTimeoutRef.current !== null) {
+      window.clearTimeout(reauditProgressRetryTimeoutRef.current);
+      reauditProgressRetryTimeoutRef.current = null;
+    }
+    reauditProgressRetryCountRef.current = 0;
+    reauditSseAliveRef.current = false;
     try {
       reauditProgressSourceRef.current?.close();
     } catch {
@@ -1183,8 +1194,44 @@ export default function ReportsPage() {
     reauditProgressSourceRef.current = null;
   }
 
-  function openReauditProgressStream(requestId: string) {
-    closeReauditProgressStream();
+  function scheduleReauditProgressStreamRetry(requestId: string) {
+    if (reauditProgressRetryCountRef.current >= PROGRESS_SSE_RETRY_LIMIT) {
+      setReauditProgress((prev) =>
+        prev.step === 'complete' ? prev : { ...prev, step: 'processing' }
+      );
+      return;
+    }
+
+    if (reauditProgressRetryTimeoutRef.current !== null) {
+      window.clearTimeout(reauditProgressRetryTimeoutRef.current);
+    }
+
+    reauditProgressRetryCountRef.current += 1;
+    const retryDelayMs = Math.min(
+      2400,
+      PROGRESS_SSE_RETRY_BASE_MS * reauditProgressRetryCountRef.current
+    );
+
+    reauditProgressRetryTimeoutRef.current = window.setTimeout(() => {
+      reauditProgressRetryTimeoutRef.current = null;
+      openReauditProgressStream(requestId, true);
+    }, retryDelayMs);
+  }
+
+  function openReauditProgressStream(requestId: string, isRetry = false) {
+    if (reauditProgressRetryTimeoutRef.current !== null) {
+      window.clearTimeout(reauditProgressRetryTimeoutRef.current);
+      reauditProgressRetryTimeoutRef.current = null;
+    }
+    if (!isRetry) {
+      reauditProgressRetryCountRef.current = 0;
+      reauditSseAliveRef.current = false;
+    }
+    try {
+      reauditProgressSourceRef.current?.close();
+    } catch {
+      // no-op
+    }
 
     const sseUrl = new URL(
       `${API_URL}/api/audit/progress/${encodeURIComponent(requestId)}`,
@@ -1193,6 +1240,9 @@ export default function ReportsPage() {
     if (token) sseUrl.searchParams.set('authToken', token);
     const source = new EventSource(sseUrl.toString(), { withCredentials: true });
     reauditProgressSourceRef.current = source;
+    source.onopen = () => {
+      reauditProgressRetryCountRef.current = 0;
+    };
 
     source.onmessage = (evt) => {
       try {
@@ -1201,6 +1251,7 @@ export default function ReportsPage() {
         const nextPercent = typeof data.percent === 'number' ? data.percent : data.progress;
         if (typeof nextStep === 'string' && typeof nextPercent === 'number') {
           reauditSseAliveRef.current = true;
+          reauditProgressRetryCountRef.current = 0;
           setReauditProgress({
             requestId,
             step: nextStep,
@@ -1214,10 +1265,15 @@ export default function ReportsPage() {
     };
 
     source.onerror = () => {
-      closeReauditProgressStream();
-      setReauditProgress((prev) =>
-        prev.step === 'complete' ? prev : { ...prev, step: 'processing' }
-      );
+      try {
+        source.close();
+      } catch {
+        // no-op
+      }
+      if (reauditProgressSourceRef.current === source) {
+        reauditProgressSourceRef.current = null;
+      }
+      scheduleReauditProgressStreamRetry(requestId);
     };
   }
 
@@ -3222,8 +3278,7 @@ export default function ReportsPage() {
                         href="/guide#manual-fixpack-steps"
                         className="mt-2 inline-flex text-xs ui-accent-text hover:text-[color:var(--accent-text-soft)]"
                       >
-                        Upgrade for instant fixes, or follow the 5-step manual fix playbook
-                        →
+                        Upgrade for instant fixes, or follow the 5-step manual fix playbook →
                       </a>
                     </div>
                   )}

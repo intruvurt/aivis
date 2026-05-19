@@ -94,7 +94,7 @@ export const SemanticObservabilityPanel = () => {
           <Layer
             label="Entity Integrity"
             score={scores.entity || 0}
-            refs={refs.entity || []}
+            refs={refs.authority || []}
             icon="🧩"
             explanation="Entity clarity and disambiguation consistency."
           />

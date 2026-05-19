@@ -723,7 +723,7 @@ export default function TopNav() {
   return (
     <nav
       aria-label="Main navigation"
-      className="sticky top-0 z-[90] border-b border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] backdrop-blur-md overflow-visible"
+      className="sticky top-0 z-[90] border-b border-[color:var(--border)] bg-[linear-gradient(180deg,rgba(13,18,16,0.97),rgba(10,14,12,0.93))] backdrop-blur-md overflow-visible shadow-[0_1px_0_0_rgba(34,255,110,0.07),inset_0_1px_0_0_rgba(34,255,110,0.05)]"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 max-[390px]:gap-1.5 max-[390px]:px-3 max-[390px]:py-2 sm:flex-nowrap sm:px-6 sm:py-3.5 lg:px-8 lg:py-4">
@@ -731,15 +731,16 @@ export default function TopNav() {
           {/* Logo */}
           <Link
             to="/"
-            className="flex items-center py-0 min-w-0 max-w-[142px] sm:max-w-[182px] lg:max-w-[230px]"
+            className="group relative flex items-center py-0 min-w-0 max-w-[142px] sm:max-w-[182px] lg:max-w-[230px]"
             aria-label="AiVIS Cite Ledger home"
           >
+            <span className="pointer-events-none absolute -inset-1.5 rounded-lg opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-[radial-gradient(ellipse_60%_80%_at_30%_50%,rgba(34,255,110,0.09)_0%,transparent_70%)]" />
             <img
               src={LOGO_URL}
               alt="AiVIS Cite Ledger AI Visibility Audits banner logo"
               width={360}
               height={164}
-              className="h-[40px] w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-[34px] sm:h-[46px] lg:h-[52px]"
+              className="relative h-[40px] w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-[34px] sm:h-[46px] lg:h-[52px] transition-[filter,transform] duration-300 group-hover:drop-shadow-[0_0_14px_rgba(34,255,110,0.28)] group-hover:scale-[1.018]"
             />
           </Link>
 
@@ -753,9 +754,13 @@ export default function TopNav() {
           </Link>
 
           <span
-            className="hidden min-[1700px]:inline-flex items-center px-3 py-1 rounded-md border border-[color:var(--border)] bg-[rgba(17,24,20,0.82)] text-[10px] xl:text-[11px] text-[color:var(--text-dim)] tracking-[0.08em] uppercase whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+            className="hidden min-[1700px]:inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-[color:var(--border)] bg-[rgba(17,24,20,0.82)] text-[10px] xl:text-[11px] text-[color:var(--text-dim)] tracking-[0.08em] uppercase whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
             title="CITE LEDGER — BRAG Evidence-Linked Scores"
           >
+            <span className="relative flex h-1.5 w-1.5 shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-55" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            </span>
             CITE LEDGER — BRAG Evidence-Linked Scores
           </span>
         </div>
@@ -1642,4 +1647,3 @@ export default function TopNav() {
     </nav>
   );
 }
-

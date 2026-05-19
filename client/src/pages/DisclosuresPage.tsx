@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { PRICING } from '../../../shared/types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
 import PublicPageFrame from '../components/PublicPageFrame';
@@ -291,7 +292,10 @@ export default function DisclosuresPage() {
               5. Brand Mention Scanning Disclosures
             </h2>
             <p>
-              The brand mention feature searches supported public source categories for references to a brand, domain, or configured keywords. These categories include community forums, developer platforms, social channels, knowledge bases, Q&A sites, product directories, and web search engines.
+              The brand mention feature searches supported public source categories for references
+              to a brand, domain, or configured keywords. These categories include community forums,
+              developer platforms, social channels, knowledge bases, Q&A sites, product directories,
+              and web search engines.
             </p>
             <p className="mt-2">
               <strong className="text-white">Limitations:</strong>

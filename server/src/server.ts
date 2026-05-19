@@ -11069,7 +11069,7 @@ function emitProgress(requestId: string, step: string, percent: number) {
   // Publish to Redis so cross-instance SSE subscribers receive the update
   const redisForPub = getRedis();
   if (redisForPub) {
-    redisForPub.publish(`audit:progress:channel:${requestId}`, data).catch(() => {});
+    redisForPub.publish(`audit:progress:channel:${requestId}`, data).catch(() => { });
   }
 
   appendTimelineEvent(requestId, {
@@ -14077,8 +14077,8 @@ app.post(
       const _analyzeMetaRedis = getRedis();
       if (_analyzeMetaRedis) {
         const _analyzeMetaKey = `audit:progress:meta:${requestId}`;
-        _analyzeMetaRedis.hset(_analyzeMetaKey, 'owner_user_id', ownerUserId).catch(() => {});
-        _analyzeMetaRedis.expire(_analyzeMetaKey, 1800).catch(() => {});
+        _analyzeMetaRedis.hset(_analyzeMetaKey, 'owner_user_id', ownerUserId).catch(() => { });
+        _analyzeMetaRedis.expire(_analyzeMetaKey, 1800).catch(() => { });
       }
       res.setHeader("X-Audit-Request-Id", requestId);
 
@@ -18139,8 +18139,8 @@ app.post(
       const _uploadMetaRedis = getRedis();
       if (_uploadMetaRedis) {
         const _uploadMetaKey = `audit:progress:meta:${requestId}`;
-        _uploadMetaRedis.hset(_uploadMetaKey, 'owner_user_id', ownerUserId).catch(() => {});
-        _uploadMetaRedis.expire(_uploadMetaKey, 1800).catch(() => {});
+        _uploadMetaRedis.hset(_uploadMetaKey, 'owner_user_id', ownerUserId).catch(() => { });
+        _uploadMetaRedis.expire(_uploadMetaKey, 1800).catch(() => { });
       }
       res.setHeader("X-Audit-Request-Id", requestId);
 

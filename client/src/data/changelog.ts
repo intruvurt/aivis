@@ -157,9 +157,9 @@ const changelog: ChangelogEntry[] = [
   },
   {
     date: today(),
-    title: "Brand Mention Tracking (17 Sources)",
+    title: "Brand Mention Tracking",
     description:
-      "Track where your brand appears across Reddit, Hacker News, Mastodon, DuckDuckGo, Bing, Google News, GitHub, Quora, and Product Hunt.",
+      "Track where a brand appears across supported public source categories.",
     why: "AI models learn from public mentions. Knowing where you're mentioned helps you reinforce positive signals and fix gaps.",
     audience: "alignment",
     action: "Go to Brand Mentions to run your first scan.",

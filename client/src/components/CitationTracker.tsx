@@ -496,31 +496,8 @@ const AUTHORITY_PLATFORMS: AuthorityPlatform[] = [
   'bluesky',
 ];
 
-function platformLabel(platform: AuthorityPlatform): string {
-  const map: Record<AuthorityPlatform, string> = {
-    reddit: 'Reddit',
-    linkedin: 'LinkedIn',
-    substack: 'Substack',
-    medium: 'Medium',
-    github: 'GitHub',
-    stackoverflow: 'Stack Overflow',
-    wikipedia: 'Wikipedia',
-    youtube: 'YouTube',
-    g2: 'G2',
-    trustpilot: 'Trustpilot',
-    crunchbase: 'Crunchbase',
-    producthunt: 'Product Hunt',
-    techcrunch: 'TechCrunch',
-    blogger: 'Blogger',
-    facebook: 'Facebook',
-    devpost: 'Devpost',
-    hackernews: 'Hacker News',
-    chrome_web_store: 'Chrome Web Store',
-    twitter: 'Twitter / X',
-    devto: 'dev.to',
-    bluesky: 'Bluesky',
-  };
-  return map[platform] || platform;
+function publicSourceLabel(index: number): string {
+  return `Public source ${index + 1}`;
 }
 
 function natureLabel(nature: string): string {
@@ -1431,14 +1408,14 @@ export default function CitationTracker({
             )}
 
             <div className="space-y-2">
-              {authorityReport.platforms.map((platform) => (
+              {authorityReport.platforms.map((platform, sourceIndex) => (
                 <div
                   key={platform.platform}
                   className="rounded-xl bg-charcoal p-4 border border-white/10"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-sm font-semibold text-white">
-                      {platformLabel(platform.platform)}
+                      {publicSourceLabel(sourceIndex)}
                     </h4>
                     <span className="text-xs text-white/70">
                       Authority {platform.authority_score} • Citations {platform.citation_count} •
@@ -1484,8 +1461,7 @@ export default function CitationTracker({
           <div>
             <h3 className="text-lg font-semibold text-white">Brand Mention Tracker</h3>
             <p className="text-xs text-white/55">
-              Scan Reddit, Hacker News, Mastodon, GitHub, Product Hunt, Quora, Google News, and
-              search engine dorks for live brand mentions - no API keys required.
+              Scan public source categories and search operators for live brand mentions - no API keys required.
             </p>
           </div>
         </div>
@@ -1493,7 +1469,7 @@ export default function CitationTracker({
         {!canTrackMentions ? (
           <div className="rounded-xl border border-white/10 bg-charcoal p-4 text-sm text-white/75">
             Upgrade to <strong className="text-white">Alignment</strong> or higher to track brand
-            mentions across 9+ free public sources.
+            mentions across supported public source categories.
           </div>
         ) : (
           <>
@@ -1695,7 +1671,7 @@ export default function CitationTracker({
                           Top Sources
                         </p>
                         <div className="space-y-1">
-                          {mentionKPI.top_sources.map((s) => {
+                          {mentionKPI.top_sources.map((s, sourceIndex) => {
                             const pct =
                               mentionKPI.volume > 0
                                 ? Math.round((s.count / mentionKPI.volume) * 100)
@@ -1703,7 +1679,7 @@ export default function CitationTracker({
                             return (
                               <div key={s.source} className="flex items-center gap-2">
                                 <span className="text-[10px] text-white/60 w-24 shrink-0 capitalize">
-                                  {s.source.replace('_', ' ')}
+                                  {publicSourceLabel(sourceIndex)}
                                 </span>
                                 <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
                                   <div
@@ -1725,7 +1701,7 @@ export default function CitationTracker({
 
                 {/* Source breakdown cards */}
                 <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2">
-                  {mentionResult.sources_checked.map((src) => {
+                  {mentionResult.sources_checked.map((src, sourceIndex) => {
                     const count = mentionResult.mentions.filter((m) => m.source === src).length;
                     return (
                       <div
@@ -1734,7 +1710,7 @@ export default function CitationTracker({
                       >
                         <p className="text-lg font-bold text-white">{count}</p>
                         <p className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">
-                          {src.replace('_', ' ')}
+                          {publicSourceLabel(sourceIndex)}
                         </p>
                       </div>
                     );
@@ -1776,7 +1752,7 @@ export default function CitationTracker({
                     >
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-white/10 text-white/70 font-bold uppercase tracking-wider">
-                          {m.source.replace('_', ' ')}
+                          Public source
                         </span>
                         <a
                           href={toSafeHref(m.url) || undefined}
@@ -1809,12 +1785,12 @@ export default function CitationTracker({
                       mentionHistory.source_breakdown.length > 0 && (
                         <div className="flex flex-wrap gap-2 mb-2">
                           {mentionHistory.source_breakdown.map(
-                            (sb: { source: string; count: number }) => (
+                            (sb: { source: string; count: number }, sourceIndex: number) => (
                               <span
                                 key={sb.source}
                                 className="text-[10px] px-2 py-1 rounded-full bg-white/10 text-white/65"
                               >
-                                {sb.source.replace('_', ' ')}: {sb.count}
+                                {publicSourceLabel(sourceIndex)}: {sb.count}
                               </span>
                             )
                           )}
@@ -1827,7 +1803,7 @@ export default function CitationTracker({
                       >
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-white/10 text-white/70 font-bold uppercase tracking-wider">
-                            {m.source.replace('_', ' ')}
+                            Public source
                           </span>
                           <a
                             href={toSafeHref(m.url) || undefined}

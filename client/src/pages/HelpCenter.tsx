@@ -244,7 +244,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'How does brand mention tracking work?',
-        a: 'AiVIS Cite Ledger scans 19 free sources — Reddit, Hacker News, Mastodon, DuckDuckGo, Bing, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions — to find mentions of your brand. Each mention is timestamped and linked. View mention history and timeline on the Mentions page. Requires Alignment or higher.',
+        a: 'AiVIS Cite Ledger scans supported public source categories to find mentions of a brand. Each mention is timestamped and linked. View mention history and timeline on the Mentions page. Requires Alignment or higher.',
         tags: ['mentions', 'brand', 'tracking', 'reddit', 'hacker news', 'mastodon'],
       },
       {

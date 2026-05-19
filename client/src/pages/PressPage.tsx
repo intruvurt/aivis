@@ -73,7 +73,7 @@ const FEATURED_POSTS = [
     platform: 'Blogger',
     title: 'The 10 Platforms That Still Move Builders in the TechCrunch Lane',
     description:
-      'Full deep-dive into TechCrunch, Product Hunt, Hacker News, Y Combinator, and the media surfaces that still shape startup perception in the age of AI answers.',
+      'Full deep-dive into the media and community surfaces that still shape startup perception in the age of AI answers.',
     url: 'https://intruvurt.blogspot.com/2026/04/platforms-that-move-builders-ai-visibility.html',
   },
   {
@@ -82,7 +82,7 @@ const FEATURED_POSTS = [
     title:
       'I Tracked 9 Free Sources for Brand Mentions and Found Where AI Models Actually Pull From',
     description:
-      'Reddit, Hacker News, GitHub, Quora, Product Hunt, Mastodon, Google News, DuckDuckGo, Bing — the nine platforms that feed AI training data and how to monitor all of them.',
+      'Public community, developer, search, product, and news surfaces that feed AI training data and how to monitor them.',
     url: 'https://intruvurt.blogspot.com/2026/04/ai-brand-mentions-9-sources-citation.html',
   },
   {
@@ -300,7 +300,7 @@ export default function PressPage() {
           <a
             href="http://www.usafreewebdirectory.com"
             target="_blank"
-            rel="noopener"
+            rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm text-white/80 hover:border-white/20 hover:bg-white/[0.07] transition-colors group"
           >
             <Globe className="w-4 h-4 text-cyan-400/70" />

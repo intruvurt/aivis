@@ -205,9 +205,7 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong className="text-white">Brand mention results</strong> - publicly available
-                mentions discovered across Reddit, Hacker News, Mastodon, DuckDuckGo, Google News,
-                GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, and
-                Lobsters.
+                mentions discovered across supported public source categories.
               </li>
             </ul>
 
@@ -465,11 +463,7 @@ export default function PrivacyPage() {
           <section id="privacy-contact" className="scroll-mt-24">
             <h2 className="text-xl font-semibold text-white mb-3">5. Brand Mention Scanning</h2>
             <p>
-              The brand mention feature scans publicly available content across 19+ external sources
-              to find references to your brand, domain, or configured keywords. Core sources include
-              Reddit, Hacker News, Mastodon, GitHub, Quora, Product Hunt, Wikipedia, YouTube,
-              Dev.to, Medium, Stack Overflow, Twitter/X, Bluesky, Lemmy, Google News, DuckDuckGo,
-              Bing, and Lobsters.
+              The brand mention feature scans publicly available content across supported external source categories to find references to a brand, domain, or configured keywords.
             </p>
             <p className="mt-2">
               Mention scanning queries public APIs and public web pages. We do not create accounts

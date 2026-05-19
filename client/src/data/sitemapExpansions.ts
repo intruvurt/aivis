@@ -207,13 +207,13 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     directAnswer:
       'A distributed signals audit measures whether your entity appears with consistent, authoritative descriptions across the external web—Reddit, Wikipedia, LinkedIn, GitHub, news sources, and other platforms AI systems use as secondary knowledge sources when building answer context.',
     summary:
-      'AI knowledge graphs are built from multiple source layers. Distributed signals are the off-site references that corroborate your on-site entity claims. AiVIS Cite Ledger tracks 19 external platforms for entity mentions, checks consistency of descriptions, and measures citation co-occurrence with authoritative sources.',
+      'AI knowledge graphs are built from multiple source layers. Distributed signals are the off-site references that corroborate your on-site entity claims. AiVIS Cite Ledger tracks supported external source categories for entity mentions, checks consistency of descriptions, and measures citation co-occurrence with authoritative sources.',
     what:
       'Distributed signals are external references to your entity that reinforce its identity, claims, and authority. When AI systems encounter your brand name, they cross-reference their training data from external sources—Wikipedia, news coverage, social profiles, developer communities—to validate or challenge your on-site claims.',
     why:
       'An entity that only asserts itself on its own website is treated with less confidence than one that appears consistently across independent authoritative sources. Distributed signal density is a trust multiplier—it increases the probability that AI models will treat your self-assertions as credible.',
     howAiVISCiteLedgerMeasures:
-      'AiVIS Cite Ledger queries 19 external platforms including Reddit, Hacker News, Wikipedia, LinkedIn, GitHub, Product Hunt, and Google News for entity mentions. It checks description consistency, tracks co-occurrence with authority sources, and measures mention velocity to detect coverage gaps.',
+      'AiVIS Cite Ledger queries supported external source categories for entity mentions. It checks description consistency, tracks co-occurrence with authority sources, and measures mention velocity to detect coverage gaps.',
     signals: [
       { label: 'Wikipedia presence', detail: 'Does the entity have a Wikipedia article or mention in a relevant article?' },
       { label: 'News coverage', detail: 'Has the entity been mentioned in Google News or major industry publications?' },
@@ -225,7 +225,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     faq: [
       { q: 'Do backlinks affect AI citation likelihood?', a: 'Backlinks in the traditional SEO sense do not directly affect AI citation probability. What matters is consistent entity description across authoritative platforms—Wikipedia, news articles, developer communities—that feed AI training and retrieval.' },
       { q: 'How do I build distributed signals quickly?', a: 'Focus on the highest-signal platforms first: a Product Hunt listing, GitHub presence, and consistent LinkedIn company page. A single Wikipedia mention in a relevant article can significantly improve entity confidence scores.' },
-      { q: 'What external signals does AiVIS Cite Ledger monitor continuously?', a: 'Signal and Agency tier plans include continuous monitoring of 19 external sources including Reddit, Hacker News, Mastodon, GitHub, Wikipedia, YouTube, Dev.to, Medium, and Stack Overflow.' },
+      { q: 'What external signals does AiVIS Cite Ledger monitor continuously?', a: 'Signal and Agency tier plans include continuous monitoring across supported external source categories.' },
     ],
     relatedDimensions: ['/trust-vectors-audit', '/entity-resolution-audit', '/citation-likelihood-audit'],
     schemaDate: '2026-04-28',
@@ -531,7 +531,7 @@ function generateTierPageFeatures(tier: CanonicalTier): string[] {
     features.push(`Competitor tracking (${limits.competitors} competitors)`);
   }
   if (limits.hasMentionDigests) {
-    features.push('Mention tracker (19 external sources)');
+    features.push('Mention tracker (public source categories)');
   }
   if (limits.hasNicheDiscovery) {
     features.push('Niche URL discovery');

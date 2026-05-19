@@ -1341,7 +1341,7 @@ export const comparePages: KeywordPage[] = [
       {
         question: "Does AiVIS Cite Ledger monitor AI mentions?",
         answer:
-          "AiVIS Cite Ledger includes brand mention tracking across 19 free sources, but its core function is structural auditing and citation readiness — not ongoing mention monitoring.",
+          "AiVIS Cite Ledger includes brand mention tracking across supported public source categories, but its core function is structural auditing and citation readiness — not ongoing mention monitoring.",
       },
       {
         question: "Can I use both?",

@@ -50,7 +50,7 @@ const BRAND_INTEGRITY_FAQ = [
   {
     question: 'How does brand mention scanning work?',
     answer:
-      'The monitor scans 19 free public sources for mentions of your brand name and URL. Each mention is categorised by sentiment, source, and accuracy so you can detect and respond to misrepresentations before they spread.',
+      'The monitor scans supported public source categories for mentions of a brand name and URL. Each mention is categorised by sentiment, source, and accuracy so workspace members can detect and respond to misrepresentations before they spread.',
   },
   {
     question: 'Why does brand consistency matter for AI visibility?',
@@ -60,7 +60,7 @@ const BRAND_INTEGRITY_FAQ = [
   {
     question: 'Which sources are scanned for brand mentions?',
     answer:
-      'The monitor checks Reddit, Hacker News, Mastodon, DuckDuckGo/Bing dorks, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, GitHub Discussions, and more — all without requiring API keys.',
+      'The monitor checks supported public source categories and search operators without requiring customer-supplied API keys.',
   },
   {
     question: 'Who needs this feature?',
@@ -71,25 +71,14 @@ const BRAND_INTEGRITY_FAQ = [
 
 /* ── Static data ────────────────────────────────────── */
 const MENTION_SOURCES = [
-  { name: 'Reddit', desc: 'Community discussion threads' },
-  { name: 'Hacker News', desc: 'Tech community mentions' },
-  { name: 'Mastodon', desc: 'Federated social discussion' },
-  { name: 'DuckDuckGo', desc: 'Web search dork results' },
-  { name: 'Bing', desc: 'Web search dork results' },
-  { name: 'Google News', desc: 'News source mentions' },
-  { name: 'GitHub', desc: 'Open-source references' },
-  { name: 'Quora', desc: 'Q&A platform mentions' },
-  { name: 'Product Hunt', desc: 'Product launch mentions' },
-  { name: 'Stack Overflow', desc: 'Developer Q&A mentions' },
-  { name: 'Wikipedia', desc: 'Encyclopedia references' },
-  { name: 'Dev.to', desc: 'Developer blog mentions' },
-  { name: 'Medium', desc: 'Publishing platform articles' },
-  { name: 'YouTube', desc: 'Video content mentions' },
-  { name: 'Lobsters', desc: 'Tech link aggregator' },
-  { name: 'Bluesky', desc: 'Decentralised social posts' },
-  { name: 'Twitter / X', desc: 'Social media mentions' },
-  { name: 'Lemmy', desc: 'Federated community discussions' },
-  { name: 'GitHub Discussions', desc: 'Product and repo discussion threads' },
+  { name: 'Community forums', desc: 'Public discussion threads' },
+  { name: 'Developer surfaces', desc: 'Open-source and technical references' },
+  { name: 'Search surfaces', desc: 'Public web search result signals' },
+  { name: 'News surfaces', desc: 'Published coverage and news mentions' },
+  { name: 'Knowledge bases', desc: 'Reference and encyclopedia-style mentions' },
+  { name: 'Social channels', desc: 'Public social discussion and posts' },
+  { name: 'Product directories', desc: 'Launch and listing references' },
+  { name: 'Q&A surfaces', desc: 'Question-and-answer mentions' },
 ];
 
 const INTEGRITY_SIGNALS = [
@@ -134,9 +123,9 @@ const VALUE_CARDS = [
   },
   {
     icon: Search,
-    title: 'Scan 19 public sources',
+    title: 'Scan public source categories',
     detail:
-      'Brand mentions are tracked across Reddit, Hacker News, Mastodon, DuckDuckGo, Bing, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions - no API keys needed.',
+      'Brand mentions are tracked across supported public source categories and search operators - no customer-supplied API keys needed.',
   },
   {
     icon: TrendingUp,
@@ -157,7 +146,7 @@ const WORKFLOW_STEPS = [
     step: 2,
     label: 'Multi-source scan',
     detail:
-      '19 public sources are queried simultaneously for recent brand mentions and references.',
+      'Supported public source categories are queried simultaneously for recent brand mentions and references.',
   },
   {
     step: 3,
@@ -178,7 +167,7 @@ const TIER_PATH = [
     tier: 'Alignment',
     title: 'Brand Integrity monitoring',
     detail:
-      'Run brand mention scans across 19 public sources. See mention history, source breakdown, and integrity timeline.',
+      'Run brand mention scans across supported public source categories. See mention history, source breakdown, and integrity timeline.',
   },
   {
     tier: 'Signal',
@@ -261,7 +250,7 @@ export default function BrandIntegrityPage() {
         path: '/brand-integrity',
         name: 'Brand Integrity Monitor | Workspace',
         description:
-          'Brand integrity workspace for monitoring mention accuracy across 19 public sources, verifying canonical facts, and executing corrective actions.',
+          'Brand integrity workspace for monitoring mention accuracy across supported public source categories, verifying canonical facts, and executing corrective actions.',
       }),
       buildFaqSchema(BRAND_INTEGRITY_FAQ, { path: '/brand-integrity' }),
     ],
@@ -1305,7 +1294,7 @@ export default function BrandIntegrityPage() {
               Enter a URL to scan brand integrity
             </h3>
             <p className="text-white/40 text-sm max-w-md mx-auto">
-              The Brand Integrity Monitor scans 17 public sources for mentions of your brand and
+              The Brand Integrity Monitor scans supported public sources for mentions of a brand and
               analyzes accuracy, sentiment, and competitor displacement.
             </p>
           </div>

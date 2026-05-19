@@ -115,7 +115,7 @@ const platformTools = [
   {
     icon: MessageSquare,
     title: 'Brand Mention Tracking',
-    desc: 'Scan 19 free sources — Reddit, Hacker News, Mastodon, GitHub, Product Hunt, Quora, Google News, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, GitHub Discussions, and search engine dorks — for live brand mentions.',
+    desc: 'Scan supported public source categories and search operators for live brand mentions.',
     to: '/citations',
     tier: 'Alignment+',
   },
@@ -314,7 +314,7 @@ const faqs = [
   },
   {
     q: 'How does brand mention tracking work?',
-    a: 'AiVIS Cite Ledger scans 19 free sources — Reddit, Hacker News, Mastodon, GitHub, Product Hunt, Quora, Google News, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, GitHub Discussions, and search engine dorks — for live mentions of your brand. No API keys required.',
+    a: 'AiVIS Cite Ledger scans supported public source categories and search operators for live brand mentions. No API keys required.',
   },
   {
     q: 'What is MCP and how do I use it?',
@@ -686,7 +686,7 @@ export default function PlatformWorkflowPage() {
                   {
                     tool: 'Brand Mention Tracking',
                     path: '/citations',
-                    desc: 'Scan Reddit, HN, Mastodon, GitHub, Product Hunt + more',
+                    desc: 'Scan supported public source categories',
                   },
                   {
                     tool: 'Reverse Engineer → Simulate',
@@ -887,7 +887,7 @@ export default function PlatformWorkflowPage() {
                   {
                     tool: 'Brand Mention Tracking',
                     path: '/citations',
-                    desc: 'Scan 17 sources for existing brand mentions',
+                    desc: 'Scan supported public sources for existing brand mentions',
                   },
                   {
                     tool: 'Citation Testing',

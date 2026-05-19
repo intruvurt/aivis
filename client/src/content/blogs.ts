@@ -2787,7 +2787,7 @@ Competitor tracking runs the same audit pipeline against competitor URLs and gen
 
 **Brand Mention Tracking**
 
-Alignment and above get mention scanning across 19 free sources: Reddit, Hacker News, Mastodon, DuckDuckGo dork search, Bing dork search, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions. No paid APIs. No API keys needed.
+Alignment and above get mention scanning across supported public source categories and search operators. No paid APIs. No customer-supplied API keys needed.
 
 Mention Digests aggregate these signals into a timeline view showing where your brand appears in public conversation and how that presence changes over time.
 
@@ -2878,7 +2878,7 @@ AiVIS Cite Ledger is a structured AI visibility system with five pressure points
       'Citation testing verifies real-world AI search presence across three free search engines.',
       'Score Fix generates evidence-linked GitHub PRs that trace every code change back to a specific audit finding.',
       'MCP Server access lets AI agents programmatically invoke AiVIS Cite Ledger tools through the Model Context Protocol.',
-      'Brand mention tracking scans 19 free sources without paid APIs to detect where your brand appears in public conversation.',
+      'Brand mention tracking scans supported public source categories without paid APIs to detect where a brand appears in public conversation.',
     ],
     relatedPostSlugs: [
       'webmcp-is-the-protocol-seo-aeo-geo-never-had',
@@ -2987,9 +2987,9 @@ Most platforms stop at the audit. They give you recommendations and wish you luc
 
 Other platforms that track brand mentions charge for access to social media APIs or news aggregation services. Those APIs change pricing, get rate-limited, or disappear entirely.
 
-AiVIS Cite Ledger scans 19 free sources: Reddit, Hacker News, Mastodon, DuckDuckGo, Bing, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions. No paid APIs. No vendor lock-in. The system uses direct web scraping and public search interfaces.
+AiVIS Cite Ledger scans supported public source categories and search operators. No paid APIs. No vendor lock-in. The system uses direct web scraping and public search interfaces.
 
-When your brand appears in a Hacker News discussion or a Reddit thread, you know about it. Without paying a third-party data broker for the privilege.
+When a brand appears in public community discussion, the workspace member can see the signal without paying a third-party data broker for the privilege.
 
 **The MCP Layer**
 
@@ -3195,7 +3195,7 @@ Here is what it measures and how:
 
 **Live citation testing.** AiVIS Cite Ledger runs your target queries against three independent search engines in parallel - DuckDuckGo HTML, Bing HTML, and DDG Instant Answer - and verifies whether your brand or URL appears. No paid search APIs. No API keys. Real verification that your improvements produced real citations.
 
-**Mention tracking across 17 sources.** Reddit, Hacker News, Mastodon, DuckDuckGo site search, Bing site search, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, and Twitter/X. Direct web scraping, no paid data brokers. When your brand appears in a community discussion, you know about it.
+**Mention tracking across supported public source categories.** Direct web scraping and public search interfaces, no paid data brokers. When your brand appears in a community discussion, you know about it.
 
 **Automated remediation.** Score Fix does not hand you a recommendations PDF. It generates GitHub pull requests with the actual code changes - schema patches, heading fixes, FAQ block insertions, meta corrections - each linked to the specific audit finding that identified the gap.
 

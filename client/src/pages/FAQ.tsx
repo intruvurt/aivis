@@ -631,7 +631,7 @@ const categories: FAQCategory[] = [
       {
         question: 'Does AiVIS Cite Ledger monitor brand mentions across the web?',
         answer: [
-          'Yes. Brand mention monitoring (Alignment and above) scans 19 free web sources for brand name appearances: Reddit, Hacker News, Mastodon, DuckDuckGo/Bing web dorks, Google News, GitHub, Quora, Product Hunt, Stack Overflow, Wikipedia, Dev.to, Medium, YouTube, Lobsters, Bluesky, Twitter/X, Lemmy, and GitHub Discussions.',
+          'Yes. Brand mention monitoring (Alignment and above) scans supported public web source categories and search operators for brand name appearances.',
           'This monitoring requires no API keys for any of the 19 sources — it uses publicly accessible scraping methods with appropriate rate limiting and politeness headers. Mentions are stored in the brand_mentions table with source, URL, context, and timestamp.',
           'The mention monitoring is not social listening for sentiment analysis. Its primary purpose is entity visibility tracking: is your brand appearing in the sources AI systems are most likely to use when training or retrieving information about your category?',
         ],

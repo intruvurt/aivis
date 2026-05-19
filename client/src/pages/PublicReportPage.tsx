@@ -109,8 +109,8 @@ export default function PublicReportPage() {
       ? isAuditRoute
         ? location.pathname
         : entitySlug
-        ? `/entity/${entitySlug}/audit/${shareId}`
-        : `/reports/public/${shareId}`
+          ? `/entity/${entitySlug}/audit/${shareId}`
+          : `/reports/public/${shareId}`
       : '/reports/public';
     if (audit) {
       let domain: string;
@@ -863,16 +863,28 @@ export default function PublicReportPage() {
                 Keep this simple: measure, fix, re-check, then publish the improved audit.
               </p>
               <div className="grid gap-2 sm:grid-cols-2">
-                <Link to="/methodology" className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10">
+                <Link
+                  to="/methodology"
+                  className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10"
+                >
                   Methodology and scoring model
                 </Link>
-                <Link to="/guides" className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10">
+                <Link
+                  to="/guides"
+                  className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10"
+                >
                   Practical implementation guides
                 </Link>
-                <Link to="/app/scan" className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10">
+                <Link
+                  to="/app/scan"
+                  className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10"
+                >
                   Run a fresh audit now
                 </Link>
-                <Link to="/pricing" className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10">
+                <Link
+                  to="/pricing"
+                  className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10"
+                >
                   Unlock full remediation workflow
                 </Link>
               </div>

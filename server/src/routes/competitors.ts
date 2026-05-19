@@ -11,6 +11,7 @@ import {
   deleteCompetitor,
   getCompetitorComparison,
   generateCompetitorFixes,
+  getCompetitorFixStatus,
   scanCompetitor,
   updateCompetitorMonitoring,
   autoDiscoverCompetitors,
@@ -56,6 +57,7 @@ router.get('/comparison', getCompetitorComparison);
 
 // Generate competitor-driven page fixes
 router.post('/generate-fix', generateCompetitorFixes);
+router.get('/generate-fix/:jobId', getCompetitorFixStatus);
 
 // Trigger scan for a specific competitor
 router.patch('/:id/scan', scanCompetitor);

@@ -360,6 +360,7 @@ import {
 import { startTaskWorker } from "./services/agentTaskService.js";
 import { startAuditWorkerLoop } from "./workers/auditWorker.js";
 import { startFixWorker } from "./workers/fixWorker.js";
+import { startCompetitorFixWorker } from "./workers/competitorFixWorker.js";
 import { startTrackingWorker } from "./workers/trackingWorker.js";
 import { startPRWorker } from "./workers/prWorker.js";
 import { startRawDocumentWorker } from "./workers/rawDocument.worker.js";
@@ -22204,13 +22205,14 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     if (redisAvailable && runQueueWorkers) {
       startAuditWorkerLoop();
       startTrackingWorker();
+      startCompetitorFixWorker();
       startRawDocumentWorker();
       startAnalyzeCompilerWorker();
       startDatasetVisibilityWorker();
       startCiteLedgerWorker();
       startCitationWorker();
       startRescanQueueWorker(analyzeInternally);
-      console.log('[Workers] Queue workers started (audit/tracking/raw/compiler/dataset/citation/cite-ledger/rescan)');
+      console.log('[Workers] Queue workers started (audit/tracking/competitor-fix/raw/compiler/dataset/citation/cite-ledger/rescan)');
       console.log("[AuditQueue] Redis queue worker loop started");
     } else if (!redisAvailable) {
       console.warn('[Workers] Redis queue workers disabled (Redis unavailable)');

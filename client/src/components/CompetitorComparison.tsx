@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -22,6 +22,38 @@ interface CompetitorComparisonProps {
   yourUrl: string;
   token?: string;
   userTier?: string;
+}
+
+type CompetitorFixJobResponse = {
+  success?: boolean;
+  queued?: boolean;
+  jobId?: string;
+  status?: string;
+  source?: 'ai' | 'template';
+  fixes?: CompetitorFixPayload | null;
+  error?: string;
+};
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
+
+function humanizeJobStatus(status: string | undefined): string {
+  switch (status) {
+    case 'waiting':
+    case 'queued':
+      return 'Queued for competitor fix generation...';
+    case 'active':
+      return 'Generating competitor-matched fixes...';
+    case 'delayed':
+      return 'Retry scheduled for competitor fix generation...';
+    case 'prioritized':
+      return 'Prioritized for competitor fix generation...';
+    default:
+      return 'Processing competitor fix job...';
+  }
 }
 
 function humanizeGap(value: string): string {
@@ -111,7 +143,16 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
   const [fixes, setFixes] = useState<CompetitorFixPayload | null>(null);
   const [fixesLoading, setFixesLoading] = useState(false);
   const [fixesError, setFixesError] = useState<string | null>(null);
+  const [fixesStatus, setFixesStatus] = useState<string | null>(null);
   const [copiedFormula, setCopiedFormula] = useState(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!yourUrl || !token) return;
@@ -138,6 +179,7 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
       setComparison(data.comparison as ComparisonType);
       setFixes(null);
       setFixesError(null);
+      setFixesStatus(null);
     } catch (err: any) {
       if (err?.name === 'AbortError') return;
       setError(String(err?.message || 'Failed to fetch comparison'));
@@ -155,7 +197,9 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
 
     try {
       setFixesLoading(true);
+      setFixes(null);
       setFixesError(null);
+      setFixesStatus(null);
       const response = await apiFetch(`${API_URL}/api/competitors/generate-fix`, {
         method: 'POST',
         headers: {
@@ -173,9 +217,56 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
         throw new Error((errorData as any).error || 'Failed to generate fixes');
       }
 
-      const data = await response.json();
+      const data = (await response.json()) as CompetitorFixJobResponse;
+
+      if (response.status === 202 || data.queued) {
+        const jobId = String(data.jobId || '').trim();
+        if (!jobId) {
+          throw new Error('Competitor fix job was queued without a job id');
+        }
+
+        for (let attempt = 0; attempt < 50; attempt += 1) {
+          const jobResponse = await apiFetch(
+            `${API_URL}/api/competitors/generate-fix/${encodeURIComponent(jobId)}`
+          );
+          const jobData = (await jobResponse.json().catch(() => ({}))) as CompetitorFixJobResponse;
+
+          if (!jobResponse.ok) {
+            throw new Error(jobData.error || 'Failed to fetch competitor fix status');
+          }
+
+          if (jobData.status === 'completed' && jobData.fixes) {
+            if (!mountedRef.current) return;
+            setFixes(jobData.fixes);
+            setFixesStatus(
+              jobData.source === 'ai'
+                ? 'Competitor fix plan generated with AI.'
+                : 'Competitor fix plan generated from the template fallback.'
+            );
+            return;
+          }
+
+          if (jobData.status === 'failed') {
+            throw new Error(jobData.error || 'Failed to generate fixes');
+          }
+
+          if (mountedRef.current) {
+            setFixesStatus(humanizeJobStatus(jobData.status));
+          }
+          await sleep(1500);
+        }
+
+        throw new Error('Competitor fix generation timed out. Try again in a moment.');
+      }
+
       setFixes(data.fixes as CompetitorFixPayload);
+      setFixesStatus(
+        data.source === 'ai'
+          ? 'Competitor fix plan generated with AI.'
+          : 'Competitor fix plan generated from the template fallback.'
+      );
     } catch (err: any) {
+      setFixesStatus(null);
       setFixesError(String(err?.message || 'Failed to generate fixes'));
     } finally {
       setFixesLoading(false);
@@ -390,6 +481,9 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
             <p className="mt-2 text-xs text-amber-100/80">
               Signal unlocks full action list and automated fix generation.
             </p>
+          )}
+          {fixesStatus && !fixesError && (
+            <p className="mt-2 text-xs text-white/70">{fixesStatus}</p>
           )}
           {fixesError && <p className="mt-2 text-xs text-red-100">{fixesError}</p>}
         </div>

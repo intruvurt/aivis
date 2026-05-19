@@ -72,8 +72,8 @@ export function detectSpaPattern(scrapeResult: ScrapeResult): boolean {
   const method = scrapeResult.scrapeMethod;
   const wordCount = scrapeResult.data?.wordCount || 0;
 
-  // Heuristic: if we needed Puppeteer/Firecrawl to get content, it's likely SPA
-  if (method === 'python_nlp' || method === 'cf_browser_run' || method === 'firecrawl') {
+  // Heuristic: if we needed Playwright/browser to get content, it's likely SPA
+  if (method === 'playwright' || method === 'cf_browser_run') {
     // Check if content is substantial (not just detection, but actual rendering)
     return wordCount > 100;
   }

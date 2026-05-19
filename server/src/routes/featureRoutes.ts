@@ -1499,7 +1499,7 @@ router.post('/exports/generate-pdf', enforceFeature('export'), async (req: Reque
     res.setHeader('Content-Length', pdf.length);
     return res.send(pdf);
   } catch (err: any) {
-    console.error('[PDF Export] Puppeteer failed:', err?.message);
+    console.error('[PDF Export] Playwright failed:', err?.message);
     return res.status(500).json({ success: false, error: 'PDF generation failed. Please try again.' });
   }
 });

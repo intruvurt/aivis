@@ -1,7 +1,6 @@
 // server/src/services/scraper.ts
 /// <reference lib="dom" />
-import puppeteer, { Browser, Page } from 'puppeteer-core';
-import { existsSync } from 'fs';
+import { chromium, type Browser, type Page } from 'playwright';
 import { URL } from 'url';
 import { randomUUID } from 'crypto';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
@@ -56,7 +55,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
   switch (normalized) {
     case 'observer':
       return {
-        primaryMethods: ['python_nlp'],
+        primaryMethods: ['playwright'],
         confirmMethods: [],
         fallbackMethods: ['http_fetch'],
         allowThinHttpFallback: true,
@@ -64,7 +63,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
       };
     case 'starter':
       return {
-        primaryMethods: ['python_nlp', 'http_fetch'],
+        primaryMethods: ['playwright', 'http_fetch'],
         confirmMethods: [],
         fallbackMethods: [],
         allowThinHttpFallback: false,
@@ -72,7 +71,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
       };
     case 'alignment':
       return {
-        primaryMethods: ['firecrawl', 'geekflare_scrape', 'python_nlp'],
+        primaryMethods: ['geekflare_scrape', 'playwright'],
         confirmMethods: [],
         fallbackMethods: [],
         allowThinHttpFallback: false,
@@ -83,9 +82,8 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
         primaryMethods: [
           ...(browserWorkerEnabled ? (['browser_worker'] as ScrapeMethod[]) : []),
           'cf_browser_run',
-          'firecrawl',
           'geekflare_scrape',
-          'python_nlp',
+          'playwright',
         ],
         confirmMethods: [],
         fallbackMethods: [],
@@ -98,9 +96,8 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
         primaryMethods: [
           ...(browserWorkerEnabled ? (['browser_worker'] as ScrapeMethod[]) : []),
           'cf_browser_run',
-          'firecrawl',
           'geekflare_scrape',
-          'python_nlp',
+          'playwright',
           'http_fetch',
         ],
         confirmMethods: [],
@@ -110,7 +107,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
       };
     default:
       return {
-        primaryMethods: ['python_nlp'],
+        primaryMethods: ['playwright'],
         confirmMethods: [],
         fallbackMethods: ['http_fetch'],
         allowThinHttpFallback: true,
@@ -133,7 +130,7 @@ type ExtractionCacheRow = {
 function isScrapeMethod(value: unknown): value is ScrapeMethod {
   return (
     value === 'http_fetch' ||
-    value === 'python_nlp' ||
+    value === 'playwright' ||
     value === 'browser_worker' ||
     value === 'cf_browser_run' ||
     value === 'geekflare_scrape' ||
@@ -730,51 +727,11 @@ function evaluateAgentAllowed(
 
 let browserInstance: Browser | null = null;
 
-/**
- * Resolve Chrome executable path.
- *
- * Priority: env var → system paths → @sparticuz/chromium (bundled, no download) → Puppeteer default.
- * IMPORTANT: avoid slow shelling-out in production. Render containers can hang on execSync.
- */
-async function resolveChromePath(): Promise<string | undefined> {
-  if (process.env.PUPPETEER_EXECUTABLE_PATH) return process.env.PUPPETEER_EXECUTABLE_PATH;
-
-  const candidates = [
-    '/usr/bin/google-chrome',
-    '/usr/bin/google-chrome-stable',
-    '/usr/bin/chromium-browser',
-    '/usr/bin/chromium',
-  ];
-
-  for (const p of candidates) {
-    if (existsSync(p)) {
-      console.log(`[Scraper] Using Chrome at: ${p}`);
-      return p;
-    }
-  }
-
-  // @sparticuz/chromium: binary bundled inside the npm package, no separate download needed.
-  // Works in Railway containers and AWS Lambda alike.
-  try {
-    const { default: chromium } = await import('@sparticuz/chromium');
-    const execPath = await chromium.executablePath();
-    if (execPath && existsSync(execPath)) {
-      console.log(`[Scraper] Using @sparticuz/chromium: ${execPath}`);
-      return execPath;
-    }
-  } catch (e) {
-    console.warn('[Scraper] @sparticuz/chromium not available:', (e as any)?.message);
-  }
-
-  console.warn('[Scraper] Chrome executable not found; relying on puppeteer-core default (may fail)');
-  return undefined;
-}
-
 // Launch mutex to prevent concurrent browser launches
 let browserLaunchPromise: Promise<Browser> | null = null;
 
 async function getBrowser(): Promise<Browser> {
-  if (browserInstance && browserInstance.connected) return browserInstance;
+  if (browserInstance && browserInstance.isConnected()) return browserInstance;
 
   // If another launch is already in flight, wait for it
   if (browserLaunchPromise) return browserLaunchPromise;
@@ -782,28 +739,26 @@ async function getBrowser(): Promise<Browser> {
   browserLaunchPromise = (async () => {
     try {
       // Re-check after acquiring the "lock" - another caller may have resolved
-      if (browserInstance && browserInstance.connected) return browserInstance;
+      if (browserInstance && browserInstance.isConnected()) return browserInstance;
 
-      console.log('[Scraper] Launching Puppeteer browser...');
-      const executablePath = await resolveChromePath();
-      const launchTimeoutMs = Number(process.env.PUPPETEER_LAUNCH_TIMEOUT_MS || 4500);
+      console.log('[Scraper] Launching Playwright browser...');
+      const launchTimeoutMs = Number(process.env.PLAYWRIGHT_LAUNCH_TIMEOUT_MS || 4500);
 
       const browser = await withTimeout(
-        puppeteer.launch({
+        chromium.launch({
           headless: true,
-          ...(executablePath ? { executablePath } : {}),
           args: [
             '--no-sandbox',
             '--disable-setuid-sandbox',
             '--disable-dev-shm-usage',
             '--disable-accelerated-2d-canvas',
             '--disable-gpu',
-            '--window-size=1920x1080',
+            '--window-size=1920,1080',
             '--disable-blink-features=AutomationControlled',
           ],
         }),
         launchTimeoutMs,
-        'Puppeteer launch'
+        'Playwright launch'
       );
 
       // Handle unexpected browser disconnection (crash, OOM) - clear stale ref
@@ -1281,11 +1236,11 @@ function isScrapeResultUsable(result: ScrapeResult | null | undefined): boolean 
 function getMethodTierBonus(method: ScrapeMethod, tier: ScrapeExecutionTier): number {
   switch (tier) {
     case 'observer':
-      return method === 'python_nlp' ? 40 : method === 'http_fetch' ? 8 : 0;
+      return method === 'playwright' ? 40 : method === 'http_fetch' ? 8 : 0;
     case 'starter':
-      return method === 'python_nlp' ? 42 : method === 'http_fetch' ? 12 : 0;
+      return method === 'playwright' ? 42 : method === 'http_fetch' ? 12 : 0;
     case 'alignment':
-      return method === 'geekflare_scrape' ? 38 : method === 'python_nlp' ? 34 : 0;
+      return method === 'geekflare_scrape' ? 38 : method === 'playwright' ? 34 : 0;
     case 'signal':
     case 'agency':
       return method === 'browser_worker'
@@ -1294,7 +1249,7 @@ function getMethodTierBonus(method: ScrapeMethod, tier: ScrapeExecutionTier): nu
           ? 46
           : method === 'geekflare_scrape'
             ? 32
-            : method === 'python_nlp'
+            : method === 'playwright'
               ? 28
               : 10;
     case 'scorefix':
@@ -1304,7 +1259,7 @@ function getMethodTierBonus(method: ScrapeMethod, tier: ScrapeExecutionTier): nu
           ? 52
           : method === 'geekflare_scrape'
             ? 34
-            : method === 'python_nlp'
+            : method === 'playwright'
               ? 30
               : -100;
     default:
@@ -1546,30 +1501,43 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     }
   };
 
-  const runPuppeteerScrape = async (): Promise<void> => {
-    attemptedMethods.add('python_nlp');
+  const runPlaywrightScrape = async (): Promise<void> => {
+    attemptedMethods.add('playwright');
     const remaining = SCRAPE_BUDGET_MS - (new Date().getTime() - startTime);
     if (remaining <= 4500) {
       pipelineSteps.push({
-        method: 'python_nlp', attempted: false, success: false, duration_ms: 0, word_count: 0,
+        method: 'playwright', attempted: false, success: false, duration_ms: 0, word_count: 0,
         note: 'budget_exhausted',
       });
       return;
     }
 
     const stepStart = new Date().getTime();
-    const puppeteerBudgetMs = Math.min(10_000, remaining - 500);
+    const playwrightBudgetMs = Math.min(10_000, remaining - 500);
     let page: Page | null = null;
+    let context: import('playwright').BrowserContext | null = null;
 
     try {
       const browser = await getBrowser();
-      page = await withTimeout(browser.newPage(), 1500, 'Puppeteer newPage');
 
-      await page.evaluateOnNewDocument(() => {
+      // Fresh isolated context per scrape — sets user agent + viewport at context level
+      context = await withTimeout(
+        browser.newContext({
+          userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+          viewport: { width: 1920, height: 1080 },
+        }),
+        1500,
+        'Playwright newContext'
+      );
+      page = await withTimeout(context.newPage(), 1500, 'Playwright newPage');
+
+      // Override navigator.webdriver to avoid bot detection
+      await page.addInitScript(() => {
         Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
       });
 
-      await page.evaluateOnNewDocument(() => {
+      // LCP observer — injected before navigation so it captures the first paint
+      await page.addInitScript(() => {
         try {
           (window as any).__aivis_lcp = 0;
           const po = new PerformanceObserver((list) => {
@@ -1586,37 +1554,31 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         } catch { }
       });
 
-      await page.setUserAgent(
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
-      );
-      await page.setViewport({ width: 1920, height: 1080 });
-      await page.setDefaultNavigationTimeout(puppeteerBudgetMs);
-      await page.setDefaultTimeout(puppeteerBudgetMs);
+      page.setDefaultNavigationTimeout(playwrightBudgetMs);
+      page.setDefaultTimeout(playwrightBudgetMs);
 
       // Block non-essential resources (images, fonts, media) — speeds up scrape 40-60%
       // Keeps JS + stylesheets so SPA hydration and @font-face references are preserved
-      await page.setRequestInterception(true);
-      page.on('request', (req) => {
-        const rt = req.resourceType();
+      await page.route('**/*', (route) => {
+        const rt = route.request().resourceType();
         if (rt === 'image' || rt === 'font' || rt === 'media') {
-          req.abort().catch(() => { });
+          route.abort().catch(() => { });
         } else {
-          req.continue().catch(() => { });
+          route.continue().catch(() => { });
         }
       });
 
       // Start with domcontentloaded (non-flaky baseline); framework signals + polling finish the wait.
-      // networkidle2 alone is flaky for sites with WebSockets, polling, or analytics beacons.
+      // networkidle alone is flaky for sites with WebSockets, polling, or analytics beacons.
       await withTimeout(
-        page.goto(parsedUrl.href, { waitUntil: 'domcontentloaded', timeout: puppeteerBudgetMs }),
-        puppeteerBudgetMs + 250,
-        'Puppeteer goto'
+        page.goto(parsedUrl.href, { waitUntil: 'domcontentloaded', timeout: playwrightBudgetMs }),
+        playwrightBudgetMs + 250,
+        'Playwright goto'
       );
 
-      // Smart hydration wait: replaces the brittle fixed 800ms pause.
-      // Resolves as soon as readyState=complete + framework signal found + no active spinners.
+      // Smart hydration wait: resolves as soon as readyState=complete + framework signal found + no spinners.
       // Falls through silently on timeout — word-count polling catches remaining content gaps.
-      const hydrationBudgetMs = Math.min(3000, Math.max(500, puppeteerBudgetMs - 1500));
+      const hydrationBudgetMs = Math.min(3000, Math.max(500, playwrightBudgetMs - 1500));
       await page.waitForFunction(
         () => {
           if (document.readyState !== 'complete') return false;
@@ -1637,8 +1599,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
       const THIN_WORD_THRESHOLD = 30;
       const POLL_INTERVAL_MS = 300;
-      // Increased from 2500 to 4000ms for SPA/dynamic content sites like Semrush
-      const MAX_EXTRA_WAIT_MS = Math.min(4000, puppeteerBudgetMs - 1500);
+      const MAX_EXTRA_WAIT_MS = Math.min(4000, playwrightBudgetMs - 1500);
       if (MAX_EXTRA_WAIT_MS > 0) {
         let waited = 0;
         while (waited < MAX_EXTRA_WAIT_MS) {
@@ -1646,7 +1607,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
             const clone = document.body?.cloneNode(true) as HTMLElement;
             if (!clone) return 0;
             clone.querySelectorAll('script, style, noscript').forEach((el) => el.remove());
-            const text = (clone.innerText || clone.textContent || '').trim();
+            const text = ((clone as any).innerText || clone.textContent || '').trim();
             return text.split(/\s+/).filter((w: string) => w.length > 0).length;
           }).catch(() => 0);
           if (wc >= THIN_WORD_THRESHOLD) break;
@@ -1765,8 +1726,8 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
             tldrPosition: 'none' as const,
           };
         }),
-        puppeteerBudgetMs,
-        'Puppeteer evaluate'
+        playwrightBudgetMs,
+        'Playwright evaluate'
       )) as unknown as EvalData;
 
       try {
@@ -1829,25 +1790,30 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       const wordCount = result.data.wordCount || 0;
       const usable = isScrapeResultUsable(result);
       pipelineSteps.push({
-        method: 'python_nlp', attempted: true, success: usable,
+        method: 'playwright', attempted: true, success: usable,
         duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
         note: 'render_html_schema_parse',
       });
       if (usable) {
-        console.log(`[Scraper] Puppeteer scraped ${wordCount} words`);
-        pushCandidate('python_nlp', result);
+        console.log(`[Scraper] Playwright scraped ${wordCount} words`);
+        pushCandidate('playwright', result);
       }
     } catch (error: any) {
-      console.error('[Scraper] Puppeteer error:', error?.message || error);
+      console.error('[Scraper] Playwright error:', error?.message || error);
       pipelineSteps.push({
-        method: 'python_nlp', attempted: true, success: false,
+        method: 'playwright', attempted: true, success: false,
         duration_ms: new Date().getTime() - stepStart, word_count: 0,
         note: (error?.message || String(error)).slice(0, 120),
       });
     } finally {
       if (page) {
         try {
-          await withTimeout(page.close(), 800, 'Puppeteer close');
+          await withTimeout(page.close(), 800, 'Playwright close page');
+        } catch { }
+      }
+      if (context) {
+        try {
+          await withTimeout(context.close(), 800, 'Playwright close context');
         } catch { }
       }
     }
@@ -2067,8 +2033,8 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
   const attemptMethod = async (method: ScrapeMethod, phase: 'primary' | 'confirm' | 'fallback') => {
     if (attemptedMethods.has(method)) return;
-    if (method === 'python_nlp') {
-      await runPuppeteerScrape();
+    if (method === 'playwright') {
+      await runPlaywrightScrape();
       return;
     }
     if (method === 'geekflare_scrape') {

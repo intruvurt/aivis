@@ -409,24 +409,15 @@ export function buildAuditReportHtml(args: {
 }
 
 export async function renderPdfFromHtml(html: string): Promise<Buffer> {
-  let browser: any = null;
+  let browser: import('playwright').Browser | null = null;
   try {
-    const puppeteer = await import('puppeteer-core');
-    let executablePath: string | undefined = process.env.PUPPETEER_EXECUTABLE_PATH;
-    if (!executablePath) {
-      try {
-        const { default: chromium } = await import('@sparticuz/chromium');
-        executablePath = await chromium.executablePath() || undefined;
-      } catch { /* fallback */ }
-    }
-    browser = await puppeteer.default.launch({
-      headless: true,
-      ...(executablePath ? { executablePath } : {}),
+    const { chromium } = await import('playwright');
+    browser = await chromium.launch({
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
     });
 
     const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: 'networkidle0', timeout: 20_000 });
+    await page.setContent(html, { waitUntil: 'networkidle', timeout: 20_000 });
     const pdf = await page.pdf({
       format: 'A4',
       printBackground: true,

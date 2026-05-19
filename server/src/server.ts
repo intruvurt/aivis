@@ -21110,17 +21110,17 @@ process.on("unhandledRejection", (reason) => {
   // isolated to the scraper subsystem. Let the per-request catch handle them;
   // shutting down the server would drop all live SSE streams.
   const reasonMsg = reason instanceof Error ? reason.message : String(reason || "");
-  const isPuppeteerError =
-    /puppeteer|chromium|chrome|browser disconnected|target closed|page crashed|protocol error|session closed/i.test(
+  const isBrowserError =
+    /puppeteer|playwright|chromium|chrome|browser disconnected|target closed|page crashed|protocol error|session closed/i.test(
       reasonMsg,
     ) ||
     (reason instanceof Error &&
-      /puppeteer|chromium|chrome|browser disconnected|target closed|page crashed|protocol error|session closed/i.test(
+      /puppeteer|playwright|chromium|chrome|browser disconnected|target closed|page crashed|protocol error|session closed/i.test(
         reason.stack || "",
       ));
-  if (isPuppeteerError) {
+  if (isBrowserError) {
     console.warn(
-      "[unhandledRejection] Puppeteer/browser error (non-fatal, continuing):",
+      "[unhandledRejection] Playwright/browser error (non-fatal, continuing):",
       reasonMsg.slice(0, 200),
     );
     return;

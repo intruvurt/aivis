@@ -599,7 +599,7 @@ Company: AiVIS Cite Ledger — B2B service provider in Georgia (Atlanta).
 
 ## How an Analysis Works
 1. User enters a URL on the Dashboard.
-2. AiVIS Cite Ledger crawls the page in real time using Puppeteer (headless browser).
+2. AiVIS Cite Ledger crawls the page in real time using Playwright (headless browser).
 3. The scraper extracts 16 evidence signals: title tag, meta description, canonical URL, Open Graph tags, JSON-LD schema blocks, H1 tag, full heading hierarchy (H1-H6), internal links, external links, word count, robots meta tag, image alt text, content body text, and HTTPS/SSL status.
 4. The scraped evidence is sent to the AI analysis pipeline through OpenRouter.
 5. The AI scores the site across 7 categories (0-100 each) and generates an overall visibility score.

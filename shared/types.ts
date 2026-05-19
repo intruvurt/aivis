@@ -1923,7 +1923,7 @@ export interface BragValidationResult {
 /** Scrape method used to collect evidence for the audit */
 export type ScrapeMethod =
   | 'http_fetch'
-  | 'python_nlp'
+  | 'playwright'
   | 'browser_worker'
   | 'cf_browser_run'
   | 'geekflare_scrape'
@@ -2153,7 +2153,7 @@ export interface NistRmfProfile {
 
 export const SCRAPE_METHOD_LABELS: Readonly<Record<ScrapeMethod, string>> = {
   http_fetch: 'HTTP Fetch',
-  python_nlp: 'Python NLP',
+  playwright: 'Playwright Browser',
   browser_worker: 'Browser Worker',
   cf_browser_run: 'CF Browser Run',
   geekflare_scrape: 'Geekflare JS Scrape',
@@ -2162,7 +2162,7 @@ export const SCRAPE_METHOD_LABELS: Readonly<Record<ScrapeMethod, string>> = {
 
 export const SCRAPE_METHOD_BADGE_COLORS: Readonly<Record<ScrapeMethod, { bg: string; text: string; border: string }>> = {
   http_fetch: { bg: '#064e3b', text: '#6ee7b7', border: '#10b981' },
-  python_nlp: { bg: '#1e1b4b', text: '#a5b4fc', border: '#6366f1' },
+  playwright: { bg: '#1e1b4b', text: '#a5b4fc', border: '#6366f1' },
   browser_worker: { bg: '#1f2937', text: '#93c5fd', border: '#38bdf8' },
   cf_browser_run: { bg: '#7c2d12', text: '#fdba74', border: '#f97316' },
   geekflare_scrape: { bg: '#1e3a5f', text: '#93c5fd', border: '#3b82f6' },
@@ -2172,7 +2172,7 @@ export const SCRAPE_METHOD_BADGE_COLORS: Readonly<Record<ScrapeMethod, { bg: str
 /** Pipeline execution order for scrape methods */
 export const SCRAPE_PIPELINE_ORDER: readonly ScrapeMethod[] = [
   'http_fetch',
-  'python_nlp',
+  'playwright',
   'geekflare_scrape',
   'browser_worker',
   'cf_browser_run',

@@ -46,6 +46,16 @@ export interface BenchmarkAttributionInsights {
     mode: string;
     whyIgnored: string;
     severity: 'high' | 'medium' | 'low';
+    evidenceRows: Array<{
+      evidId: string;
+      cited: boolean;
+      mentioned: boolean;
+      confidence: number;
+      model: string | null;
+      sourceDomain: string | null;
+      rationale: string;
+      createdAt: string;
+    }>;
   }>;
   recommendations: Array<{
     title: string;
@@ -313,8 +323,29 @@ const CompetitorBenchmarkPanel: React.FC<CompetitorBenchmarkPanelProps> = ({
               <div className="space-y-2">
                 {attributionInsights.failureModes.slice(0, 3).map((mode) => (
                   <div key={mode.mode} className="text-sm">
-                    <p className="text-slate-200 font-medium">{mode.mode.replaceAll('_', ' ')}</p>
+                    <p className="text-slate-200 font-medium">
+                      {mode.mode.replaceAll('_', ' ')}{' '}
+                      <span className="text-[10px] uppercase tracking-wide text-slate-500">{mode.severity}</span>
+                    </p>
                     <p className="text-slate-400 text-xs">{mode.whyIgnored}</p>
+                    {!!mode.evidenceRows?.length && (
+                      <div className="mt-2 space-y-1">
+                        {mode.evidenceRows.slice(0, 2).map((row) => (
+                          <div
+                            key={`${mode.mode}-${row.evidId}`}
+                            className="rounded border border-slate-700/80 bg-slate-900/60 px-2 py-1"
+                          >
+                            <p className="text-[10px] text-slate-300">
+                              {row.evidId} · {row.sourceDomain || 'unknown-source'} · {row.model || 'unknown-model'}
+                            </p>
+                            <p className="text-[10px] text-slate-500">
+                              cited: {row.cited ? 'yes' : 'no'} · mentioned: {row.mentioned ? 'yes' : 'no'} · confidence:{' '}
+                              {Math.round((row.confidence || 0) * 100)}%
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

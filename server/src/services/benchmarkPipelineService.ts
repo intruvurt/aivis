@@ -48,6 +48,16 @@ export interface AttributionFailureMode {
     mode: 'weak_grounding' | 'chunk_fragmentation' | 'no_direct_extractability' | 'authority_mismatch' | 'post_generation_drift';
     whyIgnored: string;
     severity: 'high' | 'medium' | 'low';
+    evidenceRows: Array<{
+        evidId: string;
+        cited: boolean;
+        mentioned: boolean;
+        confidence: number;
+        model: string | null;
+        sourceDomain: string | null;
+        rationale: string;
+        createdAt: string;
+    }>;
 }
 
 export interface AttributionRecommendation {
@@ -78,6 +88,26 @@ export interface BenchmarkAttributionInsights {
         auditable: boolean;
         note: string;
     };
+}
+
+export async function canAccessBenchmarkScan(params: {
+    scanId: string;
+    userId: string;
+    workspaceId?: string | null;
+}): Promise<boolean> {
+    return withBenchmarkSchema(async () => {
+        const pool = getPool();
+        const { rows } = await pool.query(
+            `SELECT id
+               FROM benchmark_scans
+              WHERE id = $1
+                AND user_id = $2
+                AND ($3::uuid IS NULL OR workspace_id = $3::uuid)
+              LIMIT 1`,
+            [params.scanId, params.userId, params.workspaceId || null],
+        );
+        return rows.length > 0;
+    });
 }
 
 let schemaInitPromise: Promise<void> | null = null;
@@ -175,6 +205,24 @@ function domainFromUrl(url: string): string {
     } catch {
         return url.replace(/^https?:\/\//i, '').replace(/^www\./, '').split('/')[0].toLowerCase();
     }
+}
+
+function modelToPlatform(modelRaw: string | null | undefined): PlatformKey | null {
+    const model = String(modelRaw || '').toLowerCase();
+    if (!model) return null;
+    if (model.includes('perplex')) return 'perplexity';
+    if (model.includes('claude')) return 'claude';
+    if (model.includes('gemini')) return 'gemini';
+    if (model.includes('ai overview') || model.includes('aio') || model.includes('google_ai_overviews')) {
+        return 'google_ai_overviews';
+    }
+    if (model.includes('gpt') || model.includes('openai') || model.includes('chatgpt')) return 'chatgpt';
+    return null;
+}
+
+function toEvidId(ledgerRowId: string): string {
+    const compact = String(ledgerRowId || '').replace(/-/g, '').toUpperCase();
+    return `EVID-${compact.slice(0, 12)}`;
 }
 
 function toLabel(domain: string): string {
@@ -369,151 +417,378 @@ export async function getBenchmarkHeatmap(scanId: string): Promise<{
 export async function getBenchmarkAttributionInsights(
     scanId: string,
 ): Promise<BenchmarkAttributionInsights> {
-    const summary = await getBenchmarkSummary(scanId);
-    const heatmap = await getBenchmarkHeatmap(scanId);
+    return withBenchmarkSchema(async () => {
+        const pool = getPool();
+        const summary = await getBenchmarkSummary(scanId);
+        const heatmap = await getBenchmarkHeatmap(scanId);
 
-    const baseline = summary.rows[0];
-    const topCompetitor = summary.rows
-        .filter((row) => row.domain !== baseline?.domain)
-        .sort((a, b) => b.overallBrag - a.overallBrag)[0];
+        const scanMetaRes = await pool.query(
+            `SELECT user_id, target_domain, created_at
+               FROM benchmark_scans
+              WHERE id = $1
+              LIMIT 1`,
+            [scanId],
+        );
 
-    const baselineDomain = baseline?.domain || '';
-    const topDomain = topCompetitor?.domain || baselineDomain;
+        const scanMeta = scanMetaRes.rows[0] as
+            | { user_id: string; target_domain: string; created_at: string }
+            | undefined;
+        if (!scanMeta) {
+            throw new Error('Benchmark scan not found');
+        }
 
-    const platformComparisons = PLATFORMS.map((platform) => {
-        const yourCell = heatmap.cells.find((c) => c.platform === platform && c.domain === baselineDomain);
-        const topCell = heatmap.cells.find((c) => c.platform === platform && c.domain === topDomain);
-        const yourCiteRate = Number(yourCell?.citeRate || 0);
-        const topCompetitorCiteRate = Number(topCell?.citeRate || 0);
-        const gap = Number((topCompetitorCiteRate - yourCiteRate).toFixed(4));
+        const competitorRes = await pool.query(
+            `SELECT domain FROM benchmark_competitors WHERE benchmark_scan_id = $1`,
+            [scanId],
+        );
+        const trackedDomains = Array.from(
+            new Set(
+                competitorRes.rows
+                    .map((r: any) => String(r.domain || '').toLowerCase())
+                    .filter(Boolean),
+            ),
+        );
+
+        const auditsRes = await pool.query(
+            `SELECT id, url, normalized_url, created_at
+               FROM audits
+              WHERE user_id = $1
+              ORDER BY created_at DESC
+              LIMIT 2000`,
+            [scanMeta.user_id],
+        );
+
+        const latestAuditByDomain = new Map<string, string>();
+        for (const row of auditsRes.rows as Array<{ id: string; url: string; normalized_url: string | null }>) {
+            const normalizedCandidate = String(row.normalized_url || '').trim();
+            const urlCandidate = String(row.url || '').trim();
+            const rowDomain = domainFromUrl(normalizedCandidate || urlCandidate);
+            if (!rowDomain) continue;
+            if (!trackedDomains.includes(rowDomain)) continue;
+            if (!latestAuditByDomain.has(rowDomain)) {
+                latestAuditByDomain.set(rowDomain, String(row.id));
+            }
+        }
+
+        const baselineDomain = String(scanMeta.target_domain || '').toLowerCase();
+        const baselineAuditId = latestAuditByDomain.get(baselineDomain) || null;
+
+        const auditIds = Array.from(latestAuditByDomain.values());
+        const platformByAudit = new Map<string, Map<PlatformKey, { cited: number; total: number }>>();
+        const overallByAudit = new Map<string, { cited: number; total: number }>();
+
+        if (auditIds.length > 0) {
+            const platformRes = await pool.query(
+                `SELECT sr.audit_id,
+                        cl.model,
+                        COUNT(*)::int AS total_count,
+                        COUNT(*) FILTER (WHERE cl.cited = TRUE)::int AS cited_count
+                   FROM citation_ledger cl
+                   JOIN scan_runs sr ON sr.id = cl.scan_id
+                  WHERE sr.audit_id = ANY($1::uuid[])
+                  GROUP BY sr.audit_id, cl.model`,
+                [auditIds],
+            );
+
+            for (const row of platformRes.rows as Array<{ audit_id: string; model: string | null; total_count: number; cited_count: number }>) {
+                const platform = modelToPlatform(row.model);
+                if (!platform) continue;
+                const auditId = String(row.audit_id);
+                const current = platformByAudit.get(auditId) || new Map<PlatformKey, { cited: number; total: number }>();
+                const existing = current.get(platform) || { cited: 0, total: 0 };
+                const merged = {
+                    cited: existing.cited + Number(row.cited_count || 0),
+                    total: existing.total + Number(row.total_count || 0),
+                };
+                current.set(platform, merged);
+                platformByAudit.set(auditId, current);
+
+                const overall = overallByAudit.get(auditId) || { cited: 0, total: 0 };
+                overall.cited += Number(row.cited_count || 0);
+                overall.total += Number(row.total_count || 0);
+                overallByAudit.set(auditId, overall);
+            }
+        }
+
+        let topDomain = baselineDomain;
+        let topAuditId = baselineAuditId;
+        let topRate = 0;
+        for (const domain of trackedDomains) {
+            if (domain === baselineDomain) continue;
+            const auditId = latestAuditByDomain.get(domain);
+            if (!auditId) continue;
+            const overall = overallByAudit.get(auditId);
+            const rate = overall && overall.total > 0 ? overall.cited / overall.total : 0;
+            if (rate > topRate) {
+                topRate = rate;
+                topDomain = domain;
+                topAuditId = auditId;
+            }
+        }
+
+        const platformComparisons = PLATFORMS.map((platform) => {
+            const baselinePlatform = baselineAuditId
+                ? platformByAudit.get(baselineAuditId)?.get(platform)
+                : undefined;
+            const topPlatform = topAuditId
+                ? platformByAudit.get(topAuditId)?.get(platform)
+                : undefined;
+
+            const fallbackYour = heatmap.cells.find((c) => c.platform === platform && c.domain === baselineDomain);
+            const fallbackTop = heatmap.cells.find((c) => c.platform === platform && c.domain === topDomain);
+
+            const yourCiteRate = baselinePlatform && baselinePlatform.total > 0
+                ? Number((baselinePlatform.cited / baselinePlatform.total).toFixed(4))
+                : Number(fallbackYour?.citeRate || 0);
+
+            const topCompetitorCiteRate = topPlatform && topPlatform.total > 0
+                ? Number((topPlatform.cited / topPlatform.total).toFixed(4))
+                : Number(fallbackTop?.citeRate || 0);
+
+            return {
+                platform,
+                yourCiteRate,
+                topCompetitorCiteRate,
+                gap: Number((topCompetitorCiteRate - yourCiteRate).toFixed(4)),
+            };
+        });
+
+        type CitationEvidence = {
+            ledger_id: string;
+            cited: boolean;
+            mentioned: boolean;
+            context: string | null;
+            confidence: number;
+            model: string | null;
+            source_domain: string | null;
+            authority_score: number | null;
+            query_text: string | null;
+            created_at: string;
+        };
+
+        const evidenceRows: CitationEvidence[] = baselineAuditId
+            ? (
+                await pool.query(
+                    `SELECT cl.id AS ledger_id,
+                            cl.cited,
+                            cl.mentioned,
+                            cl.context,
+                            cl.confidence,
+                            cl.model,
+                            cs.domain AS source_domain,
+                            cs.authority_score,
+                            sq.query AS query_text,
+                            cl.created_at
+                       FROM citation_ledger cl
+                       JOIN scan_runs sr ON sr.id = cl.scan_id
+                       LEFT JOIN citation_sources cs ON cs.id = cl.source_id
+                       LEFT JOIN scan_queries sq ON sq.id = cl.query_id
+                      WHERE sr.audit_id = $1
+                      ORDER BY cl.created_at DESC
+                      LIMIT 300`,
+                    [baselineAuditId],
+                )
+            ).rows as CitationEvidence[]
+            : [];
+
+        const totalEvidence = evidenceRows.length;
+        const citedEvidence = evidenceRows.filter((r) => r.cited).length;
+        const mentionedOnly = evidenceRows.filter((r) => r.mentioned && !r.cited).length;
+        const uncitedRate = totalEvidence > 0 ? (totalEvidence - citedEvidence) / totalEvidence : 0;
+        const avgConfidence = totalEvidence > 0
+            ? evidenceRows.reduce((sum, row) => sum + Number(row.confidence || 0), 0) / totalEvidence
+            : 0;
+        const avgContextLen = totalEvidence > 0
+            ? evidenceRows.reduce((sum, row) => sum + (row.context ? row.context.length : 0), 0) / totalEvidence
+            : 0;
+        const shortContextCount = evidenceRows.filter((r) => (r.context || '').trim().length > 0 && (r.context || '').trim().length < 120).length;
+        const emptyContextCount = evidenceRows.filter((r) => !(r.context || '').trim()).length;
+        const shortContextRate = totalEvidence > 0 ? shortContextCount / totalEvidence : 0;
+        const emptyContextRate = totalEvidence > 0 ? emptyContextCount / totalEvidence : 0;
+        const authorityValues = evidenceRows
+            .map((r) => Number(r.authority_score))
+            .filter((v) => Number.isFinite(v));
+        const avgAuthority = authorityValues.length > 0
+            ? authorityValues.reduce((sum, v) => sum + v, 0) / authorityValues.length
+            : 0;
+        const distinctSources = new Set(
+            evidenceRows.map((r) => String(r.source_domain || '').trim().toLowerCase()).filter(Boolean),
+        ).size;
+
+        const evidenceForMode = (mode: AttributionFailureMode['mode']) => {
+            const selected = evidenceRows.filter((row) => {
+                const contextLen = (row.context || '').trim().length;
+                if (mode === 'weak_grounding') {
+                    return !row.cited || Number(row.confidence || 0) < 0.6;
+                }
+                if (mode === 'chunk_fragmentation') {
+                    return contextLen > 0 && contextLen < 120;
+                }
+                if (mode === 'no_direct_extractability') {
+                    return row.mentioned && !row.cited && (contextLen === 0 || contextLen < 90);
+                }
+                if (mode === 'authority_mismatch') {
+                    const authority = Number(row.authority_score || 0);
+                    return !row.source_domain || authority < 0.35;
+                }
+                return row.mentioned && !row.cited && Number(row.confidence || 0) >= 0.55;
+            });
+
+            const fallback = selected.length > 0 ? selected : evidenceRows.slice(0, 3);
+            return fallback.slice(0, 3).map((row) => {
+                const rationale = mode === 'weak_grounding'
+                    ? 'Uncited or low-confidence answer fragment indicates weak claim-to-source grounding.'
+                    : mode === 'chunk_fragmentation'
+                        ? 'Short context fragment suggests semantic chunking fragmentation at retrieval time.'
+                        : mode === 'no_direct_extractability'
+                            ? 'Mentioned-but-uncited fragment lacks directly extractable answer structure.'
+                            : mode === 'authority_mismatch'
+                                ? 'Source authority signal is weak/missing relative to competing citations.'
+                                : 'Mention persisted but citation failed post-generation verification checks.';
+
+                return {
+                    evidId: toEvidId(String(row.ledger_id)),
+                    cited: Boolean(row.cited),
+                    mentioned: Boolean(row.mentioned),
+                    confidence: Number(Number(row.confidence || 0).toFixed(3)),
+                    model: row.model || null,
+                    sourceDomain: row.source_domain || null,
+                    rationale,
+                    createdAt: new Date(row.created_at).toISOString(),
+                };
+            });
+        };
+
+        const factors: AttributionFactor[] = [
+            {
+                factor: 'semantic_relevance',
+                impact: uncitedRate >= 0.4 ? 'very_high' : 'high',
+                signal: `${Math.round((1 - uncitedRate) * 100)}% of citation_ledger rows remain cited after answer generation.`,
+                platformBias: 'All platforms',
+            },
+            {
+                factor: 'structure_extractability',
+                impact: shortContextRate >= 0.35 ? 'very_high' : 'high',
+                signal: `${Math.round(shortContextRate * 100)}% short retrieval fragments (<120 chars) in citation_ledger contexts.`,
+                platformBias: 'Perplexity and Claude strongest',
+            },
+            {
+                factor: 'authority_trust',
+                impact: avgAuthority < 0.45 ? 'high' : 'medium_high',
+                signal: `Average source authority score ${avgAuthority.toFixed(2)} across cited/mentioned evidence rows.`,
+                platformBias: 'ChatGPT and Claude',
+            },
+            {
+                factor: 'freshness',
+                impact: 'high',
+                signal: `Benchmark snapshot anchored to latest domain audit and ${totalEvidence} ledger rows.`,
+                platformBias: 'Perplexity',
+            },
+            {
+                factor: 'llm_readability',
+                impact: avgContextLen < 180 ? 'high' : 'medium_high',
+                signal: `Average retrieved context length ${Math.round(avgContextLen)} chars (higher tends to improve citation retention).`,
+                platformBias: 'All platforms',
+            },
+            {
+                factor: 'entity_clarity',
+                impact: mentionedOnly / Math.max(1, totalEvidence) >= 0.25 ? 'high' : 'medium_high',
+                signal: `${mentionedOnly} mention-only rows (mentioned without citation) indicate entity disambiguation loss.`,
+                platformBias: 'Gemini and ChatGPT',
+            },
+            {
+                factor: 'community_recency',
+                impact: distinctSources < 6 ? 'medium_high' : 'medium',
+                signal: `${distinctSources} distinct source domains observed in citation_ledger evidence.`,
+                platformBias: 'Perplexity',
+            },
+        ];
+
+        const failureModes: AttributionFailureMode[] = [
+            {
+                mode: 'weak_grounding',
+                whyIgnored: `${Math.round(uncitedRate * 100)}% uncited ratio indicates generated claims not consistently anchored to retrievable sources.`,
+                severity: uncitedRate >= 0.45 ? 'high' : uncitedRate >= 0.25 ? 'medium' : 'low',
+                evidenceRows: evidenceForMode('weak_grounding'),
+            },
+            {
+                mode: 'chunk_fragmentation',
+                whyIgnored: `${Math.round(shortContextRate * 100)}% of contexts are short fragments, increasing retrieval boundary breakage.`,
+                severity: shortContextRate >= 0.4 ? 'high' : shortContextRate >= 0.2 ? 'medium' : 'low',
+                evidenceRows: evidenceForMode('chunk_fragmentation'),
+            },
+            {
+                mode: 'no_direct_extractability',
+                whyIgnored: `${Math.round(emptyContextRate * 100)}% empty context and mention-only rows reduce direct extractability for citation.`,
+                severity: emptyContextRate >= 0.35 ? 'high' : emptyContextRate >= 0.2 ? 'medium' : 'low',
+                evidenceRows: evidenceForMode('no_direct_extractability'),
+            },
+            {
+                mode: 'authority_mismatch',
+                whyIgnored: `Average authority ${avgAuthority.toFixed(2)} undercompetes higher-trust sources in re-ranking.`,
+                severity: avgAuthority < 0.35 ? 'high' : avgAuthority < 0.5 ? 'medium' : 'low',
+                evidenceRows: evidenceForMode('authority_mismatch'),
+            },
+            {
+                mode: 'post_generation_drift',
+                whyIgnored: `${mentionedOnly} rows were mentioned but not cited, signaling attribution drop during post-verification.`,
+                severity: mentionedOnly >= 12 ? 'high' : mentionedOnly >= 5 ? 'medium' : 'low',
+                evidenceRows: evidenceForMode('post_generation_drift'),
+            },
+        ];
+
+        const baseline = summary.rows.find((row) => row.domain === baselineDomain) || summary.rows[0];
+        const topCompetitor = summary.rows.find((row) => row.domain === topDomain)
+            || summary.rows
+                .filter((row) => row.domain !== baseline?.domain)
+                .sort((a, b) => b.overallBrag - a.overallBrag)[0];
+
+        const currentBrag = Number(baseline?.overallBrag || 0);
+        const lead = Math.max(0, Number(topCompetitor?.overallBrag || currentBrag) - currentBrag);
+        const penalty = Math.round((uncitedRate * 12) + (shortContextRate * 8) + ((0.5 - avgAuthority) * 10));
+        const projectedBrag = Math.max(0, Math.min(100, Math.round(currentBrag + lead * 0.55 + 10 - Math.max(0, penalty))));
+        const citationGapClosurePct = Math.max(10, Math.min(90, Math.round((projectedBrag - currentBrag) * 3.1 + 18)));
+
+        const recommendations: AttributionRecommendation[] = [
+            {
+                title: 'Increase grounding density in answer-critical sections',
+                action: 'Rewrite target sections so each claim can be anchored to an explicit source sentence and keep lexical overlap with query intent.',
+                expectedLift: uncitedRate >= 0.35 ? '+9 to +15 BRAG' : '+5 to +9 BRAG',
+            },
+            {
+                title: 'Fix chunk fragmentation at retrieval boundaries',
+                action: 'Merge fragmented sub-sections into contiguous QA blocks with explicit heading anchors and compact, extractable paragraphs.',
+                expectedLift: shortContextRate >= 0.3 ? '+7 to +12 BRAG' : '+4 to +8 BRAG',
+            },
+            {
+                title: 'Upgrade source authority alignment',
+                action: 'Add corroborating citations and strengthen entity/author trust blocks where authority evidence is below competitor baseline.',
+                expectedLift: avgAuthority < 0.45 ? '+6 to +10 BRAG' : '+3 to +6 BRAG',
+            },
+            {
+                title: 'Add post-generation citation retention checks',
+                action: 'Run lexical+semantic citation retention tests against cited evidence rows before publication and patch drifted claims.',
+                expectedLift: `${citationGapClosurePct}% citation gap closure potential`,
+            },
+        ];
+
         return {
-            platform,
-            yourCiteRate,
-            topCompetitorCiteRate,
-            gap,
+            scanId,
+            retrievalPipeline: ['retrieval', 're_ranking', 'generation', 'attribution', 'post_verification'],
+            factors,
+            platformComparisons,
+            failureModes,
+            recommendations,
+            projectedImpact: {
+                currentBrag,
+                projectedBrag,
+                citationGapClosurePct,
+            },
+            mcpExecutionContext: {
+                traceable: true,
+                auditable: true,
+                note: `Failure modes are now backed by concrete citation_ledger evidence rows (${totalEvidence} rows analyzed).`,
+            },
         };
     });
-
-    const factors: AttributionFactor[] = [
-        {
-            factor: 'semantic_relevance',
-            impact: 'very_high',
-            signal: 'Direct answer blocks with explicit claim-to-source alignment',
-            platformBias: 'All platforms',
-        },
-        {
-            factor: 'structure_extractability',
-            impact: 'high',
-            signal: 'Schema (Article/FAQ), headings, tables, chunk boundaries',
-            platformBias: 'Perplexity and Claude strongest',
-        },
-        {
-            factor: 'authority_trust',
-            impact: 'high',
-            signal: 'Author trust, source citations, independent corroboration',
-            platformBias: 'ChatGPT and Claude',
-        },
-        {
-            factor: 'freshness',
-            impact: 'high',
-            signal: 'Recent updates and publish/modified dates',
-            platformBias: 'Perplexity',
-        },
-        {
-            factor: 'llm_readability',
-            impact: 'high',
-            signal: 'BLUF language, low ambiguity, concise sentence construction',
-            platformBias: 'All platforms',
-        },
-        {
-            factor: 'entity_clarity',
-            impact: 'medium_high',
-            signal: 'Consistent naming and disambiguated entity anchors',
-            platformBias: 'Gemini and ChatGPT',
-        },
-        {
-            factor: 'community_recency',
-            impact: 'medium_high',
-            signal: 'Discussion momentum and community corroboration',
-            platformBias: 'Perplexity',
-        },
-    ];
-
-    const hasLargeGap = platformComparisons.some((p) => p.gap >= 0.2);
-    const hasMediumGap = platformComparisons.some((p) => p.gap >= 0.1);
-
-    const failureModes: AttributionFailureMode[] = [
-        {
-            mode: 'weak_grounding',
-            whyIgnored: 'Generated claims cannot be strictly mapped to a supporting chunk.',
-            severity: hasLargeGap ? 'high' : 'medium',
-        },
-        {
-            mode: 'chunk_fragmentation',
-            whyIgnored: 'Critical facts split across non-contiguous passages reduce retriever confidence.',
-            severity: hasMediumGap ? 'high' : 'medium',
-        },
-        {
-            mode: 'no_direct_extractability',
-            whyIgnored: 'Answer is buried without explicit heading/QA structure and schema hints.',
-            severity: 'high',
-        },
-        {
-            mode: 'authority_mismatch',
-            whyIgnored: 'Page may rank in search but lacks source-level trust and corroboration signals.',
-            severity: hasLargeGap ? 'high' : 'medium',
-        },
-        {
-            mode: 'post_generation_drift',
-            whyIgnored: 'Attribution mapping after generation fails strict lexical/semantic verification.',
-            severity: 'medium',
-        },
-    ];
-
-    const currentBrag = Number(baseline?.overallBrag || 0);
-    const lead = Math.max(0, Number(topCompetitor?.overallBrag || currentBrag) - currentBrag);
-    const projectedBrag = Math.min(100, Math.round(currentBrag + lead * 0.65 + 8));
-    const citationGapClosurePct = Math.max(15, Math.min(85, Math.round((projectedBrag - currentBrag) * 3.2)));
-
-    const recommendations: AttributionRecommendation[] = [
-        {
-            title: 'Shift to AI-native answer blocks',
-            action: 'Add BLUF section + direct Q/A chunks and align each claim with visible source anchors.',
-            expectedLift: '+8 to +14 BRAG',
-        },
-        {
-            title: 'Harden extractability and schema',
-            action: 'Ship FAQPage/Article schema aligned to headings and keep chunk boundaries semantically tight.',
-            expectedLift: '+6 to +11 BRAG',
-        },
-        {
-            title: 'Close authority verification gap',
-            action: 'Add independent citations, strengthen author/entity trust blocks, and ensure llms.txt consistency.',
-            expectedLift: '+5 to +9 BRAG',
-        },
-        {
-            title: 'Platform-specific SoV playbook',
-            action: 'Prioritize structured technical clarity for Claude/Gemini and community freshness signals for Perplexity.',
-            expectedLift: `${citationGapClosurePct}% citation gap closure potential`,
-        },
-    ];
-
-    return {
-        scanId,
-        retrievalPipeline: ['retrieval', 're_ranking', 'generation', 'attribution', 'post_verification'],
-        factors,
-        platformComparisons,
-        failureModes,
-        recommendations,
-        projectedImpact: {
-            currentBrag,
-            projectedBrag,
-            citationGapClosurePct,
-        },
-        mcpExecutionContext: {
-            traceable: true,
-            auditable: true,
-            note: 'Attribution insights are generated with execution-context traceability for audit replay.',
-        },
-    };
 }

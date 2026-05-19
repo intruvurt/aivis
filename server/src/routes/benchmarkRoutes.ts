@@ -3,6 +3,7 @@ import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { benchmarkInitSchema, benchmarkScanParamsSchema } from '../schemas/benchmarkSchemas.js';
 import {
+    canAccessBenchmarkScan,
     getBenchmarkAttributionInsights,
     getBenchmarkHeatmap,
     getBenchmarkSov,
@@ -68,6 +69,13 @@ router.get('/:scanId/summary', async (req, res) => {
     }
 
     try {
+        const userId = String((req as any).user?.id || '').trim();
+        const workspaceId = String((req as any).workspace?.id || '').trim() || null;
+        const allowed = await canAccessBenchmarkScan({ scanId: parsed.data.scanId, userId, workspaceId });
+        if (!allowed) {
+            return res.status(404).json({ error: 'Benchmark scan not found' });
+        }
+
         const summary = await getBenchmarkSummary(parsed.data.scanId);
         return res.json({ success: true, ...summary });
     } catch (err: any) {
@@ -82,6 +90,13 @@ router.get('/:scanId/sov', async (req, res) => {
     }
 
     try {
+        const userId = String((req as any).user?.id || '').trim();
+        const workspaceId = String((req as any).workspace?.id || '').trim() || null;
+        const allowed = await canAccessBenchmarkScan({ scanId: parsed.data.scanId, userId, workspaceId });
+        if (!allowed) {
+            return res.status(404).json({ error: 'Benchmark scan not found' });
+        }
+
         const sov = await getBenchmarkSov(parsed.data.scanId);
         return res.json({ success: true, ...sov });
     } catch (err: any) {
@@ -96,6 +111,13 @@ router.get('/:scanId/platform-heatmap', async (req, res) => {
     }
 
     try {
+        const userId = String((req as any).user?.id || '').trim();
+        const workspaceId = String((req as any).workspace?.id || '').trim() || null;
+        const allowed = await canAccessBenchmarkScan({ scanId: parsed.data.scanId, userId, workspaceId });
+        if (!allowed) {
+            return res.status(404).json({ error: 'Benchmark scan not found' });
+        }
+
         const heatmap = await getBenchmarkHeatmap(parsed.data.scanId);
         return res.json({ success: true, ...heatmap });
     } catch (err: any) {
@@ -110,6 +132,13 @@ router.get('/:scanId/attribution-insights', async (req, res) => {
     }
 
     try {
+        const userId = String((req as any).user?.id || '').trim();
+        const workspaceId = String((req as any).workspace?.id || '').trim() || null;
+        const allowed = await canAccessBenchmarkScan({ scanId: parsed.data.scanId, userId, workspaceId });
+        if (!allowed) {
+            return res.status(404).json({ error: 'Benchmark scan not found' });
+        }
+
         const insights = await getBenchmarkAttributionInsights(parsed.data.scanId);
         return res.json({ success: true, ...insights });
     } catch (err: any) {

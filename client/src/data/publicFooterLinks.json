@@ -15,7 +15,7 @@
       "title": "Resources",
       "links": [
         { "label": "Insights", "to": "/insights" },
-        { "label": "Blog", "to": "/blogs" },
+        { "label": "Blog", "to": "/blog" },
         { "label": "Guide", "to": "/guide" },
         { "label": "System Status", "to": "/system-status-pipeline" },
         { "label": "FAQ", "to": "/faq" },
@@ -53,4 +53,3 @@
     { "label": "Disclosures", "to": "https://aivis.biz/disclosures" }
   ]
 }
-

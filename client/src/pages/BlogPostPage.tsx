@@ -269,7 +269,8 @@ function getSourceLabel(rawUrl: string): string {
     const hostname = new URL(rawUrl).hostname.toLowerCase();
     if (hostname.includes('medium.com')) return 'Medium';
     if (hostname.includes('blogspot.com') || hostname.includes('blogger.com')) return 'Blogger';
-    if (hostname.includes('aivis.biz') || hostname.includes('aivis.ing')) return 'AiVIS Cite Ledger';
+    if (hostname.includes('aivis.biz') || hostname.includes('aivis.ing'))
+      return 'AiVIS Cite Ledger';
   } catch {
     return 'canonical source';
   }
@@ -595,8 +596,8 @@ export default function BlogPostPage() {
               </p>
               <p className="mt-2 leading-7 text-white/72">
                 This post currently includes the canonical summary, author context, and key points
-                here on AiVIS Cite Ledger. The complete article is still hosted at the original publication
-                source.
+                here on AiVIS Cite Ledger. The complete article is still hosted at the original
+                publication source.
               </p>
               {hasExternalCanonicalSource ? (
                 <a
@@ -621,8 +622,8 @@ export default function BlogPostPage() {
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/72">
                 Validate whether your page resolves to a citation state, an unknown state, or a
-                corrective action path. AiVIS Cite Ledger ties each finding to CITE LEDGER evidence so the next
-                fix cycle is measurable instead of speculative.
+                corrective action path. AiVIS Cite Ledger ties each finding to CITE LEDGER evidence
+                so the next fix cycle is measurable instead of speculative.
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link
@@ -761,7 +762,7 @@ export default function BlogPostPage() {
                 {entry.tags.map((tag) => (
                   <Link
                     key={tag}
-                    to={`/blogs?tag=${tag}`}
+                    to={`/blog?tag=${tag}`}
                     className="inline-flex rounded-full border border-cyan-900/40 bg-cyan-900/16 px-3 py-1.5 text-sm text-cyan-200 transition hover:border-cyan-300/40"
                   >
                     {tag}
@@ -819,4 +820,3 @@ export default function BlogPostPage() {
     </div>
   );
 }
-

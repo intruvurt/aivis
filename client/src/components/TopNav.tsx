@@ -296,7 +296,7 @@ const DOCS_LINKS: DocsLink[] = [
     color: 'text-[#ffb830]',
   },
   {
-    to: '/blogs',
+    to: '/blog',
     label: 'Blog',
     labelKey: 'sidebar.blog',
     icon: FileText,

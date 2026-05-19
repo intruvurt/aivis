@@ -7,6 +7,7 @@ import {
   getAllTags,
   getAllCategories,
   filterEntries,
+  buildBlogPath,
   BlogTag,
   BlogCategory,
 } from '../content/blogs';
@@ -181,6 +182,9 @@ export default function BlogsPage() {
   const hasActiveFilters =
     searchQuery || selectedTags.length > 0 || selectedCategories.length > 0 || sortBy !== 'newest';
 
+  const getCanonicalBlogPath = (entry: (typeof BLOG_ENTRIES)[number]) =>
+    buildBlogPath(entry.category, entry.slug);
+
   const handleSharePost = async (path: string, title: string, description: string) => {
     const canonicalUrl = `https://aivis.biz${path}`;
     const slug = path.split('/').filter(Boolean).pop() || '';
@@ -237,7 +241,7 @@ export default function BlogsPage() {
         '/blog'
       ),
       buildItemListSchema(
-        filteredEntries.map((entry) => ({ name: entry.title, path: entry.path }))
+        filteredEntries.map((entry) => ({ name: entry.title, path: getCanonicalBlogPath(entry) }))
       ),
       buildFaqSchema(BLOG_FAQ, { path: '/blog' }),
       buildBreadcrumbSchema([
@@ -276,7 +280,7 @@ export default function BlogsPage() {
               {retrievalBattlefieldPosts.map((entry) => (
                 <Link
                   key={entry.slug}
-                  to={entry.path}
+                  to={getCanonicalBlogPath(entry)}
                   className="rounded-xl border border-white/12 bg-charcoal-light/40 p-4 hover:border-cyan-300/50 transition-colors"
                 >
                   <div className="text-[11px] text-cyan-200/80 uppercase tracking-[0.08em] mb-2">
@@ -302,7 +306,7 @@ export default function BlogsPage() {
               {featuredPosts.map((entry) => (
                 <Link
                   key={entry.slug}
-                  to={entry.path}
+                  to={getCanonicalBlogPath(entry)}
                   className="group rounded-2xl border border-white/10 bg-gradient-to-br from-charcoal to-charcoal-deep p-5 hover:border-orange-400/50 transition-all"
                 >
                   <div className="flex items-center justify-between mb-3 text-xs text-white/60">
@@ -343,9 +347,9 @@ export default function BlogsPage() {
               AiVIS Cite Ledger Editorial Focus
             </h2>
             <p className="text-sm text-white/75 leading-6">
-              AiVIS Cite Ledger publishes evidence-first guidance on one question: whether AI engines will
-              cite your content or skip it. Each post is built to support implementation, audit
-              replay, and measurable citation-state improvement.
+              AiVIS Cite Ledger publishes evidence-first guidance on one question: whether AI
+              engines will cite your content or skip it. Each post is built to support
+              implementation, audit replay, and measurable citation-state improvement.
             </p>
             <p className="mt-3 text-sm text-white/65 leading-6" id="blog-index-start-here">
               New to the platform: start with one post, use the built-in share action to send the
@@ -550,14 +554,16 @@ export default function BlogsPage() {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => handleSharePost(entry.path, entry.title, entry.description)}
+                      onClick={() =>
+                        handleSharePost(getCanonicalBlogPath(entry), entry.title, entry.description)
+                      }
                       title="Share this blog post using canonical URL"
                       className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-semibold text-white/80 transition hover:border-white/35 hover:bg-white/5"
                     >
                       <Share2 className="h-3.5 w-3.5" /> Share
                     </button>
                     <Link
-                      to={entry.path}
+                      to={getCanonicalBlogPath(entry)}
                       className="inline-flex items-center px-3 py-1.5 text-sm font-semibold text-white/85 hover:text-white rounded-lg hover:bg-white/5 transition"
                     >
                       Read →
@@ -572,4 +578,3 @@ export default function BlogsPage() {
     </PublicPageFrame>
   );
 }
-

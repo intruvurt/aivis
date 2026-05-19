@@ -60,7 +60,7 @@ const BASE_COMMANDS: PaletteCommand[] = [
     description: 'Developer docs and integration details',
     to: '/api-docs',
   },
-  { id: 'blog', label: 'Blog', description: 'Latest AI visibility insights', to: '/blogs' },
+  { id: 'blog', label: 'Blog', description: 'Latest AI visibility insights', to: '/blog' },
   {
     id: 'settings',
     label: 'Settings',

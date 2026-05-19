@@ -34,6 +34,7 @@ import paymentRoutes from "./routes/paymentRoutes.js";
 import auditQueueRoutes from "./routes/auditQueueRoutes.js";
 import analyzeCompilerRoutes from "./routes/analyzeCompilerRoutes.js";
 import internalCompilerRoutes from "./routes/internalCompilerRoutes.js";
+import instantAuditRoutes from "./routes/instantAuditRoutes.js";
 import { createLicenseAPI } from "./licensing/verification-api.js";
 import competitorRoutes from "./routes/competitors.js";
 import citationRoutes from "./routes/citations.js";
@@ -620,7 +621,7 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
     ? (networkInput as X402Network)
     : defaultNetwork;
   if (networkInput !== network) {
-     console.warn(`[x402] Invalid X402_NETWORK "${networkInput}"; falling back to ${defaultNetwork}`);
+    console.warn(`[x402] Invalid X402_NETWORK "${networkInput}"; falling back to ${defaultNetwork}`);
   }
   const checkoutPrice = String(process.env.X402_PRICE_CHECKOUT || "$49.00").trim();
   const scanPackPrice = String(process.env.X402_PRICE_SCAN_PACK || "$19.00").trim();
@@ -1529,18 +1530,18 @@ function renderPublicAuditHtml(args: {
 
   const recommendationCards = args.recommendations.length
     ? args.recommendations
-        .map(
-          (rec) => `<li><strong>${escapeHtmlInline(rec.title)}</strong> (${escapeHtmlInline(rec.priority)}): ${escapeHtmlInline(rec.description)}</li>`,
-        )
-        .join("")
+      .map(
+        (rec) => `<li><strong>${escapeHtmlInline(rec.title)}</strong> (${escapeHtmlInline(rec.priority)}): ${escapeHtmlInline(rec.description)}</li>`,
+      )
+      .join("")
     : '<li>No recommendations were returned for this report.</li>';
 
   const evidenceCards = args.evidenceSnapshot.length
     ? args.evidenceSnapshot
-        .map(
-          (item) => `<li><strong>${escapeHtmlInline(item.title)}</strong> [${escapeHtmlInline(item.status)}] - ${escapeHtmlInline(item.excerpt || 'No excerpt available.')}</li>`,
-        )
-        .join("")
+      .map(
+        (item) => `<li><strong>${escapeHtmlInline(item.title)}</strong> [${escapeHtmlInline(item.status)}] - ${escapeHtmlInline(item.excerpt || 'No excerpt available.')}</li>`,
+      )
+      .join("")
     : '<li>No evidence snapshot entries were available for this report.</li>';
 
   return `<!doctype html>
@@ -2990,6 +2991,7 @@ app.use("/api/heatmap", heatmapRoutes);
 app.use("/api/mentions", mentionRoutes);
 app.use("/api/entity", entityRoutes);
 app.use("/api/cite-ledger", citeLedgerRoutes);
+app.use("/api/v1", instantAuditRoutes);
 app.use("/api/brand-integrity", brandIntegrityRoutes);
 app.use("/api/auto-score-fix", AutoScoreFixRoutes);
 app.use("/api/ccpr", CCPRRoutes);
@@ -5214,13 +5216,13 @@ async function computeHealthStatus() {
     python_deep_analysis: pythonOk ? "connected" : "unavailable",
     api_keys: exposeInternalHealth
       ? {
-          openrouter: !!(
-            process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY
-          ),
-          exa: !!process.env.EXA_API_KEY,
-          deepseek: !!process.env.DEEPSEEK_API_KEY,
-          urlscan: !!process.env.URLSCAN_API_KEY,
-        }
+        openrouter: !!(
+          process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY
+        ),
+        exa: !!process.env.EXA_API_KEY,
+        deepseek: !!process.env.DEEPSEEK_API_KEY,
+        urlscan: !!process.env.URLSCAN_API_KEY,
+      }
       : undefined,
     memory: {
       used: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
@@ -5312,9 +5314,9 @@ app.get(
     const healthRunBg =
       ["1", "true", "yes", "on"].includes(String(process.env.RUN_BACKGROUND_LOOPS || "").trim().toLowerCase()) ||
       ["1", "true", "yes", "on"].includes(String(process.env.RUN_WORKERS || "").trim().toLowerCase());
-    const healthRunQueue      = healthRunBg && healthWorkerRole === "queue";
+    const healthRunQueue = healthRunBg && healthWorkerRole === "queue";
     const healthRunAutomation = healthRunBg && healthWorkerRole === "automation";
-    const healthRunFix        = healthRunBg && healthWorkerRole === "fix";
+    const healthRunFix = healthRunBg && healthWorkerRole === "fix";
 
     return res.status(200).json({
       ok: dbState === "connected",
@@ -5323,10 +5325,10 @@ app.get(
       db: dbState,
       workers: {
         role: healthWorkerRole,
-        queue_workers:    healthRunQueue      ? "active" : "disabled",
+        queue_workers: healthRunQueue ? "active" : "disabled",
         automation_loops: healthRunAutomation ? "active" : "disabled",
-        fix_worker:       healthRunFix        ? "active" : "disabled",
-        pr_worker:        healthRunFix        ? "active" : "disabled",
+        fix_worker: healthRunFix ? "active" : "disabled",
+        pr_worker: healthRunFix ? "active" : "disabled",
       },
     });
   },
@@ -6698,12 +6700,12 @@ const SITE_CRAWL_BUDGETS: Record<
   CanonicalTier,
   { maxPages: number; maxDepth: number; budgetMs: number; parallelism: number }
 > = {
-  observer:  { maxPages: 3,   maxDepth: 2, budgetMs:  45_000, parallelism: 1 },
-  starter:   { maxPages: 10,  maxDepth: 2, budgetMs:  90_000, parallelism: 2 },
-  alignment: { maxPages: 35,  maxDepth: 3, budgetMs: 240_000, parallelism: 3 },
-  signal:    { maxPages: 75,  maxDepth: 3, budgetMs: 280_000, parallelism: 4 },
-  agency:    { maxPages: 150, maxDepth: 4, budgetMs: 290_000, parallelism: 5 },
-  scorefix:  { maxPages: 35,  maxDepth: 3, budgetMs: 240_000, parallelism: 3 },
+  observer: { maxPages: 3, maxDepth: 2, budgetMs: 45_000, parallelism: 1 },
+  starter: { maxPages: 10, maxDepth: 2, budgetMs: 90_000, parallelism: 2 },
+  alignment: { maxPages: 35, maxDepth: 3, budgetMs: 240_000, parallelism: 3 },
+  signal: { maxPages: 75, maxDepth: 3, budgetMs: 280_000, parallelism: 4 },
+  agency: { maxPages: 150, maxDepth: 4, budgetMs: 290_000, parallelism: 5 },
+  scorefix: { maxPages: 35, maxDepth: 3, budgetMs: 240_000, parallelism: 3 },
 };
 
 function computeVisibilityFromDiagnostics(
@@ -6776,8 +6778,8 @@ app.post(
 
       const discoveryMethod: SiteCrawlDiscoveryMethod =
         rawDiscoveryMethod === "sitemap" ||
-        rawDiscoveryMethod === "navigation" ||
-        rawDiscoveryMethod === "hybrid"
+          rawDiscoveryMethod === "navigation" ||
+          rawDiscoveryMethod === "hybrid"
           ? rawDiscoveryMethod
           : "hybrid";
 
@@ -8441,7 +8443,7 @@ function computeEntitySaturationScore(result: any): number {
   const mentionCoverageRatio =
     answerPresence && Number(answerPresence?.queries_tested || 0) > 0
       ? Number(answerPresence.mentions_found || 0) /
-        Number(answerPresence.queries_tested || 1)
+      Number(answerPresence.queries_tested || 1)
       : Number.isFinite(Number(answerPresence?.citation_coverage_score))
         ? Number(answerPresence?.citation_coverage_score || 0) / 100
         : Number(result?.visibility_score || 0) / 100;
@@ -8453,8 +8455,8 @@ function computeEntitySaturationScore(result: any): number {
 
   return clampSignalScore(
     entityClarity * 0.4 +
-      clampSignalScore(mentionCoverageRatio * 100) * 0.35 +
-      densityScore * 0.25,
+    clampSignalScore(mentionCoverageRatio * 100) * 0.35 +
+    densityScore * 0.25,
   );
 }
 
@@ -11200,9 +11202,9 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
       if (!hasChecklistColumn) {
         console.warn("[Audits] google_ai_optimization_checklist column missing; skipping checklist filters");
       } else {
-      checklistParams.push(checklistStatus);
-      checklistConditions.push(
-        `a.google_ai_optimization_checklist->>'checklist_status' = $${checklistParams.length}`,
+        checklistParams.push(checklistStatus);
+        checklistConditions.push(
+          `a.google_ai_optimization_checklist->>'checklist_status' = $${checklistParams.length}`,
         );
       }
     }
@@ -11228,7 +11230,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
     if (teamView) {
       // Team view: show all audits from workspace members
       const result = await pool.query(
-      `SELECT a.id, a.url, a.visibility_score, a.user_id,
+        `SELECT a.id, a.url, a.visibility_score, a.user_id,
                 a.result->>'summary' AS summary,
                 a.result->'ai_platform_scores' AS ai_platform_scores,
                 a.result->'seo_diagnostics' AS seo_diagnostics,
@@ -11255,7 +11257,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
       total = Number(countResult.rows[0]?.total || 0);
     } else {
       const result = await pool.query(
-      `SELECT id, url, visibility_score,
+        `SELECT id, url, visibility_score,
                 result->>'summary' AS summary,
                 result->'ai_platform_scores' AS ai_platform_scores,
                 result->'seo_diagnostics' AS seo_diagnostics,
@@ -13171,108 +13173,108 @@ app.post(
       }
 
 
-    app.get(
-      ["/audits/:slug/visibility-audit", "/audits/:slug/visibility-audit/:period"],
-      ipRateLimit({ maxRequests: 45, windowMs: 60_000 }),
-      async (req: Request, res: Response) => {
-        try {
-          const slug = String(req.params.slug || "").trim().toLowerCase();
-          const period = String(req.params.period || "current").trim().toLowerCase();
-          if (!slug) {
-            return res.status(400).type("text/plain").send("Missing audit slug");
-          }
+      app.get(
+        ["/audits/:slug/visibility-audit", "/audits/:slug/visibility-audit/:period"],
+        ipRateLimit({ maxRequests: 45, windowMs: 60_000 }),
+        async (req: Request, res: Response) => {
+          try {
+            const slug = String(req.params.slug || "").trim().toLowerCase();
+            const period = String(req.params.period || "current").trim().toLowerCase();
+            if (!slug) {
+              return res.status(400).type("text/plain").send("Missing audit slug");
+            }
 
-          const resolved = await resolvePublicReportReference(slug);
-          if (!resolved?.auditId) {
-            return res.status(404).type("text/plain").send("Public audit not found");
-          }
+            const resolved = await resolvePublicReportReference(slug);
+            if (!resolved?.auditId) {
+              return res.status(404).type("text/plain").send("Public audit not found");
+            }
 
-          const pool = getPool();
-          const { rows } = await pool.query(
-            `SELECT a.id, a.url, a.visibility_score, a.result, a.created_at, COALESCE(u.tier, 'observer') AS owner_tier
+            const pool = getPool();
+            const { rows } = await pool.query(
+              `SELECT a.id, a.url, a.visibility_score, a.result, a.created_at, COALESCE(u.tier, 'observer') AS owner_tier
              FROM audits a
              JOIN users u ON u.id = a.user_id
              WHERE a.id = $1
              LIMIT 1`,
-            [resolved.auditId],
-          );
+              [resolved.auditId],
+            );
 
-          const audit = rows[0];
-          if (!audit) {
-            return res.status(404).type("text/plain").send("Public audit not found");
-          }
+            const audit = rows[0];
+            if (!audit) {
+              return res.status(404).type("text/plain").send("Public audit not found");
+            }
 
-          const shared = buildPublicSharedResult(
-            audit.result,
-            audit.owner_tier || "observer",
-          );
-          const resultRecord = isRecord(shared.result)
-            ? (shared.result as Record<string, unknown>)
-            : {};
+            const shared = buildPublicSharedResult(
+              audit.result,
+              audit.owner_tier || "observer",
+            );
+            const resultRecord = isRecord(shared.result)
+              ? (shared.result as Record<string, unknown>)
+              : {};
 
-          const recommendationsRaw = Array.isArray(resultRecord.recommendations)
-            ? (resultRecord.recommendations as Array<Record<string, unknown>>)
-            : [];
-          const recommendations = recommendationsRaw.slice(0, 8).map((rec) => ({
-            title: String(rec.title || rec.recommendation || "Recommendation"),
-            priority: String(rec.priority || "medium"),
-            description: String(rec.description || rec.implementation || ""),
-          }));
+            const recommendationsRaw = Array.isArray(resultRecord.recommendations)
+              ? (resultRecord.recommendations as Array<Record<string, unknown>>)
+              : [];
+            const recommendations = recommendationsRaw.slice(0, 8).map((rec) => ({
+              title: String(rec.title || rec.recommendation || "Recommendation"),
+              priority: String(rec.priority || "medium"),
+              description: String(rec.description || rec.implementation || ""),
+            }));
 
-          const aiPlatformScores = isRecord(resultRecord.ai_platform_scores)
-            ? (resultRecord.ai_platform_scores as Record<string, unknown>)
-            : {};
+            const aiPlatformScores = isRecord(resultRecord.ai_platform_scores)
+              ? (resultRecord.ai_platform_scores as Record<string, unknown>)
+              : {};
 
-          const evidenceSnapshot = getPublicAuditEvidenceSnapshot(resultRecord);
-          const visibilityScore = Number(
-            audit.visibility_score ?? resultRecord.visibility_score ?? resultRecord.overallScore ?? 0,
-          );
-          const canonicalUrl = `${req.protocol}://${req.get("host")}/audits/${encodeURIComponent(slug)}/visibility-audit/${encodeURIComponent(period)}`;
-          const createdAt = new Date(audit.created_at || new Date().getTime()).toISOString();
+            const evidenceSnapshot = getPublicAuditEvidenceSnapshot(resultRecord);
+            const visibilityScore = Number(
+              audit.visibility_score ?? resultRecord.visibility_score ?? resultRecord.overallScore ?? 0,
+            );
+            const canonicalUrl = `${req.protocol}://${req.get("host")}/audits/${encodeURIComponent(slug)}/visibility-audit/${encodeURIComponent(period)}`;
+            const createdAt = new Date(audit.created_at || new Date().getTime()).toISOString();
 
-          const structuredData = buildPublicAuditStructuredData({
-            canonicalUrl,
-            auditId: String(audit.id),
-            pageUrl: String(audit.url || ""),
-            createdAt,
-            visibilityScore,
-            aiPlatformScores,
-            recommendationsCount: recommendations.length,
-            evidenceSnapshot,
-          });
+            const structuredData = buildPublicAuditStructuredData({
+              canonicalUrl,
+              auditId: String(audit.id),
+              pageUrl: String(audit.url || ""),
+              createdAt,
+              visibilityScore,
+              aiPlatformScores,
+              recommendationsCount: recommendations.length,
+              evidenceSnapshot,
+            });
 
-          const summary = String(
-            resultRecord.text_summary ||
+            const summary = String(
+              resultRecord.text_summary ||
               resultRecord.summary ||
               "This report provides evidence-backed AI visibility diagnostics and corrective actions.",
-          );
+            );
 
-          const nonce = String(res.locals.nonce || "");
-          const html = renderPublicAuditHtml({
-            nonce,
-            canonicalUrl,
-            slug,
-            period,
-            auditId: String(audit.id),
-            pageUrl: String(audit.url || ""),
-            createdAt,
-            visibilityScore,
-            summary,
-            aiPlatformScores,
-            recommendations,
-            evidenceSnapshot,
-            structuredData,
-          });
+            const nonce = String(res.locals.nonce || "");
+            const html = renderPublicAuditHtml({
+              nonce,
+              canonicalUrl,
+              slug,
+              period,
+              auditId: String(audit.id),
+              pageUrl: String(audit.url || ""),
+              createdAt,
+              visibilityScore,
+              summary,
+              aiPlatformScores,
+              recommendations,
+              evidenceSnapshot,
+              structuredData,
+            });
 
-          res.setHeader("Content-Type", "text/html; charset=utf-8");
-          res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
-          return res.status(200).send(html);
-        } catch (err: any) {
-          console.error("[PublicAuditHtml] Render error:", err);
-          return res.status(500).type("text/plain").send("Failed to render public audit");
-        }
-      },
-    );
+            res.setHeader("Content-Type", "text/html; charset=utf-8");
+            res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
+            return res.status(200).send(html);
+          } catch (err: any) {
+            console.error("[PublicAuditHtml] Render error:", err);
+            return res.status(500).type("text/plain").send("Failed to render public audit");
+          }
+        },
+      );
       const hook = await resolveDeployHookBySecret(hookId, providedSecret);
       if (!hook) {
         return res
@@ -13572,88 +13574,88 @@ app.get(
   },
 );
 
-  app.get(
-    "/api/analyze/timeline/:scanId/stream",
-    ipRateLimit({ maxRequests: 90, windowMs: 3_600_000 }),
-    async (req: Request, res: Response) => {
-      const rawScanId = String(req.params.scanId || "").trim();
-      if (!rawScanId) {
-        return res.status(400).json({ error: "scanId is required" });
-      }
+app.get(
+  "/api/analyze/timeline/:scanId/stream",
+  ipRateLimit({ maxRequests: 90, windowMs: 3_600_000 }),
+  async (req: Request, res: Response) => {
+    const rawScanId = String(req.params.scanId || "").trim();
+    if (!rawScanId) {
+      return res.status(400).json({ error: "scanId is required" });
+    }
 
-      const limit = Math.max(
-        1,
-        Math.min(1000, Number(req.query.limit || 300) || 300),
-      );
-      let lastSeq = Math.max(-1, Number(req.query.fromSeq || -1) || -1);
-      let closed = false;
+    const limit = Math.max(
+      1,
+      Math.min(1000, Number(req.query.limit || 300) || 300),
+    );
+    let lastSeq = Math.max(-1, Number(req.query.fromSeq || -1) || -1);
+    let closed = false;
 
-      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-      res.setHeader("Cache-Control", "no-cache, no-store, no-transform");
-      res.setHeader("Connection", "keep-alive");
-      res.setHeader("X-Accel-Buffering", "no");
-      res.flushHeaders?.();
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-store, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+    res.flushHeaders?.();
 
-      const writeEvent = (eventName: string, payload: Record<string, unknown>) => {
-        if (closed) return;
-        res.write(`event: ${eventName}\n`);
-        res.write(`data: ${JSON.stringify(payload)}\n\n`);
-      };
+    const writeEvent = (eventName: string, payload: Record<string, unknown>) => {
+      if (closed) return;
+      res.write(`event: ${eventName}\n`);
+      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    };
 
-      const cleanup = () => {
-        if (closed) return;
-        closed = true;
-        clearInterval(pollTimer);
-        clearInterval(heartbeatTimer);
-      };
+    const cleanup = () => {
+      if (closed) return;
+      closed = true;
+      clearInterval(pollTimer);
+      clearInterval(heartbeatTimer);
+    };
 
-      const flushNewEvents = async () => {
-        const events = await readScanEvents(rawScanId, limit);
-        const nextEvents = events.filter((event) => event.seq > lastSeq);
-        if (nextEvents.length === 0) return;
+    const flushNewEvents = async () => {
+      const events = await readScanEvents(rawScanId, limit);
+      const nextEvents = events.filter((event) => event.seq > lastSeq);
+      if (nextEvents.length === 0) return;
 
-        lastSeq = nextEvents[nextEvents.length - 1].seq;
-        writeEvent("timeline", {
-          success: true,
-          scanId: rawScanId,
-          count: nextEvents.length,
-          events: nextEvents,
-        });
-
-        for (let index = nextEvents.length - 1; index >= 0; index -= 1) {
-          const terminalEvent = nextEvents[index]?.event?.type;
-          if (terminalEvent === "SCAN_COMPLETED" || terminalEvent === "ERROR") {
-            writeEvent("complete", {
-              success: true,
-              scanId: rawScanId,
-              seq: lastSeq,
-              terminalEvent,
-            });
-            cleanup();
-            res.end();
-            break;
-          }
-        }
-      };
-
-      writeEvent("connected", { success: true, scanId: rawScanId, fromSeq: lastSeq });
-
-      const heartbeatTimer = setInterval(() => {
-        if (closed) return;
-        res.write(": ping\n\n");
-      }, 10_000);
-
-      const pollTimer = setInterval(() => {
-        void flushNewEvents();
-      }, 700);
-
-      void flushNewEvents();
-
-      req.on("close", () => {
-        cleanup();
+      lastSeq = nextEvents[nextEvents.length - 1].seq;
+      writeEvent("timeline", {
+        success: true,
+        scanId: rawScanId,
+        count: nextEvents.length,
+        events: nextEvents,
       });
-    },
-  );
+
+      for (let index = nextEvents.length - 1; index >= 0; index -= 1) {
+        const terminalEvent = nextEvents[index]?.event?.type;
+        if (terminalEvent === "SCAN_COMPLETED" || terminalEvent === "ERROR") {
+          writeEvent("complete", {
+            success: true,
+            scanId: rawScanId,
+            seq: lastSeq,
+            terminalEvent,
+          });
+          cleanup();
+          res.end();
+          break;
+        }
+      }
+    };
+
+    writeEvent("connected", { success: true, scanId: rawScanId, fromSeq: lastSeq });
+
+    const heartbeatTimer = setInterval(() => {
+      if (closed) return;
+      res.write(": ping\n\n");
+    }, 10_000);
+
+    const pollTimer = setInterval(() => {
+      void flushNewEvents();
+    }, 700);
+
+    void flushNewEvents();
+
+    req.on("close", () => {
+      cleanup();
+    });
+  },
+);
 
 app.get(
   "/api/analyze/stream",
@@ -14214,7 +14216,7 @@ app.post(
           );
           const cachedFallbackMode =
             typeof (cached as any).fallback_mode === "string" &&
-            (cached as any).fallback_mode.trim().length > 0
+              (cached as any).fallback_mode.trim().length > 0
               ? (cached as any).fallback_mode.trim()
               : undefined;
           const cachedWarnings = [
@@ -20786,7 +20788,7 @@ function startHttpServer() {
     // Prevent MaxListenersExceededWarning from BullMQ + graceful-shutdown
     // attaching multiple 'close' listeners across restarts.
     server.setMaxListeners(0);
-    
+
     // Validate Stripe configuration on startup
     import("./config/stripeConfig.js").then(({ validateStripeConfig }) => {
       const validation = validateStripeConfig();
@@ -20806,7 +20808,7 @@ function startHttpServer() {
         console.log("[Stripe] Configuration validated ✓");
       }
     });
-    
+
     if (NODE_ENV === "development") {
       import("./config/stripeConfig.js").then(({ default: STRIPE_PRICING }) => {
         const driftErrors: string[] = [];
@@ -21344,7 +21346,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   } else {
     console.warn(
       "[Startup] Export queue worker skipped" +
-        (!databaseReady ? " (database unavailable)" : " (RUN_BACKGROUND_LOOPS=false)"),
+      (!databaseReady ? " (database unavailable)" : " (RUN_BACKGROUND_LOOPS=false)"),
     );
   }
 
@@ -21356,7 +21358,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   } else {
     console.warn(
       "[Startup] Extraction cache cleanup skipped" +
-        (!databaseReady ? " (database unavailable)" : " (RUN_BACKGROUND_LOOPS=false)"),
+      (!databaseReady ? " (database unavailable)" : " (RUN_BACKGROUND_LOOPS=false)"),
     );
   }
 
@@ -21638,389 +21640,389 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
     // ── automation role: AI-driven background loops ─────────────────────────
     if (runAutomationLoops) {
-    startRescanLoop(analyzeInternally, {
-      onCompleted: async ({
-        userId,
-        workspaceId,
-        url,
-        scheduleId,
-        auditId,
-      }) => {
-        await dispatchWebhooks(userId, workspaceId, "rescan.completed", {
-          schedule_id: scheduleId,
-          audit_id: auditId,
-          url,
-          source: "scheduled_rescan",
-        }).catch(() => { });
-        await createUserNotification({
+      startRescanLoop(analyzeInternally, {
+        onCompleted: async ({
           userId,
-          eventType: "scheduled_rescan_completed",
-          title: "Scheduled rescan completed",
-          message: `Scheduled scan finished for ${url}`,
-          metadata: {
-            workspaceId,
-            scheduleId,
-            auditId,
-            url,
-          },
-        }).catch(() => { });
-        await createPlatformNotification({
-          eventType: "scheduled_rescan_completed",
-          title: "Background rescan executed",
-          message: `A scheduled rescan completed for ${url}`,
-          metadata: {
-            userId,
-            workspaceId,
-            scheduleId,
-            auditId,
+          workspaceId,
+          url,
+          scheduleId,
+          auditId,
+        }) => {
+          await dispatchWebhooks(userId, workspaceId, "rescan.completed", {
+            schedule_id: scheduleId,
+            audit_id: auditId,
             url,
             source: "scheduled_rescan",
-          },
-        }).catch(() => { });
+          }).catch(() => { });
+          await createUserNotification({
+            userId,
+            eventType: "scheduled_rescan_completed",
+            title: "Scheduled rescan completed",
+            message: `Scheduled scan finished for ${url}`,
+            metadata: {
+              workspaceId,
+              scheduleId,
+              auditId,
+              url,
+            },
+          }).catch(() => { });
+          await createPlatformNotification({
+            eventType: "scheduled_rescan_completed",
+            title: "Background rescan executed",
+            message: `A scheduled rescan completed for ${url}`,
+            metadata: {
+              userId,
+              workspaceId,
+              scheduleId,
+              auditId,
+              url,
+              source: "scheduled_rescan",
+            },
+          }).catch(() => { });
 
-        // ── Trend alert: detect score drops ──────────────────────────────
-        try {
-          const pool = getPool();
-          const { rows: recentAudits } = await pool.query(
-            `SELECT visibility_score FROM audits
-           WHERE user_id = $1 AND LOWER(url) = LOWER($2) AND visibility_score IS NOT NULL
-           ORDER BY created_at DESC LIMIT 2`,
-            [userId, url],
-          );
-          if (recentAudits.length === 2) {
-            const currentScore = recentAudits[0].visibility_score;
-            const previousScore = recentAudits[1].visibility_score;
-            const drop = previousScore - currentScore;
-            if (drop >= 5) {
-              const user = await getUserById(userId);
-              if (user?.email) {
-                const { sendScoreDropAlert } =
-                  await import("./services/trendAlertEmails.js");
-                await sendScoreDropAlert({
-                  to: user.email,
-                  url,
-                  previousScore,
-                  currentScore,
-                  drop,
-                });
-              }
-            }
-          }
-        } catch (trendErr: any) {
-          console.warn(
-            `[rescan] Trend alert failed (non-fatal):`,
-            trendErr?.message,
-          );
-        }
-
-        // ── Timeline record ───────────────────────────────────────────────
-        if (auditId) {
+          // ── Trend alert: detect score drops ──────────────────────────────
           try {
             const pool = getPool();
-            const { rows: scoreRow } = await pool.query(
-              `SELECT visibility_score FROM audits WHERE id = $1 LIMIT 1`,
-              [auditId],
+            const { rows: recentAudits } = await pool.query(
+              `SELECT visibility_score FROM audits
+           WHERE user_id = $1 AND LOWER(url) = LOWER($2) AND visibility_score IS NOT NULL
+           ORDER BY created_at DESC LIMIT 2`,
+              [userId, url],
             );
-            const score = Number(scoreRow[0]?.visibility_score);
-            if (Number.isFinite(score)) {
-              await recordTimelinePoint({
-                userId,
-                workspaceId: workspaceId ?? null,
-                url,
-                score,
-                auditId,
-                eventType: "scheduled_rescan",
-              });
+            if (recentAudits.length === 2) {
+              const currentScore = recentAudits[0].visibility_score;
+              const previousScore = recentAudits[1].visibility_score;
+              const drop = previousScore - currentScore;
+              if (drop >= 5) {
+                const user = await getUserById(userId);
+                if (user?.email) {
+                  const { sendScoreDropAlert } =
+                    await import("./services/trendAlertEmails.js");
+                  await sendScoreDropAlert({
+                    to: user.email,
+                    url,
+                    previousScore,
+                    currentScore,
+                    drop,
+                  });
+                }
+              }
             }
-          } catch (tlErr: any) {
+          } catch (trendErr: any) {
             console.warn(
-              `[rescan] timeline record failed (non-fatal):`,
-              tlErr?.message,
+              `[rescan] Trend alert failed (non-fatal):`,
+              trendErr?.message,
             );
           }
-        }
-      },
-      onFailed: async ({ userId, workspaceId, url, scheduleId, reason }) => {
-        await dispatchWebhooks(userId, workspaceId, "rescan.failed", {
-          schedule_id: scheduleId,
-          url,
-          source: "scheduled_rescan",
-          reason,
-        }).catch(() => { });
-        await createUserNotification({
-          userId,
-          eventType: "scheduled_rescan_failed",
-          title: "Scheduled rescan failed",
-          message: `Scheduled scan failed for ${url}`,
-          metadata: {
-            workspaceId,
-            scheduleId,
+
+          // ── Timeline record ───────────────────────────────────────────────
+          if (auditId) {
+            try {
+              const pool = getPool();
+              const { rows: scoreRow } = await pool.query(
+                `SELECT visibility_score FROM audits WHERE id = $1 LIMIT 1`,
+                [auditId],
+              );
+              const score = Number(scoreRow[0]?.visibility_score);
+              if (Number.isFinite(score)) {
+                await recordTimelinePoint({
+                  userId,
+                  workspaceId: workspaceId ?? null,
+                  url,
+                  score,
+                  auditId,
+                  eventType: "scheduled_rescan",
+                });
+              }
+            } catch (tlErr: any) {
+              console.warn(
+                `[rescan] timeline record failed (non-fatal):`,
+                tlErr?.message,
+              );
+            }
+          }
+        },
+        onFailed: async ({ userId, workspaceId, url, scheduleId, reason }) => {
+          await dispatchWebhooks(userId, workspaceId, "rescan.failed", {
+            schedule_id: scheduleId,
             url,
-            reason,
-          },
-        }).catch(() => { });
-        await createPlatformNotification({
-          eventType: "scheduled_rescan_failed",
-          title: "Background rescan failed",
-          message: `A scheduled rescan failed for ${url}`,
-          metadata: {
-            userId,
-            workspaceId,
-            scheduleId,
-            url,
-            reason,
             source: "scheduled_rescan",
-          },
-        }).catch(() => { });
-      },
-      onSkipped: async ({ userId, workspaceId, url, scheduleId, reason }) => {
-        await dispatchWebhooks(userId, workspaceId, "rescan.failed", {
-          schedule_id: scheduleId,
-          url,
-          source: "scheduled_rescan",
-          reason: `skipped_no_substantial_change:${reason}`,
-        }).catch(() => { });
-        await createUserNotification({
-          userId,
-          eventType: "scheduled_rescan_skipped",
-          title: "Scheduled rescan skipped",
-          message: `No substantial change detected for ${url}`,
-          metadata: {
-            workspaceId,
-            scheduleId,
-            url,
             reason,
-          },
-        }).catch(() => { });
-        await createPlatformNotification({
-          eventType: "scheduled_rescan_skipped",
-          title: "Background rescan skipped",
-          message: `A scheduled rescan was skipped for ${url}`,
-          metadata: {
+          }).catch(() => { });
+          await createUserNotification({
             userId,
-            workspaceId,
-            scheduleId,
+            eventType: "scheduled_rescan_failed",
+            title: "Scheduled rescan failed",
+            message: `Scheduled scan failed for ${url}`,
+            metadata: {
+              workspaceId,
+              scheduleId,
+              url,
+              reason,
+            },
+          }).catch(() => { });
+          await createPlatformNotification({
+            eventType: "scheduled_rescan_failed",
+            title: "Background rescan failed",
+            message: `A scheduled rescan failed for ${url}`,
+            metadata: {
+              userId,
+              workspaceId,
+              scheduleId,
+              url,
+              reason,
+              source: "scheduled_rescan",
+            },
+          }).catch(() => { });
+        },
+        onSkipped: async ({ userId, workspaceId, url, scheduleId, reason }) => {
+          await dispatchWebhooks(userId, workspaceId, "rescan.failed", {
+            schedule_id: scheduleId,
             url,
-            reason,
             source: "scheduled_rescan",
-          },
-        }).catch(() => { });
-      },
-    });
-    await bootstrapInfrastructureOrchestrator({ streamGroups: [] });
+            reason: `skipped_no_substantial_change:${reason}`,
+          }).catch(() => { });
+          await createUserNotification({
+            userId,
+            eventType: "scheduled_rescan_skipped",
+            title: "Scheduled rescan skipped",
+            message: `No substantial change detected for ${url}`,
+            metadata: {
+              workspaceId,
+              scheduleId,
+              url,
+              reason,
+            },
+          }).catch(() => { });
+          await createPlatformNotification({
+            eventType: "scheduled_rescan_skipped",
+            title: "Background rescan skipped",
+            message: `A scheduled rescan was skipped for ${url}`,
+            metadata: {
+              userId,
+              workspaceId,
+              scheduleId,
+              url,
+              reason,
+              source: "scheduled_rescan",
+            },
+          }).catch(() => { });
+        },
+      });
+      await bootstrapInfrastructureOrchestrator({ streamGroups: [] });
     } // end if (runAutomationLoops): rescan + orchestrator
 
     if (runAutomationLoops) {
-    startCompetitorAutopilotLoop(analyzeInternally);
-    startFrontierRecoveryLoop();
-    if (redisAvailable) {
-      startFrontierConsumerWorker();
-    } else {
-      console.warn(
-        "[Startup] Frontier consumer worker skipped (Redis unavailable)",
-      );
-    }
+      startCompetitorAutopilotLoop(analyzeInternally);
+      startFrontierRecoveryLoop();
+      if (redisAvailable) {
+        startFrontierConsumerWorker();
+      } else {
+        console.warn(
+          "[Startup] Frontier consumer worker skipped (Redis unavailable)",
+        );
+      }
     } // end if (runAutomationLoops): competitor/frontier
 
     startNewsletterLoop();
     startMentionDigestLoop();
 
     if (runAutomationLoops) {
-    startAutoScoreFixWorkerLoop();
-    startAutoScoreFixExpiryLoop();
-    startCCPRLoop();
-    startBrandIntegrityLoop();
-    startAutoScoreFixPostMergeLoop(analyzeInternally, {
-      onScheduled: async ({ userId, workspaceId, jobId, url, runAt }) => {
-        await createUserNotification({
-          userId,
-          eventType: "auto_score_fix_rescan_scheduled",
-          title: "Post-fix verification scan scheduled",
-          message: `AiVIS Cite Ledger scheduled a verification scan for ${url} (runs ~5 minutes after merge).`,
-          metadata: {
-            workspaceId,
-            jobId,
-            url,
-            runAt,
-            source: "auto_score_fix",
-          },
-        }).catch(() => { });
-
-        await createPlatformNotification({
-          eventType: "auto_score_fix_rescan_scheduled",
-          title: "Auto Score Fix verification scheduled",
-          message: `Job ${jobId} scheduled a verification scan for ${url}`,
-          metadata: {
+      startAutoScoreFixWorkerLoop();
+      startAutoScoreFixExpiryLoop();
+      startCCPRLoop();
+      startBrandIntegrityLoop();
+      startAutoScoreFixPostMergeLoop(analyzeInternally, {
+        onScheduled: async ({ userId, workspaceId, jobId, url, runAt }) => {
+          await createUserNotification({
             userId,
-            workspaceId,
-            jobId,
-            url,
-            runAt,
-            source: "auto_score_fix",
-          },
-        }).catch(() => { });
-      },
-      onCompleted: async ({
-        userId,
-        workspaceId,
-        jobId,
-        url,
-        auditId,
-        scoreBefore,
-        scoreAfter,
-        scoreDelta,
-      }) => {
-        await dispatchWebhooks(userId, workspaceId, "rescan.completed", {
-          job_id: jobId,
-          audit_id: auditId,
-          url,
-          source: "auto_score_fix",
-          score_before: scoreBefore,
-          score_after: scoreAfter,
-          score_delta: scoreDelta,
-        }).catch(() => { });
-
-        // ── Fix learning + timeline ───────────────────────────────────────
-        if (scoreAfter !== null && Number.isFinite(scoreAfter)) {
-          recordFixOutcome({
-            userId,
-            fixType: "meta", // auto score fix jobs are primarily meta/schema changes
-            expectedDelta: 5, // conservative default; job-level deltas are tracked separately
-            actualDelta: scoreDelta ?? 0,
-            url,
+            eventType: "auto_score_fix_rescan_scheduled",
+            title: "Post-fix verification scan scheduled",
+            message: `AiVIS Cite Ledger scheduled a verification scan for ${url} (runs ~5 minutes after merge).`,
+            metadata: {
+              workspaceId,
+              jobId,
+              url,
+              runAt,
+              source: "auto_score_fix",
+            },
           }).catch(() => { });
 
-          recordTimelinePoint({
-            userId,
-            workspaceId: workspaceId ?? null,
-            url,
-            score: scoreAfter,
-            auditId: auditId ?? null,
-            fixId: jobId ?? null,
-            eventType: "fix_merged",
-            eventLabel: `Auto fix merged (job ${jobId})`,
+          await createPlatformNotification({
+            eventType: "auto_score_fix_rescan_scheduled",
+            title: "Auto Score Fix verification scheduled",
+            message: `Job ${jobId} scheduled a verification scan for ${url}`,
+            metadata: {
+              userId,
+              workspaceId,
+              jobId,
+              url,
+              runAt,
+              source: "auto_score_fix",
+            },
           }).catch(() => { });
-        }
-
-        await createUserNotification({
+        },
+        onCompleted: async ({
           userId,
-          eventType: "auto_score_fix_rescan_completed",
-          title: "Post-fix verification completed",
-          message: `Verification scan finished for ${url}. Score ${scoreBefore} → ${scoreAfter} (${scoreDelta >= 0 ? "+" : ""}${scoreDelta}).`,
-          metadata: {
-            workspaceId,
-            jobId,
-            auditId,
+          workspaceId,
+          jobId,
+          url,
+          auditId,
+          scoreBefore,
+          scoreAfter,
+          scoreDelta,
+        }) => {
+          await dispatchWebhooks(userId, workspaceId, "rescan.completed", {
+            job_id: jobId,
+            audit_id: auditId,
             url,
-            scoreBefore,
-            scoreAfter,
-            scoreDelta,
             source: "auto_score_fix",
-          },
-        }).catch(() => { });
+            score_before: scoreBefore,
+            score_after: scoreAfter,
+            score_delta: scoreDelta,
+          }).catch(() => { });
 
-        await createPlatformNotification({
-          eventType: "auto_score_fix_rescan_completed",
-          title: "Auto Score Fix verification completed",
-          message: `Job ${jobId} completed post-fix verification for ${url} (${scoreBefore} → ${scoreAfter}).`,
-          metadata: {
+          // ── Fix learning + timeline ───────────────────────────────────────
+          if (scoreAfter !== null && Number.isFinite(scoreAfter)) {
+            recordFixOutcome({
+              userId,
+              fixType: "meta", // auto score fix jobs are primarily meta/schema changes
+              expectedDelta: 5, // conservative default; job-level deltas are tracked separately
+              actualDelta: scoreDelta ?? 0,
+              url,
+            }).catch(() => { });
+
+            recordTimelinePoint({
+              userId,
+              workspaceId: workspaceId ?? null,
+              url,
+              score: scoreAfter,
+              auditId: auditId ?? null,
+              fixId: jobId ?? null,
+              eventType: "fix_merged",
+              eventLabel: `Auto fix merged (job ${jobId})`,
+            }).catch(() => { });
+          }
+
+          await createUserNotification({
             userId,
-            workspaceId,
-            jobId,
-            auditId,
+            eventType: "auto_score_fix_rescan_completed",
+            title: "Post-fix verification completed",
+            message: `Verification scan finished for ${url}. Score ${scoreBefore} → ${scoreAfter} (${scoreDelta >= 0 ? "+" : ""}${scoreDelta}).`,
+            metadata: {
+              workspaceId,
+              jobId,
+              auditId,
+              url,
+              scoreBefore,
+              scoreAfter,
+              scoreDelta,
+              source: "auto_score_fix",
+            },
+          }).catch(() => { });
+
+          await createPlatformNotification({
+            eventType: "auto_score_fix_rescan_completed",
+            title: "Auto Score Fix verification completed",
+            message: `Job ${jobId} completed post-fix verification for ${url} (${scoreBefore} → ${scoreAfter}).`,
+            metadata: {
+              userId,
+              workspaceId,
+              jobId,
+              auditId,
+              url,
+              scoreBefore,
+              scoreAfter,
+              scoreDelta,
+              source: "auto_score_fix",
+            },
+          }).catch(() => { });
+        },
+        onFailed: async ({ userId, workspaceId, jobId, url, reason }) => {
+          await dispatchWebhooks(userId, workspaceId, "rescan.failed", {
+            job_id: jobId,
             url,
-            scoreBefore,
-            scoreAfter,
-            scoreDelta,
             source: "auto_score_fix",
-          },
-        }).catch(() => { });
-      },
-      onFailed: async ({ userId, workspaceId, jobId, url, reason }) => {
-        await dispatchWebhooks(userId, workspaceId, "rescan.failed", {
-          job_id: jobId,
-          url,
-          source: "auto_score_fix",
-          reason,
-        }).catch(() => { });
-
-        await createUserNotification({
-          userId,
-          eventType: "auto_score_fix_rescan_failed",
-          title: "Post-fix verification failed",
-          message: `Post-fix verification failed for ${url}.`,
-          metadata: {
-            workspaceId,
-            jobId,
-            url,
             reason,
-            source: "auto_score_fix",
-          },
-        }).catch(() => { });
-      },
-    });
+          }).catch(() => { });
 
-    startDeployVerificationLoop(analyzeInternally, {
-      onCompleted: async ({
-        userId,
-        workspaceId,
-        jobId,
-        url,
-        auditId,
-        scoreBefore,
-        scoreAfter,
-        scoreDelta,
-      }) => {
-        await dispatchWebhooks(userId, workspaceId, "rescan.completed", {
-          deploy_verification_job_id: jobId,
-          audit_id: auditId,
-          url,
-          source: "deploy_verification",
-          score_before: scoreBefore,
-          score_after: scoreAfter,
-          score_delta: scoreDelta,
-        }).catch(() => { });
+          await createUserNotification({
+            userId,
+            eventType: "auto_score_fix_rescan_failed",
+            title: "Post-fix verification failed",
+            message: `Post-fix verification failed for ${url}.`,
+            metadata: {
+              workspaceId,
+              jobId,
+              url,
+              reason,
+              source: "auto_score_fix",
+            },
+          }).catch(() => { });
+        },
+      });
 
-        await createUserNotification({
+      startDeployVerificationLoop(analyzeInternally, {
+        onCompleted: async ({
           userId,
-          eventType: "deploy_verification_completed",
-          title: "Deploy verification completed",
-          message: `Deploy verification finished for ${url}${scoreDelta === null ? "" : `. Score delta ${scoreDelta >= 0 ? "+" : ""}${scoreDelta}.`}`,
-          metadata: {
-            workspaceId,
-            jobId,
-            auditId,
+          workspaceId,
+          jobId,
+          url,
+          auditId,
+          scoreBefore,
+          scoreAfter,
+          scoreDelta,
+        }) => {
+          await dispatchWebhooks(userId, workspaceId, "rescan.completed", {
+            deploy_verification_job_id: jobId,
+            audit_id: auditId,
             url,
-            scoreBefore,
-            scoreAfter,
-            scoreDelta,
             source: "deploy_verification",
-          },
-        }).catch(() => { });
-      },
-      onFailed: async ({ userId, workspaceId, jobId, url, reason }) => {
-        await dispatchWebhooks(userId, workspaceId, "rescan.failed", {
-          deploy_verification_job_id: jobId,
-          url,
-          source: "deploy_verification",
-          reason,
-        }).catch(() => { });
+            score_before: scoreBefore,
+            score_after: scoreAfter,
+            score_delta: scoreDelta,
+          }).catch(() => { });
 
-        await createUserNotification({
-          userId,
-          eventType: "deploy_verification_failed",
-          title: "Deploy verification failed",
-          message: `Deploy verification failed for ${url}.`,
-          metadata: {
-            workspaceId,
-            jobId,
+          await createUserNotification({
+            userId,
+            eventType: "deploy_verification_completed",
+            title: "Deploy verification completed",
+            message: `Deploy verification finished for ${url}${scoreDelta === null ? "" : `. Score delta ${scoreDelta >= 0 ? "+" : ""}${scoreDelta}.`}`,
+            metadata: {
+              workspaceId,
+              jobId,
+              auditId,
+              url,
+              scoreBefore,
+              scoreAfter,
+              scoreDelta,
+              source: "deploy_verification",
+            },
+          }).catch(() => { });
+        },
+        onFailed: async ({ userId, workspaceId, jobId, url, reason }) => {
+          await dispatchWebhooks(userId, workspaceId, "rescan.failed", {
+            deploy_verification_job_id: jobId,
             url,
+            source: "deploy_verification",
             reason,
-            source: "deploy_verification",
-          },
-        }).catch(() => { });
-      },
-    });
+          }).catch(() => { });
+
+          await createUserNotification({
+            userId,
+            eventType: "deploy_verification_failed",
+            title: "Deploy verification failed",
+            message: `Deploy verification failed for ${url}.`,
+            metadata: {
+              workspaceId,
+              jobId,
+              url,
+              reason,
+              source: "deploy_verification",
+            },
+          }).catch(() => { });
+        },
+      });
     } // end if (runAutomationLoops): autoScoreFix/brand/postMerge/deployVerification
 
     startTrialExpiryLoop();

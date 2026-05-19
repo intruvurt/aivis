@@ -52,5 +52,8 @@
   "xmlTools.enforcePrettySelfClosingTagOnFormat": true,
   "files.autoSave": "afterDelay",
   "editor.formatOnPaste": false,
-  "editor.mouseWheelZoom": true
+  "editor.mouseWheelZoom": true,
+  "chat.permissions.default": "autoApprove",
+  "github.copilot.chat.enableUserPreferences": true,
+  "accessibility.openChatEditedFiles": false
 }

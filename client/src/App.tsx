@@ -22,6 +22,7 @@ import Landing from './pages/Landing';
 /* ── Lazy-loaded pages (code-split for fast initial load) ── */
 const Dashboard = React.lazy(() => import('./views/Dashboard'));
 const AnalyzePage = React.lazy(() => import('./views/AnalyzePage'));
+const InstantAuditFlow = React.lazy(() => import('./views/InstantAuditFlow'));
 const PricingPage = React.lazy(() => import('./views/PricingPage'));
 const PartnershipPaymentPage = React.lazy(() => import('./pages/PartnershipPaymentPage'));
 const ReferralRedirect = React.lazy(() => import('./pages/ReferralRedirect'));
@@ -720,6 +721,7 @@ export default function App() {
             <Route index element={<Navigate to="/app/home" replace />} />
             <Route path="home" element={<ALOEDashboardPage />} />
             <Route path="scan" element={<AnalyzePage />} />
+            <Route path="instant-audit" element={<InstantAuditFlow />} />
             <Route path="audits/:id" element={<AuditDetails />} />
             {/* Legacy analyze path — redirect to canonical scan route */}
             <Route path="analyze" element={<Navigate to="/app/scan" replace />} />

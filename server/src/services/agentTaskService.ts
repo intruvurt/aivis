@@ -245,6 +245,13 @@ function isSchemaError(msg: string): boolean {
   return /does not exist|undefined column|relation .* does not exist/i.test(msg);
 }
 
+// PgBouncer / pg-pool transient network drops — the pool creates a fresh
+// connection automatically on the next tick; these should not count toward
+// the schema-error backoff counter and are not actionable in logs.
+function isConnectionError(msg: string): boolean {
+  return /connection terminated|connection timeout|connection refused|ECONNRESET|ETIMEDOUT|ENOTFOUND/i.test(msg);
+}
+
 export async function processNextTask(): Promise<boolean> {
   // Guard against concurrent execution
   if (isProcessing) return false;
@@ -253,9 +260,14 @@ export async function processNextTask(): Promise<boolean> {
   try {
     const pool = getPool();
 
-    // Claim the oldest pending task atomically
-    const res = await pool.query(
-      `UPDATE agent_tasks
+    // Claim the oldest pending task atomically.
+    // Wrap in its own try/catch so a PgBouncer idle-connection drop doesn't
+    // propagate out and get logged as a worker error — the pool will establish
+    // a fresh connection on the next poll tick automatically.
+    let res: Awaited<ReturnType<typeof pool.query>>;
+    try {
+      res = await pool.query(
+        `UPDATE agent_tasks
        SET status = 'running', started_at = NOW()
        WHERE id = (
          SELECT id FROM agent_tasks
@@ -265,7 +277,11 @@ export async function processNextTask(): Promise<boolean> {
          FOR UPDATE SKIP LOCKED
        )
        RETURNING *`,
-    );
+      );
+    } catch (connErr: any) {
+      if (isConnectionError(connErr?.message || '')) return false; // pool will reconnect
+      throw connErr;
+    }
 
     if (!res.rows.length) return false;
 
@@ -366,6 +382,11 @@ export function startTaskWorker(): void {
       .then(() => { consecutiveErrors = 0; backoffUntil = 0; })
       .catch((err) => {
         const msg = err?.message || '';
+        // Transient connection drops: pool self-heals, no backoff needed.
+        if (isConnectionError(msg)) {
+          console.warn('[AgentTaskService] Transient connection drop (pool will reconnect):', msg);
+          return;
+        }
         consecutiveErrors++;
         if (isSchemaError(msg) && consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
           // Backoff exponentially: 30s, 60s, 120s, 240s... capped at 10 min

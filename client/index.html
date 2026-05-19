@@ -15,7 +15,7 @@
         script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://www.google-analytics.com https://www.google.com https://www.gstatic.com https://www.clarity.ms https://scripts.clarity.ms https://static.cloudflareinsights.com https://challenges.cloudflare.com https://js.stripe.com https://cdn-cgi.octolane.com https://us-assets.i.posthog.com https://*.posthog.com;
         style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
         img-src 'self' data: blob: https://www.google.com https://*.google-analytics.com https://*.googletagmanager.com https://c.clarity.ms https://c.bing.com https://codetrendy.com;
-        connect-src 'self' https://aivis.biz https://api.aivis.biz https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://tagmanager.google.com https://*.sentry.io https://*.ingest.sentry.io https://cloudflareinsights.com https://static.cloudflareinsights.com https://*.clarity.ms https://api.stripe.com https://us.i.posthog.com https://us-assets.i.posthog.com https://*.posthog.com;
+        connect-src 'self' https://aivis.biz https://api.aivis.biz https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://tagmanager.google.com https://*.sentry.io https://*.ingest.sentry.io https://cloudflareinsights.com https://static.cloudflareinsights.com https://*.clarity.ms https://c.bing.com https://api.stripe.com https://us.i.posthog.com https://us-assets.i.posthog.com https://*.posthog.com https://fonts.googleapis.com https://fonts.gstatic.com;
         frame-src 'self' https://www.google.com https://recaptcha.google.com https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com https://challenges.cloudflare.com;
         font-src 'self' data: https://fonts.gstatic.com;
         base-uri 'self';
@@ -97,12 +97,23 @@
           if (!consent && document.cookie) {
             var match = document.cookie
               .split(';')
-              .map(function (part) { return part.trim(); })
-              .filter(function (part) { return part.indexOf('aivis_cookie_consent=') === 0; })[0];
+              .map(function (part) {
+                return part.trim();
+              })
+              .filter(function (part) {
+                return part.indexOf('aivis_cookie_consent=') === 0;
+              })[0];
             if (match) consent = decodeURIComponent(match.slice('aivis_cookie_consent='.length));
           }
 
-          if (isAppRoute || isPublicShareRoute || isSyntheticRun || consent !== 'accepted' || window.navigator.onLine === false) return;
+          if (
+            isAppRoute ||
+            isPublicShareRoute ||
+            isSyntheticRun ||
+            consent !== 'accepted' ||
+            window.navigator.onLine === false
+          )
+            return;
 
           (function (c, l, a, r, i, t, y) {
             c[a] =
@@ -863,8 +874,8 @@
               measures how AI models interpret, trust, and cite web content.
             </p>
             <p class="seo-p8">
-              AiVIS Cite Ledger helps teams diagnose why their pages are not cited in AI answers and provides
-              evidence-linked corrective actions to improve citation visibility.
+              AiVIS Cite Ledger helps teams diagnose why their pages are not cited in AI answers and
+              provides evidence-linked corrective actions to improve citation visibility.
             </p>
           </section>
 
@@ -877,12 +888,12 @@
 
           <h2 class="sc-h2">What is CITE LEDGER</h2>
           <p class="sc-p">
-            CITE LEDGER is a structured attribution system developed by AiVIS Cite Ledger that tracks how AI
-            models interpret, reference, and cite web content across answer engines. Every validated
-            audit finding is recorded in a sequential, verifiable evidence chain where each entry
-            carries a BRAG ID, content fingerprint, and traceability link. A page can rank first in
-            traditional search and still be invisible to answer engines if these signals are
-            missing. Learn more about the
+            CITE LEDGER is a structured attribution system developed by AiVIS Cite Ledger that
+            tracks how AI models interpret, reference, and cite web content across answer engines.
+            Every validated audit finding is recorded in a sequential, verifiable evidence chain
+            where each entry carries a BRAG ID, content fingerprint, and traceability link. A page
+            can rank first in traditional search and still be invisible to answer engines if these
+            signals are missing. Learn more about the
             <a href="/methodology" class="sc-a">audit methodology</a> behind the scoring.
           </p>
           <p class="sc-p">
@@ -900,13 +911,13 @@
 
           <h2 class="sc-h2">Triple-Check Methodology</h2>
           <p class="sc-p">
-            The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol that validates
-            every audit finding against crawl-observable evidence. Stage 1 captures signals from the
-            target URL through a multi-step fetch pipeline. Stage 2 binds extracted evidence to 30
-            deterministic scoring rules, requiring every recommendation to cite evidence IDs. Stage
-            3 runs multi-model consensus across three independent AI models. The full three-stage
-            pipeline is available on Signal ($149/mo) and Score Fix ($299 one-time) tiers. Read the
-            full
+            The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol
+            that validates every audit finding against crawl-observable evidence. Stage 1 captures
+            signals from the target URL through a multi-step fetch pipeline. Stage 2 binds extracted
+            evidence to 30 deterministic scoring rules, requiring every recommendation to cite
+            evidence IDs. Stage 3 runs multi-model consensus across three independent AI models. The
+            full three-stage pipeline is available on Signal ($149/mo) and Score Fix ($299 one-time)
+            tiers. Read the full
             <a href="/triple-check-methodology" class="sc-a">Triple-Check Methodology protocol</a>.
           </p>
 
@@ -932,9 +943,9 @@
           </p>
           <h3 class="sc-h3">Who should use AiVIS Cite Ledger</h3>
           <p class="sc-p">
-            AiVIS Cite Ledger is built for founders, marketers, developers and agencies who need to understand
-            why their content is not being cited by AI answer engines, and what changes — structural
-            or code-level — will improve overall visibility.
+            AiVIS Cite Ledger is built for founders, marketers, developers and agencies who need to
+            understand why their content is not being cited by AI answer engines, and what changes —
+            structural or code-level — will improve overall visibility.
           </p>
 
           <nav aria-label="Primary navigation" class="sc-nav">
@@ -953,8 +964,8 @@
 
     <footer aria-label="Homepage legal links" class="seo-footer">
       <span
-        >AiVIS Cite Ledger purpose: determine citation state, explain missing citations, and return corrective
-        action paths.</span
+        >AiVIS Cite Ledger purpose: determine citation state, explain missing citations, and return
+        corrective action paths.</span
       >
       <span class="sc-sep">|</span>
       <a href="/privacy" class="sc-footer-a">Privacy Policy</a>
@@ -1116,4 +1127,3 @@
     </script>
   </body>
 </html>
-

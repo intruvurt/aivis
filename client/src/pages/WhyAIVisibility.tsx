@@ -7,6 +7,7 @@ import {
   buildOrganizationRef,
   buildWebPageSchema,
   buildSharedProductSchema,
+  buildFaqSchema,
 } from '../lib/seoSchema';
 import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
 
@@ -76,6 +77,41 @@ const WhyAIVisibility = () => {
         { name: 'Why AI Visibility', path: '/why-ai-visibility' },
       ]),
       buildSharedProductSchema(),
+      buildFaqSchema(
+        [
+          {
+            question: 'Why does AI visibility matter for my business?',
+            answer:
+              'AI answer engines like ChatGPT, Perplexity, and Google AI Overviews now handle a growing share of information queries. 58.5% of Google searches result in zero clicks (SparkToro/Datos, 2026), meaning users receive answers without visiting any website. If your business is not cited by AI systems, it is invisible to that audience. Being a source AI trusts is the new baseline for digital presence.',
+          },
+          {
+            question: 'What is zero-click search and how does it affect website traffic?',
+            answer:
+              'Zero-click search occurs when a search engine or AI engine answers a query directly on the results page, preventing any click-through to the source website. SparkToro and Datos research found that 58.5% of Google searches in 2026 ended without a click. For businesses, this means organic search traffic from traditional ranking is declining. The compensation is AI citation — where structured, authoritative content gets attributed as the source in the generated answer.',
+          },
+          {
+            question: 'How is AI citation different from traditional SEO ranking?',
+            answer:
+              'Traditional SEO aimed to rank on the first page of Google results by optimising for keyword density and backlinks. AI citation means being the source that an AI model references when generating an answer. Where SEO rewarded link authority, AI citation rewards entity clarity, structured markup, verifiable facts, and content that can be extracted as discrete answers. A page can rank well on Google and never be cited by an AI, and vice versa.',
+          },
+          {
+            question: 'What makes a website eligible to be cited by AI systems?',
+            answer:
+              'AI systems cite sources they can verify as authoritative and parse as structured. Key factors include: clear entity definitions (who you are, what you do, and what claims you make), JSON-LD schema markup, HTTPS with security headers, factual claims with verifiable evidence, established backlink authority, and content organised so that AI can extract a direct answer to a specific question. Missing any of these reduces citation probability.',
+          },
+          {
+            question: 'How fast has AI search grown compared to traditional search?',
+            answer:
+              "ChatGPT reached 100 million users in two months — the fastest-growing consumer application in history (Reuters/UBS, February 2023). Perplexity AI serves over 100 million queries per week as of 2026. Google's AI Overviews appeared on 47% of searches at peak (BrightEdge Research, 2026). These figures represent a structural shift in how people retrieve information, not a temporary trend.",
+          },
+          {
+            question: 'What further reading is recommended to understand AI visibility?',
+            answer:
+              'Key sources: Reuters — "ChatGPT sets record for fastest-growing user base" (Feb 2023); SparkToro — "2026 Zero-Click Search Study"; BrightEdge Research — AI Overviews in Search Results (2026); Perplexity AI Blog — company announcements and query metrics; Alphabet/Google investor reports for AI Overview deployment data. These primary sources back the statistics cited on this page.',
+          },
+        ],
+        { path: '/why-ai-visibility' }
+      ),
     ],
   });
 

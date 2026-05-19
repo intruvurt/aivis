@@ -51,11 +51,24 @@ function isApiRequest(requestUrl) {
   }
 }
 
+// Only intercept same-origin requests. External CDN/font/analytics fetches must
+// pass through natively — proxying them via the SW causes connect-src CSP
+// violations because SW fetch() is governed by connect-src, not style-src/img-src.
+function isExternalRequest(requestUrl) {
+  try {
+    const url = new URL(requestUrl);
+    return url.origin !== self.location.origin;
+  } catch {
+    return false;
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
   if (request.method !== 'GET') return;
   if (isApiRequest(request.url)) return;
+  if (isExternalRequest(request.url)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(

@@ -116,10 +116,9 @@ function scoreToVerdict(score: number): { short: string; color: string } {
   if (score >= 80) return { short: 'Strong Citation Readiness', color: 'text-emerald-300' };
   if (score >= 60) return { short: 'Moderate Citation Readiness', color: 'text-teal-300' };
   if (score >= 40)
-    return { short: 'Partial Visibility — Significant Gaps', color: 'text-yellow-300' };
-  if (score >= 20)
-    return { short: 'Weak Entity Signal — AI Avoids Citing', color: 'text-orange-300' };
-  return { short: 'Critical Visibility Failure', color: 'text-red-400' };
+    return { short: 'Structurally Diffuse — Extraction Gaps', color: 'text-yellow-300' };
+  if (score >= 20) return { short: 'Low Compression Reliability', color: 'text-orange-300' };
+  return { short: 'Critical Extraction Failure', color: 'text-red-400' };
 }
 
 /* ─── Category weight map ────────────────────────────────────────────── */
@@ -160,18 +159,18 @@ function platformStatus(score: number): {
   if (score >= 70)
     return {
       icon: CheckCircle2,
-      label: 'Cited',
+      label: 'High readiness',
       color: 'text-emerald-300',
       bg: 'bg-emerald-500/10',
     };
   if (score >= 40)
     return {
       icon: AlertTriangle,
-      label: 'Rare mentions',
+      label: 'Inconsistent extraction',
       color: 'text-yellow-300',
       bg: 'bg-yellow-500/10',
     };
-  return { icon: XCircle, label: 'Not cited', color: 'text-red-400', bg: 'bg-red-500/10' };
+  return { icon: XCircle, label: 'Low readiness', color: 'text-red-400', bg: 'bg-red-500/10' };
 }
 
 const PLATFORM_LABELS: Record<string, string> = {
@@ -664,7 +663,7 @@ export default function AuditForensicReport({
           </div>
         </div>
 
-        {/* AI Platform citation status */}
+        {/* AI Platform readiness status. These scores indicate citation readiness, not observed brand awareness. */}
         <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-white/8">
           {(Object.entries(platforms) as [string, number][]).map(([key, val]) => {
             const status = platformStatus(val);

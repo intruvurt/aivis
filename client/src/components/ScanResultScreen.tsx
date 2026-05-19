@@ -32,6 +32,7 @@ import {
   ExternalLink,
   Share2,
   Check,
+  ClipboardPaste,
   BookOpen,
   Code2,
   Eye,
@@ -873,7 +874,7 @@ function EngineChip({ name, score }: { name: string; score: number }) {
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
           <span className="text-sm font-medium text-white/80 truncate">{name}</span>
         </div>
-        <span className="text-xs font-semibold text-emerald-400 shrink-0">Citable</span>
+        <span className="text-xs font-semibold text-emerald-400 shrink-0">High readiness</span>
       </div>
     );
   }
@@ -885,7 +886,7 @@ function EngineChip({ name, score }: { name: string; score: number }) {
           <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
           <span className="text-sm font-medium text-white/80 truncate">{name}</span>
         </div>
-        <span className="text-xs font-semibold text-amber-400 shrink-0">Rare mentions</span>
+        <span className="text-xs font-semibold text-amber-400 shrink-0">Fragmented</span>
       </div>
     );
   }
@@ -896,7 +897,7 @@ function EngineChip({ name, score }: { name: string; score: number }) {
         <XCircle className="h-3.5 w-3.5 text-red-400 shrink-0" />
         <span className="text-sm font-medium text-white/80 truncate">{name}</span>
       </div>
-      <span className="text-xs font-semibold text-red-400 shrink-0">Not citable</span>
+      <span className="text-xs font-semibold text-red-400 shrink-0">Low readiness</span>
     </div>
   );
 }
@@ -1546,14 +1547,14 @@ function PlainSummary({
 
   const verdict =
     score >= 80
-      ? `${domain} is consistently citation-ready. AI answer engines like ChatGPT, Perplexity, Claude, and Google AI can read, trust, and quote this site in their answers.`
+      ? `${domain} has strong citation readiness. The tested page presents clean extraction, trust, and structure signals that make answer-engine quotation reliable.`
       : score >= 60
-        ? `${domain} is on the radar for AI systems but is not consistently cited. A few specific gaps are preventing it from appearing reliably in AI-generated answers.`
+        ? `${domain} is structurally close to citation readiness, but several evidence gaps reduce extraction consistency across answer engines.`
         : score >= 40
-          ? `${domain} is partially readable by AI, but is frequently skipped over. Key trust signals are missing — AI systems tend to cite competitors instead.`
+          ? `${domain} is readable in parts, but the tested page is semantically diffuse. The score reflects compression and evidence gaps, not total market awareness.`
           : score >= 20
-            ? `${domain} is largely invisible to AI answer engines. Most searches related to this site's topics will pull from other sources rather than here.`
-            : `${domain} cannot be reliably read or cited by AI systems. Critical barriers are blocking all meaningful mention in AI-generated answers.`;
+            ? `${domain} has low compression reliability for the tested page. Answer engines may know the brand while still struggling to extract a clean, citable answer from this URL.`
+            : `${domain} has critical extraction barriers on the tested page. This indicates citation-readiness failure for the scan target, not proof of zero brand awareness.`;
 
   const topFixes = (fixes ?? [])
     .filter((r) => r.priority === 'high' || r.priority === 'medium')
@@ -1609,7 +1610,7 @@ function PlainSummary({
       <motion.div className="grid gap-4 md:grid-cols-3" variants={summaryItem}>
         <div className="rounded-xl border border-white/12 bg-white/[0.03] p-5 md:col-span-1">
           <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">
-            AI Visibility Score
+            Citation Readiness Score
           </p>
           <div className="mt-2 flex items-end gap-2">
             <span className="text-5xl font-extrabold text-white leading-none">{score}</span>
@@ -1618,7 +1619,8 @@ function PlainSummary({
             </span>
           </div>
           <p className="mt-3 text-xs text-white/55">
-            Citation probability outcome based on extraction, trust, and evidence consistency.
+            Measures page-level extractability, trust, and evidence consistency. It is not a total
+            brand-awareness score.
           </p>
           <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
             <span className="text-[10px] font-bold uppercase tracking-widest text-white/35">
@@ -1634,6 +1636,21 @@ function PlainSummary({
           </p>
           <p className="text-sm text-white/80 leading-relaxed">{verdict}</p>
         </div>
+      </motion.div>
+
+      <motion.div
+        className="rounded-xl border border-cyan-500/15 bg-cyan-500/[0.035] p-5"
+        variants={summaryItem}
+      >
+        <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-300/60 mb-2">
+          Score Interpretation Boundary
+        </p>
+        <p className="text-sm text-white/70 leading-relaxed">
+          This audit separates retrieval presence from semantic compression. A large incumbent can
+          be widely known and still score lower on a specific URL when the page is ambiguous,
+          structurally noisy, or hard to quote cleanly. Treat the score as citation readiness and
+          extraction stability for this scan target, not as a blanket judgment of brand visibility.
+        </p>
       </motion.div>
 
       <motion.div
@@ -3339,7 +3356,7 @@ export default function ScanResultScreen({
                       },
                       {
                         key: 'visibility',
-                        label: 'AI Visibility Score',
+                        label: 'Citation Readiness Score',
                         value: result.answer_presence.synthesis_inclusion.ai_visibility_score,
                       },
                     ].map((item) => (
@@ -3363,7 +3380,7 @@ export default function ScanResultScreen({
                       Weighted Formula
                     </p>
                     <p className="text-xs text-white/70">
-                      AI Visibility Score = BMR ×{' '}
+                      Citation Readiness Score = BMR ×{' '}
                       {fmtMetric(result.answer_presence.synthesis_inclusion.score_weights.bmr, 2)} +
                       SOV ×{' '}
                       {fmtMetric(result.answer_presence.synthesis_inclusion.score_weights.sov, 2)} +

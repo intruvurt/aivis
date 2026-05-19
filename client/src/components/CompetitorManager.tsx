@@ -80,6 +80,23 @@ function isTransientCompetitorFailure(message: string): boolean {
   );
 }
 
+function getCanonicalHostname(raw: string): string {
+  const href = toSafeHref(raw);
+  if (!href) return '';
+
+  try {
+    return new URL(href).hostname.replace(/^www\./i, '').toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+function isSelfCompetitorUrl(candidateUrl: string, baselineUrl?: string): boolean {
+  const candidateHost = getCanonicalHostname(candidateUrl);
+  const baselineHost = getCanonicalHostname(baselineUrl || '');
+  return Boolean(candidateHost && baselineHost && candidateHost === baselineHost);
+}
+
 export default function CompetitorManager({
   token,
   comparisonUrl,
@@ -117,6 +134,10 @@ export default function CompetitorManager({
   );
   const [bulkSummary, setBulkSummary] = useState<string | null>(null);
   const [discoverySource, setDiscoverySource] = useState<string>('none');
+
+  function setValidationError(message: string): void {
+    setError(message);
+  }
 
   useEffect(() => {
     if (token) {
@@ -191,6 +212,12 @@ export default function CompetitorManager({
   async function createCompetitor(url: string, nickname: string) {
     if (!token) return;
 
+    const candidateUrl = url.trim();
+    if (isSelfCompetitorUrl(candidateUrl, comparisonUrl)) {
+      setValidationError('This URL matches your own site. Choose a different competitor.');
+      return false;
+    }
+
     try {
       setSubmitting(true);
       setError(null);
@@ -208,6 +235,16 @@ export default function CompetitorManager({
       if (response.status === 401) {
         setError('Session expired — please sign in again.');
         return;
+      }
+
+      if (response.status === 400) {
+        const errorData = await response.json().catch(() => ({}));
+        const code = String((errorData as any)?.code || '').toUpperCase();
+        if (code === 'SELF_COMPETITOR') {
+          setValidationError('This URL matches your own site. Choose a different competitor.');
+          return false;
+        }
+        throw new Error((errorData as any)?.error || 'Failed to add competitor');
       }
 
       if (!response.ok) {
@@ -228,6 +265,11 @@ export default function CompetitorManager({
   async function addCompetitor() {
     if (!newUrl.trim() || !newNickname.trim() || !token) return;
 
+    if (isSelfCompetitorUrl(newUrl, comparisonUrl)) {
+      setValidationError('This URL matches your own site. Choose a different competitor.');
+      return;
+    }
+
     const added = await createCompetitor(newUrl, newNickname);
     if (added) {
       setNewUrl('');
@@ -239,6 +281,11 @@ export default function CompetitorManager({
   }
 
   async function addSuggestedCompetitor(suggestion: CompetitorSuggestion) {
+    if (isSelfCompetitorUrl(suggestion.url, comparisonUrl)) {
+      setValidationError('This URL matches your own site. Choose a different competitor.');
+      return;
+    }
+
     const added = await createCompetitor(suggestion.url, suggestion.nickname);
     if (added) {
       await fetchCompetitors();

@@ -1,8 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
+  CheckCircle2,
+  Copy,
   ExternalLink,
+  FileJson,
+  Layers3,
   Sparkles,
   Target,
   TriangleAlert,
@@ -24,6 +28,82 @@ function humanizeGap(value: string): string {
   return value.replace(/_/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
 }
 
+function joinReadable(items: string[], limit = 3): string {
+  const slice = items.slice(0, limit).map((item) => humanizeGap(item));
+  if (slice.length <= 1) return slice[0] || 'clear answer structure';
+  if (slice.length === 2) return `${slice[0]} and ${slice[1]}`;
+  return `${slice[0]}, ${slice[1]}, and ${slice[2]}`;
+}
+
+function buildAnswerFormula(
+  yourUrl: string,
+  topCompetitor: ComparisonType['competitor_insights']['top_competitors'][number] | undefined,
+  missingList: string[],
+  aiFixSummary: string
+): string {
+  const domain = (() => {
+    try {
+      return new URL(yourUrl).hostname.replace(/^www\./i, '').toLowerCase();
+    } catch {
+      return yourUrl
+        .replace(/^https?:\/\//i, '')
+        .replace(/\/.*/, '')
+        .replace(/^www\./i, '');
+    }
+  })();
+
+  const competitorText = topCompetitor?.domain
+    ? `competitors like ${topCompetitor.domain}`
+    : 'competitors';
+  const competitorStrength = topCompetitor?.strengths?.[0]
+    ? topCompetitor.strengths[0].toLowerCase()
+    : 'clear answer blocks';
+  const missingText =
+    missingList.length > 0
+      ? joinReadable(missingList)
+      : 'clear definition, FAQ, and schema alignment';
+
+  return `AI cites ${competitorText} when they make the answer easy to extract. ${domain} should add ${missingText} and keep the visible answer formula aligned with ${competitorStrength}. ${aiFixSummary}`;
+}
+
+function buildSchemaBlueprint(
+  comparison: ComparisonType,
+  fixes: CompetitorFixPayload | null
+): Record<string, unknown> {
+  if (fixes?.schema && typeof fixes.schema === 'object') {
+    return fixes.schema;
+  }
+
+  const missing = comparison.competitor_insights.gaps.missing;
+  const faqNeeded = missing.includes('faq_section') || missing.includes('structured_answers');
+
+  if (faqNeeded) {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: comparison.competitor_insights.recommended_actions.slice(0, 3).map((action) => ({
+        '@type': 'Question',
+        name: action,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: action,
+        },
+      })),
+    };
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `${comparison.your_url} AI citation playbook`,
+    description: comparison.competitor_insights.ai_behavior.fix,
+    about: {
+      '@type': 'WebPage',
+      url: comparison.your_url,
+    },
+  };
+}
+
 export default function CompetitorComparison({ yourUrl, token }: CompetitorComparisonProps) {
   const [comparison, setComparison] = useState<ComparisonType | null>(null);
   const [loading, setLoading] = useState(false);
@@ -31,6 +111,7 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
   const [fixes, setFixes] = useState<CompetitorFixPayload | null>(null);
   const [fixesLoading, setFixesLoading] = useState(false);
   const [fixesError, setFixesError] = useState<string | null>(null);
+  const [copiedFormula, setCopiedFormula] = useState(false);
 
   useEffect(() => {
     if (!yourUrl || !token) return;
@@ -139,26 +220,95 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
   const insights = comparison.competitor_insights;
   const topCompetitors = insights.top_competitors.slice(0, 3);
   const missingList = [...insights.gaps.missing, ...insights.gaps.weak];
+  const quoteableFormula = useMemo(
+    () => buildAnswerFormula(yourUrl, topCompetitors[0], missingList, insights.ai_behavior.fix),
+    [yourUrl, topCompetitors, missingList, insights.ai_behavior.fix]
+  );
+  const schemaBlueprint = useMemo(
+    () => buildSchemaBlueprint(comparison, fixes),
+    [comparison, fixes]
+  );
+
+  async function copyFormula() {
+    try {
+      await navigator.clipboard.writeText(quoteableFormula);
+      setCopiedFormula(true);
+      window.setTimeout(() => setCopiedFormula(false), 1600);
+    } catch {
+      setCopiedFormula(false);
+    }
+  }
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/10 via-charcoal to-charcoal p-6">
+      <section className="rounded-2xl border border-white/10 bg-slate-950/80 p-5 sm:p-6">
         <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-charcoal-deep px-3 py-1 text-[11px] uppercase tracking-wide text-white/70">
           <Sparkles className="h-3.5 w-3.5" />
-          Competitor AI Advantage
+          Competitor Intelligence
         </p>
-        <h3 className="mt-3 text-2xl font-semibold text-white">
-          These pages are being cited by AI. Here is why they win.
-        </h3>
+        <div className="mt-3 grid gap-4 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+          <div>
+            <h3 className="text-2xl font-semibold text-white sm:text-[2rem]">
+              Competitor answers are winning because the page is easier to quote.
+            </h3>
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-white/65">
+              This view surfaces the answer formula, the missing schema, and the exact gap pattern
+              so you can move from vague rivalry to a specific remediation path.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-charcoal p-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-white/45">
+                Quotable answer formula
+              </p>
+              <button
+                type="button"
+                onClick={copyFormula}
+                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-charcoal-deep px-3 py-1.5 text-xs text-white/75 transition-colors hover:text-white"
+              >
+                {copiedFormula ? (
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                {copiedFormula ? 'Copied' : 'Copy'}
+              </button>
+            </div>
+            <p className="mt-3 text-sm leading-7 text-white/80">{quoteableFormula}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-white/10 bg-charcoal/90 p-5 sm:p-6">
+        <p className="text-[10px] uppercase tracking-[0.2em] text-white/45">Start here</p>
+        <div className="mt-3 grid gap-3 md:grid-cols-4">
+          {[
+            'Set the baseline URL and keep the comparison target stable.',
+            'Review the quoted answer formula before generating fixes.',
+            'Use schema preview to align visible copy with machine-readable structure.',
+            'Apply the fix pass and re-run comparison after content changes.',
+          ].map((step, index) => (
+            <div key={step} className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
+              <p className="text-[11px] uppercase tracking-wide text-white/45">Step {index + 1}</p>
+              <p className="mt-2 text-sm leading-6 text-white/75">{step}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="space-y-3">
-        <h4 className="text-lg font-semibold text-white">Top competitor wins</h4>
+        <div className="flex items-center justify-between gap-3">
+          <h4 className="text-lg font-semibold text-white">Top competitor wins</h4>
+          <p className="text-xs text-white/45">
+            Evidence-led summary of why AI can quote them faster
+          </p>
+        </div>
         <div className="grid gap-4 md:grid-cols-3">
           {topCompetitors.map((competitor) => (
             <article
               key={competitor.domain}
-              className="rounded-2xl border border-white/10 bg-charcoal p-4"
+              className="rounded-2xl border border-white/10 bg-charcoal p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.02)]"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -201,15 +351,27 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
         </div>
       </section>
 
-      <section className="rounded-2xl border border-amber-400/20 bg-amber-500/10 p-6">
-        <h4 className="text-lg font-semibold text-amber-100">You are losing citations because:</h4>
-        <ol className="mt-3 space-y-2 text-sm text-amber-50/90">
-          {missingList.slice(0, 3).map((item) => (
-            <li key={item}>{humanizeGap(item)}</li>
-          ))}
-        </ol>
+      <section className="rounded-2xl border border-amber-400/20 bg-amber-500/10 p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h4 className="text-lg font-semibold text-amber-100">
+              You are losing citations because:
+            </h4>
+            <ol className="mt-3 space-y-2 text-sm text-amber-50/90">
+              {missingList.slice(0, 3).map((item) => (
+                <li key={item}>{humanizeGap(item)}</li>
+              ))}
+            </ol>
+          </div>
+          <div className="hidden rounded-xl border border-white/10 bg-black/10 px-3 py-2 text-right text-[11px] text-amber-50/80 md:block">
+            <p className="uppercase tracking-wide text-amber-100/70">Fix posture</p>
+            <p className="mt-1 max-w-[16rem]">
+              Add a visible definition, then align FAQ and schema to that exact wording.
+            </p>
+          </div>
+        </div>
 
-        <div className="mt-5">
+        <div className="mt-5 flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={generateFixes}
@@ -219,6 +381,11 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
             {fixesLoading ? 'Generating Fixes...' : 'Fix My Page to Match Competitors'}
             <ArrowRight className="h-4 w-4" />
           </button>
+          <div className="rounded-full border border-white/10 bg-charcoal-deep px-4 py-2 text-xs text-white/70">
+            {comparison.feature_gate.can_generate_fixes
+              ? 'Signal-ready fix generation'
+              : 'Preview only'}
+          </div>
           {comparison.feature_gate.preview_limited && (
             <p className="mt-2 text-xs text-amber-100/80">
               Signal unlocks full action list and automated fix generation.
@@ -228,48 +395,44 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
         </div>
       </section>
 
-      <section className="rounded-2xl border border-white/10 bg-charcoal p-6">
-        <h4 className="text-lg font-semibold text-white">Simple comparison</h4>
-        <div className="mt-4 overflow-hidden rounded-xl border border-white/10">
-          <table className="min-w-full divide-y divide-white/10 text-sm">
-            <thead className="bg-charcoal-deep text-white/70">
-              <tr>
-                <th className="px-4 py-2 text-left font-medium">Signal</th>
-                <th className="px-4 py-2 text-left font-medium">You</th>
-                <th className="px-4 py-2 text-left font-medium">Competitor</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/10 bg-charcoal">
-              {insights.comparison.map((row) => (
-                <tr key={row.label}>
-                  <td className="px-4 py-2 text-white">{row.label}</td>
-                  <td className="px-4 py-2 text-white/80">{row.you ? 'Yes' : 'No'}</td>
-                  <td className="px-4 py-2 text-white/80">{row.competitor ? 'Yes' : 'No'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-white/10 bg-charcoal p-6">
+      <section className="rounded-2xl border border-white/10 bg-charcoal p-5 sm:p-6">
         <div className="flex items-center gap-2">
-          <Target className="h-4 w-4 text-white/75" />
-          <h4 className="text-lg font-semibold text-white">AI behavior insight</h4>
+          <Layers3 className="h-4 w-4 text-white/75" />
+          <h4 className="text-lg font-semibold text-white">Schema recipe and comparison</h4>
         </div>
-        <p className="mt-3 text-sm text-white/80">{insights.ai_behavior.summary}</p>
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
-          <div className="rounded-xl border border-white/10 bg-charcoal-deep p-3 text-xs text-white/75">
-            <p className="text-[11px] uppercase tracking-wide text-white/50">Competitor format</p>
-            <p className="mt-1 text-sm text-white">{insights.ai_behavior.competitor_format}</p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
+          <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-4">
+            <div className="flex items-center gap-2">
+              <FileJson className="h-4 w-4 text-white/70" />
+              <p className="text-[11px] uppercase tracking-wide text-white/45">Schema preview</p>
+            </div>
+            <pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-6 text-white/80">
+              {JSON.stringify(schemaBlueprint, null, 2)}
+            </pre>
           </div>
-          <div className="rounded-xl border border-white/10 bg-charcoal-deep p-3 text-xs text-white/75">
-            <p className="text-[11px] uppercase tracking-wide text-white/50">Your format</p>
-            <p className="mt-1 text-sm text-white">{insights.ai_behavior.your_format}</p>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-charcoal-deep p-3 text-xs text-white/75">
-            <p className="text-[11px] uppercase tracking-wide text-white/50">Fix</p>
-            <p className="mt-1 text-sm text-white">{insights.ai_behavior.fix}</p>
+
+          <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-4">
+            <div className="flex items-center gap-2">
+              <Target className="h-4 w-4 text-white/75" />
+              <h4 className="text-lg font-semibold text-white">AI behavior insight</h4>
+            </div>
+            <p className="mt-3 text-sm text-white/80">{insights.ai_behavior.summary}</p>
+            <div className="mt-4 grid gap-3 md:grid-cols-3">
+              <div className="rounded-xl border border-white/10 bg-charcoal p-3 text-xs text-white/75">
+                <p className="text-[11px] uppercase tracking-wide text-white/50">
+                  Competitor format
+                </p>
+                <p className="mt-1 text-sm text-white">{insights.ai_behavior.competitor_format}</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-charcoal p-3 text-xs text-white/75">
+                <p className="text-[11px] uppercase tracking-wide text-white/50">Your format</p>
+                <p className="mt-1 text-sm text-white">{insights.ai_behavior.your_format}</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-charcoal p-3 text-xs text-white/75">
+                <p className="text-[11px] uppercase tracking-wide text-white/50">Fix</p>
+                <p className="mt-1 text-sm text-white">{insights.ai_behavior.fix}</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -312,6 +475,30 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
           </div>
         </section>
       )}
+
+      <section className="rounded-2xl border border-white/10 bg-charcoal p-5 sm:p-6">
+        <h4 className="text-lg font-semibold text-white">Simple comparison</h4>
+        <div className="mt-4 overflow-hidden rounded-xl border border-white/10">
+          <table className="min-w-full divide-y divide-white/10 text-sm">
+            <thead className="bg-charcoal-deep text-white/70">
+              <tr>
+                <th className="px-4 py-2 text-left font-medium">Signal</th>
+                <th className="px-4 py-2 text-left font-medium">You</th>
+                <th className="px-4 py-2 text-left font-medium">Competitor</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/10 bg-charcoal">
+              {insights.comparison.map((row) => (
+                <tr key={row.label}>
+                  <td className="px-4 py-2 text-white">{row.label}</td>
+                  <td className="px-4 py-2 text-white/80">{row.you ? 'Yes' : 'No'}</td>
+                  <td className="px-4 py-2 text-white/80">{row.competitor ? 'Yes' : 'No'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {comparison.feature_gate.preview_limited && (
         <section className="rounded-2xl border border-white/10 bg-charcoal p-4 text-xs text-white/65">

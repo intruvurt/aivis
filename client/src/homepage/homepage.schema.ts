@@ -74,6 +74,14 @@ export const HOMEPAGE_FAQ_ITEMS = [
         q: HOMEPAGE_FAQ_QUERY_SEEDS[3],
         a: 'A CITE LEDGER score measures whether AI systems can read, resolve, trust, and cite your page using stable on-page evidence. It matters because AiVIS Cite Ledger treats every score as a traceable citation state or a corrective action path, not as a decorative benchmark. If a recommendation cannot be tied back to evidence, BRAG keeps it out of the result.',
     },
+    {
+        q: 'How much content does a homepage need for reliable AI extraction?',
+        a: 'For citation readiness, a homepage should present direct answer-first sections with enough factual depth to resolve entity meaning and implementation context. AiVIS Cite Ledger typically treats thin pages as extraction-risk surfaces because answer engines cannot reliably quote claims that lack supporting detail, bounded headings, or evidence-linked context.',
+    },
+    {
+        q: 'Why should FAQ answers be visible in initial HTML instead of hidden behind interaction?',
+        a: 'Answer engines and crawl layers score what they can reliably extract from rendered HTML. If key answers only appear after interaction, citation probability can drop because the evidence path is weaker or inconsistent across crawlers. AiVIS Cite Ledger therefore recommends extraction-ready FAQ answers in initial render output with schema alignment to improve reproducibility and trust.',
+    },
 ] as const;
 
 /* ── Structured data generator ──────────────────────────────────────────── */

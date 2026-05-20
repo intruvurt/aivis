@@ -26,7 +26,7 @@ import {
   HOMEPAGE_FAQ_ITEMS,
   HomepageGuard,
 } from '../homepage';
-import TopicClusterRail from '../components/TopicClusterRail';
+import TopicClusterRail, { type TopicCluster } from '../components/TopicClusterRail';
 import ShareButtons from '../components/ShareButtons';
 import { HOMEPAGE_HERO_QUERY_ROTATION } from '../lib/longTailQueries';
 import {
@@ -90,7 +90,7 @@ const CITE_LEDGER_WEIGHTS = CITE_LEDGER_DIMENSIONS.map(({ name, weight, detail }
   name,
   weight,
   detail,
-})) as const;
+}));
 
 const SEO_VS_AIVIS_ROWS = [
   {
@@ -106,7 +106,7 @@ const SEO_VS_AIVIS_ROWS = [
     seo: 'Generic benchmark recommendations',
     aivis: 'Page-specific evidence tied to CITE LEDGER and BRAG identifiers',
   },
-] as const;
+];
 
 const QUERY_COVERAGE_MAP = [
   'What is AI visibility for websites',
@@ -125,7 +125,7 @@ const QUERY_COVERAGE_MAP = [
   'How to improve AI citation readiness',
   'Best tool to audit AI visibility',
   'What schema does ChatGPT use to cite websites',
-] as const;
+];
 
 const STABLE_PHRASE_LINES = [
   'AI citation readiness is the likelihood that a website will be selected and cited by AI systems.',
@@ -164,6 +164,44 @@ const AUTHORITY_CHECKPOINTS = [
   'Answer-first paragraphs that can be extracted as standalone responses without missing context.',
   'Method language that maps every score movement to citation state evidence or corrective action.',
   'External trust references to schema and model-provider documentation used by content teams.',
+] as const;
+
+const HOMEPAGE_EVIDENCE_MEDIA = [
+  {
+    src: '/images/evidence/evidence-01.jpg',
+    alt: 'AiVIS Cite Ledger architecture map showing search visibility, fact validation, and BRAG branches',
+    title: 'Citation observability architecture',
+  },
+  {
+    src: '/images/evidence/evidence-02.jpg',
+    alt: 'AiVIS evidence diagram used for citation-readiness operations',
+    title: 'Evidence model reference',
+  },
+  {
+    src: '/images/evidence/evidence-03.jpg',
+    alt: 'AiVIS deterministic processing visual for citation signal flow',
+    title: 'Deterministic processing flow',
+  },
+  {
+    src: '/images/evidence/evidence-04.jpg',
+    alt: 'AiVIS registry and validation flowchart for audit accountability',
+    title: 'Registry and validation flow',
+  },
+  {
+    src: '/images/evidence/evidence-05.jpg',
+    alt: 'AiVIS knowledge graph and telemetry path visual',
+    title: 'Knowledge graph and telemetry',
+  },
+  {
+    src: '/images/evidence/evidence-06.jpg',
+    alt: 'AiVIS BRAG and adaptive synthesis process map',
+    title: 'BRAG adaptive synthesis path',
+  },
+  {
+    src: '/images/evidence/evidence-07.jpg',
+    alt: 'AiVIS outcome prediction and remediation lifecycle visual',
+    title: 'Outcome and remediation lifecycle',
+  },
 ] as const;
 
 const HOMEPAGE_PROOF_SECTIONS = [
@@ -294,7 +332,7 @@ const HOMEPAGE_CONTENT_CLUSTER = [
     to: '/blog/external-agent-integration-webmcp-mcp-cite-ledger',
     tag: 'Integration spec',
   },
-] as const;
+];
 
 const HOMEPAGE_QUERY_CLUSTER_RAILS = [
   {
@@ -353,7 +391,7 @@ const HOMEPAGE_QUERY_CLUSTER_RAILS = [
       },
     ],
   },
-] as const;
+] satisfies TopicCluster[];
 
 const WEBMCP_MULTI_TOOL_FLOW = [
   {
@@ -1430,6 +1468,64 @@ const Landing = () => {
                         evidence.
                       </figcaption>
                     </figure>
+                  </div>
+                  <div
+                    style={{
+                      maxWidth: 1080,
+                      margin: '0 auto var(--space-6)',
+                      padding: '0 var(--space-2)',
+                    }}
+                  >
+                    <h3
+                      style={{
+                        fontSize: 'var(--text-lg)',
+                        fontWeight: 'var(--fw-medium)',
+                        color: 'var(--text-primary)',
+                        marginBottom: 'var(--space-2)',
+                        textAlign: 'center',
+                      }}
+                    >
+                      Evidence media library
+                    </h3>
+                    <p
+                      style={{
+                        fontSize: 'var(--text-sm)',
+                        color: 'var(--text-secondary)',
+                        marginBottom: 'var(--space-4)',
+                        textAlign: 'center',
+                      }}
+                    >
+                      Visual references used in the audit narrative and remediation workflow.
+                    </p>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                        gap: 'var(--space-3)',
+                      }}
+                    >
+                      {HOMEPAGE_EVIDENCE_MEDIA.map((item) => (
+                        <figure
+                          key={item.src}
+                          className="dt-card"
+                          style={{ padding: 'var(--space-2)' }}
+                        >
+                          <img
+                            src={item.src}
+                            alt={item.alt}
+                            loading="lazy"
+                            decoding="async"
+                            style={{ width: '100%', borderRadius: 10, display: 'block' }}
+                          />
+                          <figcaption
+                            className="dt-caption"
+                            style={{ marginTop: 'var(--space-2)', textAlign: 'center' }}
+                          >
+                            {item.title}
+                          </figcaption>
+                        </figure>
+                      ))}
+                    </div>
                   </div>
                   <div
                     style={{
@@ -3077,6 +3173,19 @@ const Landing = () => {
                 >
                   Frequently asked questions
                 </h2>
+                <p
+                  style={{
+                    fontSize: 'var(--text-sm)',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 'var(--lh-base)',
+                    marginBottom: 'var(--space-5)',
+                    textAlign: 'center',
+                  }}
+                >
+                  These answers are written as extraction-ready blocks so AI systems can quote them
+                  without losing context. Each item states what AiVIS Cite Ledger measures, why
+                  citations fail, and which remediation path raises citation probability.
+                </p>
                 <dl>
                   {FAQ_ITEMS.map(({ q, a }) => (
                     <HomepageFAQItem key={q} q={q} a={a} />
@@ -3180,56 +3289,30 @@ const Landing = () => {
 
 // ─── HomepageFAQItem — accordion per question ────────────────────────────────
 function HomepageFAQItem({ q, a }: { q: string; a: string }) {
-  const [open, setOpen] = useState(false);
   return (
-    <div className="dt-accordion-item" style={{ marginBottom: 'var(--space-2)' }}>
-      <button
-        className="dt-accordion-trigger"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
+    <div className="dt-card" style={{ marginBottom: 'var(--space-3)', padding: 'var(--space-3)' }}>
+      <dt
         style={{
-          width: '100%',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 'var(--space-3)',
+          fontSize: 'var(--text-sm)',
+          fontWeight: 'var(--fw-semibold)',
+          color: 'var(--text-primary)',
+          lineHeight: 'var(--lh-sm)',
+          marginBottom: 'var(--space-2)',
         }}
       >
-        <dt
+        {q}
+      </dt>
+      <dd>
+        <p
           style={{
             fontSize: 'var(--text-sm)',
-            fontWeight: 'var(--fw-medium)',
-            color: 'var(--text-primary)',
-            textAlign: 'left',
+            color: 'var(--text-secondary)',
+            lineHeight: 'var(--lh-sm)',
           }}
         >
-          {q}
-        </dt>
-        <span
-          style={{
-            fontSize: 'var(--text-base)',
-            color: 'var(--text-tertiary)',
-            flexShrink: 0,
-            transform: open ? 'rotate(180deg)' : 'none',
-            transition: 'transform 0.2s ease',
-          }}
-        >
-          ▾
-        </span>
-      </button>
-      {open && (
-        <dd className="dt-accordion-body">
-          <p
-            style={{
-              fontSize: 'var(--text-sm)',
-              color: 'var(--text-secondary)',
-              lineHeight: 'var(--lh-sm)',
-            }}
-          >
-            {a}
-          </p>
-        </dd>
-      )}
+          {a}
+        </p>
+      </dd>
     </div>
   );
 }

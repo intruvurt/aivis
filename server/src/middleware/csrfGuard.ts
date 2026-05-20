@@ -4,10 +4,12 @@ import { getCsrfCookieToken, getSessionCookieToken } from '../lib/authSession.js
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const EXEMPT_PATH_PREFIXES = [
   '/api/auth/login',
+  '/api/auth/logout',
   '/api/auth/register',
   '/api/auth/signup',
   '/api/auth/resend-verification',
   '/api/auth/forgot-password',
+  '/api/v1/auth/logout',
   '/api/user/refresh',
   '/api/payment/webhook',
   '/api/billing/webhook',

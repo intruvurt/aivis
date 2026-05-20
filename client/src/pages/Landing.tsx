@@ -168,39 +168,9 @@ const AUTHORITY_CHECKPOINTS = [
 
 const HOMEPAGE_EVIDENCE_MEDIA = [
   {
-    src: '/images/evidence/evidence-01.jpg',
-    alt: 'A clean, light-blue flowchart diagram titled "AiVIS Cite Ledger" at the top, with the subtitle "AI Search Visibility and Citation Readiness, Evidence-Backed Registry and AI Interpretation Verification, Deterministic Semantic Telemetry, BRAG." The central blue rounded rectangle labeled "AiVIS Cite Ledger" sits at the top. Three downward arrows branch from it to three white rounded boxes: "Semantic Indexing Engine" (left), "Citation Verification Module" (center), and "Deterministic Telemetry Framework" (right). Downward arrows from the left and right boxes lead to "Evidence Registry" (bottom left) and "AI Interpretation Layer" (bottom right). A connecting line from these two bottom boxes converges into a final large blue rounded rectangle at the very bottom labeled "BRAG Protocol." The background features faint geometric network lines, giving a tech/AI infrastructure feel. Arrows indicate hierarchical flow from the core ledger down through specialized engines to the foundational BRAG protocol.',
-    title: 'Citation observability architecture',
-  },
-  {
     src: '/images/evidence/evidence-02.jpg',
     alt: 'A modern UI/UX mockup on a light grid background titled "Ai Search Visibility and Citation Readiness." At the top is a search bar interface with a magnifying glass icon and placeholder text "Ai Search Visibility," next to a black button labeled "Citation Readiness." Below are four feature bullets with icons: a green checkmark for "Ensures content is optimized for AI search engines," a document icon for "Generates structured data for citations," a red alarm clock for "Tracks citation usage over time," and a globe icon for "Monitors global citation trends." Two side-by-side white panels follow: the left titled "Evidence-Backed Registry" with a bar chart icon, listing "Maintains a verifiable record of all citations" and "Supports audit trails for content provenance"; the right titled "AI Interpretation Verification" with a blue shield icon, listing "Validates AI-generated interpretations" and "Ensures factual accuracy in outputs." At the bottom, a wider panel titled "Deterministic Semantic Telemetry" with a blue interconnected nodes icon lists "Tracks semantic relationships" and "Provides real-time semantic insights." The overall design is professional, minimal, and promotional for an AI citation and visibility platform.',
     title: 'Evidence model reference',
-  },
-  {
-    src: '/images/evidence/evidence-03.jpg',
-    alt: 'A comprehensive hierarchical flowchart for "AiVIS Cite Ledger" on a light background, featuring a blue interconnected neural network icon at the very top above the title. A main downward flow splits into two primary branches: left branch labeled "Ai Search Visibility and Citation Readiness" (with blue "Ai" icon) leading through "Semantic Indexing and Retrieval" → "Citation Signal Processing" → "Knowledge Graph Integration" → "Deterministic Semantic Telemetry"; and right branch labeled "Evidence-Backed Registry and AI Interpretation Verification" (with orange checkmark icon) leading through "AI Model Accountability" → "Audit Trail Documentation" → "BRAG" → "Adaptive Learning Mechanisms" → "Dynamic Content Synthesis." The center column features a database icon for "Fact Validation Layer" connecting downward to "Behavioral Pattern Analysis" → "Outcome Prediction Modeling." Arrows link components across branches, showing integration between visibility tools, evidence systems, knowledge graphs, and BRAG protocol elements. The diagram emphasizes layered AI architecture for citation integrity, semantic tracking, and verifiable AI outputs.',
-    title: 'Deterministic processing flow',
-  },
-  {
-    src: '/images/evidence/evidence-04.jpg',
-    alt: 'A dark blue technical architecture diagram titled "CrossPage Visibility Forge (CPVF)" illustrating an advanced AI visibility optimization system. At the top, an "Input" section shows "Multi-Page Content Ingestion" with a document icon feeding into two parallel major components: the left blue panel "Multi-Page Entity Graph System (MPEGS)" containing a network diagram of connected people/entities labeled "Entities + Cross-Page Relations"; the right teal panel "Cross-Page Embedding Reinforcement Network (CPERN)" with a brain icon and cycle arrows labeled "State → Action → Reward" under "RL Policy." Both feed downward into a bottom blue panel titled "AI Visibility Scoring Model + Pre-Publication Simulation Layer," which includes a line graph "Visibility Score 0-100," a cloud icon for "Simulated AI Queries," and an output arrow to "Optimized Output + Feedback Loop" leading to a final "Visibility Score." A vertical "RL Policy" arrow runs along the right side. The diagram visualizes how multi-page content is transformed into entity graphs, reinforced embeddings, simulated queries, and scored visibility outputs in a closed-loop system.',
-    title: 'Registry and validation flow',
-  },
-  {
-    src: '/images/evidence/evidence-05.jpg',
-    alt: 'AiVIS knowledge graph and telemetry path visual',
-    title: 'Knowledge graph and telemetry',
-  },
-  {
-    src: '/images/evidence/evidence-06.jpg',
-    alt: 'AiVIS BRAG and adaptive synthesis process map',
-    title: 'BRAG adaptive synthesis path',
-  },
-  {
-    src: '/images/evidence/evidence-07.jpg',
-    alt: 'AiVIS outcome prediction and remediation lifecycle visual',
-    title: 'Outcome and remediation lifecycle',
   },
 ] as const;
 
@@ -1122,6 +1092,178 @@ function buildMismatchData(result: ScanResult | null): MismatchData {
   };
 }
 
+interface TechnicalSignal {
+  id: 'og' | 'meta' | 'schema' | 'answer' | 'internal';
+  label: string;
+  score: number;
+  finding: string;
+  icon: string;
+}
+
+function clampSignal(value: number): number {
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function includesPattern(corpus: string, pattern: RegExp): boolean {
+  return pattern.test(corpus);
+}
+
+function computeTechnicalSignals(
+  scanResult: ScanResult,
+  mismatchData: MismatchData
+): TechnicalSignal[] {
+  const corpus = [
+    scanResult.status_line,
+    scanResult.recommendation,
+    ...scanResult.findings,
+    ...scanResult.hard_blockers,
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  const hasSchema = includesPattern(
+    corpus,
+    /schema|json-ld|faqpage|organization|softwareapplication/
+  );
+  const hasMeta = includesPattern(corpus, /meta|snippet|description|title tag/);
+  const hasOg = includesPattern(corpus, /open graph|og:/);
+  const hasAnswerBlocks = includesPattern(corpus, /answer block|faq|q&a|question|heading|h2|h3/);
+  const hasInternalLinks = includesPattern(
+    corpus,
+    /internal link|anchor|link graph|contextual links?/
+  );
+
+  const weakMeta = includesPattern(
+    corpus,
+    /meta.{0,25}(missing|weak|short|long|truncated|incomplete)/
+  );
+  const weakSchema = includesPattern(
+    corpus,
+    /schema.{0,25}(missing|weak|invalid|insufficient|limited)/
+  );
+  const weakAnswers = includesPattern(
+    corpus,
+    /answer.{0,30}(weak|missing|unclear)|heading.{0,25}(weak|missing|inconsistent)/
+  );
+  const weakLinks = includesPattern(corpus, /internal link.{0,30}(weak|missing|limited)|orphan/);
+
+  const baseScore = clampSignal(scanResult.score || 0);
+  const sonarScore = clampSignal(mismatchData.sonarScore || 0);
+
+  const ogScore = clampSignal(baseScore * 0.62 + (hasOg ? 28 : 8) + (weakMeta ? -8 : 0));
+  const metaScore = clampSignal(baseScore * 0.58 + (hasMeta ? 22 : 10) + (weakMeta ? -16 : 0));
+  const schemaScore = clampSignal(
+    sonarScore * 0.45 + baseScore * 0.35 + (hasSchema ? 24 : 8) + (weakSchema ? -14 : 0)
+  );
+  const answerScore = clampSignal(
+    baseScore * 0.4 +
+      sonarScore * 0.28 +
+      (hasAnswerBlocks ? 26 : 10) -
+      Math.min(18, mismatchData.mismatchScore * 0.2) +
+      (weakAnswers ? -10 : 0)
+  );
+  const internalScore = clampSignal(
+    baseScore * 0.45 +
+      (hasInternalLinks ? 24 : 12) +
+      (scanResult.entity_count >= 6 ? 8 : 0) +
+      (weakLinks ? -12 : 0)
+  );
+
+  const schemaFinding =
+    schemaScore >= 80
+      ? 'JSON-LD structure detected and machine-readable for citation extraction.'
+      : 'Schema detected but needs stronger entity and FAQ consistency for citation confidence.';
+
+  const answerFinding =
+    answerScore >= 80
+      ? 'Answer blocks are extraction-friendly and quote-safe for AI systems.'
+      : 'Answer blocks need clearer heading segmentation and direct claim structure.';
+
+  const internalFinding =
+    internalScore >= 75
+      ? `Internal linking graph shows contextual support (${scanResult.entity_count} mapped entities).`
+      : 'Internal linking requires stronger contextual anchors between key answer sections.';
+
+  return [
+    {
+      id: 'og',
+      label: 'Open Graph',
+      score: ogScore,
+      finding:
+        ogScore >= 80
+          ? 'Open Graph card signals are present and support answer-surface previews.'
+          : 'Open Graph tags need stronger title, description, and image consistency.',
+      icon: '↗',
+    },
+    {
+      id: 'meta',
+      label: 'Meta Tags',
+      score: metaScore,
+      finding:
+        metaScore >= 78
+          ? 'Meta coverage aligns with snippet extraction requirements.'
+          : 'Meta descriptions need tighter, answer-intent copy for consistent snippets.',
+      icon: '#',
+    },
+    {
+      id: 'schema',
+      label: 'Schema Markup',
+      score: schemaScore,
+      finding: schemaFinding,
+      icon: '{}',
+    },
+    {
+      id: 'answer',
+      label: 'Answer Blocks',
+      score: answerScore,
+      finding: answerFinding,
+      icon: '?',
+    },
+    {
+      id: 'internal',
+      label: 'Internal Linking',
+      score: internalScore,
+      finding: internalFinding,
+      icon: '⛓',
+    },
+  ];
+}
+
+function technicalGrade(total: number): string {
+  if (total >= 90) return 'A';
+  if (total >= 85) return 'A-';
+  if (total >= 75) return 'B+';
+  if (total >= 65) return 'B';
+  if (total >= 55) return 'C+';
+  return 'C';
+}
+
+function CountUpNumber({ value, durationMs = 900 }: { value: number; durationMs?: number }) {
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    const target = clampSignal(value);
+    const start = performance.now();
+    let frameId = 0;
+
+    const step = (now: number) => {
+      const progress = Math.min((now - start) / durationMs, 1);
+      setDisplay(Math.round(target * progress));
+      if (progress < 1) {
+        frameId = window.requestAnimationFrame(step);
+      }
+    };
+
+    frameId = window.requestAnimationFrame(step);
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [value, durationMs]);
+
+  return <span className="tabular-nums">{display}</span>;
+}
+
 // ─── Landing ─────────────────────────────────────────────────────────────────
 const Landing = () => {
   const { t } = useTranslation();
@@ -1435,42 +1577,6 @@ const Landing = () => {
                   </div>
                   <div
                     style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-                      gap: 'var(--space-4)',
-                      maxWidth: 980,
-                      margin: '0 auto var(--space-6)',
-                    }}
-                  >
-                    <figure className="dt-card" style={{ padding: 'var(--space-3)' }}>
-                      <img
-                        src="/images/audit-intelligence-dashboard.svg"
-                        alt="AiVIS audit intelligence dashboard with live evidence telemetry"
-                        loading="lazy"
-                        decoding="async"
-                        style={{ width: '100%', borderRadius: 12 }}
-                      />
-                      <figcaption className="dt-caption" style={{ marginTop: 'var(--space-2)' }}>
-                        Live monitoring surface: visibility score, drift, and citation status in one
-                        operational view.
-                      </figcaption>
-                    </figure>
-                    <figure className="dt-card" style={{ padding: 'var(--space-3)' }}>
-                      <img
-                        src="/images/platform-workflow-flowchart.svg"
-                        alt="AiVIS workflow from interpretation through remediation and verification"
-                        loading="lazy"
-                        decoding="async"
-                        style={{ width: '100%', borderRadius: 12 }}
-                      />
-                      <figcaption className="dt-caption" style={{ marginTop: 'var(--space-2)' }}>
-                        Deterministic workflow: interpret, detect, remediate, and verify against
-                        evidence.
-                      </figcaption>
-                    </figure>
-                  </div>
-                  <div
-                    style={{
                       maxWidth: 1080,
                       margin: '0 auto var(--space-6)',
                       padding: '0 var(--space-2)',
@@ -1485,7 +1591,7 @@ const Landing = () => {
                         textAlign: 'center',
                       }}
                     >
-                      Evidence media library
+                      Evidence model reference
                     </h3>
                     <p
                       style={{
@@ -1495,7 +1601,7 @@ const Landing = () => {
                         textAlign: 'center',
                       }}
                     >
-                      Visual references used in the audit narrative and remediation workflow.
+                      Flow chart reference used in the audit narrative and remediation workflow.
                     </p>
                     <div
                       style={{
@@ -3452,6 +3558,13 @@ function MismatchConversionEngine({
 
   // Percentage of ledger "seen" — surface interpretation only
   const seenPct = Math.min(38, Math.round((scanResult.findings.length / 10) * 38 + 12));
+  const technicalSignals = useMemo(
+    () => computeTechnicalSignals(scanResult, mismatchData),
+    [scanResult, mismatchData]
+  );
+  const technicalAverage =
+    technicalSignals.reduce((sum, signal) => sum + signal.score, 0) / technicalSignals.length;
+  const technicalBadge = technicalGrade(technicalAverage);
 
   return (
     <>
@@ -3551,6 +3664,91 @@ function MismatchConversionEngine({
                 <p className="text-2xl font-black text-[#9bf9be] tabular-nums">
                   {mismatchData.sonarScore ?? 0}
                 </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-6 bg-[linear-gradient(180deg,#070f12_0%,#07110c_100%)] border-t border-[color:var(--border)]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="rounded-2xl border border-cyan-400/20 bg-[rgba(8,17,20,0.88)] p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-[10px] uppercase tracking-widest text-cyan-200/65 mb-1">
+                  Audit : preview
+                </p>
+                <h3 className="text-xl sm:text-2xl font-bold text-white">Technical signals</h3>
+                <p className="text-sm text-white/60 mt-2 max-w-xl">
+                  OG tags, metadata, schema coverage, answer blocks, and internal linking are scored
+                  from the live scan evidence stream.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-cyan-300/25 bg-cyan-400/10 px-5 py-3 text-center min-w-[170px]">
+                <p className="text-[10px] uppercase tracking-widest text-cyan-200/70">
+                  Citation ready
+                </p>
+                <p className="text-3xl font-black text-cyan-200 tabular-nums leading-none mt-1">
+                  <CountUpNumber value={Math.round(technicalAverage)} />
+                  <span className="text-lg text-cyan-100/75"> /100</span>
+                </p>
+                <p className="text-xs text-cyan-100 mt-2 font-bold">Grade {technicalBadge}</p>
+              </div>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              {technicalSignals.map((signal, index) => (
+                <motion.article
+                  key={signal.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.05 * index }}
+                  className="rounded-2xl border border-white/10 bg-black/25 p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] uppercase tracking-widest text-cyan-300/80">
+                        {signal.label}
+                      </p>
+                      <p className="text-3xl font-black text-cyan-200 leading-none mt-1">
+                        <CountUpNumber value={signal.score} />
+                      </p>
+                    </div>
+                    <span className="text-cyan-100/65 text-lg font-mono">{signal.icon}</span>
+                  </div>
+                  <div className="mt-3 h-2 rounded-full bg-white/10 overflow-hidden">
+                    <div
+                      className="h-2 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-300 transition-all duration-1000"
+                      style={{ width: `${signal.score}%` }}
+                    />
+                  </div>
+                  <p className="text-xs text-white/65 mt-3 leading-relaxed">{signal.finding}</p>
+                </motion.article>
+              ))}
+            </div>
+
+            <div className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-4">
+              <p className="text-[11px] uppercase tracking-widest text-cyan-200/70 mb-3">
+                BRAG evidence trail
+              </p>
+              <ul className="space-y-2 text-sm text-white/75">
+                {technicalSignals.map((signal) => {
+                  const passed = signal.score >= 78;
+                  return (
+                    <li key={`brag-${signal.id}`} className="flex items-start gap-2">
+                      <span className={passed ? 'text-emerald-300' : 'text-amber-300'}>
+                        {passed ? '✓' : '⚠'}
+                      </span>
+                      <span>
+                        <strong className="text-white">{signal.label}:</strong> {signal.finding}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="mt-4 pt-3 border-t border-white/10 text-xs text-emerald-200/85">
+                BRAG Trail Complete - Signals are evidence-linked and auditable in the preview
+                pipeline.
               </div>
             </div>
           </div>

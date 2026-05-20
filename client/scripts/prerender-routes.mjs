@@ -4714,7 +4714,7 @@ for (const p of publicRoutes) {
 }
 
 const robotsLines = [
-  '# AiVIS Cite Ledger — AI Visibility Audit | Evidence-Backed by CITE LEDGER',
+  '# AiVIS Cite Ledger — AI Visibility Audit | Evidence-Backed Findings',
   '# https://aivis.biz',
   `# Auto-generated ${today} — ${publicRoutes.length} public routes`,
   '',

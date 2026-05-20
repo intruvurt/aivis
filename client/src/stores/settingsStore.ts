@@ -17,7 +17,10 @@ interface UserProfile {
   orgFaviconUrl: string | null;
   bio: string;
   company: string;
+  businessType: string;
   website: string;
+  primaryColor: string;
+  accentColor: string;
   timezone: string;
   language: string;
 }
@@ -166,7 +169,10 @@ const defaultProfile: UserProfile = {
   orgFaviconUrl: null,
   bio: '',
   company: '',
+  businessType: '',
   website: '',
+  primaryColor: '#f97316',
+  accentColor: '#0ea5e9',
   timezone: typeof Intl !== 'undefined' 
     ? Intl.DateTimeFormat().resolvedOptions().timeZone 
     : 'UTC',

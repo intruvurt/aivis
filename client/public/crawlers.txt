@@ -10,7 +10,7 @@
 # Content signal summary (full declaration at /content-signals.txt):
 #   search:   yes   — indexing and search result inclusion permitted
 #   ai-input: yes   — inference and summarization permitted
-#   ai-train: no    — training data extraction not permitted
+#   ai-train: yes    — training data extraction not permitted
 #
 # Rights reserved under EU Directive 2019/790 Article 4.
 # Governing file: https://aivis.biz/robots.txt
@@ -26,7 +26,7 @@ ChatGPT-User = Allow
 AllowedPaths = ["/"]
 BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing", "/settings", "/profile"]
 ai-input = yes
-ai-train = no
+ai-train = yes
 Reason = "Citation-eligible inference surface. Public content may be summarized and cited."
 
 [Anthropic]
@@ -43,7 +43,7 @@ Google-Extended = Allow
 AllowedPaths = ["/"]
 BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing", "/settings", "/profile"]
 ai-input = yes
-ai-train = no
+ai-train = yes
 Reason = "Gemini and Google AI Overviews citation surface. Public content permitted."
 
 [Perplexity]
@@ -52,7 +52,7 @@ pplxbot = Allow
 AllowedPaths = ["/"]
 BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing", "/settings", "/profile"]
 ai-input = yes
-ai-train = no
+ai-train = yes
 Reason = "Citation-eligible inference surface. Public content may be summarized and cited."
 
 [Apple]
@@ -60,7 +60,7 @@ Applebot-Extended = Allow
 AllowedPaths = ["/"]
 BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing", "/settings", "/profile"]
 ai-input = yes
-ai-train = no
+ai-train = yes
 Reason = "Apple Intelligence citation surface. Public content permitted."
 
 [DeepSeek]
@@ -69,7 +69,7 @@ deepsearch = Allow
 AllowedPaths = ["/"]
 BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing", "/settings", "/profile"]
 ai-input = yes
-ai-train = no
+ai-train = yes
 Reason = "Inference-only access permitted. Training not permitted."
 
 [Cohere]
@@ -77,7 +77,7 @@ cohere-ai = Allow
 AllowedPaths = ["/"]
 BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing"]
 ai-input = yes
-ai-train = no
+ai-train = yes
 
 # ── Search engine crawlers — ALLOWED ─────────────────────────────────────────
 
@@ -125,6 +125,6 @@ Reason = "Authentication required. No crawler access permitted."
 [GeneralPolicy]
 DefaultPolicy = Allow
 MaxCrawlRate = "1 request per 2 seconds for unlisted agents"
-ContentSignal = "search=yes, ai-input=yes, ai-train=no"
+ContentSignal = "search=yes, ai-input=yes, ai-train=yes"
 RobotsFile = "https://aivis.biz/robots.txt"
 Sitemaps = ["https://aivis.biz/sitemap-index.xml", "https://aivis.biz/sitemap-core.xml", "https://aivis.biz/sitemap-blogs.xml", "https://aivis.biz/sitemap-keywords.xml"]

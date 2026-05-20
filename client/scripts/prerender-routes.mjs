@@ -4516,6 +4516,7 @@ const SITEMAP_SKIP = new Set([
 
 const SITEMAP_LASTMOD_START = new Date('2025-11-20T00:00:00.000Z');
 const SITEMAP_LASTMOD_END = new Date();
+const SITEMAP_LASTMOD_END_ISO = SITEMAP_LASTMOD_END.toISOString().slice(0, 10);
 const SITEMAP_DAY_MS = 24 * 60 * 60 * 1000;
 const SITEMAP_LASTMOD_SPAN_DAYS = Math.max(
   1,
@@ -4532,6 +4533,9 @@ function hashString(input, seed = 2166136261) {
 }
 
 function randomizedLastmod(key) {
+  if (key === 'https://aivis.biz/' || key === 'https://aivis.biz') {
+    return SITEMAP_LASTMOD_END_ISO;
+  }
   const dayOffset = hashString(`date:${key}`) % SITEMAP_LASTMOD_SPAN_DAYS;
   return new Date(SITEMAP_LASTMOD_START.getTime() + dayOffset * SITEMAP_DAY_MS)
     .toISOString()

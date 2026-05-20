@@ -376,7 +376,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 });
 
                 if (
-                    response.status === 403 &&
+                    (response.status === 403 || response.status >= 500) &&
                     typeof window !== "undefined" &&
                     /^https?:\/\//i.test(API_URL)
                 ) {

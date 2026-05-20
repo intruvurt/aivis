@@ -73,24 +73,42 @@ function unwrapPayload(raw: any) {
   return raw?.data ?? raw;
 }
 
-async function fetchJsonWithTimeout(
-  input: string,
-  init: RequestInit,
-  timeoutMs = 20000
-) {
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await apiFetch(input, {
-      ...init,
-      signal: controller.signal,
-      timeoutMs,
-    });
-    const body = await response.json().catch(() => ({}));
-    return { response, body };
-  } finally {
-    window.clearTimeout(timeout);
+async function fetchJsonWithTimeout(input: string, init: RequestInit, timeoutMs = 20000) {
+  const runFetch = async (target: string) => {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await apiFetch(target, {
+        ...init,
+        signal: controller.signal,
+        timeoutMs,
+      });
+      const body = await response.json().catch(() => ({}));
+      return { response, body };
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  };
+
+  const primary = await runFetch(input);
+  const isServerFailure = primary.response.status >= 500;
+
+  if (!isServerFailure || typeof window === 'undefined') {
+    return primary;
   }
+
+  try {
+    const original = new URL(input);
+    const currentOrigin = window.location.origin;
+    if (original.origin !== currentOrigin) {
+      const fallbackUrl = `${currentOrigin}${original.pathname}${original.search}`;
+      return await runFetch(fallbackUrl);
+    }
+  } catch {
+    // Keep primary response when fallback URL cannot be derived.
+  }
+
+  return primary;
 }
 
 export default function AuthPage() {
@@ -607,16 +625,30 @@ export default function AuthPage() {
             </div>
 
             {error && (
-              <div className={`mb-4 p-3 rounded-lg flex items-center gap-2 ${isLightTheme ? 'bg-red-50 border border-red-200' : 'card-charcoal'}`}>
-                <AlertCircle className={`w-4 h-4 flex-shrink-0 ${isLightTheme ? 'text-red-600' : 'text-white/80'}`} />
-                <p className={`text-sm ${isLightTheme ? 'text-red-800' : 'text-white/80'}`}>{error}</p>
+              <div
+                className={`mb-4 p-3 rounded-lg flex items-center gap-2 ${isLightTheme ? 'bg-red-50 border border-red-200' : 'card-charcoal'}`}
+              >
+                <AlertCircle
+                  className={`w-4 h-4 flex-shrink-0 ${isLightTheme ? 'text-red-600' : 'text-white/80'}`}
+                />
+                <p className={`text-sm ${isLightTheme ? 'text-red-800' : 'text-white/80'}`}>
+                  {error}
+                </p>
               </div>
             )}
             {success && (
-              <div className={`mb-4 p-3 rounded-lg ${isLightTheme ? 'bg-amber-50' : 'card-charcoal/30'}`}>
+              <div
+                className={`mb-4 p-3 rounded-lg ${isLightTheme ? 'bg-amber-50' : 'card-charcoal/30'}`}
+              >
                 <div className="flex items-center gap-2">
-                  <CheckCircle className={`w-4 h-4 flex-shrink-0 ${isLightTheme ? 'ui-accent-text' : 'text-white/80'}`} />
-                  <p className={`text-sm ${isLightTheme ? 'ui-accent-text-strong' : 'text-white/80'}`}>{success}</p>
+                  <CheckCircle
+                    className={`w-4 h-4 flex-shrink-0 ${isLightTheme ? 'ui-accent-text' : 'text-white/80'}`}
+                  />
+                  <p
+                    className={`text-sm ${isLightTheme ? 'ui-accent-text-strong' : 'text-white/80'}`}
+                  >
+                    {success}
+                  </p>
                 </div>
 
                 {showResend && email && (
@@ -868,8 +900,12 @@ export default function AuthPage() {
                   />
                 </div>
 
-                <div className={`space-y-3 rounded-xl border p-4 ${isLightTheme ? 'border-slate-300/70 bg-slate-100/40' : 'border-white/10 bg-charcoal-light/60'}`}>
-                  <label className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-800' : 'text-black/85'}`}>
+                <div
+                  className={`space-y-3 rounded-xl border p-4 ${isLightTheme ? 'border-slate-300/70 bg-slate-100/40' : 'border-white/10 bg-charcoal-light/60'}`}
+                >
+                  <label
+                    className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-800' : 'text-black/85'}`}
+                  >
                     <input
                       name="termsAccepted"
                       type="checkbox"
@@ -880,13 +916,18 @@ export default function AuthPage() {
                     />
                     <span>
                       I agree to the{' '}
-                      <Link to="/terms" className={`underline underline-offset-2 ${isLightTheme ? 'ui-accent-text hover:text-[color:var(--accent-text-strong)]' : 'text-white'}`}>
+                      <Link
+                        to="/terms"
+                        className={`underline underline-offset-2 ${isLightTheme ? 'ui-accent-text hover:text-[color:var(--accent-text-strong)]' : 'text-white'}`}
+                      >
                         Terms of Service
                       </Link>
                       .
                     </span>
                   </label>
-                  <label className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-800' : 'text-black/85'}`}>
+                  <label
+                    className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-800' : 'text-black/85'}`}
+                  >
                     <input
                       name="privacyAccepted"
                       type="checkbox"
@@ -897,13 +938,18 @@ export default function AuthPage() {
                     />
                     <span>
                       I agree to the{' '}
-                      <Link to="/privacy" className={`underline underline-offset-2 ${isLightTheme ? 'ui-accent-text hover:text-[color:var(--accent-text-strong)]' : 'text-white'}`}>
+                      <Link
+                        to="/privacy"
+                        className={`underline underline-offset-2 ${isLightTheme ? 'ui-accent-text hover:text-[color:var(--accent-text-strong)]' : 'text-white'}`}
+                      >
                         Privacy Policy
                       </Link>
                       .
                     </span>
                   </label>
-                  <label className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-700' : 'text-black/75'}`}>
+                  <label
+                    className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-700' : 'text-black/75'}`}
+                  >
                     <input
                       name="marketingOptIn"
                       type="checkbox"
@@ -999,7 +1045,9 @@ export default function AuthPage() {
               </form>
             )}
 
-            <div className={`mt-6 pt-6 border-t ${isLightTheme ? 'border-slate-300/70' : 'border-white/10/70'}`}>
+            <div
+              className={`mt-6 pt-6 border-t ${isLightTheme ? 'border-slate-300/70' : 'border-white/10/70'}`}
+            >
               {mode === 'signin' && (
                 <div className="space-y-3 text-center">
                   <button
@@ -1125,4 +1173,3 @@ export default function AuthPage() {
     </div>
   );
 }
-

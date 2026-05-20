@@ -512,7 +512,8 @@ const routes = [
   },
   {
     path: '/blogs/before-you-build-another-saas-run-this-30-second-reality-check',
-    title: 'Before You Build Another SaaS, Run This 30-Second Reality Check | AiVIS Cite Ledger Blogs',
+    title:
+      'Before You Build Another SaaS, Run This 30-Second Reality Check | AiVIS Cite Ledger Blogs',
     description:
       'A practical founder filter for distribution risk and discoverability before committing to another product build cycle.',
     ogType: 'article',
@@ -566,7 +567,8 @@ const routes = [
   },
   {
     path: '/blogs/google-search-console-data-ai-visibility-monitoring',
-    title: 'Integrating Google Search Console Data with AI Visibility Monitoring | AiVIS Cite Ledger Blogs',
+    title:
+      'Integrating Google Search Console Data with AI Visibility Monitoring | AiVIS Cite Ledger Blogs',
     description:
       'Learn how to correlate GSC performance data (impressions, clicks, position) with AI citation metrics to identify gaps and opportunities.',
     ogType: 'article',
@@ -588,7 +590,8 @@ const routes = [
   },
   {
     path: '/blogs/the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
-    title: 'The River Changed Direction: Why AI Answer Engines Rewrote the Web | AiVIS Cite Ledger Blogs',
+    title:
+      'The River Changed Direction: Why AI Answer Engines Rewrote the Web | AiVIS Cite Ledger Blogs',
     description:
       'The shift from click-based SEO to AI answer engines is a structural internet change. Visibility now depends on machine trust, extractability, and citation readiness.',
     ogType: 'article',
@@ -602,21 +605,24 @@ const routes = [
   },
   {
     path: '/blogs/aivis-api-access-explained-build-on-the-visibility-layer',
-    title: 'AiVIS Cite Ledger API Access Explained: Build on the Visibility Layer | AiVIS Cite Ledger Blogs',
+    title:
+      'AiVIS Cite Ledger API Access Explained: Build on the Visibility Layer | AiVIS Cite Ledger Blogs',
     description:
       'Full breakdown of AiVIS Cite Ledger API and WebMCP access: how to generate keys, authenticate requests, pull audit data, trigger scans, and integrate visibility intelligence into your own stack.',
     ogType: 'article',
   },
   {
     path: '/blogs/aivis-platform-source-of-truth-every-feature-and-tool-explained',
-    title: 'AiVIS Cite Ledger Platform Source of Truth: Every Feature and Tool Explained | AiVIS Cite Ledger Blogs',
+    title:
+      'AiVIS Cite Ledger Platform Source of Truth: Every Feature and Tool Explained | AiVIS Cite Ledger Blogs',
     description:
       'The definitive reference for everything AiVIS Cite Ledger does - every tier, every tool, every pipeline, every integration - explained in operational detail.',
     ogType: 'article',
   },
   {
     path: '/blogs/why-aivis-is-different-from-every-other-seo-aeo-platform',
-    title: 'Why AiVIS Cite Ledger Is Different From Every Other SEO and AEO Platform | AiVIS Cite Ledger Blogs',
+    title:
+      'Why AiVIS Cite Ledger Is Different From Every Other SEO and AEO Platform | AiVIS Cite Ledger Blogs',
     description:
       'AiVIS Cite Ledger is not an SEO tool with AI branding. It is a fundamentally different system built for a fundamentally different internet. Here is why the architecture matters.',
     ogType: 'article',
@@ -639,14 +645,16 @@ const routes = [
   },
   {
     path: '/blogs/how-aivis-works-under-the-hood-full-technical-breakdown',
-    title: 'How AiVIS Cite Ledger Works Under the Hood: Full Technical Breakdown | AiVIS Cite Ledger Blogs',
+    title:
+      'How AiVIS Cite Ledger Works Under the Hood: Full Technical Breakdown | AiVIS Cite Ledger Blogs',
     description:
       'A complete walkthrough of what happens between entering a URL and receiving a visibility score. Crawl pipeline, AI model chain, evidence framework, and citation verification explained.',
     ogType: 'article',
   },
   {
     path: '/blogs/why-agencies-and-smbs-are-switching-to-aivis-for-real-visibility',
-    title: 'Why Agencies and SMBs Are Switching to AiVIS Cite Ledger for Real Visibility | AiVIS Cite Ledger Blogs',
+    title:
+      'Why Agencies and SMBs Are Switching to AiVIS Cite Ledger for Real Visibility | AiVIS Cite Ledger Blogs',
     description:
       'The gap between traditional SEO tools and what AI answer engines actually need is costing businesses citations every day. AiVIS Cite Ledger closes that gap for agencies managing multiple clients and SMBs competing against bigger brands.',
     ogType: 'article',
@@ -669,7 +677,8 @@ const routes = [
   },
   {
     path: '/blogs/competitor-tracking-find-the-structural-gaps-and-win',
-    title: 'Competitor Tracking on AiVIS Cite Ledger: Find the Structural Gaps and Win | AiVIS Cite Ledger Blogs',
+    title:
+      'Competitor Tracking on AiVIS Cite Ledger: Find the Structural Gaps and Win | AiVIS Cite Ledger Blogs',
     description:
       'Side-by-side visibility audits, opportunity detection, and structural gap analysis. How to use competitor tracking to overtake rivals in AI answer engine citations.',
     ogType: 'article',
@@ -683,7 +692,8 @@ const routes = [
   },
   {
     path: '/blogs/brand-authority-mention-tracking-entity-clarity-ai',
-    title: "Brand Authority Is No Longer What You Say. It's What AI Repeats. | AiVIS Cite Ledger Blogs",
+    title:
+      "Brand Authority Is No Longer What You Say. It's What AI Repeats. | AiVIS Cite Ledger Blogs",
     description:
       'Why brand authority has shifted from what you publish to what AI systems can understand, repeat, and cite. A deep look at mention tracking, entity clarity, and the new standard for machine legibility.',
     ogType: 'article',
@@ -722,7 +732,8 @@ const routes = [
   },
   {
     path: '/blogs/scheduled-rescans-and-autopilot-monitoring-set-it-and-track-it',
-    title: 'Scheduled Rescans and Autopilot Monitoring: Set It and Track It | AiVIS Cite Ledger Blogs',
+    title:
+      'Scheduled Rescans and Autopilot Monitoring: Set It and Track It | AiVIS Cite Ledger Blogs',
     description:
       'Configure recurring audits, track score deltas over time, and get alerts when visibility changes. Autopilot monitoring for agencies and teams.',
     ogType: 'article',
@@ -800,14 +811,16 @@ const routes = [
   },
   {
     path: '/compare/aivis-vs-ahrefs',
-    title: 'AiVIS Cite Ledger vs Ahrefs: AI Visibility Audit vs Backlink Intelligence (2026 Comparison)',
+    title:
+      'AiVIS Cite Ledger vs Ahrefs: AI Visibility Audit vs Backlink Intelligence (2026 Comparison)',
     description:
       'Ahrefs maps backlinks and keyword rankings. AiVIS Cite Ledger audits whether AI answer engines can extract, trust, and cite your content. Full 2026 feature comparison.',
     ogType: 'article',
   },
   {
     path: '/compare/aivis-vs-rankscale',
-    title: 'AiVIS Cite Ledger vs RankScale: AI Visibility Audit vs AI-Enhanced SEO (2026 Comparison)',
+    title:
+      'AiVIS Cite Ledger vs RankScale: AI Visibility Audit vs AI-Enhanced SEO (2026 Comparison)',
     description:
       'RankScale uses AI for content optimization within search rankings. AiVIS Cite Ledger audits whether AI answer engines can extract, trust, and cite your content. 2026 comparison.',
     ogType: 'article',
@@ -912,7 +925,8 @@ const routes = [
   {
     path: '/changelog',
     title: 'Changelog | AI Visibility Platform',
-    description: 'A permanent ledger of every update, fix, and improvement shipped to AiVIS Cite Ledger.',
+    description:
+      'A permanent ledger of every update, fix, and improvement shipped to AiVIS Cite Ledger.',
   },
   {
     path: '/tools/schema-validator',
@@ -1040,7 +1054,8 @@ const routes = [
   },
   {
     path: '/blogs/google-crawler-ip-ranges-moved-what-broke-and-how-to-fix-it',
-    title: "Google's Crawler IP Ranges Moved: What Broke and How to Fix It | AiVIS Cite Ledger Blogs",
+    title:
+      "Google's Crawler IP Ranges Moved: What Broke and How to Fix It | AiVIS Cite Ledger Blogs",
     description:
       "Google migrated crawler IP range JSON files from /search/apis/ipranges/ to /crawling/ipranges/ and renamed googlebot.json to common-crawlers.json. The old URLs return 200 OK with no IP data. Here's the full breakdown and fix.",
     ogType: 'article',
@@ -1887,31 +1902,36 @@ const routes = [
   },
   {
     path: '/compare/aivis-vs-surfer',
-    title: 'AiVIS Cite Ledger vs Surfer SEO: Structural Audit vs Content Optimization | AiVIS Cite Ledger',
+    title:
+      'AiVIS Cite Ledger vs Surfer SEO: Structural Audit vs Content Optimization | AiVIS Cite Ledger',
     description:
       'Compare AiVIS Cite Ledger with Surfer SEO. Surfer optimizes content for Google rankings; AiVIS Cite Ledger audits machine-readability for AI answer engines.',
   },
   {
     path: '/compare/aivis-vs-clearscope',
-    title: 'AiVIS Cite Ledger vs Clearscope: Machine Readability vs Content Grading | AiVIS Cite Ledger',
+    title:
+      'AiVIS Cite Ledger vs Clearscope: Machine Readability vs Content Grading | AiVIS Cite Ledger',
     description:
       'Compare AiVIS Cite Ledger with Clearscope. Clearscope grades content for SEO; AiVIS Cite Ledger audits whether AI models can structurally parse and cite your pages.',
   },
   {
     path: '/compare/aivis-vs-marketmuse',
-    title: 'AiVIS Cite Ledger vs MarketMuse: Citation Readiness vs Content Strategy | AiVIS Cite Ledger',
+    title:
+      'AiVIS Cite Ledger vs MarketMuse: Citation Readiness vs Content Strategy | AiVIS Cite Ledger',
     description:
       'Compare AiVIS Cite Ledger and MarketMuse. MarketMuse plans content strategy; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your published pages.',
   },
   {
     path: '/compare/aivis-vs-frase',
-    title: 'AiVIS Cite Ledger vs Frase: Structural Audit vs Answer-Focused Writing | AiVIS Cite Ledger',
+    title:
+      'AiVIS Cite Ledger vs Frase: Structural Audit vs Answer-Focused Writing | AiVIS Cite Ledger',
     description:
       'Compare AiVIS Cite Ledger and Frase. Frase generates content briefs for answer-focused writing; AiVIS Cite Ledger audits whether AI models can read and cite your pages.',
   },
   {
     path: '/compare/aivis-vs-brightedge',
-    title: 'AiVIS Cite Ledger vs BrightEdge: AI Citation Audit vs Enterprise SEO | AiVIS Cite Ledger',
+    title:
+      'AiVIS Cite Ledger vs BrightEdge: AI Citation Audit vs Enterprise SEO | AiVIS Cite Ledger',
     description:
       'Compare AiVIS Cite Ledger with BrightEdge. BrightEdge is an enterprise SEO suite; AiVIS Cite Ledger audits the structural signals AI answer engines need to cite your content.',
   },
@@ -1923,7 +1943,8 @@ const routes = [
   },
   {
     path: '/compare/aivis-vs-searchmetrics',
-    title: 'AiVIS Cite Ledger vs Searchmetrics: AI Audit vs Search Experience Platform | AiVIS Cite Ledger',
+    title:
+      'AiVIS Cite Ledger vs Searchmetrics: AI Audit vs Search Experience Platform | AiVIS Cite Ledger',
     description:
       'Compare AiVIS Cite Ledger with Searchmetrics. Searchmetrics optimizes search experience; AiVIS Cite Ledger audits whether AI models can extract and cite your content.',
   },
@@ -1941,7 +1962,8 @@ const routes = [
   },
   {
     path: '/compare/aivis-vs-sitebulb',
-    title: 'AiVIS Cite Ledger vs Sitebulb: AI Visibility vs Desktop SEO Crawler | AiVIS Cite Ledger',
+    title:
+      'AiVIS Cite Ledger vs Sitebulb: AI Visibility vs Desktop SEO Crawler | AiVIS Cite Ledger',
     description:
       'Compare AiVIS Cite Ledger with Sitebulb. Sitebulb is a desktop SEO crawler; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your content.',
   },
@@ -1953,7 +1975,8 @@ const routes = [
   },
   {
     path: '/compare/aivis-vs-serpstat',
-    title: 'AiVIS Cite Ledger vs Serpstat: AI Visibility vs Multi-Tool SEO Platform | AiVIS Cite Ledger',
+    title:
+      'AiVIS Cite Ledger vs Serpstat: AI Visibility vs Multi-Tool SEO Platform | AiVIS Cite Ledger',
     description:
       'Compare AiVIS Cite Ledger with Serpstat. Serpstat is a multi-tool SEO platform; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your content.',
   },
@@ -1965,13 +1988,15 @@ const routes = [
   },
   {
     path: '/compare/aivis-vs-mangools',
-    title: 'AiVIS Cite Ledger vs Mangools: AI Visibility vs Beginner-Friendly SEO | AiVIS Cite Ledger',
+    title:
+      'AiVIS Cite Ledger vs Mangools: AI Visibility vs Beginner-Friendly SEO | AiVIS Cite Ledger',
     description:
       'Compare AiVIS Cite Ledger with Mangools. Mangools provides beginner-friendly SEO tools; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your content.',
   },
   {
     path: '/compare/aivis-vs-ubersuggest',
-    title: 'AiVIS Cite Ledger vs Ubersuggest: AI Visibility vs Keyword Discovery | AiVIS Cite Ledger',
+    title:
+      'AiVIS Cite Ledger vs Ubersuggest: AI Visibility vs Keyword Discovery | AiVIS Cite Ledger',
     description:
       'Compare AiVIS Cite Ledger with Ubersuggest. Ubersuggest helps discover keywords; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your content.',
   },
@@ -1989,13 +2014,15 @@ const routes = [
   },
   {
     path: '/compare/aivis-vs-alli-ai',
-    title: 'AiVIS Cite Ledger vs Alli AI: Diagnostic Audit vs Automated SEO Changes | AiVIS Cite Ledger',
+    title:
+      'AiVIS Cite Ledger vs Alli AI: Diagnostic Audit vs Automated SEO Changes | AiVIS Cite Ledger',
     description:
       'Compare AiVIS Cite Ledger with Alli AI. Alli AI automates on-page SEO changes; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your content.',
   },
   {
     path: '/compare/aivis-vs-seo-powersuite',
-    title: 'AiVIS Cite Ledger vs SEO PowerSuite: AI Visibility vs Desktop SEO Suite | AiVIS Cite Ledger',
+    title:
+      'AiVIS Cite Ledger vs SEO PowerSuite: AI Visibility vs Desktop SEO Suite | AiVIS Cite Ledger',
     description:
       'Compare AiVIS Cite Ledger with SEO PowerSuite. SEO PowerSuite is a desktop SEO toolkit; AiVIS Cite Ledger audits whether AI answer engines can parse and assemble your content in zero-click scenarios.',
   },
@@ -2016,7 +2043,8 @@ const routes = [
   },
   {
     path: '/why-aivis-exists',
-    title: 'Why AiVIS Cite Ledger Exists — The Problem AiVIS Cite Ledger Solves | AiVIS Cite Ledger',
+    title:
+      'Why AiVIS Cite Ledger Exists — The Problem AiVIS Cite Ledger Solves | AiVIS Cite Ledger',
     description:
       'AI answer engines hallucinate citations, merge distinct entities, and assign scores without traceable evidence. AiVIS Cite Ledger exists to make AI visibility measurable, reproducible, and auditable.',
   },
@@ -2031,7 +2059,8 @@ const routes = [
   },
   {
     path: '/what-is-cite-ledger',
-    title: 'What Is CITE LEDGER — Structured Attribution System by AiVIS Cite Ledger | AiVIS Cite Ledger',
+    title:
+      'What Is CITE LEDGER — Structured Attribution System by AiVIS Cite Ledger | AiVIS Cite Ledger',
     description:
       'CITE LEDGER is a structured attribution system developed by AiVIS Cite Ledger that tracks how AI models interpret, reference, and cite web content across answer engines like ChatGPT, Perplexity, Google AI Overviews, and Claude.',
     ogType: 'article',
@@ -2118,6 +2147,17 @@ const canonicalBlogRoutes = [...blogContentMap.entries()].map(([slug, entry]) =>
   buildCanonicalBlogRoute(slug, entry)
 );
 
+const BLOG_SLUG_TO_CANONICAL_PATH = new Map(
+  canonicalBlogRoutes.map((route) => {
+    const segments = route.path.split('/').filter(Boolean);
+    return [segments[segments.length - 1], route.path];
+  })
+);
+
+const blogAliasEntries = Array.from(BLOG_SLUG_TO_CANONICAL_PATH.entries()).map(
+  ([slug, canonicalPath]) => [`/blogs/${slug}`, canonicalPath]
+);
+
 const existingPaths = new Set(routes.map((route) => route.path));
 for (const route of canonicalBlogRoutes) {
   if (!existingPaths.has(route.path)) {
@@ -2160,11 +2200,13 @@ function upsertRobotsMeta(html, content) {
 }
 
 const CANONICAL_ALIAS_PATHS = new Map([
+  ['/blogs', '/blog'],
   ['/schema-validator', '/tools/schema-validator'],
   ['/robots-checker', '/tools/robots-checker'],
   ['/content-extractability', '/tools/content-extractability'],
   ['/language-checker', '/tools/language-checker'],
   ['/server-headers', '/tools/server-headers'],
+  ...blogAliasEntries,
 ]);
 
 const NOINDEX_EXACT_PATHS = new Set([
@@ -2322,7 +2364,7 @@ function isAllowlistedIndexPath(pathname) {
 }
 
 function isVariantPath(pathname) {
-  return NOINDEX_VARIANT_PREFIXES.some((prefix) => pathname.startsWith(`${prefix}/`));
+  return NOINDEX_VARIANT_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
 function shouldNoindexPath(pathname) {
@@ -4759,4 +4801,3 @@ fs.writeFileSync(distRobotsPath, robotsTxt, 'utf8');
 console.log(
   `[prerender] generated robots.txt (${publicRoutes.length} Allow, ${ROBOTS_DISALLOW.length} Disallow)`
 );
-

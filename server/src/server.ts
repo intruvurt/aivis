@@ -20416,10 +20416,25 @@ app.get("/robots.txt", (_req, res) => {
 app.get("/sitemap.xml", (_req, res) => {
   res.type("application/xml");
 
+  const resolveSitemapStaticPath = (fileName: string): string | null => {
+    const candidates = [
+      path.resolve(process.cwd(), "dist/client", fileName),
+      path.resolve(process.cwd(), "client/dist", fileName),
+      path.resolve(process.cwd(), "client/public", fileName),
+      path.resolve(process.cwd(), "dist", fileName),
+    ];
+
+    for (const candidate of candidates) {
+      if (existsSync(candidate)) return candidate;
+    }
+
+    return null;
+  };
+
   // Prefer the fully-generated static sitemap produced by prerender-routes.mjs
   // (241 URLs) over the short hardcoded fallback (~50 URLs).
-  const staticSitemap = path.resolve(process.cwd(), "dist/client/sitemap.xml");
-  if (existsSync(staticSitemap)) {
+  const staticSitemap = resolveSitemapStaticPath("sitemap.xml");
+  if (staticSitemap) {
     try {
       const xml = readFileSync(staticSitemap, "utf8");
       res.setHeader("Cache-Control", "public, max-age=3600");
@@ -20575,8 +20590,23 @@ app.get("/sitemap.xml", (_req, res) => {
 // to a dynamic index that references all known sub-sitemaps.
 app.get("/sitemap-index.xml", (_req, res) => {
   res.type("application/xml");
-  const staticIndex = path.resolve(process.cwd(), "dist/client/sitemap-index.xml");
-  if (existsSync(staticIndex)) {
+  const resolveSitemapStaticPath = (fileName: string): string | null => {
+    const candidates = [
+      path.resolve(process.cwd(), "dist/client", fileName),
+      path.resolve(process.cwd(), "client/dist", fileName),
+      path.resolve(process.cwd(), "client/public", fileName),
+      path.resolve(process.cwd(), "dist", fileName),
+    ];
+
+    for (const candidate of candidates) {
+      if (existsSync(candidate)) return candidate;
+    }
+
+    return null;
+  };
+
+  const staticIndex = resolveSitemapStaticPath("sitemap-index.xml");
+  if (staticIndex) {
     try {
       const xml = readFileSync(staticIndex, "utf8");
       res.setHeader("Cache-Control", "public, max-age=3600");
@@ -20611,8 +20641,14 @@ app.get("/sitemap-index.xml", (_req, res) => {
 for (const sub of ["sitemap-core.xml", "sitemap-blogs.xml", "sitemap-keywords.xml"]) {
   app.get(`/${sub}`, (_req, res) => {
     res.type("application/xml");
-    const staticFile = path.resolve(process.cwd(), `dist/client/${sub}`);
-    if (existsSync(staticFile)) {
+    const candidates = [
+      path.resolve(process.cwd(), "dist/client", sub),
+      path.resolve(process.cwd(), "client/dist", sub),
+      path.resolve(process.cwd(), "client/public", sub),
+      path.resolve(process.cwd(), "dist", sub),
+    ];
+    const staticFile = candidates.find((candidate) => existsSync(candidate));
+    if (staticFile) {
       try {
         const xml = readFileSync(staticFile, "utf8");
         res.setHeader("Cache-Control", "public, max-age=3600");

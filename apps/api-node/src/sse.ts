@@ -15,7 +15,13 @@ export function sseHandler(req: Request, res: Response) {
   redis.subscribe("aivis_live");
 
   redis.on("message", (_, msg) => {
-    const event = JSON.parse(msg);
+    let event: { job_id?: string };
+
+    try {
+      event = JSON.parse(msg);
+    } catch {
+      return;
+    }
 
     if (event.job_id !== jobId) return;
 
@@ -23,6 +29,7 @@ export function sseHandler(req: Request, res: Response) {
   });
 
   req.on("close", () => {
+    void redis.unsubscribe("aivis_live");
     redis.disconnect();
   });
 }

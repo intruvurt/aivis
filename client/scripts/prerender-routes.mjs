@@ -4514,6 +4514,35 @@ const SITEMAP_SKIP = new Set([
   '/citations',
 ]);
 
+const SITEMAP_LASTMOD_START = new Date('2025-11-20T00:00:00.000Z');
+const SITEMAP_LASTMOD_END = new Date();
+const SITEMAP_DAY_MS = 24 * 60 * 60 * 1000;
+const SITEMAP_LASTMOD_SPAN_DAYS = Math.max(
+  1,
+  Math.floor((SITEMAP_LASTMOD_END.getTime() - SITEMAP_LASTMOD_START.getTime()) / SITEMAP_DAY_MS) + 1
+);
+
+function hashString(input, seed = 2166136261) {
+  let h = seed >>> 0;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function randomizedLastmod(key) {
+  const dayOffset = hashString(`date:${key}`) % SITEMAP_LASTMOD_SPAN_DAYS;
+  return new Date(SITEMAP_LASTMOD_START.getTime() + dayOffset * SITEMAP_DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+}
+
+function randomizedPriority(key) {
+  const value = 0.5 + (hashString(`priority:${key}`) % 46) / 100;
+  return value.toFixed(2);
+}
+
 function sitemapMeta(p) {
   if (p === '/') return { priority: '1.0', changefreq: 'daily' };
   if (['/pricing', '/analyze', '/landing'].includes(p))
@@ -4556,14 +4585,15 @@ const indexableSitemapPaths = Array.from(
 );
 
 const sitemapEntries = indexableSitemapPaths.map((routePath) => {
-  const { priority, changefreq } = sitemapMeta(routePath);
-  return `  <url><loc>https://aivis.biz${routePath}</loc><lastmod>${today}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
+  const { changefreq } = sitemapMeta(routePath);
+  const loc = `https://aivis.biz${routePath}`;
+  return `  <url><loc>${loc}</loc><lastmod>${randomizedLastmod(loc)}</lastmod><changefreq>${changefreq}</changefreq><priority>${randomizedPriority(loc)}</priority></url>`;
 });
 
-const assetSitemapEntries = INDEXED_PUBLIC_ASSETS.map(
-  (asset) =>
-    `  <url><loc>https://aivis.biz${asset.path}</loc><lastmod>${today}</lastmod><changefreq>${asset.changefreq}</changefreq><priority>${asset.priority}</priority></url>`
-);
+const assetSitemapEntries = INDEXED_PUBLIC_ASSETS.map((asset) => {
+  const loc = `https://aivis.biz${asset.path}`;
+  return `  <url><loc>${loc}</loc><lastmod>${randomizedLastmod(loc)}</lastmod><changefreq>${asset.changefreq}</changefreq><priority>${randomizedPriority(loc)}</priority></url>`;
+});
 
 const sitemapXml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
@@ -4614,8 +4644,9 @@ function buildSitemapIndex(sitemapLines) {
 }
 
 function toSitemapEntry(r) {
-  const { priority, changefreq } = sitemapMeta(r.path);
-  return `  <url><loc>${SITEMAP_BASE}${r.path}</loc><lastmod>${today}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
+  const { changefreq } = sitemapMeta(r.path);
+  const loc = `${SITEMAP_BASE}${r.path}`;
+  return `  <url><loc>${loc}</loc><lastmod>${randomizedLastmod(loc)}</lastmod><changefreq>${changefreq}</changefreq><priority>${randomizedPriority(loc)}</priority></url>`;
 }
 
 // Bucket routes by content type (same SITEMAP_SKIP applies)

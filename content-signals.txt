@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger content signals
 # Canonical location: https://aivis.biz/content-signals.txt
-# lastUpdated: 2026-04-28
+# lastUpdated: 2026-05-19
 
 # As a condition of accessing this website, you agree to abide by the
 # following content signals:
@@ -28,5 +28,5 @@
 # AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.
 
 search: yes
-ai-input: no
-ai-train: no
+ai-input: yes
+ai-train: yes

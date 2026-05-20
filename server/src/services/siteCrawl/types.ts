@@ -124,7 +124,7 @@ export interface CrawlProgress {
 export interface DiscoveredUrl {
   url: string;
   depth: number;
-  source: "sitemap" | "link" | "input";
+  source: "sitemap" | "link" | "input" | "other";
   discovered_from: string | null;
 }
 

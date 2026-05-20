@@ -391,6 +391,10 @@ const SettingsPage: React.FC = () => {
         if (Object.prototype.hasOwnProperty.call(profile, 'company')) {
           nextProfile.company = typeof profile.company === 'string' ? profile.company : '';
         }
+        if (Object.prototype.hasOwnProperty.call(profile, 'business_type')) {
+          nextProfile.businessType =
+            typeof profile.business_type === 'string' ? profile.business_type : '';
+        }
         if (Object.prototype.hasOwnProperty.call(profile, 'website')) {
           nextProfile.website = typeof profile.website === 'string' ? profile.website : '';
         }
@@ -561,6 +565,30 @@ const SettingsPage: React.FC = () => {
     }
   };
 
+  const syncBrandingPreferences = async (): Promise<boolean> => {
+    try {
+      const base = (API_URL || '').replace(/\/+$/, '');
+      const response = await apiFetch(`${base}/api/features/branding`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          company_name: (profileDraft.company || '').trim() || null,
+          logo_url: (profileDraft.orgLogoUrl || '').trim() || null,
+          primary_color: (profileDraft.primaryColor || '').trim() || '#f97316',
+          accent_color: (profileDraft.accentColor || '').trim() || '#0ea5e9',
+          tagline: (profileDraft.businessType || '').trim() || null,
+          website_url: (profileDraft.website || '').trim() || null,
+        }),
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  };
+
   const saveProfileToServer = async (): Promise<void> => {
     if (!token) {
       toast.error('You must be signed in to save profile changes');
@@ -586,6 +614,7 @@ const SettingsPage: React.FC = () => {
           name,
           email: user?.email,
           company: (profileDraft.company || '').trim() || null,
+          business_type: (profileDraft.businessType || '').trim() || null,
           website: (profileDraft.website || '').trim() || null,
           bio: (profileDraft.bio || '').trim() || null,
           avatar_url: isUploadedImageDataUrl(profileDraft.avatarUrl)
@@ -623,8 +652,14 @@ const SettingsPage: React.FC = () => {
       const mergedProfile: Partial<typeof s.profile> = {
         displayName: updatedName,
         company: typeof updatedProfile?.company === 'string' ? updatedProfile.company : '',
+        businessType:
+          typeof updatedProfile?.business_type === 'string'
+            ? updatedProfile.business_type
+            : profileDraft.businessType || '',
         website: typeof updatedProfile?.website === 'string' ? updatedProfile.website : '',
         bio: typeof updatedProfile?.bio === 'string' ? updatedProfile.bio : '',
+        primaryColor: (profileDraft.primaryColor || '').trim() || '#f97316',
+        accentColor: (profileDraft.accentColor || '').trim() || '#0ea5e9',
         timezone:
           typeof updatedProfile?.timezone === 'string'
             ? updatedProfile.timezone
@@ -669,11 +704,14 @@ const SettingsPage: React.FC = () => {
 
       const enrichment = updatedProfile?.enrichment;
       const compSuggestions = updatedProfile?.competitor_suggestions;
+      const brandingSynced = await syncBrandingPreferences();
 
       if (enrichment?.verified === true) {
         toast.success(
           `Profile saved and business verified (${enrichment.confidence_score}% confidence)`
         );
+      } else if (brandingSynced) {
+        toast.success('Profile and branding saved');
       } else {
         toast.success('Profile saved');
       }
@@ -1251,11 +1289,40 @@ const SettingsPage: React.FC = () => {
                       onChange={(e) => updateDraft({ displayName: e.target.value })}
                     />
                     <SteelInput
-                      label="Company"
+                      label="Organization"
                       placeholder="Company or brand"
                       value={profileDraft.company}
                       onChange={(e) => updateDraft({ company: e.target.value })}
                     />
+                    <SteelSelect
+                      label="Business Type"
+                      value={profileDraft.businessType || ''}
+                      onChange={(e) => updateDraft({ businessType: e.target.value })}
+                    >
+                      <option value="">Select business type</option>
+                      <option value="SaaS">SaaS</option>
+                      <option value="Agency">Agency</option>
+                      <option value="Ecommerce">Ecommerce</option>
+                      <option value="Marketplace">Marketplace</option>
+                      <option value="Media">Media / Publisher</option>
+                      <option value="LocalBusiness">Local Business</option>
+                      <option value="Enterprise">Enterprise</option>
+                      <option value="Other">Other</option>
+                    </SteelSelect>
+                    <div className="grid grid-cols-2 gap-3">
+                      <SteelInput
+                        label="Brand Color"
+                        type="color"
+                        value={profileDraft.primaryColor || '#f97316'}
+                        onChange={(e) => updateDraft({ primaryColor: e.target.value })}
+                      />
+                      <SteelInput
+                        label="Accent Color"
+                        type="color"
+                        value={profileDraft.accentColor || '#0ea5e9'}
+                        onChange={(e) => updateDraft({ accentColor: e.target.value })}
+                      />
+                    </div>
                   </div>
                 </div>
 

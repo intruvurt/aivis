@@ -1,9 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
-import { Check, ArrowRight, Sparkles, Zap, Shield, BarChart2 } from 'lucide-react';
+import { Check, ArrowRight, Sparkles, Zap, Shield, BarChart2, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
+import { useAuthStore } from '../stores/authStore';
+import { useSettingsStore } from '../stores/settingsStore';
+import { API_URL } from '../config';
+import { apiFetch } from '../utils/api';
 
 interface TierWelcomeConfig {
   badge: string;
@@ -180,9 +184,28 @@ export default function TierWelcomePage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { restoreSession } = useAuthSessionRestore({ enabled: true, autoRun: false });
+  const user = useAuthStore((s) => s.user);
+  const setUser = useAuthStore((s) => s.setUser);
+  const updateProfile = useSettingsStore((s) => s.updateProfile);
+  const cachedProfile = useSettingsStore((s) => s.profile);
 
   const tierParam = searchParams.get('tier') || '';
   const config = TIER_WELCOME[tierParam] ?? FALLBACK_WELCOME;
+  const [orgName, setOrgName] = useState(cachedProfile.company || '');
+  const [businessType, setBusinessType] = useState(cachedProfile.businessType || '');
+  const [website, setWebsite] = useState(cachedProfile.website || '');
+  const [logoUrl, setLogoUrl] = useState(cachedProfile.orgLogoUrl || '');
+  const [primaryColor, setPrimaryColor] = useState(cachedProfile.primaryColor || '#f97316');
+  const [accentColor, setAccentColor] = useState(cachedProfile.accentColor || '#0ea5e9');
+  const [isSavingOnboarding, setIsSavingOnboarding] = useState(false);
+  const [onboardingStatus, setOnboardingStatus] = useState<string | null>(null);
+
+  const completionScore = useMemo(() => {
+    const parts = [orgName, businessType, website, logoUrl].filter(
+      (v) => String(v).trim().length > 0
+    ).length;
+    return Math.round((parts / 4) * 100);
+  }, [orgName, businessType, website, logoUrl]);
 
   usePageMeta({
     title: `Welcome to ${config.badge}`,
@@ -195,6 +218,78 @@ export default function TierWelcomePage() {
   useEffect(() => {
     restoreSession().catch(() => {});
   }, [restoreSession]);
+
+  const saveOnboardingProfile = async (): Promise<void> => {
+    if (!user) {
+      setOnboardingStatus('Sign in again to save onboarding details.');
+      return;
+    }
+
+    const safeDisplayName =
+      user.display_name || user.full_name || user.email?.split('@')[0] || 'User';
+
+    setIsSavingOnboarding(true);
+    setOnboardingStatus(null);
+
+    try {
+      const base = (API_URL || '').replace(/\/+$/, '');
+      const profileRes = await apiFetch(`${base}/api/auth/profile`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          name: safeDisplayName,
+          email: user.email,
+          company: orgName.trim() || null,
+          business_type: businessType || null,
+          website: website.trim() || null,
+          org_logo_url: logoUrl.trim() || null,
+          auto_enrich: true,
+        }),
+      });
+
+      if (!profileRes.ok) {
+        const body = await profileRes.json().catch(() => ({}));
+        throw new Error(body?.error || 'Failed to save onboarding details');
+      }
+
+      await apiFetch(`${base}/api/features/branding`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          company_name: orgName.trim() || null,
+          logo_url: logoUrl.trim() || null,
+          primary_color: primaryColor,
+          accent_color: accentColor,
+          tagline: businessType || null,
+          website_url: website.trim() || null,
+        }),
+      }).catch(() => undefined);
+
+      updateProfile({
+        company: orgName.trim(),
+        businessType,
+        website: website.trim(),
+        orgLogoUrl: logoUrl.trim() || null,
+        primaryColor,
+        accentColor,
+      });
+
+      setUser({
+        ...user,
+        company: orgName.trim() || undefined,
+        website: website.trim() || undefined,
+        org_logo_url: logoUrl.trim() || undefined,
+      });
+
+      setOnboardingStatus('Onboarding details saved to your profile settings.');
+    } catch (error: any) {
+      setOnboardingStatus(error?.message || 'Unable to save onboarding details right now.');
+    } finally {
+      setIsSavingOnboarding(false);
+    }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-16">
@@ -272,11 +367,123 @@ export default function TierWelcomePage() {
           </div>
         </motion.div>
 
+        {/* Quick onboarding profile capture */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          className="rounded-2xl border border-white/[0.1] bg-[linear-gradient(160deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))] p-5 mb-6"
+        >
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <p className="text-[10px] uppercase tracking-widest text-white/30 font-semibold">
+                Quick brand onboarding
+              </p>
+              <h3 className="text-sm text-white/85 font-semibold mt-1">
+                Save org, business profile, URL, logo, and branding in one pass
+              </h3>
+            </div>
+            <span className="text-xs text-white/45">{completionScore}% complete</span>
+          </div>
+
+          <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mb-4">
+            <motion.div
+              className="h-full bg-gradient-to-r from-[#f97316] via-[#fb7185] to-[#0ea5e9]"
+              initial={{ width: 0 }}
+              animate={{ width: `${completionScore}%` }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input
+              value={orgName}
+              onChange={(e) => setOrgName(e.target.value)}
+              placeholder="Organization name"
+              className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/30"
+            />
+            <select
+              value={businessType}
+              onChange={(e) => setBusinessType(e.target.value)}
+              className="w-full rounded-xl border border-white/10 bg-[#171010] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white/30"
+            >
+              <option value="">Business type</option>
+              <option value="SaaS">SaaS</option>
+              <option value="Agency">Agency</option>
+              <option value="Ecommerce">Ecommerce</option>
+              <option value="Media">Media / Publisher</option>
+              <option value="LocalBusiness">Local Business</option>
+              <option value="Enterprise">Enterprise</option>
+              <option value="Other">Other</option>
+            </select>
+            <input
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              placeholder="https://yourdomain.com"
+              className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/30"
+            />
+            <input
+              value={logoUrl}
+              onChange={(e) => setLogoUrl(e.target.value)}
+              placeholder="https://yourdomain.com/logo.png"
+              className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/30"
+            />
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
+              <label className="text-[11px] uppercase tracking-wider text-white/45">
+                Brand Color
+              </label>
+              <input
+                type="color"
+                value={primaryColor}
+                onChange={(e) => setPrimaryColor(e.target.value)}
+                className="mt-2 h-8 w-full rounded-md border border-white/10 bg-transparent"
+              />
+            </div>
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
+              <label className="text-[11px] uppercase tracking-wider text-white/45">
+                Accent Color
+              </label>
+              <input
+                type="color"
+                value={accentColor}
+                onChange={(e) => setAccentColor(e.target.value)}
+                className="mt-2 h-8 w-full rounded-md border border-white/10 bg-transparent"
+              />
+            </div>
+          </div>
+
+          {onboardingStatus && <p className="mt-3 text-xs text-white/65">{onboardingStatus}</p>}
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                void saveOnboardingProfile();
+              }}
+              disabled={isSavingOnboarding}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/15 transition-colors disabled:opacity-60"
+            >
+              {isSavingOnboarding ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Check className="w-4 h-4" />
+              )}
+              Save onboarding details
+            </button>
+            <Link
+              to="/app/settings?section=profile"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm text-white/70 hover:text-white transition-colors"
+            >
+              Open profile settings
+            </Link>
+          </div>
+        </motion.div>
+
         {/* Primary CTA */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.24, delay: 0.2 }}
+          transition={{ duration: 0.24, delay: 0.24 }}
           className="flex flex-col items-center gap-2"
         >
           <Link

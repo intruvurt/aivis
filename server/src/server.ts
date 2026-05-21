@@ -104,6 +104,7 @@ import { scoreSchema, deriveContentSignals } from "./services/schemaScorer.js";
 import type { CitationStrength } from "../../shared/types.js";
 import { safeJsonParse } from "./lib/jsonUtils.js";
 import { parseBoundedPagination } from "./lib/pagination.js";
+import { reportAsyncError } from "./lib/asyncRuntime.js";
 import { AnalysisCacheService } from "./services/cacheService.js";
 import { getPublicBenchmarkPayload } from "./services/publicBenchmarkService.js";
 import { renderPrompt } from "./services/promptRegistry.js";

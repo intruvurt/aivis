@@ -32,28 +32,12 @@ function jsonLdValidationPlugin(): Plugin {
   };
 }
 
-async function loadCompressionPlugins(): Promise<Plugin[]> {
-  try {
-    const mod = await import("vite-plugin-compression");
-    const compression = (mod as any).default || mod;
-
-    return [
-      compression({ algorithm: "gzip", threshold: 1024 }),
-      compression({ algorithm: "brotliCompress", ext: ".br", threshold: 1024 }),
-    ];
-  } catch (error) {
-    console.warn("[vite] compression plugin unavailable; continuing without asset compression", error);
-    return [];
-  }
-}
-
 export default defineConfig(async ({ mode }) => ({
   plugins: [
     homepageEnforcementPlugin(),
     jsonLdValidationPlugin(),
     queryRouteValidationPlugin(),
     react(),
-    ...(mode === "production" ? await loadCompressionPlugins() : []),
   ],
 
   server: {

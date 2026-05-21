@@ -1785,7 +1785,6 @@ const Landing = () => {
                       </Link>
                     </div>
                   </div>
-                  {/* Trial links */}
                   <div
                     style={{
                       display: 'flex',
@@ -1798,7 +1797,9 @@ const Landing = () => {
                     <Link to="/pricing?intent=alignment-trial" className="dt-badge">
                       Alignment: 14-day trial
                     </Link>
-                    <span className="dt-badge">Signal: no free trial</span>
+                    <Link to="/pricing?intent=signal" className="dt-badge">
+                      Signal: priority access
+                    </Link>
                   </div>
                   <div
                     style={{

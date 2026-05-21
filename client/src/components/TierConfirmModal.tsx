@@ -48,7 +48,7 @@ const TIER_META: Record<
       'Workspace-level intelligence workflows',
       'Automation, webhooks, and team operations',
     ],
-    trialLine: 'No free trial on this tier.',
+    trialLine: 'Direct activation for this tier.',
   },
   scorefix: {
     badge: 'Score Fix',

@@ -6,6 +6,7 @@
 
 import type { Request, Response } from 'express';
 import { Router } from 'express';
+import type { JobType } from 'bullmq';
 import {
   getProgressTracker,
   sendWorkerProgressSSE,
@@ -76,7 +77,7 @@ router.get('/all', (_req: Request, res: Response) => {
 });
 
 router.get('/queues/health', (_req: Request, res: Response) => {
-  const queuePairs: Array<{ name: string; queue: { getJobCounts: (...states: string[]) => Promise<Record<string, number>> } | null }> = [
+  const queuePairs: Array<{ name: string; queue: { getJobCounts: (...states: JobType[]) => Promise<Record<string, number>> } | null }> = [
     { name: 'analyze-compiler', queue: getAnalyzeCompilerQueue() },
     { name: 'cite-ledger', queue: getCiteLedgerQueue() },
     { name: 'dataset-visibility', queue: getDatasetVisibilityQueue() },

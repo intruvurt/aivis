@@ -32,7 +32,7 @@ export const ORGANIZATION_SAME_AS = [
   'https://www.reddit.com/u/intruvurt/',
   'https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit',
   'https://dev.to/aivisbiz',
-  'https://indiehackers.com/aivis-cite-ledger',
+  'https://www.youtube.com/@mediatechmele',
 ] as const;
 const DEFAULT_SCHEMA_TIMEZONE = '-05:00';
 const DEFAULT_OFFER_AVAILABILITY = 'https://schema.org/InStock';
